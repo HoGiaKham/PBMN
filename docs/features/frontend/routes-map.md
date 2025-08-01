@@ -16,3 +16,4 @@
 ## 4. Account Integration (Kết nối tài khoản người dùng bên ngoài)
 - `/connected-accounts` – Danh sách tài khoản đã kết nối (Facebook, Zalo, Gmail…)
 - `/connected-accounts/new` – Thêm kết nối tài khoản mới
+- `/connected-accounts/:id` – Chi tiết tài khoản đã kết nối
