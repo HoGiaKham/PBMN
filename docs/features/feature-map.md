@@ -11,10 +11,10 @@
 - [ ] Quản lý thông tin user
 - [ ] Phân quyền user
 
-## 2. Kết nối tài khoản
+## 3. Kết nối tài khoản
 - [ ] Liên kết tài khoản người dùng với hệ thống
 - [ ] Ngắt kết nối tài khoản
 
-## 3. Kết nối kênh (Facebook, Zalo, Email...)
+## 4. Kết nối kênh (Facebook, Zalo, Email...)
 - [ ] Kết nối Fanpage Facebook
 - [ ] Quản lý kênh đã kết nối

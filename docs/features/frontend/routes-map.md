@@ -1,7 +1,7 @@
 # 🗺️ Frontend Route Map
 
 ## 1. Authentication
-- `/login` – Màn hình đăng nhập
+- `/login` – Màn hình đăng nhập 
 
 ## 2. User Management (Quản lý người dùng nội bộ)
 - `/users` – Danh sách người dùng
