@@ -1,0 +1,12 @@
+# Ignore thư mục migration
+src/database/migrations/
+
+# Các ignore khác (nếu cần)
+dist/
+node_modules/
+coverage/
+
+jest.config.ts
+
+src/
+test/

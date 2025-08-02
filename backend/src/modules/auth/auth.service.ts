@@ -1,0 +1,37 @@
+import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { UsersService } from '../users/users.service';
+import { JwtService } from '@nestjs/jwt';
+import { LoginDto } from './dto/login.dto';
+
+@Injectable()
+export class AuthService {
+	constructor(
+		private usersService: UsersService,
+		private jwtService: JwtService
+	) { }
+
+	/**
+	 * Validates user credentials and returns a JWT token if successful.
+	 * @param loginDto - The login data transfer object containing username and password.
+	 * @returns An object containing the JWT access token and user information.
+	 * @throws UnauthorizedException if the credentials are invalid.
+	 */
+	async login(loginDto: LoginDto) {
+		const user = await this.usersService.findByUsername(loginDto.username);
+		if (!user || !(await this.usersService.validatePassword(loginDto.password, user.password))) {
+			throw new UnauthorizedException('Invalid credentials');
+		}
+
+		const payload = { sub: user.id, username: user.username };
+		const access_token = this.jwtService.sign(payload);
+
+		return {
+			access_token,
+			user: {
+				id: user.id,
+				username: user.username,
+				fullName: user.fullName
+			},
+		};
+	}
+}
