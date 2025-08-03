@@ -1,9 +1,9 @@
 'use client'
 
-import MessageToast from '@/components/common/MessageToast'
 import AppHeader from '@/components/layout/AppHeader'
 import AppSidebar from '@/components/layout/AppSidebar'
 import AuthLoadingOverlay from '@/components/overlay/AuthLoadingOverlay'
+import { SessionProvider } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
@@ -26,7 +26,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="flex min-h-screen">
+    <div className="flex min-h-screen w-full max-w-full">
       {/* Sidebar */}
       <AppSidebar />
 
@@ -34,11 +34,8 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
       <AppHeader />
 
       {/* Content */}
-      <main className="flex-1 mt-[72px] ml-[250px] bg-white">
-        <div className="min-h-[200vh]">
-          <MessageToast />
-          {children}
-        </div>
+      <main className="flex-1 w-full max-w-full pt-[var(--header-height)] pl-[var(--sidebar-width)] bg-white pb-[120px]">
+          {children} 
       </main>
     </div>
   )

@@ -2,6 +2,8 @@ import { Body, Controller, DefaultValuePipe, Delete, Get, NotFoundException, Par
 import { UsersService } from './users.service';
 import { User } from './entities/user.entity';
 import { PaginatedResult } from 'src/common/dto/paginated-result.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { CreateUserDto } from './dto/create-user.dto';
 
 @Controller('users')
 export class UsersController {
@@ -41,15 +43,15 @@ export class UsersController {
 
   // POST /users
   @Post()
-  async create(@Body() data: Partial<User>): Promise<User> {
+  async create(@Body() data: CreateUserDto): Promise<User> {
     return this.usersService.create(data);
   }
-
+  
   // PUT /users/:id
   @Put(':id')
   async update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() data: Partial<User>,
+    @Body() data: UpdateUserDto,
   ): Promise<User> {
     const user = await this.usersService.update(id, data);
     if (!user) throw new NotFoundException('User not found or update failed');

@@ -1,13 +1,18 @@
 'use client'
-import { Folder, House, Info, Shield, UsersRound, Wallet } from "lucide-react"
+import { ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, MonitorCog, Shield, UserRound, UsersRound, Wallet } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import SidebarMenu, { MenuItem } from "./AppSidebarMenu";
+import { useEffect, useRef, useState } from "react";
+import { useUserStore } from "@/features/user/stores/useUserStore";
+import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 
 const menuItems: MenuItem[] = [
 	{ label: "Trang chủ", href: "/home", icon: <House size={18} /> },
+	{ label: "Quản trị hệ thống", href: "/system", icon: <MonitorCog size={18} /> },
+	{ label: "Quản lý vai trò", href: "/roles", icon: <Shield size={18} /> },
 	{ label: "Quản lý người dùng", href: "/users", icon: <UsersRound size={18} /> },
-	{ label: "Phân quyền", href: "/roles", icon: <Shield size={18} /> },
 	{ label: "Quản lý tài khoản", href: "/accounts", icon: <Wallet size={18} /> },
 	{ label: "Quản lý kênh", href: "/channels", icon: <Folder size={18} /> },
 ];
@@ -15,10 +20,10 @@ const menuItems: MenuItem[] = [
 export default function AppSidebar() {
 
 	return (
-		<aside className="fixed left-0 w-[250px] top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between">
+		<aside className="fixed left-0 w-[var(--sidebar-width)] top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between">
 
 			{/* Logo */}
-			<div className="px-4 h-[72px] flex items-center space-x-2 border-b border-line">
+			<div className="px-4 h-[var(--header-height)] flex items-center space-x-2 border-b border-line">
 				<Link href="/" className="w-10 h-10 flex items-center justify-center bg-[#DDEBE1] rounded-md">
 					<Image
 						src="/images/small-logo.png"
@@ -30,15 +35,19 @@ export default function AppSidebar() {
 				</Link>
 				<Link
 					href="/"
-					className="font-poppins font-semibold text-[#1F2937] text-[20px] tracking-tight leading-none"
+					className="relative font-poppins font-semibold text-primary text-[18px] tracking-tight leading-none"
 				>
 					SocialFlow
+					<p className="absolute top-full left-0 w-[25px] h-[4px] rounded-full bg-primary mt-0.5"></p>
 				</Link>
 			</div>
-			<div className="flex-1 h-full">
-				<div className="px-4 mt-8 relative">
+			<div className="flex-1 h-full overflow-y-auto custom-scrollbar">
+				<div className="h-[84px] flex items-center px-4">
+					<UserDropdown />
+				</div>
+				<div className="px-4 mt-4 relative">
 					<div className="absolute z-[-1] left-0 right-0 top-1/2 -translate-y-1/2 w-full border-t border-dashed border-line" />
-					<div className="min-w-max w-max border border-dashed border-line px-2.5 py-1.5 leading-none text-sm font-semibold text-gray-500 bg-white rounded-md">
+					<div className="min-w-max w-max border border-dashed border-line px-2.5 py-1.5 leading-none text-sm font-semibold text-gray-500 bg-white rounded-df">
 						<span className="relative top-[1px]">
 							Main Menu
 						</span>
@@ -51,10 +60,10 @@ export default function AppSidebar() {
 			<div className="p-4">
 				<Link
 					href={'/'}
-					className={`mb-4 font-semibold text-[0.9rem] flex items-center gap-3 px-2.5 py-3 rounded-md transition-all bg-gray-100 text-gray-700`}
+					className={`mb-4 font-semibold text-[0.9rem] flex items-center gap-3 px-2.5 py-3 rounded-df transition-all border border-line bg-gray-100 text-gray-700 shadow`}
 				>
 					<Info size={18} />
-					<span className="leading-none relative top-[1px]">Get Help</span>
+					<span className="leading-none">Get Help</span>
 				</Link>
 				<p className="text-xs font-semibold text-gray-500">
 					© {new Date().getFullYear()} SocialFlow. All rights reserved.
@@ -64,5 +73,79 @@ export default function AppSidebar() {
 	)
 }
 
+function UserDropdown() {
+	const user = useUserStore((state) => state.user)
+	const router = useRouter()
+	const [open, setOpen] = useState(false)
+	const dropdownRef = useRef<HTMLDivElement>(null)
 
+	useEffect(() => {
+		function handleClickOutside(event: MouseEvent) {
+			if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+				setOpen(false)
+			}
+		}
+		document.addEventListener('mousedown', handleClickOutside)
+		return () => {
+			document.removeEventListener('mousedown', handleClickOutside)
+		}
+	}, [])
 
+	const handleLogout = () => {
+		localStorage.removeItem('token')
+		router.push('/login')
+	}
+
+	return (
+		<div className="relative bg-[#F4F5F7] w-full p-2 border shadow border-line rounded-lg" ref={dropdownRef}>
+			<button type="button" onClick={() => setOpen(!open)} className='flex items-center text-left w-full justify-between gap-2.5'>
+				<div className="flex-1 flex items-center gap-2.5">
+					<p className="w-[38px] h-[38px] rounded-md overflow-hidden flex items-center justify-center bg-black text-white">
+						<UserRound size={24} />
+					</p>
+					<div className="max-h-[40px] flex flex-col justify-between gap-1.5">
+						<p className="text-[14px] font-bold text-gray-900 leading-none truncate max-w-[120px] pt-0.5" title={user?.fullName}>
+							{user?.fullName || 'Nguyễn Văn A'}
+						</p>
+						<p className="text-[14px] text-gray-500 font-medium leading-none">{user?.username || 'admin'}</p>
+					</div>
+				</div>
+				<ChevronsUpDown size={20} />
+			</button>
+
+			{open && (
+				<AnimatePresence>
+					<motion.div
+						key="dropdown"
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+						transition={{ duration: 0.25 }}
+						className="absolute left-0 right-0 mt-4 bg-white border border-line rounded-md shadow-md z-50"
+					>
+						<ul className="py-1">
+							<li>
+								<button
+									onClick={handleLogout}
+									className="flex items-center w-full px-4 py-2 text-[15px] font-medium text-gray-900 hover:bg-gray-100"
+								>
+									<KeyRound size={18} className="mr-3" />
+									Đổi mật khẩu
+								</button>
+							</li>
+							<li>
+								<button
+									onClick={handleLogout}
+									className="flex items-center w-full px-4 py-2 text-[15px] font-medium text-gray-900 hover:bg-gray-100"
+								>
+									<LogOut size={18} className="mr-3" />
+									Đăng xuất
+								</button>
+							</li>
+						</ul>
+					</motion.div>
+				</AnimatePresence>
+			)}
+		</div>
+	)
+}

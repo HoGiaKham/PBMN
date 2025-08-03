@@ -2,28 +2,42 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import * as bcrypt from 'bcryptjs';
 import { DbUtilsService } from 'src/common/services/db-utils.service';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { PaginatedResult } from 'src/common/dto/paginated-result.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { CreateUserDto } from './dto/create-user.dto';
+import { Role } from '../roles/entities/role.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
-    @InjectRepository(User) private userRepository: Repository<User>,
+    @InjectRepository(User) private userRepo: Repository<User>,
+    @InjectRepository(Role) private roleRepo: Repository<Role>,
     private dbUtilsService: DbUtilsService,
   ) {
   }
 
   // Lấy tất cả user
-  async findAll(options: { page: number; limit: number; username?: string; fullName?: string }): Promise<PaginatedResult<User>> {
+  async findAll(options: {
+    page: number;
+    limit: number;
+    username?: string;
+    fullName?: string;
+  }): Promise<PaginatedResult<User>> {
     const { page, limit, username, fullName } = options;
     const skip = (page - 1) * limit;
 
     return this.dbUtilsService.executeSafely(async () => {
-      const queryBuilder = this.userRepository.createQueryBuilder('user');
+      const queryBuilder = this.userRepo.createQueryBuilder('user');
 
+      // Join roles
+      queryBuilder.leftJoinAndSelect('user.roles', 'role');
+
+      // Filter deleted
       queryBuilder.where('user.deletedAt IS NULL');
 
+      // Filter conditions
       if (username) {
         queryBuilder.andWhere('user.username ILIKE :username', {
           username: `%${username}%`,
@@ -41,13 +55,14 @@ export class UsersService {
       const [data, total] = await queryBuilder.getManyAndCount();
 
       return { data, total, page, limit };
-    })
+    });
   }
+
 
   // Lấy user theo username
   async findByUsername(username: string): Promise<User | null> {
     const user = await this.dbUtilsService.executeSafely(() =>
-      this.userRepository.findOne({
+      this.userRepo.findOne({
         where: { username },
         withDeleted: false,
       }),
@@ -59,13 +74,13 @@ export class UsersService {
   // Tìm user theo ID
   async findOne(id: number): Promise<User | null> {
     return this.dbUtilsService.executeSafely(() =>
-      this.userRepository.findOne({ where: { id }, withDeleted: false }),
+      this.userRepo.findOne({ where: { id }, withDeleted: false }),
     );
   }
 
   // Tạo mới user
-  async create(data: Partial<User>): Promise<User> {
-    const existingUser = await this.userRepository.findOne({
+  async create(data: CreateUserDto): Promise<User> {
+    const existingUser = await this.userRepo.findOne({
       where: { username: data.username },
       withDeleted: false,
     });
@@ -74,37 +89,52 @@ export class UsersService {
       throw new Error(`Username "${data.username}" already exists`);
     }
 
-    const user = this.userRepository.create(data);
-
-    if (data.password) {
-      user.password = await bcrypt.hash(data.password, 10);
+    if (data.password !== data.repeatPassword) {
+      throw new Error('Password confirmation does not match');
     }
 
-    return this.dbUtilsService.executeSafely(() =>
-      this.userRepository.save(user),
-    );
+    const roles = data.roleIds?.length ? await this.roleRepo.findBy({ id: In(data.roleIds) }) : [];
+
+    const user = this.userRepo.create({
+      username: data.username,
+      fullName: data.fullName,
+      isActive: data.isActive ?? true,
+      password: await bcrypt.hash(data.password, 10),
+      roles,
+    });
+
+    return this.dbUtilsService.executeSafely(() => this.userRepo.save(user));
   }
 
   // Cập nhật user
-  async update(id: number, data: Partial<User>): Promise<User | null> {
-    const existing = await this.findOne(id);
-    if (!existing) return null;
-
-    const updated = this.userRepository.merge(existing, data);
+  async update(id: number, data: UpdateUserDto): Promise<User | null> {
+    const user = await this.userRepo.findOne({
+      where: { id },
+      relations: ['roles'], // cần lấy roles hiện tại
+    });
+    if (!user) return null;
 
     if (data.password) {
-      updated.password = await bcrypt.hash(data.password, 10);
+      if (!data.repeatPassword || data.password !== data.repeatPassword) {
+        throw new Error('Password confirmation does not match');
+      }
+      user.password = await bcrypt.hash(data.password, 10);
     }
 
-    return this.dbUtilsService.executeSafely(() =>
-      this.userRepository.save(updated),
-    );
+    if (data.fullName !== undefined) user.fullName = data.fullName;
+    if (data.isActive !== undefined) user.isActive = data.isActive;
+
+    if (data.roleIds !== undefined) {
+      user.roles = await this.roleRepo.findBy({ id: In(data.roleIds) });
+    }
+
+    return this.userRepo.save(user);
   }
 
   // Xoá mềm (soft delete)
   async delete(id: number): Promise<boolean> {
     const result = await this.dbUtilsService.executeSafely(() =>
-      this.userRepository.softDelete(id),
+      this.userRepo.softDelete(id),
     );
     return !!result?.affected;
   }

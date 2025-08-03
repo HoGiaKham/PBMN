@@ -1,4 +1,14 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, DeleteDateColumn } from 'typeorm';
+import { Role } from 'src/modules/roles/entities/role.entity';
+import {
+	Entity,
+	PrimaryGeneratedColumn,
+	Column,
+	CreateDateColumn,
+	UpdateDateColumn,
+	DeleteDateColumn,
+	ManyToMany,
+	JoinTable,
+} from 'typeorm';
 
 @Entity('user')
 export class User {
@@ -25,4 +35,12 @@ export class User {
 
 	@DeleteDateColumn({ nullable: true })
 	deletedAt?: Date;
+
+	@ManyToMany(() => Role, (role) => role.users, { eager: true })
+	@JoinTable({
+		name: 'user_roles',
+		joinColumn: { name: 'user_id' },
+		inverseJoinColumn: { name: 'role_id' },
+	})
+	roles: Role[];
 }

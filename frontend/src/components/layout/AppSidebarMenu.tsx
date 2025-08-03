@@ -12,6 +12,15 @@ type SidebarMenuProps = {
 	items: MenuItem[];
 };
 
+const styles = {
+	baseLink: "group font-semibold text-[0.925rem] flex items-center gap-3 px-1.5 py-1.5 rounded-df transition-all",
+	activeLink: "bg-primary-bg text-primary",
+	inactiveLink: "text-gray-700 hover:text-primary",
+	iconBase: "w-[35px] h-[35px] flex items-center justify-center rounded-df transition-all",
+	iconActive: "bg-primary text-white",
+	iconInactive: "bg-gray-100 text-gray-600 group-hover:text-primary"
+}
+
 export default function SidebarMenu({ items }: SidebarMenuProps) {
 	const pathname = usePathname();
 
@@ -20,19 +29,16 @@ export default function SidebarMenu({ items }: SidebarMenuProps) {
 			{items.map((item) => {
 				const isActive = pathname.startsWith(item.href);
 
-				const baseClasses =
-					"font-semibold text-[0.9rem] flex items-center gap-3 px-2.5 py-3 rounded-md transition-all";
-				const activeClasses = "bg-blue-100 text-blue-700";
-				const inactiveClasses = "text-gray-700 hover:text-blue-600 hover:bg-gray-100";
-
 				return (
 					<Link
 						key={item.href}
 						href={item.href}
-						className={`${baseClasses} ${isActive ? activeClasses : inactiveClasses}`}
+						className={`${styles.baseLink} ${isActive ? styles.activeLink : styles.inactiveLink}`}
 					>
-						{item.icon}
-						<span className="leading-none relative top-[1px]">{item.label}</span>
+						<span className={`${styles.iconBase} ${isActive ? styles.iconActive : styles.iconInactive}`}>
+							{item.icon}
+						</span>
+						<span className="leading-none">{item.label}</span>
 					</Link>
 				);
 			})}

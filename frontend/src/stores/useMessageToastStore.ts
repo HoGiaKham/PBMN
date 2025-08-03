@@ -1,11 +1,9 @@
-// src/store/useUserStore.ts
 import { create } from 'zustand'
 
 type MessageToast = {
-	messages: [
-		{ content: string, type: 'success' | 'error' | 'info' | 'warning' }
-	]
-}
+	content: string;
+	type: 'success' | 'error' | 'info' | 'warning';
+}[];
 
 type MessageToastStore = {
 	message: MessageToast | null

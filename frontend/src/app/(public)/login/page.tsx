@@ -45,6 +45,17 @@ export default function LoginPage() {
 			>
 				<div className="bg-[rgba(0,0,0,0.4)] w-full h-full absolute top-0 left-0 rounded-md"></div>
 				<div className="relative z-[1]">
+					<div className="w-full flex items-center justify-center mb-6">
+						<p className="w-16 h-16 flex items-center justify-center bg-[#DDEBE1] rounded-md">
+							<Image
+								src="/images/small-logo.png"
+								alt="Company Logo"
+								width={46}
+								height={46}
+								className="w-[46px] h-[46px] object-contain"
+							/>
+						</p>
+					</div>
 					<h1 className='text-4xl font-extrabold text-white mb-6 leading-snug'>
 						One Platform to Streamline <br />
 						All Products Analytics
@@ -74,44 +85,57 @@ export default function LoginPage() {
 					</div>
 				</div>
 				<form onSubmit={handleSubmit} className="w-[520px]">
-					{/* <h1 className="text-2xl font-bold mb-6">
-						Hệ Thống Quản Trị Khách Hàng & Tương Tác
-					</h1>  */}
+					<div className="flex mb-5 items-center space-x-2">
+						<p className="w-10 h-10 flex items-center justify-center bg-[#DDEBE1] rounded-md">
+							<Image
+								src="/images/small-logo.png"
+								alt="Company Logo"
+								width={20}
+								height={20}
+								className="w-[25px] h-[25px] object-contain"
+							/>
+						</p>
+						<p className="font-poppins font-semibold text-[#1F2937] text-[20px] tracking-tight leading-none">
+							SocialFlow
+						</p>
+					</div>
+
 					<h1 className="text-4xl font-bold mb-4">Welcome back!</h1>
 					<p className='mb-10 font-medium text-gray-500'>Start manage your channel faster and better</p>
-
 
 					{error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
 					{/* Tài khoản */}
-					<div className="mb-3 flex items-center bg-[#f5f5f5] rounded-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+					<div className="mb-3 flex items-center bg-[#f5f5f5] rounded-md">
 						<div className="h-[50px] w-[50px] flex items-center justify-center">
 							<User className='text-[#4d4d4d] w-[24px]' />
 						</div>
 						<input
-							type="text"
 							autoFocus
+							type="text"
 							id="username"
+							placeholder='Username'
 							value={username}
 							onChange={(e) => setUsername(e.target.value)}
 							disabled={isSubmitting}
-							className="h-[50px] !outline-none flex-1 font-medium text-gray-600 pr-4"
+							className="h-[50px] !outline-none flex-1 font-medium text-gray-700 pr-4 leading-[1.5rem] placeholder:leading-[1.5rem] placeholder-gray-400"
 							required
 						/>
 					</div>
 
 					{/* Mật khẩu */}
-					<div className="mb-5 flex items-center bg-[#f5f5f5] rounded-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500">
+					<div className="mb-5 flex items-center bg-[#f5f5f5] rounded-md">
 						<div className="h-[50px] w-[50px] flex items-center justify-center">
 							<Lock className='text-[#4d4d4d] w-[22px]' />
 						</div>
 						<input
 							type="password"
 							id="password"
+							placeholder='Password'
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 							disabled={isSubmitting}
-							className="h-[50px] !outline-none flex-1 font-medium text-gray-600 pr-4"
+							className="h-[50px] !outline-none flex-1 font-medium text-gray-700 pr-4 leading-[1.5rem] placeholder:leading-[1.5rem] placeholder-gray-400"
 							required
 						/>
 					</div>
@@ -119,8 +143,7 @@ export default function LoginPage() {
 					<button
 						type="submit"
 						disabled={isSubmitting}
-						className={`cursor-pointer w-full font-bold bg-blue-600 text-white py-3 rounded-full transition ${isSubmitting ? 'opacity-60 cursor-not-allowed' : 'hover:bg-blue-700'
-							}`}
+						className={`cursor-pointer w-full font-bold bg-primary text-white py-3 rounded-full transition ${isSubmitting ? 'opacity-60 cursor-not-allowed' : 'hover:bg-primary-hover'}`}
 					>
 						{isSubmitting ? (
 							<div className="flex items-center justify-center gap-2">

@@ -1,20 +1,42 @@
 import { useMessageToastStore } from "@/stores/useMessageToastStore";
+import { SquareX, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
+
+const typeClassMap = {
+	success: "bg-green-100 text-green-800 border border-green-400",
+	error: "bg-red-100 text-red-800 border border-red-400",
+	info: "bg-blue-100 text-blue-800 border border-blue-400",
+	warning: "bg-yellow-100 text-yellow-800 border border-yellow-400",
+};
 
 export default function MessageToast() {
 	const { message, clearMessage } = useMessageToastStore();
+	const pathname = usePathname();
+
+	useEffect(() => {
+		clearMessage()
+	}, [pathname, clearMessage])
 
 	return (
-		<div className="w-full relative">
+		<>
 			{message && (
-				message.messages.map((msg, index) => (
-					<div key={index} className={`fixed bottom-${index * 10 + 4} right-4 bg-${msg.type}-500 text-white p-4 rounded shadow-lg`}>
-						<p>{msg.content}</p>
-						<button onClick={clearMessage} className="mt-2 text-sm underline">
-							Close
-						</button>
+				<div className="w-full pt-6 px-6 flex gap-1">
+					<div className="flex flex-col gap-3 flex-1">
+						{message.map((msg, index) => (
+							<div
+								key={index}
+								className={`w-full py-3 px-5 rounded-r-df shadow-md flex items-center justify-between gap-4 ${typeClassMap[msg.type]}`}
+							>
+								<p className="text-[15px] font-semibold">{msg.content}</p>
+								<button type="button" onClick={clearMessage} className="text-inherit !outline-none opacity-55">
+									<SquareX size={26} />
+								</button>
+							</div>
+						))}
 					</div>
-				))
+				</div>
 			)}
-		</div>
-	)
+		</>
+	);
 }

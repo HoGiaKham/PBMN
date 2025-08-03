@@ -6,7 +6,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const variantClasses: Record<string, string> = {
-	primary: 'bg-blue-600 text-white hover:bg-blue-700',
+	primary: 'bg-primary text-white hover:bg-primary-hover',
 	secondary: 'bg-gray-200 text-gray-900 hover:bg-gray-300',
 };
 
@@ -17,7 +17,7 @@ export default function Button({
 	...props
 }: ButtonProps) {
 	const baseClass =
-		'px-3.5 py-2 rounded-md font-medium transition-colors duration-200 focus:outline-none';
+		'px-3.5 py-2 rounded-df text-[0.95rem] font-medium transition-colors duration-200 focus:outline-none';
 
 	const variantClass = variantClasses[variant] || '';
 
