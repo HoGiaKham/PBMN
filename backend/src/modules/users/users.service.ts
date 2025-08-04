@@ -89,7 +89,11 @@ export class UsersService {
   // Tìm user theo ID
   async findOne(id: number): Promise<User | null> {
     return this.dbUtilsService.executeSafely(() =>
-      this.userRepo.findOne({ where: { id }, withDeleted: false }),
+      this.userRepo.findOne({
+        where: { id },
+        relations: ['roles', 'roles.permissions'],
+        withDeleted: false
+      }),
     );
   }
 

@@ -49,10 +49,18 @@ export default function UsersPage() {
 		setSelectedUser(undefined)
 	}, [])
 
+	const handlePageChange = (newPage: number) => {
+		setFilter(prev => ({ ...prev, page: newPage }))
+	}
+
 	const { setHeaderSectionPage } = useManagementLayoutState()
 	const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined)
 	const [isModalOpen, setIsModalOpen] = useState(false)
-	const [filter, setFilter] = useState<FilterUserRequestDto>({})
+	const [filter, setFilter] = useState<FilterUserRequestDto>({
+		page: 1,
+		limit: 20,
+		username: undefined
+	})
 	const { data, isLoading, refetch } = useUsersQuery(filter)
 	const { setMessage } = useMessageToastStore()
 	const [userName, setUserName] = useState<string | undefined>(undefined)
@@ -94,6 +102,12 @@ export default function UsersPage() {
 					onUpdate={handleUpdate}
 					onDelete={handleDelete}
 				/>
+				<DataTablePagination
+					page={data?.page}
+					limit={data?.limit}
+					total={data?.total}
+					onPageChange={handlePageChange}
+				/>
 			</div>
 
 			<Modal isOpen={isModalOpen} onClose={handleClose}>
@@ -109,9 +123,9 @@ export default function UsersPage() {
 
 interface UserTableProps {
 	loading: boolean
-	users: User[],
-	onUpdate: (user: User) => void,
-	onDelete: (user: User) => void,
+	users: User[]
+	onUpdate: (user: User) => void
+	onDelete: (user: User) => void
 }
 
 const UserTable = React.memo(function UserTable({
@@ -200,14 +214,9 @@ const UserTable = React.memo(function UserTable({
 	], [onUpdate, onDelete])
 
 	return (
-		<>
-			<div className="mb-3">
-				<DataTable data={users} columns={columns} loading={loading} />
-			</div>
-			<DataTablePagination
-
-			/>
-		</>
+		<div className="mb-3">
+			<DataTable data={users} columns={columns} loading={loading} />
+		</div>
 	)
 })
 

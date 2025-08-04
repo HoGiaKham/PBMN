@@ -29,6 +29,7 @@ export default async function httpRequest<TResponse = any, TBody = any>(
 		},
 		data: options.body,
 		signal: options.signal,
+		withCredentials: true,
 	}
 
 	try {

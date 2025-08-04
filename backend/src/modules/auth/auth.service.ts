@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from './dto/login.dto';
@@ -25,13 +25,22 @@ export class AuthService {
 		const payload = { sub: user.id, username: user.username };
 		const access_token = this.jwtService.sign(payload);
 
+		return { access_token };
+	}
+
+	async getProfile(userId: string) {
+		const user = await this.usersService.findOne(+userId);
+
+		if (!user) {
+			throw new NotFoundException('User not found');
+		}
+
 		return {
-			access_token,
-			user: {
-				id: user.id,
-				username: user.username,
-				fullName: user.fullName
-			},
+			id: user.id,
+			username: user.username,
+			fullName: user.fullName,
+			roles: user.roles.map(r => r.name),
+			permissions: user.roles.flatMap(r => r.permissions.map(p => p.action)),
 		};
 	}
 }

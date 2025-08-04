@@ -34,7 +34,7 @@ function DataTableInner<T>({ data, columns, loading }: DataTableProps<T>) {
 	}, [loading])
 
 	return (
-		<div className="overflow-auto max-h-[700px] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
+		<div className="overflow-auto max-h-[500px] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
 			<TableLoadingOverlay show={showLoading} />
 			<table className="table-custom min-w-full border-collapse table-striped">
 				<thead>

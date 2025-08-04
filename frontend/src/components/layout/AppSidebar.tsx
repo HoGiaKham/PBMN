@@ -1,12 +1,13 @@
 'use client'
-import { ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, MonitorCog, Shield, UserRound, UsersRound, Wallet } from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
-import SidebarMenu, { MenuItem } from "./AppSidebarMenu";
-import { useEffect, useRef, useState } from "react";
-import { useUserStore } from "@/features/auth/stores/useUserStore";
-import { useRouter } from "next/navigation";
+import { logout } from "@/features/auth/services/authService";
 import { AnimatePresence, motion } from "framer-motion";
+import { ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, MonitorCog, Shield, UserRound, UsersRound, Wallet } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import SidebarMenu, { MenuItem } from "./AppSidebarMenu";
+import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 
 const menuItems: MenuItem[] = [
 	{ label: "Trang chủ", href: "/home", icon: <House size={18} /> },
@@ -74,10 +75,11 @@ export default function AppSidebar() {
 }
 
 function UserDropdown() {
-	const user = useUserStore((state) => state.user)
+	const { currentUser } = useAuthStore()
 	const router = useRouter()
 	const [open, setOpen] = useState(false)
 	const dropdownRef = useRef<HTMLDivElement>(null)
+
 
 	useEffect(() => {
 		function handleClickOutside(event: MouseEvent) {
@@ -92,8 +94,11 @@ function UserDropdown() {
 	}, [])
 
 	const handleLogout = () => {
-		localStorage.removeItem('token')
-		router.push('/login')
+		logout()
+			.then(res => {
+				console.log(res);
+				router.push('/login')
+			})
 	}
 
 	return (
@@ -104,10 +109,10 @@ function UserDropdown() {
 						<UserRound size={24} />
 					</p>
 					<div className="max-h-[40px] flex flex-col justify-between gap-1.5">
-						<p className="text-[14px] font-bold text-gray-900 leading-none truncate max-w-[120px] pt-0.5" title={user?.fullName}>
-							{user?.fullName || 'Nguyễn Văn A'}
+						<p className="text-[14px] font-bold text-gray-900 leading-none truncate max-w-[120px] pt-0.5" title={currentUser?.fullName}>
+							{currentUser?.fullName}
 						</p>
-						<p className="text-[14px] text-gray-500 font-medium leading-none">{user?.username || 'admin'}</p>
+						<p className="text-[14px] text-gray-500 font-medium leading-none">{currentUser?.username}</p>
 					</div>
 				</div>
 				<ChevronsUpDown size={20} />

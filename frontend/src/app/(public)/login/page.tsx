@@ -3,19 +3,16 @@
 import { login } from '@/features/auth/services/authService';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useUserStore } from '@/features/auth/stores/useUserStore'
 import Image from 'next/image';
 import Link from 'next/link';
 import { Lock, User } from 'lucide-react';
 
 export default function LoginPage() {
 	const router = useRouter()
-	const { setUser } = useUserStore()
 	const [username, setUsername] = useState('')
 	const [password, setPassword] = useState('')
 	const [error, setError] = useState('')
 	const [isSubmitting, setIsSubmitting] = useState(false)
-
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault()
@@ -23,10 +20,7 @@ export default function LoginPage() {
 		setError('')
 
 		try {
-			const data = await login({ username, password })
-			// Set user in Zustand store
-			setUser(data.user)
-			localStorage.setItem('token', data.accessToken)
+			await login({ username, password })
 			// Redirect to home page after successful login
 			router.push('/home');
 		} catch (err: any) {

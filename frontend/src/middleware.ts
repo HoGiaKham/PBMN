@@ -1,32 +1,58 @@
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
+import { jwtVerify } from 'jose'
+import { NextRequest, NextResponse } from 'next/server'
 
-const publicPaths = ['/login']
+const secret = new TextEncoder().encode(process.env.NEXT_PUBLIC_JWT_SECRET)
 
-export function middleware(request: NextRequest) {
-	// console.log('Middleware triggered for:', request.nextUrl.pathname);
-	// const { pathname } = request.nextUrl
-	// const token = request.cookies.get('token')?.value
+// Các route công khai không cần xác thực
+const publicPaths = [
+	'/login',
+	'/favicon.ico',
+	'/api/public',
+	'/static',
+	'/assets',
+]
 
-	// const isPublic = publicPaths.some((path) => pathname.startsWith(path))
+function isPublic(pathname: string) {
+	return publicPaths.some(path => pathname.startsWith(path))
+}
 
-	// if (isPublic && token) {
-	// 	// Nếu đã login mà vào trang login → redirect về home
-	// 	return NextResponse.redirect(new URL('/home', request.url))
-	// }
+export async function middleware(request: NextRequest) {
+	const { pathname } = request.nextUrl
+	const token = request.cookies.get('auth_token')?.value
 
-	// if (!isPublic && !token) {
-	// 	// Nếu chưa login mà vào trang private → redirect về login
-	// 	return NextResponse.redirect(new URL('/login', request.url))
-	// }
+	// ✅ Nếu route công khai, cho phép truy cập
+	if (isPublic(pathname)) {
+		// Nếu đang ở /login nhưng đã có token hợp lệ → redirect về /home
+		if (pathname.startsWith('/login') && token) {
+			try {
+				await jwtVerify(token, secret)
+				return NextResponse.redirect(new URL('/home', request.url))
+			} catch {
+				return NextResponse.next()
+			}
+		}
 
-	// Cho phép request tiếp tục
-	return NextResponse.next()
+		return NextResponse.next()
+	}
+
+	// 🔐 Với các route cần bảo vệ
+	if (!token) {
+		return NextResponse.redirect(new URL('/login', request.url))
+	}
+
+	try {
+		await jwtVerify(token, secret)
+		return NextResponse.next()
+	} catch (err) {
+		console.warn('JWT verification failed:', err)
+		return NextResponse.redirect(new URL('/login', request.url))
+	}
 }
 
 export const config = {
 	matcher: [
-		// Apply middleware cho tất cả route trừ static và API
-		'/((?!api|_next/static|_next/image|favicon.ico).*)',
+		// Bắt tất cả route trừ các route bắt đầu bằng:
+		// _next/, static/, images/, favicon.ico, api/public
+		'/((?!_next/static|_next/image|favicon.ico|static|images|api/public).*)',
 	],
 }
