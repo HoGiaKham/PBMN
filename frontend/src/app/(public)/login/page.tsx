@@ -3,7 +3,7 @@
 import { login } from '@/features/auth/services/authService';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useUserStore } from '@/features/user/stores/useUserStore'
+import { useUserStore } from '@/features/auth/stores/useUserStore'
 import Image from 'next/image';
 import Link from 'next/link';
 import { Lock, User } from 'lucide-react';

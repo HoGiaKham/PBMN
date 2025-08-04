@@ -1,23 +1,22 @@
 'use client'
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTablePagination from "@/components/common/data-table/DataTablePagination"
 import Modal from "@/components/ui/Modal"
 import SearchInput from "@/components/ui/SearchInput"
+import StatusBadge from "@/components/ui/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { getUsers, } from "@/features/user/services/userService"
+import { deleteUser } from "@/features/user/services/userService"
+import { FilterUserRequestDto } from "@/features/user/types"
 import { User } from "@/features/user/types/user"
-import { useFetchList } from "@/hooks/useFetchList"
+import { useUsersQuery } from "@/hooks/useUsersQuery"
 import { formatDate } from "@/lib"
 import { PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import UserModalForm from "./UserModalForm"
-import StatusBadge from "@/components/ui/StatusBadge"
+import { useMessageToastStore } from "@/stores/useMessageToastStore"
 
 export default function UsersPage() {
-	const handleSearch = useCallback(async (): Promise<User[]> => {
-		const response = await getUsers({ page: 1, limit: 10 })
-		return response.data
-	}, [])
 
 	const handleCreate = useCallback(() => {
 		setSelectedUser(undefined)
@@ -30,20 +29,33 @@ export default function UsersPage() {
 	}, [])
 
 	const handleDelete = useCallback((user: User) => {
-		setSelectedUser(user)
-		setIsModalOpen(true)
+		deleteUser(user.id)
+			.then(res => {
+				if (res.success) {
+					refetch();
+					setMessage([{ content: `[Xóa người dùng] Người dùng ${user.fullName} đã bị xóa thành công.`, type: 'success' }])
+				} else {
+					setMessage([{ content: `[Xóa người dùng] Người dùng ${user.fullName} đã bị xóa thất bại.`, type: 'error' }])
+				}
+			})
+			.catch(err => {
+				console.log(err)
+			})
+		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [])
 
 	const handleClose = useCallback(() => {
 		setIsModalOpen(false)
 		setSelectedUser(undefined)
-		fetchUser();
 	}, [])
 
 	const { setHeaderSectionPage } = useManagementLayoutState()
 	const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined)
 	const [isModalOpen, setIsModalOpen] = useState(false)
-	const { data: users, loading: loadingUsers, refetch: fetchUser } = useFetchList<User>(handleSearch)
+	const [filter, setFilter] = useState<FilterUserRequestDto>({})
+	const { data, isLoading, refetch } = useUsersQuery(filter)
+	const { setMessage } = useMessageToastStore()
+	const [userName, setUserName] = useState<string | undefined>(undefined)
 
 	useEffect(() => {
 		setHeaderSectionPage({
@@ -66,13 +78,19 @@ export default function UsersPage() {
 		<section>
 			<div className="p-6">
 				<div className="mb-4">
-					<SearchInput className="w-[400px]" onSubmit={(value) => {
-						fetchUser()
-					}} />
+					<SearchInput
+						className="w-[400px]"
+						placeholder="Tìm kiếm người dùng ..."
+						onChange={(value) => setUserName(value)}
+						onSubmit={() => {
+							setFilter(prev => ({ ...prev, username: userName }))
+						}}
+						debounceDelay={0}
+					/>
 				</div>
 				<UserTable
-					users={users}
-					loading={loadingUsers}
+					users={data?.data || []}
+					loading={isLoading}
 					onUpdate={handleUpdate}
 					onDelete={handleDelete}
 				/>
@@ -82,9 +100,7 @@ export default function UsersPage() {
 				<UserModalForm
 					user={selectedUser}
 					onClose={handleClose}
-					onSuccess={() => {
-						handleClose()
-					}}
+					onSuccess={() => refetch()}
 				/>
 			</Modal>
 		</section>
@@ -127,7 +143,7 @@ const UserTable = React.memo(function UserTable({
 						row.roles.map(role => (
 							<span
 								key={role.id}
-								className="px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-sm font-medium border border-line"
+								className="leading-normal px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-sm font-medium border border-gray-700"
 							>
 								{role.name}
 							</span>
@@ -144,7 +160,7 @@ const UserTable = React.memo(function UserTable({
 			field: 'createdAt',
 			label: 'Ngày tạo',
 			render: (_: any, row: User) => (
-				<div>{formatDate(row.createdAt, 'HH:mm dd/MM/yyyy')}</div>
+				<div className="text-gray-700">{formatDate(row.createdAt, 'HH:mm dd/MM/yyyy')}</div>
 			),
 		},
 
@@ -164,14 +180,16 @@ const UserTable = React.memo(function UserTable({
 				<div className="flex items-center gap-2">
 					<button
 						onClick={() => onUpdate(row)}
-						className="group p-1.5 rounded-full hover:bg-primary/10 transition"
+						tabIndex={-1}
+						className="group p-2 rounded-full hover:bg-primary/10 transition"
 						title="Chỉnh sửa"
 					>
 						<PencilLine className="w-[18px] h-[18px] text-primary group-hover:scale-110 transition-transform" />
 					</button>
 					<button
 						onClick={() => onDelete(row)}
-						className="group p-1.5 rounded-full hover:bg-red-100 transition"
+						tabIndex={-1}
+						className="group p-2 rounded-full hover:bg-red-100 transition"
 						title="Xoá"
 					>
 						<Trash2 className="w-[18px] h-[18px] text-red-600 group-hover:scale-110 transition-transform" />
@@ -181,6 +199,15 @@ const UserTable = React.memo(function UserTable({
 		},
 	], [onUpdate, onDelete])
 
-	return <DataTable data={users} columns={columns} loading={loading} />
+	return (
+		<>
+			<div className="mb-3">
+				<DataTable data={users} columns={columns} loading={loading} />
+			</div>
+			<DataTablePagination
+
+			/>
+		</>
+	)
 })
 

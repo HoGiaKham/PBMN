@@ -20,7 +20,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 			<div className="border-b border-b-line fixed z-[50] left-[var(--sidebar-width)] right-0">
 				<HeaderSectionPage {...headerSectionPage} />
 			</div>
-			<div className="pt-[86px] w-full">
+			<div className="lg:pt-[86px] pt-[140px] w-full">
 				<MessageToast />
 				{children}
 			</div>

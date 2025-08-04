@@ -1,6 +1,7 @@
 'use client'
 
 import TableLoadingOverlay from '@/components/overlay/TableLoadingOverlay'
+import clsx from 'clsx'
 import React, { memo, useEffect, useState } from 'react'
 
 export type DataColumn<T> = {
@@ -33,16 +34,22 @@ function DataTableInner<T>({ data, columns, loading }: DataTableProps<T>) {
 	}, [loading])
 
 	return (
-		<div className="overflow-auto border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
+		<div className="overflow-auto max-h-[700px] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
 			<TableLoadingOverlay show={showLoading} />
 			<table className="table-custom min-w-full border-collapse table-striped">
 				<thead>
 					<tr className="text-left text-[0.95rem] bg-primary text-white font-semibold">
 						{columns.map((col, index) => (
-							<th key={String(col.key)} className={`relative pl-6 pr-4 py-3 ${col.className || ''}`}>
-								{index !== 0 &&
-									<span className='absolute left-0 top-[14px] bottom-[14px] rounded-full bg-white w-[3px]'></span>
-								}
+							<th
+								key={String(col.key)}
+								className={clsx(
+									'pl-6 pr-4 py-3 sticky top-0 z-10 bg-primary',
+									col.className
+								)}
+							>
+								{index !== 0 && (
+									<span className="absolute left-0 top-[14px] bottom-[14px] rounded-full bg-white w-[3px]" />
+								)}
 								{col.label}
 							</th>
 						))}
@@ -51,7 +58,7 @@ function DataTableInner<T>({ data, columns, loading }: DataTableProps<T>) {
 				<tbody>
 					{data.length === 0 ? (
 						<tr>
-							<td colSpan={columns.length} className="text-center py-6 text-gray-500">
+							<td colSpan={columns.length} className="font-medium text-center py-6 text-gray-500">
 								Không có dữ liệu
 							</td>
 						</tr>

@@ -250,7 +250,7 @@ export default function RBACMatrix({
 					<thead>
 						<tr className="min-h-[74px] max-h-[74px]">
 							<th className="sticky left-0 top-0 z-30 bg-white border-b border-r border-line px-4 py-3 text-left">
-								<SearchInput placeholder="Tìm kiếm quyền truy cập" className="shadow-none" onChange={handleFilterPermission} />
+								<SearchInput placeholder="Tìm kiếm quyền truy cập..." className="shadow-none" onChange={handleFilterPermission} />
 							</th>
 							{roles.map(role => (
 								<th key={role.id} className="sticky left-0 top-0 z-20 border-b border-r last:border-r-0 border-line bg-white pl-4 pr-2 py-3 text-left">

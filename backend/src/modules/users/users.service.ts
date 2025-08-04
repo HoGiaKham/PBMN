@@ -29,35 +29,50 @@ export class UsersService {
     const skip = (page - 1) * limit;
 
     return this.dbUtilsService.executeSafely(async () => {
-      const queryBuilder = this.userRepo.createQueryBuilder('user');
+      // Count
+      const countQuery = this.userRepo.createQueryBuilder('user');
+      countQuery.where('user.deletedAt IS NULL');
 
-      // Join roles
-      queryBuilder.leftJoinAndSelect('user.roles', 'role');
-
-      // Filter deleted
-      queryBuilder.where('user.deletedAt IS NULL');
-
-      // Filter conditions
       if (username) {
-        queryBuilder.andWhere('user.username ILIKE :username', {
+        countQuery.andWhere('LOWER(user.username) LIKE LOWER(:username)', {
           username: `%${username}%`,
         });
       }
 
       if (fullName) {
-        queryBuilder.andWhere('user.fullName ILIKE :fullName', {
+        countQuery.andWhere('LOWER(user.fullName) LIKE LOWER(:fullName)', {
           fullName: `%${fullName}%`,
         });
       }
 
-      queryBuilder.skip(skip).take(limit).orderBy('user.createdAt', 'DESC');
+      const total = await countQuery.getCount();
 
-      const [data, total] = await queryBuilder.getManyAndCount();
+      // Data query
+      const userQuery = this.userRepo.createQueryBuilder('user')
+        .leftJoinAndSelect('user.roles', 'role')
+        .where('user.deletedAt IS NULL');
+
+      if (username) {
+        userQuery.andWhere('LOWER(user.username) LIKE LOWER(:username)', {
+          username: `%${username}%`,
+        });
+      }
+
+      if (fullName) {
+        userQuery.andWhere('LOWER(user.fullName) LIKE LOWER(:fullName)', {
+          fullName: `%${fullName}%`,
+        });
+      }
+
+      const data = await userQuery
+        .orderBy('user.createdAt', 'DESC')
+        .skip(skip)
+        .take(limit)
+        .getMany();
 
       return { data, total, page, limit };
     });
   }
-
 
   // Lấy user theo username
   async findByUsername(username: string): Promise<User | null> {

@@ -4,6 +4,7 @@ import { User } from '@/features/user/types';
 import Button from '@/components/ui/Button';
 import { Role } from '@/features/role/types';
 import { getRoles } from '@/features/role/services/roleService';
+import clsx from 'clsx';
 
 type UserModalFormProps = {
   user?: User;
@@ -76,73 +77,97 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
         {user ? 'Cập nhật người dùng' : 'Thêm người dùng mới'}
       </h2>
       <form onSubmit={handleSubmit}>
-        {!user && (
-          <label className="block mb-4">
-            <span className="block font-medium mb-1">Tên đăng nhập</span>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full border border-line px-3 py-2 rounded"
-              required
-            />
-          </label>
-        )}
 
         <label className="block mb-4">
-          <span className="block font-medium mb-1">Họ tên</span>
+          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">
+            Tên đăng nhập
+          </span>
           <input
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className={clsx(
+              'w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium transition-all',
+              user
+                ? 'bg-gray-100 text-gray-500 cursor-not-allowed opacity-75'
+                : 'bg-white text-gray-800'
+            )}
+            disabled={!!user}
+            required
           />
         </label>
 
         <label className="block mb-4">
-          <span className="block font-medium mb-1">Mật khẩu</span>
+          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">Họ tên</span>
+          <input
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
+          />
+        </label>
+
+        <label className="block mb-4">
+          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">Mật khẩu</span>
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded"
+            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
             placeholder={user ? 'Để trống nếu không đổi' : ''}
             {...(!user && { required: true })}
           />
         </label>
 
         <label className="block mb-4">
-          <span className="block font-medium mb-1">Xác nhận mật khẩu</span>
+          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">Xác nhận mật khẩu</span>
           <input
             type="password"
             value={repeatPassword}
             onChange={(e) => setRepeatPassword(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded"
+            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
             {...(!user && { required: true })}
           />
         </label>
 
-        <label className="flex items-center gap-2 mb-4 max-w-max">
-          <input
-            type="checkbox"
-            checked={isActive}
-            onChange={(e) => setIsActive(e.target.checked)}
-            className='w-max'
-          />
-          <span>Đang hoạt động</span>
+        <label className="flex items-center gap-3 mb-6 cursor-pointer select-none">
+          <div className="relative">
+            <input
+              type="checkbox"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+              className="sr-only peer"
+            />
+            <div className="w-10 h-6 bg-gray-300 rounded-full peer-checked:bg-primary transition-colors"></div>
+            <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow" />
+          </div>
+          <span className="text-[0.95rem] text-gray-700 font-medium leading-none">Đang hoạt động</span>
         </label>
 
         <div className="mb-4">
-          <span className="block font-medium mb-1">Phân quyền</span>
+          <span className="block font-medium text-[0.95rem] mb-2 leading-normal">Phân quyền</span>
           <div className="flex flex-wrap gap-2">
-            {allRoles.map((role) => (
-              <label key={role.id} className="flex items-center gap-1">
-                <input
-                  type="checkbox"
-                  checked={selectedRoles.includes(role.id)}
-                  onChange={() => handleToggleRole(role.id)}
-                />
-                <span>{role.name}</span>
-              </label>
-            ))}
+            {allRoles.map((role) => {
+              const isChecked = selectedRoles.includes(role.id)
+              return (
+                <label
+                  key={role.id}
+                  className={clsx(
+                    'flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer transition-all',
+                    {
+                      'bg-primary/10 border-primary text-primary font-semibold': isChecked,
+                      'bg-gray-50 border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-100 font-medium': !isChecked,
+                    }
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => handleToggleRole(role.id)}
+                    className="hidden"
+                  />
+                  {role.name}
+                </label>
+              )
+            })}
           </div>
         </div>
 

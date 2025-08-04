@@ -13,7 +13,7 @@ interface SearchInputProps {
 
 export default function SearchInput({
 	className = '',
-	placeholder = 'Search keyword',
+	placeholder = 'Search for anything...',
 	onChange,
 	onSubmit,
 	debounceDelay = 300,

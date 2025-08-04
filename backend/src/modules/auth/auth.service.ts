@@ -18,7 +18,7 @@ export class AuthService {
 	 */
 	async login(loginDto: LoginDto) {
 		const user = await this.usersService.findByUsername(loginDto.username);
-		if (!user || !(await this.usersService.validatePassword(loginDto.password, user.password))) {
+		if (!user || !user.isActive || !(await this.usersService.validatePassword(loginDto.password, user.password))) {
 			throw new UnauthorizedException('Invalid credentials');
 		}
 

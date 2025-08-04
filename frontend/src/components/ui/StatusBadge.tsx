@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import clsx from 'clsx'
 
 type Variant = 'active' | 'inactive'
 
@@ -10,29 +11,27 @@ interface StatusBadgeProps {
 	className?: string
 }
 
-const variantStyles: Record<Variant, { bg: string; text: string; dot: string; label: string }> = {
+const variantStyles: Record<Variant, { classes: string; label: string }> = {
 	active: {
-		bg: 'bg-green-700',
-		text: 'text-white',
-		dot: '#16a34a',
+		classes: 'bg-green-100 border border-green-600 text-green-700',
 		label: 'Hoạt động',
 	},
 	inactive: {
-		bg: 'bg-gray-100 border-gray-700',
-		text: 'text-gray-700',
-		dot: '#9ca3af',
+		classes: 'bg-gray-100 border border-gray-700 text-gray-700',
 		label: 'Không hoạt động',
 	},
 }
 
-export default function StatusBadge({ variant, label, className = '' }: StatusBadgeProps) {
-	const styles = variantStyles[variant]
-
+export default function StatusBadge({ variant, label, className }: StatusBadgeProps) {
 	return (
 		<span
-			className={`leading-normal inline-flex items-center gap-1 px-3 py-0.5 rounded-full border text-[13px] font-medium ${styles.bg} ${styles.text} ${className}`}
+			className={clsx(
+				'inline-flex items-center gap-1 px-3 py-0.5 rounded-full text-[13px] font-semibold leading-normal',
+				variantStyles[variant].classes,
+				className
+			)}
 		>
-			{label || styles.label}
+			{label || variantStyles[variant].label}
 		</span>
 	)
 }
