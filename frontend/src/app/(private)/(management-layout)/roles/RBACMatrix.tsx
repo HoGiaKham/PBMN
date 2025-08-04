@@ -12,6 +12,7 @@ import React, {
 	useRef,
 	useState
 } from "react"
+import { ChangePermission, ChangeType } from "./page"
 
 type NestedGroupedPermission = {
 	item: Permission
@@ -24,11 +25,7 @@ interface RBACMatrixProps {
 	permissions: Permission[]
 	onEdit: (role: Role) => void
 	onDelete: (role: Role) => void
-	onChangesPermission: (changes: {
-		roleId: number
-		permissionId: number
-		type: 'add' | 'remove'
-	}[]) => void,
+	onChangesPermission: (changes: ChangePermission[]) => void,
 	loading?: boolean
 }
 
@@ -42,12 +39,15 @@ export default function RBACMatrix({
 	loading
 }: RBACMatrixProps) {
 	const [openDropdownId, setOpenDropdownId] = useState<number | null>(null)
+	const [filterKeyword, setFilterKeyword] = useState('');
 	const dropdownRef = useRef<HTMLDivElement>(null)
-
-	const groupedPermissions: NestedGroupedPermission[] = useMemo(
+	const rawGroupedPermissions = useMemo(
 		() => buildNestedGroupedPermissions(permissions),
 		[permissions]
-	)
+	);
+	const handleFilterPermission = (value: string) => {
+		setFilterKeyword(value.trim().toLowerCase());
+	};
 	const [visibleLoading, setVisibleLoading] = useState(false)
 
 	useEffect(() => {
@@ -85,45 +85,97 @@ export default function RBACMatrix({
 	}
 	const closeDropdown = useCallback(() => setOpenDropdownId(null), [])
 
+	const filteredGroupedPermissions = useMemo(() => {
+		if (!filterKeyword) return rawGroupedPermissions;
+
+		// Duyệt toàn bộ group và children để lọc
+		return rawGroupedPermissions
+			.map(group => {
+				const matchGroup = group.item.description?.toLowerCase().includes(filterKeyword)
+					|| group.item.action.toLowerCase().includes(filterKeyword);
+
+				const matchedChildren = group.children.filter(child =>
+					child.item.description?.toLowerCase().includes(filterKeyword)
+					|| child.item.action.toLowerCase().includes(filterKeyword)
+				);
+
+				if (matchGroup || matchedChildren.length > 0) {
+					return {
+						...group,
+						children: matchedChildren
+					};
+				}
+
+				return null;
+			})
+			.filter((group): group is NestedGroupedPermission => group !== null);
+	}, [rawGroupedPermissions, filterKeyword]);
+
 	const togglePermissionRecursive = (
-		roleId: number,
+		role: Role,
 		node: NestedGroupedPermission,
 		checked: boolean
 	) => {
-		// setChanges(prev => {
-		// 	const newChanges = [...prev]
-		// 	const updateChange = (permissionId: number, type: 'add' | 'remove') => {
-		// 		newChanges.push({ roleId, permissionId, type })
-		// 	}
-		// 	const walk = (n: NestedGroupedPermission) => {
-		// 		updateChange(n.item.id, checked ? 'add' : 'remove')
-		// 		n.children.forEach(walk)
-		// 	}
-		// 	walk(node)
-		// 	return newChanges
-		// })
+		const collectedIds: number[] = [];
+		const parentIdMap = new Map<number, number>(); // con -> cha
 
-		setRoles(prevRoles =>
-			prevRoles.map(role => {
-				if (role.id !== roleId) return role
+		// Đệ quy thu thập toàn bộ id và map quan hệ con - cha
+		const walk = (n: NestedGroupedPermission, parent?: NestedGroupedPermission) => {
+			collectedIds.push(n.item.id);
+			if (parent) {
+				parentIdMap.set(n.item.id, parent.item.id);
+			}
+			n.children.forEach(child => walk(child, n));
+		};
+		walk(node);
 
-				const newPermissions = new Set(role.permissions?.map(p => p.id) || [])
+		setRoles(prevRoles => {
+			return prevRoles.map(prevRole => {
+				if (prevRole.id !== role.id) return prevRole;
 
-				const walk = (n: NestedGroupedPermission) => {
-					if (checked) {
-						newPermissions.add(n.item.id)
-					} else {
-						newPermissions.delete(n.item.id)
+				const currentIds = new Set(prevRole.permissions?.map(p => p.id) || []);
+				const updatedIds = new Set<number>(currentIds);
+				const changes: ChangePermission[] = [];
+
+				if (checked) {
+					// Thêm tất cả id trong cây + cha của từng con
+					collectedIds.forEach(id => {
+						updatedIds.add(id);
+						const parentId = parentIdMap.get(id);
+						if (parentId) updatedIds.add(parentId);
+					});
+
+					const allAdd = Array.from(updatedIds).filter(id => !currentIds.has(id));
+					allAdd.forEach(id => {
+						changes.push({ roleId: role.id, permissionId: id, type: 'add' });
+					});
+				} else {
+					// Xoá toàn bộ permission trong cây
+					collectedIds.forEach(id => updatedIds.delete(id));
+
+					// Kiểm tra xem node gốc có nên xoá cha không (dựa trên children của node)
+					const childIds = node.children.map(c => c.item.id);
+					const stillHasChild = childIds.some(id => updatedIds.has(id));
+
+					if (!stillHasChild) {
+						updatedIds.delete(node.item.id); // node gốc chính là permission cha
+						changes.push({ roleId: role.id, permissionId: node.item.id, type: 'remove' });
 					}
-					n.children.forEach(walk)
-				}
-				walk(node)
 
-				const updatedPermissions = permissions.filter(p => newPermissions.has(p.id))
-				return { ...role, permissions: updatedPermissions }
-			})
-		)
-	}
+					collectedIds.forEach(id => {
+						if (currentIds.has(id)) {
+							changes.push({ roleId: role.id, permissionId: id, type: 'remove' });
+						}
+					});
+				}
+
+				const newPermissions = permissions.filter(p => updatedIds.has(p.id));
+				onChangesPermission(changes);
+
+				return { ...role, permissions: newPermissions };
+			});
+		});
+	};
 
 	const togglePermission = (
 		role: Role,
@@ -147,13 +199,45 @@ export default function RBACMatrix({
 						permission,
 						permissions[index],
 					]
+					console.log({ roleId: role.id, permissionId: permission.id, type: 'add' },
+						{ roleId: role.id, permissionId: permissions[index].id, type: 'add' },);
 
-					onChangesPermission(updatedPermissions.map(p => ({ roleId: role.id, permissionId: p.id, type: checked ? 'add' : 'remove' })))
+					onChangesPermission([
+						{ roleId: role.id, permissionId: permission.id, type: 'add' },
+						{ roleId: role.id, permissionId: permissions[index].id, type: 'add' },
+					])
 
 					return { ...role, permissions: updatedPermissions }
 				}
 
-				return { ...role, permissions: prevRole.permissions?.filter(prevPermission => prevPermission.id !== permission.id) }
+				const updatedPermissions = prevRole.permissions?.filter(p => p.id !== permission.id) || []
+				const siblingPermissions = permissions.filter(p => {
+					const lastDot = p.action.lastIndexOf('.')
+					const siblingParent = p.action.slice(0, lastDot)
+					return siblingParent === parentName
+				})
+				const remainingSiblingIds = siblingPermissions.map(p => p.id).filter(id =>
+					updatedPermissions.some(p => p.id === id)
+				)
+
+				if (remainingSiblingIds.length === 0 && index !== -1) {
+					const parentPermissionId = permissions[index].id
+					const finalPermissions = updatedPermissions.filter(p => p.id !== parentPermissionId)
+
+					onChangesPermission([
+						{ roleId: role.id, permissionId: permission.id, type: 'remove' },
+						{ roleId: role.id, permissionId: parentPermissionId, type: 'remove' },
+					])
+
+					return { ...role, permissions: finalPermissions }
+				}
+
+				onChangesPermission([
+					{ roleId: role.id, permissionId: permission.id, type: 'remove' }
+				])
+
+				return { ...role, permissions: updatedPermissions }
+
 			})
 		})
 	}
@@ -166,18 +250,18 @@ export default function RBACMatrix({
 					<thead>
 						<tr className="min-h-[74px] max-h-[74px]">
 							<th className="sticky left-0 top-0 z-30 bg-white border-b border-r border-line px-4 py-3 text-left">
-								<SearchInput placeholder="Tìm kiếm quyền truy cập" className="shadow-none" />
+								<SearchInput placeholder="Tìm kiếm quyền truy cập" className="shadow-none" onChange={handleFilterPermission} />
 							</th>
 							{roles.map(role => (
 								<th key={role.id} className="sticky left-0 top-0 z-20 border-b border-r last:border-r-0 border-line bg-white pl-4 pr-2 py-3 text-left">
 									<div className="mb-4 w-full flex items-center justify-between gap-6">
 										<p className="leading-none text-sm text-gray-500 font-medium">Role</p>
-										<button type="button" onClick={() => toggleDropdown(role.id)}>
+										<button type="button" onClick={() => toggleDropdown(role.id)} tabIndex={-1}>
 											<EllipsisVertical size={18} className="text-gray-500 hover:text-black" />
 										</button>
 									</div>
-									<p className="text-[0.95rem]  w-full leading-none font-semibold text-nowrap">
-										{role.name} 
+									<p className="text-[0.95rem] pr-14 w-full leading-none font-semibold text-nowrap">
+										{role.name}
 									</p>
 									{openDropdownId === role.id && (
 										<div
@@ -211,7 +295,7 @@ export default function RBACMatrix({
 						</tr>
 					</thead>
 					<tbody>
-						{groupedPermissions.map((group, index) => (
+						{filteredGroupedPermissions.map((group, index) => (
 							<React.Fragment key={group.item.action}>
 								<tr className="!bg-primary-bg">
 									<td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-2.5 font-bold text-primary text-[0.94rem]">
@@ -226,8 +310,9 @@ export default function RBACMatrix({
 													<input
 														type="checkbox"
 														checked={checked}
-														onChange={(e) => togglePermissionRecursive(role.id, group, e.target.checked)}
+														onChange={(e) => togglePermissionRecursive(role, group, e.target.checked)}
 														className="w-[18px] h-[18px] rounded-df !outline-none"
+														tabIndex={-1}
 													/>
 												</div>
 											</td>
@@ -237,7 +322,7 @@ export default function RBACMatrix({
 
 								{group.children.map((child, childIndex) => (
 									<tr key={child.item.action}>
-										<td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-9 min-w-[300px] font-semibold text-[0.94rem]">
+										<td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-9 min-w-[300px] font-medium text-[0.94rem]">
 											<span className="inline-block mr-2">{index + 1}.{childIndex + 1}.</span>
 											{child.item.description || child.item.action}
 										</td>
@@ -251,6 +336,7 @@ export default function RBACMatrix({
 															checked={checked}
 															onChange={(e) => togglePermission(role, child.item, e)}
 															className="w-[18px] h-[18px] rounded-df !outline-none"
+															tabIndex={-1}
 														/>
 													</div>
 												</td>

@@ -26,9 +26,9 @@ export default function MessageToast() {
 						{message.map((msg, index) => (
 							<div
 								key={index}
-								className={`w-full py-3 px-5 rounded-r-df shadow-md flex items-center justify-between gap-4 ${typeClassMap[msg.type]}`}
+								className={`w-full py-3 pl-5 pr-3 rounded-df shadow-md flex items-center justify-between gap-4 ${typeClassMap[msg.type]}`}
 							>
-								<p className="text-[15px] font-semibold">{msg.content}</p>
+								<p className="text-[15px] font-semibold leading-normal">{msg.content}</p>
 								<button type="button" onClick={clearMessage} className="text-inherit !outline-none opacity-55">
 									<SquareX size={26} />
 								</button>

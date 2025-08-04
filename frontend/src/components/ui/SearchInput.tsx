@@ -1,13 +1,14 @@
 'use client'
 
 import { Search } from 'lucide-react'
-import { useState, ChangeEvent, KeyboardEvent } from 'react'
+import { useState, useEffect, ChangeEvent, KeyboardEvent } from 'react'
 
 interface SearchInputProps {
 	className?: string
 	placeholder?: string
 	onChange?: (value: string) => void
 	onSubmit?: (value: string) => void
+	debounceDelay?: number // optional: mặc định 300ms
 }
 
 export default function SearchInput({
@@ -15,15 +16,21 @@ export default function SearchInput({
 	placeholder = 'Search keyword',
 	onChange,
 	onSubmit,
+	debounceDelay = 300,
 }: SearchInputProps) {
 	const [value, setValue] = useState('')
 	const [isSubmitting, setIsSubmitting] = useState(false)
 
-	const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-		const val = e.target.value
-		setValue(val)
-		onChange?.(val)
-	}
+	// Debounce onChange
+	useEffect(() => {
+		const handler = setTimeout(() => {
+			onChange?.(value)
+		}, debounceDelay)
+
+		return () => {
+			clearTimeout(handler)
+		}
+	}, [value, onChange, debounceDelay])
 
 	const triggerSubmit = () => {
 		if (isSubmitting) return
@@ -35,6 +42,10 @@ export default function SearchInput({
 		setTimeout(() => {
 			setIsSubmitting(false)
 		}, 1000)
+	}
+
+	const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+		setValue(e.target.value)
 	}
 
 	const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -61,7 +72,7 @@ export default function SearchInput({
 				onKeyDown={handleKeyDown}
 				placeholder={placeholder}
 				disabled={isSubmitting}
-				className={`flex-1 border-none outline-none text-gray-700 placeholder-gray-400 text-sm font-medium bg-transparent leading-[1.5rem] placeholder:leading-[1.5rem] ${isSubmitting ? 'bg-gray-100 text-gray-500 cursor-wait' : ''}`}
+				className={`flex-1 border-none outline-none text-gray-700 placeholder-gray-400 text-sm font-medium bg-transparent leading-normal placeholder:leading-normal ${isSubmitting ? 'bg-gray-100 text-gray-500 cursor-wait' : ''}`}
 			/>
 		</div>
 	)

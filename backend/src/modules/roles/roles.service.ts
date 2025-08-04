@@ -1,20 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DbUtilsService } from 'src/common/services/db-utils.service';
 import { Repository } from 'typeorm';
 import { Permission } from '../permissions/entities/permission.entity';
 import { CreateRoleDto } from './dto/create-role.dto';
+import { RolePermissionChangeDto } from './dto/update-role-permissions.dto';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { Role } from './entities/role.entity';
-import { RolePermissionChangeDto } from './dto/update-role-permissions.dto';
 
 @Injectable()
 export class RolesService {
   constructor(
-    @InjectRepository(Role)
-    private readonly roleRepo: Repository<Role>,
-    @InjectRepository(Permission)
-    private readonly permissionRepo: Repository<Permission>,
+    @InjectRepository(Role) private readonly roleRepo: Repository<Role>,
+    @InjectRepository(Permission) private readonly permissionRepo: Repository<Permission>,
     private readonly dbUtilsService: DbUtilsService,
   ) { }
 
@@ -61,6 +59,18 @@ export class RolesService {
 
   // Xoá role
   async delete(id: number): Promise<boolean> {
+    const userCount = await this.dbUtilsService.executeSafely(() =>
+      this.roleRepo
+        .createQueryBuilder('role')
+        .innerJoin('role.users', 'user')
+        .where('role.id = :id', { id })
+        .getCount()
+    );
+
+    if (userCount > 0) {
+      throw new BadRequestException('Cannot delete role because it is assigned to users.');
+    }
+    
     const result = await this.dbUtilsService.executeSafely(() =>
       this.roleRepo.delete(id),
     );

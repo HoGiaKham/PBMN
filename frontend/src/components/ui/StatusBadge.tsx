@@ -18,8 +18,8 @@ const variantStyles: Record<Variant, { bg: string; text: string; dot: string; la
 		label: 'Hoạt động',
 	},
 	inactive: {
-		bg: 'bg-gray-200',
-		text: 'text-gray-600',
+		bg: 'bg-gray-100 border-gray-700',
+		text: 'text-gray-700',
 		dot: '#9ca3af',
 		label: 'Không hoạt động',
 	},
@@ -30,7 +30,7 @@ export default function StatusBadge({ variant, label, className = '' }: StatusBa
 
 	return (
 		<span
-			className={`inline-flex items-center gap-1 px-3 py-0.5 rounded-full border text-[13px] font-medium ${styles.bg} ${styles.text} ${className}`}
+			className={`leading-normal inline-flex items-center gap-1 px-3 py-0.5 rounded-full border text-[13px] font-medium ${styles.bg} ${styles.text} ${className}`}
 		>
 			{label || styles.label}
 		</span>

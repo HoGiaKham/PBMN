@@ -12,7 +12,14 @@ import { useCallback, useEffect, useState } from "react"
 import { catchError, finalize, forkJoin, from, of, switchMap, timer } from "rxjs"
 import RBACMatrix from "./RBACMatrix"
 import RoleModalForm from "./RoleModalForm"
-import { error } from "console"
+
+export type ChangeType = 'add' | 'remove'
+
+export type ChangePermission = {
+	roleId: number
+	permissionId: number
+	type: ChangeType
+}
 
 export default function RolesPage() {
 	const { setMessage } = useMessageToastStore()
@@ -22,11 +29,7 @@ export default function RolesPage() {
 	const [loading, setLoading] = useState(true)
 	const [selectedRole, setSelectedRole] = useState<Role | undefined>(undefined)
 	const [isModalOpen, setIsModalOpen] = useState(false)
-	const [changes, setChanges] = useState<{
-		roleId: number
-		permissionId: number
-		type: 'add' | 'remove'
-	}[]>([])
+	const [changes, setChanges] = useState<ChangePermission[]>([])
 
 	useEffect(() => {
 		setHeaderSectionPage({
@@ -37,7 +40,7 @@ export default function RolesPage() {
 				{
 					label: 'Tải lại',
 					onClick: () => { fetchAllData() },
-					icon: <RefreshCw size={18} />,
+					icon: <RefreshCw size={16} />,
 					variant: 'secondary',
 					className: 'pl-2 pr-4 flex gap-2 items-center border border-line',
 				},
@@ -51,13 +54,14 @@ export default function RolesPage() {
 				{
 					label: 'Lưu thay đổi',
 					onClick: handleSaveChanges,
+					disabled: !(changes?.length > 0),
 					variant: 'primary',
 					className: 'px-4',
 				},
 			],
 		})
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [setHeaderSectionPage])
+	}, [setHeaderSectionPage, changes])
 
 	useEffect(() => {
 		fetchAllData()
@@ -109,13 +113,11 @@ export default function RolesPage() {
 	const handleDelete = async (role: Role) => {
 		deleteRole(role.id)
 			.then(() => {
+				setMessage([{ content: `[Xóa vai trò] Thành công`, type: 'success' }])
 				fetchRoles()
 			})
 			.catch(error => {
-				setMessage([
-					{ content: 'Không thể xoá vai trò này vì đang được gán cho người dùng.', type: 'error' }
-				])
-				console.log(error.message)
+				setMessage([{ content: `[Xóa ${role.name}] ${error}`, type: 'error' }])
 			})
 	}
 
@@ -134,19 +136,29 @@ export default function RolesPage() {
 			setLoading(true)
 			await updateRolePermissions(changes)
 			setChanges([])
+			setMessage([{ content: `[Lưu thay đổi] Thành công`, type: 'success' }])
 			await fetchRoles()
 		} catch (error) {
-			setMessage([{ content: `${error}`, type: 'error' }])
+			setMessage([{ content: `[Lưu thay đổi] ${error}`, type: 'error' }])
 		} finally {
 			setLoading(false)
 		}
 	}
 
-	const handleChangePermission = (data: { roleId: number, permissionId: number, type: 'add' | 'remove' }[]) => {
+	const handleChangePermission = (data: ChangePermission[]) => {
 		setChanges(prev => {
-			const newChanges = [...prev]
-			newChanges.push(...data)
-			return newChanges
+			const combined = [...prev, ...data]
+
+			// Dùng Map để chỉ giữ thao tác cuối cùng cho mỗi roleId-permissionId
+			const latestChangesMap = new Map<string, ChangePermission>()
+
+			for (const change of combined) {
+				const key = `${change.roleId}_${change.permissionId}`
+				latestChangesMap.set(key, change) // overwrite thao tác trước đó
+			}
+
+			// Convert Map về mảng để setChanges
+			return Array.from(latestChangesMap.values())
 		})
 	}
 
