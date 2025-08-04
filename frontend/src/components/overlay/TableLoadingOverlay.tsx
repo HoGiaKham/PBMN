@@ -16,7 +16,7 @@ export default function TableLoadingOverlay({
 }: LoadingOverlayProps) {
 	return (
 		<AnimatePresence>
-			{!show && (
+			{show && (
 				<motion.div
 					key="loading-overlay"
 					className={`border border-line rounded-md absolute left-[-2px] right-[-2px] bottom-[-2px] top-[-2px] bg-white/80 z-[9999] flex items-center justify-center ${className}`}
