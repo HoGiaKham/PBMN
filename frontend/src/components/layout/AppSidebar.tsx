@@ -5,20 +5,26 @@ import { ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, MonitorCog, Shie
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import SidebarMenu, { MenuItem } from "./AppSidebarMenu";
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 
 const menuItems: MenuItem[] = [
-	{ label: "Trang chủ", href: "/home", icon: <House size={18} /> },
-	{ label: "Quản trị hệ thống", href: "/system", icon: <MonitorCog size={18} /> },
-	{ label: "Quản lý vai trò", href: "/roles", icon: <Shield size={18} /> },
-	{ label: "Quản lý người dùng", href: "/users", icon: <UsersRound size={18} /> },
-	{ label: "Quản lý tài khoản", href: "/accounts", icon: <Wallet size={18} /> },
-	{ label: "Quản lý kênh", href: "/channels", icon: <Folder size={18} /> },
+	{ label: "Trang chủ", href: "/home", icon: <House size={18} />, permission: 'main.user' },
+	{ label: "Quản trị hệ thống", href: "/system", icon: <MonitorCog size={18} />, permission: 'admin.system' },
+	{ label: "Quản lý vai trò", href: "/roles", icon: <Shield size={18} />, permission: 'main.role' },
+	{ label: "Quản lý người dùng", href: "/users", icon: <UsersRound size={18} />, permission: 'main.user' },
+	{ label: "Quản lý tài khoản", href: "/accounts", icon: <Wallet size={18} />, permission: 'main.account' },
+	{ label: "Quản lý kênh", href: "/channels", icon: <Folder size={18} />, permission: 'main.channel' },
 ];
 
 export default function AppSidebar() {
+	const { currentUser } = useAuthStore();
+
+	const filteredMenu = useMemo(() => {
+		const permissions = currentUser?.permissions || [];
+		return menuItems.filter(item => permissions.includes(item.permission));
+	}, [currentUser]);
 
 	return (
 		<aside className="fixed left-0 w-[var(--sidebar-width)] top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between">
@@ -55,7 +61,7 @@ export default function AppSidebar() {
 					</div>
 				</div>
 				<div className="py-3 px-4">
-					<SidebarMenu items={menuItems} />
+					<SidebarMenu items={filteredMenu} />
 				</div>
 			</div>
 			<div className="p-4">
@@ -128,6 +134,13 @@ function UserDropdown() {
 						transition={{ duration: 0.25 }}
 						className="absolute left-0 right-0 mt-4 bg-white border border-line rounded-md shadow-md z-50"
 					>
+						<div className="flex items-center flex-wrap gap-1.5 px-4 border-b border-line py-4">
+							{currentUser?.roles?.map(role => (
+								<p key={role} className="text-nowrap max-w-full text-ellipsis overflow-hidden cursor-default text-xs font-medium leading-none py-1.5 px-2.5 border-line border rounded">
+									{role} 
+								</p>
+							))}
+						</div>
 						<ul className="py-1">
 							<li>
 								<button

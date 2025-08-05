@@ -128,7 +128,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
           />
         </label>
 
-        <label className="flex items-center gap-3 mb-6 cursor-pointer select-none">
+        <label className="flex items-center gap-3 mb-6 cursor-pointer select-none max-w-max">
           <div className="relative">
             <input
               type="checkbox"

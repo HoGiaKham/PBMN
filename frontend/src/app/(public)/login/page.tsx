@@ -1,14 +1,16 @@
 'use client'
 
-import { login } from '@/features/auth/services/authService';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { Lock, User } from 'lucide-react';
+import { getProfile, login } from '@/features/auth/services/authService'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
+import { Lock, User } from 'lucide-react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 
 export default function LoginPage() {
 	const router = useRouter()
+	const { setCurrentUser } = useAuthStore()
 	const [username, setUsername] = useState('')
 	const [password, setPassword] = useState('')
 	const [error, setError] = useState('')
@@ -21,8 +23,15 @@ export default function LoginPage() {
 
 		try {
 			await login({ username, password })
-			// Redirect to home page after successful login
-			router.push('/home');
+			const res = await getProfile()
+			if (res.id) {
+				setCurrentUser(res)
+				// Redirect to home page after successful login
+				router.push('/home')
+			} else {
+				setCurrentUser(null)
+				setError('Đăng nhập thất bại')
+			}
 		} catch (err: any) {
 			setError(err.message || 'Đăng nhập thất bại')
 			setIsSubmitting(false)

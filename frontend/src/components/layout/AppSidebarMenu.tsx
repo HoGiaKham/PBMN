@@ -6,6 +6,7 @@ export type MenuItem = {
 	label: string;
 	href: string;
 	icon?: ReactNode;
+	permission: string;
 };
 
 type SidebarMenuProps = {

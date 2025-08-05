@@ -1,61 +1,44 @@
 'use client'
 
-import { signIn, signOut, useSession } from "next-auth/react";
+import { useManagementLayoutState } from "@/context/ManagementLayoutContext";
+import { useAccountsQuery } from "@/hooks/useAccountsQuery";
+import { BASE_URL } from "@/lib/constants";
+import { Link, RefreshCw, UsersRound } from "lucide-react";
+import { useEffect } from "react";
+import AccountMenu from "./AccountMenu";
 
 export default function AccountPage() {
-	const { data: session } = useSession();
-	const fetchPages = async () => {
-		if (!session?.accessToken) {
-			alert("Bạn chưa đăng nhập hoặc không có access token.");
-			return;
-		}
+	const { setHeaderSectionPage } = useManagementLayoutState()
+	const { data, isLoading, refetch } = useAccountsQuery()
 
-		try {
-			const res = await fetch(
-				`https://graph.facebook.com/v19.0/me/accounts?access_token=${session.accessToken}`
-			);
-			const data = await res.json();
-			console.log("Danh sách page:", data);
-
-			if (data?.data?.length > 0) {
-				data.data.forEach((page: any) => {
-					console.log(`📄 Page name: ${page.name}`);
-					console.log(`🆔 Page ID: ${page.id}`);
-					console.log(`🔑 Page token: ${page.access_token}`);
-				});
-			} else {
-				alert("Không tìm thấy page nào hoặc chưa cấp quyền.");
-			}
-		} catch (err) {
-			console.error("Lỗi khi gọi Facebook API:", err);
-		}
-	};
+	useEffect(() => {
+		setHeaderSectionPage({
+			title: 'Quản lý tài khoản',
+			subTitle: 'Management your accounts',
+			icon: <UsersRound className="text-primary" />,
+			actions: [
+				{
+					label: 'Tải lại',
+					onClick: () => { refetch() },
+					icon: <RefreshCw size={16} />,
+					variant: 'secondary',
+					className: 'pl-2 pr-4 flex gap-2 items-center border border-line',
+				},
+				{
+					label: 'Kết nối Facebook',
+					onClick: () => { window.location.href = BASE_URL + '/api/auth/facebook' },
+					icon: <Link size={18} />,
+					className: 'pl-2 pr-4 flex gap-2 items-center',
+				},
+			],
+		})
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [refetch])
 
 	return (
 		<div className="p-6">
-			<div className="text-center">
-				<span className="inline-block px-8 py-2 text-md font-semibold bg-yellow-100 text-yellow-800 rounded-md border border-yellow-900">
-					Tính năng đang phát triển
-				</span>
-			</div>
-
 			<div>
-				{session ? (
-					<>
-						<p>Welcome, {session.user?.name}</p>
-						<p>Welcome, {session.accessToken}</p>
-
-						<button
-							onClick={fetchPages}
-							className="px-4 py-2 bg-green-600 text-white rounded-md"
-						>
-							🧾 Lấy danh sách Fanpage
-						</button>
-						<button onClick={() => signOut()}>Sign out</button>
-					</>
-				) : (
-					<button onClick={() => signIn("facebook")}>Sign in with Facebook</button>
-				)}
+				<AccountMenu data={data} />
 			</div>
 		</div>
 	)

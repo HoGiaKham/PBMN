@@ -1,0 +1,1 @@
+export type Accountrovider = 'facebook' | 'google' | 'zalo';

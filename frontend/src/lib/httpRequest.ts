@@ -1,6 +1,5 @@
 import axios, { AxiosRequestConfig, Method } from 'axios'
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3001'
+import { API_BASE_URL } from './constants'
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
@@ -16,7 +15,7 @@ export default async function httpRequest<TResponse = any, TBody = any>(
 	endpoint: string,
 	options: RequestOptions<TBody> = {}
 ): Promise<TResponse> {
-	const url = `${BASE_URL}${endpoint}${options.query ? `?${options.query.toString()}` : ''}`
+	const url = `${API_BASE_URL}${endpoint}${options.query ? `?${options.query.toString()}` : ''}`
 
 	const method = options.method || 'GET'
 
