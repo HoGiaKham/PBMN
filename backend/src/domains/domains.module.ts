@@ -6,10 +6,12 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
 import { ChannelsModule } from './channels/channels.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
 	imports: [
 		AuthModule,
+		NotificationsModule,
 		PermissionsModule,
 		RolesModule,
 		UsersModule,

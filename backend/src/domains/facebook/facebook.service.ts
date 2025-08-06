@@ -1,15 +1,21 @@
-import { NotificationGateway } from './../../interfaces/websocket/gateways/notification.gateway';
 import { HttpService } from '@nestjs/axios';
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { FACEBOOK_CONVERSATION_FIELDS, FACEBOOK_DEFAULT_LIMIT, FACEBOOK_GRAPH_API_URL } from 'src/common/constants/facebook.constants';
+import { HttpResult } from 'src/common/dto/http-result.dto';
+import { Repository } from 'typeorm';
 import { AccountsService } from '../accounts/accounts.service';
 import { ChannelsService } from '../channels/channels.service';
 import { CreateOrUpdateChannelDto } from '../channels/dto/create-or-update-channel.dto';
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
-import { ConnectFacebookPageDto } from './dto/connect-facebook-page.dto';
+import { NotificationGateway } from './../../interfaces/websocket/gateways/notification.gateway';
+import { ConnectFacebookPageDto } from './dto/connect-page.dto';
+import { FacebookConversationEntity } from './entities/facebook-conversation.entity';
 import { FacebookConversation } from './types/facebook-conversation.type';
+import { FacebookPage } from './types/facebook-page.type';
 import { FacebookPagedResponse } from './types/paging-response.type';
-import { FACEBOOK_CONVERSATION_FIELDS, FACEBOOK_DEFAULT_LIMIT, FACEBOOK_GRAPH_API_URL } from 'src/common/constants/facebook.constants';
-import { HttpResult } from 'src/common/dto/http-result.dto';
+import { Channel } from '../channels/entities/channel.entity';
+import { AccountChannel } from '../accounts/entities/account-channel.entity';
 
 
 @Injectable()
@@ -19,6 +25,12 @@ export class FacebookService {
     private readonly accountService: AccountsService,
     private readonly channelService: ChannelsService,
     private readonly notificationGateway: NotificationGateway,
+    @InjectRepository(Channel)
+    private readonly channelRepo: Repository<Channel>,
+    @InjectRepository(AccountChannel)
+    private readonly accountChannelRepo: Repository<AccountChannel>,
+    @InjectRepository(FacebookConversationEntity)
+    private readonly facebookConversationRepo: Repository<FacebookConversationEntity>,
   ) { }
 
   async connectAccount(userId: number, code: string): Promise<HttpResult> {
@@ -47,9 +59,9 @@ export class FacebookService {
       const accessToken = longLivedData.access_token;
       const profile = await this.getFacebookProfile(accessToken);
 
-      await this.accountService.createOrUpdate({
+      const account = await this.accountService.createOrUpdate({
         userId,
-        provider: 'facebook',
+        provider: ChannelProviderEnum.FACEBOOK,
         accessToken,
         providerAccountId: profile.id,
         providerAccountName: profile.name,
@@ -58,45 +70,150 @@ export class FacebookService {
         expiresAt,
       });
 
-      const { data: pages } = await this.http.axiosRef.get(`${FACEBOOK_GRAPH_API_URL}/me/accounts`, {
+      const { data: pages } = await this.http.axiosRef.get<FacebookPagedResponse<FacebookPage>>(`${FACEBOOK_GRAPH_API_URL}/me/accounts`, {
         params: {
           access_token: accessToken,
           fields: 'id,name,access_token,category,is_owned,picture',
         },
       });
 
-      const channels = this.mapFacebookPagesToChannels(userId, pages);
+      const channels = this.mapFacebookPagesToChannels(userId, account.id, pages.data);
       await this.channelService.createOrUpdateMany(channels);
       //End
 
-      return { success: true, message: '' }
+      return { success: true, message: 'Connected account ' }
     } catch (error) {
       return { success: true, message: error.message }
     }
   }
 
-  async getPages(token: string) {
-    const { data } = await this.http.axiosRef.get(`${FACEBOOK_GRAPH_API_URL}/me/accounts`, {
-      params: {
-        access_token: token,
-        fields: 'id,name,access_token,category,is_owned,picture',
-      },
-    });
+  async getPages(token: string): Promise<FacebookPagedResponse<FacebookPage>> {
+    try {
+      const { data } = await this.http.axiosRef.get<FacebookPagedResponse<FacebookPage>>(`${FACEBOOK_GRAPH_API_URL}/me/accounts`, {
+        params: {
+          access_token: token,
+          fields: 'id,name,access_token,category,is_owned,picture',
+        },
+      });
 
-    return data;
-  }
+      return data;
+    } catch (error) {
+      console.log(error);
 
-  async connectPages(userId: number, pages: ConnectFacebookPageDto[]): Promise<void> {
-    const channels = this.mapFacebookPagesToChannels(userId, pages);
-    await this.channelService.createOrUpdateMany(channels);
-
-    for (const page of pages) {
-      const conversations = await this.fetchAllFacebookConversations(page.accessToken, page.id);
-      console.log(conversations?.length);
-
-      // TODO: lưu vào DB nếu cần
+      throw new InternalServerErrorException();
     }
   }
+
+  async connectPages(userId: number, pages: ConnectFacebookPageDto[]): Promise<HttpResult> {
+    for (const page of pages) {
+      // 1. Tìm channel đã tồn tại theo providerId
+      let channel = await this.channelRepo.findOne({
+        where: {
+          providerId: page.id,
+          provider: ChannelProviderEnum.FACEBOOK,
+        },
+      });
+
+      // 2. Nếu chưa có thì tạo mới channel
+      if (!channel) {
+        channel = this.channelRepo.create({
+          accountId: page.accountId,
+          providerId: page.id,
+          providerName: page.name,
+          providerCategory: page.category,
+          providerPicture: page.pictureUrl,
+          provider: ChannelProviderEnum.FACEBOOK,
+        })
+
+        channel = await this.channelRepo.save(channel)
+      }
+
+      // 3. Kiểm tra accountChannel
+      const existingAccountChannel = await this.accountChannelRepo.findOne({
+        where: {
+          userId,
+          accountId: page.accountId,
+          channelId: channel.id,
+        },
+      })
+
+      if (existingAccountChannel) {
+        // ✅ 4. Nếu tồn tại → cập nhật isActive = true + token mới (nếu cần)
+        existingAccountChannel.isActive = true
+        existingAccountChannel.accessToken = page.accessToken
+
+        await this.accountChannelRepo.save(existingAccountChannel)
+      } else {
+        // ✅ 5. Nếu chưa có → tạo mới
+        await this.accountChannelRepo.insert({
+          userId,
+          accountId: page.accountId,
+          channelId: channel.id,
+          accessToken: page.accessToken,
+          isActive: true,
+        })
+      }
+
+      // Xử lý cuộc hội thoại
+      const fbConversations = await this.fetchAllFacebookConversations(page.accessToken, page.id);
+      console.log(`Fetched ${fbConversations?.length} conversations from page ${page.id}`);
+
+      if (!channel) {
+        console.warn(`Không tìm thấy channel cho pageId ${page.id}`);
+        continue;
+      }
+
+      for (const fbConv of fbConversations) {
+        // 🔄 Mapping dữ liệu từ Facebook -> dạng lưu vào DB
+        const conversationId = fbConv.id;
+        const snippet = fbConv.snippet;
+        const unreadCount = fbConv.unread_count || 0;
+        const lastMessageAt = fbConv.updated_time ? new Date(fbConv.updated_time) : undefined;
+
+        // 🎯 Xác định người dùng chính (thường là user gửi tin nhắn)
+        const psid = fbConv.participants?.data?.[0]?.id ?? null;
+        const userName = fbConv.participants?.data?.[0]?.name ?? null;
+
+        if (!psid) {
+          console.warn(`Không tìm thấy PSID trong conversation ${conversationId}`);
+          continue;
+        }
+
+        // ✅ Kiểm tra tồn tại
+        const existing = await this.facebookConversationRepo.findOne({
+          where: {
+            conversationId,
+            channelId: channel.id,
+          },
+        });
+
+        if (existing) {
+          await this.facebookConversationRepo.update(
+            { id: existing.id },
+            {
+              snippet,
+              unreadCount,
+              lastMessageAt,
+              userName,
+            },
+          );
+        } else {
+          await this.facebookConversationRepo.insert({
+            conversationId,
+            psid,
+            userName,
+            snippet,
+            unreadCount,
+            lastMessageAt,
+            channelId: channel.id,
+          });
+        }
+      }
+    }
+
+    return { success: true, message: 'Pages connected and conversations synced.' };
+  }
+
 
   private async fetchAllFacebookConversations(pageAccessToken: string, pageId: string): Promise<FacebookConversation[]> {
     const baseUrl = `${FACEBOOK_GRAPH_API_URL}/${pageId}/conversations`;
@@ -145,20 +262,16 @@ export class FacebookService {
     return data;
   }
 
-  private mapFacebookPagesToChannels(
-    userId: number,
-    pages: ConnectFacebookPageDto[],
-  ): CreateOrUpdateChannelDto[] {
+  private mapFacebookPagesToChannels(userId: number, accountId: number, pages: FacebookPage[]): CreateOrUpdateChannelDto[] {
     return pages.map((page) => ({
       userId,
+      accountId,
       providerId: page.id,
       providerName: page.name,
       providerCategory: page.category,
-      providerPicture: page.pictureUrl,
-      accessToken: page.accessToken,
+      providerPicture: page?.picture?.data?.url,
+      accessToken: page.access_token,
       provider: ChannelProviderEnum.FACEBOOK,
-      accountId: page.accountId,
     }));
   }
-
 }

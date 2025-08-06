@@ -6,15 +6,15 @@ import Modal from "@/components/ui/Modal"
 import SearchInput from "@/components/ui/SearchInput"
 import StatusBadge from "@/components/ui/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { deleteUser } from "@/features/user/services/userService"
-import { FilterUserRequestDto } from "@/features/user/types"
-import { User } from "@/features/user/types/user"
+import { deleteUser } from "@/features/user/services/user-service"
+import { User } from "@/features/user/types/user.type"
 import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
 import { formatDate } from "@/lib"
 import { PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import UserModalForm from "./components/UserModalForm"
 import { useMessageToastStore } from "@/stores/useMessageToastStore"
+import { FilterUserRequestDto } from "@/features/user/dto"
 
 export default function UsersPage() {
 

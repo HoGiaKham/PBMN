@@ -2,12 +2,12 @@
 
 import AppHeader from '@/components/layout/AppHeader'
 import AppSidebar from '@/components/layout/AppSidebar'
-import AuthInitProvider from '../AuthInitProvider'
-
+import Providers from './providers'
+ 
 export default function PrivateLayout({ children }: { children: React.ReactNode }) {
 
   return (
-    <AuthInitProvider>
+    <Providers>
       <div className="flex min-h-screen w-full max-w-full">
         {/* Sidebar */}
         <AppSidebar />
@@ -20,6 +20,6 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
           {children}
         </main>
       </div>
-    </AuthInitProvider>
+    </Providers>
   )
 }

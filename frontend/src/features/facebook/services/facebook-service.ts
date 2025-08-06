@@ -1,7 +1,7 @@
 import { httpRequest } from '@/lib';
-import { HttpResult } from '@/types';
-import { FacebookPagesResponse } from '../types';
-import { ConnectFacebookPageDto } from '../types/connect-facebook-page.dto';
+import { HttpResult } from '@/lib/types';
+import { ConnectFacebookPageDto } from '../dto/connect-facebook-page.dto';
+import { FacebookPage, FacebookResponse } from '../types';
 
 /**
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)
@@ -13,7 +13,7 @@ export async function connectAccount(data: { code: string; }): Promise<HttpResul
 /**
  * Lấy danh sách kênh theo tài khoản hiện tại
  */
-export async function getFacebookPages(accessToken: string): Promise<FacebookPagesResponse> {
+export async function getFacebookPages(accessToken: string): Promise<FacebookResponse<FacebookPage>> {
   return httpRequest(`/facebook/pages?accessToken=${accessToken}`, {
     method: 'GET',
   });

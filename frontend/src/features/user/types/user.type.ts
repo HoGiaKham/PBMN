@@ -10,6 +10,4 @@ export interface User {
 	updatedAt: Date;
 	deletedAt: Date | null;
 	roles: Role[];
-
-	// [key: string]: any;
 }

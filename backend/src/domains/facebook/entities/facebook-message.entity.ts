@@ -1,0 +1,67 @@
+import {
+	Entity,
+	PrimaryGeneratedColumn,
+	Column,
+	ManyToOne,
+	JoinColumn,
+	CreateDateColumn,
+	Index,
+} from 'typeorm';
+import { Channel } from 'src/domains/channels/entities/channel.entity';
+import { User } from 'src/domains/users/entities/user.entity';
+import { FacebookConversationEntity } from './facebook-conversation.entity';
+
+@Entity('facebook_message')
+@Index(['messageId'], { unique: true })
+export class FacebookMessageEntity {
+	@PrimaryGeneratedColumn()
+	id: number;
+
+	@Column()
+	messageId: string; // ID tin nhắn từ Facebook
+
+	@Column()
+	conversationId: number;
+
+	@ManyToOne(() => FacebookConversationEntity, { onDelete: 'CASCADE' })
+	@JoinColumn({ name: 'conversationId' })
+	conversation: FacebookConversationEntity;
+
+	@Column()
+	channelId: number;
+
+	@ManyToOne(() => Channel, { onDelete: 'CASCADE' })
+	@JoinColumn({ name: 'channelId' })
+	channel: Channel;
+
+	@Column()
+	senderPsid: string;
+
+	@Column({ nullable: true })
+	senderName?: string;
+
+	@Column({ type: 'text', nullable: true })
+	message?: string;
+
+	@Column({ type: 'json', nullable: true })
+	attachments?: any;
+
+	@Column({ default: false })
+	fromInternal: boolean;
+
+	@Column({ nullable: true })
+	internalUserId?: number;
+
+	@ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+	@JoinColumn({ name: 'internalUserId' })
+	internalUser?: User;
+
+	@Column({ type: 'timestamp' })
+	sentAt: Date;
+
+	@Column({ type: 'enum', enum: ['inbound', 'outbound'] })
+	direction: 'inbound' | 'outbound';
+
+	@CreateDateColumn()
+	createdAt: Date;
+}

@@ -14,14 +14,5 @@ export interface FacebookPage {
 	category: string;
 	is_owned: boolean;
 	picture: FacebookPagePicture;
-}
-
-export interface FacebookPagesResponse {
-	data: FacebookPage[];
-	paging?: {
-		cursors: {
-			before: string;
-			after: string;
-		};
-	};
+	isActive?: boolean;
 }

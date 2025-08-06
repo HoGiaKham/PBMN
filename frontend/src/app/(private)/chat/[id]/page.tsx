@@ -1,8 +1,6 @@
 'use client'
 
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import { useChatListener } from '@/hooks/useChatListener'
-import { useSocketClient } from '@/hooks/useSocketClient'
 import { Info, Send, Smile } from 'lucide-react'
 import { use, useState } from 'react'
 
@@ -32,35 +30,35 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
 	const [input, setInput] = useState('')
 	const [messages, setMessages] = useState<Message[]>([])
 	const { currentUser } = useAuthStore()
-	const { socket, joinGroup } = useSocketClient(currentUser)
+	// const { socket, joinGroup } = useSocketClient(currentUser)
 
 	const selectedConversation = mockConversations.find((c) => c.id === selectedId)
 
 	const selectedMessages = messages.filter(msg => msg.conversationId === selectedId)
 
 	// Lắng nghe tin nhắn theo group
-	useChatListener(selectedId, (incomingMsg) => {
-		setMessages(prev => [...prev, incomingMsg])
-	})
+	// useChatListener(selectedId, (incomingMsg) => {
+	// 	setMessages(prev => [...prev, incomingMsg])
+	// })
 
-	const handleSend = () => {
-		if (!input.trim() || !socket || !selectedId) return
+	// const handleSend = () => {
+	// 	if (!input.trim() || !socket || !selectedId) return
 
-		const msg: Message = {
-			id: Date.now(),
-			conversationId: selectedId,
-			content: input,
-			sender: 'me',
-			timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-		}
+	// 	const msg: Message = {
+	// 		id: Date.now(),
+	// 		conversationId: selectedId,
+	// 		content: input,
+	// 		sender: 'me',
+	// 		timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+	// 	}
 
-		// Gửi qua socket
-		socket.emit('chat-message', msg)
+	// 	// Gửi qua socket
+	// 	socket.emit('chat-message', msg)
 
-		// Hiển thị tạm thời
-		setMessages(prev => [...prev, msg])
-		setInput('')
-	}
+	// 	// Hiển thị tạm thời
+	// 	setMessages(prev => [...prev, msg])
+	// 	setInput('')
+	// }
 
 	return (
 		<div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[280px_1fr_300px] text-sm">
@@ -113,12 +111,12 @@ export default function ChatPage({ params }: { params: Promise<{ id: string }> }
 					<input
 						value={input}
 						onChange={(e) => setInput(e.target.value)}
-						onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+						// onKeyDown={(e) => e.key === 'Enter' && handleSend()}
 						placeholder="Nhập tin nhắn..."
 						className="flex-1 px-3 py-2 border rounded-lg focus:outline-none focus:ring focus:border-blue-300"
 					/>
 					<button
-						onClick={handleSend}
+						// onClick={handleSend}
 						className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-lg"
 					>
 						<Send className="w-4 h-4" />

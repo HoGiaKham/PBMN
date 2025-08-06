@@ -1,5 +1,6 @@
 'use client'
-import { logout } from "@/features/auth/services/authService";
+import { logout } from "@/features/auth/services/auth-service";
+import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, MonitorCog, Shield, UserRound, UsersRound, Wallet } from "lucide-react";
 import Image from "next/image";
@@ -7,7 +8,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import SidebarMenu, { MenuItem } from "./AppSidebarMenu";
-import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 
 const menuItems: MenuItem[] = [
 	{ label: "Trang chủ", href: "/home", icon: <House size={18} />, permission: 'main.user' },
@@ -137,7 +137,7 @@ function UserDropdown() {
 						<div className="flex items-center flex-wrap gap-1.5 px-4 border-b border-line py-4">
 							{currentUser?.roles?.map(role => (
 								<p key={role} className="text-nowrap max-w-full text-ellipsis overflow-hidden cursor-default text-xs font-medium leading-none py-1.5 px-2.5 border-line border rounded">
-									{role} 
+									{role}
 								</p>
 							))}
 						</div>

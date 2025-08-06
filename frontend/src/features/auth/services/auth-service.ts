@@ -1,6 +1,6 @@
 import { httpRequest } from "@/lib";
-import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types";
-import { HttpResult } from "@/types";
+import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"; 
+import { HttpResult } from "@/lib/types";
 
 export async function login(payload: LoginRequestDto): Promise<LoginResponseDto> {
 	return httpRequest('/auth/login', { method: 'POST', body: payload });

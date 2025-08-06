@@ -10,7 +10,6 @@ export class ChannelsController {
 
   @Get()
   async getAll(@CurrentUserId() userId: number) {
-    const channels = await this.channelService.getAll(userId);
-    return { success: true, data: channels };
+    return await this.channelService.getAll(userId);
   }
 }

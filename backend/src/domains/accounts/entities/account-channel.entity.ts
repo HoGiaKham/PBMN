@@ -17,6 +17,13 @@ export class AccountChannel {
 	@Column()
 	channelId: number;
 
+	@Column({ default: false })
+	isActive: boolean;
+
+	@ManyToOne(() => User, { onDelete: 'CASCADE' })
+	@JoinColumn({ name: 'userId' })
+	user: User;
+
 	@ManyToOne(() => Account, { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'accountId' })
 	account: Account;
@@ -24,10 +31,6 @@ export class AccountChannel {
 	@ManyToOne(() => Channel, { onDelete: 'CASCADE' })
 	@JoinColumn({ name: 'channelId' })
 	channel: Channel;
-
-	@ManyToOne(() => User, { onDelete: 'CASCADE' })
-	@JoinColumn({ name: 'userId' })
-	user: User;
 
 	@Column({ type: 'varchar', length: 1000, nullable: true })
 	accessToken?: string;

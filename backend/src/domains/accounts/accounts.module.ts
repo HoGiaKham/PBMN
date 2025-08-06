@@ -1,16 +1,18 @@
-// src/account/account.module.ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Account } from './entities/account.entity';
 import { CommonModule } from 'src/common/common.module';
-import { AccountsService } from './accounts.service';
-import { AccountsController } from './accounts.controller';
 import { WebsocketModule } from 'src/interfaces/websocket/websocket.module';
+import { AccountsController } from './accounts.controller';
+import { AccountsService } from './accounts.service';
+import { AccountUser } from './entities/account-user.entity';
+import { Account } from './entities/account.entity';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Account]),
+    TypeOrmModule.forFeature([Account, AccountUser]),
     CommonModule,
+    NotificationsModule,
     WebsocketModule,
   ],
   providers: [AccountsService],

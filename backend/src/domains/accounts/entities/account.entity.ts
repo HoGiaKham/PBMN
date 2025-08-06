@@ -1,30 +1,11 @@
-import { User } from 'src/domains/users/entities/user.entity';
-import {
-	Column,
-	CreateDateColumn,
-	DeleteDateColumn,
-	Entity,
-	JoinColumn,
-	ManyToOne,
-	OneToMany,
-	PrimaryGeneratedColumn,
-	UpdateDateColumn,
-} from 'typeorm';
-import { AccountProvider, AccountProviderEnum } from './../types/account-provider.type';
-import { AccountChannel } from './account-channel.entity';
-
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { AccountProvider, AccountProviderEnum } from "../types/account-provider.type";
+import { AccountUser } from "./account-user.entity";
 
 @Entity('account')
 export class Account {
 	@PrimaryGeneratedColumn()
 	id: number;
-
-	@Column()
-	userId: number;
-
-	@ManyToOne(() => User, { onDelete: 'CASCADE' })
-	@JoinColumn({ name: 'userId' })
-	user: User;
 
 	@Column({ type: 'enum', enum: AccountProviderEnum })
 	provider: AccountProvider;
@@ -41,15 +22,6 @@ export class Account {
 	@Column({ type: 'varchar', length: 1000, nullable: true })
 	providerAccountAvatarUrl?: string;
 
-	@Column({ type: 'varchar', length: 1000, nullable: true })
-	accessToken: string;
-
-	@Column({ type: 'varchar', length: 1000, nullable: true })
-	refreshToken?: string;
-
-	@Column({ nullable: true })
-	expiresAt?: Date;
-
 	@CreateDateColumn()
 	createdAt: Date;
 
@@ -59,6 +31,6 @@ export class Account {
 	@DeleteDateColumn()
 	deletedAt: Date;
 
-	@OneToMany(() => AccountChannel, (ac) => ac.account)
-	accountChannels: AccountChannel[];
+	@OneToMany(() => AccountUser, (au) => au.account)
+	accountUsers: AccountUser[];
 }

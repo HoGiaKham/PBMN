@@ -1,8 +1,4 @@
-export interface FacebookUser {
-	id: string;
-	name: string;
-	email?: string;
-}
+import { FacebookUser } from "./facebook-user.type";
 
 export interface FacebookParticipantList {
 	data: FacebookUser[];

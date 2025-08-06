@@ -16,45 +16,57 @@ export class ChannelsService {
   ) { }
 
   async getAll(userId: number): Promise<Channel[]> {
-    return await this.channelRepo.find({
-      where: { userId },
-      order: { createdAt: 'DESC' },
-    });
-  } 
+    return await this.channelRepo
+      .createQueryBuilder('channel')
+      .innerJoinAndSelect(
+        'channel.accountChannels',
+        'accountChannel',
+        'accountChannel.userId = :userId',
+        { userId }
+      )
+      .orderBy('channel.createdAt', 'DESC')
+      .getMany();
+  }
 
   async createOrUpdateMany(dtos: CreateOrUpdateChannelDto[]): Promise<Channel[]> {
     const results: Channel[] = [];
 
     for (const dto of dtos) {
-      // 1. Tìm channel (theo providerId + provider + userId)
+      // 1. Tìm channel theo providerId + provider
       let channel = await this.channelRepo.findOne({
         where: {
           providerId: dto.providerId,
           provider: dto.provider,
-          userId: dto.userId,
         },
       });
 
       // 2. Tạo hoặc cập nhật channel
       if (channel) {
-        channel = this.channelRepo.merge(channel, dto);
+        channel = this.channelRepo.merge(channel, dto); // chỉ merge các field hợp lệ trong Channel
       } else {
-        channel = this.channelRepo.create(dto);
+        channel = this.channelRepo.create(dto); // dto phải chỉ chứa field thuộc về Channel
       }
 
       const savedChannel = await this.channelRepo.save(channel);
       results.push(savedChannel);
 
-      // 3. Kiểm tra xem account_channel đã tồn tại chưa
-      const exists = await this.accountChannelRepo.findOne({
+      // 3. Kiểm tra tồn tại của bản ghi account_channel
+      const existingAccountChannel = await this.accountChannelRepo.findOne({
         where: {
           accountId: dto.accountId,
           channelId: savedChannel.id,
+          userId: dto.userId,
         },
       });
 
-      // 4. Nếu chưa tồn tại, insert bản ghi mới
-      if (!exists) {
+      if (existingAccountChannel) {
+        // Đã tồn tại → cập nhật accessToken nếu cần
+        await this.accountChannelRepo.update(
+          { id: existingAccountChannel.id },
+          { accessToken: dto.accessToken },
+        );
+      } else {
+        // Chưa tồn tại → insert mới
         await this.accountChannelRepo.insert({
           accountId: dto.accountId,
           channelId: savedChannel.id,
@@ -66,5 +78,4 @@ export class ChannelsService {
 
     return results;
   }
-
 }

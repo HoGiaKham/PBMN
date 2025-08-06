@@ -1,6 +1,6 @@
 'use client'
 
-import { getProfile, login } from '@/features/auth/services/authService'
+import { getProfile, login } from '@/features/auth/services/auth-service'
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { Lock, User } from 'lucide-react'
 import Image from 'next/image'

@@ -2,9 +2,9 @@
 
 import Modal from "@/components/ui/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { getAllPermissions } from "@/features/permission/services/permissionService"
+import { getAllPermissions } from "@/features/permission/services/permission-service"
 import { Permission } from "@/features/permission/types"
-import { deleteRole, getRoles, updateRolePermissions } from "@/features/role/services/roleService"
+import { deleteRole, getRoles, updateRolePermissions } from "@/features/role/services/role-service"
 import { Role } from "@/features/role/types"
 import { useMessageToastStore } from "@/stores/useMessageToastStore"
 import { RefreshCw, Shield, SquarePlus } from "lucide-react"

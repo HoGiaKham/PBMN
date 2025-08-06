@@ -2,8 +2,10 @@ import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { HttpResult } from "src/common/dto/http-result.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { ConnectFacebookPageDto } from "./dto/connect-facebook-page.dto";
+import { ConnectFacebookPageDto } from "./dto/connect-page.dto";
 import { FacebookService } from "./facebook.service";
+import { FacebookPagedResponse } from "./types/paging-response.type";
+import { FacebookPage } from "./types/facebook-page.type";
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook')
@@ -17,7 +19,7 @@ export class FacebookController {
    * @returns Danh sách các trang (pages) của người dùng
    */
   @Get('/pages')
-  getPages(@Query('accessToken') token: string) {
+  getPages(@Query('accessToken') token: string): Promise<FacebookPagedResponse<FacebookPage>> {
     return this.facebookService.getPages(token);
   }
 
@@ -28,7 +30,6 @@ export class FacebookController {
 
   @Post('/connect-pages')
   async connectPages(@CurrentUserId() userId: number, @Body() pages: ConnectFacebookPageDto[]): Promise<HttpResult> {
-    await this.facebookService.connectPages(userId, pages);
-    return { success: true, message: 'Pages connected successfully' };
+    return this.facebookService.connectPages(userId, pages);
   }
 }

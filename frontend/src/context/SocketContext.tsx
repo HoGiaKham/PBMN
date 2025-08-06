@@ -1,0 +1,71 @@
+// src/contexts/SocketContext.tsx
+'use client'
+
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { io, Socket } from 'socket.io-client'
+import { AuthenticatedUser } from '@/features/auth/types'
+
+type SocketContextType = {
+	socket: Socket | null
+	isConnected: boolean
+	joinGroup: (groupId: string) => void
+	leaveGroup: (groupId: string) => void
+}
+
+const SocketContext = createContext<SocketContextType | undefined>(undefined)
+
+export function SocketProvider({ user, children }: { user: AuthenticatedUser; children: React.ReactNode }) {
+	const socketRef = useRef<Socket | null>(null)
+	const [isConnected, setIsConnected] = useState(false)
+
+	useEffect(() => {
+		if (!user) return
+
+		const socket = io(`${process.env.NEXT_PUBLIC_API_BASE_URL}/notification`, {
+			query: { userId: user.id },
+			transports: ['websocket'],
+		})
+
+		socketRef.current = socket
+
+		socket.on('connect', () => {
+			console.log('Connected Socket Client')
+			setIsConnected(true)
+		})
+		socket.on('disconnect', () => setIsConnected(false))
+
+		return () => {
+			socket.disconnect()
+			socketRef.current = null
+		}
+	}, [user])
+
+	const joinGroup = (groupId: string) => {
+		socketRef.current?.emit('join', groupId)
+	}
+
+	const leaveGroup = (groupId: string) => {
+		socketRef.current?.emit('leave', groupId)
+	}
+
+	return (
+		<SocketContext.Provider
+			value={{
+				socket: socketRef.current,
+				isConnected,
+				joinGroup,
+				leaveGroup,
+			}}
+		>
+			{children}
+		</SocketContext.Provider>
+	)
+}
+
+export function useSocket() {
+	const context = useContext(SocketContext)
+	if (!context) {
+		throw new Error('useSocket must be used within a SocketProvider')
+	}
+	return context
+}

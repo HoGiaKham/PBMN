@@ -1,15 +1,17 @@
-import React, { useState } from 'react';
+import { FacebookPageWithStatus } from '@/features/facebook/types';
+import { Check, Copy } from 'lucide-react';
 import Image from 'next/image';
-import { Copy, Check } from 'lucide-react';
-import { FacebookPage } from '@/features/facebook/types';
+import React, { useState } from 'react';
 
 export interface FacebookPageItemProps {
-	page: FacebookPage;
-	setSelectedChannels?: (page: FacebookPage, checked: boolean) => void;
+	page: FacebookPageWithStatus;
+	selected: boolean;
+	setSelectedChannels?: (page: FacebookPageWithStatus, checked: boolean) => void;
 }
 
 const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
 	page,
+	selected,
 	setSelectedChannels,
 }) => {
 	const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -29,34 +31,52 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
 	};
 
 	return (
-		<div className="p-4 border rounded bg-gray-50 flex gap-4 items-start relative">
+		<div className="w-full relative p-4 border border-gray-200 rounded-lg bg-gray-50 flex gap-4 items-start hover:shadow-sm transition">
+			{/* Checkbox nằm góc trái trên cùng */}
 			<input
 				type="checkbox"
 				onChange={handleCheck}
-				className="absolute top-2 left-2 w-4 h-4"
+				checked={selected}
+				className="absolute top-3 left-3 w-4 h-4"
 			/>
 
+			{/* Ảnh avatar */}
 			{page.picture?.data?.url && (
 				<Image
 					src={page.picture.data.url}
 					alt={`${page.name} avatar`}
 					width={50}
 					height={50}
-					className="rounded-full object-cover"
+					className="rounded-full object-cover mt-1 ml-2"
 					unoptimized
 				/>
 			)}
 
-			<div className="flex flex-col w-full pl-6">
-				<div className="font-semibold text-lg">{page.name}</div>
-				{page.category && (
-					<div className="text-sm text-gray-600 mb-1 font-medium">
-						Category: {page.category}
-					</div>
-				)}
+			{/* Nội dung bên phải */}
+			<div className="flex flex-col w-full pl-2">
+				{/* Tên + trạng thái */}
+				<div className="flex items-center justify-between">
+					<div className="font-semibold text-lg">{page.name}</div>
+					{page.isConnected && !page.tokenNeedsRefresh && (
+						<span className="text-green-600 text-sm font-medium">Đã kết nối</span>
+					)}
+					{page.tokenNeedsRefresh && (
+						<span className="text-yellow-600 text-sm font-medium">Cần làm mới token</span>
+					)}
+					{!page.isConnected && (
+						<span className="text-gray-500 text-sm font-medium">Chưa kết nối</span>
+					)}
+				</div>
 
+				{/* Trạng thái kích hoạt */}
+				<div className="text-sm text-gray-600 mb-1">
+					<span className="font-medium text-gray-700">Trạng thái:</span> {page.isActive ? 'Đã kích hoạt' : 'Chưa kích hoạt'}
+				</div>
+
+				{/* Page ID */}
 				<div className="flex items-center gap-2 text-sm text-gray-600 font-medium">
-					ID: {page.id}
+					<div className="min-w-[100px]">ID:</div>
+					<div>{page.id}</div>
 					<button
 						onClick={() => handleCopy(page.id, 'id')}
 						className="text-blue-500 hover:text-blue-700"
@@ -66,9 +86,10 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
 					</button>
 				</div>
 
+				{/* Token */}
 				<div className="flex items-center gap-2 mt-2 text-sm text-gray-600 font-medium">
 					<div className="min-w-[100px]">Access Token:</div>
-					<div className="relative max-w-[300px] overflow-hidden text-ellipsis whitespace-nowrap bg-white px-2 py-1 border rounded text-xs">
+					<div className="relative max-w-[300px] overflow-hidden text-ellipsis whitespace-nowrap bg-white px-2 py-1 border border-gray-200 rounded text-xs">
 						{page.access_token}
 					</div>
 					<button

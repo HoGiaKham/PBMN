@@ -5,6 +5,7 @@ import {
   OnGatewayConnection,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { NotificationPayload } from '../types/notification.types';
 
 @WebSocketGateway({ cors: true, namespace: '/notification' })
 export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
@@ -23,15 +24,15 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
     console.log('[NotificationGateway] Initialized');
   }
 
-  sendToUser(userId: string | number, data: any) {
+  sendToUser(userId: string | number, data: NotificationPayload) {
     this.server.to(String(userId)).emit('notify', data);
   }
 
-  sendToGroup(groupId: string, data: any) {
+  sendToGroup(groupId: string, data: NotificationPayload) {
     this.server.to(groupId).emit('notify', data);
   }
 
-  sendToAll(data: any) {
+  sendToAll(data: NotificationPayload) {
     this.server.emit('notify', data);
   }
 }
