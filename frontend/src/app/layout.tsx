@@ -2,6 +2,7 @@ import "@/styles/globals.css";
 import type { Metadata } from "next";
 import { Poppins, Roboto } from 'next/font/google';
 import { Providers } from './providers'; // 👈 thêm dòng này
+import RouteLoading from "@/components/common/RouteLoading";
 
 const roboto = Roboto({
   subsets: ['latin'],
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={`${roboto.className} ${poppins.variable} antialiased`}>
+        <RouteLoading />
         <Providers>{children}</Providers>
       </body>
     </html>

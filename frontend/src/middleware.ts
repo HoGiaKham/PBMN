@@ -1,4 +1,5 @@
 import { jwtVerify } from 'jose'
+import { JOSEError } from 'jose/errors'
 import { NextRequest, NextResponse } from 'next/server'
 
 const secret = new TextEncoder().encode(process.env.NEXT_PUBLIC_JWT_SECRET)
@@ -44,7 +45,8 @@ export async function middleware(request: NextRequest) {
 		await jwtVerify(token, secret)
 		return NextResponse.next()
 	} catch (err) {
-		console.warn('JWT verification failed:', err)
+		const joseErr = err as JOSEError
+		console.warn('JWT verification failed:', joseErr.message)
 		return NextResponse.redirect(new URL('/login', request.url))
 	}
 }

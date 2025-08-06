@@ -1,21 +1,24 @@
 'use client'
 
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext";
-import { useAccountsQuery } from "@/hooks/useAccountsQuery";
-import { BASE_URL } from "@/lib/constants";
-import { Link, RefreshCw, UsersRound } from "lucide-react";
-import { useEffect } from "react";
-import AccountMenu from "./AccountMenu";
+import { useEffect, useState } from "react"
+import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery"
+import { BASE_URL } from "@/lib/constants"
+import { Link, RefreshCw, Wallet } from "lucide-react"
+import { AccountTabSwitcher, TabType } from "./components/TabSwitcher"
+import AccountMenu from "./components/AccountMenu"
 
 export default function AccountPage() {
 	const { setHeaderSectionPage } = useManagementLayoutState()
 	const { data, isLoading, refetch } = useAccountsQuery()
 
+	const [currentTab, setCurrentTab] = useState<TabType>('facebook')
+
 	useEffect(() => {
 		setHeaderSectionPage({
 			title: 'Quản lý tài khoản',
 			subTitle: 'Management your accounts',
-			icon: <UsersRound className="text-primary" />,
+			icon: <Wallet className="text-primary" />,
 			actions: [
 				{
 					label: 'Tải lại',
@@ -32,14 +35,31 @@ export default function AccountPage() {
 				},
 			],
 		})
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [refetch])
+	}, [refetch, setHeaderSectionPage])
 
 	return (
 		<div className="p-6">
-			<div>
-				<AccountMenu data={data} />
-			</div>
+			{/* Tabs */}
+			<AccountTabSwitcher onTabChange={setCurrentTab} />
+
+			{/* Nội dung theo tab */}
+			{currentTab === 'facebook' && (
+				<div>
+					{data && data.length > 0 ? (<AccountMenu data={data} />) : (<MissingError />)}
+				</div>
+			)}
+
+			{currentTab === 'google' && (
+				<div className="text-gray-500 italic">Tính năng Google đang phát triển...</div>
+			)}
+		</div>
+	)
+}
+
+function MissingError() {
+	return (
+		<div className="py-10 text-center font-bold text-xl">
+			<p>Chưa kết nối với tài khoản nào</p>
 		</div>
 	)
 }

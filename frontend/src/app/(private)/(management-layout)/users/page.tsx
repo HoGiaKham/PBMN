@@ -9,11 +9,11 @@ import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { deleteUser } from "@/features/user/services/userService"
 import { FilterUserRequestDto } from "@/features/user/types"
 import { User } from "@/features/user/types/user"
-import { useUsersQuery } from "@/hooks/useUsersQuery"
+import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
 import { formatDate } from "@/lib"
 import { PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import UserModalForm from "./UserModalForm"
+import UserModalForm from "./components/UserModalForm"
 import { useMessageToastStore } from "@/stores/useMessageToastStore"
 
 export default function UsersPage() {

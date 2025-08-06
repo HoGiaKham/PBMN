@@ -1,18 +1,24 @@
+import { User } from "@/features/user/types";
+import { AccountChannel } from "./account-channel";
 
 export enum ChannelProviderEnum {
-	FACEBOOK = 'FACEBOOK',
-	ZALO = 'ZALO',
+	FACEBOOK = 'facebook',
+	ZALO = 'zalo',
 }
 
 export interface Channel {
 	id: number;
-	name: string;
-	pageId: string;
-	category?: string | null;
-	avatarUrl?: string | null;
-	accessToken?: string | null;
-	provider: ChannelProviderEnum;
 	accountId: number;
+	userId: number;
+	user?: User;
+	providerId: string;
+	providerName: string;
+	providerCategory?: string;
+	providerPicture?: string;
+	provider: ChannelProviderEnum;
+	accountChannels?: AccountChannel[];
 	createdAt: Date;
 	updatedAt: Date;
 }
+
+

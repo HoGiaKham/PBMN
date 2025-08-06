@@ -1,4 +1,3 @@
-// current-user-id.decorator.ts
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 
 export const CurrentUserId = createParamDecorator(

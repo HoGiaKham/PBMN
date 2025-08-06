@@ -1,0 +1,37 @@
+import { Entity, Column, ManyToOne, PrimaryGeneratedColumn, CreateDateColumn, JoinColumn } from 'typeorm';
+import { Account } from './account.entity';
+import { Channel } from 'src/domains/channels/entities/channel.entity';
+import { User } from 'src/domains/users/entities/user.entity';
+
+@Entity('account_channel')
+export class AccountChannel {
+	@PrimaryGeneratedColumn()
+	id: number;
+
+	@Column()
+	userId: number;
+
+	@Column()
+	accountId: number;
+
+	@Column()
+	channelId: number;
+
+	@ManyToOne(() => Account, { onDelete: 'CASCADE' })
+	@JoinColumn({ name: 'accountId' })
+	account: Account;
+
+	@ManyToOne(() => Channel, { onDelete: 'CASCADE' })
+	@JoinColumn({ name: 'channelId' })
+	channel: Channel;
+
+	@ManyToOne(() => User, { onDelete: 'CASCADE' })
+	@JoinColumn({ name: 'userId' })
+	user: User;
+
+	@Column({ type: 'varchar', length: 1000, nullable: true })
+	accessToken?: string;
+
+	@CreateDateColumn()
+	createdAt: Date;
+}

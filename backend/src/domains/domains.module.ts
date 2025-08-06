@@ -1,0 +1,21 @@
+import { Module } from '@nestjs/common';
+import { AccountsModule } from './accounts/accounts.module';
+import { AuthModule } from './auth/auth.module';
+import { FacebookModule } from './facebook/facebook.module';
+import { PermissionsModule } from './permissions/permissions.module';
+import { RolesModule } from './roles/roles.module';
+import { UsersModule } from './users/users.module';
+import { ChannelsModule } from './channels/channels.module';
+
+@Module({
+	imports: [
+		AuthModule,
+		PermissionsModule,
+		RolesModule,
+		UsersModule,
+		AccountsModule,
+		ChannelsModule,
+		FacebookModule,
+	],
+})
+export class DomainsModule { }

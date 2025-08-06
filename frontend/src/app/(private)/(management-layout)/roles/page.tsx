@@ -10,8 +10,8 @@ import { useMessageToastStore } from "@/stores/useMessageToastStore"
 import { RefreshCw, Shield, SquarePlus } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { catchError, finalize, forkJoin, from, of, switchMap, timer } from "rxjs"
-import RBACMatrix from "./RBACMatrix"
-import RoleModalForm from "./RoleModalForm"
+import RBACMatrix from "./components/RBACMatrix"
+import RoleModalForm from "./components/RoleModalForm"
 
 export type ChangeType = 'add' | 'remove'
 
