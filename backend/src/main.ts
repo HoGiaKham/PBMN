@@ -17,8 +17,8 @@ async function bootstrap() {
   app.useGlobalInterceptors(new LoggingInterceptor());
 
   const config = new DocumentBuilder()
-    .setTitle('CRM API')
-    .setDescription('API cho hệ thống CRM')
+    .setTitle('SocialFlow')
+    .setDescription('API cho hệ thống SocialFlow')
     .setVersion('1.0')
     .addBearerAuth() // Cho phép test JWT token
     .build();

@@ -5,12 +5,14 @@ import { AppService } from './app.service';
 import { BusinessModule } from './modules/business.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
 import { CommonModule } from './common/common.module';
+import { GlobalCacheModule } from './infrastructure/cache/cache.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    CommonModule,
     DatabaseModule,
+    GlobalCacheModule,
+    CommonModule,
     BusinessModule
   ],
   controllers: [AppController],
