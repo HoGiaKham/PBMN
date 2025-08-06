@@ -1,1 +1,1 @@
-export type Accountrovider = 'facebook' | 'google' | 'zalo';
+export type AccountProvider = 'facebook' | 'google' | 'zalo';

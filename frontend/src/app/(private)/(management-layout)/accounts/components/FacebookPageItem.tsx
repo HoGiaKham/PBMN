@@ -57,15 +57,7 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
 				{/* Tên + trạng thái */}
 				<div className="flex items-center justify-between">
 					<div className="font-semibold text-lg">{page.name}</div>
-					{page.isConnected && !page.tokenNeedsRefresh && (
-						<span className="text-green-600 text-sm font-medium">Đã kết nối</span>
-					)}
-					{page.tokenNeedsRefresh && (
-						<span className="text-yellow-600 text-sm font-medium">Cần làm mới token</span>
-					)}
-					{!page.isConnected && (
-						<span className="text-gray-500 text-sm font-medium">Chưa kết nối</span>
-					)}
+					{!page.isConnected && (<span className="text-gray-500 text-sm font-medium">Kênh mới</span>)}
 				</div>
 
 				{/* Trạng thái kích hoạt */}

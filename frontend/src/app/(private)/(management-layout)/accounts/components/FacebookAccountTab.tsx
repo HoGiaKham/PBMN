@@ -3,7 +3,7 @@ import { Account } from '@/features/account/types'
 import { useAccountsQuery } from '@/hooks/queries/useAccountsQuery'
 import { formatDate } from '@/lib'
 import clsx from 'clsx'
-import { Clock, History, Mail, SquarePen, Trash, X } from 'lucide-react'
+import { Clock, History, Mail, RefreshCw, SquarePen, Trash, X } from 'lucide-react'
 import Image from 'next/image'
 import { memo, useCallback, useState } from 'react'
 import FacebookAccountModal from './FacebookAccountModal'
@@ -28,7 +28,8 @@ export default function FacebookAccountTab() {
 			<div className="mb-4">
 				<div className='h-full w-full flex items-center gap-4'>
 					<FacebookLoginButton />
-					<Button variant='secondary' type='button' onClick={() => refetch()}>
+					<Button variant='secondary' type='button' onClick={() => refetch()} className='pl-2 pr-4 flex gap-2 items-center border border-line'>
+						<RefreshCw size={16} />
 						Tải lại
 					</Button>
 				</div>
@@ -81,9 +82,14 @@ function FacebookLoginButton() {
 	return (
 		<button
 			onClick={handleLogin}
-			className="flex items-center gap-3 px-4 py-2 bg-[#1877F2] hover:bg-[#166FE5] text-white rounded-md font-medium transition"
+			className="flex items-center gap-3 px-4 py-2.5 bg-[#1877F2] hover:bg-[#166FE5] text-white rounded-df font-medium transition"
 		>
-			<Image src="/icons/facebook.svg" alt="Facebook" width={20} height={20} />
+			<img
+				src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/facebook-app-round-white-icon.png"
+				alt="Facebook"
+				width={20}
+				height={20}
+			/>
 			Đăng nhập bằng Facebook
 		</button>
 	)

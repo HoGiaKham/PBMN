@@ -4,11 +4,12 @@ import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { History, Wallet } from "lucide-react"
 import { useEffect, useState } from "react"
 import FacebookAccountTab from "./components/FacebookAccountTab"
-import { AccountTabSwitcher, TabType } from "./components/TabSwitcher"
+import { AccountTabSwitcher } from "./components/TabSwitcher"
+import { ChannelProviderEnum } from "@/features/channel/types"
 
 export default function AccountPage() {
 	const { setHeaderSectionPage } = useManagementLayoutState()
-	const [currentTab, setCurrentTab] = useState<TabType>('facebook')
+	const [currentTab, setCurrentTab] = useState<ChannelProviderEnum>(ChannelProviderEnum.FACEBOOK)
 
 	useEffect(() => {
 		setHeaderSectionPage({
@@ -28,14 +29,15 @@ export default function AccountPage() {
 	}, [setHeaderSectionPage])
 
 	return (
-		<div className="p-6">
+		<main>
 			<AccountTabSwitcher onTabChange={setCurrentTab} />
+			<div className="p-6">
+				{currentTab === ChannelProviderEnum.FACEBOOK && (<FacebookAccountTab />)}
 
-			{currentTab === 'facebook' && (<FacebookAccountTab />)}
-
-			{currentTab === 'google' && (
-				<div className="text-gray-500 italic">Tính năng Google đang phát triển...</div>
-			)}
-		</div>
+				{currentTab === ChannelProviderEnum.GOOGLE && (
+					<div className="text-gray-500 italic">Tính năng Google đang phát triển...</div>
+				)}
+			</div>
+		</main>
 	)
 }

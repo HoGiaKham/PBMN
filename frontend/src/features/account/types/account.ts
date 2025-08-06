@@ -1,8 +1,8 @@
-import { Accountrovider } from './account-provider'
+import { AccountProvider } from './account-provider'
 
 export interface Account {
 	id: number
-	provider: Accountrovider
+	provider: AccountProvider
 	providerAccountId: string
 	providerAccountName?: string
 	providerAccountEmail?: string

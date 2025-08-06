@@ -1,19 +1,18 @@
 'use client'
 
+import { ChannelProviderEnum } from '@/features/channel/types'
 import clsx from 'clsx'
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 
-export type TabType = 'facebook' | 'google'
-
-export function AccountTabSwitcher({ onTabChange }: { onTabChange: (tab: TabType) => void }) {
+export function AccountTabSwitcher({ onTabChange }: { onTabChange: (tab: ChannelProviderEnum) => void }) {
 	const router = useRouter()
 	const searchParams = useSearchParams()
 
 	// Đọc tab từ URL query
-	const tabFromUrl = searchParams.get('tab') as TabType | null
-	const [activeTab, setActiveTab] = useState<TabType>(tabFromUrl || 'facebook')
+	const tabFromUrl = searchParams.get('tab') as ChannelProviderEnum | null
+	const [activeTab, setActiveTab] = useState<ChannelProviderEnum>(tabFromUrl || ChannelProviderEnum.FACEBOOK)
 
 	// Update state khi URL thay đổi (nếu người dùng nhập URL thủ công)
 	useEffect(() => {
@@ -24,7 +23,7 @@ export function AccountTabSwitcher({ onTabChange }: { onTabChange: (tab: TabType
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [tabFromUrl])
 
-	const handleTabClick = (tab: TabType) => {
+	const handleTabClick = (tab: ChannelProviderEnum) => {
 		setActiveTab(tab)
 		onTabChange(tab)
 
@@ -36,31 +35,31 @@ export function AccountTabSwitcher({ onTabChange }: { onTabChange: (tab: TabType
 	}
 
 	return (
-		<div className="flex gap-4 border-b border-line mb-6">
+		<div className="flex gap-4 border-b border-line pt-4 px-6">
 
 			<button
 				className={clsx(
-					'px-4 py-2 flex items-center gap-2 border-b-2 transition font-semibold',
-					activeTab === 'facebook'
-						? 'border-primary text-primary'
+					'pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold',
+					activeTab === ChannelProviderEnum.FACEBOOK
+						? 'border-primary text-primary font-bold'
 						: 'border-transparent text-gray-500 hover:text-primary'
 				)}
-				onClick={() => handleTabClick('facebook')}
+				onClick={() => handleTabClick(ChannelProviderEnum.FACEBOOK)}
 			>
-				<Image src="/icons/facebook.svg" alt="Facebook" width={20} height={20} />
+				<Image src="/images/facebook.png" alt="Facebook" width={20} height={20} />
 				Facebook
 			</button>
 
 			<button
 				className={clsx(
-					'px-4 py-2 flex items-center gap-2 border-b-2 transition font-semibold',
-					activeTab === 'google'
-						? 'border-primary text-primary'
+					'pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold',
+					activeTab === ChannelProviderEnum.GOOGLE
+						? 'border-primary text-primary font-bold'
 						: 'border-transparent text-gray-500 hover:text-primary'
 				)}
-				onClick={() => handleTabClick('google')}
+				onClick={() => handleTabClick(ChannelProviderEnum.GOOGLE)}
 			>
-				<Image src="/icons/google.svg" alt="Google" width={20} height={20} />
+				<Image src="/images/google.png" alt="Google" width={20} height={20} />
 				Google
 			</button>
 		</div>

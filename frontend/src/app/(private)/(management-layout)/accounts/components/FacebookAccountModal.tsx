@@ -7,6 +7,8 @@ import { ConnectFacebookPageDto } from '@/features/facebook/dto/connect-facebook
 import { useCallback, useEffect, useState } from 'react'
 import { forkJoin, from } from 'rxjs'
 import FacebookPageItem from './FacebookPageItem'
+import { ChannelProviderEnum } from '@/features/channel/types'
+import { toast } from 'sonner'
 
 type FacebookAccountModalProps = {
 	account?: Account,
@@ -31,25 +33,14 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 				const pagesWithStatus: FacebookPageWithStatus[] = fbPages.map((fbPage) => {
 					const matchedChannel = channelsResponse.find(
 						(channel) =>
-							channel.provider === 'facebook' &&
+							channel.provider === ChannelProviderEnum.FACEBOOK &&
 							channel.providerId === fbPage.id
 					)
 
 					const isConnected = !!matchedChannel
-					const storedToken = matchedChannel?.accountChannels?.[0]?.accessToken
-					const tokenNeedsRefresh = storedToken !== undefined ? storedToken !== fbPage.access_token : undefined
-
-					console.log(matchedChannel?.accountChannels?.[0]?.accessToken,
-						storedToken !== undefined ? storedToken !== fbPage.access_token : undefined
-						, fbPage.access_token
-					);
-
-
-
 					return {
 						...fbPage,
 						isConnected,
-						tokenNeedsRefresh,
 						isActive: matchedChannel?.accountChannels?.[0]?.isActive
 					}
 				})
@@ -69,9 +60,13 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 	const handleConnectChannel = async () => {
 		try {
 			const response = await connectFacebookPages(selectedChannels);
-			console.log(response);
-		} catch (error) {
-			console.log(error);
+			if (response.success) {
+				toast.success(response.message || 'Kết nối thành công', { duration: 3000 })
+			} else {
+				toast.error(response.message || 'Kết nối thất bại', { duration: 3000 })
+			}
+		} catch (error: any) {
+			toast.error(error.message || 'Kết nối thất bại', { duration: 3000 })
 		}
 	}
 
@@ -102,7 +97,7 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 		if (!account?.id) return
 
 		const newSelected: ConnectFacebookPageDto[] = pages
-			.filter((page) => !page.isConnected || page.tokenNeedsRefresh)
+			.filter((page) => !page.isConnected)
 			.map((page) => ({
 				id: page.id,
 				name: page.name,
@@ -114,7 +109,6 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 
 		setSelectedChannels(newSelected)
 	}, [account?.id, pages])
-
 
 	return (
 		<div className="w-[1200px]">

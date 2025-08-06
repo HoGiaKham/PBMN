@@ -1,14 +1,14 @@
 import { getAllChannels } from '@/features/channel/services/channel-service';
-import { Channel } from '@/features/channel/types';
+import { Channel, GetChannelsParams } from '@/features/channel/types';
 import { CHANNELS_QUERY_KEY } from '@/lib/constants';
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
 
-export function useChannelsQuery(): UseQueryResult<Channel[], Error> {
+export function useChannelsQuery(params?: GetChannelsParams): UseQueryResult<Channel[], Error> {
   return useQuery<Channel[], Error>({
-    queryKey: [CHANNELS_QUERY_KEY],
-    queryFn: () => getAllChannels(),
+    queryKey: [CHANNELS_QUERY_KEY, params],
+    queryFn: () => getAllChannels(params),
     staleTime: 1000 * 60 * 5,
-    retry: 1, // thử lại 1 lần nếu lỗi
-    refetchOnWindowFocus: false, // không tự động fetch lại khi chuyển tab
+    retry: 1,
+    refetchOnWindowFocus: false,
   });
 }
