@@ -244,7 +244,7 @@ export class FacebookService {
           nextUrl = null;
         }
       } catch (error) {
-        console.error(`❌ Lỗi khi gọi Facebook API conversations (pageId: ${pageId}):`, error?.response?.data || error.message);
+        console.error(`Lỗi khi gọi Facebook API conversations (pageId: ${pageId}):`, error?.response?.data || error.message);
         break;
       }
     }

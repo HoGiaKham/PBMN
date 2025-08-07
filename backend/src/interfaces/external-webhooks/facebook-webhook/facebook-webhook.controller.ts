@@ -19,7 +19,7 @@ export class FacebookWebhookController {
 			console.log('Webhook verified successfully.');
 			return res.status(200).send(challenge);
 		} else {
-			console.warn('❌ Webhook verification failed.');
+			console.warn('Webhook verification failed.');
 			return res.sendStatus(403);
 		}
 	}
