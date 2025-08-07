@@ -7,6 +7,7 @@ import { DomainsModule } from './domains/domains.module';
 import { GlobalCacheModule } from './infrastructure/cache/cache.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
 import { WebsocketModule } from './interfaces/websocket/websocket.module';
+import { ExternalWebhooksModule } from './interfaces/external-webhooks/external-webhooks.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { WebsocketModule } from './interfaces/websocket/websocket.module';
     CommonModule,
     DomainsModule,
     WebsocketModule,
+    ExternalWebhooksModule,
   ],
   controllers: [AppController],
   providers: [AppService],
