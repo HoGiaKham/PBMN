@@ -1,18 +1,23 @@
+import { HttpService } from '@nestjs/axios'
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { FacebookMessageEntity } from './entities/facebook-message.entity'
-import { Repository } from 'typeorm'
-import { FacebookConversationEntity } from './entities/facebook-conversation.entity'
-import { ChannelsService } from '../channels/channels.service'
-import { HttpService } from '@nestjs/axios'
 import { firstValueFrom } from 'rxjs'
 import { FACEBOOK_DEFAULT_LIMIT, FACEBOOK_MESSAGE_FIELDS, FACEBOOK_MESSAGES_ENDPOINT, FACEBOOK_SEND_MESSAGE_ENDPOINT } from 'src/common/constants/facebook.constants'
+import { Repository } from 'typeorm'
+import { ChannelsService } from '../channels/channels.service'
+import { Channel } from '../channels/entities/channel.entity'
+import { SendFacebookMessageDto } from './dto/send-facebook-message.dto'
+import { FacebookConversationEntity } from './entities/facebook-conversation.entity'
+import { FacebookMessageEntity } from './entities/facebook-message.entity'
+import { User } from '../users/entities/user.entity'
 
 @Injectable()
 export class FacebookMessageService {
 	constructor(
 		private readonly httpService: HttpService,
+
 		private readonly channelsService: ChannelsService,
+
 		@InjectRepository(FacebookMessageEntity)
 		private readonly messageRepo: Repository<FacebookMessageEntity>,
 
@@ -40,54 +45,57 @@ export class FacebookMessageService {
 	async deleteMessage(id: number) {
 		return this.messageRepo.delete(id)
 	}
+	async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
+		const { id: userId, username } = user;
+		const { psid, message, conversationId, channelId } = dto
 
-	async sendMessageToFacebookUser(
-		psid: string,
-		pageAccessToken: string,
-		message: string,
-		meta: {
-			conversationId: number
-			channelId: number
-			internalUserId?: number
+		// Lấy channel + accessToken xác thực user có quyền
+		const channel: Channel = await this.channelsService.getById(userId, channelId)
+		const accessToken = channel.accountChannels?.find(ac => ac.userId === userId)?.accessToken
+
+		if (!accessToken) {
+			throw new NotFoundException('Không tìm thấy pageAccessToken cho user/channel')
 		}
-	) {
+
+		// Gửi message tới Facebook
+		const fbResponse = await this.sendToFacebook(psid, message, accessToken)
+
+		// Lưu vào DB nếu gửi thành công
+		const newMsg = this.messageRepo.create({
+			messageId: fbResponse.message_id,
+			conversationId,
+			channelId,
+			senderPsid: psid,
+			senderName: username,
+			message,
+			attachments: null,
+			sentAt: new Date(),
+			fromInternal: true,
+			internalUserId: userId,
+			direction: 'outbound',
+		})
+
+		await this.messageRepo.save(newMsg)
+
+		return { success: true, messageId: fbResponse.message_id }
+	}
+
+	private async sendToFacebook(psid: string, message: string, accessToken: string) {
 		const payload = {
 			recipient: { id: psid },
 			message: { text: message },
 		}
 
-		const params = {
-			access_token: pageAccessToken,
-		}
+		const params = { access_token: accessToken }
 
 		try {
-			const response = await firstValueFrom(this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, { params }))
+			const response = await firstValueFrom(
+				this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, { params })
+			)
 
-			const fbData = response.data // { recipient_id, message_id }
-
-			// Lưu vào DB nếu gửi thành công
-			const newMsg = this.messageRepo.create({
-				messageId: fbData.message_id,
-				conversationId: meta.conversationId,
-				channelId: meta.channelId,
-				senderPsid: psid,
-				senderName: undefined,
-				message: message,
-				attachments: null,
-				sentAt: new Date(),
-				fromInternal: true,
-				internalUserId: meta.internalUserId,
-				direction: 'outbound',
-			})
-
-			await this.messageRepo.save(newMsg)
-
-			return {
-				success: true,
-				messageId: fbData.message_id,
-			}
+			return response.data
 		} catch (error) {
-			console.error('Lỗi gửi tin nhắn Facebook:', error?.response?.data || error.message)
+			console.error('Gửi Facebook thất bại:', error?.response?.data || error.message)
 			throw new BadRequestException('Không thể gửi tin nhắn Facebook')
 		}
 	}

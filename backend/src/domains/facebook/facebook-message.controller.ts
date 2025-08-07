@@ -1,17 +1,16 @@
-import { Body, Controller, Get, Param, Post, Delete, HttpStatus, HttpException, UseGuards } from '@nestjs/common'
-import { FacebookMessageService } from './facebook-message.service'
-import { FacebookMessageEntity } from './entities/facebook-message.entity'
+import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, UseGuards } from '@nestjs/common'
 import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator'
-import { ChannelsService } from '../channels/channels.service'
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard'
+import { SendFacebookMessageDto } from './dto/send-facebook-message.dto'
+import { FacebookMessageEntity } from './entities/facebook-message.entity'
+import { FacebookMessageService } from './facebook-message.service'
+import { CurrentUserInfo } from 'src/common/decorators/current-user-info.decorator'
+import { User } from '../users/entities/user.entity'
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/messages')
 export class FacebookMessageController {
-	constructor(
-		private readonly channelsService: ChannelsService,
-		private readonly facebookMessageService: FacebookMessageService
-	) { }
+	constructor(private readonly facebookMessageService: FacebookMessageService) { }
 
 	// GET /facebook/messages/conversation/:conversationId
 	@Get('conversation/:conversationId')
@@ -40,31 +39,10 @@ export class FacebookMessageController {
 	// POST /facebook/messages/send
 	@Post('send')
 	async sendMessage(
-		@CurrentUserId() userId: number,
-		@Body()
-		body: {
-			psid: string
-			message: string
-			conversationId: number
-			channelId: number
-		}
+		@CurrentUserInfo() user: User,
+		@Body() dto: SendFacebookMessageDto
 	) {
-		const { psid, message, conversationId, channelId } = body
-
-		// Lấy Page Access Token từ bảng account_channel theo userId
-		const channel = await this.channelsService.getById(userId, channelId)
-		const accessToken = channel.accountChannels?.[0]?.accessToken
-
-		if (!accessToken) {
-			throw new Error('Không tìm thấy pageAccessToken cho user/channel')
-		}
-
-		// Gọi service gửi & lưu tin nhắn
-		return this.facebookMessageService.sendMessageToFacebookUser(psid, accessToken, message, {
-			conversationId,
-			channelId,
-			internalUserId: userId,
-		})
+		return this.facebookMessageService.handleSendMessage(user, dto)
 	}
 
 	// POST /facebook/messages/sync/:conversationId
