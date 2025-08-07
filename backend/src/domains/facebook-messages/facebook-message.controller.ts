@@ -1,11 +1,11 @@
 import { Body, Controller, Delete, Get, HttpException, HttpStatus, Param, Post, UseGuards } from '@nestjs/common'
 import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator'
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard'
-import { SendFacebookMessageDto } from './dto/send-facebook-message.dto'
-import { FacebookMessageEntity } from './entities/facebook-message.entity'
 import { FacebookMessageService } from './facebook-message.service'
 import { CurrentUserInfo } from 'src/common/decorators/current-user-info.decorator'
 import { User } from '../users/entities/user.entity'
+import { FacebookMessageEntity } from './entities/facebook-message.entity'
+import { SendFacebookMessageDto } from './dto/send-facebook-message.dto'
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/messages')
@@ -38,10 +38,7 @@ export class FacebookMessageController {
 
 	// POST /facebook/messages/send
 	@Post('send')
-	async sendMessage(
-		@CurrentUserInfo() user: User,
-		@Body() dto: SendFacebookMessageDto
-	) {
+	async sendMessage(@CurrentUserInfo() user: User, @Body() dto: SendFacebookMessageDto) {
 		return this.facebookMessageService.handleSendMessage(user, dto)
 	}
 

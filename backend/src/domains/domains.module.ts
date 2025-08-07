@@ -7,6 +7,8 @@ import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
 import { ChannelsModule } from './channels/channels.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { FacebookConversationModule } from './facebook-conversations/facebook-conversation.module';
+import { FacebookMessageModule } from './facebook-messages/facebook-message.module';
 
 @Module({
 	imports: [
@@ -18,6 +20,8 @@ import { NotificationsModule } from './notifications/notifications.module';
 		AccountsModule,
 		ChannelsModule,
 		FacebookModule,
+		FacebookConversationModule,
+		FacebookMessageModule,
 	],
 })
 export class DomainsModule { }

@@ -31,7 +31,7 @@ export default function ConversationListSidebar({
   }
 
   return (
-    <aside className="border-r border-line flex flex-col bg-gray-50">
+    <div className="custom-scrollbar pb-10 overflow-auto max-h-full border-r border-line flex flex-col bg-gray-50">
       <div className="relative p-4 border-b border-line">
         {/* Channel Dropdown Button */}
         <button
@@ -90,6 +90,6 @@ export default function ConversationListSidebar({
           </div>
         ))}
       </div>
-    </aside>
+    </div>
   )
 }

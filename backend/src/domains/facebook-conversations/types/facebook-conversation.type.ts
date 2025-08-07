@@ -1,4 +1,4 @@
-import { FacebookUser } from "./facebook-user.type";
+import { FacebookUser } from "src/domains/facebook/types/facebook-user.type";
 
 export interface FacebookParticipantList {
 	data: FacebookUser[];

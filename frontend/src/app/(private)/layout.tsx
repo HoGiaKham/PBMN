@@ -3,7 +3,7 @@
 import AppHeader from '@/components/layout/AppHeader'
 import AppSidebar from '@/components/layout/AppSidebar'
 import Providers from './providers'
- 
+
 export default function PrivateLayout({ children }: { children: React.ReactNode }) {
 
   return (

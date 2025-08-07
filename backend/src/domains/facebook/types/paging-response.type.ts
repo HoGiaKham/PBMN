@@ -6,7 +6,7 @@ export interface FacebookPaging {
 	};
 }
 
-export interface FacebookPagedResponse<T> {
+export interface FacebookResponse<T> {
 	data: T[];
 	paging?: FacebookPaging;
 }

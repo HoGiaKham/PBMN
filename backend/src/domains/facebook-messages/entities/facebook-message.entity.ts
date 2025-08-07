@@ -8,8 +8,8 @@ import {
 	Index,
 } from 'typeorm';
 import { Channel } from 'src/domains/channels/entities/channel.entity';
-import { User } from 'src/domains/users/entities/user.entity';
-import { FacebookConversationEntity } from './facebook-conversation.entity';
+import { User } from 'src/domains/users/entities/user.entity';  
+import { FacebookConversationEntity } from 'src/domains/facebook-conversations/entities/facebook-conversation.entity';
 
 @Entity('facebook_message')
 @Index(['messageId'], { unique: true })

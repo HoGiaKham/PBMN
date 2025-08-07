@@ -6,10 +6,10 @@ import { FACEBOOK_DEFAULT_LIMIT, FACEBOOK_MESSAGE_FIELDS, FACEBOOK_MESSAGES_ENDP
 import { Repository } from 'typeorm'
 import { ChannelsService } from '../channels/channels.service'
 import { Channel } from '../channels/entities/channel.entity'
-import { SendFacebookMessageDto } from './dto/send-facebook-message.dto'
-import { FacebookConversationEntity } from './entities/facebook-conversation.entity'
-import { FacebookMessageEntity } from './entities/facebook-message.entity'
+import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity'
 import { User } from '../users/entities/user.entity'
+import { SendFacebookMessageDto } from './dto/send-facebook-message.dto'
+import { FacebookMessageEntity } from './entities/facebook-message.entity'
 
 @Injectable()
 export class FacebookMessageService {

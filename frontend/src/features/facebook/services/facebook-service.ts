@@ -1,30 +1,32 @@
-import { httpRequest } from '@/lib';
-import { HttpResult } from '@/lib/types'; 
-import { FacebookPage, FacebookResponse } from '../types';
-import { ConnectFacebookPageDto } from '../dto';
+import { httpRequest } from '@/lib'
+import { HttpResult } from '@/lib/types'
+import { ConnectFacebookPageDto } from '../dto'
+import { FacebookAdAccount, FacebookPage, FacebookResponse } from '../types'
 
 /**
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)
  */
-export async function connectAccount(data: { code: string; }): Promise<HttpResult> {
-  return httpRequest('/facebook/connect-account', { method: 'POST', body: data });
+export async function connectAccount(data: { code: string }): Promise<HttpResult> {
+  return httpRequest('/facebook/connect-account', { method: 'POST', body: data })
 }
 
 /**
  * Lấy danh sách kênh theo tài khoản hiện tại
  */
 export async function getFacebookPages(accessToken: string): Promise<FacebookResponse<FacebookPage>> {
-  return httpRequest(`/facebook/pages?accessToken=${accessToken}`, {
-    method: 'GET',
-  });
+  return httpRequest(`/facebook/pages?accessToken=${accessToken}`, { method: 'GET' })
+}
+
+/**
+ * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
+ */
+export async function getFacebookAdAccounts(accessToken: string): Promise<FacebookResponse<FacebookAdAccount>> {
+  return httpRequest(`/facebook/ad-accounts?accessToken=${accessToken}`, { method: 'GET' })
 }
 
 /**
  * Lưu các trang facebook
  */
 export const connectFacebookPages = async (pages: ConnectFacebookPageDto[]): Promise<HttpResult> => {
-  return await httpRequest('/facebook/connect-pages', {
-    method: 'POST',
-    body: pages,
-  });
-};
+  return await httpRequest('/facebook/connect-pages', { method: 'POST', body: pages })
+}

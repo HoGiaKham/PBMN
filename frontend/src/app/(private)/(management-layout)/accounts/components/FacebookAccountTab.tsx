@@ -7,12 +7,13 @@ import { CircleFadingPlus, Clock, HandCoins, History, Mail, RefreshCw, SquarePen
 import Image from 'next/image'
 import { memo, useCallback, useState } from 'react'
 import FacebookAccountModal from './FacebookAccountModal'
+import FacebookAdAccountModal from './FacebookAdAccountModal'
 
 export default function FacebookAccountTab() {
 	const { data, refetch } = useAccountsQuery()
 	const [isModalOpen, setIsModalOpen] = useState(false)
 	const [selectedAccount, setSelectedAccount] = useState<Account | undefined>(undefined)
-	const [selectedTab, setSelectedTab] = useState<'overview' | 'transactions' | 'history'>('overview')
+	const [selectedTab, setSelectedTab] = useState<'pages' | 'adaccounts' | 'history'>('pages')
 
 	const handleClose = useCallback(() => {
 		setIsModalOpen(false)
@@ -54,10 +55,10 @@ export default function FacebookAccountTab() {
 				<div className="p-2 bg-gray-50 border-r border-l border-line flex flex-col gap-2.5">
 					<button
 						type="button"
-						onClick={() => setSelectedTab('overview')}
+						onClick={() => setSelectedTab('pages')}
 						className={clsx(
 							'w-[42px] h-[42px] flex items-center justify-center border border-line rounded-md transition-all duration-300',
-							selectedTab === 'overview' ? 'bg-black text-white' : 'bg-white text-gray-700'
+							selectedTab === 'pages' ? 'bg-black text-white' : 'bg-white text-gray-700'
 						)}
 					>
 						<CircleFadingPlus size={20} />
@@ -65,10 +66,10 @@ export default function FacebookAccountTab() {
 
 					<button
 						type="button"
-						onClick={() => setSelectedTab('transactions')}
+						onClick={() => setSelectedTab('adaccounts')}
 						className={clsx(
 							'w-[42px] h-[42px] flex items-center justify-center border border-line rounded-md transition-all duration-300',
-							selectedTab === 'transactions' ? 'bg-black text-white' : 'bg-white text-gray-700'
+							selectedTab === 'adaccounts' ? 'bg-black text-white' : 'bg-white text-gray-700'
 						)}
 					>
 						<HandCoins size={20} />
@@ -143,8 +144,14 @@ export default function FacebookAccountTab() {
 						</div>
 					</div>
 					<div className="px-4 pb-4 mt-4">
-						{selectedTab === 'overview' &&
+						{selectedTab === 'pages' &&
 							<FacebookAccountModal
+								account={selectedAccount}
+								onClose={handleClose}
+							/>
+						}
+						{selectedTab === 'adaccounts' &&
+							<FacebookAdAccountModal
 								account={selectedAccount}
 								onClose={handleClose}
 							/>
