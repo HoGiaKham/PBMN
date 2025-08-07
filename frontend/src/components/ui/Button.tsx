@@ -23,7 +23,7 @@ export default function Button({
 	...props
 }: ButtonProps) {
 	const baseClass =
-		'px-3.5 py-2 rounded-df text-[0.95rem] font-medium transition-colors duration-200 focus:outline-none';
+		'px-3.5 py-2 rounded-df text-[0.9rem] font-medium transition-colors duration-200 focus:outline-none';
 
 	const variantClass = disabled
 		? disabledVariantClasses[variant] || ''

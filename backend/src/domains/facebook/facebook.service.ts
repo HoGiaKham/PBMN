@@ -98,9 +98,20 @@ export class FacebookService {
 
       return data;
     } catch (error) {
-      console.log(error);
-
-      throw new InternalServerErrorException();
+      const fbError = error?.response?.data?.error;
+      if (fbError) {
+        console.error('Facebook API Error:', {
+          message: fbError.message,
+          type: fbError.type,
+          code: fbError.code,
+          fbtrace_id: fbError.fbtrace_id,
+        });
+        throw new InternalServerErrorException(fbError.message);
+      } else {
+        // Log fallback nếu không phải lỗi từ Facebook
+        console.error('Unknown error:', error.message);
+        throw new InternalServerErrorException();
+      }
     }
   }
 

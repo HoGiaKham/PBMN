@@ -2,7 +2,7 @@
 import { logout } from "@/features/auth/services/auth-service";
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, MonitorCog, Shield, UserRound, UsersRound, Wallet } from "lucide-react";
+import { ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, MessageCircle, MonitorCog, Shield, UserRound, UsersRound, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,7 @@ const menuItems: MenuItem[] = [
 	{ label: "Quản lý người dùng", href: "/users", icon: <UsersRound size={18} />, permission: 'main.user' },
 	{ label: "Quản lý tài khoản", href: "/accounts", icon: <Wallet size={18} />, permission: 'main.account' },
 	{ label: "Quản lý kênh", href: "/channels", icon: <Folder size={18} />, permission: 'main.channel' },
+	{ label: "Kênh chat", href: "/chat", icon: <MessageCircle size={18} />, permission: 'main.channel' },
 ];
 
 export default function AppSidebar() {
@@ -121,7 +122,7 @@ function UserDropdown() {
 						<p className="text-[14px] text-gray-500 font-medium leading-none">{currentUser?.username}</p>
 					</div>
 				</div>
-				<ChevronsUpDown size={20} />
+				<ChevronsUpDown size={19} className="text-gray-400" />
 			</button>
 
 			{open && (

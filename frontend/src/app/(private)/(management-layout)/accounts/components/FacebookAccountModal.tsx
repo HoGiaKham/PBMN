@@ -17,14 +17,16 @@ type FacebookAccountModalProps = {
 
 export default function FacebookAccountModal({ account }: FacebookAccountModalProps) {
 	const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
+	const [error, setError] = useState<string | null>(null)
 	const [selectedChannels, setSelectedChannels] = useState<ConnectFacebookPageDto[]>([])
 
 	const handleView = useCallback(() => {
-		const accessToken = account?.accountUsers[0].accessToken;
-		if (!accessToken) return;
+		setError(null)
+		const accessToken = account?.accountUsers[0].accessToken
+		if (!accessToken) return
 
-		const facebookPages$ = from(getFacebookPages(accessToken));
-		const allChannels$ = from(getAllChannels());
+		const facebookPages$ = from(getFacebookPages(accessToken))
+		const allChannels$ = from(getAllChannels())
 
 		forkJoin([facebookPages$, allChannels$]).subscribe({
 			next: ([pagesResponse, channelsResponse]) => {
@@ -48,10 +50,11 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 				setPages(pagesWithStatus)
 			},
 			error: (err) => {
+				setError('Lỗi khi lấy dữ liệu trang')
 				console.error('❌ Lỗi khi lấy dữ liệu:', err)
 			},
 		})
-	}, [account]);
+	}, [account])
 
 	useEffect(() => {
 		handleView()
@@ -59,8 +62,11 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 
 	const handleConnectChannel = async () => {
 		try {
-			const response = await connectFacebookPages(selectedChannels);
+			setError(null)
+			const response = await connectFacebookPages(selectedChannels)
 			if (response.success) {
+				handleView()
+				setSelectedChannels([])
 				toast.success(response.message || 'Kết nối thành công', { duration: 3000 })
 			} else {
 				toast.error(response.message || 'Kết nối thất bại', { duration: 3000 })
@@ -72,7 +78,7 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 
 	const handleSetSelectedChannels = useCallback(
 		(page: FacebookPage, checked: boolean) => {
-			if (!account?.id) return;
+			if (!account?.id) return
 
 			const dto: ConnectFacebookPageDto = {
 				id: page.id,
@@ -111,17 +117,27 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 	}, [account?.id, pages])
 
 	return (
-		<div className="w-[1200px]">
-			<div className='mb-4'>
-				<Button type='button' onClick={handleConnectChannel}>
-					Kết nối trang
-				</Button>
+		<div className="w-full">
+			<div className='mb-4 flex gap-3 justify-between items-center'>
+				<h3 className='font-semibold text-lg'>
+					Danh sách trang Facebook
+				</h3>
+				<div className="flex items-center gap-3">
+					<Button type='button' onClick={handleConnectChannel}>
+						Kết nối trang
+					</Button>
 
-				<Button type="button" variant="secondary" onClick={handleSelectAll}>
-					Chọn tất cả
-				</Button>
+					<Button type="button" variant="secondary" onClick={handleSelectAll}>
+						Chọn tất cả
+					</Button>
+				</div>
 			</div>
-			<div className='grid grid-cols-2 gap-4 w-full'>
+			{error &&
+				<div className='font-semibold py-5 text-center'>
+					{error}
+				</div>
+			}
+			<div className='grid grid-cols-3 gap-4 w-full'>
 				{pages?.map(page => (
 					<FacebookPageItem
 						key={page.id}

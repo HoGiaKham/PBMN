@@ -1,6 +1,6 @@
 'use client'
 
-import PageLoader from '@/components/overlay/PageLoader'
+import PageLoader from '@/components/overlay/PageLoadingOverlay'
 import { SocketProvider } from '@/context/SocketContext'
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { useInitAuth } from '@/hooks/useInitAuth'

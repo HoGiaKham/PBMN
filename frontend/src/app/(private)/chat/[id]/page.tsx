@@ -22,8 +22,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 		fetchData()
 	}, [id])
 
-	if (!channel)
-		return <div>Loading...</div>
+	if (!channel) return <div></div>
 
 	return <ChatPage channel={channel} />
 }

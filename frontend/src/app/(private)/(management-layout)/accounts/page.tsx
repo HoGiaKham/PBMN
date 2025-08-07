@@ -35,7 +35,7 @@ export default function AccountPage() {
 				{currentTab === ChannelProviderEnum.FACEBOOK && (<FacebookAccountTab />)}
 
 				{currentTab === ChannelProviderEnum.GOOGLE && (
-					<div className="text-gray-500 italic">Tính năng Google đang phát triển...</div>
+					<div className="text-gray-500 italic font-medium text-center">Tính năng Google đang phát triển...</div>
 				)}
 			</div>
 		</main>

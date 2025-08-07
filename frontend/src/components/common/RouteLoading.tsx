@@ -1,9 +1,8 @@
-// components/RouteLoading.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import PageLoader from '../overlay/PageLoader';
+import { useEffect, useState } from 'react';
+import PageLoadingOverlay from '../overlay/PageLoadingOverlay';
 
 export default function RouteLoading() {
   const pathname = usePathname();
@@ -17,14 +16,15 @@ export default function RouteLoading() {
     // Đảm bảo loader hiển thị ít nhất 300ms
     const timeout = setTimeout(() => {
       setLoading(false);
-    }, 500);
+    }, 1000);
 
     setTimeoutId(timeout);
 
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  return loading ? <PageLoader /> : null;
+  return loading ? <PageLoadingOverlay /> : null;
 }
