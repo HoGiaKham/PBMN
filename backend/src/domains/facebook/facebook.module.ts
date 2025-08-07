@@ -7,10 +7,13 @@ import { AccountChannel } from "../accounts/entities/account-channel.entity";
 import { ChannelsModule } from "../channels/channels.module";
 import { Channel } from "../channels/entities/channel.entity";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
+import { FacebookMessageEntity } from './entities/facebook-message.entity';
 import { FacebookConversationController } from "./facebook-conversation.controller";
+import { FacebookConversationService } from "./facebook-conversation.service";
+import { FacebookMessageController } from "./facebook-message.controller";
+import { FacebookMessageService } from "./facebook-message.service";
 import { FacebookController } from "./facebook.controller";
 import { FacebookService } from "./facebook.service";
-import { FacebookConversationService } from "./facebook-conversation.service";
 
 @Module({
   imports: [
@@ -18,6 +21,7 @@ import { FacebookConversationService } from "./facebook-conversation.service";
       Channel,
       AccountChannel,
       FacebookConversationEntity,
+      FacebookMessageEntity,
     ]),
     HttpModule,
     WebsocketModule,
@@ -27,10 +31,12 @@ import { FacebookConversationService } from "./facebook-conversation.service";
   controllers: [
     FacebookController,
     FacebookConversationController,
+    FacebookMessageController,
   ],
   providers: [
     FacebookService,
     FacebookConversationService,
+    FacebookMessageService,
   ],
 })
 export class FacebookModule { }

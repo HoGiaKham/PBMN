@@ -1,7 +1,7 @@
 import { httpRequest } from '@/lib';
-import { HttpResult } from '@/lib/types';
-import { ConnectFacebookPageDto } from '../dto/connect-facebook-page.dto';
+import { HttpResult } from '@/lib/types'; 
 import { FacebookPage, FacebookResponse } from '../types';
+import { ConnectFacebookPageDto } from '../dto';
 
 /**
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)

@@ -16,7 +16,7 @@ export class FacebookWebhookController {
 		const VERIFY_TOKEN = this.configService.get<string>('FACEBOOK_VERIFY_TOKEN');
 
 		if (mode === 'subscribe' && token === VERIFY_TOKEN) {
-			console.log('✅ Webhook verified successfully.');
+			console.log('Webhook verified successfully.');
 			return res.status(200).send(challenge);
 		} else {
 			console.warn('❌ Webhook verification failed.');

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AccountChannel } from '../accounts/entities/account-channel.entity';
@@ -30,6 +30,21 @@ export class ChannelsService {
       .orderBy('channel.createdAt', 'DESC');
 
     return await queryBuilder.getMany();
+  }
+
+  async getById(userId: number, channelId: number): Promise<Channel> {
+    const channel = await this.channelRepo
+      .createQueryBuilder('channel')
+      .leftJoinAndSelect('channel.accountChannels', 'accountChannel')
+      .where('channel.id = :channelId', { channelId })
+      .andWhere('accountChannel.userId = :userId', { userId })
+      .getOne()
+
+    if (!channel) {
+      throw new NotFoundException('Channel không tồn tại hoặc không thuộc về người dùng')
+    }
+
+    return channel
   }
 
   async createOrUpdateMany(dtos: CreateOrUpdateChannelDto[]): Promise<Channel[]> {
@@ -81,5 +96,21 @@ export class ChannelsService {
     }
 
     return results;
+  }
+
+  async getAccessTokenForUserChannel(userId: number, channelId: number): Promise<string> {
+    const record = await this.accountChannelRepo.findOne({
+      where: {
+        userId,
+        channelId,
+        isActive: true,
+      },
+    });
+
+    if (!record || !record.accessToken) {
+      throw new NotFoundException('Không tìm thấy accessToken hợp lệ cho user');
+    }
+
+    return record.accessToken;
   }
 }

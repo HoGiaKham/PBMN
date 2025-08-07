@@ -138,13 +138,13 @@ export class FacebookService {
       })
 
       if (existingAccountChannel) {
-        // ✅ 4. Nếu tồn tại → cập nhật isActive = true + token mới (nếu cần)
+        // 4. Nếu tồn tại → cập nhật isActive = true + token mới (nếu cần)
         existingAccountChannel.isActive = true
         existingAccountChannel.accessToken = page.accessToken
 
         await this.accountChannelRepo.save(existingAccountChannel)
       } else {
-        // ✅ 5. Nếu chưa có → tạo mới
+        // 5. Nếu chưa có → tạo mới
         await this.accountChannelRepo.insert({
           userId,
           accountId: page.accountId,
@@ -179,7 +179,7 @@ export class FacebookService {
           continue;
         }
 
-        // ✅ Kiểm tra tồn tại
+        // Kiểm tra tồn tại
         const existing = await this.facebookConversationRepo.findOne({
           where: {
             conversationId,
