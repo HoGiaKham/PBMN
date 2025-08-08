@@ -18,15 +18,16 @@ export async function getFacebookPages(accessToken: string): Promise<FacebookRes
 }
 
 /**
+ * Lưu các trang facebook
+ */
+export const connectFacebookPages = async (pages: ConnectFacebookPageDto[]): Promise<HttpResult> => {
+  return await httpRequest('/facebook/pages/connect', { method: 'POST', body: pages })
+}
+
+
+/**
  * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
  */
 export async function getFacebookAdAccounts(accessToken: string): Promise<FacebookResponse<FacebookAdAccount>> {
   return httpRequest(`/facebook/ad-accounts?accessToken=${accessToken}`, { method: 'GET' })
-}
-
-/**
- * Lưu các trang facebook
- */
-export const connectFacebookPages = async (pages: ConnectFacebookPageDto[]): Promise<HttpResult> => {
-  return await httpRequest('/facebook/connect-pages', { method: 'POST', body: pages })
 }
