@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import SidebarMenu, { MenuItem } from "./AppSidebarMenu";
+import { useLogout } from "@/hooks/useLogout";
 
 const menuItems: MenuItem[] = [
 	{ label: "Trang chủ", href: "/home", icon: <House size={18} />, permission: 'main.user' },
@@ -82,31 +83,37 @@ export default function AppSidebar() {
 }
 
 function UserDropdown() {
-	const { currentUser } = useAuthStore()
-	const router = useRouter()
-	const [open, setOpen] = useState(false)
-	const dropdownRef = useRef<HTMLDivElement>(null)
+	const { currentUser } = useAuthStore();
+	const router = useRouter();
+	const [open, setOpen] = useState(false);
+	const dropdownRef = useRef<HTMLDivElement>(null);
 
+	console.log(currentUser);
+
+	// Sử dụng hook logout (mặc định redirect /login)
+	const { logout } = useLogout({ redirectTo: '/login', clearAllStorage: false });
 
 	useEffect(() => {
 		function handleClickOutside(event: MouseEvent) {
 			if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-				setOpen(false)
+				setOpen(false);
 			}
 		}
-		document.addEventListener('mousedown', handleClickOutside)
+		document.addEventListener('mousedown', handleClickOutside);
 		return () => {
-			document.removeEventListener('mousedown', handleClickOutside)
-		}
-	}, [])
+			document.removeEventListener('mousedown', handleClickOutside);
+		};
+	}, []);
 
-	const handleLogout = () => {
-		logout()
-			.then(res => {
-				console.log(res);
-				router.push('/login')
-			})
-	}
+	const handleChangePassword = () => {
+		setOpen(false);
+		router.push('/change-password'); // Trang đổi mật khẩu của bạn
+	};
+
+	const handleLogoutClick = async () => {
+		setOpen(false);
+		await logout();
+	};
 
 	return (
 		<div className="relative bg-[#F4F5F7] w-full p-2 border shadow border-line rounded-lg" ref={dropdownRef}>
@@ -145,7 +152,7 @@ function UserDropdown() {
 						<ul className="py-1">
 							<li>
 								<button
-									onClick={handleLogout}
+									onClick={handleChangePassword}
 									className="flex items-center w-full px-4 py-2 text-[15px] font-medium text-gray-900 hover:bg-gray-100"
 								>
 									<KeyRound size={18} className="mr-3" />
@@ -154,7 +161,7 @@ function UserDropdown() {
 							</li>
 							<li>
 								<button
-									onClick={handleLogout}
+									onClick={handleLogoutClick}
 									className="flex items-center w-full px-4 py-2 text-[15px] font-medium text-gray-900 hover:bg-gray-100"
 								>
 									<LogOut size={18} className="mr-3" />
@@ -166,5 +173,5 @@ function UserDropdown() {
 				</AnimatePresence>
 			)}
 		</div>
-	)
+	);
 }

@@ -1,29 +1,31 @@
 import { HttpService } from '@nestjs/axios'
-import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
+import { createHash } from 'crypto'
 import { FACEBOOK_AD_ACCOUNTS_ENDPOINT, FACEBOOK_AD_ACCOUNTS_FIELDS, FACEBOOK_CONVERSATION_FIELDS, FACEBOOK_DEFAULT_LIMIT, FACEBOOK_GRAPH_API_URL, FACEBOOK_PAGES_ENDPOINT, FACEBOOK_PAGES_FIELDS } from 'src/common/constants/facebook.constants'
 import { HttpResult } from 'src/common/dto/http-result.dto'
+import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error'
+import { CacheService } from 'src/infrastructure/cache/cache.service'
 import { Repository } from 'typeorm'
 import { AccountsService } from '../accounts/accounts.service'
+import { AccountChannel } from '../accounts/entities/account-channel.entity'
 import { ChannelsService } from '../channels/channels.service'
 import { CreateOrUpdateChannelDto } from '../channels/dto/create-or-update-channel.dto'
+import { Channel } from '../channels/entities/channel.entity'
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type'
+import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity'
+import { FacebookConversation } from '../facebook-conversations/types/facebook-conversation.type'
 import { NotificationGateway } from './../../interfaces/websocket/gateways/notification.gateway'
-import { ConnectFacebookPageDto } from './dto/connect-page.dto' 
+import { ConnectFacebookPageDto } from './dto/connect-page.dto'
+import { FacebookAdAccount } from './types/facebook-ad-account.type'
 import { FacebookPage } from './types/facebook-page.type'
 import { FacebookResponse } from './types/paging-response.type'
-import { Channel } from '../channels/entities/channel.entity'
-import { AccountChannel } from '../accounts/entities/account-channel.entity'
-import { FacebookAdAccount } from './types/facebook-ad-account.type'
-import { Cache, CACHE_MANAGER } from '@nestjs/cache-manager'
-import { FacebookConversation } from '../facebook-conversations/types/facebook-conversation.type'
-import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity'
 
 @Injectable()
 export class FacebookService {
   constructor(
     private readonly http: HttpService,
-    @Inject(CACHE_MANAGER) private cacheManager: Cache,
+    private readonly cacheService: CacheService,
     private readonly accountService: AccountsService,
     private readonly channelService: ChannelsService,
     private readonly notificationGateway: NotificationGateway,
@@ -61,7 +63,7 @@ export class FacebookService {
       const accessToken = longLivedData.access_token
       const profile = await this.getFacebookProfile(accessToken)
 
-      const account = await this.accountService.createOrUpdate({
+      await this.accountService.createOrUpdate({
         userId,
         provider: ChannelProviderEnum.FACEBOOK,
         accessToken,
@@ -72,27 +74,29 @@ export class FacebookService {
         expiresAt,
       })
 
-      const { data: pages } = await this.http.axiosRef.get<FacebookResponse<FacebookPage>>(`${FACEBOOK_GRAPH_API_URL}/me/accounts`, {
-        params: {
-          access_token: accessToken,
-          fields: 'id,name,access_token,category,is_owned,picture',
-        },
-      })
+      // const { data: pages } = await this.http.axiosRef.get<FacebookResponse<FacebookPage>>(`${FACEBOOK_GRAPH_API_URL}/me/accounts`, {
+      //   params: {
+      //     access_token: accessToken,
+      //     fields: 'id,name,access_token,category,is_owned,picture',
+      //   },
+      // })
 
-      const channels = this.mapFacebookPagesToChannels(userId, account.id, pages.data)
-      await this.channelService.createOrUpdateMany(channels)
+      // const channels = this.mapFacebookPagesToChannels(userId, account.id, pages.data)
+      // await this.channelService.createOrUpdateMany(channels)
       //End
 
       return { success: true, message: 'Connected account ' }
     } catch (error) {
-      return { success: true, message: error.message }
+      handleFacebookApiError(error)
     }
   }
 
   async getPages(accessToken: string): Promise<FacebookResponse<FacebookPage>> {
     try {
-      const cacheKey = `facebook:pages:${accessToken}`;
-      const cached = await this.cacheManager.get<FacebookResponse<FacebookPage>>(cacheKey);
+
+      const hash = createHash('md5').update(accessToken).digest('hex');
+      const cacheKey = `facebook:pages:${hash}`;
+      const cached = await this.cacheService.get<FacebookResponse<FacebookPage>>(cacheKey);
 
       if (cached) {
         return cached;
@@ -105,35 +109,21 @@ export class FacebookService {
         },
       })
 
-      await this.cacheManager.set(cacheKey, data, 300000);
+      await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`facebook:pages`] });
 
       return data
     } catch (error) {
-      const fbError = error?.response?.data?.error
-      if (fbError) {
-        console.error('Facebook API Error:', {
-          message: fbError.message,
-          type: fbError.type,
-          code: fbError.code,
-          fbtrace_id: fbError.fbtrace_id,
-        })
-        throw new InternalServerErrorException(fbError.message)
-      } else {
-        // Log fallback nếu không phải lỗi từ Facebook
-        console.error('Unknown error:', error.message)
-        throw new InternalServerErrorException()
-      }
+      handleFacebookApiError(error)
     }
   }
 
   async getAdAccounts(accessToken: string): Promise<FacebookResponse<FacebookAdAccount>> {
     try {
-      const cacheKey = `facebook:adaccounts:${accessToken}`;
-      const cached = await this.cacheManager.get<FacebookResponse<FacebookAdAccount>>(cacheKey);
+      const hash = createHash('md5').update(accessToken).digest('hex');
+      const cacheKey = `facebook:adaccounts:${hash}`;
+      const cached = await this.cacheService.get<FacebookResponse<FacebookAdAccount>>(cacheKey);
 
-      if (cached) {
-        return cached;
-      }
+      if (cached) return cached;
 
       const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookAdAccount>>(FACEBOOK_AD_ACCOUNTS_ENDPOINT, {
         params: {
@@ -143,22 +133,18 @@ export class FacebookService {
         },
       })
 
-      await this.cacheManager.set(cacheKey, data, 300000);
+      await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`facebook:adaccounts`] });
 
       return data
     } catch (error) {
-      const fbError = error?.response?.data?.error
-      if (fbError) {
-        console.error('Facebook API Error:', fbError.message)
-      } else {
-        console.error('Unknown Error:', error.message)
-      }
-
-      throw new InternalServerErrorException('Facebook API request failed')
+      handleFacebookApiError(error)
     }
   }
 
   async connectPages(userId: number, pages: ConnectFacebookPageDto[]): Promise<HttpResult> {
+
+    await this.cacheService.deleteKeysByTag(`facebook:pages`);
+
     for (const page of pages) {
       // 1. Tìm channel đã tồn tại theo providerId
       let channel = await this.channelRepo.findOne({

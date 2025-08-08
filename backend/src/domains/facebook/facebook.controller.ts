@@ -4,14 +4,17 @@ import { HttpResult } from "src/common/dto/http-result.dto"
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard"
 import { ConnectFacebookPageDto } from "./dto/connect-page.dto"
 import { FacebookService } from "./facebook.service"
+import { FacebookAdAccount } from "./types/facebook-ad-account.type"
 import { FacebookPage } from "./types/facebook-page.type"
 import { FacebookResponse } from "./types/paging-response.type"
-import { FacebookAdAccount } from "./types/facebook-ad-account.type"
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook')
 export class FacebookController {
-  constructor(private readonly facebookService: FacebookService) { }
+  constructor(
+    private readonly facebookService: FacebookService
+
+  ) { }
 
   /**
    * [GET] /facebook/pages
@@ -20,6 +23,7 @@ export class FacebookController {
    * @returns Danh sách các trang (pages) của người dùng
    */
   @Get('/pages')
+  // @UseInterceptors(CacheFromQueryInterceptor)
   getPages(@Query('accessToken') accessToken: string): Promise<FacebookResponse<FacebookPage>> {
     return this.facebookService.getPages(accessToken)
   }

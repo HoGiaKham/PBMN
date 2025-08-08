@@ -2,6 +2,7 @@
 
 import { getFacebookMessages, sendFacebookMessage } from '@/features/facebook/services/facebook-message-service'
 import { FacebookMessage } from '@/features/facebook/types'
+import { formatMessageTime } from '@/lib'
 import { Send } from 'lucide-react'
 import React, { useEffect, useRef, useState } from 'react'
 
@@ -81,21 +82,20 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
           messages.map((msg) => (
             <div
               key={msg.id}
-              className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}
+              className={`w-full'}`}
             >
-              <div
-                className={`px-4 py-2 rounded-lg max-w-[70%] ${msg.direction === 'outbound'
-                  ? 'bg-blue-500 text-white rounded-br-none'
-                  : 'bg-gray-200 text-gray-900 rounded-bl-none'
-                  }`}
-              >
-                {msg.message}
-                <div className="text-[10px] text-gray-400 mt-1 text-right">
-                  {new Date(msg.sentAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+              <div className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}>
+                <div
+                  className={`px-4 py-3 rounded-lg font-medium max-w-[70%] ${msg.direction === 'outbound'
+                    ? 'bg-blue-500 text-white rounded-br-none'
+                    : 'bg-gray-200 text-gray-900 rounded-bl-none'
+                    }`}
+                >
+                  {msg.message}
                 </div>
+              </div>
+              <div className="text-[12px] text-gray-600 mt-1 text-right font-medium">
+                {formatMessageTime(msg.sentAt)}
               </div>
             </div>
           ))

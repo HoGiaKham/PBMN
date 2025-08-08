@@ -17,13 +17,6 @@ export class AccountsService {
   ) { }
 
   async getAll(userId: number): Promise<Account[]> {
-
-    this.notificationService.notifyUser(userId, {
-      status: 'processing',
-      type: 'show-message',
-      message: 'Đang xử lý'
-    });
-
     return await this.accountRepo
       .createQueryBuilder('account')
       .innerJoinAndSelect('account.accountUsers', 'accountUser', 'accountUser.userId = :userId', { userId })

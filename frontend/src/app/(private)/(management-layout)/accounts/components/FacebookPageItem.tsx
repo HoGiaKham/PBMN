@@ -26,7 +26,7 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({ page, selected, set
 		<div
 			onClick={() => setSelectedChannels?.(page, !selected)}
 			className={clsx(
-				'flex gap-3 w-full relative p-2 border rounded-md bg-gray-50 hover:shadow-sm transition cursor-pointer',
+				'flex gap-3 w-full relative p-2.5 border rounded-md bg-gray-50 hover:shadow-sm transition cursor-pointer',
 				selected ? 'shadow border-primary' : 'border-line'
 			)}
 		>
@@ -51,24 +51,37 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({ page, selected, set
 				/>
 			)}
 			<div className="flex-1">
-				<div className="font-semibold text-base mt-0.5">{page.name}</div>
-				<div
-					className={clsx(
-						'flex items-center gap-1.5 min-w-max text-sm font-semibold mt-1',
-						page.isActive ? 'text-green-900' : 'text-red-600'
-					)}
-				>
-					<p className={clsx(
-						'w-[6px] h-[6px] rounded-full relative top-[-1px]',
-						page.isActive ? 'bg-green-900' : 'bg-red-600'
-					)}></p>
-					<span>
-						{page.isActive ? 'Đã kích hoạt' : 'Chưa kích hoạt'}
-					</span>
+				<div className="font-semibold text-base">{page.name}</div>
+				<div className="flex gap-8 items-center">
+					<div
+						className={clsx(
+							'flex items-center gap-1.5 min-w-max text-sm font-semibold mt-1',
+							page.isActive ? 'text-green-900' : 'text-red-800'
+						)}
+					>
+						<p className={clsx(
+							'w-[6px] h-[6px] rounded-full relative top-[-1px]',
+							page.isActive ? 'bg-green-900' : 'bg-red-800'
+						)}></p>
+						<span>
+							{page.isActive ? 'Đã kích hoạt' : 'Chưa kích hoạt'}
+						</span>
+					</div>
+					<div
+						className={clsx(
+							'flex items-center gap-1.5 min-w-max text-sm font-semibold mt-1',
+							page.isConnected ? 'text-green-900' : 'text-red-800'
+						)}
+					>
+						<p className={clsx(
+							'w-[6px] h-[6px] rounded-full relative top-[-1px]',
+							page.isConnected ? 'bg-green-900' : 'bg-red-800'
+						)}></p>
+						<span>
+							{page.isConnected ? 'Kênh đã lưu' : 'Kênh mới'}
+						</span>
+					</div>
 				</div>
-				{!page.isConnected && (
-					<span className="text-gray-500 text-sm font-medium">Kênh mới</span>
-				)}
 			</div>
 
 
