@@ -3,7 +3,6 @@ import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
 import { HttpResult } from 'src/common/dto/http-result.dto';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
-import { ConnectFacebookAdAccountDto } from './dto/connect-ad-account.dto';
 import { FacebookAdAccountsService } from './facebook-ad-accounts.service';
 import { FacebookAdAccount } from './types/facebook-ad-account.type';
 
@@ -21,9 +20,17 @@ export class FacebookAdAccountsController {
 		return this.facebookAdAccountService.getAdAccounts(accessToken);
 	}
 
+	/**
+	 * [POST] /facebook/ad-accounts/connect
+	 * Lưu (kết nối) các ad accounts được chọn vào hệ thống nội bộ
+	 */
 	@Post('/connect')
-	async connectAccount(@CurrentUserId() userId: number, @Body() accounts: ConnectFacebookAdAccountDto[]): Promise<HttpResult> {
-		return this.facebookAdAccountService.connectAccount(userId, accounts)
+	async connectAdAccounts(
+		@CurrentUserId() userId: number,
+		@Query('accountId') accountId: number,
+		@Body() adAccounts: FacebookAdAccount[]
+	): Promise<HttpResult> {
+		return this.facebookAdAccountService.connectAdAccounts(userId, accountId, adAccounts);
 	}
 }
 

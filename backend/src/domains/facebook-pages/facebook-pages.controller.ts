@@ -22,6 +22,7 @@ export class FacebookPagesController {
 	getPages(@Query('accessToken') accessToken: string): Promise<FacebookResponse<FacebookPage>> {
 		return this.facebookPagesService.getPages(accessToken)
 	}
+
 	/**
 		* [GET] /facebook/pages/connect
 		* Lưu thông tin các pages được kết nối vào hệ thống nội bộ

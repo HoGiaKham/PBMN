@@ -1,15 +1,17 @@
-import { AccountChannel } from 'src/domains/accounts/entities/account-channel.entity';
+import { AccountChannel } from 'src/domains/channels/entities/account-channel.entity';
 import {
 	Column,
 	CreateDateColumn,
 	Entity,
 	OneToMany,
 	PrimaryGeneratedColumn,
+	Unique,
 	UpdateDateColumn
 } from 'typeorm';
 import { ChannelProvider, ChannelProviderEnum } from '../types/channel-provider.type';
 
 @Entity('channel')
+@Unique(['providerId'])
 export class Channel {
 	@PrimaryGeneratedColumn()
 	id: number;

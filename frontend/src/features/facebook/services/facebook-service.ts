@@ -31,3 +31,10 @@ export const connectFacebookPages = async (pages: ConnectFacebookPageDto[]): Pro
 export async function getFacebookAdAccounts(accessToken: string): Promise<FacebookResponse<FacebookAdAccount>> {
   return httpRequest(`/facebook/ad-accounts?accessToken=${accessToken}`, { method: 'GET' })
 }
+
+/**
+ * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
+ */
+export async function connectFacebookAdAccounts(accountId: number, adAccounts: FacebookAdAccount[]): Promise<HttpResult> {
+  return httpRequest(`/facebook/ad-accounts/connect?accountId=${accountId}`, { method: 'POST', body: adAccounts })
+}

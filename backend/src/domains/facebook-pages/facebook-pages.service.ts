@@ -7,7 +7,7 @@ import { HttpResult } from 'src/common/dto/http-result.dto';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { Repository } from 'typeorm';
-import { AccountChannel } from '../accounts/entities/account-channel.entity';
+import { AccountChannel } from '../channels/entities/account-channel.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';

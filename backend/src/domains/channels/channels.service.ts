@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { AccountChannel } from '../accounts/entities/account-channel.entity';
+import { AccountChannel } from './entities/account-channel.entity';
 import { CreateOrUpdateChannelDto } from './dto/create-or-update-channel.dto';
 import { Channel } from './entities/channel.entity';
 

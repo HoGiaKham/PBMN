@@ -1,49 +1,64 @@
-'use client';
+'use client'
 
-import { useEffect, useState } from 'react';
-import { Account } from '@/features/account/types';
-import { FacebookAdAccount } from '@/features/facebook/types';
-import { getFacebookAdAccounts } from '@/features/facebook/services/facebook-service';
-import Button from '@/components/ui/Button';
+import { useEffect, useState } from 'react'
+import { Account } from '@/features/account/types'
+import { FacebookAdAccount } from '@/features/facebook/types'
+import { connectFacebookAdAccounts, getFacebookAdAccounts } from '@/features/facebook/services/facebook-service'
+import Button from '@/components/ui/Button'
 
 type FacebookAccountModalProps = {
-	account?: Account;
-	onClose: () => void;
-};
+	account?: Account
+	onClose: () => void
+}
 
 export default function FacebookAdAccountModal({ account, onClose }: FacebookAccountModalProps) {
-	const [adAccounts, setAdAccounts] = useState<FacebookAdAccount[]>([]);
-	const [selectedIds, setSelectedIds] = useState<string[]>([]);
+	const [adAccounts, setAdAccounts] = useState<FacebookAdAccount[]>([])
+	const [selectedAdAccounts, setSelectedAdAccounts] = useState<FacebookAdAccount[]>([])
 
 	useEffect(() => {
 		const fetchAdsAccounts = async () => {
-			const accessToken = account?.accountUsers[0].accessToken;
-			if (!accessToken) return;
+			const accessToken = account?.accountUsers[0].accessToken
+			if (!accessToken) return
 
 			try {
-				const result = await getFacebookAdAccounts(accessToken);
-				setAdAccounts(result.data);
+				const result = await getFacebookAdAccounts(accessToken)
+				setAdAccounts(result.data)
 			} catch (error) {
-				console.error('Failed to load ad accounts:', error);
+				console.error('Failed to load ad accounts:', error)
 			}
-		};
-
-		fetchAdsAccounts();
-	}, [account]);
-
-	const toggleSelect = (id: string) => {
-		setSelectedIds((prev) =>
-			prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-		);
-	};
-
-	const toggleSelectAll = () => {
-		if (selectedIds.length === adAccounts.length) {
-			setSelectedIds([]);
-		} else {
-			setSelectedIds(adAccounts.map((acc) => acc.id));
 		}
-	};
+
+		fetchAdsAccounts()
+	}, [account])
+
+	const toggleSelect = (acc: FacebookAdAccount) => {
+		setSelectedAdAccounts((prev) => {
+			if (prev.find(item => item.id === acc.id)) {
+				return prev.filter((item) => item.id !== acc.id)
+			}
+			const data = prev.filter((item) => item.id !== acc.id)
+			return [...data, acc]
+		})
+	}
+
+	const handleConnect = async () => {
+		console.log(account);
+		
+		if (!account?.id) return
+
+		try {
+			const response = await connectFacebookAdAccounts(account?.id, selectedAdAccounts)
+			console.log(response)
+			if (response.success) {
+				setSelectedAdAccounts([])
+			} else {
+
+			}
+
+		} catch (error) {
+			console.log(error)
+		}
+	}
 
 	return (
 		<div className="w-full">
@@ -52,12 +67,8 @@ export default function FacebookAdAccountModal({ account, onClose }: FacebookAcc
 					Tài khoản quảng cáo Facebook
 				</h3>
 				<div className="flex items-center gap-3">
-					<Button type='button' >
+					<Button type='button' onClick={handleConnect}>
 						Kết nối tài khoản
-					</Button>
-
-					<Button type="button" variant="secondary"  >
-						Chọn tất cả
 					</Button>
 				</div>
 			</div>
@@ -68,8 +79,8 @@ export default function FacebookAdAccountModal({ account, onClose }: FacebookAcc
 						<th className="p-2">
 							<input
 								type="checkbox"
-								checked={selectedIds.length === adAccounts.length && adAccounts.length > 0}
-								onChange={toggleSelectAll}
+							// checked={selectedIds.length === adAccounts.length && adAccounts.length > 0}
+							// onChange={toggleSelectAll}
 							/>
 						</th>
 						<th className="p-2">Tên tài khoản</th>
@@ -85,8 +96,8 @@ export default function FacebookAdAccountModal({ account, onClose }: FacebookAcc
 							<td className="p-2">
 								<input
 									type="checkbox"
-									checked={selectedIds.includes(acc.id)}
-									onChange={() => toggleSelect(acc.id)}
+									checked={selectedAdAccounts.includes(acc)}
+									onChange={() => toggleSelect(acc)}
 								/>
 							</td>
 							<td className="p-2">{acc.name}</td>
@@ -101,7 +112,7 @@ export default function FacebookAdAccountModal({ account, onClose }: FacebookAcc
 				</tbody>
 			</table>
 		</div>
-	);
+	)
 }
 
 // 👉 Helper để hiển thị trạng thái tài khoản
@@ -112,12 +123,12 @@ function getAccountStatusLabel(status: number): string {
 		3: 'Chưa thanh toán',
 		7: 'Chờ phê duyệt',
 		101: 'Đã đóng',
-	};
-	return map[status] || 'Không xác định';
+	}
+	return map[status] || 'Không xác định'
 }
 
 // 👉 Format số tiền (có thể cải tiến)
 function formatAmount(value?: string): string {
-	const number = parseFloat(value || '0');
-	return number.toLocaleString('vi-VN');
+	const number = parseFloat(value || '0')
+	return number.toLocaleString('vi-VN')
 }

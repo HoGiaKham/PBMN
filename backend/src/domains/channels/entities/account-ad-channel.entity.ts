@@ -1,10 +1,10 @@
-import { Entity, Column, ManyToOne, PrimaryGeneratedColumn, CreateDateColumn, JoinColumn } from 'typeorm';
-import { Account } from './account.entity';
-import { Channel } from 'src/domains/channels/entities/channel.entity';
+import { AdChannel } from 'src/domains/channels/entities/ad-channel.entity';
 import { User } from 'src/domains/users/entities/user.entity';
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Account } from '../../accounts/entities/account.entity';
 
-@Entity('account_channel')
-export class AccountChannel {
+@Entity('account_ad_channel')
+export class AccountAdChannel {
 	@PrimaryGeneratedColumn()
 	id: number;
 
@@ -15,7 +15,7 @@ export class AccountChannel {
 	accountId: number;
 
 	@Column()
-	channelId: number;
+	adChannelId: number;
 
 	@Column({ default: false })
 	isActive: boolean;
@@ -28,9 +28,9 @@ export class AccountChannel {
 	@JoinColumn({ name: 'accountId' })
 	account: Account;
 
-	@ManyToOne(() => Channel, { onDelete: 'CASCADE' })
-	@JoinColumn({ name: 'channelId' })
-	channel: Channel;
+	@ManyToOne(() => AdChannel, { onDelete: 'CASCADE' })
+	@JoinColumn({ name: 'adChannelId' })
+	adChannel: AdChannel;
 
 	@Column({ type: 'varchar', length: 1000, nullable: true })
 	accessToken?: string;

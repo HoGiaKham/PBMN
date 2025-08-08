@@ -5,7 +5,6 @@ export interface FacebookAdAccount {
   currency: string;
   timezone_name: string;
   amount_spent?: string;
-
   created_time?: string; // Ngày tạo tài khoản (ISO date string)
   disable_reason?: number; // Mã lý do khóa tài khoản (map sang label)
   spend_cap?: string; // Giới hạn chi tiêu tổng (nếu có), đơn vị giống currency
