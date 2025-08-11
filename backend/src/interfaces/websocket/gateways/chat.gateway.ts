@@ -1,4 +1,5 @@
 // interfaces/websocket/gateways/chat.gateway.ts
+import { Logger } from '@nestjs/common';
 import {
   WebSocketGateway,
   WebSocketServer,
@@ -11,6 +12,7 @@ import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway({ cors: true, namespace: '/chat' })
 export class ChatGateway implements OnGatewayConnection {
+  private readonly logger = new Logger(ChatGateway.name);
   @WebSocketServer() server: Server;
 
   handleConnection(client: Socket) {
@@ -21,7 +23,7 @@ export class ChatGateway implements OnGatewayConnection {
   }
 
   afterInit() {
-    console.log('[ChatGateway] Initialized');
+    this.logger.debug('[ChatGateway] Initialized');
   }
 
   @SubscribeMessage('chat:send')

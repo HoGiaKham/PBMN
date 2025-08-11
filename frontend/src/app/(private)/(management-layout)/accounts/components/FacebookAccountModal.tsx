@@ -11,8 +11,7 @@ import { ChannelProviderEnum } from '@/features/channel/types'
 import { toast } from 'sonner'
 
 type FacebookAccountModalProps = {
-	account?: Account,
-	onClose: () => void
+	account?: Account
 }
 
 export default function FacebookAccountModal({ account }: FacebookAccountModalProps) {
@@ -21,6 +20,13 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 	const [selectedChannels, setSelectedChannels] = useState<ConnectFacebookPageDto[]>([])
 
 	const handleView = useCallback(() => {
+
+		if (!account) {
+			setPages([])
+			setSelectedChannels([])
+			return;
+		}
+
 		setError(null)
 		const accessToken = account?.accountUsers[0].accessToken
 		if (!accessToken) return

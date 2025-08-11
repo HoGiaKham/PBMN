@@ -1,9 +1,10 @@
-import { Entity, Column, ManyToOne, PrimaryGeneratedColumn, CreateDateColumn, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, PrimaryGeneratedColumn, CreateDateColumn, JoinColumn, Unique, UpdateDateColumn } from 'typeorm';
 import { Account } from '../../accounts/entities/account.entity';
 import { Channel } from 'src/domains/channels/entities/channel.entity';
 import { User } from 'src/domains/users/entities/user.entity';
 
 @Entity('account_channel')
+@Unique(['userId', 'accountId', 'channelId'])
 export class AccountChannel {
 	@PrimaryGeneratedColumn()
 	id: number;
@@ -37,4 +38,7 @@ export class AccountChannel {
 
 	@CreateDateColumn()
 	createdAt: Date;
+
+	@UpdateDateColumn()
+	updatedAt: Date;
 }

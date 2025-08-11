@@ -1,6 +1,7 @@
 import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { AccountProvider, AccountProviderEnum } from "../types/account-provider.type";
 import { AccountUser } from "./account-user.entity";
+import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 
 @Entity('account')
 export class Account {
@@ -33,4 +34,7 @@ export class Account {
 
 	@OneToMany(() => AccountUser, (au) => au.account)
 	accountUsers: AccountUser[];
+
+	@OneToMany(() => AccountAdChannel, (aac) => aac.account)
+	accountAdChannels: AccountAdChannel[];
 }

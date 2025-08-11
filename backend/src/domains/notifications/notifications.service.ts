@@ -1,24 +1,138 @@
-import { Injectable } from '@nestjs/common'
-import { InjectRepository } from '@nestjs/typeorm'
-import { NotificationGateway } from 'src/interfaces/websocket/gateways/notification.gateway'
-import { Repository } from 'typeorm'
-import { Notification } from './entities/notification.entity'
-import { NotificationPayload } from 'src/interfaces/websocket/types/notification.types'
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { HttpResult } from 'src/common/dto/http-result.dto';
+import { PaginatedResult } from 'src/common/dto/paginated-result.dto';
+import { NotificationGateway } from 'src/interfaces/websocket/gateways/notification.gateway';
+import { NotificationPayload } from 'src/interfaces/websocket/types/notification.type';
+import { Repository } from 'typeorm';
+import { GetNotificationsDto } from './dto/get-notifications.dto';
+import { UpdateNotifcationDto } from './dto/update-notification.dto';
+import { Notification } from './entities/notification.entity';
+import { NotificationStatus } from './enums/notification-status.enum';
+import { NotificationType } from './enums/notification-type.enum';
 
 @Injectable()
 export class NotificationService {
-	constructor(
-		@InjectRepository(Notification)
-		private readonly notificationRepo: Repository<Notification>,
-		private readonly notificationGateway: NotificationGateway,
-	) { }
+  private readonly logger = new Logger(NotificationService.name);
 
-	async notifyUser(userId: number, data: NotificationPayload) {
-		this.notificationGateway.sendToUser(userId, data)
-		const entity = this.notificationRepo.create({ userId, type: data.type, content: data.message })
-		const saved = await this.notificationRepo.save(entity)
+  constructor(
+    @InjectRepository(Notification)
+    private readonly notificationRepo: Repository<Notification>,
+    private readonly notificationGateway: NotificationGateway,
+  ) { }
 
-		return saved
-	}
+  async getNotifications(userId: number, query: GetNotificationsDto): Promise<PaginatedResult<Notification>> {
+    const { page = 1, limit = 20, isRead, type, status, search } = query;
 
+    const qb = this.notificationRepo
+      .createQueryBuilder('n')
+      .where('n.userId = :userId OR n.userId IS NULL', { userId });
+
+    if (typeof isRead === 'boolean') {
+      qb.andWhere('n.isRead = :isRead', { isRead });
+    }
+
+    if (type) {
+      qb.andWhere('n.type = :type', { type });
+    }
+
+    if (status) {
+      qb.andWhere('n.status = :status', { status });
+    }
+
+    if (search) {
+      qb.andWhere('(n.title ILIKE :kw OR n.content ILIKE :kw)', { kw: `%${search}%` });
+    }
+
+    qb.orderBy('n.createdAt', 'DESC')
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const [data, total] = await qb.getManyAndCount();
+
+    return { total, page, limit, data };
+  }
+
+  async markRead(userId: number, id: number, dto: UpdateNotifcationDto): Promise<HttpResult> {
+    const n = await this.notificationRepo.findOne({ where: { id, userId } });
+    if (!n) throw new NotFoundException('Notification not found');
+
+    n.isRead = dto.isRead;
+    n.readAt = dto.isRead ? new Date() : null;
+    await this.notificationRepo.save(n);
+
+    return {
+      success: true,
+      data: n,
+      message: dto.isRead ? 'Marked as read' : 'Marked as unread',
+    };
+  }
+
+  async remove(userId: number, id: number): Promise<HttpResult> {
+    const n = await this.notificationRepo.findOne({ where: { id, userId } });
+    if (!n) throw new NotFoundException('Notification not found');
+
+    await this.notificationRepo.delete({ id, userId });
+    return { success: true, message: 'Deleted' };
+  }
+
+  /**
+   * Gửi thông báo đến 1 user + lưu DB
+   * - Lưu trước để có id/createdAt, rồi mới emit ra socket
+   */
+  async notifyUser(userId: number, payload: NotificationPayload): Promise<Notification> {
+    // 1) Lưu DB
+    const entity = this.notificationRepo.create({
+      userId,
+      type: (payload as any).type ?? NotificationType.INFO, // nếu dùng enum
+      status: (payload as any).status ?? NotificationStatus.DEFAULT,
+      title: (payload as any).title ?? '',                 // nếu payload có title
+      content: payload.content ?? '',
+      meta: payload.meta ?? null,
+      isRead: false,
+      readAt: null,
+    });
+
+    const saved = await this.notificationRepo.save(entity);
+
+    // 2) Emit socket với id/createdAt kèm theo
+    this.notificationGateway.sendToUser(userId, {
+      ...payload,
+      id: String(saved.id),
+      // giữ nguyên type/status/message/meta từ payload
+      // có thể thêm timestamp nếu FE cần
+      timestamp: saved.createdAt?.toISOString?.() ?? new Date().toISOString(),
+    } as any);
+
+    return saved;
+  }
+
+  /**
+   * Gửi thông báo broadcast tới tất cả client + lưu 1 bản ghi "system"
+   * - userId = null để đánh dấu thông báo hệ thống
+   */
+  async notifyAll(payload: NotificationPayload): Promise<HttpResult> {
+    // 1) Lưu DB (broadcast hệ thống)
+    const systemEntity = this.notificationRepo.create({
+      userId: null,
+      type: (payload as any).type ?? NotificationType.SYSTEM,
+      status: (payload as any).status ?? NotificationStatus.DEFAULT,
+      title: (payload as any).title ?? '',
+      content: payload.content ?? '',
+      meta: payload.meta ?? null,
+      isRead: false,
+      readAt: null,
+    });
+
+    const saved = await this.notificationRepo.save(systemEntity);
+
+    // 2) Emit socket tới tất cả
+    this.notificationGateway.sendToAll({
+      ...payload,
+      id: String(saved.id),
+      timestamp: saved.createdAt?.toISOString?.() ?? new Date().toISOString(),
+    } as any);
+
+    return { success: true, message: 'Notify Success' };
+  }
 }

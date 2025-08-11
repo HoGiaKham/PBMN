@@ -5,15 +5,17 @@ import {
   OnGatewayConnection,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { NotificationPayload } from '../types/notification.types';
+import { NotificationPayload } from '../types/notification.type';
+import { Logger } from '@nestjs/common';
 
 @WebSocketGateway({ cors: true, namespace: '/notification' })
 export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
+  private readonly logger = new Logger(NotificationGateway.name);
   @WebSocketServer() server: Server;
 
   handleConnection(client: Socket) {
     const userId = client.handshake.query.userId;
-    console.log(`NotificationGateway: Connected User ID ${userId}`);
+    this.logger.debug(`[NotificationGateway] Connected userId ${userId}`);
 
     const groups = (client.handshake.query.groups || '').toString().split(',');
     if (userId) client.join(userId);
@@ -21,18 +23,21 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
   }
 
   afterInit() {
-    console.log('[NotificationGateway] Initialized');
+    this.logger.debug('[NotificationGateway] Initialized');
   }
 
   sendToUser(userId: string | number, data: NotificationPayload) {
     this.server.to(String(userId)).emit('notify', data);
+    this.logger.debug(`[NotificationGateway] sendToUser ${userId}`);
   }
 
   sendToGroup(groupId: string, data: NotificationPayload) {
     this.server.to(groupId).emit('notify', data);
+    this.logger.debug(`[NotificationGateway] sendToGroup`);
   }
 
   sendToAll(data: NotificationPayload) {
     this.server.emit('notify', data);
+    this.logger.debug(`[NotificationGateway] sendToAll`);
   }
 }

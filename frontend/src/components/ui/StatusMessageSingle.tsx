@@ -1,10 +1,9 @@
 'use client'
 
+import { NotificationStatus } from '@/features/notification/types'
 import clsx from 'clsx'
 import { toast } from 'sonner'
-
-export type NotificationStatus = 'processing' | 'done' | 'failed' | 'success' | 'default'
-
+ 
 interface ToastMessageProps {
 	id: string | number
 	status: NotificationStatus

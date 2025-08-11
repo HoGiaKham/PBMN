@@ -1,9 +1,10 @@
 import { AdChannel } from 'src/domains/channels/entities/ad-channel.entity';
 import { User } from 'src/domains/users/entities/user.entity';
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from 'typeorm';
 import { Account } from '../../accounts/entities/account.entity';
 
 @Entity('account_ad_channel')
+@Unique(['userId', 'accountId', 'adChannelId'])
 export class AccountAdChannel {
 	@PrimaryGeneratedColumn()
 	id: number;
@@ -37,4 +38,7 @@ export class AccountAdChannel {
 
 	@CreateDateColumn()
 	createdAt: Date;
+
+	@UpdateDateColumn()
+	updatedAt: Date;
 }

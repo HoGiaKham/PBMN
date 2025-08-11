@@ -1,14 +1,13 @@
 'use client'
-import { logout } from "@/features/auth/services/auth-service";
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
+import { useLogout } from "@/hooks/useLogout";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, MessageCircle, MonitorCog, Shield, UserRound, UsersRound, Wallet } from "lucide-react";
+import { BriefcaseBusiness, ChevronsUpDown, Columns2, Folder, House, Info, KeyRound, LogOut, Mail, MessageCircle, MessageCircleHeart, MonitorCog, PanelLeft, Shield, UserRound, UsersRound, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import SidebarMenu, { MenuItem } from "./AppSidebarMenu";
-import { useLogout } from "@/hooks/useLogout";
 
 const menuItems: MenuItem[] = [
 	{ label: "Trang chủ", href: "/home", icon: <House size={18} />, permission: 'main.user' },
@@ -16,8 +15,9 @@ const menuItems: MenuItem[] = [
 	{ label: "Quản lý vai trò", href: "/roles", icon: <Shield size={18} />, permission: 'main.role' },
 	{ label: "Quản lý người dùng", href: "/users", icon: <UsersRound size={18} />, permission: 'main.user' },
 	{ label: "Quản lý tài khoản", href: "/accounts", icon: <Wallet size={18} />, permission: 'main.account' },
+	{ label: "Quản lý chiến dịch", href: "/ad-channels", icon: <BriefcaseBusiness size={18} />, permission: 'main.channel' },
 	{ label: "Quản lý kênh", href: "/channels", icon: <Folder size={18} />, permission: 'main.channel' },
-	{ label: "Kênh chat", href: "/chat", icon: <MessageCircle size={18} />, permission: 'main.channel' },
+	{ label: "Kênh chat", href: "/chat", icon: <Mail size={18} />, permission: 'main.channel' },
 ];
 
 export default function AppSidebar() {
@@ -32,23 +32,28 @@ export default function AppSidebar() {
 		<aside className="fixed left-0 w-[var(--sidebar-width)] top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between">
 
 			{/* Logo */}
-			<div className="px-4 h-[var(--header-height)] flex items-center space-x-2 border-b border-line">
-				<Link href="/" className="w-10 h-10 flex items-center justify-center bg-[#DDEBE1] rounded-md">
-					<Image
-						src="/images/small-logo.png"
-						alt="Company Logo"
-						width={20}
-						height={20}
-						className="w-[25px] h-[25px] object-contain"
-					/>
-				</Link>
-				<Link
-					href="/"
-					className="relative font-poppins font-semibold text-primary text-[18px] tracking-tight leading-none"
-				>
-					SocialFlow
-					<p className="absolute top-full left-0 w-[25px] h-[4px] rounded-full bg-primary mt-0.5"></p>
-				</Link>
+			<div className="px-4 border-b border-line flex items-center justify-between">
+				<div className="h-[var(--header-height)] flex items-center space-x-2">
+					<Link href="/" className="w-10 h-10 flex items-center justify-center bg-[#DDEBE1] rounded-md">
+						<Image
+							src="/images/small-logo.png"
+							alt="Company Logo"
+							width={20}
+							height={20}
+							className="w-[25px] h-[25px] object-contain"
+						/>
+					</Link>
+					<Link
+						href="/"
+						className="relative font-poppins font-semibold text-primary text-[18px] tracking-tight leading-none"
+					>
+						SocialFlow
+						<p className="absolute top-full left-0 w-[25px] h-[4px] rounded-full bg-primary mt-0.5"></p>
+					</Link>
+				</div>
+				<button type="button" className="p-1.5 bg-primary text-white rounded-df ">
+					<PanelLeft size={19} />
+				</button>
 			</div>
 			<div className="flex-1 h-full overflow-y-auto custom-scrollbar">
 				<div className="h-[84px] flex items-center px-4">
@@ -87,8 +92,6 @@ function UserDropdown() {
 	const router = useRouter();
 	const [open, setOpen] = useState(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
-
-	console.log(currentUser);
 
 	// Sử dụng hook logout (mặc định redirect /login)
 	const { logout } = useLogout({ redirectTo: '/login', clearAllStorage: false });

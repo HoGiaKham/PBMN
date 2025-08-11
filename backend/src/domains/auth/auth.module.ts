@@ -13,12 +13,16 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => ({
-        secret: configService.get<string>('JWT_SECRET') || 'default_secret',
-        signOptions: {
-          expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '7d',
-        },
-      }),
+      useFactory: async (configService: ConfigService) => {
+        console.log('configService.get JWT_SECRET:', configService.get<string>('JWT_SECRET'));
+
+        return {
+          secret: configService.get<string>('JWT_SECRET') || 'default_secret',
+          signOptions: {
+            expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '7d',
+          },
+        }
+      },
     }),
   ],
   controllers: [AuthController],

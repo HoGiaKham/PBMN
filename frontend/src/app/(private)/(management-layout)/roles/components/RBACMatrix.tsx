@@ -13,6 +13,7 @@ import React, {
 	useState
 } from "react"
 import { ChangePermission, ChangeType } from "../page"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 
 type NestedGroupedPermission = {
 	item: Permission
@@ -26,7 +27,7 @@ interface RBACMatrixProps {
 	onEdit: (role: Role) => void
 	onDelete: (role: Role) => void
 	onChangesPermission: (changes: ChangePermission[]) => void,
-	loading?: boolean
+	loading: boolean
 }
 
 export default function RBACMatrix({
@@ -39,27 +40,19 @@ export default function RBACMatrix({
 	loading
 }: RBACMatrixProps) {
 	const [openDropdownId, setOpenDropdownId] = useState<number | null>(null)
-	const [filterKeyword, setFilterKeyword] = useState('');
+	const [filterKeyword, setFilterKeyword] = useState('')
 	const dropdownRef = useRef<HTMLDivElement>(null)
+
 	const rawGroupedPermissions = useMemo(
 		() => buildNestedGroupedPermissions(permissions),
 		[permissions]
-	);
-	const handleFilterPermission = (value: string) => {
-		setFilterKeyword(value.trim().toLowerCase());
-	};
-	const [visibleLoading, setVisibleLoading] = useState(false)
+	)
 
-	useEffect(() => {
-		if (loading) {
-			setVisibleLoading(true)
-		} else {
-			const timeout = setTimeout(() => {
-				setVisibleLoading(false)
-			}, 1000)
-			return () => clearTimeout(timeout)
-		}
-	}, [loading])
+	const handleFilterPermission = (value: string) => {
+		setFilterKeyword(value.trim().toLowerCase())
+	}
+
+	const visibleLoading = useDelayedLoading(!!loading)
 
 	useEffect(() => {
 		function handleClickOutside(event: MouseEvent) {
@@ -86,96 +79,96 @@ export default function RBACMatrix({
 	const closeDropdown = useCallback(() => setOpenDropdownId(null), [])
 
 	const filteredGroupedPermissions = useMemo(() => {
-		if (!filterKeyword) return rawGroupedPermissions;
+		if (!filterKeyword) return rawGroupedPermissions
 
 		// Duyệt toàn bộ group và children để lọc
 		return rawGroupedPermissions
 			.map(group => {
 				const matchGroup = group.item.description?.toLowerCase().includes(filterKeyword)
-					|| group.item.action.toLowerCase().includes(filterKeyword);
+					|| group.item.action.toLowerCase().includes(filterKeyword)
 
 				const matchedChildren = group.children.filter(child =>
 					child.item.description?.toLowerCase().includes(filterKeyword)
 					|| child.item.action.toLowerCase().includes(filterKeyword)
-				);
+				)
 
 				if (matchGroup || matchedChildren.length > 0) {
 					return {
 						...group,
 						children: matchedChildren
-					};
+					}
 				}
 
-				return null;
+				return null
 			})
-			.filter((group): group is NestedGroupedPermission => group !== null);
-	}, [rawGroupedPermissions, filterKeyword]);
+			.filter((group): group is NestedGroupedPermission => group !== null)
+	}, [rawGroupedPermissions, filterKeyword])
 
 	const togglePermissionRecursive = (
 		role: Role,
 		node: NestedGroupedPermission,
 		checked: boolean
 	) => {
-		const collectedIds: number[] = [];
-		const parentIdMap = new Map<number, number>(); // con -> cha
+		const collectedIds: number[] = []
+		const parentIdMap = new Map<number, number>() // con -> cha
 
 		// Đệ quy thu thập toàn bộ id và map quan hệ con - cha
 		const walk = (n: NestedGroupedPermission, parent?: NestedGroupedPermission) => {
-			collectedIds.push(n.item.id);
+			collectedIds.push(n.item.id)
 			if (parent) {
-				parentIdMap.set(n.item.id, parent.item.id);
+				parentIdMap.set(n.item.id, parent.item.id)
 			}
-			n.children.forEach(child => walk(child, n));
-		};
-		walk(node);
+			n.children.forEach(child => walk(child, n))
+		}
+		walk(node)
 
 		setRoles(prevRoles => {
 			return prevRoles.map(prevRole => {
-				if (prevRole.id !== role.id) return prevRole;
+				if (prevRole.id !== role.id) return prevRole
 
-				const currentIds = new Set(prevRole.permissions?.map(p => p.id) || []);
-				const updatedIds = new Set<number>(currentIds);
-				const changes: ChangePermission[] = [];
+				const currentIds = new Set(prevRole.permissions?.map(p => p.id) || [])
+				const updatedIds = new Set<number>(currentIds)
+				const changes: ChangePermission[] = []
 
 				if (checked) {
 					// Thêm tất cả id trong cây + cha của từng con
 					collectedIds.forEach(id => {
-						updatedIds.add(id);
-						const parentId = parentIdMap.get(id);
-						if (parentId) updatedIds.add(parentId);
-					});
+						updatedIds.add(id)
+						const parentId = parentIdMap.get(id)
+						if (parentId) updatedIds.add(parentId)
+					})
 
-					const allAdd = Array.from(updatedIds).filter(id => !currentIds.has(id));
+					const allAdd = Array.from(updatedIds).filter(id => !currentIds.has(id))
 					allAdd.forEach(id => {
-						changes.push({ roleId: role.id, permissionId: id, type: 'add' });
-					});
+						changes.push({ roleId: role.id, permissionId: id, type: 'add' })
+					})
 				} else {
 					// Xoá toàn bộ permission trong cây
-					collectedIds.forEach(id => updatedIds.delete(id));
+					collectedIds.forEach(id => updatedIds.delete(id))
 
 					// Kiểm tra xem node gốc có nên xoá cha không (dựa trên children của node)
-					const childIds = node.children.map(c => c.item.id);
-					const stillHasChild = childIds.some(id => updatedIds.has(id));
+					const childIds = node.children.map(c => c.item.id)
+					const stillHasChild = childIds.some(id => updatedIds.has(id))
 
 					if (!stillHasChild) {
-						updatedIds.delete(node.item.id); // node gốc chính là permission cha
-						changes.push({ roleId: role.id, permissionId: node.item.id, type: 'remove' });
+						updatedIds.delete(node.item.id) // node gốc chính là permission cha
+						changes.push({ roleId: role.id, permissionId: node.item.id, type: 'remove' })
 					}
 
 					collectedIds.forEach(id => {
 						if (currentIds.has(id)) {
-							changes.push({ roleId: role.id, permissionId: id, type: 'remove' });
+							changes.push({ roleId: role.id, permissionId: id, type: 'remove' })
 						}
-					});
+					})
 				}
 
-				const newPermissions = permissions.filter(p => updatedIds.has(p.id));
-				onChangesPermission(changes);
+				const newPermissions = permissions.filter(p => updatedIds.has(p.id))
+				onChangesPermission(changes)
 
-				return { ...role, permissions: newPermissions };
-			});
-		});
-	};
+				return { ...role, permissions: newPermissions }
+			})
+		})
+	}
 
 	const togglePermission = (
 		role: Role,
@@ -200,7 +193,7 @@ export default function RBACMatrix({
 						permissions[index],
 					]
 					console.log({ roleId: role.id, permissionId: permission.id, type: 'add' },
-						{ roleId: role.id, permissionId: permissions[index].id, type: 'add' },);
+						{ roleId: role.id, permissionId: permissions[index].id, type: 'add' },)
 
 					onChangesPermission([
 						{ roleId: role.id, permissionId: permission.id, type: 'add' },

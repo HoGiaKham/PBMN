@@ -8,15 +8,21 @@ import Button from '@/components/ui/Button'
 
 type FacebookAccountModalProps = {
 	account?: Account
-	onClose: () => void
 }
 
-export default function FacebookAdAccountModal({ account, onClose }: FacebookAccountModalProps) {
+export default function FacebookAdAccountModal({ account }: FacebookAccountModalProps) {
 	const [adAccounts, setAdAccounts] = useState<FacebookAdAccount[]>([])
 	const [selectedAdAccounts, setSelectedAdAccounts] = useState<FacebookAdAccount[]>([])
 
 	useEffect(() => {
 		const fetchAdsAccounts = async () => {
+
+			if (!account) {
+				setAdAccounts([])
+				setSelectedAdAccounts([])
+				return;
+			}
+
 			const accessToken = account?.accountUsers[0].accessToken
 			if (!accessToken) return
 
@@ -43,7 +49,7 @@ export default function FacebookAdAccountModal({ account, onClose }: FacebookAcc
 
 	const handleConnect = async () => {
 		console.log(account);
-		
+
 		if (!account?.id) return
 
 		try {

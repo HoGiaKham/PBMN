@@ -1,11 +1,6 @@
 import { User } from "@/features/user/types";
 import { AccountChannel } from "./account-channel.type";
-
-export enum ChannelProviderEnum {
-	FACEBOOK = 'facebook',
-	GOOGLE = 'google',
-	ZALO = 'zalo',
-}
+import { ChannelProviderEnum } from "./enums/channel-provider.enum";
 
 export interface Channel {
 	id: number;

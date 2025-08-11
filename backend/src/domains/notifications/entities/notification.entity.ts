@@ -1,34 +1,61 @@
-import { User } from 'src/domains/users/entities/user.entity'
+import { User } from 'src/domains/users/entities/user.entity';
 import {
-	Entity,
-	PrimaryGeneratedColumn,
 	Column,
 	CreateDateColumn,
-	ManyToOne,
+	Entity,
+	Index,
 	JoinColumn,
-} from 'typeorm'
+	ManyToOne,
+	PrimaryGeneratedColumn,
+	UpdateDateColumn,
+} from 'typeorm';
+import { NotificationStatus } from '../enums/notification-status.enum';
+import { NotificationType } from '../enums/notification-type.enum';
 
 @Entity('notification')
+@Index('idx_notification_user_read_created', ['userId', 'isRead', 'createdAt'])
 export class Notification {
 	@PrimaryGeneratedColumn()
-	id: number
+	id: number;
 
-	@Column()
-	userId: number
+	@Column({ type: 'int', nullable: true })
+	@Index('idx_notification_user') // lọc theo user nhanh hơn
+	userId: number | null;
 
-	@ManyToOne(() => User, { onDelete: 'CASCADE' })
+	@ManyToOne(() => User, { onDelete: 'CASCADE', nullable: true })
 	@JoinColumn({ name: 'userId' })
-	user: User
+	user?: User | null;
 
-	@Column()
-	type: string
+	// Loại thông báo (enum để tránh sai chính tả)
+	@Column({ type: 'enum', enum: NotificationType, default: NotificationType.INFO })
+	type: NotificationType;
 
+	// Trạng thái xử lý (tuỳ use-case)
+	@Column({ type: 'enum', enum: NotificationStatus, default: NotificationStatus.DEFAULT })
+	status: NotificationStatus;
+
+	// Tiêu đề: nên để varchar có giới hạn độ dài (vd 255)
+	@Column({ type: 'varchar', length: 255 })
+	title: string;
+
+	// Nội dung có thể dài → text
 	@Column({ type: 'text' })
-	content: string
+	content: string;
 
-	@Column({ default: false })
-	isRead: boolean
+	// Đánh dấu đã đọc
+	@Column({ type: 'boolean', default: false })
+	isRead: boolean;
+
+	// Thời điểm đọc (hữu ích hơn chỉ boolean isRead)
+	@Column({ type: 'datetime', nullable: true })
+	readAt: Date | null;
+
+	@Column({ type: 'json', nullable: true })
+	meta?: Record<string, any> | null;
 
 	@CreateDateColumn()
-	createdAt: Date
+	createdAt: Date;
+
+	@UpdateDateColumn()
+	updatedAt: Date;
 }

@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Query, Req, Res } from '@nestjs/common';
+import { Controller, Get, Logger, Post, Query, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request, Response } from 'express';
 
 @Controller('webhook/facebook')
 export class FacebookWebhookController {
+	private readonly logger = new Logger(FacebookWebhookController.name)
+
 	constructor(private configService: ConfigService) { }
 
 	@Get()
@@ -16,10 +18,10 @@ export class FacebookWebhookController {
 		const VERIFY_TOKEN = this.configService.get<string>('FACEBOOK_VERIFY_TOKEN');
 
 		if (mode === 'subscribe' && token === VERIFY_TOKEN) {
-			console.log('Webhook verified successfully.');
+			this.logger.debug('Webhook verified successfully.');
 			return res.status(200).send(challenge);
 		} else {
-			console.warn('Webhook verification failed.');
+			this.logger.warn('Webhook verification failed.');
 			return res.sendStatus(403);
 		}
 	}
@@ -31,7 +33,7 @@ export class FacebookWebhookController {
 		if (body.object === 'page') {
 			body.entry.forEach(entry => {
 				const event = entry.messaging?.[0];
-				console.log('📩 New message received:', event);
+				this.logger.debug('New message received:', event);
 				// Handle message logic here
 			});
 

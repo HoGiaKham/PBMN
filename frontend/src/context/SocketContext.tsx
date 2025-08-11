@@ -4,6 +4,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
 import { AuthenticatedUser } from '@/features/auth/types'
+import { useSocketNotification } from '@/hooks/useSocketNotification'
 
 type SocketContextType = {
 	socket: Socket | null
@@ -17,6 +18,7 @@ const SocketContext = createContext<SocketContextType | undefined>(undefined)
 export function SocketProvider({ user, children }: { user: AuthenticatedUser; children: React.ReactNode }) {
 	const socketRef = useRef<Socket | null>(null)
 	const [isConnected, setIsConnected] = useState(false)
+	useSocketNotification(socketRef?.current);
 
 	useEffect(() => {
 		if (!user) return
@@ -29,9 +31,9 @@ export function SocketProvider({ user, children }: { user: AuthenticatedUser; ch
 		socketRef.current = socket
 
 		socket.on('connect', () => {
-			console.log('Connected Socket Client')
 			setIsConnected(true)
 		})
+		
 		socket.on('disconnect', () => setIsConnected(false))
 
 		return () => {

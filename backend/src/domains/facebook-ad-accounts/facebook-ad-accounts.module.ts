@@ -18,5 +18,6 @@ import { AccountUser } from '../accounts/entities/account-user.entity';
 	],
 	controllers: [FacebookAdAccountsController],
 	providers: [FacebookAdAccountsService],
+	exports: [FacebookAdAccountsService],
 })
 export class FacebookAdAccountsModule { }

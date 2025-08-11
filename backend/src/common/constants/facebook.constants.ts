@@ -1,55 +1,119 @@
-export const FACEBOOK_GRAPH_API_BASE = 'https://graph.facebook.com'
+/** 
+ * ===============================
+ * CẤU HÌNH CHUNG CHO FACEBOOK API
+ * ===============================
+ */
 
-export const FACEBOOK_GRAPH_API_VERSION = 'v19.0'
+/** Base URL của Facebook Graph API */
+export const FACEBOOK_GRAPH_API_BASE = 'https://graph.facebook.com';
 
-export const FACEBOOK_DEFAULT_LIMIT = 50
+/** Phiên bản Facebook Graph API đang sử dụng */
+export const FACEBOOK_GRAPH_API_VERSION = 'v19.0';
 
-export const FACEBOOK_GRAPH_API_URL = `${FACEBOOK_GRAPH_API_BASE}/${FACEBOOK_GRAPH_API_VERSION}`
+/** Số lượng item mặc định khi gọi API (nếu không chỉ định limit) */
+export const FACEBOOK_DEFAULT_LIMIT = 50;
 
-export const FACEBOOK_MESSAGES_ENDPOINT = (conversationId: string) => `${FACEBOOK_GRAPH_API_URL}/${conversationId}/messages`
+/** URL gốc có kèm phiên bản API */
+export const FACEBOOK_GRAPH_API_URL = `${FACEBOOK_GRAPH_API_BASE}/${FACEBOOK_GRAPH_API_VERSION}`;
 
-export const FACEBOOK_SEND_MESSAGE_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/messages`
 
-export const FACEBOOK_PAGES_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/accounts`
+/**
+ * ===============================
+ * ENDPOINT FACEBOOK (FUNCTION/CONST)
+ * ===============================
+ */
 
-export const FACEBOOK_AD_ACCOUNTS_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/adaccounts`
+/**
+ * Endpoint lấy danh sách tin nhắn trong 1 cuộc hội thoại
+ * @param conversationId - ID cuộc hội thoại
+ */
+export const FACEBOOK_MESSAGES_ENDPOINT = (conversationId: string) =>
+	`${FACEBOOK_GRAPH_API_URL}/${conversationId}/messages`;
 
+/** Endpoint gửi tin nhắn từ page đã xác thực */
+export const FACEBOOK_SEND_MESSAGE_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/messages`;
+
+/** Endpoint lấy danh sách page mà user có quyền quản lý */
+export const FACEBOOK_PAGES_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/accounts`;
+
+/** Endpoint lấy danh sách tài khoản quảng cáo mà user có quyền */
+export const FACEBOOK_AD_ACCOUNTS_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/adaccounts`;
+
+
+/**
+ * ===============================
+ * DANH SÁCH FIELDS (FIELDS PARAM)
+ * ===============================
+ * Mỗi array là tập các field cần request khi gọi API Facebook, 
+ * .join(',') để ghép thành chuỗi query param `fields=...`
+ */
+
+/** Fields cho đối tượng conversation (Messenger) */
 export const FACEBOOK_CONVERSATION_FIELDS = [
-	'id',
-	'snippet',
-	'updated_time',
-	'senders',
-	'participants',
-	'message_count',
-	'can_reply',
-	'is_subscribed',
-	'link',
-	'unread_count',
-	'scoped_thread_key',
-].join(',')
+	'id',                 // ID cuộc hội thoại
+	'snippet',            // Nội dung tóm tắt tin nhắn mới nhất
+	'updated_time',       // Thời gian cập nhật cuối cùng
+	'senders',            // Danh sách người gửi
+	'participants',       // Danh sách người tham gia
+	'message_count',      // Số lượng tin nhắn
+	'can_reply',          // Có thể trả lời hay không
+	'is_subscribed',      // Có đang theo dõi hội thoại hay không
+	'link',               // Link tới hội thoại
+	'unread_count',       // Số tin chưa đọc
+	'scoped_thread_key',  // Khóa định danh thread trong app
+].join(',');
 
+/** Fields cho đối tượng message (Messenger) */
 export const FACEBOOK_MESSAGE_FIELDS = [
-	'id', 'message', 'from', 'to', 'attachments', 'created_time', 'tags'
-].join(',')
+	'id',                 // ID tin nhắn
+	'message',            // Nội dung tin nhắn (text)
+	'from',               // Người gửi
+	'to',                 // Người nhận
+	'attachments',        // File đính kèm
+	'created_time',       // Thời gian tạo
+	'tags',               // Tag của tin nhắn (ví dụ: SENT, DELIVERED)
+].join(',');
 
+/** Fields cho đối tượng page (Fanpage) */
 export const FACEBOOK_PAGES_FIELDS = [
-	'id', 'name', 'access_token', 'category', 'is_owned', 'picture'
-].join(',')
+	'id',                 // ID page
+	'name',               // Tên page
+	'access_token',       // Token page
+	'category',           // Danh mục page
+	'is_owned',           // Page có thuộc sở hữu của user không
+	'picture',            // Ảnh đại diện page
+].join(',');
 
+/** Fields cho đối tượng ad account (Tài khoản quảng cáo) */
 export const FACEBOOK_AD_ACCOUNTS_FIELDS = [
-	'id',
-	'name',
-	'account_status',
-	'currency',
-	'timezone_name',
-	'amount_spent',
+	'id',                 // ID tài khoản quảng cáo
+	'name',               // Tên tài khoản
+	'account_status',     // Trạng thái tài khoản
+	'currency',           // Loại tiền tệ
+	'timezone_name',      // Tên múi giờ
+	'amount_spent',       // Tổng số tiền đã chi
 	'business',           // Thông tin doanh nghiệp sở hữu
-	'created_time',       // Ngày tạo tài khoản quảng cáo
+	'created_time',       // Ngày tạo tài khoản
 	'disable_reason',     // Lý do bị vô hiệu hóa (nếu có)
-	'owner',              // Thông tin người sở hữu tài khoản (user hoặc business)
+	'owner',              // Người sở hữu tài khoản
 	'spend_cap',          // Giới hạn chi tiêu
 	'end_advertiser',     // Advertiser cuối cùng (nếu tài khoản đại lý)
 	'media_agency',       // Tên agency (nếu qua agency)
-	'partner',            // Tên partner (nếu có)
-	'min_daily_budget'    // Ngân sách tối thiểu hàng ngày (đơn vị: micros)
+	'partner',            // Tên đối tác (nếu có)
+	'min_daily_budget',   // Ngân sách tối thiểu/ngày (đơn vị micros)
+].join(',');
+
+/** Fields cho đối tượng campaign (Chiến dịch quảng cáo) */
+export const FACEBOOK_CAMPAIGNS_FIELDS = [
+	'id',                 // ID chiến dịch
+	'name',               // Tên chiến dịch
+	'objective',          // Mục tiêu chiến dịch
+	'status',             // Trạng thái do người dùng set
+	'effective_status',   // Trạng thái thực tế (Facebook tính)
+	'created_time',       // Ngày tạo
+	'updated_time',       // Ngày cập nhật
+	'daily_budget',       // Ngân sách ngày (cent)
+	'lifetime_budget',    // Ngân sách trọn đời (cent)
+	'bid_strategy',       // Chiến lược đấu giá
+	'special_ad_categories', // Danh mục quảng cáo đặc biệt
 ].join(',');

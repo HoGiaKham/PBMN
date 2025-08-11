@@ -1,18 +1,21 @@
 'use client'
 
+import { NotificationStatus, NotificationType } from '@/features/notification/types'
 import clsx from 'clsx'
+import { CircleX } from 'lucide-react'
 import { toast } from 'sonner'
-
-export type NotificationStatus = 'processing' | 'done' | 'failed' | 'success' | 'default'
 
 interface ToastMessageProps {
 	id: string | number
 	status: NotificationStatus
-	title?: string
+	type: NotificationType
+	title: string
 	content?: string
 }
 
 export function ToastMessage({ id, status, title, content }: ToastMessageProps) {
+	console.log(status);
+
 	const getStatusStyle = () => {
 		switch (status) {
 			case 'success':
@@ -43,7 +46,7 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
 				onClick={() => toast.dismiss(id)}
 				className="text-gray-500 hover:text-black text-sm"
 			>
-				✕
+				<CircleX />
 			</button>
 		</div>
 	)

@@ -11,6 +11,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
+import { MarketingModule } from './marketing/marketing.module';
 
 @Module({
 	imports: [
@@ -26,6 +27,7 @@ import { UsersModule } from './users/users.module';
 		FacebookAdAccountsModule,
 		FacebookConversationModule,
 		FacebookMessageModule,
+		MarketingModule,
 	],
 })
 export class DomainsModule { }

@@ -7,10 +7,15 @@ import { AccountsService } from './accounts.service';
 import { AccountUser } from './entities/account-user.entity';
 import { Account } from './entities/account.entity';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { AccountAdChannel } from '../channels/entities/account-ad-channel.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Account, AccountUser]),
+    TypeOrmModule.forFeature([
+      Account,
+      AccountUser,
+      AccountAdChannel
+    ]),
     CommonModule,
     NotificationsModule,
     WebsocketModule,

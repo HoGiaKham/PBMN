@@ -1,0 +1,158 @@
+'use client'
+import { AccountWithAdChannels } from '@/features/account/types'
+import clsx from 'clsx'
+import { FolderKanban } from 'lucide-react'
+import Image from 'next/image'
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+type Props = {
+	accounts: AccountWithAdChannels[]
+	selectedAccountId: number
+	selectedChannelId: number
+	onSelectAccount: any
+	onSelectChannel: any
+}
+
+export default function AdAccountDropdown({
+	accounts,
+	selectedAccountId,
+	selectedChannelId,
+	onSelectAccount,
+	onSelectChannel,
+}: Props) {
+	const [open, setOpen] = useState(false)
+	const [q, setQ] = useState('')
+	const btnRef = useRef<HTMLButtonElement>(null)
+	const popRef = useRef<HTMLDivElement>(null)
+
+	useEffect(() => {
+		function handle(e: MouseEvent) {
+			if (
+				popRef.current &&
+				!popRef.current.contains(e.target as Node) &&
+				btnRef.current &&
+				!btnRef.current.contains(e.target as Node)
+			) {
+				setOpen(false)
+			}
+		}
+		document.addEventListener('mousedown', handle)
+		return () => document.removeEventListener('mousedown', handle)
+	}, [])
+
+
+	const selectedAccount = useMemo(() => {
+		return accounts.find(acc => acc.id === selectedAccountId)
+	}, [accounts, selectedAccountId])
+
+	const selectedChannel = useMemo(() => {
+		return selectedAccount?.accountAdChannels.find(channel => channel.adChannel.id === selectedChannelId)
+	}, [selectedAccount, selectedChannelId])
+ 
+
+	return (
+		<div className="relative inline-block text-left">
+			<button
+				ref={btnRef}
+				type="button"
+				onClick={() => setOpen(x => !x)}
+				className='inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-gray-300 bg-white text-sm hover:bg-gray-50'
+			>
+				<span className="truncate max-w-[240px]">
+					{selectedAccount?.providerAccountName}
+				</span>
+				<span className="truncate max-w-[240px]">
+					{selectedChannel?.adChannel.adProviderId}
+				</span>
+			</button>
+
+			{open && (
+				<div
+					ref={popRef}
+					className="absolute z-50 mt-2 w-[700px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg"
+				>
+					<div className="p-3 border-b border-gray-200">
+						<input
+							value={q}
+							onChange={e => setQ(e.target.value)}
+							placeholder="Tìm kiếm tài khoản quảng cáo"
+							className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+						/>
+					</div>
+
+					<div className='flex overflow-hidden h-full'>
+						<div className="w-[45%] flex flex-col p-4 bg-primary-bg min-h-[500px]">
+							<h2 className='font-bold text-md mb-2'>
+								Tài khoản của bạn
+							</h2>
+							{accounts.map(account => (
+								<button
+									key={account.id}
+									type='button'
+									onClick={() => onSelectAccount(account.id)}
+									className={clsx(
+										'p-2 py-2.5 w-full flex items-center justify-start rounded-md transition-all duration-100',
+										account.id === selectedAccountId ?
+											'bg-[#283943] text-white' :
+											'text-gray-700'
+									)}
+								>
+									<div className="flex gap-2.5">
+										<Image
+											alt='account'
+											src={account.providerAccountAvatarUrl || ''}
+											width={40}
+											height={40}
+											className='rounded-df'
+											unoptimized
+										/>
+										<div className="flex-1 text-left h-[40px] max-h-[40px]">
+											<p className='font-semibold text-sm'>
+												{account.providerAccountName}
+											</p>
+											<span className='text-[13px] font-medium leading-none'>
+												{account.accountAdChannels.length} tài khoản quảng cáo
+											</span>
+										</div>
+									</div>
+								</button>
+							))}
+						</div>
+						<div className="shadow-lg flex-1 flex flex-col p-4 bg-white">
+							<h2 className='font-bold text-md mb-2'>
+								{selectedAccount?.accountAdChannels.length || 0} tài khoản quảng cáo
+							</h2>
+							{selectedAccount?.accountAdChannels.map(ac => (
+								<button
+									key={ac.id}
+									type='button'
+									onClick={() => onSelectChannel(ac.adChannel.id)}
+									className={clsx(
+										'p-2.5 flex items-center justify-start w-full text-left rounded-df',
+										selectedChannelId === ac.adChannel.id ?
+											'bg-primary-bg' :
+											'text-gray-700'
+									)}
+								>
+									<p className='bg-white border border-line p-2 rounded-full mr-4'>
+										<FolderKanban size={18}/>
+									</p>
+									<div className='font-medium text-base '>
+										<p className='text-md'>
+											{ac.adChannel.adProviderName}
+										</p>
+										<p className='text-sm'>
+											{ac.adChannel.adProviderId}
+										</p>
+									</div>
+								</button>
+							))}
+						</div>
+					</div>
+
+
+				</div>
+			)}
+		</div>
+	)
+}

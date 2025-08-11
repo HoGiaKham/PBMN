@@ -1,5 +1,5 @@
 
 export enum AdChannelStatus {
-	ACTIVE = 'ACTIVE',
-	INACTIVE = 'INACTIVE',
+	ACTIVE = 'active',
+	INACTIVE = 'inactive',
 }

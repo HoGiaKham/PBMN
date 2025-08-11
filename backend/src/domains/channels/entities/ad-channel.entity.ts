@@ -2,12 +2,14 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  OneToMany,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn
 } from 'typeorm';
+import { AdChannelProvider, AdChannelProviderEnum } from '../types/ad-channel-provider.type';
 import { AdChannelStatus } from '../types/ad-channel-status.type';
-import { ChannelProvider, ChannelProviderEnum } from '../types/channel-provider.type';
+import { AccountAdChannel } from './account-ad-channel.entity';
 
 
 @Entity('ad_channel')
@@ -19,8 +21,8 @@ export class AdChannel {
   @Column()
   accountId: number;
 
-  @Column({ type: 'enum', enum: ChannelProviderEnum })
-  provider: ChannelProvider;
+  @Column({ type: 'enum', enum: AdChannelProviderEnum })
+  provider: AdChannelProvider;
 
   @Column({ length: 128 })
   adProviderId: string;
@@ -30,6 +32,9 @@ export class AdChannel {
 
   @Column({ type: 'enum', enum: AdChannelStatus, default: AdChannelStatus.ACTIVE })
   status: AdChannelStatus;
+
+  @OneToMany(() => AccountAdChannel, (ac) => ac.adChannel)
+  accountAdChannels: AccountAdChannel[];
 
   @CreateDateColumn()
   createdAt: Date;

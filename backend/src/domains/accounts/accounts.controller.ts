@@ -14,4 +14,9 @@ export class AccountsController {
   async getAll(@CurrentUserId() userId: number): Promise<Account[]> {
     return this.accountsService.getAll(userId);
   }
+
+  @Get('/ad-channels')
+  async getAccountsWithAdChannelsByUser(@CurrentUserId() userId: number): Promise<Account[]> {
+    return this.accountsService.getAccountsWithAdChannelsByUser(userId);
+  }
 }

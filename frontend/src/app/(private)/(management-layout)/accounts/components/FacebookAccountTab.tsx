@@ -1,16 +1,20 @@
+import TableLoadingOverlay from '@/components/overlay/TableLoadingOverlay'
 import Button from '@/components/ui/Button'
 import { Account } from '@/features/account/types'
 import { useAccountsQuery } from '@/hooks/queries/useAccountsQuery'
+import { useDelayedLoading } from '@/hooks/useDelayedLoading'
 import { formatDate } from '@/lib'
 import clsx from 'clsx'
-import { CircleFadingPlus, Clock, HandCoins, History, Mail, RefreshCw, SquarePen, X } from 'lucide-react'
+import { CircleFadingPlus, HandCoins, History, RefreshCw, X } from 'lucide-react'
 import Image from 'next/image'
-import { memo, useCallback, useState } from 'react'
+import { useCallback, useState } from 'react'
+import FacebookAccountItem from './FacebookAccountItem'
 import FacebookAccountModal from './FacebookAccountModal'
 import FacebookAdAccountModal from './FacebookAdAccountModal'
 
 export default function FacebookAccountTab() {
-	const { data, refetch } = useAccountsQuery()
+	const { data, refetch, isFetching } = useAccountsQuery()
+	const visibleLoading = useDelayedLoading(isFetching, 1200)
 	const [isModalOpen, setIsModalOpen] = useState(false)
 	const [selectedAccount, setSelectedAccount] = useState<Account | undefined>(undefined)
 	const [selectedTab, setSelectedTab] = useState<'pages' | 'adaccounts' | 'history'>('pages')
@@ -36,10 +40,13 @@ export default function FacebookAccountTab() {
 					</Button>
 				</div>
 			</div>
-			<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-				{data?.map(item => (
-					<FacebookAccountItem key={item.id} account={item} onView={handleSetAccount} />
-				))}
+			<div className="relative">
+				<TableLoadingOverlay show={visibleLoading} />
+				<div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+					{data?.map(item => (
+						<FacebookAccountItem key={item.id} account={item} onView={handleSetAccount} />
+					))}
+				</div>
 			</div>
 			<div
 				className={clsx(
@@ -49,7 +56,7 @@ export default function FacebookAccountTab() {
 				onClick={handleClose}
 			/>
 			<div className={clsx(
-				'max-w-[1200px] min-w-[1200px] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-500 ease-in-out',
+				'max-w-[1200px] min-w-[1200px] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
 				isModalOpen ? 'translate-x-0' : 'translate-x-full'
 			)}>
 				<div className="p-2 bg-gray-50 border-r border-l border-line flex flex-col gap-2.5">
@@ -90,7 +97,7 @@ export default function FacebookAccountTab() {
 				<div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden">
 					<div className='p-4 border-b border-line flex items-center justify-between gap-10'>
 						<div className='flex items-center gap-3'>
-							<p className='font-bold rounded-full capitalize text-sm bg-primary-bg text-primary px-3 py-1'>
+							<p className='min-h-[22px] max-h-[22px] font-bold rounded-full capitalize text-sm bg-primary-bg text-primary px-3 py-1'>
 								{selectedAccount?.provider}
 							</p>
 							<span className='text-xl leading-none font-semibold pb-0.5'>
@@ -106,7 +113,7 @@ export default function FacebookAccountTab() {
 							<p className='font-medium text-[0.875rem] text-gray-500'>
 								ID Tài khoản
 							</p>
-							<p className='font-semibold text-gray-700 pt-1 text-[1rem]'>
+							<p className='min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]'>
 								{selectedAccount?.providerAccountId}
 							</p>
 						</div>
@@ -114,7 +121,7 @@ export default function FacebookAccountTab() {
 							<p className='font-medium text-[0.875rem] text-gray-500'>
 								Email
 							</p>
-							<p className='font-semibold text-gray-700 pt-1 text-[1rem]'>
+							<p className='min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]'>
 								{selectedAccount?.providerAccountEmail}
 							</p>
 						</div>
@@ -122,7 +129,7 @@ export default function FacebookAccountTab() {
 							<p className='font-medium text-[0.875rem] text-gray-500'>
 								Tên tài khoản
 							</p>
-							<p className='font-semibold text-gray-700 pt-1 text-[1rem]'>
+							<p className='min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]'>
 								{selectedAccount?.providerAccountName}
 							</p>
 						</div>
@@ -130,7 +137,7 @@ export default function FacebookAccountTab() {
 							<p className='font-medium text-[0.875rem] text-gray-500'>
 								Cập nhật lần cuối
 							</p>
-							<p className='font-semibold text-gray-700 pt-1 text-[1rem]'>
+							<p className='min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]'>
 								{formatDate(selectedAccount?.updatedAt || '')}
 							</p>
 						</div>
@@ -138,7 +145,7 @@ export default function FacebookAccountTab() {
 							<p className='font-medium text-[0.875rem] text-gray-500'>
 								Ngày hết hạn
 							</p>
-							<p className='font-semibold text-gray-700 pt-1 text-[1rem]'>
+							<p className='min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]'>
 								{formatDate(selectedAccount?.accountUsers?.[0]?.expiresAt || '')}
 							</p>
 						</div>
@@ -147,13 +154,11 @@ export default function FacebookAccountTab() {
 						{selectedTab === 'pages' &&
 							<FacebookAccountModal
 								account={selectedAccount}
-								onClose={handleClose}
 							/>
 						}
 						{selectedTab === 'adaccounts' &&
 							<FacebookAdAccountModal
 								account={selectedAccount}
-								onClose={handleClose}
 							/>
 						}
 					</div>
@@ -186,78 +191,3 @@ function FacebookLoginButton() {
 	)
 }
 
-type FacebookAccountItemProps = {
-	account: Account;
-	onView?: (account: Account) => void;
-};
-
-const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps) => {
-
-	return (
-		<div
-			key={account.id}
-			className="bg-white rounded-lg border border-line hover:border-primary transition-all"
-		>
-			<div className="p-4">
-				<div className="flex items-start justify-between">
-					<div className="flex gap-3">
-						<div className="flex-shrink-0">
-							<Image
-								src={account.providerAccountAvatarUrl || '/default-avatar.png'}
-								alt="User avatar"
-								width={50}
-								height={50}
-								className="rounded-md border border-line"
-								unoptimized
-							/>
-						</div>
-
-						<div className="flex-1">
-							<h3 className="mt-1 mb-2 leading-none text-lg font-semibold text-gray-800">
-								{account.providerAccountName}
-							</h3>
-							<p className="text-sm font-medium text-gray-500">ID: {account.providerAccountId}</p>
-						</div>
-					</div>
-					<span className="text-sm px-2.5 py-0.5 flex items-center justify-center bg-primary-bg text-primary rounded-full font-semibold capitalize">
-						{account.provider}
-					</span>
-				</div>
-
-				{account.providerAccountEmail && (
-					<p className="mt-4 mb-3.5 text-sm font-medium leading-none text-gray-500 flex items-center gap-2">
-						<Mail size={16} />
-						{account.providerAccountEmail}
-					</p>
-				)}
-
-				{account.updatedAt && (
-					<p className="mb-3.5 text-sm font-medium leading-none text-gray-500 flex items-center gap-2">
-						<Clock size={16} />
-						Cập nhật lần cuối {formatDate(account.updatedAt)}
-					</p>
-				)}
-
-				{account.accountUsers[0]?.expiresAt && (
-					<p className="italic mb-1 text-sm font-medium leading-none text-red-800 flex items-center gap-2">
-						<Clock size={16} />
-						Hết hạn lúc {formatDate(account.accountUsers[0]?.expiresAt)}
-					</p>
-				)}
-			</div>
-
-			<div className="flex items-center gap-2 border-t border-line px-2 py-2.5 bg-gray-100 rounded-b-md">
-				<Button
-					type="button"
-					onClick={() => onView?.(account)}
-					className="pl-2 pr-4 flex gap-2 items-center text-[0.9rem]"
-				>
-					<SquarePen size={18} />
-					Xem chi tiết
-				</Button>
-			</div>
-		</div>
-	);
-});
-
-FacebookAccountItem.displayName = 'FacebookAccountItem';

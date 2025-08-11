@@ -1,5 +1,5 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash } from 'crypto';
 import { FACEBOOK_CONVERSATION_FIELDS, FACEBOOK_DEFAULT_LIMIT, FACEBOOK_GRAPH_API_URL, FACEBOOK_PAGES_ENDPOINT, FACEBOOK_PAGES_FIELDS } from 'src/common/constants/facebook.constants';
@@ -19,6 +19,8 @@ import { FacebookConversation } from '../facebook-conversations/types/facebook-c
 
 @Injectable()
 export class FacebookPagesService {
+  private readonly logger = new Logger(FacebookPagesService.name)
+
   constructor(
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
@@ -47,7 +49,6 @@ export class FacebookPagesService {
           fields: FACEBOOK_PAGES_FIELDS,
         },
       })
-
       await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`facebook:pages`] });
 
       return data
@@ -111,7 +112,7 @@ export class FacebookPagesService {
 
       // Xử lý cuộc hội thoại
       const fbConversations = await this.fetchAllFacebookConversations(page.accessToken, page.id)
-      console.log(`Fetched ${fbConversations?.length} conversations from page ${page.id}`)
+      this.logger.debug(`Fetched ${fbConversations?.length} conversations from page ${page.id}`)
 
       if (!channel) {
         console.warn(`Không tìm thấy channel cho pageId ${page.id}`)

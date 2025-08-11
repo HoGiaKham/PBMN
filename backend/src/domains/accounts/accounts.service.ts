@@ -24,6 +24,21 @@ export class AccountsService {
       .getMany();
   }
 
+  async getAccountsWithAdChannelsByUser(userId: number): Promise<Account[]> {
+    const qb = this.accountRepo
+      .createQueryBuilder('account')
+      // chỉ những account có user này
+      .innerJoin('account.accountUsers', 'au', 'au.userId = :userId', { userId })
+      // lấy pivot của chính user đó (để không lẫn người khác)
+      .leftJoinAndSelect('account.accountAdChannels', 'aac', 'aac.userId = :userId', { userId })
+      // lấy AdChannel từ pivot
+      .leftJoinAndSelect('aac.adChannel', 'ad')
+      .orderBy('account.createdAt', 'DESC')
+      .distinct(true);
+
+    return qb.getMany();
+  }
+
   async createOrUpdate(input: CreateOrUpdateAccountDto): Promise<Account> {
     const {
       userId,
