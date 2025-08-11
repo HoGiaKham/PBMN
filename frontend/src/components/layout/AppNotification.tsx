@@ -1,5 +1,5 @@
 import { GetNotificationsDto } from "@/features/notification/dto/get-notifications.dto";
-import { deleteNotification, markNotificationRead } from "@/features/notification/services/notification-service";
+import { markNotificationRead } from "@/features/notification/services/notification-service";
 import { NotificationStatus } from "@/features/notification/types";
 import { Notification } from "@/features/notification/types/notification.type";
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery";
@@ -18,7 +18,9 @@ export default function NotificationOffcanvas({ showAlert }: NotificationDropdow
 
 	const { data, isLoading, isError, refetch, isFetching } = useNotificationsQuery(params);
 
-	const items = data?.data ?? [];
+	const items = useMemo(() => {
+		return data?.data ?? []
+	}, [data?.data]);
 
 	const hasUnread = useMemo(() => items.some((n: any) => !n.isRead), [items]);
 
@@ -64,16 +66,6 @@ export default function NotificationOffcanvas({ showAlert }: NotificationDropdow
 			console.error(e);
 		}
 	}, [refetch]);
-
-	const handleDelete = useCallback(async (id: number) => {
-		try {
-			await deleteNotification(id);
-			refetch();
-		} catch (e) {
-			console.error(e);
-		}
-	}, [refetch]);
-
 
 	return (
 		<div className="relative">

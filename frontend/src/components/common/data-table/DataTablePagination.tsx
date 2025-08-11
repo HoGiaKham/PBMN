@@ -1,58 +1,43 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import React from 'react'
+'use client';
 
-interface DataTablePaginationProps {
-	total?: number
-	page?: number
-	limit?: number
-	onPageChange: (page: number) => void
-}
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import ReactPaginate, { ReactPaginateProps } from 'react-paginate';
 
-function DataTablePaginationInner({
-	page = 1,
-	limit = 20,
-	total,
+export type DataTablePaginationProps = {
+	pageCount: number;         // tổng số trang
+	currentPage: number;       // 1-based
+	onPageChange: (page: number) => void; // 1-based
+	className?: string;
+};
+
+export default function DataTablePagination({
+	pageCount,
+	currentPage,
 	onPageChange,
+	className,
 }: DataTablePaginationProps) {
-	const totalPages = total ? Math.ceil(total / limit) : 0
-
-	const handlePrev = () => {
-		if (page > 1) onPageChange(page - 1)
-	}
-
-	const handleNext = () => {
-		if (page < totalPages) onPageChange(page + 1)
-	}
+	const handleChange: ReactPaginateProps['onPageChange'] = (item) => {
+		onPageChange(item.selected + 1); // 0-based -> 1-based
+	};
 
 	return (
-		<div className="flex items-center justify-center">
-			<div className="flex items-center gap-2">
-				<button
-					type='button'
-					tabIndex={-1}
-					onClick={handlePrev}
-					disabled={page === 1}
-					className="px-4 py-1.5 rounded text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
-				>
-					<ChevronLeft />
-				</button>
-				<span className="text-gray-700 font-medium">
-					{page} OF {totalPages || 1}
-				</span>
-				<button
-					type='button'
-					tabIndex={-1}
-					onClick={handleNext}
-					disabled={page === totalPages}
-					className="px-4 py-1.5 rounded text-gray-700 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition"
-				>
-					<ChevronRight />
-				</button>
-			</div>
-		</div>
-	)
+		<nav aria-label="Pagination" className={className}>
+			<ReactPaginate
+				pageCount={pageCount}
+				onPageChange={handleChange}
+				forcePage={Math.max(0, currentPage - 1)}
+				previousLabel={<ChevronLeft size={18} />}
+				nextLabel={<ChevronRight size={18} />}
+				breakLabel="…"
+				renderOnZeroPageCount={null}
+				containerClassName="flex items-center gap-2 select-none"
+				pageLinkClassName="px-5 py-1.5 min-h-[32px] flex items-center justify-center hover:bg-gray-100 transition-all duration-300 text-sm rounded"
+				activeLinkClassName="bg-primary text-white"
+				previousClassName="px-3 py-1.5 min-h-[32px] flex items-center justify-center bg-gray-200 transition-all duration-300 rounded-df"
+				nextClassName="px-3 py-1.5 min-h-[32px] flex items-center justify-center bg-gray-200 transition-all duration-300 rounded-df"
+				breakClassName="px-3 py-1.5 min-h-[32px]"
+				disabledClassName="opacity-50 cursor-not-allowed"
+			/>
+		</nav>
+	);
 }
-
-const DataTablePagination = React.memo(DataTablePaginationInner) as typeof DataTablePaginationInner
-
-export default DataTablePagination

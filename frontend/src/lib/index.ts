@@ -1,3 +1,4 @@
-export { default as httpRequest } from "./httpRequest";
-export { default as buildQueryParams } from "./buildQueryParams";
-export * from './date';
+export { default as httpRequest } from "./httpRequest"
+export { default as buildQueryParams } from "./buildQueryParams"
+export * from './date'
+export * from './number'

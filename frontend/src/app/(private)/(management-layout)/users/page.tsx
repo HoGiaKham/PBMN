@@ -1,20 +1,19 @@
 'use client'
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import DataTablePagination from "@/components/common/data-table/DataTablePagination"
 import Modal from "@/components/ui/Modal"
 import SearchInput from "@/components/ui/SearchInput"
 import StatusBadge from "@/components/ui/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import { FilterUserRequestDto } from "@/features/user/dto"
 import { deleteUser } from "@/features/user/services/user-service"
 import { User } from "@/features/user/types/user.type"
 import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
 import { formatDate } from "@/lib"
+import { useMessageToastStore } from "@/stores/useMessageToastStore"
 import { PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import UserModalForm from "./components/UserModalForm"
-import { useMessageToastStore } from "@/stores/useMessageToastStore"
-import { FilterUserRequestDto } from "@/features/user/dto"
 
 export default function UsersPage() {
 
@@ -49,7 +48,7 @@ export default function UsersPage() {
 		setSelectedUser(undefined)
 	}, [])
 
-	const handlePageChange = (newPage: number) => {
+	const handleChangePage = (newPage: number) => {
 		setFilter(prev => ({ ...prev, page: newPage }))
 	}
 
@@ -98,15 +97,13 @@ export default function UsersPage() {
 				</div>
 				<UserTable
 					users={data?.data || []}
+					total={data?.total}
+					limit={data?.limit}
+					page={data?.page}
 					loading={isLoading}
 					onUpdate={handleUpdate}
 					onDelete={handleDelete}
-				/>
-				<DataTablePagination
-					page={data?.page}
-					limit={data?.limit}
-					total={data?.total}
-					onPageChange={handlePageChange}
+					onChangePage={handleChangePage}
 				/>
 			</div>
 
@@ -124,15 +121,23 @@ export default function UsersPage() {
 interface UserTableProps {
 	loading: boolean
 	users: User[]
+	total?: number
+	page?: number
+	limit?: number
 	onUpdate: (user: User) => void
 	onDelete: (user: User) => void
+	onChangePage: (page: number) => void
 }
 
 const UserTable = React.memo(function UserTable({
 	users,
+	total = 0,
+	page = 1,
+	limit = 10,
+	loading,
 	onUpdate,
 	onDelete,
-	loading
+	onChangePage,
 }: UserTableProps) {
 
 	const columns: DataColumn<User>[] = useMemo(() => [
@@ -215,7 +220,15 @@ const UserTable = React.memo(function UserTable({
 
 	return (
 		<div className="mb-3">
-			<DataTable data={users} columns={columns} loading={loading} />
+			<DataTable
+				data={users}
+				columns={columns}
+				loading={loading}
+				page={page}
+				limit={limit}
+				totalItems={total}
+				onPageChange={onChangePage}
+			/>
 		</div>
 	)
 })

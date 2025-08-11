@@ -19,7 +19,7 @@ export default function TableLoadingOverlay({
 			{show && (
 				<motion.div
 					key="loading-overlay"
-					className={`border border-line rounded-md absolute left-[-2px] right-[-2px] bottom-[-2px] top-[-2px] bg-white/80 z-[100] flex items-center justify-center ${className}`}
+					className={`py-20 absolute left-[-2px] right-[-2px] bottom-[-2px] top-[-2px] bg-white/80 z-[100] flex items-center justify-center ${className}`}
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}

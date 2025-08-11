@@ -16,11 +16,6 @@ export async function markNotificationRead(id: number, dto: UpdateNotificationDt
   return httpRequest(`/notifications/${id}/read`, { method: 'PUT', body: dto })
 }
 
-// Xóa notification
-export async function deleteNotification(id: number): Promise<HttpResult> {
-  return httpRequest(`/notifications/${id}`, { method: 'DELETE' })
-}
-
 // Push thông báo cho tất cả user
 export async function broadcastNotification(dto: BroadcastNotificationDto): Promise<HttpResult> {
   return httpRequest('/notifications/broadcast', { method: 'POST', body: dto })
