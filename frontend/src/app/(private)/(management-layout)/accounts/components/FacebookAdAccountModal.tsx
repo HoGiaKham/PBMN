@@ -79,40 +79,36 @@ export default function FacebookAdAccountModal({ account }: FacebookAccountModal
 				</div>
 			</div>
 
-			<table className="w-full text-sm border border-gray-200 rounded overflow-hidden">
+			<table className="w-full text-sm border border-line">
 				<thead className="bg-gray-100 text-left">
 					<tr>
-						<th className="p-2">
-							<input
-								type="checkbox"
-							// checked={selectedIds.length === adAccounts.length && adAccounts.length > 0}
-							// onChange={toggleSelectAll}
-							/>
+						<th className="px-2 py-3 text-center flex items-center justify-center">
+
 						</th>
-						<th className="p-2">Tên tài khoản</th>
-						<th className="p-2">ID</th>
-						<th className="p-2">Trạng thái</th>
-						<th className="p-2">Tiền tệ</th>
-						<th className="p-2">Chi tiêu</th>
+						<th className="px-2 py-3">Tên tài khoản</th>
+						<th className="px-2 py-3">ID</th>
+						<th className="px-2 py-3">Trạng thái</th>
+						<th className="px-2 py-3">Tiền tệ</th>
+						<th className="px-2 py-3">Chi tiêu</th>
 					</tr>
 				</thead>
 				<tbody>
 					{adAccounts.map((acc) => (
-						<tr key={acc.id} className="font-medium border-t hover:bg-gray-50">
-							<td className="p-2">
+						<tr key={acc.id} className="font-medium border-t border-line hover:bg-gray-50">
+							<td className="px-2 py-4 text-center flex items-center justify-center">
 								<input
 									type="checkbox"
 									checked={selectedAdAccounts.includes(acc)}
 									onChange={() => toggleSelect(acc)}
 								/>
 							</td>
-							<td className="p-2">{acc.name}</td>
-							<td className="p-2">{acc.id}</td>
-							<td className="p-2">
+							<td className="px-2 py-4">{acc.name}</td>
+							<td className="px-2 py-4">{acc.id}</td>
+							<td className="px-2 py-4">
 								{getAccountStatusLabel(acc.account_status)}
 							</td>
-							<td className="p-2">{acc.currency}</td>
-							<td className="p-2">{formatAmount(acc.amount_spent)} {acc.currency}</td>
+							<td className="px-2 py-4">{acc.currency}</td>
+							<td className="px-2 py-4">{formatAmount(acc.amount_spent)} {acc.currency}</td>
 						</tr>
 					))}
 				</tbody>

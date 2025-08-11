@@ -11,7 +11,11 @@ import { ExternalWebhooksModule } from './interfaces/external-webhooks/external-
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: ['.env'],
+      ignoreEnvFile: process.env.IGNORE_ENV_FILE === 'true',
+    }),
     DatabaseModule,
     GlobalCacheModule,
     CommonModule,

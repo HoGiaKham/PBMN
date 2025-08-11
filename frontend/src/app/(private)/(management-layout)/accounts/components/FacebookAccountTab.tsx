@@ -59,13 +59,13 @@ export default function FacebookAccountTab() {
 				'max-w-[1200px] min-w-[1200px] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
 				isModalOpen ? 'translate-x-0' : 'translate-x-full'
 			)}>
-				<div className="p-2 bg-gray-50 border-r border-l border-line flex flex-col gap-2.5">
+				<div className="p-2 bg-[#1C2B33] border-r border-line flex flex-col gap-2.5">
 					<button
 						type="button"
 						onClick={() => setSelectedTab('pages')}
 						className={clsx(
-							'w-[42px] h-[42px] flex items-center justify-center border border-line rounded-md transition-all duration-300',
-							selectedTab === 'pages' ? 'bg-black text-white' : 'bg-white text-gray-700'
+							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
+							selectedTab === 'pages' ? 'bg-[#344854] text-white' : 'hover:bg-[#344854] bg-transparent text-gray-300'
 						)}
 					>
 						<CircleFadingPlus size={20} />
@@ -75,8 +75,8 @@ export default function FacebookAccountTab() {
 						type="button"
 						onClick={() => setSelectedTab('adaccounts')}
 						className={clsx(
-							'w-[42px] h-[42px] flex items-center justify-center border border-line rounded-md transition-all duration-300',
-							selectedTab === 'adaccounts' ? 'bg-black text-white' : 'bg-white text-gray-700'
+							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
+							selectedTab === 'adaccounts' ? 'bg-[#344854] text-white' : 'hover:bg-[#344854] bg-transparent text-gray-300'
 						)}
 					>
 						<HandCoins size={20} />
@@ -86,8 +86,8 @@ export default function FacebookAccountTab() {
 						type="button"
 						onClick={() => setSelectedTab('history')}
 						className={clsx(
-							'w-[42px] h-[42px] flex items-center justify-center border border-line rounded-md transition-all duration-300',
-							selectedTab === 'history' ? 'bg-black text-white' : 'bg-white text-gray-700'
+							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
+							selectedTab === 'history' ? 'bg-[#344854] text-white' : 'hover:bg-[#344854] bg-transparent text-gray-300'
 						)}
 					>
 						<History size={20} />
@@ -97,9 +97,6 @@ export default function FacebookAccountTab() {
 				<div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden">
 					<div className='p-4 border-b border-line flex items-center justify-between gap-10'>
 						<div className='flex items-center gap-3'>
-							<p className='min-h-[22px] max-h-[22px] font-bold rounded-full capitalize text-sm bg-primary-bg text-primary px-3 py-1'>
-								{selectedAccount?.provider}
-							</p>
 							<span className='text-xl leading-none font-semibold pb-0.5'>
 								Thông tin tài khoản
 							</span>
@@ -109,6 +106,17 @@ export default function FacebookAccountTab() {
 						</button>
 					</div>
 					<div className="px-4 pb-4 mt-4 border-b border-line grid grid-cols-2">
+						<div className='py-2'>
+							<p className='font-medium text-[0.875rem] text-gray-500'>
+								ID Tài khoản
+							</p>
+
+							{selectedAccount?.provider &&
+								<p className='mt-1 flex items-center justify-center max-w-max font-bold rounded-full capitalize text-sm bg-primary-bg text-primary px-3 py-1'>
+									{selectedAccount?.provider}
+								</p>
+							}
+						</div>
 						<div className='py-2'>
 							<p className='font-medium text-[0.875rem] text-gray-500'>
 								ID Tài khoản
