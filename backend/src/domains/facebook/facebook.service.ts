@@ -1,3 +1,4 @@
+import { NotificationService } from './../notifications/notifications.service';
 import { HttpService } from '@nestjs/axios'
 import { Injectable } from '@nestjs/common'
 import { FACEBOOK_GRAPH_API_URL } from 'src/common/constants/facebook.constants'
@@ -5,12 +6,15 @@ import { HttpResult } from 'src/common/dto/http-result.dto'
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error'
 import { AccountsService } from '../accounts/accounts.service'
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type'
+import { NotificationType } from '../notifications/enums/notification-type.enum';
+import { NotificationStatus } from '../notifications/enums/notification-status.enum';
 
 @Injectable()
 export class FacebookService {
   constructor(
     private readonly http: HttpService,
     private readonly accountService: AccountsService,
+    private readonly notificationService: NotificationService,
   ) { }
 
   async connectAccount(userId: number, code: string): Promise<HttpResult> {
@@ -60,9 +64,22 @@ export class FacebookService {
       // const channels = this.mapFacebookPagesToChannels(userId, account.id, pages.data)
       // await this.channelService.createOrUpdateMany(channels)
       //End
+      
+      this.notificationService.notifyUser(userId, {
+        type: NotificationType.SUCCESS,
+        status: NotificationStatus.SUCCESS,
+        title: 'Đăng nhập tài khoản Facebook thành công',
+        content: `Bạn đã đăng nhập tài khoản Facebook ${profile.name} thành công.`,
+      })
 
       return { success: true, message: 'Connected account ' }
     } catch (error) {
+       this.notificationService.notifyUser(userId, {
+        type: NotificationType.ERROR,
+        status: NotificationStatus.FAILED,
+        title: 'Đăng nhập tài khoản Facebook thất bại',
+        content: `Bạn đã đăng nhập tài khoản Facebook thất bại. Hãy thử lại sau.`,
+      })
       handleFacebookApiError(error)
     }
   }

@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
-import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { getProfile } from '@/features/auth/services/auth-service'
+import { useAuthStore } from '@/features/auth/stores/useAuthStore'
+import { useRouter } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
 
 export function useInitAuth() {
   const { currentUser, setCurrentUser } = useAuthStore()
-  const isFetched = useRef(false)
   const [isLoading, setIsLoading] = useState(true)
+  const isFetched = useRef(false)
 
   useEffect(() => {
     if (isFetched.current || currentUser) {

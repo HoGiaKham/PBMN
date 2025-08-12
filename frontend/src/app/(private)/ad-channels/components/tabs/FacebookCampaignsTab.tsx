@@ -29,15 +29,14 @@ export default function FacebookCampaignTab() {
 		limit: 100,
 	});
 
+	console.log(data);
+
 	if (!selectedChannelId) return <div className="p-4">Chưa chọn kênh quảng cáo</div>;
 	if (!internalAccountId || !accountId) return <div className="p-4">Thiếu account id nội bộ hoặc Facebook ad account id</div>;
 	if (isLoading) return <div className="p-4">Đang tải campaign…</div>;
 	if (error) return <div className="p-4 text-red-600">Lỗi: {error.message}</div>;
 
 	return (
-		<div className="">
-
-			<CampaignTable />
-		</div>
+		<CampaignTable />
 	);
 }

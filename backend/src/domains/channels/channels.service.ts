@@ -15,16 +15,21 @@ export class ChannelsService {
     private readonly accountChannelRepo: Repository<AccountChannel>,
   ) { }
 
-  async getAll(userId: number, isActive?: boolean): Promise<Channel[]> {
+  async getAll(userId: number, accountId?: number, isActive?: boolean): Promise<Channel[]> {
     const queryBuilder = this.channelRepo
       .createQueryBuilder('channel')
       .innerJoinAndSelect(
         'channel.accountChannels',
         'accountChannel',
-        `accountChannel.userId = :userId${isActive !== undefined ? ' AND accountChannel.isActive = :isActive' : ''}`,
+        `
+        accountChannel.userId = :userId
+        ${isActive !== undefined ? 'AND accountChannel.isActive = :isActive' : ''}
+        ${accountId !== undefined ? 'AND accountChannel.accountId = :accountId' : ''}
+      `,
         {
           userId,
           ...(isActive !== undefined ? { isActive } : {}),
+          ...(accountId !== undefined ? { accountId } : {}),
         }
       )
       .orderBy('channel.createdAt', 'DESC');

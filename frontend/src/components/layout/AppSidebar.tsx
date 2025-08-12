@@ -2,7 +2,7 @@
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 import { useLogout } from "@/hooks/useLogout";
 import { AnimatePresence, motion } from "framer-motion";
-import { BriefcaseBusiness, ChevronsUpDown, Columns2, Folder, House, Info, KeyRound, LogOut, Mail, MessageCircle, MessageCircleHeart, MonitorCog, PanelLeft, Shield, UserRound, UsersRound, Wallet } from "lucide-react";
+import { BriefcaseBusiness, ChevronsUpDown, Folder, House, Info, KeyRound, LogOut, Mail, MonitorCog, PanelLeft, Shield, UserRound, UsersRound, Wallet } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,8 +16,8 @@ const menuItems: MenuItem[] = [
 	{ label: "Quản lý người dùng", href: "/users", icon: <UsersRound size={18} />, permission: 'main.user' },
 	{ label: "Quản lý tài khoản", href: "/accounts", icon: <Wallet size={18} />, permission: 'main.account' },
 	{ label: "Quản lý chiến dịch", href: "/ad-channels", icon: <BriefcaseBusiness size={18} />, permission: 'main.channel' },
-	{ label: "Quản lý kênh", href: "/channels", icon: <Folder size={18} />, permission: 'main.channel' },
-	{ label: "Kênh chat", href: "/chat", icon: <Mail size={18} />, permission: 'main.channel' },
+	{ label: "Quản lý kênh", href: "/channels", icon: <Folder size={18} />, permission: 'main.channel-chat' },
+	{ label: "Kênh chat", href: "/chat", icon: <Mail size={18} />, permission: 'main.channel-chat' },
 ];
 
 export default function AppSidebar() {

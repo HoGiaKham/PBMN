@@ -12,20 +12,22 @@ export default function FacebookPageMenu() {
 				<Link
 					key={item.id}
 					href={`chat/${item.id}`}
-					className="block bg-white shadow-md hover:shadow-lg transition-shadow rounded-lg p-4 border border-line hover:border-blue-400"
+					className="block bg-white rounded-md p-4 border border-line hover:border-primary"
 				>
-					<div className="font-semibold text-lg text-blue-600 mb-2">
+					<div className="flex gap-4">
 						<Image
 							src={item.providerPicture || './default-image.png'}
 							alt={`${item.accountId} avatar`}
 							width={50}
 							height={50}
+							className='min-w-[50px] max-h-[50px] rounded-df border border-line'
 							unoptimized
 						/>
+						<div>
+							<div className="font-semibold text-[1.05rem] text-primary mb-2">{item.providerName}</div>
+							<div className="text-sm text-gray-500 font-medium">ID: {item.providerId}</div>
+						</div>
 					</div>
-					<div className="font-semibold text-lg text-blue-600 mb-2">{item.providerName}</div>
-					<div className="text-sm text-gray-500">ID: {item.id}</div>
-					<div className="text-sm text-gray-500">Provider ID: {item.providerId}</div>
 				</Link>
 			))}
 		</div>

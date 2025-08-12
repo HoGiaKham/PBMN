@@ -69,7 +69,7 @@ export default function AdAccountDropdown({
 			{open && (
 				<div
 					ref={popRef}
-					className="absolute z-50 mt-2 w-[700px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg"
+					className="absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg"
 				>
 					<div className="p-3 border-b border-gray-200">
 						<input
@@ -89,6 +89,7 @@ export default function AdAccountDropdown({
 								<button
 									key={account.id}
 									type='button'
+									tabIndex={-1}
 									onClick={() => onSelectAccount(account.id)}
 									className={clsx(
 										'p-2 py-2.5 w-full flex items-center justify-start rounded-md transition-all duration-100',
@@ -126,6 +127,7 @@ export default function AdAccountDropdown({
 								<button
 									key={ac.id}
 									type='button'
+									tabIndex={-1}
 									onClick={() => onSelectChannel(ac.adChannel.id)}
 									className={clsx(
 										'p-2.5 flex items-center justify-start w-full text-left rounded-df',

@@ -3,6 +3,7 @@
 import { getFacebookMessages, sendFacebookMessage } from '@/features/facebook/services/facebook-message-service'
 import { FacebookMessage } from '@/features/facebook/types'
 import { formatMessageTime } from '@/lib'
+import clsx from 'clsx'
 import { Send } from 'lucide-react'
 import React, { useEffect, useRef, useState } from 'react'
 
@@ -82,7 +83,7 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
           messages.map((msg) => (
             <div
               key={msg.id}
-              className={`w-full'}`}
+              className={`w-full`}
             >
               <div className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}>
                 <div
@@ -94,7 +95,10 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
                   {msg.message}
                 </div>
               </div>
-              <div className="text-[12px] text-gray-600 mt-1 text-right font-medium">
+              <div className={clsx(
+                "text-[12px] text-gray-600 mt-1 font-medium",
+                msg.direction === 'outbound' ? 'text-right' : 'text-left'
+              )}>
                 {formatMessageTime(msg.sentAt)}
               </div>
             </div>

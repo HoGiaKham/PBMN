@@ -16,6 +16,9 @@ import { FacebookPage } from './types/facebook-page.type';
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
 import { CreateOrUpdateChannelDto } from '../channels/dto/create-or-update-channel.dto';
 import { FacebookConversation } from '../facebook-conversations/types/facebook-conversation.type';
+import { NotificationService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/enums/notification-type.enum';
+import { NotificationStatus } from '../notifications/enums/notification-status.enum';
 
 @Injectable()
 export class FacebookPagesService {
@@ -24,6 +27,7 @@ export class FacebookPagesService {
   constructor(
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
+    private readonly notificationService: NotificationService,
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
@@ -49,6 +53,7 @@ export class FacebookPagesService {
           fields: FACEBOOK_PAGES_FIELDS,
         },
       })
+
       await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`facebook:pages`] });
 
       return data
@@ -62,108 +67,125 @@ export class FacebookPagesService {
     await this.cacheService.deleteKeysByTag(`facebook:pages`);
 
     for (const page of pages) {
-      // 1. Tìm channel đã tồn tại theo providerId
-      let channel = await this.channelRepo.findOne({
-        where: {
-          providerId: page.id,
-          provider: ChannelProviderEnum.FACEBOOK,
-        },
-      })
-
-      // 2. Nếu chưa có thì tạo mới channel
-      if (!channel) {
-        channel = this.channelRepo.create({
-          accountId: page.accountId,
-          providerId: page.id,
-          providerName: page.name,
-          providerCategory: page.category,
-          providerPicture: page.pictureUrl,
-          provider: ChannelProviderEnum.FACEBOOK,
+      try {
+        // 1. Tìm channel đã tồn tại theo providerId
+        let channel = await this.channelRepo.findOne({
+          where: {
+            providerId: page.id,
+            provider: ChannelProviderEnum.FACEBOOK,
+          },
         })
 
-        channel = await this.channelRepo.save(channel)
-      }
+        // 2. Nếu chưa có thì tạo mới channel
+        if (!channel) {
+          channel = this.channelRepo.create({
+            accountId: page.accountId,
+            providerId: page.id,
+            providerName: page.name,
+            providerCategory: page.category,
+            providerPicture: page.pictureUrl,
+            provider: ChannelProviderEnum.FACEBOOK,
+          })
 
-      // 3. Kiểm tra accountChannel
-      const existingAccountChannel = await this.accountChannelRepo.findOne({
-        where: {
-          userId,
-          accountId: page.accountId,
-          channelId: channel.id,
-        },
-      })
-
-      if (existingAccountChannel) {
-        // 4. Nếu tồn tại → cập nhật isActive = true + token mới (nếu cần)
-        existingAccountChannel.isActive = true
-        existingAccountChannel.accessToken = page.accessToken
-
-        await this.accountChannelRepo.save(existingAccountChannel)
-      } else {
-        // 5. Nếu chưa có → tạo mới
-        await this.accountChannelRepo.insert({
-          userId,
-          accountId: page.accountId,
-          channelId: channel.id,
-          accessToken: page.accessToken,
-          isActive: true,
-        })
-      }
-
-      // Xử lý cuộc hội thoại
-      const fbConversations = await this.fetchAllFacebookConversations(page.accessToken, page.id)
-      this.logger.debug(`Fetched ${fbConversations?.length} conversations from page ${page.id}`)
-
-      if (!channel) {
-        console.warn(`Không tìm thấy channel cho pageId ${page.id}`)
-        continue
-      }
-
-      for (const fbConv of fbConversations) {
-        // 🔄 Mapping dữ liệu từ Facebook -> dạng lưu vào DB
-        const conversationId = fbConv.id
-        const snippet = fbConv.snippet
-        const unreadCount = fbConv.unread_count || 0
-        const lastMessageAt = fbConv.updated_time ? new Date(fbConv.updated_time) : undefined
-
-        // 🎯 Xác định người dùng chính (thường là user gửi tin nhắn)
-        const psid = fbConv.participants?.data?.[0]?.id ?? null
-        const userName = fbConv.participants?.data?.[0]?.name ?? null
-
-        if (!psid) {
-          console.warn(`Không tìm thấy PSID trong conversation ${conversationId}`)
-          continue
+          channel = await this.channelRepo.save(channel)
         }
 
-        // Kiểm tra tồn tại
-        const existing = await this.facebookConversationRepo.findOne({
+        // 3. Kiểm tra accountChannel
+        const existingAccountChannel = await this.accountChannelRepo.findOne({
           where: {
-            conversationId,
+            userId,
+            accountId: page.accountId,
             channelId: channel.id,
           },
         })
 
-        if (existing) {
-          await this.facebookConversationRepo.update(
-            { id: existing.id },
-            {
+        if (existingAccountChannel) {
+          // 4. Nếu tồn tại → cập nhật isActive = true + token mới (nếu cần)
+          existingAccountChannel.isActive = true
+          existingAccountChannel.accessToken = page.accessToken
+
+          await this.accountChannelRepo.save(existingAccountChannel)
+        } else {
+          // 5. Nếu chưa có → tạo mới
+          await this.accountChannelRepo.insert({
+            userId,
+            accountId: page.accountId,
+            channelId: channel.id,
+            accessToken: page.accessToken,
+            isActive: true,
+          })
+        }
+
+        // Xử lý cuộc hội thoại
+        const fbConversations = await this.fetchAllFacebookConversations(page.accessToken, page.id)
+        this.logger.debug(`Fetched ${fbConversations?.length} conversations from page ${page.id}`)
+
+        if (!channel) {
+          console.warn(`Không tìm thấy channel cho pageId ${page.id}`)
+          continue
+        }
+
+        for (const fbConv of fbConversations) {
+          // 🔄 Mapping dữ liệu từ Facebook -> dạng lưu vào DB
+          const conversationId = fbConv.id
+          const snippet = fbConv.snippet
+          const unreadCount = fbConv.unread_count || 0
+          const lastMessageAt = fbConv.updated_time ? new Date(fbConv.updated_time) : undefined
+
+          // 🎯 Xác định người dùng chính (thường là user gửi tin nhắn)
+          const psid = fbConv.participants?.data?.[0]?.id ?? null
+          const userName = fbConv.participants?.data?.[0]?.name ?? null
+
+          if (!psid) {
+            console.warn(`Không tìm thấy PSID trong conversation ${conversationId}`)
+            continue
+          }
+
+          // Kiểm tra tồn tại
+          const existing = await this.facebookConversationRepo.findOne({
+            where: {
+              conversationId,
+              channelId: channel.id,
+            },
+          })
+
+          if (existing) {
+            await this.facebookConversationRepo.update(
+              { id: existing.id },
+              {
+                snippet,
+                unreadCount,
+                lastMessageAt,
+                userName,
+              },
+            )
+          } else {
+            await this.facebookConversationRepo.insert({
+              conversationId,
+              psid,
+              userName,
               snippet,
               unreadCount,
               lastMessageAt,
-              userName,
-            },
-          )
-        } else {
-          await this.facebookConversationRepo.insert({
-            conversationId,
-            psid,
-            userName,
-            snippet,
-            unreadCount,
-            lastMessageAt,
-            channelId: channel.id,
-          })
+              channelId: channel.id,
+            })
+          }
         }
+
+        this.notificationService.notifyUser(userId, {
+          type: NotificationType.SUCCESS,
+          status: NotificationStatus.SUCCESS,
+          title: `Kết nối page ${page.name}`,
+          content: `Bạn đã kết nối thành công. Lưu ${fbConversations?.length || 0} cuộc hội thoại vào hệ thống`
+        })
+      } catch (error) {
+        this.notificationService.notifyUser(userId, {
+          type: NotificationType.ERROR,
+          status: NotificationStatus.FAILED,
+          title: `Kết nối page ${page.name}`,
+          content: `Bạn đã kết nối thất bại. ${error.message}`
+        })
+        continue
       }
     }
 
@@ -199,8 +221,7 @@ export class FacebookPagesService {
           nextUrl = null
         }
       } catch (error) {
-        console.error(`Lỗi khi gọi Facebook API conversations (pageId: ${pageId}):`, error?.response?.data || error.message)
-        break
+        throw new Error(`Lỗi khi gọi Facebook API conversations (pageId: ${pageId}):`, error?.response?.data || error.message)
       }
     }
 

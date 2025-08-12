@@ -1,5 +1,5 @@
-import { NotificationStatus } from "./notification-status.type";
-import { NotificationType } from "./notification-type.type";
+import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 
 export interface NotificationPayload<M extends Record<string, any> = Record<string, any>> {
   id?: string;

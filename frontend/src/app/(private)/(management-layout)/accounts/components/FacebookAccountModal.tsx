@@ -1,14 +1,16 @@
 import Button from '@/components/ui/Button'
 import { Account } from '@/features/account/types'
 import { getAllChannels } from '@/features/channel/services/channel-service'
+import { Channel, ChannelProviderEnum } from '@/features/channel/types'
+import { ConnectFacebookPageDto } from '@/features/facebook/dto/connect-facebook-page.dto'
 import { connectFacebookPages, getFacebookPages } from '@/features/facebook/services/facebook-service'
 import { FacebookPage, FacebookPageWithStatus } from '@/features/facebook/types'
-import { ConnectFacebookPageDto } from '@/features/facebook/dto/connect-facebook-page.dto'
 import { useCallback, useEffect, useState } from 'react'
 import { forkJoin, from } from 'rxjs'
-import FacebookPageItem from './FacebookPageItem'
-import { ChannelProviderEnum } from '@/features/channel/types'
 import { toast } from 'sonner'
+import FacebookChannelItem from './FacebookChannelItem'
+import FacebookPageItem from './FacebookPageItem'
+import { ToastMessage } from '@/components/ui/ToastMessage'
 
 type FacebookAccountModalProps = {
 	account?: Account
@@ -16,6 +18,7 @@ type FacebookAccountModalProps = {
 
 export default function FacebookAccountModal({ account }: FacebookAccountModalProps) {
 	const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
+	const [channels, setChannels] = useState<Channel[]>([])
 	const [error, setError] = useState<string | null>(null)
 	const [selectedChannels, setSelectedChannels] = useState<ConnectFacebookPageDto[]>([])
 
@@ -32,7 +35,7 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 		if (!accessToken) return
 
 		const facebookPages$ = from(getFacebookPages(accessToken))
-		const allChannels$ = from(getAllChannels())
+		const allChannels$ = from(getAllChannels({ accountId: account.id }))
 
 		forkJoin([facebookPages$, allChannels$]).subscribe({
 			next: ([pagesResponse, channelsResponse]) => {
@@ -53,6 +56,8 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 					}
 				})
 
+
+				setChannels(channelsResponse.filter(channel => pagesResponse.data.findIndex(page => page.id === channel.providerId) === -1))
 				setPages(pagesWithStatus)
 			},
 			error: (err) => {
@@ -73,12 +78,23 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 			if (response.success) {
 				handleView()
 				setSelectedChannels([])
-				toast.success(response.message || 'Kết nối thành công', { duration: 3000 })
 			} else {
-				toast.error(response.message || 'Kết nối thất bại', { duration: 3000 })
+				toast.custom(() => (
+					<ToastMessage
+						status={'failed'}
+						type={'ERROR'}
+						title={'Kết nối kênh thất bại'}
+					/>
+				), {})
 			}
 		} catch (error: any) {
-			toast.error(error.message || 'Kết nối thất bại', { duration: 3000 })
+			toast.custom(() => (
+				<ToastMessage
+					status={'failed'}
+					type={'ERROR'}
+					title={'Kết nối kênh thất bại'}
+				/>
+			), {})
 		}
 	}
 
@@ -133,7 +149,7 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 						Kết nối trang
 					</Button>
 
-					<Button type="button" variant="secondary" onClick={handleSelectAll}>
+					<Button type="button" className='hidden' variant="secondary" onClick={handleSelectAll}>
 						Chọn tất cả
 					</Button>
 				</div>
@@ -143,6 +159,23 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 					{error}
 				</div>
 			}
+
+			{channels.length > 0 &&
+				<div className="w-full p-4 border border-line mb-4 rounded-md">
+					<div className='italic font-semibold text-sm mb-3 text-red-800'>
+						* Trang được lưu trong hệ thống nhưng không được cung cấp quyền truy cập.
+					</div>
+					<div className='grid grid-cols-3 gap-4 w-full'>
+						{channels.map(channel => (
+							<FacebookChannelItem
+								key={channel.id}
+								channel={channel}
+							/>
+						))}
+					</div>
+				</div>
+			}
+
 			<div className='grid grid-cols-3 gap-4 w-full'>
 				{pages?.map(page => (
 					<FacebookPageItem

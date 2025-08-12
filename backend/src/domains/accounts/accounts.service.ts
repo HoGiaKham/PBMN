@@ -72,7 +72,7 @@ export class AccountsService {
       account.providerAccountName = providerAccountName;
       account.providerAccountEmail = providerAccountEmail;
       account.providerAccountAvatarUrl = providerAccountAvatarUrl;
-
+      account.updatedAt = new Date();
       await this.accountRepo.save(account);
     }
 

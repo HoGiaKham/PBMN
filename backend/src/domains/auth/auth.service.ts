@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
@@ -32,7 +32,7 @@ export class AuthService {
 		const user = await this.usersService.findOne(+userId);
 
 		if (!user) {
-			throw new NotFoundException('User not found');
+			throw new UnauthorizedException('User not found');
 		}
 
 		return {

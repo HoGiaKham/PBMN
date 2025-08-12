@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Channel } from '../channels/entities/channel.entity';
 import { AccountChannel } from '../channels/entities/account-channel.entity';
 import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
 	imports: [
@@ -14,6 +15,7 @@ import { FacebookConversationEntity } from '../facebook-conversations/entities/f
 			AccountChannel,
 			FacebookConversationEntity,
 		]),
+		NotificationsModule,
 		HttpModule,
 	],
 	controllers: [FacebookPagesController],

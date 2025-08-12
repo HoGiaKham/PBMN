@@ -10,9 +10,8 @@ export class ChannelsController {
   constructor(private readonly channelService: ChannelsService) { }
 
   @Get()
-  async getAll(@CurrentUserId() userId: number, @Query('isActive') isActive?: string) {
-    const active = isActive !== undefined ? isActive === 'true' : undefined;
-    return await this.channelService.getAll(userId, active);
+  async getAll(@CurrentUserId() userId: number, @Query('accountId') accountId?: number, @Query('isActive') isActive?: boolean) {
+    return await this.channelService.getAll(userId, accountId, isActive);
   }
 
   @Get(':id')

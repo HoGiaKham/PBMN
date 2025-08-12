@@ -166,7 +166,7 @@ const MIN_WIDTH: Record<ColumnId, number> = {
 	name: 300,
 	delivery: 140,
 	bid_strategy: 200,
-	budget: 160,
+	budget: 250,
 	results: 140,
 	reach: 160,
 	impressions: 160,
@@ -180,7 +180,7 @@ const DEFAULT_WIDTH: Record<ColumnId, number> = {
 	name: 360,
 	delivery: 160,
 	bid_strategy: 220,
-	budget: 180,
+	budget: 250,
 	results: 160,
 	reach: 180,
 	impressions: 180,
@@ -255,7 +255,7 @@ export default function CampaignTableAdsManager() {
 		const nextW = Math.max(MIN_WIDTH[s.col], s.startW + delta)
 		setWidths(prev => ({ ...prev, [s.col]: nextW }))
 	}, [])
-	
+
 	const onMouseUp = useCallback(() => {
 		resizingRef.current = null
 		window.removeEventListener('mousemove', onMouseMove)
@@ -268,8 +268,8 @@ export default function CampaignTableAdsManager() {
 	)
 
 	return (
-		<div className="">
-			<div className="overflow-auto rounded border border-line">
+		<div className="relative">
+			<div className="overflow-auto max-h-[650px] rounded border border-line">
 				<table className="min-w-full border-collapse">
 					<thead className="sticky top-0 z-10">
 						<tr className="bg-gray-50">
@@ -297,17 +297,25 @@ export default function CampaignTableAdsManager() {
 							<tr key={i} className="odd:bg-white even:bg-gray-50 hover:bg-green-50/40">
 								{/* Toggle (mock) */}
 								<td className="border-b border-r border-line px-3 py-2" style={{ width: widths.toggle, minWidth: MIN_WIDTH.toggle }}>
-									<label className="inline-flex items-center cursor-pointer">
-										<input type="checkbox" className="sr-only peer" defaultChecked={row.status === 'ACTIVE'} />
-										<div className="w-10 h-5 bg-gray-200 peer-checked:bg-green-500 rounded-full relative transition">
-											<div className="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition peer-checked:translate-x-5" />
-										</div>
+									<label className="inline-flex items-center cursor-pointer" role="switch">
+										<input
+											type="checkbox"
+											defaultChecked={row.status === 'ACTIVE'}
+											// style toggle trực tiếp trên input
+											className="
+												relative w-11 h-6 appearance-none rounded-full bg-gray-300 transition-colors
+												checked:bg-green-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500
+												after:content-[''] after:absolute after:top-[2px] after:left-[2px]
+												after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow
+												after:transition-transform checked:after:translate-x-5
+											"
+										/>
 									</label>
 								</td>
 
 								{/* Name */}
 								<td className="border-b border-r border-line px-3 py-2" style={{ width: widths.name, minWidth: MIN_WIDTH.name }}>
-									<div className="font-medium text-blue-600 hover:underline cursor-pointer">{row.name}</div>
+									<div className="font-medium text-blue-600 hover:underline cursor-pointer text-md">{row.name}</div>
 									<div className="text-xs text-gray-500">ID: {row.id}</div>
 								</td>
 
@@ -327,7 +335,7 @@ export default function CampaignTableAdsManager() {
 								</td>
 
 								{/* Budget */}
-								<td className="border-b border-r border-line px-3 py-2" style={{ width: widths.budget, minWidth: MIN_WIDTH.budget }}>
+								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.budget, minWidth: MIN_WIDTH.budget }}>
 									{row.daily_budget ? `Sử dụng ngân sách ngày - ${fCurrency(row.daily_budget)}`
 										: row.lifetime_budget ? `Sử dụng ngân sách trọn đời - ${fCurrency(row.lifetime_budget)}`
 											: '-'}

@@ -1,23 +1,23 @@
 import TableLoadingOverlay from '@/components/overlay/TableLoadingOverlay'
-import Button from '@/components/ui/Button'
+import LoadingButton from '@/components/ui/LoadingButton'
 import { Account } from '@/features/account/types'
 import { useAccountsQuery } from '@/hooks/queries/useAccountsQuery'
 import { useDelayedLoading } from '@/hooks/useDelayedLoading'
 import { formatDate } from '@/lib'
 import clsx from 'clsx'
-import { CircleFadingPlus, HandCoins, History, RefreshCw, X } from 'lucide-react'
-import Image from 'next/image'
+import { CircleFadingPlus, HandCoins, History, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import FacebookAccountItem from './FacebookAccountItem'
 import FacebookAccountModal from './FacebookAccountModal'
 import FacebookAdAccountModal from './FacebookAdAccountModal'
+import { FacebookLoginButton } from './FacebookLoginButton'
 
 export default function FacebookAccountTab() {
 	const { data, refetch, isFetching } = useAccountsQuery()
 	const visibleLoading = useDelayedLoading(isFetching, 1200)
 	const [isModalOpen, setIsModalOpen] = useState(false)
 	const [selectedAccount, setSelectedAccount] = useState<Account | undefined>(undefined)
-	const [selectedTab, setSelectedTab] = useState<'pages' | 'adaccounts' | 'history'>('pages')
+	const [selectedTab, setSelectedTab] = useState<'pages' | 'adaccounts' | 'history'>('adaccounts')
 
 	const handleClose = useCallback(() => {
 		setIsModalOpen(false)
@@ -32,12 +32,12 @@ export default function FacebookAccountTab() {
 	return (
 		<div className='w-full'>
 			<div className="mb-4">
-				<div className='h-full w-full flex items-center gap-4'>
+				<div className='h-full w-full flex items-center gap-6'>
 					<FacebookLoginButton />
-					<Button variant='secondary' type='button' onClick={() => refetch()} className='pl-2 pr-4 flex gap-2 items-center border border-line'>
-						<RefreshCw size={16} />
+					<p className='w-[4px] h-[30px] rounded-full border border-line bg-gray-200'></p>
+					<LoadingButton type='button' variant='secondary' className='' onClick={() => refetch()}>
 						Tải lại
-					</Button>
+					</LoadingButton>
 				</div>
 			</div>
 			<div className="relative">
@@ -62,17 +62,6 @@ export default function FacebookAccountTab() {
 				<div className="p-2 bg-[#1C2B33] border-r border-line flex flex-col gap-2.5">
 					<button
 						type="button"
-						onClick={() => setSelectedTab('pages')}
-						className={clsx(
-							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
-							selectedTab === 'pages' ? 'bg-[#344854] text-white' : 'hover:bg-[#344854] bg-transparent text-gray-300'
-						)}
-					>
-						<CircleFadingPlus size={20} />
-					</button>
-
-					<button
-						type="button"
 						onClick={() => setSelectedTab('adaccounts')}
 						className={clsx(
 							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
@@ -80,6 +69,17 @@ export default function FacebookAccountTab() {
 						)}
 					>
 						<HandCoins size={20} />
+					</button>
+
+					<button
+						type="button"
+						onClick={() => setSelectedTab('pages')}
+						className={clsx(
+							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
+							selectedTab === 'pages' ? 'bg-[#344854] text-white' : 'hover:bg-[#344854] bg-transparent text-gray-300'
+						)}
+					>
+						<CircleFadingPlus size={20} />
 					</button>
 
 					<button
@@ -108,7 +108,7 @@ export default function FacebookAccountTab() {
 					<div className="px-4 pb-4 mt-4 border-b border-line grid grid-cols-2">
 						<div className='py-2'>
 							<p className='font-medium text-[0.875rem] text-gray-500'>
-								ID Tài khoản
+								Loại tài khoản
 							</p>
 
 							{selectedAccount?.provider &&
@@ -159,43 +159,11 @@ export default function FacebookAccountTab() {
 						</div>
 					</div>
 					<div className="px-4 pb-4 mt-4">
-						{selectedTab === 'pages' &&
-							<FacebookAccountModal
-								account={selectedAccount}
-							/>
-						}
-						{selectedTab === 'adaccounts' &&
-							<FacebookAdAccountModal
-								account={selectedAccount}
-							/>
-						}
+						{selectedTab === 'adaccounts' && <FacebookAdAccountModal account={selectedAccount} />}
+						{selectedTab === 'pages' && <FacebookAccountModal account={selectedAccount} />}
 					</div>
 				</div>
 			</div>
 		</div>
 	)
 }
-
-function FacebookLoginButton() {
-	const handleLogin = () => {
-		window.location.href = '/api/auth/facebook'
-	}
-
-	return (
-		<button
-			type='button'
-			onClick={handleLogin}
-			className="flex items-center text-[0.925rem] gap-3 px-4 py-2.5 bg-primary hover:bg-primary-hover border border-line text-white rounded-df font-medium transition"
-		>
-			<Image
-				src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/facebook-app-round-white-icon.png"
-				alt="Facebook"
-				width={19}
-				height={19}
-				unoptimized
-			/>
-			Đăng nhập bằng Facebook
-		</button>
-	)
-}
-
