@@ -10,6 +10,9 @@ import { Repository } from 'typeorm'
 import { IJobHandler } from '../../interfaces/job-handler.interface'
 import { SyncAdAccountJob } from '../../interfaces/jobs'
 import { FacebookSyncProducer } from '../../producers/facebook-sync.producer'
+import { NotificationPayload } from 'src/interfaces/websocket/types/notification.type'
+import { NotificationType } from 'src/domains/notifications/enums/notification-type.enum'
+import { NotificationStatus } from 'src/domains/notifications/enums/notification-status.enum'
 
 @Injectable()
 export class SyncFacebookAdAccountHandler implements IJobHandler<SyncAdAccountJob> {
@@ -76,8 +79,16 @@ export class SyncFacebookAdAccountHandler implements IJobHandler<SyncAdAccountJo
       })
     }
 
-    await job.updateProgress({ userId, step: 'saved-channel', pct: 30 })
-    this.logger.debug(`Saved ad channel: ${channel.id}`)
+    await job.updateProgress({
+      userId,
+      notification: {
+        type: NotificationType.SYSTEM,
+        status: NotificationStatus.SUCCESS,
+        title: `Kết nối tài khoản quảng cáo thành công`,
+        content: `Hệ thống đã lưu tài khoản ${facebookAdAccount.name}.`
+      } as NotificationPayload,
+      step: 'saved-channel'
+    })
 
     // 6. Chuyển sang queue đồng bộ chiến dịch
     await this.producer.enqueueSyncFbCampaigns({

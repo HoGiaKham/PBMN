@@ -1,16 +1,16 @@
 'use client'
 
+import { useSocket } from "@/context/SocketContext"
 import { GetNotificationsDto } from "@/features/notification/dto/get-notifications.dto"
 import { markNotificationRead } from "@/features/notification/services/notification-service"
 import { NotificationStatus } from "@/features/notification/types"
 import { Notification } from "@/features/notification/types/notification.type"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
+import { formatMessageTime } from "@/lib"
 import clsx from "clsx"
 import { Ban, Bell, CheckCheck, CircleCheckBig, Info, Loader, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import SearchInput from "../ui/SearchInput"
-import { formatDate, formatMessageTime } from "@/lib"
-import { toast } from "sonner"
 
 type NotificationDropdownProps = {
   showAlert?: boolean
@@ -19,10 +19,19 @@ type NotificationDropdownProps = {
 type TabKey = "all" | "processing" | "resolved"
 
 export default function AppNotification({ showAlert }: NotificationDropdownProps) {
+  const { socket, isConnected } = useSocket()
+
+  const refetchingRef = useRef(false)
   const [open, setOpen] = useState(false)
   const [tab, setTab] = useState<TabKey>("all")
+  const [shouldRefetch, setShouldRefetch] = useState<boolean>(false)
 
-  const params: Partial<GetNotificationsDto> = useMemo(() => ({ page: 1, limit: 1000 }), [])
+  const [params, setParams] = useState<Partial<GetNotificationsDto>>({
+    page: 1,
+    limit: 1000,
+    search: '',
+  })
+
   const { data, isLoading, isError, refetch, isFetching } = useNotificationsQuery(params)
 
   const items = useMemo(() => data?.data ?? [], [data?.data])
@@ -31,6 +40,38 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
 
   const handleToggleOpen = useCallback(() => setOpen((prev) => !prev), [])
   const handleClose = useCallback(() => setOpen(false), [])
+
+  const handleSearchSubmit = useCallback((value: string) => {
+    setParams((p) => ({ ...p, page: 1, search: value }))
+  }, [])
+
+  useEffect(() => {
+    if (!isConnected || !socket) return
+
+    const handleMessage = () => {
+      setShouldRefetch(true)
+    }
+
+    socket.on('notify', handleMessage)
+    return () => {
+      socket.off('notify', handleMessage)
+    }
+  }, [socket, isConnected])
+
+  useEffect(() => {
+    if (!open) return
+    if (!shouldRefetch) return
+    if (isFetching) return
+    if (refetchingRef.current) return
+
+    refetchingRef.current = true
+    Promise.resolve(refetch())
+      .catch(() => { })
+      .finally(() => {
+        refetchingRef.current = false
+        setShouldRefetch(false)
+      })
+  }, [open, shouldRefetch, isFetching, refetch])
 
   useEffect(() => {
     if (!open) return
@@ -159,7 +200,11 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
 
           {/* Search */}
           <div className="px-3 py-4 border-b border-line">
-            <SearchInput placeholder="Tìm kiếm thông báo..." className="shadow-none" />
+            <SearchInput
+              onSubmit={(value) => handleSearchSubmit(value)}
+              placeholder="Tìm kiếm thông báo..."
+              className="shadow-none"
+            />
           </div>
         </div>
 
@@ -181,7 +226,9 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
 
           {!isLoading && !isError && activeList.length === 0 && (
             <li className="px-4 py-6 text-sm text-gray-500 font-medium text-center">
-              {tab === "processing" ? "Không có thông báo đang xử lý." : "Không có thông báo đã xử lý."}
+              {tab === "processing" ?
+                "Không có thông báo đang xử lý."
+                : tab === 'all' ? "Không có thông báo" : "Không có thông báo đã xử lý."}
             </li>
           )}
 

@@ -1,19 +1,20 @@
+import { HttpModule } from '@nestjs/axios';
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { QUEUE_FACEBOOK_SYNC } from 'src/common/constants/queue.constants';
+import { PREFIX_QUEUE, QUEUE_FACEBOOK_SYNC, QUEUE_REPORT } from 'src/common/constants/queue.constants';
 import { AccountAdChannel } from 'src/domains/channels/entities/account-ad-channel.entity';
 import { AdChannel } from 'src/domains/channels/entities/ad-channel.entity';
+import { AdCampaignInsightDaily } from 'src/domains/marketing/facebook-campaigns/entities/ad-campaign-insight-daily.entity';
 import { AdCampaign } from 'src/domains/marketing/facebook-campaigns/entities/ad-campaigns.entity';
+import { NotificationsModule } from 'src/domains/notifications/notifications.module';
+import { WebsocketModule } from '../websocket/websocket.module';
+import { FacebookQueueEventsBridge } from './bridges/facebook-queue-events.bridge';
 import { FacebookSyncDispatcherProcessor } from './processors/facebook-sync-dispatcher.processor';
 import { SyncFacebookAdAccountHandler } from './processors/handlers/sync-facebook-ad-account.handler';
 import { SyncFacebookCampaignsHandler, } from './processors/handlers/sync-facebook-campaigns.handler';
 import { FacebookSyncProducer } from './producers/facebook-sync.producer';
 import { JobRegistry } from './registry/job-registry.service';
-import { FacebookQueueEventsBridge } from './bridges/facebook-queue-events.bridge';
-import { WebsocketModule } from '../websocket/websocket.module';
-import { HttpModule } from '@nestjs/axios';
-import { AdCampaignInsightDaily } from 'src/domains/marketing/facebook-campaigns/entities/ad-campaign-insight-daily.entity';
 
 @Module({
   imports: [
@@ -23,7 +24,7 @@ import { AdCampaignInsightDaily } from 'src/domains/marketing/facebook-campaigns
     ]),
     BullModule.forRoot({
       connection: { url: process.env.REDIS_URL || 'redis://localhost:6379' },
-      prefix: 'bull_queue',
+      prefix: PREFIX_QUEUE,
     }),
     BullModule.registerQueue(
       {
@@ -35,12 +36,13 @@ import { AdCampaignInsightDaily } from 'src/domains/marketing/facebook-campaigns
         },
         streams: { events: { maxLen: 1000 } },
       },
-      // {
-      //   name: QUEUE_REPORT,
-      //   streams: { events: { maxLen: 1000 } },
-      // },
+      {
+        name: QUEUE_REPORT,
+        streams: { events: { maxLen: 1000 } },
+      },
     ),
     HttpModule,
+    NotificationsModule,
     WebsocketModule,
   ],
   providers: [

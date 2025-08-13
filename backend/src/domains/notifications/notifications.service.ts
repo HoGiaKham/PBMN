@@ -26,7 +26,7 @@ export class NotificationService {
 
     const qb = this.notificationRepo
       .createQueryBuilder('n')
-      .where('n.userId = :userId OR n.userId IS NULL', { userId });
+      .where('(n.userId = :userId OR n.userId IS NULL)', { userId });
 
     if (typeof isRead === 'boolean') {
       qb.andWhere('n.isRead = :isRead', { isRead });
@@ -41,7 +41,23 @@ export class NotificationService {
     }
 
     if (search) {
-      qb.andWhere('(n.title ILIKE :kw OR n.content ILIKE :kw)', { kw: `%${search}%` });
+      // escape % và _ để không phá pattern LIKE
+      const escaped = search.replace(/[%_]/g, (s) => '\\' + s);
+      const kw = `%${escaped}%`;
+
+      // Lấy loại DB từ data source (TypeORM v0.3+)
+      const dbType = this.notificationRepo.manager.connection.options.type as string;
+      // nếu bạn dùng DataSource: this.notificationRepo.manager.dataSource.options.type
+
+      if (dbType === 'postgres') {
+        // Postgres: ILIKE
+        qb.andWhere('(n.title ILIKE :kw OR n.content ILIKE :kw)', { kw });
+      } else {
+        // MySQL/MariaDB: chỉ dùng LIKE (case-insensitive nếu collation *_ci)
+        // Nếu muốn chắc chắn, thêm COLLATE cụ thể của bảng/cột bạn:
+        // qb.andWhere('(n.title LIKE :kw COLLATE utf8mb4_unicode_ci OR n.content LIKE :kw COLLATE utf8mb4_unicode_ci)', { kw })
+        qb.andWhere('(n.title LIKE :kw OR n.content LIKE :kw)', { kw });
+      }
     }
 
     qb.orderBy('n.createdAt', 'DESC')
@@ -49,7 +65,6 @@ export class NotificationService {
       .take(limit);
 
     const [data, total] = await qb.getManyAndCount();
-
     return { total, page, limit, data };
   }
 
@@ -81,7 +96,7 @@ export class NotificationService {
    * - Lưu trước để có id/createdAt, rồi mới emit ra socket
    */
   async notifyUser(userId: number, payload: NotificationPayload): Promise<Notification> {
-    // 1) Lưu DB
+    // 1. Lưu DB
     const entity = this.notificationRepo.create({
       userId,
       type: (payload as any).type ?? NotificationType.INFO, // nếu dùng enum
@@ -95,12 +110,10 @@ export class NotificationService {
 
     const saved = await this.notificationRepo.save(entity);
 
-    // 2) Emit socket với id/createdAt kèm theo
+    // 2. Emit socket với id/createdAt kèm theo
     this.notificationGateway.sendToUser(userId, {
       ...payload,
       id: String(saved.id),
-      // giữ nguyên type/status/message/meta từ payload
-      // có thể thêm timestamp nếu FE cần
       timestamp: saved.createdAt?.toISOString?.() ?? new Date().toISOString(),
     } as any);
 

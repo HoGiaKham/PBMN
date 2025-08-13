@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Send, Smile } from 'lucide-react';
+import Image from 'next/image';
 
 interface Conversation {
   id: string;
@@ -73,14 +74,16 @@ export default function MessengerLayout() {
             <div
               key={conv.id}
               onClick={() => setSelectedId(conv.id)}
-              className={`flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-100 ${
-                conv.id === selectedId ? 'bg-gray-100 font-semibold' : ''
-              }`}
+              className={`flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-100 ${conv.id === selectedId ? 'bg-gray-100 font-semibold' : ''
+                }`}
             >
-              <img
-                src={conv.avatarUrl}
+              <Image
+                src={conv.avatarUrl || ''}
                 alt={conv.name}
-                className="w-10 h-10 rounded-full object-cover"
+                width={40}
+                height={40}
+                className="rounded-full object-cover"
+                unoptimized
               />
               <div className="flex flex-col flex-1">
                 <div className="flex justify-between text-sm">
@@ -115,11 +118,10 @@ export default function MessengerLayout() {
           {selectedMessages.map((msg) => (
             <div key={msg.id} className={`flex ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}>
               <div
-                className={`px-4 py-2 rounded-lg text-sm max-w-[70%] ${
-                  msg.sender === 'me'
-                    ? 'bg-blue-500 text-white rounded-br-none'
-                    : 'bg-gray-200 text-gray-900 rounded-bl-none'
-                }`}
+                className={`px-4 py-2 rounded-lg text-sm max-w-[70%] ${msg.sender === 'me'
+                  ? 'bg-blue-500 text-white rounded-br-none'
+                  : 'bg-gray-200 text-gray-900 rounded-bl-none'
+                  }`}
               >
                 {msg.content}
                 <div className="text-[10px] text-gray-400 mt-1 text-right">{msg.timestamp}</div>

@@ -1,3 +1,4 @@
+export const PREFIX_QUEUE = 'bull_queue';
 export const QUEUE_FACEBOOK_SYNC = 'facebook_sync';
 export const QUEUE_REPORT = 'report';
 
