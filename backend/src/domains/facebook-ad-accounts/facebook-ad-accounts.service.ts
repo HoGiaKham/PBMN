@@ -2,16 +2,17 @@ import { HttpService } from '@nestjs/axios';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AxiosError } from 'axios';
+import { Job } from 'bullmq';
 import { createHash } from 'crypto';
 import { FACEBOOK_AD_ACCOUNTS_ENDPOINT, FACEBOOK_AD_ACCOUNTS_FIELDS, FACEBOOK_DEFAULT_LIMIT } from 'src/common/constants/facebook.constants';
 import { HttpResult } from 'src/common/dto/http-result.dto';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { Repository } from 'typeorm';
+import { FacebookSyncProducer } from 'src/interfaces/queue/producers/facebook-sync.producer';
+import { In, Repository } from 'typeorm';
 import { AccountUser } from '../accounts/entities/account-user.entity';
 import { AccountAdChannel } from '../channels/entities/account-ad-channel.entity';
 import { AdChannel } from '../channels/entities/ad-channel.entity';
-import { AdChannelStatus } from '../channels/types/ad-channel-status.type';
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
 import { FacebookAdAccount } from './types/facebook-ad-account.type';
@@ -21,6 +22,7 @@ export class FacebookAdAccountsService {
   private readonly logger = new Logger(FacebookAdAccountsService.name)
 
   constructor(
+    private readonly producer: FacebookSyncProducer,
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     @InjectRepository(AdChannel)
@@ -118,53 +120,75 @@ export class FacebookAdAccountsService {
       where: { userId, accountId },
     });
 
-    for (const dto of accounts) {
-      // 1. Tìm channel đã tồn tại theo providerId
-      let channel = await this.adChannelRepo.findOne({
-        where: {
-          adProviderId: dto.id,
-          provider: ChannelProviderEnum.FACEBOOK_AD
-        },
-      });
-
-      // 2. Nếu chưa có thì tạo mới channel
-      if (!channel) {
-        const newEntity = this.adChannelRepo.create({
-          accountId: accountId,
-          provider: ChannelProviderEnum.FACEBOOK_AD,
-          adProviderId: dto.id,
-          adProviderName: dto.name,
-          status: AdChannelStatus.ACTIVE,
-        });
-        channel = await this.adChannelRepo.save(newEntity);
-      }
-
-      // 3. Kiểm tra mapping accountAdChannel
-      const existingAccountChannel = await this.accountAdChannelRepo.findOne({
-        where: {
-          userId,
-          accountId: accountId,
-          adChannelId: channel.id,
-        },
-      });
-
-      if (existingAccountChannel) {
-        // 4. Nếu tồn tại → cập nhật isActive và token
-        existingAccountChannel.isActive = true;
-        existingAccountChannel.accessToken = accountUser?.accessToken;
-        await this.accountAdChannelRepo.save(existingAccountChannel);
-      } else {
-        // 5. Nếu chưa có → tạo mới mapping
-        await this.accountAdChannelRepo.insert({
-          userId,
-          accountId,
-          adChannelId: channel.id,
-          accessToken: accountUser?.accessToken,
-          isActive: true,
-        });
-      }
+    if (!accountUser?.accessToken) {
+      return { success: false, message: 'No ad accounts access token provided' };
     }
-    return { success: true, message: 'Ad accounts connected successfully' };
+
+    const jobs: Job<any, any, string>[] = [];
+    for (const account of accounts) {
+      const job = await this.producer.enqueueConnectAdAccount({
+        userId,
+        accountId,
+        accessToken: accountUser.accessToken,
+        facebookAdAccount: account
+      });
+      jobs.push(job);
+    }
+
+    return {
+      success: true,
+      message: 'Enqueued ad-account connections',
+      data: { count: jobs.length, jobs: jobs.map(job => ({ ...job.data, id: job.id })) },
+    };
+  }
+
+  async disconnectAdAccounts(userId: number, accountId: number, accounts: FacebookAdAccount[]): Promise<HttpResult> {
+    if (!accounts?.length) {
+      return { success: false, message: 'No ad accounts provided' };
+    }
+
+    // 1) Lấy danh sách channel theo adProviderId (id của Facebook Ad Account)
+    const adProviderIds = accounts.map(a => String(a.id));
+    const channels = await this.adChannelRepo.find({
+      select: ['id', 'adProviderId'],
+      where: {
+        provider: ChannelProviderEnum.FACEBOOK_AD,
+        adProviderId: In(adProviderIds),
+      },
+    });
+
+    if (channels.length === 0) {
+      return {
+        success: true,
+        message: 'No matching channels to disconnect',
+        data: { affected: 0 },
+      };
+    }
+
+    const channelIds = channels.map(c => c.id);
+
+    // 2) Batch UPDATE: set isActive=false cho mapping của user/account với các channel trên
+    const result = await this.accountAdChannelRepo
+      .createQueryBuilder()
+      .update(AccountAdChannel)
+      .set({ isActive: false })
+      .where('userId = :userId', { userId })
+      .andWhere('accountId = :accountId', { accountId })
+      .andWhere('adChannelId IN (:...channelIds)', { channelIds })
+      .execute();
+
+    // (tuỳ chọn) nếu muốn clear token/owner/business khi disconnect:
+    // .set({ isActive: false, accessToken: null, ownerId: null, businessId: null, businessName: null })
+
+    return {
+      success: true,
+      message: 'Disconnected ad accounts successfully',
+      data: {
+        requestedAdProviderIds: adProviderIds,
+        channelIds,
+        affected: result.affected ?? 0,
+      },
+    };
   }
 
   /**

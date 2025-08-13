@@ -98,9 +98,7 @@ export const FACEBOOK_AD_ACCOUNTS_FIELDS = [
 	'owner',              // Người sở hữu tài khoản
 	'spend_cap',          // Giới hạn chi tiêu
 	'end_advertiser',     // Advertiser cuối cùng (nếu tài khoản đại lý)
-	'media_agency',       // Tên agency (nếu qua agency)
-	'partner',            // Tên đối tác (nếu có)
-	'min_daily_budget',   // Ngân sách tối thiểu/ngày (đơn vị micros)
+ 	'min_daily_budget',   // Ngân sách tối thiểu/ngày (đơn vị micros)
 ].join(',');
 
 /** Fields cho đối tượng campaign (Chiến dịch quảng cáo) */
@@ -116,4 +114,24 @@ export const FACEBOOK_CAMPAIGNS_FIELDS = [
 	'lifetime_budget',    // Ngân sách trọn đời (cent)
 	'bid_strategy',       // Chiến lược đấu giá
 	'special_ad_categories', // Danh mục quảng cáo đặc biệt
+].join(',');
+
+
+/** Fields cho đối tượng campaign insights (mức campaign) */
+export const FACEBOOK_CAMPAIGN_INSIGHTS_FIELDS = [
+  'campaign_id',
+  'date_start',
+  'date_stop',
+  'impressions',
+  'reach',
+  'clicks',
+  'inline_link_clicks',
+  'spend',
+  'cpc',
+  'cpm',
+  'ctr',
+  'actions',          // mảng actions (offsite_conversion,...)
+  'action_values',    // giá trị theo actions (nếu có)
+  'purchase_roas',    // ROAS theo purchase
+  // 'conversions',   // nếu bạn bật AEM/Conversions API có thể thêm
 ].join(',');

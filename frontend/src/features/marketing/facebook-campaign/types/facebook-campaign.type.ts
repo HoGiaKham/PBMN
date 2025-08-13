@@ -6,6 +6,7 @@
  * Nếu dùng monorepo, nên import trực tiếp từ package @shared/types
  */
 
+
 /**
  * Trạng thái campaign do người dùng set
  */

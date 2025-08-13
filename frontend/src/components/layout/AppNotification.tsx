@@ -175,7 +175,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
           {isError && !isLoading && (
             <li className="px-4 py-3 text-sm text-red-600">
               Có lỗi khi tải thông báo.
-              <button onClick={() => refetch()} className="ml-2 text-blue-600 underline">Thử lại</button>
+              <button type="button" onClick={() => refetch()} className="ml-2 text-blue-600 underline">Thử lại</button>
             </li>
           )}
 
@@ -213,7 +213,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
                     <p className="text-xs font-medium text-gray-500 shrink-0">
                       {formatMessageTime(n.createdAt)}
                     </p>
-                    {!n.isRead &&
+                    {(!n.isRead && n.userId) &&
                       <button
                         type="button"
                         onClick={() => handleMarkRead(n.id, true)}

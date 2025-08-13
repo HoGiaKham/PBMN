@@ -9,7 +9,9 @@ import { FacebookAdAccount } from './types/facebook-ad-account.type';
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/ad-accounts')
 export class FacebookAdAccountsController {
-	constructor(private readonly facebookAdAccountService: FacebookAdAccountsService) { }
+	constructor(
+		private readonly facebookAdAccountService: FacebookAdAccountsService
+	) { }
 
 	/**
 	 * [GET] /facebook/ad-accounts?accessToken=...
@@ -30,7 +32,15 @@ export class FacebookAdAccountsController {
 		@Query('accountId') accountId: number,
 		@Body() adAccounts: FacebookAdAccount[]
 	): Promise<HttpResult> {
-		return this.facebookAdAccountService.connectAdAccounts(userId, accountId, adAccounts);
+		const toConnect = adAccounts.filter(account => account.isConnected);
+		await this.facebookAdAccountService.connectAdAccounts(userId, accountId, toConnect);
+		const toDisconnect = adAccounts.filter(account => !account.isConnected);
+		await this.facebookAdAccountService.disconnectAdAccounts(userId, accountId, toDisconnect);
+
+		return {
+			success: true,
+			message: 'Update changes sucessfully'
+		}
 	}
 }
 

@@ -1,5 +1,5 @@
 import { useCampaignsQuery } from "@/hooks/queries/useCampaignsQuery";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useAccountsWithAdChannels, useAdChannelSelection } from "../../provider";
 import CampaignTable from "../tables/CampaignTable";
 
@@ -27,9 +27,7 @@ export default function FacebookCampaignTab() {
 		internalAccountId: internalAccountId ?? undefined,
 		accountId: accountId ?? undefined,
 		limit: 100,
-	});
-
-	console.log(data);
+	}); 
 
 	if (!selectedChannelId) return <div className="p-4">Chưa chọn kênh quảng cáo</div>;
 	if (!internalAccountId || !accountId) return <div className="p-4">Thiếu account id nội bộ hoặc Facebook ad account id</div>;
@@ -37,6 +35,6 @@ export default function FacebookCampaignTab() {
 	if (error) return <div className="p-4 text-red-600">Lỗi: {error.message}</div>;
 
 	return (
-		<CampaignTable />
+		<CampaignTable data={data} />
 	);
 }

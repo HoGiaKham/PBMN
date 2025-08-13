@@ -9,7 +9,7 @@ interface ToastMessageProps {
 	id?: string | number
 	status: NotificationStatus
 	type: NotificationType
-	title: string
+	title?: string
 	content?: string
 }
 
@@ -37,8 +37,8 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
 		>
 			<NotificationIcon status={status} />
 			<div className="flex-1">
-				{title && <p className="-mt-[5px] leading-6 text-md font-bold select-none">{title}</p>}
-				{content && <p className="mt-1.5 text-sm font-semibold text-gray-500 select-none">{content}</p>}
+				{title && <p className="-mt-[4px] leading-6 tracking-tight text-md font-bold select-none">{title}</p>}
+				{content && <p className="mt-0.5 text-sm tracking-tight font-semibold text-gray-500 select-none">{content}</p>}
 			</div>
 
 			<button

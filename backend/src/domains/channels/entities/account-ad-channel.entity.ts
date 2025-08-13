@@ -36,6 +36,15 @@ export class AccountAdChannel {
 	@Column({ type: 'varchar', length: 1000, nullable: true })
 	accessToken?: string;
 
+	@Column({ nullable: true })
+	ownerId?: string;
+
+	@Column({ nullable: true })
+	businessId?: string;
+	
+	@Column({ nullable: true })
+	businessName?: string;
+
 	@CreateDateColumn()
 	createdAt: Date;
 

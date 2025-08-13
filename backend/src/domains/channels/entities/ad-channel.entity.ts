@@ -16,10 +16,7 @@ import { AccountAdChannel } from './account-ad-channel.entity';
 @Unique(['adProviderId'])
 export class AdChannel {
   @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column()
-  accountId: number;
+  id: number; 
 
   @Column({ type: 'enum', enum: AdChannelProviderEnum })
   provider: AdChannelProvider;

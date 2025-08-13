@@ -16,10 +16,7 @@ export interface FacebookAdAccount {
 		name: string;
 	};
 
-	owner?: {
-		id: string;
-		name: string;
-	};
+	owner?: string;
 
 	end_advertiser?: string | null;
 	media_agency?: string | null;

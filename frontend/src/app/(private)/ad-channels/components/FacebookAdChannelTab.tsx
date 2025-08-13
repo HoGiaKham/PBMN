@@ -1,18 +1,19 @@
 'use client';
 
-import { useMemo } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import clsx from 'clsx';
-import FacebookCampaignTab from './tabs/FacebookCampaignsTab';
+import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { ReactNode, useMemo } from 'react';
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab';
 import FacebookAdsTab from './tabs/FacebookAdsTab';
+import FacebookCampaignTab from './tabs/FacebookCampaignsTab';
 
 type TabKey = 'campaigns' | 'adsets' | 'ads';
 
-const TABS: { key: TabKey; label: string }[] = [
-	{ key: 'campaigns', label: 'Chiến dịch' },
-	{ key: 'adsets', label: 'Nhóm quảng cáo' },
-	{ key: 'ads', label: 'Quảng cáo' },
+const TABS: { key: TabKey; label: string, icon: ReactNode }[] = [
+	{ key: 'campaigns', label: 'Chiến dịch', icon: <FolderKanban size={19} /> },
+	{ key: 'adsets', label: 'Nhóm quảng cáo', icon: <LayoutDashboard size={19} /> },
+	{ key: 'ads', label: 'Quảng cáo', icon: <SquareKanban size={19} /> },
 ];
 
 export default function FacebookAdChannelTab() {
@@ -36,8 +37,8 @@ export default function FacebookAdChannelTab() {
 
 	return (
 		<div className="w-full">
-			<div className="px-4 pt-2 flex items-center gap-2 border-b border-line">
-				{tabs.map(({ key, label }) => {
+			<div className="px-4 pt-2 flex items-center gap-2 bg-gray-100 overflow-hidden">
+				{tabs.map(({ key, label, icon }) => {
 					const isActive = activeTab === key;
 					return (
 						<button
@@ -45,17 +46,22 @@ export default function FacebookAdChannelTab() {
 							type='button'
 							onClick={() => onChangeTab(key)}
 							className={clsx(
-								'px-4 py-2 text-[0.9rem] font-semibold border-b-[4px] -mb-px transition-colors',
+								'px-4 pt-3 pb-2 flex items-center gap-3 text-[0.925rem] select-none min-w-[250px] font-semibold border-b-[3px] rounded-t-md transition-colors',
 								isActive
-									? 'border-primary text-primary'
-									: 'border-transparent text-gray-600 hover:text-gray-900 hover:border-gray-300'
+									? 'border-primary text-primary bg-primary-bg shadow-2xl'
+									: 'border-transparent text-gray-500 hover:text-gray-900 bg-white shadow'
 							)}
 							aria-current={isActive ? 'page' : undefined}
 						>
+							{icon}
 							{label}
 						</button>
 					);
 				})}
+			</div>
+
+			<div className="">
+
 			</div>
 
 			<div className="p-4">

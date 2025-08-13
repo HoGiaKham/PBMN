@@ -8,6 +8,7 @@ import { GlobalCacheModule } from './infrastructure/cache/cache.module';
 import { DatabaseModule } from './infrastructure/database/database.module';
 import { WebsocketModule } from './interfaces/websocket/websocket.module';
 import { ExternalWebhooksModule } from './interfaces/external-webhooks/external-webhooks.module';
+import { QueueModule } from './interfaces/queue/queue.module';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ExternalWebhooksModule } from './interfaces/external-webhooks/external-
     }),
     DatabaseModule,
     GlobalCacheModule,
+    QueueModule,
     CommonModule,
     DomainsModule,
     WebsocketModule,

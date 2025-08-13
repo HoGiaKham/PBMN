@@ -1,9 +1,10 @@
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from "typeorm";
 import { AccountProvider, AccountProviderEnum } from "../types/account-provider.type";
 import { AccountUser } from "./account-user.entity";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 
 @Entity('account')
+@Unique(['providerAccountId', 'provider'])
 export class Account {
 	@PrimaryGeneratedColumn()
 	id: number;

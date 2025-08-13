@@ -30,20 +30,20 @@ export function formatMessageTime(sentAt: string | number | Date): string {
 	const diffDays = Math.floor(diffHours / 24);
 
 	if (diffSeconds < 60) {
-		return 'just now';
+		return 'vừa xong';
 	}
 	if (diffMinutes < 60) {
-		return `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''} ago`;
+		return `${diffMinutes} phút trước`;
 	}
 	if (diffHours < 24) {
-		return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+		return `${diffHours} giờ trước`;
 	}
 	if (diffDays < 7) {
-		return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+		return `${diffDays} ngày trước`;
 	}
 
-	// Nếu muốn giờ và ngày cụ thể
-	return date.toLocaleString([], {
+	// Nếu muốn hiển thị giờ và ngày cụ thể
+	return date.toLocaleString('vi-VN', {
 		hour: '2-digit',
 		minute: '2-digit',
 		day: '2-digit',

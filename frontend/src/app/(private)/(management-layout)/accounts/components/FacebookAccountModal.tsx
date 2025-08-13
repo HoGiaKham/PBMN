@@ -26,6 +26,7 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 
 		if (!account) {
 			setPages([])
+			setChannels([])
 			setSelectedChannels([])
 			return;
 		}
@@ -56,11 +57,13 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 					}
 				})
 
-
 				setChannels(channelsResponse.filter(channel => pagesResponse.data.findIndex(page => page.id === channel.providerId) === -1))
 				setPages(pagesWithStatus)
 			},
 			error: (err) => {
+				setPages([])
+				setChannels([])
+				setSelectedChannels([])
 				setError('Lỗi khi lấy dữ liệu trang')
 				console.error('❌ Lỗi khi lấy dữ liệu:', err)
 			},

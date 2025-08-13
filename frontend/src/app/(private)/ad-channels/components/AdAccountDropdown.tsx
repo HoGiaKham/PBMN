@@ -1,29 +1,31 @@
 'use client'
 import { AccountWithAdChannels } from '@/features/account/types'
 import clsx from 'clsx'
-import { FolderKanban } from 'lucide-react'
+import { ChevronRight, FolderKanban } from 'lucide-react'
 import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 type Props = {
-	accounts: AccountWithAdChannels[]
-	selectedAccountId: number
-	selectedChannelId: number
-	onSelectAccount: any
-	onSelectChannel: any
+	accounts?: AccountWithAdChannels[]
+	selectedAccountId?: number | null
+	selectedChannelId?: number | null
+	onSelectAccount?: any
+	onSelectChannel: (id: number) => void
 }
 
 export default function AdAccountDropdown({
 	accounts,
 	selectedAccountId,
 	selectedChannelId,
-	onSelectAccount,
 	onSelectChannel,
 }: Props) {
 	const [open, setOpen] = useState(false)
 	const [q, setQ] = useState('')
 	const btnRef = useRef<HTMLButtonElement>(null)
 	const popRef = useRef<HTMLDivElement>(null)
+	const [activeAccountId, setActiveAccoutId] = useState(useMemo(() => {
+		return selectedAccountId
+	}, [selectedAccountId]));
 
 	useEffect(() => {
 		function handle(e: MouseEvent) {
@@ -40,15 +42,17 @@ export default function AdAccountDropdown({
 		return () => document.removeEventListener('mousedown', handle)
 	}, [])
 
-
 	const selectedAccount = useMemo(() => {
-		return accounts.find(acc => acc.id === selectedAccountId)
+		return accounts?.find(acc => acc.id === selectedAccountId)
 	}, [accounts, selectedAccountId])
 
+	const activeAccount = useMemo(() => {
+		return accounts?.find(acc => acc.id === activeAccountId)
+	}, [accounts, activeAccountId])
+
 	const selectedChannel = useMemo(() => {
-		return selectedAccount?.accountAdChannels.find(channel => channel.adChannel.id === selectedChannelId)
-	}, [selectedAccount, selectedChannelId])
- 
+		return selectedAccount?.accountAdChannels.find(channel => channel.adChannel.id === selectedAccountId)
+	}, [selectedAccount, selectedAccountId]) 
 
 	return (
 		<div className="relative inline-block text-left">
@@ -85,17 +89,15 @@ export default function AdAccountDropdown({
 							<h2 className='font-bold text-md mb-2'>
 								Tài khoản của bạn
 							</h2>
-							{accounts.map(account => (
+							{accounts?.map(account => (
 								<button
 									key={account.id}
 									type='button'
 									tabIndex={-1}
-									onClick={() => onSelectAccount(account.id)}
+									onClick={() => setActiveAccoutId(account.id)}
 									className={clsx(
-										'p-2 py-2.5 w-full flex items-center justify-start rounded-md transition-all duration-100',
-										account.id === selectedAccountId ?
-											'bg-[#283943] text-white' :
-											'text-gray-700'
+										'p-2 py-2.5 w-full flex items-center justify-between rounded-md transition-all duration-100',
+										account.id === activeAccountId ? 'bg-[#283943] text-white' : 'text-gray-700'
 									)}
 								>
 									<div className="flex gap-2.5">
@@ -116,14 +118,18 @@ export default function AdAccountDropdown({
 											</span>
 										</div>
 									</div>
+									<ChevronRight className={clsx(
+										'text-white transition-all duration-100',
+										account.id === activeAccountId ? 'opacity-100' : 'opacity-0'
+									)} />
 								</button>
 							))}
 						</div>
 						<div className="shadow-lg flex-1 flex flex-col p-4 bg-white">
 							<h2 className='font-bold text-md mb-2'>
-								{selectedAccount?.accountAdChannels.length || 0} tài khoản quảng cáo
+								{activeAccount?.accountAdChannels.length || 0} tài khoản quảng cáo
 							</h2>
-							{selectedAccount?.accountAdChannels.map(ac => (
+							{activeAccount?.accountAdChannels.map(ac => (
 								<button
 									key={ac.id}
 									type='button'
@@ -137,7 +143,7 @@ export default function AdAccountDropdown({
 									)}
 								>
 									<p className='bg-white border border-line p-2 rounded-full mr-4'>
-										<FolderKanban size={18}/>
+										<FolderKanban size={18} />
 									</p>
 									<div className='font-medium text-base '>
 										<p className='text-md'>
@@ -151,8 +157,6 @@ export default function AdAccountDropdown({
 							))}
 						</div>
 					</div>
-
-
 				</div>
 			)}
 		</div>

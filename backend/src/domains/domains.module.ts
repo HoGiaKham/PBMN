@@ -7,11 +7,11 @@ import { FacebookConversationModule } from './facebook-conversations/facebook-co
 import { FacebookMessageModule } from './facebook-messages/facebook-message.module';
 import { FacebookPagesModule } from './facebook-pages/facebook-pages.module';
 import { FacebookModule } from './facebook/facebook.module';
+import { MarketingModule } from './marketing/marketing.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
-import { MarketingModule } from './marketing/marketing.module';
 
 @Module({
 	imports: [

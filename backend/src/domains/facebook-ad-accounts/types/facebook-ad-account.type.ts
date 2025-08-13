@@ -8,20 +8,15 @@ export interface FacebookAdAccount {
   created_time?: string; // Ngày tạo tài khoản (ISO date string)
   disable_reason?: number; // Mã lý do khóa tài khoản (map sang label)
   spend_cap?: string; // Giới hạn chi tiêu tổng (nếu có), đơn vị giống currency
-
+  owner?: string;
+  end_advertiser?: string | null; // ID advertiser cuối nếu là tài khoản đại lý
+  media_agency?: string | null;   // Agency trung gian (nếu có)
+  partner?: string | null;        // Meta partner ID hoặc name (nếu có)
+  min_daily_budget?: string; // Ngân sách tối thiểu hàng ngày (micros — cần chia 1_000_000)
   business?: {
     id: string;
     name: string;
   };
-
-  owner?: {
-    id: string;
-    name: string;
-  };
-
-  end_advertiser?: string | null; // ID advertiser cuối nếu là tài khoản đại lý
-  media_agency?: string | null;   // Agency trung gian (nếu có)
-  partner?: string | null;        // Meta partner ID hoặc name (nếu có)
-
-  min_daily_budget?: string; // Ngân sách tối thiểu hàng ngày (micros — cần chia 1_000_000)
+  isConnected?: boolean;
+  initialConnected?: boolean;
 }
