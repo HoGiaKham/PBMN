@@ -1,13 +1,12 @@
 import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery";
 import { useMemo } from "react";
-import { useAccountsWithAdChannels, useAdChannelSelection } from "../../provider.account";
-import CampaignTable from "../tables/CampaignTable";
+import { useAdChannels } from "../../provider.account";
 import { useAdChannelsTableConfig } from "../../provider.table-config";
+import CampaignTable from "../tables/CampaignTable";
 
 export default function FacebookCampaignTab() {
 	const { visibleColumns, activeConfig, configs, setActiveConfigId } = useAdChannelsTableConfig();
-	const { accounts } = useAccountsWithAdChannels();
-	const { selectedAccountId, selectedChannelId } = useAdChannelSelection();
+	const { accounts, selectedAccountId, selectedChannelId } = useAdChannels();
 	const { internalAccountId, accountId } = useMemo(() => {
 		if (!accounts || !selectedChannelId) return { internalAccountId: null, accountId: null };
 
@@ -44,7 +43,7 @@ export default function FacebookCampaignTab() {
 	if (isLoading) return <div className="p-4">Đang tải campaign…</div>;
 	if (error) return <div className="p-4 text-red-600">Lỗi: {error.message}</div>;
 
-	console.log(visibleColumns, activeConfig, configs);
+	// console.log(visibleColumns, activeConfig, configs);
 
 
 	return (

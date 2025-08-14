@@ -1,15 +1,14 @@
-import { AdChannelSelectionProvider, AdChannelsProvider } from "./provider.account";
+import { AdChannelsProvider } from "./provider.account";
 import { AdChannelsTableConfigProvider } from "./provider.table-config";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
 
   return (
-    <AdChannelsTableConfigProvider>
-      <AdChannelsProvider>
-        <AdChannelSelectionProvider>
-          {children}
-        </AdChannelSelectionProvider>
-      </AdChannelsProvider>
-    </AdChannelsTableConfigProvider>
+    // Context quản lý account & channel được active
+    <AdChannelsProvider>
+      <AdChannelsTableConfigProvider>
+        {children}
+      </AdChannelsTableConfigProvider>
+    </AdChannelsProvider>
   );
 }

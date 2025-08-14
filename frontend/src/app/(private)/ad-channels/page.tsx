@@ -2,7 +2,7 @@
 
 import AdAccountDropdown from './components/AdAccountDropdown';
 import FacebookAdChannelTab from './components/FacebookAdChannelTab';
-import { useAdChannelSelection } from './provider.account';
+import { useAdChannels } from './provider.account';
 
 export default function Page() {
 	const {
@@ -11,7 +11,7 @@ export default function Page() {
 		selectedAccountId,
 		selectedChannelId,
 		setChannel,
-	} = useAdChannelSelection();
+	} = useAdChannels();
 
 	if (isLoading)
 		return <div className="p-10 text-medium text-center">Đang tải…</div>;

@@ -2,57 +2,34 @@
 
 import { AccountWithAdChannels } from '@/features/account/types'
 import { useAccountsWithAdChannelsQuery } from '@/hooks/queries/useAccountsAdChannelsQuery'
-import { usePathname, useSearchParams } from 'next/navigation'
-import { useRouter } from 'next/navigation'
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
-
-type ContextType = {
-	accounts: AccountWithAdChannels[] | undefined
-	isLoading: boolean
-	error: Error | null
-	refetch: () => void
-}
-
-const Context = createContext<ContextType | undefined>(undefined)
-
-export function AdChannelsProvider({ children }: { children: React.ReactNode }) {
-	const { data, isLoading, error, refetch } = useAccountsWithAdChannelsQuery({ isActive: true })
-
-	const value = useMemo<ContextType>(() => ({
-		accounts: data,
-		isLoading,
-		error: error ?? null,
-		refetch: () => void refetch(),
-	}), [data, isLoading, error, refetch])
-
-	return (
-		<Context.Provider value={value}>
-			{children}
-		</Context.Provider>
-	)
-}
-
-export function useAccountsWithAdChannels() {
-	const ctx = useContext(Context)
-	if (!ctx) throw new Error('useAccountsWithAdChannels must be used within AdChannelsProvider')
-	return ctx
-}
-
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 type Ctx = {
-	accounts: ReturnType<typeof useAccountsWithAdChannels>['accounts']
+	// data
+	accounts: AccountWithAdChannels[] | undefined
 	isLoading: boolean
+	error: unknown
+	refetch: () => Promise<unknown>
 
+	// selection
 	selectedAccountId: number | null
 	selectedChannelId: number | null
 
-	setChannel: (id: number) => void
+	// actions
+	setAccount: (id: number | null) => void
+	setChannel: (id: number | null) => void
 }
 
-const AdChannelSelectionContext = createContext<Ctx | undefined>(undefined)
+const AdChannelsContext = createContext<Ctx | undefined>(undefined)
 
-export function AdChannelSelectionProvider({ children }: { children: React.ReactNode }) {
-	const { accounts, isLoading } = useAccountsWithAdChannels()
+const parseId = (v: string | null): number | null => {
+	if (!v) return null
+	return /^\d+$/.test(v) ? Number(v) : null
+}
+
+export function AdChannelsProvider({ children }: { children: React.ReactNode }) {
+	const { data: accounts, isLoading, error, refetch } = useAccountsWithAdChannelsQuery({ isActive: true })
 
 	const router = useRouter()
 	const pathname = usePathname()
@@ -61,65 +38,93 @@ export function AdChannelSelectionProvider({ children }: { children: React.React
 	const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null)
 	const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null)
 
-	const updateQuery = (next: { accountId?: number | null; channelId?: number | null }) => {
+	const updateQuery = useCallback((next: { accountId?: number | null; channelId?: number | null }) => {
 		const params = new URLSearchParams(searchParams.toString())
-		if (next.accountId != null) params.set('act', String(next.accountId))
-		if (next.channelId != null) params.set('id', String(next.channelId))
-		router.replace(`${pathname}?${params.toString()}`)
-	}
 
-	// Resolve mặc định từ URL hoặc phần tử đầu tiên
+		if (next.accountId === null || next.accountId === undefined) params.delete('act')
+		else params.set('act', String(next.accountId))
+
+		if (next.channelId === null || next.channelId === undefined) params.delete('id')
+		else params.set('id', String(next.channelId))
+
+		router.replace(`${pathname}?${params.toString()}`, { scroll: false })
+	}, [router, pathname, searchParams])
+
+	// Đồng bộ state từ URL + dữ liệu; normalize URL nếu cần
 	useEffect(() => {
-		if (!accounts || accounts.length === 0) return
+		if (!accounts?.length) return
 
-		const qpAccountId = Number(searchParams.get('act') ?? '')
-		const qpChannelId = Number(searchParams.get('id') ?? '')
+		const qpAccountId = parseId(searchParams.get('act'))
+		const qpChannelId = parseId(searchParams.get('id'))
 
-		const acc = accounts.find(a => a.id === qpAccountId) ?? accounts.find(a => a.accountAdChannels?.length > 0)
-		if (!acc) return;
+		// chọn account: ưu tiên QP, fallback account có channel
+		const acc =
+			(qpAccountId && accounts.find(a => a.id === qpAccountId)) ||
+			accounts.find(a => (a.accountAdChannels?.length ?? 0) > 0) ||
+			null
+
+		if (!acc) {
+			setSelectedAccountId(null)
+			setSelectedChannelId(null)
+			updateQuery({ accountId: null, channelId: null })
+			return
+		}
 
 		const channels = acc.accountAdChannels ?? []
-		const adChannel = channels.find(c => !!c.adChannel)
-		const chFromQP = channels.find(x => (x.adChannel?.id ?? x.adChannelId) === qpChannelId)?.adChannel
-		const ch = chFromQP ?? adChannel ?? null
+		const chFromQP = qpChannelId
+			? channels.find(x => (x.adChannel?.id ?? x.adChannelId) === qpChannelId)?.adChannel ?? null
+			: null
+		const firstCh = channels.find(x => !!x.adChannel)?.adChannel ?? null
+		const ch = chFromQP ?? firstCh
 
 		setSelectedAccountId(acc.id)
-		setSelectedChannelId(ch ? ch.id : null)
+		setSelectedChannelId(ch?.id ?? null)
 
-		const needNormalize =
-			String(qpAccountId || '') !== String(acc.id) ||
-			String(qpChannelId || '') !== String(ch?.id ?? '')
-		if (needNormalize) {
-			updateQuery({ accountId: acc.id, channelId: ch?.id ?? null })
+		const needNormalize = (qpAccountId ?? null) !== acc.id || (qpChannelId ?? null) !== (ch?.id ?? null)
+		if (needNormalize) updateQuery({ accountId: acc.id, channelId: ch?.id ?? null })
+	}, [accounts, searchParams, updateQuery])
+
+	const setAccount = useCallback((accountId: number | null) => {
+		setSelectedAccountId(accountId)
+
+		if (accountId == null) {
+			setSelectedChannelId(null)
+			updateQuery({ accountId: null, channelId: null })
+			return
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [accounts])
 
+		const acc = accounts?.find(a => a.id === accountId)
+		const firstCh = acc?.accountAdChannels?.find(x => !!x.adChannel)?.adChannel ?? null
 
+		setSelectedChannelId(firstCh?.id ?? null)
+		updateQuery({ accountId, channelId: firstCh?.id ?? null })
+	}, [accounts, updateQuery])
 
-	const setChannel = (chId: number) => {
-		setSelectedChannelId(chId)
-		updateQuery({ accountId: selectedAccountId, channelId: chId })
-	}
+	const setChannel = useCallback((channelId: number | null) => {
+		setSelectedChannelId(channelId ?? null)
+		updateQuery({ accountId: selectedAccountId, channelId: channelId ?? null })
+	}, [selectedAccountId, updateQuery])
 
 	const value = useMemo<Ctx>(() => ({
 		accounts,
 		isLoading,
+		error,
+		refetch,
 		selectedAccountId,
 		selectedChannelId,
+		setAccount,
 		setChannel,
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}), [accounts, isLoading, selectedAccountId, selectedChannelId])
+	}), [accounts, isLoading, error, refetch, selectedAccountId, selectedChannelId, setAccount, setChannel])
 
 	return (
-		<AdChannelSelectionContext.Provider value={value}>
+		<AdChannelsContext.Provider value={value}>
 			{children}
-		</AdChannelSelectionContext.Provider>
+		</AdChannelsContext.Provider>
 	)
 }
 
-export function useAdChannelSelection() {
-	const ctx = useContext(AdChannelSelectionContext)
-	if (!ctx) throw new Error('useAdChannelSelection must be used inside AdChannelSelectionProvider')
+export function useAdChannels() {
+	const ctx = useContext(AdChannelsContext)
+	if (!ctx) throw new Error('useAdChannels must be used within AdChannelsProvider')
 	return ctx
 }

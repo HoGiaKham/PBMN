@@ -1,9 +1,11 @@
 'use client';
 
 import Modal from '@/components/ui/Modal';
+import SearchInput from '@/components/ui/SearchInput';
 import { UpsertTableConfigDto } from '@/features/table-config/dto/upsert-table-config.dto';
 import {
   createTableConfig,
+  deleteTableConfig,
   updateTableConfig,
 } from '@/features/table-config/services/table-config-service';
 import {
@@ -14,6 +16,7 @@ import {
   TableConfigScope,
 } from '@/features/table-config/types';
 import clsx from 'clsx';
+import { PenLine, Save, Settings2, Trash, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useAdChannelsTableConfig } from '../../provider.table-config';
 
@@ -69,9 +72,7 @@ function simplify(arr: TableConfigColumn[]) {
     }));
 }
 
-type Props = { triggerText?: string };
-
-export default function ColumnPickerModalSimple({ triggerText = 'Columns' }: Props) {
+export default function ColumnPickerModalSimple() {
   const { configs, groups, activeConfig, setActiveConfigId, refetchConfigs } = useAdChannelsTableConfig();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
@@ -142,9 +143,7 @@ export default function ColumnPickerModalSimple({ triggerText = 'Columns' }: Pro
         ...(activeConfig.ownerId != null ? { ownerId: activeConfig.ownerId } : {}),
         columns: draft,
       });
-      // Đổi active id để refresh bảng (nếu provider re-uses same object, vẫn ok)
-      setActiveConfigId(activeConfig.id);
-      setOpen(false);
+      await refetchConfigs();
     } finally {
       setSaving(false);
     }
@@ -170,6 +169,55 @@ export default function ColumnPickerModalSimple({ triggerText = 'Columns' }: Pro
       setActiveConfigId(created.id);
     } finally {
       setName('');
+      setCreating(false);
+    }
+  };
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editValue, setEditValue] = useState('');
+  const [busyId, setBusyId] = useState<number | null>(null); // loading theo item
+
+  const startRename = (cfg: TableConfig) => {
+    setEditingId(cfg.id);
+    setEditValue(cfg.name);
+  };
+  const cancelRename = () => {
+    setEditingId(null);
+    setEditValue('');
+  };
+
+  const submitRename = async (cfg: TableConfig) => {
+    if (!editValue.trim()) return;
+    setBusyId(cfg.id);
+    try {
+      // dùng columns hiện có của cfg; nếu đang active & muốn giữ draft, thay cfg.columns = draft
+      const columns: TableConfigColumn[] =
+        cfg.id === activeConfig?.id ? (activeConfig.columns ?? []) : (cfg.columns ?? []);
+      await updateTableConfig(cfg.id, {
+        name: editValue.trim(),
+        scope: cfg.scope,
+        ...(cfg.ownerId != null ? { ownerId: cfg.ownerId } : {}),
+        columns,
+      });
+      await refetchConfigs();
+      setActiveConfigId(cfg.id);
+      cancelRename();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const removeConfig = async (cfg: TableConfig) => {
+    if (!confirm(`Xoá cấu hình "${cfg.name}"?`)) return;
+    setBusyId(cfg.id);
+    try {
+      await deleteTableConfig(cfg.id);
+      await refetchConfigs();
+      // provider sẽ tự chọn item phù hợp; nếu muốn force:
+      // setActiveConfigId(newId);
+    } finally {
+      setBusyId(null);
+      if (editingId === cfg.id) cancelRename();
     }
   };
 
@@ -192,21 +240,21 @@ export default function ColumnPickerModalSimple({ triggerText = 'Columns' }: Pro
         onClick={() => setOpen(true)}
         className={clsx('inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-sm hover:bg-gray-50')}
       >
-        {triggerText}
+        <Settings2 size={18} />
+        Tùy chỉnh cột
       </button>
 
       <Modal isOpen={open} onClose={() => setOpen(false)}>
         <div className="min-w-[75vw]">
-          {/* Header */}
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 className="text-base font-semibold text-slate-800">Tùy chỉnh cột</h2>
           </div>
 
-          {/* Body */}
-          <div className="grid max-h-[75vh] grid-cols-[20%_60%_20%] overflow-hidden">
-            {/* LEFT: danh sách config + tạo nhanh */}
+          <div className="grid max-h-[75vh] grid-cols-[24%_56%_20%] overflow-hidden">
+            {/* LEFT: danh sách config + tạo nhanh + rename/delete */}
             <div className="border-r border-line bg-slate-50 p-4">
               <div className="mb-2 font-semibold">Cấu hình đã lưu</div>
+
               <div className="mb-3 flex gap-2">
                 <input
                   value={name}
@@ -224,54 +272,94 @@ export default function ColumnPickerModalSimple({ triggerText = 'Columns' }: Pro
               </div>
 
               <div className="space-y-1">
-                {configs.length === 0 && (
-                  <div className="text-xs text-gray-500">Chưa có cấu hình nào.</div>
-                )}
+                {configs.length === 0 && <div className="text-xs text-gray-500">Chưa có cấu hình nào.</div>}
                 {configs.map((c) => {
                   const isActive = c.id === activeConfig?.id;
+                  const isEditing = editingId === c.id;
                   return (
-                    <div key={c.id} className='w-full'>
-                      <button
-                        onClick={() => setActiveConfigId(c.id)}
-                        className={clsx(
-                          'w-full px-2 py-1.5 truncate text-left border rounded-df text-[0.9rem] transition',
-                          isActive ? 'text-primary bg-primary-bg font-medium border-transparent' : 'border-transparent text-gray-800 hover:bg-primary-bg'
-                        )}
-                        title={c.name}
-                      >
-                        {c.name}
-                      </button>
+                    <div key={c.id} className={clsx(
+                      "w-full rounded px-2.5 py-2.5",
+                      isActive ? 'bg-primary-bg' : 'bg-transparent'
+                    )}>
+                      {/* row */}
+                      {!isEditing ? (
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => setActiveConfigId(c.id)}
+                            className={clsx(
+                              'flex-1 truncate text-left text-[0.9rem]',
+                              isActive ? 'text-primary font-medium' : 'text-gray-800 hover:text-primary'
+                            )}
+                            title={c.name}
+                          >
+                            {c.name}
+                          </button>
+                          <button
+                            onClick={() => startRename(c)}
+                            className="text-xs"
+                            disabled={busyId === c.id}
+                          >
+                            <PenLine size={15} />
+                          </button>
+                          <button
+                            onClick={() => removeConfig(c)}
+                            className="text-xs text-red-600 border-red-200"
+                            disabled={busyId === c.id}
+                          >
+                            <Trash size={15} />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <input
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            className="flex-1 rounded border border-black !outline-none px-2 py-1 text-sm"
+                            autoFocus
+                          />
+                          <button
+                            onClick={() => submitRename(c)}
+                            disabled={!editValue.trim() || busyId === c.id}
+                            className="text-xs"
+                          >
+                            <Save size={15} />
+                          </button>
+                          <button
+                            onClick={cancelRename}
+                            className="text-xs"
+                          >
+                            <X size={15} />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            {/* CENTER: hiển thị checkbox theo draft (có tick/untick) */}
+            {/* CENTER: checkbox theo draft */}
             <div className="h-full max-h-[75vh] overflow-auto custom-scrollbar p-4">
               <div className="mb-3">
-                {/* <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder='Tìm kiếm cột...' className='shadow-none' /> */}
+                <SearchInput onChange={(v) => setQ(v)} placeholder="Tìm kiếm cột..." className="shadow-none" />
               </div>
               <div className="flex flex-col gap-3">
                 {groupsFiltered.map((group) => {
                   const hasColumns = !!group.columns?.length;
                   return (
                     <section key={group.id} className="rounded border border-line">
-                      <div className={clsx("flex items-center justify-between px-3 py-3", hasColumns && 'border-b border-line')}>
+                      <div className={clsx('flex items-center justify-between px-3 py-3', hasColumns && 'border-b border-line')}>
                         <div className="flex items-center gap-2">
                           <h3 className="text-sm leading-none font-semibold text-slate-800">{group.name}</h3>
                           <span className="text-xs text-slate-400 leading-none">({group.columns?.length || 0})</span>
                         </div>
                       </div>
                       {hasColumns && (
-                        <div className="grid grid-cols-2 overflow-auto px-2 py-2">
+                        <div className="grid grid-cols-2 overflow-auto px-2 py-2 gap-1">
                           {group.columns!.map((c) => {
                             const checked = visibleIdSet.has(c.id);
                             return (
-                              <label
-                                key={c.id}
-                                className="flex select-none items-center gap-2 rounded px-2 py-1.5 hover:bg-gray-50"
-                              >
+                              <label key={c.id} className="flex select-none items-center gap-2 rounded px-2 py-1.5 hover:bg-gray-50">
                                 <input
                                   type="checkbox"
                                   checked={checked}
@@ -292,34 +380,31 @@ export default function ColumnPickerModalSimple({ triggerText = 'Columns' }: Pro
 
             {/* RIGHT: áp dụng thay đổi */}
             <div className="border-l border-line bg-slate-50 p-4">
-              <p className="text-xs font-medium mb-2">Áp dụng thay đổi</p>
-              <div className="flex gap-2">
-                <button
-                  onClick={applyChanges}
-                  disabled={!isDirty || saving || !activeConfig}
-                  className={clsx(
-                    'rounded-md border border-line px-3 py-1.5 text-sm',
-                    (!isDirty || saving || !activeConfig) ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-100'
-                  )}
-                >
-                  {saving ? 'Đang lưu…' : 'Áp dụng'}
-                </button>
-                <button
-                  onClick={resetChanges}
-                  disabled={!isDirty}
-                  className={clsx(
-                    'rounded-md border border-line px-3 py-1.5 text-sm',
-                    !isDirty ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-100'
-                  )}
-                >
-                  Khôi phục
-                </button>
-              </div>
+              <div className="grid grid-cols-2 gap-2" />
             </div>
           </div>
 
-          {/* Footer */}
           <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-3">
+            <button
+              onClick={applyChanges}
+              disabled={!isDirty || saving || !activeConfig}
+              className={clsx(
+                'rounded border border-line px-3 py-1.5 text-sm',
+                (!isDirty || saving || !activeConfig) ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-100'
+              )}
+            >
+              {saving ? 'Đang lưu…' : 'Áp dụng'}
+            </button>
+            <button
+              onClick={resetChanges}
+              disabled={!isDirty}
+              className={clsx(
+                'rounded border border-line px-3 py-1.5 text-sm',
+                !isDirty ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-100'
+              )}
+            >
+              Khôi phục
+            </button>
             <button onClick={() => setOpen(false)} className="rounded-md border border-line px-3 py-1.5 text-sm hover:bg-gray-50">
               Đóng
             </button>

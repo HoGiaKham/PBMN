@@ -3,13 +3,20 @@ import { ColumnDef } from '@tanstack/react-table';
 import clsx from 'clsx';
 import { FacebookCampaign, CampaignStatus } from '@/features/marketing/facebook-campaign/types';
 import { formatCurrency, formatDate } from '@/lib';
+import { TableConfig } from '@/features/table-config/types';
 
 type MakeColumnsArgs = {
+	activeConfig: TableConfig | null;
 	onNameClick?: (row: FacebookCampaign) => void;
 	// revealGroup: (g: GroupKey, opts?: { only?: boolean }) => void;
 };
 
-export function makeCampaignColumns({ onNameClick }: MakeColumnsArgs): ColumnDef<FacebookCampaign>[] {
+export function makeCampaignColumns({ activeConfig, onNameClick }: MakeColumnsArgs): ColumnDef<FacebookCampaign>[] {
+	// 	if (!activeConfig) return [];
+	// 	const visibleColumns: ColumnDef<FacebookCampaign>[] = activeConfig?.columns?.map(col=> {
+	// dataMapping.find(item=> item.id === col.)
+	// 		return 
+	// 	})
 	return [
 		{
 			id: 'campaign',
@@ -112,3 +119,6 @@ export function makeCampaignColumns({ onNameClick }: MakeColumnsArgs): ColumnDef
 		},
 	];
 }
+
+ 
+// const dataMapping: ColumnDef<FacebookCampaign>[] = 

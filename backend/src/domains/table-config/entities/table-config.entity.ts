@@ -2,7 +2,6 @@ import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, Update
 
 export enum TableConfigScope {
 	USER = 'user',
-	TEAM = 'team',
 	GLOBAL = 'global',
 }
 

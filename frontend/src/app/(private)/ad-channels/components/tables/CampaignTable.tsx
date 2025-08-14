@@ -1,18 +1,19 @@
-'use client'
+'use client';
 
 import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types';
 import {
   ColumnDef,
   getCoreRowModel,
-  useReactTable,
-  VisibilityState,
+  useReactTable
 } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import ConfigDropdownRadio from '../ConfigDropdownRadio';
 import BodyVirtual from './BodyVirtual';
 import ColumnPickerModalSimple from './ColumnPickerModal';
-import { makeCampaignColumns } from './columns';
 import Header from './Header';
+import { makeCampaignColumns } from './columns';
+import { useAdChannelsTableConfig } from '../../provider.table-config';
 
 type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean };
 
@@ -33,52 +34,29 @@ export default function CampaignTable({
   onNameClick,
   mapItem,
 }: CampaignTableProps) {
-  // ===== data chuẩn hóa
+  const { activeConfig } = useAdChannelsTableConfig();
+
   const items: FacebookCampaign[] = useMemo(() => {
     const raw = Array.isArray(data) ? data : (data?.items ?? []);
     return mapItem ? raw.map(mapItem) : raw;
   }, [data, mapItem]);
 
-  const hasMore =
-    typeof hasMoreProp === 'boolean'
-      ? hasMoreProp
-      : (Array.isArray(data) ? false : !!data?.hasMore);
+  const hasMore = typeof hasMoreProp === 'boolean' ? hasMoreProp : (Array.isArray(data) ? false : !!data?.hasMore);
 
   const [rows, setRows] = useState<FacebookCampaign[]>([]);
   useEffect(() => setRows(items), [items]);
 
-  // ===== visibility + highlight
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
-    effective_status: false,
-    objective: false,
-    buying_type: false,
-    bid_strategy: false,
-    daily_budget: false,
-    lifetime_budget: false,
-    budget_remaining: false,
-    start_time: false,
-    stop_time: false,
-    updated_time: true,
-  });
- 
-  // ===== table instance
-  const [columns] = useState<ColumnDef<FacebookCampaign>[]>(() =>
-    makeCampaignColumns({
-      onNameClick,
-      // revealGroup: (g) => revealColumns(g),
-    })
-  );
+  const columns = useMemo(() => {
+    return makeCampaignColumns({ onNameClick, activeConfig })
+  }, [onNameClick, activeConfig])
 
   const table = useReactTable({
     data: rows,
     columns,
     columnResizeMode: 'onChange',
     getCoreRowModel: getCoreRowModel(),
-    state: { columnVisibility },
-    onColumnVisibilityChange: setColumnVisibility,
   });
 
-  // ===== scroll container + virtualizer
   const containerRef = useRef<HTMLDivElement | null>(null);
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
@@ -100,8 +78,8 @@ export default function CampaignTable({
     return () => el.removeEventListener('scroll', onScroll);
   }, [onLoadMore, hasMore, isFetchingMore]);
 
-  // ===== helpers
   const getColStyle = (colId: string): React.CSSProperties => {
+    // Không còn lấy width từ config → dùng size hiện tại của bảng (hoặc mặc định 150)
     const size = table.getColumn(colId)?.getSize?.() ?? 150;
     return { width: size, minWidth: size, maxWidth: size };
   };
@@ -111,21 +89,17 @@ export default function CampaignTable({
 
   return (
     <div className="flex h-[75vh] flex-col overflow-hidden rounded-lg border border-line bg-white">
-
-      {/* Toolbar nhỏ phía trên */}
       <div className="flex items-center justify-between border-b border-line px-3 py-2">
-        <div className="text-sm font-medium text-slate-700">
-          Campaigns
+        <div className="text-sm font-semibold text-slate-700">
+          Danh sách chiến dịch
         </div>
-        <ColumnPickerModalSimple
-          // columns={CAMPAIGN_COLUMNS}          // mảng phẳng
-          // columnVisibility={visibility}       // state hiện tại
-          // onChange={setVisibility}            // cập nhật
-          triggerText="Tùy chỉnh cột"
-        />
+        <div className="flex items-center gap-2">
+          <ConfigDropdownRadio />
+          <ColumnPickerModalSimple />
+        </div>
       </div>
 
-      <div ref={containerRef} className="relative h-full overflow-auto">
+      <div ref={containerRef} className="relative h-full overflow-auto custom-scrollbar">
         <Header
           table={table}
           headerGroups={table.getHeaderGroups()}

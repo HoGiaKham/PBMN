@@ -16,6 +16,6 @@ export interface TableConfig {
   ownerId: number | null;
   scope: TableConfigScope;
   columns: TableConfigColumn[];
-  createdAt: string; // ISO
-  updatedAt: string; // ISO
+  createdAt: Date; // ISO
+  updatedAt: Date; // ISO
 }

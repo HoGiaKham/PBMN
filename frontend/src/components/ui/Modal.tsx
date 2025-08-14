@@ -1,7 +1,7 @@
 'use client';
 
 import { AnimatePresence, motion } from 'framer-motion';
-import { SquareX } from 'lucide-react';
+import { X } from 'lucide-react';
 import { ReactNode, useEffect, useRef } from 'react';
 
 interface ModalProps {
@@ -71,19 +71,20 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
 				>
 					<motion.div
 						ref={contentRef}
-						className="bg-white rounded-md relative min-w-[320px] max-w-[90vw] max-h-[90vh] overflow-hidden shadow-xl"
+						className="bg-white rounded-md relative min-w-[320px] max-w-[90vw] max-h-[90vh] shadow-xl"
 						initial={{ opacity: 0, scale: 0.95 }}
 						animate={{ opacity: 1, scale: 1 }}
 						exit={{ opacity: 0, scale: 0.95 }}
 						transition={{ duration: 0.2 }}
 					>
-						{/* Nút đóng */}
 						<button
+							type='button'
+							tabIndex={-1}
 							onClick={onClose}
-							className="absolute top-2 right-2 text-gray-500 hover:text-red-800 transition-colors"
+							className="absolute right-2 top-2 text-gray-500 hover:text-red-800 transition-colors"
 							aria-label="Close modal"
 						>
-							<SquareX size={26}/>
+							<X size={23} />
 						</button>
 
 						{/* Nội dung modal */}

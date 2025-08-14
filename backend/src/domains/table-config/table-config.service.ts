@@ -1,11 +1,14 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, In, Repository } from 'typeorm';
 import { ListTableConfigQueryDto } from './dto/list-table-config.dto';
 import { UpsertTableConfigDto } from './dto/upsert-table-config.dto';
 import { ColumnGroup } from './entities/column-group.entity';
 import { ColumnDef } from './entities/column.entity';
-import { TableConfig } from './entities/table-config.entity';
+import { TableConfig, TableConfigScope } from './entities/table-config.entity';
+import { GetActiveConfigQueryDto } from './dto/get-active-config.dto';
+import { TableConfigActive } from './entities/table-config-active.entity';
+import { SetActiveConfigDto } from './dto/set-active-config.dto';
 
 @Injectable()
 export class TableConfigService {
@@ -13,6 +16,8 @@ export class TableConfigService {
     @InjectRepository(ColumnGroup) private readonly groupRepo: Repository<ColumnGroup>,
     @InjectRepository(ColumnDef) private readonly colRepo: Repository<ColumnDef>,
     @InjectRepository(TableConfig) private readonly cfgRepo: Repository<TableConfig>,
+    @InjectRepository(TableConfigActive) private readonly activeRepo: Repository<TableConfigActive>,
+
   ) { }
 
   // ------ Metadata (read-only) ------
@@ -28,7 +33,7 @@ export class TableConfigService {
     const where: FindOptionsWhere<TableConfig> = {};
     if (q?.ownerId !== undefined) where.ownerId = q.ownerId;
     if (q?.scope) where.scope = q.scope;
-    
+
     return this.cfgRepo.find({
       where,
       order: { updatedAt: 'DESC', id: 'DESC' },
@@ -103,5 +108,57 @@ export class TableConfigService {
       const missing = ids.filter(i => !foundIds.has(i));
       throw new BadRequestException(`Invalid columnId: ${missing.join(', ')}`);
     }
+  }
+
+  async listAllowedConfigs(userId: number) {
+    return this.cfgRepo.find({
+      where: [
+        { scope: TableConfigScope.GLOBAL },      // global dùng chung
+        { ownerId: userId },                     // của user
+      ],
+      order: { updatedAt: 'DESC', id: 'DESC' },
+    });
+  }
+
+  // ===== Active config: GET =====
+  async getActiveConfig(q: GetActiveConfigQueryDto) {
+    const rec = await this.activeRepo.findOne({
+      where: { userId: q.userId, context: q.context },
+      relations: { config: true },
+    });
+    if (!rec) return null;
+
+    // đảm bảo config vẫn còn và được phép với user
+    const allowed = await this.listAllowedConfigs(q.userId);
+    if (!allowed.some(c => c.id === rec.configId)) {
+      // nếu config không còn hợp lệ → trả null (hoặc tự sửa: gán về null)
+      return null;
+    }
+    return rec;
+  }
+
+  // ===== Active config: SET/UPSERT =====
+  async setActiveConfig(dto: SetActiveConfigDto) {
+    // validate configId hợp lệ & được phép với user
+    const cfg = await this.cfgRepo.findOne({ where: { id: dto.configId } });
+    if (!cfg) throw new NotFoundException('Config not found');
+
+    const allowed = await this.listAllowedConfigs(dto.userId);
+    if (!allowed.some(c => c.id === cfg.id)) {
+      throw new ForbiddenException('Config is not allowed for this user');
+    }
+
+    // upsert by unique (userId, context)
+    let rec = await this.activeRepo.findOne({ where: { userId: dto.userId, context: dto.context } });
+    if (!rec) {
+      rec = this.activeRepo.create({
+        userId: dto.userId,
+        context: dto.context,
+        configId: dto.configId,
+      });
+    } else {
+      rec.configId = dto.configId;
+    }
+    return this.activeRepo.save(rec);
   }
 }
