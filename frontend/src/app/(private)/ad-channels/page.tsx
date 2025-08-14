@@ -2,7 +2,7 @@
 
 import AdAccountDropdown from './components/AdAccountDropdown';
 import FacebookAdChannelTab from './components/FacebookAdChannelTab';
-import { useAdChannelSelection } from './provider';
+import { useAdChannelSelection } from './provider.account';
 
 export default function Page() {
 	const {

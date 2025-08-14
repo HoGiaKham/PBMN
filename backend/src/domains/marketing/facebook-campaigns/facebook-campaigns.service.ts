@@ -1,11 +1,12 @@
-import { FacebookAdAccountsService } from './../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { FACEBOOK_CAMPAIGNS_FIELDS, FACEBOOK_DEFAULT_LIMIT, FACEBOOK_GRAPH_API_URL } from 'src/common/constants/facebook.constants';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { ListFacebookCampaignsDto } from './dto/list-facebook-campaign.dto';
+import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
+import { CacheService } from 'src/infrastructure/cache/cache.service';
+import { FacebookAdAccountsService } from './../../facebook-ad-accounts/facebook-ad-accounts.service';
+import { ListFacebookCampaignsDto } from './dto/list-facebook-campaign.dto';
 import { FacebookCampaign } from './types/facebook-campaigns.type';
 
 @Injectable()
@@ -45,7 +46,7 @@ export class FacebookCampaignsService {
       userId,
       dto.internalAccountId
     );
-    
+
     if (!token) {
       throw new BadRequestException('Missing Facebook access token for this user/account');
     }
@@ -66,6 +67,17 @@ export class FacebookCampaignsService {
     if (dto.effective_status) params.effective_status = [dto.effective_status];
     if (dto.objective) params.objective = dto.objective;
 
+    const cacheKey = buildCacheKey(
+      'facebook:campaigns',
+      { url, params, token, userId, internalAccountId: dto.internalAccountId, accountId: dto.accountId }
+    );
+
+    const cached = await this.cacheService.get<FacebookResponse<FacebookCampaign>>(cacheKey);
+
+    if (cached) {
+      return cached;
+    }
+
     this.logger.log(
       `Fetching campaigns for ${dto.accountId} with params=${JSON.stringify({
         ...params,
@@ -80,7 +92,8 @@ export class FacebookCampaignsService {
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      // Trả về đúng kiểu FacebookResponse<FacebookCampaign>
+      await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`facebook:campaigns`] });
+
       return data;
     } catch (error) {
       handleFacebookApiError(error);

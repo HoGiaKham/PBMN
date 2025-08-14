@@ -1,0 +1,44 @@
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { TableConfigService } from './table-config.service';
+import { UpsertTableConfigDto } from './dto/upsert-table-config.dto';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { ListTableConfigQueryDto } from './dto/list-table-config.dto';
+
+@UseGuards(JwtAuthGuard)
+@Controller('table-config')
+export class TableConfigController {
+  constructor(private readonly service: TableConfigService) { }
+
+  // ---- Metadata ----
+  @Get('metadata')
+  getMetadata(@Query('withColumns') withColumns = 'true') {
+    return this.service.getMetadata(withColumns !== 'false');
+  }
+
+  // ---- Table Configs ----
+
+  @Get('configs')
+  getAllConfigs(@Query() query: ListTableConfigQueryDto) {
+    return this.service.listConfigs(query);
+  }
+
+  @Post('configs')
+  createConfig(@Body() dto: UpsertTableConfigDto) {
+    return this.service.createConfig(dto);
+  }
+
+  @Put('configs/:id')
+  updateConfig(@Param('id', ParseIntPipe) id: number, @Body() dto: UpsertTableConfigDto) {
+    return this.service.updateConfig(id, dto);
+  }
+
+  @Delete('configs/:id')
+  deleteConfig(@Param('id', ParseIntPipe) id: number) {
+    return this.service.deleteConfig(id);
+  }
+
+  @Get('configs/:id')
+  getConfig(@Param('id', ParseIntPipe) id: number) {
+    return this.service.getConfig(id);
+  }
+}

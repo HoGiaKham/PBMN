@@ -52,6 +52,7 @@ export class FacebookPagesService {
           access_token: accessToken,
           fields: FACEBOOK_PAGES_FIELDS,
         },
+        headers: { 'Cache-Control': 'no-store' },
       })
 
       await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`facebook:pages`] });

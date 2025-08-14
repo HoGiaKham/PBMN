@@ -16,7 +16,7 @@ type ContextType = {
 const Context = createContext<ContextType | undefined>(undefined)
 
 export function AdChannelsProvider({ children }: { children: React.ReactNode }) {
-	const { data, isLoading, error, refetch } = useAccountsWithAdChannelsQuery()
+	const { data, isLoading, error, refetch } = useAccountsWithAdChannelsQuery({ isActive: true })
 
 	const value = useMemo<ContextType>(() => ({
 		accounts: data,

@@ -1,7 +1,8 @@
 export function formatDate(
-	inputDate: Date | string | number,
+	inputDate: Date | string | number | null,
 	pattern = 'HH:mm dd/MM/yyyy'
 ): string {
+	if (inputDate === null) return '';
 	const date = new Date(inputDate);
 	if (isNaN(date.getTime())) return '';
 

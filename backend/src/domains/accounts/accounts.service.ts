@@ -24,13 +24,19 @@ export class AccountsService {
       .getMany();
   }
 
-  async getAccountsWithAdChannelsByUser(userId: number): Promise<Account[]> {
+  async getAccountsWithAdChannelsByUser(userId: number, isActive?: boolean): Promise<Account[]> {
     const qb = this.accountRepo
       .createQueryBuilder('account')
       // chỉ những account có user này
       .innerJoin('account.accountUsers', 'au', 'au.userId = :userId', { userId })
       // lấy pivot của chính user đó (để không lẫn người khác)
-      .leftJoinAndSelect('account.accountAdChannels', 'aac', 'aac.userId = :userId', { userId })
+      // + chỉ lấy các pivot theo trạng thái isActive truyền vào
+      .leftJoinAndSelect(
+        'account.accountAdChannels',
+        'aac',
+        'aac.userId = :userId AND aac.isActive = :isActive',
+        { userId, isActive },
+      )
       // lấy AdChannel từ pivot
       .leftJoinAndSelect('aac.adChannel', 'ad')
       .orderBy('account.createdAt', 'DESC')

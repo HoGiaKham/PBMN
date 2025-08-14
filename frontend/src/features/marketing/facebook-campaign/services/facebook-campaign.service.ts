@@ -1,7 +1,7 @@
 import { FacebookResponse } from "@/features/facebook/types";
 import { buildQueryParams, httpRequest } from "@/lib";
-import { FacebookCampaign } from "./types";
-import { ListFacebookCampaignsDto } from "./dto";
+import { FacebookCampaign } from "../types";
+import { ListFacebookCampaignsDto } from "../dto";
 
 /**
  * Lấy danh sách campaigns của 1 account Facebook

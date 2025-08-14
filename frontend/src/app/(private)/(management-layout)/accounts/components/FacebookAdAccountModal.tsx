@@ -105,7 +105,7 @@ export default function FacebookAdAccountModal({ account }: FacebookAccountModal
 			toast.custom(() => (
 				<ToastMessage
 					type="SYSTEM"
-					status="processing"
+					status="success"
 					title="Cập nhật kết nối tài khoản quảng cáo"
 					content={`Đang đồng bộ dữ liệu chiến dịch theo thay đổi (${changes.toConnect.length} kết nối${changes.toDisconnect.length ? `, ${changes.toDisconnect.length} ngắt` : ''}).`}
 				/>

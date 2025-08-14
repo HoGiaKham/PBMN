@@ -6,10 +6,10 @@ import { CampaignObjective, CampaignStatus, EffectiveStatus } from "../types";
  */
 export interface ListFacebookCampaignsDto {
   /** ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ */
-  internalAccountId: number;
+  internalAccountId?: number | null;
 
   /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
-  accountId: string;
+  accountId?: string | null;
 
   /** Trạng thái do người dùng set (ACTIVE, PAUSED, DELETED, ARCHIVED) */
   status?: CampaignStatus;

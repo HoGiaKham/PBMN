@@ -12,6 +12,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
+import { TableConfigModule } from './table-config/table-config.module';
 
 @Module({
 	imports: [
@@ -28,6 +29,7 @@ import { UsersModule } from './users/users.module';
 		FacebookConversationModule,
 		FacebookMessageModule,
 		MarketingModule,
+		TableConfigModule,
 	],
 })
 export class DomainsModule { }

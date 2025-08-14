@@ -51,8 +51,8 @@ export default function AdAccountDropdown({
 	}, [accounts, activeAccountId])
 
 	const selectedChannel = useMemo(() => {
-		return selectedAccount?.accountAdChannels.find(channel => channel.adChannel.id === selectedAccountId)
-	}, [selectedAccount, selectedAccountId]) 
+		return selectedAccount?.accountAdChannels.find(channel => channel.adChannel.id === selectedChannelId)
+	}, [selectedAccount, selectedChannelId]) 
 
 	return (
 		<div className="relative inline-block text-left">

@@ -1,11 +1,15 @@
-import { AdChannelSelectionProvider, AdChannelsProvider } from "./provider";
+import { AdChannelSelectionProvider, AdChannelsProvider } from "./provider.account";
+import { AdChannelsTableConfigProvider } from "./provider.table-config";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
+
   return (
-    <AdChannelsProvider>
-      <AdChannelSelectionProvider>
-        {children}
-      </AdChannelSelectionProvider>
-    </AdChannelsProvider>
+    <AdChannelsTableConfigProvider>
+      <AdChannelsProvider>
+        <AdChannelSelectionProvider>
+          {children}
+        </AdChannelSelectionProvider>
+      </AdChannelsProvider>
+    </AdChannelsTableConfigProvider>
   );
 }

@@ -1,267 +1,151 @@
 'use client'
 
-import { FacebookResponse } from '@/features/facebook/types'
-import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types'
-import { formatCurrency, formatDate } from '@/lib'
-import clsx from 'clsx'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types';
+import {
+  ColumnDef,
+  getCoreRowModel,
+  useReactTable,
+  VisibilityState,
+} from '@tanstack/react-table';
+import { useVirtualizer } from '@tanstack/react-virtual';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import BodyVirtual from './BodyVirtual';
+import ColumnPickerModalSimple from './ColumnPickerModal';
+import { makeCampaignColumns } from './columns';
+import Header from './Header';
 
-/** ================== Resizable Table Config ================== */
-type ColumnId =
-	| 'toggle'
-	| 'name'
-	| 'delivery'
-	| 'bid_strategy'
-	| 'budget'
-	| 'results'
-	| 'reach'
-	| 'impressions'
-	| 'cpr'
-	| 'spent'
-	| 'ends'
+type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean };
 
-const COLUMN_HEADERS: Record<ColumnId, string> = {
-	toggle: 'Tắt/Bật',
-	name: 'Chiến dịch',
-	delivery: 'Phân phối',
-	bid_strategy: 'Chiến lược giá thầu',
-	budget: 'Ngân sách',
-	results: 'Kết quả',
-	reach: 'Người tiếp cận',
-	impressions: 'Lượt hiển thị',
-	cpr: 'Chi phí trên mỗi kết quả',
-	spent: 'Số tiền đã chi tiêu',
-	ends: 'Kết thúc',
-}
+export type CampaignTableProps = {
+  data: DataLike | null | undefined;
+  hasMore?: boolean;
+  isFetchingMore?: boolean;
+  onLoadMore?: () => void | Promise<any>;
+  onNameClick?: (row: FacebookCampaign) => void;
+  mapItem?: (raw: any) => FacebookCampaign;
+};
 
-const MIN_WIDTH: Record<ColumnId, number> = {
-	toggle: 80,
-	name: 450,
-	delivery: 140,
-	bid_strategy: 200,
-	budget: 250,
-	results: 140,
-	reach: 160,
-	impressions: 160,
-	cpr: 200,
-	spent: 200,
-	ends: 140,
-}
+export default function CampaignTable({
+  data,
+  hasMore: hasMoreProp,
+  isFetchingMore = false,
+  onLoadMore,
+  onNameClick,
+  mapItem,
+}: CampaignTableProps) {
+  // ===== data chuẩn hóa
+  const items: FacebookCampaign[] = useMemo(() => {
+    const raw = Array.isArray(data) ? data : (data?.items ?? []);
+    return mapItem ? raw.map(mapItem) : raw;
+  }, [data, mapItem]);
 
-const DEFAULT_WIDTH: Record<ColumnId, number> = {
-	toggle: 90,
-	name: 600,
-	delivery: 160,
-	bid_strategy: 220,
-	budget: 250,
-	results: 160,
-	reach: 180,
-	impressions: 180,
-	cpr: 220,
-	spent: 220,
-	ends: 160,
-}
+  const hasMore =
+    typeof hasMoreProp === 'boolean'
+      ? hasMoreProp
+      : (Array.isArray(data) ? false : !!data?.hasMore);
 
-/** ================== Component ================== */
-export default function CampaignTableAdsManager({ data }: { data?: FacebookResponse<FacebookCampaign> }) {
-	/** Data + paging */
-	const [rows, setRows] = useState<FacebookCampaign[]>([])
-	const [after, setAfter] = useState<string | undefined>(undefined)
-	const [isLoading, setIsLoading] = useState(false)
-	const [hasMore, setHasMore] = useState(true)
+  const [rows, setRows] = useState<FacebookCampaign[]>([]);
+  useEffect(() => setRows(items), [items]);
 
-	/** Column widths & resizing */
-	const [widths, setWidths] = useState(DEFAULT_WIDTH)
-	const resizingRef = useRef<{ col: ColumnId; startX: number; startW: number } | null>(null)
+  // ===== visibility + highlight
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({
+    effective_status: false,
+    objective: false,
+    buying_type: false,
+    bid_strategy: false,
+    daily_budget: false,
+    lifetime_budget: false,
+    budget_remaining: false,
+    start_time: false,
+    stop_time: false,
+    updated_time: true,
+  });
+ 
+  // ===== table instance
+  const [columns] = useState<ColumnDef<FacebookCampaign>[]>(() =>
+    makeCampaignColumns({
+      onNameClick,
+      // revealGroup: (g) => revealColumns(g),
+    })
+  );
 
-	/** First load */
-	useEffect(() => {
-		if (!data?.data) return
-		let mounted = true;
-		(async () => {
-			setIsLoading(true)
+  const table = useReactTable({
+    data: rows,
+    columns,
+    columnResizeMode: 'onChange',
+    getCoreRowModel: getCoreRowModel(),
+    state: { columnVisibility },
+    onColumnVisibilityChange: setColumnVisibility,
+  });
 
-			if (!mounted) return
-			setRows(data.data)
-			const next = data.paging?.cursors?.after
-			setAfter(next)
-			setHasMore(Boolean(next))
-			setIsLoading(false)
-		})()
-		return () => { mounted = false }
-	}, [data])
+  // ===== scroll container + virtualizer
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const rowVirtualizer = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => containerRef.current,
+    estimateSize: () => 60,
+    getItemKey: (i) => rows[i].id,
+    overscan: 8,
+  });
 
-	/** Load more via sentinel */
-	const sentinelRef = useRef<HTMLDivElement | null>(null)
-	useEffect(() => {
-		if (!sentinelRef.current) return
-		// const io = new IntersectionObserver(
-		// 	(entries) => {
-		// 		const entry = entries[0]
-		// 		if (entry.isIntersecting && hasMore && !isLoading) {
-		// 			(async () => {
-		// 				setIsLoading(true)
-		// 				const res = await mockFetchCampaigns(50, after)
-		// 				setRows(prev => [...prev, ...res.data])
-		// 				const next = res.paging.cursors.after
-		// 				setAfter(next)
-		// 				setHasMore(Boolean(next))
-		// 				setIsLoading(false)
-		// 			})()
-		// 		}
-		// 	},
-		// 	{ threshold: 0.25 }
-		// )
-		// io.observe(sentinelRef.current)
-		// return () => io.disconnect()
-	}, [after, hasMore, isLoading])
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || !onLoadMore) return;
+    const onScroll = () => {
+      const threshold = 600;
+      const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
+      if (distance < threshold && hasMore && !isFetchingMore) onLoadMore();
+    };
+    el.addEventListener('scroll', onScroll);
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [onLoadMore, hasMore, isFetchingMore]);
 
-	/** Resizing handlers */
-	const onMouseDownResizer = (col: ColumnId, e: React.MouseEvent<HTMLDivElement>) => {
-		resizingRef.current = { col, startX: e.clientX, startW: widths[col] }
-		window.addEventListener('mousemove', onMouseMove)
-		window.addEventListener('mouseup', onMouseUp, { once: true })
-	}
-	const onMouseMove = useCallback((e: MouseEvent) => {
-		const s = resizingRef.current
-		if (!s) return
-		const delta = e.clientX - s.startX
-		const nextW = Math.max(MIN_WIDTH[s.col], s.startW + delta)
-		setWidths(prev => ({ ...prev, [s.col]: nextW }))
-	}, [])
+  // ===== helpers
+  const getColStyle = (colId: string): React.CSSProperties => {
+    const size = table.getColumn(colId)?.getSize?.() ?? 150;
+    return { width: size, minWidth: size, maxWidth: size };
+  };
 
-	const onMouseUp = useCallback(() => {
-		resizingRef.current = null
-		window.removeEventListener('mousemove', onMouseMove)
-	}, [onMouseMove])
-	useEffect(() => () => window.removeEventListener('mousemove', onMouseMove), [onMouseMove])
+  const virtualRows = rowVirtualizer.getVirtualItems();
+  const totalSize = rowVirtualizer.getTotalSize();
 
-	const columns = useMemo<ColumnId[]>(
-		() => ['toggle', 'name', 'delivery', 'bid_strategy', 'budget', 'results', 'reach', 'impressions', 'cpr', 'spent', 'ends'],
-		[]
-	)
+  return (
+    <div className="flex h-[75vh] flex-col overflow-hidden rounded-lg border border-line bg-white">
 
-	return (
-		<div className="relative">
-			<div className="overflow-auto max-h-[650px] rounded border border-line">
-				<table className="min-w-full border-separate">
-					<thead className="sticky top-0 z-10">
-						<tr className="bg-gray-50">
-							{columns.map(col => (
-								<th
-									key={col}
-									style={{ width: widths[col], minWidth: MIN_WIDTH[col] }}
-									className="relative border-b border-r border-line text-left text-[0.9rem] font-medium px-3 py-2"
-								>
-									<div className="pr-4 select-none">{COLUMN_HEADERS[col]}</div>
-									{/* resizer */}
-									<div
-										onMouseDown={(e) => onMouseDownResizer(col, e)}
-										className="absolute top-0 right-0 h-full w-1 cursor-col-resize"
-										style={{ userSelect: 'none' }}
-										title="Kéo để đổi độ rộng"
-									/>
-								</th>
-							))}
-						</tr>
-					</thead>
+      {/* Toolbar nhỏ phía trên */}
+      <div className="flex items-center justify-between border-b border-line px-3 py-2">
+        <div className="text-sm font-medium text-slate-700">
+          Campaigns
+        </div>
+        <ColumnPickerModalSimple
+          // columns={CAMPAIGN_COLUMNS}          // mảng phẳng
+          // columnVisibility={visibility}       // state hiện tại
+          // onChange={setVisibility}            // cập nhật
+          triggerText="Tùy chỉnh cột"
+        />
+      </div>
 
-					<tbody>
-						{rows.map((row, i) => (
-							<tr key={i} className="odd:bg-white even:bg-gray-50 hover:bg-green-50/40">
-								<td className='border-b border-r border-line px-3 py-2 text-center'>
-									<label className="relative inline-flex items-center justify-center cursor-pointer">
-										<input
-											type="checkbox"
-											defaultChecked={row.status === 'ACTIVE'}
-											className="sr-only peer"
-										/>
-										<div
-											className={clsx(
-												"w-9 h-5 bg-gray-300 rounded-full peer",
-												"peer-checked:bg-primary transition-colors duration-300",
-												"peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50"
-											)}
-										></div>
-										<div
-											className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full 
-																							 transition-all duration-300 peer-checked:translate-x-4 shadow"
-										></div>
-									</label>
-								</td>
+      <div ref={containerRef} className="relative h-full overflow-auto">
+        <Header
+          table={table}
+          headerGroups={table.getHeaderGroups()}
+          getColStyle={getColStyle}
+        />
+        <BodyVirtual
+          table={table}
+          virtualRows={virtualRows as any}
+          totalSize={totalSize}
+          getColStyle={getColStyle}
+        />
+      </div>
 
-								{/* Name */}
-								<td className="border-b border-r border-line px-3 py-2" style={{ width: widths.name, minWidth: MIN_WIDTH.name }}>
-									<div className="font-semibold text-primary tracking-tight hover:underline cursor-pointer text-[0.925rem]">{row.name}</div>
-									<div className="mt-2 text-xs text-gray-500">ID: {row.id}</div>
-								</td>
-
-								{/* Delivery */}
-								<td className="border-b border-r border-line px-3 py-2" style={{ width: widths.delivery, minWidth: MIN_WIDTH.delivery }}>
-									{/* <span className={`px-2 py-1 rounded text-xs ${deliveryBadgeColor[row.delivery]}`}>
-										{row.delivery}
-									</span> */}
-								</td>
-
-								{/* Bid Strategy */}
-								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.bid_strategy, minWidth: MIN_WIDTH.bid_strategy }}>
-									{row.bid_strategy?.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}
-								</td>
-
-								{/* Budget */}
-								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.budget, minWidth: MIN_WIDTH.budget }}>
-									{row.daily_budget ? `Sử dụng ngân sách ngày - ${formatCurrency(row.daily_budget)}`
-										: row.lifetime_budget ? `Sử dụng ngân sách trọn đời - ${formatCurrency(row.lifetime_budget)}`
-											: '-'}
-								</td>
-
-								{/* Results */}
-								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.results, minWidth: MIN_WIDTH.results }}>
-									{/* {formatNumber(row.insights.results)} */}
-								</td>
-
-								{/* Reach */}
-								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.reach, minWidth: MIN_WIDTH.reach }}>
-									{/* {fNumber(row.insights.reach)} */}
-								</td>
-
-								{/* Impressions */}
-								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.impressions, minWidth: MIN_WIDTH.impressions }}>
-									{/* {fNumber(row.insights.impressions)} */}
-								</td>
-
-								{/* Cost per result */}
-								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.cpr, minWidth: MIN_WIDTH.cpr }}>
-									{/* {row.insights.cost_per_result ? fCurrency(row.insights.cost_per_result) : '-'} */}
-								</td>
-
-								{/* Amount spent */}
-								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.spent, minWidth: MIN_WIDTH.spent }}>
-									{/* {fCurrency(row.insights.amount_spent)} */}
-								</td>
-
-								{/* Ends */}
-								<td className="border-b border-r border-line px-3 py-2 text-sm" style={{ width: widths.ends, minWidth: MIN_WIDTH.ends }}>
-									{row.stop_time ? formatDate(row.stop_time) : 'Đang diễn ra'}
-								</td>
-							</tr>
-						))}
-
-						{/* Sentinel row */}
-						<tr>
-							<td colSpan={columns.length} className="px-3 py-3">
-								<div ref={sentinelRef} />
-								{isLoading && <div className="text-sm text-gray-500">Đang tải thêm…</div>}
-								{!hasMore && <div className="text-sm text-gray-400">Hết dữ liệu</div>}
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div >
-
-			<div className="text-xs text-gray-500 mt-2">
-				Kéo mép phải của tiêu đề để đổi độ rộng cột. Header dính giúp so sánh dễ hơn khi cuộn ngang/dọc.
-			</div>
-		</div >
-	)
+      <div className="bg-slate-50 px-3 py-2 text-left text-xs text-gray-500 font-medium">
+        {isFetchingMore
+          ? 'Loading more...'
+          : hasMore && onLoadMore
+            ? 'Scroll to load more'
+            : `Total ${rows.length.toLocaleString()} rows`}
+      </div>
+    </div>
+  );
 }
