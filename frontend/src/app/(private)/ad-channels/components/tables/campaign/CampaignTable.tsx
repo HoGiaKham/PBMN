@@ -1,19 +1,12 @@
-'use client';
-
 import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types';
-import {
-  ColumnDef,
-  getCoreRowModel,
-  useReactTable
-} from '@tanstack/react-table';
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
+import { measureElement, useVirtualizer } from '@tanstack/react-virtual';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import ConfigDropdownRadio from '../ConfigDropdownRadio';
-import BodyVirtual from './BodyVirtual';
-import ColumnPickerModalSimple from './ColumnPickerModal';
-import Header from './Header';
+import TableConfigDropdown from '../../dropdowns/TableConfigDropdown';
+import TableCOnfigModal from '../../modals/TableConfigModal';
+import BodyVirtual from '../BodyVirtual';
+import Header from '../Header';
 import { makeCampaignColumns } from './columns';
-import { useAdChannelsTableConfig } from '../../provider.table-config';
 
 type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean };
 
@@ -34,7 +27,6 @@ export default function CampaignTable({
   onNameClick,
   mapItem,
 }: CampaignTableProps) {
-  const { activeConfig } = useAdChannelsTableConfig();
 
   const items: FacebookCampaign[] = useMemo(() => {
     const raw = Array.isArray(data) ? data : (data?.items ?? []);
@@ -47,8 +39,8 @@ export default function CampaignTable({
   useEffect(() => setRows(items), [items]);
 
   const columns = useMemo(() => {
-    return makeCampaignColumns({ onNameClick, activeConfig })
-  }, [onNameClick, activeConfig])
+    return makeCampaignColumns({ onNameClick, activeConfig: null })
+  }, [onNameClick,])
 
   const table = useReactTable({
     data: rows,
@@ -79,7 +71,6 @@ export default function CampaignTable({
   }, [onLoadMore, hasMore, isFetchingMore]);
 
   const getColStyle = (colId: string): React.CSSProperties => {
-    // Không còn lấy width từ config → dùng size hiện tại của bảng (hoặc mặc định 150)
     const size = table.getColumn(colId)?.getSize?.() ?? 150;
     return { width: size, minWidth: size, maxWidth: size };
   };
@@ -94,8 +85,8 @@ export default function CampaignTable({
           Danh sách chiến dịch
         </div>
         <div className="flex items-center gap-2">
-          <ConfigDropdownRadio />
-          <ColumnPickerModalSimple />
+          <TableConfigDropdown />
+          <TableCOnfigModal />
         </div>
       </div>
 
@@ -110,6 +101,7 @@ export default function CampaignTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
+          // measureElement={measureElement}
         />
       </div>
 

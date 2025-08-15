@@ -32,6 +32,9 @@ export class TableConfig {
 	@Column({ type: 'json' })
 	columns: SettingColumnConfig[];
 
+	@Column()
+	source: string;
+
 	@CreateDateColumn() createdAt: Date;
 	@UpdateDateColumn() updatedAt: Date;
 }

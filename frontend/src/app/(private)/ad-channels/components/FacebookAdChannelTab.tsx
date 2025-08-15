@@ -7,12 +7,12 @@ import { ReactNode, useMemo } from 'react';
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab';
 import FacebookAdsTab from './tabs/FacebookAdsTab';
 import FacebookCampaignTab from './tabs/FacebookCampaignsTab';
+import { ActiveTableConfigProvider, TabKey } from '../provider.active-config';
 
-type TabKey = 'campaigns' | 'adsets' | 'ads';
 
 const TABS: { key: TabKey; label: string, icon: ReactNode }[] = [
-	{ key: 'campaigns', label: 'Chiến dịch', icon: <FolderKanban size={18} /> },
-	{ key: 'adsets', label: 'Nhóm quảng cáo', icon: <LayoutDashboard size={18} /> },
+	{ key: 'campaign', label: 'Chiến dịch', icon: <FolderKanban size={18} /> },
+	{ key: 'adset', label: 'Nhóm quảng cáo', icon: <LayoutDashboard size={18} /> },
 	{ key: 'ads', label: 'Quảng cáo', icon: <SquareKanban size={18} /> },
 ];
 
@@ -21,7 +21,7 @@ export default function FacebookAdChannelTab() {
 	const pathname = usePathname();
 	const searchParams = useSearchParams();
 
-	const activeTab = (searchParams.get('tab') as TabKey) ?? 'campaigns';
+	const activeTab = (searchParams.get('tab') as TabKey) ?? 'campaign';
 
 	const makeUrl = (key: TabKey) => {
 		const params = new URLSearchParams(searchParams.toString());
@@ -60,15 +60,13 @@ export default function FacebookAdChannelTab() {
 				})}
 			</div>
 
-			<div className="">
-
-			</div>
-
-			<div className="p-4">
-				{activeTab === 'campaigns' && <FacebookCampaignTab />}
-				{activeTab === 'adsets' && <FacebookAdsetsTab />}
-				{activeTab === 'ads' && <FacebookAdsTab />}
-			</div>
+			<ActiveTableConfigProvider tab={activeTab}>
+				<div className="p-4">
+					{activeTab === 'campaign' && <FacebookCampaignTab />}
+					{activeTab === 'adset' && <FacebookAdsetsTab />}
+					{activeTab === 'ads' && <FacebookAdsTab />}
+				</div>
+			</ActiveTableConfigProvider>
 		</div>
 	);
 }

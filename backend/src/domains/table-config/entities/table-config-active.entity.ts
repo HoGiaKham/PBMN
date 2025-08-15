@@ -8,11 +8,11 @@ import {
 	PrimaryGeneratedColumn,
 	UpdateDateColumn,
 } from 'typeorm';
+import { TableConfigSource } from '../enums/table-config-context.enum';
 import { TableConfig } from './table-config.entity';
-import { TableConfigContext } from '../enums/table-config-context.enum';
 
 @Entity('table_config_active')
-@Index(['userId', 'context'], { unique: true }) // mỗi user + context chỉ 1 bản ghi
+@Index(['userId', 'source'], { unique: true }) // mỗi user + source chỉ 1 bản ghi
 export class TableConfigActive {
 	@PrimaryGeneratedColumn()
 	id: number;
@@ -20,8 +20,8 @@ export class TableConfigActive {
 	@Column({ type: 'bigint' })
 	userId: number;
 
-	@Column({ type: 'enum', enum: TableConfigContext })
-	context: TableConfigContext;
+	@Column({ type: 'enum', enum: TableConfigSource })
+	source: TableConfigSource;
 
 	@Column({ type: 'int' })
 	configId: number;

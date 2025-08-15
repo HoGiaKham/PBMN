@@ -1,8 +1,8 @@
 'use client';
 
-import AdAccountDropdown from './components/AdAccountDropdown';
+import AdAccountDropdown from './components/dropdowns/AdAccountDropdown';
 import FacebookAdChannelTab from './components/FacebookAdChannelTab';
-import { useAdChannels } from './provider.account';
+import { useAdChannels } from './provider.ad-channels';
 
 export default function Page() {
 	const {
@@ -15,12 +15,12 @@ export default function Page() {
 
 	if (isLoading)
 		return <div className="p-10 text-medium text-center">Đang tải…</div>;
-	// if (!accounts?.length || accounts?.length <= 0 || !accounts?.find(acc => acc.accountAdChannels?.length > 0))
-	// 	return <div className="p-10 text-medium text-center">Không có tài khoản nào</div>;
-	// if (!selectedAccountId)
-	// 	return <div className="p-10 text-medium text-center">Đang chọn mặc định…</div>;
-	// if (!selectedChannelId)
-	// 	return <div className="p-10 text-medium text-center">Đang chọn mặc định…</div>;
+	if (!accounts?.length || accounts?.length <= 0 || !accounts?.find(acc => acc.accountAdChannels?.length > 0))
+		return <div className="p-10 text-medium text-center">Không có tài khoản nào</div>;
+	if (!selectedAccountId)
+		return <div className="p-10 text-medium text-center">Đang chọn mặc định…</div>;
+	if (!selectedChannelId)
+		return <div className="p-10 text-medium text-center">Đang chọn mặc định…</div>;
 
 	return (
 		<div className="w-full">
@@ -31,16 +31,9 @@ export default function Page() {
 					selectedChannelId={selectedChannelId}
 					onSelectChannel={setChannel}
 				/>
-				{/* <div className="flex items-center gap-2">
-					<Button type='button' variant='secondary' className="px-2 py-1 border rounded">
-						Refetch
-					</Button>
-				</div> */}
 			</div>
 
-			<div className=''>
-				<FacebookAdChannelTab />
-			</div>
+			<FacebookAdChannelTab />
 		</div>
 	);
 }

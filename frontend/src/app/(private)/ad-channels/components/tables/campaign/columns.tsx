@@ -23,6 +23,7 @@ export function makeCampaignColumns({ activeConfig, onNameClick }: MakeColumnsAr
 			header: 'Campaign',
 			accessorKey: 'name',
 			size: 360,
+			minSize: 360,
 			cell: ({ row, getValue }) => {
 				const s = row.original.status as CampaignStatus | undefined;
 				const dotClass =
@@ -31,12 +32,12 @@ export function makeCampaignColumns({ activeConfig, onNameClick }: MakeColumnsAr
 							: 'bg-gray-400';
 
 				return (
-					<div className="flex items-center gap-2 w-full">
-						<span className={clsx('h-2 w-2 min-h-2 min-w-2 rounded-full', dotClass)} />
+					<div className="flex items-center gap-4 w-full">
+						<span className={clsx('ml-2 h-2 w-2 min-h-2 min-w-2 rounded-full', dotClass)} />
 						<div className="flex flex-col w-full">
 							<button
 								onClick={() => { onNameClick?.(row.original); }}
-								className="cursor-pointer text-left truncate overflow-hidden w-full font-semibold text-gray-900 hover:underline"
+								className="cursor-pointer text-left pr-8 truncate overflow-hidden w-full font-semibold text-gray-900 hover:underline"
 								title="Open campaign"
 							>
 								{String(getValue() ?? '-')}
@@ -120,5 +121,5 @@ export function makeCampaignColumns({ activeConfig, onNameClick }: MakeColumnsAr
 	];
 }
 
- 
+
 // const dataMapping: ColumnDef<FacebookCampaign>[] = 

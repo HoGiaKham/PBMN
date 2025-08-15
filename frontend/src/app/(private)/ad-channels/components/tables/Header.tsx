@@ -12,7 +12,7 @@ type Props = {
 export default function Header({ table, headerGroups, getColStyle }: Props) {
 	return (
 		<table className="w-full border-separate border-spacing-0">
-			<thead className="sticky top-0 z-10 bg-slate-50 shadow-[inset_0_-1px_0_#e5e7eb]">
+			<thead className="sticky top-0 z-10 bg-slate-50">
 				{headerGroups.map((hg) => (
 					<tr key={hg.id} className="flex">
 						{hg.headers.map((header) => {
@@ -22,7 +22,7 @@ export default function Header({ table, headerGroups, getColStyle }: Props) {
 									key={header.id}
 									style={colStyle}
 									className={clsx(
-										'relative select-none whitespace-nowrap border-r border-line px-3 py-2 text-left text-xs font-semibold text-slate-700',
+										'relative select-none whitespace-nowrap border-b border-r border-line px-3 py-2 text-left text-[0.9rem] font-semibold text-slate-700',
 									)}
 								>
 									{header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
