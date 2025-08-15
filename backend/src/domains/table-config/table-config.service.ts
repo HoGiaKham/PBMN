@@ -256,9 +256,6 @@ export class TableConfigService {
       where: { scope: TableConfigScope.GLOBAL, source: q.source },
     });
 
-    console.log(fallback);
-
-
     return fallback ?? null;
   }
 
