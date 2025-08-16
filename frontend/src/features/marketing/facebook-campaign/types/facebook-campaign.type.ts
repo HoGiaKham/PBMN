@@ -1,15 +1,12 @@
 /**
- * ===============================
- * ENUM & TYPE MÔ TẢ FACEBOOK CAMPAIGN (FE)
- * ===============================
- * Bản sao từ BE để dùng trong Next.js.
- * Nếu dùng monorepo, nên import trực tiếp từ package @shared/types
+ * TYPES CAMPAIGN (FE) — import từ shared
  */
 
+import { FacebookResponse } from '@/features/facebook/types';
+import { BidStrategy, BuyingType, CampaignObjective, EffectiveStatus, FacebookEntityBase, SpecialAdCategory } from '../../../facebook/types/facebook-base.type';
+import { FacebookInsight } from '../../facebook-insights/types';
 
-/**
- * Trạng thái campaign do người dùng set
- */
+/** Trạng thái campaign do người dùng set */
 export enum CampaignStatus {
 	ACTIVE = 'ACTIVE',
 	PAUSED = 'PAUSED',
@@ -18,80 +15,38 @@ export enum CampaignStatus {
 }
 
 /**
- * Trạng thái thực tế campaign do Facebook tính toán
- */
-export enum EffectiveStatus {
-	ACTIVE = 'ACTIVE',
-	PAUSED = 'PAUSED',
-	ARCHIVED = 'ARCHIVED',
-	DELETED = 'DELETED',
-	IN_PROCESS = 'IN_PROCESS',
-	WITH_ISSUES = 'WITH_ISSUES',
-}
-
-/**
- * Mục tiêu chiến dịch
- */
-export enum CampaignObjective {
-	BRAND_AWARENESS = 'BRAND_AWARENESS',
-	REACH = 'REACH',
-	TRAFFIC = 'TRAFFIC',
-	ENGAGEMENT = 'ENGAGEMENT',
-	LEAD_GENERATION = 'LEAD_GENERATION',
-	MESSAGES = 'MESSAGES',
-	CONVERSIONS = 'CONVERSIONS',
-	APP_INSTALLS = 'APP_INSTALLS',
-	VIDEO_VIEWS = 'VIDEO_VIEWS',
-	CATALOG_SALES = 'CATALOG_SALES',
-	STORE_TRAFFIC = 'STORE_TRAFFIC',
-}
-
-/**
- * Chiến lược đấu giá
- */
-export enum BidStrategy {
-	LOWEST_COST_WITHOUT_CAP = 'LOWEST_COST_WITHOUT_CAP',
-	LOWEST_COST_WITH_BID_CAP = 'LOWEST_COST_WITH_BID_CAP',
-	COST_CAP = 'COST_CAP',
-}
-
-/**
- * Danh mục quảng cáo đặc biệt
- */
-export enum SpecialAdCategory {
-	NONE = 'NONE',
-	CREDIT = 'CREDIT',
-	EMPLOYMENT = 'EMPLOYMENT',
-	HOUSING = 'HOUSING',
-	POLITICAL = 'POLITICAL',
-}
-
-/**
- * Kiểu mua quảng cáo / ngân sách
- */
-export type BuyingType = 'AUCTION' | 'REACH_AND_FREQUENCY';
-
-/**
  * Interface Campaign (FE) mapping từ Facebook API
+ * Kế thừa field chung từ FacebookEntityBase<CampaignStatus>
+ * + bổ sung field đặc thù campaign và insights.
  */
-export interface FacebookCampaign {
-	id: string;
-	account_id?: string;
-	name: string;
+export interface FacebookCampaign extends FacebookEntityBase<CampaignStatus> {
+	/** Mục tiêu chiến dịch */
 	objective: CampaignObjective;
-	status?: CampaignStatus;
-	effective_status?: EffectiveStatus;
+
+	/** Kiểu mua quảng cáo / ngân sách */
 	buying_type?: BuyingType;
+
+	/** Danh mục quảng cáo đặc biệt (có thể rỗng) */
 	special_ad_categories?: SpecialAdCategory[];
+
+	/** Quốc gia áp dụng hạn chế (ví dụ: ['US']) */
 	special_ad_category_country?: string[];
+
+	/** Chiến lược đấu giá (ghi đè nếu khác base) */
 	bid_strategy?: BidStrategy | null;
-	daily_budget?: string | null;
-	lifetime_budget?: string | null;
-	budget_remaining?: string | null;
+
+	/** Giới hạn chi tiêu (string cent) */
 	spend_cap?: string | null;
-	start_time?: string | null;
+
+	/** Thời điểm kết thúc chạy (ISO 8601) */
 	stop_time?: string | null;
-	created_time?: string;
-	updated_time?: string;
+
+	/** ID campaign nguồn nếu sao chép */
 	source_campaign_id?: string | null;
+
+	/** Insights trả về từ API nếu có gọi kèm */
+	insights?: FacebookResponse<FacebookInsight>;
+
+	/** Trạng thái thực tế (kế thừa từ base nhưng export để FE dễ import) */
+	effective_status?: EffectiveStatus;
 }

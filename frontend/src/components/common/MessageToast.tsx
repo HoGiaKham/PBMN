@@ -1,5 +1,5 @@
 import { useMessageToastStore } from "@/stores/useMessageToastStore";
-import { SquareX, X } from "lucide-react";
+import { SquareX } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 

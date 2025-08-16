@@ -1,6 +1,5 @@
-import { IsInt, IsOptional, IsString, IsEnum, Min, IsNumber } from 'class-validator';
-import { CampaignObjective, CampaignStatus, EffectiveStatus } from '../types/facebook-campaigns.type';
 import { Type } from 'class-transformer';
+import { IsInt, IsNumber, IsOptional, IsString, Min } from 'class-validator';
 
 /**
  * DTO: Data Transfer Object cho API lấy danh sách Facebook Campaigns
@@ -26,31 +25,12 @@ export class ListFacebookCampaignsDto {
   accountId: string;
 
   /**
-   * Trạng thái campaign do người dùng set (ACTIVE, PAUSED, DELETED, ARCHIVED)
-   * - Không bắt buộc
-   * - Validate bằng enum CampaignStatus
+   * Các fields cần lấy ở Facebook
+   * - Phải dạng "name,id,state"  
    */
   @IsOptional()
-  @IsEnum(CampaignStatus)
-  status?: CampaignStatus;
-
-  /**
-   * Trạng thái thực tế của campaign do Facebook tính toán
-   * - Không bắt buộc
-   * - Validate bằng enum EffectiveStatus
-   */
-  @IsOptional()
-  @IsEnum(EffectiveStatus)
-  effective_status?: EffectiveStatus;
-
-  /**
-   * Mục tiêu chiến dịch (TRAFFIC, CONVERSIONS, ...)
-   * - Không bắt buộc
-   * - Validate bằng enum CampaignObjective
-   */
-  @IsOptional()
-  @IsEnum(CampaignObjective)
-  objective?: CampaignObjective;
+  @IsString()
+  fields: string;
 
   /**
    * Số lượng campaign tối đa cần lấy

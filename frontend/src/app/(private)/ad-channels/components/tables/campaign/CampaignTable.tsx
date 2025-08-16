@@ -1,12 +1,14 @@
 import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { measureElement, useVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useActiveTableConfig } from '../../../provider.active-config';
 import TableConfigDropdown from '../../dropdowns/TableConfigDropdown';
 import TableCOnfigModal from '../../modals/TableConfigModal';
 import BodyVirtual from '../BodyVirtual';
 import Header from '../Header';
-import { makeCampaignColumns } from './columns';
+import { TableConfig } from '@/features/table-config/types';
+import { makeColumnsForCampaign } from '../generate-columns/generate-columns';
 
 type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean };
 
@@ -27,6 +29,7 @@ export default function CampaignTable({
   onNameClick,
   mapItem,
 }: CampaignTableProps) {
+  const { activeConfig, refetch } = useActiveTableConfig();
 
   const items: FacebookCampaign[] = useMemo(() => {
     const raw = Array.isArray(data) ? data : (data?.items ?? []);
@@ -39,8 +42,8 @@ export default function CampaignTable({
   useEffect(() => setRows(items), [items]);
 
   const columns = useMemo(() => {
-    return makeCampaignColumns({ onNameClick, activeConfig: null })
-  }, [onNameClick,])
+    return makeColumnsForCampaign({ onNameClick, activeConfig })
+  }, [onNameClick, activeConfig])
 
   const table = useReactTable({
     data: rows,
@@ -70,6 +73,10 @@ export default function CampaignTable({
     return () => el.removeEventListener('scroll', onScroll);
   }, [onLoadMore, hasMore, isFetchingMore]);
 
+  const handleChangeActiveConfig = (cfg: TableConfig): void => {
+    refetch()
+  };
+
   const getColStyle = (colId: string): React.CSSProperties => {
     const size = table.getColumn(colId)?.getSize?.() ?? 150;
     return { width: size, minWidth: size, maxWidth: size };
@@ -85,14 +92,13 @@ export default function CampaignTable({
           Danh sách chiến dịch
         </div>
         <div className="flex items-center gap-2">
-          <TableConfigDropdown />
+          <TableConfigDropdown onChange={handleChangeActiveConfig} />
           <TableCOnfigModal />
         </div>
       </div>
 
       <div ref={containerRef} className="relative h-full overflow-auto custom-scrollbar">
         <Header
-          table={table}
           headerGroups={table.getHeaderGroups()}
           getColStyle={getColStyle}
         />
@@ -101,7 +107,7 @@ export default function CampaignTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-          // measureElement={measureElement}
+        // measureElement={measureElement}
         />
       </div>
 

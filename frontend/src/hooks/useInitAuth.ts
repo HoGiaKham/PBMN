@@ -1,6 +1,5 @@
 import { getProfile } from '@/features/auth/services/auth-service'
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 
 export function useInitAuth() {

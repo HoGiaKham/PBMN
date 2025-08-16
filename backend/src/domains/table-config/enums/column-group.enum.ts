@@ -8,15 +8,12 @@ export enum ColumnFormat {
 }
 
 export enum DataSource {
-	CAMPAIGN = 'campaign',
+	CAMPAIGN = 'campaigns',
+	ADSETS = 'adsets',
+	ADS = 'ads',
 	INSIGHTS = 'insights',
+	INSIGHTS_UNIQUE_ACTIONS = 'insights.unique_actions',
 }
-
-// Các key cột mặc định sẽ luôn fetch từ API FB
-export const DEFAULT_FETCH_COLUMNS = ['name', 'id'];
-
-// Các key cột mặc định sẽ luôn visible
-export const DEFAULT_VISIBLE_COLUMNS = ['name'];
 
 export enum ColumnGroupCode {
 	PERFORMANCE = 'performance',                   // Hiệu quả

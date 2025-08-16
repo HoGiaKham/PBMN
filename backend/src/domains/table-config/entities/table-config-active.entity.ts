@@ -12,7 +12,7 @@ import { TableConfigSource } from '../enums/table-config-context.enum';
 import { TableConfig } from './table-config.entity';
 
 @Entity('table_config_active')
-@Index(['userId', 'source'], { unique: true }) // mỗi user + source chỉ 1 bản ghi
+@Index(['userId', 'source'], { unique: true })
 export class TableConfigActive {
 	@PrimaryGeneratedColumn()
 	id: number;

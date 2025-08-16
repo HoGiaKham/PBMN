@@ -1,17 +1,17 @@
-import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { User } from 'src/domains/users/entities/user.entity';
+import {
+	Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne,
+	PrimaryGeneratedColumn, UpdateDateColumn,
+} from 'typeorm';
+import { ColumnDef } from './column.entity';
 
-export enum TableConfigScope {
-	USER = 'user',
-	GLOBAL = 'global',
-}
+export enum TableConfigScope { USER = 'user', GLOBAL = 'global' }
 
 export interface SettingColumnConfig {
 	columnId: number;
-	selected: boolean;
-	visible: boolean;
 	orderIndex: number;
 	width?: number;
-	pinned?: boolean;
+	meta?: ColumnDef | null;
 }
 
 @Entity('table_config')
@@ -25,6 +25,10 @@ export class TableConfig {
 
 	@Column({ type: 'bigint', nullable: true })
 	ownerId: number | null;
+
+	@ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL', onUpdate: 'CASCADE' })
+	@JoinColumn({ name: 'ownerId' })
+	owner?: User | null;
 
 	@Column({ type: 'enum', enum: TableConfigScope, default: TableConfigScope.USER })
 	scope: TableConfigScope;

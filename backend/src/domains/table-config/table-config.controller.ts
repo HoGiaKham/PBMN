@@ -10,13 +10,13 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { TableConfigService } from './table-config.service';
-import { UpsertTableConfigDto } from './dto/upsert-table-config.dto';
+import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { ListTableConfigQueryDto } from './dto/list-table-config.dto';
 import { GetActiveConfigQueryDto } from './dto/get-active-config.dto';
 import { SetActiveConfigDto } from './dto/set-active-config.dto';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
+import { UpsertTableConfigDto } from './dto/upsert-table-config.dto';
+import { TableConfigSource } from './enums';
+import { TableConfigService } from './table-config.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('table-config')
@@ -33,7 +33,7 @@ export class TableConfigController {
    * @note Chỉ đọc metadata, không phân quyền theo user.
    */
   @Get('metadata')
-  getMetadata(@Query('withColumns') withColumns = 'true') {
+  getMetadata(@CurrentUserId('userId') userId: number, @Query('withColumns') withColumns = 'true') {
     return this.service.getMetadata(withColumns !== 'false');
   }
 
@@ -51,9 +51,9 @@ export class TableConfigController {
   @Get('configs')
   getAllConfigs(
     @CurrentUserId('userId') userId: number,
-    @Query() query: ListTableConfigQueryDto,
+    @Query('source') source: TableConfigSource,
   ) {
-    return this.service.getAllConfigs(query);
+    return this.service.getAllConfigs(userId, source);
   }
 
   /**
@@ -72,7 +72,7 @@ export class TableConfigController {
     @CurrentUserId('userId') userId: number,
     @Body() dto: UpsertTableConfigDto,
   ) {
-    return this.service.createConfig(dto);
+    return this.service.createConfig(userId, dto);
   }
 
   /**
@@ -93,7 +93,7 @@ export class TableConfigController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpsertTableConfigDto,
   ) {
-    return this.service.updateConfig(id, dto);
+    return this.service.updateConfig(userId, id, dto);
   }
 
   /**
@@ -107,8 +107,8 @@ export class TableConfigController {
    * @throws NotFoundException - Nếu config không tồn tại.
    */
   @Delete('configs/:id')
-  deleteConfig(@Param('id', ParseIntPipe) id: number) {
-    return this.service.deleteConfig(id);
+  deleteConfig(@CurrentUserId() userId: number, @Param('id', ParseIntPipe) id: number) {
+    return this.service.deleteConfig(userId, id);
   }
 
   /**
@@ -157,7 +157,7 @@ export class TableConfigController {
    * @throws ForbiddenException - Nếu configId không thuộc danh sách allowed của user.
    */
   @Put('active')
-  setActive(@Body() dto: SetActiveConfigDto) {
-    return this.service.setActiveConfig(dto);
+  setActive(@CurrentUserId() userId: number, @Body() dto: SetActiveConfigDto) {
+    return this.service.setActiveConfig(userId, dto);
   }
 }

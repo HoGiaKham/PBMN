@@ -1,16 +1,14 @@
 "use client";
 
+import { getActiveTableConfig, getAllowedConfigs, setActiveTableConfig } from "@/features/table-config/services/table-config-service";
+import type { TableConfig, TableConfigSource, TableConfigWithColumnMetas } from "@/features/table-config/types";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { getActiveTableConfig, setActiveTableConfig, getAllowedConfigs } from "@/features/table-config/services/table-config-service";
-import type { TableConfig } from "@/features/table-config/types";
- 
-export type TabKey = 'campaign' | 'adset' | 'ads';
 
 type Ctx = {
 	loading: boolean;
 	error: string | null;
 	/** Config đang được chọn để render cho tab hiện tại */
-	activeConfig: TableConfig | null;
+	activeConfig: TableConfigWithColumnMetas | null;
 	/** Danh sách config được phép chọn ở tab hiện tại */
 	allowedConfigs: TableConfig[];
 	/** Đổi config đang active (API PUT) rồi refetch lại */
@@ -32,14 +30,14 @@ const ActiveCfgCtx = createContext<Ctx>(DefaultCtx);
 
 type ProviderProps = {
 	/** Tab hiện tại (campaigns | adsets | ads) */
-	tab: TabKey;
+	tab: TableConfigSource;
 	children: React.ReactNode;
 };
 
 export function ActiveTableConfigProvider({ tab, children }: ProviderProps) {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
-	const [activeConfig, setActiveConfig] = useState<TableConfig | null>(null);
+	const [activeConfig, setActiveConfig] = useState<TableConfigWithColumnMetas | null>(null);
 	const [allowedConfigs, setAllowedConfigs] = useState<TableConfig[]>([]);
 
 	const refetch = useCallback(async () => {
@@ -86,9 +84,9 @@ export function ActiveTableConfigProvider({ tab, children }: ProviderProps) {
 	}, [tab]); // <— đổi tab => refetch
 
 	const changeActiveConfig = useCallback(async (configId: number) => {
-		await setActiveTableConfig(configId); // PUT /table-config/active
+		await setActiveTableConfig(configId, tab); // PUT /table-config/active
 		await refetch();
-	}, [refetch]);
+	}, [refetch, tab]);
 
 	const value = useMemo<Ctx>(() => ({
 		loading,

@@ -1,11 +1,23 @@
 import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery";
+import { buildFacebookFieldsFromActiveConfig } from "@/lib/facebook-fields";
 import { useMemo } from "react";
+import { useActiveTableConfig } from "../../provider.active-config";
 import { useAdChannels } from "../../provider.ad-channels";
-
 import CampaignTable from "../tables/campaign/CampaignTable";
 
 export default function FacebookCampaignTab() {
 	const { accounts, selectedAccountId, selectedChannelId } = useAdChannels();
+	const { activeConfig } = useActiveTableConfig();
+
+	const fields = useMemo(() => {
+		if (!activeConfig) return undefined;
+
+		return buildFacebookFieldsFromActiveConfig(activeConfig, {
+			defaultCampaignFields: ["id", "name", "status"],
+		})
+
+	}, [activeConfig]);
+
 	const { internalAccountId, accountId } = useMemo(() => {
 		if (!accounts || !selectedChannelId) return { internalAccountId: null, accountId: null };
 
@@ -23,31 +35,37 @@ export default function FacebookCampaignTab() {
 	const {
 		data,
 		error,
-		isLoading,
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
-	} = useCampaignsInfiniteQuery({
-		internalAccountId: internalAccountId,
-		accountId: accountId,
-		limit: 30,
-	});
+	} = useCampaignsInfiniteQuery(
+		{
+			internalAccountId: internalAccountId,
+			accountId: accountId,
+			limit: 30,
+			fields,
+		},
+		{ hardResetWhenParamsMissing: true }
+	);
 
 	const flatItems = useMemo(() => {
 		return data?.pages?.flatMap((p) => p.data ?? []) ?? [];
 	}, [data?.pages])
 
-	// Sau khi đã gọi hook, mới render theo điều kiện
-	if (!selectedChannelId) return <div className="p-4">Chưa chọn kênh quảng cáo</div>;
-	if (isLoading) return <div className="p-4">Đang tải campaign…</div>;
-	if (error) return <div className="p-4 text-red-600">Lỗi: {error.message}</div>;
-
 	return (
-		<CampaignTable
-			data={{ items: flatItems, hasMore: !!hasNextPage }}
-			hasMore={!!hasNextPage}
-			isFetchingMore={isFetchingNextPage}
-			onLoadMore={() => fetchNextPage()}
-		/>
+		<div className="w-full">
+			{!selectedChannelId &&
+				<div className="p-4">Chưa chọn kênh quảng cáo</div>
+			}
+			{error &&
+				<div className="p-4 text-red-600">Lỗi: {error.message}</div>
+			}
+			<CampaignTable
+				data={{ items: flatItems, hasMore: !!hasNextPage }}
+				hasMore={!!hasNextPage}
+				isFetchingMore={isFetchingNextPage}
+				onLoadMore={() => fetchNextPage()}
+			/>
+		</div>
 	);
 }

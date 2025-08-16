@@ -26,15 +26,6 @@ export class ColumnDef {
 	@Column({ type: 'int', default: 120 })
 	defaultWidth: number;
 
-	@Column({ type: 'boolean', default: false })
-	defaultVisible: boolean;
-
-	@Column({ type: 'boolean', default: false })
-	defaultFetch: boolean;
-
-	@Column({ type: 'int', default: 0 })
-	defaultOrder: number;
-
 	@ManyToOne(() => ColumnGroup, (g) => g.columns, { nullable: false, onDelete: 'RESTRICT' })
 	group: ColumnGroup;
 

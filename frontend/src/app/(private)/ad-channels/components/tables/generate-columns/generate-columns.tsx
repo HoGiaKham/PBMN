@@ -1,0 +1,113 @@
+import { FacebookAdset } from "@/features/marketing/facebook-adset/types";
+import { FacebookCampaign } from "@/features/marketing/facebook-campaign/types";
+import type { TableConfigWithColumnMetas } from "@/features/table-config/types";
+import { ColumnDef as ColumnDefType, ColumnFormat } from "@/features/table-config/types";
+import { formatDate, formatMoney, formatNumber } from "@/lib";
+import type { ColumnDef as TColumnDef } from "@tanstack/react-table";
+import { INSIGHT_COLUMN_BUILDERS } from "./custom-columns/generate-insight-columns";
+import { makeNameColumn } from "./custom-columns/generate-name-columns";
+import { makeToggleColumn } from "./custom-columns/generate-toggle-columns";
+import { CUSTOM_COLUMN_BUILDERS_BASE, CUSTOM_COLUMN_BUILDERS_INSIGHT } from "./generate-custom-columns";
+export type WithInsights = {
+	insights?: { data?: Array<Record<string, any>> }
+};
+export type BaseRow = WithInsights & {
+	id: string;
+	name?: string;
+	status?: string;
+	effective_status?: string;
+};
+
+/** cột generic cho các key chưa có custom cell */
+function makeGenericColumn<T extends BaseRow>(meta: ColumnDefType): TColumnDef<T> {
+	const { key, format } = meta;
+	// const isMoney = /(budget|spend|cpm|cpp|cpc|cost|amount)/i.test(key);
+	// const isDate = /(time|date)/i.test(key);
+
+	// custom builder theo key (đã là generic trong file generate-custom-columns)
+	const builder = CUSTOM_COLUMN_BUILDERS_INSIGHT[key as keyof typeof CUSTOM_COLUMN_BUILDERS_INSIGHT] as
+		| (<U extends WithInsights>(m: ColumnDefType) => TColumnDef<U>) | undefined;
+	if (builder) return builder<T>(meta);
+	
+	// custom builder theo key (đã là generic trong file generate-custom-columns)
+	const baseBuilder = CUSTOM_COLUMN_BUILDERS_BASE[key as keyof typeof CUSTOM_COLUMN_BUILDERS_BASE] as
+		| (<U extends BaseRow>(m: ColumnDefType) => TColumnDef<U>) | undefined;
+	if (baseBuilder) return baseBuilder<T>(meta);
+
+	// insight builder theo source (đã là generic trong file generate-insight-columns)
+	const insightBuilder = INSIGHT_COLUMN_BUILDERS[meta.source as keyof typeof INSIGHT_COLUMN_BUILDERS] as
+		| (<U extends BaseRow>(m: ColumnDefType) => TColumnDef<U>)
+		| undefined;
+	if (insightBuilder) return insightBuilder<T>(meta);
+
+	// fallback mặc định
+	return {
+		id: key,
+		header: meta.label,
+		accessorKey: key,
+		size: meta.defaultWidth,
+		minSize: meta.defaultWidth,
+		maxSize: meta.defaultWidth + 200,
+		cell: (c) => {
+			const v = c.getValue();
+			if (v == null) return "-";
+			if (format === ColumnFormat.MONEY)
+				return formatMoney(String(v));
+			if (format === ColumnFormat.NUMBER)
+				return formatNumber(String(v));
+			if (format === ColumnFormat.DATE)
+				return formatDate(String(v));
+			return String(v);
+		},
+	};
+}
+
+type MakeColumnsArgs<T extends BaseRow> = {
+	activeConfig: TableConfigWithColumnMetas | null;
+	onNameClick?: (row: T) => void;
+	onToggleStatus?: (row: T) => void;
+	nameHeader?: string;
+};
+
+export function makeColumns<T extends BaseRow>({
+	activeConfig,
+	onNameClick,
+	onToggleStatus,
+	nameHeader,
+}: MakeColumnsArgs<T>): TColumnDef<T>[] {
+	const cols: TColumnDef<T>[] = [];
+
+	cols.push(makeToggleColumn<T>(onToggleStatus));
+	cols.push(makeNameColumn<T>(onNameClick, nameHeader));
+
+	if (!activeConfig?.columns?.length) return cols;
+
+	const metas: ColumnDefType[] = (activeConfig as any).columnMetas ?? [];
+	const metaById = new Map<number, ColumnDefType>(metas.map((m) => [m.id, m]));
+
+	// sort theo orderIndex và bỏ trùng key đã add
+	const seen = new Set<string>(["__toggle__", "name"]);
+	const selected = [...activeConfig.columns].sort((a, b) => a.orderIndex - b.orderIndex);
+
+	for (const c of selected) {
+		const meta = metaById.get(c.columnId);
+		if (!meta) continue;
+		const key = meta.key;
+		if (!key || seen.has(key) || key === "name") continue;
+		seen.add(key);
+		cols.push(makeGenericColumn<T>(meta));
+	}
+
+	return cols;
+}
+
+// Nếu muốn dùng nhanh cho 2 kiểu có sẵn:
+export const makeColumnsForCampaign = (args: MakeColumnsArgs<FacebookCampaign>) =>
+	makeColumns<FacebookCampaign>({ ...args, nameHeader: "Chiến dịch" });
+
+export const makeColumnsForAdset = (args: MakeColumnsArgs<FacebookAdset>) =>
+	makeColumns<FacebookAdset>({ ...args, nameHeader: "Nhóm quảng cáo" });
+
+export const makeColumnsForAds = (args: MakeColumnsArgs<FacebookAdset>) =>
+	makeColumns<FacebookAdset>({ ...args, nameHeader: "Quảng cáo" });
+

@@ -1,20 +1,24 @@
 "use client";
-
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAllTableConfigs, getColumnGroupsWithColumns } from "@/features/table-config/services/table-config-service";
-import { ColumnDef, ColumnGroup, TableConfig } from "@/features/table-config/types";
+import { ColumnDef, ColumnGroup, DataSource, TableConfig } from "@/features/table-config/types";
+import { useChannels } from "@/context/ChannelContext";
+import { useAdChannels } from "../../provider.ad-channels";
 
 export type ColumnForRender = ColumnDef & {
   orderIndex: number;
-  visible: boolean;
-  selected: boolean;
+  // giữ tương thích nếu bạn còn dùng ở nơi khác:
+  visible?: boolean;
+  selected?: boolean;
   width?: number;
   pinned?: boolean;
 };
 
 export type UseTableConfigOptions = {
   /** Tùy chọn: ép dùng config có id này nếu tồn tại */
-  initialActiveId?: number;
+  initialActiveId?: number | null;
+  /** Bật fetch (lazy). Chỉ fetch lần đầu khi chuyển true. */
+  enabled?: boolean;
 };
 
 export type UseTableConfigReturn = {
@@ -26,55 +30,56 @@ export type UseTableConfigReturn = {
   visibleColumns: ColumnForRender[];
   selectedColumns: ColumnForRender[];
   setActiveConfigId: (id: number) => void;
+  /** Tự refetch thủ công (không phụ thuộc enabled/hasFetched) */
   refetchConfigs: () => Promise<void>;
 };
 
 export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfigReturn {
-  const { initialActiveId = null as number | null } = opts;
+  const { initialActiveId = null, enabled = true } = opts;
+  const { selectedTab } = useAdChannels();
 
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false); // mặc định không loading cho đến khi enabled
   const [error, setError] = useState<string | null>(null);
   const [groups, setGroups] = useState<ColumnGroup[]>([]);
   const [configs, setConfigs] = useState<TableConfig[]>([]);
   const [activeId, setActiveId] = useState<number | null>(initialActiveId);
 
-  // fetch metadata + tất cả configs
-  useEffect(() => {
-    let mounted = true;
+  const hasFetchedRef = useRef(false);
 
-    (async () => {
-      try {
-        const [g, cs] = await Promise.all([getColumnGroupsWithColumns(), getAllTableConfigs()]);
-        if (!mounted) return;
+  const doFetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [g, cs] = await Promise.all([getColumnGroupsWithColumns(), getAllTableConfigs({ source: selectedTab })]);
+      setGroups(g);
+      setConfigs(cs);
 
-        setGroups(g);
-        setConfigs(cs);
-
-        // chọn config:
-        // 1) nếu có initialActiveId và tồn tại -> chọn nó
-        // 2) nếu có config có field selected === true -> chọn nó
-        // 3) fallback: chọn config đầu tiên
-        let chosen: number | null = null;
-        if (initialActiveId && cs.some((c) => c.id === initialActiveId)) {
-          chosen = initialActiveId;
-        } else {
-          const preSel = cs.find((c: any) => (c as any).selected === true);
-          chosen = preSel?.id ?? cs[0]?.id ?? null;
-        }
-        setActiveId(chosen);
-      } catch (e: any) {
-        if (!mounted) return;
-        setError(e?.message ?? "Không thể tải cấu hình bảng");
-      } finally {
-        if (!mounted) return;
-        setLoading(false);
+      // chọn config:
+      // 1) nếu có initialActiveId và tồn tại -> chọn nó
+      // 2) nếu có config có field selected === true -> chọn nó
+      // 3) fallback: chọn config đầu tiên
+      let chosen: number | null = null;
+      if (initialActiveId && cs.some((c) => c.id === initialActiveId)) {
+        chosen = initialActiveId;
+      } else {
+        const preSel = cs.find((c: any) => (c as any).selected === true);
+        chosen = preSel?.id ?? cs[0]?.id ?? null;
       }
-    })();
-
-    return () => {
-      mounted = false;
-    };
+      setActiveId(chosen);
+    } catch (e: any) {
+      setError(e?.message ?? "Không thể tải cấu hình bảng");
+    } finally {
+      setLoading(false);
+    }
   }, [initialActiveId]);
+
+  // chỉ fetch khi enabled=true LẦN ĐẦU
+  useEffect(() => {
+    if (!enabled) return;
+    if (hasFetchedRef.current) return;
+    hasFetchedRef.current = true;
+    void doFetch();
+  }, [enabled, doFetch]);
 
   const activeConfig = useMemo(
     () => configs.find((c) => c.id === activeId) ?? null,
@@ -98,8 +103,9 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
         return {
           ...meta,
           orderIndex: cfg.orderIndex,
-          visible: cfg.visible,
-          selected: cfg.selected,
+          // visible/selected có thể đã bỏ trong model mới; để optional cho tương thích
+          visible: (cfg as any).visible,
+          selected: (cfg as any).selected,
         } as ColumnForRender;
       })
       .filter(Boolean) as ColumnForRender[];
@@ -108,12 +114,14 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
 
   const refetchConfigs = useCallback(async () => {
     try {
-      const cs = await getAllTableConfigs();
+      setLoading(true);
+      const cs = await getAllTableConfigs({ source: selectedTab });
       setConfigs(cs);
-      // nếu config hiện tại không còn, chọn lại item đầu
       setActiveId((prev) => (cs.some((c) => c.id === prev) ? prev : cs[0]?.id ?? null));
     } catch (e) {
       console.error("refetchConfigs:", e);
+    } finally {
+      setLoading(false);
     }
   }, []);
 

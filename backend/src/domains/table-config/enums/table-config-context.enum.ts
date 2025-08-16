@@ -1,5 +1,5 @@
 export enum TableConfigSource {
-  CAMPAIGN = 'campaign',
-  ADSET = 'adset',
+  CAMPAIGN = 'campaigns',
+  ADSET = 'adsets',
   ADS = 'ads',
 }

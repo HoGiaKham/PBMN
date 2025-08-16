@@ -5,15 +5,13 @@ export enum TableConfigScope {
 
 export interface TableConfigColumn {
   columnId: number;
-  selected: boolean;   // lấy dữ liệu?
-  visible: boolean;    // hiển thị?
   orderIndex: number;  // vị trí trong UI
 }
 
 export interface TableConfig {
   id: number;
   name: string;
-  ownerId: number | null;
+  ownerId?: number | null;
   scope: TableConfigScope;
   columns: TableConfigColumn[];
   createdAt: Date; // ISO

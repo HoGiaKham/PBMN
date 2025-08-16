@@ -39,7 +39,6 @@ export default function ChatPage({ channel }: ChatPageProps) {
     }
 
     fetchConversations()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [channel.id])
 
   // 

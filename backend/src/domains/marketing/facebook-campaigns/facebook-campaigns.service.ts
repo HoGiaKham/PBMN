@@ -42,10 +42,7 @@ export class FacebookCampaignsService {
    */
   async getCampaigns(userId: number, dto: ListFacebookCampaignsDto): Promise<FacebookResponse<FacebookCampaign>> {
     // Lấy access token theo user + internalAccountId (tài khoản nội bộ)
-    const token = await this.fbAdAccountsService.getAccessTokenById(
-      userId,
-      dto.internalAccountId
-    );
+    const token = await this.fbAdAccountsService.getAccessTokenById(userId, dto.internalAccountId);
 
     if (!token) {
       throw new BadRequestException('Missing Facebook access token for this user/account');
@@ -54,18 +51,17 @@ export class FacebookCampaignsService {
     // Endpoint campaigns
     const url = `${FACEBOOK_GRAPH_API_URL}/${dto.accountId}/campaigns`;
 
+    this.logger.debug(dto.fields)
+
     // Query params với kiểu chặt chẽ
     const params: Record<string, string | number | string[] | undefined> = {
       access_token: token,
-      fields: FACEBOOK_CAMPAIGNS_FIELDS,
+      fields: dto.fields ?? FACEBOOK_CAMPAIGNS_FIELDS,
       limit: dto.limit ?? FACEBOOK_DEFAULT_LIMIT,
     };
 
     if (dto.after) params.after = dto.after;
     if (dto.before) params.before = dto.before;
-    if (dto.status) params.status = dto.status;
-    if (dto.effective_status) params.effective_status = [dto.effective_status];
-    if (dto.objective) params.objective = dto.objective;
 
     const cacheKey = buildCacheKey(
       'facebook:campaigns',
@@ -75,6 +71,7 @@ export class FacebookCampaignsService {
     const cached = await this.cacheService.get<FacebookResponse<FacebookCampaign>>(cacheKey);
 
     if (cached) {
+      this.logger.debug('Get Campaign From Cache')
       return cached;
     }
 

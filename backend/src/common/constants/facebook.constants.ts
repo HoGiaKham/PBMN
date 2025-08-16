@@ -63,6 +63,7 @@ export const FACEBOOK_CONVERSATION_FIELDS = [
 	'scoped_thread_key',  // Khóa định danh thread trong app
 ].join(',');
 
+
 /** Fields cho đối tượng message (Messenger) */
 export const FACEBOOK_MESSAGE_FIELDS = [
 	'id',                 // ID tin nhắn
@@ -74,6 +75,7 @@ export const FACEBOOK_MESSAGE_FIELDS = [
 	'tags',               // Tag của tin nhắn (ví dụ: SENT, DELIVERED)
 ].join(',');
 
+
 /** Fields cho đối tượng page (Fanpage) */
 export const FACEBOOK_PAGES_FIELDS = [
 	'id',                 // ID page
@@ -83,6 +85,7 @@ export const FACEBOOK_PAGES_FIELDS = [
 	'is_owned',           // Page có thuộc sở hữu của user không
 	'picture',            // Ảnh đại diện page
 ].join(',');
+
 
 /** Fields cho đối tượng ad account (Tài khoản quảng cáo) */
 export const FACEBOOK_AD_ACCOUNTS_FIELDS = [
@@ -98,8 +101,9 @@ export const FACEBOOK_AD_ACCOUNTS_FIELDS = [
 	'owner',              // Người sở hữu tài khoản
 	'spend_cap',          // Giới hạn chi tiêu
 	'end_advertiser',     // Advertiser cuối cùng (nếu tài khoản đại lý)
- 	'min_daily_budget',   // Ngân sách tối thiểu/ngày (đơn vị micros)
+	'min_daily_budget',   // Ngân sách tối thiểu/ngày (đơn vị micros)
 ].join(',');
+
 
 /** Fields cho đối tượng campaign (Chiến dịch quảng cáo) */
 export const FACEBOOK_CAMPAIGNS_FIELDS = [
@@ -119,19 +123,46 @@ export const FACEBOOK_CAMPAIGNS_FIELDS = [
 
 /** Fields cho đối tượng campaign insights (mức campaign) */
 export const FACEBOOK_CAMPAIGN_INSIGHTS_FIELDS = [
-  'campaign_id',
-  'date_start',
-  'date_stop',
-  'impressions',
-  'reach',
-  'clicks',
-  'inline_link_clicks',
-  'spend',
-  'cpc',
-  'cpm',
-  'ctr',
-  'actions',          // mảng actions (offsite_conversion,...)
-  'action_values',    // giá trị theo actions (nếu có)
-  'purchase_roas',    // ROAS theo purchase
-  // 'conversions',   // nếu bạn bật AEM/Conversions API có thể thêm
+	'campaign_id',
+	'date_start',
+	'date_stop',
+	'impressions',
+	'reach',
+	'clicks',
+	'inline_link_clicks',
+	'spend',
+	'cpc',
+	'cpm',
+	'ctr',
+	'actions',          // mảng actions (offsite_conversion,...)
+	'action_values',    // giá trị theo actions (nếu có)
+	'purchase_roas',    // ROAS theo purchase
+	// 'conversions',   // nếu bạn bật AEM/Conversions API có thể thêm
+].join(',');
+
+
+/** Fields cho đối tượng adset (Nhóm quảng cáo) */
+export const FACEBOOK_ADSETS_FIELDS = [
+  'id',                 // ID adset
+  'name',               // Tên adset
+  'campaign_id',        // Thuộc campaign nào
+  'account_id',         // Thuộc ad account nào
+  'status',             // Trạng thái do người dùng set
+  'effective_status',   // Trạng thái thực tế
+  'optimization_goal',  // Mục tiêu tối ưu hoá
+  'billing_event',      // Cách tính phí
+  'bid_strategy',       // Chiến lược đấu giá
+  'bid_amount',         // Giá thầu (cent)
+  'daily_budget',       // Ngân sách ngày (cent)
+  'lifetime_budget',    // Ngân sách trọn đời (cent)
+  'budget_remaining',   // Ngân sách còn lại (read-only)
+  'start_time',         // Thời điểm bắt đầu
+  'end_time',           // Thời điểm kết thúc
+  'created_time',       // Ngày tạo
+  'updated_time',       // Ngày cập nhật
+  'targeting',          // Nhắm mục tiêu
+  'promoted_object',    // Đối tượng tối ưu (pixel/page/app/event...)
+  'pacing_type',        // Kiểu phân phối ngân sách
+  'attribution_spec',   // Cửa sổ quy đổi
+  'frequency_control_specs', // Ràng buộc tần suất
 ].join(',');

@@ -38,8 +38,16 @@ export enum ColumnFormat {
 	ENUM = 'enum',
 }
 
+export enum TableConfigSource {
+	CAMPAIGNS = 'campaigns',
+	ADSETS = 'adsets',
+	ADS = 'ads',
+}
+
 export enum DataSource {
-	CAMPAIGN = 'campaign',
+	CAMPAIGNS = 'campaigns',
+	ADSETS = 'adsets',
+	ADS = 'ads',
 	INSIGHTS = 'insights',
 }
 
@@ -51,9 +59,6 @@ export interface ColumnDef {
 	format: ColumnFormat;
 	source: DataSource;
 	defaultWidth: number;
-	defaultVisible: boolean;
-	defaultFetch: boolean;
-	defaultOrder: number;
 	group: Pick<ColumnGroup, 'id' | 'code' | 'name'>;
 	createdAt: Date; // ISO
 	updatedAt: Date; // ISO

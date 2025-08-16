@@ -1,50 +1,35 @@
 'use client';
 
+import { TableConfigSource } from '@/features/table-config/types';
 import clsx from 'clsx';
 import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ReactNode, useMemo } from 'react';
+import { ActiveTableConfigProvider } from '../provider.active-config';
+import { useAdChannels } from '../provider.ad-channels'; // <-- import provider bạn vừa sửa
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab';
 import FacebookAdsTab from './tabs/FacebookAdsTab';
 import FacebookCampaignTab from './tabs/FacebookCampaignsTab';
-import { ActiveTableConfigProvider, TabKey } from '../provider.active-config';
 
-
-const TABS: { key: TabKey; label: string, icon: ReactNode }[] = [
-	{ key: 'campaign', label: 'Chiến dịch', icon: <FolderKanban size={18} /> },
-	{ key: 'adset', label: 'Nhóm quảng cáo', icon: <LayoutDashboard size={18} /> },
-	{ key: 'ads', label: 'Quảng cáo', icon: <SquareKanban size={18} /> },
+const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
+	{ key: TableConfigSource.CAMPAIGNS, label: 'Chiến dịch', icon: <FolderKanban size={18} /> },
+	{ key: TableConfigSource.ADSETS, label: 'Nhóm quảng cáo', icon: <LayoutDashboard size={18} /> },
+	{ key: TableConfigSource.ADS, label: 'Quảng cáo', icon: <SquareKanban size={18} /> },
 ];
 
 export default function FacebookAdChannelTab() {
-	const router = useRouter();
-	const pathname = usePathname();
-	const searchParams = useSearchParams();
-
-	const activeTab = (searchParams.get('tab') as TabKey) ?? 'campaign';
-
-	const makeUrl = (key: TabKey) => {
-		const params = new URLSearchParams(searchParams.toString());
-		params.set('tab', key);
-		return `${pathname}?${params.toString()}`;
-	};
-
-	const onChangeTab = (key: TabKey) => {
-		router.replace(makeUrl(key), { scroll: false });
-	};
-
+	const { selectedTab, setTab } = useAdChannels();
 	const tabs = useMemo(() => TABS, []);
 
 	return (
 		<div className="w-full">
 			<div className="px-4 pt-2 flex items-center gap-2 bg-gray-100 overflow-hidden">
 				{tabs.map(({ key, label, icon }) => {
-					const isActive = activeTab === key;
+					const isActive = selectedTab === key;
 					return (
 						<button
 							key={key}
-							type='button'
-							onClick={() => onChangeTab(key)}
+							type="button"
+							onClick={() => setTab(key)}
 							className={clsx(
 								'px-3 pt-3 pb-2 flex items-center gap-2 text-[0.9rem] leading-none select-none min-w-[220px] font-semibold border-b-[3px] rounded-t-md transition-colors',
 								isActive
@@ -60,11 +45,11 @@ export default function FacebookAdChannelTab() {
 				})}
 			</div>
 
-			<ActiveTableConfigProvider tab={activeTab}>
+			<ActiveTableConfigProvider tab={selectedTab}>
 				<div className="p-4">
-					{activeTab === 'campaign' && <FacebookCampaignTab />}
-					{activeTab === 'adset' && <FacebookAdsetsTab />}
-					{activeTab === 'ads' && <FacebookAdsTab />}
+					{selectedTab === 'campaigns' && <FacebookCampaignTab />}
+					{selectedTab === 'adsets' && <FacebookAdsetsTab />}
+					{selectedTab === 'ads' && <FacebookAdsTab />}
 				</div>
 			</ActiveTableConfigProvider>
 		</div>

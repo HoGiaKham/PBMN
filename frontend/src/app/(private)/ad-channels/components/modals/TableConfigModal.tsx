@@ -1,17 +1,21 @@
-"use client";
+"use client"
 
-import Modal from "@/components/ui/Modal";
-import SearchInput from "@/components/ui/SearchInput";
-import { UpsertTableConfigDto } from "@/features/table-config/dto/upsert-table-config.dto";
-import { createTableConfig, deleteTableConfig, updateTableConfig } from "@/features/table-config/services/table-config-service";
-import { ColumnDef, TableConfig, TableConfigColumn, TableConfigScope } from "@/features/table-config/types";
-import clsx from "clsx";
-import { PenLine, Save, Settings2, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { useTableConfig } from "./useTableConfig";
-import { buildDefaultColumns, mergeDraft, simplify } from "./table-config.helper";
+import TableLoadingOverlay from "@/components/overlay/TableLoadingOverlay"
+import Modal from "@/components/ui/Modal"
+import SearchInput from "@/components/ui/SearchInput"
+import { UpsertTableConfigDto } from "@/features/table-config/dto/upsert-table-config.dto"
+import { createTableConfig, deleteTableConfig, updateTableConfig } from "@/features/table-config/services/table-config-service"
+import { ColumnDef, TableConfig, TableConfigColumn, TableConfigScope } from "@/features/table-config/types"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
+import clsx from "clsx"
+import { AlignCenter, AlignJustify, Info, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { useAdChannels } from "../../provider.ad-channels"
+import { simplify } from "./table-config.helper"
+import { useTableConfig } from "./useTableConfig"
 
 export default function TableConfigModal() {
+  const [open, setOpen] = useState(false)
   const {
     configs,
     groups,
@@ -20,166 +24,185 @@ export default function TableConfigModal() {
     refetchConfigs,
     loading,
     error,
-  } = useTableConfig();
+  } = useTableConfig({ enabled: open })
 
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [creating, setCreating] = useState(false);
+  const { selectedTab } = useAdChannels();
+
+  const visibleLoading = useDelayedLoading(loading, 200)
+
+  const [name, setName] = useState("")
+  const [creating, setCreating] = useState(false)
+  const [hasServerChanges, setHasServerChanges] = useState(false);
 
   // ===== DRAFT state để sửa =====
-  const [draft, setDraft] = useState<TableConfigColumn[]>([]);
+  const [draft, setDraft] = useState<TableConfigColumn[]>([])
   // Sync draft mỗi khi đổi activeConfig hoặc metadata groups
   useEffect(() => {
-    setDraft(mergeDraft(activeConfig ?? null, groups));
-  }, [activeConfig, groups]);
+    setDraft(activeConfig?.columns || [])
+  }, [activeConfig, groups])
 
   // Set tick theo draft.visible (nếu muốn theo selected, đổi ở đây)
   const visibleIdSet = useMemo(
-    () => new Set(draft.filter((d) => d.visible).map((d) => d.columnId)),
+    () => new Set(draft.map((d) => d.columnId)),
     [draft]
-  );
+  )
 
   // Toggle một cột (visible)
   const colMetaById = useMemo(() => {
-    const m = new Map<number, ColumnDef>();
-    groups.forEach((g) => (g.columns ?? []).forEach((c) => m.set(c.id, c)));
-    return m;
-  }, [groups]);
+    const m = new Map<number, ColumnDef>()
+    groups.forEach((g) => (g.columns ?? []).forEach((c) => m.set(c.id, c)))
+    return m
+  }, [groups])
 
   const toggleVisible = (columnId: number) => {
     setDraft((prev) => {
-      const next = [...prev];
-      const idx = next.findIndex((x) => x.columnId === columnId);
+      const next = [...prev]
+      const idx = next.findIndex((x) => x.columnId === columnId)
 
       if (idx >= 0) {
-        // đã có trong draft -> đảo trạng thái
-        next[idx] = { ...next[idx], visible: !next[idx].visible };
-        return next;
+        // đã có -> uncheck => xoá khỏi draft
+        next.splice(idx, 1)
+        return next
       }
 
-      // chưa có trong draft -> CHÈN MỚI
-      const meta = colMetaById.get(columnId);
-      if (!meta) return next; // safety
+      // chưa có -> check => chèn mới
+      const meta = colMetaById.get(columnId)
+      if (!meta) return next // safety
 
-      const lastOrder = next.length ? Math.max(...next.map((x) => x.orderIndex ?? 0)) : -1;
-
+      const lastOrder = next.length ? Math.max(...next.map((x) => x.orderIndex ?? 0)) : -1
       next.push({
         columnId,
-        visible: true,
-        selected: true,
         orderIndex: lastOrder + 1,
-      });
-      return next;
-    });
-  };
+      })
+      return next
+    })
+  }
 
   // isDirty?
   const isDirty = useMemo(() => {
-    const a = simplify(draft);
-    const b = simplify(activeConfig?.columns ?? []);
-    return JSON.stringify(a) !== JSON.stringify(b);
-  }, [draft, activeConfig]);
+    const a = simplify(draft)
+    const b = simplify(activeConfig?.columns ?? [])
+    return JSON.stringify(a) !== JSON.stringify(b)
+  }, [draft, activeConfig])
 
   // Áp dụng thay đổi -> update config
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false)
   const applyChanges = async () => {
-    if (!activeConfig || !isDirty || saving) return;
-    setSaving(true);
+    if (!activeConfig || !isDirty || saving) return
+    setSaving(true)
     try {
       await updateTableConfig(activeConfig.id, {
         name: activeConfig.name,
         scope: activeConfig.scope,
-        ...(activeConfig.ownerId != null ? { ownerId: activeConfig.ownerId } : {}),
+        source: selectedTab,
         columns: draft,
-      });
-      await refetchConfigs();
+      })
+      await refetchConfigs()
+      setHasServerChanges(true)
     } finally {
-      setSaving(false);
+      setSaving(false)
     }
-  };
+  }
 
   // Khôi phục draft về config hiện tại
-  const resetChanges = () => setDraft(mergeDraft(activeConfig ?? null, groups));
+  const resetChanges = () => setDraft(activeConfig?.columns || [])
 
   // Tạo nhanh một config mặc định từ metadata
   const createQuick = async () => {
-    if (!groups.length || creating) return;
-    setCreating(true);
+    if (!groups.length || creating) return
+    setCreating(true)
     try {
       const payload: UpsertTableConfigDto = {
         name: name.trim() || `Config ${new Date().toLocaleString()}`,
         scope: TableConfigScope.USER,
-        columns: buildDefaultColumns(groups),
-      };
-      const created = await createTableConfig(payload);
+        source: selectedTab,
+        columns: [],
+      }
+      const created = await createTableConfig(payload)
 
       // tải lại danh sách configs và chọn config mới
-      await refetchConfigs();
-      setActiveConfigId(created.id);
+      await refetchConfigs()
+      setActiveConfigId(created.id)
+      setHasServerChanges(true)
     } finally {
-      setName("");
-      setCreating(false);
+      setName("")
+      setCreating(false)
     }
-  };
+  }
 
-  const [editingId, setEditingId] = useState<number | null>(null);
-  const [editValue, setEditValue] = useState("");
-  const [busyId, setBusyId] = useState<number | null>(null); // loading theo item
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editValue, setEditValue] = useState("")
+  const [busyId, setBusyId] = useState<number | null>(null) // loading theo item
 
   const startRename = (cfg: TableConfig) => {
-    setEditingId(cfg.id);
-    setEditValue(cfg.name);
-  };
+    setEditingId(cfg.id)
+    setEditValue(cfg.name)
+  }
   const cancelRename = () => {
-    setEditingId(null);
-    setEditValue("");
-  };
+    setEditingId(null)
+    setEditValue("")
+  }
 
   const submitRename = async (cfg: TableConfig) => {
-    if (!editValue.trim()) return;
-    setBusyId(cfg.id);
+    if (!editValue.trim()) return
+    setBusyId(cfg.id)
     try {
-      // dùng columns hiện có của cfg; nếu đang active & muốn giữ draft, thay cfg.columns = draft
+      // dùng columns hiện có của cfg nếu đang active & muốn giữ draft, thay cfg.columns = draft
       const columns: TableConfigColumn[] =
-        cfg.id === activeConfig?.id ? draft : (cfg.columns ?? []);
+        cfg.id === activeConfig?.id ? draft : (cfg.columns ?? [])
       await updateTableConfig(cfg.id, {
         name: editValue.trim(),
         scope: cfg.scope,
-        ...(cfg.ownerId != null ? { ownerId: cfg.ownerId } : {}),
+        source: selectedTab,
+        ownerId: cfg.ownerId,
         columns,
-      });
-      await refetchConfigs();
-      setActiveConfigId(cfg.id);
-      cancelRename();
+      })
+      await refetchConfigs()
+      setActiveConfigId(cfg.id)
+      cancelRename()
+      setHasServerChanges(true)
     } finally {
-      setBusyId(null);
+      setBusyId(null)
     }
-  };
+  }
 
   const removeConfig = async (cfg: TableConfig) => {
-    if (!confirm(`Xoá cấu hình "${cfg.name}"?`)) return;
-    setBusyId(cfg.id);
+    if (!confirm(`Xoá cấu hình "${cfg.name}"?`)) return
+    setBusyId(cfg.id)
     try {
-      await deleteTableConfig(cfg.id);
-      await refetchConfigs();
+      await deleteTableConfig(cfg.id)
+      await refetchConfigs()
+      setHasServerChanges(true)
     } finally {
-      setBusyId(null);
-      if (editingId === cfg.id) cancelRename();
+      setBusyId(null)
+      if (editingId === cfg.id) cancelRename()
     }
-  };
+  }
+
+  const handleClose = useCallback(() => {
+    setOpen(false);
+    if (hasServerChanges) {
+      // hiển thị sau khi modal đóng cho trải nghiệm mượt hơn
+      setTimeout(() => {
+        if (confirm("Bạn vừa thay đổi cấu hình cột. Tải lại trang để áp dụng hoàn toàn?")) {
+          window.location.reload();
+        }
+      }, 0);
+    }
+  }, [hasServerChanges]);
 
   // Tìm kiếm
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState("")
   const groupsFiltered = useMemo(() => {
-    const term = q.trim().toLowerCase();
-    if (!term) return groups;
+    const term = q.trim().toLowerCase()
+    if (!term) return groups
     return groups.map((g) => ({
       ...g,
       columns: (g.columns ?? []).filter(
         (c) => c.label.toLowerCase().includes(term) || c.key.toLowerCase().includes(term)
       ),
-    }));
-  }, [groups, q]);
+    }))
+  }, [groups, q])
 
   return (
     <div>
@@ -195,23 +218,21 @@ export default function TableConfigModal() {
         Tùy chỉnh cột
       </button>
 
-      <Modal isOpen={open} onClose={() => setOpen(false)}>
-        <div className="min-w-[75vw]">
+      <Modal isOpen={open} onClose={handleClose}>
+        <div className="min-w-[75vw] max-w-[75vw] relative">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <h2 className="text-base font-semibold text-slate-800">Tùy chỉnh cột</h2>
           </div>
 
-          {/* trạng thái tải / lỗi tổng quát */}
-          {loading && (
-            <div className="p-4 text-sm text-slate-600">Đang tải cấu hình & metadata…</div>
-          )}
+          <TableLoadingOverlay show={visibleLoading} />
+
           {error && !loading && (
             <div className="p-4 text-sm text-red-600">Không thể tải dữ liệu: {error}</div>
           )}
 
-          {!loading && !error && (
-            <>
-              <div className="grid max-h-[75vh] grid-cols-[24%_56%_20%] overflow-hidden">
+          {!error && (
+            <div className="relative">
+              <div className="grid grid-cols-[22%_56%_22%] overflow-hidden">
                 {/* LEFT: danh sách config + tạo nhanh + rename/delete */}
                 <div className="border-r border-line bg-slate-50 p-4">
                   <div className="mb-2 font-semibold">Cấu hình đã lưu</div>
@@ -221,12 +242,12 @@ export default function TableConfigModal() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Tên cấu hình…"
-                      className="flex-1 rounded-md border border-line px-2 py-1.5 text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                      className="flex-1 rounded border border-line px-2 py-1.5 text-sm !outline-none focus:ring-2 focus:ring-blue-800"
                     />
                     <button
                       onClick={createQuick}
                       disabled={creating || !groups.length}
-                      className="rounded-md border border-line px-2 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-60"
+                      className="rounded border border-line px-2 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-60"
                     >
                       {creating ? "Đang lưu…" : "Lưu nhanh"}
                     </button>
@@ -237,8 +258,8 @@ export default function TableConfigModal() {
                       <div className="text-xs text-gray-500">Chưa có cấu hình nào.</div>
                     )}
                     {configs.map((c) => {
-                      const isActive = c.id === activeConfig?.id;
-                      const isEditing = editingId === c.id;
+                      const isActive = c.id === activeConfig?.id
+                      const isEditing = editingId === c.id
                       return (
                         <div
                           key={c.id}
@@ -263,17 +284,27 @@ export default function TableConfigModal() {
                                 {c.name}
                               </button>
                               <button
+                                type="button"
+                                tabIndex={-1}
                                 onClick={() => startRename(c)}
-                                className="text-xs"
-                                disabled={busyId === c.id}
+                                className={clsx(
+                                  "text-xs text-slate-600 hover:text-slate-900 transition-colors",
+                                  "disabled:opacity-0 disabled:pointer-events-none"
+                                )}
+                                disabled={busyId === c.id || c.scope === TableConfigScope.GLOBAL}
                                 aria-label="Đổi tên"
                               >
                                 <PenLine size={15} />
                               </button>
                               <button
+                                type="button"
+                                tabIndex={-1}
                                 onClick={() => removeConfig(c)}
-                                className="text-xs text-red-600 border-red-200"
-                                disabled={busyId === c.id}
+                                className={clsx(
+                                  "text-xs text-red-600 hover:text-red-700 transition-colors",
+                                  "disabled:opacity-0 disabled:pointer-events-none"
+                                )}
+                                disabled={busyId === c.id || c.scope === TableConfigScope.GLOBAL}
                                 aria-label="Xoá"
                               >
                                 <Trash2 size={15} />
@@ -301,19 +332,19 @@ export default function TableConfigModal() {
                             </div>
                           )}
                         </div>
-                      );
+                      )
                     })}
                   </div>
                 </div>
 
                 {/* CENTER: checkbox theo draft */}
-                <div className="h-full max-h-[75vh] overflow-auto custom-scrollbar p-4">
+                <div className="h-full max-h-[75vh] min-h-[75vh] overflow-auto custom-scrollbar p-4">
                   <div className="mb-3">
                     <SearchInput onChange={(v) => setQ(v)} placeholder="Tìm kiếm cột..." className="shadow-none" />
                   </div>
                   <div className="flex flex-col gap-3">
                     {groupsFiltered.map((group) => {
-                      const hasColumns = !!group.columns?.length;
+                      const hasColumns = !!group.columns?.length
                       return (
                         <section key={group.id} className="rounded border border-line">
                           <div
@@ -334,11 +365,12 @@ export default function TableConfigModal() {
                           {hasColumns && (
                             <div className="grid grid-cols-2 overflow-auto px-2 py-2 gap-1">
                               {group.columns!.map((c) => {
-                                const checked = visibleIdSet.has(c.id);
+                                const checked = visibleIdSet.has(c.id)
                                 return (
                                   <label
                                     key={c.id}
                                     className="flex select-none items-center gap-2 rounded px-2 py-1.5 hover:bg-gray-50"
+                                    title={c.key}
                                   >
                                     <input
                                       type="checkbox"
@@ -346,21 +378,53 @@ export default function TableConfigModal() {
                                       onChange={() => toggleVisible(c.id)}
                                       className="h-4 w-4 cursor-pointer rounded border-line text-blue-600 focus:ring-blue-500"
                                     />
-                                    <span className="text-sm text-gray-800">{c.label}</span>
+                                    <p className="text-sm text-gray-800">{c.label}</p>
                                   </label>
-                                );
+                                )
                               })}
                             </div>
                           )}
                         </section>
-                      );
+                      )
                     })}
                   </div>
                 </div>
 
-                {/* RIGHT: áp dụng thay đổi */}
-                <div className="border-l border-line bg-slate-50 p-4">
-                  <div className="grid grid-cols-2 gap-2" />
+                {/* RIGHT: thông tin chi tiết các cột được chọn */}
+                <div className="h-full max-h-[75vh] min-h-[75vh] border-l border-line bg-slate-50 p-4 overflow-auto custom-scrollbar">
+                  <div className="w-full flex flex-col gap-2">
+                    {draft.map(f => {
+                      const { groupIndex, colIndex } = groups.map((group, index) => {
+                        const colIndex = group.columns?.findIndex(col => col.id === f.columnId)
+
+                        if (colIndex === undefined || colIndex < 0) return null
+
+                        return {
+                          groupIndex: index,
+                          colIndex
+                        }
+                      }).filter(data => !!data)[0]
+
+                      if (groupIndex === undefined || colIndex === undefined) return
+
+                      const item = groups?.[groupIndex]?.columns?.[colIndex]
+
+                      return (
+                        <div key={f.columnId} className="w-full flex items-center text-wrap gap-6 justify-between bg-white pl-3 p-2 rounded border border-line text-slate-700">
+                          {/* {item?.id}
+                          {item?.key} */}
+                          <div className="flex items-center gap-3 flex-1 truncate">
+                            <AlignJustify size={18} min={18} className="hover:cursor-grab min-w-[18px]" />
+                            <p className="whitespace-nowrap truncate text-[0.8rem] select-none">
+                              {item?.label}
+                            </p>
+                          </div>
+                          <Info size={14} min={14} className="min-w-[14px]" />
+                        </div>
+                      )
+                    })}
+
+                  </div>
                 </div>
               </div>
 
@@ -388,16 +452,16 @@ export default function TableConfigModal() {
                   Khôi phục
                 </button>
                 <button
-                  onClick={() => setOpen(false)}
+                  onClick={handleClose}
                   className="rounded-md border border-line px-3 py-1.5 text-sm hover:bg-gray-50"
                 >
                   Đóng
                 </button>
               </div>
-            </>
+            </div>
           )}
         </div>
       </Modal>
     </div>
-  );
+  )
 }

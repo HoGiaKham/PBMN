@@ -39,7 +39,14 @@ export function useCampaignsInfiniteQuery(
 > {
   const queryClient = useQueryClient();
 
-  const isReady = Boolean(params.accountId && params.internalAccountId);
+  const hasFields =
+    typeof (params as any).fields === 'string'
+      ? (params as any).fields.trim().length > 0
+      : Array.isArray((params as any).fields)
+        ? (params as any).fields.length > 0
+        : false;
+
+  const isReady = Boolean(params.accountId && params.internalAccountId && hasFields);
   const key = useMemo(() => [CAMPAIGNS_QUERY_KEY, params] as const, [params]);
 
   useEffect(() => {

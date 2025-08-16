@@ -37,7 +37,7 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
 			}
 		};
 
-		const handleMouseUp = (e: MouseEvent) => {
+		const handleMouseUp = () => {
 			// Nếu chuột không bắt đầu từ content và thả ra trên overlay => cho phép đóng
 			if (!mouseDownInsideRef.current && isOpen) {
 				onClose();
@@ -81,7 +81,7 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
 							type='button'
 							tabIndex={-1}
 							onClick={onClose}
-							className="absolute right-2 top-2 text-gray-500 hover:text-red-800 transition-colors"
+							className="absolute z-10 right-2 top-2 text-gray-500 hover:text-red-800 transition-colors"
 							aria-label="Close modal"
 						>
 							<X size={23} />
