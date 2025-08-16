@@ -9,14 +9,14 @@ export interface ListFacebookAdsDto {
   /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
   accountId?: string | null;
 
+  /** (Tuỳ chọn) Lọc theo campaign chứa ads */
+  campaignId?: string | null;
+
+  /** (Tuỳ chọn) Lọc theo adset chứa ads */
+  adsetId?: string | null;
+
   /** Danh sách fields sẽ được lấy ở Backend */
   fields?: string | null;
-
-  /** (Tuỳ chọn) Lọc theo adset chứa ad */
-  adsetId?: string;
-
-  /** (Tuỳ chọn) Lọc theo campaign chứa ad */
-  campaignId?: string;
 
   /** Giới hạn số lượng ads trả về */
   limit?: number;

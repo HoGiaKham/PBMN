@@ -21,10 +21,7 @@ export class FacebookAdsetsController {
 	 */
 	@Get()
 	@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-	async getAdsets(
-		@CurrentUserId() userId: number,
-		@Query() query: ListFacebookAdsetsDto,
-	): Promise<FacebookResponse<FacebookAdset>> {
+	async getAdsets(@CurrentUserId() userId: number, @Query() query: ListFacebookAdsetsDto): Promise<FacebookResponse<FacebookAdset>> {
 		return this.fbAdsetsService.getAdsets(userId, query);
 	}
 }

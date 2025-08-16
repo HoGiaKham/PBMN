@@ -38,7 +38,7 @@ export class FacebookAdsService {
 			throw new BadRequestException('Missing Facebook access token for this user/account');
 		}
 
-		const url = `${FACEBOOK_GRAPH_API_URL}/${dto.accountId}/ads`;
+		const url = `${FACEBOOK_GRAPH_API_URL}/${dto.adsetId ?? dto.campaignId ?? dto.accountId}/ads`;
 
 		// Base params
 		const params: Record<string, string | number | string[] | undefined> = {

@@ -8,7 +8,7 @@ import CampaignTable from "../tables/campaign/CampaignTable";
 import { TableConfigSource } from "@/features/table-config/types";
 
 export default function FacebookCampaignTab() {
-	const { accounts, selectedAccountId, selectedChannelId } = useAdChannels();
+	const { accounts, selectedAccountId, selectedChannelId, goToTabWithQueryChanges } = useAdChannels();
 	const { activeConfig } = useActiveTableConfig();
 
 	const fields = useMemo(() => {
@@ -51,7 +51,7 @@ export default function FacebookCampaignTab() {
 	);
 
 	const handleClickName = (row: FacebookCampaign) => {
-		console.log(row);
+		goToTabWithQueryChanges(TableConfigSource.ADSETS, { campaignId: row.id, adsetId: null });
 	}
 
 	const flatItems = useMemo(() => {
@@ -70,8 +70,8 @@ export default function FacebookCampaignTab() {
 				data={{ items: flatItems, hasMore: !!hasNextPage }}
 				hasMore={!!hasNextPage}
 				isFetchingMore={isFetchingNextPage}
+				onLoadMore={fetchNextPage}
 				onNameClick={handleClickName}
-				onLoadMore={() => fetchNextPage()}
 			/>
 		</div>
 	);

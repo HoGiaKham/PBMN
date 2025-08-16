@@ -21,6 +21,13 @@ export class ListFacebookAdsetsDto {
   accountId: string;
 
   /**
+   * ID chiến dịch Facebook (ví dụ "1234567890")
+   */
+  @IsOptional()
+  @IsString()
+  campaignId?: string;
+
+  /**
    * Các fields cần lấy từ Graph API (ví dụ "id,name,status,...")
    */
   @IsOptional()

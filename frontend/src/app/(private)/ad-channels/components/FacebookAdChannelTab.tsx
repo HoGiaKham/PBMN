@@ -3,12 +3,13 @@
 import { TableConfigSource } from '@/features/table-config/types';
 import clsx from 'clsx';
 import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react';
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, useCallback, useMemo } from 'react';
 import { ActiveTableConfigProvider } from '../provider.active-config';
 import { useAdChannels } from '../provider.ad-channels'; // <-- import provider bạn vừa sửa
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab';
 import FacebookAdsTab from './tabs/FacebookAdsTab';
 import FacebookCampaignTab from './tabs/FacebookCampaignsTab';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
 	{ key: TableConfigSource.CAMPAIGNS, label: 'Chiến dịch', icon: <FolderKanban size={18} /> },
@@ -17,8 +18,39 @@ const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
 ];
 
 export default function FacebookAdChannelTab() {
-	const { selectedTab, setTab } = useAdChannels();
+	const { selectedTab, goToTabWithQueryChanges } = useAdChannels();
 	const tabs = useMemo(() => TABS, []);
+
+	const handleChangeTab = useCallback(
+		(nextTab: TableConfigSource) => {
+			// Trường hợp quay lại Campaigns → clear cả campaignId & adsetId
+			if (nextTab === TableConfigSource.CAMPAIGNS) {
+				goToTabWithQueryChanges(nextTab, { campaignId: null, adsetId: null })
+			}
+			// Trường hợp quay lại Adsets từ nơi khác (ví dụ từ Ads) → clear adsetId
+			else if (nextTab === TableConfigSource.ADSETS) {
+				goToTabWithQueryChanges(nextTab, { adsetId: null })
+			}
+			// Trường hợp quay lại Adsets từ nơi khác (ví dụ từ Ads) → clear adsetId
+			else if (nextTab === TableConfigSource.ADS) {
+				goToTabWithQueryChanges(nextTab, {})
+			}
+		},
+		[goToTabWithQueryChanges]
+	);
+
+	const TabBody = useMemo(() => {
+		switch (selectedTab) {
+			case TableConfigSource.CAMPAIGNS:
+				return <FacebookCampaignTab />;
+			case TableConfigSource.ADSETS:
+				return <FacebookAdsetsTab />;
+			case TableConfigSource.ADS:
+				return <FacebookAdsTab />;
+			default:
+				return null;
+		}
+	}, [selectedTab]);
 
 	return (
 		<div className="w-full">
@@ -29,9 +61,10 @@ export default function FacebookAdChannelTab() {
 						<button
 							key={key}
 							type="button"
-							onClick={() => setTab(key)}
+							tabIndex={-1}
+							onClick={() => handleChangeTab(key)}
 							className={clsx(
-								'px-3 pt-3 pb-2 flex items-center gap-2 text-[0.9rem] leading-none select-none min-w-[220px] font-semibold border-b-[3px] rounded-t-md transition-colors',
+								'!outline-none px-3 pt-3 pb-2 flex items-center gap-2 text-[0.9rem] leading-none select-none min-w-[220px] font-semibold border-b-[3px] rounded-t-md transition-colors',
 								isActive
 									? 'border-primary text-primary bg-primary-bg shadow-2xl'
 									: 'border-transparent text-gray-500 hover:text-gray-900 bg-white shadow'
@@ -47,9 +80,17 @@ export default function FacebookAdChannelTab() {
 
 			<ActiveTableConfigProvider tab={selectedTab}>
 				<div className="p-4">
-					{selectedTab === 'campaigns' && <FacebookCampaignTab />}
-					{selectedTab === 'adsets' && <FacebookAdsetsTab />}
-					{selectedTab === 'ads' && <FacebookAdsTab />}
+					{/* <AnimatePresence mode="wait" initial={false}> */}
+						<div
+							// key={selectedTab}
+							// initial={{ opacity: 0, filter: 'blur(3px)' }}
+							// animate={{ opacity: 1, filter: 'blur(0px)' }}
+							// exit={{ opacity: 0, filter: 'blur(3px)' }}
+							// transition={{ duration: 0.18, ease: 'easeOut' }}
+						>
+							{TabBody}
+						</div>
+					{/* </AnimatePresence> */}
 				</div>
 			</ActiveTableConfigProvider>
 		</div>
