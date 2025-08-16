@@ -51,8 +51,6 @@ export class FacebookCampaignsService {
     // Endpoint campaigns
     const url = `${FACEBOOK_GRAPH_API_URL}/${dto.accountId}/campaigns`;
 
-    this.logger.debug(dto.fields)
-
     // Query params với kiểu chặt chẽ
     const params: Record<string, string | number | string[] | undefined> = {
       access_token: token,
@@ -75,13 +73,6 @@ export class FacebookCampaignsService {
       return cached;
     }
 
-    this.logger.log(
-      `Fetching campaigns for ${dto.accountId} with params=${JSON.stringify({
-        ...params,
-        access_token: '***',
-      })}`
-    );
-
     try {
       // Gọi Graph API với generic type để nhận đúng kiểu dữ liệu
       const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookCampaign>>(url, {
@@ -89,7 +80,7 @@ export class FacebookCampaignsService {
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`facebook:campaigns`] });
+      await this.cacheService.set(cacheKey, data, { ttlSeconds: 300, tags: [`facebook:campaigns`] });
 
       return data;
     } catch (error) {

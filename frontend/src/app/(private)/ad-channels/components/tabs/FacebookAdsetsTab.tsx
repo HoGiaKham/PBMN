@@ -5,13 +5,14 @@ import { useMemo } from "react";
 import { useActiveTableConfig } from "../../provider.active-config";
 import { useAdChannels } from "../../provider.ad-channels";
 import AdsetTable from "../tables/adset/AdsetTable";
+import { TableConfigSource } from "@/features/table-config/types";
 
 export default function FacebookAdsetsTab() {
 	const { accounts, selectedAccountId, selectedChannelId } = useAdChannels();
 	const { activeConfig } = useActiveTableConfig();
 
 	const fields = useMemo(() => {
-		if (!activeConfig) return undefined;
+		if (!activeConfig || activeConfig.source != TableConfigSource.ADSETS) return undefined;
 
 		return buildFacebookFieldsFromActiveConfig(activeConfig, {
 			defaultCampaignFields: ["id", "name", "status"],

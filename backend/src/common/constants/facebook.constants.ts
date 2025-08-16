@@ -27,8 +27,7 @@ export const FACEBOOK_GRAPH_API_URL = `${FACEBOOK_GRAPH_API_BASE}/${FACEBOOK_GRA
  * Endpoint lấy danh sách tin nhắn trong 1 cuộc hội thoại
  * @param conversationId - ID cuộc hội thoại
  */
-export const FACEBOOK_MESSAGES_ENDPOINT = (conversationId: string) =>
-	`${FACEBOOK_GRAPH_API_URL}/${conversationId}/messages`;
+export const FACEBOOK_MESSAGES_ENDPOINT = (conversationId: string) => `${FACEBOOK_GRAPH_API_URL}/${conversationId}/messages`;
 
 /** Endpoint gửi tin nhắn từ page đã xác thực */
 export const FACEBOOK_SEND_MESSAGE_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/messages`;
@@ -143,26 +142,25 @@ export const FACEBOOK_CAMPAIGN_INSIGHTS_FIELDS = [
 
 /** Fields cho đối tượng adset (Nhóm quảng cáo) */
 export const FACEBOOK_ADSETS_FIELDS = [
-  'id',                 // ID adset
-  'name',               // Tên adset
-  'campaign_id',        // Thuộc campaign nào
-  'account_id',         // Thuộc ad account nào
-  'status',             // Trạng thái do người dùng set
-  'effective_status',   // Trạng thái thực tế
-  'optimization_goal',  // Mục tiêu tối ưu hoá
-  'billing_event',      // Cách tính phí
-  'bid_strategy',       // Chiến lược đấu giá
-  'bid_amount',         // Giá thầu (cent)
-  'daily_budget',       // Ngân sách ngày (cent)
-  'lifetime_budget',    // Ngân sách trọn đời (cent)
-  'budget_remaining',   // Ngân sách còn lại (read-only)
-  'start_time',         // Thời điểm bắt đầu
-  'end_time',           // Thời điểm kết thúc
-  'created_time',       // Ngày tạo
-  'updated_time',       // Ngày cập nhật
-  'targeting',          // Nhắm mục tiêu
-  'promoted_object',    // Đối tượng tối ưu (pixel/page/app/event...)
-  'pacing_type',        // Kiểu phân phối ngân sách
-  'attribution_spec',   // Cửa sổ quy đổi
-  'frequency_control_specs', // Ràng buộc tần suất
+	'id',                 // ID adset
+	'name',               // Tên adset
+	'campaign_id',        // Thuộc campaign nào
+	'account_id',         // Thuộc ad account nào
+	'status',             // Trạng thái do người dùng set
+	'effective_status',   // Trạng thái thực tế 
+	'created_time',       // Ngày tạo
+	'updated_time',       // Ngày cập nhật
+].join(',');
+
+/** Fields cho đối tượng ad (Quảng cáo) */
+export const FACEBOOK_ADS_FIELDS = [
+	'id',                 // ID ad
+	'name',               // Tên quảng cáo
+	'account_id',         // Thuộc ad account nào
+	'campaign_id',        // Thuộc campaign nào
+	'adset_id',           // Thuộc adset nào
+	'status',             // Trạng thái do người dùng set
+	'effective_status',   // Trạng thái thực tế (Facebook tính toán) 
+	'created_time',       // Ngày tạo quảng cáo
+	'updated_time',       // Ngày cập nhật quảng cáo)
 ].join(',');

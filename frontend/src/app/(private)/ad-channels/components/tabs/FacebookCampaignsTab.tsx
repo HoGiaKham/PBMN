@@ -1,16 +1,18 @@
+import { FacebookCampaign } from "@/features/marketing/facebook-campaign/types";
 import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery";
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/facebook-fields";
 import { useMemo } from "react";
 import { useActiveTableConfig } from "../../provider.active-config";
 import { useAdChannels } from "../../provider.ad-channels";
 import CampaignTable from "../tables/campaign/CampaignTable";
+import { TableConfigSource } from "@/features/table-config/types";
 
 export default function FacebookCampaignTab() {
 	const { accounts, selectedAccountId, selectedChannelId } = useAdChannels();
 	const { activeConfig } = useActiveTableConfig();
 
 	const fields = useMemo(() => {
-		if (!activeConfig) return undefined;
+		if (!activeConfig || activeConfig.source != TableConfigSource.CAMPAIGNS) return undefined;
 
 		return buildFacebookFieldsFromActiveConfig(activeConfig, {
 			defaultCampaignFields: ["id", "name", "status"],
@@ -48,6 +50,10 @@ export default function FacebookCampaignTab() {
 		{ hardResetWhenParamsMissing: true }
 	);
 
+	const handleClickName = (row: FacebookCampaign) => {
+		console.log(row);
+	}
+
 	const flatItems = useMemo(() => {
 		return data?.pages?.flatMap((p) => p.data ?? []) ?? [];
 	}, [data?.pages])
@@ -64,6 +70,7 @@ export default function FacebookCampaignTab() {
 				data={{ items: flatItems, hasMore: !!hasNextPage }}
 				hasMore={!!hasNextPage}
 				isFetchingMore={isFetchingNextPage}
+				onNameClick={handleClickName}
 				onLoadMore={() => fetchNextPage()}
 			/>
 		</div>

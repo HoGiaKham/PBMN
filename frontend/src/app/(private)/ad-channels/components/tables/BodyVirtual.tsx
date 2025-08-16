@@ -45,7 +45,7 @@ export default function BodyVirtual<T extends object>({
                     style={colStyle}
                     className={clsx(
                       "whitespace-nowrap overflow-hidden text-ellipsis",
-                      "border-b border-r border-line px-3 py-2 text-sm"
+                      "border-b border-r border-line px-3 py-2 text-[0.925rem] text-slate-700 font-medium tracking-[-0.015em]"
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

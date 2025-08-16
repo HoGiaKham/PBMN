@@ -35,19 +35,12 @@ export class FacebookAdsetsService {
    *   + campaignId: lọc theo campaign qua tham số `filtering`
    *   + search: lọc client-side theo tên
    */
-  async getAdsets(
-    userId: number,
-    dto: ListFacebookAdsetsDto,
-  ): Promise<FacebookResponse<FacebookAdset>> {
+  async getAdsets(userId: number, dto: ListFacebookAdsetsDto,): Promise<FacebookResponse<FacebookAdset>> {
     // Lấy access token theo user + internalAccountId
-    const token = await this.fbAdAccountsService.getAccessTokenById(
-      userId,
-      dto.internalAccountId,
-    );
+    const token = await this.fbAdAccountsService.getAccessTokenById(userId, dto.internalAccountId);
+
     if (!token) {
-      throw new BadRequestException(
-        'Missing Facebook access token for this user/account',
-      );
+      throw new BadRequestException('Missing Facebook access token for this user/account');
     }
 
     const url = `${FACEBOOK_GRAPH_API_URL}/${dto.accountId}/adsets`;
@@ -65,35 +58,26 @@ export class FacebookAdsetsService {
     const cacheKey = buildCacheKey('facebook:adsets', {
       url,
       params,
-      token, // token tham gia cache key để tránh lẫn người dùng
+      token,
       userId,
       internalAccountId: dto.internalAccountId,
       accountId: dto.accountId,
     });
 
     // Cache
-    const cached =
-      await this.cacheService.get<FacebookResponse<FacebookAdset>>(cacheKey);
+    const cached = await this.cacheService.get<FacebookResponse<FacebookAdset>>(cacheKey);
+
     if (cached) {
-      this.logger.debug('Get Adsets From Cache');
+      this.logger.debug('Get Adset from Cache')
       return cached;
     }
 
-    this.logger.log(
-      `Fetching adsets for ${dto.accountId} with params=${JSON.stringify(
-        { ...params, access_token: '***' },
-      )}`,
-    );
-
     try {
-      const { data } = await this.http.axiosRef.get<
-        FacebookResponse<FacebookAdset>
-      >(url, {
+      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookAdset>>(url, {
         params,
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      // Client-side search theo name (nếu có)
       let result = data;
       if (dto.search?.trim()) {
         const q = dto.search.trim().toLowerCase();
@@ -105,10 +89,7 @@ export class FacebookAdsetsService {
         };
       }
 
-      await this.cacheService.set(cacheKey, result, {
-        ttlSeconds: 600,
-        tags: ['facebook:adsets'],
-      });
+      await this.cacheService.set(cacheKey, result, { ttlSeconds: 300, tags: ['facebook:adsets'] });
 
       return result;
     } catch (error) {

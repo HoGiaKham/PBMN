@@ -1,17 +1,18 @@
 
-import { useAdsetsInfiniteQuery } from "@/hooks/queries/useAdsetsQuery";
+import { useAdsInfiniteQuery } from "@/hooks/queries/useAdsQuery";
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/facebook-fields";
 import { useMemo } from "react";
 import { useActiveTableConfig } from "../../provider.active-config";
 import { useAdChannels } from "../../provider.ad-channels";
-import AdsetTable from "../tables/adset/AdsetTable";
+import AdTable from "../tables/ads/AdTable";
+import { TableConfigSource } from "@/features/table-config/types";
 
 export default function FacebookAdsTab() {
 	const { accounts, selectedAccountId, selectedChannelId } = useAdChannels();
 	const { activeConfig } = useActiveTableConfig();
 
 	const fields = useMemo(() => {
-		if (!activeConfig) return undefined;
+		if (!activeConfig || activeConfig.source != TableConfigSource.ADS) return undefined;
 
 		return buildFacebookFieldsFromActiveConfig(activeConfig, {
 			defaultCampaignFields: ["id", "name", "status"],
@@ -39,7 +40,7 @@ export default function FacebookAdsTab() {
 		fetchNextPage,
 		hasNextPage,
 		isFetchingNextPage,
-	} = useAdsetsInfiniteQuery(
+	} = useAdsInfiniteQuery(
 		{
 			internalAccountId: internalAccountId,
 			accountId: accountId,
@@ -61,7 +62,7 @@ export default function FacebookAdsTab() {
 			{error &&
 				<div className="p-4 text-red-600">Lỗi: {error.message}</div>
 			}
-			<AdsetTable
+			<AdTable
 				data={{ items: flatItems, hasMore: !!hasNextPage }}
 				hasMore={!!hasNextPage}
 				isFetchingMore={isFetchingNextPage}

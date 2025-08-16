@@ -8,6 +8,7 @@ import { INSIGHT_COLUMN_BUILDERS } from "./custom-columns/generate-insight-colum
 import { makeNameColumn } from "./custom-columns/generate-name-columns";
 import { makeToggleColumn } from "./custom-columns/generate-toggle-columns";
 import { CUSTOM_COLUMN_BUILDERS_BASE, CUSTOM_COLUMN_BUILDERS_INSIGHT } from "./generate-custom-columns";
+import { FacebookAd } from "@/features/marketing/facebook-ad/types";
 export type WithInsights = {
 	insights?: { data?: Array<Record<string, any>> }
 };
@@ -108,6 +109,6 @@ export const makeColumnsForCampaign = (args: MakeColumnsArgs<FacebookCampaign>) 
 export const makeColumnsForAdset = (args: MakeColumnsArgs<FacebookAdset>) =>
 	makeColumns<FacebookAdset>({ ...args, nameHeader: "Nhóm quảng cáo" });
 
-export const makeColumnsForAds = (args: MakeColumnsArgs<FacebookAdset>) =>
-	makeColumns<FacebookAdset>({ ...args, nameHeader: "Quảng cáo" });
+export const makeColumnsForAd = (args: MakeColumnsArgs<FacebookAd>) =>
+	makeColumns<FacebookAd>({ ...args, nameHeader: "Quảng cáo" });
 

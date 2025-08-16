@@ -59,7 +59,7 @@ export class TableConfigService {
       relations: withColumns ? { columns: true } : undefined,
     });
 
-    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [] });
+    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: ['table_config'] });
 
     return data;
   }
@@ -95,7 +95,7 @@ export class TableConfigService {
       order: { updatedAt: 'DESC', id: 'DESC' },
     });
 
-    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [] });
+    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: ['table_config:user'] });
 
     return data;
   }
