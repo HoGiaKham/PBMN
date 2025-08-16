@@ -1,15 +1,18 @@
 'use client';
 
-import { TableConfigSource } from '@/features/table-config/types';
+import { TableConfig, TableConfigSource } from '@/features/table-config/types';
 import clsx from 'clsx';
 import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react';
 import { ReactNode, useCallback, useMemo } from 'react';
-import { ActiveTableConfigProvider } from '../provider.active-config';
+import { ActiveTableConfigProvider, useActiveTableConfig } from '../provider.active-config';
 import { useAdChannels } from '../provider.ad-channels'; // <-- import provider bạn vừa sửa
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab';
 import FacebookAdsTab from './tabs/FacebookAdsTab';
 import FacebookCampaignTab from './tabs/FacebookCampaignsTab';
 import { AnimatePresence, motion } from 'framer-motion';
+import FacebookBreadcrumb from './FacebookBreadcrumb';
+import TableConfigDropdown from './dropdowns/TableConfigDropdown';
+import TableConfigModal from './modals/TableConfigModal';
 
 const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
 	{ key: TableConfigSource.CAMPAIGNS, label: 'Chiến dịch', icon: <FolderKanban size={18} /> },
@@ -80,19 +83,29 @@ export default function FacebookAdChannelTab() {
 
 			<ActiveTableConfigProvider tab={selectedTab}>
 				<div className="p-4">
-					{/* <AnimatePresence mode="wait" initial={false}> */}
-						<div
-							// key={selectedTab}
-							// initial={{ opacity: 0, filter: 'blur(3px)' }}
-							// animate={{ opacity: 1, filter: 'blur(0px)' }}
-							// exit={{ opacity: 0, filter: 'blur(3px)' }}
-							// transition={{ duration: 0.18, ease: 'easeOut' }}
-						>
-							{TabBody}
-						</div>
-					{/* </AnimatePresence> */}
+					<FacebookAdChannelTabInner />
+					{TabBody}
 				</div>
 			</ActiveTableConfigProvider>
 		</div>
 	);
+}
+
+function FacebookAdChannelTabInner() {
+	const { refetch } = useActiveTableConfig();
+
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	const handleChangeActiveConfig = (cfg: TableConfig): void => {
+		refetch()
+	};
+
+	return (
+		<div className="flex items-center justify-between rounded-t-lg border border-b-0 border-line px-3 py-2">
+			<FacebookBreadcrumb />
+			<div className="flex items-center gap-2">
+				<TableConfigDropdown onChange={handleChangeActiveConfig} />
+				<TableConfigModal />
+			</div>
+		</div>
+	)
 }

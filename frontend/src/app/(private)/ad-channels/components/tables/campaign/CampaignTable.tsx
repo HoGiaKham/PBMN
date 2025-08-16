@@ -4,11 +4,10 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useActiveTableConfig } from '../../../provider.active-config';
 import TableConfigDropdown from '../../dropdowns/TableConfigDropdown';
-import TableCOnfigModal from '../../modals/TableConfigModal';
+import TableConfigModal from '../../modals/TableConfigModal';
 import BodyVirtual from '../BodyVirtual';
-import Header from '../Header';
-import { TableConfig } from '@/features/table-config/types';
 import { makeColumnsForCampaign } from '../generate-columns/generate-columns';
+import Header from '../Header';
 
 type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean };
 
@@ -29,7 +28,7 @@ export default function CampaignTable({
   onNameClick,
   mapItem,
 }: CampaignTableProps) {
-  const { activeConfig, refetch } = useActiveTableConfig();
+  const { activeConfig } = useActiveTableConfig();
 
   const items: FacebookCampaign[] = useMemo(() => {
     const raw = Array.isArray(data) ? data : (data?.items ?? []);
@@ -73,10 +72,6 @@ export default function CampaignTable({
     return () => el.removeEventListener('scroll', onScroll);
   }, [onLoadMore, hasMore, isFetchingMore]);
 
-  const handleChangeActiveConfig = (cfg: TableConfig): void => {
-    refetch()
-  };
-
   const getColStyle = (colId: string): React.CSSProperties => {
     const size = table.getColumn(colId)?.getSize?.() ?? 150;
     return { width: size, minWidth: size, maxWidth: size };
@@ -86,17 +81,7 @@ export default function CampaignTable({
   const totalSize = rowVirtualizer.getTotalSize();
 
   return (
-    <div className="flex h-[75vh] flex-col overflow-hidden rounded-lg border border-line bg-white">
-      <div className="flex items-center justify-between border-b border-line px-3 py-2">
-        <div className="text-sm font-semibold text-slate-700">
-          Danh sách chiến dịch
-        </div>
-        <div className="flex items-center gap-2">
-          <TableConfigDropdown onChange={handleChangeActiveConfig} />
-          <TableCOnfigModal />
-        </div>
-      </div>
-
+    <div className="flex h-[70vh] flex-col overflow-hidden rounded-b-lg border border-line bg-white">
       <div ref={containerRef} className="relative h-full overflow-auto custom-scrollbar">
         <Header
           headerGroups={table.getHeaderGroups()}

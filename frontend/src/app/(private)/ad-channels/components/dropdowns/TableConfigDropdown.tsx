@@ -1,11 +1,11 @@
 'use client';
 
+import { setActiveTableConfig } from '@/features/table-config/services/table-config-service';
+import { type TableConfig } from '@/features/table-config/types';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useActiveTableConfig } from '../../provider.active-config';
-import { setActiveTableConfig } from '@/features/table-config/services/table-config-service';
-import { DataSource, type TableConfig } from '@/features/table-config/types';
 import { useAdChannels } from '../../provider.ad-channels';
 
 type Props = {
@@ -115,8 +115,8 @@ export default function TableConfigDropdown({
 									<label
 										key={cfg.id}
 										className={clsx(
-											'flex cursor-pointer items-center gap-2 rounded px-3 py-2 hover:bg-gray-50',
-											checked && 'bg-primary-bg',
+											'flex cursor-pointer items-center gap-2 rounded px-3 py-2 ',
+											checked ? 'bg-primary-bg' : 'hover:bg-gray-50',
 											pending && 'opacity-60 cursor-wait'
 										)}
 									>

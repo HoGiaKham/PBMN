@@ -63,14 +63,32 @@ export default function AdAccountDropdown({
 				ref={btnRef}
 				type="button"
 				onClick={() => setOpen(x => !x)}
-				className='inline-flex items-center gap-2 px-3 py-2 rounded-sm border border-gray-300 bg-white text-sm hover:bg-gray-50'
+				className='inline-flex items-center gap-3 px-3 rounded-sm border border-line bg-white text-sm hover:bg-gray-50'
 			>
-				<span className="truncate max-w-[240px]">
-					{selectedAccount?.providerAccountName}
+				<span className="pr-3 border-r-2 border-gray-200">
+					<Image
+						src={selectedAccount?.providerAccountAvatarUrl ?? ''}
+						alt='Facebook Acocunt'
+						width={28}
+						height={28}
+						unoptimized
+						className='rounded border border-line'
+					/>
 				</span>
-				<span className="truncate max-w-[240px]">
-					{selectedChannel?.adChannel.adProviderId}
-				</span>
+				{
+					selectedChannel?.adChannel.adProviderId &&
+					<div className="truncate max-w-[240px] flex items-center gap-2 py-2">
+						<p className='border border-gray-300 text-slate-700 p-1.5 rounded-full bg-gray-100'>
+							<FolderKanban size={14} />
+						</p>
+						<span className='truncate'>
+							{selectedChannel?.adChannel.adProviderName}
+						</span>
+					</div>
+				}
+				<svg width="14" height="14" viewBox="0 0 20 20" className="opacity-60">
+					<path d="M5 7l5 5 5-5" fill="currentColor" />
+				</svg>
 			</button>
 
 			<AnimatePresence>
@@ -88,7 +106,7 @@ export default function AdAccountDropdown({
 								value={q}
 								onChange={e => setQ(e.target.value)}
 								placeholder="Tìm kiếm tài khoản quảng cáo"
-								className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+								className="w-full px-3 py-2 text-sm border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
 							/>
 						</div>
 
