@@ -1,5 +1,5 @@
 import { getRuntimeConfig, httpRequest } from "@/lib";
-import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"; 
+import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types";
 import { HttpResult } from "@/lib/types";
 import axios from "axios";
 
@@ -17,9 +17,8 @@ export async function getProfile(): Promise<AuthenticatedUser> {
 
 export async function handleLogout(redirectTo = '/login') {
 	try {
-    const { API_BASE_URL } = await getRuntimeConfig();
-		const baseUrl = API_BASE_URL;
-		await axios.post(`${baseUrl}/auth/logout`, null, { withCredentials: true });
+		const { API_BASE_URL } = getRuntimeConfig();
+		await axios.post(`${API_BASE_URL}/auth/logout`, null, { withCredentials: true });
 	} catch {
 		// ignore
 	} finally {

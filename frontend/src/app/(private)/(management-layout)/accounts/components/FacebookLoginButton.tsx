@@ -12,7 +12,7 @@ export function FacebookLoginButton() {
 			className="flex items-center text-[0.925rem] h-[44px] gap-3 px-4 py-2 bg-primary hover:bg-primary-hover border border-line text-white rounded-df font-medium transition"
 		>
 			<Image
-				src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/facebook-app-round-white-icon.png"
+				src="/images/facebook-white.webp"
 				alt="Facebook"
 				width={19}
 				height={19} 

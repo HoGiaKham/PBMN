@@ -12,9 +12,8 @@ export default async function httpRequest<T = any, B = any>(
 		signal?: AbortSignal
 	} = {}
 ): Promise<T> {
-  const { API_BASE_URL } = await getRuntimeConfig();
-	const baseUrl = API_BASE_URL;
-	const url = `${baseUrl}${endpoint}${options.query ? `?${options.query.toString()}` : ''}`
+	const { API_BASE_URL } = getRuntimeConfig();
+	const url = `${API_BASE_URL}${endpoint}${options.query ? `?${options.query.toString()}` : ''}`
 	const config: AxiosRequestConfig = {
 		url,
 		method: (options.method || 'GET') as Method,

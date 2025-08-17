@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
 import { AuthenticatedUser } from '@/features/auth/types'
 import { useSocketNotification } from '@/hooks/useSocketNotification'
+import { getRuntimeConfig } from '@/lib'
 
 type SocketContextType = {
 	socket: Socket | null
@@ -22,8 +23,8 @@ export function SocketProvider({ user, children }: { user: AuthenticatedUser; ch
 
 	useEffect(() => {
 		if (!user) return
-
-		const socket = io(`${process.env.NEXT_PUBLIC_API_BASE_URL}/notification`, {
+		const { API_BASE_URL } = getRuntimeConfig();
+		const socket = io(`${API_BASE_URL}/notification`, {
 			query: { userId: user.id },
 			transports: ['websocket'],
 		})
@@ -33,7 +34,7 @@ export function SocketProvider({ user, children }: { user: AuthenticatedUser; ch
 		socket.on('connect', () => {
 			setIsConnected(true)
 		})
-		
+
 		socket.on('disconnect', () => setIsConnected(false))
 
 		return () => {

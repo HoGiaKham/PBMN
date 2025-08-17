@@ -79,12 +79,12 @@ export default function LoginPage() {
 				<div className="absolute bottom-5 left-5 right-5 font-medium text-sm flex justify-between">
 					<p className='text-gray-500'>© 2025 CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM</p>
 					<div className='flex items-center justify-end gap-6'>
-						<Link href='/privacy-policy'>
+						<div>
 							Privacy Policy
-						</Link>
-						<Link href='/support'>
+						</div>
+						<div>
 							Support
-						</Link>
+						</div>
 					</div>
 				</div>
 				<form onSubmit={handleSubmit} className="w-[520px]">
