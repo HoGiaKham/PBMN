@@ -1,8 +1,9 @@
 import { HttpModule } from '@nestjs/axios';
-import { BullModule } from '@nestjs/bullmq';
+import { BullModule, getQueueToken } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { PREFIX_QUEUE, QUEUE_FACEBOOK_SYNC, QUEUE_REPORT } from 'src/common/constants/queue.constants';
+import { Queue, QueueEvents } from 'bullmq';
+import { FACEBOOK_QUEUE_EVENTS, PREFIX_QUEUE, QUEUE_FACEBOOK_SYNC } from 'src/common/constants/queue.constants';
 import { AccountAdChannel } from 'src/domains/channels/entities/account-ad-channel.entity';
 import { AdChannel } from 'src/domains/channels/entities/ad-channel.entity';
 import { AdCampaignInsightDaily } from 'src/domains/marketing/facebook-campaigns/entities/ad-campaign-insight-daily.entity';
@@ -23,7 +24,7 @@ import { JobRegistry } from './registry/job-registry.service';
       AdCampaign, AdCampaignInsightDaily,
     ]),
     BullModule.forRoot({
-      connection: { url: process.env.REDIS_URL || 'redis://localhost:6379' },
+      connection: { url: process.env.REDIS_URL },
       prefix: PREFIX_QUEUE,
     }),
     BullModule.registerQueue(
@@ -38,23 +39,40 @@ import { JobRegistry } from './registry/job-registry.service';
         },
         streams: { events: { maxLen: 1000 } },
       },
-      {
-        name: QUEUE_REPORT,
-        streams: { events: { maxLen: 1000 } },
-      },
+      // {
+      //   name: QUEUE_REPORT,
+      //   streams: { events: { maxLen: 1000 } },
+      // },
     ),
     HttpModule,
     NotificationsModule,
     WebsocketModule,
   ],
   providers: [
+    {
+      provide: FACEBOOK_QUEUE_EVENTS,
+      inject: [getQueueToken(QUEUE_FACEBOOK_SYNC)],
+      useFactory: async (queue: Queue) => {
+        const conn =
+          (queue as any).opts?.connection ??
+          (queue as any).client;
+        const qe = new QueueEvents(QUEUE_FACEBOOK_SYNC, {
+          connection: conn,
+          prefix: PREFIX_QUEUE,
+        });
+        await qe.waitUntilReady();
+        return qe;
+      },
+    }, 
+    FacebookQueueEventsBridge,
+
     // Infrastructure
     JobRegistry,
+    
     // Dispatchers
     FacebookSyncDispatcherProcessor,
     // ReportDispatcherProcessor,
 
-    FacebookQueueEventsBridge,
     // Procedures
     FacebookSyncProducer,
     // handlers

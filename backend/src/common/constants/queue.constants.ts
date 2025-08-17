@@ -8,3 +8,5 @@ export const JOBS = {
 } as const;
 
 export type JobName = typeof JOBS[keyof typeof JOBS];
+
+export const FACEBOOK_QUEUE_EVENTS = 'FACEBOOK_QUEUE_EVENTS';

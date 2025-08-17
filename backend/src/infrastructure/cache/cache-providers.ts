@@ -5,9 +5,9 @@ import { ConfigService } from '@nestjs/config';
 
 export const cacheStore = (configService: ConfigService) => {
 	try {
-		const redisUrl = configService.get<string>('REDIS_URL') || 'redis://localhost:6379';
-		const cacheTtl = configService.get<number>('CACHE_TTL') || 10000;
-		const lruSize = configService.get<number>('CACHE_LRU_SIZE') || 5000;
+		const redisUrl = configService.get<string>('REDIS_URL');
+		const cacheTtl = configService.get<number>('CACHE_TTL');
+		const lruSize = configService.get<number>('CACHE_LRU_SIZE');
 
 		const stores = [
 			new Keyv({
@@ -15,6 +15,7 @@ export const cacheStore = (configService: ConfigService) => {
 			}),
 			createKeyv(redisUrl),
 		];
+		
 		console.error('Create redis cache store');
 
 		return { stores };
