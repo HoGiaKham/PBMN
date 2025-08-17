@@ -1,9 +1,9 @@
+import RouteLoading from "@/components/common/RouteLoading";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import { Poppins, Roboto } from 'next/font/google';
-import Providers from './providers'; // 👈 thêm dòng này
-import RouteLoading from "@/components/common/RouteLoading";
 import { Toaster } from "sonner";
+import Providers from './providers'; // 👈 thêm dòng này
 
 const roboto = Roboto({
   subsets: ['latin'],

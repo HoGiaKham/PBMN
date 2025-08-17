@@ -71,7 +71,7 @@ export default function AdAccountDropdown({
 						alt='Facebook Acocunt'
 						width={28}
 						height={28}
-						unoptimized
+
 						className='rounded border border-line'
 					/>
 				</span>
@@ -133,7 +133,6 @@ export default function AdAccountDropdown({
 												width={40}
 												height={40}
 												className='rounded-df'
-												unoptimized
 											/>
 											<div className="flex-1 text-left h-[40px] max-h-[40px]">
 												<p className='font-semibold text-sm'>

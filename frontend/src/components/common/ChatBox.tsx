@@ -82,8 +82,7 @@ export default function MessengerLayout() {
                 alt={conv.name}
                 width={40}
                 height={40}
-                className="rounded-full object-cover"
-                unoptimized
+                className="rounded-full object-cover" 
               />
               <div className="flex flex-col flex-1">
                 <div className="flex justify-between text-sm">
@@ -103,8 +102,8 @@ export default function MessengerLayout() {
         <div className="p-4 border-b flex items-center gap-3">
           {selectedConversation && (
             <>
-              <img
-                src={selectedConversation.avatarUrl}
+              <Image
+                src={selectedConversation.avatarUrl || ''}
                 alt={selectedConversation.name}
                 className="w-10 h-10 rounded-full object-cover"
               />

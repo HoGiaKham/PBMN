@@ -21,7 +21,6 @@ export default function FacebookPageMenu() {
 							width={50}
 							height={50}
 							className='min-w-[50px] max-h-[50px] rounded-df border border-line'
-							unoptimized
 						/>
 						<div>
 							<div className="font-semibold text-[1.05rem] text-primary mb-2">{item.providerName}</div>

@@ -1,6 +1,7 @@
-import { httpRequest } from "@/lib";
+import { getRuntimeConfig, httpRequest } from "@/lib";
 import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"; 
 import { HttpResult } from "@/lib/types";
+import axios from "axios";
 
 export async function login(payload: LoginRequestDto): Promise<LoginResponseDto> {
 	return httpRequest('/auth/login', { method: 'POST', body: payload });
@@ -12,4 +13,21 @@ export async function logout(): Promise<HttpResult> {
 
 export async function getProfile(): Promise<AuthenticatedUser> {
 	return await httpRequest('/auth/me', { method: 'GET' })
+}
+
+export async function handleLogout(redirectTo = '/login') {
+	try {
+    const { API_BASE_URL } = await getRuntimeConfig();
+		const baseUrl = API_BASE_URL;
+		await axios.post(`${baseUrl}/auth/logout`, null, { withCredentials: true });
+	} catch {
+		// ignore
+	} finally {
+		// client cleanup (nếu có non-HttpOnly cookie vẫn xoá được)
+		if (typeof window !== 'undefined') {
+			try { localStorage.clear(); sessionStorage.clear(); } catch { }
+			document.cookie = 'auth_token=; Max-Age=0; path=/;';
+			window.location.assign(redirectTo);
+		}
+	}
 }

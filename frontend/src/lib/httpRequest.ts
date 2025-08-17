@@ -1,4 +1,6 @@
-import axios, { AxiosRequestConfig, Method } from 'axios'
+import { handleLogout } from '@/features/auth/services/auth-service';
+import axios, { AxiosRequestConfig, Method } from 'axios';
+import { getRuntimeConfig } from '@/lib/runtime-config';
 
 export default async function httpRequest<T = any, B = any>(
 	endpoint: string,
@@ -10,7 +12,8 @@ export default async function httpRequest<T = any, B = any>(
 		signal?: AbortSignal
 	} = {}
 ): Promise<T> {
-	const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const { API_BASE_URL } = await getRuntimeConfig();
+	const baseUrl = API_BASE_URL;
 	const url = `${baseUrl}${endpoint}${options.query ? `?${options.query.toString()}` : ''}`
 	const config: AxiosRequestConfig = {
 		url,
@@ -27,7 +30,7 @@ export default async function httpRequest<T = any, B = any>(
 		return res.data
 	} catch (error: any) {
 		if (error?.response?.status === 401) {
-			await logoutNow('/login')   // ⬅️ logout ngay
+			await handleLogout('/login')
 			return Promise.reject(new Error('Phiên đăng nhập đã hết hạn.'))
 		}
 		const message = error?.response?.data?.message || error?.message || 'Unknown error'
@@ -35,18 +38,3 @@ export default async function httpRequest<T = any, B = any>(
 	}
 }
 
-async function logoutNow(redirectTo = '/login') {
-	try {
-		const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-		await axios.post(`${baseUrl}/auth/logout`, null, { withCredentials: true });
-	} catch {
-		// ignore
-	} finally {
-		// client cleanup (nếu có non-HttpOnly cookie vẫn xoá được)
-		if (typeof window !== 'undefined') {
-			try { localStorage.clear(); sessionStorage.clear(); } catch { }
-			document.cookie = 'auth_token=; Max-Age=0; path=/;';
-			window.location.assign(redirectTo);
-		}
-	}
-}

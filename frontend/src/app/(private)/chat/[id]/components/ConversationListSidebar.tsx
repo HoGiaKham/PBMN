@@ -44,7 +44,6 @@ export default function ConversationListSidebar({
             alt="Provider"
             width={45}
             height={45}
-            unoptimized
             className="rounded-df"
           />
           <div className="text-left flex-1 overflow-hidden">

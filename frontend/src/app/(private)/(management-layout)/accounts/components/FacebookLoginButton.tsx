@@ -15,8 +15,7 @@ export function FacebookLoginButton() {
 				src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/facebook-app-round-white-icon.png"
 				alt="Facebook"
 				width={19}
-				height={19}
-				unoptimized
+				height={19} 
 			/>
 			<span className='leading-none'>
 				Đăng nhập bằng Facebook

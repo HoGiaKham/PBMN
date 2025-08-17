@@ -27,7 +27,6 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
 								width={50}
 								height={50}
 								className="rounded-md border border-line"
-								unoptimized
 							/>
 						</div>
 

@@ -36,7 +36,6 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({ page, selected, set
 					width={50}
 					height={50}
 					className="max-w-[50px] max-h-[50px] rounded-md object-cover"
-					unoptimized
 				/>
 			)}
 			<div className="flex-1">

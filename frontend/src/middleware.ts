@@ -2,9 +2,7 @@ import { jwtVerify } from 'jose'
 import { JOSEError } from 'jose/errors'
 import { NextRequest, NextResponse } from 'next/server'
 
-const secret = new TextEncoder().encode(process.env.NEXT_PUBLIC_JWT_SECRET)
-// (khuyến nghị) ép thuật toán cho rõ ràng:
-// const verifyOpts = { algorithms: ['HS256'] as const }
+const secret = new TextEncoder().encode(process.env.JWT_SECRET)
 
 const publicPaths = ['/login', '/favicon.ico', '/api/public', '/static', '/assets']
 const isPublic = (p: string) => publicPaths.some(x => p.startsWith(x))
