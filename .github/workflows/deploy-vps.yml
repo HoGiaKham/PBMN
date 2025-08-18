@@ -2,7 +2,7 @@ name: Deploy to VPS (after build)
 
 on:
   workflow_run:
-    workflows: ["Docker Build & Push (Socialflow - release)"]
+    workflows: ["Docker Build & Push (release)"]
     types: [completed]
     branches: [release]
 
