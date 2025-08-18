@@ -11,7 +11,6 @@ type Props<T extends object> = {
   virtualRows: VirtualItem[];
   totalSize: number;
   getColStyle: (colId: string) => React.CSSProperties;
-  /** nếu dùng @tanstack/react-virtual với measureElement, truyền hàm này vào */
   measureElement?: (el: Element | null) => void;
 };
 

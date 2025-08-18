@@ -6,6 +6,7 @@ import { useActiveTableConfig } from '../../../provider.active-config';
 import BodyVirtual from '../BodyVirtual';
 import Header from '../Header';
 import { makeColumnsForAd } from '../generate-columns/generate-columns';
+import { useDragHorizontalScroll } from '../useDragHorizontalScroll';
 
 type DataLike = FacebookAd[] | { items: FacebookAd[]; hasMore?: boolean };
 
@@ -57,6 +58,7 @@ export default function AdTable({
     getItemKey: (i) => rows[i].id,
     overscan: 8,
   });
+  const dragHeaderProps = useDragHorizontalScroll(containerRef);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -84,13 +86,14 @@ export default function AdTable({
         <Header
           headerGroups={table.getHeaderGroups()}
           getColStyle={getColStyle}
+          dragScrollProps={dragHeaderProps}
         />
         <BodyVirtual
           table={table}
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-        // measureElement={measureElement}
+          // measureElement={measureElement}
         />
       </div>
 

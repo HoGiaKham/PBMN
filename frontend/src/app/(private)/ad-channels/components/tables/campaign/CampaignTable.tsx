@@ -3,11 +3,10 @@ import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useActiveTableConfig } from '../../../provider.active-config';
-import TableConfigDropdown from '../../dropdowns/TableConfigDropdown';
-import TableConfigModal from '../../modals/TableConfigModal';
 import BodyVirtual from '../BodyVirtual';
 import { makeColumnsForCampaign } from '../generate-columns/generate-columns';
 import Header from '../Header';
+import { useDragHorizontalScroll } from '../useDragHorizontalScroll';
 
 type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean };
 
@@ -60,6 +59,8 @@ export default function CampaignTable({
     overscan: 8,
   });
 
+  const dragHeaderProps = useDragHorizontalScroll(containerRef);
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !onLoadMore) return;
@@ -86,6 +87,7 @@ export default function CampaignTable({
         <Header
           headerGroups={table.getHeaderGroups()}
           getColStyle={getColStyle}
+          dragScrollProps={dragHeaderProps}
         />
         <BodyVirtual
           table={table}

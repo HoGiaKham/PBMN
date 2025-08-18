@@ -1,14 +1,12 @@
 import { FacebookAdset } from '@/features/marketing/facebook-adset/types';
-import { TableConfig } from '@/features/table-config/types';
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useActiveTableConfig } from '../../../provider.active-config';
-import TableConfigDropdown from '../../dropdowns/TableConfigDropdown';
-import TableCOnfigModal from '../../modals/TableConfigModal';
 import BodyVirtual from '../BodyVirtual';
 import Header from '../Header';
 import { makeColumnsForAdset } from '../generate-columns/generate-columns';
+import { useDragHorizontalScroll } from '../useDragHorizontalScroll';
 
 type DataLike = FacebookAdset[] | { items: FacebookAdset[]; hasMore?: boolean };
 
@@ -60,6 +58,7 @@ export default function AdsetTable({
     getItemKey: (i) => rows[i].id,
     overscan: 8,
   });
+  const dragHeaderProps = useDragHorizontalScroll(containerRef);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -87,13 +86,14 @@ export default function AdsetTable({
         <Header
           headerGroups={table.getHeaderGroups()}
           getColStyle={getColStyle}
+          dragScrollProps={dragHeaderProps}
         />
         <BodyVirtual
           table={table}
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-        // measureElement={measureElement}
+          // measureElement={measureElement}
         />
       </div>
 

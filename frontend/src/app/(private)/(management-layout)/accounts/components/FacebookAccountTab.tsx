@@ -94,7 +94,7 @@ export default function FacebookAccountTab() {
 					</button>
 
 				</div>
-				<div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden">
+				<div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden custom-scrollbar">
 					<div className='p-4 border-b border-line flex items-center justify-between gap-10'>
 						<div className='flex items-center gap-3'>
 							<span className='text-xl leading-none font-semibold pb-0.5'>
