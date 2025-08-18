@@ -1,21 +1,28 @@
 import RouteLoading from "@/components/common/RouteLoading";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
-import { Poppins, Roboto } from 'next/font/google';
+import Script from "next/script";
 import { Toaster } from "sonner";
 import Providers from './providers';
-import Script from "next/script";
+import localFont from "next/font/local";
 
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  display: 'swap',
+const roboto = localFont({
+  src: [
+    { path: "./fonts/roboto/roboto-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/roboto/roboto-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/roboto/roboto-latin-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  display: "swap",
 });
 
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '700', '900'],
-  variable: '--font-poppins',
+const poppins = localFont({
+  src: [
+    { path: "./fonts/poppins/poppins-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins/poppins-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/poppins/poppins-latin-900-normal.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-poppins",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
