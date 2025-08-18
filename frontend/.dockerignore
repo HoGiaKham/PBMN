@@ -1,9 +1,66 @@
+# === Dependencies (luôn để Docker tự cài lại bên trong image) ===
 node_modules
+**/node_modules
+
+# === Build artifacts (Next.js / NestJS / Storybook) ===
 .next
+.next/*
 dist
-.git
-.gitignore
-Dockerfile
+build
+out
+storybook-static
+
+# === Caches (Next.js, Turborepo, SWC, etc.) ===
+.next/cache
+.turbo
+.swc
+.cache
+*.tsbuildinfo
+
+# === Package managers caches ===
+.pnpm-store
+pnpm-store
+.yarn/*
+.yarn/cache
+.yarn/install-state.gz
+
+# === Tests & reports ===
+coverage
+cypress/videos
+cypress/screenshots
+playwright-report
+test-results
+.vitest
+
+# === Logs & temp ===
+*.log
 npm-debug.log*
-yarn.lock
-pnpm-lock.yaml
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pid
+tmp
+temp
+
+# === Env files (giữ lại mẫu) ===
+.env
+.env.*
+!.env.example
+
+# === VCS / IDE / OS junk ===
+.git
+.github
+.gitattributes
+.gitlab*
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# === Docker/ops (tuỳ chọn loại khỏi context) ===
+docker-compose*.yml
+# KHÔNG ignore Dockerfile để tránh rắc rối khi build
+# Dockerfile
+
+# === Misc ===
+*.local
