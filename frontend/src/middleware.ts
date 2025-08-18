@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET)
 
-const publicPaths = ['/login', '/favicon.ico', '/api/public', '/static', '/assets']
+const publicPaths = ['/login', '/favicon.ico', '/api/public', '/api/env', '/static', '/assets']
 const isPublic = (p: string) => publicPaths.some(x => p.startsWith(x))
 
 export async function middleware(request: NextRequest) {
