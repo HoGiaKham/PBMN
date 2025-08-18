@@ -8,6 +8,7 @@ import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from './../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { ListFacebookCampaignsDto } from './dto/list-facebook-campaign.dto';
 import { FacebookCampaign } from './types/facebook-campaigns.type';
+import { CreateFacebookCampaignDto } from './dto/create-facebook-campaign.dto';
 
 @Injectable()
 export class FacebookCampaignsService {
@@ -82,6 +83,52 @@ export class FacebookCampaignsService {
 
       await this.cacheService.set(cacheKey, data, { ttlSeconds: 300, tags: [`facebook:campaigns`] });
 
+      return data;
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
+  /**
+  * Tạo 1 Campaign (thường để PAUSED) cho ad account.
+  * - Lấy access_token theo userId + internalAccountId
+  * - POST Graph API: { name, objective, status, special_ad_categories, ... }
+  * - Không cache; có thể xoá cache list bằng tag nếu hệ thống hỗ trợ.
+  */
+  async createCampaign(userId: number, dto: CreateFacebookCampaignDto): Promise<{ id: string }> {
+    const token = await this.fbAdAccountsService.getAccessTokenById(userId, dto.internalAccountId);
+    if (!token) {
+      throw new BadRequestException('Missing Facebook access token for this user/account');
+    }
+
+    const url = `${FACEBOOK_GRAPH_API_URL}/${dto.accountId}/campaigns`;
+
+    // Body gửi lên Graph (JSON)
+    const body: Record<string, any> = {
+      name: dto.name,
+      objective: dto.objective,
+      status: dto.status ?? 'PAUSED',
+      special_ad_categories: dto.special_ad_categories ?? [],
+    };
+    if (dto.special_ad_category_country) {
+      body.special_ad_category_country = dto.special_ad_category_country;
+    }
+
+    // Log (ẩn token)
+    this.logger.debug(`[FB] Create Campaign -> ${url} ${JSON.stringify({ ...body, access_token: '***' })}`);
+
+    try {
+      const { data } = await this.http.axiosRef.post<{ id: string }>(
+        url,
+        body,
+        {
+          params: { access_token: token },
+          headers: { 'Cache-Control': 'no-store' },
+        },
+      );
+
+      await this.cacheService.deleteKeysByTag('facebook:campaigns');
+      
       return data;
     } catch (error) {
       handleFacebookApiError(error);

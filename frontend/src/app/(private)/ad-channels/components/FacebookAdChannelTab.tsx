@@ -3,7 +3,7 @@
 import { TableConfig, TableConfigSource } from '@/features/table-config/types';
 import clsx from 'clsx';
 import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react';
-import { ReactNode, useCallback, useMemo } from 'react';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { ActiveTableConfigProvider, useActiveTableConfig } from '../provider.active-config';
 import { useAdChannels } from '../provider.ad-channels'; // <-- import provider bạn vừa sửa
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab';
@@ -12,7 +12,8 @@ import FacebookCampaignTab from './tabs/FacebookCampaignsTab';
 import { AnimatePresence, motion } from 'framer-motion';
 import FacebookBreadcrumb from './FacebookBreadcrumb';
 import TableConfigDropdown from './dropdowns/TableConfigDropdown';
-import TableConfigModal from './modals/TableConfigModal';
+import TableConfigModal from './modals/table-config-modal/TableConfigModal';
+import FacebookCreateModal from './modals/facebook-create-modal/FacebookCreateModal';
 
 const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
 	{ key: TableConfigSource.CAMPAIGNS, label: 'Chiến dịch', icon: <FolderKanban size={18} /> },
@@ -93,19 +94,30 @@ export default function FacebookAdChannelTab() {
 
 function FacebookAdChannelTabInner() {
 	const { refetch } = useActiveTableConfig();
+	const [isModalOpen, setIsModalOpen] = useState(false)
 
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
 	const handleChangeActiveConfig = (cfg: TableConfig): void => {
 		refetch()
 	};
 
+	const handleOpenFacebookCreateModal = (): void => {
+		setIsModalOpen(true)
+	};
+
 	return (
 		<div className="flex items-center justify-between rounded-t-lg border border-b-0 border-line px-3 py-2">
-			<FacebookBreadcrumb />
+			<FacebookBreadcrumb
+				handleOpenFacebookCreateModal={handleOpenFacebookCreateModal}
+			/>
 			<div className="flex items-center gap-2">
 				<TableConfigDropdown onChange={handleChangeActiveConfig} />
 				<TableConfigModal />
 			</div>
+			<FacebookCreateModal
+				isOpen={isModalOpen}
+				setIsOpen={setIsModalOpen}
+			/>
 		</div>
 	)
 }

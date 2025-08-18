@@ -10,9 +10,12 @@ import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import clsx from "clsx"
 import { AlignJustify, Info, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { useAdChannels } from "../../provider.ad-channels"
+import { useAdChannels } from "../../../provider.ad-channels"
 import { simplify } from "./table-config.helper"
 import { useTableConfig } from "./useTableConfig"
+import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { closestCenter, DndContext, DragEndEvent, DragOverlay, DragStartEvent, KeyboardSensor, PointerSensor, UniqueIdentifier, useSensor, useSensors } from "@dnd-kit/core"
+import SortableRow from "./SortableRow"
 
 export default function TableConfigModal() {
   const [open, setOpen] = useState(false)
@@ -191,6 +194,39 @@ export default function TableConfigModal() {
     }
   }, [hasServerChanges]);
 
+  const sortedDraft = useMemo(
+    () => [...draft].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0)),
+    [draft]
+  );
+
+  // cần để hiển thị DragOverlay
+  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor)
+  );
+
+  const handleDragStart = (e: DragStartEvent) => {
+    setActiveId(e.active.id);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    setActiveId(null);
+    if (!over || active.id === over.id) return;
+
+    // map id -> index theo sortedDraft
+    const oldIndex = sortedDraft.findIndex(i => i.columnId === active.id);
+    const newIndex = sortedDraft.findIndex(i => i.columnId === over.id);
+    if (oldIndex < 0 || newIndex < 0) return;
+
+    const moved = arrayMove(sortedDraft, oldIndex, newIndex)
+      .map((item, idx) => ({ ...item, orderIndex: idx }));
+
+    setDraft(moved);
+  };
+
   // Tìm kiếm
   const [q, setQ] = useState("")
   const groupsFiltered = useMemo(() => {
@@ -232,10 +268,13 @@ export default function TableConfigModal() {
 
           {!error && (
             <div className="relative">
-              <div className="grid grid-cols-[22%_56%_22%] overflow-hidden">
+              <div className="grid grid-cols-[22%_56%_22%]">
                 {/* LEFT: danh sách config + tạo nhanh + rename/delete */}
                 <div className="border-r border-line bg-slate-50 p-4">
-                  <div className="mb-2 font-semibold">Cấu hình đã lưu</div>
+                  <div className="mb-2 font-semibold">Cấu hình {
+                    selectedTab === 'campaigns' ? 'Chiến dịch' :
+                      selectedTab === 'adsets' ? 'Nhóm quảng cáo' : 'Quảng cáo'
+                  }</div>
 
                   <div className="mb-3 flex gap-2">
                     <input
@@ -282,7 +321,6 @@ export default function TableConfigModal() {
                                 title={c.name}
                               >
                                 {c.name}
-                                {c.source}
                               </button>
                               <button
                                 type="button"
@@ -391,41 +429,53 @@ export default function TableConfigModal() {
                   </div>
                 </div>
 
-                {/* RIGHT: thông tin chi tiết các cột được chọn */}
-                <div className="h-full max-h-[75vh] min-h-[75vh] border-l border-line bg-slate-50 p-4 overflow-auto custom-scrollbar">
-                  <div className="w-full flex flex-col gap-2">
-                    {draft.map(f => {
-                      const { groupIndex, colIndex } = groups.map((group, index) => {
-                        const colIndex = group.columns?.findIndex(col => col.id === f.columnId)
+                {/* RIGHT: thông tin chi tiết các cột được chọn (kéo-thả để sắp xếp) */}
+                <div className="h-full max-h-[75vh] min-h-[75vh] border-l border-line bg-slate-50 p-4 overflow-y-auto custom-scrollbar">
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragStart={handleDragStart}
+                    onDragEnd={handleDragEnd}
+                  >
+                    <SortableContext
+                      items={sortedDraft.map(x => x.columnId)}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      <div className="w-full flex flex-col gap-2">
+                        {sortedDraft.map(f => {
+                          const meta = colMetaById.get(f.columnId);
+                          if (!meta) return null;
+                          return (
+                            <SortableRow
+                              key={f.columnId}
+                              id={f.columnId}
+                              label={meta.label}
+                              keyLabel={meta.key}
+                            />
+                          );
+                        })}
+                      </div>
+                    </SortableContext>
 
-                        if (colIndex === undefined || colIndex < 0) return null
-
-                        return {
-                          groupIndex: index,
-                          colIndex
-                        }
-                      }).filter(data => !!data)[0]
-
-                      if (groupIndex === undefined || colIndex === undefined) return
-
-                      const item = groups?.[groupIndex]?.columns?.[colIndex]
-
-                      return (
-                        <div key={f.columnId} className="w-full flex items-center text-wrap gap-6 justify-between bg-white pl-3 p-2 rounded border border-line text-slate-700">
-                          {/* {item?.id}
-                          {item?.key} */}
-                          <div className="flex items-center gap-3 flex-1 truncate">
-                            <AlignJustify size={18} min={18} className="hover:cursor-grab min-w-[18px]" />
-                            <p className="whitespace-nowrap truncate text-[0.8rem] select-none">
-                              {item?.label}
-                            </p>
-                          </div>
-                          <Info size={14} min={14} className="min-w-[14px]" />
-                        </div>
-                      )
-                    })}
-
-                  </div>
+                    {/* Overlay bay theo chuột */}
+                    <DragOverlay>
+                      {activeId != null ? (
+                        (() => {
+                          const meta = colMetaById.get(Number(activeId.toString()));
+                          if (!meta) return null;
+                          return (
+                            <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
+                              <div className="flex items-center gap-3 flex-1 truncate">
+                                <AlignJustify size={18} />
+                                <p className="whitespace-nowrap truncate text-[0.8rem]">{meta.label}</p>
+                              </div>
+                              <Info size={14} className="min-w-[14px]" />
+                            </div>
+                          );
+                        })()
+                      ) : null}
+                    </DragOverlay>
+                  </DndContext>
                 </div>
               </div>
 

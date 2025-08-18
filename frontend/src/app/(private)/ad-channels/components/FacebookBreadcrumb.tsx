@@ -3,10 +3,14 @@
 import { TableConfigSource } from "@/features/table-config/types";
 import clsx from "clsx";
 import { AnimatePresence, motion } from "framer-motion";
-import { LayoutGrid } from "lucide-react";
+import { CirclePlus, LayoutGrid } from "lucide-react";
 import { useAdChannels } from "../provider.ad-channels";
 
-export default function FacebookBreadcrumb() {
+interface FacebookBreadcrumbProps {
+	handleOpenFacebookCreateModal: () => void;
+}
+
+export default function FacebookBreadcrumb({ handleOpenFacebookCreateModal }: FacebookBreadcrumbProps) {
 	const { selectedTab, selectedCampaignId, selectedAdsetId } = useAdChannels();
 
 	return (
@@ -21,7 +25,7 @@ export default function FacebookBreadcrumb() {
 						exit={{ opacity: 0 }}
 						transition={{ duration: 0.2, ease: "easeOut" }}
 						className={clsx(
-							"inline-flex items-center justify-start gap-3 rounded min-w-[230px] border border-primary bg-primary-bg text-primary px-3 text-sm font-bold"
+							"hidden items-center justify-start gap-3 rounded min-w-[230px] border border-primary bg-primary-bg text-primary px-3 text-sm font-bold"
 						)}
 					>
 						<div className="pr-3 border-r border-primary py-2">
@@ -35,6 +39,22 @@ export default function FacebookBreadcrumb() {
 					</motion.div>
 				)}
 			</AnimatePresence>
+
+			<div className="flex items-center gap-2">
+				<button
+					type="button"
+					tabIndex={-1}
+					onClick={handleOpenFacebookCreateModal}
+					className={clsx(
+						"inline-flex items-center max-h-[36px] justify-start py-2 gap-2 rounded border border-primary bg-primary-bg text-primary pl-2 pr-5 text-[0.9rem] font-bold"
+					)}
+				>
+					<CirclePlus size={20} />
+					<span className="flex-1 leading-none select-none relative -top-px">
+						Tạo mới
+					</span>
+				</button>
+			</div>
 
 			{/* Campaign */}
 			<AnimatePresence mode="popLayout" initial={false}>

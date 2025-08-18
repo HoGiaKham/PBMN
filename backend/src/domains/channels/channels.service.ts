@@ -33,7 +33,6 @@ export class ChannelsService {
         }
       )
       .orderBy('channel.createdAt', 'DESC');
-
     return await queryBuilder.getMany();
   }
 

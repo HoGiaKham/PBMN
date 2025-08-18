@@ -2,7 +2,7 @@
 import { getAllTableConfigs, getColumnGroupsWithColumns } from "@/features/table-config/services/table-config-service";
 import { ColumnDef, ColumnGroup, TableConfig } from "@/features/table-config/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useAdChannels } from "../../provider.ad-channels";
+import { useAdChannels } from "../../../provider.ad-channels";
 
 export type ColumnForRender = ColumnDef & {
   orderIndex: number;
