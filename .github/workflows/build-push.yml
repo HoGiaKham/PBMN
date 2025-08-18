@@ -1,0 +1,120 @@
+name: Docker Build & Push (Socialflow)
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]          # Khi tạo tag v1.2.3 sẽ build & push theo tag đó
+  pull_request:
+    branches: ["main"]    # Build thử để kiểm tra, KHÔNG push
+  workflow_dispatch:
+
+concurrency:
+  group: build-push-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Có thể chuyển 4 biến này sang "Actions → Variables" nếu muốn
+env:
+  REGISTRY: docker.io
+  NAMESPACE: tthanhnhan1512
+  BACKEND_IMAGE: socialflow-backend
+  FRONTEND_IMAGE: socialflow-frontend
+  
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    environment: production
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up QEMU (multi-arch)
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+        with:
+          install: true
+
+      # Chỉ login khi KHÔNG phải pull_request (tránh lộ secrets từ fork)
+      - name: Login to Docker Hub
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # ---- Tạo metadata/tags cho BACKEND ----
+      - name: Docker meta (backend)
+        id: meta_backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}
+          flavor: |
+            latest=false
+          tags: |
+            # Tag latest khi push nhánh main
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            # Tag theo commit SHA (phục vụ rollback)
+            type=sha
+            # Tag theo git tag (ví dụ v1.2.3)
+            type=ref,event=tag
+          labels: |
+            org.opencontainers.image.source=${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      # ---- Tạo metadata/tags cho FRONTEND ----
+      - name: Docker meta (frontend)
+        id: meta_frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}
+          flavor: |
+            latest=false
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=sha
+            type=ref,event=tag
+          labels: |
+            org.opencontainers.image.source=${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      # ---- Build & push BACKEND ----
+      - name: Build & Push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          # Multi-arch để chạy được cả VPS x86_64 và ARM
+          platforms: linux/amd64,linux/arm64
+          # Chỉ push khi không phải pull_request
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta_backend.outputs.tags }}
+          labels: ${{ steps.meta_backend.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          # Nếu cần private npm token trong build:
+          # secrets: |
+          #   "NPM_TOKEN=${{ secrets.NPM_TOKEN }}"
+          # Nếu cần build-args (VD Next.js PUBLIC vars - không phải secrets):
+          # build-args: |
+          #   SOME_PUBLIC_ARG=${{ vars.SOME_PUBLIC_ARG }}
+
+      # ---- Build & push FRONTEND ----
+      - name: Build & Push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta_frontend.outputs.tags }}
+          labels: ${{ steps.meta_frontend.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          # Ví dụ nếu cần "bake" biến NEXT_PUBLIC_* (public) vào bundle:
+          # build-args: |
+          #   NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
