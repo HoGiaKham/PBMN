@@ -1,8 +1,11 @@
+# syntax=docker/dockerfile:1.6
+
 # deps
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+# cache npm để lần sau không tải lại toàn bộ
+RUN --mount=type=cache,target=/root/.npm npm ci
 
 # builder
 FROM node:22-alpine AS builder
@@ -10,7 +13,8 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+# cache build Next để tăng tốc các lần sau
+RUN --mount=type=cache,target=/app/.next/cache npm run build
 
 # runner
 FROM node:22-alpine AS runner

@@ -1,11 +1,9 @@
-name: Docker Build & Push (Socialflow - release)
+name: Docker Build & Push (release)
 
 on:
   push:
-    branches: ["release"]     # ⬅️ chỉ chạy khi push vào nhánh release
-    tags: ["v*"]              # tạo tag v1.2.3 vẫn chạy
-  pull_request:
-    branches: ["release"]     # build thử khi mở PR vào release (KHÔNG push)
+    branches: [release]
+    tags: [v*]
   workflow_dispatch:
 
 concurrency:
@@ -22,90 +20,101 @@ env:
   FRONTEND_IMAGE: socialflow-frontend
 
 jobs:
-  build-and-push:
+  changes:
     runs-on: ubuntu-latest
-    environment: production   # dùng Environment secrets bạn đã tạo
-
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up QEMU (multi-arch)
-        uses: docker/setup-qemu-action@v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+      - uses: actions/checkout@v4
+      - id: filter
+        uses: dorny/paths-filter@v3
         with:
-          install: true
+          filters: |
+            backend:
+              - 'backend/**'
+            frontend:
+              - 'frontend/**'
 
-      # KHÔNG login ở pull_request (tránh lộ secrets từ fork)
-      - name: Login to Docker Hub
-        if: ${{ github.event_name != 'pull_request' }}
+  build-backend:
+    needs: changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+        with: { install: true }
+
+      - name: Login Docker Hub
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      # ---- Metadata/tags BACKEND ----
       - name: Docker meta (backend)
-        id: meta_backend
+        id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}
-          flavor: |
-            latest=false
-          tags: |
-            # Tag latest khi push nhánh release
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/release' }}
-            # Tag theo commit SHA (rollback)
-            type=sha
-            # Tag theo git tag (v1.2.3)
-            type=ref,event=tag
-          labels: |
-            org.opencontainers.image.source=${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
-
-      # ---- Metadata/tags FRONTEND ----
-      - name: Docker meta (frontend)
-        id: meta_frontend
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}
-          flavor: |
-            latest=false
+          flavor: latest=false
           tags: |
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/release' }}
             type=sha
             type=ref,event=tag
-          labels: |
-            org.opencontainers.image.source=${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
 
-      # ---- Build & push BACKEND ----
-      - name: Build & Push backend
+      - name: Build & Push backend (amd64 only)
         uses: docker/build-push-action@v6
         with:
           context: ./backend
           file: ./backend/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta_backend.outputs.tags }}
-          labels: ${{ steps.meta_backend.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # cache riêng theo service để tránh đụng nhau
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+          build-args: |
+            NEXT_TELEMETRY_DISABLED=1
 
-      # ---- Build & push FRONTEND ----
-      - name: Build & Push frontend
+  build-frontend:
+    needs: changes
+    if: ${{ needs.changes.outputs.frontend == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+        with: { install: true }
+
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Docker meta (frontend)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/release' }}
+            type=sha
+            type=ref,event=tag
+
+      - name: Build & Push frontend (amd64 only)
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
           file: ./frontend/Dockerfile
-          platforms: linux/amd64,linux/arm64
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta_frontend.outputs.tags }}
-          labels: ${{ steps.meta_frontend.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          # Nếu cần "bake" biến NEXT_PUBLIC_* (public) vào bundle:
-          # build-args: |
-          #   NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+          build-args: |
+            NEXT_TELEMETRY_DISABLED=1
