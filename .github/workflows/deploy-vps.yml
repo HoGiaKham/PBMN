@@ -4,34 +4,37 @@ on:
   workflow_run:
     workflows: ["Docker Build & Push (release)"]
     types: [completed]
-    branches: [release]
+    # BỎ branches để nhận cả push vào release, tag, và workflow_dispatch
 
 permissions:
   contents: read
 
 jobs:
   deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    # Chỉ bỏ qua pull_request; nhận push/tag/manual
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' }}
     runs-on: ubuntu-latest
     environment: production
 
     steps:
+      # (tạm) in thông tin trigger để debug nếu cần
+      - name: Debug trigger
+        run: |
+          echo "event: ${{ github.event.workflow_run.event }}"
+          echo "head_branch: ${{ github.event.workflow_run.head_branch }}"
+
       - name: SSH to VPS & deploy
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
-          port: ${{ secrets.VPS_PORT }}
           username: ${{ secrets.VPS_USER }}
+          port: ${{ secrets.VPS_PORT }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script_stop: true
           script: |
-            set -e 
+            set -e
             cd /opt/myapp
-
-            # Login Docker Hub để pull image
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-
-            # Kéo image mới & khởi động lại stack
             docker compose -f docker-compose.yml pull backend frontend
             docker compose -f docker-compose.yml up -d --no-deps backend frontend
             docker image prune -f
