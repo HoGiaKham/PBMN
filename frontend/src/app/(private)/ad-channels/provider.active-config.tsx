@@ -81,7 +81,7 @@ export function ActiveTableConfigProvider({ tab, children }: ProviderProps) {
 		return () => {
 			cancelled = true;
 		};
-	}, [tab]); // <— đổi tab => refetch
+	}, [tab]);
 
 	const changeActiveConfig = useCallback(async (configId: number) => {
 		await setActiveTableConfig(configId, tab); // PUT /table-config/active

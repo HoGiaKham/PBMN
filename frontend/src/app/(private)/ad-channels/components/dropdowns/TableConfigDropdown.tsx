@@ -99,7 +99,7 @@ export default function TableConfigDropdown({
 						animate={{ opacity: 1, y: 0, scale: 1 }}
 						exit={{ opacity: 0, y: -6, scale: 0.98 }}
 						transition={{ duration: 0.18, ease: 'easeOut' }}
-						className="absolute right-0 z-20 mt-2 w-72 rounded-md border border-line bg-white shadow-lg"
+						className="absolute right-0 z-[21] mt-2 w-72 rounded-md border border-line bg-white shadow-lg"
 						role="listbox"
 						aria-label="Chọn cấu hình bảng"
 					>

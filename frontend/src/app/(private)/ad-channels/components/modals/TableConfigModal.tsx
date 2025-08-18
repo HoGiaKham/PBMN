@@ -8,7 +8,7 @@ import { createTableConfig, deleteTableConfig, updateTableConfig } from "@/featu
 import { ColumnDef, TableConfig, TableConfigColumn, TableConfigScope } from "@/features/table-config/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import clsx from "clsx"
-import { AlignCenter, AlignJustify, Info, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
+import { AlignJustify, Info, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../provider.ad-channels"
 import { simplify } from "./table-config.helper"
@@ -282,6 +282,7 @@ export default function TableConfigModal() {
                                 title={c.name}
                               >
                                 {c.name}
+                                {c.source}
                               </button>
                               <button
                                 type="button"

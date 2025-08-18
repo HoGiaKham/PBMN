@@ -1,8 +1,7 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAllTableConfigs, getColumnGroupsWithColumns } from "@/features/table-config/services/table-config-service";
-import { ColumnDef, ColumnGroup, DataSource, TableConfig } from "@/features/table-config/types";
-import { useChannels } from "@/context/ChannelContext";
+import { ColumnDef, ColumnGroup, TableConfig } from "@/features/table-config/types";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAdChannels } from "../../provider.ad-channels";
 
 export type ColumnForRender = ColumnDef & {
@@ -44,8 +43,6 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
   const [configs, setConfigs] = useState<TableConfig[]>([]);
   const [activeId, setActiveId] = useState<number | null>(initialActiveId);
 
-  const hasFetchedRef = useRef(false);
-
   const doFetch = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -71,13 +68,11 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
     } finally {
       setLoading(false);
     }
-  }, [initialActiveId]);
+  }, [initialActiveId, selectedTab]);
 
   // chỉ fetch khi enabled=true LẦN ĐẦU
   useEffect(() => {
     if (!enabled) return;
-    if (hasFetchedRef.current) return;
-    hasFetchedRef.current = true;
     void doFetch();
   }, [enabled, doFetch]);
 
@@ -123,7 +118,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedTab]);
 
   return {
     loading,

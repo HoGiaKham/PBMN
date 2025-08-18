@@ -59,7 +59,7 @@ export class TableConfigService {
       relations: withColumns ? { columns: true } : undefined,
     });
 
-    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: ['table_config'] });
+    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [] });
 
     return data;
   }
@@ -79,13 +79,13 @@ export class TableConfigService {
    *  - Không kiểm tra quyền chi tiết tại đây (có thể nên lọc theo user hiện tại ở tầng controller/guard).
    */
   async getAllConfigs(userId: number, source: TableConfigSource): Promise<TableConfig[]> {
-    const cacheKey = `table_config:user:${userId}`
+    const cacheKey = `table_config:user:${userId}:source:${source}`
 
-    // const cached = await this.cacheService.get<TableConfig[]>(cacheKey);
+    const cached = await this.cacheService.get<TableConfig[]>(cacheKey);
 
-    // if (cached) {
-    //   return cached;
-    // }
+    if (cached) {
+      return cached;
+    }
 
     const data = await this.cfgRepo.find({
       where: [
@@ -95,7 +95,7 @@ export class TableConfigService {
       order: { updatedAt: 'DESC', id: 'DESC' },
     });
 
-    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: ['table_config:user'] });
+    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`table_config:user`] });
 
     return data;
   }
@@ -113,6 +113,7 @@ export class TableConfigService {
    *  - Chuẩn hoá thứ tự cột (orderIndex) liên tục 0..n-1 trước khi lưu.
    */
   async createConfig(userId: number, dto: UpsertTableConfigDto) {
+    await this.cacheService.deleteKeysByTag(`table_config:user`);
     await this.validateColumnIds(dto.columns?.map(c => c.columnId) ?? []);
     const normalized = this.normalizeColumns(dto.columns);
 
@@ -143,10 +144,9 @@ export class TableConfigService {
    *  - Ghi đè toàn bộ fields liên quan (name, ownerId, scope, columns).
    */
   async updateConfig(userId: number, id: number, dto: UpsertTableConfigDto) {
+    await this.cacheService.deleteKeysByTag(`table_config:user`);
     const exists = await this.cfgRepo.findOne({ where: { id } });
     if (!exists) throw new NotFoundException('TableConfig not found');
-
-    console.log(exists.ownerId, typeof userId);
 
     // Cho phép: GLOBAL (ownerId === null) hoặc đúng owner
     // Cấm: không phải owner với config user-owned
@@ -182,6 +182,7 @@ export class TableConfigService {
    *    Tầng gọi nên xử lý trường hợp active config trở nên không hợp lệ.
    */
   async deleteConfig(userId: number, id: number): Promise<HttpResult> {
+    await this.cacheService.deleteKeysByTag(`table_config:user`);
     // Xoá chỉ khi id và ownerId trùng user → GLOBAL (ownerId=null) sẽ không bị xoá
     const res = await this.cfgRepo.delete({ id, ownerId: userId });
     if (!res.affected) {
@@ -255,13 +256,25 @@ export class TableConfigService {
    *  - Thứ tự: updatedAt DESC, id DESC (mới nhất trước).
    */
   async getAllowedConfigs(userId: number, source: string) {
-    return this.cfgRepo.find({
+    const cacheKey = `table_config:user:${userId}:source:${source}:allowed`
+
+    const cached = await this.cacheService.get<TableConfig[]>(cacheKey);
+
+    if (cached) {
+      return cached;
+    }
+
+    const data = await this.cfgRepo.find({
       where: [
         { scope: TableConfigScope.GLOBAL, ownerId: IsNull(), source },
         { scope: TableConfigScope.USER, ownerId: userId, source },
       ],
       order: { updatedAt: 'DESC', id: 'DESC' },
     });
+
+    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`table_config:user`] });
+
+    return data;
   }
 
   /**
