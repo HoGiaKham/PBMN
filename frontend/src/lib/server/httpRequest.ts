@@ -14,6 +14,9 @@ export default async function httpRequest<T = any, B = any>(
 ): Promise<T> {
 	const { API_BASE_URL } = getRuntimeConfig();
 	const url = `${API_BASE_URL}${endpoint}${options.query ? `?${options.query.toString()}` : ''}`
+
+	console.log(url);
+	
 	const config: AxiosRequestConfig = {
 		url,
 		method: (options.method || 'GET') as Method,
@@ -33,6 +36,9 @@ export default async function httpRequest<T = any, B = any>(
 			return Promise.reject(new Error('Phiên đăng nhập đã hết hạn.'))
 		}
 		const message = error?.response?.data?.message || error?.message || 'Unknown error'
+		
+		console.log(message);
+		
 		throw new Error(message)
 	}
 }
