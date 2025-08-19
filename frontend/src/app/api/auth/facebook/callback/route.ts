@@ -6,6 +6,7 @@ export async function GET(request: Request) {
 	try {
 		const { searchParams } = new URL(request.url)
 		const code = searchParams.get('code')
+		console.log(request.url);
 
 		if (!code) {
 			return new Response('Missing code', { status: 400 })
