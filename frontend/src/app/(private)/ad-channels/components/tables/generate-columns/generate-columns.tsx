@@ -2,7 +2,7 @@ import { FacebookAdset } from "@/features/marketing/facebook-adset/types";
 import { FacebookCampaign } from "@/features/marketing/facebook-campaign/types";
 import type { TableConfigWithColumnMetas } from "@/features/table-config/types";
 import { ColumnDef as ColumnDefType, ColumnFormat } from "@/features/table-config/types";
-import { formatDate, formatMoney, formatNumber } from "@/lib";
+import { formatDate, formatMoney, formatNumber } from "@/lib/server";
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table";
 import { INSIGHT_COLUMN_BUILDERS } from "./custom-columns/generate-insight-columns";
 import { makeNameColumn } from "./custom-columns/generate-name-columns";

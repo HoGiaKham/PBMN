@@ -1,4 +1,4 @@
-import { httpRequest } from "@/lib";
+import { httpRequest } from "@/lib/server";
 import { FacebookConversation } from "../types";
 
 /**

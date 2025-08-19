@@ -1,4 +1,4 @@
-import { getRuntimeConfig, httpRequest } from "@/lib";
+import { getRuntimeConfig, httpRequest } from "@/lib/server";
 import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types";
 import { HttpResult } from "@/lib/types";
 import axios from "axios";

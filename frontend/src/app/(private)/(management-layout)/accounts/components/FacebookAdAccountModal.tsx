@@ -10,7 +10,7 @@ import {
 	getFacebookAdAccounts
 } from '@/features/facebook/services/facebook-service'
 import { FacebookAdAccount, FacebookAdAccountWithStatus } from '@/features/facebook/types'
-import { formatCurrency } from '@/lib'
+import { formatCurrency } from '@/lib/server'
 import clsx from 'clsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { forkJoin, from } from 'rxjs'

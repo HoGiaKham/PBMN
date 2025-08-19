@@ -3,7 +3,7 @@ import { FacebookResponse } from '@/features/facebook/types';
 import { ListFacebookCampaignsDto } from '@/features/marketing/facebook-campaign/dto';
 import { getCampaigns } from '@/features/marketing/facebook-campaign/services/facebook-campaign.service';
 import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types';
-import { getNextCursor } from '@/lib';
+import { getNextCursor } from '@/lib/server';
 import { CAMPAIGNS_QUERY_KEY } from '@/lib/constants';
 import { InfiniteData, useInfiniteQuery, UseInfiniteQueryResult, useQuery, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';

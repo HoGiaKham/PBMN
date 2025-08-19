@@ -4,7 +4,7 @@ import TableLoadingOverlay from '@/components/overlay/TableLoadingOverlay';
 import clsx from 'clsx';
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import DataTablePagination from './DataTablePagination';
-import { formatNumber } from '@/lib';
+import { formatNumber } from '@/lib/server';
 
 export type DataColumn<T> = {
 	key: string;

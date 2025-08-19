@@ -2,7 +2,7 @@
 import { FacebookAd } from "@/features/marketing/facebook-ad/types";
 import { TableConfigSource } from "@/features/table-config/types";
 import { useAdsInfiniteQuery } from "@/hooks/queries/useAdsQuery";
-import { buildFacebookFieldsFromActiveConfig } from "@/lib/facebook-fields";
+import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/facebook-fields";
 import { useMemo } from "react";
 import { useActiveTableConfig } from "../../provider.active-config";
 import { useAdChannels } from "../../provider.ad-channels";

@@ -51,6 +51,7 @@ export class FacebookPagesService {
         params: {
           access_token: accessToken,
           fields: FACEBOOK_PAGES_FIELDS,
+          limit: 200,
         },
         headers: { 'Cache-Control': 'no-store' },
       })

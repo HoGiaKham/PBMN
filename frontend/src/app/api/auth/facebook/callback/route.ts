@@ -1,5 +1,5 @@
 // /app/api/auth/facebook/callback/route.ts
-import { httpRequest } from '@/lib';
+import { httpRequest } from '@/lib/server';
 import { NextResponse } from 'next/server';
 
 export async function GET(request: Request) {
@@ -27,5 +27,5 @@ export async function GET(request: Request) {
 		console.log('Handle Callback Facebook Login: ', err);
 	}
 
-	return NextResponse.redirect(new URL('/accounts', request.url))
+	return NextResponse.redirect(new URL('/accounts', request.url).toString().replace('#_=_', ''))
 }

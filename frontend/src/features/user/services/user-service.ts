@@ -1,5 +1,5 @@
 
-import { buildQueryParams, httpRequest } from "@/lib";
+import { buildQueryParams, httpRequest } from "@/lib/server";
 import { HttpResult, PaginationResult } from "@/lib/types";
 import { CreateUserRequestDto } from "../dto/create-user.dto";
 import { FilterUserRequestDto, UpdateUserRequestDto } from "../dto";

@@ -1,4 +1,4 @@
-import { buildQueryParams, httpRequest } from "@/lib";
+import { buildQueryParams, httpRequest } from "@/lib/server";
 import { HttpResult } from "@/lib/types";
 import { UpsertTableConfigDto } from "../dto/upsert-table-config.dto";
 import { ColumnGroup, TableConfig, TableConfigSource, TableConfigWithColumnMetas } from "../types";

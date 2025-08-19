@@ -1,6 +1,6 @@
 import { FacebookCampaign } from "@/features/marketing/facebook-campaign/types";
 import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery";
-import { buildFacebookFieldsFromActiveConfig } from "@/lib/facebook-fields";
+import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/facebook-fields";
 import { useMemo } from "react";
 import { useActiveTableConfig } from "../../provider.active-config";
 import { useAdChannels } from "../../provider.ad-channels";

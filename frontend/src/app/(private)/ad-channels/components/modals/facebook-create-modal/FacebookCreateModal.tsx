@@ -5,6 +5,7 @@ import FacebookCreateCampaign from './FacebookCreateCampaign';
 import { CreateFacebookCampaignDto, FbObjective } from '@/features/marketing/facebook-campaign/dto';
 import { useAdChannels } from '../../../provider.ad-channels';
 import { CampaignStatus } from '@/features/marketing/facebook-campaign/types';
+import FacebookQuickCreate from './FacebookQuickCreate';
 
 interface FacebookCreateModalProps {
 	isOpen: boolean;
@@ -47,21 +48,34 @@ export default function FacebookCreateModal({ isOpen, setIsOpen }: FacebookCreat
 				onClick={handleClose}
 			/>
 			<div className={clsx(
-				'max-w-[1200px] min-w-[1200px] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
+				'max-w-[1000px] min-w-[1000px] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
 				isOpen ? 'translate-x-0' : 'translate-x-full'
 			)}>
-				<div className="p-2 bg-[#1C2B33] border-r border-line flex flex-col gap-2.5">
+				<div className="p-2 bg-[#1C2B33] border-r border-line flex flex-col gap-2">
+					<button
+						type="button"
+						onClick={handleClose}
+						className={clsx(
+							'w-[42px] h-[38px] flex items-center justify-center rounded transition-all duration-300 bg-[#D10000] text-white hover:bg-[#B30000]'
+						)}
+					>
+						<X size={21} />
+					</button>
 					<button
 						type="button"
 						className={clsx(
-							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300 bg-[#344854] text-white'
+							'w-[42px] h-[38px] flex items-center justify-center rounded transition-all duration-300 bg-[#344854] text-white'
 						)}
 					>
 						<HandCoins size={20} />
 					</button>
 				</div>
 				<div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden custom-scrollbar">
-					<div className="flex h-full">
+					<FacebookQuickCreate
+						campaign={campaign}
+						setCampaign={setCampaign}
+					/>
+					{/* <div className="flex h-full">
 						<aside className='w-[250px] border-r border-line h-full'>
 							<div className="text-[0.9rem]">
 								<button
@@ -99,7 +113,7 @@ export default function FacebookCreateModal({ isOpen, setIsOpen }: FacebookCreat
 								/>
 							}
 						</div>
-					</div>
+					</div> */}
 				</div>
 			</div>
 		</>

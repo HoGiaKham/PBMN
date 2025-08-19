@@ -1,4 +1,4 @@
-import { buildQueryParams, httpRequest } from "@/lib";
+import { buildQueryParams, httpRequest } from "@/lib/server";
 import { Channel, GetChannelsParams } from "../types";
 
 /**

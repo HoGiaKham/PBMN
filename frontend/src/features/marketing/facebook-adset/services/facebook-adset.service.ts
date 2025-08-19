@@ -1,5 +1,5 @@
 import { FacebookResponse } from "@/features/facebook/types";
-import { buildQueryParams, httpRequest } from "@/lib";
+import { buildQueryParams, httpRequest } from "@/lib/server";
 import { FacebookAdset } from "../types";
 import { ListFacebookAdsetsDto } from "../dto";
 

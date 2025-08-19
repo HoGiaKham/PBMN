@@ -1,4 +1,4 @@
-import { buildQueryParams, httpRequest } from '@/lib'
+import { buildQueryParams, httpRequest } from '@/lib/server'
 import { HttpResult, PaginationResult } from '@/lib/types'
 import { BroadcastNotificationDto } from '../dto/broadcast-notification.dto'
 import { GetNotificationsDto } from '../dto/get-notifications.dto'

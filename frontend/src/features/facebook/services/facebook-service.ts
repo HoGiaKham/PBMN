@@ -1,4 +1,4 @@
-import { httpRequest } from '@/lib'
+import { httpRequest } from '@/lib/server'
 import { HttpResult } from '@/lib/types'
 import { ConnectFacebookPageDto } from '../dto'
 import { FacebookAdAccount, FacebookPage, FacebookResponse } from '../types'

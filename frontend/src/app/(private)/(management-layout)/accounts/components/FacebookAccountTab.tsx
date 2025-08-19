@@ -3,9 +3,9 @@ import LoadingButton from '@/components/ui/LoadingButton'
 import { Account } from '@/features/account/types'
 import { useAccountsQuery } from '@/hooks/queries/useAccountsQuery'
 import { useDelayedLoading } from '@/hooks/useDelayedLoading'
-import { formatDate } from '@/lib'
+import { formatDate } from '@/lib/server'
 import clsx from 'clsx'
-import { CircleFadingPlus, HandCoins, History, X } from 'lucide-react'
+import { CircleFadingPlus, HandCoins, History, SquareX, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import FacebookAccountItem from './FacebookAccountItem'
 import FacebookAccountModal from './FacebookAccountModal'
@@ -59,12 +59,21 @@ export default function FacebookAccountTab() {
 				'max-w-[1200px] min-w-[1200px] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
 				isModalOpen ? 'translate-x-0' : 'translate-x-full'
 			)}>
-				<div className="p-2 bg-[#1C2B33] border-r border-line flex flex-col gap-2.5">
+				<div className="p-2 bg-[#1C2B33] border-r border-line flex flex-col gap-2">
+					<button
+						type="button"
+						onClick={handleClose}
+						className={clsx(
+							'w-[42px] h-[38px] flex items-center justify-center rounded transition-all duration-300 bg-[#D10000] text-white hover:bg-[#B30000]'
+						)}
+					>
+						<X size={20} />
+					</button>
 					<button
 						type="button"
 						onClick={() => setSelectedTab('adaccounts')}
 						className={clsx(
-							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
+							'w-[42px] h-[38px] flex items-center justify-center rounded transition-all duration-300',
 							selectedTab === 'adaccounts' ? 'bg-[#344854] text-white' : 'hover:bg-[#344854] bg-transparent text-gray-300'
 						)}
 					>
@@ -75,7 +84,7 @@ export default function FacebookAccountTab() {
 						type="button"
 						onClick={() => setSelectedTab('pages')}
 						className={clsx(
-							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
+							'w-[42px] h-[38px] flex items-center justify-center rounded transition-all duration-300',
 							selectedTab === 'pages' ? 'bg-[#344854] text-white' : 'hover:bg-[#344854] bg-transparent text-gray-300'
 						)}
 					>
@@ -86,7 +95,7 @@ export default function FacebookAccountTab() {
 						type="button"
 						onClick={() => setSelectedTab('history')}
 						className={clsx(
-							'w-[42px] h-[42px] flex items-center justify-center rounded-df transition-all duration-300',
+							'w-[42px] h-[38px] flex items-center justify-center rounded transition-all duration-300',
 							selectedTab === 'history' ? 'bg-[#344854] text-white' : 'hover:bg-[#344854] bg-transparent text-gray-300'
 						)}
 					>
@@ -101,9 +110,6 @@ export default function FacebookAccountTab() {
 								Thông tin tài khoản
 							</span>
 						</div>
-						<button type='button' onClick={handleClose}>
-							<X size={22} className="text-gray-500 bg-white" />
-						</button>
 					</div>
 					<div className="px-4 pb-4 mt-4 border-b border-line grid grid-cols-2">
 						<div className='py-2'>

@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
 import { AuthenticatedUser } from '@/features/auth/types'
 import { useSocketNotification } from '@/hooks/useSocketNotification'
-import { getRuntimeConfig } from '@/lib'
+import { getRuntimeConfig } from '@/lib/server'
 
 type SocketContextType = {
 	socket: Socket | null

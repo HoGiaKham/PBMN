@@ -2,7 +2,7 @@
 
 import { getFacebookMessages, sendFacebookMessage } from '@/features/facebook/services/facebook-message-service'
 import { FacebookMessage } from '@/features/facebook/types'
-import { formatMessageTime } from '@/lib'
+import { formatMessageTime } from '@/lib/server'
 import clsx from 'clsx'
 import { Send } from 'lucide-react'
 import React, { useEffect, useRef, useState } from 'react'

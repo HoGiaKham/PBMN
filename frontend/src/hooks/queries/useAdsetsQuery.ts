@@ -2,7 +2,7 @@ import { FacebookResponse } from '@/features/facebook/types';
 import { ListFacebookAdsetsDto } from '@/features/marketing/facebook-adset/dto';
 import { getAdsets } from '@/features/marketing/facebook-adset/services/facebook-adset.service';
 import { FacebookAdset } from '@/features/marketing/facebook-adset/types';
-import { getNextCursor } from '@/lib';
+import { getNextCursor } from '@/lib/server';
 import { ADSETS_QUERY_KEY } from '@/lib/constants';
 import {
   InfiniteData,

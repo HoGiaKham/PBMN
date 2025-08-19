@@ -1,5 +1,5 @@
 import { ColumnDef } from "@/features/table-config/types";
-import { formatMoney } from "@/lib";
+import { formatMoney } from "@/lib/server";
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"; 
 import { WithInsights } from "../generate-columns";
 

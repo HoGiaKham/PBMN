@@ -1,5 +1,5 @@
 import type { ColumnDef as ColumnDefType } from "@/features/table-config/types";
-import { formatCurrency } from "@/lib";
+import { formatCurrency } from "@/lib/server";
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table";
 import { makeCostPerResultColumn } from "./custom-columns/generate-cpr-columns";
 import { makeEffectiveStatusColumn } from "./custom-columns/generate-effective-status-columns";

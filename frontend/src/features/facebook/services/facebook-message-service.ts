@@ -1,4 +1,4 @@
-import { httpRequest } from "@/lib"
+import { httpRequest } from "@/lib/server"
 import { FacebookMessage } from "../types"
 import { SendFacebookMessageDto } from "../dto"
 

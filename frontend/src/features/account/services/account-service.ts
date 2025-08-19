@@ -1,4 +1,4 @@
-import { buildQueryParams, httpRequest } from "@/lib";
+import { buildQueryParams, httpRequest } from "@/lib/server";
 import { Account, AccountWithAdChannels } from "../types";
 
 /**

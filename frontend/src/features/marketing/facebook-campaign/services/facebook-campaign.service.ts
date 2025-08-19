@@ -1,5 +1,5 @@
 import { FacebookResponse } from "@/features/facebook/types";
-import { buildQueryParams, httpRequest } from "@/lib";
+import { buildQueryParams, httpRequest } from "@/lib/server";
 import { FacebookCampaign } from "../types";
 import { CreateFacebookCampaignDto, ListFacebookCampaignsDto } from "../dto";
 

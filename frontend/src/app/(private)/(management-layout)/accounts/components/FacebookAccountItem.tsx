@@ -1,6 +1,6 @@
 import Button from "@/components/ui/Button";
 import { Account } from "@/features/account/types";
-import { formatDate } from "@/lib";
+import { formatDate } from "@/lib/server";
 import { Clock, Mail, SquarePen } from "lucide-react";
 import Image from "next/image";
 import { memo } from "react";

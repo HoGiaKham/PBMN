@@ -37,7 +37,8 @@ export class FacebookService {
         },
       })
 
-      // Đây là những việc phải đẩy vào task scheduler
+      // Cập nhật profile, access token cho account
+      // Table: account và account_user
       const expiresAt = new Date(Date.now() + 59 * 24 * 60 * 60 * 1000) // 59 ngày
 
       const accessToken = longLivedData.access_token
@@ -54,6 +55,9 @@ export class FacebookService {
         expiresAt,
       })
 
+      // Cập nhật profile và page access token trong từng page thuộc acocunt đó
+      // Table: channel, account_channel
+
       // const { data: pages } = await this.http.axiosRef.get<FacebookResponse<FacebookPage>>(`${FACEBOOK_GRAPH_API_URL}/me/accounts`, {
       //   params: {
       //     access_token: accessToken,
@@ -64,6 +68,9 @@ export class FacebookService {
       // const channels = this.mapFacebookPagesToChannels(userId, account.id, pages.data)
       // await this.channelService.createOrUpdateMany(channels)
       //End
+
+      // Cập nhật bussiness của account
+      // 
       
       this.notificationService.notifyUser(userId, {
         type: NotificationType.SUCCESS,

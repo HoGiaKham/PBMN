@@ -6,7 +6,7 @@ import { markNotificationRead } from "@/features/notification/services/notificat
 import { NotificationStatus } from "@/features/notification/types"
 import { Notification } from "@/features/notification/types/notification.type"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
-import { formatMessageTime } from "@/lib"
+import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
 import { Ban, Bell, CheckCheck, CircleCheckBig, Info, Loader, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
