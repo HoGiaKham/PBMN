@@ -21,6 +21,9 @@ export async function GET(request: Request) {
 			}
 		});
 
+		console.log(request.url);
+		
+
 		console.log('Handle Callback Facebook Login: ', response);
 
 	} catch (err) {
