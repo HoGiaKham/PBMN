@@ -192,8 +192,6 @@ export default function RBACMatrix({
 						permission,
 						permissions[index],
 					]
-					console.log({ roleId: role.id, permissionId: permission.id, type: 'add' },
-						{ roleId: role.id, permissionId: permissions[index].id, type: 'add' },)
 
 					onChangesPermission([
 						{ roleId: role.id, permissionId: permission.id, type: 'add' },

@@ -95,9 +95,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
       await markNotificationRead(id, { isRead: isRead })
       refetch()
     } catch (e) {
-
       console.log(e);
-
     }
   }, [refetch])
 

@@ -82,8 +82,6 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
 			// tab
 			if (next.tab !== undefined && next.tab !== null) params.set('tab', next.tab);
 
-			console.log(params.toString());
-
 			const url = `${pathname}?${params.toString()}`;
 			router.replace(url, { scroll: false });
 		},

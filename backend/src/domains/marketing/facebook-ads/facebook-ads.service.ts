@@ -85,9 +85,7 @@ export class FacebookAdsService {
 			await this.cacheService.set(cacheKey, result, { ttlSeconds: 300, tags: ['facebook:ads'] });
 
 			return result;
-		} catch (error) {
-			// console.log(error);
-
+		} catch (error) { 
 			handleFacebookApiError(error);
 		}
 	}
