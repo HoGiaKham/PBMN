@@ -1,9 +1,10 @@
-import { CreateFacebookCampaignDto, FbObjective } from '@/features/marketing/facebook-campaign/dto';
+import { CreateFacebookCampaignDto,  } from '@/features/marketing/facebook-campaign/dto';
 import { CampaignStatus } from '@/features/marketing/facebook-campaign/types';
 import clsx from 'clsx';
 import { HandCoins, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAdChannels } from '../../../provider.ad-channels';
+import { CampaignObjective } from '@/features/facebook/types';
 
 interface FacebookCreateModalProps {
 	isOpen: boolean;
@@ -20,7 +21,7 @@ export default function FacebookCreateModal({ isOpen, setIsOpen }: FacebookCreat
 			internalAccountId: selectedAccountId,
 			accountId: account?.providerAccountId,
 			name: "Campaign A",
-			objective: FbObjective.OUTCOME_SALES,
+			objective: CampaignObjective.OUTCOME_SALES,
 			status: CampaignStatus.PAUSED,
 		}
 	}, [selectedAccountId, accounts]));
