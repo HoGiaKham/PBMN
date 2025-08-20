@@ -77,14 +77,17 @@ export default function LoginPage() {
 					className="absolute top-2.5 left-5"
 				/>
 				<div className="absolute bottom-5 left-5 right-5 font-medium text-sm flex justify-between">
-					<p className='text-gray-500'>© 2025 CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM</p>
+					<p className='text-stone-700'>© 2025 CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM</p>
 					<div className='flex items-center justify-end gap-6'>
-						<div>
+						<Link href={'/terms-of-service'} target="_blank" rel="noopener noreferrer" className="text-slate-700 transition-all duration-200 hover:underline">
+							Terms of Service
+						</Link>
+						<Link href={'/privacy-policy'} target="_blank" rel="noopener noreferrer" className="text-slate-700 transition-all duration-200 hover:underline">
 							Privacy Policy
-						</div>
-						<div>
-							Support
-						</div>
+						</Link>
+						<Link href={'/data-deletion'} target="_blank" rel="noopener noreferrer" className="text-slate-700 transition-all duration-200 hover:underline">
+							User Data Deletion
+						</Link>
 					</div>
 				</div>
 				<form onSubmit={handleSubmit} className="w-[520px]">
