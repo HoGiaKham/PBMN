@@ -8,7 +8,7 @@
 export const FACEBOOK_GRAPH_API_BASE = 'https://graph.facebook.com';
 
 /** Phiên bản Facebook Graph API đang sử dụng */
-export const FACEBOOK_GRAPH_API_VERSION = 'v19.0';
+export const FACEBOOK_GRAPH_API_VERSION = 'v23.0';
 
 /** Số lượng item mặc định khi gọi API (nếu không chỉ định limit) */
 export const FACEBOOK_DEFAULT_LIMIT = 50;

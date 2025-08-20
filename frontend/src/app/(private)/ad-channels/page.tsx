@@ -24,7 +24,7 @@ export default function Page() {
 
 	return (
 		<div className="w-full">
-			<div className='p-4 border-b border-line flex justify-between'>
+			<div className='py-4 px-6 border-b border-line flex justify-between'>
 				<AdAccountDropdown
 					accounts={accounts}
 					selectedAccountId={selectedAccountId}

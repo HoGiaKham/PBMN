@@ -11,6 +11,7 @@ export function handleFacebookApiError(error: any): never {
 			type: fbError.type,
 			code: fbError.code,
 			fbtrace_id: fbError.fbtrace_id,
+			...fbError
 		});
 
 		throw new InternalServerErrorException(fbError.message);

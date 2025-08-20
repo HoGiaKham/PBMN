@@ -7,7 +7,6 @@ export function useAccountsWithAdChannelsQuery({ isActive }: { isActive?: boolea
   return useQuery<AccountWithAdChannels[], Error>({
     queryKey: [ACCOUNTS_AD_CHANNELS_QUERY_KEY],
     queryFn: () => getAllAccountsWithAdChannels(isActive),
-    staleTime: 1000 * 60 * 5,
     retry: 1,
     refetchOnWindowFocus: false,
   });

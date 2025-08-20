@@ -3,6 +3,7 @@ import { formatCurrency } from "@/lib/server";
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table";
 import { makeCostPerResultColumn } from "./custom-columns/generate-cpr-columns";
 import { makeEffectiveStatusColumn } from "./custom-columns/generate-effective-status-columns";
+import { makeObjectiveColumn } from "./custom-columns/generate-objective-columns";
 import { BaseRow, WithInsights } from "./generate-columns";
 
 const makeDeepInsightColumn = <T extends WithInsights>(meta: ColumnDefType): TColumnDef<T> => {
@@ -33,6 +34,7 @@ export const CUSTOM_COLUMN_BUILDERS_INSIGHT = {
 	unique_outbound_clicks_ctr: makeDeepInsightColumn,
 	results: makeDeepInsightColumn,
 	cost_per_result: makeCostPerResultColumn,
+	objective: makeObjectiveColumn,
 } satisfies Record<string, <T extends WithInsights >(meta: ColumnDefType) => TColumnDef<T>>;
 
 export const CUSTOM_COLUMN_BUILDERS_BASE = {

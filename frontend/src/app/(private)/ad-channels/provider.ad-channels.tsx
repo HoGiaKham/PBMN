@@ -21,10 +21,10 @@ type Ctx = {
 	selectedTab: TableConfigSource;
 
 	// actions
-	setAccount: (id: number | null) => void;
-	setChannel: (id: number | null) => void;
-	setCampaign: (id: string | null) => void;
-	setAdset: (id: string | null) => void;
+	// setAccount: (id: number | null) => void;
+	setChannel: (channelId: number | null, accountId?: number | null) => void;
+	// setCampaign: (id: string | null) => void;
+	// setAdset: (id: string | null) => void;
 	setTab: (tab: TableConfigSource) => void;
 	goToTabWithQueryChanges: (tab: TableConfigSource, changes?: { campaignId?: string | null; adsetId?: string | null; }) => void;
 };
@@ -149,57 +149,57 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
 		}
 	}, [accounts, searchParams, updateQuery]);
 
-	const setAccount = useCallback(
-		(accountId: number | null) => {
-			setSelectedAccountId(accountId);
+	// const setAccount = useCallback(
+	// 	(accountId: number | null) => {
+	// 		setSelectedAccountId(accountId);
 
-			if (accountId == null) {
-				setSelectedChannelId(null);
-				setSelectedCampaignId(null);
-				setSelectedAdsetId(null);
-				updateQuery({ accountId: null, channelId: null, campaignId: null, adsetId: null }); // giữ tab hiện tại
-				return;
-			}
+	// 		if (accountId == null) {
+	// 			setSelectedChannelId(null);
+	// 			setSelectedCampaignId(null);
+	// 			setSelectedAdsetId(null);
+	// 			updateQuery({ accountId: null, channelId: null, campaignId: null, adsetId: null }); // giữ tab hiện tại
+	// 			return;
+	// 		}
 
-			const acc = accounts?.find((a) => a.id === accountId);
-			const firstCh = acc?.accountAdChannels?.find((x) => !!x.adChannel)?.adChannel ?? null;
+	// 		const acc = accounts?.find((a) => a.id === accountId);
+	// 		const firstCh = acc?.accountAdChannels?.find((x) => !!x.adChannel)?.adChannel ?? null;
 
-			setSelectedChannelId(firstCh?.id ?? null);
-			setSelectedCampaignId(null); // reset khi đổi account/channel
-			setSelectedAdsetId(null);
-			updateQuery({ accountId, channelId: firstCh?.id ?? null, campaignId: null, adsetId: null }); // giữ tab hiện tại
-		},
-		[accounts, updateQuery]
-	);
+	// 		setSelectedChannelId(firstCh?.id ?? null);
+	// 		setSelectedCampaignId(null); // reset khi đổi account/channel
+	// 		setSelectedAdsetId(null);
+	// 		updateQuery({ accountId, channelId: firstCh?.id ?? null, campaignId: null, adsetId: null }); // giữ tab hiện tại
+	// 	},
+	// 	[accounts, updateQuery]
+	// );
 
 	const setChannel = useCallback(
-		(channelId: number | null) => {
-			setSelectedChannelId(channelId ?? null);
-			// đổi channel → reset campaign/adset
-			setSelectedCampaignId(null);
-			setSelectedAdsetId(null);
-			updateQuery({ accountId: selectedAccountId, channelId: channelId ?? null, campaignId: null, adsetId: null });
-		},
-		[selectedAccountId, updateQuery]
-	);
-
-	const setCampaign = useCallback(
-		(campaignId: string | null) => {
-			setSelectedCampaignId(campaignId ?? null);
-			// đổi campaign → reset adset
-			setSelectedAdsetId(null);
-			updateQuery({ campaignId: campaignId ?? null, adsetId: null });
+		(channelId: number | null, accountId?: number | null) => {
+			// setSelectedAccountId(accountId ?? null);
+			// setSelectedChannelId(channelId ?? null);
+			// setSelectedCampaignId(null);
+			// setSelectedAdsetId(null);
+			updateQuery({ accountId, channelId: channelId ?? null, campaignId: null, adsetId: null });
 		},
 		[updateQuery]
 	);
 
-	const setAdset = useCallback(
-		(adsetId: string | null) => {
-			setSelectedAdsetId(adsetId ?? null);
-			updateQuery({ adsetId: adsetId ?? null });
-		},
-		[updateQuery]
-	);
+	// const setCampaign = useCallback(
+	// 	(campaignId: string | null) => {
+	// 		setSelectedCampaignId(campaignId ?? null);
+	// 		// đổi campaign → reset adset
+	// 		setSelectedAdsetId(null);
+	// 		updateQuery({ campaignId: campaignId ?? null, adsetId: null });
+	// 	},
+	// 	[updateQuery]
+	// );
+
+	// const setAdset = useCallback(
+	// 	(adsetId: string | null) => {
+	// 		setSelectedAdsetId(adsetId ?? null);
+	// 		updateQuery({ adsetId: adsetId ?? null });
+	// 	},
+	// 	[updateQuery]
+	// );
 
 	const goToTabWithQueryChanges = useCallback(
 		(
@@ -267,10 +267,10 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
 			selectedCampaignId,
 			selectedAdsetId,
 			selectedTab,
-			setAccount,
+			// setAccount,
 			setChannel,
-			setCampaign,
-			setAdset,
+			// setCampaign,
+			// setAdset,
 			setTab,
 			goToTabWithQueryChanges,
 		}),
@@ -284,10 +284,10 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
 			selectedCampaignId,
 			selectedAdsetId,
 			selectedTab,
-			setAccount,
+			// setAccount,
 			setChannel,
-			setCampaign,
-			setAdset,
+			// setCampaign,
+			// setAdset,
 			setTab,
 			goToTabWithQueryChanges,
 		]

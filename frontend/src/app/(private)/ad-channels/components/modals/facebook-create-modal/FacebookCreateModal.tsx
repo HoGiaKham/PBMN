@@ -4,7 +4,6 @@ import clsx from 'clsx';
 import { HandCoins, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAdChannels } from '../../../provider.ad-channels';
-import FacebookQuickCreate from './FacebookQuickCreate';
 
 interface FacebookCreateModalProps {
 	isOpen: boolean;
@@ -70,10 +69,7 @@ export default function FacebookCreateModal({ isOpen, setIsOpen }: FacebookCreat
 					</button>
 				</div>
 				<div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden custom-scrollbar">
-					<FacebookQuickCreate
-						campaign={campaign}
-						setCampaign={setCampaign}
-					/>
+
 					{/* <div className="flex h-full">
 						<aside className='w-[250px] border-r border-line h-full'>
 							<div className="text-[0.9rem]">

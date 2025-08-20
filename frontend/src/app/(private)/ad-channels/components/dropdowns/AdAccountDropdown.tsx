@@ -10,8 +10,7 @@ type Props = {
 	accounts?: AccountWithAdChannels[]
 	selectedAccountId?: number | null
 	selectedChannelId?: number | null
-	onSelectAccount?: any
-	onSelectChannel: (id: number) => void
+	onSelectChannel: (channelId: number, accountId: number) => void
 }
 
 export default function AdAccountDropdown({
@@ -71,7 +70,6 @@ export default function AdAccountDropdown({
 						alt='Facebook Acocunt'
 						width={28}
 						height={28}
-
 						className='rounded border border-line'
 					/>
 				</span>
@@ -159,9 +157,12 @@ export default function AdAccountDropdown({
 										key={ac.id}
 										type='button'
 										tabIndex={-1}
-										onClick={() => onSelectChannel(ac.adChannel.id)}
+										onClick={() => {
+											onSelectChannel(ac.adChannel.id, ac.accountId)
+											setOpen(false)
+										}}
 										className={clsx(
-											'p-2.5 flex items-center justify-start w-full text-left rounded-df transition duration-200',
+											'p-2.5 flex items-center justify-start w-full text-left rounded-df transition duration-200 hover:bg-primary-bg',
 											selectedChannelId === ac.adChannel.id ?
 												'bg-primary-bg' :
 												'text-gray-700'

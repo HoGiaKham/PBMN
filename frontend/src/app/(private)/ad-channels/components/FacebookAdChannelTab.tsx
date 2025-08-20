@@ -8,7 +8,7 @@ import { ActiveTableConfigProvider, useActiveTableConfig } from '../provider.act
 import { useAdChannels } from '../provider.ad-channels'; // <-- import provider bạn vừa sửa
 import TableConfigDropdown from './dropdowns/TableConfigDropdown';
 import FacebookBreadcrumb from './FacebookBreadcrumb';
-import FacebookCreateModal from './modals/facebook-create-modal/FacebookCreateModal';
+import FacebookQuickCreateModal from './modals/facebook-quick-create-modal/FacebookQuickCreateModal';
 import TableConfigModal from './modals/table-config-modal/TableConfigModal';
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab';
 import FacebookAdsTab from './tabs/FacebookAdsTab';
@@ -57,7 +57,7 @@ export default function FacebookAdChannelTab() {
 
 	return (
 		<div className="w-full">
-			<div className="px-4 pt-2 flex items-center gap-2 bg-gray-100 overflow-hidden">
+			<div className="px-6 pt-3 flex items-center gap-2 bg-gray-100 overflow-hidden">
 				{tabs.map(({ key, label, icon }) => {
 					const isActive = selectedTab === key;
 					return (
@@ -82,7 +82,7 @@ export default function FacebookAdChannelTab() {
 			</div>
 
 			<ActiveTableConfigProvider tab={selectedTab}>
-				<div className="p-4">
+				<div className="py-4 px-6">
 					<FacebookAdChannelTabInner />
 					{TabBody}
 				</div>
@@ -113,7 +113,8 @@ function FacebookAdChannelTabInner() {
 				<TableConfigDropdown onChange={handleChangeActiveConfig} />
 				<TableConfigModal />
 			</div>
-			<FacebookCreateModal
+			{/* Tạo nhanh chiến dịch, nhóm quảng cáo, quảng cáo */}
+			<FacebookQuickCreateModal
 				isOpen={isModalOpen}
 				setIsOpen={setIsModalOpen}
 			/>

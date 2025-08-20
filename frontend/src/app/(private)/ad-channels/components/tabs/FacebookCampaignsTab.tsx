@@ -15,7 +15,7 @@ export default function FacebookCampaignTab() {
 		if (!activeConfig || activeConfig.source != TableConfigSource.CAMPAIGNS) return undefined;
 
 		return buildFacebookFieldsFromActiveConfig(activeConfig, {
-			defaultCampaignFields: ["id", "name", "status"],
+			defaultCampaignFields: ["id", "name", "status", "objective"],
 		})
 
 	}, [activeConfig]);
