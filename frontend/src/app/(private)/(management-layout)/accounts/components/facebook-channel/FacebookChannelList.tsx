@@ -1,4 +1,5 @@
 import Button from '@/components/ui/Button'
+import { ToastMessage } from '@/components/ui/ToastMessage'
 import { Account } from '@/features/account/types'
 import { getAllChannels } from '@/features/channel/services/channel-service'
 import { Channel, ChannelProviderEnum } from '@/features/channel/types'
@@ -8,15 +9,14 @@ import { FacebookPage, FacebookPageWithStatus } from '@/features/facebook/types'
 import { useCallback, useEffect, useState } from 'react'
 import { forkJoin, from } from 'rxjs'
 import { toast } from 'sonner'
-import FacebookChannelItem from './FacebookChannelItem'
-import FacebookPageItem from './FacebookPageItem'
-import { ToastMessage } from '@/components/ui/ToastMessage'
+import FacebookPageItem from './FacebookChanneltem'
+import FacebookInvalidChannelItem from './FacebookInvalidChannelItem'
 
-type FacebookAccountModalProps = {
+type FacebookChannelListProps = {
 	account?: Account
 }
 
-export default function FacebookAccountModal({ account }: FacebookAccountModalProps) {
+export default function FacebookChannelList({ account }: FacebookChannelListProps) {
 	const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
 	const [channels, setChannels] = useState<Channel[]>([])
 	const [error, setError] = useState<string | null>(null)
@@ -90,7 +90,7 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 					/>
 				), {})
 			}
-		} catch (error: any) {
+		} catch {
 			toast.custom(() => (
 				<ToastMessage
 					status={'failed'}
@@ -170,7 +170,7 @@ export default function FacebookAccountModal({ account }: FacebookAccountModalPr
 					</div>
 					<div className='grid grid-cols-3 gap-4 w-full'>
 						{channels.map(channel => (
-							<FacebookChannelItem
+							<FacebookInvalidChannelItem
 								key={channel.id}
 								channel={channel}
 							/>

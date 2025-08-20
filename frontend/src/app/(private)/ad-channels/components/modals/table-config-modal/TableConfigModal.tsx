@@ -7,15 +7,15 @@ import { UpsertTableConfigDto } from "@/features/table-config/dto/upsert-table-c
 import { createTableConfig, deleteTableConfig, updateTableConfig } from "@/features/table-config/services/table-config-service"
 import { ColumnDef, TableConfig, TableConfigColumn, TableConfigScope } from "@/features/table-config/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
+import { closestCenter, DndContext, DragEndEvent, DragOverlay, DragStartEvent, KeyboardSensor, PointerSensor, UniqueIdentifier, useSensor, useSensors } from "@dnd-kit/core"
+import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import clsx from "clsx"
 import { AlignJustify, Info, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"
+import SortableRow from "./SortableRow"
 import { simplify } from "./table-config.helper"
 import { useTableConfig } from "./useTableConfig"
-import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable"
-import { closestCenter, DndContext, DragEndEvent, DragOverlay, DragStartEvent, KeyboardSensor, PointerSensor, UniqueIdentifier, useSensor, useSensors } from "@dnd-kit/core"
-import SortableRow from "./SortableRow"
 
 export default function TableConfigModal() {
   const [open, setOpen] = useState(false)

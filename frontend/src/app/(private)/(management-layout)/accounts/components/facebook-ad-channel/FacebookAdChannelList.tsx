@@ -5,10 +5,7 @@ import { ToastMessage } from '@/components/ui/ToastMessage'
 import { Account } from '@/features/account/types'
 import { getAllAdChannels } from '@/features/channel/services/ad-channel-service'
 import { AdChannel, AdChannelProviderEnum } from '@/features/channel/types'
-import {
-	connectFacebookAdAccounts, /*, disconnectFacebookAdAccounts*/
-	getFacebookAdAccounts
-} from '@/features/facebook/services/facebook-service'
+import { connectFacebookAdAccounts, getFacebookAdAccounts } from '@/features/facebook/services/facebook-service'
 import { FacebookAdAccount, FacebookAdAccountWithStatus } from '@/features/facebook/types'
 import { formatCurrency } from '@/lib/server'
 import clsx from 'clsx'
@@ -16,13 +13,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { forkJoin, from } from 'rxjs'
 import { toast } from 'sonner'
 
-type FacebookAccountModalProps = {
+type FacebookAdChannelListProps = {
 	account?: Account
 }
 
-export default function FacebookAdAccountModal({ account }: FacebookAccountModalProps) {
+export default function FacebookAdChannelList({ account }: FacebookAdChannelListProps) {
 	const [adAccounts, setAdAccounts] = useState<FacebookAdAccountWithStatus[]>([])
-	const [adChannels, setAdChannels] = useState<AdChannel[]>([])
+	const [, setAdChannels] = useState<AdChannel[]>([])
 	const [error, setError] = useState<string | null>(null)
 
 	const handleView = useCallback(() => {

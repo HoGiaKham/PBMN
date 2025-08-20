@@ -6,14 +6,13 @@ import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react';
 import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { ActiveTableConfigProvider, useActiveTableConfig } from '../provider.active-config';
 import { useAdChannels } from '../provider.ad-channels'; // <-- import provider bạn vừa sửa
+import TableConfigDropdown from './dropdowns/TableConfigDropdown';
+import FacebookBreadcrumb from './FacebookBreadcrumb';
+import FacebookCreateModal from './modals/facebook-create-modal/FacebookCreateModal';
+import TableConfigModal from './modals/table-config-modal/TableConfigModal';
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab';
 import FacebookAdsTab from './tabs/FacebookAdsTab';
 import FacebookCampaignTab from './tabs/FacebookCampaignsTab';
-import { AnimatePresence, motion } from 'framer-motion';
-import FacebookBreadcrumb from './FacebookBreadcrumb';
-import TableConfigDropdown from './dropdowns/TableConfigDropdown';
-import TableConfigModal from './modals/table-config-modal/TableConfigModal';
-import FacebookCreateModal from './modals/facebook-create-modal/FacebookCreateModal';
 
 const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
 	{ key: TableConfigSource.CAMPAIGNS, label: 'Chiến dịch', icon: <FolderKanban size={18} /> },

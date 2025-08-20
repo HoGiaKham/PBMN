@@ -5,14 +5,14 @@ import { useAccountsQuery } from '@/hooks/queries/useAccountsQuery'
 import { useDelayedLoading } from '@/hooks/useDelayedLoading'
 import { formatDate } from '@/lib/server'
 import clsx from 'clsx'
-import { CircleFadingPlus, HandCoins, History, SquareX, X } from 'lucide-react'
+import { CircleFadingPlus, HandCoins, History, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import FacebookAccountItem from './FacebookAccountItem'
-import FacebookAccountModal from './FacebookAccountModal'
-import FacebookAdAccountModal from './FacebookAdAccountModal'
-import { FacebookLoginButton } from './FacebookLoginButton'
+import { FacebookLoginButton } from '../../../../../../components/ui/FacebookLoginButton'
+import FacebookAdChannelList from '../facebook-ad-channel/FacebookAdChannelList'
+import FacebookChannelList from '../facebook-channel/FacebookChannelList'
 
-export default function FacebookAccountTab() {
+export default function FacebookAccountModal() {
 	const { data, refetch, isFetching } = useAccountsQuery()
 	const visibleLoading = useDelayedLoading(isFetching, 1200)
 	const [isModalOpen, setIsModalOpen] = useState(false)
@@ -165,8 +165,8 @@ export default function FacebookAccountTab() {
 						</div>
 					</div>
 					<div className="px-4 pb-4 mt-4">
-						{selectedTab === 'adaccounts' && <FacebookAdAccountModal account={selectedAccount} />}
-						{selectedTab === 'pages' && <FacebookAccountModal account={selectedAccount} />}
+						{selectedTab === 'adaccounts' && <FacebookAdChannelList account={selectedAccount} />}
+						{selectedTab === 'pages' && <FacebookChannelList account={selectedAccount} />}
 					</div>
 				</div>
 			</div>

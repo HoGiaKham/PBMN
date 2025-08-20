@@ -1,11 +1,11 @@
 'use client'
 
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import { ChannelProviderEnum } from "@/features/channel/types"
 import { History, Wallet } from "lucide-react"
 import { useEffect, useState } from "react"
-import FacebookAccountTab from "./components/FacebookAccountTab"
-import { AccountTabSwitcher } from "./components/TabSwitcher"
-import { ChannelProviderEnum } from "@/features/channel/types"
+import { AccountTabSwitcher } from "./components/AccountTabSwitcher"
+import FacebookAccountModal from "./components/facebook-account/FacebookAccountModal"
 
 export default function AccountPage() {
 	const { setHeaderSectionPage } = useManagementLayoutState()
@@ -32,7 +32,9 @@ export default function AccountPage() {
 		<main>
 			<AccountTabSwitcher onTabChange={setCurrentTab} />
 			<div className="p-6">
-				{currentTab === ChannelProviderEnum.FACEBOOK && (<FacebookAccountTab />)}
+				{currentTab === ChannelProviderEnum.FACEBOOK && (
+					<FacebookAccountModal />
+				)}
 
 				{currentTab === ChannelProviderEnum.GOOGLE && (
 					<div className="text-gray-500 italic font-medium text-center">Tính năng Google đang phát triển...</div>

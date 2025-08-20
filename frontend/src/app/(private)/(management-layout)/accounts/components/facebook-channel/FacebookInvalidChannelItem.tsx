@@ -2,12 +2,11 @@ import { Channel } from '@/features/channel/types';
 import Image from 'next/image';
 import React from 'react';
 
-export interface FacebookChannelItemProps {
+export interface FacebookInvalidChannelItemProps {
 	channel: Channel;
 }
 
-const FacebookChannelItem: React.FC<FacebookChannelItemProps> = ({ channel }) => {
-
+const FacebookInvalidChannelItem: React.FC<FacebookInvalidChannelItemProps> = ({ channel }) => {
 	return (
 		<div className='flex gap-3 w-full relative p-2.5 border rounded-md bg-gray-50 border-line'>
 			{channel.providerPicture && (
@@ -29,4 +28,4 @@ const FacebookChannelItem: React.FC<FacebookChannelItemProps> = ({ channel }) =>
 	);
 };
 
-export default React.memo(FacebookChannelItem);
+export default React.memo(FacebookInvalidChannelItem);

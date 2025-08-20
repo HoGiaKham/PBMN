@@ -1,10 +1,9 @@
+import { CreateFacebookCampaignDto, FbObjective } from '@/features/marketing/facebook-campaign/dto';
+import { CampaignStatus } from '@/features/marketing/facebook-campaign/types';
 import clsx from 'clsx';
 import { HandCoins, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import FacebookCreateCampaign from './FacebookCreateCampaign';
-import { CreateFacebookCampaignDto, FbObjective } from '@/features/marketing/facebook-campaign/dto';
 import { useAdChannels } from '../../../provider.ad-channels';
-import { CampaignStatus } from '@/features/marketing/facebook-campaign/types';
 import FacebookQuickCreate from './FacebookQuickCreate';
 
 interface FacebookCreateModalProps {

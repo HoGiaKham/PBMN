@@ -4,6 +4,7 @@ import TableLoadingOverlay from "@/components/overlay/TableLoadingOverlay"
 import SearchInput from "@/components/ui/SearchInput"
 import { Permission } from "@/features/permission/types"
 import { Role } from "@/features/role/types"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { EllipsisVertical, Pencil, Trash } from "lucide-react"
 import React, {
 	useCallback,
@@ -12,8 +13,7 @@ import React, {
 	useRef,
 	useState
 } from "react"
-import { ChangePermission, ChangeType } from "../page"
-import { useDelayedLoading } from "@/hooks/useDelayedLoading"
+import { ChangePermission } from "../page"
 
 type NestedGroupedPermission = {
 	item: Permission
