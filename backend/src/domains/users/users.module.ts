@@ -8,13 +8,9 @@ import { RolesModule } from '../roles/roles.module';
 import { Role } from '../roles/entities/role.entity';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([User, Role]),
-    CommonModule,
-    RolesModule,
-  ],
+  imports: [TypeOrmModule.forFeature([User, Role]), CommonModule, RolesModule],
   controllers: [UsersController],
   providers: [UsersService],
   exports: [UsersService],
 })
-export class UsersModule { }
+export class UsersModule {}

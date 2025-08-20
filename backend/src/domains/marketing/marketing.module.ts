@@ -9,17 +9,13 @@ import { FacebookAdsModule } from './facebook-ads/facebook-ads.module';
  * - Import các module con như FacebookCampaignsModule, AdSetsModule, AdsModule...
  */
 @Module({
-	imports: [
-		FacebookCampaignsModule, // Module quản lý Facebook Chiến dịch
-		FacebookAdsetsModule, // Module quản lý Facebook Nhóm quảng cáo
-		FacebookAdsModule, // Module quản lý Faceboo Quảng cáo
-	],
-	controllers: [],
-	providers: [],
-	exports: [
-		FacebookCampaignsModule,
-		FacebookAdsetsModule,
-		FacebookAdsModule,
-	],
+  imports: [
+    FacebookCampaignsModule, // Module quản lý Facebook Chiến dịch
+    FacebookAdsetsModule, // Module quản lý Facebook Nhóm quảng cáo
+    FacebookAdsModule, // Module quản lý Faceboo Quảng cáo
+  ],
+  controllers: [],
+  providers: [],
+  exports: [FacebookCampaignsModule, FacebookAdsetsModule, FacebookAdsModule],
 })
-export class MarketingModule { }
+export class MarketingModule {}

@@ -1,45 +1,48 @@
 import { AccountChannel } from 'src/domains/channels/entities/account-channel.entity';
 import {
-	Column,
-	CreateDateColumn,
-	Entity,
-	OneToMany,
-	PrimaryGeneratedColumn,
-	Unique,
-	UpdateDateColumn
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Unique,
+  UpdateDateColumn,
 } from 'typeorm';
-import { ChannelProvider, ChannelProviderEnum } from '../types/channel-provider.type';
+import {
+  ChannelProvider,
+  ChannelProviderEnum,
+} from '../types/channel-provider.type';
 
 @Entity('channel')
 @Unique(['providerId'])
 export class Channel {
-	@PrimaryGeneratedColumn()
-	id: number;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-	@Column()
-	accountId: number;
-	
-	@Column()
-	providerId: string;
+  @Column()
+  accountId: number;
 
-	@Column()
-	providerName: string;
+  @Column()
+  providerId: string;
 
-	@Column({ nullable: true })
-	providerCategory?: string;
+  @Column()
+  providerName: string;
 
-	@Column({ type: 'varchar', length: 1000, nullable: true })
-	providerPicture?: string;
+  @Column({ nullable: true })
+  providerCategory?: string;
 
-	@Column({ type: 'enum', enum: ChannelProviderEnum })
-	provider: ChannelProvider;
+  @Column({ type: 'varchar', length: 1000, nullable: true })
+  providerPicture?: string;
 
-	@OneToMany(() => AccountChannel, (ac) => ac.channel)
-	accountChannels: AccountChannel[];
+  @Column({ type: 'enum', enum: ChannelProviderEnum })
+  provider: ChannelProvider;
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @OneToMany(() => AccountChannel, (ac) => ac.channel)
+  accountChannels: AccountChannel[];
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

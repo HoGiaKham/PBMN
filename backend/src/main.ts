@@ -1,42 +1,46 @@
-import { NestFactory } from '@nestjs/core'
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger'
-import cookieParser from 'cookie-parser'
-import { AppModule } from './app.module'
-import { LoggingInterceptor } from './common/interceptors'
+import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import { AppModule } from './app.module';
+import { LoggingInterceptor } from './common/interceptors';
 
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'
-  const origins = (process.env.CORS_ORIGINS ?? 'http://localhost:3000').split(',').map(s => s.trim()).filter(Boolean)
+  const origins = (process.env.CORS_ORIGINS ?? 'http://localhost:3000')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  const credentials = (process.env.CORS_CREDENTIALS ?? 'true').toLowerCase() === 'true'
+  const credentials =
+    (process.env.CORS_CREDENTIALS ?? 'true').toLowerCase() === 'true';
 
   const app = await NestFactory.create(AppModule, {
     // bufferLogs: true,
     // logger: isProd ? false : undefined,
     cors: {
       origin: (origin, cb) => {
-        if (!origin) return cb(null, true) // cho phép request server-to-server / curl
-        if (origins.includes(origin)) return cb(null, true)
-        return cb(new Error('Not allowed by CORS'))
+        if (!origin) return cb(null, true); // cho phép request server-to-server / curl
+        if (origins.includes(origin)) return cb(null, true);
+        return cb(new Error('Not allowed by CORS'));
       },
       credentials,
       optionsSuccessStatus: 204,
     },
-  })
+  });
 
-  app.use(cookieParser())
-  app.useGlobalInterceptors(new LoggingInterceptor())
+  app.use(cookieParser());
+  app.useGlobalInterceptors(new LoggingInterceptor());
 
   const config = new DocumentBuilder()
     .setTitle('SocialFlow')
     .setDescription('API cho hệ thống SocialFlow')
     .setVersion('1.0')
     .addBearerAuth()
-    .build()
+    .build();
 
-  const document = SwaggerModule.createDocument(app, config)
-  SwaggerModule.setup('api-docs', app, document)
+  const document = SwaggerModule.createDocument(app, config);
+  SwaggerModule.setup('api-docs', app, document);
 
-  await app.listen(process.env.PORT ?? 3001)
+  await app.listen(process.env.PORT ?? 3001);
 }
-bootstrap()
+bootstrap();

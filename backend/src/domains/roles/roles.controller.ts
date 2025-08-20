@@ -1,14 +1,25 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, ParseIntPipe, Post, Put, UseGuards } from "@nestjs/common";
-import { CreateRoleDto } from "./dto/create-role.dto";
-import { UpdateRolePermissionsDto } from "./dto/update-role-permissions.dto";
-import { UpdateRoleDto } from "./dto/update-role.dto";
-import { RolesService } from "./roles.service";
-import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
+import { CreateRoleDto } from './dto/create-role.dto';
+import { UpdateRolePermissionsDto } from './dto/update-role-permissions.dto';
+import { UpdateRoleDto } from './dto/update-role.dto';
+import { RolesService } from './roles.service';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 
 @UseGuards(JwtAuthGuard)
 @Controller('roles')
 export class RolesController {
-  constructor(private readonly rolesService: RolesService) { }
+  constructor(private readonly rolesService: RolesService) {}
 
   @Post()
   async create(@Body() dto: CreateRoleDto) {
@@ -29,9 +40,12 @@ export class RolesController {
   }
 
   @Delete(':id')
-  async delete(@Param('id', ParseIntPipe) id: number): Promise<{ success: boolean }> {
+  async delete(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<{ success: boolean }> {
     const success = await this.rolesService.delete(id);
-    if (!success) throw new NotFoundException('Role not found or already deleted');
+    if (!success)
+      throw new NotFoundException('Role not found or already deleted');
     return { success };
   }
 

@@ -8,12 +8,12 @@ import { AdCampaign } from './entities/ad-campaigns.entity';
 import { AdCampaignInsightDaily } from './entities/ad-campaign-insight-daily.entity';
 
 @Module({
-	imports: [
-		TypeOrmModule.forFeature([AdCampaign, AdCampaignInsightDaily]),
-		HttpModule,
-		FacebookAdAccountsModule,
-	],
-	controllers: [FacebookCampaignsController],
-	providers: [FacebookCampaignsService],
+  imports: [
+    TypeOrmModule.forFeature([AdCampaign, AdCampaignInsightDaily]),
+    HttpModule,
+    FacebookAdAccountsModule,
+  ],
+  controllers: [FacebookCampaignsController],
+  providers: [FacebookCampaignsService],
 })
-export class FacebookCampaignsModule { }
+export class FacebookCampaignsModule {}

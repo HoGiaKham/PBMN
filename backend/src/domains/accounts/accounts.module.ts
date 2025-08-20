@@ -11,11 +11,7 @@ import { AccountAdChannel } from '../channels/entities/account-ad-channel.entity
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      Account,
-      AccountUser,
-      AccountAdChannel
-    ]),
+    TypeOrmModule.forFeature([Account, AccountUser, AccountAdChannel]),
     CommonModule,
     NotificationsModule,
     WebsocketModule,
@@ -24,4 +20,4 @@ import { AccountAdChannel } from '../channels/entities/account-ad-channel.entity
   controllers: [AccountsController],
   exports: [AccountsService],
 })
-export class AccountsModule { }
+export class AccountsModule {}

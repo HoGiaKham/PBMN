@@ -21,7 +21,7 @@ export class FacebookAdsetsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách Adsets của 1 Ad Account.
@@ -35,12 +35,20 @@ export class FacebookAdsetsService {
    *   + campaignId: lọc theo campaign qua tham số `filtering`
    *   + search: lọc client-side theo tên
    */
-  async getAdsets(userId: number, dto: ListFacebookAdsetsDto,): Promise<FacebookResponse<FacebookAdset>> {
+  async getAdsets(
+    userId: number,
+    dto: ListFacebookAdsetsDto,
+  ): Promise<FacebookResponse<FacebookAdset>> {
     // Lấy access token theo user + internalAccountId
-    const token = await this.fbAdAccountsService.getAccessTokenById(userId, dto.internalAccountId);
+    const token = await this.fbAdAccountsService.getAccessTokenById(
+      userId,
+      dto.internalAccountId,
+    );
 
     if (!token) {
-      throw new BadRequestException('Missing Facebook access token for this user/account');
+      throw new BadRequestException(
+        'Missing Facebook access token for this user/account',
+      );
     }
 
     const url = `${FACEBOOK_GRAPH_API_URL}/${dto.campaignId ?? dto.accountId}/adsets`;
@@ -65,15 +73,18 @@ export class FacebookAdsetsService {
     });
 
     // Cache
-    const cached = await this.cacheService.get<FacebookResponse<FacebookAdset>>(cacheKey);
+    const cached =
+      await this.cacheService.get<FacebookResponse<FacebookAdset>>(cacheKey);
 
     if (cached) {
-      this.logger.debug('Get Adset from Cache')
+      this.logger.debug('Get Adset from Cache');
       return cached;
     }
 
     try {
-      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookAdset>>(url, {
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookAdset>
+      >(url, {
         params,
         headers: { 'Cache-Control': 'no-store' },
       });
@@ -84,12 +95,17 @@ export class FacebookAdsetsService {
         result = {
           ...data,
           data: (data.data ?? []).filter((it) =>
-            String(it.name ?? '').toLowerCase().includes(q),
+            String(it.name ?? '')
+              .toLowerCase()
+              .includes(q),
           ),
         };
       }
 
-      await this.cacheService.set(cacheKey, result, { ttlSeconds: 300, tags: ['facebook:adsets'] });
+      await this.cacheService.set(cacheKey, result, {
+        ttlSeconds: 300,
+        tags: ['facebook:adsets'],
+      });
 
       return result;
     } catch (error) {

@@ -8,9 +8,16 @@ import { TableConfig } from './entities/table-config.entity';
 import { TableConfigActive } from './entities/table-config-active.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ColumnGroup, ColumnDef, TableConfig, TableConfigActive])],
+  imports: [
+    TypeOrmModule.forFeature([
+      ColumnGroup,
+      ColumnDef,
+      TableConfig,
+      TableConfigActive,
+    ]),
+  ],
   controllers: [TableConfigController],
   providers: [TableConfigService],
   exports: [TableConfigService],
 })
-export class TableConfigModule { }
+export class TableConfigModule {}

@@ -19,9 +19,12 @@ export class NotificationService {
     @InjectRepository(Notification)
     private readonly notificationRepo: Repository<Notification>,
     private readonly notificationGateway: NotificationGateway,
-  ) { }
+  ) {}
 
-  async getNotifications(userId: number, query: GetNotificationsDto): Promise<PaginatedResult<Notification>> {
+  async getNotifications(
+    userId: number,
+    query: GetNotificationsDto,
+  ): Promise<PaginatedResult<Notification>> {
     const { page = 1, limit = 20, isRead, type, status, search } = query;
 
     const qb = this.notificationRepo
@@ -46,7 +49,8 @@ export class NotificationService {
       const kw = `%${escaped}%`;
 
       // Lấy loại DB từ data source (TypeORM v0.3+)
-      const dbType = this.notificationRepo.manager.connection.options.type as string;
+      const dbType = this.notificationRepo.manager.connection.options
+        .type as string;
       // nếu bạn dùng DataSource: this.notificationRepo.manager.dataSource.options.type
 
       if (dbType === 'postgres') {
@@ -68,7 +72,11 @@ export class NotificationService {
     return { total, page, limit, data };
   }
 
-  async markRead(userId: number, id: number, dto: UpdateNotifcationDto): Promise<HttpResult> {
+  async markRead(
+    userId: number,
+    id: number,
+    dto: UpdateNotifcationDto,
+  ): Promise<HttpResult> {
     const n = await this.notificationRepo.findOne({ where: { id, userId } });
     if (!n) throw new NotFoundException('Notification not found');
 
@@ -95,13 +103,16 @@ export class NotificationService {
    * Gửi thông báo đến 1 user + lưu DB
    * - Lưu trước để có id/createdAt, rồi mới emit ra socket
    */
-  async notifyUser(userId: number, payload: NotificationPayload): Promise<Notification> {
+  async notifyUser(
+    userId: number,
+    payload: NotificationPayload,
+  ): Promise<Notification> {
     // 1. Lưu DB
     const entity = this.notificationRepo.create({
       userId,
       type: (payload as any).type ?? NotificationType.INFO, // nếu dùng enum
       status: (payload as any).status ?? NotificationStatus.DEFAULT,
-      title: (payload as any).title ?? '',                 // nếu payload có title
+      title: (payload as any).title ?? '', // nếu payload có title
       content: payload.content ?? '',
       meta: payload.meta ?? null,
       isRead: false,

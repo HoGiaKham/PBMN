@@ -1,13 +1,23 @@
 import { AdChannel } from 'src/domains/channels/entities/ad-channel.entity';
 import { ChannelProviderEnum } from 'src/domains/channels/types/channel-provider.type';
 import {
-  Entity, PrimaryGeneratedColumn, Column, Index, Unique,
-  CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  Index,
+  Unique,
+  CreateDateColumn,
+  UpdateDateColumn,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 
 @Entity({ name: 'ad_campaign_insight_daily' })
 @Unique('UQ_insight_provider_channel_campaign_date', [
-  'provider', 'adChannelId', 'campaignProviderId', 'date',
+  'provider',
+  'adChannelId',
+  'campaignProviderId',
+  'date',
 ])
 export class AdCampaignInsightDaily {
   @PrimaryGeneratedColumn()

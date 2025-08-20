@@ -1,4 +1,4 @@
-import { FacebookAdAccount } from "src/domains/facebook-ad-accounts/types/facebook-ad-account.type";
+import { FacebookAdAccount } from 'src/domains/facebook-ad-accounts/types/facebook-ad-account.type';
 
 export interface SyncAdAccountJob {
   userId: number;

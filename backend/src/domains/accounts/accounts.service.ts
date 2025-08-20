@@ -1,10 +1,10 @@
-import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { NotificationService } from "../notifications/notifications.service";
-import { CreateOrUpdateAccountDto } from "./dto/create-or-update-account.dto";
-import { AccountUser } from "./entities/account-user.entity";
-import { Account } from "./entities/account.entity";
+import { Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { NotificationService } from '../notifications/notifications.service';
+import { CreateOrUpdateAccountDto } from './dto/create-or-update-account.dto';
+import { AccountUser } from './entities/account-user.entity';
+import { Account } from './entities/account.entity';
 
 @Injectable()
 export class AccountsService {
@@ -14,21 +14,31 @@ export class AccountsService {
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
     private readonly notificationService: NotificationService,
-  ) { }
+  ) {}
 
   async getAll(userId: number): Promise<Account[]> {
     return await this.accountRepo
       .createQueryBuilder('account')
-      .innerJoinAndSelect('account.accountUsers', 'accountUser', 'accountUser.userId = :userId', { userId })
+      .innerJoinAndSelect(
+        'account.accountUsers',
+        'accountUser',
+        'accountUser.userId = :userId',
+        { userId },
+      )
       .orderBy('account.createdAt', 'DESC')
       .getMany();
   }
 
-  async getAccountsWithAdChannelsByUser(userId: number, isActive?: boolean): Promise<Account[]> {
+  async getAccountsWithAdChannelsByUser(
+    userId: number,
+    isActive?: boolean,
+  ): Promise<Account[]> {
     const qb = this.accountRepo
       .createQueryBuilder('account')
       // chỉ những account có user này
-      .innerJoin('account.accountUsers', 'au', 'au.userId = :userId', { userId })
+      .innerJoin('account.accountUsers', 'au', 'au.userId = :userId', {
+        userId,
+      })
       // lấy pivot của chính user đó (để không lẫn người khác)
       // + chỉ lấy các pivot theo trạng thái isActive truyền vào
       .leftJoinAndSelect(

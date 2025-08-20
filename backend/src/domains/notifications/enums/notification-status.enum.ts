@@ -1,6 +1,6 @@
 export enum NotificationStatus {
-	PROCESSING = 'processing', 
-	FAILED = 'failed',
-	SUCCESS = 'success',
-	DEFAULT = 'default',
+  PROCESSING = 'processing',
+  FAILED = 'failed',
+  SUCCESS = 'success',
+  DEFAULT = 'default',
 }

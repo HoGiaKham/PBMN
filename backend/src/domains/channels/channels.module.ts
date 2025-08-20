@@ -16,17 +16,10 @@ import { AdChannel } from './entities/ad-channel.entity';
       AdChannel,
       AccountChannel,
       AccountAdChannel,
-    ])],
-  providers: [
-    ChannelsService,
-    AdChannelsService,
+    ]),
   ],
-  controllers: [
-    ChannelsController,
-    AdChannelsController,
-  ],
-  exports: [
-    ChannelsService,
-    AdChannelsService,],
+  providers: [ChannelsService, AdChannelsService],
+  controllers: [ChannelsController, AdChannelsController],
+  exports: [ChannelsService, AdChannelsService],
 })
-export class ChannelsModule { }
+export class ChannelsModule {}

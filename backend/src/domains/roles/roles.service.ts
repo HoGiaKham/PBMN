@@ -12,14 +12,16 @@ import { Role } from './entities/role.entity';
 export class RolesService {
   constructor(
     @InjectRepository(Role) private readonly roleRepo: Repository<Role>,
-    @InjectRepository(Permission) private readonly permissionRepo: Repository<Permission>,
+    @InjectRepository(Permission)
+    private readonly permissionRepo: Repository<Permission>,
     private readonly dbUtilsService: DbUtilsService,
-  ) { }
+  ) {}
 
   // Lấy tất cả roles, có thể filter theo name (optional), không phân trang
   async findAll(): Promise<Role[]> {
     return this.dbUtilsService.executeSafely(async () => {
-      const qb = this.roleRepo.createQueryBuilder('role')
+      const qb = this.roleRepo
+        .createQueryBuilder('role')
         .leftJoinAndSelect('role.permissions', 'permission');
 
       return qb.getMany();
@@ -29,7 +31,9 @@ export class RolesService {
   // Tạo role mới
   async create(dto: CreateRoleDto): Promise<Role> {
     return this.dbUtilsService.executeSafely(async () => {
-      const permissions = await this.permissionRepo.findByIds(dto.permissionIds || []);
+      const permissions = await this.permissionRepo.findByIds(
+        dto.permissionIds || [],
+      );
       const role = this.roleRepo.create({
         name: dto.name,
         permissions,
@@ -64,19 +68,20 @@ export class RolesService {
         .createQueryBuilder('role')
         .innerJoin('role.users', 'user')
         .where('role.id = :id', { id })
-        .getCount()
+        .getCount(),
     );
 
     if (userCount > 0) {
-      throw new BadRequestException('Cannot delete role because it is assigned to users.');
+      throw new BadRequestException(
+        'Cannot delete role because it is assigned to users.',
+      );
     }
-    
+
     const result = await this.dbUtilsService.executeSafely(() =>
       this.roleRepo.delete(id),
     );
     return !!result?.affected;
   }
-
 
   // Chỉnh sửa quyền cho role
   async updateMultipleRolePermissions(
@@ -103,7 +108,7 @@ export class RolesService {
 
       if (!role) continue;
 
-      const permissionMap = new Map(role.permissions.map(p => [p.id, p]));
+      const permissionMap = new Map(role.permissions.map((p) => [p.id, p]));
 
       for (const change of roleChanges) {
         if (change.type === 'add') {

@@ -4,14 +4,10 @@ import { FacebookAdAccountsModule } from 'src/domains/facebook-ad-accounts/faceb
 import { FacebookAdsetsController } from './facebook-adsets.controller';
 import { FacebookAdsetsService } from './facebook-adsets.service';
 
-
 @Module({
-	imports: [
-		HttpModule,
-		FacebookAdAccountsModule,
-	],
-	controllers: [FacebookAdsetsController],
-	providers: [FacebookAdsetsService],
-	exports: [FacebookAdsetsService],
+  imports: [HttpModule, FacebookAdAccountsModule],
+  controllers: [FacebookAdsetsController],
+  providers: [FacebookAdsetsService],
+  exports: [FacebookAdsetsService],
 })
-export class FacebookAdsetsModule { }
+export class FacebookAdsetsModule {}

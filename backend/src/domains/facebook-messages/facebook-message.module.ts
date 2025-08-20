@@ -1,26 +1,22 @@
-import { HttpModule } from "@nestjs/axios";
-import { Module } from "@nestjs/common";
-import { TypeOrmModule } from "@nestjs/typeorm";
-import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
-import { FacebookMessageController } from "./facebook-message.controller";
-import { FacebookMessageService } from "./facebook-message.service";
+import { HttpModule } from '@nestjs/axios';
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
+import { FacebookMessageController } from './facebook-message.controller';
+import { FacebookMessageService } from './facebook-message.service';
 import { FacebookMessageEntity } from './entities/facebook-message.entity';
-import { ChannelsModule } from "../channels/channels.module";
+import { ChannelsModule } from '../channels/channels.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ 
+    TypeOrmModule.forFeature([
       FacebookConversationEntity,
       FacebookMessageEntity,
     ]),
-    HttpModule, 
+    HttpModule,
     ChannelsModule,
   ],
-  controllers: [  
-    FacebookMessageController,
-  ],
-  providers: [ 
-    FacebookMessageService,
-  ],
+  controllers: [FacebookMessageController],
+  providers: [FacebookMessageService],
 })
-export class FacebookMessageModule { }
+export class FacebookMessageModule {}

@@ -5,18 +5,20 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
   Unique,
-  UpdateDateColumn
+  UpdateDateColumn,
 } from 'typeorm';
-import { AdChannelProvider, AdChannelProviderEnum } from '../types/ad-channel-provider.type';
+import {
+  AdChannelProvider,
+  AdChannelProviderEnum,
+} from '../types/ad-channel-provider.type';
 import { AdChannelStatus } from '../types/ad-channel-status.type';
 import { AccountAdChannel } from './account-ad-channel.entity';
-
 
 @Entity('ad_channel')
 @Unique(['adProviderId'])
 export class AdChannel {
   @PrimaryGeneratedColumn()
-  id: number; 
+  id: number;
 
   @Column({ type: 'enum', enum: AdChannelProviderEnum })
   provider: AdChannelProvider;
@@ -27,7 +29,11 @@ export class AdChannel {
   @Column({ length: 255 })
   adProviderName: string;
 
-  @Column({ type: 'enum', enum: AdChannelStatus, default: AdChannelStatus.ACTIVE })
+  @Column({
+    type: 'enum',
+    enum: AdChannelStatus,
+    default: AdChannelStatus.ACTIVE,
+  })
   status: AdChannelStatus;
 
   @OneToMany(() => AccountAdChannel, (ac) => ac.adChannel)

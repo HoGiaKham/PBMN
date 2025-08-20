@@ -21,7 +21,7 @@ import { TableConfigService } from './table-config.service';
 @UseGuards(JwtAuthGuard)
 @Controller('table-config')
 export class TableConfigController {
-  constructor(private readonly service: TableConfigService) { }
+  constructor(private readonly service: TableConfigService) {}
 
   /**
    * Lấy metadata nhóm cột (ColumnGroup) và tùy chọn kèm danh sách cột con.
@@ -33,7 +33,10 @@ export class TableConfigController {
    * @note Chỉ đọc metadata, không phân quyền theo user.
    */
   @Get('metadata')
-  getMetadata(@CurrentUserId('userId') userId: number, @Query('withColumns') withColumns = 'true') {
+  getMetadata(
+    @CurrentUserId('userId') userId: number,
+    @Query('withColumns') withColumns = 'true',
+  ) {
     return this.service.getMetadata(withColumns !== 'false');
   }
 
@@ -107,7 +110,10 @@ export class TableConfigController {
    * @throws NotFoundException - Nếu config không tồn tại.
    */
   @Delete('configs/:id')
-  deleteConfig(@CurrentUserId() userId: number, @Param('id', ParseIntPipe) id: number) {
+  deleteConfig(
+    @CurrentUserId() userId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
     return this.service.deleteConfig(userId, id);
   }
 

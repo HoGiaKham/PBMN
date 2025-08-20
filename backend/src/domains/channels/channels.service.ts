@@ -13,9 +13,13 @@ export class ChannelsService {
 
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-  ) { }
+  ) {}
 
-  async getAll(userId: number, accountId?: number, isActive?: boolean): Promise<Channel[]> {
+  async getAll(
+    userId: number,
+    accountId?: number,
+    isActive?: boolean,
+  ): Promise<Channel[]> {
     const queryBuilder = this.channelRepo
       .createQueryBuilder('channel')
       .innerJoinAndSelect(
@@ -30,7 +34,7 @@ export class ChannelsService {
           userId,
           ...(isActive !== undefined ? { isActive } : {}),
           ...(accountId !== undefined ? { accountId } : {}),
-        }
+        },
       )
       .orderBy('channel.createdAt', 'DESC');
     return await queryBuilder.getMany();
@@ -42,16 +46,20 @@ export class ChannelsService {
       .leftJoinAndSelect('channel.accountChannels', 'accountChannel')
       .where('channel.id = :channelId', { channelId })
       .andWhere('accountChannel.userId = :userId', { userId })
-      .getOne()
+      .getOne();
 
     if (!channel) {
-      throw new NotFoundException('Channel không tồn tại hoặc không thuộc về người dùng')
+      throw new NotFoundException(
+        'Channel không tồn tại hoặc không thuộc về người dùng',
+      );
     }
 
-    return channel
+    return channel;
   }
 
-  async createOrUpdateMany(dtos: CreateOrUpdateChannelDto[]): Promise<Channel[]> {
+  async createOrUpdateMany(
+    dtos: CreateOrUpdateChannelDto[],
+  ): Promise<Channel[]> {
     const results: Channel[] = [];
 
     for (const dto of dtos) {
@@ -102,7 +110,10 @@ export class ChannelsService {
     return results;
   }
 
-  async getAccessTokenForUserChannel(userId: number, channelId: number): Promise<string> {
+  async getAccessTokenForUserChannel(
+    userId: number,
+    channelId: number,
+  ): Promise<string> {
     const record = await this.accountChannelRepo.findOne({
       where: {
         userId,

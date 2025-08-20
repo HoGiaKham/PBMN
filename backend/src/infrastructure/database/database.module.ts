@@ -26,7 +26,9 @@ const isTrue = (v?: string) => String(v).toLowerCase() === 'true';
           username,
           password,
           database,
-          entities: [path.join(__dirname, '..', '..', '**', '*.entity.{js,ts}')],
+          entities: [
+            path.join(__dirname, '..', '..', '**', '*.entity.{js,ts}'),
+          ],
           synchronize: isTrue(config.get('DB_SYNC') ?? 'true'),
           logging: isTrue(config.get('DB_LOGGING') ?? 'false'),
         };
@@ -34,4 +36,4 @@ const isTrue = (v?: string) => String(v).toLowerCase() === 'true';
     }),
   ],
 })
-export class DatabaseModule { }
+export class DatabaseModule {}

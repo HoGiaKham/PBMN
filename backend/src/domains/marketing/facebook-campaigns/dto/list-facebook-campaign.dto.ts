@@ -18,7 +18,7 @@ export class ListFacebookCampaignsDto {
 
   /**
    * ID tài khoản quảng cáo Facebook
-   * - Phải dạng "act_1234567890"  
+   * - Phải dạng "act_1234567890"
    * - Bắt buộc phải có
    */
   @IsString()
@@ -26,7 +26,7 @@ export class ListFacebookCampaignsDto {
 
   /**
    * Các fields cần lấy ở Facebook
-   * - Phải dạng "name,id,state"  
+   * - Phải dạng "name,id,state"
    */
   @IsOptional()
   @IsString()

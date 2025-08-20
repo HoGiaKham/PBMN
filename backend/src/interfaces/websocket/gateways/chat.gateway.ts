@@ -31,8 +31,10 @@ export class ChatGateway implements OnGatewayConnection {
     const fromUserId = client.handshake.query.userId;
     const payload = { fromUserId, content: data.content };
 
-    if (data.toUserId) this.server.to(data.toUserId).emit('chat:message', payload);
-    else if (data.toGroupId) this.server.to(data.toGroupId).emit('chat:message', payload);
+    if (data.toUserId)
+      this.server.to(data.toUserId).emit('chat:message', payload);
+    else if (data.toGroupId)
+      this.server.to(data.toGroupId).emit('chat:message', payload);
     else this.server.emit('chat:message', payload);
   }
 

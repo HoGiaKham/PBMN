@@ -3,7 +3,7 @@ import { FacebookWebhookController } from './facebook-webhook.controller';
 import { FacebookWebhookService } from './facebook-webhook.service';
 
 @Module({
-	controllers: [FacebookWebhookController],
-	providers: [FacebookWebhookService],
+  controllers: [FacebookWebhookController],
+  providers: [FacebookWebhookService],
 })
-export class FacebookWebhookModule { }
+export class FacebookWebhookModule {}

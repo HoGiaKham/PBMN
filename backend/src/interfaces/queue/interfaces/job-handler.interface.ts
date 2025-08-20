@@ -1,6 +1,6 @@
 import { Job } from 'bullmq';
 
 export interface IJobHandler<T = any> {
-	readonly key: string;
-	handle(job: Job<T, any, string>): Promise<any>;
+  readonly key: string;
+  handle(job: Job<T, any, string>): Promise<any>;
 }

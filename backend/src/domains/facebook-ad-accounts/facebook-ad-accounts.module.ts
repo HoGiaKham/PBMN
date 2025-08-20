@@ -9,17 +9,13 @@ import { FacebookAdAccountsController } from './facebook-ad-accounts.controller'
 import { FacebookAdAccountsService } from './facebook-ad-accounts.service';
 
 @Module({
-	imports: [
-		TypeOrmModule.forFeature([
-			AdChannel,
-			AccountAdChannel,
-			AccountUser,
-		]),
-		HttpModule,
-		QueueModule,
-	],
-	controllers: [FacebookAdAccountsController],
-	providers: [FacebookAdAccountsService],
-	exports: [FacebookAdAccountsService],
+  imports: [
+    TypeOrmModule.forFeature([AdChannel, AccountAdChannel, AccountUser]),
+    HttpModule,
+    QueueModule,
+  ],
+  controllers: [FacebookAdAccountsController],
+  providers: [FacebookAdAccountsService],
+  exports: [FacebookAdAccountsService],
 })
-export class FacebookAdAccountsModule { }
+export class FacebookAdAccountsModule {}

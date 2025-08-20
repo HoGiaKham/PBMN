@@ -5,10 +5,7 @@ import { FacebookAdsController } from './facebook-ads.controller';
 import { FacebookAdsService } from './facebook-ads.service';
 
 @Module({
-  imports: [
-    HttpModule,
-    FacebookAdAccountsModule,
-  ],
+  imports: [HttpModule, FacebookAdAccountsModule],
   controllers: [FacebookAdsController],
   providers: [FacebookAdsService],
   exports: [FacebookAdsService],

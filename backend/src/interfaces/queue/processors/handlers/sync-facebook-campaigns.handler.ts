@@ -21,7 +21,9 @@ import { AdCampaignInsightDaily } from 'src/domains/marketing/facebook-campaigns
 const INSIGHT_DATE_PRESET = process.env.FB_INSIGHT_DATE_PRESET || 'today'; // insight ngay hiện tại
 
 @Injectable()
-export class SyncFacebookCampaignsHandler implements IJobHandler<SyncCampaignsJob> {
+export class SyncFacebookCampaignsHandler
+  implements IJobHandler<SyncCampaignsJob>
+{
   readonly key = JOBS.SYNC_CAMPAIGNS;
   constructor(
     private readonly http: HttpService,
@@ -29,15 +31,22 @@ export class SyncFacebookCampaignsHandler implements IJobHandler<SyncCampaignsJo
     private readonly adCampaignRepo: Repository<AdCampaign>,
     @InjectRepository(AdCampaignInsightDaily)
     private readonly insightDailyRepo: Repository<AdCampaignInsightDaily>,
-  ) { }
+  ) {}
 
   async handle(job: Job<SyncCampaignsJob>) {
-    const { userId, accountId, channelId, providerChannelId, accessToken } = job.data;
+    const { userId, accountId, channelId, providerChannelId, accessToken } =
+      job.data;
 
-    await job.updateProgress({ userId, accountId, adAccountId: providerChannelId, step: 'fetch:start', pct: 5 });
+    await job.updateProgress({
+      userId,
+      accountId,
+      adAccountId: providerChannelId,
+      step: 'fetch:start',
+      pct: 5,
+    });
 
     // Gọi /campaigns và mở rộng insights theo NGÀY ngay trong fields
-    // Thêm campaign_id, date_start, date_stop để mapping chuẩn 
+    // Thêm campaign_id, date_start, date_stop để mapping chuẩn
     const fields =
       `${FACEBOOK_CAMPAIGNS_FIELDS},` +
       `insights.time_increment(1).date_preset(${INSIGHT_DATE_PRESET}){${FACEBOOK_CAMPAIGN_INSIGHTS_FIELDS}}`;
@@ -59,7 +68,9 @@ export class SyncFacebookCampaignsHandler implements IJobHandler<SyncCampaignsJo
 
     while (nextUrl) {
       page++;
-      const resp = await this.http.axiosRef.get<FacebookResponse<FacebookCampaign>>(nextUrl, {
+      const resp = await this.http.axiosRef.get<
+        FacebookResponse<FacebookCampaign>
+      >(nextUrl, {
         params,
         timeout: 20000,
       });
@@ -89,7 +100,9 @@ export class SyncFacebookCampaignsHandler implements IJobHandler<SyncCampaignsJo
             impressions: r.impressions ? Number(r.impressions) : 0,
             reach: r.reach ? Number(r.reach) : 0,
             clicks: r.clicks ? Number(r.clicks) : 0,
-            inlineLinkClicks: r.inline_link_clicks ? Number(r.inline_link_clicks) : 0,
+            inlineLinkClicks: r.inline_link_clicks
+              ? Number(r.inline_link_clicks)
+              : 0,
             spend: r.spend ?? '0',
             cpc: r.cpc ?? null,
             cpm: r.cpm ?? null,
@@ -119,7 +132,11 @@ export class SyncFacebookCampaignsHandler implements IJobHandler<SyncCampaignsJo
         const u = new URL(data.paging.next);
         nextUrl = `${u.origin}${u.pathname}`;
         // giữ lại token & fields vì paging.next có thể thiếu
-        params = { ...Object.fromEntries(u.searchParams.entries()), access_token: accessToken, fields };
+        params = {
+          ...Object.fromEntries(u.searchParams.entries()),
+          access_token: accessToken,
+          fields,
+        };
       } else {
         nextUrl = null;
       }
@@ -135,12 +152,18 @@ export class SyncFacebookCampaignsHandler implements IJobHandler<SyncCampaignsJo
         .values(slice)
         .orUpdate(
           ['name', 'status', 'objective', 'raw', 'updatedAt'], // cột sẽ UPDATE khi trùng
-          ['provider', 'providerId', 'adChannelId']            // cột gây xung đột (UNIQUE)
+          ['provider', 'providerId', 'adChannelId'], // cột gây xung đột (UNIQUE)
         )
         .updateEntity(false) // KHÓA LỖI: đừng cố update entity in-memory
         .execute();
     }
-    await job.updateProgress({ userId, accountId, adAccountId: providerChannelId, step: 'save:campaigns', pct: 90 });
+    await job.updateProgress({
+      userId,
+      accountId,
+      adAccountId: providerChannelId,
+      step: 'save:campaigns',
+      pct: 90,
+    });
 
     // === LƯU DB: INSIGHTS DAILY ===
 
@@ -181,9 +204,21 @@ export class SyncFacebookCampaignsHandler implements IJobHandler<SyncCampaignsJo
         .execute();
     }
 
-    await job.updateProgress({ userId, accountId, adAccountId: providerChannelId, step: 'save:insights', pct: 99 });
+    await job.updateProgress({
+      userId,
+      accountId,
+      adAccountId: providerChannelId,
+      step: 'save:insights',
+      pct: 99,
+    });
 
-    await job.updateProgress({ userId, accountId, adAccountId: providerChannelId, step: 'done', pct: 100 });
+    await job.updateProgress({
+      userId,
+      accountId,
+      adAccountId: providerChannelId,
+      step: 'done',
+      pct: 100,
+    });
 
     return {
       ok: true,

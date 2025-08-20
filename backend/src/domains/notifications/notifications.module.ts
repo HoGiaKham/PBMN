@@ -6,12 +6,9 @@ import { WebsocketModule } from 'src/interfaces/websocket/websocket.module';
 import { NotificationController } from './notifications.controller';
 
 @Module({
-	imports: [
-		TypeOrmModule.forFeature([Notification]),
-		WebsocketModule,
-	],
-	controllers: [NotificationController],
-	providers: [NotificationService],
-	exports: [NotificationService],
+  imports: [TypeOrmModule.forFeature([Notification]), WebsocketModule],
+  controllers: [NotificationController],
+  providers: [NotificationService],
+  exports: [NotificationService],
 })
-export class NotificationsModule { }
+export class NotificationsModule {}

@@ -2,7 +2,6 @@ import { Type } from 'class-transformer';
 import { IsOptional, IsString, IsNumber } from 'class-validator';
 
 export class ListFacebookAdsDto {
-
   /** Internal account id trong hệ thống mình */
   @Type(() => Number)
   @IsNumber()

@@ -11,17 +11,18 @@ export class AuthController {
   constructor(
     private authService: AuthService,
     private configService: ConfigService,
-
-  ) { }
+  ) {}
 
   @Post('login')
   async login(
     @Body() loginDto: LoginDto,
-    @Res({ passthrough: true }) res: Response
+    @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.login(loginDto);
-    
-    const expiresInMs = parseInt(this.configService.get('JWT_EXPIRES_IN_MS', '604800000'))
+
+    const expiresInMs = parseInt(
+      this.configService.get('JWT_EXPIRES_IN_MS', '604800000'),
+    );
 
     res.cookie('auth_token', result.access_token, {
       httpOnly: true,
@@ -31,7 +32,7 @@ export class AuthController {
       maxAge: expiresInMs,
     });
 
-    return { message: 'Login successfully' }
+    return { message: 'Login successfully' };
   }
 
   @Post('logout')
@@ -42,9 +43,9 @@ export class AuthController {
       secure: false, // true nếu dùng HTTPS
       sameSite: 'lax',
       path: '/', // phải khớp với path lúc set cookie
-    })
+    });
 
-    return { message: 'Logout successfully' }
+    return { message: 'Logout successfully' };
   }
 
   @UseGuards(JwtAuthGuard)

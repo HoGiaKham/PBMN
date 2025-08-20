@@ -9,16 +9,16 @@ import { FacebookConversationEntity } from '../facebook-conversations/entities/f
 import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-	imports: [
-		TypeOrmModule.forFeature([
-			Channel,
-			AccountChannel,
-			FacebookConversationEntity,
-		]),
-		NotificationsModule,
-		HttpModule,
-	],
-	controllers: [FacebookPagesController],
-	providers: [FacebookPagesService],
+  imports: [
+    TypeOrmModule.forFeature([
+      Channel,
+      AccountChannel,
+      FacebookConversationEntity,
+    ]),
+    NotificationsModule,
+    HttpModule,
+  ],
+  controllers: [FacebookPagesController],
+  providers: [FacebookPagesService],
 })
-export class FacebookPagesModule { }
+export class FacebookPagesModule {}

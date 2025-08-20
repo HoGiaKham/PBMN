@@ -12,9 +12,12 @@ export class AdChannelsService {
 
     @InjectRepository(AccountAdChannel)
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
-  ) { }
+  ) {}
 
-  async getAdChannels(userId: number, isActive?: boolean): Promise<AdChannel[]> {
+  async getAdChannels(
+    userId: number,
+    isActive?: boolean,
+  ): Promise<AdChannel[]> {
     const qb = this.adChannelRepo
       .createQueryBuilder('adChannel')
       .innerJoinAndSelect(
@@ -37,14 +40,14 @@ export class AdChannelsService {
       .leftJoinAndSelect('channel.accountChannels', 'accountChannel')
       .where('channel.id = :channelId', { channelId })
       .andWhere('accountChannel.userId = :userId', { userId })
-      .getOne()
+      .getOne();
 
     if (!channel) {
-      throw new NotFoundException('Channel không tồn tại hoặc không thuộc về người dùng')
+      throw new NotFoundException(
+        'Channel không tồn tại hoặc không thuộc về người dùng',
+      );
     }
 
-    return channel
+    return channel;
   }
-
-
 }

@@ -7,7 +7,7 @@ export class AppController {
   constructor(
     private readonly appService: AppService,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
-  ) { }
+  ) {}
 
   @Get()
   async getHello(): Promise<string> {

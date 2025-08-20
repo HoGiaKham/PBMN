@@ -1,28 +1,36 @@
-import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  Index,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 import { ColumnGroupCode } from '../enums';
 import { ColumnDef } from './column.entity';
 
 @Entity('column_group')
 export class ColumnGroup {
-	@PrimaryGeneratedColumn()
-	id: number;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-	@Index({ unique: true })
-	@Column({ type: 'enum', enum: ColumnGroupCode })
-	code: ColumnGroupCode;
+  @Index({ unique: true })
+  @Column({ type: 'enum', enum: ColumnGroupCode })
+  code: ColumnGroupCode;
 
-	@Column({ type: 'varchar', length: 120 })
-	name: string;
+  @Column({ type: 'varchar', length: 120 })
+  name: string;
 
-	@Column({ type: 'int', default: 0 })
-	sortOrder: number;
+  @Column({ type: 'int', default: 0 })
+  sortOrder: number;
 
-	@OneToMany(() => ColumnDef, (col) => col.group)
-	columns: ColumnDef[];
+  @OneToMany(() => ColumnDef, (col) => col.group)
+  columns: ColumnDef[];
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

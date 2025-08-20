@@ -1,4 +1,9 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { HttpResult } from 'src/common/dto/http-result.dto';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
@@ -25,11 +30,15 @@ export class TableConfigService {
    */
   constructor(
     private readonly cacheService: CacheService,
-    @InjectRepository(ColumnGroup) private readonly groupRepo: Repository<ColumnGroup>,
-    @InjectRepository(ColumnDef) private readonly colRepo: Repository<ColumnDef>,
-    @InjectRepository(TableConfig) private readonly cfgRepo: Repository<TableConfig>,
-    @InjectRepository(TableConfigActive) private readonly activeRepo: Repository<TableConfigActive>,
-  ) { }
+    @InjectRepository(ColumnGroup)
+    private readonly groupRepo: Repository<ColumnGroup>,
+    @InjectRepository(ColumnDef)
+    private readonly colRepo: Repository<ColumnDef>,
+    @InjectRepository(TableConfig)
+    private readonly cfgRepo: Repository<TableConfig>,
+    @InjectRepository(TableConfigActive)
+    private readonly activeRepo: Repository<TableConfigActive>,
+  ) {}
 
   // ------ Metadata (read-only) ------
 
@@ -46,7 +55,7 @@ export class TableConfigService {
    *  - Chỉ đọc metadata, không có quyền/lọc theo user.
    */
   async getMetadata(withColumns = true): Promise<ColumnGroup[]> {
-    const cacheKey = `table_config:${withColumns ? 'withColumns' : 'withoutColumns'}`
+    const cacheKey = `table_config:${withColumns ? 'withColumns' : 'withoutColumns'}`;
 
     const cached = await this.cacheService.get<ColumnGroup[]>(cacheKey);
 
@@ -78,8 +87,11 @@ export class TableConfigService {
    * @note
    *  - Không kiểm tra quyền chi tiết tại đây (có thể nên lọc theo user hiện tại ở tầng controller/guard).
    */
-  async getAllConfigs(userId: number, source: TableConfigSource): Promise<TableConfig[]> {
-    const cacheKey = `table_config:user:${userId}:source:${source}`
+  async getAllConfigs(
+    userId: number,
+    source: TableConfigSource,
+  ): Promise<TableConfig[]> {
+    const cacheKey = `table_config:user:${userId}:source:${source}`;
 
     const cached = await this.cacheService.get<TableConfig[]>(cacheKey);
 
@@ -95,7 +107,10 @@ export class TableConfigService {
       order: { updatedAt: 'DESC', id: 'DESC' },
     });
 
-    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`table_config:user`] });
+    await this.cacheService.set(cacheKey, data, {
+      ttlSeconds: 600,
+      tags: [`table_config:user`],
+    });
 
     return data;
   }
@@ -114,7 +129,7 @@ export class TableConfigService {
    */
   async createConfig(userId: number, dto: UpsertTableConfigDto) {
     await this.cacheService.deleteKeysByTag(`table_config:user`);
-    await this.validateColumnIds(dto.columns?.map(c => c.columnId) ?? []);
+    await this.validateColumnIds(dto.columns?.map((c) => c.columnId) ?? []);
     const normalized = this.normalizeColumns(dto.columns);
 
     const cfg = this.cfgRepo.create({
@@ -155,7 +170,7 @@ export class TableConfigService {
       throw new NotFoundException('TableConfig not found');
     }
 
-    await this.validateColumnIds(dto.columns?.map(c => c.columnId) ?? []);
+    await this.validateColumnIds(dto.columns?.map((c) => c.columnId) ?? []);
     const normalized = this.normalizeColumns(dto.columns);
 
     // Cho phép đổi tên + cột
@@ -208,7 +223,7 @@ export class TableConfigService {
    */
   private normalizeColumns(items: UpsertTableConfigDto['columns']) {
     if (!Array.isArray(items) || items.length === 0) {
-      return []
+      return [];
     }
 
     // Chuẩn hóa thứ tự liên tục 0..n-1
@@ -238,8 +253,8 @@ export class TableConfigService {
     if (!ids.length) return;
     const found = await this.colRepo.findBy({ id: In(ids) });
     if (found.length !== ids.length) {
-      const foundIds = new Set(found.map(f => f.id));
-      const missing = ids.filter(i => !foundIds.has(i));
+      const foundIds = new Set(found.map((f) => f.id));
+      const missing = ids.filter((i) => !foundIds.has(i));
       throw new BadRequestException(`Invalid columnId: ${missing.join(', ')}`);
     }
   }
@@ -256,7 +271,7 @@ export class TableConfigService {
    *  - Thứ tự: updatedAt DESC, id DESC (mới nhất trước).
    */
   async getAllowedConfigs(userId: number, source: string) {
-    const cacheKey = `table_config:user:${userId}:source:${source}:allowed`
+    const cacheKey = `table_config:user:${userId}:source:${source}:allowed`;
 
     const cached = await this.cacheService.get<TableConfig[]>(cacheKey);
 
@@ -272,7 +287,10 @@ export class TableConfigService {
       order: { updatedAt: 'DESC', id: 'DESC' },
     });
 
-    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [`table_config:user`] });
+    await this.cacheService.set(cacheKey, data, {
+      ttlSeconds: 600,
+      tags: [`table_config:user`],
+    });
 
     return data;
   }
@@ -291,7 +309,10 @@ export class TableConfigService {
    * @note
    *  - “source” có thể là phạm vi như 'campaigns' | 'adsets' | 'ads'.
    */
-  async getActiveConfig(userId: number, q: GetActiveConfigQueryDto): Promise<TableConfigWithColumnMetas | null> {
+  async getActiveConfig(
+    userId: number,
+    q: GetActiveConfigQueryDto,
+  ): Promise<TableConfigWithColumnMetas | null> {
     // 1) Tìm bản ghi active theo (userId, source)
     const rec = await this.activeRepo.findOne({
       where: { userId, source: q.source },
@@ -301,9 +322,13 @@ export class TableConfigService {
     // 2) Nếu có active và hợp lệ → dùng config của active
     if (rec?.config) {
       const allowed = await this.getAllowedConfigs(userId, q.source);
-      if (allowed.some(c => c.id === rec.configId)) {
-        const ids = Array.from(new Set((rec.config.columns ?? []).map(c => c.columnId)));
-        const metas = ids.length ? await this.colRepo.findBy({ id: In(ids) }) : [];
+      if (allowed.some((c) => c.id === rec.configId)) {
+        const ids = Array.from(
+          new Set((rec.config.columns ?? []).map((c) => c.columnId)),
+        );
+        const metas = ids.length
+          ? await this.colRepo.findBy({ id: In(ids) })
+          : [];
         return { ...rec.config, columnMetas: metas };
       }
     }
@@ -315,7 +340,9 @@ export class TableConfigService {
     });
     if (!fallback) return null;
 
-    const ids = Array.from(new Set((fallback.columns ?? []).map(c => c.columnId)));
+    const ids = Array.from(
+      new Set((fallback.columns ?? []).map((c) => c.columnId)),
+    );
     const metas = ids.length ? await this.colRepo.findBy({ id: In(ids) }) : [];
 
     return { ...fallback, columnMetas: metas };
@@ -344,12 +371,14 @@ export class TableConfigService {
 
     const allowed = await this.getAllowedConfigs(userId, dto.source);
 
-    if (!allowed.some(c => c.id === cfg.id)) {
+    if (!allowed.some((c) => c.id === cfg.id)) {
       throw new ForbiddenException('Config is not allowed for this user');
     }
 
     // upsert by unique (userId, source)
-    let rec = await this.activeRepo.findOne({ where: { userId, source: dto.source } });
+    let rec = await this.activeRepo.findOne({
+      where: { userId, source: dto.source },
+    });
     if (!rec) {
       rec = this.activeRepo.create({
         userId,

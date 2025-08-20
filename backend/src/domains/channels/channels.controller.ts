@@ -7,17 +7,23 @@ import { Channel } from './entities/channel.entity';
 @UseGuards(JwtAuthGuard)
 @Controller('channels')
 export class ChannelsController {
-  constructor(private readonly channelService: ChannelsService) { }
+  constructor(private readonly channelService: ChannelsService) {}
 
   @Get()
-  async getAll(@CurrentUserId() userId: number, @Query('accountId') accountId?: number, @Query('isActive') isActive?: string) {
+  async getAll(
+    @CurrentUserId() userId: number,
+    @Query('accountId') accountId?: number,
+    @Query('isActive') isActive?: string,
+  ) {
     const active = isActive !== undefined ? isActive === 'true' : undefined;
     return await this.channelService.getAll(userId, accountId, active);
   }
 
-
   @Get(':id')
-  async getById(@CurrentUserId() userId: number, @Param('id') id: string): Promise<Channel> {
-    return this.channelService.getById(userId, Number(id))
+  async getById(
+    @CurrentUserId() userId: number,
+    @Param('id') id: string,
+  ): Promise<Channel> {
+    return this.channelService.getById(userId, Number(id));
   }
 }

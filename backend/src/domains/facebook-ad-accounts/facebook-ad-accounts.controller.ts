@@ -9,39 +9,47 @@ import { FacebookAdAccount } from './types/facebook-ad-account.type';
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/ad-accounts')
 export class FacebookAdAccountsController {
-	constructor(
-		private readonly facebookAdAccountService: FacebookAdAccountsService
-	) { }
+  constructor(
+    private readonly facebookAdAccountService: FacebookAdAccountsService,
+  ) {}
 
-	/**
-	 * [GET] /facebook/ad-accounts?accessToken=...
-	 * Lấy danh sách tài khoản quảng cáo mà người dùng có quyền.
-	 */
-	@Get()
-	async getAdAccounts(@Query('accessToken') accessToken: string): Promise<FacebookResponse<FacebookAdAccount>> {
-		return this.facebookAdAccountService.getAdAccounts(accessToken);
-	}
+  /**
+   * [GET] /facebook/ad-accounts?accessToken=...
+   * Lấy danh sách tài khoản quảng cáo mà người dùng có quyền.
+   */
+  @Get()
+  async getAdAccounts(
+    @Query('accessToken') accessToken: string,
+  ): Promise<FacebookResponse<FacebookAdAccount>> {
+    return this.facebookAdAccountService.getAdAccounts(accessToken);
+  }
 
-	/**
-	 * [POST] /facebook/ad-accounts/connect
-	 * Lưu (kết nối) các ad accounts được chọn vào hệ thống nội bộ
-	 */
-	@Post('/connect')
-	async connectAdAccounts(
-		@CurrentUserId() userId: number,
-		@Query('accountId') accountId: number,
-		@Body() adAccounts: FacebookAdAccount[]
-	): Promise<HttpResult> {
-		const toConnect = adAccounts.filter(account => account.isConnected);
-		await this.facebookAdAccountService.connectAdAccounts(userId, accountId, toConnect);
-		const toDisconnect = adAccounts.filter(account => !account.isConnected);
-		await this.facebookAdAccountService.disconnectAdAccounts(userId, accountId, toDisconnect);
+  /**
+   * [POST] /facebook/ad-accounts/connect
+   * Lưu (kết nối) các ad accounts được chọn vào hệ thống nội bộ
+   */
+  @Post('/connect')
+  async connectAdAccounts(
+    @CurrentUserId() userId: number,
+    @Query('accountId') accountId: number,
+    @Body() adAccounts: FacebookAdAccount[],
+  ): Promise<HttpResult> {
+    const toConnect = adAccounts.filter((account) => account.isConnected);
+    await this.facebookAdAccountService.connectAdAccounts(
+      userId,
+      accountId,
+      toConnect,
+    );
+    const toDisconnect = adAccounts.filter((account) => !account.isConnected);
+    await this.facebookAdAccountService.disconnectAdAccounts(
+      userId,
+      accountId,
+      toDisconnect,
+    );
 
-		return {
-			success: true,
-			message: 'Update changes sucessfully'
-		}
-	}
+    return {
+      success: true,
+      message: 'Update changes sucessfully',
+    };
+  }
 }
-
-

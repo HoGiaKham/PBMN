@@ -2,7 +2,8 @@ import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
 import { CampaignObjective } from '../../types';
 
 export class CampaignDto {
-  @IsNotEmpty() @IsString()
+  @IsNotEmpty()
+  @IsString()
   name!: string;
 
   @IsEnum(CampaignObjective)

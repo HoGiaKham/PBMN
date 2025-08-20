@@ -1,8 +1,8 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Permission } from "./entities/permission.entity";
-import { Repository } from "typeorm";
-import { Role } from "../roles/entities/role.entity";
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Permission } from './entities/permission.entity';
+import { Repository } from 'typeorm';
+import { Role } from '../roles/entities/role.entity';
 
 @Injectable()
 export class PermissionsService {
@@ -11,7 +11,7 @@ export class PermissionsService {
     private readonly permissionRepo: Repository<Permission>,
     @InjectRepository(Role)
     private readonly roleRepo: Repository<Role>,
-  ) { }
+  ) {}
 
   async getAll(): Promise<Permission[]> {
     return this.permissionRepo.find();

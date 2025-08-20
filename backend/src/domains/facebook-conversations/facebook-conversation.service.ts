@@ -8,9 +8,11 @@ export class FacebookConversationService {
   constructor(
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
-  ) { }
+  ) {}
 
-  async getByChannelId(channelId: number): Promise<FacebookConversationEntity[]> {
+  async getByChannelId(
+    channelId: number,
+  ): Promise<FacebookConversationEntity[]> {
     return this.conversationRepo.find({
       where: { channelId },
       order: { lastMessageAt: 'DESC' },

@@ -1,6 +1,10 @@
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { FACEBOOK_CAMPAIGNS_FIELDS, FACEBOOK_DEFAULT_LIMIT, FACEBOOK_GRAPH_API_URL } from 'src/common/constants/facebook.constants';
+import {
+  FACEBOOK_CAMPAIGNS_FIELDS,
+  FACEBOOK_DEFAULT_LIMIT,
+  FACEBOOK_GRAPH_API_URL,
+} from 'src/common/constants/facebook.constants';
 import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
@@ -18,7 +22,7 @@ export class FacebookCampaignsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách Campaigns của một Facebook Ad Account thông qua Graph API.
@@ -41,12 +45,20 @@ export class FacebookCampaignsService {
    * @param userId - ID người dùng nội bộ (hiện chưa dùng trong hàm, có thể để dành cho cache/quyền hạn sau này)
    * @param dto - Dữ liệu query (ListFacebookCampaignsDto)
    */
-  async getCampaigns(userId: number, dto: ListFacebookCampaignsDto): Promise<FacebookResponse<FacebookCampaign>> {
+  async getCampaigns(
+    userId: number,
+    dto: ListFacebookCampaignsDto,
+  ): Promise<FacebookResponse<FacebookCampaign>> {
     // Lấy access token theo user + internalAccountId (tài khoản nội bộ)
-    const token = await this.fbAdAccountsService.getAccessTokenById(userId, dto.internalAccountId);
+    const token = await this.fbAdAccountsService.getAccessTokenById(
+      userId,
+      dto.internalAccountId,
+    );
 
     if (!token) {
-      throw new BadRequestException('Missing Facebook access token for this user/account');
+      throw new BadRequestException(
+        'Missing Facebook access token for this user/account',
+      );
     }
 
     // Endpoint campaigns
@@ -62,26 +74,36 @@ export class FacebookCampaignsService {
     if (dto.after) params.after = dto.after;
     if (dto.before) params.before = dto.before;
 
-    const cacheKey = buildCacheKey(
-      'facebook:campaigns',
-      { url, params, token, userId, internalAccountId: dto.internalAccountId, accountId: dto.accountId }
-    );
+    const cacheKey = buildCacheKey('facebook:campaigns', {
+      url,
+      params,
+      token,
+      userId,
+      internalAccountId: dto.internalAccountId,
+      accountId: dto.accountId,
+    });
 
-    const cached = await this.cacheService.get<FacebookResponse<FacebookCampaign>>(cacheKey);
+    const cached =
+      await this.cacheService.get<FacebookResponse<FacebookCampaign>>(cacheKey);
 
     if (cached) {
-      this.logger.debug('Get Campaign From Cache')
+      this.logger.debug('Get Campaign From Cache');
       return cached;
     }
 
     try {
       // Gọi Graph API với generic type để nhận đúng kiểu dữ liệu
-      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookCampaign>>(url, {
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookCampaign>
+      >(url, {
         params,
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      await this.cacheService.set(cacheKey, data, { ttlSeconds: 300, tags: [`facebook:campaigns`] });
+      await this.cacheService.set(cacheKey, data, {
+        ttlSeconds: 300,
+        tags: [`facebook:campaigns`],
+      });
 
       return data;
     } catch (error) {
@@ -90,15 +112,23 @@ export class FacebookCampaignsService {
   }
 
   /**
-  * Tạo 1 Campaign (thường để PAUSED) cho ad account.
-  * - Lấy access_token theo userId + internalAccountId
-  * - POST Graph API: { name, objective, status, special_ad_categories, ... }
-  * - Không cache; có thể xoá cache list bằng tag nếu hệ thống hỗ trợ.
-  */
-  async createCampaign(userId: number, dto: CreateFacebookCampaignDto): Promise<{ id: string }> {
-    const token = await this.fbAdAccountsService.getAccessTokenById(userId, dto.internalAccountId);
+   * Tạo 1 Campaign (thường để PAUSED) cho ad account.
+   * - Lấy access_token theo userId + internalAccountId
+   * - POST Graph API: { name, objective, status, special_ad_categories, ... }
+   * - Không cache; có thể xoá cache list bằng tag nếu hệ thống hỗ trợ.
+   */
+  async createCampaign(
+    userId: number,
+    dto: CreateFacebookCampaignDto,
+  ): Promise<{ id: string }> {
+    const token = await this.fbAdAccountsService.getAccessTokenById(
+      userId,
+      dto.internalAccountId,
+    );
     if (!token) {
-      throw new BadRequestException('Missing Facebook access token for this user/account');
+      throw new BadRequestException(
+        'Missing Facebook access token for this user/account',
+      );
     }
 
     const url = `${FACEBOOK_GRAPH_API_URL}/${dto.accountId}/campaigns`;
@@ -115,7 +145,9 @@ export class FacebookCampaignsService {
     }
 
     // Log (ẩn token)
-    this.logger.debug(`[FB] Create Campaign -> ${url} ${JSON.stringify({ ...body, access_token: '***' })}`);
+    this.logger.debug(
+      `[FB] Create Campaign -> ${url} ${JSON.stringify({ ...body, access_token: '***' })}`,
+    );
 
     try {
       const { data } = await this.http.axiosRef.post<{ id: string }>(
@@ -128,7 +160,7 @@ export class FacebookCampaignsService {
       );
 
       await this.cacheService.deleteKeysByTag('facebook:campaigns');
-      
+
       return data;
     } catch (error) {
       handleFacebookApiError(error);

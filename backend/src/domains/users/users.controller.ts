@@ -1,4 +1,17 @@
-import { Body, Controller, DefaultValuePipe, Delete, Get, NotFoundException, Param, ParseIntPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  DefaultValuePipe,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { PaginatedResult } from 'src/common/dto/paginated-result.dto';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -9,7 +22,7 @@ import { UsersService } from './users.service';
 @UseGuards(JwtAuthGuard)
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
   // GET /users
   @Get()
@@ -62,9 +75,12 @@ export class UsersController {
 
   // DELETE /users/:id (soft delete)
   @Delete(':id')
-  async delete(@Param('id', ParseIntPipe) id: number): Promise<{ success: boolean }> {
+  async delete(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<{ success: boolean }> {
     const success = await this.usersService.delete(id);
-    if (!success) throw new NotFoundException('User not found or already deleted');
+    if (!success)
+      throw new NotFoundException('User not found or already deleted');
     return { success };
   }
 }

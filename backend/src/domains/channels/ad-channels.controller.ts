@@ -7,16 +7,22 @@ import { AdChannel } from './entities/ad-channel.entity';
 @UseGuards(JwtAuthGuard)
 @Controller('ad-channels')
 export class AdChannelsController {
-  constructor(private readonly adChannelService: AdChannelsService) { }
+  constructor(private readonly adChannelService: AdChannelsService) {}
 
   @Get()
-  async getAdChannels(@CurrentUserId() userId: number, @Query('isActive') isActive?: string): Promise<AdChannel[]> {
+  async getAdChannels(
+    @CurrentUserId() userId: number,
+    @Query('isActive') isActive?: string,
+  ): Promise<AdChannel[]> {
     const active = isActive !== undefined ? isActive === 'true' : undefined;
     return await this.adChannelService.getAdChannels(userId, active);
   }
 
   @Get(':id')
-  async getById(@CurrentUserId() userId: number, @Param('id') id: number): Promise<AdChannel> {
-    return this.adChannelService.getById(userId, id)
+  async getById(
+    @CurrentUserId() userId: number,
+    @Param('id') id: number,
+  ): Promise<AdChannel> {
+    return this.adChannelService.getById(userId, id);
   }
 }

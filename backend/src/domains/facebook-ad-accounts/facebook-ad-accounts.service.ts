@@ -4,7 +4,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { AxiosError } from 'axios';
 import { Job } from 'bullmq';
 import { createHash } from 'crypto';
-import { FACEBOOK_AD_ACCOUNTS_ENDPOINT, FACEBOOK_AD_ACCOUNTS_FIELDS, FACEBOOK_DEFAULT_LIMIT } from 'src/common/constants/facebook.constants';
+import {
+  FACEBOOK_AD_ACCOUNTS_ENDPOINT,
+  FACEBOOK_AD_ACCOUNTS_FIELDS,
+  FACEBOOK_DEFAULT_LIMIT,
+} from 'src/common/constants/facebook.constants';
 import { HttpResult } from 'src/common/dto/http-result.dto';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
@@ -19,7 +23,7 @@ import { FacebookAdAccount } from './types/facebook-ad-account.type';
 
 @Injectable()
 export class FacebookAdAccountsService {
-  private readonly logger = new Logger(FacebookAdAccountsService.name)
+  private readonly logger = new Logger(FacebookAdAccountsService.name);
 
   constructor(
     private readonly producer: FacebookSyncProducer,
@@ -31,7 +35,7 @@ export class FacebookAdAccountsService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách tài khoản quảng cáo (ad-accounts) từ Facebook Graph API.
@@ -47,7 +51,9 @@ export class FacebookAdAccountsService {
    *
    * @param accessToken - Facebook access token có quyền đọc ad-accounts.
    */
-  async getAdAccounts(accessToken: string): Promise<FacebookResponse<FacebookAdAccount>> {
+  async getAdAccounts(
+    accessToken: string,
+  ): Promise<FacebookResponse<FacebookAdAccount>> {
     if (!accessToken) {
       throw new BadRequestException('accessToken is required');
     }
@@ -57,22 +63,24 @@ export class FacebookAdAccountsService {
     const cacheKey = `facebook:adaccounts:${tokenHash}`;
 
     // Kiểm tra cache
-    const cached = await this.cacheService.get<FacebookResponse<FacebookAdAccount>>(cacheKey);
+    const cached =
+      await this.cacheService.get<FacebookResponse<FacebookAdAccount>>(
+        cacheKey,
+      );
     if (cached) return cached;
 
     try {
       // Gọi API Facebook
-      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookAdAccount>>(
-        FACEBOOK_AD_ACCOUNTS_ENDPOINT,
-        {
-          params: {
-            access_token: accessToken,
-            fields: FACEBOOK_AD_ACCOUNTS_FIELDS,
-            limit: FACEBOOK_DEFAULT_LIMIT,
-          },
-          headers: { 'Cache-Control': 'no-store' },
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookAdAccount>
+      >(FACEBOOK_AD_ACCOUNTS_ENDPOINT, {
+        params: {
+          access_token: accessToken,
+          fields: FACEBOOK_AD_ACCOUNTS_FIELDS,
+          limit: FACEBOOK_DEFAULT_LIMIT,
         },
-      );
+        headers: { 'Cache-Control': 'no-store' },
+      });
 
       // Lưu cache với TTL = 600 giây và gắn tags
       await this.cacheService.set(cacheKey, data, {
@@ -107,7 +115,11 @@ export class FacebookAdAccountsService {
    * @param accountId - ID tài khoản nội bộ
    * @param accounts - Danh sách ad accounts từ Facebook (FacebookAdAccount[])
    */
-  async connectAdAccounts(userId: number, accountId: number, accounts: FacebookAdAccount[]): Promise<HttpResult> {
+  async connectAdAccounts(
+    userId: number,
+    accountId: number,
+    accounts: FacebookAdAccount[],
+  ): Promise<HttpResult> {
     if (!accounts?.length) {
       return { success: false, message: 'No ad accounts provided' };
     }
@@ -121,7 +133,10 @@ export class FacebookAdAccountsService {
     });
 
     if (!accountUser?.accessToken) {
-      return { success: false, message: 'No ad accounts access token provided' };
+      return {
+        success: false,
+        message: 'No ad accounts access token provided',
+      };
     }
 
     const jobs: Job<any, any, string>[] = [];
@@ -130,7 +145,7 @@ export class FacebookAdAccountsService {
         userId,
         accountId,
         accessToken: accountUser.accessToken,
-        facebookAdAccount: account
+        facebookAdAccount: account,
       });
       jobs.push(job);
     }
@@ -138,17 +153,24 @@ export class FacebookAdAccountsService {
     return {
       success: true,
       message: 'Enqueued ad-account connections',
-      data: { count: jobs.length, jobs: jobs.map(job => ({ ...job.data, id: job.id })) },
+      data: {
+        count: jobs.length,
+        jobs: jobs.map((job) => ({ ...job.data, id: job.id })),
+      },
     };
   }
 
-  async disconnectAdAccounts(userId: number, accountId: number, accounts: FacebookAdAccount[]): Promise<HttpResult> {
+  async disconnectAdAccounts(
+    userId: number,
+    accountId: number,
+    accounts: FacebookAdAccount[],
+  ): Promise<HttpResult> {
     if (!accounts?.length) {
       return { success: false, message: 'No ad accounts provided' };
     }
 
     // 1) Lấy danh sách channel theo adProviderId (id của Facebook Ad Account)
-    const adProviderIds = accounts.map(a => String(a.id));
+    const adProviderIds = accounts.map((a) => String(a.id));
     const channels = await this.adChannelRepo.find({
       select: ['id', 'adProviderId'],
       where: {
@@ -165,7 +187,7 @@ export class FacebookAdAccountsService {
       };
     }
 
-    const channelIds = channels.map(c => c.id);
+    const channelIds = channels.map((c) => c.id);
 
     // 2) Batch UPDATE: set isActive=false cho mapping của user/account với các channel trên
     const result = await this.accountAdChannelRepo
@@ -193,12 +215,15 @@ export class FacebookAdAccountsService {
 
   /**
    * Lấy accessToken của user + accountId từ bảng account_ad_channel.
-   * 
+   *
    * @param userId - ID người dùng
    * @param accountId - ID tài khoản nội bộ
    * @returns accessToken (string) hoặc undefined nếu không tìm thấy
    */
-  async getAccessTokenById(userId: number, accountId: number): Promise<string | undefined> {
+  async getAccessTokenById(
+    userId: number,
+    accountId: number,
+  ): Promise<string | undefined> {
     try {
       const record = await this.accountAdChannelRepo.findOne({
         where: {
@@ -210,7 +235,10 @@ export class FacebookAdAccountsService {
 
       return record?.accessToken;
     } catch (error) {
-      this.logger.error(`Error fetching accessToken: ${error.message}`, error.stack);
+      this.logger.error(
+        `Error fetching accessToken: ${error.message}`,
+        error.stack,
+      );
       return undefined;
     }
   }

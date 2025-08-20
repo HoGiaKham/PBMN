@@ -7,7 +7,7 @@ import { FacebookConversationService } from './facebook-conversation.service';
 export class FacebookConversationController {
   constructor(
     private readonly facebookConversationService: FacebookConversationService,
-  ) { }
+  ) {}
 
   @Get(':channelId')
   async getConversationsByChannel(@Param('channelId') channelId: number) {

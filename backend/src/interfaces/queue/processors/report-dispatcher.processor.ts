@@ -7,15 +7,22 @@ import { QUEUE_FACEBOOK_SYNC } from 'src/common/constants/queue.constants';
 @Injectable()
 @Processor(QUEUE_FACEBOOK_SYNC, {
   concurrency: 5,
-  limiter: { max: 100, duration: 60_000 }
+  limiter: { max: 100, duration: 60_000 },
 })
-export class ReportDispatcherProcessor extends WorkerHost implements OnModuleInit {
+export class ReportDispatcherProcessor
+  extends WorkerHost
+  implements OnModuleInit
+{
   private readonly logger = new Logger(ReportDispatcherProcessor.name);
 
-  constructor(private readonly registry: JobRegistry) { super(); }
+  constructor(private readonly registry: JobRegistry) {
+    super();
+  }
 
   onModuleInit() {
-    this.logger.debug(`Registered job handlers: ${this.registry.keys().join(', ')}`);
+    this.logger.debug(
+      `Registered job handlers: ${this.registry.keys().join(', ')}`,
+    );
   }
 
   async process(job: Job): Promise<any> {

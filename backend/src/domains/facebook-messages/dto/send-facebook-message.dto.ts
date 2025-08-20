@@ -1,17 +1,17 @@
-import { IsNotEmpty, IsString, IsNumber } from 'class-validator'
+import { IsNotEmpty, IsString, IsNumber } from 'class-validator';
 
 export class SendFacebookMessageDto {
-	@IsString()
-	@IsNotEmpty()
-	psid: string
+  @IsString()
+  @IsNotEmpty()
+  psid: string;
 
-	@IsString()
-	@IsNotEmpty()
-	message: string
+  @IsString()
+  @IsNotEmpty()
+  message: string;
 
-	@IsNumber()
-	conversationId: number
+  @IsNumber()
+  conversationId: number;
 
-	@IsNumber()
-	channelId: number
+  @IsNumber()
+  channelId: number;
 }

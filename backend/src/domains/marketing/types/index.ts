@@ -1,2 +1,1 @@
-
-export * from './facebook-base.type'
+export * from './facebook-base.type';

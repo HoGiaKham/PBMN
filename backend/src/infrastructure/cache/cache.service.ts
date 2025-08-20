@@ -6,7 +6,6 @@ import { Cluster } from 'ioredis';
 // eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
 type RedisClient = RedisType | Cluster;
 
-
 interface CacheOptions {
   ttlSeconds?: number;
   tags?: string[];
@@ -23,7 +22,7 @@ export class CacheService {
   private k(key: string) {
     return `${this.prefix}:${key}`;
   }
-  
+
   private tagSet(tag: string) {
     return `${this.tagPrefix}:${tag}`;
   }
@@ -35,7 +34,9 @@ export class CacheService {
       if (!raw) return undefined;
       return JSON.parse(raw) as T;
     } catch (err) {
-      this.logger.warn(`Failed to get/parse key="${namespaced}": ${String(err)}`);
+      this.logger.warn(
+        `Failed to get/parse key="${namespaced}": ${String(err)}`,
+      );
       return undefined;
     }
   }
@@ -57,7 +58,9 @@ export class CacheService {
     try {
       await multi.exec();
     } catch (err) {
-      this.logger.error(`Failed to set key="${namespaced}" with tags=[${tags.join(',')}]: ${String(err)}`);
+      this.logger.error(
+        `Failed to set key="${namespaced}" with tags=[${tags.join(',')}]: ${String(err)}`,
+      );
       throw err;
     }
   }
@@ -84,13 +87,19 @@ export class CacheService {
       this.logger.log(`Deleted ${keys.length} keys under tag '${tag}'`);
       return keys.length;
     } catch (err) {
-      this.logger.error(`Failed to delete keys by tag='${tag}': ${String(err)}`);
+      this.logger.error(
+        `Failed to delete keys by tag='${tag}': ${String(err)}`,
+      );
       throw err;
     }
   }
 
   // Tiện ích: get-or-set (read-through)
-  async getOrSet<T>(key: string, factory: () => Promise<T>, opts: CacheOptions = {}) {
+  async getOrSet<T>(
+    key: string,
+    factory: () => Promise<T>,
+    opts: CacheOptions = {},
+  ) {
     const cached = await this.get<T>(key);
     if (cached !== undefined) return cached;
     const value = await factory();
@@ -103,7 +112,13 @@ export class CacheService {
     let cursor = '0';
     const toDelete: string[] = [];
     do {
-      const [next, keys] = await this.redis.scan(cursor, 'MATCH', this.k(pattern), 'COUNT', 1000);
+      const [next, keys] = await this.redis.scan(
+        cursor,
+        'MATCH',
+        this.k(pattern),
+        'COUNT',
+        1000,
+      );
       cursor = next;
       toDelete.push(...keys);
     } while (cursor !== '0');

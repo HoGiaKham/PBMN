@@ -15,8 +15,7 @@ export class UsersService {
     @InjectRepository(User) private userRepo: Repository<User>,
     @InjectRepository(Role) private roleRepo: Repository<Role>,
     private dbUtilsService: DbUtilsService,
-  ) {
-  }
+  ) {}
 
   // Lấy tất cả user
   async findAll(options: {
@@ -48,7 +47,8 @@ export class UsersService {
       const total = await countQuery.getCount();
 
       // Data query
-      const userQuery = this.userRepo.createQueryBuilder('user')
+      const userQuery = this.userRepo
+        .createQueryBuilder('user')
         .leftJoinAndSelect('user.roles', 'role')
         .where('user.deletedAt IS NULL');
 
@@ -92,7 +92,7 @@ export class UsersService {
       this.userRepo.findOne({
         where: { id },
         relations: ['roles', 'roles.permissions'],
-        withDeleted: false
+        withDeleted: false,
       }),
     );
   }
@@ -112,7 +112,9 @@ export class UsersService {
       throw new Error('Password confirmation does not match');
     }
 
-    const roles = data.roleIds?.length ? await this.roleRepo.findBy({ id: In(data.roleIds) }) : [];
+    const roles = data.roleIds?.length
+      ? await this.roleRepo.findBy({ id: In(data.roleIds) })
+      : [];
 
     const user = this.userRepo.create({
       username: data.username,
@@ -158,7 +160,10 @@ export class UsersService {
     return !!result?.affected;
   }
 
-  async validatePassword(inputPassword: string, hashed: string): Promise<boolean> {
+  async validatePassword(
+    inputPassword: string,
+    hashed: string,
+  ): Promise<boolean> {
     return bcrypt.compare(inputPassword, hashed);
   }
 }

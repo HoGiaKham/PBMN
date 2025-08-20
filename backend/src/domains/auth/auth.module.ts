@@ -18,11 +18,11 @@ import { JwtStrategy } from './jwt.strategy';
           signOptions: {
             expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '7d',
           },
-        }
+        };
       },
     }),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy],
 })
-export class AuthModule { }
+export class AuthModule {}

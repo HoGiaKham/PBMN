@@ -1,5 +1,5 @@
-import { Type } from "class-transformer";
-import { IsBoolean } from "class-validator";
+import { Type } from 'class-transformer';
+import { IsBoolean } from 'class-validator';
 
 export class UpdateNotifcationDto {
   @IsBoolean()

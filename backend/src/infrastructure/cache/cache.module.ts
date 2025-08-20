@@ -6,21 +6,14 @@ import { RedisClientProvider } from './redis.provider';
 
 @Global()
 @Module({
-	imports: [
-		CacheModule.register(),
-		RedisModule.forRoot({
-			type: 'single',
-			url: process.env.REDIS_URL
-		}),
-	],
-	exports: [
-		CacheModule,
-		CacheService,
-		RedisClientProvider
-	],
-	providers: [
-		CacheService,
-		RedisClientProvider
-	]
+  imports: [
+    CacheModule.register(),
+    RedisModule.forRoot({
+      type: 'single',
+      url: process.env.REDIS_URL,
+    }),
+  ],
+  exports: [CacheModule, CacheService, RedisClientProvider],
+  providers: [CacheService, RedisClientProvider],
 })
-export class GlobalCacheModule { }
+export class GlobalCacheModule {}

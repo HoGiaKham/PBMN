@@ -1,4 +1,13 @@
-import { Entity, Column, ManyToOne, PrimaryGeneratedColumn, CreateDateColumn, JoinColumn, Unique, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  CreateDateColumn,
+  JoinColumn,
+  Unique,
+  UpdateDateColumn,
+} from 'typeorm';
 import { Account } from '../../accounts/entities/account.entity';
 import { Channel } from 'src/domains/channels/entities/channel.entity';
 import { User } from 'src/domains/users/entities/user.entity';
@@ -6,39 +15,39 @@ import { User } from 'src/domains/users/entities/user.entity';
 @Entity('account_channel')
 @Unique(['userId', 'accountId', 'channelId'])
 export class AccountChannel {
-	@PrimaryGeneratedColumn()
-	id: number;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-	@Column()
-	userId: number;
+  @Column()
+  userId: number;
 
-	@Column()
-	accountId: number;
+  @Column()
+  accountId: number;
 
-	@Column()
-	channelId: number;
+  @Column()
+  channelId: number;
 
-	@Column({ default: false })
-	isActive: boolean;
+  @Column({ default: false })
+  isActive: boolean;
 
-	@ManyToOne(() => User, { onDelete: 'CASCADE' })
-	@JoinColumn({ name: 'userId' })
-	user: User;
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'userId' })
+  user: User;
 
-	@ManyToOne(() => Account, { onDelete: 'CASCADE' })
-	@JoinColumn({ name: 'accountId' })
-	account: Account;
+  @ManyToOne(() => Account, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'accountId' })
+  account: Account;
 
-	@ManyToOne(() => Channel, { onDelete: 'CASCADE' })
-	@JoinColumn({ name: 'channelId' })
-	channel: Channel;
+  @ManyToOne(() => Channel, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'channelId' })
+  channel: Channel;
 
-	@Column({ type: 'varchar', length: 1000, nullable: true })
-	accessToken?: string;
+  @Column({ type: 'varchar', length: 1000, nullable: true })
+  accessToken?: string;
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

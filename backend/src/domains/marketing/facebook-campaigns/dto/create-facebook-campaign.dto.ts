@@ -1,6 +1,13 @@
 // src/domains/facebook/facebook-campaigns/dto/create-facebook-campaign.dto.ts
 import { Type } from 'class-transformer';
-import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import { CampaignObjective, SpecialAdCategory } from '../../types';
 import { CampaignStatus } from '../types/facebook-campaigns.type';
 

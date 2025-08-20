@@ -13,9 +13,12 @@ import { createHash } from 'crypto';
 
 @Injectable()
 export class CacheFromQueryInterceptor implements NestInterceptor {
-  constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) { }
+  constructor(@Inject(CACHE_MANAGER) private cacheManager: Cache) {}
 
-  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<any>> {
+  async intercept(
+    context: ExecutionContext,
+    next: CallHandler,
+  ): Promise<Observable<any>> {
     const req = context.switchToHttp().getRequest();
     const query = req.query;
 
@@ -29,7 +32,7 @@ export class CacheFromQueryInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       tap((response) => {
-        this.cacheManager.set(key, response, 10 * 60 * 1000); 
+        this.cacheManager.set(key, response, 10 * 60 * 1000);
       }),
     );
   }

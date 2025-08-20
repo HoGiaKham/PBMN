@@ -1,13 +1,13 @@
 export class PaginatedResult<T> {
-	data: T[];
-	total: number;
-	page: number;
-	limit: number;
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
 
-	constructor(data: T[], total: number, page: number, limit: number) {
-		this.data = data;
-		this.total = total;
-		this.page = page;
-		this.limit = limit;
-	}
+  constructor(data: T[], total: number, page: number, limit: number) {
+    this.data = data;
+    this.total = total;
+    this.page = page;
+    this.limit = limit;
+  }
 }

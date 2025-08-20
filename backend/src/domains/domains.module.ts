@@ -15,21 +15,21 @@ import { UsersModule } from './users/users.module';
 import { TableConfigModule } from './table-config/table-config.module';
 
 @Module({
-	imports: [
-		AuthModule,
-		NotificationsModule,
-		PermissionsModule,
-		RolesModule,
-		UsersModule,
-		AccountsModule,
-		ChannelsModule,
-		FacebookModule,
-		FacebookPagesModule,
-		FacebookAdAccountsModule,
-		FacebookConversationModule,
-		FacebookMessageModule,
-		MarketingModule,
-		TableConfigModule,
-	],
+  imports: [
+    AuthModule,
+    NotificationsModule,
+    PermissionsModule,
+    RolesModule,
+    UsersModule,
+    AccountsModule,
+    ChannelsModule,
+    FacebookModule,
+    FacebookPagesModule,
+    FacebookAdAccountsModule,
+    FacebookConversationModule,
+    FacebookMessageModule,
+    MarketingModule,
+    TableConfigModule,
+  ],
 })
-export class DomainsModule { }
+export class DomainsModule {}

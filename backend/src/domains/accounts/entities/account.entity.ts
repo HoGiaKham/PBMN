@@ -1,41 +1,53 @@
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, OneToMany, PrimaryGeneratedColumn, Unique, UpdateDateColumn } from "typeorm";
-import { AccountProvider, AccountProviderEnum } from "../types/account-provider.type";
-import { AccountUser } from "./account-user.entity";
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import {
+  Column,
+  CreateDateColumn,
+  DeleteDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  Unique,
+  UpdateDateColumn,
+} from 'typeorm';
+import {
+  AccountProvider,
+  AccountProviderEnum,
+} from '../types/account-provider.type';
+import { AccountUser } from './account-user.entity';
+import { AccountAdChannel } from 'src/domains/channels/entities/account-ad-channel.entity';
 
 @Entity('account')
 @Unique(['providerAccountId', 'provider'])
 export class Account {
-	@PrimaryGeneratedColumn()
-	id: number;
+  @PrimaryGeneratedColumn()
+  id: number;
 
-	@Column({ type: 'enum', enum: AccountProviderEnum })
-	provider: AccountProvider;
+  @Column({ type: 'enum', enum: AccountProviderEnum })
+  provider: AccountProvider;
 
-	@Column()
-	providerAccountId: string;
+  @Column()
+  providerAccountId: string;
 
-	@Column()
-	providerAccountName: string;
+  @Column()
+  providerAccountName: string;
 
-	@Column({ nullable: true })
-	providerAccountEmail?: string;
+  @Column({ nullable: true })
+  providerAccountEmail?: string;
 
-	@Column({ type: 'varchar', length: 1000, nullable: true })
-	providerAccountAvatarUrl?: string;
+  @Column({ type: 'varchar', length: 1000, nullable: true })
+  providerAccountAvatarUrl?: string;
 
-	@CreateDateColumn()
-	createdAt: Date;
+  @CreateDateColumn()
+  createdAt: Date;
 
-	@UpdateDateColumn()
-	updatedAt: Date;
+  @UpdateDateColumn()
+  updatedAt: Date;
 
-	@DeleteDateColumn()
-	deletedAt: Date;
+  @DeleteDateColumn()
+  deletedAt: Date;
 
-	@OneToMany(() => AccountUser, (au) => au.account)
-	accountUsers: AccountUser[];
+  @OneToMany(() => AccountUser, (au) => au.account)
+  accountUsers: AccountUser[];
 
-	@OneToMany(() => AccountAdChannel, (aac) => aac.account)
-	accountAdChannels: AccountAdChannel[];
+  @OneToMany(() => AccountAdChannel, (aac) => aac.account)
+  accountAdChannels: AccountAdChannel[];
 }
