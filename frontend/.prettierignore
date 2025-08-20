@@ -1,0 +1,9 @@
+
+# Các ignore khác (nếu cần)
+node_modules
+dist
+.next
+coverage
+ 
+jest.config.ts
+ 

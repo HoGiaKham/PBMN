@@ -1,4 +1,3 @@
-
 export const USERS_QUERY_KEY = 'users'
 export const ACCOUNTS_QUERY_KEY = 'accounts'
 export const ACCOUNTS_AD_CHANNELS_QUERY_KEY = 'accounts:ad-channels'

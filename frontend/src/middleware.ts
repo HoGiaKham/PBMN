@@ -14,7 +14,7 @@ const publicPaths = [
   '/static',
   '/assets',
 ]
-const isPublic = (p: string) => publicPaths.some(x => p.startsWith(x))
+const isPublic = (p: string) => publicPaths.some((x) => p.startsWith(x))
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl

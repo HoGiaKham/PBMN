@@ -1,12 +1,14 @@
-import { httpRequest } from "@/lib/server"
-import { FacebookMessage } from "../types"
-import { SendFacebookMessageDto } from "../dto"
+import { httpRequest } from '@/lib/server'
+import { FacebookMessage } from '../types'
+import { SendFacebookMessageDto } from '../dto'
 
 /**
  * Đồng bộ tin nhắn trong 1 cuộc hội thoại
  */
 export async function syncFacebookMessages(conversationId: number): Promise<boolean> {
-  return await httpRequest(`/facebook/messages/sync/${conversationId}`, { method: 'POST' })
+  return await httpRequest(`/facebook/messages/sync/${conversationId}`, {
+    method: 'POST',
+  })
 }
 
 /**
@@ -20,5 +22,8 @@ export async function getFacebookMessages(conversationId: number): Promise<Faceb
  * Gửi tin nhắn Facebook
  */
 export async function sendFacebookMessage(payload: SendFacebookMessageDto): Promise<boolean> {
-  return await httpRequest('/facebook/messages/send', { method: 'POST', body: payload })
+  return await httpRequest('/facebook/messages/send', {
+    method: 'POST',
+    body: payload,
+  })
 }

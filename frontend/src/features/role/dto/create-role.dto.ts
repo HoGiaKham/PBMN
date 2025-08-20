@@ -1,5 +1,5 @@
 export interface CreateRoleRequestDto {
-  name: string;
-  description?: string;
-  permissionIds: number[];
+  name: string
+  description?: string
+  permissionIds: number[]
 }

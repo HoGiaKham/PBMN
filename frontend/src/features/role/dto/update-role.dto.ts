@@ -1,4 +1,4 @@
 export interface UpdateRoleRequestDto {
-	name?: string;
-	description?: string;
+  name?: string
+  description?: string
 }

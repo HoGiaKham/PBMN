@@ -1,21 +1,18 @@
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { AlignJustify, Info } from "lucide-react";
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { AlignJustify, Info } from 'lucide-react'
 
-const SortableRow = ({
-  id,
-  label,
-  keyLabel,
-}: { id: number; label: string; keyLabel: string }) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id });
+const SortableRow = ({ id, label, keyLabel }: { id: number; label: string; keyLabel: string }) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+  })
 
   const style: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.6 : 1,
-    willChange: "transform",
-  };
+    willChange: 'transform',
+  }
 
   return (
     <div
@@ -40,10 +37,7 @@ const SortableRow = ({
 
       {/* Tooltip Tailwind: dưới - canh phải */}
       <div className="relative group flex items-center">
-        <Info
-          size={14}
-          className="min-w-[14px] text-slate-500 group-hover:text-slate-700"
-        />
+        <Info size={14} className="min-w-[14px] text-slate-500 group-hover:text-slate-700" />
         <span
           className="
             absolute top-full right-0 mt-2
@@ -57,7 +51,7 @@ const SortableRow = ({
         </span>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default SortableRow;
+export default SortableRow

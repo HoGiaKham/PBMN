@@ -7,34 +7,55 @@ import { FacebookAdAccount, FacebookPage, FacebookResponse } from '../types'
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)
  */
 export async function connectAccount(data: { code: string }): Promise<HttpResult> {
-  return httpRequest('/facebook/connect-account', { method: 'POST', body: data })
+  return httpRequest('/facebook/connect-account', {
+    method: 'POST',
+    body: data,
+  })
 }
 
 /**
  * Lấy danh sách kênh theo tài khoản hiện tại
  */
-export async function getFacebookPages(accessToken: string): Promise<FacebookResponse<FacebookPage>> {
-  return httpRequest(`/facebook/pages?accessToken=${accessToken}`, { method: 'GET' })
+export async function getFacebookPages(
+  accessToken: string,
+): Promise<FacebookResponse<FacebookPage>> {
+  return httpRequest(`/facebook/pages?accessToken=${accessToken}`, {
+    method: 'GET',
+  })
 }
 
 /**
  * Lưu các trang facebook
  */
-export const connectFacebookPages = async (pages: ConnectFacebookPageDto[]): Promise<HttpResult> => {
-  return await httpRequest('/facebook/pages/connect', { method: 'POST', body: pages })
-}
-
-
-/**
- * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
- */
-export async function getFacebookAdAccounts(accessToken: string): Promise<FacebookResponse<FacebookAdAccount>> {
-  return httpRequest(`/facebook/ad-accounts?accessToken=${accessToken}`, { method: 'GET' })
+export const connectFacebookPages = async (
+  pages: ConnectFacebookPageDto[],
+): Promise<HttpResult> => {
+  return await httpRequest('/facebook/pages/connect', {
+    method: 'POST',
+    body: pages,
+  })
 }
 
 /**
  * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
  */
-export async function connectFacebookAdAccounts(accountId: number, adAccounts: FacebookAdAccount[]): Promise<HttpResult> {
-  return httpRequest(`/facebook/ad-accounts/connect?accountId=${accountId}`, { method: 'POST', body: adAccounts })
+export async function getFacebookAdAccounts(
+  accessToken: string,
+): Promise<FacebookResponse<FacebookAdAccount>> {
+  return httpRequest(`/facebook/ad-accounts?accessToken=${accessToken}`, {
+    method: 'GET',
+  })
+}
+
+/**
+ * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
+ */
+export async function connectFacebookAdAccounts(
+  accountId: number,
+  adAccounts: FacebookAdAccount[],
+): Promise<HttpResult> {
+  return httpRequest(`/facebook/ad-accounts/connect?accountId=${accountId}`, {
+    method: 'POST',
+    body: adAccounts,
+  })
 }

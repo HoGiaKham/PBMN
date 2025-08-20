@@ -1,12 +1,12 @@
-import { User } from "@/features/user/types";
+import { User } from '@/features/user/types'
 
 export interface LoginRequestDto {
-	username: string
-	password: string
+  username: string
+  password: string
 }
 
 export interface LoginResponseDto {
-	accessToken: string;
-	refreshToken: string;
-	user: User
+  accessToken: string
+  refreshToken: string
+  user: User
 }

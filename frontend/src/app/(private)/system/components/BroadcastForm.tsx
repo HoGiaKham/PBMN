@@ -1,39 +1,44 @@
-'use client';
+'use client'
 
-import { broadcastNotification } from '@/features/notification/services/notification-service';
-import { NotificationStatus, NotificationType } from '@/features/notification/types';
-import { useState } from 'react';
+import { broadcastNotification } from '@/features/notification/services/notification-service'
+import { NotificationStatus, NotificationType } from '@/features/notification/types'
+import { useState } from 'react'
 
 export default function BroadcastFormBasic() {
-  const [title, setTitle] = useState('Demo Title');
-  const [content, setContent] = useState('Demo Content');
-  const [type, setType] = useState<NotificationType>('INFO');
-  const [status, setStatus] = useState<NotificationStatus>('default');
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [title, setTitle] = useState('Demo Title')
+  const [content, setContent] = useState('Demo Content')
+  const [type, setType] = useState<NotificationType>('INFO')
+  const [status, setStatus] = useState<NotificationStatus>('default')
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
 
   async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
+    e.preventDefault()
+    setError(null)
+    setSuccess(null)
 
     // validate cơ bản
-    if (!title.trim()) return setError('Vui lòng nhập title');
-    if (!content.trim()) return setError('Vui lòng nhập content');
+    if (!title.trim()) return setError('Vui lòng nhập title')
+    if (!content.trim()) return setError('Vui lòng nhập content')
 
     try {
-      setPending(true);
-      const response = await broadcastNotification({ title, content, type, status });
+      setPending(true)
+      const response = await broadcastNotification({
+        title,
+        content,
+        type,
+        status,
+      })
       if (response.success) {
-        setSuccess('Đã gửi broadcast thành công!');
+        setSuccess('Đã gửi broadcast thành công!')
       } else {
-        setSuccess('Đã gửi broadcast thất bại!');
+        setSuccess('Đã gửi broadcast thất bại!')
       }
     } catch (err: any) {
-      setError(err?.content || 'Gửi broadcast thất bại');
+      setError(err?.content || 'Gửi broadcast thất bại')
     } finally {
-      setPending(false);
+      setPending(false)
     }
   }
 
@@ -93,7 +98,6 @@ export default function BroadcastFormBasic() {
           </select>
         </div>
 
-
         <div className="flex items-center gap-2">
           <button
             type="submit"
@@ -108,5 +112,5 @@ export default function BroadcastFormBasic() {
         </div>
       </form>
     </div>
-  );
+  )
 }

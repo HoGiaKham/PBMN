@@ -1,47 +1,47 @@
-import { useEffect, useState } from 'react';
-import { createUser, updateUser } from '@/features/user/services/user-service';
-import { User } from '@/features/user/types';
-import Button from '@/components/ui/Button';
-import { Role } from '@/features/role/types';
-import { getRoles } from '@/features/role/services/role-service';
-import clsx from 'clsx';
+import { useEffect, useState } from 'react'
+import { createUser, updateUser } from '@/features/user/services/user-service'
+import { User } from '@/features/user/types'
+import Button from '@/components/ui/Button'
+import { Role } from '@/features/role/types'
+import { getRoles } from '@/features/role/services/role-service'
+import clsx from 'clsx'
 
 type UserModalFormProps = {
-  user?: User;
-  onClose: () => void;
-  onSuccess: () => void;
-};
+  user?: User
+  onClose: () => void
+  onSuccess: () => void
+}
 
 export default function UserModalForm({ user, onClose, onSuccess }: UserModalFormProps) {
-  const [username, setUsername] = useState(user?.username || '');
-  const [fullName, setFullName] = useState(user?.fullName || '');
-  const [password, setPassword] = useState('');
-  const [repeatPassword, setRepeatPassword] = useState('');
-  const [isActive, setIsActive] = useState(user?.isActive ?? true);
+  const [username, setUsername] = useState(user?.username || '')
+  const [fullName, setFullName] = useState(user?.fullName || '')
+  const [password, setPassword] = useState('')
+  const [repeatPassword, setRepeatPassword] = useState('')
+  const [isActive, setIsActive] = useState(user?.isActive ?? true)
 
-  const [allRoles, setAllRoles] = useState<Role[]>([]);
-  const [selectedRoles, setSelectedRoles] = useState<number[]>(user?.roles?.map(r => r.id) || []);
+  const [allRoles, setAllRoles] = useState<Role[]>([])
+  const [selectedRoles, setSelectedRoles] = useState<number[]>(user?.roles?.map((r) => r.id) || [])
 
   useEffect(() => {
     const fetchRoles = async () => {
-      const roles = await getRoles();
-      setAllRoles(roles);
-    };
-    fetchRoles();
-  }, []);
+      const roles = await getRoles()
+      setAllRoles(roles)
+    }
+    fetchRoles()
+  }, [])
 
   const handleToggleRole = (roleId: number) => {
     setSelectedRoles((prev) =>
-      prev.includes(roleId) ? prev.filter((id) => id !== roleId) : [...prev, roleId]
-    );
-  };
+      prev.includes(roleId) ? prev.filter((id) => id !== roleId) : [...prev, roleId],
+    )
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault()
 
     if (!user && password !== repeatPassword) {
-      alert('Mật khẩu không khớp');
-      return;
+      alert('Mật khẩu không khớp')
+      return
     }
 
     try {
@@ -51,7 +51,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
           isActive,
           roleIds: selectedRoles,
           ...(password && { password, repeatPassword }),
-        });
+        })
       } else {
         await createUser({
           username,
@@ -60,16 +60,16 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
           repeatPassword,
           isActive,
           roleIds: selectedRoles,
-        });
+        })
       }
 
-      onSuccess();
-      onClose();
+      onSuccess()
+      onClose()
     } catch (error) {
-      console.error('User save failed:', error);
-      alert('Có lỗi xảy ra khi lưu người dùng');
+      console.error('User save failed:', error)
+      alert('Có lỗi xảy ra khi lưu người dùng')
     }
-  };
+  }
 
   return (
     <div className="min-w-[900px] bg-white p-6 rounded-md shadow-md w-full">
@@ -77,7 +77,6 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
         {user ? 'Cập nhật người dùng' : 'Thêm người dùng mới'}
       </h2>
       <form onSubmit={handleSubmit}>
-
         <label className="block mb-4">
           <span className="block font-medium text-[0.95rem] mb-1 leading-normal">
             Tên đăng nhập
@@ -89,7 +88,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
               'w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium transition-all',
               user
                 ? 'bg-gray-100 text-gray-500 cursor-not-allowed opacity-75'
-                : 'bg-white text-gray-800'
+                : 'bg-white text-gray-800',
             )}
             disabled={!!user}
             required
@@ -118,7 +117,9 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
         </label>
 
         <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">Xác nhận mật khẩu</span>
+          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">
+            Xác nhận mật khẩu
+          </span>
           <input
             type="password"
             value={repeatPassword}
@@ -139,7 +140,9 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
             <div className="w-10 h-6 bg-gray-300 rounded-full peer-checked:bg-primary transition-colors"></div>
             <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow" />
           </div>
-          <span className="text-[0.95rem] text-gray-700 font-medium leading-none">Đang hoạt động</span>
+          <span className="text-[0.95rem] text-gray-700 font-medium leading-none">
+            Đang hoạt động
+          </span>
         </label>
 
         <div className="mb-4">
@@ -154,8 +157,9 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
                     'flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer transition-all',
                     {
                       'bg-primary/10 border-primary text-primary font-semibold': isChecked,
-                      'bg-gray-50 border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-100 font-medium': !isChecked,
-                    }
+                      'bg-gray-50 border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-100 font-medium':
+                        !isChecked,
+                    },
                   )}
                 >
                   <input
@@ -181,5 +185,5 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
         </div>
       </form>
     </div>
-  );
+  )
 }

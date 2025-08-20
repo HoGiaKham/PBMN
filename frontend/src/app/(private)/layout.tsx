@@ -5,7 +5,6 @@ import AppSidebar from '@/components/layout/AppSidebar'
 import Providers from './providers'
 
 export default function PrivateLayout({ children }: { children: React.ReactNode }) {
-
   return (
     <Providers>
       <div className="flex min-h-screen w-full max-w-full">

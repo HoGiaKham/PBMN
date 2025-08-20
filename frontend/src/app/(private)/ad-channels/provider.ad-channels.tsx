@@ -1,303 +1,323 @@
-'use client';
+'use client'
 
-import { AccountWithAdChannels } from '@/features/account/types';
-import { TableConfigSource } from '@/features/table-config/types';
-import { useAccountsWithAdChannelsQuery } from '@/hooks/queries/useAccountsAdChannelsQuery';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { AccountWithAdChannels } from '@/features/account/types'
+import { TableConfigSource } from '@/features/table-config/types'
+import { useAccountsWithAdChannelsQuery } from '@/hooks/queries/useAccountsAdChannelsQuery'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 type Ctx = {
-	// data
-	accounts: AccountWithAdChannels[] | undefined;
-	isLoading: boolean;
-	error: unknown;
-	refetch: () => Promise<unknown>;
+  // data
+  accounts: AccountWithAdChannels[] | undefined
+  isLoading: boolean
+  error: unknown
+  refetch: () => Promise<unknown>
 
-	// selection
-	selectedAccountId: number | null;
-	selectedChannelId: number | null;
-	selectedCampaignId: string | null;
-	selectedAdsetId: string | null;
-	selectedTab: TableConfigSource;
+  // selection
+  selectedAccountId: number | null
+  selectedChannelId: number | null
+  selectedCampaignId: string | null
+  selectedAdsetId: string | null
+  selectedTab: TableConfigSource
 
-	// actions
-	// setAccount: (id: number | null) => void;
-	setChannel: (channelId: number | null, accountId?: number | null) => void;
-	// setCampaign: (id: string | null) => void;
-	// setAdset: (id: string | null) => void;
-	setTab: (tab: TableConfigSource) => void;
-	goToTabWithQueryChanges: (tab: TableConfigSource, changes?: { campaignId?: string | null; adsetId?: string | null; }) => void;
-};
+  // actions
+  // setAccount: (id: number | null) => void;
+  setChannel: (channelId: number | null, accountId?: number | null) => void
+  // setCampaign: (id: string | null) => void;
+  // setAdset: (id: string | null) => void;
+  setTab: (tab: TableConfigSource) => void
+  goToTabWithQueryChanges: (
+    tab: TableConfigSource,
+    changes?: { campaignId?: string | null; adsetId?: string | null },
+  ) => void
+}
 
-const AdChannelsContext = createContext<Ctx | undefined>(undefined);
+const AdChannelsContext = createContext<Ctx | undefined>(undefined)
 
 // accountId/channelId vẫn là number
-const parseNumId = (v: string | null): number | null => (!v || !/^\d+$/.test(v) ? null : Number(v));
+const parseNumId = (v: string | null): number | null => (!v || !/^\d+$/.test(v) ? null : Number(v))
 // campaignId/adsetId là string (không validate pattern ở đây để linh hoạt)
-const parseStrId = (v: string | null): string | null => (v && v.trim().length ? v : null);
+const parseStrId = (v: string | null): string | null => (v && v.trim().length ? v : null)
 const parseTab = (v: string | null): TableConfigSource =>
-	v === TableConfigSource.ADSETS || v === TableConfigSource.ADS ? v : TableConfigSource.CAMPAIGNS;
+  v === TableConfigSource.ADSETS || v === TableConfigSource.ADS ? v : TableConfigSource.CAMPAIGNS
 
 export function AdChannelsProvider({ children }: { children: React.ReactNode }) {
-	const { data: accounts, isLoading, error, refetch } = useAccountsWithAdChannelsQuery({ isActive: true });
-	const router = useRouter();
-	const pathname = usePathname();
-	const searchParams = useSearchParams();
+  const {
+    data: accounts,
+    isLoading,
+    error,
+    refetch,
+  } = useAccountsWithAdChannelsQuery({ isActive: true })
+  const router = useRouter()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
 
-	const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null);
-	const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null);
-	const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null);
-	const [selectedAdsetId, setSelectedAdsetId] = useState<string | null>(null);
-	const [selectedTab, setSelectedTab] = useState<TableConfigSource>(TableConfigSource.CAMPAIGNS);
+  const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null)
+  const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null)
+  const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
+  const [selectedAdsetId, setSelectedAdsetId] = useState<string | null>(null)
+  const [selectedTab, setSelectedTab] = useState<TableConfigSource>(TableConfigSource.CAMPAIGNS)
 
-	const updateQuery = useCallback(
-		(next: {
-			accountId?: number | null;
-			channelId?: number | null;
-			campaignId?: string | null;
-			adsetId?: string | null;
-			tab?: TableConfigSource | null;
-		}) => {
-			const params = new URLSearchParams(searchParams.toString());
+  const updateQuery = useCallback(
+    (next: {
+      accountId?: number | null
+      channelId?: number | null
+      campaignId?: string | null
+      adsetId?: string | null
+      tab?: TableConfigSource | null
+    }) => {
+      const params = new URLSearchParams(searchParams.toString())
 
-			const writeNum = (key: string, v?: number | null) => {
-				if (v === undefined) return;
-				if (v === null) params.delete(key);
-				else params.set(key, String(v));
-			};
-			const writeStr = (key: string, v?: string | null) => {
-				if (v === undefined) return;
-				if (v === null || v.trim() === '') params.delete(key);
-				else params.set(key, v);
-			};
+      const writeNum = (key: string, v?: number | null) => {
+        if (v === undefined) return
+        if (v === null) params.delete(key)
+        else params.set(key, String(v))
+      }
+      const writeStr = (key: string, v?: string | null) => {
+        if (v === undefined) return
+        if (v === null || v.trim() === '') params.delete(key)
+        else params.set(key, v)
+      }
 
-			// act / id (numbers)
-			writeNum('act', next.accountId);
-			writeNum('id', next.channelId);
+      // act / id (numbers)
+      writeNum('act', next.accountId)
+      writeNum('id', next.channelId)
 
-			// campaignId / adsetId (strings)
-			writeStr('campaignId', next.campaignId);
-			writeStr('adsetId', next.adsetId);
+      // campaignId / adsetId (strings)
+      writeStr('campaignId', next.campaignId)
+      writeStr('adsetId', next.adsetId)
 
-			// tab
-			if (next.tab !== undefined && next.tab !== null) params.set('tab', next.tab);
+      // tab
+      if (next.tab !== undefined && next.tab !== null) params.set('tab', next.tab)
 
-			const url = `${pathname}?${params.toString()}`;
-			router.replace(url, { scroll: false });
-		},
-		[router, pathname, searchParams]
-	);
+      const url = `${pathname}?${params.toString()}`
+      router.replace(url, { scroll: false })
+    },
+    [router, pathname, searchParams],
+  )
 
-	// Đồng bộ state từ URL + dữ liệu; normalize URL nếu cần
-	useEffect(() => {
-		if (!accounts?.length) return;
+  // Đồng bộ state từ URL + dữ liệu; normalize URL nếu cần
+  useEffect(() => {
+    if (!accounts?.length) return
 
-		const qpAccountId = parseNumId(searchParams.get('act'));
-		const qpChannelId = parseNumId(searchParams.get('id'));
-		const qpCampaignId = parseStrId(searchParams.get('campaignId'));
-		const qpAdsetId = parseStrId(searchParams.get('adsetId'));
-		const qpTab = parseTab(searchParams.get('tab'));
+    const qpAccountId = parseNumId(searchParams.get('act'))
+    const qpChannelId = parseNumId(searchParams.get('id'))
+    const qpCampaignId = parseStrId(searchParams.get('campaignId'))
+    const qpAdsetId = parseStrId(searchParams.get('adsetId'))
+    const qpTab = parseTab(searchParams.get('tab'))
 
-		// chọn account: ưu tiên QP, fallback account có channel
-		const acc =
-			(qpAccountId && accounts.find((a) => a.id === qpAccountId)) ||
-			accounts.find((a) => (a.accountAdChannels?.length ?? 0) > 0) ||
-			null;
+    // chọn account: ưu tiên QP, fallback account có channel
+    const acc =
+      (qpAccountId && accounts.find((a) => a.id === qpAccountId)) ||
+      accounts.find((a) => (a.accountAdChannels?.length ?? 0) > 0) ||
+      null
 
-		if (!acc) {
-			setSelectedAccountId(null);
-			setSelectedChannelId(null);
-			setSelectedCampaignId(null);
-			setSelectedAdsetId(null);
-			setSelectedTab(qpTab);
-			updateQuery({ accountId: null, channelId: null, campaignId: null, adsetId: null, tab: qpTab });
-			return;
-		}
+    if (!acc) {
+      setSelectedAccountId(null)
+      setSelectedChannelId(null)
+      setSelectedCampaignId(null)
+      setSelectedAdsetId(null)
+      setSelectedTab(qpTab)
+      updateQuery({
+        accountId: null,
+        channelId: null,
+        campaignId: null,
+        adsetId: null,
+        tab: qpTab,
+      })
+      return
+    }
 
-		const channels = acc.accountAdChannels ?? [];
-		const chFromQP = qpChannelId
-			? channels.find((x) => (x.adChannel?.id ?? x.adChannelId) === qpChannelId)?.adChannel ?? null
-			: null;
-		const firstCh = channels.find((x) => !!x.adChannel)?.adChannel ?? null;
-		const ch = chFromQP ?? firstCh;
+    const channels = acc.accountAdChannels ?? []
+    const chFromQP = qpChannelId
+      ? (channels.find((x) => (x.adChannel?.id ?? x.adChannelId) === qpChannelId)?.adChannel ??
+        null)
+      : null
+    const firstCh = channels.find((x) => !!x.adChannel)?.adChannel ?? null
+    const ch = chFromQP ?? firstCh
 
-		// giữ nguyên string id từ URL (chưa có list campaigns/adsets để validate)
-		const campaignId = qpCampaignId ?? null;
-		const adsetId = qpAdsetId ?? null;
+    // giữ nguyên string id từ URL (chưa có list campaigns/adsets để validate)
+    const campaignId = qpCampaignId ?? null
+    const adsetId = qpAdsetId ?? null
 
-		setSelectedAccountId(acc.id);
-		setSelectedChannelId(ch?.id ?? null);
-		setSelectedCampaignId(campaignId);
-		setSelectedAdsetId(adsetId);
-		setSelectedTab(qpTab);
+    setSelectedAccountId(acc.id)
+    setSelectedChannelId(ch?.id ?? null)
+    setSelectedCampaignId(campaignId)
+    setSelectedAdsetId(adsetId)
+    setSelectedTab(qpTab)
 
-		const needNormalize =
-			(qpAccountId ?? null) !== acc.id ||
-			(qpChannelId ?? null) !== (ch?.id ?? null) ||
-			parseTab(searchParams.get('tab')) !== qpTab ||
-			(qpCampaignId ?? null) !== campaignId ||
-			(qpAdsetId ?? null) !== adsetId;
+    const needNormalize =
+      (qpAccountId ?? null) !== acc.id ||
+      (qpChannelId ?? null) !== (ch?.id ?? null) ||
+      parseTab(searchParams.get('tab')) !== qpTab ||
+      (qpCampaignId ?? null) !== campaignId ||
+      (qpAdsetId ?? null) !== adsetId
 
-		if (needNormalize) {
-			updateQuery({
-				accountId: acc.id,
-				channelId: ch?.id ?? null,
-				campaignId,
-				adsetId,
-				tab: qpTab,
-			});
-		}
-	}, [accounts, searchParams, updateQuery]);
+    if (needNormalize) {
+      updateQuery({
+        accountId: acc.id,
+        channelId: ch?.id ?? null,
+        campaignId,
+        adsetId,
+        tab: qpTab,
+      })
+    }
+  }, [accounts, searchParams, updateQuery])
 
-	// const setAccount = useCallback(
-	// 	(accountId: number | null) => {
-	// 		setSelectedAccountId(accountId);
+  // const setAccount = useCallback(
+  // 	(accountId: number | null) => {
+  // 		setSelectedAccountId(accountId);
 
-	// 		if (accountId == null) {
-	// 			setSelectedChannelId(null);
-	// 			setSelectedCampaignId(null);
-	// 			setSelectedAdsetId(null);
-	// 			updateQuery({ accountId: null, channelId: null, campaignId: null, adsetId: null }); // giữ tab hiện tại
-	// 			return;
-	// 		}
+  // 		if (accountId == null) {
+  // 			setSelectedChannelId(null);
+  // 			setSelectedCampaignId(null);
+  // 			setSelectedAdsetId(null);
+  // 			updateQuery({ accountId: null, channelId: null, campaignId: null, adsetId: null }); // giữ tab hiện tại
+  // 			return;
+  // 		}
 
-	// 		const acc = accounts?.find((a) => a.id === accountId);
-	// 		const firstCh = acc?.accountAdChannels?.find((x) => !!x.adChannel)?.adChannel ?? null;
+  // 		const acc = accounts?.find((a) => a.id === accountId);
+  // 		const firstCh = acc?.accountAdChannels?.find((x) => !!x.adChannel)?.adChannel ?? null;
 
-	// 		setSelectedChannelId(firstCh?.id ?? null);
-	// 		setSelectedCampaignId(null); // reset khi đổi account/channel
-	// 		setSelectedAdsetId(null);
-	// 		updateQuery({ accountId, channelId: firstCh?.id ?? null, campaignId: null, adsetId: null }); // giữ tab hiện tại
-	// 	},
-	// 	[accounts, updateQuery]
-	// );
+  // 		setSelectedChannelId(firstCh?.id ?? null);
+  // 		setSelectedCampaignId(null); // reset khi đổi account/channel
+  // 		setSelectedAdsetId(null);
+  // 		updateQuery({ accountId, channelId: firstCh?.id ?? null, campaignId: null, adsetId: null }); // giữ tab hiện tại
+  // 	},
+  // 	[accounts, updateQuery]
+  // );
 
-	const setChannel = useCallback(
-		(channelId: number | null, accountId?: number | null) => {
-			// setSelectedAccountId(accountId ?? null);
-			// setSelectedChannelId(channelId ?? null);
-			// setSelectedCampaignId(null);
-			// setSelectedAdsetId(null);
-			updateQuery({ accountId, channelId: channelId ?? null, campaignId: null, adsetId: null });
-		},
-		[updateQuery]
-	);
+  const setChannel = useCallback(
+    (channelId: number | null, accountId?: number | null) => {
+      // setSelectedAccountId(accountId ?? null);
+      // setSelectedChannelId(channelId ?? null);
+      // setSelectedCampaignId(null);
+      // setSelectedAdsetId(null);
+      updateQuery({
+        accountId,
+        channelId: channelId ?? null,
+        campaignId: null,
+        adsetId: null,
+      })
+    },
+    [updateQuery],
+  )
 
-	// const setCampaign = useCallback(
-	// 	(campaignId: string | null) => {
-	// 		setSelectedCampaignId(campaignId ?? null);
-	// 		// đổi campaign → reset adset
-	// 		setSelectedAdsetId(null);
-	// 		updateQuery({ campaignId: campaignId ?? null, adsetId: null });
-	// 	},
-	// 	[updateQuery]
-	// );
+  // const setCampaign = useCallback(
+  // 	(campaignId: string | null) => {
+  // 		setSelectedCampaignId(campaignId ?? null);
+  // 		// đổi campaign → reset adset
+  // 		setSelectedAdsetId(null);
+  // 		updateQuery({ campaignId: campaignId ?? null, adsetId: null });
+  // 	},
+  // 	[updateQuery]
+  // );
 
-	// const setAdset = useCallback(
-	// 	(adsetId: string | null) => {
-	// 		setSelectedAdsetId(adsetId ?? null);
-	// 		updateQuery({ adsetId: adsetId ?? null });
-	// 	},
-	// 	[updateQuery]
-	// );
+  // const setAdset = useCallback(
+  // 	(adsetId: string | null) => {
+  // 		setSelectedAdsetId(adsetId ?? null);
+  // 		updateQuery({ adsetId: adsetId ?? null });
+  // 	},
+  // 	[updateQuery]
+  // );
 
-	const goToTabWithQueryChanges = useCallback(
-		(
-			nextTab: TableConfigSource,
-			changes?: {
-				campaignId?: string | null; // nếu undefined: áp dụng quy tắc theo tab
-				adsetId?: string | null;    // nếu undefined: áp dụng quy tắc theo tab
-			}
-		) => {
-			// Tính giá trị tiếp theo dựa trên tab + thay đổi truyền vào
-			const nextCampaignId =
-				changes?.campaignId !== undefined
-					? changes.campaignId
-					: nextTab === TableConfigSource.CAMPAIGNS
-						? null
-						: selectedCampaignId; // giữ nguyên nếu sang ADSETS/ADS mà không truyền
+  const goToTabWithQueryChanges = useCallback(
+    (
+      nextTab: TableConfigSource,
+      changes?: {
+        campaignId?: string | null // nếu undefined: áp dụng quy tắc theo tab
+        adsetId?: string | null // nếu undefined: áp dụng quy tắc theo tab
+      },
+    ) => {
+      // Tính giá trị tiếp theo dựa trên tab + thay đổi truyền vào
+      const nextCampaignId =
+        changes?.campaignId !== undefined
+          ? changes.campaignId
+          : nextTab === TableConfigSource.CAMPAIGNS
+            ? null
+            : selectedCampaignId // giữ nguyên nếu sang ADSETS/ADS mà không truyền
 
-			const nextAdsetId =
-				changes?.adsetId !== undefined
-					? changes.adsetId
-					: nextTab === TableConfigSource.CAMPAIGNS
-						? null
-						: nextTab === TableConfigSource.ADSETS
-							? null // về ADSETS thì clear adsetId
-							: selectedAdsetId; // sang ADS mà không truyền thì giữ adsetId hiện tại
+      const nextAdsetId =
+        changes?.adsetId !== undefined
+          ? changes.adsetId
+          : nextTab === TableConfigSource.CAMPAIGNS
+            ? null
+            : nextTab === TableConfigSource.ADSETS
+              ? null // về ADSETS thì clear adsetId
+              : selectedAdsetId // sang ADS mà không truyền thì giữ adsetId hiện tại
 
-			// Cập nhật local state trước
-			setSelectedCampaignId(nextCampaignId);
-			setSelectedAdsetId(nextAdsetId);
-			setSelectedTab(nextTab);
+      // Cập nhật local state trước
+      setSelectedCampaignId(nextCampaignId)
+      setSelectedAdsetId(nextAdsetId)
+      setSelectedTab(nextTab)
 
-			// Ghi URL một lần
-			updateQuery({
-				campaignId: nextCampaignId,
-				adsetId: nextAdsetId,
-				tab: nextTab,
-			});
-		},
-		[
-			selectedCampaignId,
-			selectedAdsetId,
-			setSelectedCampaignId,
-			setSelectedAdsetId,
-			setSelectedTab,
-			updateQuery,
-		]
-	);
+      // Ghi URL một lần
+      updateQuery({
+        campaignId: nextCampaignId,
+        adsetId: nextAdsetId,
+        tab: nextTab,
+      })
+    },
+    [
+      selectedCampaignId,
+      selectedAdsetId,
+      setSelectedCampaignId,
+      setSelectedAdsetId,
+      setSelectedTab,
+      updateQuery,
+    ],
+  )
 
-	const setTab = useCallback(
-		(tab: TableConfigSource) => {
-			setSelectedTab(tab);
-			updateQuery({ tab });
-		},
-		[updateQuery]
-	);
+  const setTab = useCallback(
+    (tab: TableConfigSource) => {
+      setSelectedTab(tab)
+      updateQuery({ tab })
+    },
+    [updateQuery],
+  )
 
-	const value = useMemo<Ctx>(
-		() => ({
-			accounts,
-			isLoading,
-			error,
-			refetch,
-			selectedAccountId,
-			selectedChannelId,
-			selectedCampaignId,
-			selectedAdsetId,
-			selectedTab,
-			// setAccount,
-			setChannel,
-			// setCampaign,
-			// setAdset,
-			setTab,
-			goToTabWithQueryChanges,
-		}),
-		[
-			accounts,
-			isLoading,
-			error,
-			refetch,
-			selectedAccountId,
-			selectedChannelId,
-			selectedCampaignId,
-			selectedAdsetId,
-			selectedTab,
-			// setAccount,
-			setChannel,
-			// setCampaign,
-			// setAdset,
-			setTab,
-			goToTabWithQueryChanges,
-		]
-	);
+  const value = useMemo<Ctx>(
+    () => ({
+      accounts,
+      isLoading,
+      error,
+      refetch,
+      selectedAccountId,
+      selectedChannelId,
+      selectedCampaignId,
+      selectedAdsetId,
+      selectedTab,
+      // setAccount,
+      setChannel,
+      // setCampaign,
+      // setAdset,
+      setTab,
+      goToTabWithQueryChanges,
+    }),
+    [
+      accounts,
+      isLoading,
+      error,
+      refetch,
+      selectedAccountId,
+      selectedChannelId,
+      selectedCampaignId,
+      selectedAdsetId,
+      selectedTab,
+      // setAccount,
+      setChannel,
+      // setCampaign,
+      // setAdset,
+      setTab,
+      goToTabWithQueryChanges,
+    ],
+  )
 
-	return <AdChannelsContext.Provider value={value}>{children}</AdChannelsContext.Provider>;
+  return <AdChannelsContext.Provider value={value}>{children}</AdChannelsContext.Provider>
 }
 
 export function useAdChannels() {
-	const ctx = useContext(AdChannelsContext);
-	if (!ctx) throw new Error('useAdChannels must be used within AdChannelsProvider');
-	return ctx;
+  const ctx = useContext(AdChannelsContext)
+  if (!ctx) throw new Error('useAdChannels must be used within AdChannelsProvider')
+  return ctx
 }

@@ -1,5 +1,5 @@
 export interface RolePermissionChange {
-	roleId: number;
-	permissionId: number;
-	type: 'add' | 'remove';
+  roleId: number
+  permissionId: number
+  type: 'add' | 'remove'
 }

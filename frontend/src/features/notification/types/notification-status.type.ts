@@ -1,5 +1,1 @@
-export type NotificationStatus =
-  | 'processing'
-  | 'failed'
-  | 'success'
-  | 'default';
+export type NotificationStatus = 'processing' | 'failed' | 'success' | 'default'

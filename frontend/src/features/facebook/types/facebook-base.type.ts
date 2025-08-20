@@ -38,43 +38,43 @@ export enum BidStrategy {
  */
 export interface FacebookEntityBase<StatusT extends string = string> {
   /** ID Facebook cấp cho entity */
-  id: string;
+  id: string
 
   /** ID tài khoản quảng cáo sở hữu entity */
-  account_id?: string;
+  account_id?: string
 
   /** Tên entity (campaign/adset) */
-  name: string;
+  name: string
 
   /** Trạng thái do người dùng set (ACTIVE/PAUSED/...) */
-  status?: StatusT;
+  status?: StatusT
 
   /** Trạng thái thực tế do FB tính toán */
-  effective_status?: EffectiveStatus;
+  effective_status?: EffectiveStatus
 
   /** Chiến lược đấu giá (nếu có) */
-  bid_strategy?: BidStrategy | null;
+  bid_strategy?: BidStrategy | null
 
   /** Ngân sách ngày (string cent, "1000" = $10.00) */
-  daily_budget?: string | null;
+  daily_budget?: string | null
 
   /** Ngân sách trọn đời (string cent) */
-  lifetime_budget?: string | null;
+  lifetime_budget?: string | null
 
   /** Ngân sách còn lại (read-only do FB trả về) */
-  budget_remaining?: string | null;
+  budget_remaining?: string | null
 
   /** Thời điểm bắt đầu chạy (ISO 8601) */
-  start_time?: string | null;
+  start_time?: string | null
 
   /** Thời điểm tạo (ISO 8601) */
-  created_time?: string;
+  created_time?: string
 
   /** Thời điểm cập nhật gần nhất (ISO 8601) */
-  updated_time?: string;
+  updated_time?: string
 
   /** Cho phép mở rộng tuỳ phiên API */
-  [key: string]: unknown;
+  [key: string]: unknown
 }
 
 /**
@@ -94,17 +94,17 @@ export enum CampaignObjective {
 }
 
 export const OUTCOME_LABELS = {
-  OUTCOME_AWARENESS: "Mức độ nhận biết",
-  OUTCOME_TRAFFIC: "Lưu lượng truy cập",
-  OUTCOME_ENGAGEMENT: "Lượt tương tác",
-  OUTCOME_LEADS: "Khách hàng tiềm năng",
-  OUTCOME_APP_PROMOTION: "Quảng cáo ứng dụng",
-  OUTCOME_SALES: "Doanh số",
-} satisfies Record<CampaignObjective, string>;
+  OUTCOME_AWARENESS: 'Mức độ nhận biết',
+  OUTCOME_TRAFFIC: 'Lưu lượng truy cập',
+  OUTCOME_ENGAGEMENT: 'Lượt tương tác',
+  OUTCOME_LEADS: 'Khách hàng tiềm năng',
+  OUTCOME_APP_PROMOTION: 'Quảng cáo ứng dụng',
+  OUTCOME_SALES: 'Doanh số',
+} satisfies Record<CampaignObjective, string>
 
 export const OBJECTIVE_OPTIONS = (
   Object.entries(OUTCOME_LABELS) as [CampaignObjective, string][]
-).map(([value, label]) => ({ value, label }));
+).map(([value, label]) => ({ value, label }))
 
 /** Danh mục quảng cáo đặc biệt (hạn chế target) */
 export enum SpecialAdCategory {
@@ -116,7 +116,7 @@ export enum SpecialAdCategory {
 }
 
 /** Kiểu mua quảng cáo / ngân sách */
-export type BuyingType = 'AUCTION' | 'REACH_AND_FREQUENCY';
+export type BuyingType = 'AUCTION' | 'REACH_AND_FREQUENCY'
 
 /**
  * ===============================
@@ -157,81 +157,85 @@ export enum BillingEvent {
 /** Targeting (rút gọn, đủ dùng cho FE) */
 export interface FacebookTargeting {
   /** Tuổi tối thiểu */
-  age_min?: number;
+  age_min?: number
   /** Tuổi tối đa */
-  age_max?: number;
+  age_max?: number
   /** Giới tính (1=male, 2=female) */
-  genders?: number[];
+  genders?: number[]
 
   /** Vị trí địa lý */
   geo_locations?: {
     /** Danh sách quốc gia (ISO code) */
-    countries?: string[];
+    countries?: string[]
     /** Vùng/tiểu bang */
-    regions?: { key: string }[];
+    regions?: { key: string }[]
     /** Thành phố + bán kính */
-    cities?: { key: string; radius?: number; distance_unit?: 'mile' | 'kilometer' }[];
+    cities?: {
+      key: string
+      radius?: number
+      distance_unit?: 'mile' | 'kilometer'
+    }[]
     /** Loại vị trí: ở nhà, mới ghé, đang du lịch */
-    location_types?: ('home' | 'recent' | 'travel_in')[];
-  };
+    location_types?: ('home' | 'recent' | 'travel_in')[]
+  }
 
   /** Locale (ngôn ngữ) */
-  locales?: number[];
+  locales?: number[]
 
   /** Nền tảng hiển thị: facebook/instagram/audience_network/messenger */
-  publisher_platforms?: string[];
+  publisher_platforms?: string[]
 
   /** Vị trí hiển thị trong Facebook */
-  facebook_positions?: string[];
+  facebook_positions?: string[]
 
   /** Vị trí hiển thị trong Instagram */
-  instagram_positions?: string[];
+  instagram_positions?: string[]
 
   /** Thiết bị: mobile/desktop */
-  device_platforms?: string[];
+  device_platforms?: string[]
 
   /** Nhắm theo sở thích */
-  interests?: { id: string; name: string }[];
+  interests?: { id: string; name: string }[]
 
   /** Nhắm theo hành vi */
-  behaviors?: { id: string; name: string }[];
+  behaviors?: { id: string; name: string }[]
 
   /** Mở rộng khác nếu cần */
-  [key: string]: unknown;
+  [key: string]: unknown
 }
 
 /** Đối tượng được tối ưu (conversion/messages/lead...) */
 export interface FacebookPromotedObject {
   /** Pixel ID */
-  pixel_id?: string;
+  pixel_id?: string
   /** Page ID */
-  page_id?: string;
+  page_id?: string
   /** App ID */
-  app_id?: string;
+  app_id?: string
   /** Product set cho catalog sales */
-  product_set_id?: string;
+  product_set_id?: string
   /** Sự kiện custom (PURCHASE/LEAD/...) */
-  custom_event_type?: string;
+  custom_event_type?: string
   /** Offline conversion dataset id */
-  offline_conversion_data_set_id?: string;
+  offline_conversion_data_set_id?: string
 
-  [key: string]: unknown;
+  [key: string]: unknown
 }
 
 /** Attribution window spec */
 export interface AttributionSpec {
   /** Loại gán: click/view */
-  event_type?: 'CLICK_THROUGH' | 'VIEW_THROUGH';
+  event_type?: 'CLICK_THROUGH' | 'VIEW_THROUGH'
   /** Số ngày cửa sổ attribution */
-  window_days?: number;
+  window_days?: number
 }
 
 /** Frequency control spec */
 export interface FrequencyControlSpec {
   /** Sự kiện tính tần suất (thường IMPRESSIONS) */
-  event?: string;
+  event?: string
   /** Khoảng ngày */
-  interval_days?: number;
+  interval_days?: number
   /** Số lần tối đa trong khoảng */
-  max_frequency?: number;
+  max_frequency?: number
 }

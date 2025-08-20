@@ -59,10 +59,7 @@ export default function SearchInput({
     <div
       className={`relative flex items-center border border-line rounded-df pr-10 pl-2 py-2 bg-white shadow transition-all duration-300 ${isSubmitting ? 'opacity-70 cursor-wait ring-1 ring-primary/30' : ''} ${className}`}
     >
-      <Search
-        className="w-5 h-5 mr-2 cursor-pointer text-gray-500"
-        onClick={triggerSubmit}
-      />
+      <Search className="w-5 h-5 mr-2 cursor-pointer text-gray-500" onClick={triggerSubmit} />
       <input
         type="text"
         value={value}
@@ -73,12 +70,7 @@ export default function SearchInput({
         className={`flex-1 border-none outline-none text-gray-700 placeholder-gray-400 text-sm font-medium bg-transparent leading-normal placeholder:leading-normal ${isSubmitting ? 'bg-gray-100 text-gray-500 cursor-wait' : ''}`}
       />
 
-      {isSubmitting && (
-        <Loader
-          size={16}
-          className="absolute right-3 text-gray-400 animate-spin"
-        />
-      )}
+      {isSubmitting && <Loader size={16} className="absolute right-3 text-gray-400 animate-spin" />}
     </div>
   )
 }

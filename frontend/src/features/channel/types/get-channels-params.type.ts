@@ -1,4 +1,4 @@
 export interface GetChannelsParams {
-	accountId?: number;
-	isActive?: boolean;
+  accountId?: number
+  isActive?: boolean
 }

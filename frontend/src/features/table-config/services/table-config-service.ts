@@ -1,7 +1,7 @@
-import { buildQueryParams, httpRequest } from "@/lib/server";
-import { HttpResult } from "@/lib/types";
-import { UpsertTableConfigDto } from "../dto/upsert-table-config.dto";
-import { ColumnGroup, TableConfig, TableConfigSource, TableConfigWithColumnMetas } from "../types";
+import { buildQueryParams, httpRequest } from '@/lib/server'
+import { HttpResult } from '@/lib/types'
+import { UpsertTableConfigDto } from '../dto/upsert-table-config.dto'
+import { ColumnGroup, TableConfig, TableConfigSource, TableConfigWithColumnMetas } from '../types'
 
 /**
  * Lấy metadata nhóm cột (ColumnGroup) kèm danh sách cột (ColumnDef) để render UI tùy chỉnh cột.
@@ -17,8 +17,8 @@ import { ColumnGroup, TableConfig, TableConfigSource, TableConfigWithColumnMetas
  * // -> groups[i].columns chứa danh sách cột của nhóm đó
  */
 export async function getColumnGroupsWithColumns(): Promise<ColumnGroup[]> {
-  const query = buildQueryParams({ withColumns: true });
-  return httpRequest("/table-config/metadata", { method: "GET", query });
+  const query = buildQueryParams({ withColumns: true })
+  return httpRequest('/table-config/metadata', { method: 'GET', query })
 }
 
 /**
@@ -33,9 +33,11 @@ export async function getColumnGroupsWithColumns(): Promise<ColumnGroup[]> {
  * @example
  * const configs = await getAllTableConfigs();
  */
-export async function getAllTableConfigs(data: { source: TableConfigSource }): Promise<TableConfig[]> {
+export async function getAllTableConfigs(data: {
+  source: TableConfigSource
+}): Promise<TableConfig[]> {
   const query = buildQueryParams(data)
-  return httpRequest("/table-config/configs", { method: "GET", query });
+  return httpRequest('/table-config/configs', { method: 'GET', query })
 }
 
 /**
@@ -54,7 +56,10 @@ export async function getAllTableConfigs(data: { source: TableConfigSource }): P
  * });
  */
 export async function createTableConfig(payload: UpsertTableConfigDto): Promise<TableConfig> {
-  return httpRequest("/table-config/configs", { method: "POST", body: payload });
+  return httpRequest('/table-config/configs', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
 /**
@@ -69,8 +74,14 @@ export async function createTableConfig(payload: UpsertTableConfigDto): Promise<
  * @example
  * await updateTableConfig(12, { ...payload });
  */
-export async function updateTableConfig(id: number, payload: UpsertTableConfigDto): Promise<TableConfig> {
-  return httpRequest(`/table-config/configs/${id}`, { method: "PUT", body: payload });
+export async function updateTableConfig(
+  id: number,
+  payload: UpsertTableConfigDto,
+): Promise<TableConfig> {
+  return httpRequest(`/table-config/configs/${id}`, {
+    method: 'PUT',
+    body: payload,
+  })
 }
 
 /**
@@ -85,7 +96,7 @@ export async function updateTableConfig(id: number, payload: UpsertTableConfigDt
  * await deleteTableConfig(12);
  */
 export async function deleteTableConfig(id: number): Promise<HttpResult> {
-  return httpRequest(`/table-config/configs/${id}`, { method: "DELETE" });
+  return httpRequest(`/table-config/configs/${id}`, { method: 'DELETE' })
 }
 
 /**
@@ -101,9 +112,11 @@ export async function deleteTableConfig(id: number): Promise<HttpResult> {
  * @example
  * const cfg = await getActiveTableConfig({ source: "campaigns" });
  */
-export async function getActiveTableConfig(data: { source: TableConfigSource }): Promise<TableConfigWithColumnMetas | null> {
-  const query = buildQueryParams(data);
-  return httpRequest("/table-config/active", { method: "GET", query });
+export async function getActiveTableConfig(data: {
+  source: TableConfigSource
+}): Promise<TableConfigWithColumnMetas | null> {
+  const query = buildQueryParams(data)
+  return httpRequest('/table-config/active', { method: 'GET', query })
 }
 
 /**
@@ -119,9 +132,11 @@ export async function getActiveTableConfig(data: { source: TableConfigSource }):
  * @example
  * const allowed = await getAllowedConfigs();
  */
-export async function getAllowedConfigs(data: { source: TableConfigSource }): Promise<TableConfig[]> {
-  const query = buildQueryParams(data);
-  return httpRequest("/table-config/configs/allowed", { method: "GET", query });
+export async function getAllowedConfigs(data: {
+  source: TableConfigSource
+}): Promise<TableConfig[]> {
+  const query = buildQueryParams(data)
+  return httpRequest('/table-config/configs/allowed', { method: 'GET', query })
 }
 
 /**
@@ -138,5 +153,8 @@ export async function getAllowedConfigs(data: { source: TableConfigSource }): Pr
  * await setActiveTableConfig(42);
  */
 export async function setActiveTableConfig(configId: number, source: TableConfigSource) {
-  return httpRequest("/table-config/active", { method: "PUT", body: { configId, source } });
+  return httpRequest('/table-config/active', {
+    method: 'PUT',
+    body: { configId, source },
+  })
 }

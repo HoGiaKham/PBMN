@@ -4,29 +4,29 @@
  */
 export interface ListFacebookAdsDto {
   /** ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ */
-  internalAccountId?: number | null;
+  internalAccountId?: number | null
 
   /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
-  accountId?: string | null;
+  accountId?: string | null
 
   /** (Tuỳ chọn) Lọc theo campaign chứa ads */
-  campaignId?: string | null;
+  campaignId?: string | null
 
   /** (Tuỳ chọn) Lọc theo adset chứa ads */
-  adsetId?: string | null;
+  adsetId?: string | null
 
   /** Danh sách fields sẽ được lấy ở Backend */
-  fields?: string | null;
+  fields?: string | null
 
   /** Giới hạn số lượng ads trả về */
-  limit?: number;
+  limit?: number
 
   /** Cursor paging: lấy dữ liệu từ sau cursor này */
-  after?: string;
+  after?: string
 
   /** Cursor paging: lấy dữ liệu từ trước cursor này */
-  before?: string;
+  before?: string
 
   /** Từ khoá tìm theo tên ad (filter phía BE) */
-  search?: string;
+  search?: string
 }

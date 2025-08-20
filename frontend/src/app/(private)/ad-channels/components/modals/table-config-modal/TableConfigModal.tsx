@@ -1,41 +1,54 @@
-"use client"
+'use client'
 
-import TableLoadingOverlay from "@/components/overlay/TableLoadingOverlay"
-import Modal from "@/components/ui/Modal"
-import SearchInput from "@/components/ui/SearchInput"
-import { UpsertTableConfigDto } from "@/features/table-config/dto/upsert-table-config.dto"
-import { createTableConfig, deleteTableConfig, updateTableConfig } from "@/features/table-config/services/table-config-service"
-import { ColumnDef, TableConfig, TableConfigColumn, TableConfigScope } from "@/features/table-config/types"
-import { useDelayedLoading } from "@/hooks/useDelayedLoading"
-import { closestCenter, DndContext, DragEndEvent, DragOverlay, DragStartEvent, KeyboardSensor, PointerSensor, UniqueIdentifier, useSensor, useSensors } from "@dnd-kit/core"
-import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
-import clsx from "clsx"
-import { AlignJustify, Info, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { useAdChannels } from "../../../provider.ad-channels"
-import SortableRow from "./SortableRow"
-import { simplify } from "./table-config.helper"
-import { useTableConfig } from "./useTableConfig"
+import TableLoadingOverlay from '@/components/overlay/TableLoadingOverlay'
+import Modal from '@/components/ui/Modal'
+import SearchInput from '@/components/ui/SearchInput'
+import { UpsertTableConfigDto } from '@/features/table-config/dto/upsert-table-config.dto'
+import {
+  createTableConfig,
+  deleteTableConfig,
+  updateTableConfig,
+} from '@/features/table-config/services/table-config-service'
+import {
+  ColumnDef,
+  TableConfig,
+  TableConfigColumn,
+  TableConfigScope,
+} from '@/features/table-config/types'
+import { useDelayedLoading } from '@/hooks/useDelayedLoading'
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  DragOverlay,
+  DragStartEvent,
+  KeyboardSensor,
+  PointerSensor,
+  UniqueIdentifier,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import clsx from 'clsx'
+import { AlignJustify, Info, PenLine, Save, Settings2, Trash2, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useAdChannels } from '../../../provider.ad-channels'
+import SortableRow from './SortableRow'
+import { simplify } from './table-config.helper'
+import { useTableConfig } from './useTableConfig'
 
 export default function TableConfigModal() {
   const [open, setOpen] = useState(false)
-  const {
-    configs,
-    groups,
-    activeConfig,
-    setActiveConfigId,
-    refetchConfigs,
-    loading,
-    error,
-  } = useTableConfig({ enabled: open })
+  const { configs, groups, activeConfig, setActiveConfigId, refetchConfigs, loading, error } =
+    useTableConfig({ enabled: open })
 
-  const { selectedTab } = useAdChannels();
+  const { selectedTab } = useAdChannels()
 
   const visibleLoading = useDelayedLoading(loading, 200)
 
-  const [name, setName] = useState("")
+  const [name, setName] = useState('')
   const [creating, setCreating] = useState(false)
-  const [hasServerChanges, setHasServerChanges] = useState(false);
+  const [hasServerChanges, setHasServerChanges] = useState(false)
 
   // ===== DRAFT state để sửa =====
   const [draft, setDraft] = useState<TableConfigColumn[]>([])
@@ -45,10 +58,7 @@ export default function TableConfigModal() {
   }, [activeConfig, groups])
 
   // Set tick theo draft.visible (nếu muốn theo selected, đổi ở đây)
-  const visibleIdSet = useMemo(
-    () => new Set(draft.map((d) => d.columnId)),
-    [draft]
-  )
+  const visibleIdSet = useMemo(() => new Set(draft.map((d) => d.columnId)), [draft])
 
   // Toggle một cột (visible)
   const colMetaById = useMemo(() => {
@@ -128,13 +138,13 @@ export default function TableConfigModal() {
       setActiveConfigId(created.id)
       setHasServerChanges(true)
     } finally {
-      setName("")
+      setName('')
       setCreating(false)
     }
   }
 
   const [editingId, setEditingId] = useState<number | null>(null)
-  const [editValue, setEditValue] = useState("")
+  const [editValue, setEditValue] = useState('')
   const [busyId, setBusyId] = useState<number | null>(null) // loading theo item
 
   const startRename = (cfg: TableConfig) => {
@@ -143,7 +153,7 @@ export default function TableConfigModal() {
   }
   const cancelRename = () => {
     setEditingId(null)
-    setEditValue("")
+    setEditValue('')
   }
 
   const submitRename = async (cfg: TableConfig) => {
@@ -151,8 +161,7 @@ export default function TableConfigModal() {
     setBusyId(cfg.id)
     try {
       // dùng columns hiện có của cfg nếu đang active & muốn giữ draft, thay cfg.columns = draft
-      const columns: TableConfigColumn[] =
-        cfg.id === activeConfig?.id ? draft : (cfg.columns ?? [])
+      const columns: TableConfigColumn[] = cfg.id === activeConfig?.id ? draft : (cfg.columns ?? [])
       await updateTableConfig(cfg.id, {
         name: editValue.trim(),
         scope: cfg.scope,
@@ -183,59 +192,61 @@ export default function TableConfigModal() {
   }
 
   const handleClose = useCallback(() => {
-    setOpen(false);
+    setOpen(false)
     if (hasServerChanges) {
       // hiển thị sau khi modal đóng cho trải nghiệm mượt hơn
       setTimeout(() => {
-        if (confirm("Bạn vừa thay đổi cấu hình cột. Tải lại trang để áp dụng hoàn toàn?")) {
-          window.location.reload();
+        if (confirm('Bạn vừa thay đổi cấu hình cột. Tải lại trang để áp dụng hoàn toàn?')) {
+          window.location.reload()
         }
-      }, 0);
+      }, 0)
     }
-  }, [hasServerChanges]);
+  }, [hasServerChanges])
 
   const sortedDraft = useMemo(
     () => [...draft].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0)),
-    [draft]
-  );
+    [draft],
+  )
 
   // cần để hiển thị DragOverlay
-  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
+  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor)
-  );
+    useSensor(KeyboardSensor),
+  )
 
   const handleDragStart = (e: DragStartEvent) => {
-    setActiveId(e.active.id);
-  };
+    setActiveId(e.active.id)
+  }
 
   const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    setActiveId(null);
-    if (!over || active.id === over.id) return;
+    const { active, over } = event
+    setActiveId(null)
+    if (!over || active.id === over.id) return
 
     // map id -> index theo sortedDraft
-    const oldIndex = sortedDraft.findIndex(i => i.columnId === active.id);
-    const newIndex = sortedDraft.findIndex(i => i.columnId === over.id);
-    if (oldIndex < 0 || newIndex < 0) return;
+    const oldIndex = sortedDraft.findIndex((i) => i.columnId === active.id)
+    const newIndex = sortedDraft.findIndex((i) => i.columnId === over.id)
+    if (oldIndex < 0 || newIndex < 0) return
 
-    const moved = arrayMove(sortedDraft, oldIndex, newIndex)
-      .map((item, idx) => ({ ...item, orderIndex: idx }));
+    const moved = arrayMove(sortedDraft, oldIndex, newIndex).map((item, idx) => ({
+      ...item,
+      orderIndex: idx,
+    }))
 
-    setDraft(moved);
-  };
+    setDraft(moved)
+  }
 
   // Tìm kiếm
-  const [q, setQ] = useState("")
+  const [q, setQ] = useState('')
   const groupsFiltered = useMemo(() => {
     const term = q.trim().toLowerCase()
     if (!term) return groups
     return groups.map((g) => ({
       ...g,
       columns: (g.columns ?? []).filter(
-        (c) => c.label.toLowerCase().includes(term) || c.key.toLowerCase().includes(term)
+        (c) => c.label.toLowerCase().includes(term) || c.key.toLowerCase().includes(term),
       ),
     }))
   }, [groups, q])
@@ -245,10 +256,10 @@ export default function TableConfigModal() {
       <button
         onClick={() => setOpen(true)}
         className={clsx(
-          "inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-sm hover:bg-gray-50"
+          'inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-sm hover:bg-gray-50',
         )}
         disabled={loading}
-        title={loading ? "Đang tải cấu hình…" : undefined}
+        title={loading ? 'Đang tải cấu hình…' : undefined}
       >
         <Settings2 size={18} />
         Tùy chỉnh cột
@@ -271,10 +282,14 @@ export default function TableConfigModal() {
               <div className="grid grid-cols-[22%_56%_22%]">
                 {/* LEFT: danh sách config + tạo nhanh + rename/delete */}
                 <div className="border-r border-line bg-slate-50 p-4">
-                  <div className="mb-2 font-semibold">Cấu hình {
-                    selectedTab === 'campaigns' ? 'Chiến dịch' :
-                      selectedTab === 'adsets' ? 'Nhóm quảng cáo' : 'Quảng cáo'
-                  }</div>
+                  <div className="mb-2 font-semibold">
+                    Cấu hình{' '}
+                    {selectedTab === 'campaigns'
+                      ? 'Chiến dịch'
+                      : selectedTab === 'adsets'
+                        ? 'Nhóm quảng cáo'
+                        : 'Quảng cáo'}
+                  </div>
 
                   <div className="mb-3 flex gap-2">
                     <input
@@ -288,7 +303,7 @@ export default function TableConfigModal() {
                       disabled={creating || !groups.length}
                       className="rounded border border-line px-2 py-1.5 text-sm hover:bg-gray-100 disabled:opacity-60"
                     >
-                      {creating ? "Đang lưu…" : "Lưu nhanh"}
+                      {creating ? 'Đang lưu…' : 'Lưu nhanh'}
                     </button>
                   </div>
 
@@ -303,8 +318,8 @@ export default function TableConfigModal() {
                         <div
                           key={c.id}
                           className={clsx(
-                            "w-full rounded px-2.5 py-2.5",
-                            isActive ? "bg-primary-bg" : "bg-transparent"
+                            'w-full rounded px-2.5 py-2.5',
+                            isActive ? 'bg-primary-bg' : 'bg-transparent',
                           )}
                         >
                           {/* row */}
@@ -313,10 +328,10 @@ export default function TableConfigModal() {
                               <button
                                 onClick={() => setActiveConfigId(c.id)}
                                 className={clsx(
-                                  "flex-1 truncate text-left text-[0.9rem]",
+                                  'flex-1 truncate text-left text-[0.9rem]',
                                   isActive
-                                    ? "text-primary font-medium"
-                                    : "text-gray-800 hover:text-primary"
+                                    ? 'text-primary font-medium'
+                                    : 'text-gray-800 hover:text-primary',
                                 )}
                                 title={c.name}
                               >
@@ -327,8 +342,8 @@ export default function TableConfigModal() {
                                 tabIndex={-1}
                                 onClick={() => startRename(c)}
                                 className={clsx(
-                                  "text-xs text-slate-600 hover:text-slate-900 transition-colors",
-                                  "disabled:opacity-0 disabled:pointer-events-none"
+                                  'text-xs text-slate-600 hover:text-slate-900 transition-colors',
+                                  'disabled:opacity-0 disabled:pointer-events-none',
                                 )}
                                 disabled={busyId === c.id || c.scope === TableConfigScope.GLOBAL}
                                 aria-label="Đổi tên"
@@ -340,8 +355,8 @@ export default function TableConfigModal() {
                                 tabIndex={-1}
                                 onClick={() => removeConfig(c)}
                                 className={clsx(
-                                  "text-xs text-red-600 hover:text-red-700 transition-colors",
-                                  "disabled:opacity-0 disabled:pointer-events-none"
+                                  'text-xs text-red-600 hover:text-red-700 transition-colors',
+                                  'disabled:opacity-0 disabled:pointer-events-none',
                                 )}
                                 disabled={busyId === c.id || c.scope === TableConfigScope.GLOBAL}
                                 aria-label="Xoá"
@@ -379,7 +394,11 @@ export default function TableConfigModal() {
                 {/* CENTER: checkbox theo draft */}
                 <div className="h-full max-h-[75vh] min-h-[75vh] overflow-auto custom-scrollbar p-4">
                   <div className="mb-3">
-                    <SearchInput onChange={(v) => setQ(v)} placeholder="Tìm kiếm cột..." className="shadow-none" />
+                    <SearchInput
+                      onChange={(v) => setQ(v)}
+                      placeholder="Tìm kiếm cột..."
+                      className="shadow-none"
+                    />
                   </div>
                   <div className="flex flex-col gap-3">
                     {groupsFiltered.map((group) => {
@@ -388,8 +407,8 @@ export default function TableConfigModal() {
                         <section key={group.id} className="rounded border border-line">
                           <div
                             className={clsx(
-                              "flex items-center justify-between px-3 py-3",
-                              hasColumns && "border-b border-line"
+                              'flex items-center justify-between px-3 py-3',
+                              hasColumns && 'border-b border-line',
                             )}
                           >
                             <div className="flex items-center gap-2">
@@ -438,13 +457,13 @@ export default function TableConfigModal() {
                     onDragEnd={handleDragEnd}
                   >
                     <SortableContext
-                      items={sortedDraft.map(x => x.columnId)}
+                      items={sortedDraft.map((x) => x.columnId)}
                       strategy={verticalListSortingStrategy}
                     >
                       <div className="w-full flex flex-col gap-2">
-                        {sortedDraft.map(f => {
-                          const meta = colMetaById.get(f.columnId);
-                          if (!meta) return null;
+                        {sortedDraft.map((f) => {
+                          const meta = colMetaById.get(f.columnId)
+                          if (!meta) return null
                           return (
                             <SortableRow
                               key={f.columnId}
@@ -452,28 +471,30 @@ export default function TableConfigModal() {
                               label={meta.label}
                               keyLabel={meta.key}
                             />
-                          );
+                          )
                         })}
                       </div>
                     </SortableContext>
 
                     {/* Overlay bay theo chuột */}
                     <DragOverlay>
-                      {activeId != null ? (
-                        (() => {
-                          const meta = colMetaById.get(Number(activeId.toString()));
-                          if (!meta) return null;
-                          return (
-                            <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
-                              <div className="flex items-center gap-3 flex-1 truncate">
-                                <AlignJustify size={18} />
-                                <p className="whitespace-nowrap truncate text-[0.8rem]">{meta.label}</p>
+                      {activeId != null
+                        ? (() => {
+                            const meta = colMetaById.get(Number(activeId.toString()))
+                            if (!meta) return null
+                            return (
+                              <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
+                                <div className="flex items-center gap-3 flex-1 truncate">
+                                  <AlignJustify size={18} />
+                                  <p className="whitespace-nowrap truncate text-[0.8rem]">
+                                    {meta.label}
+                                  </p>
+                                </div>
+                                <Info size={14} className="min-w-[14px]" />
                               </div>
-                              <Info size={14} className="min-w-[14px]" />
-                            </div>
-                          );
-                        })()
-                      ) : null}
+                            )
+                          })()
+                        : null}
                     </DragOverlay>
                   </DndContext>
                 </div>
@@ -484,20 +505,20 @@ export default function TableConfigModal() {
                   onClick={applyChanges}
                   disabled={!isDirty || saving || !activeConfig}
                   className={clsx(
-                    "rounded border border-line px-3 py-1.5 text-sm",
+                    'rounded border border-line px-3 py-1.5 text-sm',
                     !isDirty || saving || !activeConfig
-                      ? "opacity-60 cursor-not-allowed"
-                      : "hover:bg-gray-100"
+                      ? 'opacity-60 cursor-not-allowed'
+                      : 'hover:bg-gray-100',
                   )}
                 >
-                  {saving ? "Đang lưu…" : "Áp dụng"}
+                  {saving ? 'Đang lưu…' : 'Áp dụng'}
                 </button>
                 <button
                   onClick={resetChanges}
                   disabled={!isDirty}
                   className={clsx(
-                    "rounded border border-line px-3 py-1.5 text-sm",
-                    !isDirty ? "opacity-60 cursor-not-allowed" : "hover:bg-gray-100"
+                    'rounded border border-line px-3 py-1.5 text-sm',
+                    !isDirty ? 'opacity-60 cursor-not-allowed' : 'hover:bg-gray-100',
                   )}
                 >
                   Khôi phục

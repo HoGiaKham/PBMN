@@ -1,6 +1,1 @@
-export type NotificationType =
-	| 'INFO'
-	| 'SUCCESS'
-	| 'WARNING'
-	| 'ERROR'
-	| 'SYSTEM';
+export type NotificationType = 'INFO' | 'SUCCESS' | 'WARNING' | 'ERROR' | 'SYSTEM'

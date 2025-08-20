@@ -1,23 +1,23 @@
-import { FacebookAdset } from '@/features/marketing/facebook-adset/types';
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table';
-import { useVirtualizer } from '@tanstack/react-virtual';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useActiveTableConfig } from '../../../provider.active-config';
-import BodyVirtual from '../BodyVirtual';
-import Header from '../Header';
-import { makeColumnsForAdset } from '../generate-columns/generate-columns';
-import { useDragHorizontalScroll } from '../useDragHorizontalScroll';
+import { FacebookAdset } from '@/features/marketing/facebook-adset/types'
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { useVirtualizer } from '@tanstack/react-virtual'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useActiveTableConfig } from '../../../provider.active-config'
+import BodyVirtual from '../BodyVirtual'
+import Header from '../Header'
+import { makeColumnsForAdset } from '../generate-columns/generate-columns'
+import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
 
-type DataLike = FacebookAdset[] | { items: FacebookAdset[]; hasMore?: boolean };
+type DataLike = FacebookAdset[] | { items: FacebookAdset[]; hasMore?: boolean }
 
 export type AdsetTableProps = {
-  data: DataLike | null | undefined;
-  hasMore?: boolean;
-  isFetchingMore?: boolean;
-  onLoadMore?: () => void | Promise<any>;
-  onNameClick?: (row: FacebookAdset) => void;
-  mapItem?: (raw: any) => FacebookAdset;
-};
+  data: DataLike | null | undefined
+  hasMore?: boolean
+  isFetchingMore?: boolean
+  onLoadMore?: () => void | Promise<any>
+  onNameClick?: (row: FacebookAdset) => void
+  mapItem?: (raw: any) => FacebookAdset
+}
 
 export default function AdsetTable({
   data,
@@ -27,17 +27,18 @@ export default function AdsetTable({
   onNameClick,
   mapItem,
 }: AdsetTableProps) {
-  const { activeConfig } = useActiveTableConfig();
+  const { activeConfig } = useActiveTableConfig()
 
   const items: FacebookAdset[] = useMemo(() => {
-    const raw = Array.isArray(data) ? data : (data?.items ?? []);
-    return mapItem ? raw.map(mapItem) : raw;
-  }, [data, mapItem]);
+    const raw = Array.isArray(data) ? data : (data?.items ?? [])
+    return mapItem ? raw.map(mapItem) : raw
+  }, [data, mapItem])
 
-  const hasMore = typeof hasMoreProp === 'boolean' ? hasMoreProp : (Array.isArray(data) ? false : !!data?.hasMore);
+  const hasMore =
+    typeof hasMoreProp === 'boolean' ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
 
-  const [rows, setRows] = useState<FacebookAdset[]>([]);
-  useEffect(() => setRows(items), [items]);
+  const [rows, setRows] = useState<FacebookAdset[]>([])
+  useEffect(() => setRows(items), [items])
 
   const columns = useMemo(() => {
     return makeColumnsForAdset({ onNameClick, activeConfig })
@@ -48,37 +49,37 @@ export default function AdsetTable({
     columns,
     columnResizeMode: 'onChange',
     getCoreRowModel: getCoreRowModel(),
-  });
+  })
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null)
   const rowVirtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => containerRef.current,
     estimateSize: () => 60,
     getItemKey: (i) => rows[i].id,
     overscan: 8,
-  });
-  const dragHeaderProps = useDragHorizontalScroll(containerRef);
+  })
+  const dragHeaderProps = useDragHorizontalScroll(containerRef)
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el || !onLoadMore) return;
+    const el = containerRef.current
+    if (!el || !onLoadMore) return
     const onScroll = () => {
-      const threshold = 600;
-      const distance = el.scrollHeight - el.scrollTop - el.clientHeight;
-      if (distance < threshold && hasMore && !isFetchingMore) onLoadMore();
-    };
-    el.addEventListener('scroll', onScroll);
-    return () => el.removeEventListener('scroll', onScroll);
-  }, [onLoadMore, hasMore, isFetchingMore]);
+      const threshold = 600
+      const distance = el.scrollHeight - el.scrollTop - el.clientHeight
+      if (distance < threshold && hasMore && !isFetchingMore) onLoadMore()
+    }
+    el.addEventListener('scroll', onScroll)
+    return () => el.removeEventListener('scroll', onScroll)
+  }, [onLoadMore, hasMore, isFetchingMore])
 
   const getColStyle = (colId: string): React.CSSProperties => {
-    const size = table.getColumn(colId)?.getSize?.() ?? 150;
-    return { width: size, minWidth: size, maxWidth: size };
-  };
+    const size = table.getColumn(colId)?.getSize?.() ?? 150
+    return { width: size, minWidth: size, maxWidth: size }
+  }
 
-  const virtualRows = rowVirtualizer.getVirtualItems();
-  const totalSize = rowVirtualizer.getTotalSize();
+  const virtualRows = rowVirtualizer.getVirtualItems()
+  const totalSize = rowVirtualizer.getTotalSize()
 
   return (
     <div className="flex h-[70vh] flex-col overflow-hidden rounded-b-lg border border-line bg-white">
@@ -105,5 +106,5 @@ export default function AdsetTable({
             : `Total ${rows.length.toLocaleString()} rows`}
       </div>
     </div>
-  );
+  )
 }

@@ -1,78 +1,71 @@
-import { FacebookCampaign } from "@/features/marketing/facebook-campaign/types";
-import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery";
-import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/facebook-fields";
-import { useMemo } from "react";
-import { useActiveTableConfig } from "../../provider.active-config";
-import { useAdChannels } from "../../provider.ad-channels";
-import CampaignTable from "../tables/campaign/CampaignTable";
-import { TableConfigSource } from "@/features/table-config/types";
+import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types'
+import { useCampaignsInfiniteQuery } from '@/hooks/queries/useCampaignsQuery'
+import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/facebook-fields'
+import { useMemo } from 'react'
+import { useActiveTableConfig } from '../../provider.active-config'
+import { useAdChannels } from '../../provider.ad-channels'
+import CampaignTable from '../tables/campaign/CampaignTable'
+import { TableConfigSource } from '@/features/table-config/types'
 
 export default function FacebookCampaignTab() {
-	const { accounts, selectedAccountId, selectedChannelId, goToTabWithQueryChanges } = useAdChannels();
-	const { activeConfig } = useActiveTableConfig();
+  const { accounts, selectedAccountId, selectedChannelId, goToTabWithQueryChanges } =
+    useAdChannels()
+  const { activeConfig } = useActiveTableConfig()
 
-	const fields = useMemo(() => {
-		if (!activeConfig || activeConfig.source != TableConfigSource.CAMPAIGNS) return undefined;
+  const fields = useMemo(() => {
+    if (!activeConfig || activeConfig.source != TableConfigSource.CAMPAIGNS) return undefined
 
-		return buildFacebookFieldsFromActiveConfig(activeConfig, {
-			defaultCampaignFields: ["id", "name", "status", "objective"],
-		})
+    return buildFacebookFieldsFromActiveConfig(activeConfig, {
+      defaultCampaignFields: ['id', 'name', 'status', 'objective'],
+    })
+  }, [activeConfig])
 
-	}, [activeConfig]);
+  const { internalAccountId, accountId } = useMemo(() => {
+    if (!accounts || !selectedChannelId) return { internalAccountId: null, accountId: null }
 
-	const { internalAccountId, accountId } = useMemo(() => {
-		if (!accounts || !selectedChannelId) return { internalAccountId: null, accountId: null };
+    const acc = accounts.find((a) => a.id === selectedAccountId)
+    const pivot = acc?.accountAdChannels?.find(
+      (x) => (x.adChannel?.id ?? x.adChannelId) === selectedChannelId,
+    )
 
-		const acc = accounts.find((a) => a.id === selectedAccountId);
-		const pivot = acc?.accountAdChannels?.find(
-			(x) => (x.adChannel?.id ?? x.adChannelId) === selectedChannelId
-		);
+    return {
+      internalAccountId: acc?.id ?? null, // id nội bộ
+      accountId: pivot?.adChannel?.adProviderId ?? null, // FB ad account id (act_123/123)
+    }
+  }, [accounts, selectedAccountId, selectedChannelId])
 
-		return {
-			internalAccountId: acc?.id ?? null,                  // id nội bộ
-			accountId: pivot?.adChannel?.adProviderId ?? null,   // FB ad account id (act_123/123)
-		};
-	}, [accounts, selectedAccountId, selectedChannelId]);
+  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useCampaignsInfiniteQuery(
+    {
+      internalAccountId: internalAccountId,
+      accountId: accountId,
+      limit: 30,
+      fields,
+    },
+    { hardResetWhenParamsMissing: true },
+  )
 
-	const {
-		data,
-		error,
-		fetchNextPage,
-		hasNextPage,
-		isFetchingNextPage,
-	} = useCampaignsInfiniteQuery(
-		{
-			internalAccountId: internalAccountId,
-			accountId: accountId,
-			limit: 30,
-			fields,
-		},
-		{ hardResetWhenParamsMissing: true }
-	);
+  const handleClickName = (row: FacebookCampaign) => {
+    goToTabWithQueryChanges(TableConfigSource.ADSETS, {
+      campaignId: row.id,
+      adsetId: null,
+    })
+  }
 
-	const handleClickName = (row: FacebookCampaign) => {
-		goToTabWithQueryChanges(TableConfigSource.ADSETS, { campaignId: row.id, adsetId: null });
-	}
+  const flatItems = useMemo(() => {
+    return data?.pages?.flatMap((p) => p.data ?? []) ?? []
+  }, [data?.pages])
 
-	const flatItems = useMemo(() => {
-		return data?.pages?.flatMap((p) => p.data ?? []) ?? [];
-	}, [data?.pages])
-
-	return (
-		<div className="w-full">
-			{!selectedChannelId &&
-				<div className="p-4">Chưa chọn kênh quảng cáo</div>
-			}
-			{error &&
-				<div className="p-4 text-red-600">Lỗi: {error.message}</div>
-			}
-			<CampaignTable
-				data={{ items: flatItems, hasMore: !!hasNextPage }}
-				hasMore={!!hasNextPage}
-				isFetchingMore={isFetchingNextPage}
-				onLoadMore={fetchNextPage}
-				onNameClick={handleClickName}
-			/>
-		</div>
-	);
+  return (
+    <div className="w-full">
+      {!selectedChannelId && <div className="p-4">Chưa chọn kênh quảng cáo</div>}
+      {error && <div className="p-4 text-red-600">Lỗi: {error.message}</div>}
+      <CampaignTable
+        data={{ items: flatItems, hasMore: !!hasNextPage }}
+        hasMore={!!hasNextPage}
+        isFetchingMore={isFetchingNextPage}
+        onLoadMore={fetchNextPage}
+        onNameClick={handleClickName}
+      />
+    </div>
+  )
 }

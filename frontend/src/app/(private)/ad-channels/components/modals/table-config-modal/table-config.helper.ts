@@ -1,5 +1,4 @@
-import { TableConfigColumn } from "@/features/table-config/types";
-
+import { TableConfigColumn } from '@/features/table-config/types'
 
 /* so sánh dirty (giữ nguyên) */
 export function simplify(arr: TableConfigColumn[]) {
@@ -8,5 +7,5 @@ export function simplify(arr: TableConfigColumn[]) {
     .map((x) => ({
       columnId: x.columnId,
       orderIndex: x.orderIndex,
-    }));
+    }))
 }

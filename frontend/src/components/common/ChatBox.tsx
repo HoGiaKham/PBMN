@@ -1,23 +1,23 @@
-'use client';
+'use client'
 
-import { useState } from 'react';
-import { Send, Smile } from 'lucide-react';
-import Image from 'next/image';
+import { useState } from 'react'
+import { Send, Smile } from 'lucide-react'
+import Image from 'next/image'
 
 interface Conversation {
-  id: string;
-  name: string;
-  avatarUrl?: string;
-  lastMessage: string;
-  updatedAt: string;
+  id: string
+  name: string
+  avatarUrl?: string
+  lastMessage: string
+  updatedAt: string
 }
 
 interface Message {
-  id: number;
-  conversationId: string;
-  content: string;
-  sender: 'me' | 'other';
-  timestamp: string;
+  id: number
+  conversationId: string
+  content: string
+  sender: 'me' | 'other'
+  timestamp: string
 }
 
 const mockConversations: Conversation[] = [
@@ -35,34 +35,49 @@ const mockConversations: Conversation[] = [
     lastMessage: 'Bạn cần hỗ trợ gì?',
     updatedAt: '09:47',
   },
-];
+]
 
 const initialMessages: Message[] = [
-  { id: 1, conversationId: '1', content: 'Hello!', sender: 'other', timestamp: '10:00' },
-  { id: 2, conversationId: '1', content: 'Hi, có gì cần giúp?', sender: 'me', timestamp: '10:01' },
-];
+  {
+    id: 1,
+    conversationId: '1',
+    content: 'Hello!',
+    sender: 'other',
+    timestamp: '10:00',
+  },
+  {
+    id: 2,
+    conversationId: '1',
+    content: 'Hi, có gì cần giúp?',
+    sender: 'me',
+    timestamp: '10:01',
+  },
+]
 
 export default function MessengerLayout() {
-  const [conversations] = useState<Conversation[]>(mockConversations);
-  const [selectedId, setSelectedId] = useState<string>('1');
-  const [messages, setMessages] = useState<Message[]>(initialMessages);
-  const [input, setInput] = useState('');
+  const [conversations] = useState<Conversation[]>(mockConversations)
+  const [selectedId, setSelectedId] = useState<string>('1')
+  const [messages, setMessages] = useState<Message[]>(initialMessages)
+  const [input, setInput] = useState('')
 
-  const selectedMessages = messages.filter((msg) => msg.conversationId === selectedId);
-  const selectedConversation = conversations.find((c) => c.id === selectedId);
+  const selectedMessages = messages.filter((msg) => msg.conversationId === selectedId)
+  const selectedConversation = conversations.find((c) => c.id === selectedId)
 
   const handleSend = () => {
-    if (!input.trim()) return;
+    if (!input.trim()) return
     const newMsg: Message = {
       id: Date.now(),
       conversationId: selectedId,
       content: input,
       sender: 'me',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-    setMessages((prev) => [...prev, newMsg]);
-    setInput('');
-  };
+      timestamp: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    }
+    setMessages((prev) => [...prev, newMsg])
+    setInput('')
+  }
 
   return (
     <div className="h-screen w-full flex bg-white border">
@@ -74,15 +89,16 @@ export default function MessengerLayout() {
             <div
               key={conv.id}
               onClick={() => setSelectedId(conv.id)}
-              className={`flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-100 ${conv.id === selectedId ? 'bg-gray-100 font-semibold' : ''
-                }`}
+              className={`flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-100 ${
+                conv.id === selectedId ? 'bg-gray-100 font-semibold' : ''
+              }`}
             >
               <Image
                 src={conv.avatarUrl || ''}
                 alt={conv.name}
                 width={40}
                 height={40}
-                className="rounded-full object-cover" 
+                className="rounded-full object-cover"
               />
               <div className="flex flex-col flex-1">
                 <div className="flex justify-between text-sm">
@@ -115,12 +131,16 @@ export default function MessengerLayout() {
         {/* Messages */}
         <div className="flex-1 p-4 overflow-y-auto space-y-2">
           {selectedMessages.map((msg) => (
-            <div key={msg.id} className={`flex ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}>
+            <div
+              key={msg.id}
+              className={`flex ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}
+            >
               <div
-                className={`px-4 py-2 rounded-lg text-sm max-w-[70%] ${msg.sender === 'me'
-                  ? 'bg-blue-500 text-white rounded-br-none'
-                  : 'bg-gray-200 text-gray-900 rounded-bl-none'
-                  }`}
+                className={`px-4 py-2 rounded-lg text-sm max-w-[70%] ${
+                  msg.sender === 'me'
+                    ? 'bg-blue-500 text-white rounded-br-none'
+                    : 'bg-gray-200 text-gray-900 rounded-bl-none'
+                }`}
               >
                 {msg.content}
                 <div className="text-[10px] text-gray-400 mt-1 text-right">{msg.timestamp}</div>
@@ -150,5 +170,5 @@ export default function MessengerLayout() {
         </div>
       </main>
     </div>
-  );
+  )
 }

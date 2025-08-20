@@ -47,7 +47,9 @@ export default function ConversationListSidebar({
             className="rounded-df"
           />
           <div className="text-left flex-1 overflow-hidden">
-            <h4 className="font-bold text-[1.04rem] leading-none mb-1.5 mt-1 truncate">{channel.providerName}</h4>
+            <h4 className="font-bold text-[1.04rem] leading-none mb-1.5 mt-1 truncate">
+              {channel.providerName}
+            </h4>
             <p className="font-medium text-sm truncate text-gray-500">ID: {channel.providerId}</p>
           </div>
           <span className="text-gray-400 text-sm">
@@ -62,8 +64,9 @@ export default function ConversationListSidebar({
               <div
                 key={ch.id}
                 onClick={() => handleChangeChannel(ch.id)}
-                className={`px-4 py-2 hover:bg-gray-100 cursor-pointer ${ch.id === channel.id ? 'bg-gray-100 font-semibold' : ''
-                  }`}
+                className={`px-4 py-2 hover:bg-gray-100 cursor-pointer ${
+                  ch.id === channel.id ? 'bg-gray-100 font-semibold' : ''
+                }`}
               >
                 <div className="text-sm font-medium mb-1">{ch.providerName}</div>
                 <div className="text-xs text-gray-500 font-medium">{ch.providerId}</div>
@@ -80,7 +83,7 @@ export default function ConversationListSidebar({
             onClick={() => onSelect(conv.id)}
             className={`p-3 cursor-pointer hover:bg-gray-100 ${conv.id === selectedId ? 'bg-gray-200 font-semibold' : ''}`}
           >
-            <div className='font-medium pb-2'>{conv.userName || 'Người dùng ẩn danh'}</div>
+            <div className="font-medium pb-2">{conv.userName || 'Người dùng ẩn danh'}</div>
             <div className="text-[13px] font-medium text-gray-500 truncate">
               {conv.snippet || '...'}
             </div>

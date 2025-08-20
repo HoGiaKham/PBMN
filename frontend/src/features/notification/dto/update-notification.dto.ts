@@ -1,4 +1,3 @@
-
 export interface UpdateNotificationDto {
-	isRead: boolean; 
+  isRead: boolean
 }

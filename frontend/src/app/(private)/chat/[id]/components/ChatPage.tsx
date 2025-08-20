@@ -14,7 +14,7 @@ import ConversationInfoSidebar from './ConversationInfoSidebar'
 import ConversationListSidebar from './ConversationListSidebar'
 
 interface ChatPageProps {
-  channel: Channel;
+  channel: Channel
 }
 
 export default function ChatPage({ channel }: ChatPageProps) {
@@ -41,7 +41,7 @@ export default function ChatPage({ channel }: ChatPageProps) {
     fetchConversations()
   }, [channel.id])
 
-  // 
+  //
   const handleSelectConversation = (id: number) => {
     router.replace(`?conversationId=${id}`)
   }

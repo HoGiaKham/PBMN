@@ -33,9 +33,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <span className="animate-pulse">Đang tải danh sách kênh...</span>
         </div>
       ) : error ? (
-        <div className="flex items-center justify-center h-full text-red-500">
-          {error}
-        </div>
+        <div className="flex items-center justify-center h-full text-red-500">{error}</div>
       ) : (
         children
       )}

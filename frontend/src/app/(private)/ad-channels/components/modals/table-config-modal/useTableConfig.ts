@@ -1,124 +1,130 @@
-"use client";
-import { getAllTableConfigs, getColumnGroupsWithColumns } from "@/features/table-config/services/table-config-service";
-import { ColumnDef, ColumnGroup, TableConfig } from "@/features/table-config/types";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAdChannels } from "../../../provider.ad-channels";
+'use client'
+import {
+  getAllTableConfigs,
+  getColumnGroupsWithColumns,
+} from '@/features/table-config/services/table-config-service'
+import { ColumnDef, ColumnGroup, TableConfig } from '@/features/table-config/types'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useAdChannels } from '../../../provider.ad-channels'
 
 export type ColumnForRender = ColumnDef & {
-  orderIndex: number;
+  orderIndex: number
   // giữ tương thích nếu bạn còn dùng ở nơi khác:
-  visible?: boolean;
-  selected?: boolean;
-  width?: number;
-  pinned?: boolean;
-};
+  visible?: boolean
+  selected?: boolean
+  width?: number
+  pinned?: boolean
+}
 
 export type UseTableConfigOptions = {
   /** Tùy chọn: ép dùng config có id này nếu tồn tại */
-  initialActiveId?: number | null;
+  initialActiveId?: number | null
   /** Bật fetch (lazy). Chỉ fetch lần đầu khi chuyển true. */
-  enabled?: boolean;
-};
+  enabled?: boolean
+}
 
 export type UseTableConfigReturn = {
-  loading: boolean;
-  error: string | null;
-  groups: ColumnGroup[];
-  configs: TableConfig[];
-  activeConfig: TableConfig | null;
-  visibleColumns: ColumnForRender[];
-  selectedColumns: ColumnForRender[];
-  setActiveConfigId: (id: number) => void;
+  loading: boolean
+  error: string | null
+  groups: ColumnGroup[]
+  configs: TableConfig[]
+  activeConfig: TableConfig | null
+  visibleColumns: ColumnForRender[]
+  selectedColumns: ColumnForRender[]
+  setActiveConfigId: (id: number) => void
   /** Tự refetch thủ công (không phụ thuộc enabled/hasFetched) */
-  refetchConfigs: () => Promise<void>;
-};
+  refetchConfigs: () => Promise<void>
+}
 
 export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfigReturn {
-  const { initialActiveId = null, enabled = true } = opts;
-  const { selectedTab } = useAdChannels();
+  const { initialActiveId = null, enabled = true } = opts
+  const { selectedTab } = useAdChannels()
 
-  const [loading, setLoading] = useState(false); // mặc định không loading cho đến khi enabled
-  const [error, setError] = useState<string | null>(null);
-  const [groups, setGroups] = useState<ColumnGroup[]>([]);
-  const [configs, setConfigs] = useState<TableConfig[]>([]);
-  const [activeId, setActiveId] = useState<number | null>(initialActiveId);
+  const [loading, setLoading] = useState(false) // mặc định không loading cho đến khi enabled
+  const [error, setError] = useState<string | null>(null)
+  const [groups, setGroups] = useState<ColumnGroup[]>([])
+  const [configs, setConfigs] = useState<TableConfig[]>([])
+  const [activeId, setActiveId] = useState<number | null>(initialActiveId)
 
   const doFetch = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+    setLoading(true)
+    setError(null)
     try {
-      const [g, cs] = await Promise.all([getColumnGroupsWithColumns(), getAllTableConfigs({ source: selectedTab })]);
-      setGroups(g);
-      setConfigs(cs);
+      const [g, cs] = await Promise.all([
+        getColumnGroupsWithColumns(),
+        getAllTableConfigs({ source: selectedTab }),
+      ])
+      setGroups(g)
+      setConfigs(cs)
 
       // chọn config:
       // 1) nếu có initialActiveId và tồn tại -> chọn nó
       // 2) nếu có config có field selected === true -> chọn nó
       // 3) fallback: chọn config đầu tiên
-      let chosen: number | null = null;
+      let chosen: number | null = null
       if (initialActiveId && cs.some((c) => c.id === initialActiveId)) {
-        chosen = initialActiveId;
+        chosen = initialActiveId
       } else {
-        const preSel = cs.find((c: any) => (c as any).selected === true);
-        chosen = preSel?.id ?? cs[0]?.id ?? null;
+        const preSel = cs.find((c: any) => (c as any).selected === true)
+        chosen = preSel?.id ?? cs[0]?.id ?? null
       }
-      setActiveId(chosen);
+      setActiveId(chosen)
     } catch (e: any) {
-      setError(e?.message ?? "Không thể tải cấu hình bảng");
+      setError(e?.message ?? 'Không thể tải cấu hình bảng')
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [initialActiveId, selectedTab]);
+  }, [initialActiveId, selectedTab])
 
   // chỉ fetch khi enabled=true LẦN ĐẦU
   useEffect(() => {
-    if (!enabled) return;
-    void doFetch();
-  }, [enabled, doFetch]);
+    if (!enabled) return
+    void doFetch()
+  }, [enabled, doFetch])
 
   const activeConfig = useMemo(
     () => configs.find((c) => c.id === activeId) ?? null,
-    [configs, activeId]
-  );
+    [configs, activeId],
+  )
 
   // map columnId -> ColumnDef để merge nhanh
   const colMap = useMemo(() => {
-    const m = new Map<number, ColumnDef>();
-    groups.forEach((g) => (g.columns ?? []).forEach((c) => m.set(c.id, c)));
-    return m;
-  }, [groups]);
+    const m = new Map<number, ColumnDef>()
+    groups.forEach((g) => (g.columns ?? []).forEach((c) => m.set(c.id, c)))
+    return m
+  }, [groups])
 
   // merge metadata + config thành mảng dùng render
   const merged = useMemo<ColumnForRender[]>(() => {
-    if (!activeConfig) return [];
+    if (!activeConfig) return []
     const arr = (activeConfig.columns ?? [])
       .map((cfg) => {
-        const meta = colMap.get(cfg.columnId);
-        if (!meta) return null;
+        const meta = colMap.get(cfg.columnId)
+        if (!meta) return null
         return {
           ...meta,
           orderIndex: cfg.orderIndex,
           // visible/selected có thể đã bỏ trong model mới; để optional cho tương thích
           visible: (cfg as any).visible,
           selected: (cfg as any).selected,
-        } as ColumnForRender;
+        } as ColumnForRender
       })
-      .filter(Boolean) as ColumnForRender[];
-    return arr.sort((a, b) => a.orderIndex - b.orderIndex);
-  }, [activeConfig, colMap]);
+      .filter(Boolean) as ColumnForRender[]
+    return arr.sort((a, b) => a.orderIndex - b.orderIndex)
+  }, [activeConfig, colMap])
 
   const refetchConfigs = useCallback(async () => {
     try {
-      setLoading(true);
-      const cs = await getAllTableConfigs({ source: selectedTab });
-      setConfigs(cs);
-      setActiveId((prev) => (cs.some((c) => c.id === prev) ? prev : cs[0]?.id ?? null));
+      setLoading(true)
+      const cs = await getAllTableConfigs({ source: selectedTab })
+      setConfigs(cs)
+      setActiveId((prev) => (cs.some((c) => c.id === prev) ? prev : (cs[0]?.id ?? null)))
     } catch (e) {
-      console.error("refetchConfigs:", e);
+      console.error('refetchConfigs:', e)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
-  }, [selectedTab]);
+  }, [selectedTab])
 
   return {
     loading,
@@ -130,5 +136,5 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
     selectedColumns: merged.filter((c) => c.selected),
     setActiveConfigId: (id: number) => setActiveId(id),
     refetchConfigs,
-  };
+  }
 }

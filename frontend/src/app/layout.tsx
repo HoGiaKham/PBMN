@@ -1,9 +1,9 @@
-import RouteLoading from "@/components/common/RouteLoading";
-import "@/styles/globals.css";
-import type { Metadata } from "next";
-import { Toaster } from "sonner";
-import Providers from './providers';
-import { Poppins, Roboto } from 'next/font/google';
+import RouteLoading from '@/components/common/RouteLoading'
+import '@/styles/globals.css'
+import type { Metadata } from 'next'
+import { Toaster } from 'sonner'
+import Providers from './providers'
+import { Poppins, Roboto } from 'next/font/google'
 // import localFont from "next/font/local";
 
 // const roboto = localFont({
@@ -29,20 +29,20 @@ const roboto = Roboto({
   subsets: ['latin'],
   weight: ['400', '500', '700'],
   display: 'swap',
-});
+})
 
 const poppins = Poppins({
   subsets: ['latin'],
   weight: ['400', '700', '900'],
   variable: '--font-poppins',
-});
+})
 
 export const metadata: Metadata = {
-  title: "SocialFlow - Phân Bón Miền Nam",
+  title: 'SocialFlow - Phân Bón Miền Nam',
   icons: {
-    icon: '/favicon.png'
-  }
-};
+    icon: '/favicon.png',
+  },
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -53,5 +53,5 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Providers>{children}</Providers>
       </body>
     </html>
-  );
+  )
 }

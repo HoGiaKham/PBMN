@@ -23,7 +23,9 @@ export class AccountsService {
         'account.accountUsers',
         'accountUser',
         'accountUser.userId = :userId',
-        { userId },
+        {
+          userId,
+        },
       )
       .orderBy('account.createdAt', 'DESC')
       .getMany();

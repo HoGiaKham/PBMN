@@ -7,185 +7,180 @@ import Image from 'next/image'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 type Props = {
-	accounts?: AccountWithAdChannels[]
-	selectedAccountId?: number | null
-	selectedChannelId?: number | null
-	onSelectChannel: (channelId: number, accountId: number) => void
+  accounts?: AccountWithAdChannels[]
+  selectedAccountId?: number | null
+  selectedChannelId?: number | null
+  onSelectChannel: (channelId: number, accountId: number) => void
 }
 
 export default function AdAccountDropdown({
-	accounts,
-	selectedAccountId,
-	selectedChannelId,
-	onSelectChannel,
+  accounts,
+  selectedAccountId,
+  selectedChannelId,
+  onSelectChannel,
 }: Props) {
-	const [open, setOpen] = useState(false)
-	const [q, setQ] = useState('')
-	const btnRef = useRef<HTMLButtonElement>(null)
-	const popRef = useRef<HTMLDivElement>(null)
-	const [activeAccountId, setActiveAccoutId] = useState(selectedAccountId);
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const btnRef = useRef<HTMLButtonElement>(null)
+  const popRef = useRef<HTMLDivElement>(null)
+  const [activeAccountId, setActiveAccoutId] = useState(selectedAccountId)
 
-	useEffect(() => {
-		setActiveAccoutId(selectedAccountId)
-	}, [selectedAccountId, open])
+  useEffect(() => {
+    setActiveAccoutId(selectedAccountId)
+  }, [selectedAccountId, open])
 
-	useEffect(() => {
-		function handle(e: MouseEvent) {
-			if (
-				popRef.current &&
-				!popRef.current.contains(e.target as Node) &&
-				btnRef.current &&
-				!btnRef.current.contains(e.target as Node)
-			) {
-				setOpen(false)
-			}
-		}
-		document.addEventListener('mousedown', handle)
-		return () => document.removeEventListener('mousedown', handle)
-	}, [])
+  useEffect(() => {
+    function handle(e: MouseEvent) {
+      if (
+        popRef.current &&
+        !popRef.current.contains(e.target as Node) &&
+        btnRef.current &&
+        !btnRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handle)
+    return () => document.removeEventListener('mousedown', handle)
+  }, [])
 
-	const selectedAccount = useMemo(() => {
-		return accounts?.find(acc => acc.id === selectedAccountId)
-	}, [accounts, selectedAccountId])
+  const selectedAccount = useMemo(() => {
+    return accounts?.find((acc) => acc.id === selectedAccountId)
+  }, [accounts, selectedAccountId])
 
-	const activeAccount = useMemo(() => {
-		return accounts?.find(acc => !!activeAccountId ? acc.id === activeAccountId : acc.id === selectedAccountId)
-	}, [accounts, activeAccountId, selectedAccountId])
+  const activeAccount = useMemo(() => {
+    return accounts?.find((acc) =>
+      !!activeAccountId ? acc.id === activeAccountId : acc.id === selectedAccountId,
+    )
+  }, [accounts, activeAccountId, selectedAccountId])
 
-	const selectedChannel = useMemo(() => {
-		return selectedAccount?.accountAdChannels.find(channel => channel.adChannel.id === selectedChannelId)
-	}, [selectedAccount, selectedChannelId])
+  const selectedChannel = useMemo(() => {
+    return selectedAccount?.accountAdChannels.find(
+      (channel) => channel.adChannel.id === selectedChannelId,
+    )
+  }, [selectedAccount, selectedChannelId])
 
-	return (
-		<div className="relative inline-block text-left">
-			<button
-				ref={btnRef}
-				type="button"
-				onClick={() => setOpen(x => !x)}
-				className='inline-flex items-center gap-3 px-3 rounded-sm border border-line bg-white text-sm hover:bg-gray-50'
-			>
-				<span className="pr-3 border-r-2 border-gray-200">
-					<Image
-						src={selectedAccount?.providerAccountAvatarUrl ?? ''}
-						alt='Facebook Acocunt'
-						width={28}
-						height={28}
-						className='rounded border border-line'
-					/>
-				</span>
-				{
-					selectedChannel?.adChannel.adProviderId &&
-					<div className="truncate max-w-[240px] flex items-center gap-2 py-2">
-						<p className='border border-gray-300 text-slate-700 p-1.5 rounded-full bg-gray-100'>
-							<FolderKanban size={14} />
-						</p>
-						<span className='truncate'>
-							{selectedChannel?.adChannel.adProviderName}
-						</span>
-					</div>
-				}
-				<svg width="14" height="14" viewBox="0 0 20 20" className="opacity-60">
-					<path d="M5 7l5 5 5-5" fill="currentColor" />
-				</svg>
-			</button>
+  return (
+    <div className="relative inline-block text-left">
+      <button
+        ref={btnRef}
+        type="button"
+        onClick={() => setOpen((x) => !x)}
+        className="inline-flex items-center gap-3 px-3 rounded-sm border border-line bg-white text-sm hover:bg-gray-50"
+      >
+        <span className="pr-3 border-r-2 border-gray-200">
+          <Image
+            src={selectedAccount?.providerAccountAvatarUrl ?? ''}
+            alt="Facebook Acocunt"
+            width={28}
+            height={28}
+            className="rounded border border-line"
+          />
+        </span>
+        {selectedChannel?.adChannel.adProviderId && (
+          <div className="truncate max-w-[240px] flex items-center gap-2 py-2">
+            <p className="border border-gray-300 text-slate-700 p-1.5 rounded-full bg-gray-100">
+              <FolderKanban size={14} />
+            </p>
+            <span className="truncate">{selectedChannel?.adChannel.adProviderName}</span>
+          </div>
+        )}
+        <svg width="14" height="14" viewBox="0 0 20 20" className="opacity-60">
+          <path d="M5 7l5 5 5-5" fill="currentColor" />
+        </svg>
+      </button>
 
-			<AnimatePresence>
-				{open && (
-					<motion.div
-						ref={popRef}
-						initial={{ opacity: 0, y: -6, scale: 0.98 }}
-						animate={{ opacity: 1, y: 0, scale: 1 }}
-						exit={{ opacity: 0, y: -6, scale: 0.98 }}
-						transition={{ duration: 0.18, ease: 'easeOut' }}
-						className="absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg"
-					>
-						<div className="p-3 border-b border-gray-200">
-							<input
-								value={q}
-								onChange={e => setQ(e.target.value)}
-								placeholder="Tìm kiếm tài khoản quảng cáo"
-								className="w-full px-3 py-2 text-sm border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-							/>
-						</div>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            ref={popRef}
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg"
+          >
+            <div className="p-3 border-b border-gray-200">
+              <input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Tìm kiếm tài khoản quảng cáo"
+                className="w-full px-3 py-2 text-sm border border-line rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
 
-						<div className='flex overflow-hidden h-full'>
-							<div className="w-[45%] flex flex-col p-4 bg-primary-bg min-h-[500px]">
-								<h2 className='font-bold text-md mb-2'>
-									Tài khoản của bạn
-								</h2>
-								{accounts?.map(account => (
-									<button
-										key={account.id}
-										type='button'
-										tabIndex={-1}
-										onClick={() => setActiveAccoutId(account.id)}
-										className={clsx(
-											'p-2 py-2.5 w-full flex items-center justify-between rounded-md transition-all duration-100',
-											account.id === activeAccountId ? 'bg-[#283943] text-white' : 'text-gray-700'
-										)}
-									>
-										<div className="flex gap-2.5">
-											<Image
-												alt='account'
-												src={account.providerAccountAvatarUrl || ''}
-												width={40}
-												height={40}
-												className='rounded-df'
-											/>
-											<div className="flex-1 text-left h-[40px] max-h-[40px]">
-												<p className='font-semibold text-sm'>
-													{account.providerAccountName}
-												</p>
-												<span className='text-[13px] font-medium leading-none'>
-													{account.accountAdChannels.length} tài khoản quảng cáo
-												</span>
-											</div>
-										</div>
-										<ChevronRight className={clsx(
-											'text-white transition-all duration-100',
-											account.id === activeAccountId ? 'opacity-100' : 'opacity-0'
-										)} />
-									</button>
-								))}
-							</div>
-							<div className="shadow-lg flex-1 flex flex-col p-4 bg-white">
-								<h2 className='font-bold text-md mb-2'>
-									{activeAccount?.accountAdChannels.length || 0} tài khoản quảng cáo
-								</h2>
-								{activeAccount?.accountAdChannels.map(ac => (
-									<button
-										key={ac.id}
-										type='button'
-										tabIndex={-1}
-										onClick={() => {
-											onSelectChannel(ac.adChannel.id, ac.accountId)
-											setOpen(false)
-										}}
-										className={clsx(
-											'p-2.5 flex items-center justify-start w-full text-left rounded-df transition duration-200 hover:bg-primary-bg',
-											selectedChannelId === ac.adChannel.id ?
-												'bg-primary-bg' :
-												'text-gray-700'
-										)}
-									>
-										<p className='bg-white border border-line p-2 rounded-full mr-4'>
-											<FolderKanban size={18} />
-										</p>
-										<div className='font-medium text-base '>
-											<p className='text-md'>
-												{ac.adChannel.adProviderName}
-											</p>
-											<p className='text-sm text-gray-600'>
-												{ac.adChannel.adProviderId.replace('act_', '')}
-											</p>
-										</div>
-									</button>
-								))}
-							</div>
-						</div>
-					</motion.div>
-				)}
-			</AnimatePresence>
-		</div>
-	)
+            <div className="flex overflow-hidden h-full">
+              <div className="w-[45%] flex flex-col p-4 bg-primary-bg min-h-[500px]">
+                <h2 className="font-bold text-md mb-2">Tài khoản của bạn</h2>
+                {accounts?.map((account) => (
+                  <button
+                    key={account.id}
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => setActiveAccoutId(account.id)}
+                    className={clsx(
+                      'p-2 py-2.5 w-full flex items-center justify-between rounded-md transition-all duration-100',
+                      account.id === activeAccountId ? 'bg-[#283943] text-white' : 'text-gray-700',
+                    )}
+                  >
+                    <div className="flex gap-2.5">
+                      <Image
+                        alt="account"
+                        src={account.providerAccountAvatarUrl || ''}
+                        width={40}
+                        height={40}
+                        className="rounded-df"
+                      />
+                      <div className="flex-1 text-left h-[40px] max-h-[40px]">
+                        <p className="font-semibold text-sm">{account.providerAccountName}</p>
+                        <span className="text-[13px] font-medium leading-none">
+                          {account.accountAdChannels.length} tài khoản quảng cáo
+                        </span>
+                      </div>
+                    </div>
+                    <ChevronRight
+                      className={clsx(
+                        'text-white transition-all duration-100',
+                        account.id === activeAccountId ? 'opacity-100' : 'opacity-0',
+                      )}
+                    />
+                  </button>
+                ))}
+              </div>
+              <div className="shadow-lg flex-1 flex flex-col p-4 bg-white">
+                <h2 className="font-bold text-md mb-2">
+                  {activeAccount?.accountAdChannels.length || 0} tài khoản quảng cáo
+                </h2>
+                {activeAccount?.accountAdChannels.map((ac) => (
+                  <button
+                    key={ac.id}
+                    type="button"
+                    tabIndex={-1}
+                    onClick={() => {
+                      onSelectChannel(ac.adChannel.id, ac.accountId)
+                      setOpen(false)
+                    }}
+                    className={clsx(
+                      'p-2.5 flex items-center justify-start w-full text-left rounded-df transition duration-200 hover:bg-primary-bg',
+                      selectedChannelId === ac.adChannel.id ? 'bg-primary-bg' : 'text-gray-700',
+                    )}
+                  >
+                    <p className="bg-white border border-line p-2 rounded-full mr-4">
+                      <FolderKanban size={18} />
+                    </p>
+                    <div className="font-medium text-base ">
+                      <p className="text-md">{ac.adChannel.adProviderName}</p>
+                      <p className="text-sm text-gray-600">
+                        {ac.adChannel.adProviderId.replace('act_', '')}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
 }

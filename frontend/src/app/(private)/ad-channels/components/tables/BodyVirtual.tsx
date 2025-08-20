@@ -1,18 +1,23 @@
-'use client';
+'use client'
 
-import React from "react";
-import { flexRender, Row, Table } from "@tanstack/react-table";
-import clsx from "clsx";
+import React from 'react'
+import { flexRender, Row, Table } from '@tanstack/react-table'
+import clsx from 'clsx'
 
-type VirtualItem = { key: string | number; index: number; size: number; start: number };
+type VirtualItem = {
+  key: string | number
+  index: number
+  size: number
+  start: number
+}
 
 type Props<T extends object> = {
-  table: Table<T>;
-  virtualRows: VirtualItem[];
-  totalSize: number;
-  getColStyle: (colId: string) => React.CSSProperties;
-  measureElement?: (el: Element | null) => void;
-};
+  table: Table<T>
+  virtualRows: VirtualItem[]
+  totalSize: number
+  getColStyle: (colId: string) => React.CSSProperties
+  measureElement?: (el: Element | null) => void
+}
 
 export default function BodyVirtual<T extends object>({
   table,
@@ -25,7 +30,7 @@ export default function BodyVirtual<T extends object>({
     <div style={{ height: totalSize }} className="relative" role="table" aria-label="virtual-body">
       <div className="absolute left-0 top-0 w-full" style={{ height: totalSize }} role="rowgroup">
         {virtualRows.map((vr) => {
-          const row: Row<T> = table.getRowModel().rows[vr.index];
+          const row: Row<T> = table.getRowModel().rows[vr.index]
 
           return (
             <div
@@ -33,28 +38,31 @@ export default function BodyVirtual<T extends object>({
               role="row"
               ref={(el) => measureElement?.(el)}
               className="absolute left-0 right-0 flex items-stretch"
-              style={{ transform: `translateY(${vr.start}px)`, height: vr.size }}
+              style={{
+                transform: `translateY(${vr.start}px)`,
+                height: vr.size,
+              }}
             >
               {row.getVisibleCells().map((cell) => {
-                const colStyle = getColStyle(cell.column.id);
+                const colStyle = getColStyle(cell.column.id)
                 return (
                   <div
                     key={cell.id}
                     role="cell"
                     style={colStyle}
                     className={clsx(
-                      "whitespace-nowrap overflow-hidden text-ellipsis",
-                      "border-b border-r border-line px-3 py-2 text-[0.925rem] text-slate-700 font-medium tracking-[-0.015em]"
+                      'whitespace-nowrap overflow-hidden text-ellipsis',
+                      'border-b border-r border-line px-3 py-2 text-[0.925rem] text-slate-700 font-medium tracking-[-0.015em]',
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </div>
-                );
+                )
               })}
             </div>
-          );
+          )
         })}
       </div>
     </div>
-  );
+  )
 }

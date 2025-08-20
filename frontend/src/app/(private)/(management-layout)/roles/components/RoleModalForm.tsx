@@ -21,20 +21,19 @@ export default function RoleModalForm({ role, onClose, onSuccess }: RoleModalFor
     if (role) {
       await updateRole(role.id, {
         name,
-        description
+        description,
       })
     } else {
       await createRole({
         name,
         description,
-        permissionIds: []
+        permissionIds: [],
       })
     }
 
     onSuccess()
     onClose()
   }
-
 
   return (
     <div className="min-w-[600px] bg-white p-6 rounded-md shadow-md w-full">
@@ -63,15 +62,10 @@ export default function RoleModalForm({ role, onClose, onSuccess }: RoleModalFor
         </label>
 
         <div className="flex justify-end gap-3">
-          <Button
-            type="button"
-            variant='secondary'
-            className='px-6'
-            onClick={onClose}
-          >
+          <Button type="button" variant="secondary" className="px-6" onClick={onClose}>
             Hủy
           </Button>
-          <Button type="submit" className='px-6'>
+          <Button type="submit" className="px-6">
             {role ? 'Lưu thay đổi' : 'Tạo mới'}
           </Button>
         </div>

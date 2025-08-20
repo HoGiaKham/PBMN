@@ -1,6 +1,6 @@
-import { FacebookAdAccount } from "./facebook-ad-account.type";
+import { FacebookAdAccount } from './facebook-ad-account.type'
 
 export interface FacebookAdAccountWithStatus extends FacebookAdAccount {
-	isConnected?: boolean
-	initialConnected?: boolean
+  isConnected?: boolean
+  initialConnected?: boolean
 }

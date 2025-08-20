@@ -3,7 +3,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import type RedisType from 'ioredis';
 import { Cluster } from 'ioredis';
 
-// eslint-disable-next-line @typescript-eslint/no-redundant-type-constituents
 type RedisClient = RedisType | Cluster;
 
 interface CacheOptions {

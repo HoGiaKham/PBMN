@@ -1,6 +1,9 @@
 'use client'
 
-import { getFacebookMessages, sendFacebookMessage } from '@/features/facebook/services/facebook-message-service'
+import {
+  getFacebookMessages,
+  sendFacebookMessage,
+} from '@/features/facebook/services/facebook-message-service'
 import { FacebookMessage } from '@/features/facebook/types'
 import { formatMessageTime } from '@/lib/server'
 import clsx from 'clsx'
@@ -57,7 +60,12 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
     setSending(true)
 
     try {
-      const success = await sendFacebookMessage({ psid, conversationId, channelId, message: input })
+      const success = await sendFacebookMessage({
+        psid,
+        conversationId,
+        channelId,
+        message: input,
+      })
 
       if (success) {
         setInput('')
@@ -81,24 +89,26 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
           <div className="text-gray-500 text-center mt-10 font-semibold">Chưa có tin nhắn</div>
         ) : (
           messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`w-full`}
-            >
-              <div className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}>
+            <div key={msg.id} className={`w-full`}>
+              <div
+                className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}
+              >
                 <div
-                  className={`px-4 py-3 rounded-lg font-medium max-w-[70%] ${msg.direction === 'outbound'
-                    ? 'bg-blue-500 text-white rounded-br-none'
-                    : 'bg-gray-200 text-gray-900 rounded-bl-none'
-                    }`}
+                  className={`px-4 py-3 rounded-lg font-medium max-w-[70%] ${
+                    msg.direction === 'outbound'
+                      ? 'bg-blue-500 text-white rounded-br-none'
+                      : 'bg-gray-200 text-gray-900 rounded-bl-none'
+                  }`}
                 >
                   {msg.message}
                 </div>
               </div>
-              <div className={clsx(
-                "text-[12px] text-gray-600 mt-1 font-medium",
-                msg.direction === 'outbound' ? 'text-right' : 'text-left'
-              )}>
+              <div
+                className={clsx(
+                  'text-[12px] text-gray-600 mt-1 font-medium',
+                  msg.direction === 'outbound' ? 'text-right' : 'text-left',
+                )}
+              >
                 {formatMessageTime(msg.sentAt)}
               </div>
             </div>
