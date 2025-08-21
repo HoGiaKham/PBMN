@@ -2,7 +2,7 @@
  * TYPES AD (FE) — import từ shared
  */
 
-import { FacebookResponse } from '@/features/facebook/types'
+import { FacebookResponse, OptimizationGoal } from '@/features/facebook/types'
 import {
   AttributionSpec,
   BillingEvent,
@@ -11,7 +11,6 @@ import {
   FacebookPromotedObject,
   FacebookTargeting,
   FrequencyControlSpec,
-  OptimizationGoal,
 } from '../../../facebook/types/facebook-base.type'
 import { FacebookInsight } from '../../facebook-insights/types'
 
