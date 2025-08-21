@@ -2,11 +2,10 @@
  * TYPES CAMPAIGN (FE) — import từ shared
  */
 
-import { FacebookResponse } from '@/features/facebook/types'
+import { CampaignObjective, FacebookResponse } from '@/features/facebook/types'
 import {
   BidStrategy,
-  BuyingType,
-  CampaignObjective,
+  BuyingType, 
   EffectiveStatus,
   FacebookEntityBase,
   SpecialAdCategory,
