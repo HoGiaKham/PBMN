@@ -30,19 +30,19 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
   return (
     <div
       className={clsx(
-        'px-3.5 py-3.5 rounded-md border flex items-start justify-between gap-4 w-full min-w-[450px] max-w-[450px]',
+        'w-full overflow-hidden px-3.5 py-3.5 rounded-md border flex items-start justify-between gap-4 min-w-[450px] max-w-[450px]',
         getStatusStyle(),
       )}
     >
       <NotificationIcon status={status} />
-      <div className="flex-1">
+      <div className="flex-1 max-w-[325px]">
         {title && (
-          <p className="-mt-[4px] leading-6 tracking-tight text-md font-bold select-none">
+          <p className="truncate max-w-[325px] -mt-[4px] leading-6 tracking-tight text-md font-bold select-none">
             {title}
           </p>
         )}
         {content && (
-          <p className="mt-0.5 text-sm tracking-tight font-semibold text-gray-500 select-none">
+          <p className="  line-clamp-2 max-w-[325px] mt-0.5 text-sm tracking-tight font-semibold text-gray-500 select-none">
             {content}
           </p>
         )}
@@ -68,7 +68,7 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
 type NotificationIconProps = { status: NotificationStatus }
 
 const NotificationIcon = ({ status }: NotificationIconProps) => {
-  const baseWrapper = 'w-[36px] h-[36px] rounded-df flex items-center justify-center'
+  const baseWrapper = 'min-w-[36px] w-[36px] min-h-[36px] h-[36px] rounded-df flex items-center justify-center'
   switch (status) {
     case 'success':
       return (

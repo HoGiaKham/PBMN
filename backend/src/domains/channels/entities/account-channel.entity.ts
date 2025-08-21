@@ -45,6 +45,12 @@ export class AccountChannel {
   @JoinColumn({ name: 'channelId' })
   channel: Channel;
 
+  @Column({ nullable: true })
+  businessId?: string;
+
+  @Column({ nullable: true })
+  businessName?: string;
+  
   @Column({ type: 'varchar', length: 1000, nullable: true })
   accessToken?: string;
 

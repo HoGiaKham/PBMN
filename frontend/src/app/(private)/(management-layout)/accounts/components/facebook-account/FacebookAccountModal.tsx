@@ -57,7 +57,7 @@ export default function FacebookAccountModal() {
       />
       <div
         className={clsx(
-          'max-w-[1200px] min-w-[1200px] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
+          'max-w-[calc(100vw-250px)] min-w-[calc(100vw-250px)] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
           isModalOpen ? 'translate-x-0' : 'translate-x-full',
         )}
       >

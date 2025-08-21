@@ -1,7 +1,9 @@
 import { FacebookPageWithStatus } from '@/features/facebook/types'
 import clsx from 'clsx'
 import Image from 'next/image'
-import React from 'react'
+import React, { useState } from 'react'
+import { TASK_INFO } from './FacebookChannelList'
+import { CircleCheckBig } from 'lucide-react'
 
 export interface FacebookPageItemProps {
   page: FacebookPageWithStatus
@@ -9,54 +11,25 @@ export interface FacebookPageItemProps {
   setSelectedChannels?: (page: FacebookPageWithStatus, checked: boolean) => void
 }
 
-const TASK_INFO: Record<string, { label: string; color: string }> = {
-  MANAGE: {
-    label: "Quản lý trang",
-    color: "bg-blue-100 text-blue-800"
-  },
-  CREATE_CONTENT: {
-    label: "Tạo nội dung",
-    color: "bg-purple-100 text-purple-800"
-  },
-  MODERATE: {
-    label: "Kiểm duyệt",
-    color: "bg-yellow-100 text-yellow-800"
-  },
-  ADVERTISE: {
-    label: "Quảng cáo",
-    color: "bg-green-100 text-green-800"
-  },
-  ANALYZE: {
-    label: "Phân tích",
-    color: "bg-pink-100 text-pink-800"
-  },
-  MESSAGING: {
-    label: "Nhắn tin",
-    color: "bg-teal-100 text-teal-800"
-  },
-};
-
 const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
   page,
   selected,
   setSelectedChannels,
 }) => {
+  const [imgSrc, setImgSrc] = useState(page.picture?.data?.url);
+
   return (
     <tr
       onClick={() => setSelectedChannels?.(page, !selected)}
       className="font-medium border-t border-line hover:bg-gray-50"
-    // className={clsx(
-    //   selected ? 'shadow border-primary' : 'border-line',
-    // )}
     >
-      <td className="px-2 py-3">
+      <td className="py-2.5 border-r border-b border-line">
         <div className="flex items-center justify-center">
-          <input type='checkbox' checked={selected} readOnly />
-          {/* <label className="relative inline-flex items-center cursor-pointer mt-1">
+          <label className="relative inline-flex items-center cursor-pointer mt-1">
             <input
               type="checkbox"
-              checked={page.isConnected}
-              onChange={() => setSelectedChannels?.(page, !selected)}
+              checked={selected}
+              readOnly
               className="sr-only peer"
             />
             <div
@@ -69,53 +42,74 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
             <div
               className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-all duration-300 peer-checked:translate-x-4 shadow"
             />
-          </label> */}
+          </label>
         </div>
       </td>
-      <td className="px-2 py-3 min-w-[300px]">
+      <td className="px-4 py-2.5 border-r border-b border-line">
         <div className="flex items-start gap-4">
           <Image
-            src={page.picture?.data?.url || '/images/small-logo.png'}
+            src={imgSrc || "/images/small-logo.png"}
             alt={`${page.name} avatar`}
-            width={42}
-            height={42}
-            className="min-w-[42px] min-h-[42px] rounded-df object-cover"
+            width={36}
+            height={36}
+            className="min-w-[36px] min-h-[36px] rounded-df object-cover"
+            onError={() => setImgSrc("/images/small-logo.png")}
           />
           <div className='flex-1'>
-            <p className="font-semibold text-[0.95rem] -mt-px">{page.name}</p>
+            <p className="font-semibold text-[0.85rem] tracking-tight -mt-px">{page.name}</p>
             <p className="mt-1 font-medium text-xs">
               ID: {page.id}
             </p>
+
           </div>
         </div>
       </td>
-      <td className="px-2 py-3 min-w-[200px]">
-        <div
-          className={clsx(
-            'flex items-center min-w-max text-sm font-semibold',
-            page.isActive ? 'text-green-900' : 'text-red-800',
-          )}
-        >
-          <span>{page.isActive ? 'Đã kích hoạt' : 'Chưa kích hoạt'}</span>
+      <td className="px-4 py-2.5 border-r border-b border-line">
+        <div className='flex items-center justify-start'>
+          <div className={clsx(
+            'min-w-max max-w-max text-xs font-semibold border px-3 py-0.5 rounded-full',
+            page.isActive ? 'text-green-900 border-green-700 bg-green-100' : 'text-red-800 bg-red-100 border-red-700',
+          )}>
+            <span>{page.isActive ? 'Kích hoạt' : 'Ngừng hoạt động'}</span>
+          </div>
         </div>
       </td>
-      <td className='px-2 py-3 w-full'>
-        {!page.tasks || page.tasks?.length > 0 && (
-          <div className="flex items-center flex-wrap gap-1">
-            {page.tasks.map(task => {
-              const info = TASK_INFO[task] || { label: task, color: "bg-gray-100 text-gray-600" };
-              return (
-                <span
-                  key={task}
-                  className={`px-2 py-0.5 rounded text-[0.8rem] font-medium ${info.color}`}
-                >
-                  {info.label}
-                </span>
-              );
-            })}
+      <td className="px-4 py-2.5 border-r border-b border-line">
+        {page.business?.name && (
+          <div className="w-full">
+            <p className='font-semibold text-[0.85rem] tracking-tight -mt-px'>
+              {page.business?.name}
+            </p>
+            <p className='mt-1 font-medium text-xs'>
+              ID: {page.business?.id}
+            </p>
           </div>
         )}
       </td>
+      {(Object.keys(TASK_INFO) as Array<keyof typeof TASK_INFO>).map((taskKey) => {
+        const has = page?.tasks?.includes(taskKey);
+        const label = TASK_INFO[taskKey].label;
+
+        return (
+          <td
+            key={taskKey}
+            className={`border-b border-r border-line px-4 py-2.5`}
+            title={`${label}: ${has ? 'Đã cấp' : 'Chưa cấp'}`}
+          >
+            <div className="flex items-center justify-center">
+              {has && (
+                <CircleCheckBig
+                  className="h-[18px] w-[18px] text-green-800"
+                  aria-hidden="true"
+                />
+              )}
+            </div>
+          </td>
+        );
+      })}
+
+
+
     </tr>
   )
 }

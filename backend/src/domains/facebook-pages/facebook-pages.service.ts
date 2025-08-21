@@ -118,6 +118,8 @@ export class FacebookPagesService {
           existingAccountChannel.isActive = true;
           existingAccountChannel.accessToken = page.accessToken;
           existingAccountChannel.tasks = page.tasks;
+          existingAccountChannel.businessId = page.businessId;
+          existingAccountChannel.businessName = page.businessName;
 
           await this.accountChannelRepo.save(existingAccountChannel);
         } else {
@@ -129,6 +131,8 @@ export class FacebookPagesService {
             accessToken: page.accessToken,
             isActive: true,
             tasks: page.tasks,
+            businessId: page.businessId,
+            businessName: page.businessName,
           });
         }
 

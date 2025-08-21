@@ -1,10 +1,10 @@
 'use client'
 
 import TableLoadingOverlay from '@/components/overlay/TableLoadingOverlay'
+import { formatNumber } from '@/lib/server'
 import clsx from 'clsx'
 import React, { memo, useEffect, useMemo, useState } from 'react'
 import DataTablePagination from './DataTablePagination'
-import { formatNumber } from '@/lib/server'
 
 export type DataColumn<T> = {
   key: string
@@ -57,17 +57,18 @@ function DataTableInner<T>({
       <div className="overflow-auto max-h-[500px] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
         <TableLoadingOverlay show={showLoading} />
 
-        <table className="table-custom min-w-full border-collapse table-striped">
+        <table className="table-custom min-w-full border-separate border-spacing-0 table-striped">
           <thead>
-            <tr className="text-left text-[0.95rem] text-primary font-semibold">
+            <tr className="text-left text-[0.9rem] text-primary font-semibold">
               {columns.map((col, index) => (
                 <th
                   key={String(col.key)}
-                  className={clsx('pl-6 pr-4 py-3 sticky top-0 z-10 bg-primary-bg', col.className)}
-                >
-                  {index !== 0 && (
-                    <span className="absolute left-0 top-[0] bottom-[0] bg-white w-[2px]" />
+                  className={clsx(
+                    'border-r border-line border-b px-4 py-2.5 sticky top-0 z-10 bg-gray-100',
+                    index === columns.length - 1 ? 'border-r-0' : 'border-r',
+                    col.className
                   )}
+                >
                   {col.label}
                 </th>
               ))}
@@ -87,14 +88,16 @@ function DataTableInner<T>({
                   key={`row-${rowIndex}`}
                   className="border-t border-t-line hover:bg-gray-50 transition"
                 >
-                  {columns.map((col, colIndex) => (
+                  {columns.map((col, index) => (
                     <td
                       key={String(col.key)}
-                      className={`relative text-[0.95rem] font-medium pl-6 pr-4 py-2 ${col.className || ''}`}
-                    >
-                      {colIndex !== 0 && (
-                        <span className="absolute left-0 top-[0] bottom-[0] rounded-full bg-gray-200 w-[2px]"></span>
+                      className={clsx(
+                        `border-line relative text-[0.9rem] tracking-tight font-medium px-4 py-2.5 `,
+                        rowIndex === data.length - 1 ? 'border-b-0' : 'border-b',
+                        index === columns.length - 1 ? 'border-r-0' : 'border-r',
+                        col.className
                       )}
+                    >
                       {col.render
                         ? col.render(col?.field && (row as any)[col.field], row, rowIndex)
                         : col?.field && ((row as any)[col.field] as React.ReactNode)}
@@ -108,7 +111,7 @@ function DataTableInner<T>({
       </div>
       <div className="px-3 py-5 flex justify-between items-center">
         <div className="flex items-center justify-start gap-4">
-          <p className="text-[0.95rem]">
+          <p className="text-[0.9rem]">
             {start} - {end} trong {formatNumber(totalItems)}
           </p>
           {/* <p className='w-[2px] h-[16px] bg-gray-300'></p>

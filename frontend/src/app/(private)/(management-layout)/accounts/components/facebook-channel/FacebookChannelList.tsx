@@ -19,6 +19,17 @@ type FacebookChannelListProps = {
   account?: Account
 }
 
+export const TASK_INFO: Record<string, { label: string; }> = {
+  MANAGE: { label: "Quản lý trang" },
+  CREATE_CONTENT: { label: "Tạo nội dung" },
+  MODERATE: { label: "Kiểm duyệt" },
+  ADVERTISE: { label: "Quảng cáo" },
+  ANALYZE: { label: "Phân tích" },
+  MESSAGING: { label: "Nhắn tin" },
+};
+
+const ACCESS_COLSPAN = Object.keys(TASK_INFO).length;
+
 export default function FacebookChannelList({ account }: FacebookChannelListProps) {
   const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
   const [channels, setChannels] = useState<Channel[]>([])
@@ -112,7 +123,9 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         category: page.category,
         pictureUrl: page.picture?.data?.url,
         accountId: account?.id,
-        tasks: page.tasks
+        tasks: page.tasks,
+        businessId: page.business?.id,
+        businessName: page.business?.name,
       }
 
       setSelectedChannels((prev) => {
@@ -163,7 +176,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           <div className="italic font-semibold text-sm mb-3 text-red-800">
             * Trang được lưu trong hệ thống nhưng không được cung cấp quyền truy cập.
           </div>
-          <div className="grid grid-cols-2 gap-4 w-full">
+          <div className="grid grid-cols-1 xl:grid-cols-2 2xl:grid-cols-3 gap-4 w-full">
             {channels.map((channel) => (
               <FacebookInvalidChannelItem key={channel.id} channel={channel} />
             ))}
@@ -171,16 +184,42 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         </div>
       )}
 
-      <div className="max-h-[600px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
-        <table className="w-full min-w-[1000px] text-[0.95rem]">
+      <div className="max-h-[700px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
+        <table className="w-full min-w-[1000px] text-[0.95rem] border-separate border-spacing-0 table-striped">
           <thead className="bg-gray-100 text-left sticky top-0 z-10">
-            <tr>
-              <th className="px-2 py-3 text-center min-w-[100px]">Kết nối</th>
-              <th className="px-2 py-3 min-w-[400px]">Tài khoản</th>
-              <th className="px-2 py-3 min-w-[200px]">Trạng thái</th>
-              <th className="px-2 py-3 w-full">Quyền truy cập</th>
+            <tr className="border-b border-line text-[0.9rem]">
+              <th scope="col" rowSpan={2} className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]"></th>
+              <th scope="col" rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[500px]">Tài khoản</th>
+              <th scope="col" rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-max">Trạng thái</th>
+              <th scope="col" rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[220px]">Doanh nghiệp <br/>(Business Manager)</th>
+
+              {ACCESS_COLSPAN > 0 && (
+                <th
+                  id="hdr-access"
+                  scope="colgroup"
+                  colSpan={ACCESS_COLSPAN}
+                  className="px-4 py-2.5 border-r border-b border-line w-full min-w-[600px] text-center font-semibold"
+                >
+                  Quyền truy cập
+                </th>
+              )}
             </tr>
+            {ACCESS_COLSPAN > 0 && (
+              <tr className="text-[0.85rem]">
+                {Object.keys(TASK_INFO).map((key) => (
+                  <th
+                    key={key}
+                    id={`hdr-${key}`}
+                    scope="col"
+                    className="border-r border-b border-line px-4 py-2.5 text-center font-medium"
+                  >
+                    {TASK_INFO[key].label}
+                  </th>
+                ))}
+              </tr>
+            )}
           </thead>
+
           <tbody>
             {pages.map((page) => (
               <FacebookPageItem

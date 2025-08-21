@@ -30,4 +30,11 @@ export class ConnectFacebookPageDto {
   @IsString({ each: true })
   tasks?: string[];
 
+  @IsOptional()
+  @IsString()
+  businessId?: string;
+  
+  @IsOptional()
+  @IsString()
+  businessName?: string;
 }

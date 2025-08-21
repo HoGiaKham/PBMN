@@ -16,4 +16,8 @@ export interface FacebookPage {
   picture: FacebookPagePicture
   isActive?: boolean
   tasks?: string[]
+  business?: {
+    id: string
+    name: string
+  }
 }

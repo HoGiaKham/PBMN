@@ -100,7 +100,7 @@ body::-webkit-scrollbar-button {
   Table Global
 */
 .table-custom tr th {
-  border-left: 1px var(--color-line);
+  border-left: 1px var(--color-primary);
 }
 
 .table-striped tbody tr:nth-child(odd) {

@@ -13,4 +13,8 @@ export interface FacebookPage {
     };
   };
   tasks: string[];
+  business?: {
+    id: string;
+    name: string;
+  };
 }

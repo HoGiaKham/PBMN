@@ -18,12 +18,12 @@ export function makeNameColumn<T extends BaseRow>(
           <div className="flex flex-col w-full">
             <button
               onClick={() => onNameClick?.(row.original)}
-              className="mb-1.5 cursor-pointer text-left truncate overflow-hidden w-full font-semibold text-gray-900 hover:underline"
+              className="mb-1.5 cursor-pointer text-left truncate overflow-hidden w-full font-semibold hover:underline"
               title="Open"
             >
               {String(getValue() ?? '-')}
             </button>
-            <span className="text-xs text-gray-500">ID: {row.original.id}</span>
+            <span className="text-xs text-slate-600">ID: {row.original.id}</span>
           </div>
         </div>
       )
