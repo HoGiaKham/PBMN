@@ -5,15 +5,16 @@ import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
 } from 'src/common/constants/facebook.constants';
+import { HttpResult } from 'src/common/dto/http-result.dto';
 import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
+import { BidStrategy } from '../types';
+import { QuickAdsDto } from './dto';
 import { ListFacebookAdsDto } from './dto/list-facebook-ads.dto';
 import { FacebookAd } from './types/facebook-ads.type';
-import { QuickAdsDto } from './dto';
-import { HttpResult } from 'src/common/dto/http-result.dto';
 
 @Injectable()
 export class FacebookAdsService {
@@ -23,7 +24,7 @@ export class FacebookAdsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách Ads của 1 Ad Account.
@@ -115,55 +116,49 @@ export class FacebookAdsService {
 
   async createQuickAds(userId: number, dto: QuickAdsDto): Promise<HttpResult> {
     // Lấy token quản lý quảng cáo
-    const adsToken = await this.fbAdAccountsService.getAccessTokenById(
+    const accessToken = await this.fbAdAccountsService.getAccessTokenById(
       userId,
       dto.internalAccountId,
     );
-    if (!adsToken)
+
+    if (!accessToken) {
       throw new BadRequestException('Missing Facebook access token');
+    }
 
-    // Hỗ trợ cả 2 kiểu DTO (đã tách hoặc cũ)
-    const campaignName =
-      (dto as any).campaign?.name ?? (dto as any).campaignName;
-    const objective =
-      (dto as any).campaign?.objective ?? (dto as any).objective;
-
-    if (!campaignName || !objective) {
+    if (!dto.campaign.name || !dto.campaign.objective) {
       throw new BadRequestException('Missing campaign.name/objective');
     }
 
-    const adsetName = (dto as any).adset?.name ?? (dto as any).adsetName;
-    const dailyBudget =
-      (dto as any).adset?.dailyBudget ?? (dto as any).dailyBudget;
-
-    const geoCountries =
-      (dto as any).adset?.geoCountries ?? (dto as any).geoCountries;
+    const geoCountries = (dto as any).adset?.geoCountries ?? (dto as any).geoCountries;
     const ageMin = (dto as any).adset?.ageMin ?? (dto as any).ageMin;
     const ageMax = (dto as any).adset?.ageMax ?? (dto as any).ageMax;
     const genders = (dto as any).adset?.genders ?? (dto as any).genders;
 
-    if (!adsetName || !dailyBudget) {
+    if (!dto.adset.name || !dto.adset.dailyBudget) {
       throw new BadRequestException('Missing adset.name/dailyBudget');
     }
 
     try {
+
       // 1) Campaign (PAUSED)
-      const campaignId = await this.createCampaign(
-        dto.adAccountId,
-        adsToken,
-        campaignName,
-        objective,
-      );
+      const campaignPayload: Record<string, any> = {
+        name: dto.campaign.name,
+        objective: dto.campaign.objective,
+        special_ad_categories: [],
+        status: 'PAUSED',
+      }
+
+      const campaignId = await this.createCampaign(dto.adAccountId, accessToken, campaignPayload);
 
       // 2) Adset (PAUSED)
       const adsetPayload: Record<string, any> = {
-        name: adsetName,
+        name: dto.adset.name,
         campaign_id: campaignId,
-        daily_budget: String(dailyBudget),
+        daily_budget: String(dto.adset.dailyBudget),
         billing_event: 'IMPRESSIONS',
-        optimization_goal: 'POST_ENGAGEMENT',
-        bid_strategy: 'LOWEST_COST_WITHOUT_CAP',
-        destination_type: 'WEBSITE',
+        optimization_goal: dto.adset.optimizationGoal,
+        bid_strategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
+        destination_type: dto.adset.destinationType,
         targeting: {
           geo_locations: geoCountries ? { countries: geoCountries } : undefined,
           age_min: ageMin,
@@ -175,11 +170,8 @@ export class FacebookAdsService {
         },
         status: 'PAUSED',
       };
-      const adsetId = await this.createAdset(
-        dto.adAccountId,
-        adsToken,
-        adsetPayload,
-      );
+
+      const adsetId = await this.createAdset(dto.adAccountId, accessToken, adsetPayload);
 
       // Trả kết quả ngay
       return {
@@ -198,21 +190,11 @@ export class FacebookAdsService {
   private async createCampaign(
     adAccountId: string,
     token: string,
-    name: string,
-    objective: string,
-    specialCats: Array<
-      'CREDIT' | 'EMPLOYMENT' | 'HOUSING' | 'ISSUES_ELECTIONS_POLITICS'
-    > = [],
+
+    payload: Record<string, any>,
   ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`;
-
-    const body = {
-      access_token: token,
-      name,
-      objective,
-      status: 'PAUSED',
-      special_ad_categories: specialCats,
-    };
+    const body = { access_token: token, ...payload };
 
     const { data } = await this.http.axiosRef.post(url, body, {
       headers: {
@@ -229,12 +211,7 @@ export class FacebookAdsService {
     payload: Record<string, any>,
   ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`;
-    const body = {
-      access_token: token,
-      ...payload,
-    };
-
-    console.log(body);
+    const body = { access_token: token, ...payload };
 
     const { data } = await this.http.axiosRef.post(url, body, {
       headers: {

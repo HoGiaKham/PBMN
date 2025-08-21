@@ -1,4 +1,5 @@
 import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
+import { DestinationType, OptimizationGoal } from '../../types';
 
 export class AdsetDto {
   @IsNotEmpty()
@@ -30,4 +31,10 @@ export class AdsetDto {
 
   @IsOptional()
   genders?: number[]; // [1]=Nữ, [2]=Nam
+
+  @IsOptional()
+  destinationType?: DestinationType;
+
+  @IsOptional()
+  optimizationGoal?: OptimizationGoal;
 }

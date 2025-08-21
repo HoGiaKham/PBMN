@@ -1,6 +1,6 @@
 // Mirror DTO trên Nest, dùng cho client Next.js
 
-import { CampaignObjective } from '@/features/facebook/types'
+import { CampaignObjective, DestinationType, OptimizationGoal } from '@/features/facebook/types'
 
 // Tùy bạn đang hỗ trợ objective nào; có thể mở rộng thêm
 
@@ -11,13 +11,15 @@ export interface CampaignDto {
 
 export interface AdsetDto {
   name: string
-  dailyBudget: number // VND
-  startTime?: string // ISO
-  endTime?: string // ISO
-  geoCountries?: string[] // ['VN']
+  dailyBudget: number
+  startTime?: string
+  endTime?: string
+  geoCountries?: string[]
   ageMin?: number
   ageMax?: number
   genders?: number[] // [1]=Nữ, [2]=Nam
+  destinationType?: DestinationType;
+  optimizationGoal?: OptimizationGoal;
 }
 
 export interface AdDto {
@@ -35,7 +37,7 @@ export interface AdDto {
 
 export interface QuickAdsDto {
   internalAccountId: number // id nội bộ để backend map token
-  adAccountId: string
+  adAccountId: string // 
   campaign: CampaignDto
   adset: AdsetDto
   ad: AdDto // hiện API tạm mới dùng campaign+adset; giữ sẵn để mở rộng

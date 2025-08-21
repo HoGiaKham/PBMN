@@ -10,7 +10,6 @@ import FacebookQuickCreateAd from './FacebookQuickCreateAd'
 import FacebookQuickCreateAdset from './FacebookQuickCreateAdset'
 import FacebookQuickCreateCampaign from './FacebookQuickCreateCampaign'
 
-/** ---------------- Parent: orchestrate 3 steps ---------------- */
 type StepKey = 'campaign' | 'adset' | 'ad'
 
 const STEPS: { key: StepKey; label: string }[] = [
@@ -20,20 +19,30 @@ const STEPS: { key: StepKey; label: string }[] = [
 ]
 
 export default function FacebookQuickCreateForm() {
-  const { selectedAccountId, accounts } = useAdChannels()
+  const { selectedChannelId, accounts } = useAdChannels()
   const [step, setStep] = useState<StepKey>('campaign')
   const [submitting, setSubmitting] = useState(false)
   const [form, setForm] = useState<QuickAdsDto | null>(null)
 
   // Khởi tạo/đồng bộ form khi đổi account
   useEffect(() => {
-    if (!selectedAccountId) {
+    if (!selectedChannelId) {
       setForm(null)
       return
     }
-    const account = accounts?.find((acc) => acc.id === selectedAccountId)
-    const adAccountId = account?.accountAdChannels?.[0]?.adChannel?.adProviderId
-    if (!adAccountId) {
+
+    let index = -1;
+
+    const account = accounts?.find((acc) => {
+      index = acc.accountAdChannels.findIndex(aac => aac.adChannelId === selectedChannelId)
+      return index != -1
+    })
+
+    const channel = account?.accountAdChannels[index]
+
+    const adAccountId = channel?.adChannel?.adProviderId
+
+    if (!adAccountId || !channel) {
       setForm(null)
       return
     }
@@ -42,14 +51,14 @@ export default function FacebookQuickCreateForm() {
       // giữ lại dữ liệu người dùng nếu vẫn cùng account
       if (
         prev &&
-        prev.internalAccountId === selectedAccountId &&
-        prev.adAccountId === account.providerAccountId
+        prev.internalAccountId === selectedChannelId &&
+        prev.adAccountId === channel.adChannel.adProviderId
       )
         return prev
 
       return {
-        internalAccountId: selectedAccountId,
-        adAccountId: adAccountId,
+        internalAccountId: account?.id,
+        adAccountId: channel.adChannel.adProviderId,
         campaign: {
           name: '',
           objective: CampaignObjective.OUTCOME_ENGAGEMENT,
@@ -65,7 +74,7 @@ export default function FacebookQuickCreateForm() {
         ad: { name: '' },
       }
     })
-  }, [selectedAccountId, accounts])
+  }, [selectedChannelId, accounts])
 
   // Setters an toàn khi form có thể null
   const setCampaign = (patch: Partial<QuickAdsDto['campaign']>) =>
@@ -168,7 +177,11 @@ export default function FacebookQuickCreateForm() {
             )}
 
             {step === 'adset' &&
-              <FacebookQuickCreateAdset value={form.adset} onChange={setAdset} />
+              <FacebookQuickCreateAdset
+                campaign={form.campaign}
+                value={form.adset}
+                onChange={setAdset}
+              />
             }
 
             {step === 'ad' &&

@@ -27,12 +27,10 @@ export default function UploadPage() {
 
 	return (
 		<div className="p-4">
-			<form onSubmit={handleSubmit}>
-				<input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} />
-				<button type="submit" className="ml-2 px-4 py-1 bg-blue-600 text-white rounded">
-					Upload
-				</button>
-			</form>
+			<input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+			<button type="button" onClick={handleSubmit} className="ml-2 px-4 py-1 bg-blue-600 text-white rounded">
+				Upload
+			</button>
 
 			{progress > 0 && progress < 100 && (
 				<div className="mt-4 w-full bg-gray-200 rounded h-4">

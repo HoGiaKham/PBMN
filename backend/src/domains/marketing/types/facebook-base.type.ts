@@ -90,23 +90,6 @@ export interface FacebookEntityBase<StatusT extends string = string> {
  * Mục tiêu tối ưu hoá của Adset
  * Tuỳ thuộc Campaign Objective mà có các giá trị hợp lệ khác nhau
  */
-export enum OptimizationGoal {
-  NONE = 'NONE',
-  IMPRESSIONS = 'IMPRESSIONS',
-  REACH = 'REACH',
-  LINK_CLICKS = 'LINK_CLICKS',
-  LANDING_PAGE_VIEWS = 'LANDING_PAGE_VIEWS',
-  LEAD_GENERATION = 'LEAD_GENERATION',
-  MESSAGES = 'MESSAGES',
-  OFFSITE_CONVERSIONS = 'OFFSITE_CONVERSIONS',
-  CONVERSATIONS = 'CONVERSATIONS', // (dùng cho messages objective mới)
-  APP_INSTALLS = 'APP_INSTALLS',
-  VIDEO_VIEWS = 'VIDEO_VIEWS',
-  THRUPLAY = 'THRUPLAY',
-  POST_ENGAGEMENT = 'POST_ENGAGEMENT',
-  PAGE_LIKES = 'PAGE_LIKES',
-  EVENT_RESPONSES = 'EVENT_RESPONSES',
-}
 
 /**
  * Cách tính phí (Billing Event)
@@ -230,24 +213,6 @@ export interface FrequencyControlSpec {
 
   /** Số lần tối đa trong khoảng */
   max_frequency?: number;
-}
-
-/**
- * ===============================
- * CAMPAIGN ENUMS
- * ===============================
- */
-
-/**
- * Campaign Objective — mục tiêu chiến dịch
- */
-export enum CampaignObjective {
-  OUTCOME_AWARENESS = 'OUTCOME_AWARENESS',
-  OUTCOME_TRAFFIC = 'OUTCOME_TRAFFIC',
-  OUTCOME_ENGAGEMENT = 'OUTCOME_ENGAGEMENT',
-  OUTCOME_LEADS = 'OUTCOME_LEADS',
-  OUTCOME_APP_PROMOTION = 'OUTCOME_APP_PROMOTION',
-  OUTCOME_SALES = 'OUTCOME_SALES',
 }
 
 /**

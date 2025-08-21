@@ -77,35 +77,6 @@ export interface FacebookEntityBase<StatusT extends string = string> {
   [key: string]: unknown
 }
 
-/**
- * ===============================
- * ENUMS/TYPES CHUNG CHO CAMPAIGN
- * ===============================
- */
-
-/** Mục tiêu chiến dịch */
-export enum CampaignObjective {
-  OUTCOME_AWARENESS = 'OUTCOME_AWARENESS',
-  OUTCOME_TRAFFIC = 'OUTCOME_TRAFFIC',
-  OUTCOME_ENGAGEMENT = 'OUTCOME_ENGAGEMENT',
-  OUTCOME_LEADS = 'OUTCOME_LEADS',
-  OUTCOME_APP_PROMOTION = 'OUTCOME_APP_PROMOTION',
-  OUTCOME_SALES = 'OUTCOME_SALES',
-}
-
-export const OUTCOME_LABELS = {
-  OUTCOME_TRAFFIC: 'Lưu lượng truy cập',
-  OUTCOME_ENGAGEMENT: 'Lượt tương tác',
-  OUTCOME_AWARENESS: 'Mức độ nhận biết',
-  OUTCOME_LEADS: 'Khách hàng tiềm năng',
-  OUTCOME_APP_PROMOTION: 'Quảng cáo ứng dụng',
-  OUTCOME_SALES: 'Doanh số',
-} satisfies Record<CampaignObjective, string>
-
-export const OBJECTIVE_OPTIONS = (
-  Object.entries(OUTCOME_LABELS) as [CampaignObjective, string][]
-).map(([value, label]) => ({ value, label }))
-
 /** Danh mục quảng cáo đặc biệt (hạn chế target) */
 export enum SpecialAdCategory {
   NONE = 'NONE',
@@ -123,25 +94,6 @@ export type BuyingType = 'AUCTION' | 'REACH_AND_FREQUENCY'
  * ENUMS/TYPES CHUNG CHO ADSET
  * ===============================
  */
-
-/** Mục tiêu tối ưu hoá ở cấp adset */
-export enum OptimizationGoal {
-  NONE = 'NONE',
-  IMPRESSIONS = 'IMPRESSIONS',
-  REACH = 'REACH',
-  LINK_CLICKS = 'LINK_CLICKS',
-  LANDING_PAGE_VIEWS = 'LANDING_PAGE_VIEWS',
-  LEAD_GENERATION = 'LEAD_GENERATION',
-  MESSAGES = 'MESSAGES',
-  OFFSITE_CONVERSIONS = 'OFFSITE_CONVERSIONS',
-  CONVERSATIONS = 'CONVERSATIONS',
-  APP_INSTALLS = 'APP_INSTALLS',
-  VIDEO_VIEWS = 'VIDEO_VIEWS',
-  THRUPLAY = 'THRUPLAY',
-  POST_ENGAGEMENT = 'POST_ENGAGEMENT',
-  PAGE_LIKES = 'PAGE_LIKES',
-  EVENT_RESPONSES = 'EVENT_RESPONSES',
-}
 
 /** Cách tính phí */
 export enum BillingEvent {

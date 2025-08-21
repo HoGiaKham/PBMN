@@ -1,16 +1,43 @@
-import { CampaignObjective, OBJECTIVE_OPTIONS } from "@/features/facebook/types";
+import { DestinationType, OptimizationGoal, OUTCOME_DESTINATION_OPTIMIZATION, OUTCOME_DESTINATION_OPTIONS, OUTCOME_LABELS } from "@/features/facebook/types";
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto";
-import { Briefcase, Funnel, Megaphone, MousePointerClick, Smartphone, ThumbsUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import SelectDropdown from "../../dropdowns/SelectDropdown";
 import { Field } from "./FacebookQuickCreateForm";
 
-
 export default function FacebookQuickCreateAdset({
+	campaign,
 	value,
 	onChange,
 }: {
+	campaign: QuickAdsDto['campaign']
 	value: QuickAdsDto['adset']
 	onChange: (patch: Partial<QuickAdsDto['adset']>) => void
 }) {
+	const [hasPage, setHasPage] = useState<boolean>(false)
+
+	const [selectedDestination, setSelectedDestination] = useState<DestinationType | null>(() => {
+		return OUTCOME_DESTINATION_OPTIONS[campaign.objective]?.[0]?.value || null
+	})
+
+	const [selectedOptimization, setSelectedOptimization] = useState<OptimizationGoal | null>(() => {
+		const destination = OUTCOME_DESTINATION_OPTIONS[campaign.objective]?.[0]?.value;
+		return OUTCOME_DESTINATION_OPTIMIZATION[campaign.objective][destination]?.[0]?.value || null
+	})
+
+	useEffect(() => {
+		const optimizationGoal = !selectedDestination ? null : OUTCOME_DESTINATION_OPTIMIZATION[campaign.objective][selectedDestination]?.[0]?.value
+		setSelectedOptimization(optimizationGoal || null)
+		onChange({ destinationType: selectedDestination || undefined })
+	}, [selectedDestination])
+
+	useEffect(() => {
+		if (selectedDestination != null && selectedDestination != undefined) {
+			const optimizationGoal = OUTCOME_DESTINATION_OPTIMIZATION[campaign.objective][selectedDestination]?.find(d => d.value === selectedOptimization)
+			setHasPage(!!optimizationGoal?.hasPage)
+		}
+		onChange({ optimizationGoal: selectedOptimization || undefined })
+	}, [selectedOptimization])
+
 	return (
 		<section className="space-y-5">
 			<Field label="Tên nhóm quảng cáo" required>
@@ -18,9 +45,38 @@ export default function FacebookQuickCreateAdset({
 					required
 					value={value.name}
 					onChange={(e) => onChange({ name: e.target.value })}
-					className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+					className="w-full rounded-df border border-line px-3 py-2"
 				/>
 			</Field>
+
+			<div className="grid grid-cols-2 gap-2">
+				<div className="">
+					<SelectDropdown<DestinationType>
+						label={OUTCOME_LABELS[campaign.objective]}
+						options={OUTCOME_DESTINATION_OPTIONS[campaign.objective]}
+						value={selectedDestination}
+						onChange={(value) => void setSelectedDestination(value)}
+						placeholder="Chọn loại chuyển đổi"
+					/>
+				</div>
+				<div className="">
+					{value.destinationType &&
+						<SelectDropdown<OptimizationGoal>
+							label={'Mục tiêu hiệu quả'}
+							options={OUTCOME_DESTINATION_OPTIMIZATION[campaign.objective][value.destinationType] || []}
+							value={selectedOptimization}
+							onChange={(value) => void setSelectedOptimization(value)}
+							placeholder="Chọn mục tiêu hiệu quả"
+						/>
+					}
+				</div>
+			</div>
+
+			{hasPage &&
+				<div>
+					Load Page
+				</div>
+			}
 
 			<Field label="Ngân sách hàng ngày (VND)" required>
 				<input
@@ -29,7 +85,7 @@ export default function FacebookQuickCreateAdset({
 					min={0}
 					value={value.dailyBudget}
 					onChange={(e) => onChange({ dailyBudget: Number(e.target.value) || 0 })}
-					className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+					className="w-full rounded-df border border-line px-3 py-2"
 				/>
 			</Field>
 
@@ -44,7 +100,7 @@ export default function FacebookQuickCreateAdset({
 								ageMin: e.target.value ? Number(e.target.value) : undefined,
 							})
 						}
-						className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+						className="w-full rounded-df border border-line px-3 py-2"
 					/>
 				</Field>
 				<Field label="đến">
@@ -57,7 +113,7 @@ export default function FacebookQuickCreateAdset({
 								ageMax: e.target.value ? Number(e.target.value) : undefined,
 							})
 						}
-						className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+						className="w-full rounded-df border border-line px-3 py-2"
 					/>
 				</Field>
 				<Field label="Giới tính">
@@ -68,7 +124,7 @@ export default function FacebookQuickCreateAdset({
 							const vals = Array.from(e.target.selectedOptions).map((o) => Number(o.value))
 							onChange({ genders: vals.length ? vals : [] })
 						}}
-						className="w-full rounded-lg border border-zinc-300 px-3 py-2 bg-white"
+						className="w-full rounded-df border border-line px-3 py-2 bg-white"
 					>
 						<option value="1">Nữ</option>
 						<option value="2">Nam</option>
@@ -89,7 +145,7 @@ export default function FacebookQuickCreateAdset({
 								.filter(Boolean),
 						})
 					}
-					className="w-full rounded-lg border border-zinc-300 px-3 py-2"
+					className="w-full rounded-df border border-line px-3 py-2"
 				/>
 			</Field>
 		</section>

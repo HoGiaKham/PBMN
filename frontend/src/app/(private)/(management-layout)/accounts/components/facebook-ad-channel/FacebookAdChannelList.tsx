@@ -138,7 +138,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
         </div>
       </div>
 
-      <div className="max-h-[400px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
+      <div className="max-h-[600px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
         <table className="w-full min-w-[1000px] text-[0.95rem]">
           <thead className="bg-gray-100 text-left sticky top-0 z-10">
             <tr>
