@@ -30,6 +30,9 @@ export class AccountChannel {
   @Column({ default: false })
   isActive: boolean;
 
+  @Column({ type: 'json', nullable: true })
+  tasks?: string[];
+
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
   user: User;

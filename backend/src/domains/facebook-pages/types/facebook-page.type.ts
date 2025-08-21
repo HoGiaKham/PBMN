@@ -12,4 +12,5 @@ export interface FacebookPage {
       url: string;
     };
   };
+  tasks: string[];
 }

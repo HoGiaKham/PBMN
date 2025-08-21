@@ -15,16 +15,15 @@ import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { Repository } from 'typeorm';
 import { AccountChannel } from '../channels/entities/account-channel.entity';
 import { Channel } from '../channels/entities/channel.entity';
+import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
 import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
+import { FacebookConversation } from '../facebook-conversations/types/facebook-conversation.type';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
+import { NotificationStatus } from '../notifications/enums/notification-status.enum';
+import { NotificationType } from '../notifications/enums/notification-type.enum';
+import { NotificationService } from '../notifications/notifications.service';
 import { ConnectFacebookPageDto } from './dto/connect-page.dto';
 import { FacebookPage } from './types/facebook-page.type';
-import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
-import { CreateOrUpdateChannelDto } from '../channels/dto/create-or-update-channel.dto';
-import { FacebookConversation } from '../facebook-conversations/types/facebook-conversation.type';
-import { NotificationService } from '../notifications/notifications.service';
-import { NotificationType } from '../notifications/enums/notification-type.enum';
-import { NotificationStatus } from '../notifications/enums/notification-status.enum';
 
 @Injectable()
 export class FacebookPagesService {
@@ -40,7 +39,7 @@ export class FacebookPagesService {
     private readonly accountChannelRepo: Repository<AccountChannel>,
     @InjectRepository(FacebookConversationEntity)
     private readonly facebookConversationRepo: Repository<FacebookConversationEntity>,
-  ) {}
+  ) { }
 
   async getPages(accessToken: string): Promise<FacebookResponse<FacebookPage>> {
     try {
@@ -118,6 +117,7 @@ export class FacebookPagesService {
           // 4. Nếu tồn tại → cập nhật isActive = true + token mới (nếu cần)
           existingAccountChannel.isActive = true;
           existingAccountChannel.accessToken = page.accessToken;
+          existingAccountChannel.tasks = page.tasks;
 
           await this.accountChannelRepo.save(existingAccountChannel);
         } else {
@@ -128,6 +128,7 @@ export class FacebookPagesService {
             channelId: channel.id,
             accessToken: page.accessToken,
             isActive: true,
+            tasks: page.tasks,
           });
         }
 
@@ -261,22 +262,5 @@ export class FacebookPagesService {
     }
 
     return allConversations;
-  }
-
-  private mapFacebookPagesToChannels(
-    userId: number,
-    accountId: number,
-    pages: FacebookPage[],
-  ): CreateOrUpdateChannelDto[] {
-    return pages.map((page) => ({
-      userId,
-      accountId,
-      providerId: page.id,
-      providerName: page.name,
-      providerCategory: page.category,
-      providerPicture: page?.picture?.data?.url,
-      accessToken: page.access_token,
-      provider: ChannelProviderEnum.FACEBOOK,
-    }));
   }
 }

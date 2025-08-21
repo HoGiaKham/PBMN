@@ -15,4 +15,5 @@ export interface FacebookPage {
   is_owned: boolean
   picture: FacebookPagePicture
   isActive?: boolean
+  tasks?: string[]
 }

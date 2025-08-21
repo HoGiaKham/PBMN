@@ -1,11 +1,14 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
-import clsx from 'clsx'
-import { createQuickAds } from '@/features/marketing/facebook-ad/services/facebook-ad.service'
+import { CampaignObjective } from '@/features/facebook/types'
 import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
+import { createQuickAds } from '@/features/marketing/facebook-ad/services/facebook-ad.service'
+import clsx from 'clsx'
+import { useEffect, useMemo, useState } from 'react'
 import { useAdChannels } from '../../../provider.ad-channels'
-import { CampaignObjective, OBJECTIVE_OPTIONS } from '@/features/facebook/types'
+import FacebookQuickCreateAd from './FacebookQuickCreateAd'
+import FacebookQuickCreateAdset from './FacebookQuickCreateAdset'
+import FacebookQuickCreateCampaign from './FacebookQuickCreateCampaign'
 
 /** ---------------- Parent: orchestrate 3 steps ---------------- */
 type StepKey = 'campaign' | 'adset' | 'ad'
@@ -110,9 +113,9 @@ export default function FacebookQuickCreateForm() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl p-6 md:p-10">
-      <div className="rounded-2xl border border-zinc-200 bg-white shadow-sm">
-        <header className="flex items-center justify-between border-b p-5">
+    <main className="p-4">
+      <div className="rounded-md border border-line bg-white">
+        <header className="flex items-center justify-between border-b border-line p-5">
           <div>
             <h1 className="text-lg font-semibold">Tạo nhanh quảng cáo</h1>
             <p className="text-sm text-zinc-500">Quy trình 3 bước đơn giản.</p>
@@ -120,8 +123,8 @@ export default function FacebookQuickCreateForm() {
         </header>
 
         {/* Stepper */}
-        <nav className="border-b px-6 pb-4 pt-5">
-          <ol className="flex items-center gap-5">
+        <nav className="border-b border-line px-6 pb-4 pt-5">
+          <ol className="flex items-center justify-between gap-5">
             {STEPS.map((s, idx) => {
               const active = step === s.key
               const done = STEPS.findIndex((x) => x.key === step) > idx
@@ -161,15 +164,19 @@ export default function FacebookQuickCreateForm() {
         ) : (
           <form onSubmit={submit} className="space-y-6 p-6">
             {step === 'campaign' && (
-              <CampaignStepForm value={form.campaign} onChange={setCampaign} />
+              <FacebookQuickCreateCampaign value={form.campaign} onChange={setCampaign} />
             )}
 
-            {step === 'adset' && <AdsetStepForm value={form.adset} onChange={setAdset} />}
+            {step === 'adset' &&
+              <FacebookQuickCreateAdset value={form.adset} onChange={setAdset} />
+            }
 
-            {step === 'ad' && <AdStepForm value={form.ad} onChange={setAd} />}
+            {step === 'ad' &&
+              <FacebookQuickCreateAd value={form.ad} onChange={setAd} />
+            }
 
             {/* Footer actions */}
-            <div className="flex items-center justify-between border-t pt-5">
+            <div className="flex items-center justify-between border-t border-line pt-5">
               <button
                 type="button"
                 onClick={onPrev}
@@ -216,160 +223,7 @@ export default function FacebookQuickCreateForm() {
   )
 }
 
-/** ---------------- Child: Campaign ---------------- */
-function CampaignStepForm({
-  value,
-  onChange,
-}: {
-  value: QuickAdsDto['campaign']
-  onChange: (patch: Partial<QuickAdsDto['campaign']>) => void
-}) {
-  return (
-    <section className="space-y-5">
-      <Field label="Tên chiến dịch" required>
-        <input
-          required
-          value={value.name}
-          onChange={(e) => onChange({ name: e.target.value })}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-      </Field>
-
-      <Field label="Mục tiêu (ODAX)">
-        <select
-          value={value.objective}
-          onChange={(e) => onChange({ objective: e.target.value as CampaignObjective })}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2 bg-white"
-        >
-          {OBJECTIVE_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </Field>
-    </section>
-  )
-}
-
-/** ---------------- Child: Adset ---------------- */
-function AdsetStepForm({
-  value,
-  onChange,
-}: {
-  value: QuickAdsDto['adset']
-  onChange: (patch: Partial<QuickAdsDto['adset']>) => void
-}) {
-  return (
-    <section className="space-y-5">
-      <Field label="Tên nhóm quảng cáo" required>
-        <input
-          required
-          value={value.name}
-          onChange={(e) => onChange({ name: e.target.value })}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-      </Field>
-
-      <Field label="Ngân sách hàng ngày (VND)" required>
-        <input
-          required
-          type="number"
-          min={0}
-          value={value.dailyBudget}
-          onChange={(e) => onChange({ dailyBudget: Number(e.target.value) || 0 })}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-      </Field>
-
-      <div className="grid gap-5 md:grid-cols-3">
-        <Field label="Tuổi từ">
-          <input
-            type="number"
-            min={13}
-            value={value.ageMin ?? ''}
-            onChange={(e) =>
-              onChange({
-                ageMin: e.target.value ? Number(e.target.value) : undefined,
-              })
-            }
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-          />
-        </Field>
-        <Field label="đến">
-          <input
-            type="number"
-            min={13}
-            value={value.ageMax ?? ''}
-            onChange={(e) =>
-              onChange({
-                ageMax: e.target.value ? Number(e.target.value) : undefined,
-              })
-            }
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-          />
-        </Field>
-        <Field label="Giới tính">
-          <select
-            multiple
-            value={(value.genders ?? []).map(String)}
-            onChange={(e) => {
-              const vals = Array.from(e.target.selectedOptions).map((o) => Number(o.value))
-              onChange({ genders: vals.length ? vals : [] })
-            }}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 bg-white"
-          >
-            <option value="1">Nữ</option>
-            <option value="2">Nam</option>
-          </select>
-          <p className="mt-1 text-xs text-zinc-500">Để trống = Tất cả</p>
-        </Field>
-      </div>
-
-      <Field label="Quốc gia">
-        <input
-          placeholder="VD: VN, US"
-          value={(value.geoCountries ?? []).join(',')}
-          onChange={(e) =>
-            onChange({
-              geoCountries: e.target.value
-                .split(',')
-                .map((s) => s.trim().toUpperCase())
-                .filter(Boolean),
-            })
-          }
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-      </Field>
-    </section>
-  )
-}
-
-/** ---------------- Child: Ad ---------------- */
-function AdStepForm({
-  value,
-  onChange,
-}: {
-  value: QuickAdsDto['ad']
-  onChange: (patch: Partial<QuickAdsDto['ad']>) => void
-}) {
-  return (
-    <section className="space-y-5">
-      <Field label="Tên quảng cáo" required>
-        <input
-          required
-          value={value.name}
-          onChange={(e) => onChange({ name: e.target.value })}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-      </Field>
-      {/* mở rộng thêm post/page/creative ở đây */}
-    </section>
-  )
-}
-
-/** ---------------- Shared Field ---------------- */
-function Field({
+export function Field({
   label,
   required,
   children,
@@ -380,7 +234,7 @@ function Field({
 }) {
   return (
     <label className="block space-y-1">
-      <span className="text-sm font-medium text-zinc-800">
+      <span className="text-sm font-medium text-zinc-800 block mb-2">
         {label} {required && <span className="text-red-600">*</span>}
       </span>
       {children}

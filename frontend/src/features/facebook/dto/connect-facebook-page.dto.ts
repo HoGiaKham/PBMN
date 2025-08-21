@@ -5,4 +5,5 @@ export interface ConnectFacebookPageDto {
   accessToken: string
   category: string
   pictureUrl?: string
+  tasks?: string[]
 }

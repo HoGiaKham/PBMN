@@ -142,56 +142,75 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
         <table className="w-full min-w-[1000px] text-[0.95rem]">
           <thead className="bg-gray-100 text-left sticky top-0 z-10">
             <tr>
-              <th className="px-2 py-3 text-center min-w-[60px]"></th>
-              <th className="px-2 py-3 min-w-[300px]">Tên tài khoản</th>
-              <th className="px-2 py-3 min-w-[200px]">ID tài khoản</th>
+              <th className="px-2 py-3 text-center min-w-[100px]"></th>
+              <th className="px-2 py-3 min-w-[400px]">Tên tài khoản</th>
               <th className="px-2 py-3 min-w-[200px] text-center">Trạng thái</th>
-              <th className="px-2 py-3 min-w-[200px]">Chi tiêu</th>
+              {/* <th className="px-2 py-3 min-w-[200px]">Chi tiêu</th> */}
+              <th className="px-2 py-3 w-full">Quyền truy cập</th>
             </tr>
           </thead>
           <tbody>
             {adAccounts.map((acc) => (
               <tr key={acc.id} className="font-medium border-t border-line hover:bg-gray-50">
-                <td className="px-2 py-4 text-center flex items-center justify-center">
-                  <label className="relative inline-flex items-center cursor-pointer mt-1">
-                    <input
-                      type="checkbox"
-                      checked={acc.isConnected}
-                      onChange={() => toggleConnect(acc.id)}
-                      className="sr-only peer"
-                    />
-                    <div
-                      className={clsx(
-                        'w-9 h-5 bg-gray-300 rounded-full peer',
-                        'peer-checked:bg-primary transition-colors duration-300',
-                        'peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50',
-                      )}
-                    />
-                    <div
-                      className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full 
+                <td className="px-2 py-4 text-center ">
+                  <div className="flex items-center justify-center">
+                    <label className="relative inline-flex items-center cursor-pointer mt-1">
+                      <input
+                        type="checkbox"
+                        checked={acc.isConnected}
+                        onChange={() => toggleConnect(acc.id)}
+                        className="sr-only peer"
+                      />
+                      <div
+                        className={clsx(
+                          'w-9 h-5 bg-gray-300 rounded-full peer',
+                          'peer-checked:bg-primary transition-colors duration-300',
+                          'peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50',
+                        )}
+                      />
+                      <div
+                        className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full 
                              transition-all duration-300 peer-checked:translate-x-4 shadow"
-                    />
-                  </label>
+                      />
+                    </label>
+                  </div>
                 </td>
                 <td className="px-2 py-4">
                   <span className="font-bold">{acc.name}</span>
+                  <p className="mt-1 font-medium text-sm text-slate-700">ID: {acc.id}</p>
                   {acc.owner === account?.providerAccountId && (
-                    <p className="text-sm text-gray-700 font-semibold tracking-tight mt-1">
+                    <p className="text-sm text-slate-700 font-medium tracking-tight mt-1">
                       Tài khoản của bạn
                     </p>
                   )}
                   {acc.business?.name && (
-                    <p className="text-sm text-gray-700 font-semibold tracking-tight mt-1">
+                    <p className="text-sm text-slate-700 font-medium tracking-tight mt-1">
                       Doanh nghiệp: {acc.business?.name}
                     </p>
                   )}
                 </td>
-                <td className="px-2 py-4">{acc.id}</td>
                 <td className="px-2 py-4 text-center">
                   {getAccountStatusLabel(acc.account_status)}
                 </td>
-                <td className="px-2 py-4">
+                {/* <td className="px-2 py-4">
                   {formatCurrency(acc.amount_spent)} {acc.currency}
+                </td> */}
+                <td className="px-2 py-4">
+                  {!acc.user_tasks || acc.user_tasks?.length > 0 && (
+                    <div className="flex items-center flex-wrap gap-1">
+                      {acc.user_tasks.map(task => {
+                        const info = AD_ACCOUNT_TASK_INFO[task] || { label: task, color: "bg-gray-100 text-gray-600" };
+                        return (
+                          <span
+                            key={task}
+                            className={`px-2 py-0.5 rounded text-[0.8rem] font-medium ${info.color}`}
+                          >
+                            {info.label}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
                 </td>
               </tr>
             ))}
@@ -241,3 +260,22 @@ function getAccountStatusLabel(status: number) {
     </span>
   )
 }
+
+export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
+  MANAGE: {
+    label: "Quản lý tài khoản quảng cáo",
+    color: "bg-blue-100 text-blue-800"
+  },
+  ADVERTISE: {
+    label: "Chạy quảng cáo",
+    color: "bg-green-100 text-green-800"
+  },
+  ANALYZE: {
+    label: "Phân tích hiệu quả",
+    color: "bg-pink-100 text-pink-800"
+  },
+  DRAFT: {
+    label: "Tạo nháp",
+    color: "bg-yellow-100 text-yellow-800"
+  },
+};

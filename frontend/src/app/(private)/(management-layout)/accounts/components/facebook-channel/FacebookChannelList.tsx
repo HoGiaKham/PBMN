@@ -112,6 +112,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         category: page.category,
         pictureUrl: page.picture?.data?.url,
         accountId: account?.id,
+        tasks: page.tasks
       }
 
       setSelectedChannels((prev) => {
@@ -162,7 +163,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           <div className="italic font-semibold text-sm mb-3 text-red-800">
             * Trang được lưu trong hệ thống nhưng không được cung cấp quyền truy cập.
           </div>
-          <div className="grid grid-cols-3 gap-4 w-full">
+          <div className="grid grid-cols-2 gap-4 w-full">
             {channels.map((channel) => (
               <FacebookInvalidChannelItem key={channel.id} channel={channel} />
             ))}
@@ -170,15 +171,27 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-4 w-full">
-        {pages?.map((page) => (
-          <FacebookPageItem
-            key={page.id}
-            page={page}
-            setSelectedChannels={handleSetSelectedChannels}
-            selected={selectedChannels.some((p) => p.id === page.id)}
-          />
-        ))}
+      <div className="max-h-[400px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
+        <table className="w-full min-w-[1000px] text-[0.95rem]">
+          <thead className="bg-gray-100 text-left sticky top-0 z-10">
+            <tr>
+              <th className="px-2 py-3 text-center min-w-[100px]">Kết nối</th>
+              <th className="px-2 py-3 min-w-[400px]">Tài khoản</th>
+              <th className="px-2 py-3 min-w-[200px]">Trạng thái</th>
+              <th className="px-2 py-3 w-full">Quyền truy cập</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pages.map((page) => (
+              <FacebookPageItem
+                key={page.id}
+                page={page}
+                setSelectedChannels={handleSetSelectedChannels}
+                selected={selectedChannels.some((p) => p.id === page.id)}
+              />
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   )

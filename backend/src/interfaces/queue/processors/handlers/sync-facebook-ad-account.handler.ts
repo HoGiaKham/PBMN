@@ -16,8 +16,7 @@ import { NotificationStatus } from 'src/domains/notifications/enums/notification
 
 @Injectable()
 export class SyncFacebookAdAccountHandler
-  implements IJobHandler<SyncAdAccountJob>
-{
+  implements IJobHandler<SyncAdAccountJob> {
   private readonly logger = new Logger(SyncFacebookAdAccountHandler.name);
   readonly key = JOBS.SYNC_AD_ACCOUNT;
   constructor(
@@ -26,7 +25,7 @@ export class SyncFacebookAdAccountHandler
     private readonly adChannelRepo: Repository<AdChannel>,
     @InjectRepository(AccountAdChannel)
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
-  ) {}
+  ) { }
 
   async handle(job: Job<SyncAdAccountJob>) {
     const { userId, accountId, accessToken, facebookAdAccount } = job.data;
@@ -69,6 +68,7 @@ export class SyncFacebookAdAccountHandler
       existingAccountChannel.ownerId = facebookAdAccount.owner;
       existingAccountChannel.businessId = facebookAdAccount.business?.id;
       existingAccountChannel.businessName = facebookAdAccount.business?.name;
+      existingAccountChannel.userTasks = facebookAdAccount.user_tasks;
       await this.accountAdChannelRepo.save(existingAccountChannel);
     } else {
       // 5. Nếu chưa có → tạo mới mapping
@@ -81,6 +81,7 @@ export class SyncFacebookAdAccountHandler
         ownerId: facebookAdAccount.owner,
         businessId: facebookAdAccount.business?.id,
         businessName: facebookAdAccount.business?.name,
+        userTasks: facebookAdAccount.user_tasks,
       });
     }
 

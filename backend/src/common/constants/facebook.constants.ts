@@ -80,6 +80,7 @@ export const FACEBOOK_PAGES_FIELDS = [
   'category', // Danh mục page
   'is_owned', // Page có thuộc sở hữu của user không
   'picture', // Ảnh đại diện page
+  'tasks', // Quyền của account đối với page
 ].join(',');
 
 /** Fields cho đối tượng ad account (Tài khoản quảng cáo) */
@@ -97,6 +98,7 @@ export const FACEBOOK_AD_ACCOUNTS_FIELDS = [
   'spend_cap', // Giới hạn chi tiêu
   'end_advertiser', // Advertiser cuối cùng (nếu tài khoản đại lý)
   'min_daily_budget', // Ngân sách tối thiểu/ngày (đơn vị micros)
+  'user_tasks', // Quyền của account đối với tài khoản quảng cáo
 ].join(',');
 
 /** Fields cho đối tượng campaign (Chiến dịch quảng cáo) */

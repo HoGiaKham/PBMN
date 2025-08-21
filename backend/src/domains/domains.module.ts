@@ -13,10 +13,12 @@ import { PermissionsModule } from './permissions/permissions.module';
 import { RolesModule } from './roles/roles.module';
 import { UsersModule } from './users/users.module';
 import { TableConfigModule } from './table-config/table-config.module';
+import { UploadModule } from './upload/upload.module';
 
 @Module({
   imports: [
     AuthModule,
+    UploadModule,
     NotificationsModule,
     PermissionsModule,
     RolesModule,

@@ -94,9 +94,9 @@ export enum CampaignObjective {
 }
 
 export const OUTCOME_LABELS = {
-  OUTCOME_AWARENESS: 'Mức độ nhận biết',
   OUTCOME_TRAFFIC: 'Lưu lượng truy cập',
   OUTCOME_ENGAGEMENT: 'Lượt tương tác',
+  OUTCOME_AWARENESS: 'Mức độ nhận biết',
   OUTCOME_LEADS: 'Khách hàng tiềm năng',
   OUTCOME_APP_PROMOTION: 'Quảng cáo ứng dụng',
   OUTCOME_SALES: 'Doanh số',

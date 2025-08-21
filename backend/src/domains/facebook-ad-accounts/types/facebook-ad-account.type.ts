@@ -17,6 +17,7 @@ export interface FacebookAdAccount {
     id: string;
     name: string;
   };
+  user_tasks?: string[]; // Quyền của user đối với tài khoản quảng cáo
   isConnected?: boolean;
   initialConnected?: boolean;
 }

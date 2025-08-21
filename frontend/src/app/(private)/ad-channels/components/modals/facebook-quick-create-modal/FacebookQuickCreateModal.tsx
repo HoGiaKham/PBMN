@@ -56,7 +56,7 @@ export default function FacebookQuickCreateModal({
       />
       <div
         className={clsx(
-          'max-w-screen min-w-screen fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
+          'max-w-[1000px] min-w-[1000px] fixed top-0 right-0 flex gap-0 h-full z-[1001] transform transition-transform duration-700 ease-in-out',
           isOpen ? 'translate-x-0' : 'translate-x-full',
         )}
       >
@@ -79,7 +79,7 @@ export default function FacebookQuickCreateModal({
             <HandCoins size={20} />
           </button>
         </div>
-        <div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden custom-scrollbar">
+        <div className="flex-1 bg-white overflow-y-auto h-full overflow-x-hidden custom-scrollbar">
           <FacebookQuickCreateForm />
         </div>
       </div>

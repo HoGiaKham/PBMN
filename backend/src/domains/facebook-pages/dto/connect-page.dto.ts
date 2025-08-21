@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsNumber, IsNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsNotEmpty, IsArray } from 'class-validator';
 
 export class ConnectFacebookPageDto {
   @IsString()
@@ -24,4 +24,10 @@ export class ConnectFacebookPageDto {
   @IsNumber()
   @IsNotEmpty()
   accountId: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tasks?: string[];
+
 }
