@@ -182,7 +182,7 @@ export default function FacebookQuickCreateForm() {
             'bg-white text-primary select-none z-2 !outline-none flex h-[42px] w-[42px] items-center justify-center rounded-full shadow-lg text-base font-bold transition',
           )}
         >
-          <CheckCheck size={20}/>
+          <CheckCheck size={20} />
         </div>
       </nav>
 
@@ -209,7 +209,11 @@ export default function FacebookQuickCreateForm() {
           </div>
 
           <div hidden={step !== 'ad'}>
-            <FacebookQuickCreateAd value={form.ad} onChange={setAd} />
+            <FacebookQuickCreateAd
+              selectedPage={selectedPage}
+              value={form.ad}
+              onChange={setAd}
+            />
           </div>
 
           {/* Footer actions */}
