@@ -1,4 +1,3 @@
-
 /** Danh mục vị trí chuyển đổi (Hiện tại chỉ có của OUTCOME_ENGAGEMENT) */
 export enum DestinationType {
 	ON_POST = 'ON_POST',

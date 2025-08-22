@@ -10,11 +10,11 @@ import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
-import { BidStrategy } from '../types';
+import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service'; 
 import { QuickAdsDto } from './dto';
 import { ListFacebookAdsDto } from './dto/list-facebook-ads.dto';
 import { FacebookAd } from './types/facebook-ads.type';
+import { BidStrategy } from 'src/domains/facebook/types';
 
 @Injectable()
 export class FacebookAdsService {

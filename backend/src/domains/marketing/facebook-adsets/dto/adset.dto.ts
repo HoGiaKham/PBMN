@@ -1,5 +1,5 @@
 import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
-import { DestinationType, OptimizationGoal } from '../../types';
+import { BidStrategy, BillingEvent, DestinationType, OptimizationGoal } from 'src/domains/facebook/types';
 
 export class AdsetDto {
   @IsNotEmpty()
@@ -37,4 +37,10 @@ export class AdsetDto {
 
   @IsOptional()
   optimizationGoal?: OptimizationGoal;
+
+  @IsOptional()
+  billingEvent?: BillingEvent;
+
+  @IsOptional()
+  bidStrategy?: BidStrategy;
 }

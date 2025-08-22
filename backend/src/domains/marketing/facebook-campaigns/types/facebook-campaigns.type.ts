@@ -1,30 +1,11 @@
-import {
-  BuyingType,
-  CampaignObjective,
-  FacebookEntityBase,
-  SpecialAdCategory,
-} from '../../types';
-
-/**
- * Trạng thái Campaign do người dùng thiết lập
- * - ACTIVE: Chiến dịch đang chạy
- * - PAUSED: Tạm dừng
- * - DELETED: Đã xoá
- * - ARCHIVED: Lưu trữ
- */
-export enum CampaignStatus {
-  ACTIVE = 'ACTIVE',
-  PAUSED = 'PAUSED',
-  DELETED = 'DELETED',
-  ARCHIVED = 'ARCHIVED',
-}
+import { BuyingType, CampaignObjective, CampaignStatus, FacebookMarketingBase, SpecialAdCategory } from 'src/domains/facebook/types';
 
 /**
  * FacebookCampaign — cấu trúc Campaign rút gọn nhưng đủ dùng
- * Kế thừa từ FacebookEntityBase (các field chung),
+ * Kế thừa từ FacebookMarketingBase (các field chung),
  * bổ sung các trường đặc thù riêng của Campaign.
  */
-export interface FacebookCampaign extends FacebookEntityBase<CampaignStatus> {
+export interface FacebookCampaign extends FacebookMarketingBase<CampaignStatus> {
   /**
    * Mục tiêu chiến dịch (Campaign Objective)
    * Ví dụ: TRAFFIC, CONVERSIONS, LEAD_GENERATION...

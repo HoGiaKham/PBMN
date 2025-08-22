@@ -1,4 +1,7 @@
-
+/**
+ * Mục tiêu tối ưu hoá của Adset
+ * Tuỳ thuộc Campaign Objective mà có các giá trị hợp lệ khác nhau
+ */
 /** Mục tiêu tối ưu hoá ở cấp adset */
 export enum OptimizationGoal {
   NONE = 'NONE',

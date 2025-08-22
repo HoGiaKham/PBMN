@@ -1,33 +1,11 @@
-import {
-  AttributionSpec,
-  BillingEvent,
-  FacebookEntityBase,
-  FacebookPromotedObject,
-  FacebookTargeting,
-  FrequencyControlSpec,
-  OptimizationGoal,
-} from '../../types';
-
-/**
- * Trạng thái Adset do người dùng thiết lập
- * - ACTIVE: Adset đang chạy
- * - PAUSED: Tạm dừng
- * - DELETED: Đã xoá
- * - ARCHIVED: Lưu trữ
- */
-export enum AdsetStatus {
-  ACTIVE = 'ACTIVE',
-  PAUSED = 'PAUSED',
-  DELETED = 'DELETED',
-  ARCHIVED = 'ARCHIVED',
-}
-
+import { AdsetStatus, AttributionSpec, BillingEvent, FacebookMarketingBase, FacebookPromotedObject, FacebookTargeting, FrequencyControlSpec, OptimizationGoal } from 'src/domains/facebook/types';
+ 
 /**
  * FacebookAdset — cấu trúc Adset rút gọn nhưng đủ dùng
- * Kế thừa từ FacebookEntityBase (các field chung),
+ * Kế thừa từ FacebookMarketingBase (các field chung),
  * bổ sung các trường đặc thù riêng của Adset.
  */
-export interface FacebookAdset extends FacebookEntityBase<AdsetStatus> {
+export interface FacebookAdset extends FacebookMarketingBase<AdsetStatus> {
   /**
    * ID campaign chứa adset này
    * (dùng để biết adset thuộc campaign nào)

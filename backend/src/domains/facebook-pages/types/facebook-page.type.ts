@@ -1,20 +1,12 @@
+import { FacebookBusiness, FacebookPicture } from "src/domains/facebook/types";
+
 export interface FacebookPage {
   id: string;
   name: string;
   access_token: string;
   category: string;
   is_owned: boolean;
-  picture: {
-    data: {
-      height: number;
-      width: number;
-      is_silhouette: boolean;
-      url: string;
-    };
-  };
+  picture: FacebookPicture;
   tasks: string[];
-  business?: {
-    id: string;
-    name: string;
-  };
+  business?: FacebookBusiness;
 }

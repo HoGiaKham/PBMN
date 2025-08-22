@@ -1,4 +1,3 @@
-
 /** Mục tiêu chiến dịch */
 export enum CampaignObjective {
   OUTCOME_AWARENESS = 'OUTCOME_AWARENESS',

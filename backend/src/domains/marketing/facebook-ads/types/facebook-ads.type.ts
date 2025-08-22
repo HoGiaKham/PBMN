@@ -1,33 +1,11 @@
-import {
-  FacebookEntityBase,
-  OptimizationGoal,
-  BillingEvent,
-  FacebookTargeting,
-  FacebookPromotedObject,
-  AttributionSpec,
-  FrequencyControlSpec,
-} from '../../types';
-
-/**
- * Trạng thái Ad do người dùng thiết lập
- * - ACTIVE: Quảng cáo đang chạy
- * - PAUSED: Tạm dừng
- * - DELETED: Đã xoá
- * - ARCHIVED: Lưu trữ
- */
-export enum AdStatus {
-  ACTIVE = 'ACTIVE',
-  PAUSED = 'PAUSED',
-  DELETED = 'DELETED',
-  ARCHIVED = 'ARCHIVED',
-}
-
+import { AdStatus, AttributionSpec, BillingEvent, FacebookCreative, FacebookMarketingBase, FacebookPromotedObject, FacebookTargeting, FrequencyControlSpec, OptimizationGoal } from 'src/domains/facebook/types';
+ 
 /**
  * FacebookAd — cấu trúc Ad rút gọn nhưng đủ dùng
- * Kế thừa từ FacebookEntityBase (các field chung),
+ * Kế thừa từ FacebookMarketingBase (các field chung),
  * bổ sung các trường đặc thù riêng của Ad.
  */
-export interface FacebookAd extends FacebookEntityBase<AdStatus> {
+export interface FacebookAd extends FacebookMarketingBase<AdStatus> {
   /** Adset chứa ad này */
   adset_id?: string;
 
@@ -35,10 +13,7 @@ export interface FacebookAd extends FacebookEntityBase<AdStatus> {
   campaign_id?: string;
 
   /** Creative ID gắn với ad */
-  creative?: {
-    id: string;
-    name?: string;
-  };
+  creative?: FacebookCreative;
 
   /** Mục tiêu tối ưu hoá (kế thừa từ adset/campaign) */
   optimization_goal?: OptimizationGoal;
