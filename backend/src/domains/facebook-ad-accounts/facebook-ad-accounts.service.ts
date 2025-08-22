@@ -35,7 +35,7 @@ export class FacebookAdAccountsService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách tài khoản quảng cáo (ad-accounts) từ Facebook Graph API.
@@ -223,15 +223,18 @@ export class FacebookAdAccountsService {
   async getAccessTokenById(
     userId: number,
     accountId: number,
+    adChannelId?: number,
   ): Promise<string | undefined> {
     try {
       const record = await this.accountAdChannelRepo.findOne({
         where: {
           userId,
           accountId,
+          ...(adChannelId ? { adChannelId: adChannelId } : {}),
         },
-        select: ['accessToken'], // Chỉ lấy cột accessToken để tối ưu
+        select: ['accessToken'],
       });
+
 
       return record?.accessToken;
     } catch (error) {

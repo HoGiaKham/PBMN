@@ -16,7 +16,7 @@ export const OUTCOME_DESTINATION_OPTIONS: Record<
 	[CampaignObjective.OUTCOME_ENGAGEMENT]: [
 		{ value: DestinationType.MESSENGER, label: 'Tin nhắn (Messenger)' },
 		{ value: DestinationType.ON_PAGE, label: 'Trang Facebook' },
-		{ value: DestinationType.ON_POST, label: 'Lượt tương tác với bài viết' },
+		{ value: DestinationType.ON_POST, label: 'Bài viết' },
 		{ value: DestinationType.ON_VIDEO, label: 'Lượt xem video' },
 		{ value: DestinationType.ON_EVENT, label: 'Lượt phản hồi sự kiện' },
 	],

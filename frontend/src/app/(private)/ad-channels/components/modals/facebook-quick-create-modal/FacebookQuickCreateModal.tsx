@@ -16,21 +16,6 @@ export default function FacebookQuickCreateModal({
   isOpen,
   setIsOpen,
 }: FacebookQuickCreateModalProps) {
-  const { selectedAccountId, accounts } = useAdChannels()
-  const [selectedTab, setSelectedTab] = useState<'campaign' | 'adset' | 'ad'>('campaign')
-  const [campaign, setCampaign] = useState<CreateFacebookCampaignDto | null>(
-    useMemo(() => {
-      const account = accounts?.find((acc) => acc.id === selectedAccountId)
-      if (!account?.providerAccountId) return null
-      return {
-        internalAccountId: selectedAccountId,
-        accountId: account?.providerAccountId,
-        name: 'Campaign A',
-        objective: CampaignObjective.OUTCOME_SALES,
-        status: CampaignStatus.PAUSED,
-      }
-    }, [selectedAccountId, accounts]),
-  )
 
   useEffect(() => {
     if (!isOpen) return

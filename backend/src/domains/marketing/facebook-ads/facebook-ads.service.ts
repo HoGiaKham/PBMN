@@ -10,11 +10,10 @@ import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service'; 
+import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { QuickAdsDto } from './dto';
 import { ListFacebookAdsDto } from './dto/list-facebook-ads.dto';
 import { FacebookAd } from './types/facebook-ads.type';
-import { BidStrategy } from 'src/domains/facebook/types';
 
 @Injectable()
 export class FacebookAdsService {
@@ -115,55 +114,59 @@ export class FacebookAdsService {
   }
 
   async createQuickAds(userId: number, dto: QuickAdsDto): Promise<HttpResult> {
+    const { campaign, adset, ad } = dto
     // Lấy token quản lý quảng cáo
     const accessToken = await this.fbAdAccountsService.getAccessTokenById(
       userId,
       dto.internalAccountId,
+      dto.internalAdChannelId,
     );
 
     if (!accessToken) {
       throw new BadRequestException('Missing Facebook access token');
     }
 
-    if (!dto.campaign.name || !dto.campaign.objective) {
+    if (!campaign.name || !campaign.objective) {
       throw new BadRequestException('Missing campaign.name/objective');
     }
 
-    const geoCountries = (dto as any).adset?.geoCountries ?? (dto as any).geoCountries;
-    const ageMin = (dto as any).adset?.ageMin ?? (dto as any).ageMin;
-    const ageMax = (dto as any).adset?.ageMax ?? (dto as any).ageMax;
-    const genders = (dto as any).adset?.genders ?? (dto as any).genders;
+    if (!adset.name || !adset.dailyBudget) {
+      throw new BadRequestException('Missing adset.name/dailyBudget');
+    }
 
-    if (!dto.adset.name || !dto.adset.dailyBudget) {
+    if (!ad.name) {
       throw new BadRequestException('Missing adset.name/dailyBudget');
     }
 
     try {
 
-      // 1) Campaign (PAUSED)
+      // 1. Campaign (PAUSED)
       const campaignPayload: Record<string, any> = {
-        name: dto.campaign.name,
-        objective: dto.campaign.objective,
+        name: campaign.name,
+        objective: campaign.objective,
         special_ad_categories: [],
         status: 'PAUSED',
-      }
+      };
 
       const campaignId = await this.createCampaign(dto.adAccountId, accessToken, campaignPayload);
 
-      // 2) Adset (PAUSED)
+      // 2. Adset (PAUSED)
       const adsetPayload: Record<string, any> = {
-        name: dto.adset.name,
+        name: adset.name,
         campaign_id: campaignId,
-        daily_budget: String(dto.adset.dailyBudget),
-        billing_event: 'IMPRESSIONS',
-        optimization_goal: dto.adset.optimizationGoal,
-        bid_strategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
-        destination_type: dto.adset.destinationType,
+        daily_budget: String(adset.dailyBudget),
+        billing_event: adset.billingEvent,
+        optimization_goal: adset.optimizationGoal,
+        bid_strategy: adset.bidStrategy,
+        destination_type: adset.destinationType,
+        promoted_object: adset.promotedObject ? {
+          page_id: adset.promotedObject.page_id
+        } : undefined,
         targeting: {
-          geo_locations: geoCountries ? { countries: geoCountries } : undefined,
-          age_min: ageMin,
-          age_max: ageMax,
-          genders,
+          geo_locations: adset.geoCountries ? { countries: adset.geoCountries } : undefined,
+          age_min: adset.ageMin,
+          age_max: adset.ageMax,
+          genders: adset.genders,
           targeting_automation: {
             advantage_audience: 0,
           },
@@ -173,13 +176,42 @@ export class FacebookAdsService {
 
       const adsetId = await this.createAdset(dto.adAccountId, accessToken, adsetPayload);
 
+      // 3. Ad (PAUSED)
+      const creativePayload: Record<string, any> = {
+        name: `Creative - ${adset.name}`,
+        object_story_spec: {
+          page_id: adset.promotedObject?.page_id,
+          link_data: {
+            message: 'Khám phá thêm tại Trang của chúng tôi!',
+            link: `http://ads.phanbonmiennam.net`,
+            call_to_action: {
+              type: 'LEARN_MORE',
+              value: { link: `http://ads.phanbonmiennam.net` },
+            },
+          },
+        }
+      };
+
+      const creativeId = await this.createCreative(dto.adAccountId, accessToken, creativePayload);
+
+
+      const adPayload: Record<string, any> = {
+        name: ad.name,
+        adset_id: adsetId,
+        creative: { creative_id: creativeId },
+        status: 'PAUSED',
+      };
+      const adId = await this.createAd(dto.adAccountId, accessToken, adPayload);
+
       // Trả kết quả ngay
       return {
         success: true,
-        message: '',
+        message: 'Tạo mới chiến dịch/nhóm quảng cáo/quảng cáo thành công',
         data: {
           campaignId,
           adsetId,
+          creativeId,
+          adId
         },
       };
     } catch (e) {
@@ -190,17 +222,12 @@ export class FacebookAdsService {
   private async createCampaign(
     adAccountId: string,
     token: string,
-
     payload: Record<string, any>,
   ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`;
     const body = { access_token: token, ...payload };
-
     const { data } = await this.http.axiosRef.post(url, body, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
-      },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
     return data.id as string;
   }
@@ -212,12 +239,26 @@ export class FacebookAdsService {
   ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`;
     const body = { access_token: token, ...payload };
-
     const { data } = await this.http.axiosRef.post(url, body, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
-      },
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+    return data.id as string;
+  }
+
+  private async createCreative(adAccountId: string, token: string, payload: Record<string, any>) {
+    const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adcreatives`;
+    const body = { access_token: token, ...payload };
+    const { data } = await this.http.axiosRef.post(url, body, {
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+    return data.id as string; // creative_id
+  }
+
+  private async createAd(adAccountId: string, token: string, payload: Record<string, any>) {
+    const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`;
+    const body = { access_token: token, ...payload };
+    const { data } = await this.http.axiosRef.post(url, body, {
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
     return data.id as string;
   }

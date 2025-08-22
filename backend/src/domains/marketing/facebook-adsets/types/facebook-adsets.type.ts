@@ -1,4 +1,4 @@
-import { AdsetStatus, AttributionSpec, BillingEvent, FacebookMarketingBase, FacebookPromotedObject, FacebookTargeting, FrequencyControlSpec, OptimizationGoal } from 'src/domains/facebook/types';
+import { AdsetStatus, AttributionSpec, BillingEvent, FacebookMarketingBase, PromotedObject, FacebookTargeting, FrequencyControlSpec, OptimizationGoal } from 'src/domains/facebook/types';
  
 /**
  * FacebookAdset — cấu trúc Adset rút gọn nhưng đủ dùng
@@ -46,7 +46,7 @@ export interface FacebookAdset extends FacebookMarketingBase<AdsetStatus> {
    * Promoted Object — đối tượng được tối ưu
    * Ví dụ: pixel_id, page_id, app_id...
    */
-  promoted_object?: FacebookPromotedObject;
+  promoted_object?: PromotedObject;
 
   /**
    * Tuỳ chọn bổ sung:

@@ -235,7 +235,7 @@ export class FacebookPagesService {
 
     let params: Record<string, any> = {
       fields: FACEBOOK_CONVERSATION_FIELDS,
-      limit: FACEBOOK_DEFAULT_LIMIT,
+      limit: FACEBOOK_DEFAULT_LIMIT + 150,
       access_token: pageAccessToken,
     };
 
@@ -249,6 +249,8 @@ export class FacebookPagesService {
 
         const data = response.data;
         allConversations.push(...data.data);
+
+        this.logger.debug(`Fetched conversations ${pageId} url: ${data.paging?.next}`);
 
         if (data.paging?.next) {
           const url = new URL(data.paging.next);

@@ -1,4 +1,3 @@
-
 /** Mục tiêu chiến dịch */
 export enum CampaignObjective {
   OUTCOME_AWARENESS = 'OUTCOME_AWARENESS',
@@ -10,8 +9,8 @@ export enum CampaignObjective {
 }
 
 export const OUTCOME_LABELS = {
-  OUTCOME_TRAFFIC: 'Lưu lượng truy cập',
   OUTCOME_ENGAGEMENT: 'Lượt tương tác',
+  OUTCOME_TRAFFIC: 'Lưu lượng truy cập',
   OUTCOME_AWARENESS: 'Mức độ nhận biết',
   OUTCOME_LEADS: 'Khách hàng tiềm năng',
   OUTCOME_APP_PROMOTION: 'Quảng cáo ứng dụng',

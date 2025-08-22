@@ -3,6 +3,7 @@ import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { ChannelsService } from './channels.service';
 import { Channel } from './entities/channel.entity';
+import { AllowedChannelDto } from './dto/allowed-channel.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('channels')
@@ -17,6 +18,15 @@ export class ChannelsController {
   ): Promise<Channel[]> {
     const active = isActive !== undefined ? isActive === 'true' : undefined;
     return await this.channelService.getAll(userId, accountId, active);
+  }
+
+  @Get('/allowed')
+  async getAllowedChannels(
+    @CurrentUserId() userId: number,
+    @Query('accountId') accountId?: number,
+    @Query('adChannelId') adChannelId?: number,
+  ): Promise<AllowedChannelDto[]> {
+    return await this.channelService.getAllowedChannels(userId, accountId, adChannelId);
   }
 
   @Get(':id')

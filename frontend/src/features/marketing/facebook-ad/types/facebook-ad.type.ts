@@ -2,17 +2,9 @@
  * TYPES AD (FE) — import từ shared
  */
 
-import { FacebookResponse, OptimizationGoal } from '@/features/facebook/types'
-import {
-  AttributionSpec,
-  BillingEvent,
-  EffectiveStatus,
-  FacebookEntityBase,
-  FacebookPromotedObject,
-  FacebookTargeting,
-  FrequencyControlSpec,
-} from '../../../facebook/types/facebook-base.type'
+import { AttributionSpec, EffectiveStatus, FacebookMarketingBase, FacebookResponse, FacebookTargeting, FrequencyControlSpec, OptimizationGoal, PromotedObject } from '@/features/facebook/types'
 import { FacebookInsight } from '../../facebook-insights/types'
+import { BillingEvent } from '@/features/facebook/types/facebook-billing-event.type'
 
 /** Trạng thái ad do người dùng set */
 export enum AdStatus {
@@ -27,7 +19,7 @@ export enum AdStatus {
  * Kế thừa field chung từ FacebookEntityBase<AdStatus>
  * + bổ sung field đặc thù ad và insights.
  */
-export interface FacebookAd extends FacebookEntityBase<AdStatus> {
+export interface FacebookAd extends FacebookMarketingBase<AdStatus> {
   /** ID adset chứa ad */
   adset_id?: string
 
@@ -54,7 +46,7 @@ export interface FacebookAd extends FacebookEntityBase<AdStatus> {
   targeting?: FacebookTargeting
 
   /** Đối tượng được tối ưu (pixel/page/app/...) */
-  promoted_object?: FacebookPromotedObject
+  promoted_object?: PromotedObject
 
   /** Các option bổ sung */
   pacing_type?: string[] | null

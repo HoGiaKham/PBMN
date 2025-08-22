@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import Image from 'next/image'
 import React, { useState } from 'react'
 import { TASK_INFO } from './FacebookChannelList'
-import { CircleCheckBig } from 'lucide-react'
+import { CircleCheckBig, CircleX } from 'lucide-react'
 
 export interface FacebookPageItemProps {
   page: FacebookPageWithStatus
@@ -97,9 +97,14 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
             title={`${label}: ${has ? 'Đã cấp' : 'Chưa cấp'}`}
           >
             <div className="flex items-center justify-center">
-              {has && (
+              {has ? (
                 <CircleCheckBig
                   className="h-[18px] w-[18px] text-green-800"
+                  aria-hidden="true"
+                />
+              ) : (
+                <CircleX
+                  className="h-[20px] w-[20px] text-red-600"
                   aria-hidden="true"
                 />
               )}

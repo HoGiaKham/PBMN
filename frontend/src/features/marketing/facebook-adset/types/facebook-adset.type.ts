@@ -2,16 +2,8 @@
  * TYPES ADSET (FE) — import từ shared
  */
 
-import { FacebookResponse, OptimizationGoal } from '@/features/facebook/types'
-import {
-  AttributionSpec,
-  BillingEvent,
-  EffectiveStatus,
-  FacebookEntityBase,
-  FacebookPromotedObject,
-  FacebookTargeting,
-  FrequencyControlSpec,
-} from '../../../facebook/types/facebook-base.type'
+import { FacebookResponse, OptimizationGoal, BillingEvent, FacebookMarketingBase, FacebookTargeting, PromotedObject, AttributionSpec, FrequencyControlSpec, EffectiveStatus } from '@/features/facebook/types'
+
 import { FacebookInsight } from '../../facebook-insights/types'
 
 /** Trạng thái adset do người dùng set */
@@ -27,7 +19,7 @@ export enum AdsetStatus {
  * Kế thừa field chung từ FacebookEntityBase<AdsetStatus>
  * + bổ sung field đặc thù adset và insights.
  */
-export interface FacebookAdset extends FacebookEntityBase<AdsetStatus> {
+export interface FacebookAdset extends FacebookMarketingBase<AdsetStatus> {
   /** ID campaign chứa adset */
   campaign_id?: string
 
@@ -47,7 +39,7 @@ export interface FacebookAdset extends FacebookEntityBase<AdsetStatus> {
   targeting?: FacebookTargeting
 
   /** Đối tượng được tối ưu (pixel/page/app/...) */
-  promoted_object?: FacebookPromotedObject
+  promoted_object?: PromotedObject
 
   /** Kiểu phân phối, attribution window, giới hạn tần suất, DC */
   pacing_type?: string[] | null

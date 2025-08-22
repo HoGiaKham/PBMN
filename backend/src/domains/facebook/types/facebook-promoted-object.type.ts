@@ -3,7 +3,7 @@
  * Promoted Object — đối tượng được tối ưu hoá
  * Thường dùng cho conversion/messages/lead
  */
-export interface FacebookPromotedObject {
+export interface PromotedObject {
   /** Pixel theo dõi */
   pixel_id?: string;
 

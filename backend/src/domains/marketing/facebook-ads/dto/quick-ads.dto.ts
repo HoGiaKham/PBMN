@@ -15,6 +15,11 @@ export class QuickAdsDto {
   @IsNumber()
   internalAccountId!: number;
 
+  // ad account nội bộ (map tới token người dùng trong DB của bạn)
+  @IsNotEmpty()
+  @IsNumber()
+  internalAdChannelId!: number;
+
   // ad account id dạng act_xxx
   @IsNotEmpty()
   @IsString()

@@ -42,21 +42,22 @@ export default function FacebookBreadcrumb({
         )}
       </AnimatePresence>
 
+      {/* Button tạo nhanh quảng cáo */}
       <div className="flex items-center gap-2">
         <button
           type="button"
           tabIndex={-1}
           onClick={handleOpenFacebookCreateModal}
           className={clsx(
-            'inline-flex items-center max-h-[36px] justify-start py-2 gap-2 rounded border border-primary bg-primary-bg text-primary pl-2 pr-5 text-[0.9rem] font-bold',
+            '!outline-none inline-flex items-center max-h-[38px] h-[38px] justify-start py-2 gap-2 rounded border border-primary bg-primary-bg text-primary pl-2 pr-5 text-[0.9rem] font-bold',
           )}
         >
           <CirclePlus size={20} />
-          <span className="flex-1 leading-none select-none relative -top-px">Tạo mới</span>
+          <span className="flex-1 leading-none select-none relative -top-px">Tạo nhanh quảng cáo</span>
         </button>
       </div>
 
-      {/* Campaign */}
+      {/* Label hiển thị Campaign được chọn */}
       <AnimatePresence mode="popLayout" initial={false}>
         {selectedCampaignId && (
           <motion.div
@@ -75,7 +76,7 @@ export default function FacebookBreadcrumb({
         )}
       </AnimatePresence>
 
-      {/* Adset */}
+      {/* Label hiển thị Adset được chọn */}
       <AnimatePresence mode="popLayout" initial={false}>
         {selectedAdsetId && (
           <motion.div

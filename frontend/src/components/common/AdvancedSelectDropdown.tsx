@@ -1,8 +1,9 @@
 'use client'
 
+import SearchInput from '@/components/ui/SearchInput'
 import clsx from 'clsx'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 export interface Option<T = string> {
 	value: T
@@ -18,9 +19,15 @@ interface Props<T = string> {
 	className?: string
 	buttonClassName?: string
 	closeAfterSelect?: boolean
+
+	// search
+	searchable?: boolean
+	searchPlaceholder?: string
+	noResultsText?: string
+	filter?: (opt: Option<T>, q: string) => boolean
 }
 
-export default function SelectDropdown<T extends string | number>({
+export default function AdvancedSelectDropdown<T extends string | number>({
 	options,
 	value,
 	onChange,
@@ -29,8 +36,14 @@ export default function SelectDropdown<T extends string | number>({
 	className,
 	buttonClassName,
 	closeAfterSelect = true,
+
+	searchable = true,
+	searchPlaceholder = 'Tìm kiếm...',
+	noResultsText = 'Không có kết quả',
+	filter,
 }: Props<T>) {
 	const [open, setOpen] = useState(false)
+	const [query, setQuery] = useState('')
 	const btnRef = useRef<HTMLButtonElement | null>(null)
 	const popRef = useRef<HTMLDivElement | null>(null)
 
@@ -49,7 +62,20 @@ export default function SelectDropdown<T extends string | number>({
 		}
 	}, [open])
 
+	// Reset query khi đóng dropdown
+	useEffect(() => {
+		if (!open) setQuery('')
+	}, [open])
+
 	const selectedOption = options.find((o) => o.value === value)
+
+	const filteredOptions = useMemo(() => {
+		const q = query.trim().toLowerCase()
+		if (!q) return options
+		return options.filter((o) =>
+			filter ? filter(o, q) : String(o.label).toLowerCase().includes(q),
+		)
+	}, [options, query, filter])
 
 	return (
 		<div className={clsx('w-full relative inline-block text-left', className)}>
@@ -64,7 +90,7 @@ export default function SelectDropdown<T extends string | number>({
 				aria-haspopup="listbox"
 				aria-expanded={open}
 			>
-				<p className='flex items-center gap-2'>
+				<p className="flex items-center gap-2">
 					{label && <span className="font-medium text-slate-700">{label}:</span>}
 					<span className="flex-1">
 						{selectedOption?.label ?? placeholder}
@@ -86,38 +112,60 @@ export default function SelectDropdown<T extends string | number>({
 						className="absolute right-0 z-[21] mt-2 w-full rounded-md border border-line bg-white shadow-lg"
 						role="listbox"
 					>
-						<div className="max-h-72 overflow-auto p-1">
-							{options.map((opt) => {
-								const checked = opt.value === value
-								return (
-									<label
-										key={String(opt.value)}
-										className={clsx(
-											'flex cursor-pointer items-center gap-2 rounded px-3 py-2',
-											checked ? 'bg-primary-bg' : 'hover:bg-gray-50',
-										)}
-									>
-										<input
-											type="radio"
-											name="dropdown-radio"
-											className="h-4 w-4 cursor-pointer"
-											checked={checked}
-											onChange={() => {
-												onChange(opt.value)
-												if (closeAfterSelect) setOpen(false)
-											}}
-										/>
-										<span
+						{searchable && (
+							<div className="p-2 border-b border-line">
+								<SearchInput
+									placeholder={searchPlaceholder}
+									className="w-full shadow-none"
+									onChange={(val) => setQuery(val)}
+									onSubmit={() => {
+										if (filteredOptions.length > 0) {
+											onChange(filteredOptions[0].value)
+											if (closeAfterSelect) setOpen(false)
+										}
+									}}
+								/>
+							</div>
+						)}
+
+						<div className="max-h-72 overflow-auto custom-scrollbar p-1">
+							{filteredOptions.length === 0 ? (
+								<p className="px-3 py-6 text-center text-sm text-slate-500">
+									{noResultsText}
+								</p>
+							) : (
+								filteredOptions.map((opt) => {
+									const checked = opt.value === value
+									return (
+										<label
+											key={String(opt.value)}
 											className={clsx(
-												'truncate text-sm',
-												checked ? 'text-primary font-medium' : 'text-slate-800',
+												'flex cursor-pointer items-center gap-2 rounded px-3 py-2',
+												checked ? 'bg-primary-bg' : 'hover:bg-gray-50',
 											)}
 										>
-											{opt.label}
-										</span>
-									</label>
-								)
-							})}
+											<input
+												type="radio"
+												name="dropdown-radio"
+												className="h-4 w-4 cursor-pointer"
+												checked={checked}
+												onChange={() => {
+													onChange(opt.value)
+													if (closeAfterSelect) setOpen(false)
+												}}
+											/>
+											<span
+												className={clsx(
+													'truncate text-sm',
+													checked ? 'text-primary font-medium' : 'text-slate-800',
+												)}
+											>
+												{opt.label}
+											</span>
+										</label>
+									)
+								})
+							)}
 						</div>
 					</motion.div>
 				)}

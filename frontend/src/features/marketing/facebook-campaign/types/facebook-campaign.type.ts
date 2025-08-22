@@ -2,14 +2,8 @@
  * TYPES CAMPAIGN (FE) — import từ shared
  */
 
-import { CampaignObjective, FacebookResponse } from '@/features/facebook/types'
-import {
-  BidStrategy,
-  BuyingType, 
-  EffectiveStatus,
-  FacebookEntityBase,
-  SpecialAdCategory,
-} from '../../../facebook/types/facebook-base.type'
+import { BidStrategy, BuyingType, CampaignObjective, EffectiveStatus, FacebookMarketingBase, FacebookResponse, SpecialAdCategory } from '@/features/facebook/types'
+
 import { FacebookInsight } from '../../facebook-insights/types'
 
 /** Trạng thái campaign do người dùng set */
@@ -25,7 +19,7 @@ export enum CampaignStatus {
  * Kế thừa field chung từ FacebookEntityBase<CampaignStatus>
  * + bổ sung field đặc thù campaign và insights.
  */
-export interface FacebookCampaign extends FacebookEntityBase<CampaignStatus> {
+export interface FacebookCampaign extends FacebookMarketingBase<CampaignStatus> {
   /** Mục tiêu chiến dịch */
   objective: CampaignObjective
 
@@ -39,16 +33,16 @@ export interface FacebookCampaign extends FacebookEntityBase<CampaignStatus> {
   special_ad_category_country?: string[]
 
   /** Chiến lược đấu giá (ghi đè nếu khác base) */
-  bid_strategy?: BidStrategy | null
+  bid_strategy?: BidStrategy
 
   /** Giới hạn chi tiêu (string cent) */
-  spend_cap?: string | null
+  spend_cap?: string
 
   /** Thời điểm kết thúc chạy (ISO 8601) */
-  stop_time?: string | null
+  stop_time?: string
 
   /** ID campaign nguồn nếu sao chép */
-  source_campaign_id?: string | null
+  source_campaign_id?: string
 
   /** Insights trả về từ API nếu có gọi kèm */
   insights?: FacebookResponse<FacebookInsight>

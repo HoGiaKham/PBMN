@@ -4,4 +4,9 @@ export interface AccountChannel {
   accountId: number
   isActive: boolean
   accessToken?: string
+  tasks?: string[]
+  businessId?: string
+  businessName?: string
+  createdAt?: Date
+  updatedAt?: Date
 }

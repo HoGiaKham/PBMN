@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { AccountChannel } from './entities/account-channel.entity';
 import { CreateOrUpdateChannelDto } from './dto/create-or-update-channel.dto';
 import { Channel } from './entities/channel.entity';
+import { AllowedChannelDto } from './dto/allowed-channel.dto';
 
 @Injectable()
 export class ChannelsService {
@@ -13,7 +14,7 @@ export class ChannelsService {
 
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-  ) {}
+  ) { }
 
   async getAll(
     userId: number,
@@ -55,6 +56,56 @@ export class ChannelsService {
     }
 
     return channel;
+  }
+
+  async getAllowedChannels(
+    userId: number,
+    accountId?: number,
+    adChannelId?: number,
+  ): Promise<AllowedChannelDto[]> {
+    if (!accountId || !adChannelId) return [];
+
+    const qb = this.accountChannelRepo
+      .createQueryBuilder('ac')
+      .innerJoinAndSelect('ac.channel', 'ch') // lấy full Channel
+      .where('ac.userId = :userId', { userId })
+      .andWhere('ac.accountId = :accountId', { accountId })
+      .andWhere('ac.isActive = :isActive', { isActive: true })
+      .andWhere(`JSON_OVERLAPS(COALESCE(ac.tasks, JSON_ARRAY()), JSON_ARRAY('ADVERTISE','MANAGE'))`);
+
+    // if (adChannelId) {
+    //   qb.andWhere('ac.channelId = :channelId', { channelId: adChannelId });
+    // }
+
+    // Chỉ select các cột cần ở AC; Channel lấy full
+    qb.select([
+      'ch', // full channel
+      'ac.id',
+      'ac.isActive',
+      'ac.tasks',
+      'ac.businessId',
+      'ac.businessName',
+      'ac.accessToken',
+      'ac.createdAt',
+      'ac.updatedAt',
+    ]);
+
+    const links = await qb.getMany(); // AccountChannel[] (ac) với ch đã hydrate
+
+    // map sang DTO gọn
+    return links.map((ac) => ({
+      channel: ac.channel,
+      accountChannel: {
+        id: ac.id,
+        isActive: ac.isActive,
+        tasks: ac.tasks,
+        businessId: ac.businessId,
+        businessName: ac.businessName,
+        accessToken: ac.accessToken,
+        createdAt: ac.createdAt,
+        updatedAt: ac.updatedAt,
+      },
+    }));
   }
 
   async createOrUpdateMany(

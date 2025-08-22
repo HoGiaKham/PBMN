@@ -1,5 +1,8 @@
 import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
-import { BidStrategy, BillingEvent, DestinationType, OptimizationGoal } from 'src/domains/facebook/types';
+import { DestinationType, OptimizationGoal } from 'src/domains/facebook/types';
+import { BidStrategy } from 'src/domains/facebook/types/enums/facebook-bid-strategy.enum';
+import { BillingEvent } from 'src/domains/facebook/types/enums/facebook-billing-event.enum';
+import { PromotedObject } from 'src/domains/facebook/types/facebook-promoted-object.type';
 
 export class AdsetDto {
   @IsNotEmpty()
@@ -43,4 +46,7 @@ export class AdsetDto {
 
   @IsOptional()
   bidStrategy?: BidStrategy;
+
+  @IsOptional()
+  promotedObject?: PromotedObject;
 }

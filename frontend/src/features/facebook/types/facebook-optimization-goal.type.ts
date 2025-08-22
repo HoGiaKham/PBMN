@@ -17,6 +17,7 @@ export enum OptimizationGoal {
   POST_ENGAGEMENT = 'POST_ENGAGEMENT',
   PAGE_LIKES = 'PAGE_LIKES',
   EVENT_RESPONSES = 'EVENT_RESPONSES',
+  MESSAGING_PURCHASE_CONVERSION = 'MESSAGING_PURCHASE_CONVERSION',
 }
 
 export interface DestinationOptimization {
@@ -32,7 +33,7 @@ export const OUTCOME_DESTINATION_OPTIMIZATION: Record<
   [CampaignObjective.OUTCOME_ENGAGEMENT]: {
     [DestinationType.MESSENGER]: [
       {
-        value: OptimizationGoal.LEAD_GENERATION,
+        value: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
         label: "Tối đa hóa số lượt mua qua tin nhắn",
         hasPage: true,
       },

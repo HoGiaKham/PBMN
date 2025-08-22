@@ -1,4 +1,4 @@
-import { AdStatus, AttributionSpec, BillingEvent, FacebookCreative, FacebookMarketingBase, FacebookPromotedObject, FacebookTargeting, FrequencyControlSpec, OptimizationGoal } from 'src/domains/facebook/types';
+import { AdStatus, AttributionSpec, BillingEvent, FacebookCreative, FacebookMarketingBase, PromotedObject, FacebookTargeting, FrequencyControlSpec, OptimizationGoal } from 'src/domains/facebook/types';
  
 /**
  * FacebookAd — cấu trúc Ad rút gọn nhưng đủ dùng
@@ -25,7 +25,7 @@ export interface FacebookAd extends FacebookMarketingBase<AdStatus> {
   targeting?: FacebookTargeting;
 
   /** Promoted object (page, app, pixel...) */
-  promoted_object?: FacebookPromotedObject;
+  promoted_object?: PromotedObject;
 
   /** Các option bổ sung */
   pacing_type?: string[] | null;
