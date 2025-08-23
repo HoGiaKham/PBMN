@@ -1,1 +1,1 @@
-export * from './facebook-campaigns.type';
+export * from '../../../facebook/types/facebook-campaign.type';

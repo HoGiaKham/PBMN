@@ -11,7 +11,7 @@ import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.t
 import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from './../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { ListFacebookCampaignsDto } from './dto/list-facebook-campaign.dto';
-import { FacebookCampaign } from './types/facebook-campaigns.type';
+import { FacebookCampaign } from '../../facebook/types/facebook-campaign.type';
 import { CreateFacebookCampaignDto } from './dto/create-facebook-campaign.dto';
 
 @Injectable()

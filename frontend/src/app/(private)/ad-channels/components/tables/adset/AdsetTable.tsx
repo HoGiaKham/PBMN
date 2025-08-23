@@ -1,5 +1,4 @@
-import { FacebookAdset } from '@/features/marketing/facebook-adset/types'
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
+ import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useActiveTableConfig } from '../../../provider.active-config'
@@ -7,6 +6,7 @@ import BodyVirtual from '../BodyVirtual'
 import Header from '../Header'
 import { makeColumnsForAdset } from '../generate-columns/generate-columns'
 import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
+import { FacebookAdset } from '@/features/facebook/types'
 
 type DataLike = FacebookAdset[] | { items: FacebookAdset[]; hasMore?: boolean }
 

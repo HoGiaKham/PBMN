@@ -1,8 +1,8 @@
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto";
-import { Field } from "./FacebookQuickCreateForm";
 import UploadPage from "./UploadPage";
 import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto";
 import { useMemo } from "react";
+import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput";
 
 type Props = {
   selectedPage: AllowedChannelDto | null;
@@ -24,14 +24,12 @@ export default function FacebookQuickCreateAd({
 
   return (
     <section className="space-y-5">
-      <Field label="Tên quảng cáo" required>
-        <input
-          required
-          value={value.name}
-          onChange={(e) => onChange({ name: e.target.value })}
-          className="w-full rounded-lg border border-zinc-300 px-3 py-2"
-        />
-      </Field>
+      <BaseTextInput
+        label="Tên quảng cáo"
+        placeholder="Nhập tên..."
+        value={value.name}
+        onChange={(value) => onChange({ name: value })}
+      />
       {hasPostPermission && <UploadPage />}
     </section>
   )

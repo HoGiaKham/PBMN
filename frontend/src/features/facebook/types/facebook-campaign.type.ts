@@ -3,9 +3,9 @@
  */
 
 import { BidStrategy, BuyingType, CampaignObjective, EffectiveStatus, FacebookMarketingBase, FacebookResponse, SpecialAdCategory } from '@/features/facebook/types'
+import { FacebookInsight } from './facebook-insight'
 
-import { FacebookInsight } from '../../facebook-insights/types'
-
+ 
 /** Trạng thái campaign do người dùng set */
 export enum CampaignStatus {
   ACTIVE = 'ACTIVE',

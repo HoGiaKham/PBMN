@@ -17,13 +17,13 @@ import { AccountChannel } from '../channels/entities/account-channel.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
 import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
-import { FacebookConversation } from '../facebook-conversations/types/facebook-conversation.type';
+import { FacebookConversation } from '../facebook/types/facebook-conversation.type';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
 import { NotificationStatus } from '../notifications/enums/notification-status.enum';
 import { NotificationType } from '../notifications/enums/notification-type.enum';
 import { NotificationService } from '../notifications/notifications.service';
 import { ConnectFacebookPageDto } from './dto/connect-page.dto';
-import { FacebookPage } from './types/facebook-page.type';
+import { FacebookPage } from '../facebook/types/facebook-page.type';
 
 @Injectable()
 export class FacebookPagesService {

@@ -1,4 +1,4 @@
-import { AdStatus, AttributionSpec, BillingEvent, FacebookCreative, FacebookMarketingBase, PromotedObject, FacebookTargeting, FrequencyControlSpec, OptimizationGoal } from 'src/domains/facebook/types';
+import { AdStatus, AttributionSpec, BillingEvent, FacebookAdCreative, FacebookMarketingBase, FacebookTargeting, FrequencyControlSpec, OptimizationGoal, PromotedObject } from 'src/domains/facebook/types';
  
 /**
  * FacebookAd — cấu trúc Ad rút gọn nhưng đủ dùng
@@ -13,7 +13,7 @@ export interface FacebookAd extends FacebookMarketingBase<AdStatus> {
   campaign_id?: string;
 
   /** Creative ID gắn với ad */
-  creative?: FacebookCreative;
+  creative?: FacebookAdCreative;
 
   /** Mục tiêu tối ưu hoá (kế thừa từ adset/campaign) */
   optimization_goal?: OptimizationGoal;

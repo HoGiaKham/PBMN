@@ -12,7 +12,7 @@ import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
 import { FacebookAdsService } from './facebook-ads.service';
-import { FacebookAd } from './types/facebook-ads.type';
+import { FacebookAd } from '../../facebook/types/facebook-ad.type';
 import { ListFacebookAdsDto } from './dto/list-facebook-ads.dto';
 import { QuickAdsDto } from './dto/quick-ads.dto';
 

@@ -11,7 +11,7 @@ import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.t
 import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { ListFacebookAdsetsDto } from './dto/list-facebook-adset.dto';
-import { FacebookAdset } from './types/facebook-adsets.type';
+import { FacebookAdset } from '../../facebook/types/facebook-adset.type';
 
 @Injectable()
 export class FacebookAdsetsService {

@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
-import { FacebookCampaignsModule } from './facebook-campaigns/facebook-campaigns.module';
-import { FacebookAdsetsModule } from './facebook-adsets/facebook-adsets.module';
+import { FacebookAdCreativesModule } from './facebook-ad-creative/facebook-ad-creatives.module';
 import { FacebookAdsModule } from './facebook-ads/facebook-ads.module';
+import { FacebookAdsetsModule } from './facebook-adsets/facebook-adsets.module';
+import { FacebookCampaignsModule } from './facebook-campaigns/facebook-campaigns.module';
+import { FacebookAssetsModule } from './facebook-assets/facebook-assets.module';
 
 /**
  * MarketingModule
@@ -12,10 +14,18 @@ import { FacebookAdsModule } from './facebook-ads/facebook-ads.module';
   imports: [
     FacebookCampaignsModule, // Module quản lý Facebook Chiến dịch
     FacebookAdsetsModule, // Module quản lý Facebook Nhóm quảng cáo
-    FacebookAdsModule, // Module quản lý Faceboo Quảng cáo
+    FacebookAdsModule, // Module quản lý Facebook Quảng cáo
+    FacebookAdCreativesModule, // Module quản lý Facebook Creative
+    FacebookAssetsModule, // Module quản lý tài nguyên cho marketing
   ],
   controllers: [],
   providers: [],
-  exports: [FacebookCampaignsModule, FacebookAdsetsModule, FacebookAdsModule],
+  exports: [
+    FacebookCampaignsModule,
+    FacebookAdsetsModule,
+    FacebookAdsModule,
+    FacebookAdCreativesModule,
+    FacebookAssetsModule,
+  ],
 })
-export class MarketingModule {}
+export class MarketingModule { }

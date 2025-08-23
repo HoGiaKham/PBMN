@@ -5,10 +5,18 @@ export * from './facebook-promoted-object.type'
 export * from './facebook-frequency-control-spec.type'
 export * from './facebook-targeting.type'
 export * from './facebook-buying-type.type';
-export * from './facebook-business.type';
-export * from './facebook-creative.type';
+export * from './facebook-business.type'; 
 export * from './facebook-picture.type';
 export * from './facebook-marketing-base.type';
+export * from './facebook-conversation.type'
+export * from './facebook-ad-account.type'
+export * from './facebook-campaign.type'
+export * from './facebook-adset.type'
+export * from './facebook-ad.type'
+export * from './facebook-ad-creative.type'
+export * from './facebook-video.type'
+export * from './facebook-image.type'
+export * from './facebook-page-post.type'
 
 export * from './enums/facebook-campaign-objective.enum';
 export * from './enums/facebook-destination-type.enum';

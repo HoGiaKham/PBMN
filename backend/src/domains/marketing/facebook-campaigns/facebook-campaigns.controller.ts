@@ -13,7 +13,7 @@ import { FacebookCampaignsService } from './facebook-campaigns.service';
 import { ListFacebookCampaignsDto } from './dto/list-facebook-campaign.dto';
 import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { FacebookCampaign } from './types/facebook-campaigns.type';
+import { FacebookCampaign } from '../../facebook/types/facebook-campaign.type';
 import { CreateFacebookCampaignDto } from './dto/create-facebook-campaign.dto';
 
 @UseGuards(JwtAuthGuard)

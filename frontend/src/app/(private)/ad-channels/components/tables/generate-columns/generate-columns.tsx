@@ -1,5 +1,3 @@
-import { FacebookAdset } from '@/features/marketing/facebook-adset/types'
-import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types'
 import type { TableConfigWithColumnMetas } from '@/features/table-config/types'
 import { ColumnDef as ColumnDefType, ColumnFormat } from '@/features/table-config/types'
 import { formatDate, formatMoney, formatNumber } from '@/lib/server'
@@ -11,10 +9,12 @@ import {
   CUSTOM_COLUMN_BUILDERS_BASE,
   CUSTOM_COLUMN_BUILDERS_INSIGHT,
 } from './generate-custom-columns'
-import { FacebookAd } from '@/features/marketing/facebook-ad/types'
+import { FacebookAd, FacebookAdset, FacebookCampaign } from '@/features/facebook/types'
+
 export type WithInsights = {
   insights?: { data?: Array<Record<string, any>> }
 }
+
 export type BaseRow = WithInsights & {
   id: string
   name?: string

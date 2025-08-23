@@ -78,7 +78,7 @@ export default function AdAccountDropdown({
           />
         </span>
         {selectedChannel?.adChannel.adProviderId && (
-          <div className="truncate max-w-[240px] flex items-center gap-2 py-2">
+          <div className="truncate min-w-[200px] max-w-[200px] flex items-center gap-2 py-2">
             <p className="border border-gray-300 text-slate-700 p-1.5 rounded-full bg-gray-100">
               <FolderKanban size={14} />
             </p>

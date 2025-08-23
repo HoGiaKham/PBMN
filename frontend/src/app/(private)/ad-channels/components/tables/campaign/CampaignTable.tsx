@@ -1,5 +1,4 @@
-import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types'
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
+ import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useActiveTableConfig } from '../../../provider.active-config'
@@ -7,6 +6,7 @@ import BodyVirtual from '../BodyVirtual'
 import { makeColumnsForCampaign } from '../generate-columns/generate-columns'
 import Header from '../Header'
 import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
+import { FacebookCampaign } from '@/features/facebook/types'
 
 type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean }
 
@@ -95,7 +95,7 @@ export default function CampaignTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-          // measureElement={measureElement}
+        // measureElement={measureElement}
         />
       </div>
 

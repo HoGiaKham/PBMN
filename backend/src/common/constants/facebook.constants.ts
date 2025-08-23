@@ -160,3 +160,44 @@ export const FACEBOOK_ADS_FIELDS = [
   'created_time', // Ngày tạo quảng cáo
   'updated_time', // Ngày cập nhật quảng cáo)
 ].join(',');
+
+export const FACEBOOK_VIDEOS_FIELDS = [
+  'id',
+  'title',
+  'description',
+  'created_time',
+  'length',
+  'status',
+  'picture',
+].join(',');
+
+export const FACEBOOK_IMAGES_FIELDS = [
+  'hash',
+  'url',
+  'url_128',
+  'width',
+  'height',
+  'created_time',
+].join(',');
+
+export const FACEBOOK_PAGE_POSTS_FIELDS = [
+  'id',
+  'message',
+  'created_time',
+  'is_published',
+  'status_type',
+  'permalink_url',
+  'full_picture',
+  'attachments{media_type,media,url,unshimmed_url}',
+].join(',');
+
+export const FACEBOOK_ADCREATIVES_FIELDS = [
+  'id',
+  'name',
+  'object_story_spec',
+  'thumbnail_url',
+  'asset_feed_spec',
+  'effective_status',
+  'status',
+  'url_tags',
+].join(',');

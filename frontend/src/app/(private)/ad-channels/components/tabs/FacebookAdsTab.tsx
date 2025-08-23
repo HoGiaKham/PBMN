@@ -1,4 +1,4 @@
-import { FacebookAd } from '@/features/marketing/facebook-ad/types'
+import { FacebookAd } from '@/features/facebook/types'
 import { TableConfigSource } from '@/features/table-config/types'
 import { useAdsInfiniteQuery } from '@/hooks/queries/useAdsQuery'
 import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/facebook-fields'
@@ -46,7 +46,7 @@ export default function FacebookAdsTab() {
     { hardResetWhenParamsMissing: true },
   )
 
-  const handleClickName = (row: FacebookAd) => {}
+  const handleClickName = (row: FacebookAd) => { }
 
   const flatItems = useMemo(() => {
     return data?.pages?.flatMap((p) => p.data ?? []) ?? []

@@ -4,7 +4,7 @@ import { HttpResult } from 'src/common/dto/http-result.dto';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
 import { FacebookAdAccountsService } from './facebook-ad-accounts.service';
-import { FacebookAdAccount } from './types/facebook-ad-account.type';
+import { FacebookAdAccount } from '../facebook/types/facebook-ad-account.type';
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/ad-accounts')

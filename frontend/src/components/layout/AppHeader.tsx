@@ -3,7 +3,7 @@ import { useSocket } from '@/context/SocketContext'
 import { useAuthStore } from '@/features/auth/stores/useAuthStore'
 import { Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import SearchInput from '../ui/SearchInput'
+import SearchInput from '../ui/inputs/SearchInput'
 import AppNotification from './AppNotification'
 
 export default function AppHeader() {

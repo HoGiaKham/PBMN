@@ -19,7 +19,7 @@ import { AccountAdChannel } from '../channels/entities/account-ad-channel.entity
 import { AdChannel } from '../channels/entities/ad-channel.entity';
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
-import { FacebookAdAccount } from './types/facebook-ad-account.type';
+import { FacebookAdAccount } from '../facebook/types/facebook-ad-account.type';
 
 @Injectable()
 export class FacebookAdAccountsService {

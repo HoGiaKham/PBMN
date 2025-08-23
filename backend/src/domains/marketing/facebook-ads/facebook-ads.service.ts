@@ -13,11 +13,14 @@ import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { QuickAdsDto } from './dto';
 import { ListFacebookAdsDto } from './dto/list-facebook-ads.dto';
-import { FacebookAd } from './types/facebook-ads.type';
+import { FacebookAd } from '../../facebook/types/facebook-ad.type';
 
 @Injectable()
 export class FacebookAdsService {
   private readonly logger = new Logger(FacebookAdsService.name);
+
+  private GRAPH = 'https://graph.facebook.com/v19.0';
+  private GRAPH_VIDEO = 'https://graph-video.facebook.com/v19.0';
 
   constructor(
     private readonly cacheService: CacheService,
@@ -176,19 +179,41 @@ export class FacebookAdsService {
 
       const adsetId = await this.createAdset(dto.adAccountId, accessToken, adsetPayload);
 
+      const fileUrl = 'https://ads.phanbonmiennam.net/api/api/files/1755853894821-999137060.mp4';
+      const videoId = await this.uploadVideoByUrl(dto.adAccountId, accessToken, fileUrl);
+
+      console.log('videoId', videoId);
+
+      // 2) (khuyến nghị) chờ xử lý xong
+      // await this.waitVideoReady(videoId, accessToken);
+
       // 3. Ad (PAUSED)
       const creativePayload: Record<string, any> = {
         name: `Creative - ${adset.name}`,
         object_story_spec: {
           page_id: adset.promotedObject?.page_id,
-          link_data: {
+          video_data: {
+            video_id: videoId,
+            title: `Video - ${adset.name}`,
             message: 'Khám phá thêm tại Trang của chúng tôi!',
-            link: `http://ads.phanbonmiennam.net`,
             call_to_action: {
               type: 'LEARN_MORE',
-              value: { link: `http://ads.phanbonmiennam.net` },
+              value: { link: 'https://ads.phanbonmiennam.net' },
             },
+            image_url: 'https://icons.iconarchive.com/icons/papirus-team/papirus-status/512/avatar-default-icon.png',
+
+            // tùy chọn:
+            // image_url: 'https://.../thumbnail.jpg',
+            // caption: 'Mô tả ngắn',
           },
+          // link_data: {
+          //   message: 'Khám phá thêm tại Trang của chúng tôi!',
+          //   link: `http://ads.phanbonmiennam.net`,
+          //   call_to_action: {
+          //     type: 'LEARN_MORE',
+          //     value: { link: `http://ads.phanbonmiennam.net` },
+          //   },
+          // },
         }
       };
 
@@ -261,5 +286,42 @@ export class FacebookAdsService {
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
     });
     return data.id as string;
+  }
+
+  private async uploadVideoByUrl(
+    adAccountId: string,
+    accessToken: string,
+    fileUrl: string,
+  ): Promise<string> {
+    const url = `${this.GRAPH_VIDEO}/${adAccountId}/advideos`;
+    const body = new URLSearchParams();
+    body.set('access_token', accessToken);
+    body.set('file_url', fileUrl);
+
+    const { data } = await this.http.axiosRef.post(url, body.toString(), {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity,
+    });
+
+    console.log(data);
+
+    return data.id as string;
+  }
+
+  private async waitVideoReady(videoId: string, accessToken: string) {
+    while (true) {
+      const { data } = await this.http.axiosRef.get(
+        `${this.GRAPH}/${videoId}`,
+        { params: { fields: 'status,processing_progress', access_token: accessToken } }
+      );
+      const status = data?.status?.video_status;
+      const progress = data?.status?.processing_progress ?? data?.processing_progress ?? 0;
+      if (status === 'ready' || progress >= 100) return;
+      if (status === 'error' || data?.status?.error_code) {
+        throw new Error('Facebook video processing failed');
+      }
+      await new Promise(r => setTimeout(r, 2000));
+    }
   }
 }

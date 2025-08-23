@@ -1,8 +1,7 @@
-import { FacebookResponse } from '@/features/facebook/types'
+import { FacebookAd, FacebookResponse } from '@/features/facebook/types'
 import { buildQueryParams, httpRequest } from '@/lib/server'
 import { ListFacebookAdsDto } from '../dto'
 import { QuickAdsDto } from '../dto/quick-ads.dto'
-import { FacebookAd } from '../types'
 import { HttpResult } from '@/lib/types'
 
 /**

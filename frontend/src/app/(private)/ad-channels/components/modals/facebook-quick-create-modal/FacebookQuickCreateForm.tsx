@@ -142,36 +142,39 @@ export default function FacebookQuickCreateForm() {
             const active = step === s.key
             const done = STEPS.findIndex((x) => x.key === step) > idx
             return (
-              <li
-                onClick={() => setStep(s.key)}
-                key={s.key}
-                className={clsx(
-                  'relative flex items-center gap-3 rounded-s-full cursor-pointer',
-                  active ? 'bg-primary-bg' : 'bg-gray-100',
-                )}
-              >
-                <div className={clsx(
-                  "absolute left-full top-0 w-[21px] h-[42px] z-1",
-                  active ? 'bg-primary-bg' : 'bg-gray-100',
-                )} />
-                <div
+              <li key={s.key}>
+                <button
+                  onClick={() => setStep(s.key)}
+                  disabled={!canNext || submitting}
                   className={clsx(
-                    'select-none z-2 !outline-none flex h-[42px] w-[42px] items-center justify-center rounded-full shadow-lg text-base font-bold transition',
-                    active && 'bg-primary text-white',
-                    !active && !done && 'bg-white text-zinc-600',
-                    done && 'bg-green-800 text-white',
+                    'w-full relative flex items-center gap-3 rounded-s-full cursor-pointer',
+                    active ? 'bg-primary-bg' : 'bg-gray-100',
                   )}
                 >
-                  {idx + 1}
-                </div>
-                <span
-                  className={clsx(
-                    'select-none text-[0.9rem] font-semibold leading-none',
-                    active ? '!font-extrabold text-primary' : 'text-slate-700',
-                  )}
-                >
-                  {s.label}
-                </span>
+
+                  <div className={clsx(
+                    "absolute left-full top-0 w-[21px] h-[42px] z-1",
+                    active ? 'bg-primary-bg' : 'bg-gray-100',
+                  )} />
+                  <div
+                    className={clsx(
+                      'select-none z-2 !outline-none flex h-[42px] w-[42px] items-center justify-center rounded-full shadow text-base font-bold transition',
+                      active && 'bg-primary text-white',
+                      !active && !done && 'bg-white text-zinc-600',
+                      done && 'bg-green-800 text-white',
+                    )}
+                  >
+                    {idx + 1}
+                  </div>
+                  <span
+                    className={clsx(
+                      'select-none text-[0.9rem] font-semibold leading-none',
+                      active ? '!font-extrabold text-primary' : 'text-slate-700',
+                    )}
+                  >
+                    {s.label}
+                  </span>
+                </button>
               </li>
             )
           })}
@@ -263,34 +266,4 @@ export default function FacebookQuickCreateForm() {
   )
 }
 
-export function Field({
-  label,
-  required,
-  children,
-  hint,
-  error,
-  className = '',
-}: {
-  label: string
-  required?: boolean
-  children: React.ReactNode
-  hint?: string
-  error?: string
-  className?: string
-}) {
-  return (
-    <label className={`block ${className}`}>
-      <span className="mb-1.5 block text-sm font-medium text-zinc-800">
-        {label} {required && <span className="text-red-600">*</span>}
-      </span>
-      {children}
-      {hint && !error && (
-        <p className="mt-1 text-xs text-zinc-500">{hint}</p>
-      )}
-      {error && (
-        <p className="mt-1 text-xs text-red-600">{error}</p>
-      )}
-    </label>
-  )
-}
 

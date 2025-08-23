@@ -1,11 +1,11 @@
-import { FacebookCampaign } from '@/features/marketing/facebook-campaign/types'
+import { FacebookCampaign } from '@/features/facebook/types'
+import { TableConfigSource } from '@/features/table-config/types'
 import { useCampaignsInfiniteQuery } from '@/hooks/queries/useCampaignsQuery'
 import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/facebook-fields'
 import { useMemo } from 'react'
 import { useActiveTableConfig } from '../../provider.active-config'
 import { useAdChannels } from '../../provider.ad-channels'
 import CampaignTable from '../tables/campaign/CampaignTable'
-import { TableConfigSource } from '@/features/table-config/types'
 
 export default function FacebookCampaignTab() {
   const { accounts, selectedAccountId, selectedChannelId, goToTabWithQueryChanges } =

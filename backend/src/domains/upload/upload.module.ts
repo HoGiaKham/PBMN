@@ -40,11 +40,12 @@ import { ServeStaticModule } from '@nestjs/serve-static';
       useFactory: (config: ConfigService) => ([
         {
           rootPath: path.resolve(config.get('UPLOAD_DIR') || 'uploads'),
-          serveRoot: '/files',           // => http(s)://host/files/<filename>
+          serveRoot: '/files', // => http(s)://host/files/<filename>
           serveStaticOptions: {
             index: false,
-            // Tùy chọn: cache control
-            // setHeaders: (res) => res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'),
+            setHeaders: (res) => {
+              res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+            }
           },
         },
       ]),

@@ -15,7 +15,7 @@ export default function FacebookPageMenu() {
         >
           <div className="flex gap-4">
             <Image
-              src={item.providerPicture || './default-image.png'}
+              src={item.providerPicture || '/images/small-logo.png'}
               alt={`${item.accountId} avatar`}
               width={50}
               height={50}

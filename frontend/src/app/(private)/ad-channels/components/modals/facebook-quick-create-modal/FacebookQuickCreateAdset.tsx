@@ -13,8 +13,10 @@ import {
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto";
 import { useEffect, useMemo, useState } from "react";
 import ChannelDropdown from "../../dropdowns/ChannelDropdown";
-import { Field } from "./FacebookQuickCreateForm";
 import SelectDropdown, { Option } from "@/components/common/SelectDropdown";
+import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput";
+import { CurrencyInputVi, QuantityInputVi } from "@/components/ui/inputs/NumberInput";
+import Image from "next/image";
 
 type Props = {
 	campaign: QuickAdsDto['campaign'];
@@ -135,14 +137,12 @@ export default function FacebookQuickCreateAdset({
 
 	return (
 		<section className="space-y-5">
-			<Field label="Tên nhóm quảng cáo" required>
-				<input
-					required
-					value={value.name}
-					onChange={(e) => onChange({ name: e.target.value })}
-					className="w-full rounded-df border border-line px-3 py-2"
-				/>
-			</Field>
+			<BaseTextInput
+				label="Tên nhóm quảng cáo"
+				required
+				value={value.name}
+				onChange={(v) => onChange({ name: v })}
+			/>
 
 			<div className="grid grid-cols-2 gap-2">
 				<div>
@@ -175,6 +175,21 @@ export default function FacebookQuickCreateAdset({
 						onChange={handleChangeChannel}
 						label="Trang Facebook"
 					/>
+					{selectedPage &&
+						<div className="flex items-center gap-2 mt-5">
+							<Image
+								src={`https://graph.facebook.com/${selectedPage.channel.providerId}/picture?type=large`}
+								width={40}
+								height={40}
+								className="rounded-full"
+								alt="Kênh"
+								unoptimized
+							/>
+							<p className="text-[0.95rem] font-bold">
+								{selectedPage.channel.providerName}
+							</p>
+						</div>
+					}
 				</div>
 			)}
 			<div className="grid grid-cols-2 gap-2">
@@ -197,77 +212,65 @@ export default function FacebookQuickCreateAdset({
 					/>
 				</div>
 			</div>
-			<Field label="Ngân sách hàng ngày (VND)" required>
-				<input
-					required
-					type="number"
-					min={0}
-					step={1000}
-					inputMode="numeric"
-					value={value.dailyBudget}
-					onChange={(e) => onChange({ dailyBudget: Number(e.target.value) || 0 })}
-					placeholder="Ví dụ: 200000"
-					className="w-full rounded-df border border-line px-3 py-2"
-				/>
-			</Field>
+
+			<CurrencyInputVi
+				label="Ngân sách hàng ngày (VND)"
+				required
+				value={value.dailyBudget ?? 0}
+				onChange={(v) => onChange({ dailyBudget: v ?? 0 })}
+				placeholder="Ví dụ: 200000"
+			/>
+
 
 			<div className="grid gap-4 md:grid-cols-3">
-				<Field label="Tuổi từ">
-					<input
-						type="number"
-						min={13}
-						step={1}
-						value={value.ageMin ?? ''}
-						onChange={(e) => onChange({ ageMin: e.target.value ? Number(e.target.value) : undefined })}
-						placeholder="VD: 18"
-						className="w-full rounded-df border border-line px-3 py-2"
-					/>
-				</Field>
+				<QuantityInputVi
+					label="Tuổi từ"
+					value={value.ageMin ?? null}
+					onChange={(v) => onChange({ ageMin: v ?? undefined })}
+					min={13}
+					step={1}
+					placeholder="VD: 18"
+				/>
 
-				<Field label="đến">
-					<input
-						type="number"
-						min={13}
-						step={1}
-						value={value.ageMax ?? ''}
-						onChange={(e) => onChange({ ageMax: e.target.value ? Number(e.target.value) : undefined })}
-						placeholder="VD: 35"
-						className="w-full rounded-df border border-line px-3 py-2"
-					/>
-				</Field>
+				<QuantityInputVi
+					label="đến"
+					formatOnBlur={true}
+					value={value.ageMax ?? null}
+					onChange={(v) => onChange({ ageMax: v ?? undefined })}
+					min={13}
+					step={1}
+					placeholder="VD: 35"
+				/>
 
-				<Field label="Giới tính" hint="Để trống = Tất cả">
-					<select
-						multiple
-						size={4}
-						value={(value.genders ?? []).map(String)}
-						onChange={(e) => {
-							const vals = Array.from(e.target.selectedOptions).map((o) => Number(o.value));
-							onChange({ genders: vals.length ? vals : [] });
-						}}
-						className="w-full rounded-df border border-line px-3 py-2"
-					>
-						<option value="1">Nữ</option>
-						<option value="2">Nam</option>
-					</select>
-				</Field>
+
+				{/* <SelectDropdown<number>
+					label="Giới tính"
+					hint="Để trống = Tất cả"
+					options={[
+						{ value: 1, label: "Nữ" },
+						{ value: 2, label: "Nam" },
+					]}
+					multiple
+					value={value.genders ?? []}
+					onChange={(vals) => onChange({ genders: Array.isArray(vals) ? vals : [] })}
+				/> */}
+
 			</div>
 
-			<Field label="Quốc gia" hint="Ví dụ: VN, US">
-				<input
-					placeholder="VN, US"
-					value={(value.geoCountries ?? []).join(',')}
-					onChange={(e) =>
-						onChange({
-							geoCountries: e.target.value
-								.split(',')
-								.map((s) => s.trim().toUpperCase())
-								.filter(Boolean),
-						})
-					}
-					className="w-full rounded-df border border-line px-3 py-2"
-				/>
-			</Field>
+			<BaseTextInput
+				label="Quốc gia"
+				hint="Ví dụ: VN, US"
+				placeholder="VN, US"
+				value={(value.geoCountries ?? []).join(",")}
+				onChange={(v) =>
+					onChange({
+						geoCountries: v
+							.split(",")
+							.map((s) => s.trim().toUpperCase())
+							.filter(Boolean),
+					})
+				}
+			/>
 		</section>
 	);
 }

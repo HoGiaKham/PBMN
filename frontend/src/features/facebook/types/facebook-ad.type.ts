@@ -3,8 +3,8 @@
  */
 
 import { AttributionSpec, EffectiveStatus, FacebookMarketingBase, FacebookResponse, FacebookTargeting, FrequencyControlSpec, OptimizationGoal, PromotedObject } from '@/features/facebook/types'
-import { FacebookInsight } from '../../facebook-insights/types'
-import { BillingEvent } from '@/features/facebook/types/facebook-billing-event.type'
+ import { BillingEvent } from '@/features/facebook/types/facebook-billing-event.type'
+import { FacebookInsight } from './facebook-insight'
 
 /** Trạng thái ad do người dùng set */
 export enum AdStatus {

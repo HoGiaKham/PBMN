@@ -2,7 +2,7 @@ import { Body, Controller, Get, Post, Query, UseGuards, UsePipes, ValidationPipe
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { FacebookPagesService } from './facebook-pages.service';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
-import { FacebookPage } from './types/facebook-page.type';
+import { FacebookPage } from '../facebook/types/facebook-page.type';
 import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
 import { ConnectFacebookPageDto } from './dto/connect-page.dto';
 import { HttpResult } from 'src/common/dto/http-result.dto';

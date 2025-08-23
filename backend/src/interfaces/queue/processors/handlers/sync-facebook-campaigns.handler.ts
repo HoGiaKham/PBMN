@@ -11,7 +11,7 @@ import {
 } from 'src/common/constants/facebook.constants';
 import { HttpService } from '@nestjs/axios';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { FacebookCampaign } from 'src/domains/marketing/facebook-campaigns/types/facebook-campaigns.type';
+import { FacebookCampaign } from 'src/domains/facebook/types/facebook-campaign.type';
 import { ChannelProviderEnum } from 'src/domains/channels/types/channel-provider.type';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AdCampaign } from 'src/domains/marketing/facebook-campaigns/entities/ad-campaigns.entity';

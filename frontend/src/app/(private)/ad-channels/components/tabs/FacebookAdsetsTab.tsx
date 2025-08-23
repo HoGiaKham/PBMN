@@ -4,8 +4,8 @@ import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/facebook-field
 import { useMemo } from 'react'
 import { useActiveTableConfig } from '../../provider.active-config'
 import { useAdChannels } from '../../provider.ad-channels'
-import AdsetTable from '../tables/adset/AdsetTable'
-import { FacebookAdset } from '@/features/marketing/facebook-adset/types'
+import AdsetTable from '../tables/adset/AdsetTable' 
+import { FacebookAdset } from '@/features/facebook/types'
 
 export default function FacebookAdsetsTab() {
   const {
