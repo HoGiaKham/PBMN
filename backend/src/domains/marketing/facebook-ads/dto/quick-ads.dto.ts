@@ -8,6 +8,15 @@ import {
 import { AdDto } from '../../facebook-ads/dto/ad.dto';
 import { AdsetDto } from '../../facebook-adsets/dto/adset.dto';
 import { CampaignDto } from '../../facebook-campaigns/dto/campaign.dto';
+import { FacebookObjectStorySpec } from 'src/domains/facebook/types';
+
+export class AdCreativeDto {
+  @IsNotEmpty()
+  @IsString()
+  name: string
+
+  objectStorySpec: FacebookObjectStorySpec
+}
 
 export class QuickAdsDto {
   // ad account nội bộ (map tới token người dùng trong DB của bạn)
@@ -36,4 +45,8 @@ export class QuickAdsDto {
   @ValidateNested()
   @Type(() => AdDto)
   ad!: AdDto;
+
+  @ValidateNested()
+  @Type(() => AdCreativeDto)
+  adCreative!: AdCreativeDto;
 }

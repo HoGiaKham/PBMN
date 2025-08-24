@@ -68,7 +68,8 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
 type NotificationIconProps = { status: NotificationStatus }
 
 const NotificationIcon = ({ status }: NotificationIconProps) => {
-  const baseWrapper = 'min-w-[36px] w-[36px] min-h-[36px] h-[36px] rounded-df flex items-center justify-center'
+  const baseWrapper =
+    'min-w-[36px] w-[36px] min-h-[36px] h-[36px] rounded-df flex items-center justify-center'
   switch (status) {
     case 'success':
       return (

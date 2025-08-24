@@ -1,17 +1,18 @@
 // src/features/facebook/assets/services.ts
-import { FacebookResponse } from '@/features/facebook/types'
-import { buildQueryParams, httpRequest } from '@/lib/server'
 import {
-  FacebookVideo,
+  FacebookAdCreative,
   FacebookAdImage,
   FacebookPagePost,
-  FacebookAdCreative,
+  FacebookResponse,
+  FacebookVideo,
 } from '@/features/facebook/types'
+import { buildQueryParams, httpRequest } from '@/lib/server'
 import {
-  ListFacebookVideosParams,
+  ListFacebookCreativesParams,
   ListFacebookImagesParams,
   ListFacebookPostsParams,
-  ListFacebookCreativesParams,
+  ListFacebookVideosParams,
+  UploadAssetParam,
 } from '../dto'
 
 /**
@@ -57,4 +58,8 @@ export async function getCreatives(
 ): Promise<FacebookResponse<FacebookAdCreative>> {
   const query = buildQueryParams(params)
   return httpRequest('/facebook/assets/creatives', { method: 'GET', query })
+}
+
+export async function uploadAsset(body: UploadAssetParam) {
+  return httpRequest('/facebook/assets/upload-asset', { method: 'POST', body })
 }

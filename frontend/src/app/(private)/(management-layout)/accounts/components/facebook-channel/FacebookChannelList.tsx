@@ -19,16 +19,16 @@ type FacebookChannelListProps = {
   account?: Account
 }
 
-export const TASK_INFO: Record<string, { label: string; }> = {
-  MANAGE: { label: "Quản lý trang" },
-  CREATE_CONTENT: { label: "Tạo nội dung" },
-  MODERATE: { label: "Kiểm duyệt" },
-  ADVERTISE: { label: "Quảng cáo" },
-  ANALYZE: { label: "Phân tích" },
-  MESSAGING: { label: "Nhắn tin" },
-};
+export const TASK_INFO: Record<string, { label: string }> = {
+  MANAGE: { label: 'Quản lý trang' },
+  CREATE_CONTENT: { label: 'Tạo nội dung' },
+  MODERATE: { label: 'Kiểm duyệt' },
+  ADVERTISE: { label: 'Quảng cáo' },
+  ANALYZE: { label: 'Phân tích' },
+  MESSAGING: { label: 'Nhắn tin' },
+}
 
-const ACCESS_COLSPAN = Object.keys(TASK_INFO).length;
+const ACCESS_COLSPAN = Object.keys(TASK_INFO).length
 
 export default function FacebookChannelList({ account }: FacebookChannelListProps) {
   const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
@@ -188,10 +188,33 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         <table className="w-full min-w-[1000px] text-[0.95rem] border-separate border-spacing-0 table-striped">
           <thead className="bg-gray-100 text-left sticky top-0 z-10">
             <tr className="border-b border-line text-[0.9rem]">
-              <th scope="col" rowSpan={2} className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]"></th>
-              <th scope="col" rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[500px]">Tài khoản</th>
-              <th scope="col" rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-max">Trạng thái</th>
-              <th scope="col" rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[220px]">Doanh nghiệp <br/>(Business Manager)</th>
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]"
+              ></th>
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-4 py-2.5 border-r border-b border-line min-w-[500px]"
+              >
+                Tài khoản
+              </th>
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-4 py-2.5 border-r border-b border-line min-w-max"
+              >
+                Trạng thái
+              </th>
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-4 py-2.5 border-r border-b border-line min-w-[220px]"
+              >
+                Doanh nghiệp <br />
+                (Business Manager)
+              </th>
 
               {ACCESS_COLSPAN > 0 && (
                 <th

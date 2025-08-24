@@ -1,15 +1,19 @@
 
 import { Module } from '@nestjs/common';
-import { UploadController } from './upload.controller';
-import { MulterModule } from '@nestjs/platform-express';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { diskStorage } from 'multer';
-import * as fs from 'fs';
-import * as path from 'path';
+import { MulterModule } from '@nestjs/platform-express';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import * as fs from 'fs';
+import { diskStorage } from 'multer';
+import * as path from 'path';
+import { UploadFile } from './entities/upload-file.entity';
+import { UploadController } from './upload.controller';
+import { UploadService } from './upload.service';
 
 @Module({
   imports: [
+    TypeOrmModule.forFeature([UploadFile]),
     MulterModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -52,5 +56,7 @@ import { ServeStaticModule } from '@nestjs/serve-static';
     }),
   ],
   controllers: [UploadController],
+  providers: [UploadService],
+  exports: [UploadService]
 })
 export class UploadModule { }

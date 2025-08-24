@@ -6,6 +6,6 @@ export interface ConnectFacebookPageDto {
   category: string
   pictureUrl?: string
   tasks?: string[]
-  businessId?:string
-  businessName?:string
+  businessId?: string
+  businessName?: string
 }

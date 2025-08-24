@@ -1,15 +1,15 @@
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
-import { FacebookAssetsService } from './facebook-assets.service';
-import { FacebookAdAccountsController } from 'src/domains/facebook-ad-accounts/facebook-ad-accounts.controller';
 import { FacebookAdAccountsModule } from 'src/domains/facebook-ad-accounts/facebook-ad-accounts.module';
+import { FacebookAssetsService } from './facebook-assets.service';
+import { FacebookAssetsController } from './facebook-assets.controller';
 
 @Module({
   imports: [
     HttpModule,
     FacebookAdAccountsModule,
   ],
-  controllers: [FacebookAdAccountsController],
+  controllers: [FacebookAssetsController],
   providers: [FacebookAssetsService],
   exports: [FacebookAssetsService],
 })

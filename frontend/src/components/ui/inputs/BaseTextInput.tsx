@@ -1,23 +1,23 @@
-import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
-import React, { forwardRef, useEffect, useId, useState } from "react";
-import { containerClass, inputClass } from "./inputStyles";
+import { useDebouncedCallback } from '@/hooks/useDebouncedCallback'
+import React, { forwardRef, useEffect, useId, useState } from 'react'
+import { containerClass, inputClass } from './inputStyles'
 
 export type BaseTextInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "onChange" | "value"
+  'onChange' | 'value'
 > & {
-  value: string;
-  onChange?: (value: string) => void;
-  onDebouncedChange?: (value: string) => void;
-  debounceMs?: number;
-  label?: React.ReactNode;
-  hint?: React.ReactNode;
-  error?: React.ReactNode;
-  left?: React.ReactNode;
-  right?: React.ReactNode;
-  clearable?: boolean;
-  containerClassName?: string;
-};
+  value: string
+  onChange?: (value: string) => void
+  onDebouncedChange?: (value: string) => void
+  debounceMs?: number
+  label?: React.ReactNode
+  hint?: React.ReactNode
+  error?: React.ReactNode
+  left?: React.ReactNode
+  right?: React.ReactNode
+  clearable?: boolean
+  containerClassName?: string
+}
 
 export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
   (
@@ -38,19 +38,19 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
       disabled,
       ...rest
     },
-    ref
+    ref,
   ) => {
-    const autoId = useId();
-    const inputId = id ?? `in-${autoId}`;
-    const [inner, setInner] = useState(value);
+    const autoId = useId()
+    const inputId = id ?? `in-${autoId}`
+    const [inner, setInner] = useState(value)
 
-    useEffect(() => setInner(value), [value]);
+    useEffect(() => setInner(value), [value])
 
     const debounced = useDebouncedCallback((v: string) => {
-      onDebouncedChange?.(v);
-    }, debounceMs);
+      onDebouncedChange?.(v)
+    }, debounceMs)
 
-    const hasError = !!error;
+    const hasError = !!error
 
     return (
       <div className={containerClass(containerClassName)}>
@@ -69,10 +69,10 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
             disabled={disabled}
             value={inner}
             onChange={(e) => {
-              const v = e.target.value;
-              setInner(v);
-              onChange?.(v);
-              debounced(v);
+              const v = e.target.value
+              setInner(v)
+              onChange?.(v)
+              debounced(v)
             }}
             className={inputClass({ hasError, hasSlots: !!(left || right), className })}
             aria-invalid={hasError || undefined}
@@ -84,9 +84,9 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
             <button
               type="button"
               onClick={() => {
-                setInner("");
-                onChange?.("");
-                debounced("");
+                setInner('')
+                onChange?.('')
+                debounced('')
               }}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-700"
               aria-label="Xóa"
@@ -107,7 +107,7 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
         )}
         {hasError && <div className="text-xs text-red-600">{error}</div>}
       </div>
-    );
-  }
-);
-BaseTextInput.displayName = "BaseTextInput";
+    )
+  },
+)
+BaseTextInput.displayName = 'BaseTextInput'

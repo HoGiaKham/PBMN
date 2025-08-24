@@ -6,9 +6,9 @@
  * - POLITICAL: chính trị/xã hội
  */
 export enum SpecialAdCategory {
-	NONE = 'NONE',
-	CREDIT = 'CREDIT',
-	EMPLOYMENT = 'EMPLOYMENT',
-	HOUSING = 'HOUSING',
-	POLITICAL = 'POLITICAL',
+  NONE = 'NONE',
+  CREDIT = 'CREDIT',
+  EMPLOYMENT = 'EMPLOYMENT',
+  HOUSING = 'HOUSING',
+  POLITICAL = 'POLITICAL',
 }

@@ -1,0 +1,146 @@
+'use client'
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import type { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
+import type { AllowedChannelDto } from '@/features/channel/dto/allowed-channel.dto'
+import { useAllowedChannelsQuery } from '@/hooks/queries/useChannelsQuery'
+import { useAdChannels } from '@/app/(private)/ad-channels/provider.ad-channels'
+import {
+  BidStrategy,
+  BillingEvent,
+  CampaignObjective,
+  FacebookObjectStorySpec,
+} from '@/features/facebook/types'
+import { formatDate } from '@/lib/server'
+
+type Ctx = {
+  form: QuickAdsDto | null
+  setForm: React.Dispatch<React.SetStateAction<QuickAdsDto | null>>
+  patch: (p: Partial<QuickAdsDto>) => void
+  reset: (next: QuickAdsDto | null) => void
+
+  selectedPage: AllowedChannelDto | null
+  setSelectedPage: React.Dispatch<React.SetStateAction<AllowedChannelDto | null>>
+
+  allowedChannels: AllowedChannelDto[]
+  channelsLoading: boolean
+  channelsError: unknown
+}
+
+const QuickAdsContext = createContext<Ctx | undefined>(undefined)
+
+export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
+  const { selectedChannelId, selectedAccountId, accounts } = useAdChannels()
+
+  // ------- states đưa vào context -------
+  const [form, setForm] = useState<QuickAdsDto | null>(null)
+  const [selectedPage, setSelectedPage] = useState<AllowedChannelDto | null>(null)
+
+  const {
+    data: allowedChannels = [],
+    isLoading: channelsLoading = false,
+    error: channelsError,
+  } = useAllowedChannelsQuery({ accountId: selectedAccountId, adChannelId: selectedChannelId })
+
+  // patch phẳng trực tiếp
+  const patch = useCallback(
+    (p: Partial<QuickAdsDto>) => setForm((f) => (f ? { ...f, ...p } : f)),
+    [],
+  )
+  const reset = useCallback((next: QuickAdsDto | null) => setForm(next), [])
+
+  // ------- init / sync form theo selectedChannelId & accounts -------
+  useEffect(() => {
+    if (!selectedChannelId) {
+      setForm(null)
+      setSelectedPage(null)
+      return
+    }
+
+    let index = -1
+    const account = accounts?.find((acc) => {
+      index = acc.accountAdChannels.findIndex((aac) => aac.adChannelId === selectedChannelId)
+      return index !== -1
+    })
+
+    const channel = account?.accountAdChannels[index]
+    const adAccountId = channel?.adChannel?.adProviderId
+
+    if (!adAccountId || !channel || !account) {
+      setForm(null)
+      setSelectedPage(null)
+      return
+    }
+
+    setForm((prev) => {
+      if (
+        prev &&
+        prev.internalAdChannelId === selectedChannelId &&
+        prev.adAccountId === adAccountId
+      )
+        return prev
+
+      const date = formatDate(new Date())
+      return {
+        /** meta */
+        internalAccountId: account.id,
+        internalAdChannelId: channel.adChannelId,
+        adAccountId,
+
+        /** campaign */
+        campaignName: `Chiến dịch mới ${date}`,
+        campaignObjective: CampaignObjective.OUTCOME_ENGAGEMENT,
+
+        /** adset */
+        adsetName: `Nhóm quảng cáo mới ${date}`,
+        adsetBillingEvent: BillingEvent.IMPRESSIONS,
+        adsetBidStrategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
+        adsetDailyBudget: 30000,
+        adsetGeoCountries: ['VN'],
+        adsetAgeMin: 18,
+        adsetAgeMax: 35,
+        adsetGenders: [1, 2],
+
+        /** ad */
+        adName: `Quảng cáo mới ${date}`,
+
+        /** ad creative */
+        adCreativeName: '',
+        adCreativeObjectStorySpec: {} as FacebookObjectStorySpec,
+      }
+    })
+  }, [selectedChannelId, accounts])
+
+  const value = useMemo<Ctx>(
+    () => ({
+      form,
+      setForm,
+      patch,
+      reset,
+      selectedPage,
+      setSelectedPage,
+      allowedChannels,
+      channelsLoading,
+      channelsError,
+    }),
+    [
+      form,
+      setForm,
+      patch,
+      reset,
+      selectedPage,
+      setSelectedPage,
+      allowedChannels,
+      channelsLoading,
+      channelsError,
+    ],
+  )
+
+  return <QuickAdsContext.Provider value={value}>{children}</QuickAdsContext.Provider>
+}
+
+export function useQuickAds() {
+  const ctx = useContext(QuickAdsContext)
+  if (!ctx) throw new Error('useQuickAds must be used within QuickAdsProvider')
+  return ctx
+}

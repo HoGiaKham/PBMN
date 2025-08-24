@@ -1,4 +1,3 @@
- 
 import { FacebookAdset, FacebookCampaign } from '@/features/facebook/types'
 import { ColumnDef as ColumnDefType, ColumnFormat } from '@/features/table-config/types'
 import { formatDate, formatMoney, formatNumber, formatPercent } from '@/lib/server'

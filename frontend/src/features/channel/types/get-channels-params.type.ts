@@ -4,6 +4,6 @@ export interface GetChannelsParams {
 }
 
 export interface GetAllowedChannelsParams {
-  accountId: number | null;
+  accountId: number | null
   adChannelId: number | null
-};
+}

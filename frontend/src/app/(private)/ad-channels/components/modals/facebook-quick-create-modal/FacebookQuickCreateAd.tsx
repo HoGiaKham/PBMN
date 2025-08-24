@@ -1,36 +1,51 @@
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto";
-import UploadPage from "./UploadPage";
-import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto";
-import { useMemo } from "react";
-import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput";
+import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
+import { useMemo } from 'react'
+import FacebookCreateContent from './facebook-create-content/FacebookCreateContent'
+import { useQuickAds } from './quick-ads.context'
+import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
 
-type Props = {
-  selectedPage: AllowedChannelDto | null;
-  value: QuickAdsDto['ad']
-  onChange: (patch: Partial<QuickAdsDto['ad']>) => void
-};
+export default function FacebookQuickCreateAdset() {
+  const ctx = useQuickAds()
 
-export default function FacebookQuickCreateAd({
-  selectedPage,
-  value,
-  onChange,
-}: Props) {
+  if (!ctx.form) return null
 
-  const hasPostPermission = useMemo<boolean>(() => {
-    const tasks = selectedPage?.accountChannel.tasks
-    if (!tasks || tasks?.length <= 0) return false
-    return tasks.includes('CREATE_CONTENT');
-  }, [selectedPage])
+  return <FacebookQuickCreateAdInner form={ctx.form} />
+}
+
+type InnerProps = {
+  form: QuickAdsDto
+}
+
+function FacebookQuickCreateAdInner({ form }: InnerProps) {
+  const { patch: onChange, selectedPage } = useQuickAds()
+
+  const { canCreateContent, canManage } = useMemo(() => {
+    const tasks = selectedPage?.accountChannel?.tasks ?? []
+    const upper = new Set(tasks.map((t) => String(t).toUpperCase()))
+
+    return {
+      canCreateContent: upper.has('CREATE_CONTENT'),
+      // canAdvertise:
+      //   upper.has('ADVERTISE') || upper.has('MANAGE_ADS') || upper.has('ADS_MANAGEMENT'),
+      canManage: upper.has('MANAGEMENT') || upper.has('MANAGE'),
+    }
+  }, [selectedPage?.accountChannel?.tasks])
 
   return (
     <section className="space-y-5">
       <BaseTextInput
         label="Tên quảng cáo"
         placeholder="Nhập tên..."
-        value={value.name}
-        onChange={(value) => onChange({ name: value })}
+        value={form.adName}
+        onChange={(v) => onChange({ adName: v })}
       />
-      {hasPostPermission && <UploadPage />}
+
+      {(canCreateContent || canManage) && (
+        <div>
+          <h3 className="mb-2 text-sm">Nội dung quảng cáo</h3>
+          <FacebookCreateContent /> {/* bản này cũng đã dùng context */}
+        </div>
+      )}
     </section>
   )
 }

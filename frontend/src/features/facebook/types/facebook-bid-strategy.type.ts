@@ -14,4 +14,4 @@ export const BID_STRATEGY_LABELS: Record<BidStrategy, string> = {
   [BidStrategy.LOWEST_COST_WITHOUT_CAP]: 'Thấp nhất (không giới hạn)',
   [BidStrategy.LOWEST_COST_WITH_BID_CAP]: 'Thấp nhất + giới hạn giá thầu',
   [BidStrategy.COST_CAP]: 'Giữ chi phí trung bình (Cost Cap)',
-};
+}

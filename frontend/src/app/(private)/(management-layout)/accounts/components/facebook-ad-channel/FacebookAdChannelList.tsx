@@ -10,7 +10,6 @@ import {
   getFacebookAdAccounts,
 } from '@/features/facebook/services/facebook-service'
 import { FacebookAdAccount, FacebookAdAccountWithStatus } from '@/features/facebook/types'
-import { formatCurrency } from '@/lib/server'
 import clsx from 'clsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { forkJoin, from } from 'rxjs'
@@ -196,21 +195,25 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                   {formatCurrency(acc.amount_spent)} {acc.currency}
                 </td> */}
                 <td className="px-2 py-4">
-                  {!acc.user_tasks || acc.user_tasks?.length > 0 && (
-                    <div className="flex items-center flex-wrap gap-1">
-                      {acc.user_tasks.map(task => {
-                        const info = AD_ACCOUNT_TASK_INFO[task] || { label: task, color: "bg-gray-100 text-gray-600" };
-                        return (
-                          <span
-                            key={task}
-                            className={`px-2 py-0.5 rounded text-[0.8rem] font-medium ${info.color}`}
-                          >
-                            {info.label}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  )}
+                  {!acc.user_tasks ||
+                    (acc.user_tasks?.length > 0 && (
+                      <div className="flex items-center flex-wrap gap-1">
+                        {acc.user_tasks.map((task) => {
+                          const info = AD_ACCOUNT_TASK_INFO[task] || {
+                            label: task,
+                            color: 'bg-gray-100 text-gray-600',
+                          }
+                          return (
+                            <span
+                              key={task}
+                              className={`px-2 py-0.5 rounded text-[0.8rem] font-medium ${info.color}`}
+                            >
+                              {info.label}
+                            </span>
+                          )
+                        })}
+                      </div>
+                    ))}
                 </td>
               </tr>
             ))}
@@ -263,19 +266,19 @@ function getAccountStatusLabel(status: number) {
 
 export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
   MANAGE: {
-    label: "Quản lý tài khoản quảng cáo",
-    color: "bg-blue-100 text-blue-800"
+    label: 'Quản lý tài khoản quảng cáo',
+    color: 'bg-blue-100 text-blue-800',
   },
   ADVERTISE: {
-    label: "Chạy quảng cáo",
-    color: "bg-green-100 text-green-800"
+    label: 'Chạy quảng cáo',
+    color: 'bg-green-100 text-green-800',
   },
   ANALYZE: {
-    label: "Phân tích hiệu quả",
-    color: "bg-pink-100 text-pink-800"
+    label: 'Phân tích hiệu quả',
+    color: 'bg-pink-100 text-pink-800',
   },
   DRAFT: {
-    label: "Tạo nháp",
-    color: "bg-yellow-100 text-yellow-800"
+    label: 'Tạo nháp',
+    color: 'bg-yellow-100 text-yellow-800',
   },
-};
+}

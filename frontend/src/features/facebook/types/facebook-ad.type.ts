@@ -2,8 +2,17 @@
  * TYPES AD (FE) — import từ shared
  */
 
-import { AttributionSpec, EffectiveStatus, FacebookMarketingBase, FacebookResponse, FacebookTargeting, FrequencyControlSpec, OptimizationGoal, PromotedObject } from '@/features/facebook/types'
- import { BillingEvent } from '@/features/facebook/types/facebook-billing-event.type'
+import {
+  AttributionSpec,
+  EffectiveStatus,
+  FacebookMarketingBase,
+  FacebookResponse,
+  FacebookTargeting,
+  FrequencyControlSpec,
+  OptimizationGoal,
+  PromotedObject,
+} from '@/features/facebook/types'
+import { BillingEvent } from '@/features/facebook/types/facebook-billing-event.type'
 import { FacebookInsight } from './facebook-insight'
 
 /** Trạng thái ad do người dùng set */

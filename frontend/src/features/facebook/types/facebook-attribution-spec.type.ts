@@ -4,8 +4,8 @@
  */
 export interface AttributionSpec {
   /** Loại sự kiện: click/view */
-  event_type?: 'CLICK_THROUGH' | 'VIEW_THROUGH';
+  event_type?: 'CLICK_THROUGH' | 'VIEW_THROUGH'
 
   /** Số ngày cửa sổ attribution */
-  window_days?: number;
+  window_days?: number
 }

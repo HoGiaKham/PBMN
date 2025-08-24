@@ -20,14 +20,14 @@ export function useAllowedChannelsQuery({ accountId, adChannelId }: GetAllowedCh
     queryFn: () => {
       // Thiếu param -> không gọi API, trả rỗng
       if (accountId == null || adChannelId == null) {
-        return Promise.resolve([] as AllowedChannelDto[]);
+        return Promise.resolve([] as AllowedChannelDto[])
       }
       // Đủ param -> gọi API thật
-      return getAllowedChannels(accountId, adChannelId);
+      return getAllowedChannels(accountId, adChannelId)
     },
     placeholderData: [] as AllowedChannelDto[],
     staleTime: 5 * 60 * 1000,
     retry: 1,
     refetchOnWindowFocus: false,
-  });
+  })
 }

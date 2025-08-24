@@ -66,7 +66,7 @@ function DataTableInner<T>({
                   className={clsx(
                     'border-r border-line border-b px-4 py-2.5 sticky top-0 z-10 bg-gray-100',
                     index === columns.length - 1 ? 'border-r-0' : 'border-r',
-                    col.className
+                    col.className,
                   )}
                 >
                   {col.label}
@@ -95,7 +95,7 @@ function DataTableInner<T>({
                         `border-line relative text-[0.9rem] tracking-tight font-medium px-4 py-2.5 `,
                         rowIndex === data.length - 1 ? 'border-b-0' : 'border-b',
                         index === columns.length - 1 ? 'border-r-0' : 'border-r',
-                        col.className
+                        col.className,
                       )}
                     >
                       {col.render

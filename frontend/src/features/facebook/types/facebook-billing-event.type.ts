@@ -2,12 +2,12 @@
 export enum BillingEvent {
   IMPRESSIONS = 'IMPRESSIONS',
   LINK_CLICKS = 'LINK_CLICKS',
-  CLICKS = 'CLICKS',              // legacy, vẫn còn xuất hiện ở 1 số trường hợp
+  CLICKS = 'CLICKS', // legacy, vẫn còn xuất hiện ở 1 số trường hợp
   APP_INSTALLS = 'APP_INSTALLS',
   POST_ENGAGEMENT = 'POST_ENGAGEMENT',
   PAGE_LIKES = 'PAGE_LIKES',
   VIDEO_VIEWS = 'VIDEO_VIEWS',
-  THRUPLAY = 'THRUPLAY',          // video-view specialized
+  THRUPLAY = 'THRUPLAY', // video-view specialized
   OFFER_CLAIMS = 'OFFER_CLAIMS',
 }
 

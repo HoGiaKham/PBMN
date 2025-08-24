@@ -5,6 +5,5 @@ dist
 .next
 coverage
 
-src/
 jest.config.ts
  

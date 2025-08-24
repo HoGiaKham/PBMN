@@ -117,7 +117,7 @@ export class FacebookAdsService {
   }
 
   async createQuickAds(userId: number, dto: QuickAdsDto): Promise<HttpResult> {
-    const { campaign, adset, ad } = dto
+    const { campaign, adset, ad, adCreative } = dto
     // Lấy token quản lý quảng cáo
     const accessToken = await this.fbAdAccountsService.getAccessTokenById(
       userId,
@@ -139,6 +139,10 @@ export class FacebookAdsService {
 
     if (!ad.name) {
       throw new BadRequestException('Missing adset.name/dailyBudget');
+    }
+
+    if (!adCreative.name) {
+      throw new BadRequestException('Missing adCreative.name/dailyBudget');
     }
 
     try {
@@ -178,47 +182,25 @@ export class FacebookAdsService {
       };
 
       const adsetId = await this.createAdset(dto.adAccountId, accessToken, adsetPayload);
+      this.logger.debug(adsetId)
 
-      const fileUrl = 'https://ads.phanbonmiennam.net/api/api/files/1755853894821-999137060.mp4';
-      const videoId = await this.uploadVideoByUrl(dto.adAccountId, accessToken, fileUrl);
 
-      console.log('videoId', videoId);
+      const creativeId = await this.createCreative(dto.adAccountId, accessToken, {
 
-      // 2) (khuyến nghị) chờ xử lý xong
-      // await this.waitVideoReady(videoId, accessToken);
-
-      // 3. Ad (PAUSED)
-      const creativePayload: Record<string, any> = {
         name: `Creative - ${adset.name}`,
         object_story_spec: {
           page_id: adset.promotedObject?.page_id,
           video_data: {
-            video_id: videoId,
+            video_id: adCreative.objectStorySpec.video_data?.video_id,
             title: `Video - ${adset.name}`,
             message: 'Khám phá thêm tại Trang của chúng tôi!',
-            call_to_action: {
-              type: 'LEARN_MORE',
-              value: { link: 'https://ads.phanbonmiennam.net' },
-            },
+
             image_url: 'https://icons.iconarchive.com/icons/papirus-team/papirus-status/512/avatar-default-icon.png',
 
-            // tùy chọn:
-            // image_url: 'https://.../thumbnail.jpg',
-            // caption: 'Mô tả ngắn',
           },
-          // link_data: {
-          //   message: 'Khám phá thêm tại Trang của chúng tôi!',
-          //   link: `http://ads.phanbonmiennam.net`,
-          //   call_to_action: {
-          //     type: 'LEARN_MORE',
-          //     value: { link: `http://ads.phanbonmiennam.net` },
-          //   },
-          // },
         }
-      };
-
-      const creativeId = await this.createCreative(dto.adAccountId, accessToken, creativePayload);
-
+      });
+      this.logger.debug(creativeId)
 
       const adPayload: Record<string, any> = {
         name: ad.name,

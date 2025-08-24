@@ -2,7 +2,17 @@
  * TYPES ADSET (FE) — import từ shared
  */
 
-import { AttributionSpec, BillingEvent, EffectiveStatus, FacebookMarketingBase, FacebookResponse, FacebookTargeting, FrequencyControlSpec, OptimizationGoal, PromotedObject } from '@/features/facebook/types'
+import {
+  AttributionSpec,
+  BillingEvent,
+  EffectiveStatus,
+  FacebookMarketingBase,
+  FacebookResponse,
+  FacebookTargeting,
+  FrequencyControlSpec,
+  OptimizationGoal,
+  PromotedObject,
+} from '@/features/facebook/types'
 import { FacebookInsight } from './facebook-insight'
 
 /** Trạng thái adset do người dùng set */

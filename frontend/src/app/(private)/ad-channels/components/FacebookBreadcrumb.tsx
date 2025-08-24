@@ -1,30 +1,21 @@
 'use client'
 
-import { TableConfigSource } from '@/features/table-config/types'
 import clsx from 'clsx'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CirclePlus, LayoutGrid, RefreshCw } from 'lucide-react'
+import { CirclePlus, RefreshCw } from 'lucide-react'
 import { useAdChannels } from '../provider.ad-channels'
-import { useCampaignsInfiniteQuery } from '@/hooks/queries/useCampaignsQuery'
 
 interface FacebookBreadcrumbProps {
   handleOpenFacebookCreateModal: () => void
 }
 
-const SELECTED_TAB_LABELS: Record<string, string> = {
-  'campaigns': 'Chiến dịch',
-  'adsets': 'Nhóm quảng cáo',
-  'ads': 'Quảng cáo',
-}
-
 export default function FacebookBreadcrumb({
   handleOpenFacebookCreateModal,
 }: FacebookBreadcrumbProps) {
-  const { selectedTab, selectedCampaignId, selectedAdsetId } = useAdChannels()
+  const { selectedCampaignId, selectedAdsetId } = useAdChannels()
 
   return (
     <div className="flex items-center gap-2">
-
       {/* Button tạo nhanh quảng cáo */}
       <div className="flex items-center gap-2">
         <button
@@ -49,9 +40,7 @@ export default function FacebookBreadcrumb({
           )}
         >
           <RefreshCw size={16} />
-          <span className="flex-1 leading-none select-none relative -top-px">
-            Tải lại
-          </span>
+          <span className="flex-1 leading-none select-none relative -top-px">Tải lại</span>
         </button>
       </div>
 

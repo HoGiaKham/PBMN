@@ -1,5 +1,5 @@
-import { CampaignObjective } from "./facebook-campaign-objective.type";
-import { DestinationType } from "./facebook-destination-type.type";
+import { CampaignObjective } from './facebook-campaign-objective.type'
+import { DestinationType } from './facebook-destination-type.type'
 
 /** Mục tiêu tối ưu hoá ở cấp adset */
 export enum OptimizationGoal {
@@ -21,9 +21,9 @@ export enum OptimizationGoal {
 }
 
 export interface DestinationOptimization {
-  value: OptimizationGoal;
-  label: string;
-  hasPage: boolean;
+  value: OptimizationGoal
+  label: string
+  hasPage: boolean
 }
 
 export const OUTCOME_DESTINATION_OPTIMIZATION: Record<
@@ -34,75 +34,75 @@ export const OUTCOME_DESTINATION_OPTIMIZATION: Record<
     [DestinationType.MESSENGER]: [
       {
         value: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
-        label: "Tối đa hóa số lượt mua qua tin nhắn",
+        label: 'Tối đa hóa số lượt mua qua tin nhắn',
         hasPage: true,
       },
       {
         value: OptimizationGoal.CONVERSATIONS,
-        label: "Tối đa hóa số cuộc trò chuyện",
+        label: 'Tối đa hóa số cuộc trò chuyện',
         hasPage: true,
       },
       {
         value: OptimizationGoal.LINK_CLICKS,
-        label: "Tối đa hóa số lượt click vào liên kết",
+        label: 'Tối đa hóa số lượt click vào liên kết',
         hasPage: true,
       },
     ],
     [DestinationType.ON_PAGE]: [
       {
         value: OptimizationGoal.PAGE_LIKES,
-        label: "Tối đa hóa số lượt thích trang",
+        label: 'Tối đa hóa số lượt thích trang',
         hasPage: true,
       },
     ],
     [DestinationType.ON_POST]: [
       {
         value: OptimizationGoal.POST_ENGAGEMENT,
-        label: "Tối đa hóa lượt tương tác với bài viết",
+        label: 'Tối đa hóa lượt tương tác với bài viết',
         hasPage: false,
       },
       {
         value: OptimizationGoal.REACH,
-        label: "Tối đa hóa số người tiếp cận hàng ngày",
+        label: 'Tối đa hóa số người tiếp cận hàng ngày',
         hasPage: false,
       },
       {
         value: OptimizationGoal.IMPRESSIONS,
-        label: "TỐi đa hóa số lượt hiển thị",
+        label: 'TỐi đa hóa số lượt hiển thị',
         hasPage: false,
       },
     ],
     [DestinationType.ON_VIDEO]: [
       {
         value: OptimizationGoal.TWO_SECOND_CONTINUOUS_VIDEO_VIEWS,
-        label: "Tối đa hóa số lượt phát video liên tục trong tối thiểu 2 giây",
+        label: 'Tối đa hóa số lượt phát video liên tục trong tối thiểu 2 giây',
         hasPage: false,
       },
       {
         value: OptimizationGoal.THRUPLAY,
-        label: "Tối đa hóa số lượt xem ThruPlay",
+        label: 'Tối đa hóa số lượt xem ThruPlay',
         hasPage: false,
       },
     ],
     [DestinationType.ON_EVENT]: [
       {
         value: OptimizationGoal.EVENT_RESPONSES,
-        label: "Tối đa hóa số lượt phản hồi sự kiện",
+        label: 'Tối đa hóa số lượt phản hồi sự kiện',
         hasPage: false,
       },
       {
         value: OptimizationGoal.POST_ENGAGEMENT,
-        label: "Tối đa hóa lượt tương tác bài viết",
+        label: 'Tối đa hóa lượt tương tác bài viết',
         hasPage: false,
       },
       {
         value: OptimizationGoal.REACH,
-        label: "Tối đa hóa số người tiếp cận hàng ngày",
+        label: 'Tối đa hóa số người tiếp cận hàng ngày',
         hasPage: false,
       },
       {
         value: OptimizationGoal.IMPRESSIONS,
-        label: "Tối đa hóa số lượt hiển thị",
+        label: 'Tối đa hóa số lượt hiển thị',
         hasPage: false,
       },
     ],
@@ -117,4 +117,4 @@ export const OUTCOME_DESTINATION_OPTIMIZATION: Record<
   [CampaignObjective.OUTCOME_APP_PROMOTION]: {},
 
   [CampaignObjective.OUTCOME_SALES]: {},
-};
+}

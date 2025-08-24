@@ -14,16 +14,17 @@ import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-er
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
-import {
-  ListFacebookVideosParams,
-  ListFacebookImagesParams,
-  ListFacebookPostsParams,
-  ListFacebookCreativesParams,
-} from './dto/request.types';
-import { FacebookVideo } from '../../facebook/types/facebook-video.type';
+import { FacebookAdCreative } from '../../facebook/types/facebook-ad-creative.type';
 import { FacebookAdImage } from '../../facebook/types/facebook-image.type';
 import { FacebookPagePost } from '../../facebook/types/facebook-page-post.type';
-import { FacebookAdCreative } from '../../facebook/types/facebook-ad-creative.type';
+import { FacebookVideo } from '../../facebook/types/facebook-video.type';
+import {
+  ListFacebookCreativesParams,
+  ListFacebookImagesParams,
+  ListFacebookPostsParams,
+  ListFacebookVideosParams,
+} from './dto/request.types';
+import { UploadAssetParams } from './dto/upload-asset-param.type';
 
 function toFieldsParam(fields: string[] | string | undefined, fallback: string): string {
   if (Array.isArray(fields)) return fields.join(',');
@@ -193,6 +194,57 @@ export class FacebookAssetsService {
 
       await this.cacheService.set(cacheKey, data, { ttlSeconds: 300, tags: ['facebook:creatives'] });
       return data;
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
+  private graphVideoUrl(): string {
+    return FACEBOOK_GRAPH_API_URL.replace('graph.facebook.com', 'graph-video.facebook.com');
+  }
+
+  async uploadAsset(userId: number, p: UploadAssetParams): Promise<any> {
+    try {
+      if (!p.internalAccountId || !p.accountId) {
+        throw new BadRequestException('Missing internalAccountId/accountId');
+      }
+      if (!p.url || !/^https?:\/\//i.test(p.url)) {
+        throw new BadRequestException('Invalid url');
+      }
+
+      const token = await this.fbAdAccountsService.getAccessTokenById(userId, p.internalAccountId);
+      if (!token) throw new BadRequestException('Missing Facebook access token for this user/account');
+
+      // đoán loại nếu không truyền kind
+      const inferredKind: 'image' | 'video' =
+        p.kind ??
+        (/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(p.url) ? 'video' : 'image');
+
+      if (inferredKind === 'image') {
+        // POST /{act}/adimages?url={p.url}
+        const endpoint = `${FACEBOOK_GRAPH_API_URL}/${p.accountId}/adimages`;
+        const { data } = await this.http.axiosRef.post(endpoint, null, {
+          params: { access_token: token, url: p.url },
+          headers: { 'Cache-Control': 'no-store' },
+          maxBodyLength: Infinity,
+          maxContentLength: Infinity,
+        });
+        return data; // Facebook trả dạng { images: { ... } }
+      } else {
+        // POST graph-video.../{act}/advideos?file_url={p.url}
+        const endpoint = `${this.graphVideoUrl()}/${p.accountId}/advideos`;
+        const { data } = await this.http.axiosRef.post(endpoint, null, {
+          params: {
+            access_token: token,
+            file_url: p.url,
+            title: p.title,
+            description: p.description,
+          },
+          headers: { 'Cache-Control': 'no-store' },
+          timeout: 10 * 60 * 1000,
+        });
+        return data; // Facebook trả { id: "..." }
+      }
     } catch (error) {
       handleFacebookApiError(error);
     }

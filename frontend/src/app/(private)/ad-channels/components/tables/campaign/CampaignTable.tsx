@@ -1,4 +1,4 @@
- import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useActiveTableConfig } from '../../../provider.active-config'
@@ -95,7 +95,7 @@ export default function CampaignTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-        // measureElement={measureElement}
+          // measureElement={measureElement}
         />
       </div>
 

@@ -1,9 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { AnimatePresence, motion, Variants } from 'framer-motion'
 import { HandCoins, X } from 'lucide-react'
-import { motion, AnimatePresence, Variants } from 'framer-motion'
-import clsx from 'clsx'
+import { useCallback, useEffect } from 'react'
 import FacebookQuickCreateForm from './FacebookQuickCreateForm'
 
 interface FacebookQuickCreateModalProps {
@@ -11,7 +10,10 @@ interface FacebookQuickCreateModalProps {
   setIsOpen: (open: boolean) => void
 }
 
-export default function FacebookQuickCreateModal({ isOpen, setIsOpen }: FacebookQuickCreateModalProps) {
+export default function FacebookQuickCreateModal({
+  isOpen,
+  setIsOpen,
+}: FacebookQuickCreateModalProps) {
   const handleClose = useCallback(() => setIsOpen(false), [setIsOpen])
 
   // Lock/unlock body scroll theo isOpen
@@ -19,7 +21,9 @@ export default function FacebookQuickCreateModal({ isOpen, setIsOpen }: Facebook
     if (!isOpen) return
     const original = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = original }
+    return () => {
+      document.body.style.overflow = original
+    }
   }, [isOpen])
 
   // ESC để đóng
@@ -30,18 +34,17 @@ export default function FacebookQuickCreateModal({ isOpen, setIsOpen }: Facebook
     return () => document.removeEventListener('keydown', onEsc)
   }, [isOpen, handleClose])
 
-
   const overlay: Variants = {
     hidden: { opacity: 0 },
     visible: { opacity: 1, transition: { duration: 0.2 } },
     exit: { opacity: 0, transition: { duration: 0.2 } },
-  };
+  }
 
   const panel: Variants = {
     hidden: { x: '100%' },
     visible: { x: 0, transition: { type: 'tween', duration: 0.35 } },
     exit: { x: '100%', transition: { type: 'tween', duration: 0.3 } },
-  };
+  }
 
   return (
     <AnimatePresence mode="wait" initial={false}>
@@ -62,7 +65,7 @@ export default function FacebookQuickCreateModal({ isOpen, setIsOpen }: Facebook
           {/* Panel */}
           <motion.aside
             key="panel"
-            className="fixed top-0 right-0 z-[1001] h-full max-w-[1000px] min-w-[1000px] flex gap-0"
+            className="fixed top-0 right-0 z-[1001] h-full max-w-[65vw] min-w-[65vw] flex gap-0"
             role="dialog"
             aria-modal="true"
             variants={panel}

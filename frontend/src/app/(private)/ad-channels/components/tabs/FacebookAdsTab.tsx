@@ -46,7 +46,9 @@ export default function FacebookAdsTab() {
     { hardResetWhenParamsMissing: true },
   )
 
-  const handleClickName = (row: FacebookAd) => { }
+  const handleClickName = (row: FacebookAd) => {
+    console.log(row)
+  }
 
   const flatItems = useMemo(() => {
     return data?.pages?.flatMap((p) => p.data ?? []) ?? []

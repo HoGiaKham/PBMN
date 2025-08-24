@@ -1,5 +1,5 @@
-import { BidStrategy } from "./facebook-bid-strategy.type"
-import { EffectiveStatus } from "./facebook-effective-status.type"
+import { BidStrategy } from './facebook-bid-strategy.type'
+import { EffectiveStatus } from './facebook-effective-status.type'
 
 /**
  * Base cho mọi entity (Campaign/Adset) ở FE.

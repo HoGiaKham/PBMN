@@ -15,7 +15,9 @@ type Ctx = {
 
   // selection
   selectedAccountId: number | null
+  selectedProviderAccountId: string | null
   selectedChannelId: number | null
+  selectedProviderChannelId: string | null
   selectedCampaignId: string | null
   selectedAdsetId: string | null
   selectedTab: TableConfigSource
@@ -53,7 +55,9 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   const searchParams = useSearchParams()
 
   const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null)
+  const [selectedProviderAccountId, setSelectedProviderAccountId] = useState<string | null>(null)
   const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null)
+  const [selectedProviderChannelId, setSelectedProviderChannelId] = useState<string | null>(null)
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
   const [selectedAdsetId, setSelectedAdsetId] = useState<string | null>(null)
   const [selectedTab, setSelectedTab] = useState<TableConfigSource>(TableConfigSource.CAMPAIGNS)
@@ -141,7 +145,9 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
     const adsetId = qpAdsetId ?? null
 
     setSelectedAccountId(acc.id)
+    setSelectedProviderAccountId(acc.providerAccountId)
     setSelectedChannelId(ch?.id ?? null)
+    setSelectedProviderChannelId(ch?.adProviderId ?? null)
     setSelectedCampaignId(campaignId)
     setSelectedAdsetId(adsetId)
     setSelectedTab(qpTab)
@@ -283,7 +289,9 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
       error,
       refetch,
       selectedAccountId,
+      selectedProviderAccountId,
       selectedChannelId,
+      selectedProviderChannelId,
       selectedCampaignId,
       selectedAdsetId,
       selectedTab,
@@ -300,7 +308,9 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
       error,
       refetch,
       selectedAccountId,
+      selectedProviderAccountId,
       selectedChannelId,
+      selectedProviderChannelId,
       selectedCampaignId,
       selectedAdsetId,
       selectedTab,

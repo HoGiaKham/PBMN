@@ -1,276 +1,302 @@
-import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto";
+import SelectDropdown, { Option } from '@/components/common/SelectDropdown'
+import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
+import { CurrencyInputVi, QuantityInputVi } from '@/components/ui/inputs/NumberInput'
 import {
-	BID_STRATEGY_LABELS,
-	BidStrategy,
-	BILLING_EVENT_LABELS,
-	BillingEvent,
-	DestinationType,
-	OptimizationGoal,
-	OUTCOME_DESTINATION_OPTIMIZATION,
-	OUTCOME_DESTINATION_OPTIONS,
-	OUTCOME_LABELS
-} from "@/features/facebook/types";
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto";
-import { useEffect, useMemo, useState } from "react";
-import ChannelDropdown from "../../dropdowns/ChannelDropdown";
-import SelectDropdown, { Option } from "@/components/common/SelectDropdown";
-import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput";
-import { CurrencyInputVi, QuantityInputVi } from "@/components/ui/inputs/NumberInput";
-import Image from "next/image";
+  BID_STRATEGY_LABELS,
+  BidStrategy,
+  BILLING_EVENT_LABELS,
+  BillingEvent,
+  DestinationType,
+  OptimizationGoal,
+  OUTCOME_DESTINATION_OPTIMIZATION,
+  OUTCOME_DESTINATION_OPTIONS,
+  OUTCOME_LABELS,
+} from '@/features/facebook/types'
+import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
+import Image from 'next/image'
+import { useEffect, useMemo, useState } from 'react'
+import ChannelDropdown from '../../dropdowns/ChannelDropdown'
+import { GenderRadios } from './GenderCheckboxes'
+import { useQuickAds } from './quick-ads.context' // <— dùng context
 
-type Props = {
-	campaign: QuickAdsDto['campaign'];
-	value: QuickAdsDto['adset'];
-	selectedPage: AllowedChannelDto | null;
-	setSelectedPage: React.Dispatch<React.SetStateAction<AllowedChannelDto | null>>; // <-- gõ kiểu setter
-	allowedChannels: AllowedChannelDto[];
-	onChange: (patch: Partial<QuickAdsDto['adset']>) => void;
-};
+export default function FacebookQuickCreateAdset() {
+  const ctx = useQuickAds()
 
-export default function FacebookQuickCreateAdset({
-	campaign,
-	selectedPage,
-	setSelectedPage,
-	allowedChannels,
-	value,
-	onChange,
-}: Props) {
-	const [hasPage, setHasPage] = useState<boolean>(false);
+  if (!ctx.form) return null
 
-	const channelId = useMemo<number | null>(() => {
-		if (selectedPage) return selectedPage.channel.id;
-		const pageId = value?.promotedObject?.page_id;
-		if (!pageId) return null;
-		const found = allowedChannels.find(({ channel }) => channel.providerId === pageId);
-		return found?.channel.id ?? null;
-	}, [selectedPage, value?.promotedObject?.page_id, allowedChannels]);
+  return <FacebookQuickCreateAdsetInner form={ctx.form} />
+}
 
-	const [selectedDestination, setSelectedDestination] = useState<DestinationType | null>(() => {
-		return OUTCOME_DESTINATION_OPTIONS[campaign.objective]?.[0]?.value || null;
-	});
+type InnerProps = {
+  form: QuickAdsDto
+}
 
-	const [selectedOptimization, setSelectedOptimization] = useState<OptimizationGoal | null>(() => {
-		const destination = OUTCOME_DESTINATION_OPTIONS[campaign.objective]?.[0]?.value;
-		return OUTCOME_DESTINATION_OPTIMIZATION[campaign.objective][destination]?.[0]?.value || null;
-	});
+function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
+  const { patch, selectedPage, setSelectedPage, allowedChannels } = useQuickAds()
 
-	// Khi đổi destination → cập nhật optimization đầu tiên hợp lệ + patch destinationType
-	useEffect(() => {
-		const optimizationGoal =
-			selectedDestination
-				? OUTCOME_DESTINATION_OPTIMIZATION[campaign.objective][selectedDestination]?.[0]?.value
-				: null;
+  const [hasPage, setHasPage] = useState<boolean>(false)
 
-		setSelectedOptimization(optimizationGoal ?? null);
-		onChange({ destinationType: selectedDestination ?? undefined });
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [selectedDestination]);
+  const channelId = useMemo<number | null>(() => {
+    if (selectedPage) return selectedPage.channel.id
+    const pageId = form.adsetPromotedObject?.page_id
+    if (!pageId) return null
+    const found = allowedChannels.find(({ channel }) => channel.providerId === pageId)
+    return found?.channel.id ?? null
+  }, [selectedPage, form.adsetPromotedObject?.page_id, allowedChannels])
 
-	// Khi đổi optimization → cập nhật yêu cầu hasPage + patch optimizationGoal
-	useEffect(() => {
-		if (selectedDestination != null) {
-			const matched = OUTCOME_DESTINATION_OPTIMIZATION[campaign.objective][selectedDestination]
-				?.find(d => d.value === selectedOptimization);
-			setHasPage(!!matched?.hasPage);
-		}
-		onChange({ optimizationGoal: selectedOptimization ?? undefined });
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [selectedOptimization]);
+  // init từ form nếu có, fallback option đầu tiên theo objective
+  const [selectedDestination, setSelectedDestination] = useState<DestinationType | null>(() => {
+    return (
+      form.adsetDestinationType ??
+      OUTCOME_DESTINATION_OPTIONS[form.campaignObjective]?.[0]?.value ??
+      null
+    )
+  })
 
-	useEffect(() => {
-		// Nếu không cần page: clear selectedPage + promotedObject
-		if (!hasPage) {
-			if (selectedPage) setSelectedPage(null);
-			if (value.promotedObject?.page_id) {
-				onChange({ promotedObject: undefined });
-			}
-			return;
-		}
+  const [selectedOptimization, setSelectedOptimization] = useState<OptimizationGoal | null>(() => {
+    const dest =
+      form.adsetDestinationType ?? OUTCOME_DESTINATION_OPTIONS[form.campaignObjective]?.[0]?.value
+    return (
+      form.adsetOptimizationGoal ??
+      (dest
+        ? (OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][dest]?.[0]?.value ?? null)
+        : null)
+    )
+  })
 
-		// Cần page nhưng đã chọn rồi -> thôi
-		if (selectedPage) return;
+  // Khi đổi destination → cập nhật optimization đầu tiên hợp lệ + patch destinationType
+  useEffect(() => {
+    const optimizationGoal = selectedDestination
+      ? OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][selectedDestination]?.[0]?.value
+      : null
 
-		// Nếu payload đã có page_id -> cố gắng map sang allowedChannels
-		const fromPayload =
-			value.promotedObject?.page_id
-				? allowedChannels.find(a => a.channel.providerId === value.promotedObject!.page_id)
-				: null;
+    setSelectedOptimization(optimizationGoal ?? null)
+    patch({ adsetDestinationType: selectedDestination ?? undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedDestination])
 
-		// Nếu không có trong payload thì lấy phần tử đầu tiên
-		const pick = fromPayload ?? allowedChannels[0];
+  // Khi đổi optimization → cập nhật yêu cầu hasPage + patch optimizationGoal
+  useEffect(() => {
+    if (selectedDestination != null) {
+      const matched = OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][
+        selectedDestination
+      ]?.find((d) => d.value === selectedOptimization)
+      setHasPage(!!matched?.hasPage)
+    }
+    patch({ adsetOptimizationGoal: selectedOptimization ?? undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedOptimization])
 
-		if (pick) {
-			setSelectedPage(pick);
-			onChange({ promotedObject: { page_id: pick.channel.providerId } });
-		}
-		// nếu allowedChannels rỗng thì giữ nguyên null/undefined
-	}, [
-		hasPage,
-		selectedPage,
-		allowedChannels,
-		value.promotedObject?.page_id,
-		setSelectedPage,
-		onChange,
-	]);
+  useEffect(() => {
+    // Nếu không cần page: clear selectedPage + promotedObject
+    if (!hasPage) {
+      if (selectedPage) setSelectedPage(null)
+      if (form.adsetPromotedObject?.page_id) {
+        patch({ adsetPromotedObject: undefined })
+      }
+      return
+    }
 
-	function handleChangeChannel(newChannelId: number) {
-		const allowed = allowedChannels.find(({ channel }) => channel.id === newChannelId) || null;
-		setSelectedPage(allowed);
-		onChange({
-			promotedObject: { page_id: allowed?.channel.providerId ?? undefined },
-		});
-	}
+    // Cần page nhưng đã chọn rồi -> thôi
+    if (selectedPage) return
 
-	const billingEventOptions = useMemo<Option<BillingEvent>[]>(() => {
-		return (Object.values(BillingEvent) as BillingEvent[]).map((be) => ({
-			value: be,
-			label: BILLING_EVENT_LABELS[be],
-		}))
-	}, [])
+    // Nếu payload đã có page_id -> cố gắng map sang allowedChannels
+    const fromPayload = form.adsetPromotedObject?.page_id
+      ? allowedChannels.find((a) => a.channel.providerId === form.adsetPromotedObject!.page_id)
+      : null
 
-	const bidStrategyOptions = useMemo<Option<BidStrategy>[]>(() => {
-		return (Object.values(BidStrategy) as BidStrategy[]).map((v) => ({
-			value: v,
-			label: BID_STRATEGY_LABELS[v],
-		}))
-	}, [])
+    // Nếu không có trong payload thì lấy phần tử đầu tiên
+    const pick = fromPayload ?? allowedChannels[0]
 
-	return (
-		<section className="space-y-5">
-			<BaseTextInput
-				label="Tên nhóm quảng cáo"
-				required
-				value={value.name}
-				onChange={(v) => onChange({ name: v })}
-			/>
+    if (pick) {
+      setSelectedPage(pick)
+      patch({ adsetPromotedObject: { page_id: pick.channel.providerId } })
+    }
+    // nếu allowedChannels rỗng thì giữ nguyên null/undefined
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    hasPage,
+    selectedPage,
+    allowedChannels,
+    form.adsetPromotedObject?.page_id,
+    setSelectedPage,
+    patch,
+  ])
 
-			<div className="grid grid-cols-2 gap-2">
-				<div>
-					<SelectDropdown<DestinationType>
-						label={OUTCOME_LABELS[campaign.objective]}
-						options={OUTCOME_DESTINATION_OPTIONS[campaign.objective]}
-						value={selectedDestination}
-						onChange={setSelectedDestination}
-						placeholder="Chọn loại chuyển đổi"
-					/>
-				</div>
-				<div>
-					{value.destinationType && (
-						<SelectDropdown<OptimizationGoal>
-							label="Mục tiêu hiệu quả"
-							options={OUTCOME_DESTINATION_OPTIMIZATION[campaign.objective][value.destinationType] || []}
-							value={selectedOptimization}
-							onChange={setSelectedOptimization}
-							placeholder="Chọn mục tiêu hiệu quả"
-						/>
-					)}
-				</div>
-			</div>
+  function handleChangeChannel(newChannelId: number) {
+    const allowed = allowedChannels.find(({ channel }) => channel.id === newChannelId) || null
+    setSelectedPage(allowed)
+    patch({
+      adsetPromotedObject: { page_id: allowed?.channel.providerId ?? undefined },
+    })
+  }
 
-			{hasPage && (
-				<div>
-					<ChannelDropdown
-						items={allowedChannels}
-						value={channelId}
-						onChange={handleChangeChannel}
-						label="Trang Facebook"
-					/>
-					{selectedPage &&
-						<div className="flex items-center gap-2 mt-5">
-							<Image
-								src={`https://graph.facebook.com/${selectedPage.channel.providerId}/picture?type=large`}
-								width={40}
-								height={40}
-								className="rounded-full"
-								alt="Kênh"
-								unoptimized
-							/>
-							<p className="text-[0.95rem] font-bold">
-								{selectedPage.channel.providerName}
-							</p>
-						</div>
-					}
-				</div>
-			)}
-			<div className="grid grid-cols-2 gap-2">
-				<div>
-					<SelectDropdown<BillingEvent>
-						label="Cách tính phí"
-						options={billingEventOptions}
-						value={value.billingEvent ?? null}
-						onChange={(be) => onChange({ billingEvent: be })}
-						placeholder="Chọn hình thức tính phí"
-					/>
-				</div>
-				<div>
-					<SelectDropdown<BidStrategy>
-						label="Chiến lược đấu giá"
-						options={bidStrategyOptions}
-						value={value.bidStrategy ?? null}
-						onChange={(s) => onChange({ bidStrategy: s })}
-						placeholder="Chọn chiến lược"
-					/>
-				</div>
-			</div>
+  const billingEventOptions = useMemo<Option<BillingEvent>[]>(() => {
+    return (Object.values(BillingEvent) as BillingEvent[]).map((be) => ({
+      value: be,
+      label: BILLING_EVENT_LABELS[be],
+    }))
+  }, [])
 
-			<CurrencyInputVi
-				label="Ngân sách hàng ngày (VND)"
-				required
-				value={value.dailyBudget ?? 0}
-				onChange={(v) => onChange({ dailyBudget: v ?? 0 })}
-				placeholder="Ví dụ: 200000"
-			/>
+  const bidStrategyOptions = useMemo<Option<BidStrategy>[]>(() => {
+    return (Object.values(BidStrategy) as BidStrategy[]).map((v) => ({
+      value: v,
+      label: BID_STRATEGY_LABELS[v],
+    }))
+  }, [])
 
+  return (
+    <section className="space-y-4">
+      <BaseTextInput
+        label="Tên nhóm quảng cáo"
+        required
+        value={form.adsetName}
+        onChange={(v) => patch({ adsetName: v })}
+      />
 
-			<div className="grid gap-4 md:grid-cols-3">
-				<QuantityInputVi
-					label="Tuổi từ"
-					value={value.ageMin ?? null}
-					onChange={(v) => onChange({ ageMin: v ?? undefined })}
-					min={13}
-					step={1}
-					placeholder="VD: 18"
-				/>
+      <div className="p-4 border border-line rounded-df">
+        <h5 className="text-[0.95rem] text-slate-900 font-bold mb-1">Lượt chuyển đổi</h5>
+        <p className="text-xs text-zinc-700 mb-2">
+          Trang này sẽ đại diện cho doanh nghiệp bạn trong quảng cáo và cuộc trò chuyện.
+        </p>
+        <div className="grid grid-cols-[40%_60%] space-x-2 mb-4 border-b border-line pb-7">
+          <div>
+            <SelectDropdown<DestinationType>
+              label={OUTCOME_LABELS[form.campaignObjective]}
+              options={OUTCOME_DESTINATION_OPTIONS[form.campaignObjective]}
+              value={selectedDestination}
+              onChange={setSelectedDestination}
+              placeholder="Chọn loại chuyển đổi"
+            />
+          </div>
+          <div>
+            {form.adsetDestinationType && (
+              <SelectDropdown<OptimizationGoal>
+                label="Mục tiêu hiệu quả"
+                options={
+                  OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][
+                    form.adsetDestinationType
+                  ] || []
+                }
+                value={selectedOptimization}
+                onChange={setSelectedOptimization}
+                placeholder="Chọn mục tiêu hiệu quả"
+              />
+            )}
+          </div>
+        </div>
+        {hasPage && (
+          <div>
+            <h5 className="text-[0.95rem] text-slate-900 font-bold mb-1">Trang Facebook</h5>
+            <p className="text-xs text-zinc-700 mb-2">
+              Trang này sẽ đại diện cho doanh nghiệp bạn trong quảng cáo và cuộc trò chuyện.
+            </p>
+            <div className="bg-primary-bg p-2.5 rounded-df">
+              {selectedPage && (
+                <div className="flex items-center gap-2 mb-3">
+                  <Image
+                    src={`https://graph.facebook.com/${selectedPage.channel.providerId}/picture?type=large`}
+                    width={50}
+                    height={50}
+                    className="rounded-full"
+                    alt="Kênh"
+                    unoptimized
+                  />
+                  <div className="flex-1">
+                    <p className="font-bold text-sm">Trang Facebook</p>
+                    <p className="text-[0.9rem] font-medium text-slate-800">
+                      {selectedPage.channel.providerName}
+                    </p>
+                  </div>
+                </div>
+              )}
+              <ChannelDropdown
+                items={allowedChannels}
+                value={channelId}
+                onChange={handleChangeChannel}
+                label="Trang Facebook"
+              />
+            </div>
+          </div>
+        )}
+      </div>
 
-				<QuantityInputVi
-					label="đến"
-					formatOnBlur={true}
-					value={value.ageMax ?? null}
-					onChange={(v) => onChange({ ageMax: v ?? undefined })}
-					min={13}
-					step={1}
-					placeholder="VD: 35"
-				/>
+      <div className="p-4 border border-line rounded-df">
+        <div className="grid grid-cols-2 gap-2 mb-7">
+          <div>
+            <SelectDropdown<BillingEvent>
+              label="Cách tính phí"
+              options={billingEventOptions}
+              value={form.adsetBillingEvent ?? null}
+              onChange={(be) => patch({ adsetBillingEvent: be ?? undefined })}
+              placeholder="Chọn hình thức tính phí"
+            />
+          </div>
+          <div>
+            <SelectDropdown<BidStrategy>
+              label="Chiến lược đấu giá"
+              options={bidStrategyOptions}
+              value={form.adsetBidStrategy ?? null}
+              onChange={(s) => patch({ adsetBidStrategy: s ?? undefined })}
+              placeholder="Chọn chiến lược"
+            />
+          </div>
+        </div>
 
+        <div>
+          <CurrencyInputVi
+            label="Ngân sách hàng ngày (VND)"
+            required
+            value={form.adsetDailyBudget ?? 0}
+            onChange={(v) => patch({ adsetDailyBudget: v ?? 0 })}
+            placeholder="Ví dụ: 200000"
+          />
+        </div>
+      </div>
 
-				{/* <SelectDropdown<number>
-					label="Giới tính"
-					hint="Để trống = Tất cả"
-					options={[
-						{ value: 1, label: "Nữ" },
-						{ value: 2, label: "Nam" },
-					]}
-					multiple
-					value={value.genders ?? []}
-					onChange={(vals) => onChange({ genders: Array.isArray(vals) ? vals : [] })}
-				/> */}
+      <div className="p-4 border border-line rounded-df">
+        <h5 className="text-[0.95rem] text-slate-900 font-bold mb-4">Đối tượng</h5>
+        <div className="grid gap-4 md:grid-cols-[25%_25%_50%] mb-7">
+          <QuantityInputVi
+            label="Tuổi từ"
+            value={form.adsetAgeMin ?? null}
+            onChange={(v) => patch({ adsetAgeMin: v ?? undefined })}
+            min={13}
+            step={1}
+          />
 
-			</div>
+          <QuantityInputVi
+            label="đến"
+            formatOnBlur={true}
+            value={form.adsetAgeMax ?? null}
+            onChange={(v) => patch({ adsetAgeMax: v ?? undefined })}
+            min={13}
+            step={1}
+          />
+        </div>
 
-			<BaseTextInput
-				label="Quốc gia"
-				hint="Ví dụ: VN, US"
-				placeholder="VN, US"
-				value={(value.geoCountries ?? []).join(",")}
-				onChange={(v) =>
-					onChange({
-						geoCountries: v
-							.split(",")
-							.map((s) => s.trim().toUpperCase())
-							.filter(Boolean),
-					})
-				}
-			/>
-		</section>
-	);
+        <div className="w-full mb-7">
+          <GenderRadios
+            value={{ genders: form.adsetGenders }}
+            onChange={(next) => patch({ adsetGenders: next.genders })}
+          />
+        </div>
+
+        <BaseTextInput
+          label="Quốc gia"
+          hint="Ví dụ: VN, US"
+          placeholder="VN, US"
+          value={(form.adsetGeoCountries ?? []).join(',')}
+          onChange={(v) =>
+            patch({
+              adsetGeoCountries: v
+                .split(',')
+                .map((s) => s.trim().toUpperCase())
+                .filter(Boolean),
+            })
+          }
+        />
+      </div>
+    </section>
+  )
 }

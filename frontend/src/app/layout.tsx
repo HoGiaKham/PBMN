@@ -1,9 +1,8 @@
-import RouteLoading from '@/components/common/RouteLoading'
 import '@/styles/globals.css'
 import type { Metadata } from 'next'
+import { Poppins, Roboto } from 'next/font/google'
 import { Toaster } from 'sonner'
 import Providers from './providers'
-import { Poppins, Roboto } from 'next/font/google'
 // import localFont from "next/font/local";
 
 // const roboto = localFont({

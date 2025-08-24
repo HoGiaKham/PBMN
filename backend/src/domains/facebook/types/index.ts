@@ -17,6 +17,7 @@ export * from './facebook-ad-creative.type'
 export * from './facebook-video.type'
 export * from './facebook-image.type'
 export * from './facebook-page-post.type'
+export * from './facebook-object-story-spec.type'
 
 export * from './enums/facebook-campaign-objective.enum';
 export * from './enums/facebook-destination-type.enum';

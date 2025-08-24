@@ -20,7 +20,10 @@ export async function getChannelById(id: string | number): Promise<Channel> {
 /**
  * Lấy danh sách channels mà ad channel có thể tương tác
  */
-export async function getAllowedChannels(accountId: number, adChannelId: number): Promise<AllowedChannelDto[]> {
+export async function getAllowedChannels(
+  accountId: number,
+  adChannelId: number,
+): Promise<AllowedChannelDto[]> {
   const query = buildQueryParams({ accountId, adChannelId })
   return await httpRequest(`/channels/allowed`, { method: 'GET', query })
 }
