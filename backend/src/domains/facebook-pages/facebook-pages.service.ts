@@ -39,7 +39,7 @@ export class FacebookPagesService {
     private readonly accountChannelRepo: Repository<AccountChannel>,
     @InjectRepository(FacebookConversationEntity)
     private readonly facebookConversationRepo: Repository<FacebookConversationEntity>,
-  ) { }
+  ) {}
 
   async getPages(accessToken: string): Promise<FacebookResponse<FacebookPage>> {
     try {
@@ -250,7 +250,9 @@ export class FacebookPagesService {
         const data = response.data;
         allConversations.push(...data.data);
 
-        this.logger.debug(`Fetched conversations ${pageId} url: ${data.paging?.next}`);
+        this.logger.debug(
+          `Fetched conversations ${pageId} url: ${data.paging?.next}`,
+        );
 
         if (data.paging?.next) {
           const url = new URL(data.paging.next);

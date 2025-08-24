@@ -26,7 +26,7 @@ export class FacebookAdsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách Ads của 1 Ad Account.
@@ -117,7 +117,7 @@ export class FacebookAdsService {
   }
 
   async createQuickAds(userId: number, dto: QuickAdsDto): Promise<HttpResult> {
-    const { campaign, adset, ad, adCreative } = dto
+    const { campaign, adset, ad, adCreative } = dto;
     // Lấy token quản lý quảng cáo
     const accessToken = await this.fbAdAccountsService.getAccessTokenById(
       userId,
@@ -146,7 +146,6 @@ export class FacebookAdsService {
     }
 
     try {
-
       // 1. Campaign (PAUSED)
       const campaignPayload: Record<string, any> = {
         name: campaign.name,
@@ -155,7 +154,11 @@ export class FacebookAdsService {
         status: 'PAUSED',
       };
 
-      const campaignId = await this.createCampaign(dto.adAccountId, accessToken, campaignPayload);
+      const campaignId = await this.createCampaign(
+        dto.adAccountId,
+        accessToken,
+        campaignPayload,
+      );
 
       // 2. Adset (PAUSED)
       const adsetPayload: Record<string, any> = {
@@ -166,11 +169,15 @@ export class FacebookAdsService {
         optimization_goal: adset.optimizationGoal,
         bid_strategy: adset.bidStrategy,
         destination_type: adset.destinationType,
-        promoted_object: adset.promotedObject ? {
-          page_id: adset.promotedObject.page_id
-        } : undefined,
+        promoted_object: adset.promotedObject
+          ? {
+              page_id: adset.promotedObject.page_id,
+            }
+          : undefined,
         targeting: {
-          geo_locations: adset.geoCountries ? { countries: adset.geoCountries } : undefined,
+          geo_locations: adset.geoCountries
+            ? { countries: adset.geoCountries }
+            : undefined,
           age_min: adset.ageMin,
           age_max: adset.ageMax,
           genders: adset.genders,
@@ -181,26 +188,32 @@ export class FacebookAdsService {
         status: 'PAUSED',
       };
 
-      const adsetId = await this.createAdset(dto.adAccountId, accessToken, adsetPayload);
-      this.logger.debug(adsetId)
+      const adsetId = await this.createAdset(
+        dto.adAccountId,
+        accessToken,
+        adsetPayload,
+      );
+      this.logger.debug(adsetId);
 
+      const creativeId = await this.createCreative(
+        dto.adAccountId,
+        accessToken,
+        {
+          name: `Creative - ${adset.name}`,
+          object_story_spec: {
+            page_id: adset.promotedObject?.page_id,
+            video_data: {
+              video_id: adCreative.objectStorySpec.video_data?.video_id,
+              title: `Video - ${adset.name}`,
+              message: 'Khám phá thêm tại Trang của chúng tôi!',
 
-      const creativeId = await this.createCreative(dto.adAccountId, accessToken, {
-
-        name: `Creative - ${adset.name}`,
-        object_story_spec: {
-          page_id: adset.promotedObject?.page_id,
-          video_data: {
-            video_id: adCreative.objectStorySpec.video_data?.video_id,
-            title: `Video - ${adset.name}`,
-            message: 'Khám phá thêm tại Trang của chúng tôi!',
-
-            image_url: 'https://icons.iconarchive.com/icons/papirus-team/papirus-status/512/avatar-default-icon.png',
-
+              image_url:
+                'https://icons.iconarchive.com/icons/papirus-team/papirus-status/512/avatar-default-icon.png',
+            },
           },
-        }
-      });
-      this.logger.debug(creativeId)
+        },
+      );
+      this.logger.debug(creativeId);
 
       const adPayload: Record<string, any> = {
         name: ad.name,
@@ -218,7 +231,7 @@ export class FacebookAdsService {
           campaignId,
           adsetId,
           creativeId,
-          adId
+          adId,
         },
       };
     } catch (e) {
@@ -234,7 +247,10 @@ export class FacebookAdsService {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`;
     const body = { access_token: token, ...payload };
     const { data } = await this.http.axiosRef.post(url, body, {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
     });
     return data.id as string;
   }
@@ -247,25 +263,42 @@ export class FacebookAdsService {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`;
     const body = { access_token: token, ...payload };
     const { data } = await this.http.axiosRef.post(url, body, {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
     });
     return data.id as string;
   }
 
-  private async createCreative(adAccountId: string, token: string, payload: Record<string, any>) {
+  private async createCreative(
+    adAccountId: string,
+    token: string,
+    payload: Record<string, any>,
+  ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adcreatives`;
     const body = { access_token: token, ...payload };
     const { data } = await this.http.axiosRef.post(url, body, {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
     });
     return data.id as string; // creative_id
   }
 
-  private async createAd(adAccountId: string, token: string, payload: Record<string, any>) {
+  private async createAd(
+    adAccountId: string,
+    token: string,
+    payload: Record<string, any>,
+  ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`;
     const body = { access_token: token, ...payload };
     const { data } = await this.http.axiosRef.post(url, body, {
-      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
     });
     return data.id as string;
   }
@@ -295,15 +328,21 @@ export class FacebookAdsService {
     while (true) {
       const { data } = await this.http.axiosRef.get(
         `${this.GRAPH}/${videoId}`,
-        { params: { fields: 'status,processing_progress', access_token: accessToken } }
+        {
+          params: {
+            fields: 'status,processing_progress',
+            access_token: accessToken,
+          },
+        },
       );
       const status = data?.status?.video_status;
-      const progress = data?.status?.processing_progress ?? data?.processing_progress ?? 0;
+      const progress =
+        data?.status?.processing_progress ?? data?.processing_progress ?? 0;
       if (status === 'ready' || progress >= 100) return;
       if (status === 'error' || data?.status?.error_code) {
         throw new Error('Facebook video processing failed');
       }
-      await new Promise(r => setTimeout(r, 2000));
+      await new Promise((r) => setTimeout(r, 2000));
     }
   }
 }

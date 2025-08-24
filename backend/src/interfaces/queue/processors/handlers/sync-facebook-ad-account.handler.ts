@@ -16,7 +16,8 @@ import { NotificationStatus } from 'src/domains/notifications/enums/notification
 
 @Injectable()
 export class SyncFacebookAdAccountHandler
-  implements IJobHandler<SyncAdAccountJob> {
+  implements IJobHandler<SyncAdAccountJob>
+{
   private readonly logger = new Logger(SyncFacebookAdAccountHandler.name);
   readonly key = JOBS.SYNC_AD_ACCOUNT;
   constructor(
@@ -25,7 +26,7 @@ export class SyncFacebookAdAccountHandler
     private readonly adChannelRepo: Repository<AdChannel>,
     @InjectRepository(AccountAdChannel)
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
-  ) { }
+  ) {}
 
   async handle(job: Job<SyncAdAccountJob>) {
     const { userId, accountId, accessToken, facebookAdAccount } = job.data;

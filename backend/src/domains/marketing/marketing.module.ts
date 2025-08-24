@@ -28,4 +28,4 @@ import { FacebookAssetsModule } from './facebook-assets/facebook-assets.module';
     FacebookAssetsModule,
   ],
 })
-export class MarketingModule { }
+export class MarketingModule {}

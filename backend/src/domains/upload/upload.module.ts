@@ -1,4 +1,3 @@
-
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MulterModule } from '@nestjs/platform-express';
@@ -41,22 +40,25 @@ import { UploadService } from './upload.service';
     }),
     ServeStaticModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ([
+      useFactory: (config: ConfigService) => [
         {
           rootPath: path.resolve(config.get('UPLOAD_DIR') || 'uploads'),
           serveRoot: '/files', // => http(s)://host/files/<filename>
           serveStaticOptions: {
             index: false,
             setHeaders: (res) => {
-              res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-            }
+              res.setHeader(
+                'Cache-Control',
+                'public, max-age=31536000, immutable',
+              );
+            },
           },
         },
-      ]),
+      ],
     }),
   ],
   controllers: [UploadController],
   providers: [UploadService],
-  exports: [UploadService]
+  exports: [UploadService],
 })
-export class UploadModule { }
+export class UploadModule {}

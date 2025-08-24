@@ -1,5 +1,15 @@
-import { AdStatus, AttributionSpec, BillingEvent, FacebookAdCreative, FacebookMarketingBase, FacebookTargeting, FrequencyControlSpec, OptimizationGoal, PromotedObject } from 'src/domains/facebook/types';
- 
+import {
+  AdStatus,
+  AttributionSpec,
+  BillingEvent,
+  FacebookAdCreative,
+  FacebookMarketingBase,
+  FacebookTargeting,
+  FrequencyControlSpec,
+  OptimizationGoal,
+  PromotedObject,
+} from 'src/domains/facebook/types';
+
 /**
  * FacebookAd — cấu trúc Ad rút gọn nhưng đủ dùng
  * Kế thừa từ FacebookMarketingBase (các field chung),

@@ -1,5 +1,14 @@
-import { AdsetStatus, AttributionSpec, BillingEvent, FacebookMarketingBase, PromotedObject, FacebookTargeting, FrequencyControlSpec, OptimizationGoal } from 'src/domains/facebook/types';
- 
+import {
+  AdsetStatus,
+  AttributionSpec,
+  BillingEvent,
+  FacebookMarketingBase,
+  PromotedObject,
+  FacebookTargeting,
+  FrequencyControlSpec,
+  OptimizationGoal,
+} from 'src/domains/facebook/types';
+
 /**
  * FacebookAdset — cấu trúc Adset rút gọn nhưng đủ dùng
  * Kế thừa từ FacebookMarketingBase (các field chung),

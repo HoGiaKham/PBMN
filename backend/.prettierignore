@@ -6,6 +6,5 @@ dist/
 node_modules/
 coverage/
 
-jest.config.ts
-src/
+jest.config.ts 
 test/

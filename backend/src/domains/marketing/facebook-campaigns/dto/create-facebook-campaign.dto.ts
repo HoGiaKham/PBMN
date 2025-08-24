@@ -8,7 +8,11 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
-import { CampaignObjective, CampaignStatus, SpecialAdCategory } from 'src/domains/facebook/types';
+import {
+  CampaignObjective,
+  CampaignStatus,
+  SpecialAdCategory,
+} from 'src/domains/facebook/types';
 
 export class CreateFacebookCampaignDto {
   /** ID tài khoản nội bộ của bạn để tra access token */

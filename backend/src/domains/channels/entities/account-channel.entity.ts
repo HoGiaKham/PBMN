@@ -50,7 +50,7 @@ export class AccountChannel {
 
   @Column({ nullable: true })
   businessName?: string;
-  
+
   @Column({ type: 'varchar', length: 1000, nullable: true })
   accessToken?: string;
 

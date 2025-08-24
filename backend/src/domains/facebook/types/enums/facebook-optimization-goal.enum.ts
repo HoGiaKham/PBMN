@@ -18,4 +18,4 @@ export enum OptimizationGoal {
   POST_ENGAGEMENT = 'POST_ENGAGEMENT',
   PAGE_LIKES = 'PAGE_LIKES',
   EVENT_RESPONSES = 'EVENT_RESPONSES',
-} 
+}

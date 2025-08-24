@@ -5,8 +5,8 @@ const logger = new Logger('FacebookAPI');
 export function handleFacebookApiError(error: any): never {
   const fbError = error?.response?.data?.error;
 
-  logger.debug('handleFacebookApiError', error?.config)
-  logger.debug('handleFacebookApiError', error)
+  logger.debug('handleFacebookApiError', error?.config);
+  logger.debug('handleFacebookApiError', error);
 
   if (fbError) {
     logger.error('Facebook API Error', {

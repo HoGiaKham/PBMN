@@ -5,12 +5,9 @@ import { FacebookAssetsService } from './facebook-assets.service';
 import { FacebookAssetsController } from './facebook-assets.controller';
 
 @Module({
-  imports: [
-    HttpModule,
-    FacebookAdAccountsModule,
-  ],
+  imports: [HttpModule, FacebookAdAccountsModule],
   controllers: [FacebookAssetsController],
   providers: [FacebookAssetsService],
   exports: [FacebookAssetsService],
 })
-export class FacebookAssetsModule { }
+export class FacebookAssetsModule {}

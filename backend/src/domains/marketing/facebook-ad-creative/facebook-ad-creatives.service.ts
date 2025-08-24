@@ -25,5 +25,4 @@ export class FacebookAdCreativesService {
    *   + campaignId: lọc theo campaign qua tham số `filtering`
    *   + search: lọc client-side theo tên
    */
- 
 }

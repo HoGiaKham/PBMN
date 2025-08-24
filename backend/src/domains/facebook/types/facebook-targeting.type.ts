@@ -1,4 +1,3 @@
-
 /**
  * Targeting — Nhắm mục tiêu quảng cáo
  * Bao gồm độ tuổi, giới tính, vị trí địa lý, sở thích, hành vi...

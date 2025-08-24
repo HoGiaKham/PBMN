@@ -6,7 +6,7 @@ import {
   UploadedFile,
   UploadedFiles,
   UseGuards,
-  UseInterceptors
+  UseInterceptors,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
@@ -20,7 +20,7 @@ export class UploadController {
   constructor(
     private readonly config: ConfigService,
     private readonly uploadsService: UploadService,
-  ) { }
+  ) {}
 
   @Get()
   async listFiles(
@@ -55,9 +55,11 @@ export class UploadController {
     @CurrentUserId() userId: number,
     @Query('destination') destination?: string,
   ) {
-    const saved = await this.uploadsService.createFromMulter(file, userId, { destination });
+    const saved = await this.uploadsService.createFromMulter(file, userId, {
+      destination,
+    });
 
-    const base = this.config.get<string>('PUBLIC_BASE_URL')
+    const base = this.config.get<string>('PUBLIC_BASE_URL');
 
     return {
       id: saved.id,

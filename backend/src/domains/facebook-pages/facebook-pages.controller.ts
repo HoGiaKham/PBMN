@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Post, Query, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  UseGuards,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { FacebookPagesService } from './facebook-pages.service';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
@@ -10,7 +19,7 @@ import { HttpResult } from 'src/common/dto/http-result.dto';
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/pages')
 export class FacebookPagesController {
-  constructor(private readonly facebookPagesService: FacebookPagesService) { }
+  constructor(private readonly facebookPagesService: FacebookPagesService) {}
 
   /**
    * [GET] /facebook/pages

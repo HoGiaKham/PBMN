@@ -6,8 +6,8 @@
  * - ARCHIVED: Lưu trữ
  */
 export enum CampaignStatus {
-	ACTIVE = 'ACTIVE',
-	PAUSED = 'PAUSED',
-	DELETED = 'DELETED',
-	ARCHIVED = 'ARCHIVED',
+  ACTIVE = 'ACTIVE',
+  PAUSED = 'PAUSED',
+  DELETED = 'DELETED',
+  ARCHIVED = 'ARCHIVED',
 }

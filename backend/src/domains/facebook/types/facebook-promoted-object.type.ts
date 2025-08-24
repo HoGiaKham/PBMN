@@ -1,4 +1,3 @@
-
 /**
  * Promoted Object — đối tượng được tối ưu hoá
  * Thường dùng cho conversion/messages/lead

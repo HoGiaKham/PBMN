@@ -1,4 +1,4 @@
-import { FacebookBusiness, FacebookPicture } from "src/domains/facebook/types";
+import { FacebookBusiness, FacebookPicture } from 'src/domains/facebook/types';
 
 export interface FacebookPage {
   id: string;

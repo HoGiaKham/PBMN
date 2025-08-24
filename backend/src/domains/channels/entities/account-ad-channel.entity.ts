@@ -53,7 +53,7 @@ export class AccountAdChannel {
 
   @Column({ nullable: true })
   businessName?: string;
-  
+
   @Column({ type: 'json', nullable: true })
   userTasks?: string[];
 

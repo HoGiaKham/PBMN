@@ -26,7 +26,10 @@ import {
 } from './dto/request.types';
 import { UploadAssetParams } from './dto/upload-asset-param.type';
 
-function toFieldsParam(fields: string[] | string | undefined, fallback: string): string {
+function toFieldsParam(
+  fields: string[] | string | undefined,
+  fallback: string,
+): string {
   if (Array.isArray(fields)) return fields.join(',');
   if (typeof fields === 'string') return fields;
   return fallback;
@@ -40,7 +43,7 @@ export class FacebookAssetsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   // ===== Videos ==============================================================
   async getVideos(
@@ -52,7 +55,10 @@ export class FacebookAssetsService {
         userId,
         paramsIn.internalAccountId,
       );
-      if (!token) throw new BadRequestException('Missing Facebook access token for this user/account');
+      if (!token)
+        throw new BadRequestException(
+          'Missing Facebook access token for this user/account',
+        );
 
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/advideos`;
       const params = {
@@ -64,17 +70,28 @@ export class FacebookAssetsService {
       };
 
       const tokenHash = createHash('md5').update(token).digest('hex');
-      const cacheKey = buildCacheKey('facebook:videos', { url, params, tokenHash, userId });
+      const cacheKey = buildCacheKey('facebook:videos', {
+        url,
+        params,
+        tokenHash,
+        userId,
+      });
 
-      const cached = await this.cacheService.get<FacebookResponse<FacebookVideo>>(cacheKey);
+      const cached =
+        await this.cacheService.get<FacebookResponse<FacebookVideo>>(cacheKey);
       if (cached) return cached;
 
-      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookVideo>>(url, {
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookVideo>
+      >(url, {
         params,
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      await this.cacheService.set(cacheKey, data, { ttlSeconds: 300, tags: ['facebook:videos'] });
+      await this.cacheService.set(cacheKey, data, {
+        ttlSeconds: 300,
+        tags: ['facebook:videos'],
+      });
       return data;
     } catch (error) {
       handleFacebookApiError(error);
@@ -91,7 +108,10 @@ export class FacebookAssetsService {
         userId,
         paramsIn.internalAccountId,
       );
-      if (!token) throw new BadRequestException('Missing Facebook access token for this user/account');
+      if (!token)
+        throw new BadRequestException(
+          'Missing Facebook access token for this user/account',
+        );
 
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/adimages`;
       const params = {
@@ -103,17 +123,30 @@ export class FacebookAssetsService {
       };
 
       const tokenHash = createHash('md5').update(token).digest('hex');
-      const cacheKey = buildCacheKey('facebook:images', { url, params, tokenHash, userId });
+      const cacheKey = buildCacheKey('facebook:images', {
+        url,
+        params,
+        tokenHash,
+        userId,
+      });
 
-      const cached = await this.cacheService.get<FacebookResponse<FacebookAdImage>>(cacheKey);
+      const cached =
+        await this.cacheService.get<FacebookResponse<FacebookAdImage>>(
+          cacheKey,
+        );
       if (cached) return cached;
 
-      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookAdImage>>(url, {
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookAdImage>
+      >(url, {
         params,
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      await this.cacheService.set(cacheKey, data, { ttlSeconds: 300, tags: ['facebook:images'] });
+      await this.cacheService.set(cacheKey, data, {
+        ttlSeconds: 300,
+        tags: ['facebook:images'],
+      });
       return data;
     } catch (error) {
       handleFacebookApiError(error);
@@ -130,7 +163,10 @@ export class FacebookAssetsService {
         userId,
         paramsIn.internalAccountId,
       );
-      if (!token) throw new BadRequestException('Missing Facebook access token for this user/account');
+      if (!token)
+        throw new BadRequestException(
+          'Missing Facebook access token for this user/account',
+        );
 
       const source = paramsIn.source ?? 'promotable_posts';
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.pageId}/${source}`;
@@ -143,17 +179,30 @@ export class FacebookAssetsService {
       };
 
       const tokenHash = createHash('md5').update(token).digest('hex');
-      const cacheKey = buildCacheKey('facebook:posts', { url, params, tokenHash, userId });
+      const cacheKey = buildCacheKey('facebook:posts', {
+        url,
+        params,
+        tokenHash,
+        userId,
+      });
 
-      const cached = await this.cacheService.get<FacebookResponse<FacebookPagePost>>(cacheKey);
+      const cached =
+        await this.cacheService.get<FacebookResponse<FacebookPagePost>>(
+          cacheKey,
+        );
       if (cached) return cached;
 
-      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookPagePost>>(url, {
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookPagePost>
+      >(url, {
         params,
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      await this.cacheService.set(cacheKey, data, { ttlSeconds: 300, tags: ['facebook:posts'] });
+      await this.cacheService.set(cacheKey, data, {
+        ttlSeconds: 300,
+        tags: ['facebook:posts'],
+      });
       return data;
     } catch (error) {
       handleFacebookApiError(error);
@@ -170,7 +219,10 @@ export class FacebookAssetsService {
         userId,
         paramsIn.internalAccountId,
       );
-      if (!token) throw new BadRequestException('Missing Facebook access token for this user/account');
+      if (!token)
+        throw new BadRequestException(
+          'Missing Facebook access token for this user/account',
+        );
 
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/adcreatives`;
       const params = {
@@ -182,17 +234,30 @@ export class FacebookAssetsService {
       };
 
       const tokenHash = createHash('md5').update(token).digest('hex');
-      const cacheKey = buildCacheKey('facebook:creatives', { url, params, tokenHash, userId });
+      const cacheKey = buildCacheKey('facebook:creatives', {
+        url,
+        params,
+        tokenHash,
+        userId,
+      });
 
-      const cached = await this.cacheService.get<FacebookResponse<FacebookAdCreative>>(cacheKey);
+      const cached =
+        await this.cacheService.get<FacebookResponse<FacebookAdCreative>>(
+          cacheKey,
+        );
       if (cached) return cached;
 
-      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookAdCreative>>(url, {
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookAdCreative>
+      >(url, {
         params,
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      await this.cacheService.set(cacheKey, data, { ttlSeconds: 300, tags: ['facebook:creatives'] });
+      await this.cacheService.set(cacheKey, data, {
+        ttlSeconds: 300,
+        tags: ['facebook:creatives'],
+      });
       return data;
     } catch (error) {
       handleFacebookApiError(error);
@@ -200,7 +265,10 @@ export class FacebookAssetsService {
   }
 
   private graphVideoUrl(): string {
-    return FACEBOOK_GRAPH_API_URL.replace('graph.facebook.com', 'graph-video.facebook.com');
+    return FACEBOOK_GRAPH_API_URL.replace(
+      'graph.facebook.com',
+      'graph-video.facebook.com',
+    );
   }
 
   async uploadAsset(userId: number, p: UploadAssetParams): Promise<any> {
@@ -212,13 +280,21 @@ export class FacebookAssetsService {
         throw new BadRequestException('Invalid url');
       }
 
-      const token = await this.fbAdAccountsService.getAccessTokenById(userId, p.internalAccountId);
-      if (!token) throw new BadRequestException('Missing Facebook access token for this user/account');
+      const token = await this.fbAdAccountsService.getAccessTokenById(
+        userId,
+        p.internalAccountId,
+      );
+      if (!token)
+        throw new BadRequestException(
+          'Missing Facebook access token for this user/account',
+        );
 
       // đoán loại nếu không truyền kind
       const inferredKind: 'image' | 'video' =
         p.kind ??
-        (/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(p.url) ? 'video' : 'image');
+        (/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(p.url)
+          ? 'video'
+          : 'image');
 
       if (inferredKind === 'image') {
         // POST /{act}/adimages?url={p.url}

@@ -1,4 +1,10 @@
-import { IsString, IsOptional, IsNumber, IsNotEmpty, IsArray } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsNotEmpty,
+  IsArray,
+} from 'class-validator';
 
 export class ConnectFacebookPageDto {
   @IsString()
@@ -33,7 +39,7 @@ export class ConnectFacebookPageDto {
   @IsOptional()
   @IsString()
   businessId?: string;
-  
+
   @IsOptional()
   @IsString()
   businessName?: string;

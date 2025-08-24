@@ -13,9 +13,9 @@ import { FacebookObjectStorySpec } from 'src/domains/facebook/types';
 export class AdCreativeDto {
   @IsNotEmpty()
   @IsString()
-  name: string
+  name: string;
 
-  objectStorySpec: FacebookObjectStorySpec
+  objectStorySpec: FacebookObjectStorySpec;
 }
 
 export class QuickAdsDto {

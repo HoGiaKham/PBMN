@@ -8,7 +8,7 @@ import { AllowedChannelDto } from './dto/allowed-channel.dto';
 @UseGuards(JwtAuthGuard)
 @Controller('channels')
 export class ChannelsController {
-  constructor(private readonly channelService: ChannelsService) { }
+  constructor(private readonly channelService: ChannelsService) {}
 
   @Get()
   async getAll(
@@ -26,7 +26,11 @@ export class ChannelsController {
     @Query('accountId') accountId?: number,
     @Query('adChannelId') adChannelId?: number,
   ): Promise<AllowedChannelDto[]> {
-    return await this.channelService.getAllowedChannels(userId, accountId, adChannelId);
+    return await this.channelService.getAllowedChannels(
+      userId,
+      accountId,
+      adChannelId,
+    );
   }
 
   @Get(':id')

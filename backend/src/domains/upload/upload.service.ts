@@ -14,14 +14,17 @@ export class UploadService {
     @InjectRepository(UploadFile)
     private readonly repo: Repository<UploadFile>,
     private readonly config: ConfigService,
-  ) { }
+  ) {}
 
   private getPublicPrefix(): string {
     const pref = this.config.get<string>('PUBLIC_FILES_PREFIX');
     return (pref ?? '/files').replace(/\/+$/, '');
   }
 
-  async findByUser(userId: number, destination?: string): Promise<UploadFile[]> {
+  async findByUser(
+    userId: number,
+    destination?: string,
+  ): Promise<UploadFile[]> {
     const where: FindOptionsWhere<UploadFile> = { userId };
     if (destination) where.destination = destination;
 
@@ -30,7 +33,11 @@ export class UploadService {
       order: { createdAt: 'DESC' },
     });
   }
-  async createFromMulter(file: Express.Multer.File, userId?: number, opts?: CreateOpts): Promise<UploadFile> {
+  async createFromMulter(
+    file: Express.Multer.File,
+    userId?: number,
+    opts?: CreateOpts,
+  ): Promise<UploadFile> {
     if (!file) throw new BadRequestException('Missing file');
 
     const prefix = this.getPublicPrefix();
@@ -49,7 +56,11 @@ export class UploadService {
     return this.repo.save(entity);
   }
 
-  async createManyFromMulter(files: Express.Multer.File[], userId?: number, opts?: CreateOpts): Promise<UploadFile[]> {
+  async createManyFromMulter(
+    files: Express.Multer.File[],
+    userId?: number,
+    opts?: CreateOpts,
+  ): Promise<UploadFile[]> {
     if (!files?.length) return [];
 
     const prefix = this.getPublicPrefix();

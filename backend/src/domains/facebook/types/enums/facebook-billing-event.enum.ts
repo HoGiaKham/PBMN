@@ -1,4 +1,3 @@
-
 /**
  * Cách tính phí (Billing Event)
  * Facebook sẽ tính phí theo sự kiện được chọn

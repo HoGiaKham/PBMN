@@ -6,28 +6,30 @@ import { FacebookAdImage } from 'src/domains/facebook/types/facebook-image.type'
 import { FacebookPagePost } from 'src/domains/facebook/types/facebook-page-post.type';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
 import { FacebookVideo } from 'src/domains/facebook/types/facebook-video.type';
-import { ListFacebookCreativesParams, ListFacebookImagesParams, ListFacebookPostsParams, ListFacebookVideosParams } from './dto/request.types';
+import {
+  ListFacebookCreativesParams,
+  ListFacebookImagesParams,
+  ListFacebookPostsParams,
+  ListFacebookVideosParams,
+} from './dto/request.types';
 import { FacebookAssetsService } from './facebook-assets.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/assets')
 export class FacebookAssetsController {
-  constructor(private readonly assetsService: FacebookAssetsService) { }
+  constructor(private readonly assetsService: FacebookAssetsService) {}
 
   /**
-    * POST /facebook/assets/upload-from-url
-    * Body:
-    *  - internalAccountId: number (bắt buộc)
-    *  - accountId: string  (bắt buộc, ví dụ act_123...)
-    *  - url: string        (bắt buộc) - URL public
-    *  - kind?: 'image' | 'video'      (tùy chọn, auto detect nếu bỏ trống)
-    *  - title?: string, description?: string  (tùy chọn cho video)
-    */
+   * POST /facebook/assets/upload-from-url
+   * Body:
+   *  - internalAccountId: number (bắt buộc)
+   *  - accountId: string  (bắt buộc, ví dụ act_123...)
+   *  - url: string        (bắt buộc) - URL public
+   *  - kind?: 'image' | 'video'      (tùy chọn, auto detect nếu bỏ trống)
+   *  - title?: string, description?: string  (tùy chọn cho video)
+   */
   @Post('upload-asset')
-  async uploadAsset(
-    @CurrentUserId() userId: number,
-    @Body() body: any,
-  ) {
+  async uploadAsset(@CurrentUserId() userId: number, @Body() body: any) {
     const internalAccountId = Number(body.internalAccountId);
     const accountId = String(body.accountId);
     const url = String(body.url);
@@ -57,7 +59,7 @@ export class FacebookAssetsController {
   @Get('videos')
   getVideos(
     @CurrentUserId() userId: number,
-    @Query() q: ListFacebookVideosParams
+    @Query() q: ListFacebookVideosParams,
   ): Promise<FacebookResponse<FacebookVideo>> {
     return this.assetsService.getVideos(userId, q);
   }

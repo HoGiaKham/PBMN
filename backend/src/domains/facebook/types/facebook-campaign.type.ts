@@ -1,11 +1,18 @@
-import { BuyingType, CampaignObjective, CampaignStatus, FacebookMarketingBase, SpecialAdCategory } from 'src/domains/facebook/types';
+import {
+  BuyingType,
+  CampaignObjective,
+  CampaignStatus,
+  FacebookMarketingBase,
+  SpecialAdCategory,
+} from 'src/domains/facebook/types';
 
 /**
  * FacebookCampaign — cấu trúc Campaign rút gọn nhưng đủ dùng
  * Kế thừa từ FacebookMarketingBase (các field chung),
  * bổ sung các trường đặc thù riêng của Campaign.
  */
-export interface FacebookCampaign extends FacebookMarketingBase<CampaignStatus> {
+export interface FacebookCampaign
+  extends FacebookMarketingBase<CampaignStatus> {
   /**
    * Mục tiêu chiến dịch (Campaign Objective)
    * Ví dụ: TRAFFIC, CONVERSIONS, LEAD_GENERATION...

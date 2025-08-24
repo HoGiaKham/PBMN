@@ -14,7 +14,7 @@ export class ChannelsService {
 
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-  ) { }
+  ) {}
 
   async getAll(
     userId: number,
@@ -71,7 +71,9 @@ export class ChannelsService {
       .where('ac.userId = :userId', { userId })
       .andWhere('ac.accountId = :accountId', { accountId })
       .andWhere('ac.isActive = :isActive', { isActive: true })
-      .andWhere(`JSON_OVERLAPS(COALESCE(ac.tasks, JSON_ARRAY()), JSON_ARRAY('ADVERTISE','MANAGE'))`);
+      .andWhere(
+        `JSON_OVERLAPS(COALESCE(ac.tasks, JSON_ARRAY()), JSON_ARRAY('ADVERTISE','MANAGE'))`,
+      );
 
     // if (adChannelId) {
     //   qb.andWhere('ac.channelId = :channelId', { channelId: adChannelId });
