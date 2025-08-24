@@ -79,7 +79,7 @@ export class FacebookAssetsService {
 
       const cached =
         await this.cacheService.get<FacebookResponse<FacebookVideo>>(cacheKey);
-      if (cached) return cached;
+      // if (cached) return cached;
 
       const { data } = await this.http.axiosRef.get<
         FacebookResponse<FacebookVideo>
