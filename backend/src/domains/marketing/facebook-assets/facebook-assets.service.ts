@@ -64,7 +64,7 @@ export class FacebookAssetsService {
       const params = {
         access_token: token,
         fields: toFieldsParam(paramsIn.fields, FACEBOOK_VIDEOS_FIELDS),
-        limit: paramsIn.limit ?? FACEBOOK_DEFAULT_LIMIT,
+        limit: FACEBOOK_DEFAULT_LIMIT,
         after: paramsIn.after,
         before: paramsIn.before,
       };
@@ -305,6 +305,7 @@ export class FacebookAssetsService {
           maxBodyLength: Infinity,
           maxContentLength: Infinity,
         });
+        this.cacheService.deleteKeysByTag('facebook:images');
         return data; // Facebook trả dạng { images: { ... } }
       } else {
         // POST graph-video.../{act}/advideos?file_url={p.url}
@@ -319,6 +320,7 @@ export class FacebookAssetsService {
           headers: { 'Cache-Control': 'no-store' },
           timeout: 10 * 60 * 1000,
         });
+        this.cacheService.deleteKeysByTag('facebook:videos');
         return data; // Facebook trả { id: "..." }
       }
     } catch (error) {

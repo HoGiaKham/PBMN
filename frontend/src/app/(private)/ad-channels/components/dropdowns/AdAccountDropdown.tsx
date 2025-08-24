@@ -78,11 +78,13 @@ export default function AdAccountDropdown({
           />
         </span>
         {selectedChannel?.adChannel.adProviderId && (
-          <div className="truncate min-w-[200px] max-w-[200px] flex items-center gap-2 py-2">
+          <div className="truncate min-w-[230px] max-w-[230px] flex items-center gap-2 py-2">
             <p className="border border-gray-300 text-slate-700 p-1.5 rounded-full bg-gray-100">
               <FolderKanban size={14} />
             </p>
-            <span className="truncate">{selectedChannel?.adChannel.adProviderName}</span>
+            <span className="truncate">
+              {selectedChannel?.adChannel.adProviderName} ({selectedChannel?.adChannel.adProviderId.replace('act_', '')})
+            </span>
           </div>
         )}
         <svg width="14" height="14" viewBox="0 0 20 20" className="opacity-60">

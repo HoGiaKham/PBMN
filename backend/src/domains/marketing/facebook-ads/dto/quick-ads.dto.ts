@@ -1,52 +1,126 @@
-import { Type } from 'class-transformer';
 import {
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsInt,
   IsNotEmpty,
-  IsNumber,
+  IsOptional,
   IsString,
-  ValidateNested,
+  Min,
 } from 'class-validator';
-import { AdDto } from '../../facebook-ads/dto/ad.dto';
-import { AdsetDto } from '../../facebook-adsets/dto/adset.dto';
-import { CampaignDto } from '../../facebook-campaigns/dto/campaign.dto';
-import { FacebookObjectStorySpec } from 'src/domains/facebook/types';
-
-export class AdCreativeDto {
-  @IsNotEmpty()
-  @IsString()
-  name: string;
-
-  objectStorySpec: FacebookObjectStorySpec;
-}
+import {
+  BidStrategy,
+  BillingEvent,
+  CampaignObjective,
+  DestinationType,
+  FacebookAdCreative,
+  OptimizationGoal,
+  PromotedObject,
+} from 'src/domains/facebook/types';
 
 export class QuickAdsDto {
-  // ad account nội bộ (map tới token người dùng trong DB của bạn)
-  @IsNotEmpty()
-  @IsNumber()
+  /** meta */
+  @IsInt()
   internalAccountId!: number;
 
-  // ad account nội bộ (map tới token người dùng trong DB của bạn)
-  @IsNotEmpty()
-  @IsNumber()
+  @IsInt()
   internalAdChannelId!: number;
 
-  // ad account id dạng act_xxx
   @IsNotEmpty()
   @IsString()
   adAccountId!: string;
 
-  @ValidateNested()
-  @Type(() => CampaignDto)
-  campaign!: CampaignDto;
+  /** campaign */
+  @IsNotEmpty()
+  @IsString()
+  campaignName!: string;
 
-  @ValidateNested()
-  @Type(() => AdsetDto)
-  adset!: AdsetDto;
+  @IsEnum(CampaignObjective)
+  campaignObjective!: CampaignObjective;
 
-  @ValidateNested()
-  @Type(() => AdDto)
-  ad!: AdDto;
+  /** adset */
+  @IsNotEmpty()
+  @IsString()
+  adsetName!: string;
 
-  @ValidateNested()
-  @Type(() => AdCreativeDto)
-  adCreative!: AdCreativeDto;
+  @IsInt()
+  @Min(100)
+  adsetDailyBudget!: number;
+
+  @IsOptional()
+  @IsString()
+  adsetStartTime?: string; // ISO string
+
+  @IsOptional()
+  @IsString()
+  adsetEndTime?: string; // ISO string
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  adsetGeoCountries?: string[];
+
+  @IsOptional()
+  @IsInt()
+  adsetAgeMin?: number;
+
+  @IsOptional()
+  @IsInt()
+  adsetAgeMax?: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsInt({ each: true })
+  adsetGenders?: number[];
+
+  @IsOptional()
+  @IsEnum(DestinationType)
+  adsetDestinationType?: DestinationType;
+
+  @IsOptional()
+  @IsEnum(OptimizationGoal)
+  adsetOptimizationGoal?: OptimizationGoal;
+
+  @IsOptional()
+  @IsEnum(BillingEvent)
+  adsetBillingEvent?: BillingEvent;
+
+  @IsOptional()
+  @IsEnum(BidStrategy)
+  adsetBidStrategy?: BidStrategy;
+
+  @IsOptional()
+  adsetPromotedObject!: PromotedObject;
+
+  /** ad */
+  @IsNotEmpty()
+  @IsString()
+  adName!: string;
+
+  @IsOptional()
+  @IsString()
+  adPostId?: string;
+
+  @IsOptional()
+  @IsString()
+  adPageId?: string;
+
+  @IsOptional()
+  @IsString()
+  adPageAccessToken?: string;
+
+  @IsOptional()
+  @IsString()
+  adMessage?: string;
+
+  @IsOptional()
+  @IsString()
+  adLink?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  adPublishPost?: boolean;
+
+  @IsOptional()
+  adCreative?: FacebookAdCreative;
 }

@@ -1,7 +1,9 @@
+import { FacebookObjectStorySpec } from './facebook-object-story-spec.type';
+
 export interface FacebookAdCreative {
-  id: string;
+  id?: string;
   name?: string;
-  object_story_spec?: any;
+  object_story_spec?: FacebookObjectStorySpec;
   thumbnail_url?: string;
   asset_feed_spec?: any;
   effective_status?: string;

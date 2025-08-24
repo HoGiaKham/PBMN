@@ -14,14 +14,15 @@ import { useAdChannels } from '@/app/(private)/ad-channels/provider.ad-channels'
 import LocalFileUploader from './LocalFileUploader'
 import { useQuickAds } from '../quick-ads.context' // ⚠️ điều chỉnh path nếu khác
 import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
+import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
 
 type SelectedAsset =
   | { kind: 'image'; url: string; id?: string; filename?: string }
   | { kind: 'video'; url: string; id?: string; filename?: string }
 
 // URL test local — thay bằng link của bạn, hoặc set env NEXT_PUBLIC_LOCAL_TEST_ASSET_URL
-const LOCAL_TEST_ASSET_URL =
-  'https://ads.phanbonmiennam.net/api/api/files/1755853555754-278636107.pdf'
+// const LOCAL_TEST_ASSET_URL =
+//   'https://ads.phanbonmiennam.net/api/api/files/1755853555754-278636107.pdf'
 
 export default function FacebookCreateContent() {
   const ctx = useQuickAds()
@@ -108,7 +109,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
     await uploadAsset({
       internalAccountId,
       accountId,
-      url: LOCAL_TEST_ASSET_URL || res.url,
+      url: res.url,
       kind,
     })
 
@@ -119,55 +120,94 @@ function FacebookCreateContentInner({ form }: InnerProps) {
   // Khi người dùng chọn item từ list (image/video) -> gán vào objectStorySpec (ghi đè URL test nếu cần)
   useEffect(() => {
     if (!selected) return
-    patch({
-      adCreativeObjectStorySpec: {
-        asset_url: selected.url,
-        asset_id: selected.id,
-        kind: selected.kind,
-      } as any,
-    })
+    // patch({
+    //   adCreative: {
+    //     asset_url: selected.url,
+    //     asset_id: selected.id,
+    //     kind: selected.kind,
+    //   } as any,
+    // })
   }, [selected, patch])
 
   const onSelectImage = (url?: string, id?: string, filename?: string) => {
     setSelected(url ? { kind: 'image', url, id, filename } : null)
     if (!url) return
 
-    const pageId =
-      selectedPage?.channel.providerId ??
-      form?.adsetPromotedObject?.page_id ??
-      form?.adCreativeObjectStorySpec?.page_id
+    // const pageId =
+    //   selectedPage?.channel.providerId ??
+    //   form?.adsetPromotedObject?.page_id ??
+    //   form?.adCreativeObjectStorySpec?.page_id
 
-    patch({
-      adCreativeObjectStorySpec: {
-        page_id: pageId,
-        // Giữ nguyên video_data hiện có (nếu trước đó đã chọn video_id),
-        // rồi gắn thumbnail từ ảnh vừa chọn
-        video_data: {
-          ...(form?.adCreativeObjectStorySpec as any)?.video_data,
-          ...(id ? { image_hash: id } : { image_url: url }),
-        } as any, // dùng any để không bị TS bắt buộc video_id ngay tại đây
-      },
-    })
+    // patch({
+    //   adCreativeObjectStorySpec: {
+    //     page_id: pageId,
+    //     // Giữ nguyên video_data hiện có (nếu trước đó đã chọn video_id),
+    //     // rồi gắn thumbnail từ ảnh vừa chọn
+    //     video_data: {
+    //       ...(form?.adCreativeObjectStorySpec as any)?.video_data,
+    //       ...(id ? { image_hash: id } : { image_url: url }),
+    //     } as any, // dùng any để không bị TS bắt buộc video_id ngay tại đây
+    //   },
+    // })
   }
-  const onSelectVideo = (url?: string, id?: string, filename?: string) => {
-    setSelected(url ? { kind: 'video', url, id, filename } : null)
-    if (!id) return
 
-    const pageId =
-      selectedPage?.channel.providerId ??
-      form?.adsetPromotedObject?.page_id ??
-      form?.adCreativeObjectStorySpec?.page_id
+  useEffect(() => {
+    patch({
+      adCreative: {
+        ...form.adCreative,
+        object_story_spec: {
+          ...form.adCreative?.object_story_spec,
+          video_data: {
+            ...form.adCreative?.object_story_spec?.video_data,
+            message: form.adMessage,
+          },
+        },
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patch, form.adMessage])
+
+  useEffect(() => {
+    patch({
+      adCreative: {
+        ...form.adCreative,
+        object_story_spec: {
+          ...form.adCreative?.object_story_spec,
+          video_data: {
+            ...form.adCreative?.object_story_spec?.video_data,
+            link_description: form.adLinkDescription,
+          },
+        },
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patch, form.adLinkDescription])
+
+  const onSelectVideo = (video: FacebookVideo) => {
+
+    console.log(video);
+
+    setSelected({ kind: 'video', url: video.source ?? '', id: video.id, filename: video.id })
+
+    const pageId = form?.adsetPromotedObject?.page_id;
+    if (!video.id || !pageId) return
 
     patch({
-      adCreativeObjectStorySpec: {
-        page_id: pageId,
-        video_data: {
-          video_id: id, // ID video FB
-          title: filename || form?.adName,
-          message: form?.adMessage,
-          // giữ thumbnail đang có (nếu trước đó đã chọn từ Images List)
-          image_url: (form?.adCreativeObjectStorySpec as any)?.video_data?.image_url,
-          image_hash: (form?.adCreativeObjectStorySpec as any)?.video_data?.image_hash,
+      adCreative: {
+        object_story_spec: {
+          page_id: pageId,
+          video_data: {
+            video_id: video.id,
+            message: form.adMessage,
+            link_description: form.adLinkDescription,
+            image_url: video.picture,
+            call_to_action: {
+              type: 'MESSAGE_PAGE',
+              value: {
+                app_destination: 'MESSENGER'
+              }
+            }
+          },
         },
       },
     })
@@ -179,6 +219,20 @@ function FacebookCreateContentInner({ form }: InnerProps) {
         uploadUrl="/upload"
         accept="image/*,video/*"
         onUploaded={handleUploadAsset}
+      />
+
+      <BaseTextInput
+        label="Văn bản chính"
+        required
+        value={form.adMessage || ''}
+        onChange={(v) => patch({ adMessage: v })}
+      />
+
+      <BaseTextInput
+        label="Mô tả"
+        required
+        value={form.adLinkDescription || ''}
+        onChange={(v) => patch({ adLinkDescription: v })}
       />
 
       {/* Message & Loading */}

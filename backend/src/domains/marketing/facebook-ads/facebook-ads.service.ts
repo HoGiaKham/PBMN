@@ -117,7 +117,8 @@ export class FacebookAdsService {
   }
 
   async createQuickAds(userId: number, dto: QuickAdsDto): Promise<HttpResult> {
-    const { campaign, adset, ad, adCreative } = dto;
+    console.dir(dto, { depth: null });
+
     // Lấy token quản lý quảng cáo
     const accessToken = await this.fbAdAccountsService.getAccessTokenById(
       userId,
@@ -129,27 +130,27 @@ export class FacebookAdsService {
       throw new BadRequestException('Missing Facebook access token');
     }
 
-    if (!campaign.name || !campaign.objective) {
-      throw new BadRequestException('Missing campaign.name/objective');
-    }
+    // if (!campaign.name || !campaign.objective) {
+    //   throw new BadRequestException('Missing campaign.name/objective');
+    // }
 
-    if (!adset.name || !adset.dailyBudget) {
-      throw new BadRequestException('Missing adset.name/dailyBudget');
-    }
+    // if (!adset.name || !adset.dailyBudget) {
+    //   throw new BadRequestException('Missing adset.name/dailyBudget');
+    // }
 
-    if (!ad.name) {
-      throw new BadRequestException('Missing adset.name/dailyBudget');
-    }
+    // if (!ad.name) {
+    //   throw new BadRequestException('Missing adset.name/dailyBudget');
+    // }
 
-    if (!adCreative.name) {
-      throw new BadRequestException('Missing adCreative.name/dailyBudget');
-    }
+    // if (!adCreative.name) {
+    //   throw new BadRequestException('Missing adCreative.name/dailyBudget');
+    // }
 
     try {
       // 1. Campaign (PAUSED)
       const campaignPayload: Record<string, any> = {
-        name: campaign.name,
-        objective: campaign.objective,
+        name: dto.campaignName,
+        objective: dto.campaignObjective,
         special_ad_categories: [],
         status: 'PAUSED',
       };
@@ -160,27 +161,25 @@ export class FacebookAdsService {
         campaignPayload,
       );
 
+      await this.cacheService.deleteKeysByTag('facebook:campaigns');
+
       // 2. Adset (PAUSED)
       const adsetPayload: Record<string, any> = {
-        name: adset.name,
+        name: dto.adsetName,
         campaign_id: campaignId,
-        daily_budget: String(adset.dailyBudget),
-        billing_event: adset.billingEvent,
-        optimization_goal: adset.optimizationGoal,
-        bid_strategy: adset.bidStrategy,
-        destination_type: adset.destinationType,
-        promoted_object: adset.promotedObject
-          ? {
-              page_id: adset.promotedObject.page_id,
-            }
-          : undefined,
+        daily_budget: String(dto.adsetDailyBudget),
+        billing_event: dto.adsetBillingEvent,
+        optimization_goal: dto.adsetOptimizationGoal,
+        bid_strategy: dto.adsetBidStrategy,
+        destination_type: dto.adsetDestinationType,
+        promoted_object: dto.adsetPromotedObject ?? undefined,
         targeting: {
-          geo_locations: adset.geoCountries
-            ? { countries: adset.geoCountries }
+          geo_locations: dto.adsetGeoCountries
+            ? { countries: dto.adsetGeoCountries }
             : undefined,
-          age_min: adset.ageMin,
-          age_max: adset.ageMax,
-          genders: adset.genders,
+          age_min: dto.adsetAgeMin,
+          age_max: dto.adsetAgeMax,
+          genders: dto.adsetGenders,
           targeting_automation: {
             advantage_audience: 0,
           },
@@ -193,34 +192,44 @@ export class FacebookAdsService {
         accessToken,
         adsetPayload,
       );
-      this.logger.debug(adsetId);
 
-      const creativeId = await this.createCreative(
-        dto.adAccountId,
-        accessToken,
-        {
-          name: `Creative - ${adset.name}`,
-          object_story_spec: {
-            page_id: adset.promotedObject?.page_id,
-            video_data: {
-              video_id: adCreative.objectStorySpec.video_data?.video_id,
-              title: `Video - ${adset.name}`,
-              message: 'Khám phá thêm tại Trang của chúng tôi!',
+      await this.cacheService.deleteKeysByTag('facebook:adsets');
 
-              image_url:
-                'https://icons.iconarchive.com/icons/papirus-team/papirus-status/512/avatar-default-icon.png',
-            },
-          },
-        },
-      );
-      this.logger.debug(creativeId);
+      // const creativeId = await this.createCreative(
+      //   dto.adAccountId,
+      //   accessToken,
+      //   {
+      //     name: `Creative - ${dto.adName}`,
+      //     object_story_spec: {
+      //       page_id: dto.adCreativeObjectStorySpecPageId,
+      //       instagram_actor_id: dto.adCreativeObjectStorySpecInstagramActorId,
+      //       video_data: dto.adCreativeObjectStorySpecVideoData ?? undefined,
+      //       link_data: dto.adCreativeObjectStorySpecLinkData,
+      //     },
+      //   },
+      // );
+
+      // this.logger.debug(creativeId);
+
+      // const adPayload: Record<string, any> = {
+      //   name: dto.adName,
+      //   adset_id: adsetId,
+      //   creative: { creative_id: creativeId },
+      //   status: 'PAUSED',
+      // };
 
       const adPayload: Record<string, any> = {
-        name: ad.name,
+        name: dto.adName,
         adset_id: adsetId,
-        creative: { creative_id: creativeId },
+        creative: {
+          object_story_spec: dto.adCreative?.object_story_spec,
+        },
         status: 'PAUSED',
       };
+
+      await this.cacheService.deleteKeysByTag('facebook:ads');
+      console.dir(adPayload, { depth: null });
+
       const adId = await this.createAd(dto.adAccountId, accessToken, adPayload);
 
       // Trả kết quả ngay
@@ -230,7 +239,6 @@ export class FacebookAdsService {
         data: {
           campaignId,
           adsetId,
-          creativeId,
           adId,
         },
       };

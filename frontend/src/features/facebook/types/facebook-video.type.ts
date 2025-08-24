@@ -6,4 +6,5 @@ export interface FacebookVideo {
   length?: number
   status?: string | { processing_progress?: number; video_status?: string }
   picture?: string
+  source?: string
 }

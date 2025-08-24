@@ -16,8 +16,8 @@ import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
 import Image from 'next/image'
 import { useEffect, useMemo, useState } from 'react'
 import ChannelDropdown from '../../dropdowns/ChannelDropdown'
-import { GenderRadios } from './GenderCheckboxes'
-import { useQuickAds } from './quick-ads.context' // <— dùng context
+import { GenderRadios } from './GenderRadios'
+import { useQuickAds } from './quick-ads.context'
 
 export default function FacebookQuickCreateAdset() {
   const ctx = useQuickAds()

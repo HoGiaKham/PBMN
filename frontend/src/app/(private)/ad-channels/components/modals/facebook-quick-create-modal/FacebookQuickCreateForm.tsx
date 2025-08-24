@@ -115,9 +115,9 @@ function Inner() {
       </nav>
 
       {/* Body */}
-      <div className="flex-1">
+      <form onSubmit={submit} className="flex-1">
         {/* Actions */}
-        <div className="flex items-center justify-between bg-gray-100 mb-4 px-3 py-2 rounded-df">
+        <div onSubmit={submit} className="flex items-center justify-between bg-gray-100 mb-4 px-3 py-2 rounded-df">
           <div className="flex-1 font-bold text-[0.95rem]">
             {STEPS.find((v) => v.key === step)?.label}
           </div>
@@ -171,7 +171,7 @@ function Inner() {
             Chọn tài khoản quảng cáo trước để bắt đầu.
           </div>
         ) : (
-          <form onSubmit={submit} className="rounded-md pb-20">
+          <div className="rounded-md pb-20">
             <div hidden={step !== 'campaign'}>
               <FacebookQuickCreateCampaign />
             </div>
@@ -183,9 +183,9 @@ function Inner() {
             <div hidden={step !== 'ad'}>
               <FacebookQuickCreateAd />
             </div>
-          </form>
+          </div>
         )}
-      </div>
+      </form>
     </main>
   )
 }

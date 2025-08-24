@@ -7,7 +7,7 @@ import { FacebookVideoCard } from './FacebookVideoCard'
 type Props = {
   videos: FacebookVideo[]
   selectedUrl?: string
-  onSelect: (url?: string, id?: string, filename?: string) => void
+  onSelect: (video: FacebookVideo) => void
   gridClassName?: string
 }
 
@@ -37,7 +37,7 @@ export function FacebookVideosList({
               preview={preview}
               durationSec={typeof v.length === 'number' ? Math.round(v.length) : undefined}
               selected={isSelected}
-              onClick={() => onSelect(videoUrl ?? undefined, v.id, `video_${v.id}`)}
+              onClick={() => onSelect(v)}
             />
           )
         })}

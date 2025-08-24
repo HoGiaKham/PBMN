@@ -10,6 +10,7 @@ import {
   BillingEvent,
   CampaignObjective,
   FacebookObjectStorySpec,
+  OptimizationGoal,
 } from '@/features/facebook/types'
 import { formatDate } from '@/lib/server'
 
@@ -95,6 +96,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         adsetName: `Nhóm quảng cáo mới ${date}`,
         adsetBillingEvent: BillingEvent.IMPRESSIONS,
         adsetBidStrategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
+        adsetOptimizationGoal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
         adsetDailyBudget: 30000,
         adsetGeoCountries: ['VN'],
         adsetAgeMin: 18,
