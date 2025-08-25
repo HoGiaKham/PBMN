@@ -97,10 +97,10 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         adsetBillingEvent: BillingEvent.IMPRESSIONS,
         adsetBidStrategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
         adsetOptimizationGoal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
-        adsetDailyBudget: 30000,
+        adsetDailyBudget: 400000,
         adsetGeoCountries: ['VN'],
         adsetAgeMin: 18,
-        adsetAgeMax: 35,
+        adsetAgeMax: 65,
         adsetGenders: [1, 2],
 
         /** ad */

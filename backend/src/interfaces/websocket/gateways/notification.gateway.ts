@@ -26,8 +26,12 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
     this.logger.debug('[NotificationGateway] Initialized');
   }
 
-  sendToUser(userId: string | number, data: NotificationPayload) {
-    this.server.to(String(userId)).emit('notify', data);
+  sendToUser(
+    userId: string | number,
+    data: NotificationPayload,
+    emitter: string = 'notify',
+  ) {
+    this.server.to(String(userId)).emit(emitter, data);
     this.logger.debug(`[NotificationGateway] sendToUser ${userId}`);
   }
 

@@ -42,7 +42,6 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
 
       {(canCreateContent || canManage) && (
         <div>
-          <h3 className="mb-2 text-sm">Nội dung quảng cáo</h3>
           <FacebookCreateContent /> {/* bản này cũng đã dùng context */}
         </div>
       )}

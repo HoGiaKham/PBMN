@@ -15,7 +15,7 @@ export function FacebookImagesList({
   images,
   selectedUrl,
   onSelect,
-  gridClassName = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-8 gap-2',
+  gridClassName = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-12 gap-2',
 }: Props) {
   if (!images?.length) return null
 

@@ -1,25 +1,46 @@
 'use client'
 
-import clsx from 'clsx'
-import { useMemo, useState } from 'react'
 import { createQuickAds } from '@/features/marketing/facebook-ad/services/facebook-ad.service'
+import clsx from 'clsx'
+import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react'
+import { useMemo, useState } from 'react'
 import FacebookQuickCreateAd from './FacebookQuickCreateAd'
 import FacebookQuickCreateAdset from './FacebookQuickCreateAdset'
 import FacebookQuickCreateCampaign from './FacebookQuickCreateCampaign'
+import { NotificationProvider, Status, StepKey, useNotification } from './notification.context'
 import { QuickAdsProvider, useQuickAds } from './quick-ads.context'
 
-type StepKey = 'campaign' | 'adset' | 'ad'
+const STATUS_LABELS: Record<Status, { text: string; className: string }> = {
+  idle: { text: 'Chưa bắt đầu', className: 'text-gray-400' },
+  loading: { text: 'Đang xử lý...', className: 'text-yellow-800' },
+  validated: { text: 'Đã validate', className: 'text-blue-800' },
+  success: { text: 'Hoàn tất', className: 'text-green-800' },
+  error: { text: 'Thất bại', className: 'text-red-800' },
+}
 
-const STEPS: { key: StepKey; label: string }[] = [
-  { key: 'campaign', label: 'Chiến dịch' },
-  { key: 'adset', label: 'Nhóm quảng cáo' },
-  { key: 'ad', label: 'Quảng cáo' },
+const STEPS: { key: StepKey; label: string; icon: React.ReactElement }[] = [
+  {
+    key: 'campaign',
+    label: 'Chiến dịch',
+    icon: <FolderKanban size={18} />,
+  },
+  {
+    key: 'adset',
+    label: 'Nhóm quảng cáo',
+    icon: <LayoutDashboard size={18} />,
+  },
+  {
+    key: 'ad',
+    label: 'Quảng cáo',
+    icon: <SquareKanban size={18} />,
+  },
 ]
 
-function Inner() {
+function FacebookQuickCreateFormInner() {
   const [step, setStep] = useState<StepKey>('campaign')
   const [submitting, setSubmitting] = useState(false)
 
+  const { statuses, setLoading, setStatus } = useNotification()
   const { form } = useQuickAds()
 
   const canNext = useMemo(() => {
@@ -42,136 +63,118 @@ function Inner() {
     e.preventDefault()
     if (!form || submitting) return
     setSubmitting(true)
+    setLoading('campaign')
+    setLoading('adset')
+    setLoading('ad')
     try {
       const res = await createQuickAds(form)
       console.log('QuickAds result:', res)
-      alert('Tạo nhanh thành công!')
+      if (res.success) {
+        alert('Tạo nhanh thành công!')
+      } else {
+        alert('Lỗi tạo quảng cáo.')
+      }
     } catch (err: any) {
       console.error(err)
       alert(err?.message ?? 'Lỗi tạo quảng cáo.')
     } finally {
+      setStatus('ad', 'success')
       setSubmitting(false)
     }
   }
 
   return (
-    <main className="m-4 flex gap-4">
+    <form onSubmit={submit} className="relative max-h-[100vh] overflow-hidden flex flex-col">
       {/* Stepper */}
-      <nav className="w-[300px] border border-line p-4 rounded-md h-full">
-        <p className="mb-5 font-semibold text-slate-700">Tạo quảng cáo nhanh</p>
-        <ol className="relative flex flex-col gap-6">
-          {STEPS.map((s, idx) => {
-            const active = step === s.key
-            const currentIndex = STEPS.findIndex((x) => x.key === step)
-            const done = currentIndex > idx
-            const isLast = idx === STEPS.length - 1
+      <div className="p-4 w-full shadow max-h-[150px]">
+        <nav className="w-full h-full">
+          <ol className="relative flex gap-0">
+            {STEPS.map((s, idx) => {
+              const active = step === s.key
+              const currentIndex = STEPS.findIndex((x) => x.key === step)
+              const done = currentIndex > idx
+              const isLast = idx === STEPS.length - 1
+              const status = statuses[s.key]
 
-            return (
-              <li key={s.key} className="relative">
-                {!isLast && (
-                  <span
-                    className={clsx(
-                      'pointer-events-none absolute left-[22px] top-[44px] h-6 w-[2px] -translate-x-1/2',
-                      done ? 'bg-green-800' : 'bg-gray-300/70',
-                    )}
-                    aria-hidden
-                  />
-                )}
-
-                <button
-                  onClick={() => setStep(s.key)}
-                  disabled={!canNext || submitting}
-                  aria-current={active ? 'step' : undefined}
-                  aria-disabled={!canNext || submitting}
-                  className={clsx(
-                    'w-full group flex items-center gap-3 rounded-full pr-2 transition',
-                    active ? 'bg-primary-bg' : 'hover:bg-gray-50',
-                  )}
+              return (
+                <li
+                  key={s.key}
+                  className={clsx('relative', isLast ? 'min-w-[120px] max-w-[120px]' : 'flex-1')}
                 >
-                  <div
+                  <button
+                    type="button"
+                    onClick={() => setStep(s.key)}
+                    disabled={!canNext || submitting}
+                    aria-current={active ? 'step' : undefined}
+                    aria-disabled={!canNext || submitting}
                     className={clsx(
-                      'select-none flex h-[44px] w-[44px] shrink-0 leading-none items-center justify-center rounded-full text-base font-bold transition',
-                      active && 'bg-primary text-white',
-                      !active && !done && 'bg-zinc-100 text-zinc-600',
-                      done && 'bg-green-800 text-white',
+                      'w-full group flex items-center gap-3 rounded-full pr-2 transition',
                     )}
                   >
-                    {idx + 1}
-                  </div>
-
-                  <span
-                    className={clsx(
-                      'select-none text-[0.95rem] font-semibold leading-none',
-                      active ? 'text-primary' : 'text-slate-700',
+                    <div
+                      className={clsx(
+                        'relative select-none flex h-[34px] w-[34px] shrink-0 leading-none items-center justify-center rounded-full text-base font-bold transition',
+                        active && 'bg-primary text-white',
+                        !active && !done && 'bg-zinc-100 text-zinc-600',
+                        done && 'bg-primary text-white',
+                      )}
+                    >
+                      {s.icon}
+                    </div>
+                    {!isLast && (
+                      <div
+                        className={clsx(
+                          'absolute left-[34px] mx-2 right-0 h-[4px] rounded-full',
+                          done ? 'bg-primary' : 'bg-zinc-100',
+                        )}
+                      ></div>
                     )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStep(s.key)}
+                    disabled={!canNext || submitting}
+                    aria-current={active ? 'step' : undefined}
+                    aria-disabled={!canNext || submitting}
+                    className="outline-none pt-3 inline-block text-left"
                   >
-                    {s.label}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ol>
-      </nav>
+                    <p className="text-[0.825rem] font-semibold text-slate-600 leading-none">
+                      Step {idx + 1}
+                    </p>
+                    <div className="pt-3 flex items-center gap-1">
+                      <p
+                        className={clsx(
+                          'select-none text-[0.95rem] font-bold leading-none',
+                          active ? 'text-primary' : 'text-slate-900',
+                        )}
+                      >
+                        {s.label}
+                      </p>
+                    </div>
+                    <p
+                      className={clsx(
+                        'mt-2.5 select-none text-[0.85rem] font-semibold leading-none max-w-max',
+                        STATUS_LABELS[status].className,
+                      )}
+                    >
+                      {STATUS_LABELS[status].text}
+                    </p>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
+      </div>
 
       {/* Body */}
-      <form onSubmit={submit} className="flex-1">
-        {/* Actions */}
-        <div onSubmit={submit} className="flex items-center justify-between bg-gray-100 mb-4 px-3 py-2 rounded-df">
-          <div className="flex-1 font-bold text-[0.95rem]">
-            {STEPS.find((v) => v.key === step)?.label}
-          </div>
-          <div className="min-w-max gap-2 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={onPrev}
-              disabled={step === 'campaign' || submitting}
-              className={clsx(
-                'rounded border border-line px-4 py-2 text-sm',
-                step === 'campaign' || submitting
-                  ? 'cursor-not-allowed opacity-70'
-                  : 'hover:bg-zinc-50',
-              )}
-            >
-              Quay lại
-            </button>
-
-            <button
-              type="button"
-              hidden={step === 'ad'}
-              onClick={(e) => {
-                e.preventDefault()
-                onNext()
-              }}
-              disabled={!canNext || submitting}
-              className={clsx(
-                'rounded px-4 py-2 text-sm font-medium text-white',
-                !canNext || submitting ? 'bg-zinc-400' : 'bg-primary hover:bg-primary-hover',
-              )}
-            >
-              Tiếp tục
-            </button>
-
-            <button
-              type="submit"
-              hidden={step !== 'ad'}
-              disabled={submitting || !form?.adName?.trim()}
-              className={clsx(
-                'rounded px-4 py-2 text-sm font-medium text-white transition',
-                submitting ? 'bg-green-700' : 'bg-green-800 hover:bg-green-700',
-              )}
-            >
-              {submitting ? 'Đang tạo...' : 'Hoàn tất'}
-            </button>
-          </div>
-        </div>
-
+      <div className="flex-1 overflow-auto custom-scrollbar p-4 py-5 min-h-[calc(100vh-220px)]">
         {!form ? (
           <div className="p-6 text-sm text-zinc-500">
             Chọn tài khoản quảng cáo trước để bắt đầu.
           </div>
         ) : (
-          <div className="rounded-md pb-20">
+          <div className="">
             <div hidden={step !== 'campaign'}>
               <FacebookQuickCreateCampaign />
             </div>
@@ -185,15 +188,64 @@ function Inner() {
             </div>
           </div>
         )}
-      </form>
-    </main>
+      </div>
+
+      {/* Actions */}
+      <div className="p-4 shadow bg-gray-100">
+        <div onSubmit={submit} className="flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onPrev}
+            disabled={step === 'campaign' || submitting}
+            className={clsx(
+              'rounded border border-line px-4 py-2 text-sm',
+              step === 'campaign' || submitting
+                ? 'cursor-not-allowed opacity-70'
+                : 'hover:bg-zinc-50',
+            )}
+          >
+            Quay lại
+          </button>
+
+          <button
+            type="button"
+            hidden={step === 'ad'}
+            onClick={(e) => {
+              e.preventDefault()
+              onNext()
+            }}
+            disabled={!canNext || submitting}
+            className={clsx(
+              'rounded px-4 py-2 text-sm font-medium text-white',
+              !canNext || submitting ? 'bg-zinc-400' : 'bg-primary hover:bg-primary-hover',
+            )}
+          >
+            Tiếp tục
+          </button>
+
+          <button
+            type="submit"
+            hidden={step !== 'ad'}
+            disabled={submitting || !form?.adName?.trim()}
+            className={clsx(
+              'rounded px-4 py-2 text-sm font-medium text-white transition',
+              submitting ? 'bg-primary' : 'bg-primary hover:bg-primary-hover',
+            )}
+          >
+            {submitting ? 'Đang tạo...' : 'Hoàn tất'}
+          </button>
+        </div>
+      </div>
+    </form>
   )
 }
 
 export default function FacebookQuickCreateForm() {
   return (
     <QuickAdsProvider>
-      <Inner />
+      <NotificationProvider>
+        <FacebookQuickCreateFormInner />
+      </NotificationProvider>
     </QuickAdsProvider>
   )
 }

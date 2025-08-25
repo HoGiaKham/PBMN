@@ -1,18 +1,34 @@
 'use client'
 
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import uploadFile from '@/lib/server/uploadFile'
-import clsx from 'clsx'
+import { useAdChannels } from '@/app/(private)/ad-channels/provider.ad-channels'
+import { uploadImages } from '@/features/marketing/facebook-asset/services/facebook-image.service'
+import { uploadVideos } from '@/features/marketing/facebook-asset/services/facebook-video.service'
 import { buildQueryParams } from '@/lib/server'
+import { uploadFilesIndividually } from '@/lib/server/uploadFile'
+import clsx from 'clsx'
+import React, { useEffect, useRef, useState } from 'react'
+
+const LOCAL_TEST_ASSET_URL = null
+const LOCAL_TEST_IMAGE_URL = null
+// const LOCAL_TEST_ASSET_URL =
+//   'https://ads.phanbonmiennam.net/api/api/files/1756037663727-499778001.mp4'
+// const LOCAL_TEST_IMAGE_URL =
+//   'https://ads.phanbonmiennam.net/api/api/files/demo.png'
 
 type LocalFileUploaderProps = {
   uploadUrl?: string
-  onUploaded?: (res: any) => void
+  onUploaded?: () => void
   onError?: (err: Error) => void
   accept?: string
   disabled?: boolean
   className?: string
-  buttonLabel?: string
+}
+
+type LocalFile = {
+  file: File
+  previewUrl: string
+  progress: number
+  message: string
 }
 
 export default function LocalFileUploader({
@@ -23,66 +39,124 @@ export default function LocalFileUploader({
   disabled = false,
   className = '',
 }: LocalFileUploaderProps) {
-  const [file, setFile] = useState<File | null>(null)
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
-  const [progress, setProgress] = useState(0)
-  const [message, setMessage] = useState('')
+  const [files, setFiles] = useState<LocalFile[]>([])
   const [uploading, setUploading] = useState(false)
-
-  // preview
-  useEffect(() => {
-    if (!file) {
-      if (previewUrl) URL.revokeObjectURL(previewUrl)
-      setPreviewUrl(null)
-      return
-    }
-    const url = URL.createObjectURL(file)
-    setPreviewUrl(url)
-    return () => URL.revokeObjectURL(url)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file])
-
-  const canUpload = !!file && !disabled && !uploading
-  const isImage = useMemo(() => !!file?.type?.startsWith('image/'), [file])
-  const isVideo = useMemo(() => !!file?.type?.startsWith('video/'), [file])
   const inputRef = useRef<HTMLInputElement>(null)
+  const { selectedAccountId: internalAccountId, selectedProviderChannelId: accountId } =
+    useAdChannels()
 
   const pickFile = () => inputRef.current?.click()
+
+  useEffect(() => {
+    return () => {
+      files.forEach((f) => URL.revokeObjectURL(f.previewUrl))
+    }
+  }, [files])
 
   const handleDrop: React.DragEventHandler<HTMLDivElement> = (e) => {
     e.preventDefault()
     e.stopPropagation()
-    const f = e.dataTransfer.files?.[0]
-    if (f) setFile(f)
+    if (!e.dataTransfer.files) return
+    addFiles(Array.from(e.dataTransfer.files))
   }
 
   const handleDragOver: React.DragEventHandler<HTMLDivElement> = (e) => {
     e.preventDefault()
   }
 
-  const clearFile = () => {
-    setFile(null)
-    setMessage('')
-    setProgress(0)
+  const addFiles = (newFiles: File[]) => {
+    const mapped: LocalFile[] = newFiles.map((f) => ({
+      file: f,
+      previewUrl: URL.createObjectURL(f),
+      progress: 0,
+      message: '',
+    }))
+    setFiles((prev) => [...prev, ...mapped])
   }
 
-  const handleUpload = async () => {
-    if (!file) return
+  const clearFile = (index: number) => {
+    setFiles((prev) => {
+      const copy = [...prev]
+      URL.revokeObjectURL(copy[index].previewUrl)
+      copy.splice(index, 1)
+      return copy
+    })
+  }
+
+  const updateFile = (index: number, patch: Partial<LocalFile>) => {
+    setFiles((prev) => {
+      const copy = [...prev]
+      copy[index] = { ...copy[index], ...patch }
+      return copy
+    })
+  }
+
+  const handleUploadAll = async () => {
+    if (files.length === 0) return
     try {
       setUploading(true)
-      setProgress(0)
-      setMessage('')
-      const res = await uploadFile(uploadUrl, file, {
-        onProgress: (p: number) => setProgress(p),
-        query: buildQueryParams({ destination: 'FB_ADS' }),
-      })
-      setMessage(`✅ Uploaded: ${res?.filename ?? file.name}`)
-      onUploaded?.(res)
-    } catch (e: any) {
-      const err = e instanceof Error ? e : new Error(e?.message || 'Upload failed')
-      setMessage(`❌ ${err.message}`)
-      onError?.(err)
+
+      // 1) Upload tất cả file nội bộ
+      const results = await uploadFilesIndividually(
+        uploadUrl,
+        files.map((f) => f.file),
+        {
+          query: buildQueryParams({ destination: 'FB_ADS' }),
+          onFileProgress: (index, percent) => {
+            updateFile(index, { progress: percent })
+          },
+          onFileComplete: (index, res: any) => {
+            // chỉ update trạng thái nội bộ
+            if (res?.url) {
+              updateFile(index, { message: 'Đã upload xong nội bộ ✅' })
+            } else {
+              updateFile(index, { message: '❌ Upload nội bộ lỗi' })
+            }
+          },
+        },
+      )
+
+      // 2) Sau khi tất cả file nội bộ đã xong, mới đẩy lên Facebook
+      await Promise.allSettled(
+        results.map(async (res, i) => {
+          try {
+            if (!res?.url) throw new Error('Thiếu URL từ upload nội bộ')
+            if (!internalAccountId || !accountId)
+              throw new Error('Thiếu internalAccountId/accountId để upload Facebook')
+
+            const isVideo = res.mimeType?.startsWith('video/')
+            const isImage = res.mimeType?.startsWith('image/')
+
+            updateFile(i, { message: `Đang upload ${isVideo ? 'Video' : 'Ảnh'} lên Facebook...` })
+
+            if (isVideo) {
+              await uploadVideos({
+                internalAccountId,
+                accountId,
+                url: LOCAL_TEST_ASSET_URL || res.url,
+                kind: 'video',
+              })
+            } else if (isImage) {
+              await uploadImages({
+                internalAccountId,
+                accountId,
+                url: LOCAL_TEST_IMAGE_URL || res.url,
+                kind: 'image',
+              })
+            } else {
+              throw new Error('File không phải ảnh hoặc video')
+            }
+
+            updateFile(i, { message: '✅ Upload Facebook thành công' })
+          } catch (err: any) {
+            updateFile(i, { message: `❌ ${err.message || 'Upload Facebook lỗi'}` })
+          }
+        }),
+      )
+    } catch (err: any) {
+      onError?.(err instanceof Error ? err : new Error('Upload thất bại'))
     } finally {
+      onUploaded?.()
       setUploading(false)
     }
   }
@@ -91,7 +165,7 @@ export default function LocalFileUploader({
     <div className={clsx('rounded-df border border-line bg-white', className)}>
       {/* Header */}
       <div className="px-4 pt-4">
-        <h4 className="text-sm font-semibold text-slate-800">Tải file nội bộ</h4>
+        <h4 className="text-sm font-semibold text-slate-800">Tải nhiều file</h4>
         <p className="text-xs text-slate-500 mt-0.5">Ảnh hoặc video. Kéo thả hoặc chọn từ máy.</p>
       </div>
 
@@ -102,7 +176,7 @@ export default function LocalFileUploader({
         className={clsx(
           'mx-4 my-3 rounded-df border-2 border-dashed transition',
           'bg-slate-50/60 hover:bg-slate-50',
-          file ? 'border-slate-200' : 'border-slate-300',
+          'border-slate-300',
           disabled ? 'opacity-60 pointer-events-none' : 'cursor-pointer',
         )}
         onClick={pickFile}
@@ -118,100 +192,95 @@ export default function LocalFileUploader({
           <input
             ref={inputRef}
             type="file"
+            multiple
             accept={accept}
             className="hidden"
-            onChange={(e) => setFile(e.target.files?.[0] || null)}
+            onChange={(e) => {
+              if (e.target.files) addFiles(Array.from(e.target.files))
+            }}
             disabled={disabled}
           />
         </div>
       </div>
 
-      {/* Preview + Actions */}
-      {file && (
-        <div className="px-4 mt-3">
+      {/* File list */}
+      {files.map((f, index) => (
+        <div key={index} className="px-4 mt-3">
           <div className="flex items-center gap-3">
             <div className="relative w-20 aspect-square rounded-df overflow-hidden border bg-slate-100">
-              {previewUrl ? (
-                isImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={previewUrl}
-                    alt={file.name}
-                    className="absolute inset-0 w-full h-full object-cover"
-                  />
-                ) : isVideo ? (
-                  <video
-                    src={previewUrl}
-                    className="absolute inset-0 w-full h-full object-cover"
-                    muted
-                  />
-                ) : (
-                  <div className="absolute inset-0 grid place-items-center text-xs text-slate-500">
-                    FILE
-                  </div>
-                )
+              {f.file.type.startsWith('image/') ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={f.previewUrl}
+                  alt={f.file.name}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              ) : f.file.type.startsWith('video/') ? (
+                <video
+                  src={f.previewUrl}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  muted
+                />
               ) : (
                 <div className="absolute inset-0 grid place-items-center text-xs text-slate-500">
-                  ...
+                  FILE
                 </div>
               )}
             </div>
 
             <div className="min-w-0 flex-1 mb-4">
-              <div className="truncate text-sm font-medium text-slate-800">{file.name}</div>
+              <div className="truncate text-sm font-medium text-slate-800">{f.file.name}</div>
               <div className="text-xs text-slate-500">
-                {(file.size / 1024 / 1024).toFixed(2)} MB • {file.type || 'unknown'}
+                {(f.file.size / 1024 / 1024).toFixed(2)} MB • {f.file.type || 'unknown'}
               </div>
-              <div className="mt-2 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleUpload}
-                  disabled={!canUpload}
-                  className={clsx(
-                    'inline-flex items-center gap-2 rounded-df px-3 py-1.5 text-sm text-white',
-                    'bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed',
-                  )}
-                >
-                  {uploading && (
-                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/60 border-t-transparent" />
-                  )}
-                  Upload file
-                </button>
-                <button
-                  type="button"
-                  onClick={clearFile}
-                  className="text-sm text-slate-600 hover:text-slate-900"
-                >
-                  Xóa file
-                </button>
-              </div>
+
+              {/* Progress */}
+              {f.progress > 0 && f.progress < 100 && (
+                <div className="mt-2">
+                  <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div
+                      className="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-[width]"
+                      style={{ width: `${f.progress}%` }}
+                    />
+                  </div>
+                  <div className="mt-1 text-right text-xs text-slate-500">
+                    {Math.round(f.progress)}%
+                  </div>
+                </div>
+              )}
+
+              {f.message && <div className="mt-2 text-xs text-slate-600">{f.message}</div>}
             </div>
+
+            <button
+              type="button"
+              onClick={() => clearFile(index)}
+              className="text-sm text-slate-600 hover:text-slate-900"
+            >
+              Xóa
+            </button>
           </div>
         </div>
-      )}
+      ))}
 
-      {/* Progress */}
-      {progress > 0 && progress < 100 && (
-        <div className="px-4 mt-4">
-          <div
-            className="relative h-2 w-full overflow-hidden rounded-full bg-slate-200"
-            role="progressbar"
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
+      {/* Upload all */}
+      {files.length > 0 && (
+        <div className="px-4 pb-4 mt-3">
+          <button
+            type="button"
+            onClick={handleUploadAll}
+            disabled={uploading || disabled}
+            className={clsx(
+              'inline-flex items-center gap-2 rounded-df px-4 py-2 text-sm text-white',
+              'bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed',
+            )}
           >
-            <div
-              className="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-[width]"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-          <div className="mt-1 text-right text-xs text-slate-500">{Math.round(progress)}%</div>
+            {uploading && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/60 border-t-transparent" />
+            )}
+            Upload tất cả
+          </button>
         </div>
-      )}
-
-      {/* Message */}
-      {message && (
-        <div className="px-4 py-3 mt-3 border-t bg-slate-50 rounded-b-xl text-sm">{message}</div>
       )}
     </div>
   )

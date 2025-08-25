@@ -31,7 +31,7 @@ export interface FacebookCallToAction {
 
 /** Dùng cho quảng cáo video */
 export interface FacebookVideoData {
-  video_id?: string // ID video đã upload lên FB  
+  video_id?: string // ID video đã upload lên FB
   message?: string
   link_description?: string
   page_welcome_message?: string

@@ -83,7 +83,8 @@ export default function AdAccountDropdown({
               <FolderKanban size={14} />
             </p>
             <span className="truncate">
-              {selectedChannel?.adChannel.adProviderName} ({selectedChannel?.adChannel.adProviderId.replace('act_', '')})
+              {selectedChannel?.adChannel.adProviderName} (
+              {selectedChannel?.adChannel.adProviderId.replace('act_', '')})
             </span>
           </div>
         )}

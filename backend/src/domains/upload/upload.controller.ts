@@ -78,8 +78,13 @@ export class UploadController {
   async uploadMany(
     @UploadedFiles() files: Express.Multer.File[],
     @CurrentUserId() userId: number,
+    @Query('destination') destination?: string,
   ) {
-    const saved = await this.uploadsService.createManyFromMulter(files, userId);
+    const saved = await this.uploadsService.createManyFromMulter(
+      files,
+      userId,
+      { destination },
+    );
     return saved.map((s) => ({
       id: s.id,
       filename: s.filename,

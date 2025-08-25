@@ -1,7 +1,7 @@
 import { useDebouncedCallback } from '@/hooks/useDebouncedCallback'
 import { formatViCurrency, formatViDecimal, parseViNumber } from '@/lib/server'
 import React, { forwardRef, useEffect, useId, useState } from 'react'
-import { containerClass, inputClass } from './inputStyles'
+import { BASE_LABEL_CLASS, containerClass, inputClass } from './inputStyles'
 
 type CommonNumberProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -65,7 +65,7 @@ export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
     return (
       <div className={containerClass(containerClassName)}>
         {label && (
-          <label htmlFor={inputId} className="text-sm text-zinc-700">
+          <label htmlFor={inputId} className={BASE_LABEL_CLASS}>
             {label}
           </label>
         )}
@@ -145,7 +145,7 @@ export const FloatInputVi = forwardRef<
     return (
       <div className={containerClass(containerClassName)}>
         {label && (
-          <label htmlFor={inputId} className="text-sm text-zinc-700">
+          <label htmlFor={inputId} className={BASE_LABEL_CLASS}>
             {label}
           </label>
         )}
@@ -227,7 +227,7 @@ export const CurrencyInputVi = forwardRef<
     return (
       <div className={containerClass(containerClassName)}>
         {label && (
-          <label htmlFor={inputId} className="text-sm text-zinc-700">
+          <label htmlFor={inputId} className={BASE_LABEL_CLASS}>
             {label}
           </label>
         )}

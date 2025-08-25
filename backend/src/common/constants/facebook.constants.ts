@@ -6,6 +6,7 @@
 
 /** Base URL của Facebook Graph API */
 export const FACEBOOK_GRAPH_API_BASE = 'https://graph.facebook.com';
+export const FACEBOOK_GRAPH_VIDEO_API_BASE = 'https://graph-video.facebook.com';
 
 /** Phiên bản Facebook Graph API đang sử dụng */
 export const FACEBOOK_GRAPH_API_VERSION = 'v23.0';
@@ -15,6 +16,7 @@ export const FACEBOOK_DEFAULT_LIMIT = 50;
 
 /** URL gốc có kèm phiên bản API */
 export const FACEBOOK_GRAPH_API_URL = `${FACEBOOK_GRAPH_API_BASE}/${FACEBOOK_GRAPH_API_VERSION}`;
+export const FACEBOOK_GRAPH_VIDEO_API_URL = `${FACEBOOK_GRAPH_VIDEO_API_BASE}/${FACEBOOK_GRAPH_API_VERSION}`;
 
 /**
  * ===============================

@@ -1,6 +1,6 @@
 import { useDebouncedCallback } from '@/hooks/useDebouncedCallback'
 import React, { forwardRef, useEffect, useId, useState } from 'react'
-import { containerClass, inputClass } from './inputStyles'
+import { BASE_LABEL_CLASS, containerClass, inputClass } from './inputStyles'
 
 export type BaseTextInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -55,7 +55,7 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
     return (
       <div className={containerClass(containerClassName)}>
         {label && (
-          <label htmlFor={inputId} className="text-sm text-zinc-700">
+          <label htmlFor={inputId} className={BASE_LABEL_CLASS}>
             {label}
           </label>
         )}

@@ -1,0 +1,177 @@
+import { HttpService } from '@nestjs/axios';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { createHash } from 'crypto';
+import {
+  FACEBOOK_DEFAULT_LIMIT,
+  FACEBOOK_GRAPH_API_URL,
+  FACEBOOK_GRAPH_VIDEO_API_URL,
+  FACEBOOK_VIDEOS_FIELDS,
+} from 'src/common/constants/facebook.constants';
+import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
+import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
+import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
+import { CacheService } from 'src/infrastructure/cache/cache.service';
+import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
+import { FacebookVideo } from '../../facebook/types/facebook-video.type';
+import { ListFacebookVideosParams } from './dto/request.types';
+import { UploadAssetParams } from './dto/upload-asset-param.type';
+
+function toFieldsParam(
+  fields: string[] | string | undefined,
+  fallback: string,
+): string {
+  if (Array.isArray(fields)) return fields.join(',');
+  if (typeof fields === 'string') return fields;
+  return fallback;
+}
+
+@Injectable()
+export class FacebookVideosService {
+  private readonly logger = new Logger(FacebookVideosService.name);
+
+  constructor(
+    private readonly cacheService: CacheService,
+    private readonly http: HttpService,
+    private readonly fbAdAccountsService: FacebookAdAccountsService,
+  ) {}
+
+  // ===== Videos ==============================================================
+  async getVideos(
+    userId: number,
+    paramsIn: ListFacebookVideosParams,
+  ): Promise<FacebookResponse<FacebookVideo>> {
+    try {
+      const token = await this.fbAdAccountsService.getAccessTokenById(
+        userId,
+        paramsIn.internalAccountId,
+      );
+      if (!token)
+        throw new BadRequestException(
+          'Missing Facebook access token for this user/account',
+        );
+
+      const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/advideos`;
+      const params = {
+        access_token: token,
+        fields: toFieldsParam(paramsIn.fields, FACEBOOK_VIDEOS_FIELDS),
+        limit: FACEBOOK_DEFAULT_LIMIT,
+        after: paramsIn.after,
+        before: paramsIn.before,
+      };
+
+      const tokenHash = createHash('md5').update(token).digest('hex');
+      const cacheKey = buildCacheKey('facebook:videos', {
+        url,
+        params,
+        tokenHash,
+        userId,
+      });
+
+      const cached =
+        await this.cacheService.get<FacebookResponse<FacebookVideo>>(cacheKey);
+      if (cached) return cached;
+
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookVideo>
+      >(url, {
+        params,
+        headers: { 'Cache-Control': 'no-store' },
+      });
+
+      await this.cacheService.set(cacheKey, data, {
+        ttlSeconds: 300,
+        tags: ['facebook:videos'],
+      });
+      return data;
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
+  async uploadVideo(userId: number, p: UploadAssetParams): Promise<any> {
+    try {
+      if (!p.internalAccountId || !p.accountId) {
+        throw new BadRequestException('Missing internalAccountId/accountId');
+      }
+      if (!p.url || !/^https?:\/\//i.test(p.url)) {
+        throw new BadRequestException('Invalid url');
+      }
+
+      const token = await this.fbAdAccountsService.getAccessTokenById(
+        userId,
+        p.internalAccountId,
+      );
+      if (!token) {
+        throw new BadRequestException(
+          'Missing Facebook access token for this user/account',
+        );
+      }
+
+      // chỉ cho phép video
+      if (!/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(p.url)) {
+        throw new BadRequestException(
+          'Invalid video URL, must be a video file',
+        );
+      }
+
+      // POST /{act}/advideos?file_url={p.url}
+      const endpoint = `${FACEBOOK_GRAPH_VIDEO_API_URL}/${p.accountId}/advideos`;
+
+      const { data } = await this.http.axiosRef.post(endpoint, null, {
+        params: {
+          access_token: token,
+          file_url: p.url,
+          title: p.title,
+          description: p.description,
+        },
+        headers: { 'Cache-Control': 'no-store' },
+        timeout: 10 * 60 * 1000, // tối đa 10 phút
+      });
+
+      // Chờ xử lý xong (ready hoặc error)
+      const videoInfo = await this.waitForVideoReady(data.id, token);
+
+      this.cacheService.deleteKeysByTag('facebook:videos');
+
+      return videoInfo; // trả về đầy đủ status video
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
+  async waitForVideoReady(
+    videoId: string,
+    token: string,
+    timeoutMs = 2 * 60 * 1000,
+  ) {
+    const start = Date.now();
+
+    while (Date.now() - start < timeoutMs) {
+      const res = await this.http.axiosRef.get(
+        `${FACEBOOK_GRAPH_API_URL}/${videoId}`,
+        {
+          params: {
+            fields: 'id,status',
+            access_token: token,
+          },
+          headers: { 'Cache-Control': 'no-store' },
+        },
+      );
+
+      const status = res.data?.status;
+      const videoStatus = status?.video_status;
+
+      // ✅ xong (ready hoặc error)
+      if (videoStatus && videoStatus !== 'processing') {
+        return res.data;
+      }
+
+      // tiếp tục chờ
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+
+    throw new Error(
+      `Video ${videoId} processing timeout after ${timeoutMs / 1000}s`,
+    );
+  }
+}

@@ -31,7 +31,7 @@ export function FacebookImageCard({
       disabled={!hasSrc}
       className={[
         'relative w-full aspect-square border border-gray-400 rounded overflow-hidden focus:outline-none transition',
-        selected ? 'ring-2 ring-blue-500' : 'hover:opacity-90',
+        selected ? 'ring-2 ring-primary' : 'hover:opacity-90',
         !hasSrc ? 'opacity-60 cursor-not-allowed' : '',
         className,
       ].join(' ')}

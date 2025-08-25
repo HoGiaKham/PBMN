@@ -1,28 +1,20 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-
+import { useAdChannels } from '@/app/(private)/ad-channels/provider.ad-channels'
+import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
 import { FacebookAdImage, FacebookResponse, FacebookVideo } from '@/features/facebook/types'
-import {
-  getImages,
-  getVideos,
-  uploadAsset,
-} from '@/features/marketing/facebook-asset/services/facebook-asset.service'
+import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
+import { getImages } from '@/features/marketing/facebook-asset/services/facebook-image.service'
+import { useQuickAds } from '../quick-ads.context'
 import { FacebookImagesList } from './FacebookImagesList'
 import { FacebookVideosList } from './FacebookVideosList'
-import { useAdChannels } from '@/app/(private)/ad-channels/provider.ad-channels'
 import LocalFileUploader from './LocalFileUploader'
-import { useQuickAds } from '../quick-ads.context' // ⚠️ điều chỉnh path nếu khác
-import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
-import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
+import { getVideos } from '@/features/marketing/facebook-asset/services/facebook-video.service'
 
 type SelectedAsset =
   | { kind: 'image'; url: string; id?: string; filename?: string }
   | { kind: 'video'; url: string; id?: string; filename?: string }
-
-// URL test local — thay bằng link của bạn, hoặc set env NEXT_PUBLIC_LOCAL_TEST_ASSET_URL
-// const LOCAL_TEST_ASSET_URL =
-//   'https://ads.phanbonmiennam.net/api/api/files/1755853555754-278636107.pdf'
 
 export default function FacebookCreateContent() {
   const ctx = useQuickAds()
@@ -37,7 +29,7 @@ type InnerProps = {
 }
 
 function FacebookCreateContentInner({ form }: InnerProps) {
-  const { patch, selectedPage } = useQuickAds()
+  const { patch } = useQuickAds()
   const { selectedAccountId: internalAccountId, selectedProviderChannelId: accountId } =
     useAdChannels()
 
@@ -93,30 +85,6 @@ function FacebookCreateContentInner({ form }: InnerProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [internalAccountId, accountId])
 
-  const handleUploadAsset = async (res: any) => {
-    // 1) kiểm tra payload upload nội bộ
-    if (!res?.url) throw new Error('Thiếu URL từ upload nội bộ')
-    if (!internalAccountId || !accountId)
-      throw new Error('Thiếu internalAccountId/accountId để upload Facebook')
-
-    const kind: 'image' | 'video' = res.mimeType?.startsWith('video/')
-      ? 'video'
-      : res.mimeType?.startsWith('image/')
-        ? 'image'
-        : 'image'
-
-    // 2) Đẩy lên Facebook bằng URL vừa upload -> thêm asset
-    await uploadAsset({
-      internalAccountId,
-      accountId,
-      url: res.url,
-      kind,
-    })
-
-    // 3) Reload lại danh sách để phản ánh asset mới
-    await handleLoadFromFacebook()
-  }
-
   // Khi người dùng chọn item từ list (image/video) -> gán vào objectStorySpec (ghi đè URL test nếu cần)
   useEffect(() => {
     if (!selected) return
@@ -128,6 +96,38 @@ function FacebookCreateContentInner({ form }: InnerProps) {
     //   } as any,
     // })
   }, [selected, patch])
+
+  useEffect(() => {
+    patch({
+      adCreative: {
+        ...form.adCreative,
+        object_story_spec: {
+          ...form.adCreative?.object_story_spec,
+          video_data: {
+            ...form.adCreative?.object_story_spec?.video_data,
+            message: form.adMessage,
+          },
+        },
+      },
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patch, form.adMessage])
+
+  useEffect(() => {
+    patch({
+      adCreative: {
+        ...form.adCreative,
+        object_story_spec: {
+          ...form.adCreative?.object_story_spec,
+          video_data: {
+            ...form.adCreative?.object_story_spec?.video_data,
+            link_description: form.adLinkDescription,
+          },
+        },
+      },
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patch, form.adLinkDescription])
 
   const onSelectImage = (url?: string, id?: string, filename?: string) => {
     setSelected(url ? { kind: 'image', url, id, filename } : null)
@@ -151,45 +151,12 @@ function FacebookCreateContentInner({ form }: InnerProps) {
     // })
   }
 
-  useEffect(() => {
-    patch({
-      adCreative: {
-        ...form.adCreative,
-        object_story_spec: {
-          ...form.adCreative?.object_story_spec,
-          video_data: {
-            ...form.adCreative?.object_story_spec?.video_data,
-            message: form.adMessage,
-          },
-        },
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [patch, form.adMessage])
-
-  useEffect(() => {
-    patch({
-      adCreative: {
-        ...form.adCreative,
-        object_story_spec: {
-          ...form.adCreative?.object_story_spec,
-          video_data: {
-            ...form.adCreative?.object_story_spec?.video_data,
-            link_description: form.adLinkDescription,
-          },
-        },
-      },
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [patch, form.adLinkDescription])
-
   const onSelectVideo = (video: FacebookVideo) => {
-
-    console.log(video);
+    console.log(video)
 
     setSelected({ kind: 'video', url: video.source ?? '', id: video.id, filename: video.id })
 
-    const pageId = form?.adsetPromotedObject?.page_id;
+    const pageId = form?.adsetPromotedObject?.page_id
     if (!video.id || !pageId) return
 
     patch({
@@ -204,9 +171,9 @@ function FacebookCreateContentInner({ form }: InnerProps) {
             call_to_action: {
               type: 'MESSAGE_PAGE',
               value: {
-                app_destination: 'MESSENGER'
-              }
-            }
+                app_destination: 'MESSENGER',
+              },
+            },
           },
         },
       },
@@ -215,24 +182,22 @@ function FacebookCreateContentInner({ form }: InnerProps) {
 
   return (
     <div className="space-y-4">
-      <LocalFileUploader
-        uploadUrl="/upload"
-        accept="image/*,video/*"
-        onUploaded={handleUploadAsset}
-      />
-
       <BaseTextInput
         label="Văn bản chính"
-        required
         value={form.adMessage || ''}
         onChange={(v) => patch({ adMessage: v })}
       />
 
       <BaseTextInput
         label="Mô tả"
-        required
         value={form.adLinkDescription || ''}
         onChange={(v) => patch({ adLinkDescription: v })}
+      />
+
+      <LocalFileUploader
+        uploadUrl="/upload"
+        accept="image/*,video/*"
+        onUploaded={handleLoadFromFacebook}
       />
 
       {/* Message & Loading */}

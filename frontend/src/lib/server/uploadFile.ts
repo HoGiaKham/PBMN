@@ -45,3 +45,36 @@ export default async function uploadFile<T = any>(
     throw new Error(message)
   }
 }
+
+export async function uploadFilesIndividually<T = any>(
+  endpoint: string,
+  files: File[],
+  options: {
+    headers?: Record<string, string>
+    query?: URLSearchParams
+    signal?: AbortSignal
+    onFileProgress?: (fileIndex: number, percent: number) => void
+    onFileComplete?: (fileIndex: number, result: T) => void
+  } = {},
+): Promise<T[]> {
+  const results: T[] = []
+
+  await Promise.all(
+    files.map((file, index) =>
+      uploadFile<T>(endpoint, file, {
+        fieldName: 'file',
+        headers: options.headers,
+        query: options.query,
+        signal: options.signal,
+        onProgress: (percent) => {
+          options.onFileProgress?.(index, percent) // progress từng file
+        },
+      }).then((res) => {
+        results[index] = res
+        options.onFileComplete?.(index, res) // báo file này xong
+      }),
+    ),
+  )
+
+  return results
+}

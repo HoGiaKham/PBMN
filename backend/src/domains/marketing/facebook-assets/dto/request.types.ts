@@ -28,13 +28,3 @@ export type ListFacebookPostsParams = {
   source?: 'posts' | 'published_posts' | 'promotable_posts' | 'scheduled_posts';
   search?: string; // filter client-side theo message
 };
-
-export type ListFacebookCreativesParams = {
-  internalAccountId: number;
-  accountId: string;
-  fields?: string[] | string;
-  limit?: number;
-  after?: string;
-  before?: string;
-  search?: string; // filter client-side theo name
-};

@@ -29,11 +29,10 @@ export function FacebookVideoCard({
       title={title || id}
       className={[
         'relative w-full aspect-square border border-gray-400 rounded overflow-hidden focus:outline-none transition',
-        selected ? 'ring-2 ring-blue-500' : 'hover:opacity-90',
+        selected ? 'ring-2 ring-primary' : 'hover:opacity-90',
         className,
       ].join(' ')}
     >
-      {id}
       {preview ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img

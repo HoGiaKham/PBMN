@@ -1,6 +1,12 @@
-import { Controller, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { FacebookAdCreativesService } from './facebook-ad-creatives.service';
+import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
+import { ListFacebookCreativesParams } from './dto';
+import {
+  FacebookAdCreative,
+  FacebookResponse,
+} from 'src/domains/facebook/types';
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/creatives')
@@ -10,10 +16,19 @@ export class FacebookAdCreativesController {
   ) {}
 
   /**
-   * GET /facebook/adsets
-   * Lấy danh sách ad set của tài khoản quảng cáo Facebook.
+   * GET /facebook/creatives
+   * Lấy danh sách ad creatives của ad account (/{ad_account_id}/adcreatives)
    * Query:
-   * - accountId (bắt buộc)
-   * - campaignId? / effective_status? / status? / limit? / after? / before? / search?
+   * - internalAccountId (number, bắt buộc)
+   * - accountId (string, bắt buộc)
+   * - fields? (string "a,b,c" hoặc string[])
+   * - limit? / after? / before?
    */
+  @Get()
+  getCreatives(
+    @CurrentUserId() userId: number,
+    @Query() q: ListFacebookCreativesParams,
+  ): Promise<FacebookResponse<FacebookAdCreative>> {
+    return this.fbAdCreativeService.getCreatives(userId, q);
+  }
 }
