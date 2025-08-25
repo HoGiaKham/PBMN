@@ -11,6 +11,7 @@ import {
 } from '@/features/facebook/services/facebook-service'
 import { FacebookAdAccount, FacebookAdAccountWithStatus } from '@/features/facebook/types'
 import clsx from 'clsx'
+import { CircleCheckBig, CircleX } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { forkJoin, from } from 'rxjs'
 import { toast } from 'sonner'
@@ -52,7 +53,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
           return {
             ...fbAccount,
             isConnected,
-            initialConnected: isConnected, // lưu trạng thái ban đầu để so diff
+            initialConnected: isConnected,
           }
         })
 
@@ -137,21 +138,57 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
         </div>
       </div>
 
-      <div className="max-h-[600px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
+      <div className="max-h-[700px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
         <table className="w-full min-w-[1000px] text-[0.95rem]">
           <thead className="bg-gray-100 text-left sticky top-0 z-10">
-            <tr>
-              <th className="px-2 py-3 text-center min-w-[100px]"></th>
-              <th className="px-2 py-3 min-w-[400px]">Tên tài khoản</th>
-              <th className="px-2 py-3 min-w-[200px] text-center">Trạng thái</th>
-              {/* <th className="px-2 py-3 min-w-[200px]">Chi tiêu</th> */}
-              <th className="px-2 py-3 w-full">Quyền truy cập</th>
+            <tr >
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]"
+              ></th>
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-4 py-2.5 border-r border-b border-line min-w-[500px]"
+              >
+                Tài khoản
+              </th>
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-4 py-2.5 border-r border-b border-line min-w-[150px]"
+              >
+                Trạng thái
+              </th>
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-4 py-2.5 border-r border-b border-line min-w-[220px]"
+              >
+                Doanh nghiệp <br />
+                (Business Manager)
+              </th>
+
+              <th
+                colSpan={Object.keys(AD_ACCOUNT_TASK_INFO).length}
+                className="px-4 py-2.5 border-r border-b border-line w-full min-w-[600px] text-center font-semibold"
+              >
+                Quyền truy cập
+              </th>
+            </tr>
+            <tr className="text-[0.85rem]">
+              {Object.keys(AD_ACCOUNT_TASK_INFO).map((key) => (
+                <th key={key} className="border-r border-b border-line px-4 py-2.5 text-center">
+                  {AD_ACCOUNT_TASK_INFO[key].label}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {adAccounts.map((acc) => (
-              <tr key={acc.id} className="font-medium border-t border-line hover:bg-gray-50">
-                <td className="px-2 py-4 text-center ">
+              <tr onClick={() => toggleConnect(acc.id)} key={acc.id} className="font-medium hover:bg-gray-50">
+                <td className="px-4 py-2.5 text-center border-r border-b border-line">
                   <div className="flex items-center justify-center">
                     <label className="relative inline-flex items-center cursor-pointer mt-1">
                       <input
@@ -174,47 +211,43 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                     </label>
                   </div>
                 </td>
-                <td className="px-2 py-4">
-                  <span className="font-bold">{acc.name}</span>
-                  <p className="mt-1 font-medium text-sm text-slate-700">ID: {acc.id}</p>
-                  {acc.owner === account?.providerAccountId && (
-                    <p className="text-sm text-slate-700 font-medium tracking-tight mt-1">
-                      Tài khoản của bạn
-                    </p>
-                  )}
-                  {acc.business?.name && (
-                    <p className="text-sm text-slate-700 font-medium tracking-tight mt-1">
-                      Doanh nghiệp: {acc.business?.name}
-                    </p>
-                  )}
+                <td className="px-4 py-2.5 border-r border-b border-line">
+                  <span className="font-bold text-[0.85rem]">{acc.name}</span>
+                  <p className="mt-1 font-medium text-xs text-slate-700">ID: {acc.id}</p>
                 </td>
-                <td className="px-2 py-4 text-center">
+                <td className="px-4 py-2.5 border-r border-b border-line">
                   {getAccountStatusLabel(acc.account_status)}
                 </td>
-                {/* <td className="px-2 py-4">
-                  {formatCurrency(acc.amount_spent)} {acc.currency}
-                </td> */}
-                <td className="px-2 py-4">
-                  {!acc.user_tasks ||
-                    (acc.user_tasks?.length > 0 && (
-                      <div className="flex items-center flex-wrap gap-1">
-                        {acc.user_tasks.map((task) => {
-                          const info = AD_ACCOUNT_TASK_INFO[task] || {
-                            label: task,
-                            color: 'bg-gray-100 text-gray-600',
-                          }
-                          return (
-                            <span
-                              key={task}
-                              className={`px-2 py-0.5 rounded text-[0.8rem] font-medium ${info.color}`}
-                            >
-                              {info.label}
-                            </span>
-                          )
-                        })}
-                      </div>
-                    ))}
+                <td className="px-4 py-2.5 border-r border-b border-line">
+                  {acc.business?.name && (
+                    <div className="w-full">
+                      <p className="font-semibold text-[0.85rem] tracking-tight -mt-px">
+                        {acc.business?.name}
+                      </p>
+                      <p className="mt-1 font-medium text-xs">ID: {acc.business?.id}</p>
+                    </div>
+                  )}
                 </td>
+                {(Object.keys(AD_ACCOUNT_TASK_INFO) as Array<keyof typeof AD_ACCOUNT_TASK_INFO>).map((taskKey) => {
+                  const has = acc?.user_tasks?.includes(taskKey)
+                  const label = AD_ACCOUNT_TASK_INFO[taskKey].label
+
+                  return (
+                    <td
+                      key={taskKey}
+                      className={`border-b border-r border-line px-4 py-2.5`}
+                      title={`${label}: ${has ? 'Đã cấp' : 'Chưa cấp'}`}
+                    >
+                      <div className="flex items-center justify-center">
+                        {has ? (
+                          <CircleCheckBig className="h-[18px] w-[18px] text-green-800" aria-hidden="true" />
+                        ) : (
+                          <CircleX className="h-[20px] w-[20px] text-red-600" aria-hidden="true" />
+                        )}
+                      </div>
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -257,7 +290,7 @@ function getAccountStatusLabel(status: number) {
 
   return (
     <span
-      className={`px-2 py-1 text-xs leading-none font-semibold rounded-full border ${statusInfo.color}`}
+      className={`px-2.5 py-1 text-xs leading-none font-semibold rounded-full border ${statusInfo.color}`}
     >
       {statusInfo.label}
     </span>

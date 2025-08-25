@@ -20,6 +20,7 @@ import { AdChannel } from '../channels/entities/ad-channel.entity';
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
 import { FacebookAdAccount } from '../facebook/types/facebook-ad-account.type';
+import { FacebookAdAccountWithStatus } from './dto/facebook-ad-account-with-status.dto';
 
 @Injectable()
 export class FacebookAdAccountsService {
@@ -118,7 +119,7 @@ export class FacebookAdAccountsService {
   async connectAdAccounts(
     userId: number,
     accountId: number,
-    accounts: FacebookAdAccount[],
+    accounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     if (!accounts?.length) {
       return { success: false, message: 'No ad accounts provided' };
@@ -163,7 +164,7 @@ export class FacebookAdAccountsService {
   async disconnectAdAccounts(
     userId: number,
     accountId: number,
-    accounts: FacebookAdAccount[],
+    accounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     if (!accounts?.length) {
       return { success: false, message: 'No ad accounts provided' };

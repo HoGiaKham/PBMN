@@ -1,7 +1,7 @@
 import { httpRequest } from '@/lib/server'
 import { HttpResult } from '@/lib/types'
 import { ConnectFacebookPageDto } from '../dto'
-import { FacebookAdAccount, FacebookPage, FacebookResponse } from '../types'
+import { FacebookAdAccount, FacebookAdAccountWithStatus, FacebookPage, FacebookPageWithStatus, FacebookResponse } from '../types'
 
 /**
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)
@@ -28,9 +28,10 @@ export async function getFacebookPages(
  * Lưu các trang facebook
  */
 export const connectFacebookPages = async (
-  pages: ConnectFacebookPageDto[],
+  accountId: number,
+  pages: FacebookPageWithStatus[],
 ): Promise<HttpResult> => {
-  return await httpRequest('/facebook/pages/connect', {
+  return await httpRequest(`/facebook/pages/connect?accountId=${accountId}`, {
     method: 'POST',
     body: pages,
   })
@@ -52,7 +53,7 @@ export async function getFacebookAdAccounts(
  */
 export async function connectFacebookAdAccounts(
   accountId: number,
-  adAccounts: FacebookAdAccount[],
+  adAccounts: FacebookAdAccountWithStatus[],
 ): Promise<HttpResult> {
   return httpRequest(`/facebook/ad-accounts/connect?accountId=${accountId}`, {
     method: 'POST',

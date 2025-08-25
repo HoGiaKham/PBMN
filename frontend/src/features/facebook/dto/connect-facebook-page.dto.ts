@@ -8,4 +8,6 @@ export interface ConnectFacebookPageDto {
   tasks?: string[]
   businessId?: string
   businessName?: string
+  isConnected?: boolean
+  initialConnected?: boolean
 }

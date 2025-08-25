@@ -12,18 +12,18 @@ import {
 import { HttpResult } from 'src/common/dto/http-result.dto';
 import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
 import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { AccountChannel } from '../channels/entities/account-channel.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
 import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
 import { FacebookConversation } from '../facebook/types/facebook-conversation.type';
+import { FacebookPage } from '../facebook/types/facebook-page.type';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
 import { NotificationStatus } from '../notifications/enums/notification-status.enum';
 import { NotificationType } from '../notifications/enums/notification-type.enum';
 import { NotificationService } from '../notifications/notifications.service';
-import { ConnectFacebookPageDto } from './dto/connect-page.dto';
-import { FacebookPage } from '../facebook/types/facebook-page.type';
+import { FacebookPageWithStatus } from './dto/facebook-page-with-status.dto';
 
 @Injectable()
 export class FacebookPagesService {
@@ -76,7 +76,8 @@ export class FacebookPagesService {
 
   async connectPages(
     userId: number,
-    pages: ConnectFacebookPageDto[],
+    accountId: number,
+    pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
     await this.cacheService.deleteKeysByTag(`facebook:pages`);
 
@@ -93,11 +94,11 @@ export class FacebookPagesService {
         // 2. Nếu chưa có thì tạo mới channel
         if (!channel) {
           channel = this.channelRepo.create({
-            accountId: page.accountId,
+            accountId: accountId,
             providerId: page.id,
             providerName: page.name,
             providerCategory: page.category,
-            providerPicture: page.pictureUrl,
+            providerPicture: page.picture?.data?.url,
             provider: ChannelProviderEnum.FACEBOOK,
           });
 
@@ -108,7 +109,7 @@ export class FacebookPagesService {
         const existingAccountChannel = await this.accountChannelRepo.findOne({
           where: {
             userId,
-            accountId: page.accountId,
+            accountId,
             channelId: channel.id,
           },
         });
@@ -116,31 +117,32 @@ export class FacebookPagesService {
         if (existingAccountChannel) {
           // 4. Nếu tồn tại → cập nhật isActive = true + token mới (nếu cần)
           existingAccountChannel.isActive = true;
-          existingAccountChannel.accessToken = page.accessToken;
+          existingAccountChannel.accessToken = page.access_token;
           existingAccountChannel.tasks = page.tasks;
-          existingAccountChannel.businessId = page.businessId;
-          existingAccountChannel.businessName = page.businessName;
+          existingAccountChannel.businessId = page.business?.id;
+          existingAccountChannel.businessName = page.business?.name;
 
           await this.accountChannelRepo.save(existingAccountChannel);
         } else {
           // 5. Nếu chưa có → tạo mới
           await this.accountChannelRepo.insert({
             userId,
-            accountId: page.accountId,
+            accountId,
             channelId: channel.id,
-            accessToken: page.accessToken,
+            accessToken: page.access_token,
             isActive: true,
             tasks: page.tasks,
-            businessId: page.businessId,
-            businessName: page.businessName,
+            businessId: page.business?.id,
+            businessName: page.business?.name,
           });
         }
 
         // Xử lý cuộc hội thoại
-        const fbConversations = await this.fetchAllFacebookConversations(
-          page.accessToken,
-          page.id,
-        );
+        const fbConversations: any[] = [];
+        //   await this.fetchAllFacebookConversations(
+        //   page.access_token,
+        //   page.id,
+        // );
         this.logger.debug(
           `Fetched ${fbConversations?.length} conversations from page ${page.id}`,
         );
@@ -221,6 +223,56 @@ export class FacebookPagesService {
     return {
       success: true,
       message: 'Pages connected and conversations synced.',
+    };
+  }
+
+  async disconnectPages(
+    userId: number,
+    accountId: number,
+    pages: FacebookPageWithStatus[],
+  ): Promise<HttpResult> {
+    if (!pages?.length) {
+      return { success: false, message: 'No pages provided' };
+    }
+
+    // 1) Lấy danh sách channel theo providerId (id của Facebook Page)
+    const providerIds = pages.map((p) => String(p.id));
+    const channels = await this.channelRepo.find({
+      select: ['id', 'providerId'],
+      where: {
+        provider: ChannelProviderEnum.FACEBOOK,
+        providerId: In(providerIds),
+      },
+    });
+
+    if (channels.length === 0) {
+      return {
+        success: true,
+        message: 'No matching channels to disconnect',
+        data: { affected: 0 },
+      };
+    }
+
+    const channelIds = channels.map((c) => c.id);
+
+    // 2) Batch UPDATE: set isActive=false cho mapping của user/account với các channel trên
+    const result = await this.accountChannelRepo
+      .createQueryBuilder()
+      .update(AccountChannel)
+      .set({ isActive: false })
+      .where('userId = :userId', { userId })
+      .andWhere('accountId = :accountId', { accountId })
+      .andWhere('channelId IN (:...channelIds)', { channelIds })
+      .execute();
+
+    return {
+      success: true,
+      message: 'Disconnected pages successfully',
+      data: {
+        requestedProviderIds: providerIds,
+        channelIds,
+        affected: result.affected ?? 0,
+      },
     };
   }
 

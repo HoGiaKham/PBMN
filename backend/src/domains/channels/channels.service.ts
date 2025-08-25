@@ -26,11 +26,10 @@ export class ChannelsService {
       .innerJoinAndSelect(
         'channel.accountChannels',
         'accountChannel',
-        `
-        accountChannel.userId = :userId
-        ${isActive !== undefined ? 'AND accountChannel.isActive = :isActive' : ''}
-        ${accountId !== undefined ? 'AND accountChannel.accountId = :accountId' : ''}
-      `,
+        ` accountChannel.userId = :userId
+          ${isActive !== undefined ? 'AND accountChannel.isActive = :isActive' : ''}
+          ${accountId !== undefined ? 'AND accountChannel.accountId = :accountId' : ''}
+        `,
         {
           userId,
           ...(isActive !== undefined ? { isActive } : {}),

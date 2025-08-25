@@ -7,26 +7,26 @@ import { CircleCheckBig, CircleX } from 'lucide-react'
 
 export interface FacebookPageItemProps {
   page: FacebookPageWithStatus
-  selected: boolean
-  setSelectedChannels?: (page: FacebookPageWithStatus, checked: boolean) => void
+  toggleConnect?: (pageId: string) => void
 }
 
 const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
   page,
-  selected,
-  setSelectedChannels,
+  toggleConnect,
 }) => {
   const [imgSrc, setImgSrc] = useState(page.picture?.data?.url)
 
   return (
-    <tr
-      onClick={() => setSelectedChannels?.(page, !selected)}
-      className="font-medium border-t border-line hover:bg-gray-50"
-    >
+    <tr onClick={() => toggleConnect?.(page.id)} className="font-medium hover:bg-gray-50" >
       <td className="py-2.5 border-r border-b border-line">
         <div className="flex items-center justify-center">
           <label className="relative inline-flex items-center cursor-pointer mt-1">
-            <input type="checkbox" checked={selected} readOnly className="sr-only peer" />
+            <input
+              type="checkbox"
+              checked={page.isConnected}
+              onChange={() => toggleConnect?.(page.id)}
+              className="sr-only peer"
+            />
             <div
               className={clsx(
                 'w-9 h-5 bg-gray-300 rounded-full peer',
@@ -34,7 +34,10 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
                 'peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50',
               )}
             />
-            <div className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-all duration-300 peer-checked:translate-x-4 shadow" />
+            <div
+              className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full 
+                                     transition-all duration-300 peer-checked:translate-x-4 shadow"
+            />
           </label>
         </div>
       </td>
@@ -58,13 +61,13 @@ const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
         <div className="flex items-center justify-start">
           <div
             className={clsx(
-              'min-w-max max-w-max text-xs font-semibold border px-3 py-0.5 rounded-full',
-              page.isActive
+              'min-w-max max-w-max text-xs font-semibold border px-2.5 py-1 rounded-full',
+              page.isConnected
                 ? 'text-green-900 border-green-700 bg-green-100'
                 : 'text-red-800 bg-red-100 border-red-700',
             )}
           >
-            <span>{page.isActive ? 'Kích hoạt' : 'Ngừng hoạt động'}</span>
+            <span>{page.isConnected ? 'Kích hoạt' : 'Ngừng hoạt động'}</span>
           </div>
         </div>
       </td>

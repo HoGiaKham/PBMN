@@ -5,6 +5,7 @@ import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
 import { FacebookAdAccountsService } from './facebook-ad-accounts.service';
 import { FacebookAdAccount } from '../facebook/types/facebook-ad-account.type';
+import { FacebookAdAccountWithStatus } from './dto/facebook-ad-account-with-status.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/ad-accounts')
@@ -32,7 +33,7 @@ export class FacebookAdAccountsController {
   async connectAdAccounts(
     @CurrentUserId() userId: number,
     @Query('accountId') accountId: number,
-    @Body() adAccounts: FacebookAdAccount[],
+    @Body() adAccounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     const toConnect = adAccounts.filter((account) => account.isConnected);
     await this.facebookAdAccountService.connectAdAccounts(

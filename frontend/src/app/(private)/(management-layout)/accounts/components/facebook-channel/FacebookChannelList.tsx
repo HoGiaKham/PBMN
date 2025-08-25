@@ -1,15 +1,16 @@
+'use client'
+
 import Button from '@/components/ui/Button'
 import { ToastMessage } from '@/components/ui/ToastMessage'
 import { Account } from '@/features/account/types'
 import { getAllChannels } from '@/features/channel/services/channel-service'
 import { Channel, ChannelProviderEnum } from '@/features/channel/types'
-import { ConnectFacebookPageDto } from '@/features/facebook/dto/connect-facebook-page.dto'
 import {
   connectFacebookPages,
   getFacebookPages,
 } from '@/features/facebook/services/facebook-service'
 import { FacebookPage, FacebookPageWithStatus } from '@/features/facebook/types'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { forkJoin, from } from 'rxjs'
 import { toast } from 'sonner'
 import FacebookPageItem from './FacebookChanneltem'
@@ -34,13 +35,12 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
   const [channels, setChannels] = useState<Channel[]>([])
   const [error, setError] = useState<string | null>(null)
-  const [selectedChannels, setSelectedChannels] = useState<ConnectFacebookPageDto[]>([])
+  const [loading, setLoading] = useState(false)
 
   const handleView = useCallback(() => {
     if (!account) {
       setPages([])
       setChannels([])
-      setSelectedChannels([])
       return
     }
 
@@ -49,7 +49,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     if (!accessToken) return
 
     const facebookPages$ = from(getFacebookPages(accessToken))
-    const allChannels$ = from(getAllChannels({ accountId: account.id }))
+    const allChannels$ = from(getAllChannels({ accountId: account.id, isActive: true }))
 
     forkJoin([facebookPages$, allChannels$]).subscribe({
       next: ([pagesResponse, channelsResponse]) => {
@@ -58,14 +58,14 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         const pagesWithStatus: FacebookPageWithStatus[] = fbPages.map((fbPage) => {
           const matchedChannel = channelsResponse.find(
             (channel) =>
-              channel.provider === ChannelProviderEnum.FACEBOOK && channel.providerId === fbPage.id,
+              channel.provider === ChannelProviderEnum.FACEBOOK &&
+              channel.providerId === fbPage.id,
           )
-
           const isConnected = !!matchedChannel
           return {
             ...fbPage,
             isConnected,
-            isActive: matchedChannel?.accountChannels?.[0]?.isActive,
+            initialConnected: isConnected,
           }
         })
 
@@ -80,7 +80,6 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       error: (err) => {
         setPages([])
         setChannels([])
-        setSelectedChannels([])
         setError('Lỗi khi lấy dữ liệu trang')
         console.error('❌ Lỗi khi lấy dữ liệu:', err)
       },
@@ -91,84 +90,72 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     handleView()
   }, [handleView])
 
-  const handleConnectChannel = async () => {
-    try {
-      setError(null)
-      const response = await connectFacebookPages(selectedChannels)
-      if (response.success) {
-        handleView()
-        setSelectedChannels([])
-      } else {
-        toast.custom(
-          () => <ToastMessage status={'failed'} type={'ERROR'} title={'Kết nối kênh thất bại'} />,
-          {},
-        )
-      }
-    } catch {
-      toast.custom(
-        () => <ToastMessage status={'failed'} type={'ERROR'} title={'Kết nối kênh thất bại'} />,
-        {},
-      )
-    }
+  const changes = useMemo(() => {
+    const changed = pages.filter((p) => p.isConnected !== p.initialConnected)
+    const toConnect = changed.filter((p) => p.isConnected)
+    const toDisconnect = changed.filter((p) => !p.isConnected)
+    return { changed, toConnect, toDisconnect }
+  }, [pages])
+
+  const toggleConnect = (pageId: string) => {
+    setPages((prev) =>
+      prev.map((p) => (p.id === pageId ? { ...p, isConnected: !p.isConnected } : p)),
+    )
   }
 
-  const handleSetSelectedChannels = useCallback(
-    (page: FacebookPage, checked: boolean) => {
-      if (!account?.id) return
-
-      const dto: ConnectFacebookPageDto = {
-        id: page.id,
-        name: page.name,
-        accessToken: page.access_token,
-        category: page.category,
-        pictureUrl: page.picture?.data?.url,
-        accountId: account?.id,
-        tasks: page.tasks,
-        businessId: page.business?.id,
-        businessName: page.business?.name,
-      }
-
-      setSelectedChannels((prev) => {
-        if (checked) {
-          return prev.some((p) => p.id === dto.id) ? prev : [...prev, dto]
-        }
-        return prev.filter((p) => p.id !== dto.id)
-      })
-    },
-    [account?.id],
-  )
-
-  const handleSelectAll = useCallback(() => {
+  const handleApplyChanges = async () => {
     if (!account?.id) return
+    if (changes.changed.length === 0) {
+      toast.message('Không có thay đổi nào cần áp dụng.')
+      return
+    }
 
-    const newSelected: ConnectFacebookPageDto[] = pages
-      .filter((page) => !page.isConnected)
-      .map((page) => ({
-        id: page.id,
-        name: page.name,
-        accessToken: page.access_token,
-        category: page.category,
-        pictureUrl: page.picture?.data?.url,
-        accountId: account.id,
-      }))
+    try {
+      setLoading(true)
+      const res = await connectFacebookPages(account.id, changes.changed)
+      if (!res.success) throw new Error(res.message || 'Kết nối thất bại')
 
-    setSelectedChannels(newSelected)
-  }, [account?.id, pages])
+      toast.custom(() => (
+        <ToastMessage
+          type="SYSTEM"
+          status="success"
+          title="Cập nhật kết nối trang"
+          content={`Đã đồng bộ thay đổi: ${changes.toConnect.length} kết nối${
+            changes.toDisconnect.length ? `, ${changes.toDisconnect.length} ngắt` : ''
+          }.`}
+        />
+      ))
+
+      setPages((prev) => prev.map((p) => ({ ...p, initialConnected: !!p.isConnected })))
+    } catch (err: any) {
+      toast.custom(() => (
+        <ToastMessage
+          type="SYSTEM"
+          status="failed"
+          title="Cập nhật kết nối trang"
+          content={`Có lỗi khi áp dụng thay đổi. ${err.message || ''}`}
+        />
+      ))
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="w-full">
       <div className="mb-4 flex gap-3 justify-between items-center">
         <h3 className="font-semibold text-lg">Danh sách trang Facebook</h3>
         <div className="flex items-center gap-3">
-          <Button type="button" onClick={handleConnectChannel}>
-            Kết nối trang
-          </Button>
-
-          <Button type="button" className="hidden" variant="secondary" onClick={handleSelectAll}>
-            Chọn tất cả
+          <Button
+            type="button"
+            onClick={handleApplyChanges}
+            disabled={loading || !account?.id || changes.changed.length === 0}
+          >
+            {loading ? 'Đang áp dụng...' : 'Áp dụng thay đổi'}
           </Button>
         </div>
       </div>
+
       {error && <div className="font-semibold py-5 text-center">{error}</div>}
 
       {channels.length > 0 && (
@@ -187,7 +174,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       <div className="max-h-[700px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
         <table className="w-full min-w-[1000px] text-[0.95rem] border-separate border-spacing-0 table-striped">
           <thead className="bg-gray-100 text-left sticky top-0 z-10">
-            <tr className="border-b border-line text-[0.9rem]">
+            <tr className="text-[0.9rem]">
               <th
                 scope="col"
                 rowSpan={2}
@@ -203,7 +190,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
               <th
                 scope="col"
                 rowSpan={2}
-                className="px-4 py-2.5 border-r border-b border-line min-w-max"
+                className="px-4 py-2.5 border-r border-b border-line min-w-[150px]"
               >
                 Trạng thái
               </th>
@@ -245,12 +232,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
           <tbody>
             {pages.map((page) => (
-              <FacebookPageItem
-                key={page.id}
-                page={page}
-                setSelectedChannels={handleSetSelectedChannels}
-                selected={selectedChannels.some((p) => p.id === page.id)}
-              />
+              <FacebookPageItem key={page.id} page={page} toggleConnect={toggleConnect} />
             ))}
           </tbody>
         </table>

@@ -17,6 +17,4 @@ export interface FacebookAdAccount {
   min_daily_budget?: string; // Ngân sách tối thiểu hàng ngày (micros — cần chia 1_000_000)
   business?: FacebookBusiness;
   user_tasks?: string[]; // Quyền của user đối với tài khoản quảng cáo
-  isConnected?: boolean;
-  initialConnected?: boolean;
 }

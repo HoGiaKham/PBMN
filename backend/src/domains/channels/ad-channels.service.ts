@@ -14,8 +14,9 @@ export class AdChannelsService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
   ) {}
 
-  async getAdChannels(
+  async getAll(
     userId: number,
+    accountId?: number,
     isActive?: boolean,
   ): Promise<AdChannel[]> {
     const qb = this.adChannelRepo
@@ -23,10 +24,14 @@ export class AdChannelsService {
       .innerJoinAndSelect(
         'adChannel.accountAdChannels',
         'acc',
-        `acc.userId = :userId ${isActive !== undefined ? 'AND acc.isActive = :isActive' : ''}`,
+        ` acc.userId = :userId 
+          ${isActive !== undefined ? 'AND acc.isActive = :isActive' : ''}
+          ${accountId !== undefined ? 'AND acc.accountId = :accountId' : ''}
+        `,
         {
           userId,
           ...(isActive !== undefined ? { isActive } : {}),
+          ...(accountId !== undefined ? { accountId } : {}),
         },
       )
       .orderBy('adChannel.createdAt', 'DESC');

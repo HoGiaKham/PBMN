@@ -43,4 +43,6 @@ export class ConnectFacebookPageDto {
   @IsOptional()
   @IsString()
   businessName?: string;
+  isConnected?: boolean;
+  initialConnected?: boolean;
 }

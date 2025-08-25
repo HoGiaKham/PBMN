@@ -10,12 +10,13 @@ export class AdChannelsController {
   constructor(private readonly adChannelService: AdChannelsService) {}
 
   @Get()
-  async getAdChannels(
+  async getAll(
     @CurrentUserId() userId: number,
+    @Query('accountId') accountId?: number,
     @Query('isActive') isActive?: string,
   ): Promise<AdChannel[]> {
     const active = isActive !== undefined ? isActive === 'true' : undefined;
-    return await this.adChannelService.getAdChannels(userId, active);
+    return await this.adChannelService.getAll(userId, accountId, active);
   }
 
   @Get(':id')

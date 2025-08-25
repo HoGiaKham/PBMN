@@ -8,13 +8,13 @@ import {
   UsePipes,
   ValidationPipe,
 } from '@nestjs/common';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { FacebookPagesService } from './facebook-pages.service';
-import { FacebookResponse } from '../facebook/types/facebook-response.type';
-import { FacebookPage } from '../facebook/types/facebook-page.type';
 import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { ConnectFacebookPageDto } from './dto/connect-page.dto';
 import { HttpResult } from 'src/common/dto/http-result.dto';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { FacebookPage } from '../facebook/types/facebook-page.type';
+import { FacebookResponse } from '../facebook/types/facebook-response.type';
+import { FacebookPageWithStatus } from './dto/facebook-page-with-status.dto';
+import { FacebookPagesService } from './facebook-pages.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/pages')
@@ -44,8 +44,30 @@ export class FacebookPagesController {
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async connectPages(
     @CurrentUserId() userId: number,
-    @Body() pages: ConnectFacebookPageDto[],
+    @Query('accountId') accountId: number,
+    @Body() pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
-    return this.facebookPagesService.connectPages(userId, pages);
+    const toConnect = pages.filter((page) => page.isConnected);
+    if (toConnect.length) {
+      await this.facebookPagesService.connectPages(
+        userId,
+        accountId,
+        toConnect,
+      );
+    }
+
+    const toDisconnect = pages.filter((page) => !page.isConnected);
+    if (toDisconnect.length) {
+      await this.facebookPagesService.disconnectPages(
+        userId,
+        accountId,
+        toDisconnect,
+      );
+    }
+
+    return {
+      success: true,
+      message: 'Update page connection changes successfully',
+    };
   }
 }
