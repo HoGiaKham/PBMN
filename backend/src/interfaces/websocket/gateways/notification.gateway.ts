@@ -8,7 +8,11 @@ import { Server, Socket } from 'socket.io';
 import { NotificationPayload } from '../types/notification.type';
 import { Logger } from '@nestjs/common';
 
-@WebSocketGateway({ cors: true, namespace: '/notification' })
+const isProd = process.env.NODE_ENV === 'production';
+@WebSocketGateway({
+  cors: true,
+  namespace: isProd ? '/api/api/notification' : '/notification',
+})
 export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
   private readonly logger = new Logger(NotificationGateway.name);
   @WebSocketServer() server: Server;
