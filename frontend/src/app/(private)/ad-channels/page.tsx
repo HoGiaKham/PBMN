@@ -1,11 +1,13 @@
 'use client'
 
+import { RefreshCw } from 'lucide-react'
 import AdAccountDropdown from './components/dropdowns/AdAccountDropdown'
 import FacebookAdChannelTab from './components/FacebookAdChannelTab'
 import { useAdChannels } from './provider.ad-channels'
 
 export default function Page() {
-  const { accounts, isLoading, selectedAccountId, selectedChannelId, setChannel } = useAdChannels()
+  const { accounts, isLoading, selectedAccountId, selectedChannelId, setChannel, triggerRefresh } =
+    useAdChannels()
 
   if (isLoading) return <div className="p-10 text-medium text-center">Đang tải…</div>
   if (
@@ -21,13 +23,23 @@ export default function Page() {
 
   return (
     <div className="w-full">
-      <div className="py-2 px-6 border-b border-line flex justify-between">
+      <div className="py-2 px-6 border-b border-line flex justify-between items-center">
         <AdAccountDropdown
           accounts={accounts}
           selectedAccountId={selectedAccountId}
           selectedChannelId={selectedChannelId}
           onSelectChannel={setChannel}
         />
+        <div className="flex items-center justify-end">
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={triggerRefresh}
+            className="outline-none rounded-df border border-line w-[40px] h-[40px] flex items-center justify-center shadow"
+          >
+            <RefreshCw size={20} className="text-slate-500" />
+          </button>
+        </div>
       </div>
 
       <FacebookAdChannelTab />

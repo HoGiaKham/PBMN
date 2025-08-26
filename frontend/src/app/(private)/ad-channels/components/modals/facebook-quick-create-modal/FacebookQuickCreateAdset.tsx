@@ -145,6 +145,8 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
     }))
   }, [])
 
+  console.log(form.campaignObjective)
+
   return (
     <section className="space-y-4">
       <BaseTextInput

@@ -108,7 +108,51 @@ export const OUTCOME_DESTINATION_OPTIMIZATION: Record<
     ],
   },
 
-  [CampaignObjective.OUTCOME_TRAFFIC]: {},
+  [CampaignObjective.OUTCOME_TRAFFIC]: {
+    [DestinationType.ON_PAGE]: [
+      {
+        value: OptimizationGoal.LINK_CLICKS,
+        label: 'Tối đa hóa số lượt nhấp liên kết',
+        hasPage: true,
+      },
+      {
+        value: OptimizationGoal.LANDING_PAGE_VIEWS,
+        label: 'Tối đa hóa số lượt xem trang đích',
+        hasPage: true,
+      },
+    ],
+    [DestinationType.ON_POST]: [
+      {
+        value: OptimizationGoal.LINK_CLICKS,
+        label: 'Tối đa hóa số lượt nhấp liên kết trong bài viết',
+        hasPage: false,
+      },
+      {
+        value: OptimizationGoal.REACH,
+        label: 'Tối đa hóa số người tiếp cận hàng ngày',
+        hasPage: false,
+      },
+      {
+        value: OptimizationGoal.IMPRESSIONS,
+        label: 'Tối đa hóa số lượt hiển thị',
+        hasPage: false,
+      },
+    ],
+    [DestinationType.ON_VIDEO]: [
+      {
+        value: OptimizationGoal.LINK_CLICKS,
+        label: 'Tối đa hóa số lượt click vào liên kết trên video',
+        hasPage: false,
+      },
+    ],
+    [DestinationType.MESSENGER]: [
+      {
+        value: OptimizationGoal.LINK_CLICKS,
+        label: 'Tối đa hóa số lượt click trong tin nhắn',
+        hasPage: true,
+      },
+    ],
+  },
 
   [CampaignObjective.OUTCOME_AWARENESS]: {},
 

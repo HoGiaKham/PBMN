@@ -1,35 +1,15 @@
-import { FacebookResponse } from '@/features/facebook/types'
+import { FacebookAdset, FacebookResponse } from '@/features/facebook/types'
 import { ListFacebookAdsetsDto } from '@/features/marketing/facebook-adset/dto'
 import { getAdsets } from '@/features/marketing/facebook-adset/services/facebook-adset.service'
-import { FacebookAdset } from '@/features/facebook/types'
-import { getNextCursor } from '@/lib/server'
 import { ADSETS_QUERY_KEY } from '@/lib/constants'
+import { getNextCursor } from '@/lib/server'
 import {
   InfiniteData,
   useInfiniteQuery,
   UseInfiniteQueryResult,
-  useQuery,
-  UseQueryResult,
   useQueryClient,
 } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
-
-/**
- * Hook React Query: Lấy danh sách Facebook Adsets
- * @param params - Tham số filter & paging (theo ListFacebookAdsetsDto)
- */
-export function useAdsetsQuery(
-  params: Partial<ListFacebookAdsetsDto>,
-): UseQueryResult<FacebookResponse<FacebookAdset>, Error> {
-  return useQuery<FacebookResponse<FacebookAdset>, Error>({
-    queryKey: [ADSETS_QUERY_KEY, params],
-    queryFn: () => getAdsets(params),
-    staleTime: 1000 * 60 * 5,
-    retry: 1,
-    refetchOnWindowFocus: false,
-    enabled: Boolean(params.accountId && params.internalAccountId),
-  })
-}
 
 const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookAdset>, string | undefined> = {
   pages: [],
@@ -42,7 +22,7 @@ export function useAdsetsInfiniteQuery(
 ): UseInfiniteQueryResult<
   InfiniteData<FacebookResponse<FacebookAdset>, string | undefined>,
   Error
-> {
+> & { reset: () => Promise<void> } {
   const queryClient = useQueryClient()
 
   const hasFields =
@@ -61,7 +41,7 @@ export function useAdsetsInfiniteQuery(
     }
   }, [isReady, opts?.hardResetWhenParamsMissing, key, queryClient])
 
-  return useInfiniteQuery<
+  const q = useInfiniteQuery<
     FacebookResponse<FacebookAdset>, // TQueryFnData
     Error, // TError
     InfiniteData<FacebookResponse<FacebookAdset>, string | undefined>, // TData
@@ -78,4 +58,14 @@ export function useAdsetsInfiniteQuery(
     getNextPageParam: (lastPage) => getNextCursor(lastPage),
     placeholderData: !isReady ? EMPTY_INFINITE : undefined,
   })
+
+  const reset = useMemo(() => {
+    return async () => {
+      await queryClient.cancelQueries({ queryKey: key, exact: true })
+      queryClient.removeQueries({ queryKey: key, exact: true })
+      return queryClient.refetchQueries({ queryKey: key, exact: true })
+    }
+  }, [queryClient, key])
+
+  return { ...q, reset }
 }

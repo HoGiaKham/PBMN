@@ -58,8 +58,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         const pagesWithStatus: FacebookPageWithStatus[] = fbPages.map((fbPage) => {
           const matchedChannel = channelsResponse.find(
             (channel) =>
-              channel.provider === ChannelProviderEnum.FACEBOOK &&
-              channel.providerId === fbPage.id,
+              channel.provider === ChannelProviderEnum.FACEBOOK && channel.providerId === fbPage.id,
           )
           const isConnected = !!matchedChannel
           return {

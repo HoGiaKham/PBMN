@@ -10,14 +10,11 @@ export interface FacebookPageItemProps {
   toggleConnect?: (pageId: string) => void
 }
 
-const FacebookPageItem: React.FC<FacebookPageItemProps> = ({
-  page,
-  toggleConnect,
-}) => {
+const FacebookPageItem: React.FC<FacebookPageItemProps> = ({ page, toggleConnect }) => {
   const [imgSrc, setImgSrc] = useState(page.picture?.data?.url)
 
   return (
-    <tr onClick={() => toggleConnect?.(page.id)} className="font-medium hover:bg-gray-50" >
+    <tr onClick={() => toggleConnect?.(page.id)} className="font-medium hover:bg-gray-50">
       <td className="py-2.5 border-r border-b border-line">
         <div className="flex items-center justify-center">
           <label className="relative inline-flex items-center cursor-pointer mt-1">

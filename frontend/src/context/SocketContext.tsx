@@ -20,7 +20,7 @@ export function SocketProvider({
   user,
   children,
 }: {
-  user: AuthenticatedUser
+  user: AuthenticatedUser | null
   children: React.ReactNode
 }) {
   const socketRef = useRef<Socket | null>(null)

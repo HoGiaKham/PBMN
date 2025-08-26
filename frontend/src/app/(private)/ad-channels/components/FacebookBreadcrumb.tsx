@@ -31,17 +31,6 @@ export default function FacebookBreadcrumb({
             Tạo nhanh quảng cáo
           </span>
         </button>
-        <button
-          type="button"
-          tabIndex={-1}
-          onClick={handleOpenFacebookCreateModal}
-          className={clsx(
-            '!outline-none inline-flex items-center max-h-[38px] h-[38px] justify-start py-2 gap-2 rounded border border-line bg-white pl-2 pr-5 text-[0.9rem] font-bold',
-          )}
-        >
-          <RefreshCw size={16} />
-          <span className="flex-1 leading-none select-none relative -top-px">Tải lại</span>
-        </button>
       </div>
 
       {/* Label hiển thị Campaign được chọn */}

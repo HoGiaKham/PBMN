@@ -141,7 +141,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
       <div className="max-h-[700px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
         <table className="w-full min-w-[1000px] text-[0.95rem]">
           <thead className="bg-gray-100 text-left sticky top-0 z-10">
-            <tr >
+            <tr>
               <th
                 scope="col"
                 rowSpan={2}
@@ -187,7 +187,11 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
           </thead>
           <tbody>
             {adAccounts.map((acc) => (
-              <tr onClick={() => toggleConnect(acc.id)} key={acc.id} className="font-medium hover:bg-gray-50">
+              <tr
+                onClick={() => toggleConnect(acc.id)}
+                key={acc.id}
+                className="font-medium hover:bg-gray-50"
+              >
                 <td className="px-4 py-2.5 text-center border-r border-b border-line">
                   <div className="flex items-center justify-center">
                     <label className="relative inline-flex items-center cursor-pointer mt-1">
@@ -228,7 +232,9 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                     </div>
                   )}
                 </td>
-                {(Object.keys(AD_ACCOUNT_TASK_INFO) as Array<keyof typeof AD_ACCOUNT_TASK_INFO>).map((taskKey) => {
+                {(
+                  Object.keys(AD_ACCOUNT_TASK_INFO) as Array<keyof typeof AD_ACCOUNT_TASK_INFO>
+                ).map((taskKey) => {
                   const has = acc?.user_tasks?.includes(taskKey)
                   const label = AD_ACCOUNT_TASK_INFO[taskKey].label
 
@@ -240,7 +246,10 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                     >
                       <div className="flex items-center justify-center">
                         {has ? (
-                          <CircleCheckBig className="h-[18px] w-[18px] text-green-800" aria-hidden="true" />
+                          <CircleCheckBig
+                            className="h-[18px] w-[18px] text-green-800"
+                            aria-hidden="true"
+                          />
                         ) : (
                           <CircleX className="h-[20px] w-[20px] text-red-600" aria-hidden="true" />
                         )}

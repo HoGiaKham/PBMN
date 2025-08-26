@@ -20,7 +20,12 @@ export const OUTCOME_DESTINATION_OPTIONS: Record<
     { value: DestinationType.ON_VIDEO, label: 'Lượt xem video' },
     { value: DestinationType.ON_EVENT, label: 'Lượt phản hồi sự kiện' },
   ],
-  [CampaignObjective.OUTCOME_TRAFFIC]: [],
+  [CampaignObjective.OUTCOME_TRAFFIC]: [
+    { value: DestinationType.ON_POST, label: 'Bài viết' },
+    { value: DestinationType.ON_VIDEO, label: 'Lượt xem video' },
+    { value: DestinationType.ON_PAGE, label: 'Trang Facebook' },
+    { value: DestinationType.MESSENGER, label: 'Tin nhắn (Messenger)' },
+  ],
   [CampaignObjective.OUTCOME_AWARENESS]: [],
   [CampaignObjective.OUTCOME_LEADS]: [],
   [CampaignObjective.OUTCOME_APP_PROMOTION]: [],

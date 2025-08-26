@@ -1,7 +1,7 @@
 import { TableConfigSource } from '@/features/table-config/types'
 import { useAdsetsInfiniteQuery } from '@/hooks/queries/useAdsetsQuery'
 import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/facebook-fields'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useActiveTableConfig } from '../../provider.active-config'
 import { useAdChannels } from '../../provider.ad-channels'
 import AdsetTable from '../tables/adset/AdsetTable'
@@ -14,6 +14,7 @@ export default function FacebookAdsetsTab() {
     selectedChannelId,
     selectedCampaignId,
     goToTabWithQueryChanges,
+    refreshTick,
   } = useAdChannels()
   const { activeConfig } = useActiveTableConfig()
 
@@ -39,16 +40,24 @@ export default function FacebookAdsetsTab() {
     }
   }, [accounts, selectedAccountId, selectedChannelId])
 
-  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useAdsetsInfiniteQuery(
-    {
-      internalAccountId: internalAccountId,
-      accountId: accountId,
-      campaignId: selectedCampaignId,
-      limit: 30,
-      fields,
-    },
-    { hardResetWhenParamsMissing: true },
-  )
+  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, reset } =
+    useAdsetsInfiniteQuery(
+      {
+        internalAccountId: internalAccountId,
+        accountId: accountId,
+        campaignId: selectedCampaignId,
+        limit: 30,
+        fields,
+      },
+      { hardResetWhenParamsMissing: true },
+    )
+
+  useEffect(() => {
+    if (!internalAccountId || !accountId) return
+    reset()
+    refetch({ cancelRefetch: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshTick, refetch])
 
   const handleClickName = (row: FacebookAdset) => {
     goToTabWithQueryChanges(TableConfigSource.ADS, { adsetId: row.id })

@@ -2,13 +2,13 @@ import { FacebookCampaign } from '@/features/facebook/types'
 import { TableConfigSource } from '@/features/table-config/types'
 import { useCampaignsInfiniteQuery } from '@/hooks/queries/useCampaignsQuery'
 import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/facebook-fields'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useActiveTableConfig } from '../../provider.active-config'
 import { useAdChannels } from '../../provider.ad-channels'
 import CampaignTable from '../tables/campaign/CampaignTable'
 
 export default function FacebookCampaignTab() {
-  const { accounts, selectedAccountId, selectedChannelId, goToTabWithQueryChanges } =
+  const { accounts, selectedAccountId, selectedChannelId, goToTabWithQueryChanges, refreshTick } =
     useAdChannels()
   const { activeConfig } = useActiveTableConfig()
 
@@ -34,15 +34,23 @@ export default function FacebookCampaignTab() {
     }
   }, [accounts, selectedAccountId, selectedChannelId])
 
-  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useCampaignsInfiniteQuery(
-    {
-      internalAccountId: internalAccountId,
-      accountId: accountId,
-      limit: 30,
-      fields,
-    },
-    { hardResetWhenParamsMissing: true },
-  )
+  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, reset } =
+    useCampaignsInfiniteQuery(
+      {
+        internalAccountId: internalAccountId,
+        accountId: accountId,
+        limit: 30,
+        fields,
+      },
+      { hardResetWhenParamsMissing: true },
+    )
+
+  useEffect(() => {
+    if (!internalAccountId || !accountId) return
+    reset()
+    refetch({ cancelRefetch: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshTick, refetch])
 
   const handleClickName = (row: FacebookCampaign) => {
     goToTabWithQueryChanges(TableConfigSource.ADSETS, {

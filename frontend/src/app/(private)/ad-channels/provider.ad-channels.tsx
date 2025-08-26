@@ -32,6 +32,8 @@ type Ctx = {
     tab: TableConfigSource,
     changes?: { campaignId?: string | null; adsetId?: string | null },
   ) => void
+  refreshTick: number
+  triggerRefresh: () => void
 }
 
 const AdChannelsContext = createContext<Ctx | undefined>(undefined)
@@ -61,6 +63,8 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
   const [selectedAdsetId, setSelectedAdsetId] = useState<string | null>(null)
   const [selectedTab, setSelectedTab] = useState<TableConfigSource>(TableConfigSource.CAMPAIGNS)
+  const [refreshTick, setRefreshTick] = useState<number>(0)
+  const triggerRefresh = useCallback(() => setRefreshTick((t) => t + 1), [])
 
   const updateQuery = useCallback(
     (next: {
@@ -301,6 +305,8 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
       // setAdset,
       setTab,
       goToTabWithQueryChanges,
+      refreshTick,
+      triggerRefresh,
     }),
     [
       accounts,
@@ -320,6 +326,8 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
       // setAdset,
       setTab,
       goToTabWithQueryChanges,
+      refreshTick,
+      triggerRefresh,
     ],
   )
 

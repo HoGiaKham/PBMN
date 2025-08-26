@@ -1,7 +1,12 @@
 import { httpRequest } from '@/lib/server'
 import { HttpResult } from '@/lib/types'
-import { ConnectFacebookPageDto } from '../dto'
-import { FacebookAdAccount, FacebookAdAccountWithStatus, FacebookPage, FacebookPageWithStatus, FacebookResponse } from '../types'
+import {
+  FacebookAdAccount,
+  FacebookAdAccountWithStatus,
+  FacebookPage,
+  FacebookPageWithStatus,
+  FacebookResponse,
+} from '../types'
 
 /**
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)

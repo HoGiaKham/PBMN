@@ -1,35 +1,15 @@
-import { FacebookResponse } from '@/features/facebook/types'
+import { FacebookAd, FacebookResponse } from '@/features/facebook/types'
 import { ListFacebookAdsDto } from '@/features/marketing/facebook-ad/dto'
 import { getAds } from '@/features/marketing/facebook-ad/services/facebook-ad.service'
-import { FacebookAd } from '@/features/facebook/types'
-import { getNextCursor } from '@/lib/server'
 import { ADS_QUERY_KEY } from '@/lib/constants'
+import { getNextCursor } from '@/lib/server'
 import {
   InfiniteData,
   useInfiniteQuery,
   UseInfiniteQueryResult,
-  useQuery,
   useQueryClient,
-  UseQueryResult,
 } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
-
-/**
- * Hook React Query: Lấy danh sách Facebook Ads
- * @param params - Tham số filter & paging (theo ListFacebookAdsDto)
- */
-export function useAdsQuery(
-  params: Partial<ListFacebookAdsDto>,
-): UseQueryResult<FacebookResponse<FacebookAd>, Error> {
-  return useQuery<FacebookResponse<FacebookAd>, Error>({
-    queryKey: [ADS_QUERY_KEY, params],
-    queryFn: () => getAds(params),
-    staleTime: 1000 * 60 * 5,
-    retry: 1,
-    refetchOnWindowFocus: false,
-    enabled: Boolean(params.accountId && params.internalAccountId),
-  })
-}
 
 const EMPTY_INFINITE_ADS: InfiniteData<FacebookResponse<FacebookAd>, string | undefined> = {
   pages: [],
@@ -39,7 +19,9 @@ const EMPTY_INFINITE_ADS: InfiniteData<FacebookResponse<FacebookAd>, string | un
 export function useAdsInfiniteQuery(
   params: Partial<Omit<ListFacebookAdsDto, 'after'>>,
   opts?: { hardResetWhenParamsMissing?: boolean },
-): UseInfiniteQueryResult<InfiniteData<FacebookResponse<FacebookAd>, string | undefined>, Error> {
+): UseInfiniteQueryResult<InfiniteData<FacebookResponse<FacebookAd>, string | undefined>, Error> & {
+  reset: () => Promise<void>
+} {
   const queryClient = useQueryClient()
 
   // fields có thể là string hoặc array (tùy bạn triển khai buildQueryParams)
@@ -59,7 +41,7 @@ export function useAdsInfiniteQuery(
     }
   }, [isReady, opts?.hardResetWhenParamsMissing, key, queryClient])
 
-  return useInfiniteQuery<
+  const q = useInfiniteQuery<
     FacebookResponse<FacebookAd>, // TQueryFnData
     Error, // TError
     InfiniteData<FacebookResponse<FacebookAd>, string | undefined>, // TData
@@ -76,4 +58,14 @@ export function useAdsInfiniteQuery(
     getNextPageParam: (lastPage) => getNextCursor(lastPage),
     placeholderData: !isReady ? EMPTY_INFINITE_ADS : undefined,
   })
+
+  const reset = useMemo(() => {
+    return async () => {
+      await queryClient.cancelQueries({ queryKey: key, exact: true })
+      queryClient.removeQueries({ queryKey: key, exact: true })
+      return queryClient.refetchQueries({ queryKey: key, exact: true })
+    }
+  }, [queryClient, key])
+
+  return { ...q, reset }
 }

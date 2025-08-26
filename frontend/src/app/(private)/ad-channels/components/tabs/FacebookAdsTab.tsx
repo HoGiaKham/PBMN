@@ -2,14 +2,20 @@ import { FacebookAd } from '@/features/facebook/types'
 import { TableConfigSource } from '@/features/table-config/types'
 import { useAdsInfiniteQuery } from '@/hooks/queries/useAdsQuery'
 import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/facebook-fields'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useActiveTableConfig } from '../../provider.active-config'
 import { useAdChannels } from '../../provider.ad-channels'
 import AdTable from '../tables/ads/AdTable'
 
 export default function FacebookAdsTab() {
-  const { accounts, selectedAccountId, selectedChannelId, selectedCampaignId, selectedAdsetId } =
-    useAdChannels()
+  const {
+    accounts,
+    selectedAccountId,
+    selectedChannelId,
+    selectedCampaignId,
+    selectedAdsetId,
+    refreshTick,
+  } = useAdChannels()
   const { activeConfig } = useActiveTableConfig()
 
   const fields = useMemo(() => {
@@ -34,17 +40,25 @@ export default function FacebookAdsTab() {
     }
   }, [accounts, selectedAccountId, selectedChannelId])
 
-  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage } = useAdsInfiniteQuery(
-    {
-      internalAccountId: internalAccountId,
-      accountId: accountId,
-      campaignId: selectedCampaignId,
-      adsetId: selectedAdsetId,
-      limit: 30,
-      fields,
-    },
-    { hardResetWhenParamsMissing: true },
-  )
+  const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, reset } =
+    useAdsInfiniteQuery(
+      {
+        internalAccountId: internalAccountId,
+        accountId: accountId,
+        campaignId: selectedCampaignId,
+        adsetId: selectedAdsetId,
+        limit: 30,
+        fields,
+      },
+      { hardResetWhenParamsMissing: true },
+    )
+
+  useEffect(() => {
+    if (!internalAccountId || !accountId) return
+    reset()
+    refetch({ cancelRefetch: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshTick, refetch])
 
   const handleClickName = (row: FacebookAd) => {
     console.log(row)

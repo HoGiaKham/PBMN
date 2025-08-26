@@ -11,9 +11,9 @@ type Props = {
   label?: string
 }
 
-const FEMALE = 1
-const MALE = 2
-const ALL = 0
+const FEMALE = 0
+const MALE = 1
+const ALL = -1
 
 export function GenderRadios({
   value,
