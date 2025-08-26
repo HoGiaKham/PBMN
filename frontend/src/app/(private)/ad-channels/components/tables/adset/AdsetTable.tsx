@@ -7,6 +7,7 @@ import Header from '../Header'
 import { makeColumnsForAdset } from '../generate-columns/generate-columns'
 import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
 import { FacebookAdset } from '@/features/facebook/types'
+import InfiniteFooter from '@/components/ui/InfiniteFooter'
 
 type DataLike = FacebookAdset[] | { items: FacebookAdset[]; hasMore?: boolean }
 
@@ -94,17 +95,15 @@ export default function AdsetTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-          // measureElement={measureElement}
+        // measureElement={measureElement}
         />
       </div>
-
-      <div className="bg-slate-50 px-3 py-2 text-left text-xs text-gray-500 font-medium">
-        {isFetchingMore
-          ? 'Loading more...'
-          : hasMore && onLoadMore
-            ? 'Scroll to load more'
-            : `Total ${rows.length.toLocaleString()} rows`}
-      </div>
+      <InfiniteFooter
+        hasNextPage={hasMore}
+        isFetchingNextPage={isFetchingMore}
+        canFetchNextPage={!!onLoadMore}
+        total={rows.length}
+      />
     </div>
   )
 }

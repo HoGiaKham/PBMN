@@ -7,6 +7,7 @@ import Header from '../Header'
 import { makeColumnsForAd } from '../generate-columns/generate-columns'
 import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
 import { FacebookAd } from '@/features/facebook/types'
+import InfiniteFooter from '@/components/ui/InfiniteFooter'
 
 type DataLike = FacebookAd[] | { items: FacebookAd[]; hasMore?: boolean }
 
@@ -93,18 +94,15 @@ export default function AdTable({
           table={table}
           virtualRows={virtualRows as any}
           totalSize={totalSize}
-          getColStyle={getColStyle}
-          // measureElement={measureElement}
+          getColStyle={getColStyle} 
         />
       </div>
-
-      <div className="bg-slate-50 px-3 py-2 text-left text-xs text-gray-500 font-medium">
-        {isFetchingMore
-          ? 'Loading more...'
-          : hasMore && onLoadMore
-            ? 'Scroll to load more'
-            : `Total ${rows.length.toLocaleString()} rows`}
-      </div>
+      <InfiniteFooter
+        hasNextPage={hasMore}
+        isFetchingNextPage={isFetchingMore}
+        canFetchNextPage={!!onLoadMore}
+        total={rows.length}
+      />
     </div>
   )
 }

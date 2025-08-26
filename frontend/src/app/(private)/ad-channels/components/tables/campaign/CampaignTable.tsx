@@ -7,6 +7,7 @@ import { makeColumnsForCampaign } from '../generate-columns/generate-columns'
 import Header from '../Header'
 import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
 import { FacebookCampaign } from '@/features/facebook/types'
+import InfiniteFooter from '@/components/ui/InfiniteFooter'
 
 type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean }
 
@@ -95,17 +96,15 @@ export default function CampaignTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-          // measureElement={measureElement}
+        // measureElement={measureElement}
         />
       </div>
-
-      <div className="bg-slate-50 px-3 py-2 text-left text-xs text-gray-500 font-medium">
-        {isFetchingMore
-          ? 'Loading more...'
-          : hasMore && onLoadMore
-            ? 'Scroll to load more'
-            : `Total ${rows.length.toLocaleString()} rows`}
-      </div>
+      <InfiniteFooter
+        hasNextPage={hasMore}
+        isFetchingNextPage={isFetchingMore}
+        canFetchNextPage={!!onLoadMore}
+        total={rows.length}
+      />
     </div>
   )
 }

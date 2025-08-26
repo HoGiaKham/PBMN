@@ -9,6 +9,7 @@ import { useFacebookPagesInfiniteQuery } from '@/hooks/queries/useFacebookPagesQ
 import React from 'react'
 import { toast } from 'sonner'
 import FacebookChannelItem from './FacebookChannelItem'
+import InfiniteFooter from '@/components/ui/InfiniteFooter'
 
 export const TASK_INFO: Record<string, { label: string }> = {
   MANAGE: { label: 'Quản lý trang' },
@@ -181,14 +182,12 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
           <div ref={sentinelRef} className="h-1 w-full pointer-events-none" aria-hidden="true" />
         </div>
-        {/* infinite loader (sentinel + status) */}
-        <div className="bg-slate-50 px-3 py-2 text-left text-xs rounded-b text-gray-500 font-medium">
-          {isFetchingNextPage
-            ? 'Loading more...'
-            : hasNextPage && !!fetchNextPage
-              ? 'Scroll to load more'
-              : `Total ${pages.length.toLocaleString()} rows`}
-        </div>
+        <InfiniteFooter
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          canFetchNextPage={!!fetchNextPage}
+          total={pages.length}
+        />
       </div>
     </div>
   )
