@@ -1,7 +1,11 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { createHash } from 'crypto';
+import {
+  FACEBOOK_PAGES_QUERY,
+  TTL_DEFAULT,
+} from 'src/common/constants/cache.constants';
 import {
   FACEBOOK_CONVERSATION_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
@@ -17,6 +21,7 @@ import { AccountChannel } from '../channels/entities/account-channel.entity';
 import { Channel } from '../channels/entities/channel.entity';
 import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
 import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
+import { FacebookRequestDto } from '../facebook/dto';
 import { FacebookConversation } from '../facebook/types/facebook-conversation.type';
 import { FacebookPage } from '../facebook/types/facebook-page.type';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
@@ -41,34 +46,89 @@ export class FacebookPagesService {
     private readonly facebookConversationRepo: Repository<FacebookConversationEntity>,
   ) {}
 
-  async getPages(accessToken: string): Promise<FacebookResponse<FacebookPage>> {
+  async getPages(
+    userId: number,
+    dto: FacebookRequestDto,
+  ): Promise<FacebookResponse<FacebookPageWithStatus>> {
     try {
-      const hash = createHash('md5').update(accessToken).digest('hex');
-      const cacheKey = `facebook:pages:${hash}`;
+      if (!dto.accessToken) throw new NotFoundException('Missing');
+
+      const hash = createHash('md5').update(dto.accessToken).digest('hex');
+      const cacheKey = `${FACEBOOK_PAGES_QUERY}:${hash}:${dto.after || 'first'}`;
       const cached =
-        await this.cacheService.get<FacebookResponse<FacebookPage>>(cacheKey);
+        await this.cacheService.get<FacebookResponse<FacebookPageWithStatus>>(
+          cacheKey,
+        );
 
       if (cached) {
         return cached;
       }
 
+      const params: Record<string, string | number | string[] | undefined> = {
+        access_token: dto.accessToken,
+        fields: dto.fields ?? FACEBOOK_PAGES_FIELDS,
+        limit: dto.limit ?? FACEBOOK_DEFAULT_LIMIT,
+      };
+
+      if (dto.after) params.after = dto.after;
+      if (dto.before) params.before = dto.before;
+
       const { data } = await this.http.axiosRef.get<
         FacebookResponse<FacebookPage>
       >(FACEBOOK_PAGES_ENDPOINT, {
-        params: {
-          access_token: accessToken,
-          fields: FACEBOOK_PAGES_FIELDS,
-          limit: 200,
-        },
+        params,
         headers: { 'Cache-Control': 'no-store' },
       });
 
-      await this.cacheService.set(cacheKey, data, {
-        ttlSeconds: 600,
-        tags: [`facebook:pages`],
+      const pages = data?.data ?? [];
+      if (pages.length === 0) {
+        return { data: [], paging: data?.paging };
+      }
+
+      const pageIds = pages.map((p) => p.id);
+
+      const qb = this.accountChannelRepo
+        .createQueryBuilder('ac')
+        .innerJoin(Channel, 'ch', 'ch.id = ac.channelId')
+        .where('ac.accountId = :accountId', {
+          accountId: dto.internalAccountId,
+        })
+        .andWhere('ch.provider = :provider', {
+          provider: ChannelProviderEnum.FACEBOOK,
+        })
+        .andWhere('ac.userId = :userId', { userId })
+        .andWhere('ch.providerId IN (:...pageIds)', { pageIds })
+        .select([
+          'ac.id AS accountChannelId',
+          'ac.isActive AS isActive',
+          'ch.id AS channelId',
+          'ch.providerId AS providerId',
+        ]);
+
+      const rows = await qb.getRawMany<{
+        isActive: number;
+        providerId: string;
+      }>();
+
+      const byProviderId = new Map(rows.map((r) => [r.providerId, r]));
+
+      const annotated: FacebookPageWithStatus[] = pages.map((p) => {
+        const hit = byProviderId.get(p.id);
+        return {
+          ...p,
+          isConnected: hit?.isActive === 1 ? true : false,
+          initialConnected: hit?.isActive === 1 ? true : false,
+        };
       });
 
-      return data;
+      const result = { data: annotated, paging: data?.paging };
+
+      await this.cacheService.set(cacheKey, result, {
+        ttlSeconds: TTL_DEFAULT,
+        tags: [`${FACEBOOK_PAGES_QUERY}`],
+      });
+
+      return result;
     } catch (error) {
       handleFacebookApiError(error);
     }
@@ -79,7 +139,7 @@ export class FacebookPagesService {
     accountId: number,
     pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
-    await this.cacheService.deleteKeysByTag(`facebook:pages`);
+    await this.cacheService.deleteKeysByTag(FACEBOOK_PAGES_QUERY);
 
     for (const page of pages) {
       try {

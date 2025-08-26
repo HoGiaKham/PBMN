@@ -17,6 +17,7 @@ import { FacebookAd } from '../../facebook/types/facebook-ad.type';
 import { NotificationService } from 'src/domains/notifications/notifications.service';
 import { NotificationGateway } from 'src/interfaces/websocket/gateways/notification.gateway';
 import { NotificationType } from 'src/domains/notifications/enums/notification-type.enum';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 
 @Injectable()
 export class FacebookAdsService {
@@ -111,7 +112,7 @@ export class FacebookAdsService {
       }
 
       await this.cacheService.set(cacheKey, result, {
-        ttlSeconds: 300,
+        ttlSeconds: TTL_DEFAULT,
         tags: ['facebook:ads'],
       });
 

@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { getRuntimeConfig } from '@/lib/server/runtime-config'
+import { getRuntimeConfig } from '@/lib/server/getRuntimeConfig'
 import { handleLogout } from '@/features/auth/services/auth-service'
 
 export default async function uploadFile<T = any>(

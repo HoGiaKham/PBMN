@@ -1,6 +1,6 @@
 import { handleLogout } from '@/features/auth/services/auth-service'
 import axios, { AxiosRequestConfig, Method } from 'axios'
-import { getRuntimeConfig } from '@/lib/server/runtime-config'
+import { getRuntimeConfig } from '@/lib/server/getRuntimeConfig'
 
 export default async function httpRequest<T = any, B = any>(
   endpoint: string,

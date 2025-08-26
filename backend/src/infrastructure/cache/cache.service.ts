@@ -2,6 +2,7 @@ import { InjectRedis } from '@nestjs-modules/ioredis';
 import { Injectable, Logger } from '@nestjs/common';
 import type RedisType from 'ioredis';
 import { Cluster } from 'ioredis';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 
 type RedisClient = RedisType | Cluster;
 
@@ -41,7 +42,7 @@ export class CacheService {
   }
 
   async set<T>(key: string, value: T, opts: CacheOptions = {}) {
-    const { ttlSeconds = 300, tags = [] } = opts;
+    const { ttlSeconds = TTL_DEFAULT, tags = [] } = opts;
     const namespaced = this.k(key);
     const multi = (this.redis as any).multi();
 

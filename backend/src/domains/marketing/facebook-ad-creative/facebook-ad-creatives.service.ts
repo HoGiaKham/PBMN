@@ -16,6 +16,7 @@ import { NotificationService } from 'src/domains/notifications/notifications.ser
 import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { ListFacebookCreativesParams } from './dto';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 
 function toFieldsParam(
   fields: string[] | string | undefined,
@@ -94,7 +95,7 @@ export class FacebookAdCreativesService {
       });
 
       await this.cacheService.set(cacheKey, data, {
-        ttlSeconds: 300,
+        ttlSeconds: TTL_DEFAULT,
         tags: ['facebook:creatives'],
       });
       return data;

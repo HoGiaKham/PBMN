@@ -13,6 +13,7 @@ import { FacebookAdAccountsService } from './../../facebook-ad-accounts/facebook
 import { ListFacebookCampaignsDto } from './dto/list-facebook-campaign.dto';
 import { FacebookCampaign } from '../../facebook/types/facebook-campaign.type';
 import { CreateFacebookCampaignDto } from './dto/create-facebook-campaign.dto';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 
 @Injectable()
 export class FacebookCampaignsService {
@@ -101,7 +102,7 @@ export class FacebookCampaignsService {
       });
 
       await this.cacheService.set(cacheKey, data, {
-        ttlSeconds: 300,
+        ttlSeconds: TTL_DEFAULT,
         tags: [`facebook:campaigns`],
       });
 

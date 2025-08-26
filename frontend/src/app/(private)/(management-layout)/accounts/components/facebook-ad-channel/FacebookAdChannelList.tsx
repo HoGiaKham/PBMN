@@ -125,7 +125,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
 
   return (
     <div className="w-full">
-      <div className="mb-4 flex gap-3 justify-between items-center">
+      <div className="mb-3 flex gap-3 justify-between items-center">
         <h3 className="font-semibold text-lg">Tài khoản quảng cáo Facebook</h3>
         <div className="flex items-center gap-3">
           <Button
@@ -138,9 +138,9 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
         </div>
       </div>
 
-      <div className="max-h-[700px] custom-scrollbar overflow-x-auto overflow-y-auto border border-line rounded">
+      <div className="max-h-[700px] custom-scrollbar overflow-scroll border border-line rounded">
         <table className="w-full min-w-[1000px] text-[0.95rem]">
-          <thead className="bg-gray-100 text-left sticky top-0 z-10">
+          <thead className="bg-slate-100 text-left sticky top-0 z-10">
             <tr>
               <th
                 scope="col"
@@ -190,7 +190,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
               <tr
                 onClick={() => toggleConnect(acc.id)}
                 key={acc.id}
-                className="font-medium hover:bg-gray-50"
+                className="font-medium hover:bg-slate-50 even:bg-slate-50"
               >
                 <td className="px-4 py-2.5 text-center border-r border-b border-line">
                   <div className="flex items-center justify-center">

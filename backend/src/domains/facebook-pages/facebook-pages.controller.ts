@@ -15,6 +15,7 @@ import { FacebookPage } from '../facebook/types/facebook-page.type';
 import { FacebookResponse } from '../facebook/types/facebook-response.type';
 import { FacebookPageWithStatus } from './dto/facebook-page-with-status.dto';
 import { FacebookPagesService } from './facebook-pages.service';
+import { FacebookRequestDto } from '../facebook/dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('facebook/pages')
@@ -29,9 +30,10 @@ export class FacebookPagesController {
    */
   @Get()
   getPages(
-    @Query('accessToken') accessToken: string,
+    @CurrentUserId() userId: number,
+    @Query() params: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookPage>> {
-    return this.facebookPagesService.getPages(accessToken);
+    return this.facebookPagesService.getPages(userId, params);
   }
 
   /**

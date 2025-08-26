@@ -12,6 +12,7 @@ import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { ListFacebookAdsetsDto } from './dto/list-facebook-adset.dto';
 import { FacebookAdset } from '../../facebook/types/facebook-adset.type';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 
 @Injectable()
 export class FacebookAdsetsService {
@@ -103,7 +104,7 @@ export class FacebookAdsetsService {
       }
 
       await this.cacheService.set(cacheKey, result, {
-        ttlSeconds: 300,
+        ttlSeconds: TTL_DEFAULT,
         tags: ['facebook:adsets'],
       });
 

@@ -5,7 +5,7 @@ import { useAccountsQuery } from '@/hooks/queries/useAccountsQuery'
 import { useDelayedLoading } from '@/hooks/useDelayedLoading'
 import { formatDate } from '@/lib/server'
 import clsx from 'clsx'
-import { CircleFadingPlus, HandCoins, History, X } from 'lucide-react'
+import { CircleFadingPlus, HandCoins, History, Info, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import FacebookAccountItem from './FacebookAccountItem'
 import { FacebookLoginButton } from '../../../../../../components/ui/FacebookLoginButton'
@@ -17,7 +17,9 @@ export default function FacebookAccountModal() {
   const visibleLoading = useDelayedLoading(isFetching, 1200)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedAccount, setSelectedAccount] = useState<Account | undefined>(undefined)
-  const [selectedTab, setSelectedTab] = useState<'pages' | 'adaccounts' | 'history'>('adaccounts')
+  const [selectedTab, setSelectedTab] = useState<'pages' | 'adaccounts' | 'history' | 'profile'>(
+    'adaccounts',
+  )
 
   const handleClose = useCallback(() => {
     setIsModalOpen(false)
@@ -111,56 +113,62 @@ export default function FacebookAccountModal() {
           </button>
         </div>
         <div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden custom-scrollbar">
-          <div className="p-4 border-b border-line flex items-center justify-between gap-10">
-            <div className="flex items-center gap-3">
-              <span className="text-xl leading-none font-semibold pb-0.5">Thông tin tài khoản</span>
-            </div>
-          </div>
-          <div className="px-4 pb-4 mt-4 border-b border-line grid grid-cols-2">
-            <div className="py-2">
-              <p className="font-medium text-[0.875rem] text-gray-500">Loại tài khoản</p>
+          {selectedTab === 'adaccounts' && (
+            <div className="w-full">
+              <div className="py-4 px-6 border-b border-line flex items-center justify-start gap-10">
+                <h3 className="font-semibold text-lg">Thông tin tài khoản</h3>
+              </div>
+              <div className="px-6 pt-3 pb-4 border-b border-line grid grid-cols-2 mb-4">
+                <div className="py-2">
+                  <p className="font-medium text-[0.875rem] text-gray-500">Loại tài khoản</p>
 
-              {selectedAccount?.provider && (
-                <p className="mt-1 flex items-center justify-center max-w-max font-bold rounded-full capitalize text-sm bg-primary-bg text-primary px-3 py-1">
-                  {selectedAccount?.provider}
-                </p>
-              )}
+                  {selectedAccount?.provider && (
+                    <p className="mt-1 flex items-center justify-center max-w-max font-bold rounded-full capitalize text-sm bg-primary-bg text-primary px-3 py-1">
+                      {selectedAccount?.provider}
+                    </p>
+                  )}
+                </div>
+                <div className="py-2">
+                  <p className="font-medium text-[0.875rem] text-gray-500">ID Tài khoản</p>
+                  <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
+                    {selectedAccount?.providerAccountId}
+                  </p>
+                </div>
+                <div className="py-2">
+                  <p className="font-medium text-[0.875rem] text-gray-500">Email</p>
+                  <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
+                    {selectedAccount?.providerAccountEmail}
+                  </p>
+                </div>
+                <div className="py-2">
+                  <p className="font-medium text-[0.875rem] text-gray-500">Tên tài khoản</p>
+                  <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
+                    {selectedAccount?.providerAccountName}
+                  </p>
+                </div>
+                <div className="py-2">
+                  <p className="font-medium text-[0.875rem] text-gray-500">Cập nhật lần cuối</p>
+                  <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
+                    {formatDate(selectedAccount?.updatedAt || '')}
+                  </p>
+                </div>
+                <div className="py-2">
+                  <p className="font-medium text-[0.875rem] text-gray-500">Ngày hết hạn</p>
+                  <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
+                    {formatDate(selectedAccount?.accountUsers?.[0]?.expiresAt || '')}
+                  </p>
+                </div>
+              </div>
+              <div className="px-6">
+                <FacebookAdChannelList account={selectedAccount} />
+              </div>
             </div>
-            <div className="py-2">
-              <p className="font-medium text-[0.875rem] text-gray-500">ID Tài khoản</p>
-              <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
-                {selectedAccount?.providerAccountId}
-              </p>
+          )}
+          {selectedTab === 'pages' && (
+            <div className="px-6 py-4">
+              <FacebookChannelList account={selectedAccount} />
             </div>
-            <div className="py-2">
-              <p className="font-medium text-[0.875rem] text-gray-500">Email</p>
-              <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
-                {selectedAccount?.providerAccountEmail}
-              </p>
-            </div>
-            <div className="py-2">
-              <p className="font-medium text-[0.875rem] text-gray-500">Tên tài khoản</p>
-              <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
-                {selectedAccount?.providerAccountName}
-              </p>
-            </div>
-            <div className="py-2">
-              <p className="font-medium text-[0.875rem] text-gray-500">Cập nhật lần cuối</p>
-              <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
-                {formatDate(selectedAccount?.updatedAt || '')}
-              </p>
-            </div>
-            <div className="py-2">
-              <p className="font-medium text-[0.875rem] text-gray-500">Ngày hết hạn</p>
-              <p className="min-h-[28px] font-semibold text-gray-700 pt-1 text-[1rem]">
-                {formatDate(selectedAccount?.accountUsers?.[0]?.expiresAt || '')}
-              </p>
-            </div>
-          </div>
-          <div className="px-4 pb-4 mt-4">
-            {selectedTab === 'adaccounts' && <FacebookAdChannelList account={selectedAccount} />}
-            {selectedTab === 'pages' && <FacebookChannelList account={selectedAccount} />}
-          </div>
+          )}
         </div>
       </div>
     </div>

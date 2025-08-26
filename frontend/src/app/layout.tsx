@@ -47,7 +47,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body className={`${roboto.className} ${poppins.variable} antialiased`}>
-        {/* <RouteLoading /> */}
         <Toaster position="bottom-right" visibleToasts={5} duration={10000} />
         <Providers>{children}</Providers>
       </body>

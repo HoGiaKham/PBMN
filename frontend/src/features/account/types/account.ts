@@ -11,8 +11,8 @@ export interface Account {
   updatedAt: Date
 
   accountUsers: {
-    accessToken?: string | null
-    refreshToken?: string | null
+    accessToken?: string
+    refreshToken?: string
     expiresAt?: Date
   }[]
 }

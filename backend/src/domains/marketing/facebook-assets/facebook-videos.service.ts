@@ -15,6 +15,7 @@ import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-a
 import { FacebookVideo } from '../../facebook/types/facebook-video.type';
 import { ListFacebookVideosParams } from './dto/request.types';
 import { UploadAssetParams } from './dto/upload-asset-param.type';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 
 function toFieldsParam(
   fields: string[] | string | undefined,
@@ -79,7 +80,7 @@ export class FacebookVideosService {
       });
 
       await this.cacheService.set(cacheKey, data, {
-        ttlSeconds: 300,
+        ttlSeconds: TTL_DEFAULT,
         tags: ['facebook:videos'],
       });
       return data;

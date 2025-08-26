@@ -26,5 +26,5 @@ export default function RouteLoading() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname])
 
-  return loading ? <PageLoadingOverlay /> : null
+  return <PageLoadingOverlay show={loading} />
 }

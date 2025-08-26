@@ -14,6 +14,7 @@ import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-a
 import { FacebookAdImage } from '../../facebook/types/facebook-image.type';
 import { ListFacebookImagesParams } from './dto/request.types';
 import { UploadAssetParams } from './dto/upload-asset-param.type';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 
 function toFieldsParam(
   fields: string[] | string | undefined,
@@ -80,7 +81,7 @@ export class FacebookImagesService {
       });
 
       await this.cacheService.set(cacheKey, data, {
-        ttlSeconds: 300,
+        ttlSeconds: TTL_DEFAULT,
         tags: ['facebook:images'],
       });
       return data;

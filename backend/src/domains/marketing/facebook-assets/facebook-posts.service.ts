@@ -13,6 +13,7 @@ import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { FacebookPagePost } from '../../facebook/types/facebook-page-post.type';
 import { ListFacebookPostsParams } from './dto/request.types';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 
 function toFieldsParam(
   fields: string[] | string | undefined,
@@ -80,7 +81,7 @@ export class FacebookPostsService {
       });
 
       await this.cacheService.set(cacheKey, data, {
-        ttlSeconds: 300,
+        ttlSeconds: TTL_DEFAULT,
         tags: ['facebook:posts'],
       });
       return data;
