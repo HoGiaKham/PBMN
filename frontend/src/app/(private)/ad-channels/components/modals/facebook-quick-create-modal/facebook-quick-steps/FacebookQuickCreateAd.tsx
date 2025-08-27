@@ -1,7 +1,7 @@
 import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
 import { useMemo } from 'react'
-import FacebookCreateContent from './facebook-create-content/FacebookCreateContent'
-import { useQuickAds } from './quick-ads.context'
+import FacebookCreateContent from '../facebook-create-content/FacebookCreateContent'
+import { useQuickAds } from '../quick-ads.context'
 import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
 
 export default function FacebookQuickCreateAdset() {

@@ -4,6 +4,7 @@ import {
   CampaignObjective,
   DestinationType,
   FacebookAdCreative,
+  FacebookTargeting,
   OptimizationGoal,
   PromotedObject,
 } from '@/features/facebook/types'
@@ -30,10 +31,11 @@ export interface QuickAdsDto {
   adsetDailyBudget: number
   adsetStartTime?: string
   adsetEndTime?: string
-  adsetGeoCountries?: string[]
-  adsetAgeMin?: number
-  adsetAgeMax?: number
-  adsetGenders?: number[]
+  // adsetGeoCountries?: string[]
+  // adsetAgeMin?: number
+  // adsetAgeMax?: number
+  // adsetGenders?: number[]
+  targeting?: FacebookTargeting
   adsetDestinationType?: DestinationType
   adsetOptimizationGoal?: OptimizationGoal
   adsetBillingEvent?: BillingEvent
@@ -54,9 +56,4 @@ export interface QuickAdsDto {
 
   /** ad creative */
   adCreative?: FacebookAdCreative
-  // adCreativeName: string
-  // adCreativeObjectStorySpecPageId?: string
-  // adCreativeObjectStorySpecInstagramActorId?: string
-  // adCreativeObjectStorySpecVideoData?: FacebookVideoData
-  // adCreativeObjectStorySpecLinkData?: FacebookLinkData
 }

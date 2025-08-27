@@ -1,3 +1,11 @@
+import {
+  AudienceNetworkPosition,
+  DevicePlatform,
+  FacebookPosition,
+  InstagramPosition,
+  PublisherPlatform,
+} from './enums/facebook-targeting.enum';
+
 /**
  * Targeting — Nhắm mục tiêu quảng cáo
  * Bao gồm độ tuổi, giới tính, vị trí địa lý, sở thích, hành vi...
@@ -35,16 +43,19 @@ export interface FacebookTargeting {
   locales?: number[];
 
   /** Nền tảng hiển thị (Facebook, IG, Audience Network, Messenger) */
-  publisher_platforms?: string[];
+  publisher_platforms?: PublisherPlatform[];
 
   /** Vị trí hiển thị cụ thể trong Facebook */
-  facebook_positions?: string[];
+  facebook_positions?: FacebookPosition[];
 
   /** Vị trí hiển thị trong Instagram */
-  instagram_positions?: string[];
+  instagram_positions?: InstagramPosition[];
+
+  /** Vị trí hiển thị trong Audience Network */
+  audience_network_positions?: AudienceNetworkPosition[];
 
   /** Thiết bị (mobile/desktop) */
-  device_platforms?: string[];
+  device_platforms?: DevicePlatform[];
 
   /** Nhắm theo sở thích */
   interests?: { id: string; name: string }[];

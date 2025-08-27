@@ -127,14 +127,13 @@ export default function AppSidebar() {
         </div>
       </div>
       <div className="p-4">
-        <Link
-          href={'/'}
-          className={`mb-4 font-semibold text-[0.9rem] flex items-center gap-3 px-2.5 py-3 rounded-df transition-all border border-line bg-gray-100 text-gray-700 shadow`}
-        >
-          <Info size={18} />
-          <span className="leading-none">Get Help</span>
-        </Link>
-        <p className="text-xs font-semibold text-gray-500">
+        <div className="flex flex-col gap-4 mb-4 px-2.5 py-3.5 rounded-df transition-all border border-line bg-slate-50 text-gray-700">
+          <Link href={'/'} className={`font-semibold text-[0.9rem] flex items-center gap-3 `}>
+            <Info size={18} />
+            <span className="leading-none">Trung tâm hỗ trợ</span>
+          </Link>
+        </div>
+        <p className="text-xs font-semibold text-gray-500 text-center">
           © {new Date().getFullYear()} SocialFlow. All rights reserved.
         </p>
       </div>
@@ -178,7 +177,7 @@ function UserDropdown() {
 
   return (
     <div
-      className="relative bg-[#F4F5F7] w-full p-2 border shadow border-line rounded-lg"
+      className="relative bg-slate-50 w-full p-2 border border-line rounded-md"
       ref={dropdownRef}
     >
       <button

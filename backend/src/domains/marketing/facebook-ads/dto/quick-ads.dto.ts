@@ -1,13 +1,15 @@
+import { Type } from 'class-transformer';
 import {
-  IsArray,
-  IsBoolean,
   IsEnum,
   IsInt,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsString,
   Min,
+  ValidateNested,
 } from 'class-validator';
+import { FacebookTargetingDto } from 'src/domains/facebook/dto';
 import {
   BidStrategy,
   BillingEvent,
@@ -56,22 +58,10 @@ export class QuickAdsDto {
   adsetEndTime?: string; // ISO string
 
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  adsetGeoCountries?: string[];
-
-  @IsOptional()
-  @IsInt()
-  adsetAgeMin?: number;
-
-  @IsOptional()
-  @IsInt()
-  adsetAgeMax?: number;
-
-  @IsOptional()
-  @IsArray()
-  @IsInt({ each: true })
-  adsetGenders?: number[];
+  @IsObject()
+  @ValidateNested()
+  @Type(() => FacebookTargetingDto)
+  targeting?: FacebookTargetingDto;
 
   @IsOptional()
   @IsEnum(DestinationType)
@@ -96,30 +86,6 @@ export class QuickAdsDto {
   @IsNotEmpty()
   @IsString()
   adName!: string;
-
-  @IsOptional()
-  @IsString()
-  adPostId?: string;
-
-  @IsOptional()
-  @IsString()
-  adPageId?: string;
-
-  @IsOptional()
-  @IsString()
-  adPageAccessToken?: string;
-
-  @IsOptional()
-  @IsString()
-  adMessage?: string;
-
-  @IsOptional()
-  @IsString()
-  adLink?: string;
-
-  @IsOptional()
-  @IsBoolean()
-  adPublishPost?: boolean;
 
   @IsOptional()
   adCreative?: FacebookAdCreative;

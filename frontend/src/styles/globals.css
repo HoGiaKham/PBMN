@@ -19,6 +19,7 @@
   --color-foreground: var(--foreground);
   --color-line: var(--color-line);
   --font-poppins: var(--font-poppins);
+  --radius-df: 5px;
 }
 
 body {
@@ -36,10 +37,6 @@ input[type="checkbox"] {
 
 input[type="checkbox"] {
   color: var(--color-primary);
-}
-
-.rounded-df {
-  border-radius: 5px;
 }
 
 html,

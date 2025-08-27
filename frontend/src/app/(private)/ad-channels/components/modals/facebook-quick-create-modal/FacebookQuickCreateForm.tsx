@@ -4,9 +4,9 @@ import { createQuickAds } from '@/features/marketing/facebook-ad/services/facebo
 import clsx from 'clsx'
 import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import FacebookQuickCreateAd from './FacebookQuickCreateAd'
-import FacebookQuickCreateAdset from './FacebookQuickCreateAdset'
-import FacebookQuickCreateCampaign from './FacebookQuickCreateCampaign'
+import FacebookQuickCreateAd from './facebook-quick-steps/FacebookQuickCreateAd'
+import FacebookQuickCreateAdset from './facebook-quick-steps/FacebookQuickCreateAdset'
+import FacebookQuickCreateCampaign from './facebook-quick-steps/FacebookQuickCreateCampaign'
 import { NotificationProvider, Status, StepKey, useNotification } from './notification.context'
 import { QuickAdsProvider, useQuickAds } from './quick-ads.context'
 
@@ -86,7 +86,7 @@ function FacebookQuickCreateFormInner() {
   return (
     <form onSubmit={submit} className="relative max-h-[100vh] overflow-hidden flex flex-col">
       {/* Stepper */}
-      <div className="p-4 w-full shadow max-h-[150px]">
+      <div className="p-4 w-full border-b border-line max-h-[150px]">
         <nav className="w-full h-full">
           <ol className="relative flex gap-0">
             {STEPS.map((s, idx) => {
@@ -191,7 +191,7 @@ function FacebookQuickCreateFormInner() {
       </div>
 
       {/* Actions */}
-      <div className="p-4 shadow bg-gray-100">
+      <div className="p-4 border-t border-line bg-slate-100">
         <div onSubmit={submit} className="flex items-center justify-between">
           <button
             type="button"

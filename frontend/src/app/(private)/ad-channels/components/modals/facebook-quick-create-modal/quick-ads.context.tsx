@@ -1,18 +1,17 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import type { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
-import type { AllowedChannelDto } from '@/features/channel/dto/allowed-channel.dto'
-import { useAllowedChannelsQuery } from '@/hooks/queries/useChannelsQuery'
 import { useAdChannels } from '@/app/(private)/ad-channels/provider.ad-channels'
+import type { AllowedChannelDto } from '@/features/channel/dto/allowed-channel.dto'
 import {
   BidStrategy,
   BillingEvent,
   CampaignObjective,
-  FacebookObjectStorySpec,
   OptimizationGoal,
 } from '@/features/facebook/types'
+import type { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
+import { useAllowedChannelsQuery } from '@/hooks/queries/useChannelsQuery'
 import { formatDate } from '@/lib/server'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
 type Ctx = {
   form: QuickAdsDto | null
@@ -82,7 +81,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         return prev
 
       const date = formatDate(new Date())
-      return {
+      const result: QuickAdsDto = {
         /** meta */
         internalAccountId: account.id,
         internalAdChannelId: channel.adChannelId,
@@ -98,18 +97,23 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         adsetBidStrategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
         adsetOptimizationGoal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
         adsetDailyBudget: 400000,
-        adsetGeoCountries: ['VN'],
-        adsetAgeMin: 18,
-        adsetAgeMax: 65,
-        adsetGenders: [1, 2],
 
+        targeting: {
+          age_min: 18,
+          age_max: 65,
+          genders: [1, 2],
+          geo_locations: {
+            countries: ['VN'],
+          },
+        },
         /** ad */
         adName: `Quảng cáo mới ${date}`,
 
         /** ad creative */
-        adCreativeName: '',
-        adCreativeObjectStorySpec: {} as FacebookObjectStorySpec,
+        adCreative: {},
       }
+
+      return result
     })
   }, [selectedChannelId, accounts])
 

@@ -2,7 +2,7 @@ import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
 import { CampaignObjective, OBJECTIVE_OPTIONS } from '@/features/facebook/types'
 import clsx from 'clsx'
 import { Briefcase, Funnel, Megaphone, MousePointer, Smartphone, ThumbsUp } from 'lucide-react'
-import { useQuickAds } from './quick-ads.context'
+import { useQuickAds } from '../quick-ads.context'
 
 export const OUTCOME_ICONS = {
   OUTCOME_TRAFFIC: <MousePointer size={16} />,

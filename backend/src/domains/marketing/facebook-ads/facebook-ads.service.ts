@@ -196,12 +196,13 @@ export class FacebookAdsService {
         destination_type: dto.adsetDestinationType,
         promoted_object: dto.adsetPromotedObject ?? undefined,
         targeting: {
-          geo_locations: dto.adsetGeoCountries
-            ? { countries: dto.adsetGeoCountries }
-            : undefined,
-          age_min: dto.adsetAgeMin,
-          age_max: dto.adsetAgeMax,
-          genders: dto.adsetGenders,
+          // geo_locations: dto.targeting?.geo_locations
+          //   ? { countries: dto.targeting?.geo_locations?.countries }
+          //   : undefined,
+          // age_min: dto.adsetAgeMin,
+          // age_max: dto.adsetAgeMax,
+          // genders: dto.adsetGenders,
+          ...dto.targeting,
           targeting_automation: { advantage_audience: 0 },
         },
         status: 'PAUSED',

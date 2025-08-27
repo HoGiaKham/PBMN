@@ -1,3 +1,4 @@
+export * from './enums';
 export * from './facebook-response.type';
 export * from './facebook-user.type';
 export * from './facebook-attribution-spec.type';
@@ -18,14 +19,3 @@ export * from './facebook-video.type';
 export * from './facebook-image.type';
 export * from './facebook-page-post.type';
 export * from './facebook-object-story-spec.type';
-
-export * from './enums/facebook-campaign-objective.enum';
-export * from './enums/facebook-destination-type.enum';
-export * from './enums/facebook-optimization-goal.enum';
-export * from './enums/facebook-billing-event.enum';
-export * from './enums/facebook-bid-strategy.enum';
-export * from './enums/facebook-special-ad-category.enum';
-export * from './enums/facebook-effective-status.enum';
-export * from './enums/facebook-ad-status.enum';
-export * from './enums/facebook-adset-status.enum';
-export * from './enums/facebook-campaign-status.enum';
