@@ -46,17 +46,14 @@ const FacebookChannelItem = React.memo(
     const tasks: string[] | undefined = (item as any)?.tasks
 
     return (
-      <tr className="hover:bg-slate-100 even:bg-slate-100">
+      <tr onClick={onToggle} className="hover:bg-slate-100 even:bg-slate-100">
         {/* Toggle */}
         <td className="px-4 py-2.5 text-center border-r border-b border-line">
-          <label
-            className="relative inline-flex items-center cursor-pointer mt-1"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <label className="relative inline-flex items-center cursor-pointer mt-1"           >
             <input
               type="checkbox"
               checked={isConnected}
-              onChange={onToggle}
+              readOnly
               className="sr-only peer"
             />
             <div

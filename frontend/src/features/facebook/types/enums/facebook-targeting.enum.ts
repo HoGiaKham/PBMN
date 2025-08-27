@@ -60,11 +60,11 @@ export enum ThreadsPosition {
 
 /** Nhãn hiển thị cho từng nền tảng (dùng để render giao diện) */
 export const PUBLISHER_PLATFORMS_LABELS: Record<PublisherPlatform, string> = {
-  [PublisherPlatform.FACEBOOK]: 'Nền tảng Facebook',
-  [PublisherPlatform.INSTAGRAM]: 'Nền tảng Instagram',
-  [PublisherPlatform.MESSENGER]: 'Nền tảng Messenger',
-  [PublisherPlatform.AUDIENCE_NETWORK]: 'Nền tảng Audience Network',
-  [PublisherPlatform.THREADS]: 'Nền tảng Threads',
+  [PublisherPlatform.FACEBOOK]: 'Facebook',
+  [PublisherPlatform.INSTAGRAM]: 'Instagram',
+  [PublisherPlatform.MESSENGER]: 'Messenger',
+  [PublisherPlatform.AUDIENCE_NETWORK]: 'Audience Network',
+  [PublisherPlatform.THREADS]: 'Threads',
 }
 
 /** Nhãn hiển thị cho từng vị trí Facebook */
@@ -103,8 +103,8 @@ export const MESSENGER_POSITION_LABELS: Record<MessengerPosition, string> = {
 
 /** Nhãn hiển thị cho từng vị trí Audience Network */
 export const AN_POSITION_LABELS: Record<AudienceNetworkPosition, string> = {
-  [AudienceNetworkPosition.CLASSIC]: 'Native/Banner/Interstitial (Audience Network)',
-  [AudienceNetworkPosition.REWARDED_VIDEO]: 'Rewarded video (Audience Network)',
+  [AudienceNetworkPosition.CLASSIC]: 'Quảng cáo tự nhiên, biểu ngữ và chèn giữa trên Audience Network',
+  [AudienceNetworkPosition.REWARDED_VIDEO]: 'Video kèm phần thưởng trên Audience Network',
 }
 
 /** Nhãn hiển thị cho từng vị trí Threads */

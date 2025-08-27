@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+'use client'
+
 import {
   AudienceNetworkPosition,
   COMBINE_POSITION_OPTIONS,
@@ -10,8 +13,14 @@ import {
 import { useQuickAds } from '../../quick-ads.context'
 import PlacementModeField, { PlacementMode } from './FacebookPlacementModeField'
 import { PlatformSection } from './FacebookPlatformSection'
+import SelectDropdown, { Option } from '@/components/common/SelectDropdown'
+import { useState, useEffect } from 'react'
 
-export const DEVICE_PLATFORMS = [DevicePlatform.MOBILE, DevicePlatform.DESKTOP] as const
+const DEVICE_PLATFORM_OPTIONS: Option<DevicePlatform | 'all'>[] = [
+  { value: 'all', label: 'Tất cả' },
+  { value: DevicePlatform.MOBILE, label: 'Di động' },
+  { value: DevicePlatform.DESKTOP, label: 'Máy tính' },
+]
 
 export type PlacementPayload = {
   publisher_platforms?: PublisherPlatform[]
@@ -48,17 +57,6 @@ export function stripPlacements<T extends PlacementPayload & Record<string, any>
   return rest
 }
 
-// mapping platform → field
-export type PositionFieldName = {
-  [P in PublisherPlatform]: P extends PublisherPlatform.FACEBOOK
-  ? 'facebook_positions'
-  : P extends PublisherPlatform.INSTAGRAM
-  ? 'instagram_positions'
-  : P extends PublisherPlatform.MESSENGER
-  ? 'messenger_positions'
-  : 'audience_network_positions'
-}
-
 const entries = Object.entries(COMBINE_POSITION_OPTIONS) as [
   PublisherPlatform,
   readonly { value: string; label: string }[],
@@ -66,31 +64,75 @@ const entries = Object.entries(COMBINE_POSITION_OPTIONS) as [
 
 export default function FacebookAdvertiseDestination() {
   const { form, patch } = useQuickAds()
-  if (!form) return null
-
-  const targeting: PlacementPayload & Record<string, any> = form.targeting ?? {}
+  const targeting: PlacementPayload & Record<string, any> = form?.targeting ?? {}
   const mode: PlacementMode = isManualPlacements(targeting) ? 'MANUAL' : 'AUTO'
+
+  // Đồng bộ state dropdown với targeting.device_platforms
+  const [selectedDestination, setSelectedDestination] = useState<DevicePlatform | 'all'>('all')
+
+  useEffect(() => {
+    if (!targeting.device_platforms) return
+    if (
+      targeting.device_platforms.includes(DevicePlatform.MOBILE) &&
+      targeting.device_platforms.includes(DevicePlatform.DESKTOP)
+    ) {
+      setSelectedDestination('all')
+    } else if (targeting.device_platforms.includes(DevicePlatform.MOBILE)) {
+      setSelectedDestination(DevicePlatform.MOBILE)
+    } else if (targeting.device_platforms.includes(DevicePlatform.DESKTOP)) {
+      setSelectedDestination(DevicePlatform.DESKTOP)
+    }
+  }, [targeting.device_platforms])
+
+  if (!form) return null
 
   const setMode = (next: PlacementMode) => {
     if (next === mode) return
+
     if (next === 'AUTO') {
       patch({ targeting: stripPlacements(targeting) })
+    } else {
+      // khi chọn MANUAL → bật full tất cả platform + position
+      const fullTargeting: PlacementPayload = {
+        ...targeting,
+        publisher_platforms: entries.map(([platform]) => platform),
+        facebook_positions: (entries.find(([p]) => p === PublisherPlatform.FACEBOOK)?.[1].map((o) => o.value) ??
+          []) as FacebookPosition[],
+
+        instagram_positions: (entries.find(([p]) => p === PublisherPlatform.INSTAGRAM)?.[1].map((o) => o.value) ??
+          []) as InstagramPosition[],
+
+        messenger_positions: (entries.find(([p]) => p === PublisherPlatform.MESSENGER)?.[1].map((o) => o.value) ??
+          []) as MessengerPosition[],
+
+        audience_network_positions: (entries.find(([p]) => p === PublisherPlatform.AUDIENCE_NETWORK)?.[1].map((o) => o.value) ??
+          []) as AudienceNetworkPosition[],
+        device_platforms: [DevicePlatform.MOBILE, DevicePlatform.DESKTOP],
+      }
+
+      patch({ targeting: fullTargeting })
+    }
+  }
+
+  /** onChange cho dropdown */
+  const handleDeviceChange = (val: DevicePlatform | 'all') => {
+    setSelectedDestination(val)
+
+    if (val === 'all') {
+      patch({
+        targeting: {
+          ...targeting,
+          device_platforms: [DevicePlatform.MOBILE, DevicePlatform.DESKTOP],
+        },
+      })
     } else {
       patch({
         targeting: {
           ...targeting,
-          publisher_platforms: targeting.publisher_platforms ?? [],
-          device_platforms: targeting.device_platforms ?? [...DEVICE_PLATFORMS],
+          device_platforms: [val],
         },
       })
     }
-  }
-
-  const toggleDevice = (d: (typeof DEVICE_PLATFORMS)[number]) => {
-    const set = new Set(targeting.device_platforms ?? DEVICE_PLATFORMS)
-    if (set.has(d)) set.delete(d)
-    else set.add(d)
-    patch({ targeting: { ...targeting, device_platforms: Array.from(set) } })
   }
 
   return (
@@ -103,35 +145,34 @@ export default function FacebookAdvertiseDestination() {
         <PlacementModeField mode={mode} onChange={setMode} />
 
         {mode === 'MANUAL' && (
-          <div className="space-y-6">
+          <div className="border-t border-line mt-4 pt-4">
             {/* Thiết bị */}
             <div>
-              <div className="text-sm font-medium mb-2">Thiết bị</div>
-              <div className="flex gap-5">
-                {DEVICE_PLATFORMS.map((d) => (
-                  <label key={d} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={(targeting.device_platforms ?? DEVICE_PLATFORMS).includes(d)}
-                      onChange={() => toggleDevice(d)}
-                    />
-                    <span>{d === DevicePlatform.MOBILE ? 'Di động' : 'Máy tính'}</span>
-                  </label>
-                ))}
-              </div>
+              <div className="text-sm text-slate-900 font-semibold mb-1">Thiết bị</div>
+              <SelectDropdown<DevicePlatform | 'all'>
+                label="Thiết bị"
+                options={DEVICE_PLATFORM_OPTIONS}
+                value={selectedDestination}
+                onChange={handleDeviceChange}
+                placeholder="Chọn loại thiết bị"
+              />
             </div>
 
             {/* Nền tảng */}
-            <div className="grid grid-cols-2 gap-2">
-              {entries.map(([platform, options]) => (
-                <PlatformSection
-                  key={platform}
-                  platform={platform}
-                  options={options}
-                  targeting={targeting}
-                  patch={patch}
-                />
-              ))}
+            <div className="pt-7">
+              <p className="text-sm text-slate-900 font-semibold mb-1">Nền tảng & vị trí quảng cáo</p>
+              <div className="grid grid-cols-3 gap-4">
+                {entries.map(([platform, options]) => (
+                  <PlatformSection
+                    key={platform}
+                    platform={platform}
+                    options={options}
+                    targeting={targeting}
+                    patch={patch}
+                    colSpan={platform === PublisherPlatform.AUDIENCE_NETWORK ? 'col-span-2' : ''}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         )}

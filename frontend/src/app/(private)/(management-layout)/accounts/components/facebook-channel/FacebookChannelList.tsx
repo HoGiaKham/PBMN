@@ -49,6 +49,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   // Callback ổn định để item báo về mong muốn mới
   const handleDesiredChange = React.useCallback((id: string, next: boolean, baseline: boolean) => {
     const map = overridesRef.current
+
     if (next === baseline) {
       if (map.has(id)) {
         map.delete(id)
@@ -70,13 +71,20 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     }
 
     const entries = Array.from(overridesRef.current.entries())
-    const payload = entries.map(([id, v]) => ({ id, isConnected: v.next }))
+    const payload: FacebookPageWithStatus[] = entries.map(([id, v]) => {
+      const original = pages.find((p) => p.id === id)
+      return {
+        ...(original ?? { id }),
+        isConnected: v.next,
+        initialConnected: v.baseline,
+      } as FacebookPageWithStatus
+    })
     const toConnect = entries.filter(([, v]) => v.next && !v.baseline).length
     const toDisconnect = entries.filter(([, v]) => !v.next && v.baseline).length
 
     try {
       setLoading(true)
-      const res = await connectFacebookPages(accountId, payload as any)
+      const res = await connectFacebookPages(accountId, payload)
       if (!res?.success) throw new Error(res?.message || 'Kết nối thất bại')
 
       toast.custom(() => (

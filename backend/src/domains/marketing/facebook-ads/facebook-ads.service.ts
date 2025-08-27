@@ -23,9 +23,6 @@ import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 export class FacebookAdsService {
   private readonly logger = new Logger(FacebookAdsService.name);
 
-  // private GRAPH = 'https://graph.facebook.com/v19.0';
-  // private GRAPH_VIDEO = 'https://graph-video.facebook.com/v19.0';
-
   constructor(
     private readonly notificationService: NotificationService,
     private readonly notificationGateway: NotificationGateway,
@@ -196,12 +193,6 @@ export class FacebookAdsService {
         destination_type: dto.adsetDestinationType,
         promoted_object: dto.adsetPromotedObject ?? undefined,
         targeting: {
-          // geo_locations: dto.targeting?.geo_locations
-          //   ? { countries: dto.targeting?.geo_locations?.countries }
-          //   : undefined,
-          // age_min: dto.adsetAgeMin,
-          // age_max: dto.adsetAgeMax,
-          // genders: dto.adsetGenders,
           ...dto.targeting,
           targeting_automation: { advantage_audience: 0 },
         },

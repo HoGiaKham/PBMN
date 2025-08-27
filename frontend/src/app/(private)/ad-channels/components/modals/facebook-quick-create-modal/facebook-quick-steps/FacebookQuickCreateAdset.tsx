@@ -181,7 +181,7 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
                   label="Mục tiêu hiệu quả"
                   options={
                     OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][
-                      form.adsetDestinationType
+                    form.adsetDestinationType
                     ] || []
                   }
                   value={selectedOptimization}
@@ -235,6 +235,7 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
         <div className="p-4">
           <div className="grid grid-cols-2 gap-2 mb-7">
             <div>
+              <p className="text-sm text-slate-900 font-semibold mb-1">Cách tính phí</p>
               <SelectDropdown<BillingEvent>
                 label="Cách tính phí"
                 options={billingEventOptions}
@@ -244,6 +245,7 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
               />
             </div>
             <div>
+              <p className="text-sm text-slate-900 font-semibold mb-1">Chiến lược đấu giá</p>
               <SelectDropdown<BidStrategy>
                 label="Chiến lược đấu giá"
                 options={bidStrategyOptions}

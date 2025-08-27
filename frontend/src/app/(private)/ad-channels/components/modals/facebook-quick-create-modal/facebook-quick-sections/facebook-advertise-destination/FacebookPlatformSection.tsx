@@ -1,32 +1,34 @@
 import { PUBLISHER_PLATFORMS_LABELS, PublisherPlatform } from '@/features/facebook/types'
 import { useEffect, useRef } from 'react'
-import { PlacementPayload, PositionFieldName } from './FacebookAdvertiseDestination'
+import { PlacementPayload } from './FacebookAdvertiseDestination'
+import clsx from 'clsx'
 
 interface PlatformSectionProps {
   platform: PublisherPlatform
   options: readonly { value: string; label: string }[]
   targeting: PlacementPayload
   patch: (v: { targeting: PlacementPayload }) => void
+  colSpan?: string
 }
 
-function getFieldName<P extends PublisherPlatform>(platform: P): PositionFieldName[P] {
+function getFieldName<P extends PublisherPlatform>(platform: P): string {
   switch (platform) {
     case PublisherPlatform.FACEBOOK:
-      return 'facebook_positions' as PositionFieldName[P]
+      return 'facebook_positions' as string
     case PublisherPlatform.INSTAGRAM:
-      return 'instagram_positions' as PositionFieldName[P]
+      return 'instagram_positions' as string
     case PublisherPlatform.MESSENGER:
-      return 'messenger_positions' as PositionFieldName[P]
+      return 'messenger_positions' as string
     case PublisherPlatform.AUDIENCE_NETWORK:
-      return 'audience_network_positions' as PositionFieldName[P]
+      return 'audience_network_positions' as string
     case PublisherPlatform.THREADS:
-      return 'threads' as PositionFieldName[P]
+      return 'threads' as string
   }
 }
 
-export function PlatformSection({ platform, options, targeting, patch }: PlatformSectionProps) {
-  const field = getFieldName(platform)
-  const selected = (targeting[field] ?? []) as string[]
+export function PlatformSection({ platform, options, targeting, patch, colSpan }: PlatformSectionProps) {
+  const field: any = getFieldName(platform)
+  const selected = ((targeting as any)[field] ?? []) as string[]
   const allValues = options.map((o) => o.value)
 
   const allChecked = allValues.every((v) => selected.includes(v))
@@ -82,31 +84,33 @@ export function PlatformSection({ platform, options, targeting, patch }: Platfor
   }
 
   return (
-    <section className="border border-line rounded-md p-3">
+    <section className={clsx("border border-line rounded-md", colSpan)}>
       {/* Checkbox nền tảng */}
-      <label className="flex items-center gap-2 mb-2 font-medium">
+      <label className="p-3 flex items-center gap-2.5 text-sm font-bold border-b border-line cursor-pointer">
         <input
           ref={ref}
           type="checkbox"
           checked={allChecked && !noneChecked}
           onChange={togglePlatform}
         />
-        {PUBLISHER_PLATFORMS_LABELS[platform]}
+        <span className='leading-none'>
+          {PUBLISHER_PLATFORMS_LABELS[platform]}
+        </span>
         <span className="ml-auto text-xs text-zinc-500">
           {selected.length}/{allValues.length}
         </span>
       </label>
 
       {/* Danh sách vị trí */}
-      <ul className="space-y-1">
+      <ul className="py-1.5 px-1 space-y-0.5">
         {options.map((o) => {
           const checked = selected.includes(o.value)
           return (
             <li key={o.value}>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2.5 text-sm cursor-pointer py-2 px-2 hover:bg-slate-100 rounded-df">
                 <input type="checkbox" checked={checked} onChange={() => togglePosition(o.value)} />
                 <span>{o.label}</span>
-                <span className="ml-auto text-[11px] text-zinc-500">{o.value}</span>
+                <span className="leading-none ml-auto text-[11px] text-zinc-500">{o.value}</span>
               </label>
             </li>
           )
