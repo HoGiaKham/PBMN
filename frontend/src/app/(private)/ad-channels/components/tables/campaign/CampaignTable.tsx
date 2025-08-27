@@ -1,6 +1,6 @@
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useActiveTableConfig } from '../../../provider.active-config'
 import BodyVirtual from '../BodyVirtual'
 import { makeColumnsForCampaign } from '../generate-columns/generate-columns'
@@ -17,7 +17,7 @@ export type CampaignTableProps = {
   isFetchingMore?: boolean
   onLoadMore?: () => void | Promise<any>
   onNameClick?: (row: FacebookCampaign) => void
-  mapItem?: (raw: any) => FacebookCampaign
+  onView?: (row: FacebookCampaign) => void
 }
 
 export default function CampaignTable({
@@ -26,14 +26,13 @@ export default function CampaignTable({
   isFetchingMore = false,
   onLoadMore,
   onNameClick,
-  mapItem,
+  onView,
 }: CampaignTableProps) {
   const { activeConfig } = useActiveTableConfig()
 
   const items: FacebookCampaign[] = useMemo(() => {
-    const raw = Array.isArray(data) ? data : (data?.items ?? [])
-    return mapItem ? raw.map(mapItem) : raw
-  }, [data, mapItem])
+    return Array.isArray(data) ? data : (data?.items ?? [])
+  }, [data])
 
   const hasMore =
     typeof hasMoreProp === 'boolean' ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
@@ -42,8 +41,8 @@ export default function CampaignTable({
   useEffect(() => setRows(items), [items])
 
   const columns = useMemo(() => {
-    return makeColumnsForCampaign({ onNameClick, activeConfig })
-  }, [onNameClick, activeConfig])
+    return makeColumnsForCampaign({ onNameClick, onView, activeConfig })
+  }, [onNameClick, onView, activeConfig])
 
   const table = useReactTable({
     data: rows,
@@ -96,7 +95,7 @@ export default function CampaignTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-        // measureElement={measureElement}
+          // measureElement={measureElement}
         />
       </div>
       <InfiniteFooter

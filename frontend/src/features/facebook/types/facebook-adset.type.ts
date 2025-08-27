@@ -30,7 +30,7 @@ export enum AdsetStatus {
  */
 export interface FacebookAdset extends FacebookMarketingBase<AdsetStatus> {
   /** ID campaign chứa adset */
-  campaign_id?: string
+  campaign_id: string
 
   /** Giá thầu tối đa (cent, string số) */
   bid_amount?: string | null

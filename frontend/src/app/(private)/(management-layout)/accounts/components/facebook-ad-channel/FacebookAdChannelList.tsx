@@ -190,7 +190,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
               <tr
                 onClick={() => toggleConnect(acc.id)}
                 key={acc.id}
-                className="font-medium hover:bg-slate-50 even:bg-slate-50"
+                className="font-medium hover:bg-slate-100 even:bg-slate-100"
               >
                 <td className="px-4 py-2.5 text-center border-r border-b border-line">
                   <div className="flex items-center justify-center">
@@ -223,13 +223,15 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                   {getAccountStatusLabel(acc.account_status)}
                 </td>
                 <td className="px-4 py-2.5 border-r border-b border-line">
-                  {acc.business?.name && (
+                  {acc.business?.name ? (
                     <div className="w-full">
                       <p className="font-semibold text-[0.85rem] tracking-tight -mt-px">
                         {acc.business?.name}
                       </p>
                       <p className="mt-1 font-medium text-xs">ID: {acc.business?.id}</p>
                     </div>
+                  ) : (
+                    '-'
                   )}
                 </td>
                 {(

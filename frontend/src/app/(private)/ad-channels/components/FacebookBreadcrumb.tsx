@@ -2,7 +2,7 @@
 
 import clsx from 'clsx'
 import { AnimatePresence, motion } from 'framer-motion'
-import { CirclePlus, RefreshCw } from 'lucide-react'
+import { CirclePlus } from 'lucide-react'
 import { useAdChannels } from '../provider.ad-channels'
 
 interface FacebookBreadcrumbProps {

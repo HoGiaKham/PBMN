@@ -18,7 +18,7 @@ export default function Header<T extends object>({
 }: Props<T>) {
   return (
     <div {...dragScrollProps} className={clsx('sticky top-0 z-20', dragScrollProps?.className)}>
-      <table className="min-w-max border-separate border-spacing-0 bg-slate-50/95 border-b border-line backdrop-blur supports-[backdrop-filter]:bg-slate-50/80">
+      <table className="min-w-max border-separate border-spacing-0 border-b border-line bg-slate-100">
         <thead>
           {headerGroups.map((hg) => (
             <tr key={hg.id} className="flex">

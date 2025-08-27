@@ -5,12 +5,12 @@ import { useAccountsQuery } from '@/hooks/queries/useAccountsQuery'
 import { useDelayedLoading } from '@/hooks/useDelayedLoading'
 import { formatDate } from '@/lib/server'
 import clsx from 'clsx'
-import { CircleFadingPlus, HandCoins, History, Info, X } from 'lucide-react'
+import { CircleFadingPlus, HandCoins, History, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
-import FacebookAccountItem from './FacebookAccountItem'
 import { FacebookLoginButton } from '../../../../../../components/ui/FacebookLoginButton'
 import FacebookAdChannelList from '../facebook-ad-channel/FacebookAdChannelList'
 import FacebookChannelList from '../facebook-channel/FacebookChannelList'
+import FacebookAccountItem from './FacebookAccountItem'
 
 export default function FacebookAccountModal() {
   const { data, refetch, isFetching } = useAccountsQuery()

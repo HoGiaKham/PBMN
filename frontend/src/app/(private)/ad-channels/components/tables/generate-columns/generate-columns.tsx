@@ -68,6 +68,7 @@ function makeGenericColumn<T extends BaseRow>(meta: ColumnDefType): TColumnDef<T
 type MakeColumnsArgs<T extends BaseRow> = {
   activeConfig: TableConfigWithColumnMetas | null
   onNameClick?: (row: T) => void
+  onView?: (row: T) => void
   onToggleStatus?: (row: T) => void
   nameHeader?: string
 }
@@ -75,13 +76,14 @@ type MakeColumnsArgs<T extends BaseRow> = {
 export function makeColumns<T extends BaseRow>({
   activeConfig,
   onNameClick,
+  onView,
   onToggleStatus,
   nameHeader,
 }: MakeColumnsArgs<T>): TColumnDef<T>[] {
   const cols: TColumnDef<T>[] = []
 
   cols.push(makeToggleColumn<T>(onToggleStatus))
-  cols.push(makeNameColumn<T>(onNameClick, nameHeader))
+  cols.push(makeNameColumn<T>(onNameClick, onView, nameHeader))
 
   if (!activeConfig?.columns?.length) return cols
 

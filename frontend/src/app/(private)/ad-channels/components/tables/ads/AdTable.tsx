@@ -17,7 +17,7 @@ export type AdsetTableProps = {
   isFetchingMore?: boolean
   onLoadMore?: () => void | Promise<any>
   onNameClick?: (row: FacebookAd) => void
-  mapItem?: (raw: any) => FacebookAd
+  onView?: (row: FacebookAd) => void
 }
 
 export default function AdTable({
@@ -26,14 +26,13 @@ export default function AdTable({
   isFetchingMore = false,
   onLoadMore,
   onNameClick,
-  mapItem,
+  onView,
 }: AdsetTableProps) {
   const { activeConfig } = useActiveTableConfig()
 
   const items: FacebookAd[] = useMemo(() => {
-    const raw = Array.isArray(data) ? data : (data?.items ?? [])
-    return mapItem ? raw.map(mapItem) : raw
-  }, [data, mapItem])
+    return Array.isArray(data) ? data : (data?.items ?? [])
+  }, [data])
 
   const hasMore =
     typeof hasMoreProp === 'boolean' ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
@@ -42,8 +41,8 @@ export default function AdTable({
   useEffect(() => setRows(items), [items])
 
   const columns = useMemo(() => {
-    return makeColumnsForAd({ onNameClick, activeConfig })
-  }, [onNameClick, activeConfig])
+    return makeColumnsForAd({ onNameClick, onView, activeConfig })
+  }, [onNameClick, onView, activeConfig])
 
   const table = useReactTable({
     data: rows,
@@ -94,7 +93,7 @@ export default function AdTable({
           table={table}
           virtualRows={virtualRows as any}
           totalSize={totalSize}
-          getColStyle={getColStyle} 
+          getColStyle={getColStyle}
         />
       </div>
       <InfiniteFooter

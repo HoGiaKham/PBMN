@@ -7,7 +7,11 @@ import { useActiveTableConfig } from '../../provider.active-config'
 import { useAdChannels } from '../../provider.ad-channels'
 import CampaignTable from '../tables/campaign/CampaignTable'
 
-export default function FacebookCampaignTab() {
+type Props = {
+  onView: (row: FacebookCampaign) => void
+}
+
+export default function FacebookCampaignTab({ onView }: Props) {
   const { accounts, selectedAccountId, selectedChannelId, goToTabWithQueryChanges, refreshTick } =
     useAdChannels()
   const { activeConfig } = useActiveTableConfig()
@@ -73,6 +77,7 @@ export default function FacebookCampaignTab() {
         isFetchingMore={isFetchingNextPage}
         onLoadMore={fetchNextPage}
         onNameClick={handleClickName}
+        onView={onView}
       />
     </div>
   )

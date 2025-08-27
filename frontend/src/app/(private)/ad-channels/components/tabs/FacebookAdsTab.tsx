@@ -7,7 +7,11 @@ import { useActiveTableConfig } from '../../provider.active-config'
 import { useAdChannels } from '../../provider.ad-channels'
 import AdTable from '../tables/ads/AdTable'
 
-export default function FacebookAdsTab() {
+type Props = {
+  onView: (row: FacebookAd) => void
+}
+
+export default function FacebookAdsTab({ onView }: Props) {
   const {
     accounts,
     selectedAccountId,
@@ -22,7 +26,7 @@ export default function FacebookAdsTab() {
     if (!activeConfig || activeConfig.source != TableConfigSource.ADS) return undefined
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
-      defaultCampaignFields: ['id', 'name', 'status'],
+      defaultCampaignFields: ['id', 'name', 'status', 'adset_id', 'campaign_id'],
     })
   }, [activeConfig])
 
@@ -78,6 +82,7 @@ export default function FacebookAdsTab() {
         isFetchingMore={isFetchingNextPage}
         onLoadMore={fetchNextPage}
         onNameClick={handleClickName}
+        onView={onView}
       />
     </div>
   )

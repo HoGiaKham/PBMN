@@ -26,8 +26,11 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const accountId = account?.id
   const accessToken = account?.accountUsers?.[0]?.accessToken ?? undefined
 
-  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } =
-    useFacebookPagesInfiniteQuery({ internalAccountId: accountId, accessToken, limit: 20 })
+  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useFacebookPagesInfiniteQuery({
+    internalAccountId: accountId,
+    accessToken,
+    limit: 20,
+  })
 
   const [pages, setPages] = React.useState<FacebookPageWithStatus[]>([])
   const [loading, setLoading] = React.useState(false)
@@ -44,21 +47,18 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   }, [data?.pages])
 
   // Callback ổn định để item báo về mong muốn mới
-  const handleDesiredChange = React.useCallback(
-    (id: string, next: boolean, baseline: boolean) => {
-      const map = overridesRef.current
-      if (next === baseline) {
-        if (map.has(id)) {
-          map.delete(id)
-          setChangeCount(map.size)
-        }
-      } else {
-        map.set(id, { next, baseline })
+  const handleDesiredChange = React.useCallback((id: string, next: boolean, baseline: boolean) => {
+    const map = overridesRef.current
+    if (next === baseline) {
+      if (map.has(id)) {
+        map.delete(id)
         setChangeCount(map.size)
       }
-    },
-    [],
-  )
+    } else {
+      map.set(id, { next, baseline })
+      setChangeCount(map.size)
+    }
+  }, [])
 
   const ACCESS_KEYS = React.useMemo(() => Object.keys(TASK_INFO), [])
 
@@ -135,32 +135,48 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             onClick={handleApplyChanges}
             disabled={loading || !accountId || changeCount === 0}
           >
-            {loading ? 'Đang áp dụng...' : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ''}`}
+            {loading
+              ? 'Đang áp dụng...'
+              : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ''}`}
           </Button>
         </div>
       </div>
 
-      <div className="overflow-hidden border border-line rounded"  >
+      <div className="overflow-hidden border border-line rounded">
         <div
           ref={containerRef}
           className="custom-scrollbar overflow-scroll"
           style={{ maxHeight: '85vh' }}
         >
-          <table className="w-full text-[0.95rem] border-separate border-spacing-0" style={{ minWidth: 1000 }}>
-            <thead className="bg-slate-50 text-left sticky top-0 z-10">
+          <table
+            className="w-full text-[0.95rem] border-separate border-spacing-0"
+            style={{ minWidth: 1000 }}
+          >
+            <thead className="bg-slate-100 text-left sticky top-0 z-10">
               <tr>
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]}" />
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[500px]">Tài khoản</th>
+                <th
+                  rowSpan={2}
+                  className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]}"
+                />
+                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[500px]">
+                  Tài khoản
+                </th>
                 <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[220px]">
                   Doanh nghiệp <br /> (Business Manager)
                 </th>
-                <th colSpan={ACCESS_KEYS.length} className="px-4 py-2.5 border-r border-b border-line text-center font-semibold">
+                <th
+                  colSpan={ACCESS_KEYS.length}
+                  className="px-4 py-2.5 border-r border-b border-line text-center font-semibold"
+                >
                   Quyền truy cập
                 </th>
               </tr>
               <tr className="text-[0.85rem]">
                 {ACCESS_KEYS.map((key) => (
-                  <th key={key} className="border-r border-b border-line px-4 py-2.5 text-center min-w-[120px]">
+                  <th
+                    key={key}
+                    className="border-r border-b border-line px-4 py-2.5 text-center min-w-[120px]"
+                  >
                     {TASK_INFO[key].label}
                   </th>
                 ))}

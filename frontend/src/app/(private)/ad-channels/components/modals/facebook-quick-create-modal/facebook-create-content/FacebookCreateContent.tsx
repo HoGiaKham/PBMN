@@ -201,8 +201,10 @@ function FacebookCreateContentInner({ form }: InnerProps) {
       />
 
       {/* Message & Loading */}
-      {message && <div className="text-sm text-gray-600">{message}</div>}
-      {loadingFb && <div className="text-sm text-gray-600">Đang tải asset từ Facebook...</div>}
+      {message && <div className="text-sm text-gray-600 text-center py-5">{message}</div>}
+      {loadingFb && (
+        <div className="text-sm text-gray-600 text-center py-5">Đang tải asset từ Facebook...</div>
+      )}
 
       {/* Images List */}
       <FacebookImagesList

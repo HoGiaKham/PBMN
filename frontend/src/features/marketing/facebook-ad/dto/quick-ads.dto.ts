@@ -4,8 +4,6 @@ import {
   CampaignObjective,
   DestinationType,
   FacebookAdCreative,
-  FacebookLinkData,
-  FacebookVideoData,
   OptimizationGoal,
   PromotedObject,
 } from '@/features/facebook/types'

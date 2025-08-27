@@ -7,7 +7,11 @@ import { useAdChannels } from '../../provider.ad-channels'
 import AdsetTable from '../tables/adset/AdsetTable'
 import { FacebookAdset } from '@/features/facebook/types'
 
-export default function FacebookAdsetsTab() {
+type Props = {
+  onView: (row: FacebookAdset) => void
+}
+
+export default function FacebookAdsetsTab({ onView }: Props) {
   const {
     accounts,
     selectedAccountId,
@@ -77,6 +81,7 @@ export default function FacebookAdsetsTab() {
         isFetchingMore={isFetchingNextPage}
         onLoadMore={fetchNextPage}
         onNameClick={handleClickName}
+        onView={onView}
       />
     </div>
   )

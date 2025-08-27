@@ -1,6 +1,6 @@
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useActiveTableConfig } from '../../../provider.active-config'
 import BodyVirtual from '../BodyVirtual'
 import Header from '../Header'
@@ -17,7 +17,7 @@ export type AdsetTableProps = {
   isFetchingMore?: boolean
   onLoadMore?: () => void | Promise<any>
   onNameClick?: (row: FacebookAdset) => void
-  mapItem?: (raw: any) => FacebookAdset
+  onView?: (row: FacebookAdset) => void
 }
 
 export default function AdsetTable({
@@ -26,14 +26,13 @@ export default function AdsetTable({
   isFetchingMore = false,
   onLoadMore,
   onNameClick,
-  mapItem,
+  onView,
 }: AdsetTableProps) {
   const { activeConfig } = useActiveTableConfig()
 
   const items: FacebookAdset[] = useMemo(() => {
-    const raw = Array.isArray(data) ? data : (data?.items ?? [])
-    return mapItem ? raw.map(mapItem) : raw
-  }, [data, mapItem])
+    return Array.isArray(data) ? data : (data?.items ?? [])
+  }, [data])
 
   const hasMore =
     typeof hasMoreProp === 'boolean' ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
@@ -42,8 +41,8 @@ export default function AdsetTable({
   useEffect(() => setRows(items), [items])
 
   const columns = useMemo(() => {
-    return makeColumnsForAdset({ onNameClick, activeConfig })
-  }, [onNameClick, activeConfig])
+    return makeColumnsForAdset({ onNameClick, onView, activeConfig })
+  }, [onNameClick, onView, activeConfig])
 
   const table = useReactTable({
     data: rows,
@@ -95,7 +94,7 @@ export default function AdsetTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-        // measureElement={measureElement}
+          // measureElement={measureElement}
         />
       </div>
       <InfiniteFooter

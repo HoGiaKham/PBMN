@@ -30,10 +30,10 @@ export enum AdStatus {
  */
 export interface FacebookAd extends FacebookMarketingBase<AdStatus> {
   /** ID adset chứa ad */
-  adset_id?: string
+  adset_id: string
 
   /** ID campaign chứa ad */
-  campaign_id?: string
+  campaign_id: string
 
   /** Creative gắn với ad (nội dung quảng cáo) */
   creative?: {

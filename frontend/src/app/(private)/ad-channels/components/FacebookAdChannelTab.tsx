@@ -1,5 +1,6 @@
 'use client'
 
+import { FacebookAd, FacebookAdset, FacebookCampaign } from '@/features/facebook/types'
 import { TableConfig, TableConfigSource } from '@/features/table-config/types'
 import clsx from 'clsx'
 import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react'
@@ -8,6 +9,7 @@ import { ActiveTableConfigProvider, useActiveTableConfig } from '../provider.act
 import { useAdChannels } from '../provider.ad-channels' // <-- import provider bạn vừa sửa
 import TableConfigDropdown from './dropdowns/TableConfigDropdown'
 import FacebookBreadcrumb from './FacebookBreadcrumb'
+import FacebookInsightModal from './modals/facebook-insight-modal/FacebookInsightModal'
 import FacebookQuickCreateModal from './modals/facebook-quick-create-modal/FacebookQuickCreateModal'
 import TableConfigModal from './modals/table-config-modal/TableConfigModal'
 import FacebookAdsetsTab from './tabs/FacebookAdsetsTab'
@@ -35,6 +37,10 @@ const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
 export default function FacebookAdChannelTab() {
   const { selectedTab, goToTabWithQueryChanges } = useAdChannels()
   const tabs = useMemo(() => TABS, [])
+  const [openView, setOpenView] = useState<boolean>(false)
+  const [campaginId, setCampaignId] = useState<string | null>(null)
+  const [adsetId, setAdsetId] = useState<string | null>(null)
+  const [adId, setAdId] = useState<string | null>(null)
 
   const handleChangeTab = useCallback(
     (nextTab: TableConfigSource) => {
@@ -54,14 +60,35 @@ export default function FacebookAdChannelTab() {
     [goToTabWithQueryChanges],
   )
 
+  const handleViewCampaign = (data: FacebookCampaign) => {
+    setCampaignId(data.id)
+    setAdsetId(null)
+    setAdId(null)
+    setOpenView(true)
+  }
+
+  const handleViewAdset = (data: FacebookAdset) => {
+    setCampaignId(data.campaign_id)
+    setAdsetId(data.id)
+    setAdId(null)
+    setOpenView(true)
+  }
+
+  const handleViewAd = (data: FacebookAd) => {
+    setCampaignId(data.campaign_id)
+    setAdsetId(data.adset_id)
+    setAdId(data.id)
+    setOpenView(true)
+  }
+
   const TabBody = useMemo(() => {
     switch (selectedTab) {
       case TableConfigSource.CAMPAIGNS:
-        return <FacebookCampaignTab />
+        return <FacebookCampaignTab onView={handleViewCampaign} />
       case TableConfigSource.ADSETS:
-        return <FacebookAdsetsTab />
+        return <FacebookAdsetsTab onView={handleViewAdset} />
       case TableConfigSource.ADS:
-        return <FacebookAdsTab />
+        return <FacebookAdsTab onView={handleViewAd} />
       default:
         return null
     }
@@ -98,6 +125,13 @@ export default function FacebookAdChannelTab() {
           <FacebookAdChannelTabInner />
           {TabBody}
         </div>
+        <FacebookInsightModal
+          isOpen={openView}
+          setIsOpen={setOpenView}
+          campaignId={campaginId}
+          adsetId={adsetId}
+          adId={adId}
+        />
       </ActiveTableConfigProvider>
     </div>
   )
