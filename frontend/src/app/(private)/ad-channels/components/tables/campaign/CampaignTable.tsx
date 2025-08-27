@@ -1,13 +1,13 @@
+import InfiniteFooter from '@/components/ui/InfiniteFooter'
+import { FacebookCampaign } from '@/features/facebook/types'
 import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { useActiveTableConfig } from '../../../provider.active-config'
 import BodyVirtual from '../BodyVirtual'
 import { makeColumnsForCampaign } from '../generate-columns/generate-columns'
 import Header from '../Header'
 import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
-import { FacebookCampaign } from '@/features/facebook/types'
-import InfiniteFooter from '@/components/ui/InfiniteFooter'
 
 type DataLike = FacebookCampaign[] | { items: FacebookCampaign[]; hasMore?: boolean }
 
