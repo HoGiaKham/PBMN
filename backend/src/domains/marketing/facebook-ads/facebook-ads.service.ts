@@ -241,7 +241,12 @@ export class FacebookAdsService {
       const adPayload = {
         name: dto.adName,
         adset_id: adsetId,
-        creative: { object_story_spec: dto.adCreative?.object_story_spec },
+        creative: {
+          object_story_id: dto.adCreative?.object_story_id,
+          object_story_spec: dto.adCreative?.object_story_id
+            ? undefined
+            : dto.adCreative?.object_story_spec,
+        },
         status: 'PAUSED',
       };
 

@@ -7,4 +7,7 @@ export interface FacebookPagePost {
   permalink_url?: string
   full_picture?: string
   attachments?: any
+  promotion_status?: string
+  is_instagram_eligible?: boolean
+  is_eligible_for_promotion?: boolean
 }

@@ -1,7 +1,7 @@
 import { FacebookRequestDto } from '@/features/facebook/dto'
 import { getFacebookPages } from '@/features/facebook/services/facebook-service'
 import { FacebookPage, FacebookResponse } from '@/features/facebook/types'
-import { FACEBOOK_PAGE_QUERY_KEY } from '@/lib/constants'
+import { FACEBOOK_POSTS_QUERY_KEY } from '@/lib/constants'
 import { getNextCursor, queryClientParams } from '@/lib/server'
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 import { useMemo } from 'react'
@@ -14,7 +14,7 @@ const EMPTY_INFINITE = {
 export function useFacebookPagesInfiniteQuery(params: Partial<Omit<FacebookRequestDto, 'after'>>) {
   const queryClient = useQueryClient()
   const isReady = Boolean(params.accessToken)
-  const key = useMemo(() => [FACEBOOK_PAGE_QUERY_KEY, params] as const, [params])
+  const key = useMemo(() => [FACEBOOK_POSTS_QUERY_KEY, params] as const, [params])
 
   const q = useInfiniteQuery<
     FacebookResponse<FacebookPage>,

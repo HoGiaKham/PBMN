@@ -103,7 +103,8 @@ export const MESSENGER_POSITION_LABELS: Record<MessengerPosition, string> = {
 
 /** Nhãn hiển thị cho từng vị trí Audience Network */
 export const AN_POSITION_LABELS: Record<AudienceNetworkPosition, string> = {
-  [AudienceNetworkPosition.CLASSIC]: 'Quảng cáo tự nhiên, biểu ngữ và chèn giữa trên Audience Network',
+  [AudienceNetworkPosition.CLASSIC]:
+    'Quảng cáo tự nhiên, biểu ngữ và chèn giữa trên Audience Network',
   [AudienceNetworkPosition.REWARDED_VIDEO]: 'Video kèm phần thưởng trên Audience Network',
 }
 
@@ -128,35 +129,83 @@ type PositionByPlatform = {
 export const COMBINE_POSITION_OPTIONS = {
   [PublisherPlatform.FACEBOOK]: [
     { value: FacebookPosition.FEED, label: FACEBOOK_POSITION_LABELS[FacebookPosition.FEED] },
-    { value: FacebookPosition.VIDEO_FEEDS, label: FACEBOOK_POSITION_LABELS[FacebookPosition.VIDEO_FEEDS] },
-    { value: FacebookPosition.MARKETPLACE, label: FACEBOOK_POSITION_LABELS[FacebookPosition.MARKETPLACE] },
-    { value: FacebookPosition.RIGHT_HAND_COLUMN, label: FACEBOOK_POSITION_LABELS[FacebookPosition.RIGHT_HAND_COLUMN] },
+    {
+      value: FacebookPosition.VIDEO_FEEDS,
+      label: FACEBOOK_POSITION_LABELS[FacebookPosition.VIDEO_FEEDS],
+    },
+    {
+      value: FacebookPosition.MARKETPLACE,
+      label: FACEBOOK_POSITION_LABELS[FacebookPosition.MARKETPLACE],
+    },
+    {
+      value: FacebookPosition.RIGHT_HAND_COLUMN,
+      label: FACEBOOK_POSITION_LABELS[FacebookPosition.RIGHT_HAND_COLUMN],
+    },
     { value: FacebookPosition.SEARCH, label: FACEBOOK_POSITION_LABELS[FacebookPosition.SEARCH] },
     { value: FacebookPosition.STORY, label: FACEBOOK_POSITION_LABELS[FacebookPosition.STORY] },
-    { value: FacebookPosition.FACEBOOK_REELS, label: FACEBOOK_POSITION_LABELS[FacebookPosition.FACEBOOK_REELS] },
-    { value: FacebookPosition.FACEBOOK_REELS_OVERLAY, label: FACEBOOK_POSITION_LABELS[FacebookPosition.FACEBOOK_REELS_OVERLAY] },
-    { value: FacebookPosition.INSTREAM_VIDEO, label: FACEBOOK_POSITION_LABELS[FacebookPosition.INSTREAM_VIDEO] },
-    { value: FacebookPosition.PROFILE_FEED, label: FACEBOOK_POSITION_LABELS[FacebookPosition.PROFILE_FEED] },
-    { value: FacebookPosition.NOTIFICATION, label: FACEBOOK_POSITION_LABELS[FacebookPosition.NOTIFICATION] },
+    {
+      value: FacebookPosition.FACEBOOK_REELS,
+      label: FACEBOOK_POSITION_LABELS[FacebookPosition.FACEBOOK_REELS],
+    },
+    {
+      value: FacebookPosition.FACEBOOK_REELS_OVERLAY,
+      label: FACEBOOK_POSITION_LABELS[FacebookPosition.FACEBOOK_REELS_OVERLAY],
+    },
+    {
+      value: FacebookPosition.INSTREAM_VIDEO,
+      label: FACEBOOK_POSITION_LABELS[FacebookPosition.INSTREAM_VIDEO],
+    },
+    {
+      value: FacebookPosition.PROFILE_FEED,
+      label: FACEBOOK_POSITION_LABELS[FacebookPosition.PROFILE_FEED],
+    },
+    {
+      value: FacebookPosition.NOTIFICATION,
+      label: FACEBOOK_POSITION_LABELS[FacebookPosition.NOTIFICATION],
+    },
   ],
   [PublisherPlatform.INSTAGRAM]: [
     { value: InstagramPosition.STREAM, label: INSTAGRAM_POSITION_LABELS[InstagramPosition.STREAM] },
     { value: InstagramPosition.STORY, label: INSTAGRAM_POSITION_LABELS[InstagramPosition.STORY] },
-    { value: InstagramPosition.EXPLORE, label: INSTAGRAM_POSITION_LABELS[InstagramPosition.EXPLORE] },
-    { value: InstagramPosition.EXPLORE_HOME, label: INSTAGRAM_POSITION_LABELS[InstagramPosition.EXPLORE_HOME] },
+    {
+      value: InstagramPosition.EXPLORE,
+      label: INSTAGRAM_POSITION_LABELS[InstagramPosition.EXPLORE],
+    },
+    {
+      value: InstagramPosition.EXPLORE_HOME,
+      label: INSTAGRAM_POSITION_LABELS[InstagramPosition.EXPLORE_HOME],
+    },
     { value: InstagramPosition.REELS, label: INSTAGRAM_POSITION_LABELS[InstagramPosition.REELS] },
-    { value: InstagramPosition.PROFILE_FEED, label: INSTAGRAM_POSITION_LABELS[InstagramPosition.PROFILE_FEED] },
-    { value: InstagramPosition.IG_SEARCH, label: INSTAGRAM_POSITION_LABELS[InstagramPosition.IG_SEARCH] },
-    { value: InstagramPosition.PROFILE_REELS, label: INSTAGRAM_POSITION_LABELS[InstagramPosition.PROFILE_REELS] },
+    {
+      value: InstagramPosition.PROFILE_FEED,
+      label: INSTAGRAM_POSITION_LABELS[InstagramPosition.PROFILE_FEED],
+    },
+    {
+      value: InstagramPosition.IG_SEARCH,
+      label: INSTAGRAM_POSITION_LABELS[InstagramPosition.IG_SEARCH],
+    },
+    {
+      value: InstagramPosition.PROFILE_REELS,
+      label: INSTAGRAM_POSITION_LABELS[InstagramPosition.PROFILE_REELS],
+    },
   ],
   [PublisherPlatform.MESSENGER]: [
     { value: MessengerPosition.HOME, label: MESSENGER_POSITION_LABELS[MessengerPosition.HOME] },
-    { value: MessengerPosition.SPONSORED_MESSAGES, label: MESSENGER_POSITION_LABELS[MessengerPosition.SPONSORED_MESSAGES] },
+    {
+      value: MessengerPosition.SPONSORED_MESSAGES,
+      label: MESSENGER_POSITION_LABELS[MessengerPosition.SPONSORED_MESSAGES],
+    },
     { value: MessengerPosition.STORY, label: MESSENGER_POSITION_LABELS[MessengerPosition.STORY] },
   ],
   [PublisherPlatform.AUDIENCE_NETWORK]: [
-    { value: AudienceNetworkPosition.CLASSIC, label: AN_POSITION_LABELS[AudienceNetworkPosition.CLASSIC] },
-    { value: AudienceNetworkPosition.REWARDED_VIDEO, label: AN_POSITION_LABELS[AudienceNetworkPosition.REWARDED_VIDEO] },
+    {
+      value: AudienceNetworkPosition.CLASSIC,
+      label: AN_POSITION_LABELS[AudienceNetworkPosition.CLASSIC],
+    },
+    {
+      value: AudienceNetworkPosition.REWARDED_VIDEO,
+      label: AN_POSITION_LABELS[AudienceNetworkPosition.REWARDED_VIDEO],
+    },
   ],
   [PublisherPlatform.THREADS]: [
     { value: ThreadsPosition.STREAM, label: THREADS_POSITION_LABELS[ThreadsPosition.STREAM] },

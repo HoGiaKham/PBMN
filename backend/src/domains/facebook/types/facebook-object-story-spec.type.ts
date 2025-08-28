@@ -31,10 +31,9 @@ export interface FacebookCallToAction {
 /** Dùng cho quảng cáo video */
 export interface FacebookVideoData {
   video_id?: string; // ID video đã upload lên FB
-  title?: string;
-  link_caption?: string;
-  description?: string;
-  message?: string;
+  title?: string; // Tiêu đề
+  link_description?: string; // Mô tả
+  message?: string; // Văn bản chính
   call_to_action?: FacebookCallToAction; // có thể bỏ
   image_url?: string; // thumbnail URL (optional)
   image_hash?: string; // hoặc dùng hash

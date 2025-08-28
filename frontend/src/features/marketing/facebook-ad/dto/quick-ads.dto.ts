@@ -46,13 +46,6 @@ export interface QuickAdsDto {
 
   /** Quảng cáo */
   adName: string
-  adPostId?: string
-  adPageId?: string
-  adPageAccessToken?: string
-  adMessage?: string
-  adLinkDescription?: string
-  adLink?: string
-  adPublishPost?: boolean
 
   /** ad creative */
   adCreative?: FacebookAdCreative

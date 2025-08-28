@@ -1,6 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { createHash } from 'crypto';
+import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
 import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
@@ -12,17 +13,8 @@ import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.t
 import { CacheService } from 'src/infrastructure/cache/cache.service';
 import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
 import { FacebookPagePost } from '../../facebook/types/facebook-page-post.type';
-import { ListFacebookPostsParams } from './dto/request.types';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
-
-function toFieldsParam(
-  fields: string[] | string | undefined,
-  fallback: string,
-): string {
-  if (Array.isArray(fields)) return fields.join(',');
-  if (typeof fields === 'string') return fields;
-  return fallback;
-}
+import { ListFacebookPostsDto } from './dto/request.types';
+import { ChannelsService } from 'src/domains/channels/channels.service';
 
 @Injectable()
 export class FacebookPostsService {
@@ -32,32 +24,40 @@ export class FacebookPostsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
+    private readonly channelsService: ChannelsService,
   ) {}
 
   // ===== Page Posts ==========================================================
   async getPagePosts(
     userId: number,
-    paramsIn: ListFacebookPostsParams,
+    paramsIn: ListFacebookPostsDto,
   ): Promise<FacebookResponse<FacebookPagePost>> {
     try {
-      const token = await this.fbAdAccountsService.getAccessTokenById(
+      if (!paramsIn.internalPageId) {
+        throw new BadRequestException(
+          'Missing Facebook access token for this account id',
+        );
+      }
+
+      const token = await this.channelsService.getAccessTokenForUserChannel(
         userId,
-        paramsIn.internalAccountId,
+        paramsIn.internalPageId,
       );
+
       if (!token)
         throw new BadRequestException(
           'Missing Facebook access token for this user/account',
         );
 
-      const source = paramsIn.source ?? 'promotable_posts';
-      const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.pageId}/${source}`;
+      const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.pageId}/feed`;
       const params = {
         access_token: token,
-        fields: toFieldsParam(paramsIn.fields, FACEBOOK_PAGE_POSTS_FIELDS),
+        fields: paramsIn.fields ?? FACEBOOK_PAGE_POSTS_FIELDS,
         limit: paramsIn.limit ?? FACEBOOK_DEFAULT_LIMIT,
         after: paramsIn.after,
         before: paramsIn.before,
       };
+      console.log(url, params);
 
       const tokenHash = createHash('md5').update(token).digest('hex');
       const cacheKey = buildCacheKey('facebook:posts', {

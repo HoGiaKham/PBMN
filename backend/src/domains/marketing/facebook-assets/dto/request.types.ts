@@ -1,3 +1,6 @@
+import { IsIn, IsOptional } from 'class-validator';
+import { FacebookRequestDto } from 'src/domains/facebook/dto';
+
 export type ListFacebookVideosParams = {
   internalAccountId: number;
   accountId: string; // act_... hoặc ID
@@ -15,16 +18,11 @@ export type ListFacebookImagesParams = {
   limit?: number;
   after?: string;
   before?: string;
-  search?: string; // filter client-side theo hash/url
+  search?: string;
 };
 
-export type ListFacebookPostsParams = {
-  internalAccountId: number;
-  pageId: string;
-  fields?: string[] | string;
-  limit?: number;
-  after?: string;
-  before?: string;
+export class ListFacebookPostsDto extends FacebookRequestDto {
+  @IsOptional()
+  @IsIn(['posts', 'published_posts', 'promotable_posts', 'scheduled_posts'])
   source?: 'posts' | 'published_posts' | 'promotable_posts' | 'scheduled_posts';
-  search?: string; // filter client-side theo message
-};
+}

@@ -36,6 +36,7 @@ const FacebookChannelItem = React.memo(
     const onToggle = React.useCallback(
       (e?: React.SyntheticEvent) => {
         if (e) e.stopPropagation()
+        if (e) e.preventDefault()
         const next = !isConnected
         setIsConnected(next) // UI phản hồi ngay
         onDesiredChange(item.id, next, baseline) // báo về parent để cập nhật overrides
@@ -49,11 +50,11 @@ const FacebookChannelItem = React.memo(
       <tr onClick={onToggle} className="hover:bg-slate-100 even:bg-slate-100">
         {/* Toggle */}
         <td className="px-4 py-2.5 text-center border-r border-b border-line">
-          <label className="relative inline-flex items-center cursor-pointer mt-1"           >
+          <label className="relative inline-flex items-center cursor-pointer">
             <input
               type="checkbox"
               checked={isConnected}
-              readOnly
+              onChange={onToggle}
               className="sr-only peer"
             />
             <div

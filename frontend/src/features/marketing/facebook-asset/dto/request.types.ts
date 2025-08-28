@@ -1,3 +1,5 @@
+import { FacebookRequestDto } from '@/features/facebook/dto'
+
 export type ListFacebookVideosParams = {
   internalAccountId: number
   accountId: string // act_... hoặc ID
@@ -18,15 +20,8 @@ export type ListFacebookImagesParams = {
   search?: string // filter client-side theo hash/url
 }
 
-export type ListFacebookPostsParams = {
-  internalAccountId: number
-  pageId: string
-  fields?: string[] | string
-  limit?: number
-  after?: string
-  before?: string
+export interface ListFacebookPostsDto extends FacebookRequestDto {
   source?: 'posts' | 'published_posts' | 'promotable_posts' | 'scheduled_posts'
-  search?: string // filter client-side theo message
 }
 
 export type ListFacebookCreativesParams = {

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AccountAdChannel } from './entities/account-ad-channel.entity';
@@ -6,6 +6,7 @@ import { AdChannel } from './entities/ad-channel.entity';
 
 @Injectable()
 export class AdChannelsService {
+  private readonly logger = new Logger(AdChannelsService.name);
   constructor(
     @InjectRepository(AdChannel)
     private readonly adChannelRepo: Repository<AdChannel>,
@@ -54,5 +55,37 @@ export class AdChannelsService {
     }
 
     return channel;
+  }
+
+  /**
+   * Lấy accessToken của user + accountId từ bảng account_ad_channel.
+   *
+   * @param userId - ID người dùng
+   * @param accountId - ID tài khoản nội bộ
+   * @returns accessToken (string) hoặc undefined nếu không tìm thấy
+   */
+  async getAccessTokenForUserAdChannel(
+    userId: number,
+    accountId: number,
+    adChannelId?: number,
+  ): Promise<string | undefined> {
+    try {
+      const record = await this.accountAdChannelRepo.findOne({
+        where: {
+          userId,
+          accountId,
+          ...(adChannelId ? { adChannelId: adChannelId } : {}),
+        },
+        select: ['accessToken'],
+      });
+
+      return record?.accessToken;
+    } catch (error) {
+      this.logger.error(
+        `Error fetching accessToken: ${error.message}`,
+        error.stack,
+      );
+      return undefined;
+    }
   }
 }

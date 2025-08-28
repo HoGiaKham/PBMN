@@ -26,7 +26,13 @@ function getFieldName<P extends PublisherPlatform>(platform: P): string {
   }
 }
 
-export function PlatformSection({ platform, options, targeting, patch, colSpan }: PlatformSectionProps) {
+export function PlatformSection({
+  platform,
+  options,
+  targeting,
+  patch,
+  colSpan,
+}: PlatformSectionProps) {
   const field: any = getFieldName(platform)
   const selected = ((targeting as any)[field] ?? []) as string[]
   const allValues = options.map((o) => o.value)
@@ -84,7 +90,7 @@ export function PlatformSection({ platform, options, targeting, patch, colSpan }
   }
 
   return (
-    <section className={clsx("border border-line rounded-md", colSpan)}>
+    <section className={clsx('border border-line rounded-md', colSpan)}>
       {/* Checkbox nền tảng */}
       <label className="p-3 flex items-center gap-2.5 text-sm font-bold border-b border-line cursor-pointer">
         <input
@@ -93,9 +99,7 @@ export function PlatformSection({ platform, options, targeting, patch, colSpan }
           checked={allChecked && !noneChecked}
           onChange={togglePlatform}
         />
-        <span className='leading-none'>
-          {PUBLISHER_PLATFORMS_LABELS[platform]}
-        </span>
+        <span className="leading-none">{PUBLISHER_PLATFORMS_LABELS[platform]}</span>
         <span className="ml-auto text-xs text-zinc-500">
           {selected.length}/{allValues.length}
         </span>

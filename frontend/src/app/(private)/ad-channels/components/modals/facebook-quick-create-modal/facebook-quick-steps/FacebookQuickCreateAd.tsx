@@ -1,8 +1,10 @@
 import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
-import { useMemo } from 'react'
-import FacebookCreateContent from '../facebook-create-content/FacebookCreateContent'
+import { useMemo, useState } from 'react'
+import FacebookCreateContent from '../facebook-quick-sections/facebook-create-content/FacebookCreateContent'
 import { useQuickAds } from '../quick-ads.context'
 import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
+import SelectDropdown, { Option } from '@/components/common/SelectDropdown'
+import FacebookPost from '../facebook-quick-sections/facebook-post/FacebookPost'
 
 export default function FacebookQuickCreateAdset() {
   const ctx = useQuickAds()
@@ -11,6 +13,15 @@ export default function FacebookQuickCreateAdset() {
 
   return <FacebookQuickCreateAdInner form={ctx.form} />
 }
+enum AdCreationMode {
+  CREATE_NEW = 'CREATE_NEW',
+  USE_EXISTING_POST = 'USE_EXISTING_POST',
+}
+
+const creationOptions: Option<AdCreationMode>[] = [
+  { value: AdCreationMode.CREATE_NEW, label: 'Tạo quảng cáo' },
+  { value: AdCreationMode.USE_EXISTING_POST, label: 'Sử dụng bài viết có sẵn' },
+]
 
 type InnerProps = {
   form: QuickAdsDto
@@ -18,6 +29,7 @@ type InnerProps = {
 
 function FacebookQuickCreateAdInner({ form }: InnerProps) {
   const { patch: onChange, selectedPage } = useQuickAds()
+  const [mode, setMode] = useState<AdCreationMode>(AdCreationMode.USE_EXISTING_POST)
 
   const { canCreateContent, canManage } = useMemo(() => {
     const tasks = selectedPage?.accountChannel?.tasks ?? []
@@ -40,9 +52,26 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
         onChange={(v) => onChange({ adName: v })}
       />
 
-      {(canCreateContent || canManage) && (
+      <div className="w-1/3">
+        <p className="text-sm text-slate-900 font-semibold mb-1">Thiết lập quảng cáo</p>
+        <SelectDropdown<AdCreationMode>
+          label="Thiết lập quảng cáo"
+          options={creationOptions}
+          value={mode}
+          onChange={(val) => setMode(val)}
+          placeholder="Chọn cách tạo"
+          buttonClassName="py-2.5"
+        />
+      </div>
+      {mode === AdCreationMode.USE_EXISTING_POST && (
         <div>
-          <FacebookCreateContent /> {/* bản này cũng đã dùng context */}
+          <FacebookPost />
+        </div>
+      )}
+
+      {mode === AdCreationMode.CREATE_NEW && (canCreateContent || canManage) && (
+        <div>
+          <FacebookCreateContent />
         </div>
       )}
     </section>

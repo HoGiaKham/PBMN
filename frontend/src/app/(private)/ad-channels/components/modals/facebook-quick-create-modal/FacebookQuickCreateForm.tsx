@@ -153,7 +153,7 @@ function FacebookQuickCreateFormInner() {
                     </div>
                     <p
                       className={clsx(
-                        'mt-2.5 select-none text-[0.85rem] font-semibold leading-none max-w-max',
+                        'mt-2.5 select-none text-[0.85rem] font-medium leading-none max-w-max',
                         STATUS_LABELS[status].className,
                       )}
                     >

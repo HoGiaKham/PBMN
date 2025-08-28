@@ -34,11 +34,11 @@ export type PlacementPayload = {
 export function isManualPlacements(t?: PlacementPayload): boolean {
   return Boolean(
     t?.publisher_platforms?.length ||
-    t?.facebook_positions?.length ||
-    t?.instagram_positions?.length ||
-    t?.messenger_positions?.length ||
-    t?.audience_network_positions?.length ||
-    t?.device_platforms?.length,
+      t?.facebook_positions?.length ||
+      t?.instagram_positions?.length ||
+      t?.messenger_positions?.length ||
+      t?.audience_network_positions?.length ||
+      t?.device_platforms?.length,
   )
 }
 
@@ -96,17 +96,21 @@ export default function FacebookAdvertiseDestination() {
       const fullTargeting: PlacementPayload = {
         ...targeting,
         publisher_platforms: entries.map(([platform]) => platform),
-        facebook_positions: (entries.find(([p]) => p === PublisherPlatform.FACEBOOK)?.[1].map((o) => o.value) ??
-          []) as FacebookPosition[],
+        facebook_positions: (entries
+          .find(([p]) => p === PublisherPlatform.FACEBOOK)?.[1]
+          .map((o) => o.value) ?? []) as FacebookPosition[],
 
-        instagram_positions: (entries.find(([p]) => p === PublisherPlatform.INSTAGRAM)?.[1].map((o) => o.value) ??
-          []) as InstagramPosition[],
+        instagram_positions: (entries
+          .find(([p]) => p === PublisherPlatform.INSTAGRAM)?.[1]
+          .map((o) => o.value) ?? []) as InstagramPosition[],
 
-        messenger_positions: (entries.find(([p]) => p === PublisherPlatform.MESSENGER)?.[1].map((o) => o.value) ??
-          []) as MessengerPosition[],
+        messenger_positions: (entries
+          .find(([p]) => p === PublisherPlatform.MESSENGER)?.[1]
+          .map((o) => o.value) ?? []) as MessengerPosition[],
 
-        audience_network_positions: (entries.find(([p]) => p === PublisherPlatform.AUDIENCE_NETWORK)?.[1].map((o) => o.value) ??
-          []) as AudienceNetworkPosition[],
+        audience_network_positions: (entries
+          .find(([p]) => p === PublisherPlatform.AUDIENCE_NETWORK)?.[1]
+          .map((o) => o.value) ?? []) as AudienceNetworkPosition[],
         device_platforms: [DevicePlatform.MOBILE, DevicePlatform.DESKTOP],
       }
 
@@ -160,7 +164,9 @@ export default function FacebookAdvertiseDestination() {
 
             {/* Nền tảng */}
             <div className="pt-7">
-              <p className="text-sm text-slate-900 font-semibold mb-1">Nền tảng & vị trí quảng cáo</p>
+              <p className="text-sm text-slate-900 font-semibold mb-1">
+                Nền tảng & vị trí quảng cáo
+              </p>
               <div className="grid grid-cols-3 gap-4">
                 {entries.map(([platform, options]) => (
                   <PlatformSection

@@ -181,7 +181,7 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
                   label="Mục tiêu hiệu quả"
                   options={
                     OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][
-                    form.adsetDestinationType
+                      form.adsetDestinationType
                     ] || []
                   }
                   value={selectedOptimization}

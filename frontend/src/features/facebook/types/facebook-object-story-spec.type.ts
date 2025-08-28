@@ -32,12 +32,13 @@ export interface FacebookCallToAction {
 /** Dùng cho quảng cáo video */
 export interface FacebookVideoData {
   video_id?: string // ID video đã upload lên FB
+  title?: string
   message?: string
   link_description?: string
-  page_welcome_message?: string
   call_to_action?: FacebookCallToAction // có thể bỏ
   image_url?: string // thumbnail URL (optional)
   image_hash?: string // hoặc dùng hash
+  page_welcome_message?: string
 }
 
 /** Dùng nếu chạy theo link (không bắt buộc khi đã có video_data) */
@@ -58,4 +59,5 @@ export interface FacebookObjectStorySpec {
   instagram_actor_id?: string // nếu chạy qua IG
   video_data?: FacebookVideoData // một trong hai
   link_data?: FacebookLinkData // tuỳ format/quảng cáo
+  page_welcome_message?: string
 }

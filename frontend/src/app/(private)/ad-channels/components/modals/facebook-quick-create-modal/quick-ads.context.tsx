@@ -110,9 +110,10 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         adName: `Quảng cáo mới ${date}`,
 
         /** ad creative */
-        adCreative: {},
+        adCreative: {
+          object_story_spec: {},
+        },
       }
-
       return result
     })
   }, [selectedChannelId, accounts])

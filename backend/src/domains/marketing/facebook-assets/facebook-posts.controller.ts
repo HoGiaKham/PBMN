@@ -1,9 +1,16 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Query,
+  UseGuards,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { FacebookPagePost } from 'src/domains/facebook/types/facebook-page-post.type';
 import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { ListFacebookPostsParams } from './dto/request.types';
+import { ListFacebookPostsDto } from './dto/request.types';
 import { FacebookPostsService } from './facebook-posts.service';
 
 @UseGuards(JwtAuthGuard)
@@ -21,9 +28,10 @@ export class FacebookPostsController {
    * - fields? / limit? / after? / before?
    */
   @Get()
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   getPagePosts(
     @CurrentUserId() userId: number,
-    @Query() q: ListFacebookPostsParams,
+    @Query() q: ListFacebookPostsDto,
   ): Promise<FacebookResponse<FacebookPagePost>> {
     return this.assetsService.getPagePosts(userId, q);
   }
