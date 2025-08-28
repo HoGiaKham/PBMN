@@ -1,8 +1,8 @@
-import { create } from 'zustand'
+import { create } from "zustand"
 
 type MessageToast = {
   content: string
-  type: 'success' | 'error' | 'info' | 'warning'
+  type: "success" | "error" | "info" | "warning"
 }[]
 
 type MessageToastStore = {

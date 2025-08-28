@@ -1,16 +1,16 @@
-'use client'
+"use client"
 
 import {
   getActiveTableConfig,
   getAllowedConfigs,
   setActiveTableConfig,
-} from '@/features/table-config/services/table-config-service'
+} from "@/features/table-config/services/table-config-service"
 import type {
   TableConfig,
   TableConfigSource,
   TableConfigWithColumnMetas,
-} from '@/features/table-config/types'
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+} from "@/features/table-config/types"
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 type Ctx = {
   loading: boolean
@@ -61,7 +61,7 @@ export function ActiveTableConfigProvider({ tab, children }: ProviderProps) {
       setActiveConfig(active ?? null)
       setAllowedConfigs(Array.isArray(allowed) ? allowed : [])
     } catch (e: any) {
-      setError(e?.message ?? 'Không thể tải cấu hình đang dùng')
+      setError(e?.message ?? "Không thể tải cấu hình đang dùng")
     } finally {
       setLoading(false)
     }
@@ -83,7 +83,7 @@ export function ActiveTableConfigProvider({ tab, children }: ProviderProps) {
         setAllowedConfigs(Array.isArray(allowed) ? allowed : [])
       } catch (e: any) {
         if (cancelled) return
-        setError(e?.message ?? 'Không thể tải cấu hình đang dùng')
+        setError(e?.message ?? "Không thể tải cấu hình đang dùng")
       } finally {
         if (cancelled) return
         setLoading(false)

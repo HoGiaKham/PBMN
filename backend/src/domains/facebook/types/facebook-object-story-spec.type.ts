@@ -1,17 +1,17 @@
 // Cho phép các CTA phổ biến, đồng thời mở rộng mọi string khác nếu cần
 export type FacebookCallToActionType =
-  | 'MESSAGE_PAGE'
-  | 'LEARN_MORE'
-  | 'SHOP_NOW'
-  | 'SIGN_UP'
-  | 'CONTACT_US'
-  | 'APPLY_NOW'
-  | 'BOOK_NOW'
-  | 'BUY_NOW'
-  | 'CALL_NOW'
-  | 'DOWNLOAD'
-  | 'GET_OFFER'
-  | 'INSTALL_MOBILE_APP'
+  | "MESSAGE_PAGE"
+  | "LEARN_MORE"
+  | "SHOP_NOW"
+  | "SIGN_UP"
+  | "CONTACT_US"
+  | "APPLY_NOW"
+  | "BOOK_NOW"
+  | "BUY_NOW"
+  | "CALL_NOW"
+  | "DOWNLOAD"
+  | "GET_OFFER"
+  | "INSTALL_MOBILE_APP"
   | (string & {});
 
 /** Value của CTA (link bắt buộc; các field khác tuỳ chọn) */

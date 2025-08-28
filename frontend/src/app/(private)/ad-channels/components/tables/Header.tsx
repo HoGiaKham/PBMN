@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import React from 'react'
-import { flexRender, HeaderGroup } from '@tanstack/react-table'
-import clsx from 'clsx'
+import React from "react"
+import { flexRender, HeaderGroup } from "@tanstack/react-table"
+import clsx from "clsx"
 
 type Props<T extends object> = {
   headerGroups: HeaderGroup<T>[]
@@ -17,7 +17,7 @@ export default function Header<T extends object>({
   dragScrollProps,
 }: Props<T>) {
   return (
-    <div {...dragScrollProps} className={clsx('sticky top-0 z-20', dragScrollProps?.className)}>
+    <div {...dragScrollProps} className={clsx("sticky top-0 z-20", dragScrollProps?.className)}>
       <table className="min-w-max border-separate border-spacing-0 border-b border-line bg-slate-100">
         <thead>
           {headerGroups.map((hg) => (
@@ -29,8 +29,8 @@ export default function Header<T extends object>({
                     key={header.id}
                     style={colStyle}
                     className={clsx(
-                      'relative select-none whitespace-normal break-words',
-                      'border-r border-line px-3 py-2 text-left text-[0.9rem] font-semibold text-slate-700',
+                      "relative select-none whitespace-normal break-words",
+                      "border-r border-line px-3 py-2 text-left text-[0.9rem] font-semibold text-slate-700",
                     )}
                   >
                     <div className="leading-snug">
@@ -45,8 +45,8 @@ export default function Header<T extends object>({
                         onMouseDown={header.getResizeHandler()}
                         onTouchStart={header.getResizeHandler()}
                         className={clsx(
-                          'absolute right-0 top-0 h-full w-1.5 cursor-col-resize touch-none',
-                          header.column.getIsResizing() ? 'bg-black/10' : 'bg-transparent',
+                          "absolute right-0 top-0 h-full w-1.5 cursor-col-resize touch-none",
+                          header.column.getIsResizing() ? "bg-black/10" : "bg-transparent",
                         )}
                       />
                     )}

@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import React from 'react'
-import { flexRender, Row, Table } from '@tanstack/react-table'
-import clsx from 'clsx'
+import React from "react"
+import { flexRender, Row, Table } from "@tanstack/react-table"
+import clsx from "clsx"
 
 type VirtualItem = {
   key: string | number
@@ -51,8 +51,8 @@ export default function BodyVirtual<T extends object>({
                     role="cell"
                     style={colStyle}
                     className={clsx(
-                      'whitespace-nowrap overflow-hidden text-ellipsis',
-                      'border-b border-r border-line px-3 py-2 text-[0.875rem] text-slate-700 font-medium tracking-[-0.02em]',
+                      "whitespace-nowrap overflow-hidden text-ellipsis",
+                      "border-b border-r border-line px-3 py-2 text-[0.875rem] text-slate-700 font-medium tracking-[-0.02em]",
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

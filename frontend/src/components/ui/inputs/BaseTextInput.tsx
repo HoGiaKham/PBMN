@@ -1,10 +1,10 @@
-import { useDebouncedCallback } from '@/hooks/useDebouncedCallback'
-import React, { forwardRef, useEffect, useId, useState } from 'react'
-import { BASE_LABEL_CLASS, containerClass, inputClass } from './inputStyles'
+import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
+import React, { forwardRef, useEffect, useId, useState } from "react"
+import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 
 export type BaseTextInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  'onChange' | 'value'
+  "onChange" | "value"
 > & {
   value: string
   onChange?: (value: string) => void
@@ -84,9 +84,9 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
             <button
               type="button"
               onClick={() => {
-                setInner('')
-                onChange?.('')
-                debounced('')
+                setInner("")
+                onChange?.("")
+                debounced("")
               }}
               className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-700"
               aria-label="Xóa"
@@ -110,4 +110,4 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
     )
   },
 )
-BaseTextInput.displayName = 'BaseTextInput'
+BaseTextInput.displayName = "BaseTextInput"

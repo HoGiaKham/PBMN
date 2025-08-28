@@ -1,7 +1,7 @@
-import { AllowedChannelDto } from '@/features/channel/dto/allowed-channel.dto'
-import { useMemo } from 'react'
-import { Option } from '../../../../../components/common/SelectDropdown'
-import AdvancedSelectDropdown from '@/components/common/AdvancedSelectDropdown'
+import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import { useMemo } from "react"
+import { Option } from "../../../../../components/common/SelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/AdvancedSelectDropdown"
 
 type Props = {
   items: AllowedChannelDto[]
@@ -18,7 +18,7 @@ export default function ChannelDropdown({
   value,
   onChange,
   label,
-  placeholder = 'Chưa chọn',
+  placeholder = "Chưa chọn",
   className,
   buttonClassName,
 }: Props) {

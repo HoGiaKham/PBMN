@@ -1,5 +1,5 @@
 export function getRuntimeConfig<T = any>(): T {
-  if (typeof window === 'undefined')
+  if (typeof window === "undefined")
     return {
       BASE_URL: process.env.BASE_URL ?? null,
       API_BASE_URL: process.env.API_BASE_URL ?? null,

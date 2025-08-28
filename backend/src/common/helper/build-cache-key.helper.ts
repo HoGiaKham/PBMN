@@ -1,25 +1,25 @@
-import { createHash } from 'crypto';
+import { createHash } from "crypto";
 
 type Jsonish = any;
 
 const SECRET_KEYS = new Set([
-  'access_token',
-  'token',
-  'authorization',
-  'auth',
-  'api_key',
-  'x-api-key',
-  'x-access-token',
+  "access_token",
+  "token",
+  "authorization",
+  "auth",
+  "api_key",
+  "x-api-key",
+  "x-access-token",
 ]);
 
 /* ===== helpers gọn gàng ===== */
-const md5 = (s: string) => createHash('md5').update(s).digest('hex');
+const md5 = (s: string) => createHash("md5").update(s).digest("hex");
 
 const isPlain = (v: any): v is Record<string, any> =>
   v &&
-  typeof v === 'object' &&
+  typeof v === "object" &&
   !Array.isArray(v) &&
-  Object.prototype.toString.call(v) === '[object Object]';
+  Object.prototype.toString.call(v) === "[object Object]";
 
 function deepMerge<T extends Jsonish>(...parts: T[]): T {
   const out: any = {};
@@ -49,7 +49,7 @@ function deepMerge<T extends Jsonish>(...parts: T[]): T {
 function normalize(v: any): any {
   if (v === undefined) return undefined;
   if (v instanceof Date) return v.toISOString();
-  if (typeof v === 'bigint') return v.toString();
+  if (typeof v === "bigint") return v.toString();
   if (Array.isArray(v)) return v.map(normalize);
   if (isPlain(v)) {
     const out: any = {};
@@ -72,7 +72,7 @@ function redactAndSort(v: any): any {
       // nếu là secret key và là primitive -> hash để ẩn
       if (
         SECRET_KEYS.has(k) &&
-        (typeof val === 'string' || typeof val === 'number')
+        (typeof val === "string" || typeof val === "number")
       ) {
         val = md5(String(val));
       }
@@ -84,10 +84,10 @@ function redactAndSort(v: any): any {
 }
 
 function stableStringify(v: any): string {
-  if (v === null || typeof v !== 'object') return JSON.stringify(v);
-  if (Array.isArray(v)) return `[${v.map(stableStringify).join(',')}]`;
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return `[${v.map(stableStringify).join(",")}]`;
   const keys = Object.keys(v).sort();
-  return `{${keys.map((k) => JSON.stringify(k) + ':' + stableStringify(v[k])).join(',')}}`;
+  return `{${keys.map((k) => JSON.stringify(k) + ":" + stableStringify(v[k])).join(",")}}`;
 }
 
 /* ======= ONE-FUNC API ======= */

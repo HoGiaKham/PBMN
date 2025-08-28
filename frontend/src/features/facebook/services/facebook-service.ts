@@ -1,19 +1,19 @@
-import { buildQueryParams, httpRequest } from '@/lib/server'
-import { HttpResult } from '@/lib/types'
+import { buildQueryParams, httpRequest } from "@/lib/server"
+import { HttpResult } from "@/lib/types"
 import {
   FacebookAdAccount,
   FacebookAdAccountWithStatus,
   FacebookPage,
   FacebookPageWithStatus,
   FacebookResponse,
-} from '../types'
-import { FacebookRequestDto } from '../dto'
+} from "../types"
+import { FacebookRequestDto } from "../dto"
 
 /**
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)
  */
 export async function connectAccount(data: { code: string }): Promise<HttpResult> {
-  return httpRequest('/facebook/connect-account', { method: 'POST', body: data })
+  return httpRequest("/facebook/connect-account", { method: "POST", body: data })
 }
 
 /**
@@ -23,7 +23,7 @@ export async function getFacebookPages(
   params: FacebookRequestDto,
 ): Promise<FacebookResponse<FacebookPage>> {
   const query = buildQueryParams(params)
-  return httpRequest(`/facebook/pages`, { method: 'GET', query })
+  return httpRequest(`/facebook/pages`, { method: "GET", query })
 }
 
 /**
@@ -34,7 +34,7 @@ export const connectFacebookPages = async (
   pages: FacebookPageWithStatus[],
 ): Promise<HttpResult> => {
   return await httpRequest(`/facebook/pages/connect?accountId=${accountId}`, {
-    method: 'POST',
+    method: "POST",
     body: pages,
   })
 }
@@ -46,7 +46,7 @@ export async function getFacebookAdAccounts(
   accessToken: string,
 ): Promise<FacebookResponse<FacebookAdAccount>> {
   return httpRequest(`/facebook/ad-accounts?accessToken=${accessToken}`, {
-    method: 'GET',
+    method: "GET",
   })
 }
 
@@ -58,7 +58,7 @@ export async function connectFacebookAdAccounts(
   adAccounts: FacebookAdAccountWithStatus[],
 ): Promise<HttpResult> {
   return httpRequest(`/facebook/ad-accounts/connect?accountId=${accountId}`, {
-    method: 'POST',
+    method: "POST",
     body: adAccounts,
   })
 }

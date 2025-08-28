@@ -1,35 +1,35 @@
-'use client'
+"use client"
 
-import { useSocket } from '@/context/SocketContext'
-import { GetNotificationsDto } from '@/features/notification/dto/get-notifications.dto'
-import { markNotificationRead } from '@/features/notification/services/notification-service'
-import { NotificationStatus } from '@/features/notification/types'
-import { Notification } from '@/features/notification/types/notification.type'
-import { useNotificationsQuery } from '@/hooks/queries/useNotificationsQuery'
-import { formatMessageTime } from '@/lib/server'
-import clsx from 'clsx'
-import { Ban, Bell, CheckCheck, CircleCheckBig, Info, Loader, X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import SearchInput from '../ui/inputs/SearchInput'
+import { useSocket } from "@/context/SocketContext"
+import { GetNotificationsDto } from "@/features/notification/dto/get-notifications.dto"
+import { markNotificationRead } from "@/features/notification/services/notification-service"
+import { NotificationStatus } from "@/features/notification/types"
+import { Notification } from "@/features/notification/types/notification.type"
+import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
+import { formatMessageTime } from "@/lib/server"
+import clsx from "clsx"
+import { Ban, Bell, CheckCheck, CircleCheckBig, Info, Loader, X } from "lucide-react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import SearchInput from "../ui/inputs/SearchInput"
 
 type NotificationDropdownProps = {
   showAlert?: boolean
 }
 
-type TabKey = 'all' | 'processing' | 'resolved'
+type TabKey = "all" | "processing" | "resolved"
 
 export default function AppNotification({ showAlert }: NotificationDropdownProps) {
   const { socket, isConnected } = useSocket()
 
   const refetchingRef = useRef(false)
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState<TabKey>('all')
+  const [tab, setTab] = useState<TabKey>("all")
   const [shouldRefetch, setShouldRefetch] = useState<boolean>(false)
 
   const [params, setParams] = useState<Partial<GetNotificationsDto>>({
     page: 1,
     limit: 50,
-    search: '',
+    search: "",
   })
 
   const { data, isLoading, isError, refetch, isFetching } = useNotificationsQuery(params)
@@ -52,9 +52,9 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
       setShouldRefetch(true)
     }
 
-    socket.on('notify', handleMessage)
+    socket.on("notify", handleMessage)
     return () => {
-      socket.off('notify', handleMessage)
+      socket.off("notify", handleMessage)
     }
   }, [socket, isConnected])
 
@@ -76,16 +76,16 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === "Escape") setOpen(false)
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
   }, [open])
 
   useEffect(() => {
     if (!open) return
     const original = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    document.body.style.overflow = "hidden"
     return () => {
       document.body.style.overflow = original
     }
@@ -109,18 +109,18 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
   )
 
   const processingItems = useMemo(
-    () => items.filter((n: Notification) => n.status === 'processing'),
+    () => items.filter((n: Notification) => n.status === "processing"),
     [items],
   )
 
   const resolvedItems = useMemo(
-    () => items.filter((n: Notification) => n.status !== 'processing'),
+    () => items.filter((n: Notification) => n.status !== "processing"),
     [items],
   )
 
   const activeList = useMemo(() => {
-    if (tab === 'processing') return processingItems
-    if (tab === 'resolved') return resolvedItems
+    if (tab === "processing") return processingItems
+    if (tab === "resolved") return resolvedItems
     return items
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, items])
@@ -144,9 +144,9 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
       {/* Backdrop */}
       <div
         className={clsx(
-          'fixed inset-0 z-50 transition-opacity duration-200',
-          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
-          'bg-black/30',
+          "fixed inset-0 z-50 transition-opacity duration-200",
+          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
+          "bg-black/30",
         )}
         onClick={handleClose}
         aria-hidden="true"
@@ -158,9 +158,9 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
         aria-modal="true"
         aria-label="Bảng thông báo"
         className={clsx(
-          'fixed right-0 top-0 h-dvh w-full max-w-[420px] z-[60] bg-white border-l border-line shadow-xl',
-          'transition-transform duration-300 will-change-transform',
-          open ? 'translate-x-0' : 'translate-x-full',
+          "fixed right-0 top-0 h-dvh w-full max-w-[420px] z-[60] bg-white border-l border-line shadow-xl",
+          "transition-transform duration-300 will-change-transform",
+          open ? "translate-x-0" : "translate-x-full",
         )}
       >
         {/* Header */}
@@ -184,20 +184,20 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
           {/* Tabs */}
           <div className="mt-3 flex border-b border-line px-3">
             <TabButton
-              active={tab === 'all'}
-              onClick={() => setTab('all')}
+              active={tab === "all"}
+              onClick={() => setTab("all")}
               label="Tất cả"
               count={items.length}
             />
             <TabButton
-              active={tab === 'processing'}
-              onClick={() => setTab('processing')}
+              active={tab === "processing"}
+              onClick={() => setTab("processing")}
               label="Đang xử lý"
               count={processingItems.length}
             />
             <TabButton
-              active={tab === 'resolved'}
-              onClick={() => setTab('resolved')}
+              active={tab === "resolved"}
+              onClick={() => setTab("resolved")}
               label="Đã xử lý"
               count={resolvedItems.length}
             />
@@ -236,11 +236,11 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
 
           {!isLoading && !isError && activeList.length === 0 && (
             <li className="px-4 py-6 text-sm text-gray-500 font-medium text-center">
-              {tab === 'processing'
-                ? 'Không có thông báo đang xử lý.'
-                : tab === 'all'
-                  ? 'Không có thông báo'
-                  : 'Không có thông báo đã xử lý.'}
+              {tab === "processing"
+                ? "Không có thông báo đang xử lý."
+                : tab === "all"
+                  ? "Không có thông báo"
+                  : "Không có thông báo đã xử lý."}
             </li>
           )}
 
@@ -256,8 +256,8 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
                   <div className="relative top-[-4px] flex-1 min-w-0">
                     <div
                       className={clsx(
-                        'flex items-start justify-between gap-6 text-[0.95rem] font-semibold',
-                        n.isRead ? 'text-gray-600' : 'text-gray-900',
+                        "flex items-start justify-between gap-6 text-[0.95rem] font-semibold",
+                        n.isRead ? "text-gray-600" : "text-gray-900",
                       )}
                     >
                       <span className="leading-6">{n.title}</span>
@@ -272,8 +272,8 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
                     </div>
                     <p
                       className={clsx(
-                        'mt-1 text-[0.85rem] line-clamp-2',
-                        n.isRead ? 'text-gray-500' : 'text-gray-700',
+                        "mt-1 text-[0.85rem] line-clamp-2",
+                        n.isRead ? "text-gray-500" : "text-gray-700",
                       )}
                     >
                       {n.content}
@@ -318,19 +318,19 @@ function TabButton({ active, onClick, label, count }: TabButtonProps) {
       type="button"
       onClick={onClick}
       className={clsx(
-        'relative flex items-center px-4 py-2 text-[0.925rem] tracking-tight font-medium !outline-none rounded-t-lg border-x border-t -mb-px transition duration-150',
+        "relative flex items-center px-4 py-2 text-[0.925rem] tracking-tight font-medium !outline-none rounded-t-lg border-x border-t -mb-px transition duration-150",
         active
-          ? 'text-primary border-line bg-white'
-          : 'text-gray-500 border-transparent hover:text-gray-900',
+          ? "text-primary border-line bg-white"
+          : "text-gray-500 border-transparent hover:text-gray-900",
       )}
-      aria-current={active ? 'page' : undefined}
+      aria-current={active ? "page" : undefined}
     >
       <span className="align-middle">{label}</span>
-      {typeof count === 'number' && (
+      {typeof count === "number" && (
         <span
           className={clsx(
-            'ml-3 inline-flex items-center justify-center min-w-[22px] h-[18px] px-2 rounded-full text-[11px] font-semibold leading-none',
-            active ? 'bg-primary text-white' : 'bg-gray-200 text-gray-700',
+            "ml-3 inline-flex items-center justify-center min-w-[22px] h-[18px] px-2 rounded-full text-[11px] font-semibold leading-none",
+            active ? "bg-primary text-white" : "bg-gray-200 text-gray-700",
           )}
         >
           <span className="-mb-px">{count}</span>
@@ -343,33 +343,33 @@ function TabButton({ active, onClick, label, count }: TabButtonProps) {
 type NotificationIconProps = { status: NotificationStatus }
 
 const NotificationIcon = ({ status }: NotificationIconProps) => {
-  const baseWrapper = 'w-[32px] h-[32px] rounded-sm flex items-center justify-center'
+  const baseWrapper = "w-[32px] h-[32px] rounded-sm flex items-center justify-center"
   switch (status) {
-    case 'success':
+    case "success":
       return (
-        <div className={clsx(baseWrapper, 'bg-green-100')}>
+        <div className={clsx(baseWrapper, "bg-green-100")}>
           <CircleCheckBig size={18} className="text-green-600" />
         </div>
       )
-    case 'failed':
+    case "failed":
       return (
-        <div className={clsx(baseWrapper, 'bg-red-100')}>
+        <div className={clsx(baseWrapper, "bg-red-100")}>
           <Ban size={18} className="text-red-600" />
         </div>
       )
-    case 'processing':
+    case "processing":
       return (
-        <div className={clsx(baseWrapper, 'bg-blue-100')}>
+        <div className={clsx(baseWrapper, "bg-blue-100")}>
           <Loader
             size={18}
             className="text-blue-600 animate-spin"
-            style={{ animationDuration: '4s' }}
+            style={{ animationDuration: "4s" }}
           />
         </div>
       )
     default:
       return (
-        <div className={clsx(baseWrapper, 'bg-primary-bg')}>
+        <div className={clsx(baseWrapper, "bg-primary-bg")}>
           <Info size={18} className="text-primary" />
         </div>
       )

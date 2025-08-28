@@ -7,15 +7,15 @@ import {
   UploadedFiles,
   UseGuards,
   UseInterceptors,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { UploadService } from './upload.service';
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { UploadService } from "./upload.service";
 
 @UseGuards(JwtAuthGuard)
-@Controller('upload')
+@Controller("upload")
 export class UploadController {
   constructor(
     private readonly config: ConfigService,
@@ -25,14 +25,14 @@ export class UploadController {
   @Get()
   async listFiles(
     @CurrentUserId() userId: number,
-    @Query('destination') destination?: string,
+    @Query("destination") destination?: string,
   ) {
-    const base = this.config.get<string>('PUBLIC_BASE_URL');
+    const base = this.config.get<string>("PUBLIC_BASE_URL");
     const items = await this.uploadsService.findByUser(userId, destination);
 
     const toUrl = (relativePath: string) =>
       base
-        ? `${base}${relativePath.startsWith('/') ? '' : '/'}${relativePath}`
+        ? `${base}${relativePath.startsWith("/") ? "" : "/"}${relativePath}`
         : relativePath;
 
     return items.map((s) => ({
@@ -49,17 +49,17 @@ export class UploadController {
   }
 
   @Post()
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor("file"))
   async uploadFile(
     @UploadedFile() file: Express.Multer.File,
     @CurrentUserId() userId: number,
-    @Query('destination') destination?: string,
+    @Query("destination") destination?: string,
   ) {
     const saved = await this.uploadsService.createFromMulter(file, userId, {
       destination,
     });
 
-    const base = this.config.get<string>('PUBLIC_BASE_URL');
+    const base = this.config.get<string>("PUBLIC_BASE_URL");
 
     return {
       id: saved.id,
@@ -73,12 +73,12 @@ export class UploadController {
     };
   }
 
-  @Post('multi')
-  @UseInterceptors(FilesInterceptor('files', 20))
+  @Post("multi")
+  @UseInterceptors(FilesInterceptor("files", 20))
   async uploadMany(
     @UploadedFiles() files: Express.Multer.File[],
     @CurrentUserId() userId: number,
-    @Query('destination') destination?: string,
+    @Query("destination") destination?: string,
   ) {
     const saved = await this.uploadsService.createManyFromMulter(
       files,

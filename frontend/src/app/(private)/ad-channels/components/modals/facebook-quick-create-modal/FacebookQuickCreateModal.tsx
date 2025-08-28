@@ -1,9 +1,9 @@
-'use client'
+"use client"
 
-import { AnimatePresence, motion, Variants } from 'framer-motion'
-import { HandCoins, X } from 'lucide-react'
-import { useCallback, useEffect } from 'react'
-import FacebookQuickCreateForm from './FacebookQuickCreateForm'
+import { AnimatePresence, motion, Variants } from "framer-motion"
+import { HandCoins, X } from "lucide-react"
+import { useCallback, useEffect } from "react"
+import FacebookQuickCreateForm from "./FacebookQuickCreateForm"
 
 interface FacebookQuickCreateModalProps {
   isOpen: boolean
@@ -20,7 +20,7 @@ export default function FacebookQuickCreateModal({
   useEffect(() => {
     if (!isOpen) return
     const original = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    document.body.style.overflow = "hidden"
     return () => {
       document.body.style.overflow = original
     }
@@ -29,9 +29,9 @@ export default function FacebookQuickCreateModal({
   // ESC để đóng
   useEffect(() => {
     if (!isOpen) return
-    const onEsc = (e: KeyboardEvent) => e.key === 'Escape' && handleClose()
-    document.addEventListener('keydown', onEsc)
-    return () => document.removeEventListener('keydown', onEsc)
+    const onEsc = (e: KeyboardEvent) => e.key === "Escape" && handleClose()
+    document.addEventListener("keydown", onEsc)
+    return () => document.removeEventListener("keydown", onEsc)
   }, [isOpen, handleClose])
 
   const overlay: Variants = {
@@ -41,9 +41,9 @@ export default function FacebookQuickCreateModal({
   }
 
   const panel: Variants = {
-    hidden: { x: '100%' },
-    visible: { x: 0, transition: { type: 'tween', duration: 0.35 } },
-    exit: { x: '100%', transition: { type: 'tween', duration: 0.3 } },
+    hidden: { x: "100%" },
+    visible: { x: 0, transition: { type: "tween", duration: 0.35 } },
+    exit: { x: "100%", transition: { type: "tween", duration: 0.3 } },
   }
 
   return (

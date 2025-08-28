@@ -1,11 +1,11 @@
-import { FacebookCampaign } from '@/features/facebook/types'
-import { TableConfigSource } from '@/features/table-config/types'
-import { useCampaignsInfiniteQuery } from '@/hooks/queries/useCampaignsQuery'
-import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/buildFacebookFieldsFromMetas'
-import { useEffect, useMemo } from 'react'
-import { useActiveTableConfig } from '../../provider.active-config'
-import { useAdChannels } from '../../provider.ad-channels'
-import CampaignTable from '../tables/campaign/CampaignTable'
+import { FacebookCampaign } from "@/features/facebook/types"
+import { TableConfigSource } from "@/features/table-config/types"
+import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery"
+import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
+import { useEffect, useMemo } from "react"
+import { useActiveTableConfig } from "../../provider.active-config"
+import { useAdChannels } from "../../provider.ad-channels"
+import CampaignTable from "../tables/campaign/CampaignTable"
 
 type Props = {
   onView: (row: FacebookCampaign) => void
@@ -20,7 +20,7 @@ export default function FacebookCampaignTab({ onView }: Props) {
     if (!activeConfig || activeConfig.source != TableConfigSource.CAMPAIGNS) return undefined
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
-      defaultCampaignFields: ['id', 'name', 'status', 'objective'],
+      defaultCampaignFields: ["id", "name", "status"],
     })
   }, [activeConfig])
 

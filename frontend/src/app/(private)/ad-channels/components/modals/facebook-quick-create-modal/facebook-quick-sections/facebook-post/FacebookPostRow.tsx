@@ -1,9 +1,9 @@
-'use client'
+"use client"
 
-import { FacebookPagePost } from '@/features/facebook/types'
-import { formatDate } from '@/lib/server'
-import React from 'react'
-import { EligibilityStatus } from './EligibilityStatus'
+import { FacebookPagePost } from "@/features/facebook/types"
+import { formatDate } from "@/lib/server"
+import React from "react"
+import { EligibilityStatus } from "./EligibilityStatus"
 
 export default function FacebookPostRow({
   post,
@@ -18,13 +18,13 @@ export default function FacebookPostRow({
 
   // FB eligibility tổng quát
   const fbEligible =
-    typeof post.is_eligible_for_promotion === 'boolean'
+    typeof post.is_eligible_for_promotion === "boolean"
       ? post.is_eligible_for_promotion
-      : post.promotion_status === 'eligible'
+      : post.promotion_status === "eligible"
 
   // IG eligibility riêng
   const igEligible =
-    typeof (post as any).is_instagram_eligible === 'boolean'
+    typeof (post as any).is_instagram_eligible === "boolean"
       ? (post as any).is_instagram_eligible
       : undefined // nếu BE/fields chưa trả thì để undefined
 
@@ -35,15 +35,15 @@ export default function FacebookPostRow({
   const tooltipText = (() => {
     if (!fbEligible) {
       return reasons?.length
-        ? `Không thể quảng cáo: ${reasons.join(', ')}`
-        : 'Không thể chạy quảng cáo'
+        ? `Không thể quảng cáo: ${reasons.join(", ")}`
+        : "Không thể chạy quảng cáo"
     }
     if (fbEligible && igEligible === false) {
       return reasons?.length
-        ? `Không thể dùng trên Instagram: ${reasons.join(', ')}`
-        : 'Không thể dùng bài viết này cho quảng cáo trên Instagram'
+        ? `Không thể dùng trên Instagram: ${reasons.join(", ")}`
+        : "Không thể dùng bài viết này cho quảng cáo trên Instagram"
     }
-    return 'Có thể quảng cáo'
+    return "Có thể quảng cáo"
   })()
 
   return (
@@ -68,7 +68,7 @@ export default function FacebookPostRow({
       </td>
 
       {/* Nội dung + trạng thái */}
-      <td className="px-4 py-2.5 border-r border-b border-line align-top">
+      <td className="px-4 py-2.5 border-r border-b border-line align-top min-w-[425px] max-w-[425px]">
         <div className="flex gap-2 items-start">
           {/* thumbnail 50px */}
           <div className="w-[50px] h-[50px] min-w-[50px] min-h-[50px] rounded border border-line bg-gray-100 overflow-hidden">
@@ -90,7 +90,7 @@ export default function FacebookPostRow({
           {/* text + badges */}
           <div className="flex-1 min-w-0">
             <p className="mb-2 text-[0.8rem] text-slate-700 font-medium line-clamp-1">
-              {post.message || '(Không có nội dung)'}
+              {post.message || "(Không có nội dung)"}
             </p>
 
             <EligibilityStatus
@@ -104,7 +104,7 @@ export default function FacebookPostRow({
 
       {/* ID */}
       <td className="text-[0.8rem] px-4 py-2.5 border-r border-b border-line align-top text-slate-600">
-        {post.id.split('_')?.[1]}
+        {post.id.split("_")?.[1]}
       </td>
 
       {/* Thời gian */}

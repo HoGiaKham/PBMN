@@ -1,8 +1,8 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { AccountAdChannel } from './entities/account-ad-channel.entity';
-import { AdChannel } from './entities/ad-channel.entity';
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { AccountAdChannel } from "./entities/account-ad-channel.entity";
+import { AdChannel } from "./entities/ad-channel.entity";
 
 @Injectable()
 export class AdChannelsService {
@@ -21,13 +21,13 @@ export class AdChannelsService {
     isActive?: boolean,
   ): Promise<AdChannel[]> {
     const qb = this.adChannelRepo
-      .createQueryBuilder('adChannel')
+      .createQueryBuilder("adChannel")
       .innerJoinAndSelect(
-        'adChannel.accountAdChannels',
-        'acc',
+        "adChannel.accountAdChannels",
+        "acc",
         ` acc.userId = :userId 
-          ${isActive !== undefined ? 'AND acc.isActive = :isActive' : ''}
-          ${accountId !== undefined ? 'AND acc.accountId = :accountId' : ''}
+          ${isActive !== undefined ? "AND acc.isActive = :isActive" : ""}
+          ${accountId !== undefined ? "AND acc.accountId = :accountId" : ""}
         `,
         {
           userId,
@@ -35,22 +35,22 @@ export class AdChannelsService {
           ...(accountId !== undefined ? { accountId } : {}),
         },
       )
-      .orderBy('adChannel.createdAt', 'DESC');
+      .orderBy("adChannel.createdAt", "DESC");
 
     return qb.getMany();
   }
 
   async getById(userId: number, channelId: number): Promise<AdChannel> {
     const channel = await this.adChannelRepo
-      .createQueryBuilder('channel')
-      .leftJoinAndSelect('channel.accountChannels', 'accountChannel')
-      .where('channel.id = :channelId', { channelId })
-      .andWhere('accountChannel.userId = :userId', { userId })
+      .createQueryBuilder("channel")
+      .leftJoinAndSelect("channel.accountChannels", "accountChannel")
+      .where("channel.id = :channelId", { channelId })
+      .andWhere("accountChannel.userId = :userId", { userId })
       .getOne();
 
     if (!channel) {
       throw new NotFoundException(
-        'Channel không tồn tại hoặc không thuộc về người dùng',
+        "Channel không tồn tại hoặc không thuộc về người dùng",
       );
     }
 
@@ -76,7 +76,7 @@ export class AdChannelsService {
           accountId,
           ...(adChannelId ? { adChannelId: adChannelId } : {}),
         },
-        select: ['accessToken'],
+        select: ["accessToken"],
       });
 
       return record?.accessToken;

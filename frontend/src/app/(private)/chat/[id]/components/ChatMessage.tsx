@@ -1,14 +1,14 @@
-'use client'
+"use client"
 
 import {
   getFacebookMessages,
   sendFacebookMessage,
-} from '@/features/facebook/services/facebook-message-service'
-import { FacebookMessage } from '@/features/facebook/types'
-import { formatMessageTime } from '@/lib/server'
-import clsx from 'clsx'
-import { Send } from 'lucide-react'
-import React, { useEffect, useRef, useState } from 'react'
+} from "@/features/facebook/services/facebook-message-service"
+import { FacebookMessage } from "@/features/facebook/types"
+import { formatMessageTime } from "@/lib/server"
+import clsx from "clsx"
+import { Send } from "lucide-react"
+import React, { useEffect, useRef, useState } from "react"
 
 interface ChatMessagesProps {
   conversationId?: number
@@ -19,13 +19,13 @@ interface ChatMessagesProps {
 export default function ChatMessage({ conversationId, psid, channelId }: ChatMessagesProps) {
   const [messages, setMessages] = useState<FacebookMessage[]>([])
   const [loading, setLoading] = useState(true)
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState("")
   const [sending, setSending] = useState(false)
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
 
   const fetchMessages = async () => {
@@ -41,7 +41,7 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
       fetchMessages()
     } else {
       setMessages([])
-      setInput('')
+      setInput("")
       setSending(false)
       setLoading(false)
     }
@@ -68,10 +68,10 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
       })
 
       if (success) {
-        setInput('')
+        setInput("")
         await fetchMessages()
       } else {
-        alert('❌ Gửi tin nhắn thất bại')
+        alert("❌ Gửi tin nhắn thất bại")
       }
     } catch (error) {
       console.error(error)
@@ -91,13 +91,13 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
           messages.map((msg) => (
             <div key={msg.id} className={`w-full`}>
               <div
-                className={`flex ${msg.direction === 'outbound' ? 'justify-end' : 'justify-start'}`}
+                className={`flex ${msg.direction === "outbound" ? "justify-end" : "justify-start"}`}
               >
                 <div
                   className={`px-4 py-3 rounded-lg font-medium max-w-[70%] ${
-                    msg.direction === 'outbound'
-                      ? 'bg-blue-500 text-white rounded-br-none'
-                      : 'bg-gray-200 text-gray-900 rounded-bl-none'
+                    msg.direction === "outbound"
+                      ? "bg-blue-500 text-white rounded-br-none"
+                      : "bg-gray-200 text-gray-900 rounded-bl-none"
                   }`}
                 >
                   {msg.message}
@@ -105,8 +105,8 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
               </div>
               <div
                 className={clsx(
-                  'text-[12px] text-gray-600 mt-1 font-medium',
-                  msg.direction === 'outbound' ? 'text-right' : 'text-left',
+                  "text-[12px] text-gray-600 mt-1 font-medium",
+                  msg.direction === "outbound" ? "text-right" : "text-left",
                 )}
               >
                 {formatMessageTime(msg.sentAt)}

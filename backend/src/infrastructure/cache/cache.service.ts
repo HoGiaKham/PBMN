@@ -1,8 +1,8 @@
-import { InjectRedis } from '@nestjs-modules/ioredis';
-import { Injectable, Logger } from '@nestjs/common';
-import type RedisType from 'ioredis';
-import { Cluster } from 'ioredis';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
+import { InjectRedis } from "@nestjs-modules/ioredis";
+import { Injectable, Logger } from "@nestjs/common";
+import type RedisType from "ioredis";
+import { Cluster } from "ioredis";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 type RedisClient = RedisType | Cluster;
 
@@ -14,8 +14,8 @@ interface CacheOptions {
 @Injectable()
 export class CacheService {
   private readonly logger = new Logger(CacheService.name);
-  private readonly prefix = 'cache';
-  private readonly tagPrefix = 'cache_keys';
+  private readonly prefix = "cache";
+  private readonly tagPrefix = "cache_keys";
 
   constructor(@InjectRedis() private readonly redis: RedisClient) {}
 
@@ -59,7 +59,7 @@ export class CacheService {
       await multi.exec();
     } catch (err) {
       this.logger.error(
-        `Failed to set key="${namespaced}" with tags=[${tags.join(',')}]: ${String(err)}`,
+        `Failed to set key="${namespaced}" with tags=[${tags.join(",")}]: ${String(err)}`,
       );
       throw err;
     }
@@ -109,19 +109,19 @@ export class CacheService {
 
   // Tiện ích: xóa theo pattern (SCAN)
   async deleteByPattern(pattern: string) {
-    let cursor = '0';
+    let cursor = "0";
     const toDelete: string[] = [];
     do {
       const [next, keys] = await this.redis.scan(
         cursor,
-        'MATCH',
+        "MATCH",
         this.k(pattern),
-        'COUNT',
+        "COUNT",
         1000,
       );
       cursor = next;
       toDelete.push(...keys);
-    } while (cursor !== '0');
+    } while (cursor !== "0");
 
     if (!toDelete.length) return 0;
 

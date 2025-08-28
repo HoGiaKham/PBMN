@@ -1,5 +1,5 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { QueryFailedError } from 'typeorm';
+import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import { QueryFailedError } from "typeorm";
 
 @Injectable()
 export class DbUtilsService {
@@ -13,7 +13,7 @@ export class DbUtilsService {
     if (err instanceof QueryFailedError) {
       throw new InternalServerErrorException(`Database error: ${err.message}`);
     }
-    throw new InternalServerErrorException('An unexpected error occurred');
+    throw new InternalServerErrorException("An unexpected error occurred");
   }
 
   /**

@@ -1,5 +1,5 @@
-import { NotificationStatus } from './notification-status.type'
-import { NotificationType } from './notification-type.type'
+import { NotificationStatus } from "./notification-status.type"
+import { NotificationType } from "./notification-type.type"
 
 export interface NotificationPayload {
   id?: string

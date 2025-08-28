@@ -1,4 +1,4 @@
-import { AccountProvider } from './account-provider'
+import { AccountProvider } from "./account-provider"
 
 export interface Account {
   id: number

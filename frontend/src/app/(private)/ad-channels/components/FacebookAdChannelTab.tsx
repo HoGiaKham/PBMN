@@ -1,35 +1,35 @@
-'use client'
+"use client"
 
-import { FacebookAd, FacebookAdset, FacebookCampaign } from '@/features/facebook/types'
-import { TableConfig, TableConfigSource } from '@/features/table-config/types'
-import clsx from 'clsx'
-import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react'
-import { ReactNode, useCallback, useMemo, useState } from 'react'
-import { ActiveTableConfigProvider, useActiveTableConfig } from '../provider.active-config'
-import { useAdChannels } from '../provider.ad-channels' // <-- import provider bạn vừa sửa
-import TableConfigDropdown from './dropdowns/TableConfigDropdown'
-import FacebookBreadcrumb from './FacebookBreadcrumb'
-import FacebookInsightModal from './modals/facebook-insight-modal/FacebookInsightModal'
-import FacebookQuickCreateModal from './modals/facebook-quick-create-modal/FacebookQuickCreateModal'
-import TableConfigModal from './modals/table-config-modal/TableConfigModal'
-import FacebookAdsetsTab from './tabs/FacebookAdsetsTab'
-import FacebookAdsTab from './tabs/FacebookAdsTab'
-import FacebookCampaignTab from './tabs/FacebookCampaignsTab'
+import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
+import { TableConfig, TableConfigSource } from "@/features/table-config/types"
+import clsx from "clsx"
+import { FolderKanban, LayoutDashboard, SquareKanban } from "lucide-react"
+import { ReactNode, useCallback, useMemo, useState } from "react"
+import { ActiveTableConfigProvider, useActiveTableConfig } from "../provider.active-config"
+import { useAdChannels } from "../provider.ad-channels" // <-- import provider bạn vừa sửa
+import TableConfigDropdown from "./dropdowns/TableConfigDropdown"
+import FacebookBreadcrumb from "./FacebookBreadcrumb"
+import FacebookInsightModal from "./modals/facebook-insight-modal/FacebookInsightModal"
+import FacebookQuickCreateModal from "./modals/facebook-quick-create-modal/FacebookQuickCreateModal"
+import TableConfigModal from "./modals/table-config-modal/TableConfigModal"
+import FacebookAdsetsTab from "./tabs/FacebookAdsetsTab"
+import FacebookAdsTab from "./tabs/FacebookAdsTab"
+import FacebookCampaignTab from "./tabs/FacebookCampaignsTab"
 
 const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
   {
     key: TableConfigSource.CAMPAIGNS,
-    label: 'Chiến dịch',
+    label: "Chiến dịch",
     icon: <FolderKanban size={18} />,
   },
   {
     key: TableConfigSource.ADSETS,
-    label: 'Nhóm quảng cáo',
+    label: "Nhóm quảng cáo",
     icon: <LayoutDashboard size={18} />,
   },
   {
     key: TableConfigSource.ADS,
-    label: 'Quảng cáo',
+    label: "Quảng cáo",
     icon: <SquareKanban size={18} />,
   },
 ]
@@ -68,6 +68,8 @@ export default function FacebookAdChannelTab() {
   }
 
   const handleViewAdset = (data: FacebookAdset) => {
+    console.log(123)
+
     setCampaignId(data.campaign_id)
     setAdsetId(data.id)
     setAdId(null)
@@ -106,12 +108,12 @@ export default function FacebookAdChannelTab() {
               tabIndex={-1}
               onClick={() => handleChangeTab(key)}
               className={clsx(
-                '!outline-none px-3 pt-3 pb-2 flex items-center gap-2 text-[0.9rem] leading-none select-none min-w-[220px] font-semibold border-b-[3px] rounded-t-md transition-colors',
+                "!outline-none px-3 pt-3 pb-2 flex items-center gap-2 text-[0.9rem] leading-none select-none min-w-[220px] font-semibold border-b-[3px] rounded-t-md transition-colors",
                 isActive
-                  ? 'border-primary text-primary bg-primary-bg shadow-2xl'
-                  : 'border-transparent text-gray-500 hover:text-gray-900 bg-white shadow',
+                  ? "border-primary text-primary bg-primary-bg shadow-2xl"
+                  : "border-transparent text-gray-500 hover:text-gray-900 bg-white shadow",
               )}
-              aria-current={isActive ? 'page' : undefined}
+              aria-current={isActive ? "page" : undefined}
             >
               {icon}
               {label}

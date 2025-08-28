@@ -1,10 +1,10 @@
-import { useDebouncedCallback } from '@/hooks/useDebouncedCallback'
-import React, { forwardRef, useEffect, useId, useRef, useState } from 'react'
-import { BASE_LABEL_CLASS, containerClass, inputClass } from './inputStyles'
+import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
+import React, { forwardRef, useEffect, useId, useRef, useState } from "react"
+import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 
 export type BaseTextareaProps = Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,
-  'onChange' | 'value'
+  "onChange" | "value"
 > & {
   value: string
   onChange?: (value: string) => void
@@ -58,13 +58,13 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
       if (!el) return
 
       // luôn reset về auto để tính đúng scrollHeight
-      el.style.height = 'auto'
+      el.style.height = "auto"
 
-      const lineHeight = parseInt(window.getComputedStyle(el).lineHeight || '20', 10)
+      const lineHeight = parseInt(window.getComputedStyle(el).lineHeight || "20", 10)
       const minHeight = Math.max(lineHeight * (rows ?? 1), 38)
 
       const newHeight = Math.max(el.scrollHeight, minHeight)
-      el.style.height = newHeight + 'px'
+      el.style.height = newHeight + "px"
       console.log(el.style.height)
     }, [inner, rows])
 
@@ -84,7 +84,7 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
             id={textareaId}
             ref={(node) => {
               textareaRef.current = node
-              if (typeof ref === 'function') ref(node)
+              if (typeof ref === "function") ref(node)
               else if (ref) (ref as React.RefObject<HTMLTextAreaElement | null>).current = node
             }}
             disabled={disabled}
@@ -96,13 +96,13 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
               onChange?.(v)
               debounced(v)
             }}
-            className={inputClass({ hasError, className }) + ' resize-none overflow-hidden'}
+            className={inputClass({ hasError, className }) + " resize-none overflow-hidden"}
             aria-invalid={hasError || undefined}
             aria-describedby={hint ? `${textareaId}-hint` : undefined}
             style={{
               minHeight: `${minHeight}px`,
               maxHeight: maxHeight
-                ? typeof maxHeight === 'number'
+                ? typeof maxHeight === "number"
                   ? `${maxHeight}px`
                   : maxHeight
                 : undefined,
@@ -114,9 +114,9 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
             <button
               type="button"
               onClick={() => {
-                setInner('')
-                onChange?.('')
-                debounced('')
+                setInner("")
+                onChange?.("")
+                debounced("")
               }}
               className="absolute right-2 top-2 text-zinc-500 hover:text-zinc-700"
               aria-label="Xóa"
@@ -137,4 +137,4 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
   },
 )
 
-BaseTextarea.displayName = 'BaseTextarea'
+BaseTextarea.displayName = "BaseTextarea"

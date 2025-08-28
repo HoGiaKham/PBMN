@@ -1,10 +1,10 @@
-'use client'
+"use client"
 
-import TableLoadingOverlay from '@/components/overlay/TableLoadingOverlay'
-import { formatNumber } from '@/lib/server'
-import clsx from 'clsx'
-import React, { memo, useEffect, useMemo, useState } from 'react'
-import DataTablePagination from './DataTablePagination'
+import TableLoadingOverlay from "@/components/overlay/TableLoadingOverlay"
+import { formatNumber } from "@/lib/server"
+import clsx from "clsx"
+import React, { memo, useEffect, useMemo, useState } from "react"
+import DataTablePagination from "./DataTablePagination"
 
 export type DataColumn<T> = {
   key: string
@@ -62,7 +62,7 @@ function DataTableInner<T>({
             <tr className="text-left text-[0.9rem] font-semibold">
               <th
                 className={clsx(
-                  'border-r border-line border-b px-2 py-2.5 sticky top-0 z-10 bg-slate-100 text-center',
+                  "border-r border-line border-b px-2 py-2.5 sticky top-0 z-10 bg-slate-100 text-center",
                 )}
               >
                 #
@@ -71,7 +71,7 @@ function DataTableInner<T>({
                 <th
                   key={String(col.key)}
                   className={clsx(
-                    'border-r border-line border-b px-4 py-2.5 sticky top-0 z-10 bg-slate-100',
+                    "border-r border-line border-b px-4 py-2.5 sticky top-0 z-10 bg-slate-100",
                     col.className,
                   )}
                 >

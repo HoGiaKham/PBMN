@@ -1,7 +1,7 @@
-import { CampaignObjective, OUTCOME_LABELS } from '@/features/facebook/types'
-import { ColumnDef } from '@/features/table-config/types'
-import type { ColumnDef as TColumnDef } from '@tanstack/react-table'
-import { WithInsights } from '../generate-columns'
+import { CampaignObjective, OUTCOME_LABELS } from "@/features/facebook/types"
+import { ColumnDef } from "@/features/table-config/types"
+import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
+import { WithInsights } from "../generate-columns"
 
 // Render cột mục tiêu
 export const makeObjectiveColumn = <T extends WithInsights>(meta: ColumnDef): TColumnDef<T> => {
@@ -15,7 +15,7 @@ export const makeObjectiveColumn = <T extends WithInsights>(meta: ColumnDef): TC
     maxSize: meta.defaultWidth + 200,
     cell: ({ row }) => {
       const data: CampaignObjective = (row.original as any)?.objective
-      if (!data) return '-'
+      if (!data) return "-"
       return OUTCOME_LABELS[data]
     },
   }

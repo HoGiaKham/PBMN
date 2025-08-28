@@ -1,9 +1,9 @@
-'use client'
+"use client"
 
-import PageLoadingOverlay from '@/components/overlay/PageLoadingOverlay'
-import { SocketProvider } from '@/context/SocketContext'
-import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import { useInitAuth } from '@/hooks/useInitAuth'
+import PageLoadingOverlay from "@/components/overlay/PageLoadingOverlay"
+import { SocketProvider } from "@/context/SocketContext"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { useInitAuth } from "@/hooks/useInitAuth"
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const { isLoading: isAuthLoading } = useInitAuth()

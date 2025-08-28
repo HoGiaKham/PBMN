@@ -1,13 +1,13 @@
-import Head from 'next/head'
-import Link from 'next/link'
+import Head from "next/head"
+import Link from "next/link"
 
 export const companyInfo = {
-  name: 'CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM',
-  rootWebsite: 'phanbonmiennam.net',
-  website: 'ads.phanbonmiennam.net',
-  contactEmail: 'user98.2018@gmail.com',
-  address: '36 Song Hành, An Phú, TP. Hồ Chí Minh',
-  updatedAt: '20/08/2025',
+  name: "CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM",
+  rootWebsite: "phanbonmiennam.net",
+  website: "ads.phanbonmiennam.net",
+  contactEmail: "user98.2018@gmail.com",
+  address: "36 Song Hành, An Phú, TP. Hồ Chí Minh",
+  updatedAt: "20/08/2025",
 }
 
 export default function TermsOfServicePage() {
@@ -52,11 +52,11 @@ export default function TermsOfServicePage() {
           sách chuyên biệt như
           <Link href="/privacy-policy" className="underline ml-1">
             Chính sách Quyền riêng tư
-          </Link>{' '}
+          </Link>{" "}
           và
           <Link href="/data-deletion" className="underline ml-1">
             Hướng dẫn Xoá dữ liệu
-          </Link>{' '}
+          </Link>{" "}
           là một phần của Điều khoản này.
         </p>
 
@@ -71,10 +71,10 @@ export default function TermsOfServicePage() {
             của bạn.
           </li>
           <li>
-            Hãy thông báo ngay cho chúng tôi tại{' '}
+            Hãy thông báo ngay cho chúng tôi tại{" "}
             <a className="underline" href={`mailto:${contactEmail}`}>
               {contactEmail}
-            </a>{' '}
+            </a>{" "}
             nếu phát hiện sử dụng trái phép.
           </li>
         </ul>
@@ -112,11 +112,11 @@ export default function TermsOfServicePage() {
 
         <h2 className="text-xl font-semibold">6) Quyền riêng tư và dữ liệu cá nhân</h2>
         <p>
-          Việc thu thập và xử lý dữ liệu cá nhân tuân theo{' '}
+          Việc thu thập và xử lý dữ liệu cá nhân tuân theo{" "}
           <Link href="/privacy-policy" className="underline">
             Chính sách Quyền riêng tư
           </Link>
-          . Bạn có thể yêu cầu xoá dữ liệu cá nhân theo{' '}
+          . Bạn có thể yêu cầu xoá dữ liệu cá nhân theo{" "}
           <Link href="/data-deletion" className="underline">
             Hướng dẫn Xoá dữ liệu
           </Link>

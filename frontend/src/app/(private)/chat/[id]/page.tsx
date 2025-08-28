@@ -1,9 +1,9 @@
-'use client'
+"use client"
 
-import { getChannelById } from '@/features/channel/services/channel-service'
-import { Channel } from '@/features/channel/types'
-import { use, useEffect, useState } from 'react'
-import ChatPage from './components/ChatPage'
+import { getChannelById } from "@/features/channel/services/channel-service"
+import { Channel } from "@/features/channel/types"
+import { use, useEffect, useState } from "react"
+import ChatPage from "./components/ChatPage"
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)

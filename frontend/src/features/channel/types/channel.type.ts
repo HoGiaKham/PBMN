@@ -1,6 +1,6 @@
-import { User } from '@/features/user/types'
-import { AccountChannel } from './account-channel.type'
-import { ChannelProviderEnum } from './enums/channel-provider.enum'
+import { User } from "@/features/user/types"
+import { AccountChannel } from "./account-channel.type"
+import { ChannelProviderEnum } from "./enums/channel-provider.enum"
 
 export interface Channel {
   id: number

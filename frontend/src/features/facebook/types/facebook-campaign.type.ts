@@ -10,15 +10,15 @@ import {
   FacebookMarketingBase,
   FacebookResponse,
   SpecialAdCategory,
-} from '@/features/facebook/types'
-import { FacebookInsight } from './facebook-insight'
+} from "@/features/facebook/types"
+import { FacebookInsight } from "./facebook-insight"
 
 /** Trạng thái campaign do người dùng set */
 export enum CampaignStatus {
-  ACTIVE = 'ACTIVE',
-  PAUSED = 'PAUSED',
-  DELETED = 'DELETED',
-  ARCHIVED = 'ARCHIVED',
+  ACTIVE = "ACTIVE",
+  PAUSED = "PAUSED",
+  DELETED = "DELETED",
+  ARCHIVED = "ARCHIVED",
 }
 
 /**
@@ -28,7 +28,7 @@ export enum CampaignStatus {
  */
 export interface FacebookCampaign extends FacebookMarketingBase<CampaignStatus> {
   /** Mục tiêu chiến dịch */
-  objective: CampaignObjective
+  objective?: CampaignObjective
 
   /** Kiểu mua quảng cáo / ngân sách */
   buying_type?: BuyingType

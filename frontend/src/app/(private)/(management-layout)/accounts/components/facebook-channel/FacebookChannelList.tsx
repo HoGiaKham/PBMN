@@ -1,23 +1,23 @@
-'use client'
+"use client"
 
-import Button from '@/components/ui/Button'
-import { ToastMessage } from '@/components/ui/ToastMessage'
-import { Account } from '@/features/account/types'
-import { connectFacebookPages } from '@/features/facebook/services/facebook-service'
-import { FacebookPageWithStatus } from '@/features/facebook/types'
-import { useFacebookPagesInfiniteQuery } from '@/hooks/queries/useFacebookPagesQuery'
-import React from 'react'
-import { toast } from 'sonner'
-import FacebookChannelItem from './FacebookChannelItem'
-import InfiniteFooter from '@/components/ui/InfiniteFooter'
+import Button from "@/components/ui/Button"
+import { ToastMessage } from "@/components/ui/ToastMessage"
+import { Account } from "@/features/account/types"
+import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
+import { FacebookPageWithStatus } from "@/features/facebook/types"
+import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/useFacebookPagesQuery"
+import React from "react"
+import { toast } from "sonner"
+import FacebookChannelItem from "./FacebookChannelItem"
+import InfiniteFooter from "@/components/ui/InfiniteFooter"
 
 export const TASK_INFO: Record<string, { label: string }> = {
-  MANAGE: { label: 'Quản lý trang' },
-  CREATE_CONTENT: { label: 'Tạo nội dung' },
-  MODERATE: { label: 'Kiểm duyệt' },
-  ADVERTISE: { label: 'Quảng cáo' },
-  ANALYZE: { label: 'Phân tích' },
-  MESSAGING: { label: 'Nhắn tin' },
+  MANAGE: { label: "Quản lý trang" },
+  CREATE_CONTENT: { label: "Tạo nội dung" },
+  MODERATE: { label: "Kiểm duyệt" },
+  ADVERTISE: { label: "Quảng cáo" },
+  ANALYZE: { label: "Phân tích" },
+  MESSAGING: { label: "Nhắn tin" },
 }
 
 type FacebookChannelListProps = { account?: Account }
@@ -66,7 +66,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const handleApplyChanges = async () => {
     if (!accountId) return
     if (overridesRef.current.size === 0) {
-      toast.message('Không có thay đổi nào cần áp dụng.')
+      toast.message("Không có thay đổi nào cần áp dụng.")
       return
     }
 
@@ -85,14 +85,14 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     try {
       setLoading(true)
       const res = await connectFacebookPages(accountId, payload)
-      if (!res?.success) throw new Error(res?.message || 'Kết nối thất bại')
+      if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
 
       toast.custom(() => (
         <ToastMessage
           type="SYSTEM"
           status="success"
           title="Cập nhật kết nối trang"
-          content={`Đã đồng bộ thay đổi: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ''}.`}
+          content={`Đã đồng bộ thay đổi: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`}
         />
       ))
 
@@ -105,7 +105,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           type="SYSTEM"
           status="failed"
           title="Cập nhật kết nối trang"
-          content={`Có lỗi khi áp dụng thay đổi. ${error?.message || ''}`}
+          content={`Có lỗi khi áp dụng thay đổi. ${error?.message || ""}`}
         />
       ))
     } finally {
@@ -127,7 +127,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           fetchNextPage()
         }
       },
-      { root, rootMargin: '600px' },
+      { root, rootMargin: "600px" },
     )
     io.observe(el)
     return () => io.disconnect()
@@ -144,8 +144,8 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             disabled={loading || !accountId || changeCount === 0}
           >
             {loading
-              ? 'Đang áp dụng...'
-              : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ''}`}
+              ? "Đang áp dụng..."
+              : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ""}`}
           </Button>
         </div>
       </div>
@@ -154,7 +154,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         <div
           ref={containerRef}
           className="custom-scrollbar overflow-scroll"
-          style={{ maxHeight: '85vh' }}
+          style={{ maxHeight: "85vh" }}
         >
           <table
             className="w-full text-[0.95rem] border-separate border-spacing-0"

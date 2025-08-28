@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import { BASE_LABEL_CLASS } from '@/components/ui/inputs/inputStyles'
-import clsx from 'clsx'
-import { useMemo } from 'react'
+import { BASE_LABEL_CLASS } from "@/components/ui/inputs/inputStyles"
+import clsx from "clsx"
+import { useMemo } from "react"
 
 type Props = {
   value: { genders?: number[] } // 1 = Nam, 2 = Nữ
@@ -16,7 +16,7 @@ const FEMALE = 2
 const MALE = 1
 const ALL = 0
 
-export function GenderRadios({ value, onChange, className = '', label = 'Giới tính' }: Props) {
+export function GenderRadios({ value, onChange, className = "" }: Props) {
   const selected = useMemo<number>(() => {
     const g = value.genders ?? []
     if (g.includes(FEMALE) && g.includes(MALE)) return ALL
@@ -34,8 +34,8 @@ export function GenderRadios({ value, onChange, className = '', label = 'Giới 
 
   return (
     <div>
-      <fieldset className={clsx('flex items-center gap-10', className)}>
-        <legend className={clsx(BASE_LABEL_CLASS, 'inline-block pb-2')}>Giới tính</legend>
+      <fieldset className={clsx("flex items-center gap-10", className)}>
+        <legend className={clsx(BASE_LABEL_CLASS, "inline-block pb-2")}>Giới tính</legend>
 
         <label className="flex items-center gap-2 text-sm" htmlFor="gender_all">
           <input

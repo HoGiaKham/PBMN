@@ -7,21 +7,21 @@ import {
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
-} from 'typeorm';
+} from "typeorm";
 import {
   AccountProvider,
   AccountProviderEnum,
-} from '../types/account-provider.type';
-import { AccountUser } from './account-user.entity';
-import { AccountAdChannel } from 'src/domains/channels/entities/account-ad-channel.entity';
+} from "../types/account-provider.type";
+import { AccountUser } from "./account-user.entity";
+import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 
-@Entity('account')
-@Unique(['providerAccountId', 'provider'])
+@Entity("account")
+@Unique(["providerAccountId", "provider"])
 export class Account {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'enum', enum: AccountProviderEnum })
+  @Column({ type: "enum", enum: AccountProviderEnum })
   provider: AccountProvider;
 
   @Column()
@@ -33,7 +33,7 @@ export class Account {
   @Column({ nullable: true })
   providerAccountEmail?: string;
 
-  @Column({ type: 'varchar', length: 1000, nullable: true })
+  @Column({ type: "varchar", length: 1000, nullable: true })
   providerAccountAvatarUrl?: string;
 
   @CreateDateColumn()

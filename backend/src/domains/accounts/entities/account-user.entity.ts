@@ -7,12 +7,12 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Unique,
-} from 'typeorm';
-import { User } from 'src/domains/users/entities/user.entity';
-import { Account } from './account.entity';
+} from "typeorm";
+import { User } from "src/domains/users/entities/user.entity";
+import { Account } from "./account.entity";
 
-@Entity('account_user')
-@Unique(['userId', 'accountId'])
+@Entity("account_user")
+@Unique(["userId", "accountId"])
 export class AccountUser {
   @PrimaryGeneratedColumn()
   id: number;
@@ -20,23 +20,23 @@ export class AccountUser {
   @Column()
   userId: number;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
+  @ManyToOne(() => User, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "userId" })
   user: User;
 
   @Column()
   accountId: number;
 
   @ManyToOne(() => Account, (account) => account.accountUsers, {
-    onDelete: 'CASCADE',
+    onDelete: "CASCADE",
   })
-  @JoinColumn({ name: 'accountId' })
+  @JoinColumn({ name: "accountId" })
   account: Account;
 
-  @Column({ type: 'varchar', length: 1000, nullable: true })
+  @Column({ type: "varchar", length: 1000, nullable: true })
   accessToken: string;
 
-  @Column({ type: 'varchar', length: 1000, nullable: true })
+  @Column({ type: "varchar", length: 1000, nullable: true })
   refreshToken?: string;
 
   @Column({ nullable: true })

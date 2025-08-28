@@ -1,7 +1,7 @@
-import { getAllAccounts } from '@/features/account/services/account-service'
-import { Account } from '@/features/account/types'
-import { ACCOUNTS_QUERY_KEY } from '@/lib/constants'
-import { useQuery, UseQueryResult } from '@tanstack/react-query'
+import { getAllAccounts } from "@/features/account/services/account-service"
+import { Account } from "@/features/account/types"
+import { ACCOUNTS_QUERY_KEY } from "@/lib/constants"
+import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 export function useAccountsQuery(): UseQueryResult<Account[], Error> {
   return useQuery<Account[], Error>({

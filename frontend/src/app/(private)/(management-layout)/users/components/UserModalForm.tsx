@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
-import { createUser, updateUser } from '@/features/user/services/user-service'
-import { User } from '@/features/user/types'
-import Button from '@/components/ui/Button'
-import { Role } from '@/features/role/types'
-import { getRoles } from '@/features/role/services/role-service'
-import clsx from 'clsx'
+import { useEffect, useState } from "react"
+import { createUser, updateUser } from "@/features/user/services/user-service"
+import { User } from "@/features/user/types"
+import Button from "@/components/ui/Button"
+import { Role } from "@/features/role/types"
+import { getRoles } from "@/features/role/services/role-service"
+import clsx from "clsx"
 
 type UserModalFormProps = {
   user?: User
@@ -13,10 +13,10 @@ type UserModalFormProps = {
 }
 
 export default function UserModalForm({ user, onClose, onSuccess }: UserModalFormProps) {
-  const [username, setUsername] = useState(user?.username || '')
-  const [fullName, setFullName] = useState(user?.fullName || '')
-  const [password, setPassword] = useState('')
-  const [repeatPassword, setRepeatPassword] = useState('')
+  const [username, setUsername] = useState(user?.username || "")
+  const [fullName, setFullName] = useState(user?.fullName || "")
+  const [password, setPassword] = useState("")
+  const [repeatPassword, setRepeatPassword] = useState("")
   const [isActive, setIsActive] = useState(user?.isActive ?? true)
 
   const [allRoles, setAllRoles] = useState<Role[]>([])
@@ -40,7 +40,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
     e.preventDefault()
 
     if (!user && password !== repeatPassword) {
-      alert('Mật khẩu không khớp')
+      alert("Mật khẩu không khớp")
       return
     }
 
@@ -66,15 +66,15 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
       onSuccess()
       onClose()
     } catch (error) {
-      console.error('User save failed:', error)
-      alert('Có lỗi xảy ra khi lưu người dùng')
+      console.error("User save failed:", error)
+      alert("Có lỗi xảy ra khi lưu người dùng")
     }
   }
 
   return (
     <div className="min-w-[900px] bg-white p-6 rounded-md shadow-md w-full">
       <h2 className="text-xl font-semibold mb-4">
-        {user ? 'Cập nhật người dùng' : 'Thêm người dùng mới'}
+        {user ? "Cập nhật người dùng" : "Thêm người dùng mới"}
       </h2>
       <form onSubmit={handleSubmit}>
         <label className="block mb-4">
@@ -85,10 +85,10 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             className={clsx(
-              'w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium transition-all',
+              "w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium transition-all",
               user
-                ? 'bg-gray-100 text-gray-500 cursor-not-allowed opacity-75'
-                : 'bg-white text-gray-800',
+                ? "bg-gray-100 text-gray-500 cursor-not-allowed opacity-75"
+                : "bg-white text-gray-800",
             )}
             disabled={!!user}
             required
@@ -111,7 +111,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
-            placeholder={user ? 'Để trống nếu không đổi' : ''}
+            placeholder={user ? "Để trống nếu không đổi" : ""}
             {...(!user && { required: true })}
           />
         </label>
@@ -154,10 +154,10 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
                 <label
                   key={role.id}
                   className={clsx(
-                    'flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer transition-all',
+                    "flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer transition-all",
                     {
-                      'bg-primary/10 border-primary text-primary font-semibold': isChecked,
-                      'bg-gray-50 border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-100 font-medium':
+                      "bg-primary/10 border-primary text-primary font-semibold": isChecked,
+                      "bg-gray-50 border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-100 font-medium":
                         !isChecked,
                     },
                   )}
@@ -180,7 +180,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
             Hủy
           </Button>
           <Button type="submit" className="px-6">
-            {user ? 'Lưu thay đổi' : 'Tạo mới'}
+            {user ? "Lưu thay đổi" : "Tạo mới"}
           </Button>
         </div>
       </form>

@@ -1,5 +1,5 @@
 // useDragHorizontalScroll.ts
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from "react"
 
 export function useDragHorizontalScroll<T extends HTMLElement | null>(
   containerRef: React.RefObject<T>,
@@ -12,7 +12,7 @@ export function useDragHorizontalScroll<T extends HTMLElement | null>(
     (e: React.PointerEvent) => {
       if (e.button !== 0) return
       const target = e.target as HTMLElement
-      if (target.closest('[data-no-drag]')) return
+      if (target.closest("[data-no-drag]")) return
 
       const el = containerRef.current as unknown as HTMLElement | null
       if (!el) return
@@ -47,6 +47,6 @@ export function useDragHorizontalScroll<T extends HTMLElement | null>(
     onPointerMove,
     onPointerUp: stop,
     onPointerCancel: stop,
-    className: dragging ? 'cursor-grabbing select-none' : 'cursor-grab select-none',
+    className: dragging ? "cursor-grabbing select-none" : "cursor-grab select-none",
   } as const
 }

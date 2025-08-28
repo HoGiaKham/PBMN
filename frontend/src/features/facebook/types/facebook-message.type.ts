@@ -4,6 +4,6 @@ export interface FacebookMessage {
   message: string
   senderPsid: string
   senderName?: string
-  direction: 'inbound' | 'outbound'
+  direction: "inbound" | "outbound"
   sentAt: string
 }

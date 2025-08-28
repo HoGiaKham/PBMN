@@ -1,8 +1,8 @@
-import { ChevronRight } from 'lucide-react'
-import { useRouter } from 'next/navigation'
-import { JSX, memo, ReactNode } from 'react'
-import Button from '../ui/Button'
-import LinkButton from '../ui/LinkButton'
+import { ChevronRight } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { JSX, memo, ReactNode } from "react"
+import Button from "../ui/Button"
+import LinkButton from "../ui/LinkButton"
 
 // ==================== Interface Definitions ====================
 export interface HeaderAction {
@@ -11,9 +11,9 @@ export interface HeaderAction {
   icon?: ReactNode
   href?: string
   className?: string
-  variant?: 'primary' | 'secondary'
+  variant?: "primary" | "secondary"
   disabled?: boolean
-  type?: 'button' | 'submit' | 'reset'
+  type?: "button" | "submit" | "reset"
 }
 
 export interface HeaderSectionPageProps {
@@ -35,14 +35,14 @@ const HeaderIcon = memo(({ icon }: { icon?: ReactNode }) => {
     </div>
   )
 })
-HeaderIcon.displayName = 'HeaderIcon'
+HeaderIcon.displayName = "HeaderIcon"
 
 // ==================== HeaderTitle ====================
 const HeaderTitle = memo(({ title }: { title?: string }) => {
   if (!title) return null
   return <h1 className="text-xl font-semibold leading-none mt-1 mb-1 text-primary">{title}</h1>
 })
-HeaderTitle.displayName = 'HeaderTitle'
+HeaderTitle.displayName = "HeaderTitle"
 
 // ==================== HeaderBreadcrumbs ====================
 const HeaderBreadcrumbs = memo(
@@ -50,7 +50,7 @@ const HeaderBreadcrumbs = memo(
     subTitle,
     labels,
     showBackButton,
-  }: Pick<HeaderSectionPageProps, 'subTitle' | 'labels' | 'showBackButton'>) => {
+  }: Pick<HeaderSectionPageProps, "subTitle" | "labels" | "showBackButton">) => {
     const router = useRouter()
 
     return (
@@ -75,7 +75,7 @@ const HeaderBreadcrumbs = memo(
     )
   },
 )
-HeaderBreadcrumbs.displayName = 'HeaderBreadcrumbs'
+HeaderBreadcrumbs.displayName = "HeaderBreadcrumbs"
 
 // ==================== HeaderActions ====================
 const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
@@ -88,9 +88,9 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
           <LinkButton
             key={index}
             href={action.href}
-            variant={action.variant || 'primary'}
-            type={action.type || 'button'}
-            className={action.className || ''}
+            variant={action.variant || "primary"}
+            type={action.type || "button"}
+            className={action.className || ""}
           >
             {action.icon}
             <span>{action.label}</span>
@@ -100,9 +100,9 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
             key={index}
             onClick={action.onClick}
             disabled={action.disabled}
-            variant={action.variant || 'primary'}
-            type={action.type || 'button'}
-            className={action.className || ''}
+            variant={action.variant || "primary"}
+            type={action.type || "button"}
+            className={action.className || ""}
           >
             {action.icon}
             <span>{action.label}</span>
@@ -112,7 +112,7 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
     </div>
   )
 })
-HeaderActions.displayName = 'HeaderActions'
+HeaderActions.displayName = "HeaderActions"
 
 // ==================== Main Component ====================
 function HeaderSectionPageInner({
@@ -138,6 +138,6 @@ function HeaderSectionPageInner({
 }
 
 const HeaderSectionPage = memo(HeaderSectionPageInner)
-HeaderSectionPage.displayName = 'HeaderSectionPage'
+HeaderSectionPage.displayName = "HeaderSectionPage"
 
 export default HeaderSectionPage

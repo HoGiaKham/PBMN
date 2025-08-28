@@ -1,6 +1,6 @@
-import axios from 'axios'
-import { getRuntimeConfig } from '@/lib/server/getRuntimeConfig'
-import { handleLogout } from '@/features/auth/services/auth-service'
+import axios from "axios"
+import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
+import { handleLogout } from "@/features/auth/services/auth-service"
 
 export default async function uploadFile<T = any>(
   endpoint: string,
@@ -14,10 +14,10 @@ export default async function uploadFile<T = any>(
   } = {},
 ): Promise<T> {
   const { API_BASE_URL } = getRuntimeConfig()
-  const url = `${API_BASE_URL}${endpoint}${options.query ? `?${options.query.toString()}` : ''}`
+  const url = `${API_BASE_URL}${endpoint}${options.query ? `?${options.query.toString()}` : ""}`
 
   const formData = new FormData()
-  formData.append(options.fieldName || 'file', file)
+  formData.append(options.fieldName || "file", file)
 
   try {
     const res = await axios.post(url, formData, {
@@ -38,10 +38,10 @@ export default async function uploadFile<T = any>(
     return res.data
   } catch (error: any) {
     if (error?.response?.status === 401) {
-      await handleLogout('/login')
-      return Promise.reject(new Error('Phiên đăng nhập đã hết hạn.'))
+      await handleLogout("/login")
+      return Promise.reject(new Error("Phiên đăng nhập đã hết hạn."))
     }
-    const message = error?.response?.data?.message || error?.message || 'Unknown error'
+    const message = error?.response?.data?.message || error?.message || "Unknown error"
     throw new Error(message)
   }
 }
@@ -62,7 +62,7 @@ export async function uploadFilesIndividually<T = any>(
   await Promise.all(
     files.map((file, index) =>
       uploadFile<T>(endpoint, file, {
-        fieldName: 'file',
+        fieldName: "file",
         headers: options.headers,
         query: options.query,
         signal: options.signal,

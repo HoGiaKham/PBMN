@@ -1,10 +1,10 @@
 // useUsersQuery.ts
-import { useQuery, UseQueryResult } from '@tanstack/react-query'
-import { User } from '@/features/user/types'
-import { USERS_QUERY_KEY } from '@/lib/constants'
-import { getUsers } from '@/features/user/services/user-service'
-import { PaginationResult } from '@/lib/types'
-import { FilterUserRequestDto } from '@/features/user/dto'
+import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import { User } from "@/features/user/types"
+import { USERS_QUERY_KEY } from "@/lib/constants"
+import { getUsers } from "@/features/user/services/user-service"
+import { PaginationResult } from "@/lib/types"
+import { FilterUserRequestDto } from "@/features/user/dto"
 
 export function useUsersQuery(
   params: FilterUserRequestDto,

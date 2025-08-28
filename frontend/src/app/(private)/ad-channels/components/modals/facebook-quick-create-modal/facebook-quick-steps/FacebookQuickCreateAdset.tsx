@@ -1,6 +1,6 @@
-import SelectDropdown, { Option } from '@/components/common/SelectDropdown'
-import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
-import { CurrencyInputVi, QuantityInputVi } from '@/components/ui/inputs/NumberInput'
+import SelectDropdown, { Option } from "@/components/common/SelectDropdown"
+import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput"
+import { CurrencyInputVi, QuantityInputVi } from "@/components/ui/inputs/NumberInput"
 import {
   BID_STRATEGY_LABELS,
   BidStrategy,
@@ -11,14 +11,14 @@ import {
   OUTCOME_DESTINATION_OPTIMIZATION,
   OUTCOME_DESTINATION_OPTIONS,
   OUTCOME_LABELS,
-} from '@/features/facebook/types'
-import { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
-import Image from 'next/image'
-import { useEffect, useMemo, useState } from 'react'
-import ChannelDropdown from '../../../dropdowns/ChannelDropdown'
-import { GenderRadios } from '../GenderRadios'
-import { useQuickAds } from '../quick-ads.context'
-import FacebookAdvertiseDestination from '../facebook-quick-sections/facebook-advertise-destination/FacebookAdvertiseDestination'
+} from "@/features/facebook/types"
+import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
+import Image from "next/image"
+import { useEffect, useMemo, useState } from "react"
+import ChannelDropdown from "../../../dropdowns/ChannelDropdown"
+import { GenderRadios } from "../GenderRadios"
+import { useQuickAds } from "../quick-ads.context"
+import FacebookAdvertiseDestination from "../facebook-quick-sections/facebook-advertise-destination/FacebookAdvertiseDestination"
 
 export default function FacebookQuickCreateAdset() {
   const ctx = useQuickAds()
@@ -326,7 +326,7 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
             label="Quốc gia"
             hint="Ví dụ: VN, US"
             placeholder="VN, US"
-            value={(form.targeting?.geo_locations?.countries ?? []).join(',')}
+            value={(form.targeting?.geo_locations?.countries ?? []).join(",")}
             onChange={(v) =>
               patch({
                 targeting: {
@@ -334,7 +334,7 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
                   geo_locations: {
                     ...(form?.targeting?.geo_locations ?? {}),
                     countries: v
-                      .split(',')
+                      .split(",")
                       .map((s) => s.trim().toUpperCase())
                       .filter(Boolean),
                   },

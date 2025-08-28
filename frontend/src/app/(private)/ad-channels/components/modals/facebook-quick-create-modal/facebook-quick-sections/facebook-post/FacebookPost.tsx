@@ -1,13 +1,13 @@
-'use client'
+"use client"
 
-import InfiniteFooter from '@/components/ui/InfiniteFooter'
-import type { AllowedChannelDto } from '@/features/channel/dto/allowed-channel.dto'
-import type { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
-import { useFacebookPostsInfiniteQuery } from '@/hooks/queries/usePostsInfiniteQuery'
-import React from 'react'
-import { useQuickAds } from '../../quick-ads.context'
-import FacebookPostRow from './FacebookPostRow'
-import { FacebookPagePost } from '@/features/facebook/types'
+import InfiniteFooter from "@/components/ui/InfiniteFooter"
+import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
+import { useFacebookPostsInfiniteQuery } from "@/hooks/queries/usePostsInfiniteQuery"
+import React from "react"
+import { useQuickAds } from "../../quick-ads.context"
+import FacebookPostRow from "./FacebookPostRow"
+import { FacebookPagePost } from "@/features/facebook/types"
 
 type InnerProps = {
   form: QuickAdsDto
@@ -28,9 +28,9 @@ function FacebookPostInner({ form, selectedPage }: InnerProps) {
       internalAccountId: 1,
       pageId: selectedPage?.channel?.providerId,
       internalPageId: selectedPage?.channel?.id,
-      source: 'promotable_posts',
+      source: "promotable_posts",
       fields:
-        'id,message,created_time,is_published,status_type,permalink_url,full_picture,attachments{media_type,media,url,unshimmed_url},is_eligible_for_promotion,promotion_status,is_instagram_eligible',
+        "id,message,created_time,is_published,status_type,permalink_url,full_picture,attachments{media_type,media,url,unshimmed_url},is_eligible_for_promotion,promotion_status,is_instagram_eligible",
       limit: 30,
     })
 
@@ -49,7 +49,7 @@ function FacebookPostInner({ form, selectedPage }: InnerProps) {
           fetchNextPage()
         }
       },
-      { root, rootMargin: '600px' },
+      { root, rootMargin: "600px" },
     )
     io.observe(el)
     return () => io.disconnect()
@@ -80,18 +80,15 @@ function FacebookPostInner({ form, selectedPage }: InnerProps) {
         <div
           ref={containerRef}
           className="custom-scrollbar overflow-scroll"
-          style={{ maxHeight: '70vh' }}
+          style={{ maxHeight: "70vh" }}
         >
-          <table
-            className="w-full border-separate border-spacing-0"
-            style={{ minWidth: 900 }}
-          >
+          <table className="w-full border-separate border-spacing-0" style={{ minWidth: 900 }}>
             <thead className="bg-slate-100 text-[0.875rem] text-left sticky top-0 z-10">
               <tr>
                 <th className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]">
                   Chọn
                 </th>
-                <th className="px-4 py-2.5 border-r border-b border-line min-w-[350px]">
+                <th className="px-4 py-2.5 border-r border-b border-line min-w-[425px] max-w-[425px]">
                   Nội dung
                 </th>
                 <th className="px-4 py-2.5 border-r border-b border-line min-w-[160px]">ID</th>

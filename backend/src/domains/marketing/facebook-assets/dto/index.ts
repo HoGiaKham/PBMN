@@ -1,2 +1,2 @@
-export * from './request.types';
-export * from './upload-asset-param.type';
+export * from "./request.types";
+export * from "./upload-asset-param.type";

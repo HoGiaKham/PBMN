@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import { AnimatePresence, motion } from 'framer-motion'
-import { X } from 'lucide-react'
-import { ReactNode, useEffect, useRef } from 'react'
+import { AnimatePresence, motion } from "framer-motion"
+import { X } from "lucide-react"
+import { ReactNode, useEffect, useRef } from "react"
 
 interface ModalProps {
   isOpen: boolean
@@ -17,13 +17,13 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && contentRef.current?.contains(document.activeElement)) {
+      if (e.key === "Escape" && contentRef.current?.contains(document.activeElement)) {
         escapePressedRef.current = true
       }
     }
 
     const handleKeyUp = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && escapePressedRef.current) {
+      if (e.key === "Escape" && escapePressedRef.current) {
         escapePressedRef.current = false
         onClose()
       }
@@ -45,17 +45,17 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
     }
 
     if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown)
-      window.addEventListener('keyup', handleKeyUp)
-      window.addEventListener('mousedown', handleMouseDown)
-      window.addEventListener('mouseup', handleMouseUp)
+      window.addEventListener("keydown", handleKeyDown)
+      window.addEventListener("keyup", handleKeyUp)
+      window.addEventListener("mousedown", handleMouseDown)
+      window.addEventListener("mouseup", handleMouseUp)
     }
 
     return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('keyup', handleKeyUp)
-      window.removeEventListener('mousedown', handleMouseDown)
-      window.removeEventListener('mouseup', handleMouseUp)
+      window.removeEventListener("keydown", handleKeyDown)
+      window.removeEventListener("keyup", handleKeyUp)
+      window.removeEventListener("mousedown", handleMouseDown)
+      window.removeEventListener("mouseup", handleMouseUp)
     }
   }, [isOpen, onClose])
 

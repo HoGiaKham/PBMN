@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Type } from "class-transformer";
 import {
   IsEnum,
   IsInt,
@@ -8,8 +8,8 @@ import {
   IsString,
   Min,
   ValidateNested,
-} from 'class-validator';
-import { FacebookTargetingDto } from 'src/domains/facebook/dto';
+} from "class-validator";
+import { FacebookTargetingDto } from "src/domains/facebook/dto";
 import {
   BidStrategy,
   BillingEvent,
@@ -18,7 +18,7 @@ import {
   FacebookAdCreative,
   OptimizationGoal,
   PromotedObject,
-} from 'src/domains/facebook/types';
+} from "src/domains/facebook/types";
 
 export class QuickAdsDto {
   /** meta */

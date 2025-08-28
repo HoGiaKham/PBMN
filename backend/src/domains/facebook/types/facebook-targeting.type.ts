@@ -4,7 +4,7 @@ import {
   FacebookPosition,
   InstagramPosition,
   PublisherPlatform,
-} from './enums/facebook-targeting.enum';
+} from "./enums/facebook-targeting.enum";
 
 /**
  * Targeting — Nhắm mục tiêu quảng cáo
@@ -32,11 +32,11 @@ export interface FacebookTargeting {
     cities?: {
       key: string;
       radius?: number;
-      distance_unit?: 'mile' | 'kilometer';
+      distance_unit?: "mile" | "kilometer";
     }[];
 
     /** Loại vị trí: ở nhà, mới ghé gần đây, đang du lịch */
-    location_types?: ('home' | 'recent' | 'travel_in')[];
+    location_types?: ("home" | "recent" | "travel_in")[];
   };
 
   /** Ngôn ngữ (locale ID) */

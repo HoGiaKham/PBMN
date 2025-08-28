@@ -1,9 +1,9 @@
-import Button from '@/components/ui/Button'
-import { Account } from '@/features/account/types'
-import { formatDate } from '@/lib/server'
-import { Clock, Mail, SquarePen } from 'lucide-react'
-import Image from 'next/image'
-import { memo } from 'react'
+import Button from "@/components/ui/Button"
+import { Account } from "@/features/account/types"
+import { formatDate } from "@/lib/server"
+import { Clock, Mail, SquarePen } from "lucide-react"
+import Image from "next/image"
+import { memo } from "react"
 
 type FacebookAccountItemProps = {
   account: Account
@@ -21,7 +21,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
           <div className="flex gap-3">
             <div className="flex-shrink-0">
               <Image
-                src={account.providerAccountAvatarUrl || '/default-avatar.png'}
+                src={account.providerAccountAvatarUrl || "/default-avatar.png"}
                 alt="User avatar"
                 width={50}
                 height={50}
@@ -79,6 +79,6 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
   )
 })
 
-FacebookAccountItem.displayName = 'FacebookAccountItem'
+FacebookAccountItem.displayName = "FacebookAccountItem"
 
 export default FacebookAccountItem

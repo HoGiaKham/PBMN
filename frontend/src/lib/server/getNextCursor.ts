@@ -1,4 +1,4 @@
-import { FacebookResponse } from '@/features/facebook/types'
+import { FacebookResponse } from "@/features/facebook/types"
 
 // Helper: rút cursor kế tiếp từ trang hiện tại
 export function getNextCursor(page: FacebookResponse<any>): string | undefined {

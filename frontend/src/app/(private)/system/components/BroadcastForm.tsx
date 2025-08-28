@@ -1,14 +1,14 @@
-'use client'
+"use client"
 
-import { broadcastNotification } from '@/features/notification/services/notification-service'
-import { NotificationStatus, NotificationType } from '@/features/notification/types'
-import { useState } from 'react'
+import { broadcastNotification } from "@/features/notification/services/notification-service"
+import { NotificationStatus, NotificationType } from "@/features/notification/types"
+import { useState } from "react"
 
 export default function BroadcastFormBasic() {
-  const [title, setTitle] = useState('Demo Title')
-  const [content, setContent] = useState('Demo Content')
-  const [type, setType] = useState<NotificationType>('INFO')
-  const [status, setStatus] = useState<NotificationStatus>('default')
+  const [title, setTitle] = useState("Demo Title")
+  const [content, setContent] = useState("Demo Content")
+  const [type, setType] = useState<NotificationType>("INFO")
+  const [status, setStatus] = useState<NotificationStatus>("default")
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
@@ -19,8 +19,8 @@ export default function BroadcastFormBasic() {
     setSuccess(null)
 
     // validate cơ bản
-    if (!title.trim()) return setError('Vui lòng nhập title')
-    if (!content.trim()) return setError('Vui lòng nhập content')
+    if (!title.trim()) return setError("Vui lòng nhập title")
+    if (!content.trim()) return setError("Vui lòng nhập content")
 
     try {
       setPending(true)
@@ -31,12 +31,12 @@ export default function BroadcastFormBasic() {
         status,
       })
       if (response.success) {
-        setSuccess('Đã gửi broadcast thành công!')
+        setSuccess("Đã gửi broadcast thành công!")
       } else {
-        setSuccess('Đã gửi broadcast thất bại!')
+        setSuccess("Đã gửi broadcast thất bại!")
       }
     } catch (err: any) {
-      setError(err?.content || 'Gửi broadcast thất bại')
+      setError(err?.content || "Gửi broadcast thất bại")
     } finally {
       setPending(false)
     }
@@ -104,7 +104,7 @@ export default function BroadcastFormBasic() {
             disabled={pending}
             className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-60"
           >
-            {pending ? 'Đang gửi…' : 'Gửi broadcast'}
+            {pending ? "Đang gửi…" : "Gửi broadcast"}
           </button>
 
           {success && <span className="text-green-600 text-sm">{success}</span>}

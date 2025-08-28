@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { useChannels } from '@/context/ChannelContext'
+import { useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { useChannels } from "@/context/ChannelContext"
 
 export default function ChatPage() {
   const channels = useChannels()

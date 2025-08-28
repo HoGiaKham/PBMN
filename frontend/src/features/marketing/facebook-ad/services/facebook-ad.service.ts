@@ -1,8 +1,8 @@
-import { FacebookAd, FacebookResponse } from '@/features/facebook/types'
-import { buildQueryParams, httpRequest } from '@/lib/server'
-import { ListFacebookAdsDto } from '../dto'
-import { QuickAdsDto } from '../dto/quick-ads.dto'
-import { HttpResult } from '@/lib/types'
+import { FacebookAd, FacebookResponse } from "@/features/facebook/types"
+import { buildQueryParams, httpRequest } from "@/lib/server"
+import { ListFacebookAdsDto } from "../dto"
+import { QuickAdsDto } from "../dto/quick-ads.dto"
+import { HttpResult } from "@/lib/types"
 
 /**
  * Lấy danh sách ads (quảng cáo) của 1 account Facebook
@@ -12,7 +12,7 @@ export async function getAds(
   params: Partial<ListFacebookAdsDto>,
 ): Promise<FacebookResponse<FacebookAd>> {
   const query = buildQueryParams(params)
-  return httpRequest(`/facebook/ads`, { method: 'GET', query })
+  return httpRequest(`/facebook/ads`, { method: "GET", query })
 }
 
 /**
@@ -21,7 +21,7 @@ export async function getAds(
  */
 export async function createQuickAds(params: Partial<QuickAdsDto>): Promise<HttpResult> {
   return httpRequest(`/facebook/ads/create-quick-ads`, {
-    method: 'POST',
+    method: "POST",
     body: params,
   })
 }

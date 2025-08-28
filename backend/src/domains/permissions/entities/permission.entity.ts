@@ -1,7 +1,7 @@
-import { Role } from 'src/domains/roles/entities/role.entity';
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from 'typeorm';
+import { Role } from "src/domains/roles/entities/role.entity";
+import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from "typeorm";
 
-@Entity('permission')
+@Entity("permission")
 export class Permission {
   @PrimaryGeneratedColumn()
   id: number;

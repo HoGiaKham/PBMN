@@ -1,4 +1,4 @@
-import { FacebookRequestDto } from '@/features/facebook/dto'
+import { FacebookRequestDto } from "@/features/facebook/dto"
 
 export type ListFacebookVideosParams = {
   internalAccountId: number
@@ -21,7 +21,7 @@ export type ListFacebookImagesParams = {
 }
 
 export interface ListFacebookPostsDto extends FacebookRequestDto {
-  source?: 'posts' | 'published_posts' | 'promotable_posts' | 'scheduled_posts'
+  source?: "posts" | "published_posts" | "promotable_posts" | "scheduled_posts"
 }
 
 export type ListFacebookCreativesParams = {
@@ -38,7 +38,7 @@ export type UploadAssetParam = {
   internalAccountId: number
   accountId: string // act_...
   url: string // URL public trả về từ upload nội bộ
-  kind?: 'image' | 'video' // nếu không truyền, bạn có thể suy luận từ file.type
+  kind?: "image" | "video" // nếu không truyền, bạn có thể suy luận từ file.type
   title?: string // optional (video)
   description?: string // optional (video)
 }

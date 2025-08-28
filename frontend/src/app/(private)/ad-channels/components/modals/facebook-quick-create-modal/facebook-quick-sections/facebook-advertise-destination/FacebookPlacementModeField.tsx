@@ -1,7 +1,7 @@
-import { BASE_LABEL_CLASS } from '@/components/ui/inputs/inputStyles'
-import clsx from 'clsx'
+import { BASE_LABEL_CLASS } from "@/components/ui/inputs/inputStyles"
+import clsx from "clsx"
 
-export type PlacementMode = 'AUTO' | 'MANUAL'
+export type PlacementMode = "AUTO" | "MANUAL"
 
 /* ====== Radio mode ====== */
 interface PlacementModeProps {
@@ -11,16 +11,16 @@ interface PlacementModeProps {
 }
 export default function PlacementModeField({ mode, onChange, className }: PlacementModeProps) {
   return (
-    <fieldset className={clsx('space-y-3', className)}>
-      <legend className={clsx(BASE_LABEL_CLASS, 'inline-block pb-2')}>Vị trí quảng cáo</legend>
+    <fieldset className={clsx("space-y-3", className)}>
+      <legend className={clsx(BASE_LABEL_CLASS, "inline-block pb-2")}>Vị trí quảng cáo</legend>
 
       <label className="flex items-start gap-3">
         <input
           type="radio"
           name="placement_mode"
           value="AUTO"
-          checked={mode === 'AUTO'}
-          onChange={() => onChange('AUTO')}
+          checked={mode === "AUTO"}
+          onChange={() => onChange("AUTO")}
           className="mt-1"
         />
         <div>
@@ -36,8 +36,8 @@ export default function PlacementModeField({ mode, onChange, className }: Placem
           type="radio"
           name="placement_mode"
           value="MANUAL"
-          checked={mode === 'MANUAL'}
-          onChange={() => onChange('MANUAL')}
+          checked={mode === "MANUAL"}
+          onChange={() => onChange("MANUAL")}
           className="mt-1"
         />
         <div>

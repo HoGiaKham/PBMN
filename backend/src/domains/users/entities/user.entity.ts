@@ -1,4 +1,4 @@
-import { Role } from 'src/domains/roles/entities/role.entity';
+import { Role } from "src/domains/roles/entities/role.entity";
 import {
   Entity,
   PrimaryGeneratedColumn,
@@ -8,9 +8,9 @@ import {
   DeleteDateColumn,
   ManyToMany,
   JoinTable,
-} from 'typeorm';
+} from "typeorm";
 
-@Entity('user')
+@Entity("user")
 export class User {
   @PrimaryGeneratedColumn()
   id: number;
@@ -38,9 +38,9 @@ export class User {
 
   @ManyToMany(() => Role, (role) => role.users, { eager: true })
   @JoinTable({
-    name: 'user_roles',
-    joinColumn: { name: 'user_id' },
-    inverseJoinColumn: { name: 'role_id' },
+    name: "user_roles",
+    joinColumn: { name: "user_id" },
+    inverseJoinColumn: { name: "role_id" },
   })
   roles: Role[];
 }

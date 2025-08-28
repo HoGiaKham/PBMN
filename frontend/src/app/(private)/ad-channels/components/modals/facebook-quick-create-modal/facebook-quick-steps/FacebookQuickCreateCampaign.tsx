@@ -1,8 +1,8 @@
-import { BaseTextInput } from '@/components/ui/inputs/BaseTextInput'
-import { CampaignObjective, OBJECTIVE_OPTIONS } from '@/features/facebook/types'
-import clsx from 'clsx'
-import { Briefcase, Funnel, Megaphone, MousePointer, Smartphone, ThumbsUp } from 'lucide-react'
-import { useQuickAds } from '../quick-ads.context'
+import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput"
+import { CampaignObjective, OBJECTIVE_OPTIONS } from "@/features/facebook/types"
+import clsx from "clsx"
+import { Briefcase, Funnel, Megaphone, MousePointer, Smartphone, ThumbsUp } from "lucide-react"
+import { useQuickAds } from "../quick-ads.context"
 
 export const OUTCOME_ICONS = {
   OUTCOME_TRAFFIC: <MousePointer size={16} />,
@@ -43,8 +43,8 @@ export default function FacebookQuickCreateCampaign() {
             />
             <p
               className={clsx(
-                'group-hover:bg-primary group-hover:text-white transition w-[40px] h-[40px] flex items-center justify-center bg-[#efefef] rounded text-slate-700 select-none',
-                value.campaignObjective === o.value && 'bg-primary text-white',
+                "group-hover:bg-primary group-hover:text-white transition w-[40px] h-[40px] flex items-center justify-center bg-[#efefef] rounded text-slate-700 select-none",
+                value.campaignObjective === o.value && "bg-primary text-white",
               )}
             >
               {OUTCOME_ICONS[o.value]}

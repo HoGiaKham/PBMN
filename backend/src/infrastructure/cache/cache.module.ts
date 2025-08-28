@@ -1,15 +1,15 @@
-import { RedisModule } from '@nestjs-modules/ioredis';
-import { CacheModule } from '@nestjs/cache-manager';
-import { Global, Module } from '@nestjs/common';
-import { CacheService } from './cache.service';
-import { RedisClientProvider } from './redis.provider';
+import { RedisModule } from "@nestjs-modules/ioredis";
+import { CacheModule } from "@nestjs/cache-manager";
+import { Global, Module } from "@nestjs/common";
+import { CacheService } from "./cache.service";
+import { RedisClientProvider } from "./redis.provider";
 
 @Global()
 @Module({
   imports: [
     CacheModule.register(),
     RedisModule.forRoot({
-      type: 'single',
+      type: "single",
       url: process.env.REDIS_URL,
     }),
   ],

@@ -1,11 +1,11 @@
-import { InjectQueue } from '@nestjs/bullmq';
-import { Injectable, Logger } from '@nestjs/common';
-import { Queue } from 'bullmq';
+import { InjectQueue } from "@nestjs/bullmq";
+import { Injectable, Logger } from "@nestjs/common";
+import { Queue } from "bullmq";
 import {
   JOBS,
   QUEUE_FACEBOOK_SYNC,
-} from 'src/common/constants/queue.constants';
-import { SyncAdAccountJob, SyncCampaignsJob } from '../interfaces/jobs';
+} from "src/common/constants/queue.constants";
+import { SyncAdAccountJob, SyncCampaignsJob } from "../interfaces/jobs";
 
 @Injectable()
 export class FacebookSyncProducer {
@@ -17,7 +17,7 @@ export class FacebookSyncProducer {
 
   enqueueConnectAdAccount(payload: SyncAdAccountJob) {
     this.logger.debug(
-      '[Producer] enqueueConnectAdAccount',
+      "[Producer] enqueueConnectAdAccount",
       `${JOBS.SYNC_AD_ACCOUNT}:${payload.userId}:${payload.accountId}:${payload.facebookAdAccount.id}`,
     );
     return this.queue.add(JOBS.SYNC_AD_ACCOUNT, payload, {
@@ -27,7 +27,7 @@ export class FacebookSyncProducer {
 
   enqueueSyncFbCampaigns(payload: SyncCampaignsJob) {
     this.logger.debug(
-      '[Producer] enqueueSyncFbCampaigns',
+      "[Producer] enqueueSyncFbCampaigns",
       `${JOBS.SYNC_CAMPAIGNS}:user_${payload.userId}:account_${payload.accountId}:${payload.providerChannelId}:campaigns`,
     );
     return this.queue.add(JOBS.SYNC_CAMPAIGNS, payload, {

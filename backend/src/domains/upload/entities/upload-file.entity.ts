@@ -4,15 +4,15 @@ import {
   Entity,
   Index,
   PrimaryGeneratedColumn,
-} from 'typeorm';
+} from "typeorm";
 
-@Entity({ name: 'upload_files' })
-@Index('IDX_upload_files_destination', ['destination'])
+@Entity({ name: "upload_files" })
+@Index("IDX_upload_files_destination", ["destination"])
 export class UploadFile {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: 'varchar', length: 64, nullable: true })
+  @Column({ type: "varchar", length: 64, nullable: true })
   destination?: string | null;
 
   @Column({ length: 255 })
@@ -24,13 +24,13 @@ export class UploadFile {
   @Column({ length: 150 })
   mimeType: string;
 
-  @Column({ type: 'bigint' })
+  @Column({ type: "bigint" })
   size: number;
 
   @Column({ length: 500 })
   relativePath: string;
 
-  @Column({ type: 'int', nullable: true })
+  @Column({ type: "int", nullable: true })
   userId?: number | null;
 
   @CreateDateColumn()

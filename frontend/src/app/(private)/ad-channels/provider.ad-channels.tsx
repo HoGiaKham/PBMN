@@ -1,10 +1,10 @@
-'use client'
+"use client"
 
-import { AccountWithAdChannels } from '@/features/account/types'
-import { TableConfigSource } from '@/features/table-config/types'
-import { useAccountsWithAdChannelsQuery } from '@/hooks/queries/useAccountsAdChannelsQuery'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { AccountWithAdChannels } from "@/features/account/types"
+import { TableConfigSource } from "@/features/table-config/types"
+import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 type Ctx = {
   // data
@@ -83,20 +83,20 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
       }
       const writeStr = (key: string, v?: string | null) => {
         if (v === undefined) return
-        if (v === null || v.trim() === '') params.delete(key)
+        if (v === null || v.trim() === "") params.delete(key)
         else params.set(key, v)
       }
 
       // act / id (numbers)
-      writeNum('act', next.accountId)
-      writeNum('id', next.channelId)
+      writeNum("act", next.accountId)
+      writeNum("id", next.channelId)
 
       // campaignId / adsetId (strings)
-      writeStr('campaignId', next.campaignId)
-      writeStr('adsetId', next.adsetId)
+      writeStr("campaignId", next.campaignId)
+      writeStr("adsetId", next.adsetId)
 
       // tab
-      if (next.tab !== undefined && next.tab !== null) params.set('tab', next.tab)
+      if (next.tab !== undefined && next.tab !== null) params.set("tab", next.tab)
 
       const url = `${pathname}?${params.toString()}`
       router.replace(url, { scroll: false })
@@ -108,11 +108,11 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (!accounts?.length) return
 
-    const qpAccountId = parseNumId(searchParams.get('act'))
-    const qpChannelId = parseNumId(searchParams.get('id'))
-    const qpCampaignId = parseStrId(searchParams.get('campaignId'))
-    const qpAdsetId = parseStrId(searchParams.get('adsetId'))
-    const qpTab = parseTab(searchParams.get('tab'))
+    const qpAccountId = parseNumId(searchParams.get("act"))
+    const qpChannelId = parseNumId(searchParams.get("id"))
+    const qpCampaignId = parseStrId(searchParams.get("campaignId"))
+    const qpAdsetId = parseStrId(searchParams.get("adsetId"))
+    const qpTab = parseTab(searchParams.get("tab"))
 
     // chọn account: ưu tiên QP, fallback account có channel
     const acc =
@@ -159,7 +159,7 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
     const needNormalize =
       (qpAccountId ?? null) !== acc.id ||
       (qpChannelId ?? null) !== (ch?.id ?? null) ||
-      parseTab(searchParams.get('tab')) !== qpTab ||
+      parseTab(searchParams.get("tab")) !== qpTab ||
       (qpCampaignId ?? null) !== campaignId ||
       (qpAdsetId ?? null) !== adsetId
 
@@ -336,6 +336,6 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
 
 export function useAdChannels() {
   const ctx = useContext(AdChannelsContext)
-  if (!ctx) throw new Error('useAdChannels must be used within AdChannelsProvider')
+  if (!ctx) throw new Error("useAdChannels must be used within AdChannelsProvider")
   return ctx
 }

@@ -1,19 +1,19 @@
-'use client'
+"use client"
 
-import DataTable, { DataColumn } from '@/components/common/data-table/DataTable'
-import Modal from '@/components/ui/Modal'
-import SearchInput from '@/components/ui/inputs/SearchInput'
-import StatusBadge from '@/components/ui/StatusBadge'
-import { useManagementLayoutState } from '@/context/ManagementLayoutContext'
-import { FilterUserRequestDto } from '@/features/user/dto'
-import { deleteUser } from '@/features/user/services/user-service'
-import { User } from '@/features/user/types/user.type'
-import { useUsersQuery } from '@/hooks/queries/useUsersQuery'
-import { formatDate } from '@/lib/server'
-import { useMessageToastStore } from '@/stores/useMessageToastStore'
-import { PencilLine, SquarePlus, Trash2, UsersRound } from 'lucide-react'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import UserModalForm from './components/UserModalForm'
+import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import Modal from "@/components/ui/Modal"
+import SearchInput from "@/components/ui/inputs/SearchInput"
+import StatusBadge from "@/components/ui/StatusBadge"
+import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import { FilterUserRequestDto } from "@/features/user/dto"
+import { deleteUser } from "@/features/user/services/user-service"
+import { User } from "@/features/user/types/user.type"
+import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
+import { formatDate } from "@/lib/server"
+import { useMessageToastStore } from "@/stores/useMessageToastStore"
+import { PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
+import UserModalForm from "./components/UserModalForm"
 
 export default function UsersPage() {
   const handleCreate = useCallback(() => {
@@ -34,14 +34,14 @@ export default function UsersPage() {
           setMessage([
             {
               content: `[Xóa người dùng] Người dùng ${user.fullName} đã bị xóa thành công.`,
-              type: 'success',
+              type: "success",
             },
           ])
         } else {
           setMessage([
             {
               content: `[Xóa người dùng] Người dùng ${user.fullName} đã bị xóa thất bại.`,
-              type: 'error',
+              type: "error",
             },
           ])
         }
@@ -75,15 +75,15 @@ export default function UsersPage() {
 
   useEffect(() => {
     setHeaderSectionPage({
-      title: 'Quản lý người dùng',
-      subTitle: 'Management your users',
+      title: "Quản lý người dùng",
+      subTitle: "Management your users",
       icon: <UsersRound className="text-primary" />,
       actions: [
         {
-          label: 'Tạo người dùng',
+          label: "Tạo người dùng",
           onClick: handleCreate,
           icon: <SquarePlus />,
-          className: 'pl-2 pr-4 flex gap-2 items-center',
+          className: "pl-2 pr-4 flex gap-2 items-center",
         },
       ],
     })
@@ -146,19 +146,19 @@ const UserTable = React.memo(function UserTable({
 }: UserTableProps) {
   const columns: DataColumn<User>[] = useMemo(
     () => [
-      { key: 'username', field: 'username', label: 'Tên đăng nhập' },
-      { key: 'fullName', field: 'fullName', label: 'Họ và tên' },
+      { key: "username", field: "username", label: "Tên đăng nhập" },
+      { key: "fullName", field: "fullName", label: "Họ và tên" },
 
       {
-        key: 'isActive',
-        field: 'isActive',
-        label: 'Trạng thái',
-        render: (value: boolean) => <StatusBadge variant={value ? 'active' : 'inactive'} />,
+        key: "isActive",
+        field: "isActive",
+        label: "Trạng thái",
+        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
       },
 
       {
-        key: 'roles',
-        label: 'Vai trò',
+        key: "roles",
+        label: "Vai trò",
         render: (_: any, row: User) => (
           <div className="flex flex-wrap gap-1">
             {row.roles && row.roles.length > 0 ? (
@@ -178,26 +178,26 @@ const UserTable = React.memo(function UserTable({
       },
 
       {
-        key: 'createdAt',
-        field: 'createdAt',
-        label: 'Ngày tạo',
+        key: "createdAt",
+        field: "createdAt",
+        label: "Ngày tạo",
         render: (_: any, row: User) => (
-          <div className="text-gray-700">{formatDate(row.createdAt, 'HH:mm dd/MM/yyyy')}</div>
+          <div className="text-gray-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
         ),
       },
 
       {
-        key: 'updatedAt',
-        field: 'updatedAt',
-        label: 'Cập nhật lần cuối',
+        key: "updatedAt",
+        field: "updatedAt",
+        label: "Cập nhật lần cuối",
         render: (_: any, row: User) => (
-          <div className="text-gray-700">{formatDate(row.updatedAt, 'HH:mm dd/MM/yyyy')}</div>
+          <div className="text-gray-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
         ),
       },
 
       {
-        key: 'action',
-        label: 'Hành động',
+        key: "action",
+        label: "Hành động",
         render: (_: any, row: User) => (
           <div className="flex items-center gap-2">
             <button

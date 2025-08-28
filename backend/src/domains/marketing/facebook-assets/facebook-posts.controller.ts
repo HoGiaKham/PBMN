@@ -5,16 +5,16 @@ import {
   UseGuards,
   UsePipes,
   ValidationPipe,
-} from '@nestjs/common';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { FacebookPagePost } from 'src/domains/facebook/types/facebook-page-post.type';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { ListFacebookPostsDto } from './dto/request.types';
-import { FacebookPostsService } from './facebook-posts.service';
+} from "@nestjs/common";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { FacebookPagePost } from "src/domains/facebook/types/facebook-page-post.type";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { ListFacebookPostsDto } from "./dto/request.types";
+import { FacebookPostsService } from "./facebook-posts.service";
 
 @UseGuards(JwtAuthGuard)
-@Controller('facebook/posts')
+@Controller("facebook/posts")
 export class FacebookPostsController {
   constructor(private readonly assetsService: FacebookPostsService) {}
 

@@ -1,4 +1,4 @@
-import { Role } from '@/features/role/types'
+import { Role } from "@/features/role/types"
 
 export interface User {
   id: number

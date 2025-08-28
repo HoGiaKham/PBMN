@@ -1,15 +1,15 @@
-import { FacebookAdset, FacebookResponse } from '@/features/facebook/types'
-import { ListFacebookAdsetsDto } from '@/features/marketing/facebook-adset/dto'
-import { getAdsets } from '@/features/marketing/facebook-adset/services/facebook-adset.service'
-import { ADSETS_QUERY_KEY } from '@/lib/constants'
-import { getNextCursor } from '@/lib/server'
+import { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
+import { ListFacebookAdsetsDto } from "@/features/marketing/facebook-adset/dto"
+import { getAdsets } from "@/features/marketing/facebook-adset/services/facebook-adset.service"
+import { ADSETS_QUERY_KEY } from "@/lib/constants"
+import { getNextCursor } from "@/lib/server"
 import {
   InfiniteData,
   useInfiniteQuery,
   UseInfiniteQueryResult,
   useQueryClient,
-} from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+} from "@tanstack/react-query"
+import { useEffect, useMemo } from "react"
 
 const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookAdset>, string | undefined> = {
   pages: [],
@@ -17,7 +17,7 @@ const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookAdset>, string | und
 }
 
 export function useAdsetsInfiniteQuery(
-  params: Partial<Omit<ListFacebookAdsetsDto, 'after'>>,
+  params: Partial<Omit<ListFacebookAdsetsDto, "after">>,
   opts?: { hardResetWhenParamsMissing?: boolean },
 ): UseInfiniteQueryResult<
   InfiniteData<FacebookResponse<FacebookAdset>, string | undefined>,
@@ -26,7 +26,7 @@ export function useAdsetsInfiniteQuery(
   const queryClient = useQueryClient()
 
   const hasFields =
-    typeof (params as any).fields === 'string'
+    typeof (params as any).fields === "string"
       ? (params as any).fields.trim().length > 0
       : Array.isArray((params as any).fields)
         ? (params as any).fields.length > 0

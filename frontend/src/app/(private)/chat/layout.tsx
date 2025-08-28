@@ -1,9 +1,9 @@
-'use client'
+"use client"
 
-import { ReactNode, useEffect, useState } from 'react'
-import { getAllChannels } from '@/features/channel/services/channel-service'
-import { Channel } from '@/features/channel/types'
-import { ChannelContext } from '@/context/ChannelContext'
+import { ReactNode, useEffect, useState } from "react"
+import { getAllChannels } from "@/features/channel/services/channel-service"
+import { Channel } from "@/features/channel/types"
+import { ChannelContext } from "@/context/ChannelContext"
 
 export default function Layout({ children }: { children: ReactNode }) {
   const [channels, setChannels] = useState<Channel[]>([])
@@ -17,7 +17,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         setChannels(data)
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch (err) {
-        setError('Không thể tải danh sách kênh. Vui lòng thử lại.')
+        setError("Không thể tải danh sách kênh. Vui lòng thử lại.")
       } finally {
         setLoading(false)
       }

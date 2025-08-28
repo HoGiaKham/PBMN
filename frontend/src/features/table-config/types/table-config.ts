@@ -1,8 +1,8 @@
-import { TableConfigSource } from './column'
+import { TableConfigSource } from "./column"
 
 export enum TableConfigScope {
-  USER = 'user',
-  GLOBAL = 'global',
+  USER = "user",
+  GLOBAL = "global",
 }
 
 export interface TableConfigColumn {

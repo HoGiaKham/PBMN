@@ -1,17 +1,17 @@
-'use client'
+"use client"
 
-import { useAdChannels } from '@/app/(private)/ad-channels/provider.ad-channels'
-import type { AllowedChannelDto } from '@/features/channel/dto/allowed-channel.dto'
+import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
+import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import {
   BidStrategy,
   BillingEvent,
   CampaignObjective,
   OptimizationGoal,
-} from '@/features/facebook/types'
-import type { QuickAdsDto } from '@/features/marketing/facebook-ad/dto'
-import { useAllowedChannelsQuery } from '@/hooks/queries/useChannelsQuery'
-import { formatDate } from '@/lib/server'
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+} from "@/features/facebook/types"
+import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
+import { useAllowedChannelsQuery } from "@/hooks/queries/useChannelsQuery"
+import { formatDate } from "@/lib/server"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 type Ctx = {
   form: QuickAdsDto | null
@@ -88,6 +88,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         adAccountId,
 
         /** campaign */
+        campaign: { id: "" },
         campaignName: `Chiến dịch mới ${date}`,
         campaignObjective: CampaignObjective.OUTCOME_ENGAGEMENT,
 
@@ -103,7 +104,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
           age_max: 65,
           genders: [1, 2],
           geo_locations: {
-            countries: ['VN'],
+            countries: ["VN"],
           },
         },
         /** ad */
@@ -148,6 +149,6 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
 
 export function useQuickAds() {
   const ctx = useContext(QuickAdsContext)
-  if (!ctx) throw new Error('useQuickAds must be used within QuickAdsProvider')
+  if (!ctx) throw new Error("useQuickAds must be used within QuickAdsProvider")
   return ctx
 }

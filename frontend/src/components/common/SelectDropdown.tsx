@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import clsx from 'clsx'
-import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import clsx from "clsx"
+import { AnimatePresence, motion } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
 
 export interface Option<T = string> {
   value: T
@@ -25,7 +25,7 @@ export default function SelectDropdown<T extends string | number>({
   value,
   onChange,
   label,
-  placeholder = 'Chọn...',
+  placeholder = "Chọn...",
   className,
   buttonClassName,
   closeAfterSelect = true,
@@ -40,25 +40,25 @@ export default function SelectDropdown<T extends string | number>({
       const t = e.target as Node
       if (!btnRef.current?.contains(t) && !popRef.current?.contains(t)) setOpen(false)
     }
-    const onEsc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onClick)
-    document.addEventListener('keydown', onEsc)
+    const onEsc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    document.addEventListener("mousedown", onClick)
+    document.addEventListener("keydown", onEsc)
     return () => {
-      document.removeEventListener('mousedown', onClick)
-      document.removeEventListener('keydown', onEsc)
+      document.removeEventListener("mousedown", onClick)
+      document.removeEventListener("keydown", onEsc)
     }
   }, [open])
 
   const selectedOption = options.find((o) => o.value === value)
 
   return (
-    <div className={clsx('w-full relative inline-block text-left', className)}>
+    <div className={clsx("w-full relative inline-block text-left", className)}>
       <button
         ref={btnRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={clsx(
-          'w-full inline-flex items-center justify-between gap-2 rounded border border-line bg-white px-3 py-2 text-sm hover:bg-gray-50',
+          "w-full inline-flex items-center justify-between gap-2 rounded border border-line bg-white px-3 py-2 text-sm hover:bg-gray-50",
           buttonClassName,
         )}
         aria-haspopup="listbox"
@@ -80,7 +80,7 @@ export default function SelectDropdown<T extends string | number>({
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             className="absolute right-0 z-[21] mt-2 w-full rounded-md border border-line bg-white shadow-lg"
             role="listbox"
           >
@@ -91,8 +91,8 @@ export default function SelectDropdown<T extends string | number>({
                   <label
                     key={String(opt.value)}
                     className={clsx(
-                      'flex cursor-pointer items-center gap-2 rounded px-3 py-2',
-                      checked ? 'bg-primary-bg' : 'hover:bg-gray-50',
+                      "flex cursor-pointer items-center gap-2 rounded px-3 py-2",
+                      checked ? "bg-primary-bg" : "hover:bg-gray-50",
                     )}
                   >
                     <input
@@ -107,8 +107,8 @@ export default function SelectDropdown<T extends string | number>({
                     />
                     <span
                       className={clsx(
-                        'truncate text-sm',
-                        checked ? 'text-primary font-medium' : 'text-slate-800',
+                        "truncate text-sm",
+                        checked ? "text-primary font-medium" : "text-slate-800",
                       )}
                     >
                       {opt.label}

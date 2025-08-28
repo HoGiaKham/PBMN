@@ -7,18 +7,18 @@ import {
   UseGuards,
   UsePipes,
   ValidationPipe,
-} from '@nestjs/common';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { HttpResult } from 'src/common/dto/http-result.dto';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { FacebookPage } from '../facebook/types/facebook-page.type';
-import { FacebookResponse } from '../facebook/types/facebook-response.type';
-import { FacebookPageWithStatus } from './dto/facebook-page-with-status.dto';
-import { FacebookPagesService } from './facebook-pages.service';
-import { FacebookRequestDto } from '../facebook/dto';
+} from "@nestjs/common";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { HttpResult } from "src/common/dto/http-result.dto";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { FacebookPage } from "../facebook/types/facebook-page.type";
+import { FacebookResponse } from "../facebook/types/facebook-response.type";
+import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
+import { FacebookPagesService } from "./facebook-pages.service";
+import { FacebookRequestDto } from "../facebook/dto";
 
 @UseGuards(JwtAuthGuard)
-@Controller('facebook/pages')
+@Controller("facebook/pages")
 export class FacebookPagesController {
   constructor(private readonly facebookPagesService: FacebookPagesService) {}
 
@@ -42,11 +42,11 @@ export class FacebookPagesController {
    * @param pages - Facebook pages được user chọn
    * @returns HttpResult
    */
-  @Post('/connect')
+  @Post("/connect")
   @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async connectPages(
     @CurrentUserId() userId: number,
-    @Query('accountId') accountId: number,
+    @Query("accountId") accountId: number,
     @Body() pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
     const toConnect = pages.filter((page) => page.isConnected);
@@ -69,7 +69,7 @@ export class FacebookPagesController {
 
     return {
       success: true,
-      message: 'Update page connection changes successfully',
+      message: "Update page connection changes successfully",
     };
   }
 }

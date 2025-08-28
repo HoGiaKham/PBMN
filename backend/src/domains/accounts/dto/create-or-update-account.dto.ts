@@ -1,8 +1,8 @@
-import { Type } from 'class-transformer';
+import { Type } from "class-transformer";
 import {
   AccountProvider,
   AccountProviderEnum,
-} from './../types/account-provider.type';
+} from "./../types/account-provider.type";
 import {
   IsDate,
   IsNotEmpty,
@@ -12,7 +12,7 @@ import {
   IsEnum,
   IsEmail,
   IsUrl,
-} from 'class-validator';
+} from "class-validator";
 
 export class CreateOrUpdateAccountDto {
   @IsNotEmpty()

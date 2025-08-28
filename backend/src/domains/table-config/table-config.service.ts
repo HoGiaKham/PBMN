@@ -3,21 +3,21 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { HttpResult } from 'src/common/dto/http-result.dto';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { In, IsNull, Repository } from 'typeorm';
-import { GetActiveConfigQueryDto } from './dto/get-active-config.dto';
-import { SetActiveConfigDto } from './dto/set-active-config.dto';
-import { UpsertTableConfigDto } from './dto/upsert-table-config.dto';
-import { ColumnGroup } from './entities/column-group.entity';
-import { ColumnDef } from './entities/column.entity';
-import { TableConfigActive } from './entities/table-config-active.entity';
-import { TableConfig, TableConfigScope } from './entities/table-config.entity';
-import { TableConfigSource } from './enums';
-import { TableConfigWithColumnMetas } from './types/table-config-with-column-metas';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { HttpResult } from "src/common/dto/http-result.dto";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { In, IsNull, Repository } from "typeorm";
+import { GetActiveConfigQueryDto } from "./dto/get-active-config.dto";
+import { SetActiveConfigDto } from "./dto/set-active-config.dto";
+import { UpsertTableConfigDto } from "./dto/upsert-table-config.dto";
+import { ColumnGroup } from "./entities/column-group.entity";
+import { ColumnDef } from "./entities/column.entity";
+import { TableConfigActive } from "./entities/table-config-active.entity";
+import { TableConfig, TableConfigScope } from "./entities/table-config.entity";
+import { TableConfigSource } from "./enums";
+import { TableConfigWithColumnMetas } from "./types/table-config-with-column-metas";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 @Injectable()
 export class TableConfigService {
@@ -56,7 +56,7 @@ export class TableConfigService {
    *  - Chỉ đọc metadata, không có quyền/lọc theo user.
    */
   async getMetadata(withColumns = true): Promise<ColumnGroup[]> {
-    const cacheKey = `table_config:${withColumns ? 'withColumns' : 'withoutColumns'}`;
+    const cacheKey = `table_config:${withColumns ? "withColumns" : "withoutColumns"}`;
 
     const cached = await this.cacheService.get<ColumnGroup[]>(cacheKey);
 
@@ -65,7 +65,7 @@ export class TableConfigService {
     }
 
     const data = await this.groupRepo.find({
-      order: { sortOrder: 'ASC', id: 'ASC' },
+      order: { sortOrder: "ASC", id: "ASC" },
       relations: withColumns ? { columns: true } : undefined,
     });
 
@@ -105,7 +105,7 @@ export class TableConfigService {
         { scope: TableConfigScope.GLOBAL, ownerId: IsNull(), source },
         { scope: TableConfigScope.USER, ownerId: userId, source },
       ],
-      order: { updatedAt: 'DESC', id: 'DESC' },
+      order: { updatedAt: "DESC", id: "DESC" },
     });
 
     await this.cacheService.set(cacheKey, data, {
@@ -162,13 +162,13 @@ export class TableConfigService {
   async updateConfig(userId: number, id: number, dto: UpsertTableConfigDto) {
     await this.cacheService.deleteKeysByTag(`table_config:user`);
     const exists = await this.cfgRepo.findOne({ where: { id } });
-    if (!exists) throw new NotFoundException('TableConfig not found');
+    if (!exists) throw new NotFoundException("TableConfig not found");
 
     // Cho phép: GLOBAL (ownerId === null) hoặc đúng owner
     // Cấm: không phải owner với config user-owned
     if (exists.ownerId !== null && exists.ownerId !== userId) {
       // dùng 404 để tránh lộ thông tin
-      throw new NotFoundException('TableConfig not found');
+      throw new NotFoundException("TableConfig not found");
     }
 
     await this.validateColumnIds(dto.columns?.map((c) => c.columnId) ?? []);
@@ -203,9 +203,9 @@ export class TableConfigService {
     const res = await this.cfgRepo.delete({ id, ownerId: userId });
     if (!res.affected) {
       // Ẩn thông tin tồn tại/không có quyền
-      throw new NotFoundException('TableConfig not found');
+      throw new NotFoundException("TableConfig not found");
     }
-    return { success: true, message: 'Delete successfully' };
+    return { success: true, message: "Delete successfully" };
   }
 
   // ------ Helpers ------
@@ -222,7 +222,7 @@ export class TableConfigService {
    *  - Sắp xếp theo orderIndex hiện tại, sau đó gán lại orderIndex theo thứ tự mới 0..n-1.
    *  - Ép kiểu boolean cho selected/visible.
    */
-  private normalizeColumns(items: UpsertTableConfigDto['columns']) {
+  private normalizeColumns(items: UpsertTableConfigDto["columns"]) {
     if (!Array.isArray(items) || items.length === 0) {
       return [];
     }
@@ -234,7 +234,7 @@ export class TableConfigService {
         columnId: it.columnId,
         orderIndex: idx,
       };
-      if (typeof it.width === 'number') base.width = it.width;
+      if (typeof it.width === "number") base.width = it.width;
       return base;
     });
   }
@@ -256,7 +256,7 @@ export class TableConfigService {
     if (found.length !== ids.length) {
       const foundIds = new Set(found.map((f) => f.id));
       const missing = ids.filter((i) => !foundIds.has(i));
-      throw new BadRequestException(`Invalid columnId: ${missing.join(', ')}`);
+      throw new BadRequestException(`Invalid columnId: ${missing.join(", ")}`);
     }
   }
 
@@ -285,7 +285,7 @@ export class TableConfigService {
         { scope: TableConfigScope.GLOBAL, ownerId: IsNull(), source },
         { scope: TableConfigScope.USER, ownerId: userId, source },
       ],
-      order: { updatedAt: 'DESC', id: 'DESC' },
+      order: { updatedAt: "DESC", id: "DESC" },
     });
 
     await this.cacheService.set(cacheKey, data, {
@@ -337,7 +337,7 @@ export class TableConfigService {
     // 3) Fallback: lấy GLOBAL mới nhất theo source
     const fallback = await this.cfgRepo.findOne({
       where: { scope: TableConfigScope.GLOBAL, source: q.source },
-      order: { updatedAt: 'DESC', id: 'DESC' },
+      order: { updatedAt: "DESC", id: "DESC" },
     });
     if (!fallback) return null;
 
@@ -368,12 +368,12 @@ export class TableConfigService {
   async setActiveConfig(userId: number, dto: SetActiveConfigDto) {
     // validate configId hợp lệ & được phép với user
     const cfg = await this.cfgRepo.findOne({ where: { id: dto.configId } });
-    if (!cfg) throw new NotFoundException('Config not found');
+    if (!cfg) throw new NotFoundException("Config not found");
 
     const allowed = await this.getAllowedConfigs(userId, dto.source);
 
     if (!allowed.some((c) => c.id === cfg.id)) {
-      throw new ForbiddenException('Config is not allowed for this user');
+      throw new ForbiddenException("Config is not allowed for this user");
     }
 
     // upsert by unique (userId, source)

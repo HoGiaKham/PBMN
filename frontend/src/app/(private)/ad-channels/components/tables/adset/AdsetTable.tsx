@@ -1,13 +1,13 @@
-import InfiniteFooter from '@/components/ui/InfiniteFooter'
-import { FacebookAdset } from '@/features/facebook/types'
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useActiveTableConfig } from '../../../provider.active-config'
-import BodyVirtual from '../BodyVirtual'
-import Header from '../Header'
-import { makeColumnsForAdset } from '../generate-columns/generate-columns'
-import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
+import InfiniteFooter from "@/components/ui/InfiniteFooter"
+import { FacebookAdset } from "@/features/facebook/types"
+import { getCoreRowModel, useReactTable } from "@tanstack/react-table"
+import { useVirtualizer } from "@tanstack/react-virtual"
+import React, { useEffect, useMemo, useRef, useState } from "react"
+import { useActiveTableConfig } from "../../../provider.active-config"
+import BodyVirtual from "../BodyVirtual"
+import Header from "../Header"
+import { makeColumnsForAdset } from "../generate-columns/generate-columns"
+import { useDragHorizontalScroll } from "../useDragHorizontalScroll"
 
 type DataLike = FacebookAdset[] | { items: FacebookAdset[]; hasMore?: boolean }
 
@@ -35,7 +35,7 @@ export default function AdsetTable({
   }, [data])
 
   const hasMore =
-    typeof hasMoreProp === 'boolean' ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
+    typeof hasMoreProp === "boolean" ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
 
   const [rows, setRows] = useState<FacebookAdset[]>([])
   useEffect(() => setRows(items), [items])
@@ -47,7 +47,7 @@ export default function AdsetTable({
   const table = useReactTable({
     data: rows,
     columns,
-    columnResizeMode: 'onChange',
+    columnResizeMode: "onChange",
     getCoreRowModel: getCoreRowModel(),
   })
 
@@ -69,8 +69,8 @@ export default function AdsetTable({
       const distance = el.scrollHeight - el.scrollTop - el.clientHeight
       if (distance < threshold && hasMore && !isFetchingMore) onLoadMore()
     }
-    el.addEventListener('scroll', onScroll)
-    return () => el.removeEventListener('scroll', onScroll)
+    el.addEventListener("scroll", onScroll)
+    return () => el.removeEventListener("scroll", onScroll)
   }, [onLoadMore, hasMore, isFetchingMore])
 
   const getColStyle = (colId: string): React.CSSProperties => {

@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import React from 'react'
-import { FacebookAdImage } from '@/features/facebook/types'
-import { FacebookImageCard } from './FacebookImageCard'
+import React from "react"
+import { FacebookAdImage } from "@/features/facebook/types"
+import { FacebookImageCard } from "./FacebookImageCard"
 
 type Props = {
   images: FacebookAdImage[]
@@ -15,7 +15,7 @@ export function FacebookImagesList({
   images,
   selectedUrl,
   onSelect,
-  gridClassName = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-12 gap-2',
+  gridClassName = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-12 gap-2",
 }: Props) {
   if (!images?.length) return null
 
@@ -25,11 +25,11 @@ export function FacebookImagesList({
       <div className={gridClassName}>
         {images.map((img) => {
           const thumbUrl = img.url_128 ?? img.url // dùng ảnh nhỏ để hiển thị
-          const payloadUrl = img.url ?? img.url_128 ?? '' // ưu tiên URL gốc để patch object_story_spec
+          const payloadUrl = img.url ?? img.url_128 ?? "" // ưu tiên URL gốc để patch object_story_spec
           const isSelected = selectedUrl
             ? selectedUrl === img.url || selectedUrl === img.url_128
             : false
-          const key = `${img.hash}-${img.url ?? ''}`
+          const key = `${img.hash}-${img.url ?? ""}`
 
           return (
             <FacebookImageCard

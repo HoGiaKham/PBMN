@@ -1,4 +1,4 @@
-import { FacebookBusiness } from 'src/domains/facebook/types';
+import { FacebookBusiness } from "src/domains/facebook/types";
 
 export interface FacebookAdAccount {
   id: string;

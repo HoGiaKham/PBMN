@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-export default function AuthLoadingOverlay({ message = '' }) {
+export default function AuthLoadingOverlay({ message = "" }) {
   return (
     <div className="flex items-center justify-center h-screen bg-white">
       <div className="text-center flex flex-col items-center justify-center">

@@ -1,12 +1,12 @@
 export function formatDate(
   inputDate: Date | string | number | null,
-  pattern = 'HH:mm dd/MM/yyyy',
+  pattern = "HH:mm dd/MM/yyyy",
 ): string {
-  if (inputDate === null) return ''
+  if (inputDate === null) return ""
   const date = new Date(inputDate)
-  if (isNaN(date.getTime())) return ''
+  if (isNaN(date.getTime())) return ""
 
-  const pad = (n: number) => n.toString().padStart(2, '0')
+  const pad = (n: number) => n.toString().padStart(2, "0")
 
   const map: Record<string, string> = {
     dd: pad(date.getDate()),
@@ -31,7 +31,7 @@ export function formatMessageTime(sentAt: string | number | Date): string {
   const diffDays = Math.floor(diffHours / 24)
 
   if (diffSeconds < 60) {
-    return 'vừa xong'
+    return "vừa xong"
   }
   if (diffMinutes < 60) {
     return `${diffMinutes} phút trước`
@@ -44,11 +44,11 @@ export function formatMessageTime(sentAt: string | number | Date): string {
   }
 
   // Nếu muốn hiển thị giờ và ngày cụ thể
-  return date.toLocaleString('vi-VN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
+  return date.toLocaleString("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
   })
 }

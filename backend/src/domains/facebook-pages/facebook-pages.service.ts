@@ -1,34 +1,34 @@
-import { HttpService } from '@nestjs/axios';
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { createHash } from 'crypto';
+import { HttpService } from "@nestjs/axios";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { createHash } from "crypto";
 import {
   FACEBOOK_PAGES_QUERY,
   TTL_DEFAULT,
-} from 'src/common/constants/cache.constants';
+} from "src/common/constants/cache.constants";
 import {
   FACEBOOK_CONVERSATION_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_PAGES_ENDPOINT,
   FACEBOOK_PAGES_FIELDS,
-} from 'src/common/constants/facebook.constants';
-import { HttpResult } from 'src/common/dto/http-result.dto';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { In, Repository } from 'typeorm';
-import { AccountChannel } from '../channels/entities/account-channel.entity';
-import { Channel } from '../channels/entities/channel.entity';
-import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
-import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
-import { FacebookRequestDto } from '../facebook/dto';
-import { FacebookConversation } from '../facebook/types/facebook-conversation.type';
-import { FacebookPage } from '../facebook/types/facebook-page.type';
-import { FacebookResponse } from '../facebook/types/facebook-response.type';
-import { NotificationStatus } from '../notifications/enums/notification-status.enum';
-import { NotificationType } from '../notifications/enums/notification-type.enum';
-import { NotificationService } from '../notifications/notifications.service';
-import { FacebookPageWithStatus } from './dto/facebook-page-with-status.dto';
+} from "src/common/constants/facebook.constants";
+import { HttpResult } from "src/common/dto/http-result.dto";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { In, Repository } from "typeorm";
+import { AccountChannel } from "../channels/entities/account-channel.entity";
+import { Channel } from "../channels/entities/channel.entity";
+import { ChannelProviderEnum } from "../channels/types/channel-provider.type";
+import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
+import { FacebookRequestDto } from "../facebook/dto";
+import { FacebookConversation } from "../facebook/types/facebook-conversation.type";
+import { FacebookPage } from "../facebook/types/facebook-page.type";
+import { FacebookResponse } from "../facebook/types/facebook-response.type";
+import { NotificationStatus } from "../notifications/enums/notification-status.enum";
+import { NotificationType } from "../notifications/enums/notification-type.enum";
+import { NotificationService } from "../notifications/notifications.service";
+import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
 
 @Injectable()
 export class FacebookPagesService {
@@ -51,10 +51,10 @@ export class FacebookPagesService {
     dto: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookPageWithStatus>> {
     try {
-      if (!dto.accessToken) throw new NotFoundException('Missing');
+      if (!dto.accessToken) throw new NotFoundException("Missing");
 
-      const hash = createHash('md5').update(dto.accessToken).digest('hex');
-      const cacheKey = `${FACEBOOK_PAGES_QUERY}:${hash}:${dto.after || 'first'}`;
+      const hash = createHash("md5").update(dto.accessToken).digest("hex");
+      const cacheKey = `${FACEBOOK_PAGES_QUERY}:${hash}:${dto.after || "first"}`;
       const cached =
         await this.cacheService.get<FacebookResponse<FacebookPageWithStatus>>(
           cacheKey,
@@ -77,7 +77,7 @@ export class FacebookPagesService {
         FacebookResponse<FacebookPage>
       >(FACEBOOK_PAGES_ENDPOINT, {
         params,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
       });
 
       const pages = data?.data ?? [];
@@ -88,21 +88,21 @@ export class FacebookPagesService {
       const pageIds = pages.map((p) => p.id);
 
       const qb = this.accountChannelRepo
-        .createQueryBuilder('ac')
-        .innerJoin(Channel, 'ch', 'ch.id = ac.channelId')
-        .where('ac.accountId = :accountId', {
+        .createQueryBuilder("ac")
+        .innerJoin(Channel, "ch", "ch.id = ac.channelId")
+        .where("ac.accountId = :accountId", {
           accountId: dto.internalAccountId,
         })
-        .andWhere('ch.provider = :provider', {
+        .andWhere("ch.provider = :provider", {
           provider: ChannelProviderEnum.FACEBOOK,
         })
-        .andWhere('ac.userId = :userId', { userId })
-        .andWhere('ch.providerId IN (:...pageIds)', { pageIds })
+        .andWhere("ac.userId = :userId", { userId })
+        .andWhere("ch.providerId IN (:...pageIds)", { pageIds })
         .select([
-          'ac.id AS accountChannelId',
-          'ac.isActive AS isActive',
-          'ch.id AS channelId',
-          'ch.providerId AS providerId',
+          "ac.id AS accountChannelId",
+          "ac.isActive AS isActive",
+          "ch.id AS channelId",
+          "ch.providerId AS providerId",
         ]);
 
       const rows = await qb.getRawMany<{
@@ -282,7 +282,7 @@ export class FacebookPagesService {
 
     return {
       success: true,
-      message: 'Pages connected and conversations synced.',
+      message: "Pages connected and conversations synced.",
     };
   }
 
@@ -292,13 +292,13 @@ export class FacebookPagesService {
     pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
     if (!pages?.length) {
-      return { success: false, message: 'No pages provided' };
+      return { success: false, message: "No pages provided" };
     }
 
     // 1) Lấy danh sách channel theo providerId (id của Facebook Page)
     const providerIds = pages.map((p) => String(p.id));
     const channels = await this.channelRepo.find({
-      select: ['id', 'providerId'],
+      select: ["id", "providerId"],
       where: {
         provider: ChannelProviderEnum.FACEBOOK,
         providerId: In(providerIds),
@@ -308,7 +308,7 @@ export class FacebookPagesService {
     if (channels.length === 0) {
       return {
         success: true,
-        message: 'No matching channels to disconnect',
+        message: "No matching channels to disconnect",
         data: { affected: 0 },
       };
     }
@@ -320,14 +320,14 @@ export class FacebookPagesService {
       .createQueryBuilder()
       .update(AccountChannel)
       .set({ isActive: false })
-      .where('userId = :userId', { userId })
-      .andWhere('accountId = :accountId', { accountId })
-      .andWhere('channelId IN (:...channelIds)', { channelIds })
+      .where("userId = :userId", { userId })
+      .andWhere("accountId = :accountId", { accountId })
+      .andWhere("channelId IN (:...channelIds)", { channelIds })
       .execute();
 
     return {
       success: true,
-      message: 'Disconnected pages successfully',
+      message: "Disconnected pages successfully",
       data: {
         requestedProviderIds: providerIds,
         channelIds,

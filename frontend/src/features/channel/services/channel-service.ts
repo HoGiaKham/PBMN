@@ -1,20 +1,20 @@
-import { buildQueryParams, httpRequest } from '@/lib/server'
-import { Channel, GetChannelsParams } from '../types'
-import { AllowedChannelDto } from '../dto/allowed-channel.dto'
+import { buildQueryParams, httpRequest } from "@/lib/server"
+import { Channel, GetChannelsParams } from "../types"
+import { AllowedChannelDto } from "../dto/allowed-channel.dto"
 
 /**
  * Lấy danh sách kênh theo tài khoản hiện tại
  */
 export async function getAllChannels(params?: GetChannelsParams): Promise<Channel[]> {
   const query = buildQueryParams<GetChannelsParams>(params || {})
-  return httpRequest('/channels', { method: 'GET', query: query })
+  return httpRequest("/channels", { method: "GET", query: query })
 }
 
 /**
  * Gọi API để lấy thông tin channel theo ID
  */
 export async function getChannelById(id: string | number): Promise<Channel> {
-  return await httpRequest(`/channels/${id}`, { method: 'GET' })
+  return await httpRequest(`/channels/${id}`, { method: "GET" })
 }
 
 /**
@@ -25,5 +25,5 @@ export async function getAllowedChannels(
   adChannelId: number,
 ): Promise<AllowedChannelDto[]> {
   const query = buildQueryParams({ accountId, adChannelId })
-  return await httpRequest(`/channels/allowed`, { method: 'GET', query })
+  return await httpRequest(`/channels/allowed`, { method: "GET", query })
 }

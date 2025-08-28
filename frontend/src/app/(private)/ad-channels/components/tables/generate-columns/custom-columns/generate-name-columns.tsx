@@ -1,5 +1,5 @@
-import type { ColumnDef as TColumnDef } from '@tanstack/react-table'
-import { BaseRow } from '../generate-columns'
+import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
+import { BaseRow } from "../generate-columns"
 
 /** cột NAME mặc định (luôn có) */
 export function makeNameColumn<T extends BaseRow>(
@@ -8,9 +8,9 @@ export function makeNameColumn<T extends BaseRow>(
   nameHeader?: string,
 ): TColumnDef<T> {
   return {
-    id: 'name',
+    id: "name",
     header: nameHeader,
-    accessorKey: 'name',
+    accessorKey: "name",
     size: 360,
     minSize: 360,
     cell: ({ row, getValue }) => {
@@ -23,7 +23,7 @@ export function makeNameColumn<T extends BaseRow>(
               onClick={() => onNameClick?.(row.original)}
               className="mb-1.5 cursor-pointer text-left truncate overflow-hidden w-full font-semibold hover:underline"
             >
-              {String(getValue() ?? '-')}
+              {String(getValue() ?? "-")}
             </button>
             <div className="flex items-center gap-3">
               <span className="leading-none text-[0.8rem] text-slate-500 font-semibold">

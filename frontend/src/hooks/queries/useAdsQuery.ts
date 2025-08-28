@@ -1,15 +1,15 @@
-import { FacebookAd, FacebookResponse } from '@/features/facebook/types'
-import { ListFacebookAdsDto } from '@/features/marketing/facebook-ad/dto'
-import { getAds } from '@/features/marketing/facebook-ad/services/facebook-ad.service'
-import { ADS_QUERY_KEY } from '@/lib/constants'
-import { getNextCursor } from '@/lib/server'
+import { FacebookAd, FacebookResponse } from "@/features/facebook/types"
+import { ListFacebookAdsDto } from "@/features/marketing/facebook-ad/dto"
+import { getAds } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
+import { ADS_QUERY_KEY } from "@/lib/constants"
+import { getNextCursor } from "@/lib/server"
 import {
   InfiniteData,
   useInfiniteQuery,
   UseInfiniteQueryResult,
   useQueryClient,
-} from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+} from "@tanstack/react-query"
+import { useEffect, useMemo } from "react"
 
 const EMPTY_INFINITE_ADS: InfiniteData<FacebookResponse<FacebookAd>, string | undefined> = {
   pages: [],
@@ -17,7 +17,7 @@ const EMPTY_INFINITE_ADS: InfiniteData<FacebookResponse<FacebookAd>, string | un
 }
 
 export function useAdsInfiniteQuery(
-  params: Partial<Omit<ListFacebookAdsDto, 'after'>>,
+  params: Partial<Omit<ListFacebookAdsDto, "after">>,
   opts?: { hardResetWhenParamsMissing?: boolean },
 ): UseInfiniteQueryResult<InfiniteData<FacebookResponse<FacebookAd>, string | undefined>, Error> & {
   reset: () => Promise<void>
@@ -26,7 +26,7 @@ export function useAdsInfiniteQuery(
 
   // fields có thể là string hoặc array (tùy bạn triển khai buildQueryParams)
   const hasFields =
-    typeof (params as any).fields === 'string'
+    typeof (params as any).fields === "string"
       ? (params as any).fields.trim().length > 0
       : Array.isArray((params as any).fields)
         ? (params as any).fields.length > 0

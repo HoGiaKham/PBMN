@@ -1,11 +1,11 @@
-import { useDebouncedCallback } from '@/hooks/useDebouncedCallback'
-import { formatViCurrency, formatViDecimal, parseViNumber } from '@/lib/server'
-import React, { forwardRef, useEffect, useId, useState } from 'react'
-import { BASE_LABEL_CLASS, containerClass, inputClass } from './inputStyles'
+import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
+import { formatViCurrency, formatViDecimal, parseViNumber } from "@/lib/server"
+import React, { forwardRef, useEffect, useId, useState } from "react"
+import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 
 type CommonNumberProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  'value' | 'onChange' | 'type'
+  "value" | "onChange" | "type"
 > & {
   value: number | null
   onChange?: (value: number | null) => void
@@ -21,9 +21,9 @@ type CommonNumberProps = Omit<
 }
 
 function useSyncRaw(value: number | null, toDisplay: (n: number) => string) {
-  const [raw, setRaw] = useState<string>(value == null ? '' : toDisplay(value))
+  const [raw, setRaw] = useState<string>(value == null ? "" : toDisplay(value))
   useEffect(() => {
-    setRaw(value == null ? '' : toDisplay(value))
+    setRaw(value == null ? "" : toDisplay(value))
   }, [value, toDisplay])
   return [raw, setRaw] as const
 }
@@ -58,7 +58,7 @@ export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
     const showValue = focused
       ? raw
       : value == null
-        ? ''
+        ? ""
         : formatViDecimal(Math.trunc(value), 0, true)
     const hasError = !!error
 
@@ -102,7 +102,7 @@ export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
     )
   },
 )
-QuantityInputVi.displayName = 'QuantityInputVi'
+QuantityInputVi.displayName = "QuantityInputVi"
 
 /* -------- Float (decimal) -------- */
 export const FloatInputVi = forwardRef<
@@ -138,7 +138,7 @@ export const FloatInputVi = forwardRef<
     const showValue = focused
       ? raw
       : value == null
-        ? ''
+        ? ""
         : formatViDecimal(value, fractionDigits, true)
     const hasError = !!error
 
@@ -183,7 +183,7 @@ export const FloatInputVi = forwardRef<
     )
   },
 )
-FloatInputVi.displayName = 'FloatInputVi'
+FloatInputVi.displayName = "FloatInputVi"
 
 /* -------- Currency (vi-VN) -------- */
 export const CurrencyInputVi = forwardRef<
@@ -196,7 +196,7 @@ export const CurrencyInputVi = forwardRef<
       onChange,
       onDebouncedChange,
       debounceMs = 300,
-      currency = 'VND',
+      currency = "VND",
       fractionDigits = 0,
       label,
       hint,
@@ -220,7 +220,7 @@ export const CurrencyInputVi = forwardRef<
     const showValue = focused
       ? raw
       : value == null
-        ? ''
+        ? ""
         : formatViCurrency(value, currency, fractionDigits)
     const hasError = !!error
 
@@ -266,4 +266,4 @@ export const CurrencyInputVi = forwardRef<
     )
   },
 )
-CurrencyInputVi.displayName = 'CurrencyInputVi'
+CurrencyInputVi.displayName = "CurrencyInputVi"

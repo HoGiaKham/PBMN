@@ -1,23 +1,23 @@
-import { HttpService } from '@nestjs/axios';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { HttpService } from "@nestjs/axios";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import {
   FACEBOOK_ADS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
-} from 'src/common/constants/facebook.constants';
-import { HttpResult } from 'src/common/dto/http-result.dto';
-import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
-import { QuickAdsDto } from './dto';
-import { ListFacebookAdsDto } from './dto/list-facebook-ads.dto';
-import { FacebookAd } from '../../facebook/types/facebook-ad.type';
-import { NotificationService } from 'src/domains/notifications/notifications.service';
-import { NotificationGateway } from 'src/interfaces/websocket/gateways/notification.gateway';
-import { NotificationType } from 'src/domains/notifications/enums/notification-type.enum';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
+} from "src/common/constants/facebook.constants";
+import { HttpResult } from "src/common/dto/http-result.dto";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
+import { QuickAdsDto } from "./dto";
+import { ListFacebookAdsDto } from "./dto/list-facebook-ads.dto";
+import { FacebookAd } from "../../facebook/types/facebook-ad.type";
+import { NotificationService } from "src/domains/notifications/notifications.service";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 @Injectable()
 export class FacebookAdsService {
@@ -54,7 +54,7 @@ export class FacebookAdsService {
 
     if (!token) {
       throw new BadRequestException(
-        'Missing Facebook access token for this user/account',
+        "Missing Facebook access token for this user/account",
       );
     }
 
@@ -70,7 +70,7 @@ export class FacebookAdsService {
     if (dto.after) params.after = dto.after;
     if (dto.before) params.before = dto.before;
 
-    const cacheKey = buildCacheKey('facebook:ads', {
+    const cacheKey = buildCacheKey("facebook:ads", {
       url,
       params,
       token,
@@ -83,7 +83,7 @@ export class FacebookAdsService {
     const cached =
       await this.cacheService.get<FacebookResponse<FacebookAd>>(cacheKey);
     if (cached) {
-      this.logger.debug('Get Ad from Cache');
+      this.logger.debug("Get Ad from Cache");
       return cached;
     }
 
@@ -92,7 +92,7 @@ export class FacebookAdsService {
         FacebookResponse<FacebookAd>
       >(url, {
         params,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
       });
 
       let result = data;
@@ -101,7 +101,7 @@ export class FacebookAdsService {
         result = {
           ...data,
           data: (data.data ?? []).filter((it) =>
-            String(it.name ?? '')
+            String(it.name ?? "")
               .toLowerCase()
               .includes(q),
           ),
@@ -110,7 +110,7 @@ export class FacebookAdsService {
 
       await this.cacheService.set(cacheKey, result, {
         ttlSeconds: TTL_DEFAULT,
-        tags: ['facebook:ads'],
+        tags: ["facebook:ads"],
       });
 
       return result;
@@ -128,7 +128,7 @@ export class FacebookAdsService {
       dto.internalAdChannelId,
     );
     if (!accessToken) {
-      throw new BadRequestException('Missing Facebook access token');
+      throw new BadRequestException("Missing Facebook access token");
     }
 
     try {
@@ -136,7 +136,7 @@ export class FacebookAdsService {
         name: dto.campaignName,
         objective: dto.campaignObjective,
         special_ad_categories: [],
-        status: 'PAUSED',
+        status: "PAUSED",
       };
       // 1. Campaign: validate → create
       await this.createCampaign(
@@ -151,12 +151,12 @@ export class FacebookAdsService {
         {
           type: NotificationType.SUCCESS,
           meta: {
-            key: 'campaign',
-            status: 'validated',
-            content: 'Validate chiến dịch thành công',
+            key: "campaign",
+            status: "validated",
+            content: "Validate chiến dịch thành công",
           },
         } as any,
-        'create-ad',
+        "create-ad",
       );
 
       const campaignId = await this.createCampaign(
@@ -166,7 +166,7 @@ export class FacebookAdsService {
         false,
       );
 
-      this.cacheService.deleteKeysByTag('facebook:campaigns');
+      this.cacheService.deleteKeysByTag("facebook:campaigns");
 
       this.notificationGateway.sendToUser(
         userId,
@@ -174,12 +174,12 @@ export class FacebookAdsService {
           type: NotificationType.SUCCESS,
           meta: {
             id: campaignId,
-            key: 'campaign',
-            status: 'success',
-            content: 'Tạo chiến dịch thành công',
+            key: "campaign",
+            status: "success",
+            content: "Tạo chiến dịch thành công",
           },
         } as any,
-        'create-ad',
+        "create-ad",
       );
 
       // 2. Adset: validate → create
@@ -196,7 +196,7 @@ export class FacebookAdsService {
           ...dto.targeting,
           targeting_automation: { advantage_audience: 0 },
         },
-        status: 'PAUSED',
+        status: "PAUSED",
       };
 
       await this.createAdset(dto.adAccountId, accessToken, adsetPayload, true);
@@ -206,12 +206,12 @@ export class FacebookAdsService {
         {
           type: NotificationType.SUCCESS,
           meta: {
-            key: 'adset',
-            status: 'validated',
-            content: 'Validate nhóm quảng cáo thành công',
+            key: "adset",
+            status: "validated",
+            content: "Validate nhóm quảng cáo thành công",
           },
         } as any,
-        'create-ad',
+        "create-ad",
       );
 
       const adsetId = await this.createAdset(
@@ -221,7 +221,7 @@ export class FacebookAdsService {
         false,
       );
 
-      this.cacheService.deleteKeysByTag('facebook:adsets');
+      this.cacheService.deleteKeysByTag("facebook:adsets");
 
       this.notificationGateway.sendToUser(
         userId,
@@ -229,12 +229,12 @@ export class FacebookAdsService {
           type: NotificationType.SUCCESS,
           meta: {
             id: adsetId,
-            key: 'adset',
-            status: 'success',
-            content: 'Tạo nhóm quảng cáo thành công',
+            key: "adset",
+            status: "success",
+            content: "Tạo nhóm quảng cáo thành công",
           },
         } as any,
-        'create-ad',
+        "create-ad",
       );
 
       // 3. Ad: validate → create
@@ -247,7 +247,7 @@ export class FacebookAdsService {
             ? undefined
             : dto.adCreative?.object_story_spec,
         },
-        status: 'PAUSED',
+        status: "PAUSED",
       };
 
       await this.createAd(dto.adAccountId, accessToken, adPayload, true);
@@ -257,12 +257,12 @@ export class FacebookAdsService {
         {
           type: NotificationType.SUCCESS,
           meta: {
-            key: 'ad',
-            status: 'validated',
-            content: 'Validate quảng cáo thành công',
+            key: "ad",
+            status: "validated",
+            content: "Validate quảng cáo thành công",
           },
         } as any,
-        'create-ad',
+        "create-ad",
       );
 
       const adId = await this.createAd(
@@ -272,7 +272,7 @@ export class FacebookAdsService {
         false,
       );
 
-      this.cacheService.deleteKeysByTag('facebook:ads');
+      this.cacheService.deleteKeysByTag("facebook:ads");
 
       this.notificationGateway.sendToUser(
         userId,
@@ -280,17 +280,17 @@ export class FacebookAdsService {
           type: NotificationType.SUCCESS,
           meta: {
             id: adId,
-            key: 'ad',
-            status: 'success',
-            content: 'Tạo quảng cáo thành công',
+            key: "ad",
+            status: "success",
+            content: "Tạo quảng cáo thành công",
           },
         } as any,
-        'create-ad',
+        "create-ad",
       );
 
       return {
         success: true,
-        message: 'Tạo mới campaign/adset/ad thành công',
+        message: "Tạo mới campaign/adset/ad thành công",
         data: { campaignId, adsetId, adId },
       };
     } catch (e) {
@@ -299,7 +299,7 @@ export class FacebookAdsService {
       } catch (error) {
         return {
           success: false,
-          message: 'Tạo quick ads thất bại',
+          message: "Tạo quick ads thất bại",
           data: { error },
         };
       }
@@ -316,10 +316,10 @@ export class FacebookAdsService {
     const body = { access_token: token, ...payload };
     const { data } = await this.http.axiosRef.post(url, body, {
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
       },
-      params: validateOnly ? { execution_options: ['validate_only'] } : {},
+      params: validateOnly ? { execution_options: ["validate_only"] } : {},
     });
     return data.id;
   }
@@ -334,10 +334,10 @@ export class FacebookAdsService {
     const body = { access_token: token, ...payload };
     const { data } = await this.http.axiosRef.post(url, body, {
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
       },
-      params: validateOnly ? { execution_options: ['validate_only'] } : {},
+      params: validateOnly ? { execution_options: ["validate_only"] } : {},
     });
     return data.id;
   }
@@ -350,12 +350,13 @@ export class FacebookAdsService {
   ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`;
     const body = { access_token: token, ...payload };
+
     const { data } = await this.http.axiosRef.post(url, body, {
       headers: {
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
       },
-      params: validateOnly ? { execution_options: ['validate_only'] } : {},
+      params: validateOnly ? { execution_options: ["validate_only"] } : {},
     });
     return data.id;
   }

@@ -1,14 +1,14 @@
-import { Permission } from 'src/domains/permissions/entities/permission.entity';
-import { User } from 'src/domains/users/entities/user.entity';
+import { Permission } from "src/domains/permissions/entities/permission.entity";
+import { User } from "src/domains/users/entities/user.entity";
 import {
   Column,
   Entity,
   JoinTable,
   ManyToMany,
   PrimaryGeneratedColumn,
-} from 'typeorm';
+} from "typeorm";
 
-@Entity('role')
+@Entity("role")
 export class Role {
   @PrimaryGeneratedColumn()
   id: number;
@@ -16,7 +16,7 @@ export class Role {
   @Column({ unique: true })
   name: string;
 
-  @Column({ type: 'varchar', length: 1000, nullable: true })
+  @Column({ type: "varchar", length: 1000, nullable: true })
   description: string;
 
   @ManyToMany(() => User, (user) => user.roles)
@@ -26,9 +26,9 @@ export class Role {
     eager: true,
   })
   @JoinTable({
-    name: 'role_permissions',
-    joinColumn: { name: 'role_id' },
-    inverseJoinColumn: { name: 'permission_id' },
+    name: "role_permissions",
+    joinColumn: { name: "role_id" },
+    inverseJoinColumn: { name: "permission_id" },
   })
   permissions: Permission[];
 }

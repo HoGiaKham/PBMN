@@ -1,4 +1,4 @@
-import { CampaignObjective, CampaignStatus, SpecialAdCategory } from '@/features/facebook/types'
+import { CampaignObjective, CampaignStatus, SpecialAdCategory } from "@/features/facebook/types"
 
 export interface CreateFacebookCampaignDto {
   /** ID tài khoản nội bộ của bạn để tra access token */

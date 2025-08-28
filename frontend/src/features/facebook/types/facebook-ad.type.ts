@@ -11,16 +11,16 @@ import {
   FrequencyControlSpec,
   OptimizationGoal,
   PromotedObject,
-} from '@/features/facebook/types'
-import { BillingEvent } from '@/features/facebook/types/facebook-billing-event.type'
-import { FacebookInsight } from './facebook-insight'
+} from "@/features/facebook/types"
+import { BillingEvent } from "@/features/facebook/types/facebook-billing-event.type"
+import { FacebookInsight } from "./facebook-insight"
 
 /** Trạng thái ad do người dùng set */
 export enum AdStatus {
-  ACTIVE = 'ACTIVE',
-  PAUSED = 'PAUSED',
-  DELETED = 'DELETED',
-  ARCHIVED = 'ARCHIVED',
+  ACTIVE = "ACTIVE",
+  PAUSED = "PAUSED",
+  DELETED = "DELETED",
+  ARCHIVED = "ARCHIVED",
 }
 
 /**

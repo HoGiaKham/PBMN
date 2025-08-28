@@ -1,24 +1,24 @@
-import { Injectable } from '@nestjs/common';
-import { IJobHandler } from '../../interfaces/job-handler.interface';
-import { Job } from 'bullmq';
-import { SyncCampaignsJob } from '../../interfaces/jobs';
-import { JOBS } from 'src/common/constants/queue.constants';
+import { Injectable } from "@nestjs/common";
+import { IJobHandler } from "../../interfaces/job-handler.interface";
+import { Job } from "bullmq";
+import { SyncCampaignsJob } from "../../interfaces/jobs";
+import { JOBS } from "src/common/constants/queue.constants";
 import {
   FACEBOOK_CAMPAIGN_INSIGHTS_FIELDS,
   FACEBOOK_CAMPAIGNS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
-} from 'src/common/constants/facebook.constants';
-import { HttpService } from '@nestjs/axios';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { FacebookCampaign } from 'src/domains/facebook/types/facebook-campaign.type';
-import { ChannelProviderEnum } from 'src/domains/channels/types/channel-provider.type';
-import { InjectRepository } from '@nestjs/typeorm';
-import { AdCampaign } from 'src/domains/marketing/facebook-campaigns/entities/ad-campaigns.entity';
-import { Repository } from 'typeorm';
-import { AdCampaignInsightDaily } from 'src/domains/marketing/facebook-campaigns/entities/ad-campaign-insight-daily.entity';
+} from "src/common/constants/facebook.constants";
+import { HttpService } from "@nestjs/axios";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { FacebookCampaign } from "src/domains/facebook/types/facebook-campaign.type";
+import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { InjectRepository } from "@nestjs/typeorm";
+import { AdCampaign } from "src/domains/marketing/facebook-campaigns/entities/ad-campaigns.entity";
+import { Repository } from "typeorm";
+import { AdCampaignInsightDaily } from "src/domains/marketing/facebook-campaigns/entities/ad-campaign-insight-daily.entity";
 
-const INSIGHT_DATE_PRESET = process.env.FB_INSIGHT_DATE_PRESET || 'today'; // insight ngay hiện tại
+const INSIGHT_DATE_PRESET = process.env.FB_INSIGHT_DATE_PRESET || "today"; // insight ngay hiện tại
 
 @Injectable()
 export class SyncFacebookCampaignsHandler
@@ -41,7 +41,7 @@ export class SyncFacebookCampaignsHandler
       userId,
       accountId,
       adAccountId: providerChannelId,
-      step: 'fetch:start',
+      step: "fetch:start",
       pct: 5,
     });
 
@@ -103,7 +103,7 @@ export class SyncFacebookCampaignsHandler
             inlineLinkClicks: r.inline_link_clicks
               ? Number(r.inline_link_clicks)
               : 0,
-            spend: r.spend ?? '0',
+            spend: r.spend ?? "0",
             cpc: r.cpc ?? null,
             cpm: r.cpm ?? null,
             ctr: r.ctr ?? null,
@@ -119,7 +119,7 @@ export class SyncFacebookCampaignsHandler
         userId,
         accountId,
         adAccountId: providerChannelId,
-        step: 'fetch:page',
+        step: "fetch:page",
         pct: Math.min(80, 5 + page * 10),
         page,
         pageSize: items.length,
@@ -151,8 +151,8 @@ export class SyncFacebookCampaignsHandler
         .into(AdCampaign)
         .values(slice)
         .orUpdate(
-          ['name', 'status', 'objective', 'raw', 'updatedAt'], // cột sẽ UPDATE khi trùng
-          ['provider', 'providerId', 'adChannelId'], // cột gây xung đột (UNIQUE)
+          ["name", "status", "objective", "raw", "updatedAt"], // cột sẽ UPDATE khi trùng
+          ["provider", "providerId", "adChannelId"], // cột gây xung đột (UNIQUE)
         )
         .updateEntity(false) // KHÓA LỖI: đừng cố update entity in-memory
         .execute();
@@ -161,7 +161,7 @@ export class SyncFacebookCampaignsHandler
       userId,
       accountId,
       adAccountId: providerChannelId,
-      step: 'save:campaigns',
+      step: "save:campaigns",
       pct: 90,
     });
 
@@ -178,26 +178,26 @@ export class SyncFacebookCampaignsHandler
         .orUpdate(
           [
             // các cột sẽ UPDATE khi trùng unique
-            'impressions',
-            'reach',
-            'clicks',
-            'inlineLinkClicks', // chú ý: dùng tên property, TypeORM tự map sang inline_link_clicks
-            'spend',
-            'cpc',
-            'cpm',
-            'ctr',
-            'actions',
-            'actionValues',
-            'purchaseRoas',
-            'raw',
-            'updatedAt',
+            "impressions",
+            "reach",
+            "clicks",
+            "inlineLinkClicks", // chú ý: dùng tên property, TypeORM tự map sang inline_link_clicks
+            "spend",
+            "cpc",
+            "cpm",
+            "ctr",
+            "actions",
+            "actionValues",
+            "purchaseRoas",
+            "raw",
+            "updatedAt",
           ],
           [
             // các cột gây xung đột (UNIQUE KEY)
-            'provider',
-            'adChannelId',
-            'campaignProviderId',
-            'date',
+            "provider",
+            "adChannelId",
+            "campaignProviderId",
+            "date",
           ],
         )
         .updateEntity(false) // quan trọng: không cố “update entity in-memory” → hết lỗi id
@@ -208,7 +208,7 @@ export class SyncFacebookCampaignsHandler
       userId,
       accountId,
       adAccountId: providerChannelId,
-      step: 'save:insights',
+      step: "save:insights",
       pct: 99,
     });
 
@@ -216,7 +216,7 @@ export class SyncFacebookCampaignsHandler
       userId,
       accountId,
       adAccountId: providerChannelId,
-      step: 'done',
+      step: "done",
       pct: 100,
     });
 

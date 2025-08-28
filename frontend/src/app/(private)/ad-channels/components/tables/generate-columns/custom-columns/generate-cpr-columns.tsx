@@ -1,7 +1,7 @@
-import { ColumnDef } from '@/features/table-config/types'
-import { formatMoney } from '@/lib/server'
-import type { ColumnDef as TColumnDef } from '@tanstack/react-table'
-import { WithInsights } from '../generate-columns'
+import { ColumnDef } from "@/features/table-config/types"
+import { formatMoney } from "@/lib/server"
+import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
+import { WithInsights } from "../generate-columns"
 
 /** cột NAME mặc định (luôn có) */
 export const makeCostPerResultColumn = <T extends WithInsights>(meta: ColumnDef): TColumnDef<T> => {
@@ -15,9 +15,9 @@ export const makeCostPerResultColumn = <T extends WithInsights>(meta: ColumnDef)
     maxSize: meta.defaultWidth + 200,
     cell: ({ row }) => {
       const data = row.original.insights?.data?.[0] as any
-      if (!data) return '-'
+      if (!data) return "-"
       const v = data[key]?.[0]?.values?.[0]?.value
-      if (v == null) return '-'
+      if (v == null) return "-"
       return formatMoney(String(v))
     },
   }

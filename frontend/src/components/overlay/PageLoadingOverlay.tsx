@@ -1,7 +1,7 @@
-import { AnimatePresence, motion } from 'framer-motion'
-import { createPortal } from 'react-dom'
-import { Loader2 } from 'lucide-react'
-import React from 'react'
+import { AnimatePresence, motion } from "framer-motion"
+import { createPortal } from "react-dom"
+import { Loader2 } from "lucide-react"
+import React from "react"
 
 export default function PageLoadingOverlay({ show }: { show: boolean }) {
   // tránh chạy exit ngay lần mount đầu

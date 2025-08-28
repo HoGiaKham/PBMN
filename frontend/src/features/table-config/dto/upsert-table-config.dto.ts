@@ -1,4 +1,4 @@
-import { TableConfigColumn, TableConfigScope, TableConfigSource } from '../types'
+import { TableConfigColumn, TableConfigScope, TableConfigSource } from "../types"
 
 export interface UpsertTableConfigDto {
   name: string

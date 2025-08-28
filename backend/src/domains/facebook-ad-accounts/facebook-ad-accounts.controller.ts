@@ -1,14 +1,14 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { HttpResult } from 'src/common/dto/http-result.dto';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { FacebookResponse } from '../facebook/types/facebook-response.type';
-import { FacebookAdAccountsService } from './facebook-ad-accounts.service';
-import { FacebookAdAccount } from '../facebook/types/facebook-ad-account.type';
-import { FacebookAdAccountWithStatus } from './dto/facebook-ad-account-with-status.dto';
+import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { HttpResult } from "src/common/dto/http-result.dto";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { FacebookResponse } from "../facebook/types/facebook-response.type";
+import { FacebookAdAccountsService } from "./facebook-ad-accounts.service";
+import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
+import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
 
 @UseGuards(JwtAuthGuard)
-@Controller('facebook/ad-accounts')
+@Controller("facebook/ad-accounts")
 export class FacebookAdAccountsController {
   constructor(
     private readonly facebookAdAccountService: FacebookAdAccountsService,
@@ -20,7 +20,7 @@ export class FacebookAdAccountsController {
    */
   @Get()
   async getAdAccounts(
-    @Query('accessToken') accessToken: string,
+    @Query("accessToken") accessToken: string,
   ): Promise<FacebookResponse<FacebookAdAccount>> {
     return this.facebookAdAccountService.getAdAccounts(accessToken);
   }
@@ -29,10 +29,10 @@ export class FacebookAdAccountsController {
    * [POST] /facebook/ad-accounts/connect
    * Lưu (kết nối) các ad accounts được chọn vào hệ thống nội bộ
    */
-  @Post('/connect')
+  @Post("/connect")
   async connectAdAccounts(
     @CurrentUserId() userId: number,
-    @Query('accountId') accountId: number,
+    @Query("accountId") accountId: number,
     @Body() adAccounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     const toConnect = adAccounts.filter((account) => account.isConnected);
@@ -50,7 +50,7 @@ export class FacebookAdAccountsController {
 
     return {
       success: true,
-      message: 'Update changes sucessfully',
+      message: "Update changes sucessfully",
     };
   }
 }

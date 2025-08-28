@@ -1,15 +1,15 @@
-import type { TableConfigWithColumnMetas } from '@/features/table-config/types'
-import { ColumnDef as ColumnDefType, ColumnFormat } from '@/features/table-config/types'
-import { formatDate, formatMoney, formatNumber } from '@/lib/server'
-import type { ColumnDef as TColumnDef } from '@tanstack/react-table'
-import { INSIGHT_COLUMN_BUILDERS } from './custom-columns/generate-insight-columns'
-import { makeNameColumn } from './custom-columns/generate-name-columns'
-import { makeToggleColumn } from './custom-columns/generate-toggle-columns'
+import type { TableConfigWithColumnMetas } from "@/features/table-config/types"
+import { ColumnDef as ColumnDefType, ColumnFormat } from "@/features/table-config/types"
+import { formatDate, formatMoney, formatNumber } from "@/lib/server"
+import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
+import { INSIGHT_COLUMN_BUILDERS } from "./custom-columns/generate-insight-columns"
+import { makeNameColumn } from "./custom-columns/generate-name-columns"
+import { makeToggleColumn } from "./custom-columns/generate-toggle-columns"
 import {
   CUSTOM_COLUMN_BUILDERS_BASE,
   CUSTOM_COLUMN_BUILDERS_INSIGHT,
-} from './generate-custom-columns'
-import { FacebookAd, FacebookAdset, FacebookCampaign } from '@/features/facebook/types'
+} from "./generate-custom-columns"
+import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
 
 export type WithInsights = {
   insights?: { data?: Array<Record<string, any>> }
@@ -56,7 +56,7 @@ function makeGenericColumn<T extends BaseRow>(meta: ColumnDefType): TColumnDef<T
     maxSize: meta.defaultWidth + 200,
     cell: (c) => {
       const v = c.getValue()
-      if (v == null) return '-'
+      if (v == null) return "-"
       if (format === ColumnFormat.MONEY) return formatMoney(String(v))
       if (format === ColumnFormat.NUMBER) return formatNumber(String(v))
       if (format === ColumnFormat.DATE) return formatDate(String(v))
@@ -91,14 +91,14 @@ export function makeColumns<T extends BaseRow>({
   const metaById = new Map<number, ColumnDefType>(metas.map((m) => [m.id, m]))
 
   // sort theo orderIndex và bỏ trùng key đã add
-  const seen = new Set<string>(['__toggle__', 'name'])
+  const seen = new Set<string>(["__toggle__", "name"])
   const selected = [...activeConfig.columns].sort((a, b) => a.orderIndex - b.orderIndex)
 
   for (const c of selected) {
     const meta = metaById.get(c.columnId)
     if (!meta) continue
     const key = meta.key
-    if (!key || seen.has(key) || key === 'name') continue
+    if (!key || seen.has(key) || key === "name") continue
     seen.add(key)
     cols.push(makeGenericColumn<T>(meta))
   }
@@ -108,10 +108,10 @@ export function makeColumns<T extends BaseRow>({
 
 // Nếu muốn dùng nhanh cho 2 kiểu có sẵn:
 export const makeColumnsForCampaign = (args: MakeColumnsArgs<FacebookCampaign>) =>
-  makeColumns<FacebookCampaign>({ ...args, nameHeader: 'Chiến dịch' })
+  makeColumns<FacebookCampaign>({ ...args, nameHeader: "Chiến dịch" })
 
 export const makeColumnsForAdset = (args: MakeColumnsArgs<FacebookAdset>) =>
-  makeColumns<FacebookAdset>({ ...args, nameHeader: 'Nhóm quảng cáo' })
+  makeColumns<FacebookAdset>({ ...args, nameHeader: "Nhóm quảng cáo" })
 
 export const makeColumnsForAd = (args: MakeColumnsArgs<FacebookAd>) =>
-  makeColumns<FacebookAd>({ ...args, nameHeader: 'Quảng cáo' })
+  makeColumns<FacebookAd>({ ...args, nameHeader: "Quảng cáo" })

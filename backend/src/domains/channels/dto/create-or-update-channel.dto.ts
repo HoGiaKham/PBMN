@@ -4,11 +4,11 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-} from 'class-validator';
+} from "class-validator";
 import {
   ChannelProvider,
   ChannelProviderEnum,
-} from '../types/channel-provider.type';
+} from "../types/channel-provider.type";
 
 export class CreateOrUpdateChannelDto {
   @IsNotEmpty()

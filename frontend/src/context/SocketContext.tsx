@@ -1,11 +1,11 @@
 // src/contexts/SocketContext.tsx
-'use client'
+"use client"
 
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { io, Socket } from 'socket.io-client'
-import { AuthenticatedUser } from '@/features/auth/types'
-import { useSocketNotification } from '@/hooks/useSocketNotification'
-import { getRuntimeConfig } from '@/lib/server'
+import { createContext, useContext, useEffect, useRef, useState } from "react"
+import { io, Socket } from "socket.io-client"
+import { AuthenticatedUser } from "@/features/auth/types"
+import { useSocketNotification } from "@/hooks/useSocketNotification"
+import { getRuntimeConfig } from "@/lib/server"
 
 type SocketContextType = {
   socket: Socket | null
@@ -32,16 +32,16 @@ export function SocketProvider({
     const { API_BASE_URL } = getRuntimeConfig()
     const socket = io(`${API_BASE_URL}/notification`, {
       query: { userId: user.id },
-      transports: ['websocket'],
+      transports: ["websocket"],
     })
 
     socketRef.current = socket
 
-    socket.on('connect', () => {
+    socket.on("connect", () => {
       setIsConnected(true)
     })
 
-    socket.on('disconnect', () => setIsConnected(false))
+    socket.on("disconnect", () => setIsConnected(false))
 
     return () => {
       socket.disconnect()
@@ -50,11 +50,11 @@ export function SocketProvider({
   }, [user])
 
   const joinGroup = (groupId: string) => {
-    socketRef.current?.emit('join', groupId)
+    socketRef.current?.emit("join", groupId)
   }
 
   const leaveGroup = (groupId: string) => {
-    socketRef.current?.emit('leave', groupId)
+    socketRef.current?.emit("leave", groupId)
   }
 
   return (
@@ -74,7 +74,7 @@ export function SocketProvider({
 export function useSocket() {
   const context = useContext(SocketContext)
   if (!context) {
-    throw new Error('useSocket must be used within a SocketProvider')
+    throw new Error("useSocket must be used within a SocketProvider")
   }
   return context
 }

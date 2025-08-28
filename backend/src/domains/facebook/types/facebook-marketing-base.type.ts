@@ -1,5 +1,5 @@
-import { BidStrategy } from './enums/facebook-bid-strategy.enum';
-import { EffectiveStatus } from './enums/facebook-effective-status.enum';
+import { BidStrategy } from "./enums/facebook-bid-strategy.enum";
+import { EffectiveStatus } from "./enums/facebook-effective-status.enum";
 
 /**
  * Interface cơ bản cho mọi entity (Campaign, Adset)

@@ -1,6 +1,6 @@
-import { AccountAdChannel } from './account-ad-channel.type'
-import { AdChannelProviderEnum } from './enums/ad-channel-provider.enum'
-import { AdChannelStatusEnum } from './enums/ad-channel-status.enum'
+import { AccountAdChannel } from "./account-ad-channel.type"
+import { AdChannelProviderEnum } from "./enums/ad-channel-provider.enum"
+import { AdChannelStatusEnum } from "./enums/ad-channel-status.enum"
 
 export interface AdChannel {
   id: number

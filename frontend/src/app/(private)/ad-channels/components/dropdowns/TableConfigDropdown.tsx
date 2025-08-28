@@ -1,12 +1,12 @@
-'use client'
+"use client"
 
-import { setActiveTableConfig } from '@/features/table-config/services/table-config-service'
-import { type TableConfig } from '@/features/table-config/types'
-import clsx from 'clsx'
-import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useActiveTableConfig } from '../../provider.active-config'
-import { useAdChannels } from '../../provider.ad-channels'
+import { setActiveTableConfig } from "@/features/table-config/services/table-config-service"
+import { type TableConfig } from "@/features/table-config/types"
+import clsx from "clsx"
+import { AnimatePresence, motion } from "framer-motion"
+import { useEffect, useMemo, useRef, useState } from "react"
+import { useActiveTableConfig } from "../../provider.active-config"
+import { useAdChannels } from "../../provider.ad-channels"
 
 type Props = {
   className?: string
@@ -21,7 +21,7 @@ type Props = {
 export default function TableConfigDropdown({
   className,
   buttonClassName,
-  label = 'Cấu hình',
+  label = "Cấu hình",
   onChange,
   closeAfterSelect = true,
 }: Props) {
@@ -40,17 +40,17 @@ export default function TableConfigDropdown({
       const t = e.target as Node
       if (!btnRef.current?.contains(t) && !popRef.current?.contains(t)) setOpen(false)
     }
-    const onEsc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onClick)
-    document.addEventListener('keydown', onEsc)
+    const onEsc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    document.addEventListener("mousedown", onClick)
+    document.addEventListener("keydown", onEsc)
     return () => {
-      document.removeEventListener('mousedown', onClick)
-      document.removeEventListener('keydown', onEsc)
+      document.removeEventListener("mousedown", onClick)
+      document.removeEventListener("keydown", onEsc)
     }
   }, [open])
 
   const activeName = useMemo(
-    () => activeConfig?.name ?? (loading ? 'Đang tải…' : 'Chưa chọn'),
+    () => activeConfig?.name ?? (loading ? "Đang tải…" : "Chưa chọn"),
     [activeConfig, loading],
   )
 
@@ -64,7 +64,7 @@ export default function TableConfigDropdown({
       await setActiveTableConfig(cfg.id, selectedTab) // gọi API đổi active
       await onChange?.(cfg) // callback parent (nếu có)
     } catch (e) {
-      console.error('setActiveTableConfig failed:', e)
+      console.error("setActiveTableConfig failed:", e)
     } finally {
       setSwitchingId(null)
       if (closeAfterSelect) setOpen(false)
@@ -72,13 +72,13 @@ export default function TableConfigDropdown({
   }
 
   return (
-    <div className={clsx('relative inline-block text-left', className)}>
+    <div className={clsx("relative inline-block text-left", className)}>
       <button
         ref={btnRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={clsx(
-          'inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-sm hover:bg-gray-50',
+          "inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-sm hover:bg-gray-50",
           buttonClassName,
         )}
         aria-haspopup="listbox"
@@ -98,7 +98,7 @@ export default function TableConfigDropdown({
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             className="absolute right-0 z-[21] mt-2 w-72 rounded-md border border-line bg-white shadow-lg"
             role="listbox"
             aria-label="Chọn cấu hình bảng"
@@ -115,9 +115,9 @@ export default function TableConfigDropdown({
                   <label
                     key={cfg.id}
                     className={clsx(
-                      'flex cursor-pointer items-center gap-2 rounded px-3 py-2 ',
-                      checked ? 'bg-primary-bg' : 'hover:bg-gray-50',
-                      pending && 'opacity-60 cursor-wait',
+                      "flex cursor-pointer items-center gap-2 rounded px-3 py-2 ",
+                      checked ? "bg-primary-bg" : "hover:bg-gray-50",
+                      pending && "opacity-60 cursor-wait",
                     )}
                   >
                     <input
@@ -130,8 +130,8 @@ export default function TableConfigDropdown({
                     />
                     <span
                       className={clsx(
-                        'truncate text-sm',
-                        checked ? 'text-primary font-medium' : 'text-slate-800',
+                        "truncate text-sm",
+                        checked ? "text-primary font-medium" : "text-slate-800",
                       )}
                     >
                       {cfg.name}

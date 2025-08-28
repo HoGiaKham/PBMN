@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from "react"
 
 export function useDebouncedCallback<T extends (...args: any[]) => void>(fn: T, delay = 300) {
   const fnRef = useRef(fn)

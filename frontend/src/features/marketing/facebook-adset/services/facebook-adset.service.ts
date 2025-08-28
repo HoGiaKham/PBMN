@@ -1,6 +1,6 @@
-import { FacebookAdset, FacebookResponse } from '@/features/facebook/types'
-import { buildQueryParams, httpRequest } from '@/lib/server'
-import { ListFacebookAdsetsDto } from '../dto'
+import { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
+import { buildQueryParams, httpRequest } from "@/lib/server"
+import { ListFacebookAdsetsDto } from "../dto"
 
 /**
  * Lấy danh sách adsets của 1 account Facebook
@@ -10,5 +10,5 @@ export async function getAdsets(
   params: Partial<ListFacebookAdsetsDto>,
 ): Promise<FacebookResponse<FacebookAdset>> {
   const query = buildQueryParams(params)
-  return httpRequest(`/facebook/adsets`, { method: 'GET', query })
+  return httpRequest(`/facebook/adsets`, { method: "GET", query })
 }

@@ -6,16 +6,16 @@ import {
   Post,
   Query,
   UseGuards,
-} from '@nestjs/common';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { FacebookAdImage } from 'src/domains/facebook/types/facebook-image.type';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { ListFacebookImagesParams } from './dto/request.types';
-import { FacebookImagesService } from './facebook-images.service';
+} from "@nestjs/common";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { FacebookAdImage } from "src/domains/facebook/types/facebook-image.type";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { ListFacebookImagesParams } from "./dto/request.types";
+import { FacebookImagesService } from "./facebook-images.service";
 
 @UseGuards(JwtAuthGuard)
-@Controller('facebook/images')
+@Controller("facebook/images")
 export class FacebookImagesController {
   constructor(private readonly imagesService: FacebookImagesService) {}
 
@@ -28,7 +28,7 @@ export class FacebookImagesController {
    *  - kind?: 'image' | 'video'      (tùy chọn, auto detect nếu bỏ trống)
    *  - title?: string, description?: string  (tùy chọn cho video)
    */
-  @Post('upload')
+  @Post("upload")
   async uploadImage(@CurrentUserId() userId: number, @Body() body: any) {
     const internalAccountId = Number(body.internalAccountId);
     const accountId = String(body.accountId);
@@ -38,13 +38,13 @@ export class FacebookImagesController {
 
     // validate cơ bản
     if (!internalAccountId || !accountId) {
-      throw new BadRequestException('Missing internalAccountId/accountId');
+      throw new BadRequestException("Missing internalAccountId/accountId");
     }
     if (!url || !/^https?:\/\//i.test(url)) {
-      throw new BadRequestException('Invalid url');
+      throw new BadRequestException("Invalid url");
     }
     if (!/\.(jpe?g|png|gif|webp|bmp|tiff?)(\?|#|$)/i.test(url)) {
-      throw new BadRequestException('URL must point to an image file');
+      throw new BadRequestException("URL must point to an image file");
     }
 
     return this.imagesService.uploadImage(userId, {

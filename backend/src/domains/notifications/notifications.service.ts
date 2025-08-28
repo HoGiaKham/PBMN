@@ -1,15 +1,15 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { HttpResult } from 'src/common/dto/http-result.dto';
-import { PaginatedResult } from 'src/common/dto/paginated-result.dto';
-import { NotificationGateway } from 'src/interfaces/websocket/gateways/notification.gateway';
-import { NotificationPayload } from 'src/interfaces/websocket/types/notification.type';
-import { Repository } from 'typeorm';
-import { GetNotificationsDto } from './dto/get-notifications.dto';
-import { UpdateNotifcationDto } from './dto/update-notification.dto';
-import { Notification } from './entities/notification.entity';
-import { NotificationStatus } from './enums/notification-status.enum';
-import { NotificationType } from './enums/notification-type.enum';
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { HttpResult } from "src/common/dto/http-result.dto";
+import { PaginatedResult } from "src/common/dto/paginated-result.dto";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
+import { NotificationPayload } from "src/interfaces/websocket/types/notification.type";
+import { Repository } from "typeorm";
+import { GetNotificationsDto } from "./dto/get-notifications.dto";
+import { UpdateNotifcationDto } from "./dto/update-notification.dto";
+import { Notification } from "./entities/notification.entity";
+import { NotificationStatus } from "./enums/notification-status.enum";
+import { NotificationType } from "./enums/notification-type.enum";
 
 @Injectable()
 export class NotificationService {
@@ -28,24 +28,24 @@ export class NotificationService {
     const { page = 1, limit = 20, isRead, type, status, search } = query;
 
     const qb = this.notificationRepo
-      .createQueryBuilder('n')
-      .where('(n.userId = :userId OR n.userId IS NULL)', { userId });
+      .createQueryBuilder("n")
+      .where("(n.userId = :userId OR n.userId IS NULL)", { userId });
 
-    if (typeof isRead === 'boolean') {
-      qb.andWhere('n.isRead = :isRead', { isRead });
+    if (typeof isRead === "boolean") {
+      qb.andWhere("n.isRead = :isRead", { isRead });
     }
 
     if (type) {
-      qb.andWhere('n.type = :type', { type });
+      qb.andWhere("n.type = :type", { type });
     }
 
     if (status) {
-      qb.andWhere('n.status = :status', { status });
+      qb.andWhere("n.status = :status", { status });
     }
 
     if (search) {
       // escape % và _ để không phá pattern LIKE
-      const escaped = search.replace(/[%_]/g, (s) => '\\' + s);
+      const escaped = search.replace(/[%_]/g, (s) => "\\" + s);
       const kw = `%${escaped}%`;
 
       // Lấy loại DB từ data source (TypeORM v0.3+)
@@ -53,18 +53,18 @@ export class NotificationService {
         .type as string;
       // nếu bạn dùng DataSource: this.notificationRepo.manager.dataSource.options.type
 
-      if (dbType === 'postgres') {
+      if (dbType === "postgres") {
         // Postgres: ILIKE
-        qb.andWhere('(n.title ILIKE :kw OR n.content ILIKE :kw)', { kw });
+        qb.andWhere("(n.title ILIKE :kw OR n.content ILIKE :kw)", { kw });
       } else {
         // MySQL/MariaDB: chỉ dùng LIKE (case-insensitive nếu collation *_ci)
         // Nếu muốn chắc chắn, thêm COLLATE cụ thể của bảng/cột bạn:
         // qb.andWhere('(n.title LIKE :kw COLLATE utf8mb4_unicode_ci OR n.content LIKE :kw COLLATE utf8mb4_unicode_ci)', { kw })
-        qb.andWhere('(n.title LIKE :kw OR n.content LIKE :kw)', { kw });
+        qb.andWhere("(n.title LIKE :kw OR n.content LIKE :kw)", { kw });
       }
     }
 
-    qb.orderBy('n.createdAt', 'DESC')
+    qb.orderBy("n.createdAt", "DESC")
       .skip((page - 1) * limit)
       .take(limit);
 
@@ -78,7 +78,7 @@ export class NotificationService {
     dto: UpdateNotifcationDto,
   ): Promise<HttpResult> {
     const n = await this.notificationRepo.findOne({ where: { id, userId } });
-    if (!n) throw new NotFoundException('Notification not found');
+    if (!n) throw new NotFoundException("Notification not found");
 
     n.isRead = dto.isRead;
     n.readAt = dto.isRead ? new Date() : null;
@@ -87,16 +87,16 @@ export class NotificationService {
     return {
       success: true,
       data: n,
-      message: dto.isRead ? 'Marked as read' : 'Marked as unread',
+      message: dto.isRead ? "Marked as read" : "Marked as unread",
     };
   }
 
   async remove(userId: number, id: number): Promise<HttpResult> {
     const n = await this.notificationRepo.findOne({ where: { id, userId } });
-    if (!n) throw new NotFoundException('Notification not found');
+    if (!n) throw new NotFoundException("Notification not found");
 
     await this.notificationRepo.delete({ id, userId });
-    return { success: true, message: 'Deleted' };
+    return { success: true, message: "Deleted" };
   }
 
   /**
@@ -112,8 +112,8 @@ export class NotificationService {
       userId,
       type: (payload as any).type ?? NotificationType.INFO, // nếu dùng enum
       status: (payload as any).status ?? NotificationStatus.DEFAULT,
-      title: (payload as any).title ?? '', // nếu payload có title
-      content: payload.content ?? '',
+      title: (payload as any).title ?? "", // nếu payload có title
+      content: payload.content ?? "",
       meta: payload.meta ?? null,
       isRead: false,
       readAt: null,
@@ -141,8 +141,8 @@ export class NotificationService {
       userId: null,
       type: (payload as any).type ?? NotificationType.SYSTEM,
       status: (payload as any).status ?? NotificationStatus.DEFAULT,
-      title: (payload as any).title ?? '',
-      content: payload.content ?? '',
+      title: (payload as any).title ?? "",
+      content: payload.content ?? "",
       meta: payload.meta ?? null,
       isRead: false,
       readAt: null,
@@ -157,6 +157,6 @@ export class NotificationService {
       timestamp: saved.createdAt?.toISOString?.() ?? new Date().toISOString(),
     } as any);
 
-    return { success: true, message: 'Notify Success' };
+    return { success: true, message: "Notify Success" };
   }
 }

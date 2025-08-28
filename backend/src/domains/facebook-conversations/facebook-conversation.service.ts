@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { FacebookConversationEntity } from './entities/facebook-conversation.entity';
-import { Repository } from 'typeorm';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
+import { Repository } from "typeorm";
 
 @Injectable()
 export class FacebookConversationService {
@@ -15,8 +15,8 @@ export class FacebookConversationService {
   ): Promise<FacebookConversationEntity[]> {
     return this.conversationRepo.find({
       where: { channelId },
-      order: { lastMessageAt: 'DESC' },
-      relations: ['channel', 'assignee'],
+      order: { lastMessageAt: "DESC" },
+      relations: ["channel", "assignee"],
     });
   }
 }

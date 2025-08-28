@@ -1,11 +1,11 @@
-import { TableConfigSource } from '@/features/table-config/types'
-import { useAdsetsInfiniteQuery } from '@/hooks/queries/useAdsetsQuery'
-import { buildFacebookFieldsFromActiveConfig } from '@/lib/server/buildFacebookFieldsFromMetas'
-import { useEffect, useMemo } from 'react'
-import { useActiveTableConfig } from '../../provider.active-config'
-import { useAdChannels } from '../../provider.ad-channels'
-import AdsetTable from '../tables/adset/AdsetTable'
-import { FacebookAdset } from '@/features/facebook/types'
+import { TableConfigSource } from "@/features/table-config/types"
+import { useAdsetsInfiniteQuery } from "@/hooks/queries/useAdsetsQuery"
+import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
+import { useEffect, useMemo } from "react"
+import { useActiveTableConfig } from "../../provider.active-config"
+import { useAdChannels } from "../../provider.ad-channels"
+import AdsetTable from "../tables/adset/AdsetTable"
+import { FacebookAdset } from "@/features/facebook/types"
 
 type Props = {
   onView: (row: FacebookAdset) => void
@@ -26,7 +26,7 @@ export default function FacebookAdsetsTab({ onView }: Props) {
     if (!activeConfig || activeConfig.source != TableConfigSource.ADSETS) return undefined
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
-      defaultCampaignFields: ['id', 'name', 'status'],
+      defaultCampaignFields: ["id", "name", "status", "campaign_id"],
     })
   }, [activeConfig])
 

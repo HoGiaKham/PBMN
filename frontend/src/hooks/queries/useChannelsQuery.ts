@@ -1,8 +1,8 @@
-import { AllowedChannelDto } from '@/features/channel/dto/allowed-channel.dto'
-import { getAllChannels, getAllowedChannels } from '@/features/channel/services/channel-service'
-import { Channel, GetAllowedChannelsParams, GetChannelsParams } from '@/features/channel/types'
-import { ALLOWED_CHANNELS_QUERY_KEY, CHANNELS_QUERY_KEY } from '@/lib/constants'
-import { useQuery, UseQueryResult } from '@tanstack/react-query'
+import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import { getAllChannels, getAllowedChannels } from "@/features/channel/services/channel-service"
+import { Channel, GetAllowedChannelsParams, GetChannelsParams } from "@/features/channel/types"
+import { ALLOWED_CHANNELS_QUERY_KEY, CHANNELS_QUERY_KEY } from "@/lib/constants"
+import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 export function useChannelsQuery(params?: GetChannelsParams): UseQueryResult<Channel[], Error> {
   return useQuery<Channel[], Error>({

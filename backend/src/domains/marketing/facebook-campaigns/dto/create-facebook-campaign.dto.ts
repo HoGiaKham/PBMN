@@ -1,5 +1,5 @@
 // src/domains/facebook/facebook-campaigns/dto/create-facebook-campaign.dto.ts
-import { Type } from 'class-transformer';
+import { Type } from "class-transformer";
 import {
   IsArray,
   IsEnum,
@@ -7,12 +7,12 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-} from 'class-validator';
+} from "class-validator";
 import {
   CampaignObjective,
   CampaignStatus,
   SpecialAdCategory,
-} from 'src/domains/facebook/types';
+} from "src/domains/facebook/types";
 
 export class CreateFacebookCampaignDto {
   /** ID tài khoản nội bộ của bạn để tra access token */

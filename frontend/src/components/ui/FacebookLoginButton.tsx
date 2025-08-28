@@ -1,8 +1,8 @@
-import Image from 'next/image'
+import Image from "next/image"
 
 export function FacebookLoginButton() {
   const handleLogin = () => {
-    window.location.href = '/api/auth/facebook'
+    window.location.href = "/api/auth/facebook"
   }
 
   return (

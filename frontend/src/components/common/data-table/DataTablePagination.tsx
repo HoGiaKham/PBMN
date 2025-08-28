@@ -1,7 +1,7 @@
-'use client'
+"use client"
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import ReactPaginate, { ReactPaginateProps } from 'react-paginate'
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import ReactPaginate, { ReactPaginateProps } from "react-paginate"
 
 export type DataTablePaginationProps = {
   pageCount: number // tổng số trang
@@ -16,7 +16,7 @@ export default function DataTablePagination({
   onPageChange,
   className,
 }: DataTablePaginationProps) {
-  const handleChange: ReactPaginateProps['onPageChange'] = (item) => {
+  const handleChange: ReactPaginateProps["onPageChange"] = (item) => {
     onPageChange(item.selected + 1) // 0-based -> 1-based
   }
 

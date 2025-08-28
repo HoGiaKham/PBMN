@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import React from 'react'
+import React from "react"
 
 type FacebookImageCardProps = {
   id: string
@@ -18,7 +18,7 @@ export function FacebookImageCard({
   alt,
   selected = false,
   onClick,
-  className = '',
+  className = "",
 }: FacebookImageCardProps) {
   const hasSrc = Boolean(src)
 
@@ -30,11 +30,11 @@ export function FacebookImageCard({
       title={alt || id}
       disabled={!hasSrc}
       className={[
-        'relative w-full aspect-square border border-gray-400 rounded overflow-hidden focus:outline-none transition',
-        selected ? 'ring-2 ring-primary' : 'hover:opacity-90',
-        !hasSrc ? 'opacity-60 cursor-not-allowed' : '',
+        "relative w-full aspect-square border border-gray-400 rounded overflow-hidden focus:outline-none transition",
+        selected ? "ring-2 ring-primary" : "hover:opacity-90",
+        !hasSrc ? "opacity-60 cursor-not-allowed" : "",
         className,
-      ].join(' ')}
+      ].join(" ")}
     >
       {hasSrc ? (
         // eslint-disable-next-line @next/next/no-img-element

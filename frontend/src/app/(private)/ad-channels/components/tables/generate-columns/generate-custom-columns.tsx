@@ -1,10 +1,10 @@
-import type { ColumnDef as ColumnDefType } from '@/features/table-config/types'
-import { formatCurrency } from '@/lib/server'
-import type { ColumnDef as TColumnDef } from '@tanstack/react-table'
-import { makeCostPerResultColumn } from './custom-columns/generate-cpr-columns'
-import { makeEffectiveStatusColumn } from './custom-columns/generate-effective-status-columns'
-import { makeObjectiveColumn } from './custom-columns/generate-objective-columns'
-import { BaseRow, WithInsights } from './generate-columns'
+import type { ColumnDef as ColumnDefType } from "@/features/table-config/types"
+import { formatCurrency } from "@/lib/server"
+import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
+import { makeCostPerResultColumn } from "./custom-columns/generate-cpr-columns"
+import { makeEffectiveStatusColumn } from "./custom-columns/generate-effective-status-columns"
+import { makeObjectiveColumn } from "./custom-columns/generate-objective-columns"
+import { BaseRow, WithInsights } from "./generate-columns"
 
 const makeDeepInsightColumn = <T extends WithInsights>(meta: ColumnDefType): TColumnDef<T> => {
   const key = meta.key
@@ -17,9 +17,9 @@ const makeDeepInsightColumn = <T extends WithInsights>(meta: ColumnDefType): TCo
     maxSize: meta.defaultWidth + 200,
     cell: ({ row }) => {
       const data = row.original.insights?.data?.[0] as any
-      if (!data) return '-'
+      if (!data) return "-"
       const v = data[key]?.[0]?.value
-      if (v == null) return '-'
+      if (v == null) return "-"
       return formatCurrency(String(v))
     },
   }

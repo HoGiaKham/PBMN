@@ -1,8 +1,8 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { Job } from 'bullmq';
-import { JobRegistry } from '../registry/job-registry.service';
-import { QUEUE_FACEBOOK_SYNC } from 'src/common/constants/queue.constants';
+import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
+import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { Job } from "bullmq";
+import { JobRegistry } from "../registry/job-registry.service";
+import { QUEUE_FACEBOOK_SYNC } from "src/common/constants/queue.constants";
 
 @Injectable()
 @Processor(QUEUE_FACEBOOK_SYNC, {
@@ -21,7 +21,7 @@ export class FacebookSyncDispatcherProcessor
 
   onModuleInit() {
     this.logger.debug(
-      `Registered job handlers: ${this.registry.keys().join(', ')}`,
+      `Registered job handlers: ${this.registry.keys().join(", ")}`,
     );
   }
 

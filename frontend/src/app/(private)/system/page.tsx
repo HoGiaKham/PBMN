@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import BroadcastForm from './components/BroadcastForm'
+import BroadcastForm from "./components/BroadcastForm"
 
 export default function SystemPage() {
   return (

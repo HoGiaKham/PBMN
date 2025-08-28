@@ -1,13 +1,13 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import * as bcrypt from 'bcryptjs';
-import { DbUtilsService } from 'src/common/services/db-utils.service';
-import { In, Repository } from 'typeorm';
-import { User } from './entities/user.entity';
-import { PaginatedResult } from 'src/common/dto/paginated-result.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { CreateUserDto } from './dto/create-user.dto';
-import { Role } from '../roles/entities/role.entity';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import * as bcrypt from "bcryptjs";
+import { DbUtilsService } from "src/common/services/db-utils.service";
+import { In, Repository } from "typeorm";
+import { User } from "./entities/user.entity";
+import { PaginatedResult } from "src/common/dto/paginated-result.dto";
+import { UpdateUserDto } from "./dto/update-user.dto";
+import { CreateUserDto } from "./dto/create-user.dto";
+import { Role } from "../roles/entities/role.entity";
 
 @Injectable()
 export class UsersService {
@@ -29,17 +29,17 @@ export class UsersService {
 
     return this.dbUtilsService.executeSafely(async () => {
       // Count
-      const countQuery = this.userRepo.createQueryBuilder('user');
-      countQuery.where('user.deletedAt IS NULL');
+      const countQuery = this.userRepo.createQueryBuilder("user");
+      countQuery.where("user.deletedAt IS NULL");
 
       if (username) {
-        countQuery.andWhere('LOWER(user.username) LIKE LOWER(:username)', {
+        countQuery.andWhere("LOWER(user.username) LIKE LOWER(:username)", {
           username: `%${username}%`,
         });
       }
 
       if (fullName) {
-        countQuery.andWhere('LOWER(user.fullName) LIKE LOWER(:fullName)', {
+        countQuery.andWhere("LOWER(user.fullName) LIKE LOWER(:fullName)", {
           fullName: `%${fullName}%`,
         });
       }
@@ -48,24 +48,24 @@ export class UsersService {
 
       // Data query
       const userQuery = this.userRepo
-        .createQueryBuilder('user')
-        .leftJoinAndSelect('user.roles', 'role')
-        .where('user.deletedAt IS NULL');
+        .createQueryBuilder("user")
+        .leftJoinAndSelect("user.roles", "role")
+        .where("user.deletedAt IS NULL");
 
       if (username) {
-        userQuery.andWhere('LOWER(user.username) LIKE LOWER(:username)', {
+        userQuery.andWhere("LOWER(user.username) LIKE LOWER(:username)", {
           username: `%${username}%`,
         });
       }
 
       if (fullName) {
-        userQuery.andWhere('LOWER(user.fullName) LIKE LOWER(:fullName)', {
+        userQuery.andWhere("LOWER(user.fullName) LIKE LOWER(:fullName)", {
           fullName: `%${fullName}%`,
         });
       }
 
       const data = await userQuery
-        .orderBy('user.createdAt', 'DESC')
+        .orderBy("user.createdAt", "DESC")
         .skip(skip)
         .take(limit)
         .getMany();
@@ -91,7 +91,7 @@ export class UsersService {
     return this.dbUtilsService.executeSafely(() =>
       this.userRepo.findOne({
         where: { id },
-        relations: ['roles', 'roles.permissions'],
+        relations: ["roles", "roles.permissions"],
         withDeleted: false,
       }),
     );
@@ -109,7 +109,7 @@ export class UsersService {
     }
 
     if (data.password !== data.repeatPassword) {
-      throw new Error('Password confirmation does not match');
+      throw new Error("Password confirmation does not match");
     }
 
     const roles = data.roleIds?.length
@@ -131,13 +131,13 @@ export class UsersService {
   async update(id: number, data: UpdateUserDto): Promise<User | null> {
     const user = await this.userRepo.findOne({
       where: { id },
-      relations: ['roles'], // cần lấy roles hiện tại
+      relations: ["roles"], // cần lấy roles hiện tại
     });
     if (!user) return null;
 
     if (data.password) {
       if (!data.repeatPassword || data.password !== data.repeatPassword) {
-        throw new Error('Password confirmation does not match');
+        throw new Error("Password confirmation does not match");
       }
       user.password = await bcrypt.hash(data.password, 10);
     }

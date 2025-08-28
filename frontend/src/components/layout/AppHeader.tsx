@@ -1,10 +1,10 @@
-'use client'
-import { useSocket } from '@/context/SocketContext'
-import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import { Mail } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import SearchInput from '../ui/inputs/SearchInput'
-import AppNotification from './AppNotification'
+"use client"
+import { useSocket } from "@/context/SocketContext"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { Mail } from "lucide-react"
+import { useEffect, useState } from "react"
+import SearchInput from "../ui/inputs/SearchInput"
+import AppNotification from "./AppNotification"
 
 export default function AppHeader() {
   const { currentUser } = useAuthStore()
@@ -13,7 +13,7 @@ export default function AppHeader() {
 
   useEffect(() => {
     if (socket && isConnected && currentUser) {
-      socket.emit('join', String(currentUser.id)) // 👈 join vào room theo userId
+      socket.emit("join", String(currentUser.id)) // 👈 join vào room theo userId
     }
   }, [socket, isConnected, currentUser])
 
@@ -24,9 +24,9 @@ export default function AppHeader() {
       setShowNotificationAlert(true)
     }
 
-    socket.on('notify', handleMessage)
+    socket.on("notify", handleMessage)
     return () => {
-      socket.off('notify', handleMessage)
+      socket.off("notify", handleMessage)
     }
   }, [socket])
 

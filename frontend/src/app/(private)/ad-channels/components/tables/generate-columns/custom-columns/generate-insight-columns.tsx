@@ -1,7 +1,7 @@
-import { FacebookAdset, FacebookCampaign } from '@/features/facebook/types'
-import { ColumnDef as ColumnDefType, ColumnFormat } from '@/features/table-config/types'
-import { formatDate, formatMoney, formatNumber, formatPercent } from '@/lib/server'
-import type { ColumnDef as TColumnDef } from '@tanstack/react-table'
+import { FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
+import { ColumnDef as ColumnDefType, ColumnFormat } from "@/features/table-config/types"
+import { formatDate, formatMoney, formatNumber, formatPercent } from "@/lib/server"
+import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
 
 const makeGenericColumn = (meta: ColumnDefType): TColumnDef<FacebookCampaign | FacebookAdset> => {
   const { key, format } = meta
@@ -15,7 +15,7 @@ const makeGenericColumn = (meta: ColumnDefType): TColumnDef<FacebookCampaign | F
     maxSize: meta.defaultWidth + 200,
     cell: ({ row }) => {
       const data = row.original.insights?.data?.[0]?.[key]
-      if (data === null || data === undefined) return '-'
+      if (data === null || data === undefined) return "-"
       if (format === ColumnFormat.MONEY) return formatMoney(String(data))
       if (format === ColumnFormat.NUMBER) return formatNumber(String(data))
       if (format === ColumnFormat.DATE) return formatDate(String(data))

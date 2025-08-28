@@ -1,9 +1,9 @@
-'use client'
+"use client"
 
-import React from 'react'
-import clsx from 'clsx'
-import { CircleCheckBig, CircleX } from 'lucide-react'
-import type { FacebookPageWithStatus } from '@/features/facebook/types'
+import React from "react"
+import clsx from "clsx"
+import { CircleCheckBig, CircleX } from "lucide-react"
+import type { FacebookPageWithStatus } from "@/features/facebook/types"
 
 type Props = {
   item: FacebookPageWithStatus
@@ -59,9 +59,9 @@ const FacebookChannelItem = React.memo(
             />
             <div
               className={clsx(
-                'w-9 h-5 bg-gray-300 rounded-full peer',
-                'peer-checked:bg-primary transition-colors duration-300',
-                'peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50',
+                "w-9 h-5 bg-gray-300 rounded-full peer",
+                "peer-checked:bg-primary transition-colors duration-300",
+                "peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50",
               )}
             />
             <div className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-all duration-300 peer-checked:translate-x-4 shadow" />

@@ -1,11 +1,11 @@
-import { buildQueryParams, httpRequest } from '@/lib/server'
-import { Account, AccountWithAdChannels } from '../types'
+import { buildQueryParams, httpRequest } from "@/lib/server"
+import { Account, AccountWithAdChannels } from "../types"
 
 /**
  * Lấy toàn bộ account đã kết nối
  */
 export async function getAllAccounts(): Promise<Account[]> {
-  return httpRequest('/accounts', { method: 'GET' })
+  return httpRequest("/accounts", { method: "GET" })
 }
 
 /**
@@ -15,5 +15,5 @@ export async function getAllAccountsWithAdChannels(
   isActive?: boolean,
 ): Promise<AccountWithAdChannels[]> {
   const query = buildQueryParams({ isActive })
-  return httpRequest('/accounts/ad-channels', { method: 'GET', query })
+  return httpRequest("/accounts/ad-channels", { method: "GET", query })
 }

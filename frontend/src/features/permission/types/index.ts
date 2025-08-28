@@ -1,1 +1,1 @@
-export * from './permission.type'
+export * from "./permission.type"

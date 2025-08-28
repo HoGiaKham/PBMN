@@ -1,11 +1,11 @@
-import { FacebookCampaign, FacebookResponse } from '@/features/facebook/types'
-import { ListFacebookCampaignsDto } from '@/features/marketing/facebook-campaign/dto'
-import { getCampaigns } from '@/features/marketing/facebook-campaign/services/facebook-campaign.service'
-import { CAMPAIGNS_QUERY_KEY } from '@/lib/constants'
-import { getNextCursor, queryClientParams } from '@/lib/server'
-import { validateParams } from '@/lib/server/validateParams'
-import { InfiniteData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+import { FacebookCampaign, FacebookResponse } from "@/features/facebook/types"
+import { ListFacebookCampaignsDto } from "@/features/marketing/facebook-campaign/dto"
+import { getCampaigns } from "@/features/marketing/facebook-campaign/services/facebook-campaign.service"
+import { CAMPAIGNS_QUERY_KEY } from "@/lib/constants"
+import { getNextCursor, queryClientParams } from "@/lib/server"
+import { validateParams } from "@/lib/server/validateParams"
+import { InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
+import { useEffect, useMemo } from "react"
 
 const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookCampaign>, string | undefined> = {
   pages: [],
@@ -13,7 +13,7 @@ const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookCampaign>, string | 
 }
 
 export function useCampaignsInfiniteQuery(
-  params: Partial<Omit<ListFacebookCampaignsDto, 'after'>>,
+  params: Partial<Omit<ListFacebookCampaignsDto, "after">>,
   opts?: { hardResetWhenParamsMissing?: boolean },
 ) {
   const queryClient = useQueryClient()

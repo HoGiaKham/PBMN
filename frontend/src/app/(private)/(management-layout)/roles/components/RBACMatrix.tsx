@@ -1,13 +1,13 @@
-'use client'
+"use client"
 
-import TableLoadingOverlay from '@/components/overlay/TableLoadingOverlay'
-import SearchInput from '@/components/ui/inputs/SearchInput'
-import { Permission } from '@/features/permission/types'
-import { Role } from '@/features/role/types'
-import { useDelayedLoading } from '@/hooks/useDelayedLoading'
-import { EllipsisVertical, Pencil, Trash } from 'lucide-react'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ChangePermission } from '../page'
+import TableLoadingOverlay from "@/components/overlay/TableLoadingOverlay"
+import SearchInput from "@/components/ui/inputs/SearchInput"
+import { Permission } from "@/features/permission/types"
+import { Role } from "@/features/role/types"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
+import { EllipsisVertical, Pencil, Trash } from "lucide-react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { ChangePermission } from "../page"
 
 type NestedGroupedPermission = {
   item: Permission
@@ -34,7 +34,7 @@ export default function RBACMatrix({
   loading,
 }: RBACMatrixProps) {
   const [openDropdownId, setOpenDropdownId] = useState<number | null>(null)
-  const [filterKeyword, setFilterKeyword] = useState('')
+  const [filterKeyword, setFilterKeyword] = useState("")
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const rawGroupedPermissions = useMemo(
@@ -56,9 +56,9 @@ export default function RBACMatrix({
         closeDropdown()
       }
     }
-    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener("mousedown", handleClickOutside)
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener("mousedown", handleClickOutside)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -136,7 +136,7 @@ export default function RBACMatrix({
 
           const allAdd = Array.from(updatedIds).filter((id) => !currentIds.has(id))
           allAdd.forEach((id) => {
-            changes.push({ roleId: role.id, permissionId: id, type: 'add' })
+            changes.push({ roleId: role.id, permissionId: id, type: "add" })
           })
         } else {
           // Xoá toàn bộ permission trong cây
@@ -151,7 +151,7 @@ export default function RBACMatrix({
             changes.push({
               roleId: role.id,
               permissionId: node.item.id,
-              type: 'remove',
+              type: "remove",
             })
           }
 
@@ -160,7 +160,7 @@ export default function RBACMatrix({
               changes.push({
                 roleId: role.id,
                 permissionId: id,
-                type: 'remove',
+                type: "remove",
               })
             }
           })
@@ -181,7 +181,7 @@ export default function RBACMatrix({
   ) => {
     const checked = e.target.checked
 
-    const lastDotIndex = permission.action.lastIndexOf('.')
+    const lastDotIndex = permission.action.lastIndexOf(".")
     const parentName = permission.action.slice(0, lastDotIndex)
     const index = permissions.findIndex((p) => p.action === parentName)
     const idsToRemove = [permission.id, permissions[index].id]
@@ -198,11 +198,11 @@ export default function RBACMatrix({
           ]
 
           onChangesPermission([
-            { roleId: role.id, permissionId: permission.id, type: 'add' },
+            { roleId: role.id, permissionId: permission.id, type: "add" },
             {
               roleId: role.id,
               permissionId: permissions[index].id,
-              type: 'add',
+              type: "add",
             },
           ])
 
@@ -211,7 +211,7 @@ export default function RBACMatrix({
 
         const updatedPermissions = prevRole.permissions?.filter((p) => p.id !== permission.id) || []
         const siblingPermissions = permissions.filter((p) => {
-          const lastDot = p.action.lastIndexOf('.')
+          const lastDot = p.action.lastIndexOf(".")
           const siblingParent = p.action.slice(0, lastDot)
           return siblingParent === parentName
         })
@@ -224,18 +224,18 @@ export default function RBACMatrix({
           const finalPermissions = updatedPermissions.filter((p) => p.id !== parentPermissionId)
 
           onChangesPermission([
-            { roleId: role.id, permissionId: permission.id, type: 'remove' },
+            { roleId: role.id, permissionId: permission.id, type: "remove" },
             {
               roleId: role.id,
               permissionId: parentPermissionId,
-              type: 'remove',
+              type: "remove",
             },
           ])
 
           return { ...role, permissions: finalPermissions }
         }
 
-        onChangesPermission([{ roleId: role.id, permissionId: permission.id, type: 'remove' }])
+        onChangesPermission([{ roleId: role.id, permissionId: permission.id, type: "remove" }])
 
         return { ...role, permissions: updatedPermissions }
       })
@@ -381,8 +381,8 @@ function buildNestedGroupedPermissions(permissions: Permission[]): NestedGrouped
 
   // Bước 2: tạo từng node và xếp vào parent phù hợp
   for (const perm of permissions) {
-    const parts = perm.action.split('.')
-    const parentAction = parts.slice(0, -1).join('.') // ví dụ 'main.user.create' => 'main.user'
+    const parts = perm.action.split(".")
+    const parentAction = parts.slice(0, -1).join(".") // ví dụ 'main.user.create' => 'main.user'
 
     const node: NestedGroupedPermission = { item: perm, children: [] }
 
@@ -412,7 +412,7 @@ function buildNestedGroupedPermissions(permissions: Permission[]): NestedGrouped
   const roots: NestedGroupedPermission[] = []
 
   for (const node of parentMap.values()) {
-    const parentAction = node.item.action.split('.').slice(0, -1).join('.')
+    const parentAction = node.item.action.split(".").slice(0, -1).join(".")
     if (!actionMap.has(parentAction)) {
       roots.push(node)
     }

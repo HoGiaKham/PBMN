@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-'use client'
+"use client"
 
 import {
   AudienceNetworkPosition,
@@ -9,17 +9,17 @@ import {
   InstagramPosition,
   MessengerPosition,
   PublisherPlatform,
-} from '@/features/facebook/types'
-import { useQuickAds } from '../../quick-ads.context'
-import PlacementModeField, { PlacementMode } from './FacebookPlacementModeField'
-import { PlatformSection } from './FacebookPlatformSection'
-import SelectDropdown, { Option } from '@/components/common/SelectDropdown'
-import { useState, useEffect } from 'react'
+} from "@/features/facebook/types"
+import { useQuickAds } from "../../quick-ads.context"
+import PlacementModeField, { PlacementMode } from "./FacebookPlacementModeField"
+import { PlatformSection } from "./FacebookPlatformSection"
+import SelectDropdown, { Option } from "@/components/common/SelectDropdown"
+import { useState, useEffect } from "react"
 
-const DEVICE_PLATFORM_OPTIONS: Option<DevicePlatform | 'all'>[] = [
-  { value: 'all', label: 'Tất cả' },
-  { value: DevicePlatform.MOBILE, label: 'Di động' },
-  { value: DevicePlatform.DESKTOP, label: 'Máy tính' },
+const DEVICE_PLATFORM_OPTIONS: Option<DevicePlatform | "all">[] = [
+  { value: "all", label: "Tất cả" },
+  { value: DevicePlatform.MOBILE, label: "Di động" },
+  { value: DevicePlatform.DESKTOP, label: "Máy tính" },
 ]
 
 export type PlacementPayload = {
@@ -65,10 +65,10 @@ const entries = Object.entries(COMBINE_POSITION_OPTIONS) as [
 export default function FacebookAdvertiseDestination() {
   const { form, patch } = useQuickAds()
   const targeting: PlacementPayload & Record<string, any> = form?.targeting ?? {}
-  const mode: PlacementMode = isManualPlacements(targeting) ? 'MANUAL' : 'AUTO'
+  const mode: PlacementMode = isManualPlacements(targeting) ? "MANUAL" : "AUTO"
 
   // Đồng bộ state dropdown với targeting.device_platforms
-  const [selectedDestination, setSelectedDestination] = useState<DevicePlatform | 'all'>('all')
+  const [selectedDestination, setSelectedDestination] = useState<DevicePlatform | "all">("all")
 
   useEffect(() => {
     if (!targeting.device_platforms) return
@@ -76,7 +76,7 @@ export default function FacebookAdvertiseDestination() {
       targeting.device_platforms.includes(DevicePlatform.MOBILE) &&
       targeting.device_platforms.includes(DevicePlatform.DESKTOP)
     ) {
-      setSelectedDestination('all')
+      setSelectedDestination("all")
     } else if (targeting.device_platforms.includes(DevicePlatform.MOBILE)) {
       setSelectedDestination(DevicePlatform.MOBILE)
     } else if (targeting.device_platforms.includes(DevicePlatform.DESKTOP)) {
@@ -89,7 +89,7 @@ export default function FacebookAdvertiseDestination() {
   const setMode = (next: PlacementMode) => {
     if (next === mode) return
 
-    if (next === 'AUTO') {
+    if (next === "AUTO") {
       patch({ targeting: stripPlacements(targeting) })
     } else {
       // khi chọn MANUAL → bật full tất cả platform + position
@@ -119,10 +119,10 @@ export default function FacebookAdvertiseDestination() {
   }
 
   /** onChange cho dropdown */
-  const handleDeviceChange = (val: DevicePlatform | 'all') => {
+  const handleDeviceChange = (val: DevicePlatform | "all") => {
     setSelectedDestination(val)
 
-    if (val === 'all') {
+    if (val === "all") {
       patch({
         targeting: {
           ...targeting,
@@ -148,12 +148,12 @@ export default function FacebookAdvertiseDestination() {
       <div className="p-4 space-y-4">
         <PlacementModeField mode={mode} onChange={setMode} />
 
-        {mode === 'MANUAL' && (
+        {mode === "MANUAL" && (
           <div className="border-t border-line mt-4 pt-4">
             {/* Thiết bị */}
             <div>
               <div className="text-sm text-slate-900 font-semibold mb-1">Thiết bị</div>
-              <SelectDropdown<DevicePlatform | 'all'>
+              <SelectDropdown<DevicePlatform | "all">
                 label="Thiết bị"
                 options={DEVICE_PLATFORM_OPTIONS}
                 value={selectedDestination}
@@ -175,7 +175,7 @@ export default function FacebookAdvertiseDestination() {
                     options={options}
                     targeting={targeting}
                     patch={patch}
-                    colSpan={platform === PublisherPlatform.AUDIENCE_NETWORK ? 'col-span-2' : ''}
+                    colSpan={platform === PublisherPlatform.AUDIENCE_NETWORK ? "col-span-2" : ""}
                   />
                 ))}
               </div>

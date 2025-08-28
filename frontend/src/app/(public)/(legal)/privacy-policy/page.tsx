@@ -1,5 +1,5 @@
-import Head from 'next/head'
-import { companyInfo } from '../terms-of-service/page'
+import Head from "next/head"
+import { companyInfo } from "../terms-of-service/page"
 
 export default function PrivacyPolicyPage() {
   const { name, website, rootWebsite, contactEmail, address, updatedAt } = companyInfo
@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
         <h2 className="mt-8 text-xl font-semibold">Bên kiểm soát dữ liệu</h2>
         <p>
           Dữ liệu cá nhân của bạn được kiểm soát bởi {name}, trụ sở tại {address}. Mọi thắc mắc xin
-          liên hệ:{' '}
+          liên hệ:{" "}
           <a className="underline" href={`mailto:${contactEmail}`}>
             {contactEmail}
           </a>
@@ -96,7 +96,7 @@ export default function PrivacyPolicyPage() {
           qua địa chỉ
           <a className="underline ml-1" href={`mailto:${contactEmail}`}>
             {contactEmail}
-          </a>{' '}
+          </a>{" "}
           để thực hiện.
         </p>
 
@@ -119,7 +119,7 @@ export default function PrivacyPolicyPage() {
           Chúng tôi sử dụng &quot;cookie&quot; và công nghệ tương tự để ghi nhớ tùy chọn, phân tích
           hiệu năng và cải thiện trải nghiệm. Bạn có thể cấu hình trình duyệt để từ chối hoặc xóa
           cookie; một số tính năng có thể hoạt động không tối ưu khi cookie bị vô hiệu hóa. Tìm hiểu
-          thêm tại{' '}
+          thêm tại{" "}
           <a
             className="underline"
             href="https://www.allaboutcookies.org"

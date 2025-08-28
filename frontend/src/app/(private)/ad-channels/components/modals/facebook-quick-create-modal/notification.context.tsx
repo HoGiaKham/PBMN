@@ -1,11 +1,11 @@
-'use client'
+"use client"
 
-import { useSocket } from '@/context/SocketContext'
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import { useSocket } from "@/context/SocketContext"
+import React, { createContext, useContext, useEffect, useState } from "react"
 
-export type StepKey = 'campaign' | 'adset' | 'ad'
+export type StepKey = "campaign" | "adset" | "ad"
 
-export type Status = 'idle' | 'loading' | 'success' | 'error' | 'validated'
+export type Status = "idle" | "loading" | "success" | "error" | "validated"
 
 type NotificationContextType = {
   statuses: Record<StepKey, Status>
@@ -18,34 +18,34 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const { socket } = useSocket()
   const [statuses, setStatuses] = useState<Record<StepKey, Status>>({
-    campaign: 'idle',
-    adset: 'idle',
-    ad: 'idle',
+    campaign: "idle",
+    adset: "idle",
+    ad: "idle",
   })
 
   useEffect(() => {
     if (!socket) return
 
-    socket.on('create-ad', (data: any) => {
-      console.log('[Socket] create-ad:', data)
+    socket.on("create-ad", (data: any) => {
+      console.log("[Socket] create-ad:", data)
       const step = data.meta.key as StepKey
       let status: Status
       if (data.meta.status) {
         status = data.meta.status as Status
       } else {
-        status = data.type === 'SUCCESS' ? 'success' : 'error'
+        status = data.type === "SUCCESS" ? "success" : "error"
       }
 
       setStatuses((prev) => ({ ...prev, [step]: status }))
     })
 
     return () => {
-      socket.off('create-ad')
+      socket.off("create-ad")
     }
   }, [socket])
 
   const setLoading = (key: StepKey) => {
-    setStatuses((prev) => ({ ...prev, [key]: 'loading' }))
+    setStatuses((prev) => ({ ...prev, [key]: "loading" }))
   }
 
   const setStatus = (key: StepKey, status: Status) => {
@@ -61,6 +61,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
 
 export function useNotification() {
   const ctx = useContext(NotificationContext)
-  if (!ctx) throw new Error('useNotification must be used inside NotificationProvider')
+  if (!ctx) throw new Error("useNotification must be used inside NotificationProvider")
   return ctx
 }

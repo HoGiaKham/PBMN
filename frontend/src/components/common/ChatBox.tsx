@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import { useState } from 'react'
-import { Send, Smile } from 'lucide-react'
-import Image from 'next/image'
+import { useState } from "react"
+import { Send, Smile } from "lucide-react"
+import Image from "next/image"
 
 interface Conversation {
   id: string
@@ -16,49 +16,49 @@ interface Message {
   id: number
   conversationId: string
   content: string
-  sender: 'me' | 'other'
+  sender: "me" | "other"
   timestamp: string
 }
 
 const mockConversations: Conversation[] = [
   {
-    id: '1',
-    name: 'Thanh Nhân',
-    avatarUrl: 'https://i.pravatar.cc/40?u=1',
-    lastMessage: 'Ok nhé!',
-    updatedAt: '10:03',
+    id: "1",
+    name: "Thanh Nhân",
+    avatarUrl: "https://i.pravatar.cc/40?u=1",
+    lastMessage: "Ok nhé!",
+    updatedAt: "10:03",
   },
   {
-    id: '2',
-    name: 'DemoApp Page',
-    avatarUrl: 'https://i.pravatar.cc/40?u=2',
-    lastMessage: 'Bạn cần hỗ trợ gì?',
-    updatedAt: '09:47',
+    id: "2",
+    name: "DemoApp Page",
+    avatarUrl: "https://i.pravatar.cc/40?u=2",
+    lastMessage: "Bạn cần hỗ trợ gì?",
+    updatedAt: "09:47",
   },
 ]
 
 const initialMessages: Message[] = [
   {
     id: 1,
-    conversationId: '1',
-    content: 'Hello!',
-    sender: 'other',
-    timestamp: '10:00',
+    conversationId: "1",
+    content: "Hello!",
+    sender: "other",
+    timestamp: "10:00",
   },
   {
     id: 2,
-    conversationId: '1',
-    content: 'Hi, có gì cần giúp?',
-    sender: 'me',
-    timestamp: '10:01',
+    conversationId: "1",
+    content: "Hi, có gì cần giúp?",
+    sender: "me",
+    timestamp: "10:01",
   },
 ]
 
 export default function MessengerLayout() {
   const [conversations] = useState<Conversation[]>(mockConversations)
-  const [selectedId, setSelectedId] = useState<string>('1')
+  const [selectedId, setSelectedId] = useState<string>("1")
   const [messages, setMessages] = useState<Message[]>(initialMessages)
-  const [input, setInput] = useState('')
+  const [input, setInput] = useState("")
 
   const selectedMessages = messages.filter((msg) => msg.conversationId === selectedId)
   const selectedConversation = conversations.find((c) => c.id === selectedId)
@@ -69,14 +69,14 @@ export default function MessengerLayout() {
       id: Date.now(),
       conversationId: selectedId,
       content: input,
-      sender: 'me',
+      sender: "me",
       timestamp: new Date().toLocaleTimeString([], {
-        hour: '2-digit',
-        minute: '2-digit',
+        hour: "2-digit",
+        minute: "2-digit",
       }),
     }
     setMessages((prev) => [...prev, newMsg])
-    setInput('')
+    setInput("")
   }
 
   return (
@@ -90,11 +90,11 @@ export default function MessengerLayout() {
               key={conv.id}
               onClick={() => setSelectedId(conv.id)}
               className={`flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-100 ${
-                conv.id === selectedId ? 'bg-gray-100 font-semibold' : ''
+                conv.id === selectedId ? "bg-gray-100 font-semibold" : ""
               }`}
             >
               <Image
-                src={conv.avatarUrl || ''}
+                src={conv.avatarUrl || ""}
                 alt={conv.name}
                 width={40}
                 height={40}
@@ -119,7 +119,7 @@ export default function MessengerLayout() {
           {selectedConversation && (
             <>
               <Image
-                src={selectedConversation.avatarUrl || ''}
+                src={selectedConversation.avatarUrl || ""}
                 alt={selectedConversation.name}
                 className="w-10 h-10 rounded-full object-cover"
               />
@@ -133,13 +133,13 @@ export default function MessengerLayout() {
           {selectedMessages.map((msg) => (
             <div
               key={msg.id}
-              className={`flex ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}
+              className={`flex ${msg.sender === "me" ? "justify-end" : "justify-start"}`}
             >
               <div
                 className={`px-4 py-2 rounded-lg text-sm max-w-[70%] ${
-                  msg.sender === 'me'
-                    ? 'bg-blue-500 text-white rounded-br-none'
-                    : 'bg-gray-200 text-gray-900 rounded-bl-none'
+                  msg.sender === "me"
+                    ? "bg-blue-500 text-white rounded-br-none"
+                    : "bg-gray-200 text-gray-900 rounded-bl-none"
                 }`}
               >
                 {msg.content}
@@ -157,7 +157,7 @@ export default function MessengerLayout() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+            onKeyDown={(e) => e.key === "Enter" && handleSend()}
             placeholder="Nhập tin nhắn..."
             className="flex-1 px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring focus:border-blue-300"
           />

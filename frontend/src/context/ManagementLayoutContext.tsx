@@ -1,7 +1,7 @@
-'use client'
+"use client"
 
-import { HeaderSectionPageProps } from '@/components/common/HeaderSectionPage'
-import { createContext, useContext, useState } from 'react'
+import { HeaderSectionPageProps } from "@/components/common/HeaderSectionPage"
+import { createContext, useContext, useState } from "react"
 
 type ManagementLayoutState = {
   headerSectionPage: HeaderSectionPageProps
@@ -22,6 +22,6 @@ export const ManagementLayoutProvider = ({ children }: { children: React.ReactNo
 
 export const useManagementLayoutState = () => {
   const ctx = useContext(ManagementLayoutContext)
-  if (!ctx) throw new Error('useManagementLayoutState must be used inside LayoutProvider')
+  if (!ctx) throw new Error("useManagementLayoutState must be used inside LayoutProvider")
   return ctx
 }

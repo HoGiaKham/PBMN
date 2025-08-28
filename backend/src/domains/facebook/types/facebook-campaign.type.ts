@@ -4,7 +4,7 @@ import {
   CampaignStatus,
   FacebookMarketingBase,
   SpecialAdCategory,
-} from 'src/domains/facebook/types';
+} from "src/domains/facebook/types";
 
 /**
  * FacebookCampaign — cấu trúc Campaign rút gọn nhưng đủ dùng

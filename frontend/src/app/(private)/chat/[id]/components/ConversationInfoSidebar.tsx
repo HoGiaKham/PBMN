@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import { FacebookConversation } from '@/features/facebook/types'
+import { FacebookConversation } from "@/features/facebook/types"
 
 interface Props {
   conversation?: FacebookConversation

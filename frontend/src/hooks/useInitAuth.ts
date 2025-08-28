@@ -1,6 +1,6 @@
-import { getProfile } from '@/features/auth/services/auth-service'
-import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import { useEffect, useRef, useState } from 'react'
+import { getProfile } from "@/features/auth/services/auth-service"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { useEffect, useRef, useState } from "react"
 
 export function useInitAuth() {
   const { currentUser, setCurrentUser } = useAuthStore()

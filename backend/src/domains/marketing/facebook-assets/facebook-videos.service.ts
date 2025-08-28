@@ -1,28 +1,28 @@
-import { HttpService } from '@nestjs/axios';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { createHash } from 'crypto';
+import { HttpService } from "@nestjs/axios";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { createHash } from "crypto";
 import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_GRAPH_VIDEO_API_URL,
   FACEBOOK_VIDEOS_FIELDS,
-} from 'src/common/constants/facebook.constants';
-import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
-import { FacebookVideo } from '../../facebook/types/facebook-video.type';
-import { ListFacebookVideosParams } from './dto/request.types';
-import { UploadAssetParams } from './dto/upload-asset-param.type';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
+} from "src/common/constants/facebook.constants";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
+import { FacebookVideo } from "../../facebook/types/facebook-video.type";
+import { ListFacebookVideosParams } from "./dto/request.types";
+import { UploadAssetParams } from "./dto/upload-asset-param.type";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 function toFieldsParam(
   fields: string[] | string | undefined,
   fallback: string,
 ): string {
-  if (Array.isArray(fields)) return fields.join(',');
-  if (typeof fields === 'string') return fields;
+  if (Array.isArray(fields)) return fields.join(",");
+  if (typeof fields === "string") return fields;
   return fallback;
 }
 
@@ -48,7 +48,7 @@ export class FacebookVideosService {
       );
       if (!token)
         throw new BadRequestException(
-          'Missing Facebook access token for this user/account',
+          "Missing Facebook access token for this user/account",
         );
 
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/advideos`;
@@ -60,8 +60,8 @@ export class FacebookVideosService {
         before: paramsIn.before,
       };
 
-      const tokenHash = createHash('md5').update(token).digest('hex');
-      const cacheKey = buildCacheKey('facebook:videos', {
+      const tokenHash = createHash("md5").update(token).digest("hex");
+      const cacheKey = buildCacheKey("facebook:videos", {
         url,
         params,
         tokenHash,
@@ -76,12 +76,12 @@ export class FacebookVideosService {
         FacebookResponse<FacebookVideo>
       >(url, {
         params,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
       });
 
       await this.cacheService.set(cacheKey, data, {
         ttlSeconds: TTL_DEFAULT,
-        tags: ['facebook:videos'],
+        tags: ["facebook:videos"],
       });
       return data;
     } catch (error) {
@@ -92,10 +92,10 @@ export class FacebookVideosService {
   async uploadVideo(userId: number, p: UploadAssetParams): Promise<any> {
     try {
       if (!p.internalAccountId || !p.accountId) {
-        throw new BadRequestException('Missing internalAccountId/accountId');
+        throw new BadRequestException("Missing internalAccountId/accountId");
       }
       if (!p.url || !/^https?:\/\//i.test(p.url)) {
-        throw new BadRequestException('Invalid url');
+        throw new BadRequestException("Invalid url");
       }
 
       const token = await this.fbAdAccountsService.getAccessTokenById(
@@ -104,14 +104,14 @@ export class FacebookVideosService {
       );
       if (!token) {
         throw new BadRequestException(
-          'Missing Facebook access token for this user/account',
+          "Missing Facebook access token for this user/account",
         );
       }
 
       // chỉ cho phép video
       if (!/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(p.url)) {
         throw new BadRequestException(
-          'Invalid video URL, must be a video file',
+          "Invalid video URL, must be a video file",
         );
       }
 
@@ -125,14 +125,14 @@ export class FacebookVideosService {
           title: p.title,
           description: p.description,
         },
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
         timeout: 10 * 60 * 1000, // tối đa 10 phút
       });
 
       // Chờ xử lý xong (ready hoặc error)
       const videoInfo = await this.waitForVideoReady(data.id, token);
 
-      this.cacheService.deleteKeysByTag('facebook:videos');
+      this.cacheService.deleteKeysByTag("facebook:videos");
 
       return videoInfo; // trả về đầy đủ status video
     } catch (error) {
@@ -152,10 +152,10 @@ export class FacebookVideosService {
         `${FACEBOOK_GRAPH_API_URL}/${videoId}`,
         {
           params: {
-            fields: 'id,status',
+            fields: "id,status",
             access_token: token,
           },
-          headers: { 'Cache-Control': 'no-store' },
+          headers: { "Cache-Control": "no-store" },
         },
       );
 
@@ -163,7 +163,7 @@ export class FacebookVideosService {
       const videoStatus = status?.video_status;
 
       // ✅ xong (ready hoặc error)
-      if (videoStatus && videoStatus !== 'processing') {
+      if (videoStatus && videoStatus !== "processing") {
         return res.data;
       }
 

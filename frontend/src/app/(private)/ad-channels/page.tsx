@@ -1,9 +1,9 @@
-'use client'
+"use client"
 
-import { RefreshCw } from 'lucide-react'
-import AdAccountDropdown from './components/dropdowns/AdAccountDropdown'
-import FacebookAdChannelTab from './components/FacebookAdChannelTab'
-import { useAdChannels } from './provider.ad-channels'
+import { RefreshCw } from "lucide-react"
+import AdAccountDropdown from "./components/dropdowns/AdAccountDropdown"
+import FacebookAdChannelTab from "./components/FacebookAdChannelTab"
+import { useAdChannels } from "./provider.ad-channels"
 
 export default function Page() {
   const { accounts, isLoading, selectedAccountId, selectedChannelId, setChannel, triggerRefresh } =

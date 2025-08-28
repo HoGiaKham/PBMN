@@ -1,19 +1,19 @@
-import { HttpService } from '@nestjs/axios';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { HttpService } from "@nestjs/axios";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import {
   FACEBOOK_CAMPAIGNS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
-} from 'src/common/constants/facebook.constants';
-import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookAdAccountsService } from './../../facebook-ad-accounts/facebook-ad-accounts.service';
-import { ListFacebookCampaignsDto } from './dto/list-facebook-campaign.dto';
-import { FacebookCampaign } from '../../facebook/types/facebook-campaign.type';
-import { CreateFacebookCampaignDto } from './dto/create-facebook-campaign.dto';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
+} from "src/common/constants/facebook.constants";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookAdAccountsService } from "./../../facebook-ad-accounts/facebook-ad-accounts.service";
+import { ListFacebookCampaignsDto } from "./dto/list-facebook-campaign.dto";
+import { FacebookCampaign } from "../../facebook/types/facebook-campaign.type";
+import { CreateFacebookCampaignDto } from "./dto/create-facebook-campaign.dto";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 @Injectable()
 export class FacebookCampaignsService {
@@ -58,7 +58,7 @@ export class FacebookCampaignsService {
 
     if (!token) {
       throw new BadRequestException(
-        'Missing Facebook access token for this user/account',
+        "Missing Facebook access token for this user/account",
       );
     }
 
@@ -75,7 +75,7 @@ export class FacebookCampaignsService {
     if (dto.after) params.after = dto.after;
     if (dto.before) params.before = dto.before;
 
-    const cacheKey = buildCacheKey('facebook:campaigns', {
+    const cacheKey = buildCacheKey("facebook:campaigns", {
       url,
       params,
       token,
@@ -88,7 +88,7 @@ export class FacebookCampaignsService {
       await this.cacheService.get<FacebookResponse<FacebookCampaign>>(cacheKey);
 
     if (cached) {
-      this.logger.debug('Get Campaign From Cache');
+      this.logger.debug("Get Campaign From Cache");
       return cached;
     }
 
@@ -98,7 +98,7 @@ export class FacebookCampaignsService {
         FacebookResponse<FacebookCampaign>
       >(url, {
         params,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
       });
 
       await this.cacheService.set(cacheKey, data, {
@@ -128,7 +128,7 @@ export class FacebookCampaignsService {
     );
     if (!token) {
       throw new BadRequestException(
-        'Missing Facebook access token for this user/account',
+        "Missing Facebook access token for this user/account",
       );
     }
 
@@ -138,7 +138,7 @@ export class FacebookCampaignsService {
     const body: Record<string, any> = {
       name: dto.name,
       objective: dto.objective,
-      status: dto.status ?? 'PAUSED',
+      status: dto.status ?? "PAUSED",
       special_ad_categories: dto.special_ad_categories ?? [],
     };
     if (dto.special_ad_category_country) {
@@ -147,7 +147,7 @@ export class FacebookCampaignsService {
 
     // Log (ẩn token)
     this.logger.debug(
-      `[FB] Create Campaign -> ${url} ${JSON.stringify({ ...body, access_token: '***' })}`,
+      `[FB] Create Campaign -> ${url} ${JSON.stringify({ ...body, access_token: "***" })}`,
     );
 
     try {
@@ -156,11 +156,11 @@ export class FacebookCampaignsService {
         body,
         {
           params: { access_token: token },
-          headers: { 'Cache-Control': 'no-store' },
+          headers: { "Cache-Control": "no-store" },
         },
       );
 
-      await this.cacheService.deleteKeysByTag('facebook:campaigns');
+      await this.cacheService.deleteKeysByTag("facebook:campaigns");
 
       return data;
     } catch (error) {

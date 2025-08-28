@@ -1,5 +1,5 @@
-import { BidStrategy } from './facebook-bid-strategy.type'
-import { EffectiveStatus } from './facebook-effective-status.type'
+import { BidStrategy } from "./facebook-bid-strategy.type"
+import { EffectiveStatus } from "./facebook-effective-status.type"
 
 /**
  * Base cho mọi entity (Campaign/Adset) ở FE.
@@ -13,7 +13,7 @@ export interface FacebookMarketingBase<StatusT extends string = string> {
   account_id?: string
 
   /** Tên entity (campaign/adset) */
-  name: string
+  name?: string
 
   /** Trạng thái do người dùng set (ACTIVE/PAUSED/...) */
   status?: StatusT
@@ -22,19 +22,19 @@ export interface FacebookMarketingBase<StatusT extends string = string> {
   effective_status?: EffectiveStatus
 
   /** Chiến lược đấu giá (nếu có) */
-  bid_strategy?: BidStrategy | null
+  bid_strategy?: BidStrategy
 
   /** Ngân sách ngày (string cent, "1000" = $10.00) */
-  daily_budget?: string | null
+  daily_budget?: string
 
   /** Ngân sách trọn đời (string cent) */
-  lifetime_budget?: string | null
+  lifetime_budget?: string
 
   /** Ngân sách còn lại (read-only do FB trả về) */
-  budget_remaining?: string | null
+  budget_remaining?: string
 
   /** Thời điểm bắt đầu chạy (ISO 8601) */
-  start_time?: string | null
+  start_time?: string
 
   /** Thời điểm tạo (ISO 8601) */
   created_time?: string

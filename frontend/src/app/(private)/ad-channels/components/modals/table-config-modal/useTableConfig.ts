@@ -1,11 +1,11 @@
-'use client'
+"use client"
 import {
   getAllTableConfigs,
   getColumnGroupsWithColumns,
-} from '@/features/table-config/services/table-config-service'
-import { ColumnDef, ColumnGroup, TableConfig } from '@/features/table-config/types'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useAdChannels } from '../../../provider.ad-channels'
+} from "@/features/table-config/services/table-config-service"
+import { ColumnDef, ColumnGroup, TableConfig } from "@/features/table-config/types"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { useAdChannels } from "../../../provider.ad-channels"
 
 export type ColumnForRender = ColumnDef & {
   orderIndex: number
@@ -70,7 +70,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
       }
       setActiveId(chosen)
     } catch (e: any) {
-      setError(e?.message ?? 'Không thể tải cấu hình bảng')
+      setError(e?.message ?? "Không thể tải cấu hình bảng")
     } finally {
       setLoading(false)
     }
@@ -120,7 +120,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
       setConfigs(cs)
       setActiveId((prev) => (cs.some((c) => c.id === prev) ? prev : (cs[0]?.id ?? null)))
     } catch (e) {
-      console.error('refetchConfigs:', e)
+      console.error("refetchConfigs:", e)
     } finally {
       setLoading(false)
     }

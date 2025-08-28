@@ -6,8 +6,8 @@
  * - ARCHIVED: Lưu trữ
  */
 export enum AdStatus {
-  ACTIVE = 'ACTIVE',
-  PAUSED = 'PAUSED',
-  DELETED = 'DELETED',
-  ARCHIVED = 'ARCHIVED',
+  ACTIVE = "ACTIVE",
+  PAUSED = "PAUSED",
+  DELETED = "DELETED",
+  ARCHIVED = "ARCHIVED",
 }

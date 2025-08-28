@@ -7,7 +7,7 @@ import {
   FacebookTargeting,
   FrequencyControlSpec,
   OptimizationGoal,
-} from 'src/domains/facebook/types';
+} from "src/domains/facebook/types";
 
 /**
  * FacebookAdset — cấu trúc Adset rút gọn nhưng đủ dùng

@@ -1,9 +1,9 @@
-import { Module } from '@nestjs/common';
-import { FacebookAdCreativesModule } from './facebook-ad-creative/facebook-ad-creatives.module';
-import { FacebookAdsModule } from './facebook-ads/facebook-ads.module';
-import { FacebookAdsetsModule } from './facebook-adsets/facebook-adsets.module';
-import { FacebookCampaignsModule } from './facebook-campaigns/facebook-campaigns.module';
-import { FacebookAssetsModule } from './facebook-assets/facebook-assets.module';
+import { Module } from "@nestjs/common";
+import { FacebookAdCreativesModule } from "./facebook-ad-creative/facebook-ad-creatives.module";
+import { FacebookAdsModule } from "./facebook-ads/facebook-ads.module";
+import { FacebookAdsetsModule } from "./facebook-adsets/facebook-adsets.module";
+import { FacebookCampaignsModule } from "./facebook-campaigns/facebook-campaigns.module";
+import { FacebookAssetsModule } from "./facebook-assets/facebook-assets.module";
 
 /**
  * MarketingModule

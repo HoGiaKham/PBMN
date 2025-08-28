@@ -1,5 +1,5 @@
-import Head from 'next/head'
-import { companyInfo } from '../terms-of-service/page'
+import Head from "next/head"
+import { companyInfo } from "../terms-of-service/page"
 
 export default function DataDeletionPage() {
   const { name, rootWebsite, contactEmail, updatedAt } = companyInfo
@@ -38,10 +38,10 @@ export default function DataDeletionPage() {
 
         <h2 className="mt-8 text-xl font-semibold">1. Liên hệ với chúng tôi</h2>
         <p>
-          Gửi email đến{' '}
+          Gửi email đến{" "}
           <a className="underline" href={`mailto:${contactEmail}`}>
             {contactEmail}
-          </a>{' '}
+          </a>{" "}
           với tiêu đề
           <strong className="ml-1">“Yêu cầu xoá dữ liệu”</strong>. Vui lòng sử dụng địa chỉ email
           đang liên kết với tài khoản của bạn (nếu có), hoặc cung cấp đủ thông tin để chúng tôi có

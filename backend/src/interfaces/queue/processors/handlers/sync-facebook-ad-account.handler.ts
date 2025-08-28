@@ -1,18 +1,18 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Job } from 'bullmq';
-import { JOBS } from 'src/common/constants/queue.constants';
-import { AccountAdChannel } from 'src/domains/channels/entities/account-ad-channel.entity';
-import { AdChannel } from 'src/domains/channels/entities/ad-channel.entity';
-import { AdChannelStatus } from 'src/domains/channels/types/ad-channel-status.type';
-import { ChannelProviderEnum } from 'src/domains/channels/types/channel-provider.type';
-import { Repository } from 'typeorm';
-import { IJobHandler } from '../../interfaces/job-handler.interface';
-import { SyncAdAccountJob } from '../../interfaces/jobs';
-import { FacebookSyncProducer } from '../../producers/facebook-sync.producer';
-import { NotificationPayload } from 'src/interfaces/websocket/types/notification.type';
-import { NotificationType } from 'src/domains/notifications/enums/notification-type.enum';
-import { NotificationStatus } from 'src/domains/notifications/enums/notification-status.enum';
+import { Injectable, Logger } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Job } from "bullmq";
+import { JOBS } from "src/common/constants/queue.constants";
+import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { AdChannelStatus } from "src/domains/channels/types/ad-channel-status.type";
+import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { Repository } from "typeorm";
+import { IJobHandler } from "../../interfaces/job-handler.interface";
+import { SyncAdAccountJob } from "../../interfaces/jobs";
+import { FacebookSyncProducer } from "../../producers/facebook-sync.producer";
+import { NotificationPayload } from "src/interfaces/websocket/types/notification.type";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 
 @Injectable()
 export class SyncFacebookAdAccountHandler
@@ -94,7 +94,7 @@ export class SyncFacebookAdAccountHandler
         title: `Kết nối tài khoản quảng cáo thành công`,
         content: `Hệ thống đã lưu tài khoản ${facebookAdAccount.name}.`,
       } as NotificationPayload,
-      step: 'saved-channel',
+      step: "saved-channel",
     });
 
     // 6. Chuyển sang queue đồng bộ chiến dịch

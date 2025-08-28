@@ -1,27 +1,27 @@
-import { HttpService } from '@nestjs/axios';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { createHash } from 'crypto';
+import { HttpService } from "@nestjs/axios";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { createHash } from "crypto";
 import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_IMAGES_FIELDS,
-} from 'src/common/constants/facebook.constants';
-import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
-import { FacebookAdImage } from '../../facebook/types/facebook-image.type';
-import { ListFacebookImagesParams } from './dto/request.types';
-import { UploadAssetParams } from './dto/upload-asset-param.type';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
+} from "src/common/constants/facebook.constants";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
+import { FacebookAdImage } from "../../facebook/types/facebook-image.type";
+import { ListFacebookImagesParams } from "./dto/request.types";
+import { UploadAssetParams } from "./dto/upload-asset-param.type";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 function toFieldsParam(
   fields: string[] | string | undefined,
   fallback: string,
 ): string {
-  if (Array.isArray(fields)) return fields.join(',');
-  if (typeof fields === 'string') return fields;
+  if (Array.isArray(fields)) return fields.join(",");
+  if (typeof fields === "string") return fields;
   return fallback;
 }
 
@@ -47,7 +47,7 @@ export class FacebookImagesService {
       );
       if (!token)
         throw new BadRequestException(
-          'Missing Facebook access token for this user/account',
+          "Missing Facebook access token for this user/account",
         );
 
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/adimages`;
@@ -59,8 +59,8 @@ export class FacebookImagesService {
         before: paramsIn.before,
       };
 
-      const tokenHash = createHash('md5').update(token).digest('hex');
-      const cacheKey = buildCacheKey('facebook:images', {
+      const tokenHash = createHash("md5").update(token).digest("hex");
+      const cacheKey = buildCacheKey("facebook:images", {
         url,
         params,
         tokenHash,
@@ -77,12 +77,12 @@ export class FacebookImagesService {
         FacebookResponse<FacebookAdImage>
       >(url, {
         params,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
       });
 
       await this.cacheService.set(cacheKey, data, {
         ttlSeconds: TTL_DEFAULT,
-        tags: ['facebook:images'],
+        tags: ["facebook:images"],
       });
       return data;
     } catch (error) {
@@ -93,13 +93,13 @@ export class FacebookImagesService {
   async uploadImage(userId: number, p: UploadAssetParams): Promise<any> {
     try {
       if (!p.internalAccountId || !p.accountId) {
-        throw new BadRequestException('Missing internalAccountId/accountId');
+        throw new BadRequestException("Missing internalAccountId/accountId");
       }
       if (!p.url || !/^https?:\/\//i.test(p.url)) {
-        throw new BadRequestException('Invalid url');
+        throw new BadRequestException("Invalid url");
       }
       if (!/\.(jpe?g|png|gif|webp|bmp|tiff?)(\?|#|$)/i.test(p.url)) {
-        throw new BadRequestException('URL must point to an image file');
+        throw new BadRequestException("URL must point to an image file");
       }
 
       const token = await this.fbAdAccountsService.getAccessTokenById(
@@ -108,7 +108,7 @@ export class FacebookImagesService {
       );
       if (!token) {
         throw new BadRequestException(
-          'Missing Facebook access token for this user/account',
+          "Missing Facebook access token for this user/account",
         );
       }
 
@@ -120,12 +120,12 @@ export class FacebookImagesService {
           access_token: token,
           url: p.url,
         },
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
         maxBodyLength: Infinity,
         maxContentLength: Infinity,
       });
 
-      this.cacheService.deleteKeysByTag('facebook:images');
+      this.cacheService.deleteKeysByTag("facebook:images");
       return data; // Facebook trả dạng { images: { ... } }
     } catch (error) {
       handleFacebookApiError(error);

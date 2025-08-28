@@ -4,10 +4,11 @@ import {
   CampaignObjective,
   DestinationType,
   FacebookAdCreative,
+  FacebookCampaign,
   FacebookTargeting,
   OptimizationGoal,
   PromotedObject,
-} from '@/features/facebook/types'
+} from "@/features/facebook/types"
 
 /**
  * Bản phẳng của QuickAdsDto
@@ -23,6 +24,7 @@ export interface QuickAdsDto {
   adAccountId: string
 
   /** Chiến dịch */
+  campaign?: FacebookCampaign
   campaignName: string
   campaignObjective: CampaignObjective
 

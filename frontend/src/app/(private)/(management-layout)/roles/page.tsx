@@ -1,19 +1,19 @@
-'use client'
+"use client"
 
-import Modal from '@/components/ui/Modal'
-import { useManagementLayoutState } from '@/context/ManagementLayoutContext'
-import { getAllPermissions } from '@/features/permission/services/permission-service'
-import { Permission } from '@/features/permission/types'
-import { deleteRole, getRoles, updateRolePermissions } from '@/features/role/services/role-service'
-import { Role } from '@/features/role/types'
-import { useMessageToastStore } from '@/stores/useMessageToastStore'
-import { RefreshCw, Shield, SquarePlus } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
-import { catchError, finalize, forkJoin, from, of, switchMap, timer } from 'rxjs'
-import RBACMatrix from './components/RBACMatrix'
-import RoleModalForm from './components/RoleModalForm'
+import Modal from "@/components/ui/Modal"
+import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import { getAllPermissions } from "@/features/permission/services/permission-service"
+import { Permission } from "@/features/permission/types"
+import { deleteRole, getRoles, updateRolePermissions } from "@/features/role/services/role-service"
+import { Role } from "@/features/role/types"
+import { useMessageToastStore } from "@/stores/useMessageToastStore"
+import { RefreshCw, Shield, SquarePlus } from "lucide-react"
+import { useCallback, useEffect, useState } from "react"
+import { catchError, finalize, forkJoin, from, of, switchMap, timer } from "rxjs"
+import RBACMatrix from "./components/RBACMatrix"
+import RoleModalForm from "./components/RoleModalForm"
 
-export type ChangeType = 'add' | 'remove'
+export type ChangeType = "add" | "remove"
 
 export type ChangePermission = {
   roleId: number
@@ -33,32 +33,32 @@ export default function RolesPage() {
 
   useEffect(() => {
     setHeaderSectionPage({
-      title: 'Quản lý vai trò',
-      subTitle: 'Management your roles & permissions',
+      title: "Quản lý vai trò",
+      subTitle: "Management your roles & permissions",
       icon: <Shield className="text-primary" />,
       actions: [
         {
-          label: 'Tải lại',
+          label: "Tải lại",
           onClick: () => {
             fetchAllData()
           },
           icon: <RefreshCw size={16} />,
-          variant: 'secondary',
-          className: 'pl-2 pr-4 flex gap-2 items-center border border-line',
+          variant: "secondary",
+          className: "pl-2 pr-4 flex gap-2 items-center border border-line",
         },
         {
-          label: 'Tạo vai trò',
+          label: "Tạo vai trò",
           onClick: handleCreate,
           icon: <SquarePlus size={20} />,
-          variant: 'primary',
-          className: 'pl-2 pr-4 flex gap-2 items-center',
+          variant: "primary",
+          className: "pl-2 pr-4 flex gap-2 items-center",
         },
         {
-          label: 'Lưu thay đổi',
+          label: "Lưu thay đổi",
           onClick: handleSaveChanges,
           disabled: !(changes?.length > 0),
-          variant: 'primary',
-          className: 'px-4',
+          variant: "primary",
+          className: "px-4",
         },
       ],
     })
@@ -113,11 +113,11 @@ export default function RolesPage() {
   const handleDelete = async (role: Role) => {
     deleteRole(role.id)
       .then(() => {
-        setMessage([{ content: `[Xóa vai trò] Thành công`, type: 'success' }])
+        setMessage([{ content: `[Xóa vai trò] Thành công`, type: "success" }])
         fetchRoles()
       })
       .catch((error) => {
-        setMessage([{ content: `[Xóa ${role.name}] ${error}`, type: 'error' }])
+        setMessage([{ content: `[Xóa ${role.name}] ${error}`, type: "error" }])
       })
   }
 
@@ -136,10 +136,10 @@ export default function RolesPage() {
       setLoading(true)
       await updateRolePermissions(changes)
       setChanges([])
-      setMessage([{ content: `[Lưu thay đổi] Thành công`, type: 'success' }])
+      setMessage([{ content: `[Lưu thay đổi] Thành công`, type: "success" }])
       await fetchRoles()
     } catch (error) {
-      setMessage([{ content: `[Lưu thay đổi] ${error}`, type: 'error' }])
+      setMessage([{ content: `[Lưu thay đổi] ${error}`, type: "error" }])
     } finally {
       setLoading(false)
     }

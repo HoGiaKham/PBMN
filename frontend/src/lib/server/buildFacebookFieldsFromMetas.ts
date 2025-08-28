@@ -1,5 +1,5 @@
 // utils/facebook-fields.ts
-import { ColumnDef, DataSource } from '@/features/table-config/types'
+import { ColumnDef, DataSource } from "@/features/table-config/types"
 
 type BuildFieldsOptions = {
   /** Thêm 'id' nếu thiếu ở phần campaign. Mặc định: true */
@@ -23,7 +23,7 @@ type BuildFieldsOptions = {
 const addAll = (set: Set<string>, arr?: string[]) => {
   if (!arr?.length) return
   for (const s of arr) {
-    const k = (s ?? '').trim()
+    const k = (s ?? "").trim()
     if (k) set.add(k)
   }
 }
@@ -75,19 +75,19 @@ export function buildFacebookFieldsFromMetas(
   addAll(campaignSet, extraCampaignFields)
 
   // luôn có id ở campaign nếu cần
-  if (ensureId && allow(DataSource.CAMPAIGNS)) campaignSet.add('id')
+  if (ensureId && allow(DataSource.CAMPAIGNS)) campaignSet.add("id")
 
-  const campaign = Array.from(campaignSet).join(',')
-  const insights = Array.from(insightsSet).join(',')
+  const campaign = Array.from(campaignSet).join(",")
+  const insights = Array.from(insightsSet).join(",")
 
   const parts: string[] = []
   if (campaign) parts.push(campaign)
   if (insights) {
-    const head = insightsParams ? `insights.${insightsParams}` : 'insights'
+    const head = insightsParams ? `insights.${insightsParams}` : "insights"
     parts.push(`${head}{${insights}}`)
   }
 
-  return parts.length ? parts.join(',') : undefined
+  return parts.length ? parts.join(",") : undefined
 }
 
 /** Build fields trực tiếp từ activeConfig (có `columnMetas`) */

@@ -1,116 +1,116 @@
 /** Liệt kê các nền tảng publisher mà quảng cáo có thể hiển thị */
 export enum PublisherPlatform {
-  FACEBOOK = 'facebook',
-  INSTAGRAM = 'instagram',
-  MESSENGER = 'messenger',
-  AUDIENCE_NETWORK = 'audience_network',
-  THREADS = 'threads', // mới thêm Threads
+  FACEBOOK = "facebook",
+  INSTAGRAM = "instagram",
+  MESSENGER = "messenger",
+  AUDIENCE_NETWORK = "audience_network",
+  THREADS = "threads", // mới thêm Threads
 }
 
 /** Liệt kê loại thiết bị */
 export enum DevicePlatform {
-  MOBILE = 'mobile',
-  DESKTOP = 'desktop',
+  MOBILE = "mobile",
+  DESKTOP = "desktop",
 }
 
 /** Vị trí quảng cáo trên Facebook */
 export enum FacebookPosition {
-  FEED = 'feed',
-  RIGHT_HAND_COLUMN = 'right_hand_column',
-  MARKETPLACE = 'marketplace',
-  VIDEO_FEEDS = 'video_feeds',
-  STORY = 'story',
-  SEARCH = 'search',
-  INSTREAM_VIDEO = 'instream_video',
-  FACEBOOK_REELS = 'facebook_reels',
-  FACEBOOK_REELS_OVERLAY = 'facebook_reels_overlay',
-  PROFILE_FEED = 'profile_feed',
-  NOTIFICATION = 'notification',
+  FEED = "feed",
+  RIGHT_HAND_COLUMN = "right_hand_column",
+  MARKETPLACE = "marketplace",
+  VIDEO_FEEDS = "video_feeds",
+  STORY = "story",
+  SEARCH = "search",
+  INSTREAM_VIDEO = "instream_video",
+  FACEBOOK_REELS = "facebook_reels",
+  FACEBOOK_REELS_OVERLAY = "facebook_reels_overlay",
+  PROFILE_FEED = "profile_feed",
+  NOTIFICATION = "notification",
 }
 
 /** Vị trí quảng cáo trên Instagram */
 export enum InstagramPosition {
-  STREAM = 'stream',
-  STORY = 'story',
-  EXPLORE = 'explore',
-  EXPLORE_HOME = 'explore_home',
-  REELS = 'reels',
-  PROFILE_FEED = 'profile_feed',
-  IG_SEARCH = 'ig_search',
-  PROFILE_REELS = 'profile_reels',
+  STREAM = "stream",
+  STORY = "story",
+  EXPLORE = "explore",
+  EXPLORE_HOME = "explore_home",
+  REELS = "reels",
+  PROFILE_FEED = "profile_feed",
+  IG_SEARCH = "ig_search",
+  PROFILE_REELS = "profile_reels",
 }
 
 /** Vị trí quảng cáo trên Messenger */
 export enum MessengerPosition {
-  HOME = 'messenger_home',
-  SPONSORED_MESSAGES = 'sponsored_messages',
-  STORY = 'story',
+  HOME = "messenger_home",
+  SPONSORED_MESSAGES = "sponsored_messages",
+  STORY = "story",
 }
 
 /** Vị trí quảng cáo trên Audience Network */
 export enum AudienceNetworkPosition {
-  CLASSIC = 'classic',
-  REWARDED_VIDEO = 'rewarded_video',
+  CLASSIC = "classic",
+  REWARDED_VIDEO = "rewarded_video",
 }
 
 /** Vị trí quảng cáo trên Threads */
 export enum ThreadsPosition {
-  STREAM = 'threads_stream',
+  STREAM = "threads_stream",
 }
 
 /** Nhãn hiển thị cho từng nền tảng (dùng để render giao diện) */
 export const PUBLISHER_PLATFORMS_LABELS: Record<PublisherPlatform, string> = {
-  [PublisherPlatform.FACEBOOK]: 'Facebook',
-  [PublisherPlatform.INSTAGRAM]: 'Instagram',
-  [PublisherPlatform.MESSENGER]: 'Messenger',
-  [PublisherPlatform.AUDIENCE_NETWORK]: 'Audience Network',
-  [PublisherPlatform.THREADS]: 'Threads',
+  [PublisherPlatform.FACEBOOK]: "Facebook",
+  [PublisherPlatform.INSTAGRAM]: "Instagram",
+  [PublisherPlatform.MESSENGER]: "Messenger",
+  [PublisherPlatform.AUDIENCE_NETWORK]: "Audience Network",
+  [PublisherPlatform.THREADS]: "Threads",
 }
 
 /** Nhãn hiển thị cho từng vị trí Facebook */
 export const FACEBOOK_POSITION_LABELS: Record<FacebookPosition, string> = {
-  [FacebookPosition.FEED]: 'Bảng feed Facebook',
-  [FacebookPosition.RIGHT_HAND_COLUMN]: 'Cột bên phải Facebook',
-  [FacebookPosition.MARKETPLACE]: 'Facebook Marketplace',
-  [FacebookPosition.VIDEO_FEEDS]: 'Bảng feed video Facebook',
-  [FacebookPosition.STORY]: 'Facebook Stories',
-  [FacebookPosition.SEARCH]: 'Kết quả tìm kiếm Facebook',
-  [FacebookPosition.INSTREAM_VIDEO]: 'In-stream video Facebook',
-  [FacebookPosition.FACEBOOK_REELS]: 'Facebook Reels',
-  [FacebookPosition.FACEBOOK_REELS_OVERLAY]: 'Facebook Reels Overlay',
-  [FacebookPosition.PROFILE_FEED]: 'Feed trang cá nhân Facebook',
-  [FacebookPosition.NOTIFICATION]: 'Thông báo Facebook',
+  [FacebookPosition.FEED]: "Bảng feed Facebook",
+  [FacebookPosition.RIGHT_HAND_COLUMN]: "Cột bên phải Facebook",
+  [FacebookPosition.MARKETPLACE]: "Facebook Marketplace",
+  [FacebookPosition.VIDEO_FEEDS]: "Bảng feed video Facebook",
+  [FacebookPosition.STORY]: "Facebook Stories",
+  [FacebookPosition.SEARCH]: "Kết quả tìm kiếm Facebook",
+  [FacebookPosition.INSTREAM_VIDEO]: "In-stream video Facebook",
+  [FacebookPosition.FACEBOOK_REELS]: "Facebook Reels",
+  [FacebookPosition.FACEBOOK_REELS_OVERLAY]: "Facebook Reels Overlay",
+  [FacebookPosition.PROFILE_FEED]: "Feed trang cá nhân Facebook",
+  [FacebookPosition.NOTIFICATION]: "Thông báo Facebook",
 }
 
 /** Nhãn hiển thị cho từng vị trí Instagram */
 export const INSTAGRAM_POSITION_LABELS: Record<InstagramPosition, string> = {
-  [InstagramPosition.STREAM]: 'Bảng feed Instagram',
-  [InstagramPosition.STORY]: 'Instagram Stories',
-  [InstagramPosition.EXPLORE]: 'Khám phá Instagram',
-  [InstagramPosition.EXPLORE_HOME]: 'Trang chủ Khám phá Instagram',
-  [InstagramPosition.REELS]: 'Instagram Reels',
-  [InstagramPosition.PROFILE_FEED]: 'Feed trang cá nhân Instagram',
-  [InstagramPosition.IG_SEARCH]: 'Kết quả tìm kiếm Instagram',
-  [InstagramPosition.PROFILE_REELS]: 'Reels trang cá nhân Instagram',
+  [InstagramPosition.STREAM]: "Bảng feed Instagram",
+  [InstagramPosition.STORY]: "Instagram Stories",
+  [InstagramPosition.EXPLORE]: "Khám phá Instagram",
+  [InstagramPosition.EXPLORE_HOME]: "Trang chủ Khám phá Instagram",
+  [InstagramPosition.REELS]: "Instagram Reels",
+  [InstagramPosition.PROFILE_FEED]: "Feed trang cá nhân Instagram",
+  [InstagramPosition.IG_SEARCH]: "Kết quả tìm kiếm Instagram",
+  [InstagramPosition.PROFILE_REELS]: "Reels trang cá nhân Instagram",
 }
 
 /** Nhãn hiển thị cho từng vị trí Messenger */
 export const MESSENGER_POSITION_LABELS: Record<MessengerPosition, string> = {
-  [MessengerPosition.HOME]: 'Trang chủ Messenger',
-  [MessengerPosition.SPONSORED_MESSAGES]: 'Tin nhắn tài trợ',
-  [MessengerPosition.STORY]: 'Messenger Stories',
+  [MessengerPosition.HOME]: "Trang chủ Messenger",
+  [MessengerPosition.SPONSORED_MESSAGES]: "Tin nhắn tài trợ",
+  [MessengerPosition.STORY]: "Messenger Stories",
 }
 
 /** Nhãn hiển thị cho từng vị trí Audience Network */
 export const AN_POSITION_LABELS: Record<AudienceNetworkPosition, string> = {
   [AudienceNetworkPosition.CLASSIC]:
-    'Quảng cáo tự nhiên, biểu ngữ và chèn giữa trên Audience Network',
-  [AudienceNetworkPosition.REWARDED_VIDEO]: 'Video kèm phần thưởng trên Audience Network',
+    "Quảng cáo tự nhiên, biểu ngữ và chèn giữa trên Audience Network",
+  [AudienceNetworkPosition.REWARDED_VIDEO]: "Video kèm phần thưởng trên Audience Network",
 }
 
 /** Nhãn hiển thị cho từng vị trí Threads */
 export const THREADS_POSITION_LABELS: Record<ThreadsPosition, string> = {
-  [ThreadsPosition.STREAM]: 'Bảng feed Threads',
+  [ThreadsPosition.STREAM]: "Bảng feed Threads",
 }
 
 /** Mapping type-safe: Nền tảng -> Kiểu vị trí của nền tảng đó */

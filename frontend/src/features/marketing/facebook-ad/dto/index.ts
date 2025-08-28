@@ -1,2 +1,2 @@
-export * from './list-facebook-ads.dto'
-export * from './quick-ads.dto'
+export * from "./list-facebook-ads.dto"
+export * from "./quick-ads.dto"

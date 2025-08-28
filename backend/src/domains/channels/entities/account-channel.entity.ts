@@ -7,13 +7,13 @@ import {
   JoinColumn,
   Unique,
   UpdateDateColumn,
-} from 'typeorm';
-import { Account } from '../../accounts/entities/account.entity';
-import { Channel } from 'src/domains/channels/entities/channel.entity';
-import { User } from 'src/domains/users/entities/user.entity';
+} from "typeorm";
+import { Account } from "../../accounts/entities/account.entity";
+import { Channel } from "src/domains/channels/entities/channel.entity";
+import { User } from "src/domains/users/entities/user.entity";
 
-@Entity('account_channel')
-@Unique(['userId', 'accountId', 'channelId'])
+@Entity("account_channel")
+@Unique(["userId", "accountId", "channelId"])
 export class AccountChannel {
   @PrimaryGeneratedColumn()
   id: number;
@@ -30,19 +30,19 @@ export class AccountChannel {
   @Column({ default: false })
   isActive: boolean;
 
-  @Column({ type: 'json', nullable: true })
+  @Column({ type: "json", nullable: true })
   tasks?: string[];
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'userId' })
+  @ManyToOne(() => User, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "userId" })
   user: User;
 
-  @ManyToOne(() => Account, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'accountId' })
+  @ManyToOne(() => Account, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "accountId" })
   account: Account;
 
-  @ManyToOne(() => Channel, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'channelId' })
+  @ManyToOne(() => Channel, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "channelId" })
   channel: Channel;
 
   @Column({ nullable: true })
@@ -51,7 +51,7 @@ export class AccountChannel {
   @Column({ nullable: true })
   businessName?: string;
 
-  @Column({ type: 'varchar', length: 1000, nullable: true })
+  @Column({ type: "varchar", length: 1000, nullable: true })
   accessToken?: string;
 
   @CreateDateColumn()

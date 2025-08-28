@@ -1,9 +1,9 @@
-'use client'
+"use client"
 
-import Button from '@/components/ui/Button'
-import { createRole, updateRole } from '@/features/role/services/role-service'
-import { Role } from '@/features/role/types'
-import { useState } from 'react'
+import Button from "@/components/ui/Button"
+import { createRole, updateRole } from "@/features/role/services/role-service"
+import { Role } from "@/features/role/types"
+import { useState } from "react"
 
 type RoleModalFormProps = {
   role?: Role
@@ -12,8 +12,8 @@ type RoleModalFormProps = {
 }
 
 export default function RoleModalForm({ role, onClose, onSuccess }: RoleModalFormProps) {
-  const [name, setName] = useState(role?.name || '')
-  const [description, setDescription] = useState(role?.description || '')
+  const [name, setName] = useState(role?.name || "")
+  const [description, setDescription] = useState(role?.description || "")
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -38,7 +38,7 @@ export default function RoleModalForm({ role, onClose, onSuccess }: RoleModalFor
   return (
     <div className="min-w-[600px] bg-white p-6 rounded-md shadow-md w-full">
       <h2 className="text-xl font-semibold mb-4">
-        {role ? 'Chỉnh sửa vai trò' : 'Tạo vai trò mới'}
+        {role ? "Chỉnh sửa vai trò" : "Tạo vai trò mới"}
       </h2>
       <form onSubmit={handleSubmit}>
         <label className="block mb-4">
@@ -66,7 +66,7 @@ export default function RoleModalForm({ role, onClose, onSuccess }: RoleModalFor
             Hủy
           </Button>
           <Button type="submit" className="px-6">
-            {role ? 'Lưu thay đổi' : 'Tạo mới'}
+            {role ? "Lưu thay đổi" : "Tạo mới"}
           </Button>
         </div>
       </form>

@@ -1,29 +1,29 @@
-import { HttpService } from '@nestjs/axios';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { createHash } from 'crypto';
+import { HttpService } from "@nestjs/axios";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { createHash } from "crypto";
 import {
   FACEBOOK_ADCREATIVES_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
-} from 'src/common/constants/facebook.constants';
-import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
+} from "src/common/constants/facebook.constants";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import {
   FacebookAdCreative,
   FacebookResponse,
-} from 'src/domains/facebook/types';
-import { NotificationService } from 'src/domains/notifications/notifications.service';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
-import { ListFacebookCreativesParams } from './dto';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
+} from "src/domains/facebook/types";
+import { NotificationService } from "src/domains/notifications/notifications.service";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
+import { ListFacebookCreativesParams } from "./dto";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 function toFieldsParam(
   fields: string[] | string | undefined,
   fallback: string,
 ): string {
-  if (Array.isArray(fields)) return fields.join(',');
-  if (typeof fields === 'string') return fields;
+  if (Array.isArray(fields)) return fields.join(",");
+  if (typeof fields === "string") return fields;
   return fallback;
 }
 
@@ -61,7 +61,7 @@ export class FacebookAdCreativesService {
       );
       if (!token)
         throw new BadRequestException(
-          'Missing Facebook access token for this user/account',
+          "Missing Facebook access token for this user/account",
         );
 
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/adcreatives`;
@@ -73,8 +73,8 @@ export class FacebookAdCreativesService {
         before: paramsIn.before,
       };
 
-      const tokenHash = createHash('md5').update(token).digest('hex');
-      const cacheKey = buildCacheKey('facebook:creatives', {
+      const tokenHash = createHash("md5").update(token).digest("hex");
+      const cacheKey = buildCacheKey("facebook:creatives", {
         url,
         params,
         tokenHash,
@@ -91,12 +91,12 @@ export class FacebookAdCreativesService {
         FacebookResponse<FacebookAdCreative>
       >(url, {
         params,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
       });
 
       await this.cacheService.set(cacheKey, data, {
         ttlSeconds: TTL_DEFAULT,
-        tags: ['facebook:creatives'],
+        tags: ["facebook:creatives"],
       });
       return data;
     } catch (error) {

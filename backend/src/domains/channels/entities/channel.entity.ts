@@ -1,4 +1,4 @@
-import { AccountChannel } from 'src/domains/channels/entities/account-channel.entity';
+import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 import {
   Column,
   CreateDateColumn,
@@ -7,14 +7,14 @@ import {
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
-} from 'typeorm';
+} from "typeorm";
 import {
   ChannelProvider,
   ChannelProviderEnum,
-} from '../types/channel-provider.type';
+} from "../types/channel-provider.type";
 
-@Entity('channel')
-@Unique(['providerId'])
+@Entity("channel")
+@Unique(["providerId"])
 export class Channel {
   @PrimaryGeneratedColumn()
   id: number;
@@ -31,10 +31,10 @@ export class Channel {
   @Column({ nullable: true })
   providerCategory?: string;
 
-  @Column({ type: 'varchar', length: 1000, nullable: true })
+  @Column({ type: "varchar", length: 1000, nullable: true })
   providerPicture?: string;
 
-  @Column({ type: 'enum', enum: ChannelProviderEnum })
+  @Column({ type: "enum", enum: ChannelProviderEnum })
   provider: ChannelProvider;
 
   @OneToMany(() => AccountChannel, (ac) => ac.channel)

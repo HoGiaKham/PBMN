@@ -1,13 +1,13 @@
-import { NotificationService } from './../notifications/notifications.service';
-import { HttpService } from '@nestjs/axios';
-import { Injectable } from '@nestjs/common';
-import { FACEBOOK_GRAPH_API_URL } from 'src/common/constants/facebook.constants';
-import { HttpResult } from 'src/common/dto/http-result.dto';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
-import { AccountsService } from '../accounts/accounts.service';
-import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
-import { NotificationType } from '../notifications/enums/notification-type.enum';
-import { NotificationStatus } from '../notifications/enums/notification-status.enum';
+import { NotificationService } from "./../notifications/notifications.service";
+import { HttpService } from "@nestjs/axios";
+import { Injectable } from "@nestjs/common";
+import { FACEBOOK_GRAPH_API_URL } from "src/common/constants/facebook.constants";
+import { HttpResult } from "src/common/dto/http-result.dto";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { AccountsService } from "../accounts/accounts.service";
+import { ChannelProviderEnum } from "../channels/types/channel-provider.type";
+import { NotificationType } from "../notifications/enums/notification-type.enum";
+import { NotificationStatus } from "../notifications/enums/notification-status.enum";
 
 @Injectable()
 export class FacebookService {
@@ -35,7 +35,7 @@ export class FacebookService {
         `${FACEBOOK_GRAPH_API_URL}/oauth/access_token`,
         {
           params: {
-            grant_type: 'fb_exchange_token',
+            grant_type: "fb_exchange_token",
             client_id: process.env.FACEBOOK_CLIENT_ID,
             client_secret: process.env.FACEBOOK_CLIENT_SECRET,
             fb_exchange_token: data.access_token,
@@ -81,16 +81,16 @@ export class FacebookService {
       this.notificationService.notifyUser(userId, {
         type: NotificationType.SUCCESS,
         status: NotificationStatus.SUCCESS,
-        title: 'Đăng nhập tài khoản Facebook thành công',
+        title: "Đăng nhập tài khoản Facebook thành công",
         content: `Bạn đã đăng nhập tài khoản Facebook ${profile.name} thành công.`,
       });
 
-      return { success: true, message: 'Connected account ' };
+      return { success: true, message: "Connected account " };
     } catch (error) {
       this.notificationService.notifyUser(userId, {
         type: NotificationType.ERROR,
         status: NotificationStatus.FAILED,
-        title: 'Đăng nhập tài khoản Facebook thất bại',
+        title: "Đăng nhập tài khoản Facebook thất bại",
         content: `Bạn đã đăng nhập tài khoản Facebook thất bại. Hãy thử lại sau.`,
       });
       handleFacebookApiError(error);
@@ -103,7 +103,7 @@ export class FacebookService {
       {
         params: {
           access_token: token,
-          fields: 'id,name,email,picture',
+          fields: "id,name,email,picture",
         },
       },
     );

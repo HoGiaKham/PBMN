@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Type } from "class-transformer";
 import {
   IsArray,
   IsEnum,
@@ -8,9 +8,9 @@ import {
   IsString,
   Min,
   ValidateNested,
-} from 'class-validator';
-import { TableConfigScope } from '../entities/table-config.entity';
-import { TableConfigSource } from '../enums';
+} from "class-validator";
+import { TableConfigScope } from "../entities/table-config.entity";
+import { TableConfigSource } from "../enums";
 
 class TableConfigColumnDto {
   @IsInt() columnId: number;

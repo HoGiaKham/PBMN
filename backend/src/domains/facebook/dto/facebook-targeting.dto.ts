@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Type } from "class-transformer";
 import {
   IsArray,
   IsEnum,
@@ -8,7 +8,7 @@ import {
   Max,
   Min,
   ValidateNested,
-} from 'class-validator';
+} from "class-validator";
 import {
   AudienceNetworkPosition,
   DevicePlatform,
@@ -20,7 +20,7 @@ import {
   MessengerPosition,
   PublisherPlatform,
   ThreadsPosition, // thêm import
-} from '../types';
+} from "../types";
 
 class FacebookCityDto {
   @IsString() key!: string;

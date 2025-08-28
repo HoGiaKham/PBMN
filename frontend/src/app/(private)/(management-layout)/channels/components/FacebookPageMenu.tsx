@@ -1,6 +1,6 @@
-import { useChannelsQuery } from '@/hooks/queries/useChannelsQuery'
-import Image from 'next/image'
-import Link from 'next/link'
+import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
+import Image from "next/image"
+import Link from "next/link"
 
 export default function FacebookPageMenu() {
   const { data } = useChannelsQuery({ isActive: true })
@@ -15,7 +15,7 @@ export default function FacebookPageMenu() {
         >
           <div className="flex gap-4">
             <Image
-              src={item.providerPicture || '/images/small-logo.png'}
+              src={item.providerPicture || "/images/small-logo.png"}
               alt={`${item.accountId} avatar`}
               width={50}
               height={50}

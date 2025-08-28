@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import React from 'react'
-import { FacebookVideo } from '@/features/facebook/types'
-import { FacebookVideoCard } from './FacebookVideoCard'
+import React from "react"
+import { FacebookVideo } from "@/features/facebook/types"
+import { FacebookVideoCard } from "./FacebookVideoCard"
 
 type Props = {
   videos: FacebookVideo[]
@@ -15,7 +15,7 @@ export function FacebookVideosList({
   videos,
   selectedUrl,
   onSelect,
-  gridClassName = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-12 gap-2',
+  gridClassName = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-12 gap-2",
 }: Props) {
   if (!videos?.length) return null
 
@@ -35,7 +35,7 @@ export function FacebookVideosList({
               id={v.id}
               title={v.title}
               preview={preview}
-              durationSec={typeof v.length === 'number' ? Math.round(v.length) : undefined}
+              durationSec={typeof v.length === "number" ? Math.round(v.length) : undefined}
               selected={isSelected}
               onClick={() => onSelect(v)}
             />

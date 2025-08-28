@@ -8,7 +8,7 @@ import {
   FrequencyControlSpec,
   OptimizationGoal,
   PromotedObject,
-} from 'src/domains/facebook/types';
+} from "src/domains/facebook/types";
 
 /**
  * FacebookAd — cấu trúc Ad rút gọn nhưng đủ dùng

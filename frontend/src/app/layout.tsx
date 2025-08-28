@@ -1,8 +1,8 @@
-import '@/styles/globals.css'
-import type { Metadata } from 'next'
-import { Poppins, Roboto } from 'next/font/google'
-import { Toaster } from 'sonner'
-import Providers from './providers'
+import "@/styles/globals.css"
+import type { Metadata } from "next"
+import { Poppins, Roboto } from "next/font/google"
+import { Toaster } from "sonner"
+import Providers from "./providers"
 // import localFont from "next/font/local";
 
 // const roboto = localFont({
@@ -25,21 +25,21 @@ import Providers from './providers'
 // });
 
 const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  display: 'swap',
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
 })
 
 const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '700', '900'],
-  variable: '--font-poppins',
+  subsets: ["latin"],
+  weight: ["400", "700", "900"],
+  variable: "--font-poppins",
 })
 
 export const metadata: Metadata = {
-  title: 'SocialFlow - Phân Bón Miền Nam',
+  title: "SocialFlow - Phân Bón Miền Nam",
   icons: {
-    icon: '/favicon.png',
+    icon: "/favicon.png",
   },
 }
 

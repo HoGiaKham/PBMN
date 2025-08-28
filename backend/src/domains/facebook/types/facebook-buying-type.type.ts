@@ -3,4 +3,4 @@
  * - AUCTION: Đấu giá
  * - REACH_AND_FREQUENCY: Mua theo tần suất
  */
-export type BuyingType = 'AUCTION' | 'REACH_AND_FREQUENCY';
+export type BuyingType = "AUCTION" | "REACH_AND_FREQUENCY";

@@ -1,10 +1,10 @@
-'use client'
-import { AccountWithAdChannels } from '@/features/account/types'
-import clsx from 'clsx'
-import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronRight, FolderKanban } from 'lucide-react'
-import Image from 'next/image'
-import { useEffect, useMemo, useRef, useState } from 'react'
+"use client"
+import { AccountWithAdChannels } from "@/features/account/types"
+import clsx from "clsx"
+import { AnimatePresence, motion } from "framer-motion"
+import { ChevronRight, FolderKanban } from "lucide-react"
+import Image from "next/image"
+import { useEffect, useMemo, useRef, useState } from "react"
 
 type Props = {
   accounts?: AccountWithAdChannels[]
@@ -20,7 +20,7 @@ export default function AdAccountDropdown({
   onSelectChannel,
 }: Props) {
   const [open, setOpen] = useState(false)
-  const [q, setQ] = useState('')
+  const [q, setQ] = useState("")
   const btnRef = useRef<HTMLButtonElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
   const [activeAccountId, setActiveAccoutId] = useState(selectedAccountId)
@@ -40,8 +40,8 @@ export default function AdAccountDropdown({
         setOpen(false)
       }
     }
-    document.addEventListener('mousedown', handle)
-    return () => document.removeEventListener('mousedown', handle)
+    document.addEventListener("mousedown", handle)
+    return () => document.removeEventListener("mousedown", handle)
   }, [])
 
   const selectedAccount = useMemo(() => {
@@ -70,7 +70,7 @@ export default function AdAccountDropdown({
       >
         <span className="pr-3 border-r-2 border-gray-200">
           <Image
-            src={selectedAccount?.providerAccountAvatarUrl ?? ''}
+            src={selectedAccount?.providerAccountAvatarUrl ?? ""}
             alt="Facebook Acocunt"
             width={28}
             height={28}
@@ -84,7 +84,7 @@ export default function AdAccountDropdown({
             </p>
             <span className="truncate">
               {selectedChannel?.adChannel.adProviderName} (
-              {selectedChannel?.adChannel.adProviderId.replace('act_', '')})
+              {selectedChannel?.adChannel.adProviderId.replace("act_", "")})
             </span>
           </div>
         )}
@@ -100,7 +100,7 @@ export default function AdAccountDropdown({
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             className="absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg"
           >
             <div className="p-3 border-b border-gray-200">
@@ -122,14 +122,14 @@ export default function AdAccountDropdown({
                     tabIndex={-1}
                     onClick={() => setActiveAccoutId(account.id)}
                     className={clsx(
-                      'p-2 py-2.5 w-full flex items-center justify-between rounded-md transition-all duration-100',
-                      account.id === activeAccountId ? 'bg-[#283943] text-white' : 'text-gray-700',
+                      "p-2 py-2.5 w-full flex items-center justify-between rounded-md transition-all duration-100",
+                      account.id === activeAccountId ? "bg-[#283943] text-white" : "text-gray-700",
                     )}
                   >
                     <div className="flex gap-2.5">
                       <Image
                         alt="account"
-                        src={account.providerAccountAvatarUrl || ''}
+                        src={account.providerAccountAvatarUrl || ""}
                         width={40}
                         height={40}
                         className="rounded-df"
@@ -143,8 +143,8 @@ export default function AdAccountDropdown({
                     </div>
                     <ChevronRight
                       className={clsx(
-                        'text-white transition-all duration-100',
-                        account.id === activeAccountId ? 'opacity-100' : 'opacity-0',
+                        "text-white transition-all duration-100",
+                        account.id === activeAccountId ? "opacity-100" : "opacity-0",
                       )}
                     />
                   </button>
@@ -164,8 +164,8 @@ export default function AdAccountDropdown({
                       setOpen(false)
                     }}
                     className={clsx(
-                      'p-2.5 flex items-center justify-start w-full text-left rounded-df transition duration-200 hover:bg-primary-bg',
-                      selectedChannelId === ac.adChannel.id ? 'bg-primary-bg' : 'text-gray-700',
+                      "p-2.5 flex items-center justify-start w-full text-left rounded-df transition duration-200 hover:bg-primary-bg",
+                      selectedChannelId === ac.adChannel.id ? "bg-primary-bg" : "text-gray-700",
                     )}
                   >
                     <p className="bg-white border border-line p-2 rounded-full mr-4">
@@ -174,7 +174,7 @@ export default function AdAccountDropdown({
                     <div className="font-medium text-base ">
                       <p className="text-md">{ac.adChannel.adProviderName}</p>
                       <p className="text-sm text-gray-600">
-                        {ac.adChannel.adProviderId.replace('act_', '')}
+                        {ac.adChannel.adProviderId.replace("act_", "")}
                       </p>
                     </div>
                   </button>

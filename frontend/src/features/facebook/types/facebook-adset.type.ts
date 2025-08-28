@@ -12,15 +12,15 @@ import {
   FrequencyControlSpec,
   OptimizationGoal,
   PromotedObject,
-} from '@/features/facebook/types'
-import { FacebookInsight } from './facebook-insight'
+} from "@/features/facebook/types"
+import { FacebookInsight } from "./facebook-insight"
 
 /** Trạng thái adset do người dùng set */
 export enum AdsetStatus {
-  ACTIVE = 'ACTIVE',
-  PAUSED = 'PAUSED',
-  DELETED = 'DELETED',
-  ARCHIVED = 'ARCHIVED',
+  ACTIVE = "ACTIVE",
+  PAUSED = "PAUSED",
+  DELETED = "DELETED",
+  ARCHIVED = "ARCHIVED",
 }
 
 /**

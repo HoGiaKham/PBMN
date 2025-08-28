@@ -1,25 +1,25 @@
-'use client'
+"use client"
 
-import { getProfile, login } from '@/features/auth/services/auth-service'
-import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import { Lock, User } from 'lucide-react'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { getProfile, login } from "@/features/auth/services/auth-service"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { Lock, User } from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 
 export default function LoginPage() {
   const router = useRouter()
   const { setCurrentUser } = useAuthStore()
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [username, setUsername] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
-    setError('')
+    setError("")
 
     try {
       await login({ username, password })
@@ -27,13 +27,13 @@ export default function LoginPage() {
       if (res.id) {
         setCurrentUser(res)
         // Redirect to home page after successful login
-        router.push('/home')
+        router.push("/home")
       } else {
         setCurrentUser(null)
-        setError('Đăng nhập thất bại')
+        setError("Đăng nhập thất bại")
       }
     } catch (err: any) {
-      setError(err.message || 'Đăng nhập thất bại')
+      setError(err.message || "Đăng nhập thất bại")
       setIsSubmitting(false)
     }
   }
@@ -43,7 +43,7 @@ export default function LoginPage() {
       <div
         className="w-[58%] relative rounded-md px-10 py-15 h-full max-h-full flex flex-col justify-end items-center text-center bg-cover bg-no-repeat bg-center"
         style={{
-          backgroundImage: 'url(/images/background-login.jpg)',
+          backgroundImage: "url(/images/background-login.jpg)",
         }}
       >
         <div className="bg-[rgba(0,0,0,0.4)] w-full h-full absolute top-0 left-0 rounded-md"></div>
@@ -82,7 +82,7 @@ export default function LoginPage() {
           <p className="text-stone-700">© 2025 CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM</p>
           <div className="flex items-center justify-end gap-6">
             <Link
-              href={'/terms-of-service'}
+              href={"/terms-of-service"}
               target="_blank"
               rel="noopener noreferrer"
               className="text-slate-700 transition-all duration-200 hover:underline"
@@ -90,7 +90,7 @@ export default function LoginPage() {
               Terms of Service
             </Link>
             <Link
-              href={'/privacy-policy'}
+              href={"/privacy-policy"}
               target="_blank"
               rel="noopener noreferrer"
               className="text-slate-700 transition-all duration-200 hover:underline"
@@ -98,7 +98,7 @@ export default function LoginPage() {
               Privacy Policy
             </Link>
             <Link
-              href={'/data-deletion'}
+              href={"/data-deletion"}
               target="_blank"
               rel="noopener noreferrer"
               className="text-slate-700 transition-all duration-200 hover:underline"
@@ -168,7 +168,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className={`cursor-pointer w-full font-bold bg-primary text-white py-3 rounded-full transition ${isSubmitting ? 'opacity-60 cursor-not-allowed' : 'hover:bg-primary-hover'}`}
+            className={`cursor-pointer w-full font-bold bg-primary text-white py-3 rounded-full transition ${isSubmitting ? "opacity-60 cursor-not-allowed" : "hover:bg-primary-hover"}`}
           >
             {isSubmitting ? (
               <div className="flex items-center justify-center gap-2">
@@ -190,7 +190,7 @@ export default function LoginPage() {
                 Đang đăng nhập...
               </div>
             ) : (
-              'Đăng nhập'
+              "Đăng nhập"
             )}
           </button>
         </form>

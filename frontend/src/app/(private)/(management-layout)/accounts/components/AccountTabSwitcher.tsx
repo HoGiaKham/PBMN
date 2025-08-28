@@ -1,10 +1,10 @@
-'use client'
+"use client"
 
-import { ChannelProviderEnum } from '@/features/channel/types'
-import clsx from 'clsx'
-import Image from 'next/image'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { ChannelProviderEnum } from "@/features/channel/types"
+import clsx from "clsx"
+import Image from "next/image"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useEffect, useState } from "react"
 
 export function AccountTabSwitcher({
   onTabChange,
@@ -15,7 +15,7 @@ export function AccountTabSwitcher({
   const searchParams = useSearchParams()
 
   // Đọc tab từ URL query
-  const tabFromUrl = searchParams.get('tab') as ChannelProviderEnum | null
+  const tabFromUrl = searchParams.get("tab") as ChannelProviderEnum | null
   const [activeTab, setActiveTab] = useState<ChannelProviderEnum>(
     tabFromUrl || ChannelProviderEnum.FACEBOOK,
   )
@@ -34,7 +34,7 @@ export function AccountTabSwitcher({
     onTabChange(tab)
 
     const newSearchParams = new URLSearchParams(searchParams.toString())
-    newSearchParams.set('tab', tab)
+    newSearchParams.set("tab", tab)
 
     // Thay đổi URL mà không reload trang
     router.replace(`?${newSearchParams.toString()}`)
@@ -44,10 +44,10 @@ export function AccountTabSwitcher({
     <div className="flex gap-4 border-b border-line pt-4 px-6">
       <button
         className={clsx(
-          'pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold',
+          "pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold",
           activeTab === ChannelProviderEnum.FACEBOOK
-            ? 'border-primary text-primary font-bold'
-            : 'border-transparent text-gray-500 hover:text-primary',
+            ? "border-primary text-primary font-bold"
+            : "border-transparent text-gray-500 hover:text-primary",
         )}
         onClick={() => handleTabClick(ChannelProviderEnum.FACEBOOK)}
       >
@@ -57,10 +57,10 @@ export function AccountTabSwitcher({
 
       <button
         className={clsx(
-          'pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold',
+          "pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold",
           activeTab === ChannelProviderEnum.GOOGLE
-            ? 'border-primary text-primary font-bold'
-            : 'border-transparent text-gray-500 hover:text-primary',
+            ? "border-primary text-primary font-bold"
+            : "border-transparent text-gray-500 hover:text-primary",
         )}
         onClick={() => handleTabClick(ChannelProviderEnum.GOOGLE)}
       >

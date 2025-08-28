@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react"
 
 /**
  * Hook: Delay ẩn loading khi trạng thái isLoading = false

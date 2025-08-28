@@ -1,15 +1,15 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { FacebookAdCreativesService } from './facebook-ad-creatives.service';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { ListFacebookCreativesParams } from './dto';
+import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { FacebookAdCreativesService } from "./facebook-ad-creatives.service";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { ListFacebookCreativesParams } from "./dto";
 import {
   FacebookAdCreative,
   FacebookResponse,
-} from 'src/domains/facebook/types';
+} from "src/domains/facebook/types";
 
 @UseGuards(JwtAuthGuard)
-@Controller('facebook/creatives')
+@Controller("facebook/creatives")
 export class FacebookAdCreativesController {
   constructor(
     private readonly fbAdCreativeService: FacebookAdCreativesService,

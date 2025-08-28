@@ -1,7 +1,7 @@
-import { PUBLISHER_PLATFORMS_LABELS, PublisherPlatform } from '@/features/facebook/types'
-import { useEffect, useRef } from 'react'
-import { PlacementPayload } from './FacebookAdvertiseDestination'
-import clsx from 'clsx'
+import { PUBLISHER_PLATFORMS_LABELS, PublisherPlatform } from "@/features/facebook/types"
+import { useEffect, useRef } from "react"
+import { PlacementPayload } from "./FacebookAdvertiseDestination"
+import clsx from "clsx"
 
 interface PlatformSectionProps {
   platform: PublisherPlatform
@@ -14,15 +14,15 @@ interface PlatformSectionProps {
 function getFieldName<P extends PublisherPlatform>(platform: P): string {
   switch (platform) {
     case PublisherPlatform.FACEBOOK:
-      return 'facebook_positions' as string
+      return "facebook_positions" as string
     case PublisherPlatform.INSTAGRAM:
-      return 'instagram_positions' as string
+      return "instagram_positions" as string
     case PublisherPlatform.MESSENGER:
-      return 'messenger_positions' as string
+      return "messenger_positions" as string
     case PublisherPlatform.AUDIENCE_NETWORK:
-      return 'audience_network_positions' as string
+      return "audience_network_positions" as string
     case PublisherPlatform.THREADS:
-      return 'threads' as string
+      return "threads" as string
   }
 }
 
@@ -90,7 +90,7 @@ export function PlatformSection({
   }
 
   return (
-    <section className={clsx('border border-line rounded-md', colSpan)}>
+    <section className={clsx("border border-line rounded-md", colSpan)}>
       {/* Checkbox nền tảng */}
       <label className="p-3 flex items-center gap-2.5 text-sm font-bold border-b border-line cursor-pointer">
         <input

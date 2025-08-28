@@ -2,8 +2,8 @@
 
 :root {
   --color-primary: #002366;
-  --color-primary-hover: #00337A;
-  --color-primary-bg: #D6E1F2;
+  --color-primary-hover: #00337a;
+  --color-primary-bg: #d6e1f2;
   --color-line: #cbd5e1;
   --background: #ffffff;
   --foreground: #171717;
@@ -105,5 +105,5 @@ body::-webkit-scrollbar-button {
 }
 
 .table-striped tbody tr:nth-child(even) {
-  background-color: #F4F5F7;
+  background-color: #f4f5f7;
 }

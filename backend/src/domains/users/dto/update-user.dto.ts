@@ -1,4 +1,4 @@
-import { Type } from 'class-transformer';
+import { Type } from "class-transformer";
 import {
   ArrayUnique,
   IsArray,
@@ -8,7 +8,7 @@ import {
   IsString,
   MinLength,
   ValidateIf,
-} from 'class-validator';
+} from "class-validator";
 
 export class UpdateUserDto {
   @IsOptional()
@@ -17,7 +17,7 @@ export class UpdateUserDto {
   password?: string;
 
   @ValidateIf((o) => o.password !== undefined)
-  @IsString({ message: 'Repeat password is required when password is set' })
+  @IsString({ message: "Repeat password is required when password is set" })
   repeatPassword?: string;
 
   @IsOptional()

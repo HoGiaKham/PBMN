@@ -4,7 +4,7 @@ import {
   IsNumber,
   IsNotEmpty,
   IsArray,
-} from 'class-validator';
+} from "class-validator";
 
 export class ConnectFacebookPageDto {
   @IsString()

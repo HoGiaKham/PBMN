@@ -1,12 +1,12 @@
-'use client'
+"use client"
 
-import { useChannels } from '@/context/ChannelContext'
-import { Channel } from '@/features/channel/types'
-import { FacebookConversation } from '@/features/facebook/types'
-import { ChevronsUpDown } from 'lucide-react'
-import Image from 'next/image'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useChannels } from "@/context/ChannelContext"
+import { Channel } from "@/features/channel/types"
+import { FacebookConversation } from "@/features/facebook/types"
+import { ChevronsUpDown } from "lucide-react"
+import Image from "next/image"
+import { useRouter } from "next/navigation"
+import { useState } from "react"
 
 interface Props {
   channel: Channel
@@ -40,7 +40,7 @@ export default function ConversationListSidebar({
           className="w-full shadow p-2 border border-line bg-white rounded-md flex items-center gap-2.5"
         >
           <Image
-            src={channel.providerPicture || ''}
+            src={channel.providerPicture || ""}
             alt="Provider"
             width={45}
             height={45}
@@ -65,7 +65,7 @@ export default function ConversationListSidebar({
                 key={ch.id}
                 onClick={() => handleChangeChannel(ch.id)}
                 className={`px-4 py-2 hover:bg-gray-100 cursor-pointer ${
-                  ch.id === channel.id ? 'bg-gray-100 font-semibold' : ''
+                  ch.id === channel.id ? "bg-gray-100 font-semibold" : ""
                 }`}
               >
                 <div className="text-sm font-medium mb-1">{ch.providerName}</div>
@@ -81,11 +81,11 @@ export default function ConversationListSidebar({
           <div
             key={conv.id}
             onClick={() => onSelect(conv.id)}
-            className={`p-3 cursor-pointer hover:bg-gray-100 ${conv.id === selectedId ? 'bg-gray-200 font-semibold' : ''}`}
+            className={`p-3 cursor-pointer hover:bg-gray-100 ${conv.id === selectedId ? "bg-gray-200 font-semibold" : ""}`}
           >
-            <div className="font-medium pb-2">{conv.userName || 'Người dùng ẩn danh'}</div>
+            <div className="font-medium pb-2">{conv.userName || "Người dùng ẩn danh"}</div>
             <div className="text-[13px] font-medium text-gray-500 truncate">
-              {conv.snippet || '...'}
+              {conv.snippet || "..."}
             </div>
           </div>
         ))}

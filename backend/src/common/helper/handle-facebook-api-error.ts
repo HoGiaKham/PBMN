@@ -1,17 +1,19 @@
-import { InternalServerErrorException, Logger } from '@nestjs/common';
+import { InternalServerErrorException, Logger } from "@nestjs/common";
 
-const logger = new Logger('FacebookAPI');
+const logger = new Logger("FacebookAPI");
 
 export function handleFacebookApiError(error: any): never {
   const fbError = error?.response?.data?.error;
 
-  logger.debug('handleFacebookApiError', {
+  logger.debug(fbError);
+
+  logger.debug({
     url: error?.config?.url,
     data: error?.config?.data,
   });
 
   if (fbError) {
-    logger.error('Facebook API Error', {
+    logger.error("Facebook API Error", {
       message: fbError.message,
       type: fbError.type,
       code: fbError.code,
@@ -23,10 +25,10 @@ export function handleFacebookApiError(error: any): never {
   }
 
   // Trường hợp không đúng format FB
-  logger.error('Unknown error calling Facebook API', {
+  logger.error("Unknown error calling Facebook API", {
     originalMessage: error?.message,
     stack: error?.stack,
   });
 
-  throw new InternalServerErrorException('Unexpected error from Facebook API');
+  throw new InternalServerErrorException("Unexpected error from Facebook API");
 }

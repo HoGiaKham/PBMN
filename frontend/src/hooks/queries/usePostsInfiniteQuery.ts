@@ -1,11 +1,11 @@
 // hooks/queries/usePostsInfiniteQuery.ts
-import type { FacebookPagePost, FacebookResponse } from '@/features/facebook/types'
-import type { ListFacebookPostsDto } from '@/features/marketing/facebook-asset/dto'
-import { getPagePosts } from '@/features/marketing/facebook-asset/services/facebook-post.service'
-import { FACEBOOK_POSTS_INFINITE_KEY } from '@/lib/constants'
-import { getNextCursor, queryClientParams } from '@/lib/server'
-import { InfiniteData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
-import { useMemo } from 'react'
+import type { FacebookPagePost, FacebookResponse } from "@/features/facebook/types"
+import type { ListFacebookPostsDto } from "@/features/marketing/facebook-asset/dto"
+import { getPagePosts } from "@/features/marketing/facebook-asset/services/facebook-post.service"
+import { FACEBOOK_POSTS_INFINITE_KEY } from "@/lib/constants"
+import { getNextCursor, queryClientParams } from "@/lib/server"
+import { InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
+import { useMemo } from "react"
 
 const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookPagePost>, string | undefined> = {
   pages: [],
@@ -13,7 +13,7 @@ const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookPagePost>, string | 
 }
 
 export function useFacebookPostsInfiniteQuery(
-  params: Partial<Omit<ListFacebookPostsDto, 'after'>>,
+  params: Partial<Omit<ListFacebookPostsDto, "after">>,
 ) {
   const queryClient = useQueryClient()
 

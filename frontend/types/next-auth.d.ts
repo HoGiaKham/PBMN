@@ -1,15 +1,15 @@
-import NextAuth from "next-auth";
+import NextAuth from "next-auth"
 
 declare module "next-auth" {
   interface Session {
-    accessToken?: string;
+    accessToken?: string
   }
 
   interface User {
-    id?: string;
+    id?: string
   }
 
   interface JWT {
-    accessToken?: string;
+    accessToken?: string
   }
 }

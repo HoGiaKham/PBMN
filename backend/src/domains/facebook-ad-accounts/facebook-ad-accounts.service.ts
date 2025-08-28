@@ -1,26 +1,26 @@
-import { HttpService } from '@nestjs/axios';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { AxiosError } from 'axios';
-import { Job } from 'bullmq';
-import { createHash } from 'crypto';
+import { HttpService } from "@nestjs/axios";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { AxiosError } from "axios";
+import { Job } from "bullmq";
+import { createHash } from "crypto";
 import {
   FACEBOOK_AD_ACCOUNTS_ENDPOINT,
   FACEBOOK_AD_ACCOUNTS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
-} from 'src/common/constants/facebook.constants';
-import { HttpResult } from 'src/common/dto/http-result.dto';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookSyncProducer } from 'src/interfaces/queue/producers/facebook-sync.producer';
-import { In, Repository } from 'typeorm';
-import { AccountUser } from '../accounts/entities/account-user.entity';
-import { AccountAdChannel } from '../channels/entities/account-ad-channel.entity';
-import { AdChannel } from '../channels/entities/ad-channel.entity';
-import { ChannelProviderEnum } from '../channels/types/channel-provider.type';
-import { FacebookResponse } from '../facebook/types/facebook-response.type';
-import { FacebookAdAccount } from '../facebook/types/facebook-ad-account.type';
-import { FacebookAdAccountWithStatus } from './dto/facebook-ad-account-with-status.dto';
+} from "src/common/constants/facebook.constants";
+import { HttpResult } from "src/common/dto/http-result.dto";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
+import { In, Repository } from "typeorm";
+import { AccountUser } from "../accounts/entities/account-user.entity";
+import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
+import { AdChannel } from "../channels/entities/ad-channel.entity";
+import { ChannelProviderEnum } from "../channels/types/channel-provider.type";
+import { FacebookResponse } from "../facebook/types/facebook-response.type";
+import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
+import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
 
 @Injectable()
 export class FacebookAdAccountsService {
@@ -56,11 +56,11 @@ export class FacebookAdAccountsService {
     accessToken: string,
   ): Promise<FacebookResponse<FacebookAdAccount>> {
     if (!accessToken) {
-      throw new BadRequestException('accessToken is required');
+      throw new BadRequestException("accessToken is required");
     }
 
     // Hash token để tạo cache key an toàn
-    const tokenHash = createHash('md5').update(accessToken).digest('hex');
+    const tokenHash = createHash("md5").update(accessToken).digest("hex");
     const cacheKey = `facebook:adaccounts:${tokenHash}`;
 
     // Kiểm tra cache
@@ -80,7 +80,7 @@ export class FacebookAdAccountsService {
           fields: FACEBOOK_AD_ACCOUNTS_FIELDS,
           limit: FACEBOOK_DEFAULT_LIMIT,
         },
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
       });
 
       // Lưu cache với TTL = 600 giây và gắn tags
@@ -122,7 +122,7 @@ export class FacebookAdAccountsService {
     accounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     if (!accounts?.length) {
-      return { success: false, message: 'No ad accounts provided' };
+      return { success: false, message: "No ad accounts provided" };
     }
 
     // Xoá cache ad-accounts toàn hệ thống
@@ -136,7 +136,7 @@ export class FacebookAdAccountsService {
     if (!accountUser?.accessToken) {
       return {
         success: false,
-        message: 'No ad accounts access token provided',
+        message: "No ad accounts access token provided",
       };
     }
 
@@ -153,7 +153,7 @@ export class FacebookAdAccountsService {
 
     return {
       success: true,
-      message: 'Enqueued ad-account connections',
+      message: "Enqueued ad-account connections",
       data: {
         count: jobs.length,
         jobs: jobs.map((job) => ({ ...job.data, id: job.id })),
@@ -167,13 +167,13 @@ export class FacebookAdAccountsService {
     accounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     if (!accounts?.length) {
-      return { success: false, message: 'No ad accounts provided' };
+      return { success: false, message: "No ad accounts provided" };
     }
 
     // 1) Lấy danh sách channel theo adProviderId (id của Facebook Ad Account)
     const adProviderIds = accounts.map((a) => String(a.id));
     const channels = await this.adChannelRepo.find({
-      select: ['id', 'adProviderId'],
+      select: ["id", "adProviderId"],
       where: {
         provider: ChannelProviderEnum.FACEBOOK_AD,
         adProviderId: In(adProviderIds),
@@ -183,7 +183,7 @@ export class FacebookAdAccountsService {
     if (channels.length === 0) {
       return {
         success: true,
-        message: 'No matching channels to disconnect',
+        message: "No matching channels to disconnect",
         data: { affected: 0 },
       };
     }
@@ -195,9 +195,9 @@ export class FacebookAdAccountsService {
       .createQueryBuilder()
       .update(AccountAdChannel)
       .set({ isActive: false })
-      .where('userId = :userId', { userId })
-      .andWhere('accountId = :accountId', { accountId })
-      .andWhere('adChannelId IN (:...channelIds)', { channelIds })
+      .where("userId = :userId", { userId })
+      .andWhere("accountId = :accountId", { accountId })
+      .andWhere("adChannelId IN (:...channelIds)", { channelIds })
       .execute();
 
     // (tuỳ chọn) nếu muốn clear token/owner/business khi disconnect:
@@ -205,7 +205,7 @@ export class FacebookAdAccountsService {
 
     return {
       success: true,
-      message: 'Disconnected ad accounts successfully',
+      message: "Disconnected ad accounts successfully",
       data: {
         requestedAdProviderIds: adProviderIds,
         channelIds,
@@ -233,7 +233,7 @@ export class FacebookAdAccountsService {
           accountId,
           ...(adChannelId ? { adChannelId: adChannelId } : {}),
         },
-        select: ['accessToken'],
+        select: ["accessToken"],
       });
 
       return record?.accessToken;

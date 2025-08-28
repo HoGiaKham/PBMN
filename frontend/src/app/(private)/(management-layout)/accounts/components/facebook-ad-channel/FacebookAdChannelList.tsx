@@ -1,20 +1,20 @@
-'use client'
+"use client"
 
-import Button from '@/components/ui/Button'
-import { ToastMessage } from '@/components/ui/ToastMessage'
-import { Account } from '@/features/account/types'
-import { getAllAdChannels } from '@/features/channel/services/ad-channel-service'
-import { AdChannel, AdChannelProviderEnum } from '@/features/channel/types'
+import Button from "@/components/ui/Button"
+import { ToastMessage } from "@/components/ui/ToastMessage"
+import { Account } from "@/features/account/types"
+import { getAllAdChannels } from "@/features/channel/services/ad-channel-service"
+import { AdChannel, AdChannelProviderEnum } from "@/features/channel/types"
 import {
   connectFacebookAdAccounts,
   getFacebookAdAccounts,
-} from '@/features/facebook/services/facebook-service'
-import { FacebookAdAccount, FacebookAdAccountWithStatus } from '@/features/facebook/types'
-import clsx from 'clsx'
-import { CircleCheckBig, CircleX } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { forkJoin, from } from 'rxjs'
-import { toast } from 'sonner'
+} from "@/features/facebook/services/facebook-service"
+import { FacebookAdAccount, FacebookAdAccountWithStatus } from "@/features/facebook/types"
+import clsx from "clsx"
+import { CircleCheckBig, CircleX } from "lucide-react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { forkJoin, from } from "rxjs"
+import { toast } from "sonner"
 
 type FacebookAdChannelListProps = {
   account?: Account
@@ -90,14 +90,14 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
   const handleApplyChanges = async () => {
     if (!account?.id) return
     if (changes.changed.length === 0) {
-      toast.message('Không có thay đổi nào cần áp dụng.')
+      toast.message("Không có thay đổi nào cần áp dụng.")
       return
     }
 
     try {
       const res = await connectFacebookAdAccounts(account.id, changes.changed)
       if (!res.success) {
-        throw new Error(res.message || 'Kết nối thất bại')
+        throw new Error(res.message || "Kết nối thất bại")
       }
 
       toast.custom(() => (
@@ -105,7 +105,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
           type="SYSTEM"
           status="success"
           title="Cập nhật kết nối tài khoản quảng cáo"
-          content={`Đang đồng bộ dữ liệu chiến dịch theo thay đổi (${changes.toConnect.length} kết nối${changes.toDisconnect.length ? `, ${changes.toDisconnect.length} ngắt` : ''}).`}
+          content={`Đang đồng bộ dữ liệu chiến dịch theo thay đổi (${changes.toConnect.length} kết nối${changes.toDisconnect.length ? `, ${changes.toDisconnect.length} ngắt` : ""}).`}
         />
       ))
 
@@ -117,7 +117,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
           type="SYSTEM"
           status="failed"
           title="Cập nhật kết nối tài khoản quảng cáo"
-          content={`Có lỗi khi áp dụng thay đổi. ${error.message || ''}`}
+          content={`Có lỗi khi áp dụng thay đổi. ${error.message || ""}`}
         />
       ))
     }
@@ -203,9 +203,9 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                       />
                       <div
                         className={clsx(
-                          'w-9 h-5 bg-gray-300 rounded-full peer',
-                          'peer-checked:bg-primary transition-colors duration-300',
-                          'peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50',
+                          "w-9 h-5 bg-gray-300 rounded-full peer",
+                          "peer-checked:bg-primary transition-colors duration-300",
+                          "peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50",
                         )}
                       />
                       <div
@@ -231,7 +231,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                       <p className="mt-1 font-medium text-xs">ID: {acc.business?.id}</p>
                     </div>
                   ) : (
-                    '-'
+                    "-"
                   )}
                 </td>
                 {(
@@ -244,7 +244,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                     <td
                       key={taskKey}
                       className={`border-b border-r border-line px-4 py-2.5`}
-                      title={`${label}: ${has ? 'Đã cấp' : 'Chưa cấp'}`}
+                      title={`${label}: ${has ? "Đã cấp" : "Chưa cấp"}`}
                     >
                       <div className="flex items-center justify-center">
                         {has ? (
@@ -273,30 +273,30 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
 function getAccountStatusLabel(status: number) {
   const map: Record<number, { label: string; color: string }> = {
     1: {
-      label: 'Hoạt động',
-      color: 'bg-green-100 text-green-900 border-green-900',
+      label: "Hoạt động",
+      color: "bg-green-100 text-green-900 border-green-900",
     },
     2: {
-      label: 'Bị vô hiệu hóa',
-      color: 'bg-red-100 text-red-900 border-red-900',
+      label: "Bị vô hiệu hóa",
+      color: "bg-red-100 text-red-900 border-red-900",
     },
     3: {
-      label: 'Chưa thanh toán',
-      color: 'bg-yellow-100 text-yellow-900 border-yellow-900',
+      label: "Chưa thanh toán",
+      color: "bg-yellow-100 text-yellow-900 border-yellow-900",
     },
     7: {
-      label: 'Chờ phê duyệt',
-      color: 'bg-blue-100 text-blue-900 border-blue-900',
+      label: "Chờ phê duyệt",
+      color: "bg-blue-100 text-blue-900 border-blue-900",
     },
     101: {
-      label: 'Đã đóng',
-      color: 'bg-gray-100 text-gray-900 border-gray-900',
+      label: "Đã đóng",
+      color: "bg-gray-100 text-gray-900 border-gray-900",
     },
   }
 
   const statusInfo = map[status] || {
-    label: 'Không xác định',
-    color: 'bg-gray-100 text-gray-500 border-gray-300',
+    label: "Không xác định",
+    color: "bg-gray-100 text-gray-500 border-gray-300",
   }
 
   return (
@@ -310,19 +310,19 @@ function getAccountStatusLabel(status: number) {
 
 export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
   MANAGE: {
-    label: 'Quản lý tài khoản quảng cáo',
-    color: 'bg-blue-100 text-blue-800',
+    label: "Quản lý tài khoản quảng cáo",
+    color: "bg-blue-100 text-blue-800",
   },
   ADVERTISE: {
-    label: 'Chạy quảng cáo',
-    color: 'bg-green-100 text-green-800',
+    label: "Chạy quảng cáo",
+    color: "bg-green-100 text-green-800",
   },
   ANALYZE: {
-    label: 'Phân tích hiệu quả',
-    color: 'bg-pink-100 text-pink-800',
+    label: "Phân tích hiệu quả",
+    color: "bg-pink-100 text-pink-800",
   },
   DRAFT: {
-    label: 'Tạo nháp',
-    color: 'bg-yellow-100 text-yellow-800',
+    label: "Tạo nháp",
+    color: "bg-yellow-100 text-yellow-800",
   },
 }

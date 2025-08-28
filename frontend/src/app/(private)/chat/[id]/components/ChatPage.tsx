@@ -1,17 +1,17 @@
-'use client'
+"use client"
 
-import { useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from "next/navigation"
+import { useEffect, useState } from "react"
 
-import { Channel } from '@/features/channel/types'
-import { getFacebookConversations } from '@/features/facebook/services/facebook-conversation-service'
-import { syncFacebookMessages } from '@/features/facebook/services/facebook-message-service'
-import { FacebookConversation } from '@/features/facebook/types'
+import { Channel } from "@/features/channel/types"
+import { getFacebookConversations } from "@/features/facebook/services/facebook-conversation-service"
+import { syncFacebookMessages } from "@/features/facebook/services/facebook-message-service"
+import { FacebookConversation } from "@/features/facebook/types"
 
-import ChatMessage from './ChatMessage'
-import ChatMessageHeader from './ChatMessagesHeader'
-import ConversationInfoSidebar from './ConversationInfoSidebar'
-import ConversationListSidebar from './ConversationListSidebar'
+import ChatMessage from "./ChatMessage"
+import ChatMessageHeader from "./ChatMessagesHeader"
+import ConversationInfoSidebar from "./ConversationInfoSidebar"
+import ConversationListSidebar from "./ConversationListSidebar"
 
 interface ChatPageProps {
   channel: Channel
@@ -23,7 +23,7 @@ export default function ChatPage({ channel }: ChatPageProps) {
 
   const router = useRouter()
   const searchParams = useSearchParams()
-  const selectedId = Number(searchParams.get('conversationId'))
+  const selectedId = Number(searchParams.get("conversationId"))
 
   const selectedConversation = conversations.find((c) => c.id === selectedId)
 
@@ -34,7 +34,7 @@ export default function ChatPage({ channel }: ChatPageProps) {
         const data = await getFacebookConversations(channel.id)
         setConversations(data)
       } catch (error) {
-        console.error('Lỗi tải hội thoại:', error)
+        console.error("Lỗi tải hội thoại:", error)
       }
     }
 
@@ -55,13 +55,13 @@ export default function ChatPage({ channel }: ChatPageProps) {
       setLoading(false)
 
       if (result) {
-        alert('✅ Đồng bộ thành công')
+        alert("✅ Đồng bộ thành công")
       } else {
-        alert('❌ Lỗi khi đồng bộ tin nhắn')
+        alert("❌ Lỗi khi đồng bộ tin nhắn")
       }
     } catch (error) {
       setLoading(false)
-      console.error('Lỗi sync:', error)
+      console.error("Lỗi sync:", error)
     }
   }
 

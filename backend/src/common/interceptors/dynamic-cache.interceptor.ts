@@ -4,13 +4,13 @@ import {
   ExecutionContext,
   CallHandler,
   Inject,
-} from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { Cache } from 'cache-manager';
-import { Observable, of } from 'rxjs';
-import { tap } from 'rxjs/operators';
-import { createHash } from 'crypto';
+} from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import { CACHE_MANAGER } from "@nestjs/cache-manager";
+import { Cache } from "cache-manager";
+import { Observable, of } from "rxjs";
+import { tap } from "rxjs/operators";
+import { createHash } from "crypto";
 
 @Injectable()
 export class DynamicCacheInterceptor implements NestInterceptor {
@@ -28,15 +28,15 @@ export class DynamicCacheInterceptor implements NestInterceptor {
 
     const prefix =
       this.reflector.get<string>(
-        'dynamic_cache_prefix',
+        "dynamic_cache_prefix",
         context.getHandler(),
-      ) || 'default';
+      ) || "default";
 
     const queryString = Object.keys(query)
       .sort()
       .map((k) => `${k}=${query[k]}`)
-      .join('&');
-    const hash = createHash('md5').update(queryString).digest('hex');
+      .join("&");
+    const hash = createHash("md5").update(queryString).digest("hex");
     const key = `${prefix}:${hash}`;
     const registryKey = `${prefix}:keys`;
 

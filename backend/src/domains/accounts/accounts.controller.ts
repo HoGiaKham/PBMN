@@ -5,14 +5,14 @@ import {
   ParseBoolPipe,
   Query,
   UseGuards,
-} from '@nestjs/common';
-import { Account } from './entities/account.entity';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { AccountsService } from './accounts.service';
+} from "@nestjs/common";
+import { Account } from "./entities/account.entity";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { AccountsService } from "./accounts.service";
 
 @UseGuards(JwtAuthGuard)
-@Controller('accounts')
+@Controller("accounts")
 export class AccountsController {
   constructor(private readonly accountsService: AccountsService) {}
 
@@ -21,10 +21,10 @@ export class AccountsController {
     return this.accountsService.getAll(userId);
   }
 
-  @Get('/ad-channels')
+  @Get("/ad-channels")
   async getAccountsWithAdChannelsByUser(
     @CurrentUserId() userId: number,
-    @Query('isActive', new ParseBoolPipe({ optional: true }))
+    @Query("isActive", new ParseBoolPipe({ optional: true }))
     isActive?: boolean,
   ): Promise<Account[]> {
     return this.accountsService.getAccountsWithAdChannelsByUser(

@@ -1,18 +1,18 @@
-import { HttpService } from '@nestjs/axios';
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import { HttpService } from "@nestjs/axios";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import {
   FACEBOOK_ADSETS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
-} from 'src/common/constants/facebook.constants';
-import { buildCacheKey } from 'src/common/helper/build-cache-key.helper';
-import { handleFacebookApiError } from 'src/common/helper/handle-facebook-api-error';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { CacheService } from 'src/infrastructure/cache/cache.service';
-import { FacebookAdAccountsService } from '../../facebook-ad-accounts/facebook-ad-accounts.service';
-import { ListFacebookAdsetsDto } from './dto/list-facebook-adset.dto';
-import { FacebookAdset } from '../../facebook/types/facebook-adset.type';
-import { TTL_DEFAULT } from 'src/common/constants/cache.constants';
+} from "src/common/constants/facebook.constants";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
+import { ListFacebookAdsetsDto } from "./dto/list-facebook-adset.dto";
+import { FacebookAdset } from "../../facebook/types/facebook-adset.type";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 @Injectable()
 export class FacebookAdsetsService {
@@ -48,7 +48,7 @@ export class FacebookAdsetsService {
 
     if (!token) {
       throw new BadRequestException(
-        'Missing Facebook access token for this user/account',
+        "Missing Facebook access token for this user/account",
       );
     }
 
@@ -64,7 +64,7 @@ export class FacebookAdsetsService {
     if (dto.after) params.after = dto.after;
     if (dto.before) params.before = dto.before;
 
-    const cacheKey = buildCacheKey('facebook:adsets', {
+    const cacheKey = buildCacheKey("facebook:adsets", {
       url,
       params,
       token,
@@ -78,7 +78,7 @@ export class FacebookAdsetsService {
       await this.cacheService.get<FacebookResponse<FacebookAdset>>(cacheKey);
 
     if (cached) {
-      this.logger.debug('Get Adset from Cache');
+      this.logger.debug("Get Adset from Cache");
       return cached;
     }
 
@@ -87,7 +87,7 @@ export class FacebookAdsetsService {
         FacebookResponse<FacebookAdset>
       >(url, {
         params,
-        headers: { 'Cache-Control': 'no-store' },
+        headers: { "Cache-Control": "no-store" },
       });
 
       let result = data;
@@ -96,7 +96,7 @@ export class FacebookAdsetsService {
         result = {
           ...data,
           data: (data.data ?? []).filter((it) =>
-            String(it.name ?? '')
+            String(it.name ?? "")
               .toLowerCase()
               .includes(q),
           ),
@@ -105,7 +105,7 @@ export class FacebookAdsetsService {
 
       await this.cacheService.set(cacheKey, result, {
         ttlSeconds: TTL_DEFAULT,
-        tags: ['facebook:adsets'],
+        tags: ["facebook:adsets"],
       });
 
       return result;

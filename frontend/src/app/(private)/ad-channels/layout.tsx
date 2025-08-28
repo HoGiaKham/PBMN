@@ -1,4 +1,4 @@
-import { AdChannelsProvider } from './provider.ad-channels'
+import { AdChannelsProvider } from "./provider.ad-channels"
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

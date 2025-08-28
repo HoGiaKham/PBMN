@@ -1,7 +1,7 @@
-'use client'
+"use client"
 
-import { formatDuration } from '@/lib/server/formatDuration'
-import React from 'react'
+import { formatDuration } from "@/lib/server/formatDuration"
+import React from "react"
 
 type FbVideoCardProps = {
   id: string
@@ -20,7 +20,7 @@ export function FacebookVideoCard({
   durationSec,
   selected = false,
   onClick,
-  className = '',
+  className = "",
 }: FbVideoCardProps) {
   return (
     <button
@@ -29,10 +29,10 @@ export function FacebookVideoCard({
       aria-pressed={selected}
       title={title || id}
       className={[
-        'relative w-full aspect-square border border-gray-400 rounded overflow-hidden focus:outline-none transition',
-        selected ? 'ring-2 ring-primary' : 'hover:opacity-90',
+        "relative w-full aspect-square border border-gray-400 rounded overflow-hidden focus:outline-none transition",
+        selected ? "ring-2 ring-primary" : "hover:opacity-90",
         className,
-      ].join(' ')}
+      ].join(" ")}
     >
       {preview ? (
         // eslint-disable-next-line @next/next/no-img-element

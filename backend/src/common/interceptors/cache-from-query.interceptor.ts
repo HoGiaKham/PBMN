@@ -4,12 +4,12 @@ import {
   ExecutionContext,
   CallHandler,
   Inject,
-} from '@nestjs/common';
-import { Observable, of } from 'rxjs';
-import { tap } from 'rxjs/operators';
-import { Cache } from 'cache-manager';
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
-import { createHash } from 'crypto';
+} from "@nestjs/common";
+import { Observable, of } from "rxjs";
+import { tap } from "rxjs/operators";
+import { Cache } from "cache-manager";
+import { CACHE_MANAGER } from "@nestjs/cache-manager";
+import { createHash } from "crypto";
 
 @Injectable()
 export class CacheFromQueryInterceptor implements NestInterceptor {
@@ -23,8 +23,8 @@ export class CacheFromQueryInterceptor implements NestInterceptor {
     const query = req.query;
 
     const sortedKeys = Object.keys(query).sort();
-    const queryString = sortedKeys.map((k) => `${k}=${query[k]}`).join('&');
-    const hash = createHash('md5').update(queryString).digest('hex');
+    const queryString = sortedKeys.map((k) => `${k}=${query[k]}`).join("&");
+    const hash = createHash("md5").update(queryString).digest("hex");
     const key = `cache:${hash}`;
 
     const cached = await this.cacheManager.get(key);

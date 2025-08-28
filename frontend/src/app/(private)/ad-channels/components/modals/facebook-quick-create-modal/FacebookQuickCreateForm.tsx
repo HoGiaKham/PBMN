@@ -1,43 +1,43 @@
-'use client'
+"use client"
 
-import { createQuickAds } from '@/features/marketing/facebook-ad/services/facebook-ad.service'
-import clsx from 'clsx'
-import { FolderKanban, LayoutDashboard, SquareKanban } from 'lucide-react'
-import { useMemo, useState } from 'react'
-import FacebookQuickCreateAd from './facebook-quick-steps/FacebookQuickCreateAd'
-import FacebookQuickCreateAdset from './facebook-quick-steps/FacebookQuickCreateAdset'
-import FacebookQuickCreateCampaign from './facebook-quick-steps/FacebookQuickCreateCampaign'
-import { NotificationProvider, Status, StepKey, useNotification } from './notification.context'
-import { QuickAdsProvider, useQuickAds } from './quick-ads.context'
+import { createQuickAds } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
+import clsx from "clsx"
+import { FolderKanban, LayoutDashboard, SquareKanban } from "lucide-react"
+import { useMemo, useState } from "react"
+import FacebookQuickCreateAd from "./facebook-quick-steps/FacebookQuickCreateAd"
+import FacebookQuickCreateAdset from "./facebook-quick-steps/FacebookQuickCreateAdset"
+import FacebookQuickCreateCampaign from "./facebook-quick-steps/FacebookQuickCreateCampaign"
+import { NotificationProvider, Status, StepKey, useNotification } from "./notification.context"
+import { QuickAdsProvider, useQuickAds } from "./quick-ads.context"
 
 const STATUS_LABELS: Record<Status, { text: string; className: string }> = {
-  idle: { text: 'Chưa bắt đầu', className: 'text-gray-400' },
-  loading: { text: 'Đang xử lý...', className: 'text-yellow-800' },
-  validated: { text: 'Đã validate', className: 'text-blue-800' },
-  success: { text: 'Hoàn tất', className: 'text-green-800' },
-  error: { text: 'Thất bại', className: 'text-red-800' },
+  idle: { text: "Chưa bắt đầu", className: "text-gray-400" },
+  loading: { text: "Đang xử lý...", className: "text-yellow-800" },
+  validated: { text: "Đã validate", className: "text-blue-800" },
+  success: { text: "Hoàn tất", className: "text-green-800" },
+  error: { text: "Thất bại", className: "text-red-800" },
 }
 
 const STEPS: { key: StepKey; label: string; icon: React.ReactElement }[] = [
   {
-    key: 'campaign',
-    label: 'Chiến dịch',
+    key: "campaign",
+    label: "Chiến dịch",
     icon: <FolderKanban size={18} />,
   },
   {
-    key: 'adset',
-    label: 'Nhóm quảng cáo',
+    key: "adset",
+    label: "Nhóm quảng cáo",
     icon: <LayoutDashboard size={18} />,
   },
   {
-    key: 'ad',
-    label: 'Quảng cáo',
+    key: "ad",
+    label: "Quảng cáo",
     icon: <SquareKanban size={18} />,
   },
 ]
 
 function FacebookQuickCreateFormInner() {
-  const [step, setStep] = useState<StepKey>('campaign')
+  const [step, setStep] = useState<StepKey>("campaign")
   const [submitting, setSubmitting] = useState(false)
 
   const { statuses, setLoading, setStatus } = useNotification()
@@ -45,8 +45,8 @@ function FacebookQuickCreateFormInner() {
 
   const canNext = useMemo(() => {
     if (!form) return false
-    if (step === 'campaign') return !!form.campaignName.trim() && !!form.campaignObjective
-    if (step === 'adset') return !!form.adsetName.trim() && Number(form.adsetDailyBudget) > 0
+    if (step === "campaign") return !!form.campaignName.trim() && !!form.campaignObjective
+    if (step === "adset") return !!form.adsetName.trim() && Number(form.adsetDailyBudget) > 0
     return true
   }, [form, step])
 
@@ -63,22 +63,23 @@ function FacebookQuickCreateFormInner() {
     e.preventDefault()
     if (!form || submitting) return
     setSubmitting(true)
-    setLoading('campaign')
-    setLoading('adset')
-    setLoading('ad')
+    setLoading("campaign")
+    setLoading("adset")
+    setLoading("ad")
     try {
       const res = await createQuickAds(form)
-      console.log('QuickAds result:', res)
+      console.log("QuickAds result:", res)
       if (res.success) {
-        alert('Tạo nhanh thành công!')
+        setStatus("ad", "success")
+        alert("Tạo nhanh thành công!")
       } else {
-        alert('Lỗi tạo quảng cáo.')
+        setStatus("ad", "error")
+        alert("Lỗi tạo quảng cáo.")
       }
     } catch (err: any) {
       console.error(err)
-      alert(err?.message ?? 'Lỗi tạo quảng cáo.')
+      alert(err?.message ?? "Lỗi tạo quảng cáo.")
     } finally {
-      setStatus('ad', 'success')
       setSubmitting(false)
     }
   }
@@ -99,24 +100,24 @@ function FacebookQuickCreateFormInner() {
               return (
                 <li
                   key={s.key}
-                  className={clsx('relative', isLast ? 'min-w-[120px] max-w-[120px]' : 'flex-1')}
+                  className={clsx("relative", isLast ? "min-w-[120px] max-w-[120px]" : "flex-1")}
                 >
                   <button
                     type="button"
                     onClick={() => setStep(s.key)}
                     disabled={!canNext || submitting}
-                    aria-current={active ? 'step' : undefined}
+                    aria-current={active ? "step" : undefined}
                     aria-disabled={!canNext || submitting}
                     className={clsx(
-                      'w-full group flex items-center gap-3 rounded-full pr-2 transition',
+                      "w-full group flex items-center gap-3 rounded-full pr-2 transition",
                     )}
                   >
                     <div
                       className={clsx(
-                        'relative select-none flex h-[34px] w-[34px] shrink-0 leading-none items-center justify-center rounded-full text-base font-bold transition',
-                        active && 'bg-primary text-white',
-                        !active && !done && 'bg-zinc-100 text-zinc-600',
-                        done && 'bg-primary text-white',
+                        "relative select-none flex h-[34px] w-[34px] shrink-0 leading-none items-center justify-center rounded-full text-base font-bold transition",
+                        active && "bg-primary text-white",
+                        !active && !done && "bg-zinc-100 text-zinc-600",
+                        done && "bg-primary text-white",
                       )}
                     >
                       {s.icon}
@@ -124,8 +125,8 @@ function FacebookQuickCreateFormInner() {
                     {!isLast && (
                       <div
                         className={clsx(
-                          'absolute left-[34px] mx-2 right-0 h-[4px] rounded-full',
-                          done ? 'bg-primary' : 'bg-zinc-100',
+                          "absolute left-[34px] mx-2 right-0 h-[4px] rounded-full",
+                          done ? "bg-primary" : "bg-zinc-100",
                         )}
                       ></div>
                     )}
@@ -134,7 +135,7 @@ function FacebookQuickCreateFormInner() {
                     type="button"
                     onClick={() => setStep(s.key)}
                     disabled={!canNext || submitting}
-                    aria-current={active ? 'step' : undefined}
+                    aria-current={active ? "step" : undefined}
                     aria-disabled={!canNext || submitting}
                     className="outline-none pt-3 inline-block text-left"
                   >
@@ -144,8 +145,8 @@ function FacebookQuickCreateFormInner() {
                     <div className="pt-3 flex items-center gap-1">
                       <p
                         className={clsx(
-                          'select-none text-[0.95rem] font-bold leading-none',
-                          active ? 'text-primary' : 'text-slate-900',
+                          "select-none text-[0.95rem] font-bold leading-none",
+                          active ? "text-primary" : "text-slate-900",
                         )}
                       >
                         {s.label}
@@ -153,7 +154,7 @@ function FacebookQuickCreateFormInner() {
                     </div>
                     <p
                       className={clsx(
-                        'mt-2.5 select-none text-[0.85rem] font-medium leading-none max-w-max',
+                        "mt-2.5 select-none text-[0.85rem] font-medium leading-none max-w-max",
                         STATUS_LABELS[status].className,
                       )}
                     >
@@ -175,15 +176,15 @@ function FacebookQuickCreateFormInner() {
           </div>
         ) : (
           <div className="">
-            <div hidden={step !== 'campaign'}>
+            <div hidden={step !== "campaign"}>
               <FacebookQuickCreateCampaign />
             </div>
 
-            <div hidden={step !== 'adset'}>
+            <div hidden={step !== "adset"}>
               <FacebookQuickCreateAdset />
             </div>
 
-            <div hidden={step !== 'ad'}>
+            <div hidden={step !== "ad"}>
               <FacebookQuickCreateAd />
             </div>
           </div>
@@ -196,12 +197,12 @@ function FacebookQuickCreateFormInner() {
           <button
             type="button"
             onClick={onPrev}
-            disabled={step === 'campaign' || submitting}
+            disabled={step === "campaign" || submitting}
             className={clsx(
-              'rounded border border-line px-4 py-2 text-sm',
-              step === 'campaign' || submitting
-                ? 'cursor-not-allowed opacity-70'
-                : 'hover:bg-zinc-50',
+              "rounded border border-line px-4 py-2 text-sm",
+              step === "campaign" || submitting
+                ? "cursor-not-allowed opacity-70"
+                : "hover:bg-zinc-50",
             )}
           >
             Quay lại
@@ -209,15 +210,15 @@ function FacebookQuickCreateFormInner() {
 
           <button
             type="button"
-            hidden={step === 'ad'}
+            hidden={step === "ad"}
             onClick={(e) => {
               e.preventDefault()
               onNext()
             }}
             disabled={!canNext || submitting}
             className={clsx(
-              'rounded px-4 py-2 text-sm font-medium text-white',
-              !canNext || submitting ? 'bg-zinc-400' : 'bg-primary hover:bg-primary-hover',
+              "rounded px-4 py-2 text-sm font-medium text-white",
+              !canNext || submitting ? "bg-zinc-400" : "bg-primary hover:bg-primary-hover",
             )}
           >
             Tiếp tục
@@ -225,14 +226,14 @@ function FacebookQuickCreateFormInner() {
 
           <button
             type="submit"
-            hidden={step !== 'ad'}
+            hidden={step !== "ad"}
             disabled={submitting || !form?.adName?.trim()}
             className={clsx(
-              'rounded px-4 py-2 text-sm font-medium text-white transition',
-              submitting ? 'bg-primary' : 'bg-primary hover:bg-primary-hover',
+              "rounded px-4 py-2 text-sm font-medium text-white transition",
+              submitting ? "bg-primary" : "bg-primary hover:bg-primary-hover",
             )}
           >
-            {submitting ? 'Đang tạo...' : 'Hoàn tất'}
+            {submitting ? "Đang tạo..." : "Hoàn tất"}
           </button>
         </div>
       </div>

@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import AppHeader from '@/components/layout/AppHeader'
-import AppSidebar from '@/components/layout/AppSidebar'
-import Providers from './providers'
+import AppHeader from "@/components/layout/AppHeader"
+import AppSidebar from "@/components/layout/AppSidebar"
+import Providers from "./providers"
 
 export default function PrivateLayout({ children }: { children: React.ReactNode }) {
   return (

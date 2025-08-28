@@ -1,5 +1,5 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString } from 'class-validator';
+import { Type } from "class-transformer";
+import { IsInt, IsOptional, IsString } from "class-validator";
 
 export class FacebookRequestDto {
   /** ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ */

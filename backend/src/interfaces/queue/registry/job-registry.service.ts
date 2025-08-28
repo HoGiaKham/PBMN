@@ -1,5 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { IJobHandler } from '../interfaces/job-handler.interface';
+import { Injectable, Logger } from "@nestjs/common";
+import { IJobHandler } from "../interfaces/job-handler.interface";
 
 @Injectable()
 export class JobRegistry {

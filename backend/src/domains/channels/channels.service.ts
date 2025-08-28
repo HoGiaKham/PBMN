@@ -1,10 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { AccountChannel } from './entities/account-channel.entity';
-import { CreateOrUpdateChannelDto } from './dto/create-or-update-channel.dto';
-import { Channel } from './entities/channel.entity';
-import { AllowedChannelDto } from './dto/allowed-channel.dto';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { AccountChannel } from "./entities/account-channel.entity";
+import { CreateOrUpdateChannelDto } from "./dto/create-or-update-channel.dto";
+import { Channel } from "./entities/channel.entity";
+import { AllowedChannelDto } from "./dto/allowed-channel.dto";
 
 @Injectable()
 export class ChannelsService {
@@ -22,13 +22,13 @@ export class ChannelsService {
     isActive?: boolean,
   ): Promise<Channel[]> {
     const queryBuilder = this.channelRepo
-      .createQueryBuilder('channel')
+      .createQueryBuilder("channel")
       .innerJoinAndSelect(
-        'channel.accountChannels',
-        'accountChannel',
+        "channel.accountChannels",
+        "accountChannel",
         ` accountChannel.userId = :userId
-          ${isActive !== undefined ? 'AND accountChannel.isActive = :isActive' : ''}
-          ${accountId !== undefined ? 'AND accountChannel.accountId = :accountId' : ''}
+          ${isActive !== undefined ? "AND accountChannel.isActive = :isActive" : ""}
+          ${accountId !== undefined ? "AND accountChannel.accountId = :accountId" : ""}
         `,
         {
           userId,
@@ -36,21 +36,21 @@ export class ChannelsService {
           ...(accountId !== undefined ? { accountId } : {}),
         },
       )
-      .orderBy('channel.createdAt', 'DESC');
+      .orderBy("channel.createdAt", "DESC");
     return await queryBuilder.getMany();
   }
 
   async getById(userId: number, channelId: number): Promise<Channel> {
     const channel = await this.channelRepo
-      .createQueryBuilder('channel')
-      .leftJoinAndSelect('channel.accountChannels', 'accountChannel')
-      .where('channel.id = :channelId', { channelId })
-      .andWhere('accountChannel.userId = :userId', { userId })
+      .createQueryBuilder("channel")
+      .leftJoinAndSelect("channel.accountChannels", "accountChannel")
+      .where("channel.id = :channelId", { channelId })
+      .andWhere("accountChannel.userId = :userId", { userId })
       .getOne();
 
     if (!channel) {
       throw new NotFoundException(
-        'Channel không tồn tại hoặc không thuộc về người dùng',
+        "Channel không tồn tại hoặc không thuộc về người dùng",
       );
     }
 
@@ -65,11 +65,11 @@ export class ChannelsService {
     if (!accountId || !adChannelId) return [];
 
     const qb = this.accountChannelRepo
-      .createQueryBuilder('ac')
-      .innerJoinAndSelect('ac.channel', 'ch') // lấy full Channel
-      .where('ac.userId = :userId', { userId })
-      .andWhere('ac.accountId = :accountId', { accountId })
-      .andWhere('ac.isActive = :isActive', { isActive: true })
+      .createQueryBuilder("ac")
+      .innerJoinAndSelect("ac.channel", "ch") // lấy full Channel
+      .where("ac.userId = :userId", { userId })
+      .andWhere("ac.accountId = :accountId", { accountId })
+      .andWhere("ac.isActive = :isActive", { isActive: true })
       .andWhere(
         `JSON_OVERLAPS(COALESCE(ac.tasks, JSON_ARRAY()), JSON_ARRAY('ADVERTISE','MANAGE'))`,
       );
@@ -80,15 +80,15 @@ export class ChannelsService {
 
     // Chỉ select các cột cần ở AC; Channel lấy full
     qb.select([
-      'ch', // full channel
-      'ac.id',
-      'ac.isActive',
-      'ac.tasks',
-      'ac.businessId',
-      'ac.businessName',
-      'ac.accessToken',
-      'ac.createdAt',
-      'ac.updatedAt',
+      "ch", // full channel
+      "ac.id",
+      "ac.isActive",
+      "ac.tasks",
+      "ac.businessId",
+      "ac.businessName",
+      "ac.accessToken",
+      "ac.createdAt",
+      "ac.updatedAt",
     ]);
 
     const links = await qb.getMany(); // AccountChannel[] (ac) với ch đã hydrate
@@ -175,7 +175,7 @@ export class ChannelsService {
     });
 
     if (!record || !record.accessToken) {
-      throw new NotFoundException('Không tìm thấy accessToken hợp lệ cho user');
+      throw new NotFoundException("Không tìm thấy accessToken hợp lệ cho user");
     }
 
     return record.accessToken;

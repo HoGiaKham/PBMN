@@ -1,5 +1,5 @@
 export enum ChannelProviderEnum {
-  FACEBOOK = 'facebook',
-  GOOGLE = 'google',
-  ZALO = 'zalo',
+  FACEBOOK = "facebook",
+  GOOGLE = "google",
+  ZALO = "zalo",
 }

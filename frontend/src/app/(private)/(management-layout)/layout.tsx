@@ -1,11 +1,11 @@
-'use client'
+"use client"
 
-import HeaderSectionPage from '@/components/common/HeaderSectionPage'
-import MessageToast from '@/components/common/MessageToast'
+import HeaderSectionPage from "@/components/common/HeaderSectionPage"
+import MessageToast from "@/components/common/MessageToast"
 import {
   ManagementLayoutProvider,
   useManagementLayoutState,
-} from '@/context/ManagementLayoutContext'
+} from "@/context/ManagementLayoutContext"
 
 export default function ManagementLayout({ children }: { children: React.ReactNode }) {
   return (

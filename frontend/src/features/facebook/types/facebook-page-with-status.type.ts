@@ -1,4 +1,4 @@
-import { FacebookPage } from './facebook-page.type'
+import { FacebookPage } from "./facebook-page.type"
 
 export interface FacebookPageWithStatus extends FacebookPage {
   isConnected?: boolean

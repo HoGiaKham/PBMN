@@ -1,17 +1,17 @@
-import { InjectQueue } from '@nestjs/bullmq';
+import { InjectQueue } from "@nestjs/bullmq";
 import {
   Inject,
   Injectable,
   Logger,
   OnModuleDestroy,
   OnModuleInit,
-} from '@nestjs/common';
-import { Queue, QueueEvents } from 'bullmq';
+} from "@nestjs/common";
+import { Queue, QueueEvents } from "bullmq";
 import {
   FACEBOOK_QUEUE_EVENTS,
   QUEUE_FACEBOOK_SYNC,
-} from 'src/common/constants/queue.constants';
-import { NotificationService } from 'src/domains/notifications/notifications.service';
+} from "src/common/constants/queue.constants";
+import { NotificationService } from "src/domains/notifications/notifications.service";
 
 @Injectable()
 export class FacebookQueueEventsBridge
@@ -27,7 +27,7 @@ export class FacebookQueueEventsBridge
 
   async onModuleInit() {
     // provider đã waitUntilReady ở factory; dùng luôn
-    this.queueEvents.on('progress', async ({ data }) => {
+    this.queueEvents.on("progress", async ({ data }) => {
       try {
         const { userId, notification } = data as any;
         if (notification)

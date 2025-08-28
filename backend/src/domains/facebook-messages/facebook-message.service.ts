@@ -1,24 +1,24 @@
-import { HttpService } from '@nestjs/axios';
+import { HttpService } from "@nestjs/axios";
 import {
   BadRequestException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { firstValueFrom } from 'rxjs';
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { firstValueFrom } from "rxjs";
 import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_MESSAGE_FIELDS,
   FACEBOOK_MESSAGES_ENDPOINT,
   FACEBOOK_SEND_MESSAGE_ENDPOINT,
-} from 'src/common/constants/facebook.constants';
-import { Repository } from 'typeorm';
-import { ChannelsService } from '../channels/channels.service';
-import { Channel } from '../channels/entities/channel.entity';
-import { FacebookConversationEntity } from '../facebook-conversations/entities/facebook-conversation.entity';
-import { User } from '../users/entities/user.entity';
-import { SendFacebookMessageDto } from './dto/send-facebook-message.dto';
-import { FacebookMessageEntity } from './entities/facebook-message.entity';
+} from "src/common/constants/facebook.constants";
+import { Repository } from "typeorm";
+import { ChannelsService } from "../channels/channels.service";
+import { Channel } from "../channels/entities/channel.entity";
+import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
+import { User } from "../users/entities/user.entity";
+import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
+import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 
 @Injectable()
 export class FacebookMessageService {
@@ -37,8 +37,8 @@ export class FacebookMessageService {
   async getMessagesByConversation(conversationId: number) {
     return this.messageRepo.find({
       where: { conversationId },
-      order: { sentAt: 'ASC' },
-      relations: ['internalUser'],
+      order: { sentAt: "ASC" },
+      relations: ["internalUser"],
     });
   }
 
@@ -69,7 +69,7 @@ export class FacebookMessageService {
 
     if (!accessToken) {
       throw new NotFoundException(
-        'Không tìm thấy pageAccessToken cho user/channel',
+        "Không tìm thấy pageAccessToken cho user/channel",
       );
     }
 
@@ -88,7 +88,7 @@ export class FacebookMessageService {
       sentAt: new Date(),
       fromInternal: true,
       internalUserId: userId,
-      direction: 'outbound',
+      direction: "outbound",
     });
 
     await this.messageRepo.save(newMsg);
@@ -118,10 +118,10 @@ export class FacebookMessageService {
       return response.data;
     } catch (error) {
       console.error(
-        'Gửi Facebook thất bại:',
+        "Gửi Facebook thất bại:",
         error?.response?.data || error.message,
       );
-      throw new BadRequestException('Không thể gửi tin nhắn Facebook');
+      throw new BadRequestException("Không thể gửi tin nhắn Facebook");
     }
   }
 
@@ -131,10 +131,10 @@ export class FacebookMessageService {
   ): Promise<number> {
     const conv = await this.conversationRepo.findOne({
       where: { id: conversationId },
-      relations: ['channel'],
+      relations: ["channel"],
     });
 
-    if (!conv) throw new NotFoundException('Conversation không tồn tại');
+    if (!conv) throw new NotFoundException("Conversation không tồn tại");
 
     const pageAccessToken =
       await this.channelsService.getAccessTokenForUserChannel(
@@ -173,7 +173,7 @@ export class FacebookMessageService {
         }
       } catch (error) {
         console.error(
-          'Lỗi khi gọi Facebook API:',
+          "Lỗi khi gọi Facebook API:",
           error?.response?.data || error.message,
         );
         throw error;
@@ -199,7 +199,7 @@ export class FacebookMessageService {
           attachments: msg.attachments || null,
           sentAt: new Date(msg.created_time),
           fromInternal: false,
-          direction: msg.from?.id === conv.psid ? 'inbound' : 'outbound',
+          direction: msg.from?.id === conv.psid ? "inbound" : "outbound",
         });
 
         await this.messageRepo.save(newMsg);

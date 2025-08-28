@@ -1,8 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { FindOptionsWhere, Repository } from 'typeorm';
-import { ConfigService } from '@nestjs/config';
-import { UploadFile } from './entities/upload-file.entity';
+import { BadRequestException, Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { FindOptionsWhere, Repository } from "typeorm";
+import { ConfigService } from "@nestjs/config";
+import { UploadFile } from "./entities/upload-file.entity";
 
 type CreateOpts = {
   destination?: string | null;
@@ -17,8 +17,8 @@ export class UploadService {
   ) {}
 
   private getPublicPrefix(): string {
-    const pref = this.config.get<string>('PUBLIC_FILES_PREFIX');
-    return (pref ?? '/files').replace(/\/+$/, '');
+    const pref = this.config.get<string>("PUBLIC_FILES_PREFIX");
+    return (pref ?? "/files").replace(/\/+$/, "");
   }
 
   async findByUser(
@@ -30,7 +30,7 @@ export class UploadService {
 
     return this.repo.find({
       where,
-      order: { createdAt: 'DESC' },
+      order: { createdAt: "DESC" },
     });
   }
 
@@ -39,10 +39,10 @@ export class UploadService {
     userId?: number,
     opts?: CreateOpts,
   ): Promise<UploadFile> {
-    if (!file) throw new BadRequestException('Missing file');
+    if (!file) throw new BadRequestException("Missing file");
 
     const prefix = this.getPublicPrefix();
-    const relativePath = `${prefix}/${file.filename}`.replace(/\/{2,}/g, '/');
+    const relativePath = `${prefix}/${file.filename}`.replace(/\/{2,}/g, "/");
 
     const entity = this.repo.create({
       filename: file.filename,
@@ -72,7 +72,7 @@ export class UploadService {
         originalName: f.originalname,
         mimeType: f.mimetype,
         size: f.size,
-        relativePath: `${prefix}/${f.filename}`.replace(/\/{2,}/g, '/'),
+        relativePath: `${prefix}/${f.filename}`.replace(/\/{2,}/g, "/"),
         destination: opts?.destination ?? null,
         userId: userId ?? null,
       }),

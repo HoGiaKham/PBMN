@@ -1,4 +1,4 @@
-import { FacebookObjectStorySpec } from './facebook-object-story-spec.type'
+import { FacebookObjectStorySpec } from "./facebook-object-story-spec.type"
 
 export interface FacebookAdCreative {
   id?: string

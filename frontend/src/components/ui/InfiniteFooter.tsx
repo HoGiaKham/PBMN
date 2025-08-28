@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import React from 'react'
+import React from "react"
 
 const nf = new Intl.NumberFormat()
 
@@ -13,9 +13,9 @@ type Props = {
 
 function InfiniteFooterBase({ isFetchingNextPage, hasNextPage, canFetchNextPage, total }: Props) {
   const text = isFetchingNextPage
-    ? 'Loading more...'
+    ? "Loading more..."
     : hasNextPage && canFetchNextPage
-      ? 'Scroll to load more'
+      ? "Scroll to load more"
       : `Total ${nf.format(total)} rows`
 
   return (

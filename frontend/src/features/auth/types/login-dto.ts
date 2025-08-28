@@ -1,4 +1,4 @@
-import { User } from '@/features/user/types'
+import { User } from "@/features/user/types"
 
 export interface LoginRequestDto {
   username: string

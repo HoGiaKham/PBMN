@@ -1,4 +1,4 @@
-import { Job } from 'bullmq';
+import { Job } from "bullmq";
 
 export interface IJobHandler<T = any> {
   readonly key: string;

@@ -8,26 +8,26 @@ import {
   Param,
   Post,
   UseGuards,
-} from '@nestjs/common';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { FacebookMessageService } from './facebook-message.service';
-import { CurrentUserInfo } from 'src/common/decorators/current-user-info.decorator';
-import { User } from '../users/entities/user.entity';
-import { FacebookMessageEntity } from './entities/facebook-message.entity';
-import { SendFacebookMessageDto } from './dto/send-facebook-message.dto';
+} from "@nestjs/common";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { FacebookMessageService } from "./facebook-message.service";
+import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
+import { User } from "../users/entities/user.entity";
+import { FacebookMessageEntity } from "./entities/facebook-message.entity";
+import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 
 @UseGuards(JwtAuthGuard)
-@Controller('facebook/messages')
+@Controller("facebook/messages")
 export class FacebookMessageController {
   constructor(
     private readonly facebookMessageService: FacebookMessageService,
   ) {}
 
   // GET /facebook/messages/conversation/:conversationId
-  @Get('conversation/:conversationId')
+  @Get("conversation/:conversationId")
   async getByConversation(
-    @Param('conversationId') conversationId: number,
+    @Param("conversationId") conversationId: number,
   ): Promise<FacebookMessageEntity[]> {
     return this.facebookMessageService.getMessagesByConversation(
       conversationId,
@@ -35,9 +35,9 @@ export class FacebookMessageController {
   }
 
   // GET /facebook/messages/:messageId
-  @Get(':messageId')
+  @Get(":messageId")
   async getByMessageId(
-    @Param('messageId') messageId: string,
+    @Param("messageId") messageId: string,
   ): Promise<FacebookMessageEntity | null> {
     return this.facebookMessageService.getByMessageId(messageId);
   }
@@ -51,13 +51,13 @@ export class FacebookMessageController {
   }
 
   // DELETE /facebook/messages/:id
-  @Delete(':id')
-  async remove(@Param('id') id: number) {
+  @Delete(":id")
+  async remove(@Param("id") id: number) {
     return this.facebookMessageService.deleteMessage(id);
   }
 
   // POST /facebook/messages/send
-  @Post('send')
+  @Post("send")
   async sendMessage(
     @CurrentUserInfo() user: User,
     @Body() dto: SendFacebookMessageDto,
@@ -66,10 +66,10 @@ export class FacebookMessageController {
   }
 
   // POST /facebook/messages/sync/:conversationId
-  @Post('sync/:conversationId')
+  @Post("sync/:conversationId")
   async syncConversationMessages(
     @CurrentUserId() userId: number,
-    @Param('conversationId') conversationId: number,
+    @Param("conversationId") conversationId: number,
   ) {
     try {
       const result = await this.facebookMessageService.syncMessagesFromFacebook(

@@ -1,6 +1,6 @@
-import { FacebookPagePost, FacebookResponse } from '@/features/facebook/types'
-import { buildQueryParams, httpRequest } from '@/lib/server'
-import { ListFacebookPostsDto } from '../dto'
+import { FacebookPagePost, FacebookResponse } from "@/features/facebook/types"
+import { buildQueryParams, httpRequest } from "@/lib/server"
+import { ListFacebookPostsDto } from "../dto"
 
 /**
  * Lấy danh sách Page posts phục vụ quảng cáo
@@ -11,5 +11,5 @@ export async function getPagePosts(
   params: Partial<ListFacebookPostsDto>,
 ): Promise<FacebookResponse<FacebookPagePost>> {
   const query = buildQueryParams(params)
-  return httpRequest('/facebook/posts', { method: 'GET', query })
+  return httpRequest("/facebook/posts", { method: "GET", query })
 }

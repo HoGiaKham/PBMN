@@ -8,10 +8,10 @@
  * - WITH_ISSUES: Có vấn đề (bị từ chối, thiếu ngân sách...)
  */
 export enum EffectiveStatus {
-  ACTIVE = 'ACTIVE',
-  PAUSED = 'PAUSED',
-  ARCHIVED = 'ARCHIVED',
-  DELETED = 'DELETED',
-  IN_PROCESS = 'IN_PROCESS',
-  WITH_ISSUES = 'WITH_ISSUES',
+  ACTIVE = "ACTIVE",
+  PAUSED = "PAUSED",
+  ARCHIVED = "ARCHIVED",
+  DELETED = "DELETED",
+  IN_PROCESS = "IN_PROCESS",
+  WITH_ISSUES = "WITH_ISSUES",
 }

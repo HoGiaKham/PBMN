@@ -1,7 +1,7 @@
-'use client'
-import { useAuthStore } from '@/features/auth/stores/useAuthStore'
-import { useLogout } from '@/hooks/useLogout'
-import { AnimatePresence, motion } from 'framer-motion'
+"use client"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { useLogout } from "@/hooks/useLogout"
+import { AnimatePresence, motion } from "framer-motion"
 import {
   BriefcaseBusiness,
   ChevronsUpDown,
@@ -17,61 +17,61 @@ import {
   UserRound,
   UsersRound,
   Wallet,
-} from 'lucide-react'
-import Image from 'next/image'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import SidebarMenu, { MenuItem } from './AppSidebarMenu'
+} from "lucide-react"
+import Image from "next/image"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { useEffect, useMemo, useRef, useState } from "react"
+import SidebarMenu, { MenuItem } from "./AppSidebarMenu"
 
 const menuItems: MenuItem[] = [
   {
-    label: 'Trang chủ',
-    href: '/home',
+    label: "Trang chủ",
+    href: "/home",
     icon: <House size={18} />,
-    permission: 'main.user',
+    permission: "main.user",
   },
   {
-    label: 'Quản trị hệ thống',
-    href: '/system',
+    label: "Quản trị hệ thống",
+    href: "/system",
     icon: <MonitorCog size={18} />,
-    permission: 'admin.system',
+    permission: "admin.system",
   },
   {
-    label: 'Quản lý vai trò',
-    href: '/roles',
+    label: "Quản lý vai trò",
+    href: "/roles",
     icon: <Shield size={18} />,
-    permission: 'main.role',
+    permission: "main.role",
   },
   {
-    label: 'Quản lý người dùng',
-    href: '/users',
+    label: "Quản lý người dùng",
+    href: "/users",
     icon: <UsersRound size={18} />,
-    permission: 'main.user',
+    permission: "main.user",
   },
   {
-    label: 'Quản lý tài khoản',
-    href: '/accounts',
+    label: "Quản lý tài khoản",
+    href: "/accounts",
     icon: <Wallet size={18} />,
-    permission: 'main.account',
+    permission: "main.account",
   },
   {
-    label: 'Quản lý chiến dịch',
-    href: '/ad-channels',
+    label: "Quản lý chiến dịch",
+    href: "/ad-channels",
     icon: <BriefcaseBusiness size={18} />,
-    permission: 'main.channel',
+    permission: "main.channel",
   },
   {
-    label: 'Quản lý kênh',
-    href: '/channels',
+    label: "Quản lý kênh",
+    href: "/channels",
     icon: <Folder size={18} />,
-    permission: 'main.channel-chat',
+    permission: "main.channel-chat",
   },
   {
-    label: 'Kênh chat',
-    href: '/chat',
+    label: "Kênh chat",
+    href: "/chat",
     icon: <Mail size={18} />,
-    permission: 'main.channel-chat',
+    permission: "main.channel-chat",
   },
 ]
 
@@ -128,7 +128,7 @@ export default function AppSidebar() {
       </div>
       <div className="p-4">
         <div className="flex flex-col gap-4 mb-4 px-2.5 py-3.5 rounded-df transition-all border border-line bg-slate-50 text-gray-700">
-          <Link href={'/'} className={`font-semibold text-[0.9rem] flex items-center gap-3 `}>
+          <Link href={"/"} className={`font-semibold text-[0.9rem] flex items-center gap-3 `}>
             <Info size={18} />
             <span className="leading-none">Trung tâm hỗ trợ</span>
           </Link>
@@ -149,7 +149,7 @@ function UserDropdown() {
 
   // Sử dụng hook logout (mặc định redirect /login)
   const { logout } = useLogout({
-    redirectTo: '/login',
+    redirectTo: "/login",
     clearAllStorage: false,
   })
 
@@ -159,15 +159,15 @@ function UserDropdown() {
         setOpen(false)
       }
     }
-    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener("mousedown", handleClickOutside)
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener("mousedown", handleClickOutside)
     }
   }, [])
 
   const handleChangePassword = () => {
     setOpen(false)
-    router.push('/change-password') // Trang đổi mật khẩu của bạn
+    router.push("/change-password") // Trang đổi mật khẩu của bạn
   }
 
   const handleLogoutClick = async () => {

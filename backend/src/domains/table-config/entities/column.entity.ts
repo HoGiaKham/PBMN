@@ -6,37 +6,37 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { ColumnFormat, DataSource } from '../enums';
-import { ColumnGroup } from './column-group.entity';
+} from "typeorm";
+import { ColumnFormat, DataSource } from "../enums";
+import { ColumnGroup } from "./column-group.entity";
 
-@Entity('column_def')
+@Entity("column_def")
 export class ColumnDef {
   @PrimaryGeneratedColumn()
   id: number;
 
   @Index({ unique: true })
-  @Column({ type: 'varchar', length: 128 })
+  @Column({ type: "varchar", length: 128 })
   key: string;
 
-  @Column({ type: 'varchar', length: 160 })
+  @Column({ type: "varchar", length: 160 })
   label: string;
 
-  @Column({ type: 'varchar', length: 300, nullable: true })
+  @Column({ type: "varchar", length: 300, nullable: true })
   description?: string;
 
-  @Column({ type: 'enum', enum: ColumnFormat })
+  @Column({ type: "enum", enum: ColumnFormat })
   format: ColumnFormat;
 
-  @Column({ type: 'enum', enum: DataSource })
+  @Column({ type: "enum", enum: DataSource })
   source: DataSource;
 
-  @Column({ type: 'int', default: 120 })
+  @Column({ type: "int", default: 120 })
   defaultWidth: number;
 
   @ManyToOne(() => ColumnGroup, (g) => g.columns, {
     nullable: false,
-    onDelete: 'RESTRICT',
+    onDelete: "RESTRICT",
   })
   group: ColumnGroup;
 

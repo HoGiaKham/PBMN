@@ -7,12 +7,12 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Unique,
-} from 'typeorm';
-import { Channel } from 'src/domains/channels/entities/channel.entity'; // tùy bạn đổi lại path
-import { User } from 'src/domains/users/entities/user.entity';
+} from "typeorm";
+import { Channel } from "src/domains/channels/entities/channel.entity"; // tùy bạn đổi lại path
+import { User } from "src/domains/users/entities/user.entity";
 
-@Entity('facebook_conversation')
-@Unique(['conversationId', 'channelId']) // Tránh trùng hội thoại trong cùng channel
+@Entity("facebook_conversation")
+@Unique(["conversationId", "channelId"]) // Tránh trùng hội thoại trong cùng channel
 export class FacebookConversationEntity {
   @PrimaryGeneratedColumn()
   id: number;
@@ -26,13 +26,13 @@ export class FacebookConversationEntity {
   @Column({ nullable: true })
   userName?: string;
 
-  @Column({ nullable: true, type: 'text' })
+  @Column({ nullable: true, type: "text" })
   snippet?: string; // Nội dung tin nhắn cuối
 
   @Column({ default: 0 })
   unreadCount: number;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: "timestamp", nullable: true })
   lastMessageAt?: Date;
 
   @Column({ default: false })
@@ -44,15 +44,15 @@ export class FacebookConversationEntity {
   @Column()
   channelId: number;
 
-  @ManyToOne(() => Channel, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'channelId' })
+  @ManyToOne(() => Channel, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "channelId" })
   channel: Channel;
 
   @Column({ nullable: true })
   assigneeId?: number;
 
   @ManyToOne(() => User, { nullable: true })
-  @JoinColumn({ name: 'assigneeId' })
+  @JoinColumn({ name: "assigneeId" })
   assignee?: User;
 
   @CreateDateColumn()

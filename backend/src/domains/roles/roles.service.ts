@@ -1,12 +1,12 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DbUtilsService } from 'src/common/services/db-utils.service';
-import { Repository } from 'typeorm';
-import { Permission } from '../permissions/entities/permission.entity';
-import { CreateRoleDto } from './dto/create-role.dto';
-import { RolePermissionChangeDto } from './dto/update-role-permissions.dto';
-import { UpdateRoleDto } from './dto/update-role.dto';
-import { Role } from './entities/role.entity';
+import { BadRequestException, Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { DbUtilsService } from "src/common/services/db-utils.service";
+import { Repository } from "typeorm";
+import { Permission } from "../permissions/entities/permission.entity";
+import { CreateRoleDto } from "./dto/create-role.dto";
+import { RolePermissionChangeDto } from "./dto/update-role-permissions.dto";
+import { UpdateRoleDto } from "./dto/update-role.dto";
+import { Role } from "./entities/role.entity";
 
 @Injectable()
 export class RolesService {
@@ -21,8 +21,8 @@ export class RolesService {
   async findAll(): Promise<Role[]> {
     return this.dbUtilsService.executeSafely(async () => {
       const qb = this.roleRepo
-        .createQueryBuilder('role')
-        .leftJoinAndSelect('role.permissions', 'permission');
+        .createQueryBuilder("role")
+        .leftJoinAndSelect("role.permissions", "permission");
 
       return qb.getMany();
     });
@@ -47,7 +47,7 @@ export class RolesService {
     const role = await this.dbUtilsService.executeSafely(() =>
       this.roleRepo.findOne({
         where: { id },
-        relations: ['permissions'],
+        relations: ["permissions"],
       }),
     );
 
@@ -65,15 +65,15 @@ export class RolesService {
   async delete(id: number): Promise<boolean> {
     const userCount = await this.dbUtilsService.executeSafely(() =>
       this.roleRepo
-        .createQueryBuilder('role')
-        .innerJoin('role.users', 'user')
-        .where('role.id = :id', { id })
+        .createQueryBuilder("role")
+        .innerJoin("role.users", "user")
+        .where("role.id = :id", { id })
         .getCount(),
     );
 
     if (userCount > 0) {
       throw new BadRequestException(
-        'Cannot delete role because it is assigned to users.',
+        "Cannot delete role because it is assigned to users.",
       );
     }
 
@@ -103,7 +103,7 @@ export class RolesService {
     for (const [roleId, roleChanges] of changesByRole.entries()) {
       const role = await this.roleRepo.findOne({
         where: { id: roleId },
-        relations: ['permissions'],
+        relations: ["permissions"],
       });
 
       if (!role) continue;
@@ -111,14 +111,14 @@ export class RolesService {
       const permissionMap = new Map(role.permissions.map((p) => [p.id, p]));
 
       for (const change of roleChanges) {
-        if (change.type === 'add') {
+        if (change.type === "add") {
           if (!permissionMap.has(change.permissionId)) {
             const permission = await this.permissionRepo.findOne({
               where: { id: change.permissionId },
             });
             if (permission) permissionMap.set(permission.id, permission);
           }
-        } else if (change.type === 'remove') {
+        } else if (change.type === "remove") {
           permissionMap.delete(change.permissionId);
         }
       }

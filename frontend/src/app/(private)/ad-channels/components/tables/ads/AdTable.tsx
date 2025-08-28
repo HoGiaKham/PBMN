@@ -1,13 +1,13 @@
-import { getCoreRowModel, useReactTable } from '@tanstack/react-table'
-import { useVirtualizer } from '@tanstack/react-virtual'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { useActiveTableConfig } from '../../../provider.active-config'
-import BodyVirtual from '../BodyVirtual'
-import Header from '../Header'
-import { makeColumnsForAd } from '../generate-columns/generate-columns'
-import { useDragHorizontalScroll } from '../useDragHorizontalScroll'
-import { FacebookAd } from '@/features/facebook/types'
-import InfiniteFooter from '@/components/ui/InfiniteFooter'
+import { getCoreRowModel, useReactTable } from "@tanstack/react-table"
+import { useVirtualizer } from "@tanstack/react-virtual"
+import React, { useEffect, useMemo, useRef, useState } from "react"
+import { useActiveTableConfig } from "../../../provider.active-config"
+import BodyVirtual from "../BodyVirtual"
+import Header from "../Header"
+import { makeColumnsForAd } from "../generate-columns/generate-columns"
+import { useDragHorizontalScroll } from "../useDragHorizontalScroll"
+import { FacebookAd } from "@/features/facebook/types"
+import InfiniteFooter from "@/components/ui/InfiniteFooter"
 
 type DataLike = FacebookAd[] | { items: FacebookAd[]; hasMore?: boolean }
 
@@ -35,7 +35,7 @@ export default function AdTable({
   }, [data])
 
   const hasMore =
-    typeof hasMoreProp === 'boolean' ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
+    typeof hasMoreProp === "boolean" ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
 
   const [rows, setRows] = useState<FacebookAd[]>([])
   useEffect(() => setRows(items), [items])
@@ -47,7 +47,7 @@ export default function AdTable({
   const table = useReactTable({
     data: rows,
     columns,
-    columnResizeMode: 'onChange',
+    columnResizeMode: "onChange",
     getCoreRowModel: getCoreRowModel(),
   })
 
@@ -69,8 +69,8 @@ export default function AdTable({
       const distance = el.scrollHeight - el.scrollTop - el.clientHeight
       if (distance < threshold && hasMore && !isFetchingMore) onLoadMore()
     }
-    el.addEventListener('scroll', onScroll)
-    return () => el.removeEventListener('scroll', onScroll)
+    el.addEventListener("scroll", onScroll)
+    return () => el.removeEventListener("scroll", onScroll)
   }, [onLoadMore, hasMore, isFetchingMore])
 
   const getColStyle = (colId: string): React.CSSProperties => {

@@ -1,8 +1,8 @@
-'use client'
+"use client"
 
-import { create } from 'zustand'
-import { createJSONStorage, persist } from 'zustand/middleware'
-import { AuthenticatedUser } from '../types'
+import { create } from "zustand"
+import { createJSONStorage, persist } from "zustand/middleware"
+import { AuthenticatedUser } from "../types"
 
 interface AuthState {
   currentUser: AuthenticatedUser | null
@@ -15,7 +15,7 @@ interface AuthState {
 
 // SSR-safe storage (không đụng window khi render server)
 const storage = createJSONStorage(() => {
-  if (typeof window === 'undefined') return undefined as any
+  if (typeof window === "undefined") return undefined as any
   return localStorage
 })
 
@@ -37,7 +37,7 @@ export const useAuthStore = create<AuthState>()(
       reset: () => set({ currentUser: null, token: null }),
     }),
     {
-      name: 'auth-store', // key trong localStorage
+      name: "auth-store", // key trong localStorage
       storage,
       // Chỉ persist những gì cần (tránh phình to storage)
       partialize: (state) => ({

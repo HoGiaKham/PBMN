@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
-import { DbUtilsService } from './services/db-utils.service';
+import { Module } from "@nestjs/common";
+import { DbUtilsService } from "./services/db-utils.service";
 
 @Module({
   providers: [DbUtilsService],

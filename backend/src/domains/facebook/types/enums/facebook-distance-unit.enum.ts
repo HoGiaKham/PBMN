@@ -1,4 +1,4 @@
 export enum DistanceUnit {
-  MILE = 'mile',
-  KILOMETER = 'kilometer',
+  MILE = "mile",
+  KILOMETER = "kilometer",
 }

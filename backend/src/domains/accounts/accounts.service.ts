@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { NotificationService } from '../notifications/notifications.service';
-import { CreateOrUpdateAccountDto } from './dto/create-or-update-account.dto';
-import { AccountUser } from './entities/account-user.entity';
-import { Account } from './entities/account.entity';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { NotificationService } from "../notifications/notifications.service";
+import { CreateOrUpdateAccountDto } from "./dto/create-or-update-account.dto";
+import { AccountUser } from "./entities/account-user.entity";
+import { Account } from "./entities/account.entity";
 
 @Injectable()
 export class AccountsService {
@@ -18,16 +18,16 @@ export class AccountsService {
 
   async getAll(userId: number): Promise<Account[]> {
     return await this.accountRepo
-      .createQueryBuilder('account')
+      .createQueryBuilder("account")
       .innerJoinAndSelect(
-        'account.accountUsers',
-        'accountUser',
-        'accountUser.userId = :userId',
+        "account.accountUsers",
+        "accountUser",
+        "accountUser.userId = :userId",
         {
           userId,
         },
       )
-      .orderBy('account.createdAt', 'DESC')
+      .orderBy("account.createdAt", "DESC")
       .getMany();
   }
 
@@ -36,22 +36,22 @@ export class AccountsService {
     isActive?: boolean,
   ): Promise<Account[]> {
     const qb = this.accountRepo
-      .createQueryBuilder('account')
+      .createQueryBuilder("account")
       // chỉ những account có user này
-      .innerJoin('account.accountUsers', 'au', 'au.userId = :userId', {
+      .innerJoin("account.accountUsers", "au", "au.userId = :userId", {
         userId,
       })
       // lấy pivot của chính user đó (để không lẫn người khác)
       // + chỉ lấy các pivot theo trạng thái isActive truyền vào
       .leftJoinAndSelect(
-        'account.accountAdChannels',
-        'aac',
-        'aac.userId = :userId AND aac.isActive = :isActive',
+        "account.accountAdChannels",
+        "aac",
+        "aac.userId = :userId AND aac.isActive = :isActive",
         { userId, isActive },
       )
       // lấy AdChannel từ pivot
-      .leftJoinAndSelect('aac.adChannel', 'ad')
-      .orderBy('account.createdAt', 'DESC')
+      .leftJoinAndSelect("aac.adChannel", "ad")
+      .orderBy("account.createdAt", "DESC")
       .distinct(true);
 
     return qb.getMany();

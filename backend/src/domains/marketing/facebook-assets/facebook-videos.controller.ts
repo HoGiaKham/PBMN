@@ -6,16 +6,16 @@ import {
   Post,
   Query,
   UseGuards,
-} from '@nestjs/common';
-import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
-import { FacebookResponse } from 'src/domains/facebook/types/facebook-response.type';
-import { FacebookVideo } from 'src/domains/facebook/types/facebook-video.type';
-import { FacebookVideosService } from './facebook-videos.service';
-import { ListFacebookVideosParams } from './dto';
+} from "@nestjs/common";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { FacebookVideo } from "src/domains/facebook/types/facebook-video.type";
+import { FacebookVideosService } from "./facebook-videos.service";
+import { ListFacebookVideosParams } from "./dto";
 
 @UseGuards(JwtAuthGuard)
-@Controller('facebook/videos')
+@Controller("facebook/videos")
 export class FacebookVideosController {
   constructor(private readonly videosService: FacebookVideosService) {}
 
@@ -28,7 +28,7 @@ export class FacebookVideosController {
    *  - kind?: 'image' | 'video'      (tùy chọn, auto detect nếu bỏ trống)
    *  - title?: string, description?: string  (tùy chọn cho video)
    */
-  @Post('upload')
+  @Post("upload")
   async uploadVideo(@CurrentUserId() userId: number, @Body() body: any) {
     const internalAccountId = Number(body.internalAccountId);
     const accountId = String(body.accountId);
@@ -38,13 +38,13 @@ export class FacebookVideosController {
 
     // validate cơ bản
     if (!internalAccountId || !accountId) {
-      throw new BadRequestException('Missing internalAccountId/accountId');
+      throw new BadRequestException("Missing internalAccountId/accountId");
     }
     if (!url || !/^https?:\/\//i.test(url)) {
-      throw new BadRequestException('Invalid url');
+      throw new BadRequestException("Invalid url");
     }
     if (!/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(url)) {
-      throw new BadRequestException('URL must point to a video file');
+      throw new BadRequestException("URL must point to a video file");
     }
 
     return this.videosService.uploadVideo(userId, {
