@@ -30,18 +30,18 @@ export class FacebookWebhookController {
 
   @Post()
   handleWebhook(@Req() req: Request, @Res() res: Response) {
-    const body = req.body;
+    // const body = req.body;
+    this.logger.debug('New message received:', req.body);
 
-    if (body.object === 'page') {
-      body.entry.forEach((entry) => {
-        const event = entry.messaging?.[0];
-        this.logger.debug('New message received:', event);
-        // Handle message logic here
-      });
+    // if (body.object === 'page') {
+    //   body.entry.forEach((entry) => {
+    //     const event = entry.messaging?.[0];
+    //     this.logger.debug('New message received:', event);
+    //     // Handle message logic here
+    //   });
+    // }
+    return res.status(200).send('EVENT_RECEIVED');
 
-      return res.status(200).send('EVENT_RECEIVED');
-    }
-
-    return res.sendStatus(404);
+    // return res.sendStatus(404);
   }
 }
