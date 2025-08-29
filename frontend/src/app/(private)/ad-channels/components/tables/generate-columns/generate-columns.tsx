@@ -1,7 +1,7 @@
 import type { TableConfigWithColumnMetas } from "@/features/table-config/types"
 import { ColumnDef as ColumnDefType, ColumnFormat } from "@/features/table-config/types"
 import { formatDate, formatMoney, formatNumber } from "@/lib/server"
-import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
+import type { Row, ColumnDef as TColumnDef } from "@tanstack/react-table"
 import { INSIGHT_COLUMN_BUILDERS } from "./custom-columns/generate-insight-columns"
 import { makeNameColumn } from "./custom-columns/generate-name-columns"
 import { makeToggleColumn } from "./custom-columns/generate-toggle-columns"
@@ -20,6 +20,11 @@ export type BaseRow = WithInsights & {
   name?: string
   status?: string
   effective_status?: string
+}
+
+export type ColMeta<T extends object = any> = {
+  /** className cho cell; có thể là string hoặc function theo row/cell/value */
+  className?: string
 }
 
 /** cột generic cho các key chưa có custom cell */

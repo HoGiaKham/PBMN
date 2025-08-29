@@ -13,10 +13,11 @@ export function makeToggleColumn<T extends BaseRow>(
     minSize: 65,
     maxSize: 65,
     enableSorting: false,
+    meta: { className: "flex items-center justify-center" },
     cell: ({ row }) => {
       const isChecked = row.original.status === "ACTIVE"
       return (
-        <label className="relative inline-flex justify-center items-center cursor-pointer mt-1">
+        <label className="relative inline-flex justify-center items-center cursor-pointer">
           <input
             type="checkbox"
             checked={isChecked}

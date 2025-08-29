@@ -42,15 +42,15 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       switch (step) {
         case "campaign":
           patchCampaign({ id: data.meta.id })
-          break;
+          break
         case "adset":
           patchAdset({ id: data.meta.id })
-          break;
+          break
         case "ad":
           patchAd({ id: data.meta.id })
-          break;
+          break
         default:
-          break;
+          break
       }
     })
 

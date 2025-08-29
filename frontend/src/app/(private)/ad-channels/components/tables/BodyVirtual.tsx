@@ -3,6 +3,7 @@
 import React from "react"
 import { flexRender, Row, Table } from "@tanstack/react-table"
 import clsx from "clsx"
+import { ColMeta } from "./generate-columns/generate-columns"
 
 type VirtualItem = {
   key: string | number
@@ -45,6 +46,9 @@ export default function BodyVirtual<T extends object>({
             >
               {row.getVisibleCells().map((cell) => {
                 const colStyle = getColStyle(cell.column.id)
+                const meta = cell.column.columnDef.meta as ColMeta<T> | undefined
+                const metaClass = meta?.className
+
                 return (
                   <div
                     key={cell.id}
@@ -53,6 +57,7 @@ export default function BodyVirtual<T extends object>({
                     className={clsx(
                       "whitespace-nowrap overflow-hidden text-ellipsis",
                       "border-b border-r border-line px-3 py-2 text-[0.875rem] text-slate-700 font-medium tracking-[-0.02em]",
+                      metaClass,
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}

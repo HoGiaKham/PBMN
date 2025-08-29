@@ -9,6 +9,7 @@ import { DatabaseModule } from "./infrastructure/database/database.module";
 import { WebsocketModule } from "./interfaces/websocket/websocket.module";
 import { ExternalWebhooksModule } from "./interfaces/external-webhooks/external-webhooks.module";
 import { QueueModule } from "./interfaces/queue/queue.module";
+import { MonitoringModule } from "./interfaces/monitoring/monitoring.module";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { QueueModule } from "./interfaces/queue/queue.module";
     }),
     DatabaseModule,
     GlobalCacheModule,
+    MonitoringModule,
     QueueModule,
     CommonModule,
     DomainsModule,

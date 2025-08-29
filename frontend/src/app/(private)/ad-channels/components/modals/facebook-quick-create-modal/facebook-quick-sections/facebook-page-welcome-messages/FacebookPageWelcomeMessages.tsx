@@ -166,11 +166,21 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
           // tiện lưu lại page_id nếu cần cho backend
           page_id: pageId,
         } as any,
-      }
+      },
     })
 
     onSuccess()
-  }, [greeting, imageHash, imageTitle, imageCaption, showPhone, patchAd, onSuccess, form.ad?.creative, pageId])
+  }, [
+    greeting,
+    imageHash,
+    imageTitle,
+    imageCaption,
+    showPhone,
+    patchAd,
+    onSuccess,
+    form.ad?.creative,
+    pageId,
+  ])
 
   return (
     <div className="flex flex-col min-w-[65vw] max-w-[65vw] min-h-[90vh] max-h-[90vh] overflow-hidden bg-white rounded-md shadow-md w-full">
