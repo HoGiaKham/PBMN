@@ -1,7 +1,7 @@
 "use client"
 
-import TableLoadingOverlay from "@/components/overlay/TableLoadingOverlay"
-import SearchInput from "@/components/ui/inputs/SearchInput"
+import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
+import SearchInput from "@/components/common/input/SearchInput"
 import { Permission } from "@/features/permission/types"
 import { Role } from "@/features/role/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"

@@ -1,8 +1,8 @@
 import { ChevronRight } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { JSX, memo, ReactNode } from "react"
-import Button from "../ui/Button"
-import LinkButton from "../ui/LinkButton"
+import Button from "./button/Button"
+import LinkButton from "./button/LinkButton"
 
 // ==================== Interface Definitions ====================
 export interface HeaderAction {

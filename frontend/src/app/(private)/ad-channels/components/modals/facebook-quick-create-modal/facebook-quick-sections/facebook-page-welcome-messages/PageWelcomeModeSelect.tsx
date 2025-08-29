@@ -1,7 +1,7 @@
 // components/PageWelcomeModeSelect.tsx
 "use client"
 
-import SelectDropdown, { Option } from "@/components/common/SelectDropdown"
+import SelectDropdown, { Option } from "@/components/common/input/SelectDropdown"
 import React from "react"
 
 export enum PageWelcomeMessageMode {

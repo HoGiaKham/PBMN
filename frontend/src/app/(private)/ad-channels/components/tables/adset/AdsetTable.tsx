@@ -1,4 +1,4 @@
-import InfiniteFooter from "@/components/ui/InfiniteFooter"
+import InfiniteFooter from "@/components/common/InfiniteFooter"
 import { FacebookAdset } from "@/features/facebook/types"
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { useVirtualizer } from "@tanstack/react-virtual"

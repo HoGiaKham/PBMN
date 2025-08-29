@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import PageLoadingOverlay from "../overlay/PageLoadingOverlay"
+import PageLoadingOverlay from "./overlay/PageLoadingOverlay"
 
 export default function RouteLoading() {
   const pathname = usePathname()

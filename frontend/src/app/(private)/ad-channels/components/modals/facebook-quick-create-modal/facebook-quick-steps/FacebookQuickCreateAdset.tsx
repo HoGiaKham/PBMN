@@ -1,6 +1,6 @@
-import SelectDropdown, { Option } from "@/components/common/SelectDropdown"
-import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput"
-import { CurrencyInputVi, QuantityInputVi } from "@/components/ui/inputs/NumberInput"
+import SelectDropdown, { Option } from "@/components/common/input/SelectDropdown"
+import { BaseTextInput } from "@/components/common/input/BaseTextInput"
+import { CurrencyInputVi, QuantityInputVi } from "@/components/common/input/NumberInput"
 import {
   BID_STRATEGY_LABELS,
   BidStrategy,

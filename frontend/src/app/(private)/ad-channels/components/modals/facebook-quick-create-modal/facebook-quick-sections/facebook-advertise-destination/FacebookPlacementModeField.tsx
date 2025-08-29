@@ -1,4 +1,4 @@
-import { BASE_LABEL_CLASS } from "@/components/ui/inputs/inputStyles"
+import { BASE_LABEL_CLASS } from "@/components/common/input/inputStyles"
 import clsx from "clsx"
 
 export type PlacementMode = "AUTO" | "MANUAL"

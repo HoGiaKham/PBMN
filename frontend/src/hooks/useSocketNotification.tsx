@@ -1,4 +1,4 @@
-import { ToastMessage } from "@/components/ui/ToastMessage"
+import { ToastMessage } from "@/components/common/ToastMessage"
 import { NotificationPayload } from "@/features/notification/types"
 import { useEffect } from "react"
 import { toast } from "sonner"

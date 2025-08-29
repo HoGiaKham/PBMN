@@ -1,6 +1,6 @@
 "use client"
 
-import InfiniteFooter from "@/components/ui/InfiniteFooter"
+import InfiniteFooter from "@/components/common/InfiniteFooter"
 import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useFacebookPostsInfiniteQuery } from "@/hooks/queries/usePostsInfiniteQuery"

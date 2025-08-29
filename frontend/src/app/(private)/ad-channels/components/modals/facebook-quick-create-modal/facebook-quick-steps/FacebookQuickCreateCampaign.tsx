@@ -1,4 +1,4 @@
-import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput"
+import { BaseTextInput } from "@/components/common/input/BaseTextInput"
 import { CampaignObjective, OBJECTIVE_OPTIONS } from "@/features/facebook/types"
 import clsx from "clsx"
 import { Briefcase, Funnel, Megaphone, MousePointer, Smartphone, ThumbsUp } from "lucide-react"

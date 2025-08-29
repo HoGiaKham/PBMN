@@ -1,7 +1,7 @@
 "use client"
 
-import Button from "@/components/ui/Button"
-import { ToastMessage } from "@/components/ui/ToastMessage"
+import Button from "@/components/common/button/Button"
+import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
 import { FacebookPageWithStatus } from "@/features/facebook/types"
@@ -9,7 +9,7 @@ import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/useFacebookPagesQ
 import React from "react"
 import { toast } from "sonner"
 import FacebookChannelItem from "./FacebookChannelItem"
-import InfiniteFooter from "@/components/ui/InfiniteFooter"
+import InfiniteFooter from "@/components/common/InfiniteFooter"
 
 export const TASK_INFO: Record<string, { label: string }> = {
   MANAGE: { label: "Quản lý trang" },

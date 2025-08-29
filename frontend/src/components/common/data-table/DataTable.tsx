@@ -1,6 +1,6 @@
 "use client"
 
-import TableLoadingOverlay from "@/components/overlay/TableLoadingOverlay"
+import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import { formatNumber } from "@/lib/server"
 import clsx from "clsx"
 import React, { memo, useEffect, useMemo, useState } from "react"

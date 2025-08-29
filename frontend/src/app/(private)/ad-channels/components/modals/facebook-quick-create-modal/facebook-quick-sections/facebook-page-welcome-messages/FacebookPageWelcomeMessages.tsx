@@ -1,7 +1,7 @@
 "use client"
 
-import { BaseTextarea } from "@/components/ui/inputs/BaseTextarea"
-import Modal from "@/components/ui/Modal"
+import { BaseTextarea } from "@/components/common/input/BaseTextarea"
+import Modal from "@/components/common/modal/Modal"
 import { FacebookAdImage } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useState } from "react"

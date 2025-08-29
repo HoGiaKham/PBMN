@@ -1,8 +1,8 @@
 "use client"
 
 import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
-import { BaseTextarea } from "@/components/ui/inputs/BaseTextarea"
-import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput"
+import { BaseTextarea } from "@/components/common/input/BaseTextarea"
+import { BaseTextInput } from "@/components/common/input/BaseTextInput"
 import { FacebookAdImage, FacebookResponse, FacebookVideo } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { getImages } from "@/features/marketing/facebook-asset/services/facebook-image.service"
@@ -29,79 +29,6 @@ export default function FacebookCreateContent() {
 
   return <FacebookCreateContentInner form={ctx.form} />
 }
-
-// const page_welcome_message = {
-//   "type": "VISUAL_EDITOR",
-//   "version": 2,
-//   "landing_screen_type": "welcome_message",
-//   "media_type": "image",
-//   "text_format": {
-//     "customer_action_type": "ice_breakers",
-//     "message": {
-//       "ice_breakers": [
-//         { "title": ">> Tôi muốn đùng thử " },
-//         { "title": ">> Tôi muốn mua nhiều - Giá sỉ & Quà lớn" },
-//         { "title": ">> Tôi cần tư vấn thêm" }
-//       ],
-//       "quick_replies": [],
-//       "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇"
-//     }
-//   },
-//   "image_format": {
-//     "customer_action_type": "ice_breakers",
-//     "message": {
-//       "attachment": {
-//         "type": "template",
-//         "payload": {
-//           "template_type": "generic",
-//           "elements": [
-//             {
-//               "title": "",
-//               "buttons": [],
-//               "image_hash": "1054388020180170:6ea4a6370a585ad7e8b5ca34e42be790"
-//             }
-//           ]
-//         }
-//       },
-//       "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇",
-//       "ice_breakers": [
-//         { "title": "> Nhận Ưu Đãi 40% + Mua 1 Tặng 1" },
-//         { "title": "> Tư vấn kỹ thuật qua SĐT cho tôi" }
-//       ]
-//     }
-//   },
-//   "video_format": {
-//     "customer_action_type": "quick_replies",
-//     "message": {
-//       "attachment": {
-//         "type": "video",
-//         "payload": { "attachment_id": "" }
-//       },
-//       "quick_replies": [
-//         { "title": "Tôi muốn tìm hiểu thêm", "content_type": "text" }
-//       ],
-//       "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇"
-//     }
-//   },
-//   "user_edit": true,
-//   "surface": "visual_editor_new",
-//   "ai_generated_icebreaker_toggle_enabled": false,
-//   "is_eligible_for_customized_greeting": null,
-//   "is_user_editing": false,
-//   "is_eligible_for_leveraging_inbox_faqs": false,
-//   "reengagement_disabled": true,
-//   "reengagement": {
-//     "text": "Xin chào {{user_first_name}}! Bạn có thắc mắc nào cần trao đổi thêm với chúng tôi không?",
-//     "include_products": true
-//   },
-//   "welcome_message_edited": true,
-//   "has_ai_generated_welcome_message": false,
-//   "ice_breakers_edited": true,
-//   "performance_booster_enabled": false,
-//   "auto_follow_up": {
-//     "text": "🥰 Dạ em là Thảo từ Công ty Phân Bón Miền Nam - em xin phép gửi bảng giá gốc qua Zalo hoặc SĐT cho mình nhé.\nAnh/chị {{user_full_name}} nhắn e SĐT em gửi báo giá liền cho mình qua Zalo/SĐT nhé ạ!\n\nLink shop chính hãng: https://shop.phanbonmiennam.net/npk-chinh-hang"
-//   }
-// }
 
 function FacebookCreateContentInner({ form }: InnerProps) {
   const { patch } = useQuickAds()
@@ -252,9 +179,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
         <div className="space-y-4">
           {/* Messages */}
           <div className="w-full">
-            <label className="font-medium text-sm mb-2 block">
-              Văn bản chính ({messages.length}/5)
-            </label>
+            <p className="font-medium text-sm mb-2 block">Văn bản chính ({messages.length}/5)</p>
             {messages.map((msg, i) => (
               <div key={i} className="w-full flex gap-2 mb-2">
                 <BaseTextarea
@@ -288,7 +213,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
 
           {/* Titles */}
           <div className="w-full">
-            <label className="font-medium text-sm mb-2 block">Tiêu đề ({titles.length}/5)</label>
+            <p className="font-medium text-sm mb-2 block">Tiêu đề ({titles.length}/5)</p>
             {titles.map((title, i) => (
               <div key={i} className="w-full flex gap-2 mb-2">
                 <BaseTextInput
@@ -322,9 +247,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
 
           {/* Descriptions */}
           <div className="w-full">
-            <label className="font-medium text-sm mb-2 block">
-              Mô tả ({descriptions.length}/5)
-            </label>
+            <p className="font-medium text-sm mb-2 block">Mô tả ({descriptions.length}/5)</p>
             {descriptions.map((desc, i) => (
               <div key={i} className="w-full flex gap-2 mb-2">
                 <BaseTextInput

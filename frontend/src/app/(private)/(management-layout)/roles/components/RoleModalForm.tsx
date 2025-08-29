@@ -1,6 +1,6 @@
 "use client"
 
-import Button from "@/components/ui/Button"
+import Button from "@/components/common/button/Button"
 import { createRole, updateRole } from "@/features/role/services/role-service"
 import { Role } from "@/features/role/types"
 import { useState } from "react"

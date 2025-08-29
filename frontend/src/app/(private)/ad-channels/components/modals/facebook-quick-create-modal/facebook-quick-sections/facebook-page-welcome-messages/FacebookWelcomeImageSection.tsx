@@ -1,7 +1,7 @@
 // components/FacebookWelcomeImageSection.tsx
 "use client"
 
-import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput"
+import { BaseTextInput } from "@/components/common/input/BaseTextInput"
 import { FacebookAdImage } from "@/features/facebook/types"
 import React from "react"
 import { FacebookImagesList } from "../facebook-create-content/FacebookImagesList"

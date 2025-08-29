@@ -1,5 +1,6 @@
 "use client"
 
+import { showToast } from "@/components/common/ToastMessage"
 import { createQuickAds } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 import clsx from "clsx"
 import { FolderKanban, LayoutDashboard, SquareKanban } from "lucide-react"
@@ -11,11 +12,26 @@ import { NotificationProvider, Status, StepKey, useNotification } from "./notifi
 import { QuickAdsProvider, useQuickAds } from "./quick-ads.context"
 
 const STATUS_LABELS: Record<Status, { text: string; className: string }> = {
-  idle: { text: "Chưa bắt đầu", className: "text-gray-400" },
-  loading: { text: "Đang xử lý...", className: "text-yellow-800" },
-  validated: { text: "Đã validate", className: "text-blue-800" },
-  success: { text: "Hoàn tất", className: "text-green-800" },
-  error: { text: "Thất bại", className: "text-red-800" },
+  idle: {
+    text: "Chưa bắt đầu",
+    className: "text-slate-600 bg-slate-100",
+  },
+  loading: {
+    text: "Đang xác thực",
+    className: "text-yellow-900 bg-yellow-100",
+  },
+  validated: {
+    text: "Đang khởi tạo",
+    className: "text-blue-900 bg-blue-100",
+  },
+  success: {
+    text: "Hoàn tất",
+    className: "text-green-900 bg-green-100",
+  },
+  error: {
+    text: "Thất bại",
+    className: "text-red-900 bg-red-50",
+  },
 }
 
 const STEPS: { key: StepKey; label: string; icon: React.ReactElement }[] = [
@@ -71,10 +87,18 @@ function FacebookQuickCreateFormInner() {
       console.log("QuickAds result:", res)
       if (res.success) {
         setStatus("ad", "success")
-        alert("Tạo nhanh thành công!")
+        showToast({
+          status: "success",
+          title: "Tạo quảng cáo thành công",
+          // content: `Tạo quảng cáo thành công.`,
+        })
       } else {
         setStatus("ad", "error")
-        alert("Lỗi tạo quảng cáo.")
+        showToast({
+          status: "success",
+          title: "Tạo quảng cáo thất bại",
+          // content: `Tạo quảng cáo thất bại.`,
+        })
       }
     } catch (err: any) {
       console.error(err)
@@ -87,7 +111,7 @@ function FacebookQuickCreateFormInner() {
   return (
     <form onSubmit={submit} className="relative max-h-[100vh] overflow-hidden flex flex-col">
       {/* Stepper */}
-      <div className="p-4 w-full border-b border-line max-h-[150px]">
+      <div className="p-4 w-full border-b border-line max-h-[153px]">
         <nav className="w-full h-full">
           <ol className="relative flex gap-0">
             {STEPS.map((s, idx) => {
@@ -154,7 +178,7 @@ function FacebookQuickCreateFormInner() {
                     </div>
                     <p
                       className={clsx(
-                        "mt-2.5 select-none text-[0.85rem] font-medium leading-none max-w-max",
+                        "mt-2.5 select-none text-[0.825rem] px-2.5 py-1 duration-300 transition-all ease-in-out border font-bold tracking-tight leading-none max-w-max",
                         STATUS_LABELS[status].className,
                       )}
                     >

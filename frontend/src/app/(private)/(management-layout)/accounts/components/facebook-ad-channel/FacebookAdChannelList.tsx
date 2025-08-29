@@ -1,7 +1,7 @@
 "use client"
 
-import Button from "@/components/ui/Button"
-import { ToastMessage } from "@/components/ui/ToastMessage"
+import Button from "@/components/common/button/Button"
+import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { getAllAdChannels } from "@/features/channel/services/ad-channel-service"
 import { AdChannel, AdChannelProviderEnum } from "@/features/channel/types"

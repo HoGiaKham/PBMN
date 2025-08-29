@@ -7,7 +7,7 @@ import Header from "../Header"
 import { makeColumnsForAd } from "../generate-columns/generate-columns"
 import { useDragHorizontalScroll } from "../useDragHorizontalScroll"
 import { FacebookAd } from "@/features/facebook/types"
-import InfiniteFooter from "@/components/ui/InfiniteFooter"
+import InfiniteFooter from "@/components/common/InfiniteFooter"
 
 type DataLike = FacebookAd[] | { items: FacebookAd[]; hasMore?: boolean }
 

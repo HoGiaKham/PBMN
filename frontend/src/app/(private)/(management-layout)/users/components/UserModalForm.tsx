@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { createUser, updateUser } from "@/features/user/services/user-service"
 import { User } from "@/features/user/types"
-import Button from "@/components/ui/Button"
+import Button from "@/components/common/button/Button"
 import { Role } from "@/features/role/types"
 import { getRoles } from "@/features/role/services/role-service"
 import clsx from "clsx"

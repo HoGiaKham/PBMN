@@ -2,8 +2,8 @@
 
 import { CirclePlus, CircleX } from "lucide-react"
 import { CustomerAction } from "./CustomerActionSelect"
-import { BaseTextarea } from "@/components/ui/inputs/BaseTextarea"
-import { BaseTextInput } from "@/components/ui/inputs/BaseTextInput"
+import { BaseTextarea } from "@/components/common/input/BaseTextarea"
+import { BaseTextInput } from "@/components/common/input/BaseTextInput"
 import { useState } from "react"
 
 type Props = {

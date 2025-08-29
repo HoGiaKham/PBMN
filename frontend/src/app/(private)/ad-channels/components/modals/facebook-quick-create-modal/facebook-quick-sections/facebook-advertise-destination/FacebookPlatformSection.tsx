@@ -111,7 +111,7 @@ export function PlatformSection({
           const checked = selected.includes(o.value)
           return (
             <li key={o.value}>
-              <label className="flex items-center gap-2.5 text-sm cursor-pointer py-2 px-2 hover:bg-slate-100 rounded-df">
+              <label className="flex items-center gap-2.5 text-[0.8rem] cursor-pointer py-2 px-2 hover:bg-slate-100 rounded-df">
                 <input type="checkbox" checked={checked} onChange={() => togglePosition(o.value)} />
                 <span>{o.label}</span>
                 <span className="leading-none ml-auto text-[11px] text-zinc-500">{o.value}</span>

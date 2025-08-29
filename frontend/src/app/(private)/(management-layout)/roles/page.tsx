@@ -1,6 +1,6 @@
 "use client"
 
-import Modal from "@/components/ui/Modal"
+import Modal from "@/components/common/modal/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { getAllPermissions } from "@/features/permission/services/permission-service"
 import { Permission } from "@/features/permission/types"

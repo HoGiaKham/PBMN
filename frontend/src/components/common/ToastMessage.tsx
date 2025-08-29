@@ -13,6 +13,27 @@ interface ToastMessageProps {
   content?: string
 }
 
+interface ShowToastParams {
+  status: NotificationStatus
+  title: string
+  content?: string
+  type?: NotificationType
+  duration?: number
+}
+
+export function showToast({
+  status,
+  title,
+  content,
+  type = "SYSTEM",
+  duration = 4000,
+}: ShowToastParams) {
+  toast.custom(
+    (t) => <ToastMessage type={type} status={status} title={title} content={content} />,
+    { duration },
+  )
+}
+
 export function ToastMessage({ id, status, title, content }: ToastMessageProps) {
   const getStatusStyle = () => {
     switch (status) {

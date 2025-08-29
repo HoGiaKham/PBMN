@@ -1,14 +1,10 @@
 "use client"
 
-import SearchInput from "@/components/ui/inputs/SearchInput"
+import SearchInput from "@/components/common/input/SearchInput"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useMemo, useRef, useState } from "react"
-
-export interface Option<T = string> {
-  value: T
-  label: string
-}
+import { Option } from "./SelectDropdown"
 
 interface Props<T = string> {
   options: Option<T>[]
@@ -19,8 +15,6 @@ interface Props<T = string> {
   className?: string
   buttonClassName?: string
   closeAfterSelect?: boolean
-
-  // search
   searchable?: boolean
   searchPlaceholder?: string
   noResultsText?: string

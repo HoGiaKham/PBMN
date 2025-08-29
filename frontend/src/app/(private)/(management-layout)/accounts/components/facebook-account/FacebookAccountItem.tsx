@@ -1,4 +1,4 @@
-import Button from "@/components/ui/Button"
+import Button from "@/components/common/button/Button"
 import { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
 import { Clock, Mail, SquarePen } from "lucide-react"

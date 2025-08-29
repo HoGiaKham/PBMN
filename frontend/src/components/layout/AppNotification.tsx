@@ -10,7 +10,7 @@ import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
 import { Ban, Bell, CheckCheck, CircleCheckBig, Info, Loader, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import SearchInput from "../ui/inputs/SearchInput"
+import SearchInput from "../common/input/SearchInput"
 
 type NotificationDropdownProps = {
   showAlert?: boolean
