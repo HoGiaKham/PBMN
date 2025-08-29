@@ -6,6 +6,7 @@ import {
   BidStrategy,
   BillingEvent,
   CampaignObjective,
+  FacebookCampaign,
   OptimizationGoal,
 } from "@/features/facebook/types"
 import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
@@ -16,7 +17,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 type Ctx = {
   form: QuickAdsDto | null
   setForm: React.Dispatch<React.SetStateAction<QuickAdsDto | null>>
+
+  // patch tổng (dàn phẳng)
   patch: (p: Partial<QuickAdsDto>) => void
+
+  // patch theo khối
+  patchCampaign: (p: Partial<FacebookCampaign>) => void
+  patchAdset: (p: Partial<QuickAdsDto["adset"]>) => void
+  patchAd: (p: Partial<QuickAdsDto["ad"]>) => void
+
   reset: (next: QuickAdsDto | null) => void
 
   selectedPage: AllowedChannelDto | null
@@ -42,11 +51,41 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
     error: channelsError,
   } = useAllowedChannelsQuery({ accountId: selectedAccountId, adChannelId: selectedChannelId })
 
-  // patch phẳng trực tiếp
+  // patch tổng (dàn phẳng trực tiếp trên root của form)
   const patch = useCallback(
     (p: Partial<QuickAdsDto>) => setForm((f) => (f ? { ...f, ...p } : f)),
     [],
   )
+
+  // patch campaign: hỗ trợ cả campaign.* (nested) và các field top-level như campaignName, campaignObjective
+  const patchCampaign = useCallback(
+    (p: Partial<FacebookCampaign>) =>
+      setForm((f) => {
+        if (!f) return f
+        const { campaignName, campaignObjective, ...campaignPatch } = p as any
+        return {
+          ...f,
+          campaign: { ...f.campaign, ...campaignPatch },
+          ...(campaignName !== undefined ? { campaignName } : {}),
+          ...(campaignObjective !== undefined ? { campaignObjective } : {}),
+        }
+      }),
+    [],
+  )
+
+  // patch adset (nested)
+  const patchAdset = useCallback(
+    (p: Partial<QuickAdsDto["adset"]>) =>
+      setForm((f) => (f ? { ...f, adset: { ...f.adset, ...p } } : f)),
+    [],
+  )
+
+  // patch ad (nested)
+  const patchAd = useCallback(
+    (p: Partial<QuickAdsDto["ad"]>) => setForm((f) => (f ? { ...f, ad: { ...f.ad, ...p } } : f)),
+    [],
+  )
+
   const reset = useCallback((next: QuickAdsDto | null) => setForm(next), [])
 
   // ------- init / sync form theo selectedChannelId & accounts -------
@@ -87,32 +126,39 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         internalAdChannelId: channel.adChannelId,
         adAccountId,
 
-        /** campaign */
-        campaign: { id: "" },
-        campaignName: `Chiến dịch mới ${date}`,
-        campaignObjective: CampaignObjective.OUTCOME_ENGAGEMENT,
+        /** Chiến dịch */
+        campaign: {
+          // id: "",
+          name: `Chiến dịch mới ${date}`,
+          objective: CampaignObjective.OUTCOME_ENGAGEMENT,
+        },
 
-        /** adset */
-        adsetName: `Nhóm quảng cáo mới ${date}`,
-        adsetBillingEvent: BillingEvent.IMPRESSIONS,
-        adsetBidStrategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
-        adsetOptimizationGoal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
-        adsetDailyBudget: 400000,
-
-        targeting: {
-          age_min: 18,
-          age_max: 65,
-          genders: [1, 2],
-          geo_locations: {
-            countries: ["VN"],
+        /** Nhóm quảng cáo */
+        adset: {
+          // id: "",
+          name: `Nhóm quảng cáo mới ${date}`,
+          billing_event: BillingEvent.IMPRESSIONS,
+          bid_strategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
+          optimization_goal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
+          daily_budget: "400000",
+          targeting: {
+            age_min: 18,
+            age_max: 65,
+            genders: [1, 2],
+            geo_locations: {
+              countries: ["VN"],
+            },
+            targeting_automation: { advantage_audience: 0 },
           },
         },
-        /** ad */
-        adName: `Quảng cáo mới ${date}`,
 
-        /** ad creative */
-        adCreative: {
-          object_story_spec: {},
+        /** Quảng cáo */
+        ad: {
+          // id: "",
+          name: `Quảng cáo mới ${date}`,
+          creative: {
+            object_story_spec: {},
+          },
         },
       }
       return result
@@ -124,6 +170,9 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
       form,
       setForm,
       patch,
+      patchCampaign,
+      patchAdset,
+      patchAd,
       reset,
       selectedPage,
       setSelectedPage,
@@ -135,6 +184,9 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
       form,
       setForm,
       patch,
+      patchCampaign,
+      patchAdset,
+      patchAd,
       reset,
       selectedPage,
       setSelectedPage,

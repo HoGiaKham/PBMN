@@ -16,7 +16,7 @@ export type WithInsights = {
 }
 
 export type BaseRow = WithInsights & {
-  id: string
+  id?: string
   name?: string
   status?: string
   effective_status?: string

@@ -14,17 +14,17 @@ export const OUTCOME_ICONS = {
 } satisfies Record<CampaignObjective, React.ReactElement>
 
 export default function FacebookQuickCreateCampaign() {
-  const { form: value, patch: onChange } = useQuickAds()
+  const { form, patchCampaign } = useQuickAds()
 
-  if (!value) return null
+  if (!form) return null
 
   return (
     <section className="space-y-4">
       <BaseTextInput
         label="Tên chiến dịch"
         required
-        value={value.campaignName}
-        onChange={(v) => onChange({ campaignName: v })}
+        value={form.campaign.name ?? ""}
+        onChange={(v) => patchCampaign({ name: v })}
       />
 
       <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5 p-4 border border-line rounded-df">
@@ -37,14 +37,14 @@ export default function FacebookQuickCreateCampaign() {
               type="radio"
               name="objective"
               value={o.value}
-              checked={value.campaignObjective === o.value}
-              onChange={() => onChange({ campaignObjective: o.value as CampaignObjective })}
+              checked={form.campaign.objective === o.value}
+              onChange={() => patchCampaign({ objective: o.value as CampaignObjective })}
               className="h-4 w-4 cursor-pointer"
             />
             <p
               className={clsx(
                 "group-hover:bg-primary group-hover:text-white transition w-[40px] h-[40px] flex items-center justify-center bg-[#efefef] rounded text-slate-700 select-none",
-                value.campaignObjective === o.value && "bg-primary text-white",
+                form.campaign.objective === o.value && "bg-primary text-white",
               )}
             >
               {OUTCOME_ICONS[o.value]}

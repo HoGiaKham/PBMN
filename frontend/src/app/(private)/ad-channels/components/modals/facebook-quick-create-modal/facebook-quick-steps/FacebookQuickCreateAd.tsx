@@ -29,7 +29,7 @@ type InnerProps = {
 }
 
 function FacebookQuickCreateAdInner({ form }: InnerProps) {
-  const { patch: onChange, selectedPage } = useQuickAds()
+  const { patchAd, selectedPage } = useQuickAds()
   const [mode, setMode] = useState<AdCreationMode>(AdCreationMode.CREATE_NEW)
 
   const { canCreateContent, canManage } = useMemo(() => {
@@ -49,8 +49,8 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
       <BaseTextInput
         label="Tên quảng cáo"
         placeholder="Nhập tên..."
-        value={form.adName}
-        onChange={(v) => onChange({ adName: v })}
+        value={form.ad.name ?? ""}
+        onChange={(v) => patchAd({ name: v })}
       />
 
       <div className="w-1/2">
@@ -64,16 +64,11 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
           buttonClassName="py-2.5"
         />
       </div>
-      {mode === AdCreationMode.USE_EXISTING_POST && (
-        <div>
-          <FacebookPost />
-        </div>
-      )}
+
+      {mode === AdCreationMode.USE_EXISTING_POST && <FacebookPost />}
 
       {mode === AdCreationMode.CREATE_NEW && (canCreateContent || canManage) && (
-        <div>
-          <FacebookCreateContent />
-        </div>
+        <FacebookCreateContent />
       )}
     </section>
   )

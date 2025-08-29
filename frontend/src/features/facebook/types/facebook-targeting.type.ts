@@ -66,4 +66,12 @@ export interface FacebookTargeting {
 
   /** Nhắm theo hành vi */
   behaviors?: { id: string; name: string }[]
+
+  /**
+   * Targeting automation (Advantage Audience)
+   * 0 = tắt, 1 = bật
+   */
+  targeting_automation?: {
+    advantage_audience: 0 | 1
+  }
 }

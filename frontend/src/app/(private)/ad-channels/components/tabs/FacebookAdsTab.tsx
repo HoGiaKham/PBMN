@@ -65,7 +65,7 @@ export default function FacebookAdsTab({ onView }: Props) {
   }, [refreshTick, refetch])
 
   const handleClickName = (row: FacebookAd) => {
-    console.log(row)
+    onView(row)
   }
 
   const flatItems = useMemo(() => {

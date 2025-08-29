@@ -61,8 +61,8 @@ function FacebookQuickCreateFormInner() {
 
   const canNext = useMemo(() => {
     if (!form) return false
-    if (step === "campaign") return !!form.campaignName.trim() && !!form.campaignObjective
-    if (step === "adset") return !!form.adsetName.trim() && Number(form.adsetDailyBudget) > 0
+    if (step === "campaign") return !!form.campaign?.name?.trim() && !!form.campaign?.objective
+    if (step === "adset") return !!form.adset?.name?.trim() && Number(form.adset?.daily_budget) > 0
     return true
   }, [form, step])
 
@@ -251,7 +251,7 @@ function FacebookQuickCreateFormInner() {
           <button
             type="submit"
             hidden={step !== "ad"}
-            disabled={submitting || !form?.adName?.trim()}
+            disabled={submitting}
             className={clsx(
               "rounded px-4 py-2 text-sm font-medium text-white transition",
               submitting ? "bg-primary" : "bg-primary hover:bg-primary-hover",

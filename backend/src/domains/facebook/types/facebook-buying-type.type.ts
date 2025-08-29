@@ -3,4 +3,7 @@
  * - AUCTION: Đấu giá
  * - REACH_AND_FREQUENCY: Mua theo tần suất
  */
-export type BuyingType = "AUCTION" | "REACH_AND_FREQUENCY";
+export enum BuyingType {
+  AUCTION = "AUCTION",
+  REACH_AND_FREQUENCY = "REACH_AND_FREQUENCY",
+}

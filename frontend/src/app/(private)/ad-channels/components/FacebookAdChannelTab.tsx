@@ -61,6 +61,7 @@ export default function FacebookAdChannelTab() {
   )
 
   const handleViewCampaign = (data: FacebookCampaign) => {
+    if (!data.id) return
     setCampaignId(data.id)
     setAdsetId(null)
     setAdId(null)
@@ -68,17 +69,17 @@ export default function FacebookAdChannelTab() {
   }
 
   const handleViewAdset = (data: FacebookAdset) => {
-    console.log(123)
-
-    setCampaignId(data.campaign_id)
+    if (!data.id) return
+    setCampaignId(data.campaign_id ?? null)
     setAdsetId(data.id)
     setAdId(null)
     setOpenView(true)
   }
 
   const handleViewAd = (data: FacebookAd) => {
-    setCampaignId(data.campaign_id)
-    setAdsetId(data.adset_id)
+    if (!data.id) return
+    setCampaignId(data.campaign_id ?? null)
+    setAdsetId(data.adset_id ?? null)
     setAdId(data.id)
     setOpenView(true)
   }

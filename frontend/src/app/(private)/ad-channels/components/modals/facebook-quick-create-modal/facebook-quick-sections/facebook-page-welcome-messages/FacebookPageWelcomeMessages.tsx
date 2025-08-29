@@ -4,13 +4,14 @@ import { BaseTextarea } from "@/components/common/input/BaseTextarea"
 import Modal from "@/components/common/modal/Modal"
 import { FacebookAdImage } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
-import { useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useQuickAds } from "../../quick-ads.context"
 import CustomerActionSection from "./CustomerActionSection"
 import CustomerActionSelect, { CustomerAction } from "./CustomerActionSelect"
 import FacebookWelcomeImageSection from "./FacebookWelcomeImageSection"
 import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import PageWelcomeModeSelect, { PageWelcomeMessageMode } from "./PageWelcomeModeSelect"
+import { CirclePlus } from "lucide-react"
 
 type SelectedImage = { hash?: string; url?: string; id?: string; filename?: string } | null
 
@@ -27,16 +28,15 @@ function buildPageWelcomeMessage({
   imageCaption?: string
   showPhone: boolean
 }) {
-  // Visual Editor: dùng image_format + text_format (giống UI), media_type "image"
   const obj: any = {
     type: "VISUAL_EDITOR",
     version: 2,
     landing_screen_type: "welcome_message",
-    media_type: "image",
+    media_type: imageHash ? "image" : "text",
     text_format: {
       customer_action_type: "ice_breakers",
       message: {
-        ice_breakers: [], // nếu cần bạn có thể map thêm từ UI khác
+        ice_breakers: [],
         quick_replies: [],
         text: greeting || "",
       },
@@ -47,7 +47,6 @@ function buildPageWelcomeMessage({
     ice_breakers_edited: true,
   }
 
-  // Chỉ thêm image_format nếu có chọn ảnh
   if (imageHash) {
     obj.image_format = {
       customer_action_type: "ice_breakers",
@@ -61,7 +60,7 @@ function buildPageWelcomeMessage({
                 title: imageTitle || "",
                 subtitle: imageCaption || "",
                 buttons: [],
-                image_hash: imageHash, // FB yêu cầu image_hash (asset của ad account/page)
+                image_hash: imageHash,
               },
             ],
           },
@@ -72,11 +71,8 @@ function buildPageWelcomeMessage({
     }
   }
 
-  // Tuỳ chọn: “Thêm số điện thoại” -> thực tế Visual Editor không có flag riêng;
-  // nếu bạn muốn hiển thị số điện thoại cứng trong lời chào thì gộp vào text:
   if (showPhone) {
-    // bạn có thể nối thêm số điện thoại cố định của doanh nghiệp vào cuối greeting:
-    // obj.text_format.message.text += '\n☎ 0901 234 567'
+    // Nếu muốn append sđt cứng: obj.text_format.message.text += "\n☎ 0901 234 567"
   }
 
   return JSON.stringify(obj)
@@ -85,37 +81,45 @@ function buildPageWelcomeMessage({
 export default function FacebookPageWelcomeMessages() {
   const ctx = useQuickAds()
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const handleClose = () => {
-    setIsModalOpen(false)
-  }
+  const handleClose = () => setIsModalOpen(false)
 
   if (!ctx.form) return null
 
   return (
-    <div className="">
-      <button type="button" onClick={() => setIsModalOpen(true)}>
-        open
-      </button>
-      <Modal isOpen={isModalOpen} onClose={handleClose}>
-        <FacebookPageWelcomeMessagesInner
-          form={ctx.form}
-          onClose={handleClose}
-          onSuccess={() => {
-            handleClose()
-          }}
-        />
-      </Modal>
+    <div className="border border-line rounded-df">
+      <h5 className="text-[0.9rem] text-slate-900 font-bold py-3 px-4 leading-none border-b border-line bg-slate-50 rounded-t-df">
+        Lượt chuyển đổi
+      </h5>
+      <div className="p-4">
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={() => setIsModalOpen(true)}
+          className="inline-flex items-center gap-2 leading-none rounded border border-line bg-white pl-2 pr-2.5 py-2 text-[13px] hover:bg-gray-50"
+        >
+          <CirclePlus size={16} />
+          Tùy chỉnh mẫu tin nhắn
+        </button>
+        <Modal isOpen={isModalOpen} onClose={handleClose}>
+          <FacebookPageWelcomeMessagesInner
+            form={ctx.form}
+            onClose={handleClose}
+            onSuccess={handleClose}
+          />
+        </Modal>
+      </div>
     </div>
   )
 }
+
 type InnerProps = {
   form: QuickAdsDto
   onClose: () => void
   onSuccess: () => void
 }
 
-function FacebookPageWelcomeMessagesInner({ form }: InnerProps) {
-  const { patch } = useQuickAds()
+function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerProps) {
+  const { patchAd } = useQuickAds()
 
   // ---- local states (giống UI Facebook)
   const [greeting, setGreeting] = useState<string>(
@@ -127,16 +131,53 @@ function FacebookPageWelcomeMessagesInner({ form }: InnerProps) {
   const [mode, setMode] = useState<PageWelcomeMessageMode>(PageWelcomeMessageMode.TEXT)
   const [action, setAction] = useState<CustomerAction>(CustomerAction.FQ)
 
+  // Ảnh FB (nếu cần, sau này nối API lấy ảnh thì setFbImages)
   const [fbImages, setFbImages] = useState<FacebookAdImage[]>([])
   const [loading, setLoading] = useState(false)
   const [selectedImage, setSelectedImage] = useState<SelectedImage>(null)
-  const pageId = form?.adsetPromotedObject?.page_id
+
+  const pageId = form?.adset?.promoted_object?.page_id
+  const imageHash = selectedImage?.hash
+
+  const canSave = useMemo(() => {
+    // Bắt buộc có lời chào; nếu đang dùng TEXT_AND_IMAGE thì ảnh là optional (Facebook cho phép text-only)
+    return (greeting?.trim()?.length ?? 0) > 0
+  }, [greeting])
+
+  const handleSave = useCallback(() => {
+    const welcomeJson = buildPageWelcomeMessage({
+      greeting,
+      imageHash,
+      imageTitle,
+      imageCaption,
+      showPhone,
+    })
+
+    // Lưu vào creative.object_story_spec (để backend đọc và build payload tương ứng)
+    // Giữ nguyên các field khác nếu đã tồn tại
+    patchAd({
+      ...form.ad,
+      creative: {
+        ...(form.ad?.creative ?? {}),
+        object_story_spec: {
+          ...(form.ad?.creative?.object_story_spec ?? {}),
+          // field custom để backend đọc: welcome_message (json string)
+          page_welcome_message: welcomeJson,
+          // tiện lưu lại page_id nếu cần cho backend
+          page_id: pageId,
+        } as any,
+      }
+    })
+
+    onSuccess()
+  }, [greeting, imageHash, imageTitle, imageCaption, showPhone, patchAd, onSuccess, form.ad?.creative, pageId])
 
   return (
     <div className="flex flex-col min-w-[65vw] max-w-[65vw] min-h-[90vh] max-h-[90vh] overflow-hidden bg-white rounded-md shadow-md w-full">
       <h2 className="px-6 pt-4 pb-3 border-b border-line text-md font-bold leading-none">
         Mẫu tin nhắn (Thiết lập nâng cao)
       </h2>
+
       <div className="flex flex-1 gap-0 overflow-hidden">
         <div className="min-h-full flex-1 p-6 pr-0">
           <div className="w-full h-full pr-4 overflow-y-auto custom-scrollbar">
@@ -170,11 +211,21 @@ function FacebookPageWelcomeMessagesInner({ form }: InnerProps) {
               )}
 
               <CustomerActionSelect mode={action} onChange={setAction} />
-
               <CustomerActionSection mode={action} />
+
+              {/* Tuỳ chọn thêm SĐT */}
+              <label className="inline-flex items-center gap-2 text-sm select-none">
+                <input
+                  type="checkbox"
+                  checked={showPhone}
+                  onChange={(e) => setShowPhone(e.target.checked)}
+                />
+                Thêm số điện thoại vào lời chào
+              </label>
             </div>
           </div>
         </div>
+
         <FacebookWelcomePreview
           greeting={greeting}
           imageUrl={selectedImage?.url}
@@ -182,6 +233,25 @@ function FacebookPageWelcomeMessagesInner({ form }: InnerProps) {
           imageCaption={imageCaption}
           showPhone={showPhone}
         />
+      </div>
+
+      {/* Footer actions */}
+      <div className="flex items-center justify-end gap-2 border-t border-line p-3">
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded border border-line bg-white px-3 py-2 text-[13px] hover:bg-gray-50"
+        >
+          Hủy
+        </button>
+        <button
+          type="button"
+          disabled={!canSave}
+          onClick={handleSave}
+          className="rounded bg-primary px-3 py-2 text-[13px] text-white disabled:opacity-50"
+        >
+          Lưu mẫu tin nhắn
+        </button>
       </div>
     </div>
   )

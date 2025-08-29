@@ -63,8 +63,8 @@ const entries = Object.entries(COMBINE_POSITION_OPTIONS) as [
 ][]
 
 export default function FacebookAdvertiseDestination() {
-  const { form, patch } = useQuickAds()
-  const targeting: PlacementPayload & Record<string, any> = form?.targeting ?? {}
+  const { form, patchAdset } = useQuickAds()
+  const targeting: PlacementPayload & Record<string, any> = form?.adset?.targeting ?? {}
   const mode: PlacementMode = isManualPlacements(targeting) ? "MANUAL" : "AUTO"
 
   // Đồng bộ state dropdown với targeting.device_platforms
@@ -90,7 +90,7 @@ export default function FacebookAdvertiseDestination() {
     if (next === mode) return
 
     if (next === "AUTO") {
-      patch({ targeting: stripPlacements(targeting) })
+      patchAdset({ targeting: stripPlacements(targeting) })
     } else {
       // khi chọn MANUAL → bật full tất cả platform + position
       const fullTargeting: PlacementPayload = {
@@ -114,7 +114,7 @@ export default function FacebookAdvertiseDestination() {
         device_platforms: [DevicePlatform.MOBILE, DevicePlatform.DESKTOP],
       }
 
-      patch({ targeting: fullTargeting })
+      patchAdset({ targeting: fullTargeting })
     }
   }
 
@@ -123,14 +123,14 @@ export default function FacebookAdvertiseDestination() {
     setSelectedDestination(val)
 
     if (val === "all") {
-      patch({
+      patchAdset({
         targeting: {
           ...targeting,
           device_platforms: [DevicePlatform.MOBILE, DevicePlatform.DESKTOP],
         },
       })
     } else {
-      patch({
+      patchAdset({
         targeting: {
           ...targeting,
           device_platforms: [val],
@@ -145,43 +145,44 @@ export default function FacebookAdvertiseDestination() {
         Vị trí quảng cáo
       </h5>
 
-      <div className="p-4 space-y-4">
-        <PlacementModeField mode={mode} onChange={setMode} />
+      <div className="space-y-4">
+        <div className="px-4 pt-6 pb-2">
+          <PlacementModeField mode={mode} onChange={setMode} />
+        </div>
+        <div className="border-t border-line px-4 pt-6 pb-4 relative">
+          {mode === "AUTO" && (
+            <div className="absolute left-0 top-0 w-full h-full z-20 bg-white/50"></div>
+          )}
 
-        {mode === "MANUAL" && (
-          <div className="border-t border-line mt-4 pt-4">
-            {/* Thiết bị */}
-            <div>
-              <div className="text-sm text-slate-900 font-semibold mb-1">Thiết bị</div>
-              <SelectDropdown<DevicePlatform | "all">
-                label="Thiết bị"
-                options={DEVICE_PLATFORM_OPTIONS}
-                value={selectedDestination}
-                onChange={handleDeviceChange}
-                placeholder="Chọn loại thiết bị"
-              />
-            </div>
+          {/* Thiết bị */}
+          <div>
+            <div className="text-sm text-slate-900 font-semibold mb-1">Thiết bị</div>
+            <SelectDropdown<DevicePlatform | "all">
+              label="Thiết bị"
+              options={DEVICE_PLATFORM_OPTIONS}
+              value={selectedDestination}
+              onChange={handleDeviceChange}
+              placeholder="Chọn loại thiết bị"
+            />
+          </div>
 
-            {/* Nền tảng */}
-            <div className="pt-7">
-              <p className="text-sm text-slate-900 font-semibold mb-1">
-                Nền tảng & vị trí quảng cáo
-              </p>
-              <div className="grid grid-cols-3 gap-4">
-                {entries.map(([platform, options]) => (
-                  <PlatformSection
-                    key={platform}
-                    platform={platform}
-                    options={options}
-                    targeting={targeting}
-                    patch={patch}
-                    colSpan={platform === PublisherPlatform.AUDIENCE_NETWORK ? "col-span-2" : ""}
-                  />
-                ))}
-              </div>
+          {/* Nền tảng */}
+          <div className="pt-7">
+            <p className="text-sm text-slate-900 font-semibold mb-1">Nền tảng & vị trí quảng cáo</p>
+            <div className="grid grid-cols-3 gap-4">
+              {entries.map(([platform, options]) => (
+                <PlatformSection
+                  key={platform}
+                  platform={platform}
+                  options={options}
+                  targeting={targeting}
+                  patch={patchAdset}
+                  colSpan={platform === PublisherPlatform.AUDIENCE_NETWORK ? "col-span-2" : ""}
+                />
+              ))}
             </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   )

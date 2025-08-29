@@ -21,7 +21,7 @@ export default function FacebookPost() {
 }
 
 function FacebookPostInner({ form, selectedPage }: InnerProps) {
-  const { patch } = useQuickAds()
+  const { patchAd } = useQuickAds()
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isLoading, error } =
     useFacebookPostsInfiniteQuery({
@@ -62,9 +62,9 @@ function FacebookPostInner({ form, selectedPage }: InnerProps) {
   const handleSelectPost = (post: FacebookPagePost) => {
     console.log(post)
 
-    patch({
-      adCreative: {
-        ...form.adCreative,
+    patchAd({
+      creative: {
+        ...form.ad.creative,
         object_story_id: post.id,
         object_story_spec: undefined,
       },
@@ -106,7 +106,7 @@ function FacebookPostInner({ form, selectedPage }: InnerProps) {
                 <FacebookPostRow
                   key={post.id}
                   post={post}
-                  selected={form.adCreative?.object_story_id === post.id}
+                  selected={form.ad.creative?.object_story_id === post.id}
                   onSelect={handleSelectPost}
                 />
               ))}

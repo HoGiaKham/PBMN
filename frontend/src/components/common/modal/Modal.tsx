@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { X } from "lucide-react"
 import { ReactNode, useEffect, useRef } from "react"
+import Portal from "./Portal"
 
 interface ModalProps {
   isOpen: boolean
@@ -12,86 +13,96 @@ interface ModalProps {
 
 export default function Modal({ isOpen, onClose, children }: ModalProps) {
   const contentRef = useRef<HTMLDivElement>(null)
-  const escapePressedRef = useRef(false)
   const mouseDownInsideRef = useRef(false)
 
+  // Lock/unlock body scroll khi mở modal
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && contentRef.current?.contains(document.activeElement)) {
-        escapePressedRef.current = true
-      }
+    if (!isOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = prev
     }
+  }, [isOpen])
 
-    const handleKeyUp = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && escapePressedRef.current) {
-        escapePressedRef.current = false
-        onClose()
-      }
+  // ESC để đóng (không phụ thuộc focus để tránh kẹt)
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
     }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [isOpen, onClose])
+
+  // Click-outside: chỉ đóng khi mousedown bắt đầu ngoài content và mouseup trên overlay
+  useEffect(() => {
+    if (!isOpen) return
 
     const handleMouseDown = (e: MouseEvent) => {
-      if (contentRef.current?.contains(e.target as Node)) {
-        mouseDownInsideRef.current = true
-      } else {
-        mouseDownInsideRef.current = false
-      }
+      mouseDownInsideRef.current = !!contentRef.current?.contains(e.target as Node)
+    }
+    const handleMouseUp = (e: MouseEvent) => {
+      const upInside = !!contentRef.current?.contains(e.target as Node)
+      if (!mouseDownInsideRef.current && !upInside) onClose()
     }
 
-    const handleMouseUp = () => {
-      // Nếu chuột không bắt đầu từ content và thả ra trên overlay => cho phép đóng
-      if (!mouseDownInsideRef.current && isOpen) {
-        onClose()
-      }
-    }
-
-    if (isOpen) {
-      window.addEventListener("keydown", handleKeyDown)
-      window.addEventListener("keyup", handleKeyUp)
-      window.addEventListener("mousedown", handleMouseDown)
-      window.addEventListener("mouseup", handleMouseUp)
-    }
-
+    window.addEventListener("mousedown", handleMouseDown)
+    window.addEventListener("mouseup", handleMouseUp)
     return () => {
-      window.removeEventListener("keydown", handleKeyDown)
-      window.removeEventListener("keyup", handleKeyUp)
       window.removeEventListener("mousedown", handleMouseDown)
       window.removeEventListener("mouseup", handleMouseUp)
     }
   }, [isOpen, onClose])
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          className="fixed inset-0 bg-black/30 z-[1000] flex items-center justify-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          <motion.div
-            ref={contentRef}
-            className="bg-white rounded-md relative min-w-[320px] max-w-[90vw] max-h-[90vh] shadow-xl"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-          >
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={onClose}
-              className="absolute z-10 right-2 top-2 text-gray-500 hover:text-red-800 transition-colors"
-              aria-label="Close modal"
-            >
-              <X size={23} />
-            </button>
+    <Portal>
+      <AnimatePresence initial={false} mode="wait">
+        {isOpen && (
+          <>
+            {/* Overlay full-screen, fixed đúng viewport */}
+            <motion.div
+              className="fixed inset-0 z-[1001] bg-black/60"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2, ease: "easeInOut" }}
+              aria-hidden
+            />
 
-            {/* Nội dung modal */}
-            {children}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            {/* Wrapper center bằng flex, tách khỏi overlay để tránh nhận click */}
+            <motion.div
+              className="fixed inset-0 z-[1001] flex items-center justify-center"
+              initial={{ opacity: 1 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 1 }}
+            >
+              {/* Content */}
+              <motion.div
+                ref={contentRef}
+                role="dialog"
+                aria-modal="true"
+                className="relative bg-white rounded-md min-w-[320px] max-w-[90vw] max-h-[90vh] shadow-xl"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.2, ease: "easeInOut" }}
+              >
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="absolute right-2 top-2 z-10 text-gray-500 hover:text-red-800 transition-colors"
+                  aria-label="Close modal"
+                >
+                  <X size={23} />
+                </button>
+
+                {children}
+              </motion.div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </Portal>
   )
 }

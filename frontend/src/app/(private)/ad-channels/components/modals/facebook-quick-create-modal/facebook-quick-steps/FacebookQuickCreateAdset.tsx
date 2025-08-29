@@ -6,6 +6,7 @@ import {
   BidStrategy,
   BILLING_EVENT_LABELS,
   BillingEvent,
+  CampaignObjective,
   DestinationType,
   OptimizationGoal,
   OUTCOME_DESTINATION_OPTIMIZATION,
@@ -21,89 +22,86 @@ import { useQuickAds } from "../quick-ads.context"
 import FacebookAdvertiseDestination from "../facebook-quick-sections/facebook-advertise-destination/FacebookAdvertiseDestination"
 
 export default function FacebookQuickCreateAdset() {
-  const ctx = useQuickAds()
-
-  if (!ctx.form) return null
-
-  return <FacebookQuickCreateAdsetInner form={ctx.form} />
+  const { form } = useQuickAds()
+  const objective = form?.campaign.objective
+  if (!form || !objective) return null
+  return <FacebookQuickCreateAdsetInner form={form} objective={objective} />
 }
 
 type InnerProps = {
   form: QuickAdsDto
+  objective: CampaignObjective
 }
 
-function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
-  const { patch, selectedPage, setSelectedPage, allowedChannels } = useQuickAds()
+function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
+  const { adset } = form
+  const { patchAdset, selectedPage, setSelectedPage, allowedChannels } = useQuickAds()
 
   const [hasPage, setHasPage] = useState<boolean>(false)
 
+  // Tìm channelId hiện tại từ selectedPage hoặc từ payload (promoted_object.page_id)
   const channelId = useMemo<number | null>(() => {
     if (selectedPage) return selectedPage.channel.id
-    const pageId = form.adsetPromotedObject?.page_id
+    const pageId = form.adset.promoted_object?.page_id
     if (!pageId) return null
     const found = allowedChannels.find(({ channel }) => channel.providerId === pageId)
     return found?.channel.id ?? null
-  }, [selectedPage, form.adsetPromotedObject?.page_id, allowedChannels])
+  }, [selectedPage, form.adset.promoted_object?.page_id, allowedChannels])
 
-  // init từ form nếu có, fallback option đầu tiên theo objective
+  // init destination từ form hoặc option đầu của objective hiện tại
   const [selectedDestination, setSelectedDestination] = useState<DestinationType | null>(() => {
-    return (
-      form.adsetDestinationType ??
-      OUTCOME_DESTINATION_OPTIONS[form.campaignObjective]?.[0]?.value ??
-      null
-    )
+    return form.adset.destination_type ?? OUTCOME_DESTINATION_OPTIONS[objective]?.[0]?.value ?? null
   })
 
+  // init optimization theo destination hiện tại
   const [selectedOptimization, setSelectedOptimization] = useState<OptimizationGoal | null>(() => {
-    const dest =
-      form.adsetDestinationType ?? OUTCOME_DESTINATION_OPTIONS[form.campaignObjective]?.[0]?.value
+    const dest = form.adset.destination_type ?? OUTCOME_DESTINATION_OPTIONS[objective]?.[0]?.value
     return (
-      form.adsetOptimizationGoal ??
-      (dest
-        ? (OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][dest]?.[0]?.value ?? null)
-        : null)
+      form.adset.optimization_goal ??
+      (dest ? (OUTCOME_DESTINATION_OPTIMIZATION[objective][dest]?.[0]?.value ?? null) : null)
     )
   })
 
-  // Khi đổi destination → cập nhật optimization đầu tiên hợp lệ + patch destinationType
+  // Khi đổi destination → đặt optimization đầu tiên hợp lệ + patch destination_type
   useEffect(() => {
     const optimizationGoal = selectedDestination
-      ? OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][selectedDestination]?.[0]?.value
+      ? OUTCOME_DESTINATION_OPTIMIZATION[objective][selectedDestination]?.[0]?.value
       : null
 
     setSelectedOptimization(optimizationGoal ?? null)
-    patch({ adsetDestinationType: selectedDestination ?? undefined })
+    patchAdset({ destination_type: selectedDestination ?? undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDestination])
 
-  // Khi đổi optimization → cập nhật yêu cầu hasPage + patch optimizationGoal
+  // Khi đổi optimization → cập nhật yêu cầu hasPage + patch optimization_goal
   useEffect(() => {
     if (selectedDestination != null) {
-      const matched = OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][
-        selectedDestination
-      ]?.find((d) => d.value === selectedOptimization)
+      const matched = OUTCOME_DESTINATION_OPTIMIZATION[objective][selectedDestination]?.find(
+        (d) => d.value === selectedOptimization,
+      )
       setHasPage(!!matched?.hasPage)
     }
-    patch({ adsetOptimizationGoal: selectedOptimization ?? undefined })
+    patchAdset({ optimization_goal: selectedOptimization ?? undefined })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedOptimization])
 
+  // Đồng bộ Page theo hasPage + payload + allowedChannels
   useEffect(() => {
-    // Nếu không cần page: clear selectedPage + promotedObject
+    // Không cần page: clear selection + promoted_object.page_id
     if (!hasPage) {
       if (selectedPage) setSelectedPage(null)
-      if (form.adsetPromotedObject?.page_id) {
-        patch({ adsetPromotedObject: undefined })
+      if (form.adset.promoted_object?.page_id) {
+        patchAdset({ promoted_object: undefined })
       }
       return
     }
 
-    // Cần page nhưng đã chọn rồi -> thôi
+    // Cần page nhưng đã chọn sẵn
     if (selectedPage) return
 
-    // Nếu payload đã có page_id -> cố gắng map sang allowedChannels
-    const fromPayload = form.adsetPromotedObject?.page_id
-      ? allowedChannels.find((a) => a.channel.providerId === form.adsetPromotedObject!.page_id)
+    // Nếu payload có page_id -> map sang allowedChannels
+    const fromPayload = form.adset.promoted_object?.page_id
+      ? allowedChannels.find((a) => a.channel.providerId === form.adset.promoted_object!.page_id)
       : null
 
     // Nếu không có trong payload thì lấy phần tử đầu tiên
@@ -111,24 +109,25 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
 
     if (pick) {
       setSelectedPage(pick)
-      patch({ adsetPromotedObject: { page_id: pick.channel.providerId } })
+      patchAdset({ promoted_object: { page_id: pick.channel.providerId } })
     }
-    // nếu allowedChannels rỗng thì giữ nguyên null/undefined
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     hasPage,
     selectedPage,
     allowedChannels,
-    form.adsetPromotedObject?.page_id,
+    form.adset.promoted_object?.page_id,
     setSelectedPage,
-    patch,
+    patchAdset,
   ])
 
   function handleChangeChannel(newChannelId: number) {
     const allowed = allowedChannels.find(({ channel }) => channel.id === newChannelId) || null
     setSelectedPage(allowed)
-    patch({
-      adsetPromotedObject: { page_id: allowed?.channel.providerId ?? undefined },
+    patchAdset({
+      promoted_object: allowed?.channel.providerId
+        ? { page_id: allowed.channel.providerId }
+        : undefined,
     })
   }
 
@@ -151,8 +150,8 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
       <BaseTextInput
         label="Tên nhóm quảng cáo"
         required
-        value={form.adsetName}
-        onChange={(v) => patch({ adsetName: v })}
+        value={form.adset.name ?? ""}
+        onChange={(v) => patchAdset({ name: v || undefined })}
       />
 
       <div className="border border-line rounded-df">
@@ -168,21 +167,19 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
           <div className="grid grid-cols-[40%_60%] space-x-2 ">
             <div>
               <SelectDropdown<DestinationType>
-                label={OUTCOME_LABELS[form.campaignObjective]}
-                options={OUTCOME_DESTINATION_OPTIONS[form.campaignObjective]}
+                label={OUTCOME_LABELS[objective]}
+                options={OUTCOME_DESTINATION_OPTIONS[objective]}
                 value={selectedDestination}
                 onChange={setSelectedDestination}
                 placeholder="Chọn loại chuyển đổi"
               />
             </div>
             <div>
-              {form.adsetDestinationType && (
+              {form.adset.destination_type && (
                 <SelectDropdown<OptimizationGoal>
                   label="Mục tiêu hiệu quả"
                   options={
-                    OUTCOME_DESTINATION_OPTIMIZATION[form.campaignObjective][
-                      form.adsetDestinationType
-                    ] || []
+                    OUTCOME_DESTINATION_OPTIMIZATION[objective][form.adset.destination_type] || []
                   }
                   value={selectedOptimization}
                   onChange={setSelectedOptimization}
@@ -191,6 +188,7 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
               )}
             </div>
           </div>
+
           {hasPage && (
             <div className="border-t border-line pt-4.5 mt-7">
               <h5 className="text-[0.9rem] text-slate-900 font-bold mb-1">Trang Facebook</h5>
@@ -239,8 +237,8 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
               <SelectDropdown<BillingEvent>
                 label="Cách tính phí"
                 options={billingEventOptions}
-                value={form.adsetBillingEvent ?? null}
-                onChange={(be) => patch({ adsetBillingEvent: be ?? undefined })}
+                value={form.adset.billing_event ?? null}
+                onChange={(v) => patchAdset({ billing_event: v ?? undefined })}
                 placeholder="Chọn hình thức tính phí"
               />
             </div>
@@ -249,8 +247,8 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
               <SelectDropdown<BidStrategy>
                 label="Chiến lược đấu giá"
                 options={bidStrategyOptions}
-                value={form.adsetBidStrategy ?? null}
-                onChange={(s) => patch({ adsetBidStrategy: s ?? undefined })}
+                value={form.adset.bid_strategy ?? null}
+                onChange={(v) => patchAdset({ bid_strategy: v ?? undefined })}
                 placeholder="Chọn chiến lược"
               />
             </div>
@@ -260,8 +258,12 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
             <CurrencyInputVi
               label="Ngân sách hàng ngày (VND)"
               required
-              value={form.adsetDailyBudget ?? 0}
-              onChange={(v) => patch({ adsetDailyBudget: v ?? 0 })}
+              value={Number(form.adset.daily_budget ?? 0)}
+              onChange={(v) =>
+                patchAdset({
+                  daily_budget: v != null ? String(v) : undefined,
+                })
+              }
               placeholder="Ví dụ: 200000"
             />
           </div>
@@ -277,11 +279,11 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
             <QuantityInputVi
               label="Tuổi từ"
               formatOnBlur={true}
-              value={form.targeting?.age_min ?? null}
+              value={adset.targeting?.age_min ?? null}
               onChange={(v) =>
-                patch({
+                patchAdset({
                   targeting: {
-                    ...(form?.targeting ?? {}),
+                    ...(adset?.targeting ?? {}),
                     age_min: v ?? undefined,
                   },
                 })
@@ -293,11 +295,11 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
             <QuantityInputVi
               label="đến"
               formatOnBlur={true}
-              value={form.targeting?.age_max ?? null}
+              value={adset.targeting?.age_max ?? null}
               onChange={(v) =>
-                patch({
+                patchAdset({
                   targeting: {
-                    ...(form?.targeting ?? {}),
+                    ...(adset.targeting ?? {}),
                     age_max: v ?? undefined,
                   },
                 })
@@ -310,11 +312,11 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
 
           <div className="w-full mb-7">
             <GenderRadios
-              value={{ genders: form.targeting?.genders }}
+              value={{ genders: adset.targeting?.genders }}
               onChange={(v) =>
-                patch({
+                patchAdset({
                   targeting: {
-                    ...(form?.targeting ?? {}),
+                    ...(adset.targeting ?? {}),
                     genders: v.genders ?? undefined,
                   },
                 })
@@ -326,13 +328,13 @@ function FacebookQuickCreateAdsetInner({ form }: InnerProps) {
             label="Quốc gia"
             hint="Ví dụ: VN, US"
             placeholder="VN, US"
-            value={(form.targeting?.geo_locations?.countries ?? []).join(",")}
+            value={(adset.targeting?.geo_locations?.countries ?? []).join(",")}
             onChange={(v) =>
-              patch({
+              patchAdset({
                 targeting: {
-                  ...(form?.targeting ?? {}),
+                  ...(adset.targeting ?? {}),
                   geo_locations: {
-                    ...(form?.targeting?.geo_locations ?? {}),
+                    ...(adset.targeting?.geo_locations ?? {}),
                     countries: v
                       .split(",")
                       .map((s) => s.trim().toUpperCase())

@@ -28,10 +28,9 @@ export function showToast({
   type = "SYSTEM",
   duration = 4000,
 }: ShowToastParams) {
-  toast.custom(
-    (t) => <ToastMessage type={type} status={status} title={title} content={content} />,
-    { duration },
-  )
+  toast.custom(() => <ToastMessage type={type} status={status} title={title} content={content} />, {
+    duration,
+  })
 }
 
 export function ToastMessage({ id, status, title, content }: ToastMessageProps) {

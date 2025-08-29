@@ -2,6 +2,7 @@
 
 import { useSocket } from "@/context/SocketContext"
 import React, { createContext, useContext, useEffect, useState } from "react"
+import { useQuickAds } from "./quick-ads.context"
 
 export type StepKey = "campaign" | "adset" | "ad"
 
@@ -17,6 +18,7 @@ const NotificationContext = createContext<NotificationContextType | undefined>(u
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const { socket } = useSocket()
+  const { form, patchAd, patchAdset, patchCampaign } = useQuickAds()
   const [statuses, setStatuses] = useState<Record<StepKey, Status>>({
     campaign: "idle",
     adset: "idle",
@@ -35,8 +37,21 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       } else {
         status = data.type === "SUCCESS" ? "success" : "error"
       }
-
       setStatuses((prev) => ({ ...prev, [step]: status }))
+      if (!form) return
+      switch (step) {
+        case "campaign":
+          patchCampaign({ id: data.meta.id })
+          break;
+        case "adset":
+          patchAdset({ id: data.meta.id })
+          break;
+        case "ad":
+          patchAd({ id: data.meta.id })
+          break;
+        default:
+          break;
+      }
     })
 
     return () => {

@@ -1,5 +1,6 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 import {
   FACEBOOK_ADS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
@@ -9,15 +10,14 @@ import { HttpResult } from "src/common/dto/http-result.dto";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationService } from "src/domains/notifications/notifications.service";
 import { CacheService } from "src/infrastructure/cache/cache.service";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
+import { FacebookAd } from "../../facebook/types/facebook-ad.type";
 import { QuickAdsDto } from "./dto";
 import { ListFacebookAdsDto } from "./dto/list-facebook-ads.dto";
-import { FacebookAd } from "../../facebook/types/facebook-ad.type";
-import { NotificationService } from "src/domains/notifications/notifications.service";
-import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 @Injectable()
 export class FacebookAdsService {
@@ -133,8 +133,8 @@ export class FacebookAdsService {
 
     try {
       const campaignPayload = {
-        name: dto.campaignName,
-        objective: dto.campaignObjective,
+        ...dto.campaign,
+        id: undefined,
         special_ad_categories: [],
         status: "PAUSED",
       };
@@ -184,18 +184,9 @@ export class FacebookAdsService {
 
       // 2. Adset: validate → create
       const adsetPayload = {
-        name: dto.adsetName,
+        ...dto.adset,
+        id: undefined,
         campaign_id: campaignId,
-        daily_budget: String(dto.adsetDailyBudget),
-        billing_event: dto.adsetBillingEvent,
-        optimization_goal: dto.adsetOptimizationGoal,
-        bid_strategy: dto.adsetBidStrategy,
-        destination_type: dto.adsetDestinationType,
-        promoted_object: dto.adsetPromotedObject ?? undefined,
-        targeting: {
-          ...dto.targeting,
-          targeting_automation: { advantage_audience: 0 },
-        },
         status: "PAUSED",
       };
 
@@ -239,14 +230,9 @@ export class FacebookAdsService {
 
       // 3. Ad: validate → create
       const adPayload = {
-        name: dto.adName,
+        ...dto.ad,
+        id: undefined,
         adset_id: adsetId,
-        creative: {
-          object_story_id: dto.adCreative?.object_story_id,
-          object_story_spec: dto.adCreative?.object_story_id
-            ? undefined
-            : dto.adCreative?.object_story_spec,
-        },
         status: "PAUSED",
       };
 
@@ -264,6 +250,8 @@ export class FacebookAdsService {
         } as any,
         "create-ad",
       );
+
+      console.dir(adPayload, { depth: null });
 
       const adId = await this.createAd(
         dto.adAccountId,

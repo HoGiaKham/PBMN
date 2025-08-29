@@ -5,6 +5,7 @@
 import {
   AttributionSpec,
   EffectiveStatus,
+  FacebookAdCreative,
   FacebookMarketingBase,
   FacebookResponse,
   FacebookTargeting,
@@ -30,17 +31,13 @@ export enum AdStatus {
  */
 export interface FacebookAd extends FacebookMarketingBase<AdStatus> {
   /** ID adset chứa ad */
-  adset_id: string
+  adset_id?: string
 
   /** ID campaign chứa ad */
-  campaign_id: string
+  campaign_id?: string
 
   /** Creative gắn với ad (nội dung quảng cáo) */
-  creative?: {
-    id: string
-    name?: string
-    object_story_spec?: Record<string, unknown> // text/image/video spec
-  }
+  creative?: FacebookAdCreative
 
   /** Giá thầu tối đa (cent, string số) */
   bid_amount?: string | null
@@ -76,7 +73,4 @@ export interface FacebookAd extends FacebookMarketingBase<AdStatus> {
 
   /** Trạng thái thực tế (kế thừa từ base nhưng export để FE dễ import) */
   effective_status?: EffectiveStatus
-
-  /** Cho phép mở rộng thêm field tuỳ phiên gọi API */
-  [key: string]: unknown
 }

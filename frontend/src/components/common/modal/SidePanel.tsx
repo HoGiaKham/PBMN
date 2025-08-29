@@ -147,12 +147,6 @@ export default function SidePanel({
     [activeActionId, remountTick],
   )
 
-  // class chung cho NÚT ACTION (không cần set riêng từng nút)
-  const btnBase =
-    "w-[42px] h-[38px] flex items-center justify-center rounded transition-colors duration-300"
-  const btnActive = "bg-[#344854] text-white"
-  const btnInactive = "bg-[#2A3A44] text-gray-300 hover:bg-[#344854]"
-
   return (
     <>
       {/* Overlay luôn render; opacity animate bằng CSS */}

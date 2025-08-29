@@ -20,6 +20,4 @@ export interface PromotedObject {
 
   /** Offline conversion dataset */
   offline_conversion_data_set_id?: string;
-
-  [key: string]: unknown;
 }

@@ -21,6 +21,7 @@ import {
   PublisherPlatform,
   ThreadsPosition, // thêm import
 } from "../types";
+import { TargetingAutomationDto } from "./facebook-targeting-automation.dto";
 
 class FacebookCityDto {
   @IsString() key!: string;
@@ -112,4 +113,9 @@ export class FacebookTargetingDto {
 
   @IsOptional() interests?: { id: string; name: string }[];
   @IsOptional() behaviors?: { id: string; name: string }[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => TargetingAutomationDto)
+  targeting_automation?: TargetingAutomationDto;
 }

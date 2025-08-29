@@ -8,7 +8,7 @@ const __dirname = dirname(__filename)
 
 const compat = new FlatCompat({ baseDirectory: __dirname })
 
-export default [
+const config = [
   // Bỏ qua thư mục build
   { ignores: [".next/**", "node_modules/**", "dist/**", "coverage/**"] },
 
@@ -28,3 +28,5 @@ export default [
     },
   },
 ]
+
+export default config

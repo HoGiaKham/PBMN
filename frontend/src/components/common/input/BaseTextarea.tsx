@@ -65,7 +65,6 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
 
       const newHeight = Math.max(el.scrollHeight, minHeight)
       el.style.height = newHeight + "px"
-      console.log(el.style.height)
     }, [inner, rows])
 
     // Tính minHeight dựa theo rows

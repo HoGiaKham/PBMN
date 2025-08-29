@@ -26,25 +26,7 @@ export default function FacebookPostRow({
   const igEligible =
     typeof (post as any).is_instagram_eligible === "boolean"
       ? (post as any).is_instagram_eligible
-      : undefined // nếu BE/fields chưa trả thì để undefined
-
-  // Lý do không đủ điều kiện (nếu backend trả về)
-  const reasons: string[] | undefined = (post as any).ad_eligibility_reasons
-
-  // Tooltip gợi ý
-  const tooltipText = (() => {
-    if (!fbEligible) {
-      return reasons?.length
-        ? `Không thể quảng cáo: ${reasons.join(", ")}`
-        : "Không thể chạy quảng cáo"
-    }
-    if (fbEligible && igEligible === false) {
-      return reasons?.length
-        ? `Không thể dùng trên Instagram: ${reasons.join(", ")}`
-        : "Không thể dùng bài viết này cho quảng cáo trên Instagram"
-    }
-    return "Có thể quảng cáo"
-  })()
+      : undefined
 
   return (
     <tr
@@ -93,11 +75,7 @@ export default function FacebookPostRow({
               {post.message || "(Không có nội dung)"}
             </p>
 
-            <EligibilityStatus
-              fbEligible={fbEligible}
-              igEligible={igEligible}
-              tooltipText={tooltipText}
-            />
+            <EligibilityStatus fbEligible={fbEligible} igEligible={igEligible} />
           </div>
         </div>
       </td>

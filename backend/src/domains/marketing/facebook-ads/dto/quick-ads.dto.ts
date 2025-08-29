@@ -1,30 +1,25 @@
+// src/domains/quick-ads/dto/quick-ads.dto.ts
 import { Type } from "class-transformer";
 import {
-  IsEnum,
   IsInt,
   IsNotEmpty,
   IsObject,
-  IsOptional,
   IsString,
-  Min,
   ValidateNested,
 } from "class-validator";
-import { FacebookTargetingDto } from "src/domains/facebook/dto";
 import {
-  BidStrategy,
-  BillingEvent,
-  CampaignObjective,
-  DestinationType,
-  FacebookAdCreative,
-  OptimizationGoal,
-  PromotedObject,
-} from "src/domains/facebook/types";
+  FacebookAdDto,
+  FacebookAdsetDto,
+  FacebookCampaignDto,
+} from "src/domains/facebook/dto";
 
 export class QuickAdsDto {
   /** meta */
+  @Type(() => Number)
   @IsInt()
   internalAccountId!: number;
 
+  @Type(() => Number)
   @IsInt()
   internalAdChannelId!: number;
 
@@ -32,61 +27,21 @@ export class QuickAdsDto {
   @IsString()
   adAccountId!: string;
 
-  /** campaign */
-  @IsNotEmpty()
-  @IsString()
-  campaignName!: string;
-
-  @IsEnum(CampaignObjective)
-  campaignObjective!: CampaignObjective;
-
-  /** adset */
-  @IsNotEmpty()
-  @IsString()
-  adsetName!: string;
-
-  @IsInt()
-  @Min(100)
-  adsetDailyBudget!: number;
-
-  @IsOptional()
-  @IsString()
-  adsetStartTime?: string; // ISO string
-
-  @IsOptional()
-  @IsString()
-  adsetEndTime?: string; // ISO string
-
-  @IsOptional()
+  /** nested campaign */
   @IsObject()
   @ValidateNested()
-  @Type(() => FacebookTargetingDto)
-  targeting?: FacebookTargetingDto;
+  @Type(() => FacebookCampaignDto)
+  campaign!: FacebookCampaignDto;
 
-  @IsOptional()
-  @IsEnum(DestinationType)
-  adsetDestinationType?: DestinationType;
+  /** nested adset */
+  @IsObject()
+  @ValidateNested()
+  @Type(() => FacebookAdsetDto)
+  adset!: FacebookAdsetDto;
 
-  @IsOptional()
-  @IsEnum(OptimizationGoal)
-  adsetOptimizationGoal?: OptimizationGoal;
-
-  @IsOptional()
-  @IsEnum(BillingEvent)
-  adsetBillingEvent?: BillingEvent;
-
-  @IsOptional()
-  @IsEnum(BidStrategy)
-  adsetBidStrategy?: BidStrategy;
-
-  @IsOptional()
-  adsetPromotedObject!: PromotedObject;
-
-  /** ad */
-  @IsNotEmpty()
-  @IsString()
-  adName!: string;
-
-  @IsOptional()
-  adCreative?: FacebookAdCreative;
+  /** nested ad */
+  @IsObject()
+  @ValidateNested()
+  @Type(() => FacebookAdDto)
+  ad!: FacebookAdDto;
 }

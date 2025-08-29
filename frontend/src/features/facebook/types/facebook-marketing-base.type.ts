@@ -7,7 +7,7 @@ import { EffectiveStatus } from "./facebook-effective-status.type"
  */
 export interface FacebookMarketingBase<StatusT extends string = string> {
   /** ID Facebook cấp cho entity */
-  id: string
+  id?: string
 
   /** ID tài khoản quảng cáo sở hữu entity */
   account_id?: string
@@ -41,7 +41,4 @@ export interface FacebookMarketingBase<StatusT extends string = string> {
 
   /** Thời điểm cập nhật gần nhất (ISO 8601) */
   updated_time?: string
-
-  /** Cho phép mở rộng tuỳ phiên API */
-  [key: string]: unknown
 }

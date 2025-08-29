@@ -56,7 +56,7 @@ export default function AdTable({
     count: rows.length,
     getScrollElement: () => containerRef.current,
     estimateSize: () => 60,
-    getItemKey: (i) => rows[i].id,
+    getItemKey: (i) => rows[i].id ?? `tmp-${i}`,
     overscan: 8,
   })
   const dragHeaderProps = useDragHorizontalScroll(containerRef)

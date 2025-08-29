@@ -8,12 +8,13 @@ import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { getImages } from "@/features/marketing/facebook-asset/services/facebook-image.service"
 import { getVideos } from "@/features/marketing/facebook-asset/services/facebook-video.service"
 import { CirclePlus, CircleX } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useQuickAds } from "../../quick-ads.context"
 import { FacebookImagesList } from "./FacebookImagesList"
 import { FacebookVideosList } from "./FacebookVideosList"
 import LocalFileUploader from "./LocalFileUploader"
 import FacebookPageWelcomeMessages from "../facebook-page-welcome-messages/FacebookPageWelcomeMessages"
+import TextLoadingOverlay from "@/components/common/overlay/TextLoadingOverlay"
 
 type SelectedAsset =
   | { kind: "image"; url: string; id?: string; filename?: string }
@@ -31,7 +32,7 @@ export default function FacebookCreateContent() {
 }
 
 function FacebookCreateContentInner({ form }: InnerProps) {
-  const { patch } = useQuickAds()
+  const { patchAd } = useQuickAds()
   const { selectedAccountId: internalAccountId, selectedProviderChannelId: accountId } =
     useAdChannels()
 
@@ -46,7 +47,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
   const [infoMessage, setInfoMessage] = useState("")
 
   // Load asset từ Facebook
-  const handleLoadFromFacebook = async () => {
+  const handleLoadFromFacebook = useCallback(async () => {
     if (!internalAccountId || !accountId) {
       setInfoMessage("Thiếu internalAccountId/accountId.")
       return
@@ -84,20 +85,28 @@ function FacebookCreateContentInner({ form }: InnerProps) {
     } finally {
       setLoadingFb(false)
     }
-  }
+  }, [
+    internalAccountId,
+    accountId,
+    setInfoMessage,
+    setLoadingFb,
+    setFbImages,
+    setFbVideos,
+    setSelected,
+  ])
 
   useEffect(() => {
-    const pageId = form?.adsetPromotedObject?.page_id
+    const pageId = form?.adset.promoted_object?.page_id
     if (!pageId) return
 
-    patch({
-      adCreative: {
+    patchAd({
+      creative: {
         object_story_spec: {
-          ...form.adCreative?.object_story_spec,
+          ...form.ad.creative?.object_story_spec,
           page_id: pageId,
 
           video_data: {
-            ...form.adCreative?.object_story_spec?.video_data,
+            ...form.ad.creative?.object_story_spec?.video_data,
             message: messages[0] || "",
             title: titles[0] || "",
             link_description: descriptions[0] || "",
@@ -110,7 +119,6 @@ function FacebookCreateContentInner({ form }: InnerProps) {
 
   useEffect(() => {
     if (internalAccountId && accountId) handleLoadFromFacebook()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [internalAccountId, accountId])
 
   const onSelectImage = (url?: string, id?: string, filename?: string) => {
@@ -120,16 +128,16 @@ function FacebookCreateContentInner({ form }: InnerProps) {
   const onSelectVideo = (video: FacebookVideo) => {
     setSelected({ kind: "video", url: video.source ?? "", id: video.id, filename: video.id })
 
-    const pageId = form?.adsetPromotedObject?.page_id
+    const pageId = form?.adset.promoted_object?.page_id
     if (!video.id || !pageId) return
 
-    patch({
-      adCreative: {
+    patchAd({
+      creative: {
         object_story_spec: {
-          ...form.adCreative?.object_story_spec,
+          ...form.ad.creative?.object_story_spec,
           page_id: pageId,
           video_data: {
-            ...form.adCreative?.object_story_spec?.video_data,
+            ...form.ad.creative?.object_story_spec?.video_data,
             video_id: video.id,
             message: messages[0],
             title: titles[0],
@@ -179,7 +187,14 @@ function FacebookCreateContentInner({ form }: InnerProps) {
         <div className="space-y-4">
           {/* Messages */}
           <div className="w-full">
-            <p className="font-medium text-sm mb-2 block">Văn bản chính ({messages.length}/5)</p>
+            <p className="mb-1 flex items-center">
+              <span className="text-sm text-slate-900 font-semibold leading-none">
+                Văn bản chính
+              </span>
+              <span className="text-xs ml-1.5 relative font-semibold  -top-px text-slate-500 leading-none">
+                ({messages.length}/5)
+              </span>
+            </p>
             {messages.map((msg, i) => (
               <div key={i} className="w-full flex gap-2 mb-2">
                 <BaseTextarea
@@ -204,7 +219,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
               tabIndex={-1}
               onClick={addMessage}
               disabled={messages.length >= 5}
-              className="inline-flex items-center gap-2 rounded border border-line bg-white pl-2 pr-2.5 py-1.5 text-[13px] hover:bg-gray-50"
+              className="inline-flex items-center gap-2 leading-none rounded border border-line bg-white pl-2 pr-2.5 py-2 text-[13px] hover:bg-gray-50"
             >
               <CirclePlus size={16} />
               Thêm lựa chọn văn bản
@@ -213,7 +228,12 @@ function FacebookCreateContentInner({ form }: InnerProps) {
 
           {/* Titles */}
           <div className="w-full">
-            <p className="font-medium text-sm mb-2 block">Tiêu đề ({titles.length}/5)</p>
+            <p className="mb-1 flex items-center">
+              <span className="text-sm text-slate-900 font-semibold leading-none">Tiêu đề</span>
+              <span className="text-xs ml-1.5 relative font-semibold  -top-px text-slate-500 leading-none">
+                ({titles.length}/5)
+              </span>
+            </p>
             {titles.map((title, i) => (
               <div key={i} className="w-full flex gap-2 mb-2">
                 <BaseTextInput
@@ -238,7 +258,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
               tabIndex={-1}
               onClick={addTitle}
               disabled={titles.length >= 5}
-              className="inline-flex items-center gap-2 rounded border border-line bg-white pl-2 pr-2.5 py-1.5 text-[13px] hover:bg-gray-50"
+              className="inline-flex items-center gap-2 leading-none rounded border border-line bg-white pl-2 pr-2.5 py-2 text-[13px] hover:bg-gray-50"
             >
               <CirclePlus size={16} />
               Thêm lựa chọn tiêu đề
@@ -247,7 +267,12 @@ function FacebookCreateContentInner({ form }: InnerProps) {
 
           {/* Descriptions */}
           <div className="w-full">
-            <p className="font-medium text-sm mb-2 block">Mô tả ({descriptions.length}/5)</p>
+            <p className="mb-1 flex items-center">
+              <span className="text-sm text-slate-900 font-semibold leading-none">Mô tả</span>
+              <span className="text-xs ml-1.5 relative font-semibold  -top-px text-slate-500 leading-none">
+                ({descriptions.length}/5)
+              </span>
+            </p>
             {descriptions.map((desc, i) => (
               <div key={i} className="w-full flex gap-2 mb-2">
                 <BaseTextInput
@@ -272,7 +297,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
               tabIndex={-1}
               onClick={addDescription}
               disabled={descriptions.length >= 5}
-              className="inline-flex items-center gap-2 rounded border border-line bg-white pl-2 pr-2.5 py-1.5 text-[13px] hover:bg-gray-50"
+              className="inline-flex items-center gap-2 leading-none rounded border border-line bg-white pl-2 pr-2.5 py-2 text-[13px] hover:bg-gray-50"
             >
               <CirclePlus size={16} />
               Thêm lựa chọn mô tả
@@ -292,9 +317,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
 
       {/* Message & Loading */}
       {infoMessage && <div className="text-sm text-gray-600 text-center py-5">{infoMessage}</div>}
-      {loadingFb && (
-        <div className="text-sm text-gray-600 text-center py-5">Đang tải asset từ Facebook...</div>
-      )}
+      <TextLoadingOverlay show={loadingFb} text={"Đang tải dữ liệu"} />
 
       {/* Images List */}
       <FacebookImagesList
