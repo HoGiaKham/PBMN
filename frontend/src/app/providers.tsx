@@ -1,8 +1,7 @@
 "use client"
 
-import React, { useEffect, useMemo, useState } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import RouteLoading from "@/components/common/RouteLoading"
+import React, { useEffect, useMemo, useState } from "react"
 
 async function loadRuntimeConfig() {
   const res = await fetch("/api/env", { cache: "no-store" })
@@ -34,7 +33,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <RouteLoading />
+      {/* <RouteLoading /> */}
       {children}
     </QueryClientProvider>
   )

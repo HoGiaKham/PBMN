@@ -1,40 +1,32 @@
-// components/FacebookWelcomePreview.tsx
 "use client"
 
 import Image from "next/image"
-import React from "react"
+import { WelcomeMessageState } from "./useWelcomeMessageState"
+import { PageWelcomeMessageMode } from "./type"
 
 type Props = {
-  greeting: string
-  imageUrl?: string
-  imageTitle?: string
-  imageCaption?: string
-  showPhone?: boolean
-  className?: string
+  state: WelcomeMessageState
 }
 
-export default function FacebookWelcomePreview({
-  greeting,
-  imageUrl,
-  imageTitle,
-  imageCaption,
-  showPhone,
-  className,
-}: Props) {
+export default function FacebookWelcomePreview({ state }: Props) {
+  const { mode, greeting, selectedImage, imageTitle, imageCaption } = state
+
   return (
-    <div className={`w-[55%] p-4 ${className || ""}`}>
+    <div className="w-[50%] py-4 pr-6 pl-4">
       <div className="bg-primary-bg h-full w-full rounded-df p-6 flex flex-col gap-4">
         {/* Greeting */}
-        <div className="text-sm whitespace-pre-line">{greeting}</div>
+        {greeting && <div className="text-sm whitespace-pre-line">{greeting}</div>}
 
-        {/* Image */}
-        {imageUrl && (
+        {/* IMAGE MODE */}
+        {mode === PageWelcomeMessageMode.TEXT_AND_IMAGE && selectedImage?.url && (
           <div className="border rounded overflow-hidden">
             <Image
-              src={imageUrl}
+              src={selectedImage.url}
               alt={imageTitle || "preview"}
               className="w-full object-cover"
               unoptimized
+              width={400}
+              height={300}
             />
             {(imageTitle || imageCaption) && (
               <div className="p-2">
@@ -45,10 +37,10 @@ export default function FacebookWelcomePreview({
           </div>
         )}
 
-        {/* Phone */}
-        {showPhone && (
-          <div className="text-sm text-gray-700">
-            📞 Số điện thoại doanh nghiệp sẽ hiển thị tại đây
+        {/* VIDEO MODE */}
+        {mode === PageWelcomeMessageMode.TEXT_AND_VIDEO && (
+          <div className="border rounded bg-black text-white h-48 flex items-center justify-center text-sm">
+            🎬 Video preview placeholder
           </div>
         )}
       </div>

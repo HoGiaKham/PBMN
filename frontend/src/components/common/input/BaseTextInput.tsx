@@ -101,7 +101,7 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
         </div>
 
         {hint && !hasError && (
-          <div id={`${inputId}-hint`} className="text-xs text-zinc-500">
+          <div id={`${inputId}-hint`} className="mt-1 mx-1 text-xs text-zinc-500">
             {hint}
           </div>
         )}

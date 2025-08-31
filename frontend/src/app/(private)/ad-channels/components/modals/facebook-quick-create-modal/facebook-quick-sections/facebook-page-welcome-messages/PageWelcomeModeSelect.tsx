@@ -1,20 +1,7 @@
-// components/PageWelcomeModeSelect.tsx
 "use client"
 
-import SelectDropdown, { Option } from "@/components/common/input/SelectDropdown"
-import React from "react"
-
-export enum PageWelcomeMessageMode {
-  TEXT = "TEXT",
-  TEXT_AND_IMAGE = "TEXT_AND_IMAGE",
-  TEXT_AND_VIDEO = "TEXT_AND_VIDEO",
-}
-
-const creationOptions: Option<PageWelcomeMessageMode>[] = [
-  { value: PageWelcomeMessageMode.TEXT, label: "Chỉ văn bản" },
-  { value: PageWelcomeMessageMode.TEXT_AND_IMAGE, label: "Văn bản và hình ảnh" },
-  { value: PageWelcomeMessageMode.TEXT_AND_VIDEO, label: "Văn bản và video" },
-]
+import SelectDropdown from "@/components/common/input/SelectDropdown"
+import { creationOptions, PageWelcomeMessageMode } from "./type"
 
 type Props = {
   mode: PageWelcomeMessageMode

@@ -13,7 +13,7 @@ export default function AppHeader() {
 
   useEffect(() => {
     if (socket && isConnected && currentUser) {
-      socket.emit("join", String(currentUser.id)) // 👈 join vào room theo userId
+      socket.emit("join", String(currentUser.id))
     }
   }, [socket, isConnected, currentUser])
 
@@ -31,7 +31,7 @@ export default function AppHeader() {
   }, [socket])
 
   return (
-    <header className="fixed left-[250px] h-[72px] right-0 flex justify-between px-6 border-b border-line bg-white z-[999]">
+    <header className="fixed left-[var(--sidebar-width)] h-[72px] right-0 flex justify-between px-6 border-b border-line bg-white z-[999]">
       <div className="flex items-center space-x-4">
         <SearchInput className="w-[400px]" />
       </div>

@@ -13,7 +13,7 @@ import { useQuickAds } from "../../quick-ads.context"
 import { FacebookImagesList } from "./FacebookImagesList"
 import { FacebookVideosList } from "./FacebookVideosList"
 import LocalFileUploader from "./LocalFileUploader"
-import FacebookPageWelcomeMessages from "../facebook-page-welcome-messages/FacebookPageWelcomeMessages"
+import FacebookPageWelcomeMessages from "../facebook-page-welcome-messages"
 import TextLoadingOverlay from "@/components/common/overlay/TextLoadingOverlay"
 
 type SelectedAsset =

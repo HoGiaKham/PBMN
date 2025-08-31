@@ -245,7 +245,7 @@ export default function RBACMatrix({
   return (
     <div className="w-full relative">
       <TableLoadingOverlay show={visibleLoading} />
-      <div className="overflow-auto border border-line bg-white w-full max-w-full max-h-[700px] rounded-md relative custom-scrollbar">
+      <div className="overflow-scroll border border-line bg-white w-full max-w-full max-h-[700px] rounded-md relative custom-scrollbar">
         <table className="min-w-full border-separate border-spacing-0 table-striped">
           <thead>
             <tr className="min-h-[74px] max-h-[74px]">
@@ -259,7 +259,7 @@ export default function RBACMatrix({
               {roles.map((role) => (
                 <th
                   key={role.id}
-                  className="sticky left-0 top-0 z-20 border-b border-r last:border-r-0 border-line bg-white pl-4 pr-2 py-3 text-left"
+                  className="sticky left-0 top-0 z-20 border-b border-r border-line bg-white pl-4 pr-2 py-3 text-left"
                 >
                   <div className="mb-4 w-full flex items-center justify-between gap-6">
                     <p className="leading-none text-sm text-gray-500 font-medium">Role</p>
@@ -277,7 +277,7 @@ export default function RBACMatrix({
                     >
                       <button
                         type="button"
-                        className="flex items-center gap-3 justify-start w-full pl-3 pr-10 py-2 text-[15px] border-b border-line hover:bg-gray-100"
+                        className="flex items-center gap-3 justify-start w-full pl-3 pr-10 py-2 text-[15px] border-b border-line hover:bg-slate-100"
                         onClick={() => {
                           onEdit(role)
                           closeDropdown()
@@ -287,7 +287,7 @@ export default function RBACMatrix({
                       </button>
                       <button
                         type="button"
-                        className="flex items-center gap-3 justify-start w-full pl-3 pr-10 py-2 text-[15px] hover:bg-gray-100 text-red-500"
+                        className="flex items-center gap-3 justify-start w-full pl-3 pr-10 py-2 text-[15px] hover:bg-slate-100 text-red-500"
                         onClick={() => {
                           onDelete(role)
                           closeDropdown()
@@ -305,7 +305,7 @@ export default function RBACMatrix({
             {filteredGroupedPermissions.map((group, index) => (
               <React.Fragment key={group.item.action}>
                 <tr className="!bg-primary-bg">
-                  <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-2.5 font-bold text-primary text-[0.94rem]">
+                  <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-2.5 font-bold tracking-tight text-primary text-[0.875rem]">
                     <span className="inline-block mr-2">{index + 1}.</span>
                     {group.item.description || group.item.action}
                   </td>
@@ -314,7 +314,7 @@ export default function RBACMatrix({
                     return (
                       <td
                         key={role.id}
-                        className="px-4 py-3 border-b border-r last:border-r-0 border-line"
+                        className="px-4 py-3 border-b border-r border-line"
                       >
                         <div className="flex justify-center items-center h-full">
                           <input
@@ -334,7 +334,7 @@ export default function RBACMatrix({
 
                 {group.children.map((child, childIndex) => (
                   <tr key={child.item.action}>
-                    <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-9 min-w-[300px] font-medium text-[0.94rem]">
+                    <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-9 min-w-[300px] font-semibold tracking-tight text-slate-700 text-[0.875rem]">
                       <span className="inline-block mr-2">
                         {index + 1}.{childIndex + 1}.
                       </span>
@@ -345,7 +345,7 @@ export default function RBACMatrix({
                       return (
                         <td
                           key={role.id}
-                          className="px-4 py-3 border-b border-r last:border-r-0 border-line"
+                          className="px-4 py-3 border-b border-r border-line"
                         >
                           <div className="flex justify-center items-center h-full">
                             <input

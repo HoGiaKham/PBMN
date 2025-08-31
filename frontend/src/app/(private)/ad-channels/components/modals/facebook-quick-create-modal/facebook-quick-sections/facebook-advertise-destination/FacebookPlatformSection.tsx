@@ -92,10 +92,12 @@ export function PlatformSection({
   return (
     <section className={clsx("border border-line rounded-md", colSpan)}>
       {/* Checkbox nền tảng */}
-      <label className="p-3 flex items-center gap-2.5 text-sm font-bold border-b border-line cursor-pointer">
+      <label className="p-3 flex items-center gap-2.5 text-[0.85rem] font-bold border-b border-line cursor-pointer">
         <input
           ref={ref}
+          id={platform}
           type="checkbox"
+          name={platform}
           checked={allChecked && !noneChecked}
           onChange={togglePlatform}
         />
@@ -112,7 +114,13 @@ export function PlatformSection({
           return (
             <li key={o.value}>
               <label className="flex items-center gap-2.5 text-[0.8rem] cursor-pointer py-2 px-2 hover:bg-slate-100 rounded-df">
-                <input type="checkbox" checked={checked} onChange={() => togglePosition(o.value)} />
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  id={o.value}
+                  name={o.value}
+                  onChange={() => togglePosition(o.value)}
+                />
                 <span>{o.label}</span>
                 <span className="leading-none ml-auto text-[11px] text-zinc-500">{o.value}</span>
               </label>

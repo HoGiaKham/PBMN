@@ -78,14 +78,16 @@ export default function LoginPage() {
           height={85}
           className="absolute top-2.5 left-5"
         />
-        <div className="absolute bottom-5 left-5 right-5 font-medium text-sm flex justify-between">
-          <p className="text-stone-700">© 2025 CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM</p>
+        <div className="absolute bottom-5 left-5 right-5 font-medium text-[0.8rem] flex justify-between">
+          <p className="leading-none text-slate-700 font-semibold flex-1 flex items-center">
+            © 2025 CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM
+          </p>
           <div className="flex items-center justify-end gap-6">
             <Link
               href={"/terms-of-service"}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-700 transition-all duration-200 hover:underline"
+              className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
               Terms of Service
             </Link>
@@ -93,7 +95,7 @@ export default function LoginPage() {
               href={"/privacy-policy"}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-700 transition-all duration-200 hover:underline"
+              className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
               Privacy Policy
             </Link>
@@ -101,7 +103,7 @@ export default function LoginPage() {
               href={"/data-deletion"}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-700 transition-all duration-200 hover:underline"
+              className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
               User Data Deletion
             </Link>
@@ -131,36 +133,36 @@ export default function LoginPage() {
           {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
           {/* Tài khoản */}
-          <div className="mb-3 flex items-center bg-[#f5f5f5] rounded-md">
+          <div className="mb-3 flex items-center bg-slate-100 rounded-df">
             <div className="h-[50px] w-[50px] flex items-center justify-center">
-              <User className="text-[#4d4d4d] w-[24px]" />
+              <User size={22} className="text-slate-700" />
             </div>
             <input
               autoFocus
               type="text"
               id="username"
-              placeholder="Username"
+              placeholder="Tài khoản"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               disabled={isSubmitting}
-              className="h-[50px] !outline-none flex-1 font-medium text-gray-700 pr-4 leading-[1.5rem] placeholder:leading-[1.5rem] placeholder-gray-400"
+              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-800 pr-4 leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-600"
               required
             />
           </div>
 
           {/* Mật khẩu */}
-          <div className="mb-5 flex items-center bg-[#f5f5f5] rounded-md">
+          <div className="mb-5 flex items-center bg-slate-100 rounded-df">
             <div className="h-[50px] w-[50px] flex items-center justify-center">
-              <Lock className="text-[#4d4d4d] w-[22px]" />
+              <Lock size={20} className="text-slate-700" />
             </div>
             <input
               type="password"
               id="password"
-              placeholder="Password"
+              placeholder="Mật khẩu"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isSubmitting}
-              className="h-[50px] !outline-none flex-1 font-medium text-gray-700 pr-4 leading-[1.5rem] placeholder:leading-[1.5rem] placeholder-gray-400"
+              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-800 pr-4 leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-600"
               required
             />
           </div>

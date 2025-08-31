@@ -57,7 +57,7 @@ export default function SearchInput({
 
   return (
     <div
-      className={`relative flex items-center border border-line rounded-df pr-10 pl-2 py-2 bg-white shadow transition-all duration-300 ${isSubmitting ? "opacity-70 cursor-wait ring-1 ring-primary/30" : ""} ${className}`}
+      className={`relative flex items-center border border-line rounded-df pr-10 pl-2 py-2 bg-white transition-all duration-300 ${isSubmitting ? "opacity-70 cursor-wait ring-1 ring-primary/30" : ""} ${className}`}
     >
       <Search className="w-5 h-5 mr-2 cursor-pointer text-gray-500" onClick={triggerSubmit} />
       <input

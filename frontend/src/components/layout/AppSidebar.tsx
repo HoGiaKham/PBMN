@@ -2,91 +2,18 @@
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { useLogout } from "@/hooks/useLogout"
 import { AnimatePresence, motion } from "framer-motion"
-import {
-  BriefcaseBusiness,
-  ChevronsUpDown,
-  Folder,
-  House,
-  Info,
-  KeyRound,
-  LogOut,
-  Mail,
-  MonitorCog,
-  PanelLeft,
-  Shield,
-  UserRound,
-  UsersRound,
-  Wallet,
-} from "lucide-react"
+import { ChevronsUpDown, Info, KeyRound, LogOut, PanelLeft, UserRound } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useMemo, useRef, useState } from "react"
-import SidebarMenu, { MenuItem } from "./AppSidebarMenu"
-
-const menuItems: MenuItem[] = [
-  {
-    label: "Trang chủ",
-    href: "/home",
-    icon: <House size={18} />,
-    permission: "main.user",
-  },
-  {
-    label: "Quản trị hệ thống",
-    href: "/system",
-    icon: <MonitorCog size={18} />,
-    permission: "admin.system",
-  },
-  {
-    label: "Quản lý vai trò",
-    href: "/roles",
-    icon: <Shield size={18} />,
-    permission: "main.role",
-  },
-  {
-    label: "Quản lý người dùng",
-    href: "/users",
-    icon: <UsersRound size={18} />,
-    permission: "main.user",
-  },
-  {
-    label: "Quản lý tài khoản",
-    href: "/accounts",
-    icon: <Wallet size={18} />,
-    permission: "main.account",
-  },
-  {
-    label: "Quản lý chiến dịch",
-    href: "/ad-channels",
-    icon: <BriefcaseBusiness size={18} />,
-    permission: "main.channel",
-  },
-  {
-    label: "Quản lý kênh",
-    href: "/channels",
-    icon: <Folder size={18} />,
-    permission: "main.channel-chat",
-  },
-  {
-    label: "Kênh chat",
-    href: "/chat",
-    icon: <Mail size={18} />,
-    permission: "main.channel-chat",
-  },
-]
+import { useEffect, useRef, useState } from "react"
+import SidebarMenu from "./AppSidebarMenu"
 
 export default function AppSidebar() {
-  const { currentUser } = useAuthStore()
-
-  const filteredMenu = useMemo(() => {
-    const permissions = currentUser?.permissions || []
-    return menuItems.filter((item) => permissions.includes(item.permission))
-  }, [currentUser])
-
   return (
     <aside className="fixed left-0 w-[var(--sidebar-width)] top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between">
       {/* Logo */}
-      <div className="px-4 border-b border-line flex items-center justify-between">
+      <div className="px-3 border-b border-line flex items-center justify-between">
         <div className="h-[var(--header-height)] flex items-center space-x-2">
           <Link
             href="/"
@@ -113,20 +40,20 @@ export default function AppSidebar() {
         </button>
       </div>
       <div className="flex-1 h-full overflow-y-auto custom-scrollbar">
-        <div className="h-[84px] flex items-center px-4">
+        <div className="h-[84px] flex items-center px-3">
           <UserDropdown />
         </div>
-        <div className="px-4 mt-4 relative">
+        <div className="px-3 mt-4 relative">
           <div className="absolute z-[-1] left-0 right-0 top-1/2 -translate-y-1/2 w-full border-t border-dashed border-line" />
           <div className="min-w-max w-max border border-dashed border-line px-2.5 py-1.5 leading-none text-sm font-semibold text-gray-500 bg-white rounded-df">
             <span className="relative top-[1px]">Main Menu</span>
           </div>
         </div>
-        <div className="py-3 px-4">
-          <SidebarMenu items={filteredMenu} />
+        <div className="py-3 px-3">
+          <SidebarMenu />
         </div>
       </div>
-      <div className="p-4">
+      <div className="p-4 px-3">
         <div className="flex flex-col gap-4 mb-4 px-2.5 py-3.5 rounded-df transition-all border border-line bg-slate-50 text-gray-700">
           <Link href={"/"} className={`font-semibold text-[0.9rem] flex items-center gap-3 `}>
             <Info size={18} />

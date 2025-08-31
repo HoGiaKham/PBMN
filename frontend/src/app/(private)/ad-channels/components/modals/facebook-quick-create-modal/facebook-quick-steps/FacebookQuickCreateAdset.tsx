@@ -159,7 +159,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
           Lượt chuyển đổi
         </h5>
         <div className="p-4">
-          <h5 className="text-[0.9rem] text-slate-900 font-bold mb-1">Vị trí chuyển đổi</h5>
+          <h5 className="text-sm text-slate-900 font-bold mb-1">Vị trí chuyển đổi</h5>
           <p className="text-xs text-zinc-700 mb-2">
             Chọn điểm đến chuyển đổi và mục tiêu tối ưu để hệ thống phân phối quảng cáo và đo lường
             kết quả chính xác.
@@ -191,7 +191,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
 
           {hasPage && (
             <div className="border-t border-line pt-4.5 mt-7">
-              <h5 className="text-[0.9rem] text-slate-900 font-bold mb-1">Trang Facebook</h5>
+              <h5 className="text-sm text-slate-900 font-bold mb-1">Trang Facebook</h5>
               <p className="text-xs text-zinc-700 mb-2">
                 Trang này sẽ đại diện cho doanh nghiệp bạn trong quảng cáo và cuộc trò chuyện.
               </p>
