@@ -20,7 +20,13 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     }
   }, [])
 
-  if (!ready) return null
+  if (!ready) return (
+    <div data-gated="true" />
+  )
 
-  return ({ children })
+  return (
+    <>
+      {children}
+    </>
+  )
 }
