@@ -1,9 +1,18 @@
+"use client"
+
 import { AnimatePresence, motion } from "framer-motion"
 import { createPortal } from "react-dom"
 import { Loader2 } from "lucide-react"
-import React from "react"
+import React, { useEffect, useState } from "react"
 
 export default function PageLoadingOverlay({ show }: { show: boolean }) {
+  const [container, setContainer] = useState<HTMLElement | null>(null)
+
+  useEffect(() => { 
+    setContainer(document.body)
+  }, [])
+
+  if (!container) return null
   // tránh chạy exit ngay lần mount đầu
   return createPortal(
     <AnimatePresence initial={false}>

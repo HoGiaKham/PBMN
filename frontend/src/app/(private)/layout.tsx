@@ -2,9 +2,29 @@
 
 import AppHeader from "@/components/layout/AppHeader"
 import AppSidebar from "@/components/layout/AppSidebar"
+import { loadRuntimeConfig } from "@/lib/server"
+import { useEffect, useState } from "react"
 import Providers from "./providers"
 
 export default function PrivateLayout({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    loadRuntimeConfig()
+      .catch((err) => {
+        console.error(err)
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (!ready) return null
+
   return (
     <Providers>
       <div className="flex min-h-screen w-full max-w-full">

@@ -17,6 +17,7 @@ import { SetActiveConfigDto } from "./dto/set-active-config.dto";
 import { UpsertTableConfigDto } from "./dto/upsert-table-config.dto";
 import { TableConfigSource } from "./enums";
 import { TableConfigService } from "./table-config.service";
+import { HttpResult } from "src/common/dto/http-result.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("table-config")
@@ -105,7 +106,7 @@ export class TableConfigController {
    * @route DELETE /table-config/configs/:id
    * @auth JWT bắt buộc.
    * @param id - Id cấu hình cần xoá.
-   * @returns { success: true } nếu xoá thành công.
+   * @returns {sucess:true} nếu xoá thành công.
    *
    * @throws NotFoundException - Nếu config không tồn tại.
    */
@@ -113,7 +114,7 @@ export class TableConfigController {
   deleteConfig(
     @CurrentUserId() userId: number,
     @Param("id", ParseIntPipe) id: number,
-  ) {
+  ): Promise<HttpResult> {
     return this.service.deleteConfig(userId, id);
   }
 
