@@ -36,6 +36,14 @@ export enum ColumnFormat {
   DATE = "date",
   ENUM = "enum",
 }
+export const COLUMN_FORMAT_LABELS: Record<ColumnFormat, string> = {
+  [ColumnFormat.TEXT]: "Văn bản",
+  [ColumnFormat.NUMBER]: "Số",
+  [ColumnFormat.MONEY]: "Tiền tệ",
+  [ColumnFormat.PERCENT]: "Phần trăm",
+  [ColumnFormat.DATE]: "Ngày",
+  [ColumnFormat.ENUM]: "Liệt kê",
+}
 
 export enum TableConfigSource {
   CAMPAIGNS = "campaigns",

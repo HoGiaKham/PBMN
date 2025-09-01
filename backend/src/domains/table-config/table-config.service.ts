@@ -16,7 +16,7 @@ import { ColumnDef } from "./entities/column.entity";
 import { TableConfigActive } from "./entities/table-config-active.entity";
 import { TableConfig, TableConfigScope } from "./entities/table-config.entity";
 import { TableConfigSource } from "./enums";
-import { TableConfigWithColumnMetas } from "./types/table-config-with-column-metas";
+import { TableConfigWithColumnMetas } from "./table-config-with-column-metas";
 import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 @Injectable()

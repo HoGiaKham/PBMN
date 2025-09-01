@@ -1,86 +1,102 @@
+// src/app/(management)/columns/page.tsx
 "use client"
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/input/SearchInput"
 import Modal from "@/components/common/modal/Modal"
-import StatusBadge from "@/components/common/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { FilterUserRequestDto } from "@/features/user/dto"
-import { deleteUser } from "@/features/user/services/user-service"
-import { User } from "@/features/user/types/user.type"
-import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
+import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
+import { deleteColumn } from "@/features/table-config/services/column-service"
+import {
+  COLUMN_FORMAT_LABELS,
+  ColumnDef,
+  ColumnFormat,
+  DataSource,
+} from "@/features/table-config/types"
 import { formatDate } from "@/lib/server"
 import { useMessageToastStore } from "@/stores/useMessageToastStore"
-import { PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
+import { Columns3, PencilLine, SquarePlus, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import UserModalForm from "./components/UserModalForm"
+import ColumnModalForm from "./components/ColumnModalForm"
+import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
+import AdvancedSelectDropdown from "@/components/common/input/AdvancedSelectDropdown"
+import { Option } from "@/components/common/input"
 
-export default function TableConfigPage() {
+export default function ColumnConfigPage() {
+  const { setHeaderSectionPage } = useManagementLayoutState()
+  const { setMessage } = useMessageToastStore()
+
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selected, setSelected] = useState<ColumnDef | undefined>(undefined)
+
+  // bộ lọc
+  const [filter, setFilter] = useState<FilterColumnRequestDto>({
+    page: 1,
+    limit: 20,
+    key: undefined,
+    label: undefined,
+    source: undefined,
+    format: undefined,
+  })
+  const { data, isLoading, refetch } = useColumnsQuery(filter)
+
+  const formatOptions: Option<ColumnFormat>[] = useMemo(
+    () =>
+      Object.values(ColumnFormat).map((v) => ({
+        value: v,
+        label: COLUMN_FORMAT_LABELS[v],
+      })),
+    [],
+  )
+
+  const sourceOptions: Option<DataSource>[] = useMemo(
+    () =>
+      Object.values(DataSource).map((v) => ({
+        value: v,
+        label: v, // hoặc đổi nhãn tiếng Việt tuỳ bạn
+      })),
+    [],
+  )
+
+  // header actions
   const handleCreate = useCallback(() => {
-    setSelectedUser(undefined)
+    setSelected(undefined)
     setIsModalOpen(true)
   }, [])
 
-  const handleUpdate = useCallback((user: User) => {
-    setSelectedUser(user)
+  const handleUpdate = useCallback((col: ColumnDef) => {
+    setSelected(col)
     setIsModalOpen(true)
   }, [])
 
-  const handleDelete = useCallback((user: User) => {
-    deleteUser(user.id)
-      .then((res) => {
-        if (res.success) {
-          refetch()
-          setMessage([
-            {
-              content: `[Xóa người dùng] Người dùng ${user.fullName} đã bị xóa thành công.`,
-              type: "success",
-            },
-          ])
-        } else {
-          setMessage([
-            {
-              content: `[Xóa người dùng] Người dùng ${user.fullName} đã bị xóa thất bại.`,
-              type: "error",
-            },
-          ])
-        }
-      })
-      .catch((err) => {
-        console.log(err)
-      })
+  const handleDelete = useCallback(async (col: ColumnDef) => {
+    try {
+      await deleteColumn(col.id)
+      setMessage([{ type: "success", content: `Đã xoá cột "${col.label}"` }])
+      refetch()
+    } catch (e: any) {
+      setMessage([{ type: "error", content: e?.message || "Xoá thất bại" }])
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const handleClose = useCallback(() => {
     setIsModalOpen(false)
-    setSelectedUser(undefined)
+    setSelected(undefined)
   }, [])
 
   const handleChangePage = (newPage: number) => {
     setFilter((prev) => ({ ...prev, page: newPage }))
   }
 
-  const { setHeaderSectionPage } = useManagementLayoutState()
-  const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [filter, setFilter] = useState<FilterUserRequestDto>({
-    page: 1,
-    limit: 20,
-    username: undefined,
-  })
-  const { data, isLoading, refetch } = useUsersQuery(filter)
-  const { setMessage } = useMessageToastStore()
-  const [userName, setUserName] = useState<string | undefined>(undefined)
-
   useEffect(() => {
     setHeaderSectionPage({
-      title: "Quản lý người dùng",
-      subTitle: "Management your users",
-      icon: <UsersRound className="text-primary" />,
+      title: "Quản lý Columns",
+      subTitle: "Define & organize table columns",
+      icon: <Columns3 className="text-primary" />,
       actions: [
         {
-          label: "Tạo người dùng",
+          label: "Tạo column",
           onClick: handleCreate,
           icon: <SquarePlus />,
           className: "pl-2 pr-4 flex gap-2 items-center",
@@ -93,22 +109,65 @@ export default function TableConfigPage() {
   return (
     <section>
       <div className="p-6">
-        <div className="mb-4">
+        {/* Bộ lọc nhanh */}
+        <div className="mb-4 flex gap-3 items-center flex-wrap">
           <SearchInput
-            className="w-[400px]"
-            placeholder="Tìm kiếm người dùng ..."
-            onChange={(value) => setUserName(value)}
-            onSubmit={() => {
-              setFilter((prev) => ({ ...prev, username: userName }))
+            className="w-[320px]"
+            placeholder="Tìm theo key hoặc label…"
+            onChange={(value) => {
+              // để Enter mới áp
+              setFilter((prev) => ({ ...prev, key: value, label: value }))
             }}
+            onSubmit={() => setFilter((prev) => ({ ...prev, page: 1 }))}
             debounceDelay={0}
           />
+
+          <div className="w-[200px]">
+            <AdvancedSelectDropdown<ColumnFormat>
+              options={[
+                { value: null as unknown as ColumnFormat, label: "Tất cả" },
+                ...formatOptions,
+              ]}
+              value={filter.format || null}
+              onChange={(val) => {
+                setFilter((prev) => ({
+                  ...prev,
+                  page: 1,
+                  format: (val || undefined) as ColumnFormat | undefined,
+                }))
+              }}
+              label={"Format"}
+              searchable
+            />
+          </div>
+
+          <div className="w-[200px]">
+            <AdvancedSelectDropdown<DataSource>
+              options={[
+                { value: null as unknown as DataSource, label: "Tất cả" },
+                ...sourceOptions,
+              ]}
+              value={filter.source ?? null}
+              onChange={(val) =>
+                setFilter((prev) => ({
+                  ...prev,
+                  page: 1,
+                  source: val || undefined,
+                }))
+              }
+              label="Source"
+              searchable
+              closeAfterSelect
+              labelClassName="capitalize"
+            />
+          </div>
         </div>
-        <UserTable
-          users={data?.data || []}
+
+        <ColumnTable
+          columnsData={data?.data || []}
           total={data?.total}
-          limit={data?.limit}
           page={data?.page}
+          limit={data?.limit}
           loading={isLoading}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
@@ -116,26 +175,26 @@ export default function TableConfigPage() {
         />
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={handleClose}>
-        <UserModalForm user={selectedUser} onClose={handleClose} onSuccess={() => refetch()} />
-      </Modal>
+      {/* <Modal isOpen={isModalOpen} onClose={handleClose}>
+        <ColumnModalForm column={selected} onClose={handleClose} onSuccess={() => refetch()} />
+      </Modal> */}
     </section>
   )
 }
 
-interface UserTableProps {
+interface ColumnTableProps {
   loading: boolean
-  users: User[]
+  columnsData: ColumnDef[]
   total?: number
   page?: number
   limit?: number
-  onUpdate: (user: User) => void
-  onDelete: (user: User) => void
+  onUpdate: (col: ColumnDef) => void
+  onDelete: (col: ColumnDef) => void
   onChangePage: (page: number) => void
 }
 
-const UserTable = React.memo(function UserTable({
-  users,
+const ColumnTable = React.memo(function ColumnTable({
+  columnsData,
   total = 0,
   page = 1,
   limit = 10,
@@ -143,62 +202,14 @@ const UserTable = React.memo(function UserTable({
   onUpdate,
   onDelete,
   onChangePage,
-}: UserTableProps) {
-  const columns: DataColumn<User>[] = useMemo(
+}: ColumnTableProps) {
+  const columns: DataColumn<ColumnDef>[] = useMemo(
     () => [
-      { key: "username", field: "username", label: "Tên đăng nhập" },
-      { key: "fullName", field: "fullName", label: "Họ và tên" },
-
-      {
-        key: "isActive",
-        field: "isActive",
-        label: "Trạng thái",
-        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
-      },
-
-      {
-        key: "roles",
-        label: "Vai trò",
-        render: (_: any, row: User) => (
-          <div className="flex flex-wrap gap-1">
-            {row.roles && row.roles.length > 0 ? (
-              row.roles.map((role) => (
-                <span
-                  key={role.id}
-                  className="leading-normal px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-sm font-medium border border-gray-700"
-                >
-                  {role.name}
-                </span>
-              ))
-            ) : (
-              <span className="text-gray-400 italic font-medium">Không có</span>
-            )}
-          </div>
-        ),
-      },
-
-      {
-        key: "createdAt",
-        field: "createdAt",
-        label: "Ngày tạo",
-        render: (_: any, row: User) => (
-          <div className="text-gray-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
-        ),
-      },
-
-      {
-        key: "updatedAt",
-        field: "updatedAt",
-        label: "Cập nhật lần cuối",
-        render: (_: any, row: User) => (
-          <div className="text-gray-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
-        ),
-      },
-
       {
         key: "action",
         label: "Hành động",
-        render: (_: any, row: User) => (
+        className: "w-[120px] min-w-[120px] max-w-[120px] whitespace-nowrap",
+        render: (_: any, row) => (
           <div className="flex items-center gap-2">
             <button
               onClick={() => onUpdate(row)}
@@ -219,21 +230,88 @@ const UserTable = React.memo(function UserTable({
           </div>
         ),
       },
+      {
+        key: "key",
+        field: "key",
+        label: "Key",
+        className:
+          "w-[140px] min-w-[140px] max-w-[140px] whitespace-nowrap truncate text-slate-700",
+      },
+      {
+        key: "label",
+        field: "label",
+        label: "Label",
+        className: "w-[300px] min-w-[300px] max-w-[300px] truncate text-slate-700",
+      },
+      {
+        key: "groupName",
+        label: "Tên nhóm",
+        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
+        render: (_: any, row) => (
+          <span className="px-2 py-1.5 leading-none rounded bg-slate-50 border text-slate-700 text-xs font-medium truncate">
+            {row.group?.name}
+          </span>
+        ),
+      },
+      {
+        key: "groupCode",
+        label: "Mã nhóm",
+        className: "w-[160px] min-w-[160px] max-w-[160px] truncate",
+        render: (_: any, row) => (
+          <span className="truncate text-slate-700 italic">{row.group?.code}</span>
+        ),
+      },
+      {
+        key: "format",
+        field: "format",
+        label: "Format",
+        className: "w-[160px] min-w-[160px] max-w-[160px] whitespace-nowrap truncate",
+        render: (v) => <span className="text-slate-700">{v}</span>,
+      },
+      {
+        key: "source",
+        field: "source",
+        label: "Source",
+        className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap truncate",
+        render: (v) => <span className="text-slate-700">{v}</span>,
+      },
+      {
+        key: "defaultWidth",
+        field: "defaultWidth",
+        label: "Width",
+        className: "w-[120px] min-w-[120px] max-w-[120px] text-right whitespace-nowrap",
+      },
+      {
+        key: "createdAt",
+        field: "createdAt",
+        label: "Ngày tạo",
+        className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap",
+        render: (_: any, row) => (
+          <div className="text-slate-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
+        ),
+      },
+      {
+        key: "updatedAt",
+        field: "updatedAt",
+        label: "Cập nhật",
+        className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap",
+        render: (_: any, row) => (
+          <div className="text-slate-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
+        ),
+      },
     ],
     [onUpdate, onDelete],
   )
 
   return (
-    <div className="mb-3">
-      <DataTable
-        data={users}
-        columns={columns}
-        loading={loading}
-        page={page}
-        limit={limit}
-        totalItems={total}
-        onPageChange={onChangePage}
-      />
-    </div>
+    <DataTable
+      data={columnsData}
+      columns={columns}
+      loading={loading}
+      page={page}
+      limit={limit}
+      totalItems={total}
+      onPageChange={onChangePage}
+    />
   )
 })

@@ -14,6 +14,7 @@ interface Props<T = string> {
   placeholder?: string
   className?: string
   buttonClassName?: string
+  labelClassName?: string
   closeAfterSelect?: boolean
   searchable?: boolean
   searchPlaceholder?: string
@@ -29,8 +30,8 @@ export default function AdvancedSelectDropdown<T extends string | number>({
   placeholder = "Chọn...",
   className,
   buttonClassName,
+  labelClassName,
   closeAfterSelect = true,
-
   searchable = true,
   searchPlaceholder = "Tìm kiếm...",
   noResultsText = "Không có kết quả",
@@ -132,6 +133,7 @@ export default function AdvancedSelectDropdown<T extends string | number>({
                       className={clsx(
                         "flex cursor-pointer items-center gap-2 rounded px-3 py-2",
                         checked ? "bg-primary-bg" : "hover:bg-gray-50",
+                        labelClassName,
                       )}
                     >
                       <input

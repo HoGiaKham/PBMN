@@ -2,7 +2,7 @@ import { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
 import { ListFacebookAdsetsDto } from "@/features/marketing/facebook-adset/dto"
 import { getAdsets } from "@/features/marketing/facebook-adset/services/facebook-adset.service"
 import { ADSETS_QUERY_KEY } from "@/lib/constants"
-import { getNextCursor } from "@/lib/server"
+import { getNextCursor, queryClientParams } from "@/lib/server"
 import {
   InfiniteData,
   useInfiniteQuery,
@@ -50,9 +50,7 @@ export function useAdsetsInfiniteQuery(
   >({
     queryKey: key,
     enabled: isReady,
-    staleTime: 1000 * 60 * 5,
-    retry: 1,
-    refetchOnWindowFocus: false,
+    ...queryClientParams,
     initialPageParam: undefined,
     queryFn: ({ pageParam }) => getAdsets({ ...params, after: pageParam }), // chỉ chạy khi enabled=true
     getNextPageParam: (lastPage) => getNextCursor(lastPage),

@@ -6,6 +6,10 @@ import { ColumnGroup } from "./entities/column-group.entity";
 import { ColumnDef } from "./entities/column.entity";
 import { TableConfig } from "./entities/table-config.entity";
 import { TableConfigActive } from "./entities/table-config-active.entity";
+import { ColumnsController } from "./columns.controller";
+import { ColumnGroupsController } from "./column-groups.controller";
+import { ColumnsService } from "./columns.service";
+import { ColumnGroupsService } from "./column-groups.service";
 
 @Module({
   imports: [
@@ -16,8 +20,12 @@ import { TableConfigActive } from "./entities/table-config-active.entity";
       TableConfigActive,
     ]),
   ],
-  controllers: [TableConfigController],
-  providers: [TableConfigService],
-  exports: [TableConfigService],
+  controllers: [
+    TableConfigController,
+    ColumnsController,
+    ColumnGroupsController,
+  ],
+  providers: [TableConfigService, ColumnsService, ColumnGroupsService],
+  exports: [TableConfigService, ColumnsService, ColumnGroupsService],
 })
 export class TableConfigModule {}

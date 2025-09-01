@@ -23,9 +23,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
     }
   }, [])
 
-  if (!ready) return (
-    <div data-gated="true" />
-  )
+  if (!ready) return <div data-gated="true" />
 
   return (
     <Providers>

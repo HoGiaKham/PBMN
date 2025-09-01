@@ -8,7 +8,7 @@ import React, { useEffect, useState } from "react"
 export default function PageLoadingOverlay({ show }: { show: boolean }) {
   const [container, setContainer] = useState<HTMLElement | null>(null)
 
-  useEffect(() => { 
+  useEffect(() => {
     setContainer(document.body)
   }, [])
 

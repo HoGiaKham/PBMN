@@ -1,6 +1,7 @@
 "use client"
 
-import { ChevronLeft, ChevronRight } from "lucide-react"
+import clsx from "clsx"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 import ReactPaginate, { ReactPaginateProps } from "react-paginate"
 
 export type DataTablePaginationProps = {
@@ -26,18 +27,26 @@ export default function DataTablePagination({
         pageCount={pageCount}
         onPageChange={handleChange}
         forcePage={Math.max(0, currentPage - 1)}
-        previousLabel={<ChevronLeft size={18} />}
-        nextLabel={<ChevronRight size={18} />}
+        previousLabel={<ArrowLeft size={16} />}
+        nextLabel={<ArrowRight size={16} />}
         breakLabel="…"
         renderOnZeroPageCount={null}
         containerClassName="flex items-center gap-2 select-none"
-        pageLinkClassName="px-5 py-1.5 min-h-[32px] flex items-center justify-center hover:bg-gray-100 transition-all duration-300 text-sm rounded"
-        activeLinkClassName="bg-primary text-white"
-        previousClassName="px-3 py-1.5 min-h-[32px] flex items-center justify-center bg-gray-200 transition-all duration-300 rounded-df"
-        nextClassName="px-3 py-1.5 min-h-[32px] flex items-center justify-center bg-gray-200 transition-all duration-300 rounded-df"
-        breakClassName="px-3 py-1.5 min-h-[32px]"
-        disabledClassName="opacity-50 cursor-not-allowed"
+        pageLinkClassName={clsx(style.base)}
+        activeLinkClassName="bg-primary text-white hover:bg-primary hover:text-primary"
+        previousClassName={clsx(style.base, style.navigate)}
+        nextClassName={clsx(style.base, style.navigate)}
+        breakClassName="p-2 text-slate-700"
+        disabledClassName="opacity-40 cursor-not-allowed"
       />
     </nav>
   )
+}
+
+const style = {
+  base: clsx(
+    "p-0 min-w-[36px] h-[36px] rounded-full inline-flex items-center justify-center text-[0.85rem]",
+    "font-semibold text-slate-900 hover:bg-primary-bg hover:text-primary transition-all duration-200",
+  ),
+  navigate: "bg-slate-100",
 }

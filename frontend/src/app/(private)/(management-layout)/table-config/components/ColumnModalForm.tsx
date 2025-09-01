@@ -12,7 +12,7 @@ type UserModalFormProps = {
   onSuccess: () => void
 }
 
-export default function TableConfigModalForm({ user, onClose, onSuccess }: UserModalFormProps) {
+export default function ColumnModalForm({ user, onClose, onSuccess }: UserModalFormProps) {
   const [username, setUsername] = useState(user?.username || "")
   const [fullName, setFullName] = useState(user?.fullName || "")
   const [password, setPassword] = useState("")

@@ -60,7 +60,7 @@ export default function AppSidebar() {
             <span className="leading-none">Trung tâm hỗ trợ</span>
           </Link>
         </div>
-        <p className="text-xs font-semibold text-gray-500 text-center">
+        <p className="text-xs font-semibold text-gray-500">
           © {new Date().getFullYear()} SocialFlow. All rights reserved.
         </p>
       </div>

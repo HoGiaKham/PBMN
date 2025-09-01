@@ -224,16 +224,14 @@ const UserTable = React.memo(function UserTable({
   )
 
   return (
-    <div className="mb-3">
-      <DataTable
-        data={users}
-        columns={columns}
-        loading={loading}
-        page={page}
-        limit={limit}
-        totalItems={total}
-        onPageChange={onChangePage}
-      />
-    </div>
+    <DataTable
+      data={users}
+      columns={columns}
+      loading={loading}
+      page={page}
+      limit={limit}
+      totalItems={total}
+      onPageChange={onChangePage}
+    />
   )
 })

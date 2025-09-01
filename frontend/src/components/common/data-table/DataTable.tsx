@@ -18,8 +18,6 @@ interface DataTableProps<T> {
   data: T[] // dữ liệu 1 trang (do server trả về)
   columns: DataColumn<T>[]
   loading: boolean
-
-  // ---- server-side pagination ----
   page: number // trang hiện tại (1-based)
   limit: number // limit mỗi trang
   totalItems: number // tổng bản ghi toàn bộ
@@ -54,15 +52,15 @@ function DataTableInner<T>({
 
   return (
     <div className="w-full max-w-full">
-      <div className="overflow-scroll max-h-[500px] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
+      <div className="overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
         <TableLoadingOverlay show={showLoading} />
 
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
-            <tr className="text-left text-[0.9rem] font-semibold">
+            <tr className="text-left text-[0.85rem] font-semibold">
               <th
                 className={clsx(
-                  "border-r border-line border-b px-2 py-2.5 sticky top-0 z-10 bg-slate-100 text-center",
+                  "border-r border-line border-b px-2 py-2.5 sticky top-0 z-10 bg-slate-100 text-center min-w-[60px]",
                 )}
               >
                 #
@@ -92,20 +90,16 @@ function DataTableInner<T>({
               data.map((row, rowIndex) => (
                 <tr
                   key={`row-${rowIndex}`}
-                  className="border-t border-t-line hover:bg-slate-100 even:bg-slate-100 transition"
+                  className="border-t border-t-line hover:bg-slate-100 even:bg-slate-100 transition text-[0.825rem] tracking-tight font-medium"
                 >
-                  <td
-                    className={`border-line relative text-[0.9rem] tracking-tight font-medium px-2 py-2.5 border-r border-b text-center`}
-                  >
+                  <td className={`border-line relative px-2 py-2.5 border-r border-b text-center`}>
                     {start + rowIndex}
                   </td>
                   {columns.map((col) => (
                     <td
                       key={String(col.key)}
                       className={clsx(
-                        `border-line relative text-[0.9rem] tracking-tight font-medium px-4 py-2.5 border-r border-b`,
-                        // rowIndex === data.length - 1 ? 'border-b' : 'border-b',
-                        // index === columns.length - 1 ? 'border-r' : 'border-r',
+                        `border-line relative px-4 py-2.5 border-r border-b`,
                         col.className,
                       )}
                     >
@@ -120,16 +114,10 @@ function DataTableInner<T>({
           </tbody>
         </table>
       </div>
-      <div className="px-3 py-5 flex justify-between items-center">
-        <div className="flex items-center justify-start gap-4">
-          <p className="text-[0.9rem]">
-            {start} - {end} trong {formatNumber(totalItems)}
-          </p>
-          {/* <p className='w-[2px] h-[16px] bg-gray-300'></p>
-					<p className='text-sm'>
-						Tổng {formatNumber(totalItems)} dòng
-					</p> */}
-        </div>
+      <div className="px- py-3 flex justify-end items-center gap-10">
+        <p className="text-[0.85rem] font-semibold text-slate-700">
+          {start} - {end} trên tổng số {formatNumber(totalItems)}
+        </p>
         <DataTablePagination pageCount={pageCount} currentPage={page} onPageChange={onPageChange} />
       </div>
     </div>

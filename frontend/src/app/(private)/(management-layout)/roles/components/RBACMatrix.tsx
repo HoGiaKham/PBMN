@@ -312,10 +312,7 @@ export default function RBACMatrix({
                   {roles.map((role) => {
                     const checked = isRoleChecked(role, group.item)
                     return (
-                      <td
-                        key={role.id}
-                        className="px-4 py-3 border-b border-r border-line"
-                      >
+                      <td key={role.id} className="px-4 py-3 border-b border-r border-line">
                         <div className="flex justify-center items-center h-full">
                           <input
                             type="checkbox"
@@ -343,10 +340,7 @@ export default function RBACMatrix({
                     {roles.map((role) => {
                       const checked = isRoleChecked(role, child.item)
                       return (
-                        <td
-                          key={role.id}
-                          className="px-4 py-3 border-b border-r border-line"
-                        >
+                        <td key={role.id} className="px-4 py-3 border-b border-r border-line">
                           <div className="flex justify-center items-center h-full">
                             <input
                               type="checkbox"
