@@ -99,7 +99,7 @@ export default function FacebookAdChannelTab() {
 
   return (
     <div className="w-full">
-      <div className="px-6 pt-3 flex items-center gap-2 bg-gray-100 overflow-hidden">
+      <div className="px-6 pt-3 flex items-center gap-2 bg-slate-100 overflow-hidden">
         {tabs.map(({ key, label, icon }) => {
           const isActive = selectedTab === key
           return (

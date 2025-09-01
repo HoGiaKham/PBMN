@@ -146,6 +146,36 @@ const UserTable = React.memo(function UserTable({
 }: UserTableProps) {
   const columns: DataColumn<User>[] = useMemo(
     () => [
+      {
+        key: "action",
+        label: "Hành động",
+        render: (_: any, row: User) => (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => onUpdate(row)}
+              tabIndex={-1}
+              className="group p-2 rounded-full hover:bg-primary/10 transition"
+              title="Chỉnh sửa"
+            >
+              <PencilLine
+                size={15}
+                className="text-primary group-hover:scale-110 transition-transform"
+              />
+            </button>
+            <button
+              onClick={() => onDelete(row)}
+              tabIndex={-1}
+              className="group p-2 rounded-full hover:bg-red-100 transition"
+              title="Xoá"
+            >
+              <Trash2
+                size={15}
+                className="text-red-600 group-hover:scale-110 transition-transform"
+              />
+            </button>
+          </div>
+        ),
+      },
       { key: "username", field: "username", label: "Tên đăng nhập" },
       { key: "fullName", field: "fullName", label: "Họ và tên" },
 
@@ -153,9 +183,13 @@ const UserTable = React.memo(function UserTable({
         key: "isActive",
         field: "isActive",
         label: "Trạng thái",
-        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
+        render: (value: boolean) => (
+          <StatusBadge
+            variant={value ? "active" : "inactive"}
+            className="!text-[0.75rem] !px-2 !py-0.5"
+          />
+        ),
       },
-
       {
         key: "roles",
         label: "Vai trò",
@@ -165,7 +199,7 @@ const UserTable = React.memo(function UserTable({
               row.roles.map((role) => (
                 <span
                   key={role.id}
-                  className="leading-normal px-2 py-0.5 rounded bg-gray-100 text-gray-700 text-sm font-medium border border-gray-700"
+                  className="leading-normal px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[0.775rem] font-medium border border-line"
                 >
                   {role.name}
                 </span>
@@ -182,7 +216,7 @@ const UserTable = React.memo(function UserTable({
         field: "createdAt",
         label: "Ngày tạo",
         render: (_: any, row: User) => (
-          <div className="text-gray-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
+          <div className="text-slate-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
         ),
       },
 
@@ -191,32 +225,7 @@ const UserTable = React.memo(function UserTable({
         field: "updatedAt",
         label: "Cập nhật lần cuối",
         render: (_: any, row: User) => (
-          <div className="text-gray-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
-        ),
-      },
-
-      {
-        key: "action",
-        label: "Hành động",
-        render: (_: any, row: User) => (
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => onUpdate(row)}
-              tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-primary/10 transition"
-              title="Chỉnh sửa"
-            >
-              <PencilLine className="w-[18px] h-[18px] text-primary group-hover:scale-110 transition-transform" />
-            </button>
-            <button
-              onClick={() => onDelete(row)}
-              tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-red-100 transition"
-              title="Xoá"
-            >
-              <Trash2 className="w-[18px] h-[18px] text-red-600 group-hover:scale-110 transition-transform" />
-            </button>
-          </div>
+          <div className="text-slate-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
         ),
       },
     ],

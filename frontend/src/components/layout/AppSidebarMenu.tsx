@@ -3,19 +3,17 @@
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import clsx from "clsx"
 import {
+  Bell,
   BriefcaseBusiness,
   ChevronDown,
-  Folder,
+  FolderCog,
   House,
   Mail,
-  MonitorCog,
-  Shield,
-  UsersRound,
-  Wallet,
+  MonitorCog
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import React, { ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
 
 const sizeIcon = 15
 
@@ -27,43 +25,28 @@ export type MenuItem = {
   children?: MenuItem[]
 }
 
-/* === DATA (giữ nguyên) === */
 const menuItems: MenuItem[] = [
   { label: "Trang chủ", href: "/home", icon: <House size={sizeIcon} />, permission: "main.user" },
+  {
+    label: "Trung tâm thông báo",
+    href: "/notification",
+    icon: <Bell size={sizeIcon} />,
+    permission: "main.user",
+  },
   {
     label: "Tài khoản và quyền",
     icon: <MonitorCog size={sizeIcon} />,
     permission: "main.user",
     children: [
-      {
-        label: "Trung tâm thông báo",
-        href: "/notification",
-        icon: <House size={sizeIcon} />,
-        permission: "main.user",
-      },
-      {
-        label: "Cấu hình hệ thống",
-        href: "/system",
-        icon: <MonitorCog size={sizeIcon} />,
-        permission: "admin.system",
-      },
-      {
-        label: "Vai trò và quyền",
-        href: "/roles",
-        icon: <Shield size={sizeIcon} />,
-        permission: "main.role",
-      },
-      {
-        label: "Danh sách người dùng",
-        href: "/users",
-        icon: <UsersRound size={sizeIcon} />,
-        permission: "main.user",
-      },
+      { label: "Quản lý Automation", href: "/notification-all", permission: "main.user" },
+      { label: "Cấu hình hệ thống", href: "/system", permission: "admin.system" },
+      { label: "Vai trò và quyền", href: "/roles", permission: "main.role" },
+      { label: "Danh sách người dùng", href: "/users", permission: "main.user" },
     ],
   },
   {
     label: "Thiết lập danh mục",
-    icon: <Folder size={sizeIcon} />,
+    icon: <FolderCog size={sizeIcon} />,
     permission: "main.user",
     children: [
       { label: "Thông số quảng cáo", href: "/table-config", permission: "main.user" },
@@ -77,48 +60,19 @@ const menuItems: MenuItem[] = [
     icon: <BriefcaseBusiness size={sizeIcon} />,
     permission: "main.marketing",
     children: [
-      {
-        label: "Quản lý tài khoản",
-        href: "/accounts",
-        icon: <Wallet size={sizeIcon} />,
-        permission: "main.account",
-      },
-      {
-        label: "Quản lý chiến dịch",
-        href: "/ad-channels",
-        icon: <BriefcaseBusiness size={sizeIcon} />,
-        permission: "main.channel",
-      },
-      {
-        label: "Tự động hoá",
-        href: "/automation",
-        icon: <MonitorCog size={sizeIcon} />,
-        permission: "main.automation",
-      },
-      {
-        label: "Tài nguyên",
-        icon: <Folder size={sizeIcon} />,
-        permission: "main.user",
-      },
+      { label: "Quản lý tài khoản", href: "/accounts", permission: "main.account" },
+      { label: "Quản lý chiến dịch", href: "/ad-channels", permission: "main.channel" },
+      { label: "Tự động hoá", href: "/automation", permission: "main.automation" },
+      { label: "Tài nguyên", href: "/assets", permission: "main.user" },
     ],
   },
   {
     label: "Liên lạc đa kênh",
-    icon: <Folder size={sizeIcon} />,
+    icon: <Mail size={sizeIcon} />,
     permission: "main.channel-chat",
     children: [
-      {
-        label: "Quản lý kênh chat",
-        href: "/channels",
-        icon: <Folder size={sizeIcon} />,
-        permission: "main.channel-chat",
-      },
-      {
-        label: "Tin nhắn trực tuyến",
-        href: "/chat",
-        icon: <Mail size={sizeIcon} />,
-        permission: "main.channel-chat",
-      },
+      { label: "Quản lý kênh chat", href: "/channels", permission: "main.channel-chat" },
+      { label: "Tin nhắn trực tuyến", href: "/chat", permission: "main.channel-chat" },
     ],
   },
 ]

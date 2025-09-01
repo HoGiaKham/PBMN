@@ -53,7 +53,7 @@ export default function ColumnConfigPage() {
     () =>
       Object.values(DataSource).map((v) => ({
         value: v,
-        label: v, // hoặc đổi nhãn tiếng Việt tuỳ bạn
+        label: v,
       })),
     [],
   )
@@ -91,7 +91,7 @@ export default function ColumnConfigPage() {
 
   useEffect(() => {
     setHeaderSectionPage({
-      title: "Quản lý Columns",
+      title: "Thông số quảng cáo",
       subTitle: "Define & organize table columns",
       icon: <Columns3 className="text-primary" />,
       actions: [
@@ -110,7 +110,7 @@ export default function ColumnConfigPage() {
     <section>
       <div className="p-6">
         {/* Bộ lọc nhanh */}
-        <div className="mb-4 flex gap-3 items-center flex-wrap">
+        <div className="mb-3 flex gap-3 items-center flex-wrap">
           <SearchInput
             className="w-[320px]"
             placeholder="Tìm theo key hoặc label…"
@@ -217,7 +217,10 @@ const ColumnTable = React.memo(function ColumnTable({
               className="group p-2 rounded-full hover:bg-primary/10 transition"
               title="Chỉnh sửa"
             >
-              <PencilLine className="w-[18px] h-[18px] text-primary group-hover:scale-110 transition-transform" />
+              <PencilLine
+                size={15}
+                className="text-primary group-hover:scale-110 transition-transform"
+              />
             </button>
             <button
               onClick={() => onDelete(row)}
@@ -225,7 +228,10 @@ const ColumnTable = React.memo(function ColumnTable({
               className="group p-2 rounded-full hover:bg-red-100 transition"
               title="Xoá"
             >
-              <Trash2 className="w-[18px] h-[18px] text-red-600 group-hover:scale-110 transition-transform" />
+              <Trash2
+                size={15}
+                className="text-red-600 group-hover:scale-110 transition-transform"
+              />
             </button>
           </div>
         ),
