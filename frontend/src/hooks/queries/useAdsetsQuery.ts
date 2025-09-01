@@ -1,7 +1,7 @@
 import { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
 import { ListFacebookAdsetsDto } from "@/features/marketing/facebook-adset/dto"
 import { getAdsets } from "@/features/marketing/facebook-adset/services/facebook-adset.service"
-import { ADSETS_QUERY_KEY } from "@/lib/constants"
+import { FACEBOOK_ADSETS_KEY } from "@/lib/constants"
 import { getNextCursor, queryClientParams } from "@/lib/server"
 import {
   InfiniteData,
@@ -33,7 +33,7 @@ export function useAdsetsInfiniteQuery(
         : false
 
   const isReady = Boolean(params.accountId && params.internalAccountId && hasFields)
-  const key = useMemo(() => [ADSETS_QUERY_KEY, params] as const, [params])
+  const key = useMemo(() => [FACEBOOK_ADSETS_KEY, params] as const, [params])
 
   useEffect(() => {
     if (!isReady && opts?.hardResetWhenParamsMissing) {

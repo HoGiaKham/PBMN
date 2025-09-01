@@ -1,10 +1,23 @@
 import { FacebookCampaign, FacebookResponse } from "@/features/facebook/types"
 import { ListFacebookCampaignsDto } from "@/features/marketing/facebook-campaign/dto"
-import { getCampaigns } from "@/features/marketing/facebook-campaign/services/facebook-campaign.service"
-import { CAMPAIGNS_QUERY_KEY } from "@/lib/constants"
+import {
+  CampaignChildrenResult,
+  GetCampaignChildrenParams,
+} from "@/features/marketing/facebook-campaign/dto/get-campaign-children.dto"
+import {
+  getCampaignChildren,
+  getCampaigns,
+} from "@/features/marketing/facebook-campaign/services/facebook-campaign.service"
+import { FACEBOOK_CAMPAIGN_CHILDREN_KEY, FACEBOOK_CAMPAIGNS_KEY } from "@/lib/constants"
 import { getNextCursor, queryClientParams } from "@/lib/server"
 import { validateParams } from "@/lib/server/validateParams"
-import { InfiniteData, useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
+import {
+  InfiniteData,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+  UseQueryResult,
+} from "@tanstack/react-query"
 import { useEffect, useMemo } from "react"
 
 const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookCampaign>, string | undefined> = {
@@ -19,7 +32,7 @@ export function useCampaignsInfiniteQuery(
   const queryClient = useQueryClient()
   const hasFields = validateParams(params)
   const isReady = Boolean(params.accountId && params.internalAccountId && hasFields)
-  const key = useMemo(() => [CAMPAIGNS_QUERY_KEY, params] as const, [params])
+  const key = useMemo(() => [FACEBOOK_CAMPAIGNS_KEY, params] as const, [params])
 
   useEffect(() => {
     if (!isReady && opts?.hardResetWhenParamsMissing) {
@@ -52,4 +65,24 @@ export function useCampaignsInfiniteQuery(
   }, [queryClient, key])
 
   return { ...q, reset }
+}
+
+export function useCampaignChildrenQuery(
+  params: GetCampaignChildrenParams,
+): UseQueryResult<CampaignChildrenResult, Error> {
+  const { campaignId, internalAccountId, adsetFields, adFields } = params
+
+  return useQuery<CampaignChildrenResult, Error>({
+    queryKey: [
+      FACEBOOK_CAMPAIGN_CHILDREN_KEY,
+      campaignId,
+      internalAccountId,
+      adsetFields,
+      adFields,
+    ],
+    queryFn: () => getCampaignChildren(params),
+    enabled: Boolean(campaignId && internalAccountId),
+    staleTime: 30_000,
+    ...queryClientParams,
+  })
 }

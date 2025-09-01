@@ -203,3 +203,20 @@ export const FACEBOOK_ADCREATIVES_FIELDS = [
   "status",
   "url_tags",
 ].join(",");
+
+export const FACEBOOK_INSIGHTS_FIELDS = [
+  "date_start",
+  "date_stop",
+  "impressions",
+  "clicks",
+  "spend",
+  "cpm",
+  "ctr",
+  "cpc",
+  "campaign_id",
+  "campaign_name",
+  "adset_id",
+  "adset_name",
+  "ad_id",
+  "ad_name",
+].join(",");

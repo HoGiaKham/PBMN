@@ -19,3 +19,4 @@ export * from "./facebook-video.type";
 export * from "./facebook-image.type";
 export * from "./facebook-page-post.type";
 export * from "./facebook-object-story-spec.type";
+export * from "./facebook-insight.type";

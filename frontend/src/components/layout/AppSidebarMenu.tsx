@@ -9,7 +9,7 @@ import {
   FolderCog,
   House,
   Mail,
-  MonitorCog
+  MonitorCog,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -34,7 +34,7 @@ const menuItems: MenuItem[] = [
     permission: "main.user",
   },
   {
-    label: "Tài khoản và quyền",
+    label: "Quản trị hệ thống",
     icon: <MonitorCog size={sizeIcon} />,
     permission: "main.user",
     children: [

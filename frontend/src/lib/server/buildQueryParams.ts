@@ -7,6 +7,7 @@ export default function buildQueryParams<T extends Record<string, any>>(
   )
 
   const stringifiedEntries = filteredEntries.map(([key, value]) => [key, String(value)])
+  console.log(params, stringifiedEntries)
 
   return new URLSearchParams(stringifiedEntries as [string, string][])
 }

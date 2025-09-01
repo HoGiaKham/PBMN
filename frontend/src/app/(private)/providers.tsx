@@ -2,6 +2,7 @@
 
 import PageLoadingOverlay from "@/components/common/overlay/PageLoadingOverlay"
 import { SocketProvider } from "@/context/SocketContext"
+import { ThemeProvider } from "@/context/ThemeContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { useInitAuth } from "@/hooks/useInitAuth"
 
@@ -12,9 +13,11 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const showLoading = isAuthLoading || !currentUser
 
   return (
-    <>
-      <SocketProvider user={currentUser || null}>{children}</SocketProvider>
-      <PageLoadingOverlay show={showLoading} />
-    </>
+    <ThemeProvider>
+      <SocketProvider user={currentUser || null}>
+        <PageLoadingOverlay show={showLoading} />
+        {children}
+      </SocketProvider>
+    </ThemeProvider>
   )
 }

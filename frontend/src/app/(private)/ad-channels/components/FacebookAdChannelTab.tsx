@@ -142,7 +142,7 @@ export default function FacebookAdChannelTab() {
 
 function FacebookAdChannelTabInner() {
   const { refetch } = useActiveTableConfig()
-  const [isModalOpen, setIsModalOpen] = useState(true)
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleChangeActiveConfig = (cfg: TableConfig): void => {

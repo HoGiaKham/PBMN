@@ -1,8 +1,10 @@
 "use client"
 
-import { useMemo, useCallback } from "react"
-import { HandCoins, X } from "lucide-react"
 import SidePanel from "@/components/common/modal/SidePanel"
+import { HandCoins, X } from "lucide-react"
+import { useCallback, useMemo } from "react"
+import { useAdChannels } from "../../../provider.ad-channels"
+import FacebookInsightContent from "./FacebookInsightPanel"
 
 interface FacebookInsightModalProps {
   campaignId?: string | null
@@ -19,10 +21,19 @@ export default function FacebookInsightModal({
   isOpen,
   setIsOpen,
 }: FacebookInsightModalProps) {
+  const { selectedProviderAccountId, selectedAccountId, selectedProviderChannelId } =
+    useAdChannels()
+
+  // Ưu tiên lấy từ object; fallback về các id rời
+  const accountId = selectedProviderChannelId ?? undefined
+  const internalAccountId = selectedAccountId ?? undefined
+
   const handleClose = useCallback(() => setIsOpen(false), [setIsOpen])
 
-  // Chỉ mở khi có campaignId
+  // chỉ mở khi có campaignId (theo yêu cầu cũ)
   const isOpenModal = useMemo(() => Boolean(isOpen && campaignId), [isOpen, campaignId])
+
+  // nếu thiếu account info thì không hiển thị
 
   const actions = useMemo(
     () => [
@@ -30,7 +41,7 @@ export default function FacebookInsightModal({
         id: "close",
         ariaLabel: "Close",
         tooltip: "Close",
-        icon: <X size={21} />,
+        icon: <X size={18} />,
         onClick: ({ close }: { close: () => void }) => {
           close()
           return true
@@ -40,12 +51,21 @@ export default function FacebookInsightModal({
         id: "insight",
         ariaLabel: "Facebook Insight",
         tooltip: "Facebook Insight",
-        icon: <HandCoins size={20} />,
-        render: () => <InsightPanel campaignId={campaignId} adsetId={adsetId} adId={adId} />,
+        icon: <HandCoins size={18} />,
+        render: () =>
+          accountId && internalAccountId ? (
+            <FacebookInsightContent
+              accountId={accountId}
+              internalAccountId={internalAccountId}
+              campaignId={campaignId ?? undefined}
+              adsetId={adsetId ?? undefined}
+              adId={adId ?? undefined}
+            />
+          ) : null,
         remountOnSelect: false,
       },
     ],
-    [campaignId, adsetId, adId],
+    [accountId, internalAccountId, campaignId, adsetId, adId],
   )
 
   return (
@@ -54,36 +74,19 @@ export default function FacebookInsightModal({
       onClose={handleClose}
       initialActionId="insight"
       actions={actions}
-      width="65vw"
+      width="75vw"
       panelDurationMs={500}
       overlayDurationMs={300}
     />
   )
 }
 
-function InsightPanel({
-  campaignId,
-  adsetId,
-  adId,
-}: {
-  campaignId?: string | null
-  adsetId?: string | null
-  adId?: string | null
-}) {
-  return (
-    <div className="p-4 space-y-2">
-      <h3 className="text-lg font-semibold">Facebook Insight</h3>
-      <div className="text-sm text-gray-600">
-        <div>
-          <span className="font-medium">Campaign ID:</span> {campaignId ?? "-"}
-        </div>
-        <div>
-          <span className="font-medium">Adset ID:</span> {adsetId ?? "-"}
-        </div>
-        <div>
-          <span className="font-medium">Ad ID:</span> {adId ?? "-"}
-        </div>
-      </div>
-    </div>
-  )
-}
+// Lượt mua
+// Giá 1 lượt mua
+// Lượt bắt đầu thanh toán
+// Giá 1 Lượt bắt đầu thanh toán
+// Lượt bắt đầu trò chuyện qua tin nhắn
+// Giá 1 Lượt bắt đầu trò chuyện qua tin nhắn
+// Thời gian xem trung bình
+// CTR (nhấp vào liên kết)
+// CPC (nhấp vào liên kết)

@@ -1,8 +1,10 @@
 "use client"
+
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { useLogout } from "@/hooks/useLogout"
+import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronsUpDown, Info, KeyRound, LogOut, PanelLeft, UserRound } from "lucide-react"
+import { ChevronsUpDown, Info, KeyRound, LogOut, UserRound } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -11,56 +13,70 @@ import SidebarMenu from "./AppSidebarMenu"
 
 export default function AppSidebar() {
   return (
-    <aside className="fixed left-0 w-[var(--sidebar-width)] top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between">
-      {/* Logo */}
+    <aside
+      className={clsx(
+        "sidebar fixed z-[1000] left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between",
+      )}
+    >
+      {/* Header + Logo */}
       <div className="px-3 border-b border-line flex items-center justify-between">
-        <div className="h-[var(--header-height)] flex items-center space-x-2">
+        <div className="h-[var(--header-height)] flex items-center space-x-2 overflow-hidden">
           <Link
             href="/"
-            className="w-10 h-10 flex items-center justify-center bg-[#DDEBE1] rounded-md"
+            className="w-10 h-10 flex items-center justify-center bg-[#DDEBE1] rounded-md flex-shrink-0"
           >
             <Image
               src="/images/small-logo.png"
               alt="Company Logo"
-              width={20}
-              height={20}
+              width={25}
+              height={25}
               className="w-[25px] h-[25px] object-contain"
             />
           </Link>
+
+          {/* text logo ẩn khi collapsed, hiện lại khi hover */}
           <Link
             href="/"
-            className="relative font-poppins font-semibold text-primary text-[18px] tracking-tight leading-none"
+            className="relative font-poppins font-semibold text-primary text-[18px] tracking-tight leading-none expandable"
           >
             SocialFlow
             <p className="absolute top-full left-0 w-[25px] h-[4px] rounded-full bg-primary mt-0.5"></p>
           </Link>
         </div>
-        <button type="button" className="p-1.5 bg-primary text-white rounded-df ">
-          <PanelLeft size={19} />
-        </button>
       </div>
+
       <div className="flex-1 h-full overflow-y-auto custom-scrollbar">
         <div className="h-[84px] flex items-center px-3">
           <UserDropdown />
         </div>
+
         <div className="px-3 mt-4 relative">
           <div className="absolute z-[-1] left-0 right-0 top-1/2 -translate-y-1/2 w-full border-t border-dashed border-line" />
-          <div className="min-w-max w-max border border-dashed border-line px-2.5 py-1.5 leading-none text-sm font-semibold text-gray-500 bg-white rounded-df">
+          <div className="min-w-max w-max border border-dashed border-line px-2.5 py-1.5 leading-none text-sm font-semibold text-gray-500 bg-white rounded-df expandable">
             <span className="relative top-[1px]">Main Menu</span>
           </div>
         </div>
+
         <div className="py-3 px-3">
+          {/* Nếu muốn ẩn label trong menu khi collapsed, bạn có thể
+              dùng các class .expandable bên trong SidebarMenu (tuỳ bạn chỉnh trong component đó).
+              Ở đây giữ nguyên. */}
           <SidebarMenu />
         </div>
       </div>
+
       <div className="p-4 px-3">
         <div className="flex flex-col gap-4 mb-4 px-2.5 py-3.5 rounded-df transition-all border border-line bg-slate-50 text-gray-700">
-          <Link href={"/"} className={`font-semibold text-[0.9rem] flex items-center gap-3 `}>
+          <Link
+            href={"/"}
+            className="font-semibold text-[0.9rem] flex items-center gap-3"
+            title="Trung tâm hỗ trợ"
+          >
             <Info size={18} />
-            <span className="leading-none">Trung tâm hỗ trợ</span>
+            <span className="leading-none expandable">Trung tâm hỗ trợ</span>
           </Link>
         </div>
-        <p className="text-xs font-semibold text-gray-500">
+        <p className="text-xs font-semibold text-gray-500 expandable">
           © {new Date().getFullYear()} SocialFlow. All rights reserved.
         </p>
       </div>
@@ -68,17 +84,14 @@ export default function AppSidebar() {
   )
 }
 
+/* ==== UserDropdown (sửa toggle + điều kiện open) ==== */
 function UserDropdown() {
   const { currentUser } = useAuthStore()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Sử dụng hook logout (mặc định redirect /login)
-  const { logout } = useLogout({
-    redirectTo: "/login",
-    clearAllStorage: false,
-  })
+  const { logout } = useLogout({ redirectTo: "/login", clearAllStorage: false })
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -94,9 +107,8 @@ function UserDropdown() {
 
   const handleChangePassword = () => {
     setOpen(false)
-    router.push("/change-password") // Trang đổi mật khẩu của bạn
+    router.push("/change-password")
   }
-
   const handleLogoutClick = async () => {
     setOpen(false)
     await logout()
@@ -109,16 +121,18 @@ function UserDropdown() {
     >
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={() => setOpen((v) => !v)}
         className="flex items-center text-left w-full justify-between gap-2.5"
       >
         <div className="flex-1 flex items-center gap-2.5">
           <p className="w-[38px] h-[38px] rounded-md overflow-hidden flex items-center justify-center bg-black text-white">
             <UserRound size={24} />
           </p>
-          <div className="max-h-[40px] flex flex-col justify-between gap-1.5">
+
+          {/* block thông tin ẩn khi collapsed, hiện khi hover */}
+          <div className="max-h-[40px] flex flex-col justify-between gap-1.5 expandable">
             <p
-              className="text-[14px] font-bold text-gray-900 leading-none truncate max-w-[120px] pt-0.5"
+              className="text-[14px] font-bold text-gray-900 leading-none truncate max-w-[140px] pt-0.5"
               title={currentUser?.fullName}
             >
               {currentUser?.fullName}
@@ -128,7 +142,7 @@ function UserDropdown() {
             </p>
           </div>
         </div>
-        <ChevronsUpDown size={19} className="text-gray-400" />
+        <ChevronsUpDown size={19} className="text-gray-400 expandable" />
       </button>
 
       {open && (

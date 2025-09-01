@@ -4,6 +4,7 @@ import { FacebookAdsModule } from "./facebook-ads/facebook-ads.module";
 import { FacebookAdsetsModule } from "./facebook-adsets/facebook-adsets.module";
 import { FacebookCampaignsModule } from "./facebook-campaigns/facebook-campaigns.module";
 import { FacebookAssetsModule } from "./facebook-assets/facebook-assets.module";
+import { FacebookInsightsModule } from "./facebook-insights/facebook-insights.module";
 
 /**
  * MarketingModule
@@ -17,6 +18,7 @@ import { FacebookAssetsModule } from "./facebook-assets/facebook-assets.module";
     FacebookAdsModule, // Module quản lý Facebook Quảng cáo
     FacebookAdCreativesModule, // Module quản lý Facebook Creative
     FacebookAssetsModule, // Module quản lý tài nguyên cho marketing
+    FacebookInsightsModule,
   ],
   controllers: [],
   providers: [],
@@ -26,6 +28,7 @@ import { FacebookAssetsModule } from "./facebook-assets/facebook-assets.module";
     FacebookAdsModule,
     FacebookAdCreativesModule,
     FacebookAssetsModule,
+    FacebookInsightsModule,
   ],
 })
 export class MarketingModule {}

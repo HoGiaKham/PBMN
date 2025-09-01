@@ -1,5 +1,6 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 import {
   FACEBOOK_CAMPAIGNS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
@@ -7,13 +8,15 @@ import {
 } from "src/common/constants/facebook.constants";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { FacebookAd, FacebookAdset } from "src/domains/facebook/types";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
 import { CacheService } from "src/infrastructure/cache/cache.service";
-import { FacebookAdAccountsService } from "./../../facebook-ad-accounts/facebook-ad-accounts.service";
-import { ListFacebookCampaignsDto } from "./dto/list-facebook-campaign.dto";
 import { FacebookCampaign } from "../../facebook/types/facebook-campaign.type";
+import { FacebookAdAccountsService } from "./../../facebook-ad-accounts/facebook-ad-accounts.service";
+import { GetCampaignChildrenDto } from "./dto";
 import { CreateFacebookCampaignDto } from "./dto/create-facebook-campaign.dto";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
+import { ListFacebookCampaignsDto } from "./dto/list-facebook-campaign.dto";
+import { CampaignChildrenResult } from "./types";
 
 @Injectable()
 export class FacebookCampaignsService {
@@ -166,5 +169,165 @@ export class FacebookCampaignsService {
     } catch (error) {
       handleFacebookApiError(error);
     }
+  }
+
+  /**
+   * Lấy toàn bộ adsets + ads (đầy đủ fields theo constants hoặc override) thuộc 1 campaign.
+   * Tự động paginate đến hết.
+   */
+  async getChildren(
+    userId: number,
+    dto: GetCampaignChildrenDto,
+  ): Promise<CampaignChildrenResult> {
+    const token = await this.fbAdAccountsService.getAccessTokenById(
+      userId,
+      dto.internalAccountId,
+    );
+    if (!token) {
+      throw new BadRequestException(
+        "Missing Facebook access token for this user/account",
+      );
+    }
+    const campaignFieldsStr =
+      "id,name,objective,status,effective_status,start_time,stop_time,created_time,updated_time";
+
+    const adsetFieldsStr =
+      "id,name,campaign_id,status,effective_status,start_time,end_time,daily_budget,lifetime_budget,optimization_goal,bid_strategy,attribution_spec,created_time,updated_time";
+
+    const adFieldsStr =
+      "id,name,adset_id,campaign_id,status,effective_status,configured_status,creative{effective_object_story_id,object_story_spec},updated_time";
+
+    const limitPerPage = 200;
+
+    // ===== endpoints
+    const campaignUrl = `${FACEBOOK_GRAPH_API_URL}/${dto.campaignId}`; // ✅ object
+    const adsetsUrl = `${FACEBOOK_GRAPH_API_URL}/${dto.campaignId}/adsets`; // edge
+    const adsUrl = `${FACEBOOK_GRAPH_API_URL}/${dto.campaignId}/ads`; // edge
+
+    // ===== params
+    const baseParams: Record<string, any> = {
+      access_token: token,
+    };
+    const campaignParams: Record<string, any> = {
+      ...baseParams,
+      fields: campaignFieldsStr,
+    };
+    const edgeBaseParams: Record<string, any> = {
+      access_token: token,
+      limit: limitPerPage,
+    };
+    const adsetParams: Record<string, any> = {
+      ...edgeBaseParams,
+      fields: adsetFieldsStr,
+    };
+    const adsParams: Record<string, any> = {
+      ...edgeBaseParams,
+      fields: adFieldsStr,
+    };
+
+    // ===== cache key
+    const cacheKey = buildCacheKey("facebook:campaign:children", {
+      campaignId: dto.campaignId,
+      limitPerPage,
+      userId,
+      internalAccountId: dto.internalAccountId,
+      campaignFields: campaignFieldsStr,
+      adsetFields: adsetFieldsStr,
+      adFields: adFieldsStr,
+    });
+
+    const cached =
+      await this.cacheService.get<CampaignChildrenResult>(cacheKey);
+    if (cached) {
+      this.logger.debug("Get Campaign + Children From Cache");
+      return cached;
+    }
+
+    try {
+      // song song: campaign (object) + adsets + ads (edge, auto paginate)
+      const [campaign, adsets, ads] = await Promise.all([
+        this.fetchCampaign(campaignUrl, campaignParams),
+        this.fetchAllPages<FacebookAdset>(adsetsUrl, adsetParams),
+        this.fetchAllPages<FacebookAd>(adsUrl, adsParams),
+      ]);
+
+      const adsByAdset = ads.reduce<Record<string, FacebookAd[]>>((acc, ad) => {
+        const k = String(ad.adset_id ?? "");
+        if (!k) return acc;
+        (acc[k] ??= []).push(ad);
+        return acc;
+      }, {});
+
+      const result: CampaignChildrenResult = {
+        campaign,
+        adsets,
+        ads,
+        adsByAdset,
+      };
+
+      await this.cacheService.set(cacheKey, result, {
+        ttlSeconds: TTL_DEFAULT,
+        tags: ["facebook:campaign:children"],
+      });
+
+      return result;
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
+  private async fetchCampaign<T = any>(
+    url: string,
+    params: Record<string, any>,
+  ): Promise<T> {
+    this.logger.debug(
+      `[FB] Fetch Campaign -> ${url} ${JSON.stringify({
+        ...params,
+        access_token: "***",
+      })}`,
+    );
+
+    const { data } = await this.http.axiosRef.get<T>(url, {
+      params,
+      headers: { "Cache-Control": "no-store" },
+    });
+
+    return data;
+  }
+
+  /** Auto paginate theo paging.next đến khi hết */
+  private async fetchAllPages<T>(
+    url: string,
+    params: Record<string, any>,
+  ): Promise<T[]> {
+    const items: T[] = [];
+    let nextUrl: string | null = this.buildUrlWithParams(url, params);
+
+    while (nextUrl) {
+      this.logger.debug(
+        `[FB] Fetch -> ${nextUrl.replace(/access_token=[^&]+/, "access_token=***")}`,
+      );
+      const { data } = await this.http.axiosRef.get<{
+        data: T[];
+        paging?: any;
+      }>(nextUrl, {
+        headers: { "Cache-Control": "no-store" },
+      });
+
+      if (Array.isArray(data?.data)) items.push(...data.data);
+      nextUrl = data?.paging?.next ?? null;
+    }
+
+    return items;
+  }
+
+  private buildUrlWithParams(url: string, params: Record<string, any>) {
+    const qs = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v === undefined || v === null) continue;
+      if (Array.isArray(v)) v.forEach((vv) => qs.append(k, String(vv)));
+      else qs.set(k, String(v));
+    }
+    return `${url}?${qs.toString()}`;
   }
 }
