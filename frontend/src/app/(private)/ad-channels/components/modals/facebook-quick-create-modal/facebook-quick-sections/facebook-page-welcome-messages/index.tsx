@@ -1,25 +1,32 @@
 "use client"
 
+import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/input"
+import SelectDropdown from "@/components/common/input/SelectDropdown"
 import Modal from "@/components/common/modal/Modal"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { CirclePlus } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { useQuickAds } from "../../quick-ads.context"
 import FacebookAutoFollowMessage from "./FacebookAutoFollowMessage"
 import FacebookCustomerAction from "./FacebookCustomerAction"
 import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
-import { CustomerAction, customerActionOptions, PageWelcomeMessageMode } from "./type"
+import { CustomerAction, customerActionOptions } from "./type"
 import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
-import { BaseTextarea } from "@/components/common/input"
-import SelectDropdown from "@/components/common/input/SelectDropdown"
+import {
+  createPageWelcomeMessage,
+  PageWelcomeMessage,
+} from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
+import FacebookPageWelcomeTemplates from "./FacebookPageWelcomeTemplates"
+import clsx from "clsx"
+import FacebookPageWelcomeTemplatePreview from "./FacebookPageWelcomeTemplatePreview"
 
 export default function FacebookPageWelcomeMessages() {
-  const ctx = useQuickAds()
-  const [isModalOpen, setIsModalOpen] = useState(true)
+  const { form } = useQuickAds()
+  const [isModalOpen, setIsModalOpen] = useState(false)
   const handleClose = () => setIsModalOpen(false)
 
-  if (!ctx.form) return null
+  if (!form) return null
 
   return (
     <div className="border border-line rounded-df">
@@ -27,6 +34,7 @@ export default function FacebookPageWelcomeMessages() {
         Mẫu tin nhắn
       </h5>
       <div className="p-4">
+        <FacebookPageWelcomeTemplatePreview form={form}/>
         <button
           type="button"
           tabIndex={-1}
@@ -39,7 +47,7 @@ export default function FacebookPageWelcomeMessages() {
 
         <Modal isOpen={isModalOpen} onClose={handleClose}>
           <FacebookPageWelcomeMessagesInner
-            form={ctx.form}
+            form={form}
             onClose={handleClose}
             onSuccess={handleClose}
           />
@@ -58,13 +66,22 @@ type InnerProps = {
 function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerProps) {
   const { patchAd } = useQuickAds()
 
-  const state = useWelcomeMessageState()
+  const state = useWelcomeMessageState({ form })
+
+  const handleSaveAsTemplate = async () => {
+    const { payload } = state.buildPayload()
+    const name = prompt("Nhập tên mẫu tin nhắn") // tạm, bạn có thể làm form input riêng
+    if (!name) return
+
+    await createPageWelcomeMessage({
+      name: name,
+      config: payload,
+    })
+    alert("Đã lưu mẫu tin nhắn")
+  }
 
   const handleSave = () => {
     const { json } = state.buildPayload()
-
-    console.log(json);
-
     patchAd({
       ...form.ad,
       creative: {
@@ -74,12 +91,30 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
           video_data: {
             ...(form.ad?.creative?.object_story_spec?.video_data ?? {}),
             page_welcome_message: json,
-          }
+          },
         },
       },
     })
 
     onSuccess()
+  }
+
+  const handleApplyTemplate = (template: PageWelcomeMessage) => {
+    const stringify = JSON.stringify(template.config)
+    state.refetch(stringify)
+    patchAd({
+      ...form.ad,
+      creative: {
+        ...(form.ad?.creative ?? {}),
+        object_story_spec: {
+          ...(form.ad?.creative?.object_story_spec ?? {}),
+          video_data: {
+            ...(form.ad?.creative?.object_story_spec?.video_data ?? {}),
+            page_welcome_message: stringify,
+          },
+        },
+      },
+    })
   }
 
   return (
@@ -91,21 +126,34 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
       <div className="flex flex-1 gap-0 overflow-hidden">
         <div className="min-h-full flex-1 border-r border-line">
           <div className="w-full h-full overflow-y-scroll custom-scrollbar">
-            <div className="min-h-full space-y-6 border-r border-line py-4 pl-6 pr-4">
-              <PageWelcomeModeSelect mode={state.mode} onChange={state.setMode} />
+            <div className="min-h-full border-r border-line py-4">
+              <div className="border-b border-line pb-4 pl-6 pr-4">
+                <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Sử dụng mẫu có sẵn</p>
+                <FacebookPageWelcomeTemplates onSelect={handleApplyTemplate} />
+              </div>
 
-              <BaseTextarea label="Lời chào" value={state.greeting} onChange={state.setGreeting} />
+              <div className="space-y-4 border-b border-line py-6 pl-6 pr-6">
+                <PageWelcomeModeSelect mode={state.mode} onChange={state.setMode} />
+                <BaseTextarea
+                  label="Lời chào"
+                  value={state.greeting}
+                  onChange={state.setGreeting}
+                />
+              </div>
 
-              <SelectDropdown<CustomerAction>
-                options={customerActionOptions}
-                value={state.action.customerAction}
-                onChange={(val) => state.setActionField("customerAction", val)}
-                placeholder="Chọn loại hành động"
-                buttonClassName="py-2.5"
-              />
+              <div className="border-b border-line py-6 pl-6 pr-6 bg-slate-50">
+                <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Hành động của khách hàng</p>
+                <SelectDropdown<CustomerAction>
+                  options={customerActionOptions}
+                  value={state.action.customerAction}
+                  onChange={(val) => state.setActionField("customerAction", val)}
+                  placeholder="Chọn loại hành động"
+                  buttonClassName="py-2.5"
+                  className="mb-3"
+                />
 
-              <FacebookCustomerAction state={state} />
-
+                <FacebookCustomerAction state={state} />
+              </div>
               {/* TEXT */}
               {/* {state.mode === PageWelcomeMessageMode.TEXT && (
                 <section className="space-y-2">
@@ -143,12 +191,14 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
  */}
 
               {/* ===== NÂNG CAO ===== */}
-              <FacebookAutoFollowMessage
-                autoFollowUpText={state.autoFollowUpText}
-                setAutoFollowUpText={state.setAutoFollowUpText} // ✅ truyền nguyên setter từ hook
-                reengagementText={state.reengagementText}
-                setReengagementText={state.setReengagementText}
-              />
+              <div className="pt-6 pl-6 pr-6">
+                <FacebookAutoFollowMessage
+                  autoFollowUpText={state.autoFollowUpText}
+                  setAutoFollowUpText={state.setAutoFollowUpText}
+                  reengagementText={state.reengagementText}
+                  setReengagementText={state.setReengagementText}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -167,11 +217,18 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
         </button>
         <button
           type="button"
+          onClick={handleSaveAsTemplate}
+          className="rounded border border-line bg-white px-3 py-2 text-[13px] hover:bg-gray-50"
+        >
+          Lưu thành mẫu
+        </button>
+        <button
+          type="button"
           disabled={!state.canSave}
           onClick={handleSave}
           className="rounded bg-primary px-3 py-2 text-[13px] text-white disabled:opacity-50"
         >
-          Lưu mẫu tin nhắn
+          Áp dụng cho quảng cáo
         </button>
       </div>
     </div>

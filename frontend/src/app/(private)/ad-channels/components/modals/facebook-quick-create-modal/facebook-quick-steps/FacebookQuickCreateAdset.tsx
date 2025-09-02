@@ -1,7 +1,9 @@
-import SelectDropdown, { Option } from "@/components/common/input/SelectDropdown"
 import { BaseTextInput } from "@/components/common/input/BaseTextInput"
 import { CurrencyInputVi, QuantityInputVi } from "@/components/common/input/NumberInput"
+import SelectDropdown, { Option } from "@/components/common/input/SelectDropdown"
+import ToggleSwitch from "@/components/common/input/ToggleSwitch"
 import {
+  AdsetStatus,
   BID_STRATEGY_LABELS,
   BidStrategy,
   BILLING_EVENT_LABELS,
@@ -14,12 +16,14 @@ import {
   OUTCOME_LABELS,
 } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
+import clsx from "clsx"
+import { Clock3 } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useMemo, useState } from "react"
 import ChannelDropdown from "../../../dropdowns/ChannelDropdown"
+import FacebookAdvertiseDestination from "../facebook-quick-sections/facebook-advertise-destination/FacebookAdvertiseDestination"
 import { GenderRadios } from "../GenderRadios"
 import { useQuickAds } from "../quick-ads.context"
-import FacebookAdvertiseDestination from "../facebook-quick-sections/facebook-advertise-destination/FacebookAdvertiseDestination"
 
 export default function FacebookQuickCreateAdset() {
   const { form } = useQuickAds()
@@ -145,52 +149,85 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
     }))
   }, [])
 
-  return (
-    <section className="space-y-5">
-      <BaseTextInput
-        label="Tên nhóm quảng cáo"
-        required
-        value={form.adset.name ?? ""}
-        onChange={(v) => patchAdset({ name: v || undefined })}
-      />
+  const isActive = useMemo(() => form.adset.status === AdsetStatus.ACTIVE, [form.adset.status])
 
+  return (
+    <section className="space-y-4">
+      <div className="w-1/2 flex items-center justify-between p-2.5 border border-line rounded-df bg-slate-50">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-[36px] h-[36px] bg-primary text-white rounded-df">
+            <Clock3 size={18} />
+          </div>
+          <div className="flex flex-col">
+            <p
+              className={clsx("text-sm font-semibold inline-block transition-colors text-primary")}
+            >
+              {isActive ? "Nhóm quảng cáo đang bật" : "Nhóm quảng cáo đang tắt"}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              {isActive
+                ? "Ngân sách sẽ được phân phối cho nhóm quảng cáo này."
+                : "Nhóm quảng cáo đang tạm dừng, không tiêu ngân sách."}
+            </p>
+          </div>
+        </div>
+
+        <ToggleSwitch
+          checked={isActive}
+          onChange={(checked) =>
+            patchAdset({ status: checked ? AdsetStatus.ACTIVE : AdsetStatus.PAUSED })
+          }
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-5">
+        <BaseTextInput
+          label="Tên nhóm quảng cáo"
+          required
+          value={form.adset.name ?? ""}
+          onChange={(v) => patchAdset({ name: v || undefined })}
+          className="w-full"
+        />
+      </div>
       <div className="border border-line rounded-df">
         <h5 className="text-[0.9rem] text-slate-900 font-bold py-3 px-4 leading-none border-b border-line bg-slate-50 rounded-t-df">
           Lượt chuyển đổi
         </h5>
-        <div className="p-4">
-          <h5 className="text-sm text-slate-900 font-bold mb-1">Vị trí chuyển đổi</h5>
-          <p className="text-xs text-zinc-700 mb-2">
-            Chọn điểm đến chuyển đổi và mục tiêu tối ưu để hệ thống phân phối quảng cáo và đo lường
-            kết quả chính xác.
-          </p>
-          <div className="grid grid-cols-[40%_60%] space-x-2 ">
-            <div>
-              <SelectDropdown<DestinationType>
-                label={OUTCOME_LABELS[objective]}
-                options={OUTCOME_DESTINATION_OPTIONS[objective]}
-                value={selectedDestination}
-                onChange={setSelectedDestination}
-                placeholder="Chọn loại chuyển đổi"
-              />
-            </div>
-            <div>
-              {form.adset.destination_type && (
-                <SelectDropdown<OptimizationGoal>
-                  label="Mục tiêu hiệu quả"
-                  options={
-                    OUTCOME_DESTINATION_OPTIMIZATION[objective][form.adset.destination_type] || []
-                  }
-                  value={selectedOptimization}
-                  onChange={setSelectedOptimization}
-                  placeholder="Chọn mục tiêu hiệu quả"
+        <div className="py-4">
+          <div className="px-4">
+            <h5 className="text-sm text-slate-900 font-bold mb-1">Vị trí chuyển đổi</h5>
+            <p className="text-xs text-zinc-700 mb-2">
+              Chọn điểm đến chuyển đổi và mục tiêu tối ưu để hệ thống phân phối quảng cáo và đo
+              lường kết quả chính xác.
+            </p>
+            <div className="grid grid-cols-[40%_60%] space-x-2 ">
+              <div>
+                <SelectDropdown<DestinationType>
+                  label={OUTCOME_LABELS[objective]}
+                  options={OUTCOME_DESTINATION_OPTIONS[objective]}
+                  value={selectedDestination}
+                  onChange={setSelectedDestination}
+                  placeholder="Chọn loại chuyển đổi"
                 />
-              )}
+              </div>
+              <div>
+                {form.adset.destination_type && (
+                  <SelectDropdown<OptimizationGoal>
+                    label="Mục tiêu hiệu quả"
+                    options={
+                      OUTCOME_DESTINATION_OPTIMIZATION[objective][form.adset.destination_type] || []
+                    }
+                    value={selectedOptimization}
+                    onChange={setSelectedOptimization}
+                    placeholder="Chọn mục tiêu hiệu quả"
+                  />
+                )}
+              </div>
             </div>
           </div>
 
           {hasPage && (
-            <div className="border-t border-line pt-4.5 mt-7">
+            <div className="px-4 border-t border-line pt-4.5 mt-7">
               <h5 className="text-sm text-slate-900 font-bold mb-1">Trang Facebook</h5>
               <p className="text-xs text-zinc-700 mb-2">
                 Trang này sẽ đại diện cho doanh nghiệp bạn trong quảng cáo và cuộc trò chuyện.

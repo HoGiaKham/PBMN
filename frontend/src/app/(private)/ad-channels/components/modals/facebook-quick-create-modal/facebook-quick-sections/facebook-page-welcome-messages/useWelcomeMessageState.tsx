@@ -1,3 +1,4 @@
+import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useMemo, useState } from "react"
 import {
   buildPageWelcomeMessage,
@@ -6,37 +7,42 @@ import {
   mapBtn,
   mapIce,
   mapQR,
-  page_welcome_message,
   PageWelcomeMessageMode,
   SelectedImage,
 } from "./type"
+import { parseWelcomeMessageToState } from "./parseWelcomeMessageToState"
 
-export function useWelcomeMessageState(): WelcomeMessageState {
-  // Chế độ media_type cho Format
-  const [mode, setMode] = useState<PageWelcomeMessageMode>(PageWelcomeMessageMode.TEXT_AND_IMAGE)
+export function useWelcomeMessageState({ form }: { form: QuickAdsDto }): WelcomeMessageState {
+  const parsed = parseWelcomeMessageToState(
+    form?.ad?.creative?.object_story_spec?.video_data?.page_welcome_message,
+  )
+  console.log(parsed)
 
-  // Lời mở đầu
-  const [greetings, setGreetings] = useState<Record<PageWelcomeMessageMode, string>>({
-    [PageWelcomeMessageMode.TEXT]: "",
-    [PageWelcomeMessageMode.TEXT_AND_IMAGE]: "",
-    [PageWelcomeMessageMode.TEXT_AND_VIDEO]: "",
-  })
+  const [mode, setMode] = useState<PageWelcomeMessageMode>(
+    parsed?.mode ?? PageWelcomeMessageMode.TEXT_AND_IMAGE,
+  )
 
-  // Format cho từng action
-  const [actions, setActions] = useState<Record<PageWelcomeMessageMode, CustomerActionValue>>({
-    [PageWelcomeMessageMode.TEXT]: defaultCustomerActionValue,
-    [PageWelcomeMessageMode.TEXT_AND_IMAGE]: defaultCustomerActionValue,
-    [PageWelcomeMessageMode.TEXT_AND_VIDEO]: defaultCustomerActionValue,
-  })
+  const [greetings, setGreetings] = useState<Record<PageWelcomeMessageMode, string>>(
+    parsed?.greetings ?? {
+      [PageWelcomeMessageMode.TEXT]: "",
+      [PageWelcomeMessageMode.TEXT_AND_IMAGE]: "",
+      [PageWelcomeMessageMode.TEXT_AND_VIDEO]: "",
+    },
+  )
 
-  // Văn bản và hình ảnh
-  const [selectedImage, setSelectedImage] = useState<SelectedImage>(null)
-  const [imageTitle, setImageTitle] = useState<string>("")
-  const [imageCaption, setImageCaption] = useState<string>("")
+  const [actions, setActions] = useState<Record<PageWelcomeMessageMode, CustomerActionValue>>(
+    parsed?.actions ?? {
+      [PageWelcomeMessageMode.TEXT]: defaultCustomerActionValue,
+      [PageWelcomeMessageMode.TEXT_AND_IMAGE]: defaultCustomerActionValue,
+      [PageWelcomeMessageMode.TEXT_AND_VIDEO]: defaultCustomerActionValue,
+    },
+  )
 
-  // Tin nhắn trao đổi thêm
-  const [reengagementText, setReengagementText] = useState<string>("")
-  const [autoFollowUpText, setAutoFollowUpText] = useState<string>("")
+  const [selectedImage, setSelectedImage] = useState(parsed?.selectedImage ?? null)
+  const [imageTitle, setImageTitle] = useState(parsed?.imageTitle ?? "")
+  const [imageCaption, setImageCaption] = useState(parsed?.imageCaption ?? "")
+  const [reengagementText, setReengagementText] = useState(parsed?.reengagementText ?? "")
+  const [autoFollowUpText, setAutoFollowUpText] = useState(parsed?.autoFollowUpText ?? "")
 
   // Lời mở đầu theo action
   const greeting = greetings[mode]
@@ -53,7 +59,6 @@ export function useWelcomeMessageState(): WelcomeMessageState {
     key: K,
     value: CustomerActionValue[K],
   ) => {
-
     setActions((prev) => ({
       ...prev,
       [mode]: {
@@ -111,11 +116,21 @@ export function useWelcomeMessageState(): WelcomeMessageState {
       includeProductsInReengagement: true,
       autoFollowUpText,
     })
-    
-    console.log(JSON.stringify(payload), JSON.stringify(page_welcome_message));
 
-    // return { payload, json: JSON.stringify(payload) }
     return { payload, json: JSON.stringify(payload) }
+  }
+
+  const refetch = (newJson?: string) => {
+    const newParsed = parseWelcomeMessageToState(newJson)
+    if (!newParsed) return
+    setMode(newParsed.mode ?? PageWelcomeMessageMode.TEXT_AND_IMAGE)
+    setGreetings(newParsed.greetings)
+    setActions(newParsed.actions)
+    setSelectedImage(newParsed.selectedImage ?? null)
+    setImageTitle(newParsed.imageTitle ?? "")
+    setImageCaption(newParsed.imageCaption ?? "")
+    setReengagementText(newParsed.reengagementText ?? "")
+    setAutoFollowUpText(newParsed.autoFollowUpText ?? "")
   }
 
   return {
@@ -142,6 +157,7 @@ export function useWelcomeMessageState(): WelcomeMessageState {
 
     canSave,
     buildPayload,
+    refetch,
   }
 }
 
@@ -179,4 +195,5 @@ export type WelcomeMessageState = {
     payload: any
     json: string
   }
+  refetch: (newJson?: string) => void
 }

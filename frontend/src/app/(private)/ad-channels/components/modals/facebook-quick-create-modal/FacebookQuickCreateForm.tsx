@@ -90,26 +90,27 @@ function FacebookQuickCreateFormInner() {
         showToast({
           status: "success",
           title: "Tạo quảng cáo thành công",
-          // content: `Tạo quảng cáo thành công.`,
         })
       } else {
         setStatus("ad", "error")
         showToast({
           status: "success",
           title: "Tạo quảng cáo thất bại",
-          // content: `Tạo quảng cáo thất bại.`,
         })
       }
     } catch (err: any) {
       console.error(err)
-      alert(err?.message ?? "Lỗi tạo quảng cáo.")
+      showToast({
+        status: "failed",
+        title: "Tạo quảng cáo thất bại",
+      })
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <form onSubmit={submit} className="relative max-h-[100vh] overflow-hidden flex flex-col">
+    <div className="relative max-h-[100vh] overflow-hidden flex flex-col">
       {/* Stepper */}
       <div className="p-4 w-full border-b border-line max-h-[153px]">
         <nav className="w-full h-full">
@@ -193,7 +194,7 @@ function FacebookQuickCreateFormInner() {
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-auto custom-scrollbar p-4 py-5 min-h-[calc(100vh-220px)]">
+      <div className="flex-1 overflow-y-scroll custom-scrollbar p-4 py-5 min-h-[calc(100vh-220px)]">
         {!form ? (
           <div className="p-6 text-sm text-zinc-500">
             Chọn tài khoản quảng cáo trước để bắt đầu.
@@ -217,7 +218,7 @@ function FacebookQuickCreateFormInner() {
 
       {/* Actions */}
       <div className="p-4 border-t border-line bg-slate-100">
-        <div onSubmit={submit} className="flex items-center justify-between">
+        <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={onPrev}
@@ -247,11 +248,11 @@ function FacebookQuickCreateFormInner() {
           >
             Tiếp tục
           </button>
-
           <button
             type="submit"
             hidden={step !== "ad"}
             disabled={submitting}
+            onClick={submit}
             className={clsx(
               "rounded px-4 py-2 text-sm font-medium text-white transition",
               submitting ? "bg-primary" : "bg-primary hover:bg-primary-hover",
@@ -261,7 +262,7 @@ function FacebookQuickCreateFormInner() {
           </button>
         </div>
       </div>
-    </form>
+    </div>
   )
 }
 

@@ -1,0 +1,35 @@
+"use client"
+
+import clsx from "clsx"
+
+type ToggleSwitchProps = {
+  checked: boolean
+  onChange: (checked: boolean) => void
+  className?: string
+}
+
+export default function ToggleSwitch({ checked, onChange, className }: ToggleSwitchProps) {
+  return (
+    <label className={clsx("relative inline-flex items-center cursor-pointer", className)}>
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="sr-only peer"
+      />
+      <div
+        className={clsx(
+          "w-9 h-5 bg-gray-300 rounded-full peer",
+          "peer-checked:bg-primary transition-colors duration-300",
+          "peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50",
+        )}
+      />
+      <div
+        className={clsx(
+          "absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full shadow",
+          "transition-all duration-300 peer-checked:translate-x-4",
+        )}
+      />
+    </label>
+  )
+}

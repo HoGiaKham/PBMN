@@ -3,9 +3,12 @@
 import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
 import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import {
+  AdsetStatus,
+  AdStatus,
   BidStrategy,
   BillingEvent,
   CampaignObjective,
+  CampaignStatus,
   FacebookCampaign,
   OptimizationGoal,
 } from "@/features/facebook/types"
@@ -130,6 +133,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         campaign: {
           // id: "",
           name: `Chiến dịch mới ${date}`,
+          status: CampaignStatus.ACTIVE,
           objective: CampaignObjective.OUTCOME_ENGAGEMENT,
         },
 
@@ -137,6 +141,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         adset: {
           // id: "",
           name: `Nhóm quảng cáo mới ${date}`,
+          status: AdsetStatus.ACTIVE,
           billing_event: BillingEvent.IMPRESSIONS,
           bid_strategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
           optimization_goal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
@@ -156,6 +161,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         ad: {
           // id: "",
           name: `Quảng cáo mới ${date}`,
+          status: AdStatus.ACTIVE,
           creative: {
             object_story_spec: {},
           },

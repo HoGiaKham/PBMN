@@ -2,7 +2,7 @@
 
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
-import { CirclePlus } from "lucide-react"
+import { CircleFadingPlus } from "lucide-react"
 import { useAdChannels } from "../provider.ad-channels"
 
 interface FacebookBreadcrumbProps {
@@ -23,11 +23,11 @@ export default function FacebookBreadcrumb({
           tabIndex={-1}
           onClick={handleOpenFacebookCreateModal}
           className={clsx(
-            "!outline-none inline-flex items-center max-h-[38px] h-[38px] justify-start py-2 gap-2 rounded border border-primary bg-primary-bg text-primary pl-2 pr-5 text-[0.9rem] font-bold",
+            "!outline-none inline-flex items-center max-h-[38px] h-[38px] justify-start py-2 gap-2 rounded bg-primary text-white pl-2.5 pr-5 text-[0.825rem] font-bold",
           )}
         >
-          <CirclePlus size={20} />
-          <span className="flex-1 leading-none select-none relative -top-px">
+          <CircleFadingPlus size={17} />
+          <span className="flex-1 leading-none select-none ">
             Tạo nhanh quảng cáo
           </span>
         </button>

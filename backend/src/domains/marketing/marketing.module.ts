@@ -2,9 +2,10 @@ import { Module } from "@nestjs/common";
 import { FacebookAdCreativesModule } from "./facebook-ad-creative/facebook-ad-creatives.module";
 import { FacebookAdsModule } from "./facebook-ads/facebook-ads.module";
 import { FacebookAdsetsModule } from "./facebook-adsets/facebook-adsets.module";
-import { FacebookCampaignsModule } from "./facebook-campaigns/facebook-campaigns.module";
 import { FacebookAssetsModule } from "./facebook-assets/facebook-assets.module";
+import { FacebookCampaignsModule } from "./facebook-campaigns/facebook-campaigns.module";
 import { FacebookInsightsModule } from "./facebook-insights/facebook-insights.module";
+import { PageWelcomeMessageModule } from "./facebook-page-welcome-messages/facebook-page-welcome-message.module";
 
 /**
  * MarketingModule
@@ -19,6 +20,7 @@ import { FacebookInsightsModule } from "./facebook-insights/facebook-insights.mo
     FacebookAdCreativesModule, // Module quản lý Facebook Creative
     FacebookAssetsModule, // Module quản lý tài nguyên cho marketing
     FacebookInsightsModule,
+    PageWelcomeMessageModule,
   ],
   controllers: [],
   providers: [],
@@ -29,6 +31,7 @@ import { FacebookInsightsModule } from "./facebook-insights/facebook-insights.mo
     FacebookAdCreativesModule,
     FacebookAssetsModule,
     FacebookInsightsModule,
+    PageWelcomeMessageModule,
   ],
 })
 export class MarketingModule {}

@@ -136,7 +136,6 @@ export class FacebookAdsService {
         ...dto.campaign,
         id: undefined,
         special_ad_categories: [],
-        status: "PAUSED",
       };
       // 1. Campaign: validate → create
       await this.createCampaign(
@@ -187,7 +186,6 @@ export class FacebookAdsService {
         ...dto.adset,
         id: undefined,
         campaign_id: campaignId,
-        status: "PAUSED",
       };
 
       await this.createAdset(dto.adAccountId, accessToken, adsetPayload, true);
@@ -233,7 +231,6 @@ export class FacebookAdsService {
         ...dto.ad,
         id: undefined,
         adset_id: adsetId,
-        status: "PAUSED",
       };
 
       // await this.createAd(dto.adAccountId, accessToken, adPayload, true);
