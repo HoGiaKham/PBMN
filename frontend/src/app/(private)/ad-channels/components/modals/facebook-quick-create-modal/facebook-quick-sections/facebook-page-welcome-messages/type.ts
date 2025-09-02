@@ -52,7 +52,7 @@ export type SelectedImage = { hash?: string; url?: string; filename?: string } |
 /* =========================
  * Visual editor schema atoms
  * =======================*/
-export type IceBreaker = { question: string; answer: string }
+export type IceBreaker = { title: string; answer: string }
 export type QuickReply = { title: string; content_type?: "text" }
 
 /* =========================
@@ -168,30 +168,29 @@ export function buildPageWelcomeMessage(args: BuildArgs): PageWelcomeMessagePayl
   }
 
   const payload: PageWelcomeMessagePayload = {
-    type: "VISUAL_EDITOR",
-    landing_screen_type: "welcome_message",
-    media_type: mediaType,
-
-    text_format: textFormat,
-    image_format: imageFormat,
-    video_format: videoFormat,
-
-    reengagement: {
-      text: reengagementText,
-      include_products: true,
+    "type": "VISUAL_EDITOR",
+    "landing_screen_type": "welcome_message",
+    "version": 2,
+    "media_type": mediaType,
+    "text_format": textFormat,
+    "image_format": imageFormat,
+    "video_format": videoFormat,
+    "reengagement_disabled": true,
+    "reengagement": {
+      "text": reengagementText,
+      "include_products": true,
     },
-    auto_follow_up: { text: autoFollowUpText },
-    user_edit: true,
-    surface: "visual_editor_new",
-    ai_generated_icebreaker_toggle_enabled: false,
-    is_eligible_for_customized_greeting: null,
-    is_user_editing: false,
-    is_eligible_for_leveraging_inbox_faqs: false,
-    reengagement_disabled: true,
-    welcome_message_edited: true,
-    has_ai_generated_welcome_message: false,
-    ice_breakers_edited: true,
-    performance_booster_enabled: false,
+    "auto_follow_up": { "text": autoFollowUpText },
+    "user_edit": true,
+    "surface": "visual_editor_new",
+    "ai_generated_icebreaker_toggle_enabled": false,
+    "is_eligible_for_customized_greeting": null,
+    "is_user_editing": false,
+    "is_eligible_for_leveraging_inbox_faqs": false,
+    "welcome_message_edited": true,
+    "has_ai_generated_welcome_message": false,
+    "ice_breakers_edited": true,
+    "performance_booster_enabled": false,
   }
 
   return payload
@@ -205,7 +204,7 @@ export const defaultCustomerActionValue: CustomerActionValue = {
 }
 
 export const mapIce = (faqs: FAQItem[]): IceBreaker[] =>
-  (faqs || []).filter(Boolean).map((item) => ({ question: item.question, answer: item.answer }))
+  (faqs || []).filter(Boolean).map((item) => ({ title: item.question, answer: item.answer }))
 
 export const mapQR = (qrs: { title: string }[]): QuickReply[] =>
   (qrs || [])
@@ -216,152 +215,75 @@ export const mapQR = (qrs: { title: string }[]): QuickReply[] =>
 export const mapBtn = (btns: ButtonItem[]): ButtonItem[] =>
   (btns || []).map((b) => ({ ...b, title: (b.title || "").trim() })).filter((b) => b.title)
 
-const pay = {
-  type: "VISUAL_EDITOR",
-  landing_screen_type: "welcome_message",
-  media_type: "image",
-  text_format: {
-    text: "ád",
-    customer_action_type: "ice_breakers",
-    ice_breakers: [
-      {
-        question: "",
-        answer: "",
-      },
-    ],
-    quick_replies: [],
+export const page_welcome_message = {
+  "type": "VISUAL_EDITOR",
+  "version": 2,
+  "landing_screen_type": "welcome_message",
+  "media_type": "image",
+  "text_format": {
+    "customer_action_type": "ice_breakers",
+    "message": {
+      "ice_breakers": [
+        { "title": ">> Tôi muốn đùng thử " },
+        { "title": ">> Tôi muốn mua nhiều - Giá sỉ & Quà lớn" },
+        { "title": ">> Tôi cần tư vấn thêm" }
+      ],
+      "quick_replies": [],
+      "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇"
+    }
   },
-  image_format: {
-    customer_action_type: "ice_breakers",
-    message: {
-      text: "ád",
-      attachment: {
-        type: "template",
-        payload: {
-          template_type: "generic",
-          elements: [
+  "image_format": {
+    "customer_action_type": "ice_breakers",
+    "message": {
+      "attachment": {
+        "type": "template",
+        "payload": {
+          "template_type": "generic",
+          "elements": [
             {
-              title: "",
-              subtitle: "",
-            },
-          ],
-        },
+              "title": "",
+              "buttons": [],
+              "image_hash": "1054388020180170:6ea4a6370a585ad7e8b5ca34e42be790"
+            }
+          ]
+        }
       },
-      ice_breakers: [
-        {
-          title: "1231xxxczx",
-          payload: "zxcxz",
-        },
-      ],
-      quick_replies: [],
-    },
+      "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇",
+      "ice_breakers": [
+        { "title": "> Nhận Ưu Đãi 40% + Mua 1 Tặng 1" },
+        { "title": "> Tư vấn kỹ thuật qua SĐT cho tôi" }
+      ]
+    }
   },
-  video_format: {
-    customer_action_type: "ice_breakers",
-    message: {
-      text: "ád",
-      attachment: {
-        type: "video",
-        payload: {},
+  "video_format": {
+    "customer_action_type": "quick_replies",
+    "message": {
+      "attachment": {
+        "type": "video",
+        "payload": { "attachment_id": "" }
       },
-      ice_breakers: [
-        {
-          question: "",
-          answer: "",
-        },
+      "quick_replies": [
+        { "title": "Tôi muốn tìm hiểu thêm", "content_type": "text" }
       ],
-      quick_replies: [],
-    },
+      "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇"
+    }
   },
-  reengagement: {
-    text: "",
-    include_products: true,
+  "user_edit": true,
+  "surface": "visual_editor_new",
+  "ai_generated_icebreaker_toggle_enabled": false,
+  "is_eligible_for_customized_greeting": null,
+  "is_user_editing": false,
+  "is_eligible_for_leveraging_inbox_faqs": false,
+  "reengagement_disabled": true,
+  "reengagement": {
+    "text": "Xin chào {{user_first_name}}! Bạn có thắc mắc nào cần trao đổi thêm với chúng tôi không?",
+    "include_products": true
   },
-  auto_follow_up: {
-    text: "",
-  },
-  user_edit: true,
-  surface: "visual_editor_new",
-  ai_generated_icebreaker_toggle_enabled: true,
-  is_eligible_for_customized_greeting: null,
-  is_user_editing: false,
-  is_eligible_for_leveraging_inbox_faqs: true,
-  reengagement_disabled: true,
-  welcome_message_edited: true,
-  has_ai_generated_welcome_message: false,
-  ice_breakers_edited: true,
-  performance_booster_enabled: false,
+  "welcome_message_edited": true,
+  "has_ai_generated_welcome_message": false,
+  "ice_breakers_edited": true,
+  "performance_booster_enabled": false,
+  "auto_follow_up": {
+    "text": "🥰 Dạ em là Thảo từ Công ty Phân Bón Miền Nam - em xin phép gửi bảng giá gốc qua Zalo hoặc SĐT cho mình nhé.\nAnh/chị {{user_full_name}} nhắn e SĐT em gửi báo giá liền cho mình qua Zalo/SĐT nhé ạ!\n\nLink shop chính hãng: https://shop.phanbonmiennam.net/npk-chinh-hang"
+  }
 }
-
-// const page_welcome_message = {
-//   "type": "VISUAL_EDITOR",
-//   "version": 2,
-//   "landing_screen_type": "welcome_message",
-//   "media_type": "image",
-//   "text_format": {
-//     "customer_action_type": "ice_breakers",
-//     "message": {
-//       "ice_breakers": [
-//         { "title": ">> Tôi muốn đùng thử " },
-//         { "title": ">> Tôi muốn mua nhiều - Giá sỉ & Quà lớn" },
-//         { "title": ">> Tôi cần tư vấn thêm" }
-//       ],
-//       "quick_replies": [],
-//       "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇"
-//     }
-//   },
-//   "image_format": {
-//     "customer_action_type": "ice_breakers",
-//     "message": {
-//       "attachment": {
-//         "type": "template",
-//         "payload": {
-//           "template_type": "generic",
-//           "elements": [
-//             {
-//               "title": "",
-//               "buttons": [],
-//               "image_hash": "1054388020180170:6ea4a6370a585ad7e8b5ca34e42be790"
-//             }
-//           ]
-//         }
-//       },
-//       "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇",
-//       "ice_breakers": [
-//         { "title": "> Nhận Ưu Đãi 40% + Mua 1 Tặng 1" },
-//         { "title": "> Tư vấn kỹ thuật qua SĐT cho tôi" }
-//       ]
-//     }
-//   },
-//   "video_format": {
-//     "customer_action_type": "quick_replies",
-//     "message": {
-//       "attachment": {
-//         "type": "video",
-//         "payload": { "attachment_id": "" }
-//       },
-//       "quick_replies": [
-//         { "title": "Tôi muốn tìm hiểu thêm", "content_type": "text" }
-//       ],
-//       "text": "Anh/chị {{user_first_name}} hãy nhắn SĐT để em báo giá ưu đãi GIẢM NGAY 40% và TẶNG CAN 5L qua Zalo cho mình ạ, chỉ còn 8 suất quà cuối cùng trong hôm nay 😍\n👇👇"
-//     }
-//   },
-//   "user_edit": true,
-//   "surface": "visual_editor_new",
-//   "ai_generated_icebreaker_toggle_enabled": false,
-//   "is_eligible_for_customized_greeting": null,
-//   "is_user_editing": false,
-//   "is_eligible_for_leveraging_inbox_faqs": false,
-//   "reengagement_disabled": true,
-//   "reengagement": {
-//     "text": "Xin chào {{user_first_name}}! Bạn có thắc mắc nào cần trao đổi thêm với chúng tôi không?",
-//     "include_products": true
-//   },
-//   "welcome_message_edited": true,
-//   "has_ai_generated_welcome_message": false,
-//   "ice_breakers_edited": true,
-//   "performance_booster_enabled": false,
-//   "auto_follow_up": {
-//     "text": "🥰 Dạ em là Thảo từ Công ty Phân Bón Miền Nam - em xin phép gửi bảng giá gốc qua Zalo hoặc SĐT cho mình nhé.\nAnh/chị {{user_full_name}} nhắn e SĐT em gửi báo giá liền cho mình qua Zalo/SĐT nhé ạ!\n\nLink shop chính hãng: https://shop.phanbonmiennam.net/npk-chinh-hang"
-//   }
-// }

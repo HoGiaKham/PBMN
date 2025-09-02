@@ -9,6 +9,7 @@ export type CampaignChildrenResult = {
 
 export interface GetCampaignChildrenParams {
   internalAccountId: number
+  internalChannelId: number
   campaignId: string
   adsetFields?: string
   adFields?: string

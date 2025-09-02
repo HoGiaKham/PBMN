@@ -3,17 +3,23 @@
 import { FacebookAd } from "@/features/facebook/types"
 import { CampaignChildrenResult } from "@/features/marketing/facebook-campaign/dto/get-campaign-children.dto"
 import { useCampaignChildrenQuery } from "@/hooks/queries/useCampaignsQuery"
-import { ChevronDown, ChevronRight, File, Folder, FolderOpen } from "lucide-react"
+import { File, Folder, FolderOpen } from "lucide-react"
 import { useMemo, useState } from "react"
 
 interface Props {
   campaignId: string
   internalAccountId: number
+  internalChannelId: number
 }
 
-export default function FacebookInsightSidebar({ campaignId, internalAccountId }: Props) {
+export default function FacebookInsightSidebar({
+  campaignId,
+  internalAccountId,
+  internalChannelId,
+}: Props) {
   const { data, isLoading, isError, error } = useCampaignChildrenQuery({
     internalAccountId,
+    internalChannelId,
     campaignId,
   })
 
@@ -39,8 +45,7 @@ function Tree({
 }) {
   const [openMap, setOpenMap] = useState<Record<string, boolean>>({})
 
-  const toggle = (id: string) =>
-    setOpenMap((prev) => ({ ...prev, [id]: !prev[id] }))
+  const toggle = (id: string) => setOpenMap((prev) => ({ ...prev, [id]: !prev[id] }))
 
   // group ads theo adset
   const adsByAdset = useMemo(() => {
@@ -49,7 +54,7 @@ function Tree({
     for (const ad of data.ads || []) {
       const k = String(ad.adset_id ?? "")
       if (!k) continue
-        ; (grouped[k] ??= []).push(ad)
+      ;(grouped[k] ??= []).push(ad)
     }
     return grouped
   }, [data.adsByAdset, data.ads])
@@ -59,20 +64,21 @@ function Tree({
     const campaignId = data.campaign?.id ?? fallbackCampaignId
     const campaignLabel = data.campaign?.name || `Campaign ${campaignId}`
 
-    const adsetNodes =
-      (data.adsets || [])
-        .filter((as) => as.id)
-        .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
-        .map<TreeNode>((as) => ({
-          id: `adset:${as.id}`,
-          label: as.name || `Ad Set ${as.id}`,
-          children: !as.id ? [] : (adsByAdset[as.id] || [])
-            .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
-            .map<TreeNode>((ad) => ({
-              id: `ad:${ad.id}`,
-              label: ad.name || `Ad ${ad.id}`,
-            })),
-        }))
+    const adsetNodes = (data.adsets || [])
+      .filter((as) => as.id)
+      .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
+      .map<TreeNode>((as) => ({
+        id: `adset:${as.id}`,
+        label: as.name || `Ad Set ${as.id}`,
+        children: !as.id
+          ? []
+          : (adsByAdset[as.id] || [])
+              .sort((a, b) => (a.name || "").localeCompare(b.name || ""))
+              .map<TreeNode>((ad) => ({
+                id: `ad:${ad.id}`,
+                label: ad.name || `Ad ${ad.id}`,
+              })),
+      }))
 
     return {
       id: `campaign:${campaignId}`,
@@ -107,7 +113,7 @@ function Node({
   toggle: (id: string) => void
 }) {
   const hasChildren = !!node.children?.length
-  const open = openMap[node.id] ?? (level === 0) // root mở mặc định
+  const open = openMap[node.id] ?? level === 0 // root mở mặc định
 
   return (
     <div className="space-y-1">
@@ -120,7 +126,15 @@ function Node({
         aria-controls={node.id}
       >
         <span className="shrink-0 text-slate-600">
-          {hasChildren ? (open ? <FolderOpen size={16} /> : <Folder size={16} />) : <File size={14} />}
+          {hasChildren ? (
+            open ? (
+              <FolderOpen size={16} />
+            ) : (
+              <Folder size={16} />
+            )
+          ) : (
+            <File size={14} />
+          )}
         </span>
         <span className="truncate font-medium">{node.label}</span>
       </button>

@@ -21,19 +21,15 @@ export default function FacebookInsightModal({
   isOpen,
   setIsOpen,
 }: FacebookInsightModalProps) {
-  const { selectedProviderAccountId, selectedAccountId, selectedProviderChannelId } =
-    useAdChannels()
+  const { selectedChannelId, selectedAccountId, selectedProviderChannelId } = useAdChannels()
 
-  // Ưu tiên lấy từ object; fallback về các id rời
   const accountId = selectedProviderChannelId ?? undefined
   const internalAccountId = selectedAccountId ?? undefined
+  const internalChannelId = selectedChannelId ?? undefined
 
   const handleClose = useCallback(() => setIsOpen(false), [setIsOpen])
 
-  // chỉ mở khi có campaignId (theo yêu cầu cũ)
   const isOpenModal = useMemo(() => Boolean(isOpen && campaignId), [isOpen, campaignId])
-
-  // nếu thiếu account info thì không hiển thị
 
   const actions = useMemo(
     () => [
@@ -53,9 +49,10 @@ export default function FacebookInsightModal({
         tooltip: "Facebook Insight",
         icon: <HandCoins size={18} />,
         render: () =>
-          accountId && internalAccountId ? (
+          accountId && internalAccountId && internalChannelId ? (
             <FacebookInsightContent
               accountId={accountId}
+              internalChannelId={internalChannelId}
               internalAccountId={internalAccountId}
               campaignId={campaignId ?? undefined}
               adsetId={adsetId ?? undefined}
@@ -65,7 +62,7 @@ export default function FacebookInsightModal({
         remountOnSelect: false,
       },
     ],
-    [accountId, internalAccountId, campaignId, adsetId, adId],
+    [accountId, internalAccountId, internalChannelId, campaignId, adsetId, adId],
   )
 
   return (

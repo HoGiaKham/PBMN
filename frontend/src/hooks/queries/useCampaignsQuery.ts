@@ -70,18 +70,19 @@ export function useCampaignsInfiniteQuery(
 export function useCampaignChildrenQuery(
   params: GetCampaignChildrenParams,
 ): UseQueryResult<CampaignChildrenResult, Error> {
-  const { campaignId, internalAccountId, adsetFields, adFields } = params
+  const { campaignId, internalAccountId, internalChannelId, adsetFields, adFields } = params
 
   return useQuery<CampaignChildrenResult, Error>({
     queryKey: [
       FACEBOOK_CAMPAIGN_CHILDREN_KEY,
       campaignId,
       internalAccountId,
+      internalChannelId,
       adsetFields,
       adFields,
     ],
     queryFn: () => getCampaignChildren(params),
-    enabled: Boolean(campaignId && internalAccountId),
+    enabled: Boolean(campaignId && internalAccountId && internalChannelId),
     staleTime: 30_000,
     ...queryClientParams,
   })

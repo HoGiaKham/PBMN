@@ -55,7 +55,9 @@ export class FacebookCampaignsController {
     @Param("campaignId") campaignId: string,
     @Query() query: GetCampaignChildrenDto,
   ) {
+    console.log("123", query);
     query.campaignId = campaignId;
+
     return this.fbCampaignsService.getChildren(userId, query);
   }
 }

@@ -4,6 +4,7 @@ import FacebookInsightSidebar from "./FacebookInsightSidebar"
 type Props = {
   accountId: string
   internalAccountId: number
+  internalChannelId: number
   campaignId?: string
   adsetId?: string
   adId?: string
@@ -11,21 +12,29 @@ type Props = {
 export default function FacebookInsightContent({
   accountId,
   internalAccountId,
+  internalChannelId,
   campaignId,
   adsetId,
   adId,
 }: Props) {
+  console.log(accountId)
+
   return (
     <div className="flex max-h-screen">
       <div className="w-[300px] bg-slate-100 min-h-screen border-r border-line">
         {campaignId && (
-          <FacebookInsightSidebar campaignId={campaignId} internalAccountId={internalAccountId} />
+          <FacebookInsightSidebar
+            campaignId={campaignId}
+            internalChannelId={internalChannelId}
+            internalAccountId={internalAccountId}
+          />
         )}
       </div>
       <div className="flex-1 max-h-screen overflow-hidden">
         <FacebookInsightPanel
           accountId={accountId}
           internalAccountId={internalAccountId}
+          internalChannelId={internalChannelId}
           campaignId={campaignId ?? undefined}
           adsetId={adsetId ?? undefined}
           adId={adId ?? undefined}
@@ -35,7 +44,14 @@ export default function FacebookInsightContent({
   )
 }
 
-function FacebookInsightPanel({ accountId, internalAccountId, campaignId, adsetId, adId }: Props) {
+function FacebookInsightPanel({
+  accountId,
+  internalChannelId,
+  internalAccountId,
+  campaignId,
+  adsetId,
+  adId,
+}: Props) {
   const { level, filters } = useMemo(() => {
     if (adId) return { level: "ad" as const, filters: { ad_ids: [adId] } }
     if (adsetId) return { level: "adset" as const, filters: { adset_ids: [adsetId] } }

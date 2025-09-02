@@ -91,7 +91,6 @@ export class FacebookCampaignsService {
       await this.cacheService.get<FacebookResponse<FacebookCampaign>>(cacheKey);
 
     if (cached) {
-      this.logger.debug("Get Campaign From Cache");
       return cached;
     }
 
@@ -148,11 +147,6 @@ export class FacebookCampaignsService {
       body.special_ad_category_country = dto.special_ad_category_country;
     }
 
-    // Log (ẩn token)
-    this.logger.debug(
-      `[FB] Create Campaign -> ${url} ${JSON.stringify({ ...body, access_token: "***" })}`,
-    );
-
     try {
       const { data } = await this.http.axiosRef.post<{ id: string }>(
         url,
@@ -182,7 +176,9 @@ export class FacebookCampaignsService {
     const token = await this.fbAdAccountsService.getAccessTokenById(
       userId,
       dto.internalAccountId,
+      dto.internalChannelId,
     );
+
     if (!token) {
       throw new BadRequestException(
         "Missing Facebook access token for this user/account",
@@ -225,7 +221,6 @@ export class FacebookCampaignsService {
       fields: adFieldsStr,
     };
 
-    // ===== cache key
     const cacheKey = buildCacheKey("facebook:campaign:children", {
       campaignId: dto.campaignId,
       limitPerPage,
@@ -239,7 +234,6 @@ export class FacebookCampaignsService {
     const cached =
       await this.cacheService.get<CampaignChildrenResult>(cacheKey);
     if (cached) {
-      this.logger.debug("Get Campaign + Children From Cache");
       return cached;
     }
 
@@ -280,13 +274,6 @@ export class FacebookCampaignsService {
     url: string,
     params: Record<string, any>,
   ): Promise<T> {
-    this.logger.debug(
-      `[FB] Fetch Campaign -> ${url} ${JSON.stringify({
-        ...params,
-        access_token: "***",
-      })}`,
-    );
-
     const { data } = await this.http.axiosRef.get<T>(url, {
       params,
       headers: { "Cache-Control": "no-store" },
@@ -304,9 +291,6 @@ export class FacebookCampaignsService {
     let nextUrl: string | null = this.buildUrlWithParams(url, params);
 
     while (nextUrl) {
-      this.logger.debug(
-        `[FB] Fetch -> ${nextUrl.replace(/access_token=[^&]+/, "access_token=***")}`,
-      );
       const { data } = await this.http.axiosRef.get<{
         data: T[];
         paging?: any;

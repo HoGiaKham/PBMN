@@ -6,6 +6,7 @@ import {
   mapBtn,
   mapIce,
   mapQR,
+  page_welcome_message,
   PageWelcomeMessageMode,
   SelectedImage,
 } from "./type"
@@ -52,7 +53,6 @@ export function useWelcomeMessageState(): WelcomeMessageState {
     key: K,
     value: CustomerActionValue[K],
   ) => {
-    console.log(mode, actions[mode])
 
     setActions((prev) => ({
       ...prev,
@@ -84,8 +84,6 @@ export function useWelcomeMessageState(): WelcomeMessageState {
       ),
     }
 
-    console.log(mapped)
-
     const payload = buildPageWelcomeMessage({
       greeting,
       mediaType: mode,
@@ -113,7 +111,10 @@ export function useWelcomeMessageState(): WelcomeMessageState {
       includeProductsInReengagement: true,
       autoFollowUpText,
     })
+    
+    console.log(JSON.stringify(payload), JSON.stringify(page_welcome_message));
 
+    // return { payload, json: JSON.stringify(payload) }
     return { payload, json: JSON.stringify(payload) }
   }
 

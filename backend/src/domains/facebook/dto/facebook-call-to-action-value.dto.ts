@@ -18,4 +18,8 @@ export class FacebookCallToActionValueDto {
   @IsOptional()
   @IsString()
   link_description?: string;
+
+  @IsOptional()
+  @IsString()
+  app_destination?: string;
 }

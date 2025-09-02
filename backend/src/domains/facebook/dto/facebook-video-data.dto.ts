@@ -31,4 +31,8 @@ export class FacebookVideoDataDto {
   @IsOptional()
   @IsString()
   image_hash?: string;
+
+  @IsOptional()
+  @IsString()
+  page_welcome_message?: string;
 }

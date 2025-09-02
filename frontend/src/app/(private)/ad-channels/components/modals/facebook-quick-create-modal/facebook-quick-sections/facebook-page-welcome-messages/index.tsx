@@ -61,8 +61,9 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
   const state = useWelcomeMessageState()
 
   const handleSave = () => {
-    const { json, payload } = state.buildPayload() // luôn build đủ text/image/video
-    console.log(payload)
+    const { json } = state.buildPayload()
+
+    console.log(json);
 
     patchAd({
       ...form.ad,
@@ -70,13 +71,15 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
         ...(form.ad?.creative ?? {}),
         object_story_spec: {
           ...(form.ad?.creative?.object_story_spec ?? {}),
-          page_welcome_message: json, // string
-          page_id: form?.adset?.promoted_object?.page_id,
-        } as any,
+          video_data: {
+            ...(form.ad?.creative?.object_story_spec?.video_data ?? {}),
+            page_welcome_message: json,
+          }
+        },
       },
     })
 
-    // onSuccess()
+    onSuccess()
   }
 
   return (

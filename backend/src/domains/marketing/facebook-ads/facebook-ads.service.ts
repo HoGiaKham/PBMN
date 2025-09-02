@@ -120,7 +120,7 @@ export class FacebookAdsService {
   }
 
   async createQuickAds(userId: number, dto: QuickAdsDto): Promise<HttpResult> {
-    console.dir({ dto }, { depth: null });
+    // console.dir({ dto }, { depth: null });
 
     const accessToken = await this.fbAdAccountsService.getAccessTokenById(
       userId,
@@ -236,7 +236,7 @@ export class FacebookAdsService {
         status: "PAUSED",
       };
 
-      await this.createAd(dto.adAccountId, accessToken, adPayload, true);
+      // await this.createAd(dto.adAccountId, accessToken, adPayload, true);
 
       this.notificationGateway.sendToUser(
         userId,
@@ -251,7 +251,7 @@ export class FacebookAdsService {
         "create-ad",
       );
 
-      console.dir(adPayload, { depth: null });
+      // console.dir(adPayload, { depth: null });
 
       const adId = await this.createAd(
         dto.adAccountId,
@@ -337,12 +337,18 @@ export class FacebookAdsService {
     validateOnly: boolean,
   ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`;
-    const body = { access_token: token, ...payload };
+    const body = { ...payload, access_token: token };
 
+    console.log(url);
+
+    console.dir(body, { depth: null });
     const { data } = await this.http.axiosRef.post(url, body, {
       headers: {
         "Content-Type": "application/json",
-        "Cache-Control": "no-store",
+        Accept: "application/json",
+        "User-Agent": "nestjs-service/1.0",
+        "Accept-Encoding": "gzip, deflate, br",
+        Connection: "keep-alive",
       },
       params: validateOnly ? { execution_options: ["validate_only"] } : {},
     });
