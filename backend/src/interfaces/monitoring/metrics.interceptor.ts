@@ -8,15 +8,14 @@ import {
 import { InjectMetric } from "@willsoto/nestjs-prometheus";
 import { Counter, Histogram } from "prom-client";
 import { Observable } from "rxjs";
-import { tap } from "rxjs/operators";
 
 function normalizePath(p = "") {
   return p
     .replace(/\/\d+(\b|$)/g, "/:id")
     .replace(/[0-9a-fA-F-]{8,}/g, ":hash");
 }
+
 function pickRoute(req: any) {
-  // Express: route.path / baseUrl + path
   const e =
     req?.route?.path ??
     (req?.baseUrl ? req.baseUrl + (req.path || "") : undefined) ??
@@ -41,25 +40,42 @@ export class MetricsInterceptor implements NestInterceptor {
 
     const route = pickRoute(req);
     if (route === "/metrics") {
-      // tránh đếm chính request scrape của Prometheus
-      return next.handle();
+      return next.handle(); // bỏ qua scrape
     }
 
     const method = (req?.method || "UNKNOWN").toUpperCase();
     const start = process.hrtime.bigint();
 
-    const observe = (statusCode: number) => {
-      const seconds = Number(process.hrtime.bigint() - start) / 1e9;
-      const status = String(statusCode || 0);
+    // Định nghĩa hàm kết thúc (chỉ chạy 1 lần)
+    let done = false;
+    const finish = (statusCodeOverride?: number) => {
+      if (done) return;
+      done = true;
+      const ns = process.hrtime.bigint() - start;
+      const seconds = Number(ns) / 1e9;
+      const statusCode = statusCodeOverride ?? res?.statusCode ?? 0;
+      const status = String(statusCode);
+
       this.httpDur.labels(method, route, status).observe(seconds);
       this.httpTotal.labels(method, route, status).inc();
+
+      // Gỡ listener để tránh rò rỉ
+      res.removeListener("finish", onFinish);
+      res.removeListener("close", onClose);
     };
 
-    return next.handle().pipe(
-      tap({
-        next: () => observe(res?.statusCode ?? 200),
-        error: () => observe(res?.statusCode ?? 500),
-      }),
-    );
+    // Khi response thực sự hoàn tất -> statusCode là cuối cùng
+    const onFinish = () => finish();
+    // Khi client đóng kết nối giữa chừng: có thể coi là 499 (ngang Nginx) hoặc giữ nguyên status hiện có
+    const onClose = () => {
+      // nếu chưa kết thúc ghi 499, bạn có thể đổi hành vi này nếu muốn
+      if (!res.writableEnded) finish(499);
+    };
+
+    res.once("finish", onFinish);
+    res.once("close", onClose);
+
+    // Không cần tap(next/error) nữa – để finish/close xử lý
+    return next.handle();
   }
 }
