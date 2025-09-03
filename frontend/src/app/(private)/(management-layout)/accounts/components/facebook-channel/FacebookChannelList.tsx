@@ -29,7 +29,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useFacebookPagesInfiniteQuery({
     internalAccountId: accountId,
     accessToken,
-    limit: 20,
+    limit: 40,
   })
 
   const [pages, setPages] = React.useState<FacebookPageWithStatus[]>([])

@@ -25,7 +25,7 @@ export default function FacebookPageWelcomeTemplatePreview({ form }: Props) {
   const ice_breakers = image_format?.message?.ice_breakers
 
   return (
-    <div className="w-full bg-slate-50 p-4 rounded-md mb-3 border border-line">
+    <div className="w-full bg-slate-50 px-5 pt-4 pb-8 rounded-df mb-7 border border-line relative">
       <p className="text-[0.8rem] font-semibold mb-1">
         Lời chào
       </p>
@@ -41,6 +41,11 @@ export default function FacebookPageWelcomeTemplatePreview({ form }: Props) {
             Câu hỏi {i + 1}: {item.title}
           </div>
         ))}
+      </div>
+      <div className="absolute left-4 top-full -translate-y-1/2">
+        <button type="button" className="bg-red-50 border text-red-700 text-[0.8rem] px-2.5 py-1 rounded-sm">
+          Xóa mẫu tin nhắn
+        </button>
       </div>
     </div>
   )
