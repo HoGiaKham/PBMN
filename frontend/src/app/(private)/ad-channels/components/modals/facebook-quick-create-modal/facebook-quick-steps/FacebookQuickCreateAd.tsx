@@ -84,7 +84,7 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
           onChange={(v) => patchAd({ name: v })}
         />
       </div>
-      
+
       <div className="w-1/2">
         <p className="text-sm text-slate-900 font-semibold mb-1">Thiết lập quảng cáo</p>
         <SelectDropdown<AdCreationMode>
