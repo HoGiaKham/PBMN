@@ -34,7 +34,7 @@ export default function FacebookPageWelcomeMessages() {
         Mẫu tin nhắn
       </h5>
       <div className="p-4">
-        <FacebookPageWelcomeTemplatePreview form={form}/>
+        <FacebookPageWelcomeTemplatePreview form={form} />
         <button
           type="button"
           tabIndex={-1}

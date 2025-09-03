@@ -27,9 +27,7 @@ export default function FacebookBreadcrumb({
           )}
         >
           <CircleFadingPlus size={17} />
-          <span className="flex-1 leading-none select-none ">
-            Tạo nhanh quảng cáo
-          </span>
+          <span className="flex-1 leading-none select-none ">Tạo nhanh quảng cáo</span>
         </button>
       </div>
 
