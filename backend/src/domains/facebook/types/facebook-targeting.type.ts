@@ -5,6 +5,7 @@ import {
   InstagramPosition,
   PublisherPlatform,
 } from "./enums/facebook-targeting.enum";
+import { FacebookGeoLocation } from "./facebook-geo-location.type";
 
 /**
  * Targeting — Nhắm mục tiêu quảng cáo
@@ -20,24 +21,11 @@ export interface FacebookTargeting {
   /** Giới tính (1=male, 2=female) */
   genders?: number[];
 
-  /** Thông tin vị trí địa lý */
-  geo_locations?: {
-    /** Quốc gia */
-    countries?: string[];
+  /** Thông tin bao gồm vị trí địa lý */
+  geo_locations?: FacebookGeoLocation;
 
-    /** Vùng */
-    regions?: { key: string }[];
-
-    /** Thành phố (có thể kèm bán kính và đơn vị) */
-    cities?: {
-      key: string;
-      radius?: number;
-      distance_unit?: "mile" | "kilometer";
-    }[];
-
-    /** Loại vị trí: ở nhà, mới ghé gần đây, đang du lịch */
-    location_types?: ("home" | "recent" | "travel_in")[];
-  };
+  /** Thông tin loại trừ vị trí địa lý */
+  excluded_geo_locations?: FacebookGeoLocation;
 
   /** Ngôn ngữ (locale ID) */
   locales?: number[];

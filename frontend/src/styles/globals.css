@@ -21,6 +21,7 @@
   --color-line: var(--color-line);
   --font-poppins: var(--font-poppins);
   --radius-df: 5px;
+  --breakpoint-3xl: 1920px;
 }
 
 :root[data-layout="collapsed"] {
@@ -144,3 +145,9 @@ body::-webkit-scrollbar-button {
 .table-striped tbody tr:nth-child(even) {
   background-color: theme('colors.slate.50');
 }
+
+.flatpickr-calendar .flatpickr-current-month {
+  font-size: 0.925rem;
+  font-weight: 600;
+}
+ 

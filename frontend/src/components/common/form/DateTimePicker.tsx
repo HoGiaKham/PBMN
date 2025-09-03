@@ -50,6 +50,7 @@ export default function DateTimePicker({
   useEffect(() => {
     if (inputRef.current) {
       fp.current = flatpickr(inputRef.current, {
+        monthSelectorType: "dropdown",
         enableTime: true,
         time_24hr: true,
         allowInput: true,

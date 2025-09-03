@@ -4,7 +4,7 @@ import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
 import SelectDropdown from "@/components/common/form/SelectDropdown"
 import Modal from "@/components/common/modal/Modal"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
-import { CirclePlus } from "lucide-react"
+import { CirclePlus, Pencil } from "lucide-react"
 import { useState } from "react"
 import { useQuickAds } from "../../quick-ads.context"
 import FacebookAutoFollowMessage from "./FacebookAutoFollowMessage"
@@ -41,7 +41,7 @@ export default function FacebookPageWelcomeMessages() {
           onClick={() => setIsModalOpen(true)}
           className="inline-flex items-center gap-2 leading-none rounded border border-line bg-white pl-2 pr-2.5 py-2 text-[13px] hover:bg-gray-50"
         >
-          <CirclePlus size={16} />
+          <Pencil size={14} /> 
           Tùy chỉnh mẫu tin nhắn
         </button>
 

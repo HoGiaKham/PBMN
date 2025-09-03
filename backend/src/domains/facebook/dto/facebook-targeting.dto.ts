@@ -4,7 +4,6 @@ import {
   IsEnum,
   IsInt,
   IsOptional,
-  IsString,
   Max,
   Min,
   ValidateNested,
@@ -12,51 +11,15 @@ import {
 import {
   AudienceNetworkPosition,
   DevicePlatform,
-  DistanceUnit,
   FacebookPosition,
   Gender,
   InstagramPosition,
-  LocationType,
   MessengerPosition,
   PublisherPlatform,
-  ThreadsPosition, // thêm import
+  ThreadsPosition,
 } from "../types";
 import { TargetingAutomationDto } from "./facebook-targeting-automation.dto";
-
-class FacebookCityDto {
-  @IsString() key!: string;
-
-  @IsOptional() @IsInt() @Min(1) radius?: number;
-
-  @IsOptional()
-  @IsEnum(DistanceUnit)
-  distance_unit?: DistanceUnit;
-}
-
-class FacebookRegionDto {
-  @IsString() key!: string;
-}
-
-class FacebookGeoLocationsDto {
-  @IsOptional() @IsArray() @IsString({ each: true }) countries?: string[];
-
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => FacebookRegionDto)
-  regions?: FacebookRegionDto[];
-
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => FacebookCityDto)
-  cities?: FacebookCityDto[];
-
-  @IsOptional()
-  @IsArray()
-  @IsEnum(LocationType, { each: true })
-  location_types?: LocationType[];
-}
+import { FacebookGeoLocationDto } from "./facebook-geo-location.dto";
 
 export class FacebookTargetingDto {
   @IsOptional() @IsInt() @Min(18) @Max(65) age_min?: number;
@@ -68,8 +31,13 @@ export class FacebookTargetingDto {
 
   @IsOptional()
   @ValidateNested()
-  @Type(() => FacebookGeoLocationsDto)
-  geo_locations?: FacebookGeoLocationsDto;
+  @Type(() => FacebookGeoLocationDto)
+  geo_locations?: FacebookGeoLocationDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => FacebookGeoLocationDto)
+  excluded_geo_locations?: FacebookGeoLocationDto;
 
   @IsOptional()
   @IsArray()

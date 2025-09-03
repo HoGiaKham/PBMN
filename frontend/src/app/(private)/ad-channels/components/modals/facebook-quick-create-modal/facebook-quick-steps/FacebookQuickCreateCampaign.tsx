@@ -49,7 +49,7 @@ export default function FacebookQuickCreateCampaign() {
             <p className="text-xs text-slate-500 mt-0.5">
               {isActive
                 ? "Ngân sách sẽ được phân phối cho tất cả nhóm quảng cáo trong chiến dịch này."
-                : "Chiến dịch đang tạm dừng, toàn bộ nhóm quảng cáo bên trong sẽ không tiêu ngân sách."}
+                : "Chiến dịch đang tạm dừng, nhóm quảng cáo bên trong sẽ không tiêu ngân sách."}
             </p>
           </div>
         </div>

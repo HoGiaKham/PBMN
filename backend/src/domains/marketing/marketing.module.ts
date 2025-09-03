@@ -6,6 +6,7 @@ import { FacebookAssetsModule } from "./facebook-assets/facebook-assets.module";
 import { FacebookCampaignsModule } from "./facebook-campaigns/facebook-campaigns.module";
 import { FacebookInsightsModule } from "./facebook-insights/facebook-insights.module";
 import { PageWelcomeMessageModule } from "./facebook-page-welcome-messages/facebook-page-welcome-message.module";
+import { FacebookGeoLocationModule } from "./facebook-geo-location/facebook-geo-location.module";
 
 /**
  * MarketingModule
@@ -19,7 +20,8 @@ import { PageWelcomeMessageModule } from "./facebook-page-welcome-messages/faceb
     FacebookAdsModule, // Module quản lý Facebook Quảng cáo
     FacebookAdCreativesModule, // Module quản lý Facebook Creative
     FacebookAssetsModule, // Module quản lý tài nguyên cho marketing
-    FacebookInsightsModule,
+    FacebookInsightsModule, // Module insight cho tất cả asset
+    FacebookGeoLocationModule, // Module liên quan đến địa điểm do Facebook cung cấp
     PageWelcomeMessageModule,
   ],
   controllers: [],
