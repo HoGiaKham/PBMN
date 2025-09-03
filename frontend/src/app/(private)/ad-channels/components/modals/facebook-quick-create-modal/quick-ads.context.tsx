@@ -91,7 +91,6 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
 
   const reset = useCallback((next: QuickAdsDto | null) => setForm(next), [])
 
-  // ------- init / sync form theo selectedChannelId & accounts -------
   useEffect(() => {
     if (!selectedChannelId) {
       setForm(null)
@@ -127,21 +126,19 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         /** meta */
         internalAccountId: account.id,
         internalAdChannelId: channel.adChannelId,
-        adAccountId,
+        adAccountId: adAccountId,
 
         /** Chiến dịch */
         campaign: {
-          // id: "",
           name: `Chiến dịch mới ${date}`,
-          status: CampaignStatus.ACTIVE,
+          status: CampaignStatus.PAUSED,
           objective: CampaignObjective.OUTCOME_ENGAGEMENT,
         },
 
         /** Nhóm quảng cáo */
         adset: {
-          // id: "",
           name: `Nhóm quảng cáo mới ${date}`,
-          status: AdsetStatus.ACTIVE,
+          status: AdsetStatus.PAUSED,
           billing_event: BillingEvent.IMPRESSIONS,
           bid_strategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
           optimization_goal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
@@ -159,9 +156,8 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
 
         /** Quảng cáo */
         ad: {
-          // id: "",
           name: `Quảng cáo mới ${date}`,
-          status: AdStatus.ACTIVE,
+          status: AdStatus.PAUSED,
           creative: {
             object_story_spec: {},
           },

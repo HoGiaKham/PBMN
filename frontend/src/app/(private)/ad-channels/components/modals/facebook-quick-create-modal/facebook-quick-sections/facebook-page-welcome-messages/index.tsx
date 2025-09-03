@@ -1,7 +1,7 @@
 "use client"
 
-import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/input"
-import SelectDropdown from "@/components/common/input/SelectDropdown"
+import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
+import SelectDropdown from "@/components/common/form/SelectDropdown"
 import Modal from "@/components/common/modal/Modal"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { CirclePlus } from "lucide-react"

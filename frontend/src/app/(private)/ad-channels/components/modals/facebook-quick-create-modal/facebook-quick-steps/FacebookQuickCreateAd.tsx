@@ -1,14 +1,14 @@
-import { BaseTextInput } from "@/components/common/input/BaseTextInput"
+import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import { useMemo, useState } from "react"
 import FacebookCreateContent from "../facebook-quick-sections/facebook-create-content/FacebookCreateContent"
 import { useQuickAds } from "../quick-ads.context"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
-import SelectDropdown, { Option } from "@/components/common/input/SelectDropdown"
+import SelectDropdown, { Option } from "@/components/common/form/SelectDropdown"
 import FacebookPost from "../facebook-quick-sections/facebook-post/FacebookPost"
 import { AdStatus } from "@/features/facebook/types"
 import { Clock3 } from "lucide-react"
 import clsx from "clsx"
-import ToggleSwitch from "@/components/common/input/ToggleSwitch"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 
 export default function FacebookQuickCreateAdset() {
   const ctx = useQuickAds()
@@ -76,13 +76,15 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
         />
       </div>
 
-      <BaseTextInput
-        label="Tên quảng cáo"
-        placeholder="Nhập tên..."
-        value={form.ad.name ?? ""}
-        onChange={(v) => patchAd({ name: v })}
-      />
-
+      <div className="w-1/2">
+        <BaseTextInput
+          label="Tên quảng cáo"
+          placeholder="Nhập tên..."
+          value={form.ad.name ?? ""}
+          onChange={(v) => patchAd({ name: v })}
+        />
+      </div>
+      
       <div className="w-1/2">
         <p className="text-sm text-slate-900 font-semibold mb-1">Thiết lập quảng cáo</p>
         <SelectDropdown<AdCreationMode>

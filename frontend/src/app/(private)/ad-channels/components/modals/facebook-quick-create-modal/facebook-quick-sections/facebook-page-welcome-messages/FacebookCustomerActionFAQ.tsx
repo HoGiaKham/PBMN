@@ -1,8 +1,8 @@
 "use client"
 
 import { CirclePlus, CircleX } from "lucide-react"
-import { BaseTextInput } from "@/components/common/input/BaseTextInput"
-import { BaseTextarea } from "@/components/common/input/BaseTextarea"
+import { BaseTextInput } from "@/components/common/form/BaseTextInput"
+import { BaseTextarea } from "@/components/common/form/BaseTextarea"
 import { CustomerActionValue, FAQItem } from "./type"
 
 type Props = {

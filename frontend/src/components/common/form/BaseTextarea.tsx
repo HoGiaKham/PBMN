@@ -1,6 +1,7 @@
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
 import React, { forwardRef, useEffect, useId, useRef, useState } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
+import { X } from "lucide-react"
 
 export type BaseTextareaProps = Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -120,7 +121,7 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
               className="absolute right-2 top-2 text-zinc-500 hover:text-zinc-700"
               aria-label="Xóa"
             >
-              ✕
+              <X size={16} />
             </button>
           )}
         </div>

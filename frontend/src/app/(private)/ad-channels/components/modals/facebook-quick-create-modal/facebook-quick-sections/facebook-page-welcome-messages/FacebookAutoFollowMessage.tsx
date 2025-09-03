@@ -1,4 +1,4 @@
-import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/input"
+import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
 import * as React from "react"
 
 type Props = {

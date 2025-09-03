@@ -1,7 +1,7 @@
-import { BaseTextInput } from "@/components/common/input/BaseTextInput"
-import { CurrencyInputVi, QuantityInputVi } from "@/components/common/input/NumberInput"
-import SelectDropdown, { Option } from "@/components/common/input/SelectDropdown"
-import ToggleSwitch from "@/components/common/input/ToggleSwitch"
+import { BaseTextInput } from "@/components/common/form/BaseTextInput"
+import { CurrencyInputVi, QuantityInputVi } from "@/components/common/form/NumberInput"
+import SelectDropdown, { Option } from "@/components/common/form/SelectDropdown"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import {
   AdsetStatus,
   BID_STRATEGY_LABELS,
@@ -24,6 +24,8 @@ import ChannelDropdown from "../../../dropdowns/ChannelDropdown"
 import FacebookAdvertiseDestination from "../facebook-quick-sections/facebook-advertise-destination/FacebookAdvertiseDestination"
 import { GenderRadios } from "../GenderRadios"
 import { useQuickAds } from "../quick-ads.context"
+import DateTimePicker from "@/components/common/form/DateTimePicker"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 
 export default function FacebookQuickCreateAdset() {
   const { form } = useQuickAds()
@@ -40,7 +42,6 @@ type InnerProps = {
 function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
   const { adset } = form
   const { patchAdset, selectedPage, setSelectedPage, allowedChannels } = useQuickAds()
-
   const [hasPage, setHasPage] = useState<boolean>(false)
 
   // Tìm channelId hiện tại từ selectedPage hoặc từ payload (promoted_object.page_id)
@@ -180,7 +181,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-5">
+      <div className="grid grid-cols-2">
         <BaseTextInput
           label="Tên nhóm quảng cáo"
           required
@@ -195,7 +196,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
         </h5>
         <div className="py-4">
           <div className="px-4">
-            <h5 className="text-sm text-slate-900 font-bold mb-1">Vị trí chuyển đổi</h5>
+            <h5 className={clsx(BASE_LABEL_CLASS, "mb-1")}>Vị trí chuyển đổi</h5>
             <p className="text-xs text-zinc-700 mb-2">
               Chọn điểm đến chuyển đổi và mục tiêu tối ưu để hệ thống phân phối quảng cáo và đo
               lường kết quả chính xác.
@@ -268,9 +269,9 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
           Ngân sách và lịch chạy
         </h5>
         <div className="p-4">
-          <div className="grid grid-cols-2 gap-2 mb-7">
+          <div className="grid grid-cols-2 gap-2 mb-4">
             <div>
-              <p className="text-sm text-slate-900 font-semibold mb-1">Cách tính phí</p>
+              <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Cách tính phí</p>
               <SelectDropdown<BillingEvent>
                 label="Cách tính phí"
                 options={billingEventOptions}
@@ -280,7 +281,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
               />
             </div>
             <div>
-              <p className="text-sm text-slate-900 font-semibold mb-1">Chiến lược đấu giá</p>
+              <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Chiến lược đấu giá</p>
               <SelectDropdown<BidStrategy>
                 label="Chiến lược đấu giá"
                 options={bidStrategyOptions}
@@ -291,7 +292,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
             </div>
           </div>
 
-          <div>
+          <div className="mb-4">
             <CurrencyInputVi
               label="Ngân sách hàng ngày (VND)"
               required
@@ -304,6 +305,28 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
               placeholder="Ví dụ: 200000"
             />
           </div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="">
+              <DateTimePicker
+                defaultValue={adset?.start_time ? new Date(adset.start_time) : new Date()}
+                onChange={(d) => {
+                  patchAdset({ start_time: d ? d.toISOString() : undefined })
+                }}
+                label="Ngày bắt đầu"
+                clearable
+              />
+            </div>
+            <div className="">
+              <DateTimePicker
+                defaultValue={adset?.end_time ? new Date(adset.end_time) : null}
+                onChange={(d) => {
+                  patchAdset({ end_time: d ? d.toISOString() : undefined })
+                }}
+                label="Ngày kết thúc"
+                clearable
+              />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -312,7 +335,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
           Đối tượng
         </h5>
         <div className="p-4">
-          <div className="grid gap-4 md:grid-cols-[20%_20%_50%] mb-7">
+          <div className="grid gap-2 md:grid-cols-[20%_20%_50%] mb-4">
             <QuantityInputVi
               label="Tuổi từ"
               formatOnBlur={true}
@@ -347,7 +370,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
             />
           </div>
 
-          <div className="w-full mb-7">
+          <div className="w-full mb-4">
             <GenderRadios
               value={{ genders: adset.targeting?.genders }}
               onChange={(v) =>

@@ -1,8 +1,8 @@
 "use client"
 
 import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
-import { BaseTextarea } from "@/components/common/input/BaseTextarea"
-import { BaseTextInput } from "@/components/common/input/BaseTextInput"
+import { BaseTextarea } from "@/components/common/form/BaseTextarea"
+import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import { FacebookAdImage, FacebookResponse, FacebookVideo } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { getImages } from "@/features/marketing/facebook-asset/services/facebook-image.service"

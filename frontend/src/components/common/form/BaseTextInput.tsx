@@ -1,6 +1,7 @@
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
 import React, { forwardRef, useEffect, useId, useState } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
+import { X } from "lucide-react"
 
 export type BaseTextInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -91,7 +92,7 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
               className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-700"
               aria-label="Xóa"
             >
-              ✕
+              <X size={16} />
             </button>
           )}
 

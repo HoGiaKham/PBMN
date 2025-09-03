@@ -2,7 +2,7 @@
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import Modal from "@/components/common/modal/Modal"
-import SearchInput from "@/components/common/input/SearchInput"
+import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { FilterUserRequestDto } from "@/features/user/dto"

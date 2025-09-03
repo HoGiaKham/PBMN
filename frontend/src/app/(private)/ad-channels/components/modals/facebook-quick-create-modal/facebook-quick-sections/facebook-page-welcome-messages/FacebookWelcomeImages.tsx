@@ -1,6 +1,6 @@
 "use client"
 
-import { BaseTextInput } from "@/components/common/input/BaseTextInput"
+import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import { FacebookAdImage } from "@/features/facebook/types"
 import { FacebookImagesList } from "../facebook-create-content/FacebookImagesList"
 import { SelectedImage } from "./type"

@@ -1,6 +1,6 @@
 "use client"
 
-import SelectDropdown from "@/components/common/input/SelectDropdown"
+import SelectDropdown from "@/components/common/form/SelectDropdown"
 import { creationOptions, PageWelcomeMessageMode } from "./type"
 
 type Props = {

@@ -1,5 +1,5 @@
 // page-welcome.types.ts
-import type { Option } from "@/components/common/input"
+import type { Option } from "@/components/common/form"
 
 /* =========================
  * Enums & Select options

@@ -1,4 +1,4 @@
-import { BaseTextInput } from "@/components/common/input/BaseTextInput"
+import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import { CampaignObjective, CampaignStatus, OBJECTIVE_OPTIONS } from "@/features/facebook/types"
 import clsx from "clsx"
 import {
@@ -11,7 +11,7 @@ import {
   ThumbsUp,
 } from "lucide-react"
 import { useQuickAds } from "../quick-ads.context"
-import ToggleSwitch from "@/components/common/input/ToggleSwitch"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { useMemo } from "react"
 
 export const OUTCOME_ICONS = {

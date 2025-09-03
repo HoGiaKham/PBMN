@@ -6,7 +6,7 @@ import {
   PageWelcomeMessage,
 } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
 import { useEffect, useState } from "react"
-import AdvancedSelectDropdown from "@/components/common/input/AdvancedSelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 
 type Props = {
   onSelect: (config: PageWelcomeMessage) => void

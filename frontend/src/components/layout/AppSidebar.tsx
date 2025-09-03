@@ -15,7 +15,7 @@ export default function AppSidebar() {
   return (
     <aside
       className={clsx(
-        "sidebar fixed z-[1000] left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between",
+        "sidebar fixed z-[100] left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between",
       )}
     >
       {/* Header + Logo */}

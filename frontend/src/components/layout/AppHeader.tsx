@@ -3,7 +3,7 @@ import { useSocket } from "@/context/SocketContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { AlignStartVertical, Expand, Mail, PanelLeft } from "lucide-react"
 import { useEffect, useState } from "react"
-import SearchInput from "../common/input/SearchInput"
+import SearchInput from "../common/form/SearchInput"
 import AppNotification from "./AppNotification"
 import { useTheme } from "@/context/ThemeContext"
 

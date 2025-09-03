@@ -2,7 +2,7 @@
 
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import Modal from "@/components/common/modal/Modal"
-import SearchInput from "@/components/common/input/SearchInput"
+import SearchInput from "@/components/common/form/SearchInput"
 import { UpsertTableConfigDto } from "@/features/table-config/dto/upsert-table-config.dto"
 import {
   createTableConfig,

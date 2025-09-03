@@ -13,7 +13,7 @@ import {
 import { useQuickAds } from "../../quick-ads.context"
 import PlacementModeField, { PlacementMode } from "./FacebookPlacementModeField"
 import { PlatformSection } from "./FacebookPlatformSection"
-import SelectDropdown, { Option } from "@/components/common/input/SelectDropdown"
+import SelectDropdown, { Option } from "@/components/common/form/SelectDropdown"
 import { useState, useEffect } from "react"
 
 const DEVICE_PLATFORM_OPTIONS: Option<DevicePlatform | "all">[] = [

@@ -1,6 +1,6 @@
 "use client"
 
-import SearchInput from "@/components/common/input/SearchInput"
+import SearchInput from "@/components/common/form/SearchInput"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useMemo, useRef, useState } from "react"

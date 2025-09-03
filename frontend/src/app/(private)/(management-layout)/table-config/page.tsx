@@ -2,7 +2,7 @@
 "use client"
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import SearchInput from "@/components/common/input/SearchInput"
+import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
@@ -19,8 +19,8 @@ import { Columns3, PencilLine, SquarePlus, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import ColumnModalForm from "./components/ColumnModalForm"
 import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
-import AdvancedSelectDropdown from "@/components/common/input/AdvancedSelectDropdown"
-import { Option } from "@/components/common/input"
+import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import { Option } from "@/components/common/form"
 
 export default function ColumnConfigPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
