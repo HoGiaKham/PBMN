@@ -1,8 +1,9 @@
 "use client"
 
+import { useOverlayStack } from "@/hooks/useOverlayStack"
 import { AnimatePresence, motion } from "framer-motion"
 import { X } from "lucide-react"
-import { ReactNode, useEffect, useRef } from "react"
+import { ReactNode, useEffect, useId, useRef } from "react"
 import Portal from "./Portal"
 
 interface ModalProps {
@@ -14,8 +15,26 @@ interface ModalProps {
 export default function Modal({ isOpen, onClose, children }: ModalProps) {
   const contentRef = useRef<HTMLDivElement>(null)
   const mouseDownInsideRef = useRef(false)
+  const id = useId()
+  const { topId, register, unregister } = useOverlayStack()
 
-  // Lock/unlock body scroll khi mở modal
+  // đăng ký/unregister modal vào stack
+  useEffect(() => {
+    if (isOpen) register(id)
+    return () => unregister(id)
+  }, [isOpen, id, register, unregister])
+
+  // chỉ modal top-most mới handle ESC
+  useEffect(() => {
+    if (!isOpen || topId !== id) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [isOpen, onClose, topId, id])
+
+  // lock body scroll
   useEffect(() => {
     if (!isOpen) return
     const prev = document.body.style.overflow
@@ -25,20 +44,9 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
     }
   }, [isOpen])
 
-  // ESC để đóng (không phụ thuộc focus để tránh kẹt)
+  // click outside logic (giữ nguyên code bạn có)
   useEffect(() => {
     if (!isOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [isOpen, onClose])
-
-  // Click-outside: chỉ đóng khi mousedown bắt đầu ngoài content và mouseup trên overlay
-  useEffect(() => {
-    if (!isOpen) return
-
     const handleMouseDown = (e: MouseEvent) => {
       mouseDownInsideRef.current = !!contentRef.current?.contains(e.target as Node)
     }
@@ -46,7 +54,6 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
       const upInside = !!contentRef.current?.contains(e.target as Node)
       if (!mouseDownInsideRef.current && !upInside) onClose()
     }
-
     window.addEventListener("mousedown", handleMouseDown)
     window.addEventListener("mouseup", handleMouseUp)
     return () => {
@@ -60,7 +67,6 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
       <AnimatePresence initial={false} mode="wait">
         {isOpen && (
           <>
-            {/* Overlay full-screen, fixed đúng viewport */}
             <motion.div
               className="fixed inset-0 z-[1001] bg-black/60"
               initial={{ opacity: 0 }}
@@ -69,15 +75,12 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
               transition={{ duration: 0.2, ease: "easeInOut" }}
               aria-hidden
             />
-
-            {/* Wrapper center bằng flex, tách khỏi overlay để tránh nhận click */}
             <motion.div
               className="fixed inset-0 z-[1001] flex items-center justify-center"
               initial={{ opacity: 1 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 1 }}
             >
-              {/* Content */}
               <motion.div
                 ref={contentRef}
                 role="dialog"
@@ -91,12 +94,11 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  className="absolute right-2 top-2 z-10 text-gray-500 hover:text-red-800 transition-colors"
+                  className="absolute right-2 top-3 z-10 text-gray-500 hover:text-red-800 transition-colors"
                   aria-label="Close modal"
                 >
                   <X size={23} />
                 </button>
-
                 {children}
               </motion.div>
             </motion.div>

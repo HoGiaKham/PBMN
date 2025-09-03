@@ -62,12 +62,14 @@ export default function FacebookQuickCreateCampaign() {
         />
       </div>
 
-      <BaseTextInput
-        label="Tên chiến dịch"
-        required
-        value={form.campaign.name ?? ""}
-        onChange={(v) => patchCampaign({ name: v })}
-      />
+      <div className="w-1/2">
+        <BaseTextInput
+          label="Tên chiến dịch"
+          required
+          value={form.campaign.name ?? ""}
+          onChange={(v) => patchCampaign({ name: v })}
+        />
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5 p-4 border border-line rounded-df">
         {OBJECTIVE_OPTIONS.map((o) => (

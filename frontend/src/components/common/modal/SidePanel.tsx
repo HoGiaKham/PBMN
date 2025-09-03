@@ -1,7 +1,15 @@
 "use client"
 
+import { useOverlayStack } from "@/hooks/useOverlayStack"
 import clsx from "clsx"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useId,
+} from "react" 
 
 type RenderFn = () => React.ReactNode
 
@@ -12,7 +20,6 @@ export interface SidePanelAction {
   tooltip?: string
   render?: RenderFn
   remountOnSelect?: boolean
-  /** Nếu truyền className thì nút sẽ dùng nguyên class này (ví dụ nút Close màu đỏ) */
   className?: string
   onClick?: (ctx: {
     close: () => void
@@ -47,13 +54,11 @@ export default function SidePanel({
   overlayDurationMs = 500,
   contentMountDelayMs = 0,
 }: SidePanelProps) {
-  const [activeActionId, setActiveActionId] = useState<string | null>(initialActionId)
+  const [activeActionId, setActiveActionId] = useState<string | null>(
+    initialActionId,
+  )
   const [remountTick, setRemountTick] = useState(0)
-
-  // chống double-click đóng ngay
   const [canClose, setCanClose] = useState(false)
-
-  // hiển thị content suốt animation đóng; chỉ ẩn sau khi panel trượt xong
   const [contentVisible, setContentVisible] = useState(false)
 
   const originalOverflowRef = useRef<string>("")
@@ -62,35 +67,43 @@ export default function SidePanel({
   const sideClass = sidebarOnRight ? "right-0 flex-row" : "left-0 flex-row-reverse"
   const translateClosed = sidebarOnRight ? "translate-x-full" : "-translate-x-full"
 
+  // overlay stack
+  const id = useId()
+  const { topId, register, unregister } = useOverlayStack()
+
+  useEffect(() => {
+    if (isOpen) register(id)
+    return () => unregister(id)
+  }, [isOpen, id, register, unregister])
+
+  // safe close: chỉ close khi được phép + đang là top-most
+  const safeClose = useCallback(() => {
+    if (!canClose) return
+    if (topId === id) onClose()
+  }, [canClose, onClose, topId, id])
+
   // đồng bộ lại active khi initialActionId thay đổi
   useEffect(() => {
     setActiveActionId(initialActionId ?? null)
   }, [initialActionId])
 
-  const safeClose = useCallback(() => {
-    if (!canClose) return
-    onClose()
-  }, [canClose, onClose])
-
-  // Lock scroll, guard, và điều khiển contentVisible đúng thời điểm
+  // lock scroll & handle content visible
   useEffect(() => {
-    // clear timers cũ
     timers.current.forEach((id) => clearTimeout(id))
     timers.current = []
 
     if (isOpen) {
-      // Lock body scroll
       originalOverflowRef.current = document.body.style.overflow
       document.body.style.overflow = "hidden"
 
-      // cho phép close sau một nhịp ngắn (tránh click đúp)
       setCanClose(false)
       timers.current.push(window.setTimeout(() => setCanClose(true), 150))
 
-      // HIỂN THỊ CONTENT khi mở (có thể trễ nếu muốn)
       if (contentMountDelayMs > 0) {
         setContentVisible(false)
-        timers.current.push(window.setTimeout(() => setContentVisible(true), contentMountDelayMs))
+        timers.current.push(
+          window.setTimeout(() => setContentVisible(true), contentMountDelayMs),
+        )
       } else {
         setContentVisible(true)
       }
@@ -100,13 +113,10 @@ export default function SidePanel({
         timers.current = []
       }
     } else {
-      // KHI ĐÓNG: giữ contentVisible = true cho tới khi slide-out kết thúc
       setCanClose(false)
-
-      // Ẩn content sau khi animation panel hoàn tất
-      timers.current.push(window.setTimeout(() => setContentVisible(false), panelDurationMs))
-
-      // trả scroll sau khi panel trượt xong
+      timers.current.push(
+        window.setTimeout(() => setContentVisible(false), panelDurationMs),
+      )
       timers.current.push(
         window.setTimeout(() => {
           document.body.style.overflow = originalOverflowRef.current
@@ -115,14 +125,16 @@ export default function SidePanel({
     }
   }, [isOpen, panelDurationMs, contentMountDelayMs])
 
-  // ESC để đóng
+  // ESC chỉ top-most mới xử lý
   useEffect(() => {
+    if (!isOpen || topId !== id) return
     const onEsc = (e: KeyboardEvent) => e.key === "Escape" && safeClose()
     document.addEventListener("keydown", onEsc)
     return () => document.removeEventListener("keydown", onEsc)
-  }, [safeClose])
+  }, [isOpen, safeClose, topId, id])
 
   const forceRemount = useCallback(() => setRemountTick((t) => t + 1), [])
+
   const handleActionClick = (a: SidePanelAction) => {
     const handled = a.onClick?.({
       close: safeClose,
@@ -149,7 +161,7 @@ export default function SidePanel({
 
   return (
     <>
-      {/* Overlay luôn render; opacity animate bằng CSS */}
+      {/* Overlay */}
       <div
         className={clsx(
           "fixed inset-0 bg-black/60 z-[1000] transition-opacity",
@@ -160,7 +172,7 @@ export default function SidePanel({
         aria-hidden
       />
 
-      {/* Panel container luôn render; slide bằng CSS transform */}
+      {/* Panel */}
       <div
         className={clsx(
           `fixed top-0 ${sideClass} z-[1001] h-full flex gap-0 transform transition-transform ease-in-out`,
@@ -177,7 +189,7 @@ export default function SidePanel({
       >
         {/* Sidebar actions */}
         <div className="p-2 bg-[#1C2B33] border-r border-line flex flex-col gap-2">
-          {actions.map((action: SidePanelAction) => {
+          {actions.map((action) => {
             const isActive = action.id === activeActionId
             if (action.id === "close") {
               return (
@@ -209,6 +221,7 @@ export default function SidePanel({
                   isActive
                     ? "bg-[#344854] text-white"
                     : "bg-transparent text-gray-300 hover:bg-[#344854]",
+                  action.className,
                 )}
               >
                 {action.icon}
@@ -217,7 +230,7 @@ export default function SidePanel({
           })}
         </div>
 
-        {/* Content: CHỈ ẨN khi panel đã trượt ra khỏi giao diện hoàn toàn */}
+        {/* Content */}
         <div className="flex-1 bg-white shadow-lg overflow-y-auto h-full overflow-x-hidden custom-scrollbar">
           {contentVisible && <div key={contentKey}>{content}</div>}
         </div>
