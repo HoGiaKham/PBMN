@@ -1,5 +1,5 @@
-import { CampaignObjective } from "./facebook-campaign-objective.type"
-import { DestinationType } from "./facebook-destination-type.type"
+import { CampaignObjective } from "../facebook-campaign-objective.type"
+import { DestinationType } from "../facebook-destination-type.type"
 
 /** Mục tiêu tối ưu hoá ở cấp adset */
 export enum OptimizationGoal {

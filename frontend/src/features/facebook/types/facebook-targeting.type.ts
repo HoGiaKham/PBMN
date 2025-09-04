@@ -6,6 +6,7 @@ import {
   MessengerPosition,
   PublisherPlatform,
 } from "./enums"
+import { FacebookGeoLocation } from "./facebook-geo-location.type"
 
 /**
  * Targeting — Nhắm mục tiêu quảng cáo
@@ -22,23 +23,10 @@ export interface FacebookTargeting {
   genders?: number[]
 
   /** Thông tin vị trí địa lý */
-  geo_locations?: {
-    /** Quốc gia */
-    countries?: string[]
+  geo_locations?: FacebookGeoLocation
 
-    /** Vùng */
-    regions?: { key: string }[]
-
-    /** Thành phố (có thể kèm bán kính và đơn vị) */
-    cities?: {
-      key: string
-      radius?: number
-      distance_unit?: "mile" | "kilometer"
-    }[]
-
-    /** Loại vị trí: ở nhà, mới ghé gần đây, đang du lịch */
-    location_types?: ("home" | "recent" | "travel_in")[]
-  }
+  /** Thông tin loại trừ vị trí địa lý */
+  excluded_geo_locations?: FacebookGeoLocation
 
   /** Ngôn ngữ (locale ID) */
   locales?: number[]

@@ -1,10 +1,5 @@
-import React from "react";
-import {
-  BaseEdge,
-  EdgeProps,
-  EdgeLabelRenderer,
-  getBezierPath,
-} from "reactflow";
+import React from "react"
+import { BaseEdge, EdgeProps, EdgeLabelRenderer, getBezierPath } from "reactflow"
 
 export default function AnimatedLabeledEdge({
   sourceX,
@@ -24,7 +19,7 @@ export default function AnimatedLabeledEdge({
     targetY,
     sourcePosition,
     targetPosition,
-  });
+  })
 
   return (
     <g>
@@ -41,12 +36,7 @@ export default function AnimatedLabeledEdge({
 
       {/* dot animation */}
       <circle r={3} fill={data?.dotColor || "#2563eb"} opacity={0.9}>
-        <animateMotion
-          dur="3s"
-          repeatCount="indefinite"
-          rotate="auto"
-          path={edgePath}
-        />
+        <animateMotion dur="3s" repeatCount="indefinite" rotate="auto" path={edgePath} />
       </circle>
 
       {/* label */}
@@ -66,5 +56,5 @@ export default function AnimatedLabeledEdge({
         </EdgeLabelRenderer>
       )}
     </g>
-  );
+  )
 }

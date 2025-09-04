@@ -1,6 +1,6 @@
-"use client";
+"use client"
 
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useRef } from "react"
 import ReactFlow, {
   Background,
   Controls,
@@ -8,15 +8,15 @@ import ReactFlow, {
   useEdgesState,
   useNodesState,
   useReactFlow,
-} from "reactflow";
-import "reactflow/dist/style.css";
-import AnimatedLabeledEdge from "./AnimatedEdge";
-import CardNode from "./CardNode";
-import ConditionGroupNode from "./ConditionGroupNode";
-import ConditionNode from "./ConditionNode";
-import CustomNode from "./CustomNode";
-import DotNode from "./DotNode";
-import LabeledEdge from "./LabeledEdge";
+} from "reactflow"
+import "reactflow/dist/style.css"
+import AnimatedLabeledEdge from "./AnimatedEdge"
+import CardNode from "./CardNode"
+import ConditionGroupNode from "./ConditionGroupNode"
+import ConditionNode from "./ConditionNode"
+import CustomNode from "./CustomNode"
+import DotNode from "./DotNode"
+import LabeledEdge from "./LabeledEdge"
 
 const nodeTypes = {
   custom: CustomNode,
@@ -24,14 +24,14 @@ const nodeTypes = {
   dot: DotNode,
   card: CardNode,
   conditionGroup: ConditionGroupNode,
-};
+}
 const edgeTypes = {
   animatedLabeled: AnimatedLabeledEdge,
-  labeled: LabeledEdge
-};
+  labeled: LabeledEdge,
+}
 
-let id = 1;
-const getId = () => `${id++}`;
+let id = 1
+const getId = () => `${id++}`
 
 const initialNodes = [
   {
@@ -74,7 +74,7 @@ const initialNodes = [
       ],
     },
   },
-];
+]
 
 const initialEdges = [
   {
@@ -98,33 +98,33 @@ const initialEdges = [
     type: "animatedLabeled",
     data: { label: "Execute Triggered", color: "bg-orange-100 text-orange-600" },
   },
-];
+]
 
 function FlowCanvas() {
-  const [nodes, setNodes, onNodesChange] = useNodesState<any>(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  const lastNodeRef = useRef<string | null>(null);
+  const [nodes, setNodes, onNodesChange] = useNodesState<any>(initialNodes)
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges)
+  const lastNodeRef = useRef<string | null>(null)
 
-  const { project } = useReactFlow();
+  const { project } = useReactFlow()
 
   const onConnect = useCallback(
     (params: any) => setEdges((eds) => addEdge({ ...params, type: "animated" }, eds)),
-    [setEdges]
-  );
+    [setEdges],
+  )
 
   const onDrop = useCallback(
     (event: React.DragEvent) => {
-      event.preventDefault();
+      event.preventDefault()
 
-      const data = event.dataTransfer.getData("application/reactflow");
-      if (!data) return;
+      const data = event.dataTransfer.getData("application/reactflow")
+      if (!data) return
 
-      const { type, title } = JSON.parse(data);
+      const { type, title } = JSON.parse(data)
 
       // chuyển vị trí chuột sang tọa độ của ReactFlow
-      const position = project({ x: event.clientX, y: event.clientY });
+      const position = project({ x: event.clientX, y: event.clientY })
 
-      const newNodeId = getId();
+      const newNodeId = getId()
       const newNode: any = {
         id: newNodeId,
         type,
@@ -134,9 +134,9 @@ function FlowCanvas() {
             ? { expression: "x > 5" }
             : { title, fields: [{ label: "New", value: "Node" }] },
         dragHandle: ".drag-handle",
-      };
+      }
 
-      setNodes((nds) => nds.concat(newNode));
+      setNodes((nds) => nds.concat(newNode))
 
       // tạo edge nối
       if (lastNodeRef.current) {
@@ -146,8 +146,8 @@ function FlowCanvas() {
             source: lastNodeRef.current,
             target: newNodeId,
             type: "animated",
-          } as any)
-        );
+          } as any),
+        )
       } else {
         setEdges((eds) =>
           eds.concat({
@@ -155,19 +155,19 @@ function FlowCanvas() {
             source: "start",
             target: newNodeId,
             type: "animated",
-          })
-        );
+          }),
+        )
       }
 
-      lastNodeRef.current = newNodeId;
+      lastNodeRef.current = newNodeId
     },
-    [setNodes, setEdges, project]
-  );
+    [setNodes, setEdges, project],
+  )
 
   const onDragOver = useCallback((event: React.DragEvent) => {
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "move";
-  }, []);
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "move"
+  }, [])
 
   return (
     <div className="flex-1 h-full">
@@ -188,7 +188,7 @@ function FlowCanvas() {
         <Background />
       </ReactFlow>
     </div>
-  );
+  )
 }
 
 export default function Workflow() {
@@ -196,5 +196,5 @@ export default function Workflow() {
     <div className="flex-1 h-full">
       <FlowCanvas />
     </div>
-  );
+  )
 }

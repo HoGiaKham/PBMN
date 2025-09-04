@@ -1,9 +1,9 @@
-"use client";
+"use client"
 
-import { ReactFlowProvider } from "reactflow";
-import WorkflowHeader from "./components/header";
-import WorkflowSidebar from "./components/sidebar";
-import Workflow from "./components/workflow";
+import { ReactFlowProvider } from "reactflow"
+import WorkflowHeader from "./components/header"
+import WorkflowSidebar from "./components/sidebar"
+import Workflow from "./components/workflow"
 
 export default function AnimationPage() {
   return (
@@ -16,5 +16,5 @@ export default function AnimationPage() {
         <WorkflowSidebar />
       </div>
     </ReactFlowProvider>
-  );
+  )
 }

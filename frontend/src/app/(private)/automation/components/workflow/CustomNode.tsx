@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { Handle, Position } from "reactflow";
+import { memo } from "react"
+import { Handle, Position } from "reactflow"
 
 function CustomNode({ data }: any) {
   return (
@@ -23,7 +23,7 @@ function CustomNode({ data }: any) {
       <Handle type="target" position={Position.Top} className="!bg-slate-400" />
       <Handle type="source" position={Position.Bottom} className="!bg-slate-400" />
     </div>
-  );
+  )
 }
 
-export default memo(CustomNode);
+export default memo(CustomNode)

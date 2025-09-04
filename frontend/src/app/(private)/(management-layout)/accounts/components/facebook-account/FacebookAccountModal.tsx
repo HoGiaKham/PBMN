@@ -103,11 +103,10 @@ export default function FacebookAccountModal() {
         </div>
       </div>
 
-      {/* SidePanel thay cho modal tự viết */}
       <SidePanel
         isOpen={isModalOpen && !!selectedAccount}
         onClose={handleClose}
-        width="calc(100vw - 250px)"
+        width="2xl:w-[calc(100vw-280px)] xl:w-[85vw] md:w-[100vw]"
         sidebarOnRight
         initialActionId="adaccounts"
         actions={actions}

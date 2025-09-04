@@ -1,17 +1,13 @@
-import { memo } from "react";
-import { Handle, Position } from "reactflow";
+import { memo } from "react"
+import { Handle, Position } from "reactflow"
 
 function CardNode({ data }: any) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white shadow-sm w-72 overflow-hidden">
       {/* Title + Subtitle */}
       <div className="px-4 py-3">
-        <h3 className="text-sm font-semibold text-slate-800">
-          {data.title || "Untitled"}
-        </h3>
-        {data.subtitle && (
-          <p className="text-xs text-slate-500 mt-0.5">{data.subtitle}</p>
-        )}
+        <h3 className="text-sm font-semibold text-slate-800">{data.title || "Untitled"}</h3>
+        {data.subtitle && <p className="text-xs text-slate-500 mt-0.5">{data.subtitle}</p>}
       </div>
 
       {/* Metrics */}
@@ -31,18 +27,10 @@ function CardNode({ data }: any) {
       )}
 
       {/* Handles */}
-      <Handle
-        type="target"
-        position={Position.Top}
-        className="!bg-slate-400"
-      />
-      <Handle
-        type="source"
-        position={Position.Bottom}
-        className="!bg-slate-400"
-      />
+      <Handle type="target" position={Position.Top} className="!bg-slate-400" />
+      <Handle type="source" position={Position.Bottom} className="!bg-slate-400" />
     </div>
-  );
+  )
 }
 
-export default memo(CardNode);
+export default memo(CardNode)

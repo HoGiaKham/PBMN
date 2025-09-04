@@ -120,7 +120,7 @@ export class FacebookAdsService {
   }
 
   async createQuickAds(userId: number, dto: QuickAdsDto): Promise<HttpResult> {
-    // console.dir({ dto }, { depth: null });
+    console.dir({ dto }, { depth: null });
 
     const accessToken = await this.fbAdAccountsService.getAccessTokenById(
       userId,

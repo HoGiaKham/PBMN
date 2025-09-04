@@ -149,6 +149,8 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
             genders: [1, 2],
             geo_locations: {
               countries: ["VN"],
+              cities: [],
+              regions: [],
             },
             targeting_automation: { advantage_audience: 0 },
           },

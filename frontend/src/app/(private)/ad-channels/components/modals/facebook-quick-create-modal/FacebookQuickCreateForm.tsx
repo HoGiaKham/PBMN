@@ -53,7 +53,7 @@ const STEPS: { key: StepKey; label: string; icon: React.ReactElement }[] = [
 ]
 
 function FacebookQuickCreateFormInner() {
-  const [step, setStep] = useState<StepKey>("ad")
+  const [step, setStep] = useState<StepKey>("adset")
   const [submitting, setSubmitting] = useState(false)
 
   const { statuses, setLoading, setStatus } = useNotification()

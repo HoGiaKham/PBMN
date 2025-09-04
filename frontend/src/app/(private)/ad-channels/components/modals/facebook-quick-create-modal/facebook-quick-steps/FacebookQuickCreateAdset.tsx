@@ -26,6 +26,7 @@ import { GenderRadios } from "../GenderRadios"
 import { useQuickAds } from "../quick-ads.context"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
+import FacebookGeoLocation from "../facebook-quick-sections/facebook-geo-location"
 
 export default function FacebookQuickCreateAdset() {
   const { form } = useQuickAds()
@@ -384,26 +385,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
             />
           </div>
 
-          <BaseTextInput
-            label="Quốc gia"
-            hint="Ví dụ: VN, US"
-            placeholder="VN, US"
-            value={(adset.targeting?.geo_locations?.countries ?? []).join(",")}
-            onChange={(v) =>
-              patchAdset({
-                targeting: {
-                  ...(adset.targeting ?? {}),
-                  geo_locations: {
-                    ...(adset.targeting?.geo_locations ?? {}),
-                    countries: v
-                      .split(",")
-                      .map((s) => s.trim().toUpperCase())
-                      .filter(Boolean),
-                  },
-                },
-              })
-            }
-          />
+          <FacebookGeoLocation adset={adset} />
         </div>
       </div>
 

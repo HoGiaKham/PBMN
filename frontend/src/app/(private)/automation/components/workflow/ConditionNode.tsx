@@ -1,5 +1,5 @@
-import { memo } from "react";
-import { Handle, Position } from "reactflow";
+import { memo } from "react"
+import { Handle, Position } from "reactflow"
 
 function ConditionNode({ data }: any) {
   return (
@@ -8,15 +8,33 @@ function ConditionNode({ data }: any) {
         Condition
       </div>
       <div className="p-3 text-xs text-gray-700 space-y-1">
-        <div><b>Field:</b> {data.field || "—"}</div>
-        <div><b>Operator:</b> {data.operator || "—"}</div>
-        <div><b>Value:</b> {data.value || "—"}</div>
+        <div>
+          <b>Field:</b> {data.field || "—"}
+        </div>
+        <div>
+          <b>Operator:</b> {data.operator || "—"}
+        </div>
+        <div>
+          <b>Value:</b> {data.value || "—"}
+        </div>
       </div>
       <Handle type="target" position={Position.Top} className="!bg-violet-400" />
-      <Handle type="source" id="true" position={Position.Bottom} style={{ left: "30%" }} className="!bg-green-500" />
-      <Handle type="source" id="false" position={Position.Bottom} style={{ left: "70%" }} className="!bg-red-500" />
+      <Handle
+        type="source"
+        id="true"
+        position={Position.Bottom}
+        style={{ left: "30%" }}
+        className="!bg-green-500"
+      />
+      <Handle
+        type="source"
+        id="false"
+        position={Position.Bottom}
+        style={{ left: "70%" }}
+        className="!bg-red-500"
+      />
     </div>
-  );
+  )
 }
 
-export default memo(ConditionNode);
+export default memo(ConditionNode)

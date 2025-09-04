@@ -71,7 +71,7 @@ export default function FacebookInsightModal({
       onClose={handleClose}
       initialActionId="insight"
       actions={actions}
-      width="75vw"
+      width="2xl:w-[75vw] md:w-[100vw]"
       panelDurationMs={500}
       overlayDurationMs={300}
     />

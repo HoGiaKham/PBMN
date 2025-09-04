@@ -40,7 +40,7 @@ export default function SidePanel({
   onClose,
   actions = [],
   initialActionId = null,
-  width = "65vw",
+  width = "min-w-[65vw] max-w-[65vw]",
   sidebarOnRight = true,
   children,
   panelDurationMs = 700,
@@ -164,10 +164,9 @@ export default function SidePanel({
         className={clsx(
           `fixed top-0 ${sideClass} z-[1001] h-full flex gap-0 transform transition-transform ease-in-out`,
           isOpen ? "translate-x-0" : translateClosed,
+          width,
         )}
         style={{
-          maxWidth: width,
-          minWidth: width,
           transitionDuration: `${panelDurationMs}ms`,
           willChange: "transform",
         }}

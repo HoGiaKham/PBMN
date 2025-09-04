@@ -44,7 +44,7 @@ export default function FacebookQuickCreateModal({
       onClose={() => setIsOpen(false)}
       initialActionId="fb-form"
       actions={actions}
-      width="65vw"
+      width="2xl:w-[70vw] md:w-[100vw]"
       panelDurationMs={500}
       overlayDurationMs={300}
     />
