@@ -14,6 +14,7 @@ import { RolesModule } from "./roles/roles.module";
 import { UsersModule } from "./users/users.module";
 import { TableConfigModule } from "./table-config/table-config.module";
 import { UploadModule } from "./upload/upload.module";
+import { WorkflowModule } from "./workflow/workflow.module";
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { UploadModule } from "./upload/upload.module";
     FacebookMessageModule,
     MarketingModule,
     TableConfigModule,
+    WorkflowModule,
   ],
 })
 export class DomainsModule {}

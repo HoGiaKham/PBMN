@@ -1,34 +1,70 @@
+import { Plus } from "lucide-react"
 import { memo } from "react"
-import { Handle, Position } from "reactflow"
+import { Handle, Node, Position } from "reactflow"
+import { MyNodeData, nodeTypeConfig } from "../types"
 
-function CardNode({ data }: any) {
+type Props = {
+  id: string
+  data: MyNodeData
+  onAddNode?: (id: string, handleId?: string) => void
+  onSelect?: (node: Node<MyNodeData>) => void
+}
+
+function CardNode({ id, data, onAddNode, onSelect }: Props) {
+  const node: any = { id, type: "card", data }
+
   return (
-    <div className="rounded-lg border border-slate-200 bg-white shadow-sm w-72 overflow-hidden">
+    <div className="rounded-df border border-line bg-white w-72 overflow-hidden">
       {/* Title + Subtitle */}
-      <div className="px-4 py-3">
-        <h3 className="text-sm font-semibold text-slate-800">{data.title || "Untitled"}</h3>
-        {data.subtitle && <p className="text-xs text-slate-500 mt-0.5">{data.subtitle}</p>}
+      <div className="p-3 border-b border-line flex items-center gap-2.5">
+        <p className="w-[40px] h-[40px] border border-line flex items-center justify-center rounded-md">
+          {nodeTypeConfig[data.type].icon}
+        </p>
+        <div className="flex-1">
+          <h3 className="text-sm font-semibold text-slate-800 ">
+            {nodeTypeConfig[data.type].label}
+          </h3>
+        </div>
+      </div>
+      <div className="py-4 px-3">
+        <div className="hidden mt-4 p-2 border rounded bg-slate-50 text-xs whitespace-pre-wrap">
+          {JSON.stringify(data.condition, null, 2)}
+        </div>
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={(e) => {
+            e.stopPropagation() // chặn sự kiện lan lên nodeClick
+            onSelect?.(node) // gọi callback bạn truyền từ FlowCanvas
+          }}
+          className="text-xs text-white bg-primary py-1 px-3 rounded-2xl"
+        >
+          Xem chi tiết
+        </button>
       </div>
 
-      {/* Metrics */}
-      {data.metrics && data.metrics.length > 0 && (
-        <div className="flex flex-wrap gap-1 px-3 pb-3">
-          {data.metrics.map((m: any, i: number) => (
-            <span
-              key={i}
-              className={`px-2 py-0.5 text-[11px] rounded-md font-medium ${
-                m.color || "bg-slate-100 text-slate-700"
-              }`}
-            >
-              {m.value}
-            </span>
-          ))}
-        </div>
-      )}
-
       {/* Handles */}
-      <Handle type="target" position={Position.Top} className="!bg-slate-400" />
-      <Handle type="source" position={Position.Bottom} className="!bg-slate-400" />
+      <Handle
+        type="target"
+        position={Position.Top}
+        className="!w-6 !h-3 !rounded-t-full !bg-primary border border-line -translate-y-1/2 "
+      />
+
+      <Handle
+        type="source"
+        position={Position.Bottom}
+        className="!w-6 !h-3 !rounded-b-full !bg-white z-10 !border-b !border-line translate-y-1/2"
+      />
+
+      <button
+        onClick={(e) => {
+          e.stopPropagation()
+          onAddNode?.(id, "out-1")
+        }}
+        className="absolute left-full top-1/2 -translate-y-1/2 ml-1.5 text-xs bg-primary text-white rounded-sm p-0.5"
+      >
+        <Plus size={17} />
+      </button>
     </div>
   )
 }

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react"
 
 export interface Option<T = string> {
   value: T
-  label: string
+  label: string | React.ReactElement
 }
 
 interface Props<T = string> {

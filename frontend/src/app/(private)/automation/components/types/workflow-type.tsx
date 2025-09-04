@@ -1,0 +1,67 @@
+import { Database, GitBranch } from "lucide-react"
+import AnimatedLabeledEdge from "../workflow/AnimatedEdge"
+import { Condition, ConditionGroup } from "./condition-type"
+
+export enum MyEdgeDataTypeEnum {
+  TRUE = "true",
+  FALSE = "false",
+  CONTINUE = "continue",
+}
+
+export enum MyNodeDataTypeEnum {
+  ACTION = "action",
+  CONDITION = "condition",
+}
+
+export type MyNodeData = {
+  type: MyNodeDataTypeEnum
+  title?: string
+  description?: string
+  condition?: ConditionGroup | Condition
+}
+
+export type MyEdgeData = {
+  type: MyEdgeDataTypeEnum
+}
+
+export const edgeTypes = {
+  animatedLabeled: AnimatedLabeledEdge,
+}
+
+export const nodeTypeConfig: Record<
+  MyNodeDataTypeEnum,
+  {
+    label: string
+    color: string
+    background: string
+    icon: React.ReactElement
+  }
+> = {
+  [MyNodeDataTypeEnum.ACTION]: {
+    label: "Hành động",
+    color: "text-blue-600",
+    background: "bg-blue-50",
+    icon: <Database className="w-4 h-4" />,
+  },
+  [MyNodeDataTypeEnum.CONDITION]: {
+    label: "Điều kiện",
+    color: "text-violet-600",
+    background: "bg-violet-50",
+    icon: <GitBranch className="w-4 h-4" />,
+  },
+}
+
+export const edgeLabelConfig: Record<MyEdgeDataTypeEnum, { label: string; color: string }> = {
+  [MyEdgeDataTypeEnum.TRUE]: {
+    label: "True",
+    color: "bg-green-100 text-green-700",
+  },
+  [MyEdgeDataTypeEnum.FALSE]: {
+    label: "False",
+    color: "bg-red-100 text-red-700",
+  },
+  [MyEdgeDataTypeEnum.CONTINUE]: {
+    label: "Continue",
+    color: "bg-blue-100 text-blue-700",
+  },
+}

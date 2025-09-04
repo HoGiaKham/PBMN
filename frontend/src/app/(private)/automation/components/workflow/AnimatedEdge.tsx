@@ -1,5 +1,5 @@
-import React from "react"
-import { BaseEdge, EdgeProps, EdgeLabelRenderer, getBezierPath } from "reactflow"
+import { BaseEdge, EdgeLabelRenderer, EdgeProps, getSmoothStepPath } from "reactflow"
+import { edgeLabelConfig, MyEdgeData } from "../types"
 
 export default function AnimatedLabeledEdge({
   sourceX,
@@ -11,14 +11,15 @@ export default function AnimatedLabeledEdge({
   style = {},
   markerEnd,
   data,
-}: EdgeProps) {
-  const [edgePath, labelX, labelY] = getBezierPath({
+}: EdgeProps<MyEdgeData>) {
+  const [edgePath, labelX, labelY] = getSmoothStepPath({
     sourceX,
     sourceY,
     targetX,
     targetY,
     sourcePosition,
     targetPosition,
+    borderRadius: 20,
   })
 
   return (
@@ -27,7 +28,7 @@ export default function AnimatedLabeledEdge({
       <BaseEdge
         path={edgePath}
         style={{
-          stroke: data?.strokeColor || "#CBD5E1",
+          stroke: "#002366",
           strokeWidth: 2,
           ...style,
         }}
@@ -35,26 +36,23 @@ export default function AnimatedLabeledEdge({
       />
 
       {/* dot animation */}
-      <circle r={3} fill={data?.dotColor || "#2563eb"} opacity={0.9}>
+      <circle r={5} fill={"#002366"} opacity={1}>
         <animateMotion dur="3s" repeatCount="indefinite" rotate="auto" path={edgePath} />
       </circle>
 
       {/* label */}
-      {data?.label && (
-        <EdgeLabelRenderer>
-          <div
-            style={{
-              position: "absolute",
-              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
-              pointerEvents: "none",
-            }}
-            className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium shadow-sm border 
-              ${data?.color || "bg-white text-slate-700 border-slate-300"}`}
-          >
-            {data.label}
-          </div>
-        </EdgeLabelRenderer>
-      )}
+      <EdgeLabelRenderer>
+        <div
+          style={{
+            position: "absolute",
+            transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)`,
+            pointerEvents: "none",
+          }}
+          className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium border-1 !border-primary bg-primary-bg text-slate-700`}
+        >
+          {!!data?.type ? edgeLabelConfig[data?.type].label : "Underfined"}
+        </div>
+      </EdgeLabelRenderer>
     </g>
   )
 }

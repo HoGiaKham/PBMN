@@ -1,3 +1,5 @@
+"use client"
+
 import { memo } from "react"
 import { Handle, Position } from "reactflow"
 
@@ -18,7 +20,11 @@ function ConditionNode({ data }: any) {
           <b>Value:</b> {data.value || "—"}
         </div>
       </div>
+
+      {/* Input handle */}
       <Handle type="target" position={Position.Top} className="!bg-violet-400" />
+
+      {/* Output handles */}
       <Handle
         type="source"
         id="true"
