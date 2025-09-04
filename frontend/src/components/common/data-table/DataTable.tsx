@@ -51,10 +51,9 @@ function DataTableInner<T>({
   const end = Math.min(page * limit, totalItems)
 
   return (
-    <div className="w-full max-w-full">
+    <div className="w-full max-w-full relative">
+      <TableLoadingOverlay show={showLoading} />
       <div className="overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
-        <TableLoadingOverlay show={showLoading} />
-
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
             <tr className="text-left text-[0.825rem] tracking-tight font-semibold">

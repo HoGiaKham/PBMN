@@ -45,7 +45,7 @@ export default function DataTablePagination({
 
 const style = {
   base: clsx(
-    "p-0 min-w-[36px] h-[36px] rounded-full inline-flex items-center justify-center text-[0.85rem]",
+    "outline-none p-0 min-w-[36px] h-[36px] rounded-full inline-flex items-center justify-center text-[0.85rem]",
     "font-semibold text-slate-900 hover:bg-primary-bg hover:text-primary transition-all duration-200",
   ),
   navigate: "bg-slate-100",

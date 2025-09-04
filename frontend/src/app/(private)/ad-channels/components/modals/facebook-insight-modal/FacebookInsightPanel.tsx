@@ -195,9 +195,6 @@ function FacebookInsightPanel({
           <span className="font-medium">Internal Account ID:</span> {internalAccountId}
         </div>
         <div>
-          <span className="font-medium">Level:</span> {level}
-        </div>
-        <div>
           <span className="font-medium">Campaign ID:</span> {campaignId ?? "-"}
         </div>
         <div>

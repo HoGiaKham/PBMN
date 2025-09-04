@@ -2,14 +2,7 @@
 
 import { useOverlayStack } from "@/hooks/useOverlayStack"
 import clsx from "clsx"
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useId,
-} from "react" 
+import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react"
 
 type RenderFn = () => React.ReactNode
 
@@ -54,9 +47,7 @@ export default function SidePanel({
   overlayDurationMs = 500,
   contentMountDelayMs = 0,
 }: SidePanelProps) {
-  const [activeActionId, setActiveActionId] = useState<string | null>(
-    initialActionId,
-  )
+  const [activeActionId, setActiveActionId] = useState<string | null>(initialActionId)
   const [remountTick, setRemountTick] = useState(0)
   const [canClose, setCanClose] = useState(false)
   const [contentVisible, setContentVisible] = useState(false)
@@ -101,9 +92,7 @@ export default function SidePanel({
 
       if (contentMountDelayMs > 0) {
         setContentVisible(false)
-        timers.current.push(
-          window.setTimeout(() => setContentVisible(true), contentMountDelayMs),
-        )
+        timers.current.push(window.setTimeout(() => setContentVisible(true), contentMountDelayMs))
       } else {
         setContentVisible(true)
       }
@@ -114,9 +103,7 @@ export default function SidePanel({
       }
     } else {
       setCanClose(false)
-      timers.current.push(
-        window.setTimeout(() => setContentVisible(false), panelDurationMs),
-      )
+      timers.current.push(window.setTimeout(() => setContentVisible(false), panelDurationMs))
       timers.current.push(
         window.setTimeout(() => {
           document.body.style.overflow = originalOverflowRef.current
