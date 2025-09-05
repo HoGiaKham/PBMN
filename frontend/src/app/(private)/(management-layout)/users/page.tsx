@@ -149,7 +149,7 @@ const UserTable = React.memo(function UserTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[100px] text-center",
+        className: "w-[110px] text-center",
         render: (_: any, row: User) => (
           <div className="flex justify-center items-center gap-2">
             <button

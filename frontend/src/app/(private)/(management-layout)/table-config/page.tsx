@@ -268,7 +268,7 @@ const ColumnTable = React.memo(function ColumnTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[100px] min-w-[100px] max-w-[100px] whitespace-nowrap text-center",
+        className: "w-[110px] min-w-[110px] max-w-[110px] whitespace-nowrap text-center",
         render: (_: any, row) => (
           <div className="justify-center flex items-center gap-2">
             <button
@@ -313,7 +313,7 @@ const ColumnTable = React.memo(function ColumnTable({
         label: "Tên nhóm",
         className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
         render: (_: any, row) => (
-          <span className="px-2 py-1.5 leading-none rounded bg-slate-50 border text-slate-700 text-xs font-medium truncate">
+          <span className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-slate-700 text-xs font-medium truncate">
             {row.group?.name}
           </span>
         ),
