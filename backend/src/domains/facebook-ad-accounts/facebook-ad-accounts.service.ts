@@ -236,8 +236,6 @@ export class FacebookAdAccountsService {
         select: ["accessToken"],
       });
 
-      // console.log(record);
-
       return record?.accessToken;
     } catch (error) {
       this.logger.error(

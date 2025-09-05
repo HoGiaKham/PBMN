@@ -336,9 +336,6 @@ export class FacebookAdsService {
     const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`;
     const body = { ...payload, access_token: token };
 
-    console.log(url);
-
-    console.dir(body, { depth: null });
     const { data } = await this.http.axiosRef.post(url, body, {
       headers: {
         "Content-Type": "application/json",

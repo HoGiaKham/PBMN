@@ -57,7 +57,6 @@ export class FacebookPostsService {
         after: paramsIn.after,
         before: paramsIn.before,
       };
-      console.log(url, params);
 
       const tokenHash = createHash("md5").update(token).digest("hex");
       const cacheKey = buildCacheKey("facebook:posts", {

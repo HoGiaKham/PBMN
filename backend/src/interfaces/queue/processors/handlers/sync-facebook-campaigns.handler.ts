@@ -59,7 +59,6 @@ export class SyncFacebookCampaignsHandler
       limit: FACEBOOK_DEFAULT_LIMIT,
     };
 
-    console.log(baseUrl, fields);
     const campaignRows: Partial<AdCampaign>[] = [];
     const dailyRows: Partial<AdCampaignInsightDaily>[] = [];
 
