@@ -38,6 +38,10 @@
 ------------------------------ */
 @utility h-screen-minus-header {
   height: calc(100vh - var(--header-height));
+
+}
+@utility h-screen-workflow {
+  height: calc(100vh - var(--header-height) - 63px);
 }
 
 @utility custom-scrollbar {

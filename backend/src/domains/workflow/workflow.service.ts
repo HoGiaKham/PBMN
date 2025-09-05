@@ -33,6 +33,8 @@ export class WorkflowService {
         throw new NotFoundException(`Workflow with id ${dto.id} not found`);
       }
 
+      console.log(dto.nodes);
+
       this.repo.merge(workflow, {
         ...dto,
         updatedBy: userId, // gán người cập nhật

@@ -1,6 +1,6 @@
 "use client"
 
-import { MouseEvent, useCallback, useMemo } from "react"
+import { MouseEvent, useCallback, useEffect, useMemo } from "react"
 import ReactFlow, {
   Background,
   Controls,
@@ -30,13 +30,23 @@ const initialNodes = [
 ]
 
 function FlowCanvas() {
-  const [nodes, setNodes, onNodesChange] = useNodesState<MyNodeData>(initialNodes)
+  const [nodes, setNodes, onNodesChange] = useNodesState<MyNodeData>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<MyEdgeData>([])
-  const { setSelectedNode, setSelectedEdge } = useWorkflow()
+  const { selectedWorkflow, setSelectedNode, setSelectedEdge, selectedEdge } = useWorkflow()
 
-  //
+  // Sự kiện kéo edge (dây nối giữa các node)
   const onConnect = useCallback(
-    (params: any) => setEdges((eds) => addEdge({ ...params, type: "animated" }, eds)),
+    (params: any) =>
+      setEdges((eds) =>
+        addEdge(
+          {
+            ...params,
+            type: "animatedLabeled",
+            data: { type: MyEdgeDataTypeEnum.CONTINUE },
+          },
+          eds,
+        ),
+      ),
     [setEdges],
   )
 
@@ -96,6 +106,27 @@ function FlowCanvas() {
     [handleAddNode, handleSelectNode],
   )
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Delete" && selectedEdge) {
+        setEdges((eds) => eds.filter((ed) => ed.id !== selectedEdge.id))
+        setSelectedEdge(null)
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [selectedEdge, setEdges, setSelectedEdge])
+
+  useEffect(() => {
+    if (selectedWorkflow) {
+      setNodes(selectedWorkflow.nodes || [])
+      setEdges(selectedWorkflow.edges || [])
+    } else {
+      setNodes(initialNodes)
+      setEdges([])
+    }
+  }, [selectedWorkflow, setNodes, setEdges])
+
   return (
     <div className="flex-1 h-full">
       <ReactFlow
@@ -108,7 +139,7 @@ function FlowCanvas() {
         onConnect={onConnect}
         onEdgeClick={handleSelectEdge}
         fitView
-        fitViewOptions={{ padding: 0.2, maxZoom: 1.1 }}
+        fitViewOptions={{ padding: 0.2, maxZoom: 0.8 }}
         proOptions={{ hideAttribution: true }}
       >
         <Controls />

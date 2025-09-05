@@ -7,15 +7,18 @@ import Workflow from "./components/workflow"
 import { WorkflowProvider } from "./WorkflowProvider"
 
 export default function AnimationPage() {
+
   return (
     <ReactFlowProvider>
       <WorkflowProvider>
-        <div className="h-screen-minus-header flex">
-          <div className="flex-1 flex flex-col">
-            <WorkflowHeader />
-            <Workflow />
+        <div className="h-screen-minus-header flex-col relative">
+          <WorkflowHeader />
+          <div className="flex-1 h-screen-workflow relative">
+            <div className="h-full">
+              <Workflow />
+            </div>
+            <WorkflowSidebar />
           </div>
-          <WorkflowSidebar />
         </div>
       </WorkflowProvider>
     </ReactFlowProvider>

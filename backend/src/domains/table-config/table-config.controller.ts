@@ -36,9 +36,16 @@ export class TableConfigController {
   @Get("metadata")
   getMetadata(
     @CurrentUserId("userId") userId: number,
-    @Query("withColumns") withColumns = "true",
+    @Query("withColumns") withColumns?: string,
+    @Query("enable") enable?: string,
+    @Query("enableWorkflow") enableWorkflow?: string,
   ) {
-    return this.service.getMetadata(withColumns !== "false");
+    return this.service.getMetadata({
+      withColumns: withColumns !== "false",
+      enable: enable === undefined ? undefined : enable === "true",
+      enableWorkflow:
+        enableWorkflow === undefined ? undefined : enableWorkflow === "true",
+    });
   }
 
   /**

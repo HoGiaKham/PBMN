@@ -40,7 +40,9 @@ HeaderIcon.displayName = "HeaderIcon"
 // ==================== HeaderTitle ====================
 const HeaderTitle = memo(({ title }: { title?: string }) => {
   if (!title) return null
-  return <h1 className="text-[1.075rem] font-semibold leading-none mt-1 mb-1 text-primary">{title}</h1>
+  return (
+    <h1 className="text-[1.075rem] font-semibold leading-none mt-1 mb-1 text-primary">{title}</h1>
+  )
 })
 HeaderTitle.displayName = "HeaderTitle"
 

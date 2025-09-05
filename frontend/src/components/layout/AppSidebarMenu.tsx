@@ -80,7 +80,7 @@ const menuItems: MenuItem[] = [
 /* === UTILS === */
 const styles = {
   baseLink:
-    "font-semibold text-[14px] tracking-tight flex items-center gap-3 p-1.5 rounded-sm transition-all",
+    "font-semibold text-[0.885rem] tracking-tight flex items-center gap-3 p-1.5 rounded-sm transition-all",
   activeLink: "bg-primary-bg text-primary hover:bg-primary-bg hover:text-primary",
   inactiveLink: "text-gray-700 hover:text-primary hover:bg-slate-50",
   iconBase: "w-[28px] h-[28px] rounded-sm flex items-center justify-center transition-all",

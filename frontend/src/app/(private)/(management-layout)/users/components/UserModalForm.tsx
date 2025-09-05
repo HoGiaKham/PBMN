@@ -97,11 +97,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
         </div>
 
         <div className="mb-4">
-          <BaseTextInput
-            label="Họ tên"
-            value={fullName}
-            onChange={(v: string) => setFullName(v)}
-          />
+          <BaseTextInput label="Họ tên" value={fullName} onChange={(v: string) => setFullName(v)} />
         </div>
 
         <div className="mb-4">

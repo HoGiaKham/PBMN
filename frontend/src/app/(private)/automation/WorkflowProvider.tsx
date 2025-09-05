@@ -52,6 +52,8 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
       const idParam = searchParams.get("id")
       if (idParam) {
         const wf = res.find((w) => w.id === Number(idParam)) || null
+        console.log(wf);
+
         setSelectedWorkflow(wf)
       }
     } catch (err) {
@@ -66,7 +68,7 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     setLoading(true)
     setError(null)
     try {
-      const res = await getColumnGroupsWithColumns()
+      const res = await getColumnGroupsWithColumns({ withColumns: true, enableWorkflow: true })
       setGroups(res)
     } catch (err) {
       console.error(err)

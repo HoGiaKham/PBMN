@@ -49,14 +49,6 @@ export default function WorkflowHeader() {
   const handleChangeWorkflow = (workflowId: number | string) => {
     const wf = workflows.find((w) => w.id === Number(workflowId)) || null
     setSelectedWorkflow(wf)
-
-    if (wf) {
-      setNodes(wf.nodes || [])
-      setEdges(wf.edges || [])
-    } else {
-      setNodes([])
-      setEdges([])
-    }
   }
 
   return (
@@ -75,7 +67,7 @@ export default function WorkflowHeader() {
         type="button"
         tabIndex={-1}
         onClick={handleSave}
-        className="!outline-none px-3 py-1.5 bg-blue-600 text-white rounded text-sm"
+        className="!outline-none px-3 py-1.5 bg-primary text-white rounded text-sm"
       >
         {selectedWorkflow ? "Lưu workflow" : "Tạo workflow"}
       </button>

@@ -51,7 +51,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
     setError(null)
     try {
       const [g, cs] = await Promise.all([
-        getColumnGroupsWithColumns(),
+        getColumnGroupsWithColumns({ withColumns: true }),
         getAllTableConfigs({ source: selectedTab }),
       ])
       setGroups(g)

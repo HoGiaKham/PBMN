@@ -1,5 +1,5 @@
 import { Database, GitBranch } from "lucide-react"
-import AnimatedLabeledEdge from "../workflow/AnimatedEdge"
+import AnimatedLabeledEdge from "../workflow/AnimatedLabeledEdge"
 import { Condition, ConditionGroup } from "./condition-type"
 
 export enum MyEdgeDataTypeEnum {

@@ -1,7 +1,7 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { HttpResult } from "@/lib/types"
 import { UpsertTableConfigDto } from "../dto/upsert-table-config.dto"
-import { ColumnGroup, TableConfig, TableConfigSource, TableConfigWithColumnMetas } from "../types"
+import { ColumnGroup, MetadataOptions, TableConfig, TableConfigSource, TableConfigWithColumnMetas } from "../types"
 
 /**
  * Lấy metadata nhóm cột (ColumnGroup) kèm danh sách cột (ColumnDef) để render UI tùy chỉnh cột.
@@ -16,8 +16,8 @@ import { ColumnGroup, TableConfig, TableConfigSource, TableConfigWithColumnMetas
  * const groups = await getColumnGroupsWithColumns();
  * // -> groups[i].columns chứa danh sách cột của nhóm đó
  */
-export async function getColumnGroupsWithColumns(): Promise<ColumnGroup[]> {
-  const query = buildQueryParams({ withColumns: true })
+export async function getColumnGroupsWithColumns(params: MetadataOptions): Promise<ColumnGroup[]> {
+  const query = buildQueryParams(params)
   return httpRequest("/table-config/metadata", { method: "GET", query })
 }
 

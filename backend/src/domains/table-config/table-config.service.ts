@@ -17,7 +17,8 @@ import { TableConfigActive } from "./entities/table-config-active.entity";
 import { TableConfig, TableConfigScope } from "./entities/table-config.entity";
 import { TableConfigSource } from "./enums";
 import { TableConfigWithColumnMetas } from "./table-config-with-column-metas";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
+import { TTL_DEFAULT, TTL_SHORT } from "src/common/constants/cache.constants";
+import { MetadataOptions } from "./types/meta-data-options.type";
 
 @Injectable()
 export class TableConfigService {
@@ -55,21 +56,41 @@ export class TableConfigService {
    * @note
    *  - Chỉ đọc metadata, không có quyền/lọc theo user.
    */
-  async getMetadata(withColumns = true): Promise<ColumnGroup[]> {
-    const cacheKey = `table_config:${withColumns ? "withColumns" : "withoutColumns"}`;
+  async getMetadata(options: MetadataOptions): Promise<ColumnGroup[]> {
+    const { withColumns = true, enable, enableWorkflow } = options;
+
+    const cacheKey = `table_config:${withColumns ? "withColumns" : "withoutColumns"}:${enable ?? "all"}:${enableWorkflow ?? "all"}`;
 
     const cached = await this.cacheService.get<ColumnGroup[]>(cacheKey);
-
     if (cached) {
       return cached;
     }
 
-    const data = await this.groupRepo.find({
-      order: { sortOrder: "ASC", id: "ASC" },
-      relations: withColumns ? { columns: true } : undefined,
-    });
+    // Query builder để filter trong quan hệ columns
+    const qb = this.groupRepo
+      .createQueryBuilder("group")
+      .orderBy("group.sortOrder", "ASC")
+      .addOrderBy("group.id", "ASC");
 
-    await this.cacheService.set(cacheKey, data, { ttlSeconds: 600, tags: [] });
+    if (withColumns) {
+      qb.leftJoinAndSelect("group.columns", "column");
+
+      if (enable !== undefined) {
+        qb.andWhere("column.enable = :enable", { enable });
+      }
+      if (enableWorkflow !== undefined) {
+        qb.andWhere("column.enableWorkflow = :enableWorkflow", {
+          enableWorkflow,
+        });
+      }
+    }
+
+    const data = await qb.getMany();
+
+    await this.cacheService.set(cacheKey, data, {
+      ttlSeconds: TTL_SHORT,
+      tags: [],
+    });
 
     return data;
   }

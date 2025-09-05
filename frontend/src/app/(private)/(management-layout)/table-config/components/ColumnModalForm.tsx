@@ -178,7 +178,6 @@ export default function ColumnModalForm({
           />
         </div>
 
-
         <div className="flex justify-end gap-3">
           <Button type="button" variant="secondary" className="px-6" onClick={onClose}>
             Hủy
