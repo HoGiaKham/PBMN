@@ -32,7 +32,13 @@ const initialNodes = [
 function FlowCanvas() {
   const [nodes, setNodes, onNodesChange] = useNodesState<MyNodeData>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<MyEdgeData>([])
-  const { selectedWorkflow, setSelectedNode, setSelectedEdge, selectedEdge } = useWorkflow()
+  const {
+    selectedWorkflow,
+    setIsSidebarOpen,
+    setSelectedNode,
+    selectedEdge,
+    setSelectedEdge,
+  } = useWorkflow()
 
   // Sự kiện kéo edge (dây nối giữa các node)
   const onConnect = useCallback(
@@ -79,11 +85,14 @@ function FlowCanvas() {
 
   // Sự kiện chọn node
   const handleSelectNode = useCallback(
-    (node: Node) => {
+    (node: Node<MyNodeData>) => {
+      console.log(node);
+      
       setSelectedEdge(null)
       setSelectedNode(node)
+      setIsSidebarOpen(true)
     },
-    [setSelectedEdge, setSelectedNode],
+    [setSelectedEdge, setSelectedNode, setIsSidebarOpen],
   )
 
   // Sự kiện chọn edge
@@ -92,8 +101,9 @@ function FlowCanvas() {
       evt.stopPropagation()
       setSelectedNode(null)
       setSelectedEdge(edge)
+      setIsSidebarOpen(true)
     },
-    [setSelectedEdge, setSelectedNode],
+    [setSelectedEdge, setSelectedNode, setIsSidebarOpen],
   )
 
   const nodeTypes = useMemo(

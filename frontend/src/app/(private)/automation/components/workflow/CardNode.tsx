@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react"
 import { memo } from "react"
 import { Handle, Node, Position } from "reactflow"
-import { MyNodeData, nodeTypeConfig } from "../types"
+import { MyNodeData, MyNodeDataTypeEnum, nodeTypeConfig } from "../types"
 
 type Props = {
   id: string
@@ -27,14 +27,18 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
         </div>
       </div>
       <div className="py-4 px-3">
-        <div className="hidden mt-4 p-2 border rounded bg-slate-50 text-xs whitespace-pre-wrap">
-          {JSON.stringify(data.condition, null, 2)}
-        </div>
+        {data.type === MyNodeDataTypeEnum.CONDITION &&
+          <div className="mt-4 p-2 border rounded bg-slate-50 text-xs whitespace-pre-wrap">
+            {JSON.stringify(data.condition, null, 2)}
+          </div>
+        }
         <button
           type="button"
           tabIndex={-1}
           onClick={(e) => {
             e.stopPropagation() // chặn sự kiện lan lên nodeClick
+            console.log(onSelect);
+
             onSelect?.(node) // gọi callback bạn truyền từ FlowCanvas
           }}
           className="text-xs text-white bg-primary py-1 px-3 rounded-2xl"
@@ -44,16 +48,18 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
       </div>
 
       {/* Handles */}
-      <Handle
-        type="target"
-        position={Position.Top}
-        className="!w-6 !h-3 !rounded-t-full !bg-white z-10 !border-t !border-line -translate-y-1/2"
-      />
+      {id !== "1" && (
+        <Handle
+          type="target"
+          position={Position.Top}
+          className="!w-4.5 !h-4.5 !rounded-full !bg-white z-10 !border !border-line -translate-y-1/2 !top-0"
+        />
+      )}
 
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-6 !h-3 !rounded-b-full !bg-white z-10 !border-b !border-line translate-y-1/2"
+        className="!w-4.5 !h-4.5 !rounded-full !bg-white z-10 !border !border-line translate-y-1/2 !bottom-0"
       />
 
       <button

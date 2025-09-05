@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react"
 import { Condition, ConditionGroup } from "../types"
 import ConditionRow from "./ConditionRow"
 import { Plus } from "lucide-react"
+import * as utils from "./condition-utils"
 
 export default function ConditionGroupComponent({
   group,
@@ -28,46 +29,6 @@ export default function ConditionGroupComponent({
     return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
-  const updateChild = (index: number, child: Condition | ConditionGroup) => {
-    const newChildren = [...group.children]
-    newChildren[index] = child
-    onChange({ ...group, children: newChildren })
-  }
-
-  const removeChild = (index: number) => {
-    const newChildren = group.children.filter((_, i) => i !== index)
-    onChange({ ...group, children: newChildren })
-  }
-
-  const addCondition = () => {
-    const newCondition: Condition = {
-      id: `c-${Date.now()}`,
-      field: "",
-      operator: "eq",
-      value: "",
-    }
-    onChange({ ...group, children: [...group.children, newCondition] })
-    setMenuOpen(false)
-  }
-
-  const addGroup = () => {
-    const newGroup: ConditionGroup = {
-      id: `g-${Date.now()}`,
-      type: "group",
-      logic: "AND",
-      children: [
-        {
-          id: `c-${Date.now()}`,
-          field: "",
-          operator: "eq",
-          value: "",
-        },
-      ],
-    }
-    onChange({ ...group, children: [...group.children, newGroup] })
-    setMenuOpen(false)
-  }
-
   return (
     <div className="relative pb-4 pt-4 bg-white pr-0">
       {/* Header */}
@@ -76,7 +37,9 @@ export default function ConditionGroupComponent({
         <button
           type="button"
           tabIndex={-1}
-          onClick={() => onChange({ ...group, logic: group.logic === "AND" ? "OR" : "AND" })}
+          onClick={() =>
+            onChange({ ...group, logic: group.logic === "AND" ? "OR" : "AND" })
+          }
           className="absolute z-[1] top-1/2 left-0 -translate-y-1/2 w-[34px] text-center py-0.5 rounded border border-line text-[10px] font-medium text-slate-600 bg-white hover:bg-slate-100"
         >
           {group.logic}
@@ -100,14 +63,29 @@ export default function ConditionGroupComponent({
 
           {menuOpen && (
             <div className="absolute left-1/2 top-full min-w-max mt-1 flex flex-col gap-1 bg-white border border-line rounded shadow px-2 py-1">
-              <button onClick={addCondition} className="text-xs text-left text-blue-600 hover:underline">
+              <button
+                onClick={() => {
+                  onChange(utils.addCondition(group))
+                  setMenuOpen(false)
+                }}
+                className="text-xs text-left text-blue-600 hover:underline"
+              >
                 + Thêm điều kiện
               </button>
-              <button onClick={addGroup} className="text-xs text-left text-green-600 hover:underline">
+              <button
+                onClick={() => {
+                  onChange(utils.addGroup(group))
+                  setMenuOpen(false)
+                }}
+                className="text-xs text-left text-green-600 hover:underline"
+              >
                 + Thêm nhóm
               </button>
               {onRemove && (
-                <button onClick={onRemove} className="text-xs text-left text-red-500 hover:underline">
+                <button
+                  onClick={onRemove}
+                  className="text-xs text-left text-red-500 hover:underline"
+                >
                   Xoá nhóm
                 </button>
               )}
@@ -123,14 +101,18 @@ export default function ConditionGroupComponent({
             {"type" in child && child.type === "group" ? (
               <ConditionGroupComponent
                 group={child}
-                onChange={(newGroup) => updateChild(i, newGroup)}
-                onRemove={() => removeChild(i)}
+                onChange={(newGroup) =>
+                  onChange(utils.updateChild(group, i, newGroup))
+                }
+                onRemove={() => onChange(utils.removeChild(group, i))}
               />
             ) : (
               <ConditionRow
                 condition={child as Condition}
-                onChange={(newCond) => updateChild(i, newCond)}
-                onRemove={() => removeChild(i)}
+                onChange={(newCond) =>
+                  onChange(utils.updateChild(group, i, newCond))
+                }
+                onRemove={() => onChange(utils.removeChild(group, i))}
               />
             )}
           </div>

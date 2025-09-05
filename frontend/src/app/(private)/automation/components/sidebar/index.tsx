@@ -1,21 +1,23 @@
 "use client"
 
-import { useWorkflow } from "../../WorkflowProvider"
-import NodeSidebar from "./NodeSidebar"
-import EdgeSidebar from "./EdgeSidebar"
 import clsx from "clsx"
-import { useState } from "react"
 import { ArrowBigLeftDash, ArrowBigRightDash } from "lucide-react"
+import { useWorkflow } from "../../WorkflowProvider"
+import EdgeSidebar from "./EdgeSidebar"
+import NodeSidebar from "./NodeSidebar"
+import { useEffect } from "react"
 
 export default function WorkflowSidebar() {
-  const { selectedNode, selectedEdge } = useWorkflow()
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+  const { selectedNode, selectedEdge, isSidebarOpen, setIsSidebarOpen } = useWorkflow()
 
+  useEffect(() => {
+    console.log(1, selectedNode);
+  }, [selectedNode])
 
   return (
     <aside
       className={clsx(
-        "absolute top-0 right-0 h-full w-[1000px] border-l border-line bg-slate-50 transition-transform duration-300 shadow-lg z-50 duration-500",
+        "absolute top-0 right-0 h-full w-[400px] border-l border-line bg-slate-50 transition-transform shadow-lg z-50 duration-500",
         isSidebarOpen ? "translate-x-0" : "translate-x-full"
       )}
     >
@@ -23,7 +25,7 @@ export default function WorkflowSidebar() {
         className={clsx(
           "absolute top-1/2 right-full z-50 bg-primary-bg shadow-lg text-primary px-2 py-3 rounded-l-df -translate-y-1/2"
         )}
-        onClick={() => setIsSidebarOpen((prev) => !prev)}
+        onClick={() => setIsSidebarOpen(!isSidebarOpen)}
       >
         {isSidebarOpen ? <ArrowBigRightDash size={19} /> : <ArrowBigLeftDash size={19} />}
       </button>

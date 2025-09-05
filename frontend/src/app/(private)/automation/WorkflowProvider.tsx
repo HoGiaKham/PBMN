@@ -27,6 +27,9 @@ type WorkflowContextType = {
 
   selectedEdge: Edge<MyEdgeData> | null
   setSelectedEdge: (edge: Edge<MyEdgeData> | null) => void
+
+  isSidebarOpen: boolean
+  setIsSidebarOpen: (value: boolean) => void
 }
 
 const WorkflowContext = createContext<WorkflowContextType | undefined>(undefined)
@@ -40,6 +43,7 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
   const [loadingWorkflows, setLoadingWorkflows] = useState(false)
   const [selectedWorkflow, setSelectedWorkflow] = useState<Workflow | null>(null)
   const [selectedEdge, setSelectedEdge] = useState<Edge<MyEdgeData> | null>(null)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -103,7 +107,7 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
       router.replace("?") // clear query
     }
   }, [selectedWorkflow, router])
-
+ 
   return (
     <WorkflowContext.Provider
       value={{
@@ -124,6 +128,9 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
 
         selectedEdge,
         setSelectedEdge,
+
+        isSidebarOpen,
+        setIsSidebarOpen,
       }}
     >
       {children}
