@@ -8,4 +8,6 @@ export interface UpsertColumnDto {
   source: DataSource
   defaultWidth: number
   groupId: number
+  enable: boolean
+  enableWorkflow: boolean
 }

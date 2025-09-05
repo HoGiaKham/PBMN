@@ -149,8 +149,9 @@ const UserTable = React.memo(function UserTable({
       {
         key: "action",
         label: "Hành động",
+        className: "w-[100px] text-center",
         render: (_: any, row: User) => (
-          <div className="flex items-center gap-2">
+          <div className="flex justify-center items-center gap-2">
             <button
               onClick={() => onUpdate(row)}
               tabIndex={-1}
@@ -178,7 +179,6 @@ const UserTable = React.memo(function UserTable({
       },
       { key: "username", field: "username", label: "Tên đăng nhập" },
       { key: "fullName", field: "fullName", label: "Họ và tên" },
-
       {
         key: "isActive",
         field: "isActive",

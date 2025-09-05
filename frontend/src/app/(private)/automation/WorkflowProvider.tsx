@@ -93,7 +93,6 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     }
   }, [workflows, searchParams])
 
-
   // Khi selectedWorkflow thay đổi, update query param
   useEffect(() => {
     if (selectedWorkflow) {

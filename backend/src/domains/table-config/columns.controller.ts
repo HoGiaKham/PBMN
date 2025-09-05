@@ -17,7 +17,6 @@ import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { ColumnsService } from "./columns.service";
 import { FilterColumnDto } from "./dto/filter-column.dto";
 import { UpsertColumnDto } from "./dto/upsert-column.dto";
-// import { JwtAuthGuard } from "@/auth/guards/jwt-auth.guard"
 
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 @UseGuards(JwtAuthGuard)

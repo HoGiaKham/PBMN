@@ -38,12 +38,14 @@ export default function ConditionGroupComponent({
       id: `g-${Date.now()}`,
       type: "group",
       logic: "AND",
-      children: [{
-        id: `c-${Date.now()}`,
-        field: "",
-        operator: "eq",
-        value: "",
-      }],
+      children: [
+        {
+          id: `c-${Date.now()}`,
+          field: "",
+          operator: "eq",
+          value: "",
+        },
+      ],
     }
     onChange({ ...group, children: [...group.children, newGroup] })
   }
@@ -56,9 +58,7 @@ export default function ConditionGroupComponent({
         <button
           type="button"
           tabIndex={-1}
-          onClick={() =>
-            onChange({ ...group, logic: group.logic === "AND" ? "OR" : "AND" })
-          }
+          onClick={() => onChange({ ...group, logic: group.logic === "AND" ? "OR" : "AND" })}
           className="absolute z-[1] top-1/2 left-0 -translate-y-1/2 w-[34px] text-center py-0.5 rounded border border-line text-[10px] font-medium text-slate-600 bg-white hover:bg-slate-100"
         >
           {group.logic}
@@ -69,16 +69,10 @@ export default function ConditionGroupComponent({
 
         {/* Nút thêm condition/group - chỉ hiện khi hover */}
         <div className="absolute z-[3] top-[calc(50%)] min-w-max left-0 flex-col items-start gap-1 hidden group-hover:flex bg-white ">
-          <button
-            onClick={addCondition}
-            className="text-xs text-blue-600 hover:underline"
-          >
+          <button onClick={addCondition} className="text-xs text-blue-600 hover:underline">
             + Thêm điều kiện
           </button>
-          <button
-            onClick={addGroup}
-            className="text-xs text-green-600 hover:underline"
-          >
+          <button onClick={addGroup} className="text-xs text-green-600 hover:underline">
             + Thêm nhóm
           </button>
           {onRemove && (
@@ -113,7 +107,6 @@ export default function ConditionGroupComponent({
 
         {/* Footer */}
       </div>
-
     </div>
   )
 }

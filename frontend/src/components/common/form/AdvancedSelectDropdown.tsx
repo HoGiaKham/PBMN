@@ -22,7 +22,9 @@ interface Props<T = string> {
   filter?: (opt: Option<T>, q: string) => boolean
 }
 
-export default function AdvancedSelectDropdown<T extends string | number>({
+export default function AdvancedSelectDropdown<
+  T extends string | number | boolean | null | undefined,
+>({
   options,
   value,
   onChange,

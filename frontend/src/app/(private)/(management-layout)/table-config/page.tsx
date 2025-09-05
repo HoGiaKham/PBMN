@@ -5,25 +5,36 @@ import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import { Option } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
+import Modal from "@/components/common/modal/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
-import { deleteColumn } from "@/features/table-config/services/column-service"
+import { deleteColumn, getColumnGroups } from "@/features/table-config/services/column-service"
 import {
   COLUMN_FORMAT_LABELS,
   ColumnDef,
   ColumnFormat,
+  ColumnGroup,
   DataSource,
 } from "@/features/table-config/types"
 import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
 import { formatDate } from "@/lib/server"
 import { Columns3, PencilLine, SquarePlus, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
+import ColumnModalForm from "./components/ColumnModalForm"
+import clsx from "clsx"
+import StatusBadge from "@/components/common/StatusBadge"
+
+const enableOptions: Option<boolean | null>[] = [
+  { value: null, label: "Tất cả" },
+  { value: true, label: "Đang bật" },
+  { value: false, label: "Đang tắt" },
+]
 
 export default function ColumnConfigPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
   const { setMessage } = useMessageToastStore()
-
+  const [groups, setGroups] = useState<ColumnGroup[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selected, setSelected] = useState<ColumnDef | undefined>(undefined)
 
@@ -35,6 +46,8 @@ export default function ColumnConfigPage() {
     label: undefined,
     source: undefined,
     format: undefined,
+    enable: undefined,
+    enableWorkflow: undefined,
   })
   const { data, isLoading, refetch } = useColumnsQuery(filter)
 
@@ -56,6 +69,18 @@ export default function ColumnConfigPage() {
     [],
   )
 
+  useEffect(() => {
+    const fetchGroups = async () => {
+      try {
+        const res = await getColumnGroups()
+        setGroups(res.data)
+      } catch (err) {
+        console.error("Failed to load column groups:", err)
+      }
+    }
+
+    fetchGroups()
+  }, [])
   // header actions
   const handleCreate = useCallback(() => {
     setSelected(undefined)
@@ -117,8 +142,40 @@ export default function ColumnConfigPage() {
               setFilter((prev) => ({ ...prev, key: value, label: value }))
             }}
             onSubmit={() => setFilter((prev) => ({ ...prev, page: 1 }))}
-            debounceDelay={0}
+            debounceDelay={300}
           />
+
+          <div className="w-[180px]">
+            <AdvancedSelectDropdown<boolean | null>
+              options={enableOptions}
+              value={filter.enable ?? null}
+              onChange={(val) =>
+                setFilter((prev) => ({
+                  ...prev,
+                  page: 1,
+                  enable: val === null ? undefined : val,
+                }))
+              }
+              label="Enable"
+              closeAfterSelect
+            />
+          </div>
+
+          <div className="w-[240px]">
+            <AdvancedSelectDropdown<boolean | null>
+              options={enableOptions}
+              value={filter.enableWorkflow ?? null}
+              onChange={(val) =>
+                setFilter((prev) => ({
+                  ...prev,
+                  page: 1,
+                  enableWorkflow: val === null ? undefined : val,
+                }))
+              }
+              label="Enable Workflow"
+              closeAfterSelect
+            />
+          </div>
 
           <div className="w-[200px]">
             <AdvancedSelectDropdown<ColumnFormat>
@@ -173,9 +230,14 @@ export default function ColumnConfigPage() {
         />
       </div>
 
-      {/* <Modal isOpen={isModalOpen} onClose={handleClose}>
-        <ColumnModalForm column={selected} onClose={handleClose} onSuccess={() => refetch()} />
-      </Modal> */}
+      <Modal isOpen={isModalOpen} onClose={handleClose}>
+        <ColumnModalForm
+          column={selected}
+          groups={groups}
+          onClose={handleClose}
+          onSuccess={() => refetch()}
+        />
+      </Modal>
     </section>
   )
 }
@@ -206,9 +268,9 @@ const ColumnTable = React.memo(function ColumnTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[120px] min-w-[120px] max-w-[120px] whitespace-nowrap",
+        className: "w-[100px] min-w-[100px] max-w-[100px] whitespace-nowrap text-center",
         render: (_: any, row) => (
-          <div className="flex items-center gap-2">
+          <div className="justify-center flex items-center gap-2">
             <button
               onClick={() => onUpdate(row)}
               tabIndex={-1}
@@ -238,14 +300,13 @@ const ColumnTable = React.memo(function ColumnTable({
         key: "key",
         field: "key",
         label: "Key",
-        className:
-          "w-[140px] min-w-[140px] max-w-[140px] whitespace-nowrap truncate text-slate-700",
+        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
       },
       {
         key: "label",
         field: "label",
         label: "Label",
-        className: "w-[300px] min-w-[300px] max-w-[300px] truncate text-slate-700",
+        className: "w-[300px] min-w-[300px] max-w-[300px] truncate",
       },
       {
         key: "groupName",
@@ -278,6 +339,30 @@ const ColumnTable = React.memo(function ColumnTable({
         label: "Source",
         className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap truncate",
         render: (v) => <span className="text-slate-700">{v}</span>,
+      },
+      {
+        key: "enable",
+        field: "enable",
+        label: "Trạng thái",
+        className: "w-[140px] min-w-[140px] max-w-[140px] whitespace-nowrap",
+        render: (value: boolean) => (
+          <StatusBadge
+            variant={value ? "active" : "inactive"}
+            className="!text-[0.75rem] !px-2 !py-0.5"
+          />
+        ),
+      },
+      {
+        key: "enableWorkflow",
+        field: "enableWorkflow",
+        label: "Automation",
+        className: "w-[140px] min-w-[140px] max-w-[140px] whitespace-nowrap",
+        render: (value: boolean) => (
+          <StatusBadge
+            variant={value ? "active" : "inactive"}
+            className="!text-[0.75rem] !px-2 !py-0.5"
+          />
+        ),
       },
       {
         key: "defaultWidth",

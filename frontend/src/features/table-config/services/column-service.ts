@@ -25,7 +25,7 @@ export async function getColumnGroups(data?: {
   code?: string
   page?: number
   limit?: number
-}): Promise<ColumnGroup[]> {
+}): Promise<{ data: ColumnGroup[]; page: number; limit: number; total: number }> {
   const query = buildQueryParams(data || {})
   return httpRequest("/column-groups", { method: "GET", query })
 }

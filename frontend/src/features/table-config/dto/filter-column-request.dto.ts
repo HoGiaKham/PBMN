@@ -8,4 +8,6 @@ export interface FilterColumnRequestDto {
   groupId?: number
   format?: ColumnFormat
   source?: DataSource
+  enable?: boolean
+  enableWorkflow?: boolean
 }

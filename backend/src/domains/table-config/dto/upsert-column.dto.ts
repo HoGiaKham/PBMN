@@ -1,5 +1,6 @@
 // src/features/columns/dto/upsert-column.dto.ts
 import {
+  IsBoolean,
   IsEnum,
   IsInt,
   IsOptional,
@@ -8,6 +9,7 @@ import {
   Min,
 } from "class-validator";
 import { ColumnFormat, DataSource } from "../enums";
+import { Type } from "class-transformer";
 
 export class UpsertColumnDto {
   @IsString()
@@ -34,4 +36,12 @@ export class UpsertColumnDto {
 
   @IsInt()
   groupId!: number;
+
+  @IsBoolean()
+  @Type(() => Boolean)
+  enable!: boolean;
+
+  @IsBoolean()
+  @Type(() => Boolean)
+  enableWorkflow!: boolean;
 }

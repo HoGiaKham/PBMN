@@ -22,17 +22,42 @@ export class ColumnsService {
   ) {}
 
   async findAll(query: FilterColumnDto) {
-    const { page = 1, limit = 20, key, label, groupId, format, source } = query;
-    const where: any = {};
+    const {
+      page = 1,
+      limit = 20,
+      key,
+      label,
+      groupId,
+      format,
+      source,
+      enable,
+      enableWorkflow,
+    } = query;
+    const baseWhere: any = {};
 
-    if (key) where.key = ILike(`%${key}%`);
-    if (label) where.label = ILike(`%${label}%`);
-    if (groupId) where.group = { id: groupId };
-    if (format) where.format = format;
-    if (source) where.source = source;
+    if (groupId) baseWhere.group = { id: groupId };
+    if (format) baseWhere.format = format;
+    if (source) baseWhere.source = source;
+    if (enable !== undefined) baseWhere.enable = enable;
+    if (enableWorkflow !== undefined) baseWhere.enableWorkflow = enableWorkflow;
+
+    const searchConditions: any[] = [];
+
+    // OR condition cho key và label
+    if (key) {
+      searchConditions.push({ ...baseWhere, key: ILike(`%${key}%`) });
+    }
+    if (label) {
+      searchConditions.push({ ...baseWhere, label: ILike(`%${label}%`) });
+    }
+
+    let finalWhere: any = baseWhere;
+    if (searchConditions.length > 0) {
+      finalWhere = searchConditions;
+    }
 
     const [data, total] = await this.colRepo.findAndCount({
-      where,
+      where: finalWhere,
       relations: { group: true },
       order: { createdAt: "DESC" },
       skip: (page - 1) * limit,
@@ -63,6 +88,8 @@ export class ColumnsService {
       source: dto.source,
       defaultWidth: dto.defaultWidth,
       group,
+      enable: dto.enable,
+      enableWorkflow: dto.enableWorkflow,
     });
 
     try {
@@ -97,6 +124,8 @@ export class ColumnsService {
     col.format = dto.format;
     col.source = dto.source;
     col.defaultWidth = dto.defaultWidth;
+    col.enable = dto.enable;
+    col.enableWorkflow = dto.enableWorkflow;
 
     try {
       return await this.colRepo.save(col);

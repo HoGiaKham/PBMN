@@ -66,6 +66,8 @@ export interface ColumnDef {
   format: ColumnFormat
   source: DataSource
   defaultWidth: number
+  enable: boolean
+  enableWorkflow: boolean
   group: Pick<ColumnGroup, "id" | "code" | "name">
   createdAt: Date // ISO
   updatedAt: Date // ISO

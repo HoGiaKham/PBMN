@@ -1,186 +1,190 @@
-import { useEffect, useState } from "react"
-import { createUser, updateUser } from "@/features/user/services/user-service"
-import { User } from "@/features/user/types"
-import Button from "@/components/common/button/Button"
-import { Role } from "@/features/role/types"
-import { getRoles } from "@/features/role/services/role-service"
-import clsx from "clsx"
+"use client"
 
-type UserModalFormProps = {
-  user?: User
+import Button from "@/components/common/button/Button"
+import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
+import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import { Option } from "@/components/common/form/SelectDropdown"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import { UpsertColumnDto } from "@/features/table-config/dto/upsert-column.dto"
+import { createColumn, updateColumn } from "@/features/table-config/services/column-service"
+import {
+  COLUMN_FORMAT_LABELS,
+  ColumnDef,
+  ColumnFormat,
+  ColumnGroup,
+  DataSource,
+} from "@/features/table-config/types"
+import clsx from "clsx"
+import { useState } from "react"
+
+type ColumnModalFormProps = {
+  column?: ColumnDef
+  groups?: ColumnGroup[]
   onClose: () => void
   onSuccess: () => void
 }
 
-export default function ColumnModalForm({ user, onClose, onSuccess }: UserModalFormProps) {
-  const [username, setUsername] = useState(user?.username || "")
-  const [fullName, setFullName] = useState(user?.fullName || "")
-  const [password, setPassword] = useState("")
-  const [repeatPassword, setRepeatPassword] = useState("")
-  const [isActive, setIsActive] = useState(user?.isActive ?? true)
+const sourceOptions: Option<DataSource>[] = Object.entries(DataSource).map(([, value]) => ({
+  value: value as DataSource,
+  label: value as string,
+}))
 
-  const [allRoles, setAllRoles] = useState<Role[]>([])
-  const [selectedRoles, setSelectedRoles] = useState<number[]>(user?.roles?.map((r) => r.id) || [])
+export default function ColumnModalForm({
+  column,
+  groups = [],
+  onClose,
+  onSuccess,
+}: ColumnModalFormProps) {
+  const [key, setKey] = useState(column?.key || "")
+  const [label, setLabel] = useState(column?.label || "")
+  const [source, setSource] = useState<DataSource>(column?.source || DataSource.INSIGHTS)
+  const [description, setDescription] = useState(column?.description || "")
+  const [format, setFormat] = useState<ColumnFormat>(column?.format || ColumnFormat.TEXT)
+  const [groupId, setGroupId] = useState<number>(column?.group?.id || groups[0]?.id || 0)
+  const [defaultWidth, setDefaultWidth] = useState(column?.defaultWidth || 120)
+  const [enable, setEnable] = useState<boolean>(!!column?.enable)
+  const [enableWorkflow, setEnableWorkflow] = useState<boolean>(!!column?.enableWorkflow)
 
-  useEffect(() => {
-    const fetchRoles = async () => {
-      const roles = await getRoles()
-      setAllRoles(roles)
-    }
-    fetchRoles()
-  }, [])
+  const formatOptions: Option<ColumnFormat>[] = Object.entries(COLUMN_FORMAT_LABELS).map(
+    ([val, text]) => ({
+      value: val as ColumnFormat,
+      label: text,
+    }),
+  )
 
-  const handleToggleRole = (roleId: number) => {
-    setSelectedRoles((prev) =>
-      prev.includes(roleId) ? prev.filter((id) => id !== roleId) : [...prev, roleId],
-    )
-  }
+  const groupOptions: Option<number>[] =
+    groups?.map((g) => ({
+      value: g.id,
+      label: `${g.name} (${g.code})`,
+    })) ?? []
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!user && password !== repeatPassword) {
-      alert("Mật khẩu không khớp")
-      return
+    const payload: UpsertColumnDto = {
+      key,
+      label,
+      description,
+      format,
+      source,
+      groupId,
+      defaultWidth,
+      enable,
+      enableWorkflow,
     }
 
     try {
-      if (user) {
-        await updateUser(user.id, {
-          fullName,
-          isActive,
-          roleIds: selectedRoles,
-          ...(password && { password, repeatPassword }),
-        })
+      if (column) {
+        await updateColumn(column.id, payload)
       } else {
-        await createUser({
-          username,
-          fullName,
-          password,
-          repeatPassword,
-          isActive,
-          roleIds: selectedRoles,
-        })
+        await createColumn(payload)
       }
-
       onSuccess()
       onClose()
     } catch (error) {
-      console.error("User save failed:", error)
-      alert("Có lỗi xảy ra khi lưu người dùng")
+      console.error("Column save failed:", error)
+      alert("Có lỗi xảy ra khi lưu cột")
     }
   }
 
   return (
-    <div className="min-w-[900px] bg-white p-6 rounded-md shadow-md w-full">
-      <h2 className="text-xl font-semibold mb-4">
-        {user ? "Cập nhật người dùng" : "Thêm người dùng mới"}
+    <div className="w-[900px] bg-white rounded-md">
+      <h2 className="font-semibold border-b border-line px-4 py-2 text-md">
+        {column ? "Cập nhật cột" : "Thêm cột mới"}
       </h2>
-      <form onSubmit={handleSubmit}>
-        <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">
-            Tên đăng nhập
-          </span>
-          <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            className={clsx(
-              "w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium transition-all",
-              user
-                ? "bg-gray-100 text-gray-500 cursor-not-allowed opacity-75"
-                : "bg-white text-gray-800",
-            )}
-            disabled={!!user}
-            required
-          />
-        </label>
 
-        <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">Họ tên</span>
-          <input
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
-          />
-        </label>
-
-        <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">Mật khẩu</span>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
-            placeholder={user ? "Để trống nếu không đổi" : ""}
-            {...(!user && { required: true })}
-          />
-        </label>
-
-        <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">
-            Xác nhận mật khẩu
-          </span>
-          <input
-            type="password"
-            value={repeatPassword}
-            onChange={(e) => setRepeatPassword(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
-            {...(!user && { required: true })}
-          />
-        </label>
-
-        <label className="flex items-center gap-3 mb-6 cursor-pointer select-none max-w-max">
-          <div className="relative">
-            <input
-              type="checkbox"
-              checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-10 h-6 bg-gray-300 rounded-full peer-checked:bg-primary transition-colors"></div>
-            <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow" />
-          </div>
-          <span className="text-[0.95rem] text-gray-700 font-medium leading-none">
-            Đang hoạt động
-          </span>
-        </label>
+      <form onSubmit={handleSubmit} className="px-4 py-3">
+        <div className="mb-4">
+          <BaseTextInput label="Key" required value={key} onChange={(v: string) => setKey(v)} />
+        </div>
 
         <div className="mb-4">
-          <span className="block font-medium text-[0.95rem] mb-2 leading-normal">Phân quyền</span>
-          <div className="flex flex-wrap gap-2">
-            {allRoles.map((role) => {
-              const isChecked = selectedRoles.includes(role.id)
-              return (
-                <label
-                  key={role.id}
-                  className={clsx(
-                    "flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer transition-all",
-                    {
-                      "bg-primary/10 border-primary text-primary font-semibold": isChecked,
-                      "bg-gray-50 border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-100 font-medium":
-                        !isChecked,
-                    },
-                  )}
-                >
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => handleToggleRole(role.id)}
-                    className="hidden"
-                  />
-                  {role.name}
-                </label>
-              )
-            })}
+          <BaseTextInput
+            label="Tên hiển thị"
+            required
+            value={label}
+            onChange={(v) => setLabel(v)}
+          />
+        </div>
+
+        <div className="mb-4">
+          <BaseTextInput
+            label="Mô tả"
+            value={description}
+            onChange={(v: string) => setDescription(v)}
+          />
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 mb-4">
+          <div className="flex-1">
+            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nguồn dữ liệu</p>
+            <AdvancedSelectDropdown
+              label="Nguồn dữ liệu"
+              options={sourceOptions}
+              value={source}
+              onChange={(val) => setSource(val)}
+              placeholder="Chọn nguồn dữ liệu"
+            />
+          </div>
+          <div className="flex-1">
+            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Định dạng</p>
+            <AdvancedSelectDropdown
+              label="Định dạng"
+              options={formatOptions}
+              value={format}
+              onChange={(val) => setFormat(val)}
+              placeholder="Chọn định dạng"
+            />
           </div>
         </div>
+
+        <div className="mb-4">
+          <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nhóm cột</p>
+          <AdvancedSelectDropdown
+            label="Nhóm cột"
+            options={groupOptions}
+            value={groupId}
+            onChange={(val) => setGroupId(val)}
+            placeholder="Chọn nhóm"
+          />
+        </div>
+
+        <div className="mb-4">
+          <BaseTextInput
+            label="Chiều rộng mặc định"
+            type="number"
+            min={50}
+            value={String(defaultWidth)}
+            onChange={(v: string) => setDefaultWidth(Number(v))}
+          />
+        </div>
+
+        <div className="grid grid-cols-3 mb-6">
+          <ToggleSwitch
+            id="enable"
+            name="enable"
+            checked={enable}
+            onChange={(val: boolean) => setEnable(val)}
+            label="Hiển thị trong quản lý"
+            className={clsx(BASE_LABEL_CLASS)}
+          />
+          <ToggleSwitch
+            id="enableWorkflow"
+            name="enableWorkflow"
+            checked={enableWorkflow}
+            onChange={(val: boolean) => setEnableWorkflow(val)}
+            label="Kích hoạt cho Workflow"
+            className={clsx(BASE_LABEL_CLASS)}
+          />
+        </div>
+
 
         <div className="flex justify-end gap-3">
           <Button type="button" variant="secondary" className="px-6" onClick={onClose}>
             Hủy
           </Button>
           <Button type="submit" className="px-6">
-            {user ? "Lưu thay đổi" : "Tạo mới"}
+            {column ? "Lưu thay đổi" : "Tạo mới"}
           </Button>
         </div>
       </form>

@@ -1,3 +1,5 @@
+"use client"
+
 import { useEffect, useState } from "react"
 import { createUser, updateUser } from "@/features/user/services/user-service"
 import { User } from "@/features/user/types"
@@ -5,6 +7,8 @@ import Button from "@/components/common/button/Button"
 import { Role } from "@/features/role/types"
 import { getRoles } from "@/features/role/services/role-service"
 import clsx from "clsx"
+import { BaseTextInput } from "@/components/common/form"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 
 type UserModalFormProps = {
   user?: User
@@ -77,73 +81,59 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
         {user ? "Cập nhật người dùng" : "Thêm người dùng mới"}
       </h2>
       <form onSubmit={handleSubmit}>
-        <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">
-            Tên đăng nhập
-          </span>
-          <input
+        <div className="mb-4">
+          <BaseTextInput
+            label="Tên đăng nhập"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(v: string) => setUsername(v)}
+            disabled={!!user}
+            required
             className={clsx(
-              "w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium transition-all",
               user
                 ? "bg-gray-100 text-gray-500 cursor-not-allowed opacity-75"
                 : "bg-white text-gray-800",
             )}
-            disabled={!!user}
-            required
           />
-        </label>
+        </div>
 
-        <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">Họ tên</span>
-          <input
+        <div className="mb-4">
+          <BaseTextInput
+            label="Họ tên"
             value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
+            onChange={(v: string) => setFullName(v)}
           />
-        </label>
+        </div>
 
-        <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">Mật khẩu</span>
-          <input
+        <div className="mb-4">
+          <BaseTextInput
+            label="Mật khẩu"
             type="password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
+            onChange={(v: string) => setPassword(v)}
             placeholder={user ? "Để trống nếu không đổi" : ""}
-            {...(!user && { required: true })}
+            required={!user}
           />
-        </label>
+        </div>
 
-        <label className="block mb-4">
-          <span className="block font-medium text-[0.95rem] mb-1 leading-normal">
-            Xác nhận mật khẩu
-          </span>
-          <input
+        <div className="mb-4">
+          <BaseTextInput
+            label="Xác nhận mật khẩu"
             type="password"
             value={repeatPassword}
-            onChange={(e) => setRepeatPassword(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded text-[0.95rem] font-medium"
-            {...(!user && { required: true })}
+            onChange={(v: string) => setRepeatPassword(v)}
+            required={!user}
           />
-        </label>
+        </div>
 
-        <label className="flex items-center gap-3 mb-6 cursor-pointer select-none max-w-max">
-          <div className="relative">
-            <input
-              type="checkbox"
-              checked={isActive}
-              onChange={(e) => setIsActive(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-10 h-6 bg-gray-300 rounded-full peer-checked:bg-primary transition-colors"></div>
-            <div className="absolute left-1 top-1 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-4 shadow" />
-          </div>
-          <span className="text-[0.95rem] text-gray-700 font-medium leading-none">
-            Đang hoạt động
-          </span>
-        </label>
+        <div className="mb-6 flex items-center gap-3">
+          <ToggleSwitch
+            id="isActive"
+            name="isActive"
+            checked={isActive}
+            onChange={(val: boolean) => setIsActive(val)}
+            label="Đang hoạt động"
+          />
+        </div>
 
         <div className="mb-4">
           <span className="block font-medium text-[0.95rem] mb-2 leading-normal">Phân quyền</span>

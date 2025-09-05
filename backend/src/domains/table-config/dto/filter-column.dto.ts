@@ -1,5 +1,6 @@
 // src/features/columns/dto/filter-column.dto.ts
 import {
+  IsBoolean,
   IsEnum,
   IsInt,
   IsOptional,
@@ -18,6 +19,16 @@ export class FilterColumnDto {
   @IsOptional()
   @IsString()
   label?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  @Type(() => Boolean)
+  enable?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  @Type(() => Boolean)
+  enableWorkflow?: boolean;
 
   @IsOptional()
   @Type(() => Number)

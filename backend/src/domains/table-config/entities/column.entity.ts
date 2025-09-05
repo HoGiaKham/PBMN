@@ -34,6 +34,12 @@ export class ColumnDef {
   @Column({ type: "int", default: 120 })
   defaultWidth: number;
 
+  @Column({ default: true })
+  enable: boolean;
+
+  @Column({ default: false })
+  enableWorkflow: boolean;
+
   @ManyToOne(() => ColumnGroup, (g) => g.columns, {
     nullable: false,
     onDelete: "RESTRICT",

@@ -24,9 +24,7 @@ export default function EdgeSidebar() {
     if (!selectedEdge) return
     setEdges((eds) =>
       eds.map((e) =>
-        e.id === selectedEdge.id
-          ? { ...e, data: { ...e.data, type: edgeType } }
-          : e,
+        e.id === selectedEdge.id ? { ...e, data: { ...e.data, type: edgeType } } : e,
       ),
     )
     setSelectedEdge({
