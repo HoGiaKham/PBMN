@@ -55,7 +55,7 @@ export default function EdgeSidebar() {
         <button
           type="button"
           onClick={handleSave}
-          className="px-3 py-1.5 rounded bg-blue-600 text-white text-sm"
+          className="px-3 py-1.5 rounded bg-primary text-white text-sm"
         >
           Save
         </button>

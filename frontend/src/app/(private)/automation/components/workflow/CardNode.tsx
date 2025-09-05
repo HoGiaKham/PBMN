@@ -47,7 +47,7 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-6 !h-3 !rounded-t-full !bg-primary border border-line -translate-y-1/2 "
+        className="!w-6 !h-3 !rounded-t-full !bg-white z-10 !border-t !border-line -translate-y-1/2"
       />
 
       <Handle

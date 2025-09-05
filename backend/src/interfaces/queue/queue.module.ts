@@ -10,15 +10,20 @@ import {
 } from "src/common/constants/queue.constants";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { FacebookAdAccountsModule } from "src/domains/facebook-ad-accounts/facebook-ad-accounts.module";
 import { AdCampaignInsightDaily } from "src/domains/marketing/facebook-campaigns/entities/ad-campaign-insight-daily.entity";
 import { AdCampaign } from "src/domains/marketing/facebook-campaigns/entities/ad-campaigns.entity";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
+import { WorkflowScheduler } from "../scheduler/workflow.scheduler";
 import { WebsocketModule } from "../websocket/websocket.module";
 import { FacebookQueueEventsBridge } from "./bridges/facebook-queue-events.bridge";
+import { QueueConfigs } from "./configs/queue.config";
 import { FacebookSyncDispatcherProcessor } from "./processors/facebook-sync-dispatcher.processor";
 import { SyncFacebookAdAccountHandler } from "./processors/handlers/sync-facebook-ad-account.handler";
 import { SyncFacebookCampaignsHandler } from "./processors/handlers/sync-facebook-campaigns.handler";
-import { FacebookSyncProducer } from "./producers/facebook-sync.producer";
+import { WorkflowHandler } from "./processors/handlers/workflow.handler";
+import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
+import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
 
 @Module({
@@ -33,26 +38,12 @@ import { JobRegistry } from "./registry/job-registry.service";
       connection: { url: process.env.REDIS_URL },
       prefix: PREFIX_QUEUE,
     }),
-    BullModule.registerQueue(
-      {
-        name: QUEUE_FACEBOOK_SYNC,
-        defaultJobOptions: {
-          // removeOnComplete: { count: 1000, age: 5 * 60 * 1000 },
-          removeOnComplete: true,
-          removeOnFail: { count: 1000, age: 7 * 24 * 60 * 60 * 1000 },
-          attempts: 3,
-          backoff: { type: "exponential", delay: 1000 },
-        },
-        streams: { events: { maxLen: 1000 } },
-      },
-      // {
-      //   name: QUEUE_REPORT,
-      //   streams: { events: { maxLen: 1000 } },
-      // },
-    ),
+    BullModule.registerQueue(...QueueConfigs),
     HttpModule,
     NotificationsModule,
+    FacebookAdAccountsModule,
     WebsocketModule,
+    ProducersModule,
   ],
   providers: [
     {
@@ -75,24 +66,26 @@ import { JobRegistry } from "./registry/job-registry.service";
 
     // Dispatchers
     FacebookSyncDispatcherProcessor,
-    // ReportDispatcherProcessor,
+    WorkflowDispatcherProcessor,
 
-    // Procedures
-    FacebookSyncProducer,
-    // handlers
+    // Handlers
     SyncFacebookAdAccountHandler,
     SyncFacebookCampaignsHandler,
+    WorkflowHandler,
+
+    // Scheduler
+    WorkflowScheduler,
   ],
-  exports: [FacebookSyncProducer],
 })
 export class QueueModule {
   constructor(
     private readonly registry: JobRegistry,
     c: SyncFacebookAdAccountHandler,
     s: SyncFacebookCampaignsHandler,
+    w: WorkflowHandler,
   ) {
-    // đăng ký handler ngay khi module khởi tạo
     this.registry.register(c);
     this.registry.register(s);
+    this.registry.register(w);
   }
 }

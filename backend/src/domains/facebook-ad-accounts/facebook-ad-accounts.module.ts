@@ -1,7 +1,7 @@
 import { HttpModule } from "@nestjs/axios";
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { QueueModule } from "src/interfaces/queue/queue.module";
+import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { AccountUser } from "../accounts/entities/account-user.entity";
 import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
 import { AdChannel } from "../channels/entities/ad-channel.entity";
@@ -12,7 +12,7 @@ import { FacebookAdAccountsService } from "./facebook-ad-accounts.service";
   imports: [
     TypeOrmModule.forFeature([AdChannel, AccountAdChannel, AccountUser]),
     HttpModule,
-    QueueModule,
+    ProducersModule,
   ],
   controllers: [FacebookAdAccountsController],
   providers: [FacebookAdAccountsService],
