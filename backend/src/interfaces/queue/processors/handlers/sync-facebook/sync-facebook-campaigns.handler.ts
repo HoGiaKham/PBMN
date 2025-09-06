@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { IJobHandler } from "../../interfaces/job-handler.interface";
+import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { Job } from "bullmq";
-import { SyncCampaignsJob } from "../../interfaces/jobs";
+import { SyncCampaignsJob } from "../../../interfaces/jobs";
 import { JOBS } from "src/common/constants/queue.constants";
 import {
   FACEBOOK_CAMPAIGN_INSIGHTS_FIELDS,

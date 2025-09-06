@@ -1,30 +1,17 @@
-import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { JobRegistry } from "../registry/job-registry.service";
 import { QUEUE_FACEBOOK_SYNC } from "src/common/constants/queue.constants";
+import { JobRegistry } from "../registry/job-registry.service";
 
 @Injectable()
-@Processor(QUEUE_FACEBOOK_SYNC, {
-  concurrency: 5,
-  limiter: { max: 100, duration: 60_000 },
-})
-export class FacebookSyncDispatcherProcessor
-  extends WorkerHost
-  implements OnModuleInit
-{
+@Processor(QUEUE_FACEBOOK_SYNC, { concurrency: 30 })
+export class FacebookSyncDispatcherProcessor extends WorkerHost {
   private readonly logger = new Logger(FacebookSyncDispatcherProcessor.name);
 
   constructor(private readonly registry: JobRegistry) {
     super();
   }
-
-  onModuleInit() {
-    this.logger.debug(
-      `Registered job handlers: ${this.registry.keys().join(", ")}`,
-    );
-  }
-
   async process(job: Job): Promise<any> {
     const handler = this.registry.get(job.name);
     if (!handler) {

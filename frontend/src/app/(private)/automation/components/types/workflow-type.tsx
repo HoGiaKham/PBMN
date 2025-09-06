@@ -9,6 +9,7 @@ export enum MyEdgeDataTypeEnum {
 }
 
 export enum MyNodeDataTypeEnum {
+  ROOT = "root",
   ACTION = "action",
   CONDITION = "condition",
 }
@@ -37,6 +38,12 @@ export const nodeTypeConfig: Record<
     icon: React.ReactElement
   }
 > = {
+  [MyNodeDataTypeEnum.ROOT]: {
+    label: "Khởi tạo",
+    color: "text-blue-600",
+    background: "bg-blue-50",
+    icon: <Database className="w-4 h-4" />,
+  },
   [MyNodeDataTypeEnum.ACTION]: {
     label: "Hành động",
     color: "text-blue-600",

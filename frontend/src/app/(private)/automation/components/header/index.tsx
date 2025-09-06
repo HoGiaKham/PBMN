@@ -8,12 +8,12 @@ import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropd
 import { useMemo } from "react"
 
 export default function WorkflowHeader() {
-  const { getNodes, getEdges, setNodes, setEdges } = useReactFlow()
+  const { getNodes, getEdges } = useReactFlow()
   const { workflows, selectedWorkflow, setSelectedWorkflow, refreshWorkflows } = useWorkflow()
 
   const workflowOptions = useMemo(
     () => [
-      { label: "— Bỏ chọn —", value: null as unknown as number },
+      { label: "--- Tạo mới ---", value: null as unknown as number },
       ...workflows.map((wf: Workflow) => ({
         label: wf.name,
         value: wf.id,

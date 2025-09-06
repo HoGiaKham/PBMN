@@ -1,5 +1,5 @@
 export const TTL_DEFAULT = 600;
-export const TTL_SHORT = 600;
+export const TTL_SHORT = 300;
 
 // Hằng số để lưu cache key value trong redis
 export const FACEBOOK_PAGES_QUERY = "facebook:pages";

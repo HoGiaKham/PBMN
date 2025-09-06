@@ -88,4 +88,16 @@ export class AdChannelsService {
       return undefined;
     }
   }
+
+  async getAllForAutomation(isActive?: boolean): Promise<AdChannel[]> {
+    const qb = this.adChannelRepo
+      .createQueryBuilder("adChannel")
+      .innerJoinAndSelect("adChannel.accountAdChannels", "acc");
+
+    if (isActive !== undefined) {
+      qb.andWhere("acc.isActive = :isActive", { isActive });
+    }
+
+    return qb.getMany();
+  }
 }

@@ -30,4 +30,4 @@ import { WebsocketModule } from "./interfaces/websocket/websocket.module";
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }

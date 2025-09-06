@@ -1,12 +1,13 @@
 "use client"
 
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import { BaseTextInput } from "@/components/common/form"
+import AdvancedValueSelectDropdown from "@/components/common/form/AdvancedValueSelectDropdown"
 import SelectDropdown from "@/components/common/form/SelectDropdown"
 import { ColumnDef } from "@/features/table-config/types"
+import { Trash2 } from "lucide-react"
 import { useMemo } from "react"
 import { useWorkflow } from "../../WorkflowProvider"
 import { Condition, ConditionOperator, operatorOptions } from "../types"
-import { BaseTextInput } from "@/components/common/form"
 
 export default function ConditionRow({
   condition,
@@ -24,7 +25,8 @@ export default function ConditionRow({
       groups.flatMap((g) =>
         (g.columns ?? []).map((c: ColumnDef) => ({
           label: `${g.name} - ${c.label}`,
-          value: `${c.id}`,
+          value: c.id,
+          data: { ...c, groupCode: g.code },
         })),
       ),
     [groups],
@@ -37,17 +39,17 @@ export default function ConditionRow({
   return (
     <div className="space-y-2">
       {/* Field */}
-      <AdvancedSelectDropdown
+      <AdvancedValueSelectDropdown<ColumnDef & { groupCode: string }>
         options={fieldOptions}
         value={condition.field}
-        onChange={(val) => onChange({ ...condition, field: val })}
+        onChange={({ value, data }) => onChange({ ...condition, field: value, key: data.key, group: data.groupCode, source: data.source })}
         placeholder="Chọn trường"
         className="w-full"
       />
 
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         {/* Operator */}
-        <div className="w-1/4">
+        <div className="w-1/4 min-w-max">
           <SelectDropdown
             options={operatorOptions}
             value={condition.operator}
@@ -65,13 +67,11 @@ export default function ConditionRow({
           placeholder="Giá trị"
           containerClassName="flex-1"
         />
+        <button type="button" tabIndex={-1} onClick={onRemove} className="relative z-[2] text-xs text-red-800 bg-red-100 w-[26px] h-[26px] flex items-center justify-center rounded-full hover:underline">
+          <Trash2 size={15} />
+        </button>
       </div>
 
-      {/* {onRemove && (
-        <button onClick={onRemove} className="text-xs text-red-500 hover:underline">
-          Xoá
-        </button>
-      )} */}
     </div>
   )
 }

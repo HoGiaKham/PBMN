@@ -37,7 +37,7 @@ export default function AnimatedLabeledEdge({
 
       {/* dot animation */}
       <circle r={5} fill={"#002366"} opacity={1}>
-        <animateMotion dur="3s" repeatCount="indefinite" rotate="auto" path={edgePath} />
+        <animateMotion dur="5s" repeatCount="indefinite" rotate="auto" path={edgePath} />
       </circle>
 
       {/* label */}

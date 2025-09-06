@@ -23,9 +23,12 @@ export const operatorOptions: { label: string; value: ConditionOperator }[] = [
 // Một condition đơn lẻ
 export interface Condition {
   id: string
-  field: string
+  field?: number
+  key?: string
+  group?: string
+  source?: string
   operator: ConditionOperator
-  value?: string | number // hỗ trợ cả nhiều giá trị (is any of)
+  value?: string | number 
 }
 
 // Một nhóm condition (AND/OR)

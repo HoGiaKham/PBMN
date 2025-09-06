@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
 } from "typeorm";
+import { WorkflowNode } from "../types";
 
 @Entity("workflows")
 export class Workflow {
@@ -23,7 +24,7 @@ export class Workflow {
   name: string;
 
   @Column({ type: "json" })
-  nodes: any;
+  nodes: WorkflowNode[];
 
   @Column({ type: "json" })
   edges: any;

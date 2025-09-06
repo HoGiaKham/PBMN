@@ -21,6 +21,7 @@ import { ChannelProviderEnum } from "../channels/types/channel-provider.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
+import { TTL_DEFAULT } from "src/common/constants/cache.constants";
 
 @Injectable()
 export class FacebookAdAccountsService {
@@ -85,7 +86,7 @@ export class FacebookAdAccountsService {
 
       // Lưu cache với TTL = 600 giây và gắn tags
       await this.cacheService.set(cacheKey, data, {
-        ttlSeconds: 600,
+        ttlSeconds: TTL_DEFAULT,
         tags: [`facebook:adaccounts`, `facebook:adaccounts:${tokenHash}`],
       });
 

@@ -42,7 +42,7 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
           onClick={handleSave}
           className="px-3 py-1.5 rounded bg-primary text-white text-sm"
         >
-          Save
+          Lưu quy trình
         </button>
       </div>
 

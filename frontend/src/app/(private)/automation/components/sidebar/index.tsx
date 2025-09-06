@@ -17,7 +17,7 @@ export default function WorkflowSidebar() {
   return (
     <aside
       className={clsx(
-        "absolute top-0 right-0 h-full w-[400px] border-l border-line bg-slate-50 transition-transform shadow-lg z-50 duration-500",
+        "absolute top-0 right-0 h-full w-[600px] border-l border-line bg-slate-50 transition-transform shadow-lg z-50 duration-500",
         isSidebarOpen ? "translate-x-0" : "translate-x-full"
       )}
     >
@@ -30,7 +30,7 @@ export default function WorkflowSidebar() {
         {isSidebarOpen ? <ArrowBigRightDash size={19} /> : <ArrowBigLeftDash size={19} />}
       </button>
 
-      <div className="max-h-full overflow-y-scroll custom-scrollbar">
+      <div className="h-full overflow-y-scroll custom-scrollbar">
         {selectedNode && <NodeSidebar />}
         {selectedEdge && <EdgeSidebar />}
         {!selectedNode && !selectedEdge && (

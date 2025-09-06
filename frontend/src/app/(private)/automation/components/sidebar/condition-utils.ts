@@ -3,7 +3,8 @@ import { Condition, ConditionGroup } from "../types";
 export function createCondition(): Condition {
   return {
     id: `c-${Date.now()}`,
-    field: "",
+    field: undefined,
+    key: undefined,
     operator: "eq",
     value: "",
   };

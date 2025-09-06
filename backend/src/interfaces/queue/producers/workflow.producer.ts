@@ -1,17 +1,39 @@
-import { Injectable } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
+import { Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { QUEUE_WORKFLOW, JOBS } from "src/common/constants/queue.constants";
+import { JOBS, QUEUE_WORKFLOW } from "src/common/constants/queue.constants";
+import {
+  WorkflowActionJob,
+  WorkflowFacebookJob,
+  WorkflowTreeJob,
+  WorkflowValidateJob,
+} from "../interfaces/workflow-jobs";
 
 @Injectable()
 export class WorkflowProducer {
-  constructor(@InjectQueue(QUEUE_WORKFLOW) private readonly queue: Queue) {}
+  constructor(@InjectQueue(QUEUE_WORKFLOW) private readonly queue: Queue) { }
 
-  async enqueueAutomation(payload: any) {
-    return this.queue.add(JOBS.WORKFLOW_AUTOMATION, payload);
+  async enqueueFacebook(payload: WorkflowFacebookJob) {
+    return this.queue.add(JOBS.WORKFLOW_FACEBOOK, payload, {
+      jobId: `${JOBS.WORKFLOW_FACEBOOK}:${payload.providerChannelId}`,
+    });
   }
 
-  async enqueueDaily(payload: any) {
-    return this.queue.add(JOBS.WORKFLOW_TRIGGER, payload);
+  async enqueueValidate(payload: WorkflowValidateJob) {
+    return this.queue.add(JOBS.WORKFLOW_VALIDATE, payload, {
+      jobId: `${JOBS.WORKFLOW_VALIDATE}:${payload.providerChannelId}:${payload.ad?.id ?? "unknown"}`,
+    });
+  }
+
+  async enqueueAction(payload: WorkflowActionJob) {
+    return this.queue.add(JOBS.WORKFLOW_ACTION, payload, {
+      jobId: `${JOBS.WORKFLOW_ACTION}:${payload.providerChannelId}`,
+    });
+  }
+
+  async enqueueTree(payload: WorkflowTreeJob) {
+    return this.queue.add(JOBS.WORKFLOW_TREE, payload, {
+      jobId: `${JOBS.WORKFLOW_TREE}`,
+    });
   }
 }

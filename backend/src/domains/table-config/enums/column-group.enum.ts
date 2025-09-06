@@ -8,7 +8,7 @@ export enum ColumnFormat {
 }
 
 export enum DataSource {
-  CAMPAIGN = "campaigns",
+  CAMPAIGNS = "campaigns",
   ADSETS = "adsets",
   ADS = "ads",
   INSIGHTS = "insights",

@@ -18,13 +18,13 @@ import ConditionNode from "./ConditionNode"
 
 const initialNodes = [
   {
-    id: "1",
+    id: `${Date.now()}`,
     type: "card",
     position: { x: 250, y: 0 },
     data: {
-      title: "User Initializing",
+      title: "Initializing",
       subtitle: "Initializing for Automation",
-      type: MyNodeDataTypeEnum.ACTION,
+      type: MyNodeDataTypeEnum.ROOT,
     } as MyNodeData,
   },
 ]
@@ -35,6 +35,7 @@ function FlowCanvas() {
   const {
     selectedWorkflow,
     setIsSidebarOpen,
+    selectedNode,
     setSelectedNode,
     selectedEdge,
     setSelectedEdge,
@@ -86,8 +87,6 @@ function FlowCanvas() {
   // Sự kiện chọn node
   const handleSelectNode = useCallback(
     (node: Node<MyNodeData>) => {
-      console.log(node);
-      
       setSelectedEdge(null)
       setSelectedNode(node)
       setIsSidebarOpen(true)
@@ -126,6 +125,31 @@ function FlowCanvas() {
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [selectedEdge, setEdges, setSelectedEdge])
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Delete") {
+        if (selectedEdge) {
+          // Xóa edge
+          setEdges((eds) => eds.filter((ed) => ed.id !== selectedEdge.id))
+          setSelectedEdge(null)
+        }
+        if (selectedNode) {
+          // Xóa node
+          setNodes((nds) => nds.filter((nd) => nd.id !== selectedNode.id))
+          setEdges((eds) =>
+            eds.filter(
+              (ed) => ed.source !== selectedNode.id && ed.target !== selectedNode.id,
+            ),
+          )
+          setSelectedNode(null)
+        }
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [selectedEdge, selectedNode, setEdges, setNodes, setSelectedEdge, setSelectedNode])
+
 
   useEffect(() => {
     if (selectedWorkflow) {
