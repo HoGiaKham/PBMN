@@ -3,12 +3,11 @@ import { Job } from "bullmq";
 import { JOBS } from "src/common/constants/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import {
-  WorkflowFacebookJob,
   WorkflowValidateJob
 } from "../../../interfaces/workflow-jobs";
 
 @Injectable()
-export class WorkflowValidateHandler implements IJobHandler<WorkflowFacebookJob> {
+export class WorkflowValidateHandler implements IJobHandler<WorkflowValidateJob> {
   private readonly logger = new Logger(WorkflowValidateHandler.name);
   readonly key = JOBS.WORKFLOW_VALIDATE;
 
@@ -44,7 +43,7 @@ export class WorkflowValidateHandler implements IJobHandler<WorkflowFacebookJob>
       }
     }
 
-    return { ok: true, adId: ad.id, actions: Array.from(actions) };
+    return { ok: true, ad: ad, actions: Array.from(actions) };
   }
 
 

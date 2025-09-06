@@ -34,7 +34,7 @@ export class WorkflowFacebookHandler implements IJobHandler<WorkflowFacebookJob>
       accessToken,
       providerChannelId,
       fields,
-      1,
+      20,
     );
 
     // Truyền vào flow action vì mỗi validate đều kết thúc với 1 action 

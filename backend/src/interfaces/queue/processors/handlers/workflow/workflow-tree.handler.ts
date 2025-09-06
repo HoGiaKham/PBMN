@@ -7,7 +7,7 @@ import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowFacebookJob, WorkflowTreeJob } from "../../../interfaces/workflow-jobs";
 
 @Injectable()
-export class WorkflowTreeHandler implements IJobHandler<any> {
+export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
   private readonly logger = new Logger(WorkflowTreeHandler.name);
   readonly key = JOBS.WORKFLOW_TREE;
 
