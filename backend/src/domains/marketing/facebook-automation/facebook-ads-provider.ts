@@ -25,7 +25,7 @@ export class FacebookAdsProvider implements IFacebookAdsProvider {
   constructor(
     private readonly http: HttpService,
     private readonly cacheService: CacheService,
-  ) { }
+  ) {}
 
   async getAds(
     accessToken: string,

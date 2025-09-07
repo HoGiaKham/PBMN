@@ -10,7 +10,7 @@ import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookPagePost } from "src/domains/facebook/types/facebook-page-post.type";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
-import { ListFacebookPostsDto } from "./dto/request.types";
+import { ListFacebookPostsDto } from "src/domains/facebook/types/request.types";
 import { FacebookPostsService } from "./facebook-posts.service";
 
 @UseGuards(JwtAuthGuard)

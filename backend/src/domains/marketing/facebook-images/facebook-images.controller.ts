@@ -11,8 +11,8 @@ import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookAdImage } from "src/domains/facebook/types/facebook-image.type";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
-import { ListFacebookImagesParams } from "./dto/request.types";
 import { FacebookImagesService } from "./facebook-images.service";
+import { ListFacebookImagesParams } from "src/domains/facebook/types/request.types";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/images")

@@ -1,11 +1,11 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { QUEUE_FACEBOOK_SYNC } from "src/common/constants/queue.constants";
+import { QUEUES } from "src/common/constants/queue.constants";
 import { JobRegistry } from "../registry/job-registry.service";
 
 @Injectable()
-@Processor(QUEUE_FACEBOOK_SYNC, { concurrency: 30 })
+@Processor(QUEUES.FACEBOOK_SYNC, { concurrency: 30 })
 export class FacebookSyncDispatcherProcessor extends WorkerHost {
   private readonly logger = new Logger(FacebookSyncDispatcherProcessor.name);
 

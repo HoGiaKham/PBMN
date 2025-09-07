@@ -4,7 +4,10 @@ import { JOBS } from "src/common/constants/queue.constants";
 import { AdChannelsService } from "src/domains/channels/ad-channels.service";
 import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
-import { WorkflowFacebookJob, WorkflowTreeJob } from "../../../interfaces/workflow-jobs";
+import {
+  WorkflowFacebookJob,
+  WorkflowTreeJob,
+} from "../../../interfaces/workflow-jobs";
 
 @Injectable()
 export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
@@ -15,18 +18,18 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
     private readonly workflowProducer: WorkflowProducer,
     private readonly flowProducer: FlowProducer,
     private readonly adChannelService: AdChannelsService,
-  ) { }
+  ) {}
 
   // Mục đích chính để xử lý Root Node
   // Có thể if else Root node sau đó push root node cho Facebook hoặc ...
-  // 
+  //
   async handle(job: Job<WorkflowTreeJob>) {
     const { metadata } = job.data;
-    if (!metadata.nodes) return { ok: false }
+    if (!metadata.nodes) return { ok: false };
 
     const node: any = Object.values(metadata.nodes)[0];
 
-    if (!node?.id) return { ok: false } 
+    if (!node?.id) return { ok: false };
 
     const adChannels = await this.adChannelService.getAllForAutomation(true);
 
@@ -60,6 +63,6 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
 
     this.logger.log(`Enqueued ${flows.length} facebook jobs`);
 
-    return { ok: true, accountCounts: validAccounts.length }
+    return { ok: true, accountCounts: validAccounts.length };
   }
 }

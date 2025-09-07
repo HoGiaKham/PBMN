@@ -9,7 +9,7 @@ import {
 import { Queue, QueueEvents } from "bullmq";
 import {
   FACEBOOK_QUEUE_EVENTS,
-  QUEUE_FACEBOOK_SYNC,
+  QUEUES,
 } from "src/common/constants/queue.constants";
 import { NotificationService } from "src/domains/notifications/notifications.service";
 
@@ -20,7 +20,7 @@ export class FacebookQueueEventsBridge
   private readonly logger = new Logger(FacebookQueueEventsBridge.name);
 
   constructor(
-    @InjectQueue(QUEUE_FACEBOOK_SYNC) private readonly queue: Queue,
+    @InjectQueue(QUEUES.FACEBOOK_SYNC) private readonly queue: Queue,
     @Inject(FACEBOOK_QUEUE_EVENTS) private readonly queueEvents: QueueEvents,
     private readonly notificationService: NotificationService,
   ) {}

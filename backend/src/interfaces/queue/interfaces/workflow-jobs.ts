@@ -20,7 +20,6 @@ export interface WorkflowFacebookJob {
   channelId: number;
   providerChannelId: string;
   accessToken: string;
-
 }
 
 export interface WorkflowValidateJob extends WorkflowFacebookJob {

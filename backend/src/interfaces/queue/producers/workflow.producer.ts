@@ -1,7 +1,7 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { JOBS, QUEUE_WORKFLOW } from "src/common/constants/queue.constants";
+import { JOBS, QUEUES } from "src/common/constants/queue.constants";
 import {
   WorkflowActionJob,
   WorkflowFacebookJob,
@@ -11,7 +11,7 @@ import {
 
 @Injectable()
 export class WorkflowProducer {
-  constructor(@InjectQueue(QUEUE_WORKFLOW) private readonly queue: Queue) { }
+  constructor(@InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue) {}
 
   async enqueueFacebook(payload: WorkflowFacebookJob) {
     return this.queue.add(JOBS.WORKFLOW_FACEBOOK, payload, {

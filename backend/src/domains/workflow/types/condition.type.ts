@@ -78,26 +78,37 @@ export function buildFacebookFieldsFromKeys(
 }
 
 export function mapNodesById(
-  nodes: any[]
+  nodes: any[],
 ): Record<string, { type: string; data: any }> {
-  return nodes.reduce((acc, node) => {
-    acc[node.id] = {
-      id: node.id,
-      type: node.type,
-      data: node.data,
-    };
-    return acc;
-  }, {} as Record<string, { type: string; data: any }>);
+  return nodes.reduce(
+    (acc, node) => {
+      acc[node.id] = {
+        id: node.id,
+        type: node.type,
+        data: node.data,
+      };
+      return acc;
+    },
+    {} as Record<string, { type: string; data: any }>,
+  );
 }
 
-export function mapEdgesBySource(edges: any[]): Record<string, { target: string; type: string }[]> {
-  return edges.reduce((acc, edge) => {
-    const entry = { target: edge.target, type: edge.data?.type ?? "continue" };
-    if (!acc[edge.source]) {
-      acc[edge.source] = [entry];
-    } else {
-      acc[edge.source].push(entry);
-    }
-    return acc;
-  }, {} as Record<string, { target: string; type: string }[]>);
+export function mapEdgesBySource(
+  edges: any[],
+): Record<string, { target: string; type: string }[]> {
+  return edges.reduce(
+    (acc, edge) => {
+      const entry = {
+        target: edge.target,
+        type: edge.data?.type ?? "continue",
+      };
+      if (!acc[edge.source]) {
+        acc[edge.source] = [entry];
+      } else {
+        acc[edge.source].push(entry);
+      }
+      return acc;
+    },
+    {} as Record<string, { target: string; type: string }[]>,
+  );
 }

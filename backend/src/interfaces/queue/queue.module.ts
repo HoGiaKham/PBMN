@@ -6,7 +6,7 @@ import { FlowProducer, Queue, QueueEvents } from "bullmq";
 import {
   FACEBOOK_QUEUE_EVENTS,
   PREFIX_QUEUE,
-  QUEUE_FACEBOOK_SYNC,
+  QUEUES,
 } from "src/common/constants/queue.constants";
 import { ChannelsModule } from "src/domains/channels/channels.module";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
@@ -69,10 +69,10 @@ import { JobRegistry } from "./registry/job-registry.service";
     },
     {
       provide: FACEBOOK_QUEUE_EVENTS,
-      inject: [getQueueToken(QUEUE_FACEBOOK_SYNC)],
+      inject: [getQueueToken(QUEUES.FACEBOOK_SYNC)],
       useFactory: async (queue: Queue) => {
         const conn = (queue as any).opts?.connection ?? (queue as any).client;
-        const qe = new QueueEvents(QUEUE_FACEBOOK_SYNC, {
+        const qe = new QueueEvents(QUEUES.FACEBOOK_SYNC, {
           connection: conn,
           prefix: PREFIX_QUEUE,
         });

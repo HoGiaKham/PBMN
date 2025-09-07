@@ -16,7 +16,7 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
     private readonly flowProducer: FlowProducer,
     private readonly workflowService: WorkflowService,
     private readonly adChannelService: AdChannelsService,
-  ) { }
+  ) {}
 
   async handle(job: Job<WorkflowActionJob>) {
     const childrenValues = await job.getChildrenValues();

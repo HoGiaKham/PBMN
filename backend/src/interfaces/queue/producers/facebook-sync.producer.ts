@@ -1,10 +1,7 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
-import {
-  JOBS,
-  QUEUE_FACEBOOK_SYNC,
-} from "src/common/constants/queue.constants";
+import { JOBS, QUEUES } from "src/common/constants/queue.constants";
 import { SyncAdAccountJob, SyncCampaignsJob } from "../interfaces/jobs";
 
 @Injectable()
@@ -12,7 +9,7 @@ export class FacebookSyncProducer {
   private readonly logger = new Logger(FacebookSyncProducer.name);
 
   constructor(
-    @InjectQueue(QUEUE_FACEBOOK_SYNC) private readonly queue: Queue,
+    @InjectQueue(QUEUES.FACEBOOK_SYNC) private readonly queue: Queue,
   ) {}
 
   enqueueConnectAdAccount(payload: SyncAdAccountJob) {

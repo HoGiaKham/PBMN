@@ -1,13 +1,15 @@
 export const PREFIX_QUEUE = "bull_queue";
 
 // Danh sách Queue
-export const QUEUE_FACEBOOK_SYNC = "facebook_sync";
-export const QUEUE_WORKFLOW = "workflow";
+export const QUEUES = {
+  FACEBOOK_SYNC: "facebook_sync",
+  WORKFLOW: "workflow",
+} as const;
 
 // Jobs trong queue
 export const JOBS = {
-  SYNC_AD_ACCOUNT: "adaccount",
-  SYNC_CAMPAIGNS: "campaign",
+  SYNC_AD_ACCOUNT: "adaccount", // Job đồng bộ tài khoản quảng cáo
+  SYNC_CAMPAIGNS: "campaign", // Job đồng bộ chiến dịch trong tài khoản quảng cáo
   WORKFLOW_AUTOMATION: "workflow_automation", // Job chạy tự động
   WORKFLOW_TREE: "workflow_tree", // Job parent sau khi chạy tự động được kích hoạt
   WORKFLOW_FACEBOOK: "workflow_facebook", // Job xử lý case liên quan facebook (lấy dữ liệu, validate)

@@ -9,12 +9,12 @@ import {
 } from "src/common/constants/facebook.constants";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { ChannelsService } from "src/domains/channels/channels.service";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
+import { ListFacebookPostsDto } from "src/domains/facebook/types/request.types";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
 import { FacebookPagePost } from "../../facebook/types/facebook-page-post.type";
-import { ListFacebookPostsDto } from "./dto/request.types";
-import { ChannelsService } from "src/domains/channels/channels.service";
 
 @Injectable()
 export class FacebookPostsService {

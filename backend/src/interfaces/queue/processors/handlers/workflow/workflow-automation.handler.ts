@@ -3,7 +3,7 @@ import { Job } from "bullmq";
 import { JOBS } from "src/common/constants/queue.constants";
 import { WorkflowService } from "src/domains/workflow/workflow.service";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
-import { WorkflowProducer } from '../../../producers/workflow.producer';
+import { WorkflowProducer } from "../../../producers/workflow.producer";
 
 @Injectable()
 export class WorkflowAutomationHandler implements IJobHandler<any> {
@@ -13,15 +13,19 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
   constructor(
     private readonly workflowService: WorkflowService,
     private readonly workflowProducer: WorkflowProducer,
-  ) { }
+  ) {}
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async handle(job: Job<any>) {
     const workflow = await this.workflowService.findOne(4);
 
-    const workflows = [workflow]
+    const workflows = [workflow];
 
-    await Promise.all(workflows.map(wf => this.workflowProducer.enqueueTree({ metadata: wf.metadata })));
+    await Promise.all(
+      workflows.map((wf) =>
+        this.workflowProducer.enqueueTree({ metadata: wf.metadata }),
+      ),
+    );
 
     return { ok: true, count: workflows.length };
   }
