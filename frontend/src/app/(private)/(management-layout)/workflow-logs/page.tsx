@@ -1,24 +1,7 @@
 "use client"
 
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { Clock } from "lucide-react"
-import Link from "next/link"
-import { useEffect } from "react"
+import { redirect } from "next/navigation";
 
 export default function WorkflowLogsPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Workflow Batches",
-      subTitle: "Các batch theo cửa sổ thời gian",
-      icon: <Clock className="text-primary" />,
-    })
-  }, [setHeaderSectionPage])
-
-  return (
-    <section>
-      <Link href={"/workflow-logs/batches"}>Xem Batches</Link>
-    </section>
-  )
+  redirect("/workflow-logs/batches");
 }
