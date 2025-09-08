@@ -117,7 +117,11 @@ export default function PageWelcomeMessagePage() {
       </div>
 
       <Modal isOpen={isModalOpen} onClose={handleClose}>
-        <PageWelcomeMessageModalForm user={selectedUser} onClose={handleClose} onSuccess={() => refetch()} />
+        <PageWelcomeMessageModalForm
+          user={selectedUser}
+          onClose={handleClose}
+          onSuccess={() => refetch()}
+        />
       </Modal>
     </section>
   )

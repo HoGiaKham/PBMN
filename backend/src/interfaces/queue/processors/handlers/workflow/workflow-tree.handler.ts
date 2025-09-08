@@ -1,13 +1,15 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { FlowProducer, Job } from "bullmq";
-import { JOBS } from "src/shared/value-objects/queue.constants";
 import { AdChannelsService } from "src/domains/channels/ad-channels.service";
+import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
 import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
+import { JOBS } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import {
   WorkflowFacebookJob,
   WorkflowTreeJob,
 } from "../../../interfaces/workflow-jobs";
+import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/workflow-log.enums";
 
 @Injectable()
 export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
@@ -18,51 +20,82 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
     private readonly workflowProducer: WorkflowProducer,
     private readonly flowProducer: FlowProducer,
     private readonly adChannelService: AdChannelsService,
+    private readonly logs: WorkflowLogsService,
   ) {}
 
-  // Mục đích chính để xử lý Root Node
-  // Có thể if else Root node sau đó push root node cho Facebook hoặc ...
-  //
   async handle(job: Job<WorkflowTreeJob>) {
-    const { metadata } = job.data;
-    if (!metadata.nodes) return { ok: false };
+    const { metadata, _ctx } = job.data as any;
+    if (!metadata?.nodes || !_ctx?.batchId || !_ctx?.workflowRunId) {
+      this.logger.warn("Missing metadata or _ctx");
+      return { ok: false, reason: "Missing metadata/_ctx" };
+    }
 
     const node: any = Object.values(metadata.nodes)[0];
-
-    if (!node?.id) return { ok: false };
+    if (!node?.id) return { ok: false, reason: "No root node id" };
 
     const adChannels = await this.adChannelService.getAllForAutomation(true);
-
     const validAccounts = adChannels.filter(
       (ch) => ch.accountAdChannels[0]?.accessToken && ch.id === 6,
     );
-
     if (!validAccounts.length) {
       this.logger.warn("No valid accounts found.");
       return { ok: false, reason: "No valid accounts" };
     }
 
-    const flows = await Promise.all(
+    const results = await Promise.all(
       validAccounts.map(async (accChannel) => {
         const acc = accChannel.accountAdChannels[0];
 
-        const payload: WorkflowFacebookJob = {
-          accountId: acc.id,
-          channelId: accChannel.id,
-          providerChannelId: accChannel.adProviderId,
-          accessToken: acc.accessToken as string,
-          currentNodeId: node.id,
-          metadata,
-        };
+        // 1) start account run
+        const accRun = await this.logs.startWorkflowAccountRun(
+          _ctx.batchId,
+          _ctx.workflowRunId,
+          "facebook",
+          String(accChannel.adProviderId),
+          { accountId: acc.id, channelId: accChannel.id },
+        );
 
-        const flow = await this.workflowProducer.enqueueFacebook(payload);
+        try {
+          // 2) enqueue facebook
+          const payload: WorkflowFacebookJob = {
+            accountId: acc.id,
+            channelId: accChannel.id,
+            providerChannelId: accChannel.adProviderId,
+            accessToken: acc.accessToken as string,
+            currentNodeId: node.id,
+            metadata,
+            _ctx: {
+              batchId: _ctx.batchId,
+              workflowRunId: _ctx.workflowRunId,
+              workflowAccountRunId: accRun.id,
+            },
+          };
+          await this.workflowProducer.enqueueFacebook(payload);
 
-        return flow;
+          return { ok: true, workflowAccountRunId: accRun.id };
+        } catch (e: any) {
+          // 🔴 log fail: mark account run FAILED
+          await this.logs.finishWorkflowAccountRun(
+            accRun.id,
+            WorkflowAccountRunStatus.FAILED,
+            { error: String(e?.message ?? e) },
+          );
+          this.logger.error(
+            `Enqueue facebook failed for accountRun=${accRun.id}: ${e?.message ?? e}`,
+          );
+          return {
+            ok: false,
+            workflowAccountRunId: accRun.id,
+            error: String(e?.message ?? e),
+          };
+        }
       }),
     );
 
-    this.logger.log(`Enqueued ${flows.length} facebook jobs`);
+    const okCount = results.filter((r) => r.ok).length;
+    const failCount = results.length - okCount;
 
-    return { ok: true, accountCounts: validAccounts.length };
+    this.logger.log(`Enqueued ${okCount} facebook jobs, ${failCount} failed`);
+    return { ok: true, enqueued: okCount, failed: failCount };
   }
 }

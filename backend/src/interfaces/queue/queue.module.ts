@@ -32,6 +32,7 @@ import { WorkflowValidateHandler } from "./processors/handlers/workflow/workflow
 import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
+import { WorkflowLogsModule } from "src/domains/workflow-logs/workflow-logs.module";
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { JobRegistry } from "./registry/job-registry.service";
     HttpModule,
     NotificationsModule,
     WorkflowModule, // Module quản lý workflow automation
+    WorkflowLogsModule, // Module ghi lịch sử workflow automation
     ChannelsModule, // Module quản lý tài khoản (pages & ads)
     FacebookAutomationModule,
     FacebookAdAccountsModule,

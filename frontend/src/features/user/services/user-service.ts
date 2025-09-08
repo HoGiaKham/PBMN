@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginationResult } from "@/lib/types"
+import { HttpResult, PaginatedResult } from "@/lib/types"
 import { CreateUserRequestDto } from "../dto/create-user.dto"
 import { FilterUserRequestDto, UpdateUserRequestDto } from "../dto"
 import { User } from "../types"
@@ -7,7 +7,7 @@ import { User } from "../types"
 /**
  * Gọi API danh sách người dùng với phân trang
  */
-export async function getUsers(params: FilterUserRequestDto = {}): Promise<PaginationResult<User>> {
+export async function getUsers(params: FilterUserRequestDto = {}): Promise<PaginatedResult<User>> {
   const query = buildQueryParams<FilterUserRequestDto>(params)
   return httpRequest("/users", { method: "GET", query: query })
 }

@@ -138,9 +138,7 @@ function FlowCanvas() {
           // Xóa node
           setNodes((nds) => nds.filter((nd) => nd.id !== selectedNode.id))
           setEdges((eds) =>
-            eds.filter(
-              (ed) => ed.source !== selectedNode.id && ed.target !== selectedNode.id,
-            ),
+            eds.filter((ed) => ed.source !== selectedNode.id && ed.target !== selectedNode.id),
           )
           setSelectedNode(null)
         }
@@ -149,7 +147,6 @@ function FlowCanvas() {
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [selectedEdge, selectedNode, setEdges, setNodes, setSelectedEdge, setSelectedNode])
-
 
   useEffect(() => {
     if (selectedWorkflow) {

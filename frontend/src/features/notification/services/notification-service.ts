@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginationResult } from "@/lib/types"
+import { HttpResult, PaginatedResult } from "@/lib/types"
 import { BroadcastNotificationDto } from "../dto/broadcast-notification.dto"
 import { GetNotificationsDto } from "../dto/get-notifications.dto"
 import { UpdateNotificationDto } from "../dto/update-notification.dto"
@@ -8,7 +8,7 @@ import { Notification } from "../types/notification.type"
 // Lấy danh sách thông báo
 export async function getNotifications(
   data: Partial<GetNotificationsDto>,
-): Promise<PaginationResult<Notification>> {
+): Promise<PaginatedResult<Notification>> {
   const query = buildQueryParams(data)
   return httpRequest(`/notifications`, { method: "GET", query })
 }

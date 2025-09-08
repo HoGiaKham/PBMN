@@ -1,7 +1,13 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { HttpResult } from "@/lib/types"
 import { UpsertTableConfigDto } from "../dto/upsert-table-config.dto"
-import { ColumnGroup, MetadataOptions, TableConfig, TableConfigSource, TableConfigWithColumnMetas } from "../types"
+import {
+  ColumnGroup,
+  MetadataOptions,
+  TableConfig,
+  TableConfigSource,
+  TableConfigWithColumnMetas,
+} from "../types"
 
 /**
  * Lấy metadata nhóm cột (ColumnGroup) kèm danh sách cột (ColumnDef) để render UI tùy chỉnh cột.

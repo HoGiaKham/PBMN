@@ -1,11 +1,15 @@
 import { FacebookAd } from "src/domains/facebook/types";
-
-export interface WorkflowTreeJob {
+export interface WorkflowBaseJob {
   metadata: any;
+  _ctx: any;
 }
 
-export interface WorkflowActionJob {
+export interface WorkflowTreeJob extends WorkflowBaseJob {
   metadata: any;
+  _ctx: any;
+}
+
+export interface WorkflowActionJob extends WorkflowBaseJob {
   currentNodeId: string;
   accountId: number;
   channelId: number;
@@ -13,8 +17,7 @@ export interface WorkflowActionJob {
   accessToken: string;
 }
 
-export interface WorkflowFacebookJob {
-  metadata: any;
+export interface WorkflowFacebookJob extends WorkflowBaseJob {
   currentNodeId: string;
   accountId: number;
   channelId: number;

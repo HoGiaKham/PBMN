@@ -27,11 +27,11 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
         </div>
       </div>
       <div className="py-4 px-3">
-        {data.type === MyNodeDataTypeEnum.CONDITION &&
+        {data.type === MyNodeDataTypeEnum.CONDITION && (
           <div className="p-3 border rounded bg-slate-50 text-xs whitespace-pre-wrap max-h-[80px] overflow-hidden mb-2">
             {JSON.stringify(data.condition, null, 2)}
           </div>
-        }
+        )}
         <button
           type="button"
           tabIndex={-1}

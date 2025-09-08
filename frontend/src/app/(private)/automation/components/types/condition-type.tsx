@@ -28,7 +28,7 @@ export interface Condition {
   group?: string
   source?: string
   operator: ConditionOperator
-  value?: string | number 
+  value?: string | number
 }
 
 // Một nhóm condition (AND/OR)

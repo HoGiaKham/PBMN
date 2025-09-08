@@ -3,6 +3,7 @@ import { Job } from "bullmq";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowValidateJob } from "../../../interfaces/workflow-jobs";
+import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
 
 @Injectable()
 export class WorkflowValidateHandler
@@ -11,10 +12,10 @@ export class WorkflowValidateHandler
   private readonly logger = new Logger(WorkflowValidateHandler.name);
   readonly key = JOBS.WORKFLOW_VALIDATE;
 
-  constructor() {}
+  constructor(private readonly logs: WorkflowLogsService) {}
 
   async handle(job: Job<WorkflowValidateJob>) {
-    const { ad, metadata, currentNodeId } = job.data;
+    const { ad, metadata, currentNodeId, _ctx } = job.data as any;
     const { nodes, edges } = metadata;
     const nextEdges: { type: string; target: string }[] =
       edges[currentNodeId] ?? [];
@@ -26,31 +27,84 @@ export class WorkflowValidateHandler
       const { target } = edge;
       const currentNode = nodes[target];
       if (!currentNode) continue;
-      if (currentNode.data.type === "condition" && currentNode.data.condition) {
-        const resultCondition = this.evaluateCondition(
-          ad,
-          currentNode.data.condition,
-        );
-        const newEdges = edges[currentNode.id];
 
+      if (currentNode.data.type === "condition" && currentNode.data.condition) {
+        // evaluate điều kiện
+        let pass = true;
+        try {
+          pass = this.evaluateCondition(ad, currentNode.data.condition);
+        } catch (e: any) {
+          // nếu evaluate lỗi => coi như FAIL và log lý do
+          pass = false;
+          await this.logs.adValidated(
+            {
+              batchId: _ctx.batchId,
+              workflowRunId: _ctx.workflowRunId,
+              workflowAccountRunId: _ctx.workflowAccountRunId,
+            },
+            String(ad.id),
+            false,
+            {
+              reason: "VALIDATE_EXCEPTION",
+              ruleId: currentNode.id,
+              data: { error: String(e?.message ?? e) },
+            },
+          );
+          // tiếp tục duyệt các nhánh theo FAIL
+        }
+
+        // ghi log cho điều kiện này
+        if (pass) {
+          await this.logs.adValidated(
+            {
+              batchId: _ctx.batchId,
+              workflowRunId: _ctx.workflowRunId,
+              workflowAccountRunId: _ctx.workflowAccountRunId,
+            },
+            String(ad.id),
+            true,
+            // pass: có thể không cần reason; nếu muốn lưu ruleId để truy vết:
+            {
+              ruleId: currentNode.id,
+              data: {
+                currentNodeId: currentNode.id,
+                condition: currentNode.data.condition,
+              },
+            },
+          );
+        } else {
+          await this.logs.adValidated(
+            {
+              batchId: _ctx.batchId,
+              workflowRunId: _ctx.workflowRunId,
+              workflowAccountRunId: _ctx.workflowAccountRunId,
+            },
+            String(ad.id),
+            false,
+            {
+              reason: "CONDITION_FAILED",
+              ruleId: currentNode.id,
+              data: { condition: currentNode.data.condition },
+            },
+          );
+        }
+
+        // đẩy tiếp nhánh theo kết quả
+        const newEdges = edges[currentNode.id] ?? [];
         for (const nextEdge of newEdges) {
-          if (resultCondition && nextEdge.type === "true") {
-            nextEdges.push(nextEdge);
-          } else if (!resultCondition && nextEdge.type === "false") {
-            nextEdges.push(nextEdge);
-          } else if (nextEdge.type === "continue") {
-            nextEdges.push(nextEdge);
-          }
+          if (pass && nextEdge.type === "true") nextEdges.push(nextEdge);
+          else if (!pass && nextEdge.type === "false") nextEdges.push(nextEdge);
+          else if (nextEdge.type === "continue") nextEdges.push(nextEdge);
         }
       } else if (currentNode.data.type === "action") {
         actions.add(currentNode.id);
       }
     }
 
-    return { ok: true, ad: ad, actions: Array.from(actions) };
+    return { ok: true, ad, actions: Array.from(actions) };
   }
 
-  // Evaluate condition group/leaf
+  // Evaluate condition group/leaf (giữ nguyên)
   private evaluateCondition(ad: any, condition: any): boolean {
     if (!condition) return true;
 
@@ -68,9 +122,7 @@ export class WorkflowValidateHandler
       return true;
     }
 
-    // leaf condition
     const value = ad?.insights?.data?.[0]?.[condition.key];
-    // console.log("value insight of " + condition.key, value);
 
     switch (condition.operator) {
       case "gt":

@@ -31,12 +31,12 @@ export default function NodeSidebar() {
       nds.map((n) =>
         n.id === selectedNode.id
           ? {
-            ...n,
-            data: {
-              ...n.data,
-              type: newType,
-            },
-          }
+              ...n,
+              data: {
+                ...n.data,
+                type: newType,
+              },
+            }
           : n,
       ),
     )
@@ -54,25 +54,17 @@ export default function NodeSidebar() {
   return (
     <div className="w-full">
       <div className="flex">
-
         {/* Nút chuyển đổi type */}
         <button
           onClick={handleToggleType}
           className="w-full px-3 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
         >
-          Chuyển sang{" "}
-          {data.type === MyNodeDataTypeEnum.ACTION ? "Condition" : "Action"}
+          Chuyển sang {data.type === MyNodeDataTypeEnum.ACTION ? "Condition" : "Action"}
         </button>
-
       </div>
       {/* Sidebar hiển thị theo type */}
-      {data.type === MyNodeDataTypeEnum.CONDITION && (
-        <ConditionNodeSidebar data={data} />
-      )}
-      {data.type === MyNodeDataTypeEnum.ACTION && (
-        <ActionNodeSidebar data={data} />
-      )}
-
+      {data.type === MyNodeDataTypeEnum.CONDITION && <ConditionNodeSidebar data={data} />}
+      {data.type === MyNodeDataTypeEnum.ACTION && <ActionNodeSidebar data={data} />}
     </div>
   )
 }

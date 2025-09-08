@@ -1,5 +1,5 @@
 export interface MetadataOptions {
-  withColumns?: boolean;
-  enable?: boolean;
-  enableWorkflow?: boolean;
+  withColumns?: boolean
+  enable?: boolean
+  enableWorkflow?: boolean
 }

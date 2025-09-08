@@ -16,7 +16,11 @@ type PageWelcomeMessageModalFormProps = {
   onSuccess: () => void
 }
 
-export default function PageWelcomeMessageModalForm({ user, onClose, onSuccess }: PageWelcomeMessageModalFormProps) {
+export default function PageWelcomeMessageModalForm({
+  user,
+  onClose,
+  onSuccess,
+}: PageWelcomeMessageModalFormProps) {
   const [username, setUsername] = useState(user?.username || "")
   const [fullName, setFullName] = useState(user?.fullName || "")
   const [password, setPassword] = useState("")

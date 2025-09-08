@@ -13,7 +13,6 @@ export default function ConditionGroupComponent({
   onChange: (g: ConditionGroup) => void
   onRemove?: () => void
 }) {
-
   return (
     <div className="relative bg-white py-5 pr-5">
       {/* Header */}
@@ -22,16 +21,13 @@ export default function ConditionGroupComponent({
         <button
           type="button"
           tabIndex={-1}
-          onClick={() =>
-            onChange({ ...group, logic: group.logic === "AND" ? "OR" : "AND" })
-          }
+          onClick={() => onChange({ ...group, logic: group.logic === "AND" ? "OR" : "AND" })}
           className="absolute z-[1] top-1/2 left-0 -translate-y-1/2 w-[34px] text-center py-0.5 rounded border border-line text-[10px] font-medium text-slate-600 bg-white hover:bg-slate-100"
         >
           {group.logic}
         </button>
 
         {/* Thanh dọc */}
-
       </div>
       <div className="flex-1 absolute top-0 bottom-0 left-[17px] right-0 border border-line rounded-df"></div>
       {/* Children */}
@@ -41,17 +37,13 @@ export default function ConditionGroupComponent({
             {"type" in child && child.type === "group" ? (
               <ConditionGroupComponent
                 group={child}
-                onChange={(newGroup) =>
-                  onChange(utils.updateChild(group, i, newGroup))
-                }
+                onChange={(newGroup) => onChange(utils.updateChild(group, i, newGroup))}
                 onRemove={() => onChange(utils.removeChild(group, i))}
               />
             ) : (
               <ConditionRow
                 condition={child as Condition}
-                onChange={(newCond) =>
-                  onChange(utils.updateChild(group, i, newCond))
-                }
+                onChange={(newCond) => onChange(utils.updateChild(group, i, newCond))}
                 onRemove={() => onChange(utils.removeChild(group, i))}
               />
             )}

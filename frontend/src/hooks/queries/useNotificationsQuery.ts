@@ -2,13 +2,13 @@ import { GetNotificationsDto } from "@/features/notification/dto/get-notificatio
 import { getNotifications } from "@/features/notification/services/notification-service"
 import { Notification } from "@/features/notification/types/notification.type"
 import { NOTIFICATIONS_KEY } from "@/lib/constants"
-import { PaginationResult } from "@/lib/types"
+import { PaginatedResult } from "@/lib/types"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 export function useNotificationsQuery(
   params: Partial<GetNotificationsDto>,
-): UseQueryResult<PaginationResult<Notification>, Error> {
-  return useQuery<PaginationResult<Notification>, Error>({
+): UseQueryResult<PaginatedResult<Notification>, Error> {
+  return useQuery<PaginatedResult<Notification>, Error>({
     queryKey: [NOTIFICATIONS_KEY, params],
     queryFn: () => getNotifications(params),
     staleTime: 1000 * 60 * 2,

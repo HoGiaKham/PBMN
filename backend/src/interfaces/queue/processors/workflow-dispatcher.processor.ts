@@ -16,11 +16,11 @@ export class WorkflowDispatcherProcessor extends WorkerHost {
   async process(job: Job): Promise<any> {
     const handler = this.registry.get(job.name);
     if (!handler) {
-      this.logger.error(`No handler for job: ${job.name}`);
+      // this.logger.error(`No handler for job: ${job.name}`);
       throw new Error(`No handler for ${job.name}`);
     }
 
-    this.logger.debug(`Dispatch workflow job → ${job.name} (id=${job.id})`);
+    // this.logger.debug(`Dispatch workflow job → ${job.name} (id=${job.id})`);
     return handler.handle(job);
   }
 }

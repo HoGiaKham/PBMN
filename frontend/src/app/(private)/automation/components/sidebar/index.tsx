@@ -11,19 +11,19 @@ export default function WorkflowSidebar() {
   const { selectedNode, selectedEdge, isSidebarOpen, setIsSidebarOpen } = useWorkflow()
 
   useEffect(() => {
-    console.log(1, selectedNode);
+    console.log(1, selectedNode)
   }, [selectedNode])
 
   return (
     <aside
       className={clsx(
         "absolute top-0 right-0 h-full w-[600px] border-l border-line bg-slate-50 transition-transform shadow-lg z-50 duration-500",
-        isSidebarOpen ? "translate-x-0" : "translate-x-full"
+        isSidebarOpen ? "translate-x-0" : "translate-x-full",
       )}
     >
       <button
         className={clsx(
-          "absolute top-1/2 right-full z-50 bg-primary-bg shadow-lg text-primary px-2 py-3 rounded-l-df -translate-y-1/2"
+          "absolute top-1/2 right-full z-50 bg-primary-bg shadow-lg text-primary px-2 py-3 rounded-l-df -translate-y-1/2",
         )}
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
       >

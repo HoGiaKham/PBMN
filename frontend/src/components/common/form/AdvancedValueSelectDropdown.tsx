@@ -14,7 +14,7 @@ interface Option<T> {
 interface Props<T> {
   options: Option<T>[]
   value: any
-  onChange: ({ value, data }: { value: any, data: T }) => void
+  onChange: ({ value, data }: { value: any; data: T }) => void
   label?: string
   placeholder?: string
   className?: string

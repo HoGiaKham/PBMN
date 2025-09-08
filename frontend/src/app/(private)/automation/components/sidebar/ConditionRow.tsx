@@ -42,7 +42,15 @@ export default function ConditionRow({
       <AdvancedValueSelectDropdown<ColumnDef & { groupCode: string }>
         options={fieldOptions}
         value={condition.field}
-        onChange={({ value, data }) => onChange({ ...condition, field: value, key: data.key, group: data.groupCode, source: data.source })}
+        onChange={({ value, data }) =>
+          onChange({
+            ...condition,
+            field: value,
+            key: data.key,
+            group: data.groupCode,
+            source: data.source,
+          })
+        }
         placeholder="Chọn trường"
         className="w-full"
       />
@@ -67,11 +75,15 @@ export default function ConditionRow({
           placeholder="Giá trị"
           containerClassName="flex-1"
         />
-        <button type="button" tabIndex={-1} onClick={onRemove} className="relative z-[2] text-xs text-red-800 bg-red-100 w-[26px] h-[26px] flex items-center justify-center rounded-full hover:underline">
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={onRemove}
+          className="relative z-[2] text-xs text-red-800 bg-red-100 w-[26px] h-[26px] flex items-center justify-center rounded-full hover:underline"
+        >
           <Trash2 size={15} />
         </button>
       </div>
-
     </div>
   )
 }

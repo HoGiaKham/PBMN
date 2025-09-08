@@ -7,7 +7,6 @@ import Workflow from "./components/workflow"
 import { WorkflowProvider } from "./WorkflowProvider"
 
 export default function AnimationPage() {
-
   return (
     <ReactFlowProvider>
       <WorkflowProvider>

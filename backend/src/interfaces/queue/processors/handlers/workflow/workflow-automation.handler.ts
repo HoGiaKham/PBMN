@@ -4,6 +4,7 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 import { WorkflowService } from "src/domains/workflow/workflow.service";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowProducer } from "../../../producers/workflow.producer";
+import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
 
 @Injectable()
 export class WorkflowAutomationHandler implements IJobHandler<any> {
@@ -13,20 +14,51 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
   constructor(
     private readonly workflowService: WorkflowService,
     private readonly workflowProducer: WorkflowProducer,
+    private readonly logs: WorkflowLogsService,
   ) {}
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async handle(job: Job<any>) {
+    const batch = await this.logs.getOrCreateBatch();
     const workflow = await this.workflowService.findOne(4);
 
     const workflows = [workflow];
 
-    await Promise.all(
-      workflows.map((wf) =>
-        this.workflowProducer.enqueueTree({ metadata: wf.metadata }),
-      ),
+    const results = await Promise.allSettled(
+      workflows.map(async (wf) => {
+        const run = await this.logs.startWorkflowRun(
+          batch.id,
+          wf.name ?? JOBS.WORKFLOW_AUTOMATION,
+          {
+            triggerJobId: job.id,
+            workflowId: wf.id,
+          },
+        );
+
+        // Đính kèm _ctx cho các handler phía sau
+        await this.workflowProducer.enqueueTree({
+          metadata: wf.metadata,
+          _ctx: { batchId: batch.id, workflowRunId: run.id },
+        });
+
+        return { workflowId: wf.id, workflowRunId: run.id };
+      }),
     );
 
-    return { ok: true, count: workflows.length };
+    // Thống kê kết quả
+    const ok = results
+      .filter((r) => r.status === "fulfilled")
+      .map((r) => (r as PromiseFulfilledResult<any>).value);
+    const fail = results
+      .filter((r) => r.status === "rejected")
+      .map((r) => r.reason?.message ?? "unknown");
+
+    return {
+      ok: true,
+      batchId: batch.id,
+      enqueued: ok.length,
+      failed: fail.length,
+      runs: ok,
+      errors: fail,
+    };
   }
 }
