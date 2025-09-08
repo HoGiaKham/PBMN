@@ -54,45 +54,41 @@ export class WorkflowLogsService {
    * Ví dụ: intervalSec=600s → 02:43:12Z -> 02:40:00Z
    */
   private roundToNSecLocal(d = new Date()): Date {
-    const x = new Date(d);
-    // tính tổng giây (UTC) trong ngày
-    const total =
-      x.getUTCHours() * 3600 + x.getUTCMinutes() * 60 + x.getUTCSeconds();
+    const x = new Date(d.getTime());
+    // tổng giây LOCAL trong ngày
+    const total = x.getHours() * 3600 + x.getMinutes() * 60 + x.getSeconds();
     const rounded = total - (total % this.intervalSec);
 
     const hh = Math.floor(rounded / 3600);
     const mm = Math.floor((rounded % 3600) / 60);
     const ss = rounded % 60;
 
-    x.setUTCHours(hh, mm, ss, 0);
+    // set LOCAL
+    x.setHours(hh, mm, ss, 0);
     return x;
   }
 
-  /** Tạo batchKey: yyyy-mm-dd_HH:MM (UTC) từ thời điểm làm tròn theo intervalSec */
+  private formatLocalYMD(dt: Date): string {
+    const y = dt.getFullYear();
+    const m = String(dt.getMonth() + 1).padStart(2, "0");
+    const d = String(dt.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  /** yyyy-mm-dd_HH:MM theo LOCAL timezone */
   private makeBatchKeyLocal(date = new Date()): string {
     const base = this.roundToNSecLocal(date);
-
-    const dateStr =
-      base.getFullYear() +
-      "-" +
-      String(base.getMonth() + 1).padStart(2, "0") +
-      "-" +
-      String(base.getDate()).padStart(2, "0");
-
+    const dateStr = this.formatLocalYMD(base);
     const hm =
       String(base.getHours()).padStart(2, "0") +
       ":" +
       String(base.getMinutes()).padStart(2, "0");
-
     return `${dateStr}_${hm}`;
   }
 
   /** Lấy hoặc tạo batch hiện tại theo intervalSec */
   async getOrCreateBatch(now = new Date()): Promise<WorkflowBatch> {
     const batchKey = this.makeBatchKeyLocal(now);
-
-    console.log(batchKey);
-
     let batch = await this.batchRepo.findOne({ where: { batchKey } });
     if (batch) return batch;
 
