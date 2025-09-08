@@ -4,9 +4,9 @@ import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay
 import { formatNumber } from "@/lib/server"
 import clsx from "clsx"
 import React, { memo, useEffect, useMemo, useState } from "react"
-import DataTablePagination from "./DataTablePagination"
+import { BASE_LABEL_CLASS } from "../form"
 import SelectDropdown from "../form/SelectDropdown"
-import { BASE_INPUT_CLASS, BASE_LABEL_CLASS } from "../form"
+import DataTablePagination from "./DataTablePagination"
 
 export type DataColumn<T> = {
   key: string
@@ -121,11 +121,9 @@ function DataTableInner<T>({
       </div>
       <div className="py-3 flex justify-between items-center gap-10">
         <div className="w-[140px] flex items-center gap-3">
-          <label className={clsx(BASE_LABEL_CLASS, "!font-medium")}>
-            Limit:
-          </label>
+          <label className={clsx(BASE_LABEL_CLASS, "!font-medium")}>Limit:</label>
           <SelectDropdown<number>
-            options={[10, 20, 50, 100, 200].map(v => ({ label: v, value: v }))}
+            options={[10, 20, 50, 100, 200].map((v) => ({ label: v, value: v }))}
             value={limit}
             onChange={(v) => setLimit?.(v as number)}
           />

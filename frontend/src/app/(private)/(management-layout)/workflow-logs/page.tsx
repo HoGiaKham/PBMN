@@ -14,7 +14,6 @@ export default function WorkflowLogsPage() {
       subTitle: "Các batch theo cửa sổ thời gian",
       icon: <Clock className="text-primary" />,
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setHeaderSectionPage])
 
   return (

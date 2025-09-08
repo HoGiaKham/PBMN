@@ -86,6 +86,7 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     fetchWorkflows()
     fetchGroups()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Khi workflows đã load, check query param để set workflow mặc định

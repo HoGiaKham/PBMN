@@ -14,9 +14,7 @@ import {
 } from "../types"
 
 /** ===== Helpers ===== */
-function isFiniteNum(n: any): n is number {
-  return typeof n === "number" && Number.isFinite(n)
-}
+
 function firstOrThrow<T>(arr: T[] | undefined, errMsg: string): T {
   if (arr && arr.length > 0) return arr[0]
   throw new Error(errMsg)

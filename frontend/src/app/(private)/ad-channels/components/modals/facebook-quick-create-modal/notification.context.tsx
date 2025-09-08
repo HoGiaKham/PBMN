@@ -57,6 +57,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     return () => {
       socket.off("create-ad")
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket])
 
   const setLoading = (key: StepKey) => {

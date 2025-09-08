@@ -119,6 +119,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
 
   useEffect(() => {
     if (internalAccountId && accountId) handleLoadFromFacebook()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [internalAccountId, accountId])
 
   const onSelectImage = (url?: string, id?: string, filename?: string) => {

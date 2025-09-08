@@ -61,7 +61,7 @@ export default function WorkflowAccountsPage() {
               href={`/workflow-logs/accounts/ad-events?accountRunId=${(row as any)?.id ?? ""}`}
               className="inline-flex px-3 py-1.5 text-[0.825rem] rounded font-semibold text-slate-700 border border-line hover:border-primary hover:text-primary hover:bg-primary-bg transition-all"
             >
-              Xem event quảng cáo 
+              Xem event quảng cáo
             </Link>
             <Link
               href={`/workflow-logs/accounts/action-events?accountRunId=${(row as any)?.id ?? ""}`}
@@ -106,7 +106,7 @@ export default function WorkflowAccountsPage() {
             label={v === "COMPLETED" ? "Completed" : "Failed"}
             className="capitalize !text-[0.75rem] font-bold"
           />
-        )
+        ),
       },
       {
         key: "startedAt",

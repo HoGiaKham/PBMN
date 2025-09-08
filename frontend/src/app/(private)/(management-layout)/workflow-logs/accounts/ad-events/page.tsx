@@ -140,6 +140,7 @@ export default function AdEventsPage() {
             setPage(p)
             refetch()
           }}
+          setLimit={setLimit}
         />
       </div>
     </section>
