@@ -3,7 +3,7 @@
 import React from "react"
 import clsx from "clsx"
 
-type Variant = "active" | "inactive"
+type Variant = "active" | "inactive" | "failed"
 
 interface StatusBadgeProps {
   variant: Variant
@@ -19,6 +19,10 @@ const variantStyles: Record<Variant, { classes: string; label: string }> = {
   inactive: {
     classes: "bg-slate-50 border border-line text-slate-700",
     label: "Không hoạt động",
+  },
+  failed: {
+    classes: "bg-red-100 border border-red-700 text-red-800",
+    label: "Lỗi",
   },
 }
 

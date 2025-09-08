@@ -35,7 +35,7 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
 
     const adChannels = await this.adChannelService.getAllForAutomation(true);
     const validAccounts = adChannels.filter(
-      (ch) => ch.accountAdChannels[0]?.accessToken && ch.id === 6,
+      (ch) => ch.accountAdChannels[0]?.accessToken,
     );
     if (!validAccounts.length) {
       this.logger.warn("No valid accounts found.");

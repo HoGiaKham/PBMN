@@ -23,6 +23,9 @@ export class Workflow {
   @Column({ type: "varchar", length: 255 })
   name: string;
 
+  @Column({ default: false })
+  isRunning: boolean;
+
   @Column({ type: "json" })
   nodes: WorkflowNode[];
 

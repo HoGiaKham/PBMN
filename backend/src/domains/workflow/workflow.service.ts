@@ -21,6 +21,12 @@ export class WorkflowService {
     return this.repo.find();
   }
 
+  async findAllByRunning() {
+    return this.repo.find({
+      where: { isRunning: true },
+    });
+  }
+
   async findOne(id: number) {
     const workflow = await this.repo.findOneBy({ id });
     if (!workflow) {
@@ -60,5 +66,13 @@ export class WorkflowService {
     }
 
     return this.repo.save(workflow);
+  }
+
+  async delete(id: number) {
+    const result = await this.repo.delete(id); // hard delete
+    if (!result.affected) {
+      throw new NotFoundException(`Workflow with id ${id} not found`);
+    }
+    return { id };
   }
 }

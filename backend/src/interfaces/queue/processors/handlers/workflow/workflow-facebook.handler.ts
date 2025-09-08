@@ -25,7 +25,7 @@ export class WorkflowFacebookHandler
     private readonly cacheService: CacheService,
     @Inject("IFacebookAdsProvider")
     private readonly facebookAdsProvider: IFacebookAdsProvider,
-    private readonly logs: WorkflowLogsService, // 👈 inject service logs
+    private readonly logs: WorkflowLogsService,
   ) {}
 
   async handle(job: Job<WorkflowFacebookJob>) {

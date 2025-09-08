@@ -1,9 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
+import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowValidateJob } from "../../../interfaces/workflow-jobs";
-import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
 
 @Injectable()
 export class WorkflowValidateHandler
@@ -20,6 +20,8 @@ export class WorkflowValidateHandler
     const nextEdges: { type: string; target: string }[] =
       edges[currentNodeId] ?? [];
     const actions = new Set<string>();
+
+    if (ad.id === "120232546994930127") console.dir(ad, { depth: null });
 
     while (nextEdges.length > 0) {
       const edge = nextEdges.shift();
@@ -69,6 +71,7 @@ export class WorkflowValidateHandler
               data: {
                 currentNodeId: currentNode.id,
                 condition: currentNode.data.condition,
+                ad: ad,
               },
             },
           );
@@ -84,7 +87,7 @@ export class WorkflowValidateHandler
             {
               reason: "CONDITION_FAILED",
               ruleId: currentNode.id,
-              data: { condition: currentNode.data.condition },
+              data: { condition: currentNode.data.condition, ad: ad },
             },
           );
         }

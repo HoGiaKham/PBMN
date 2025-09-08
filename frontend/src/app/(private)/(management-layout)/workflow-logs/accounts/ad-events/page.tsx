@@ -3,6 +3,7 @@
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
+import StatusBadge from "@/components/common/StatusBadge"
 import { AdEventResult, AdEventType, WorkflowAdEvent } from "@/features/workflow-logs/types"
 import { useAdEventsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
@@ -43,6 +44,14 @@ export default function AdEventsPage() {
     adId: adId || undefined,
   })
 
+  function normalizeText(str: string) {
+    return str
+      .normalize("NFD") // tách ký tự base + dấu
+      .replace(/[\u0300-\u036f]/g, "") // xoá dấu
+      .toLowerCase() // chuyển về thường (tùy chọn)
+      .trim() // bỏ khoảng trắng đầu/cuối
+  }
+
   const columns: DataColumn<WorkflowAdEvent>[] = useMemo(
     () => [
       { key: "id", field: "id", label: "ID", className: "w-[100px] text-right" },
@@ -54,24 +63,19 @@ export default function AdEventsPage() {
         label: "Kết quả",
         className: "w-[120px] text-center",
         render: (v) => (
-          <span
-            className={`px-2 py-1 rounded text-xs font-medium ${
-              v === "OK" || v === "PASS"
-                ? "bg-green-100 text-green-700"
-                : v === "FAIL"
-                  ? "bg-red-100 text-red-700"
-                  : "bg-slate-100 text-slate-700"
-            }`}
-          >
-            {v}
-          </span>
+          <StatusBadge
+            variant={["PASS", "OK"].includes(v) ? "active" : "failed"}
+            label={["PASS", "OK"].includes(v) ? normalizeText(v) : "Failed"}
+            className="!capitalize !text-[0.75rem] font-bold"
+          />
         ),
       },
       {
         key: "reason",
         field: "reason",
         label: "Reason",
-        className: "w-[240px] truncate italic text-slate-700",
+        className: "w-[240px]",
+        rowClassName: "truncate italic text-slate-700",
       },
       { key: "ruleId", field: "ruleId", label: "Rule", className: "w-[200px] truncate" },
       {

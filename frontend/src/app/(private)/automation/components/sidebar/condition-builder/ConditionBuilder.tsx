@@ -2,7 +2,7 @@
 
 import ConditionGroupComponent from "./ConditionGroup"
 import ConditionRow from "./ConditionRow"
-import { Condition, ConditionGroup } from "../types"
+import { Condition, ConditionGroup } from "../../types"
 import { createCondition, createGroup } from "./condition-utils"
 
 export default function ConditionBuilder({
@@ -44,10 +44,11 @@ export default function ConditionBuilder({
           onRemove={() => onChange(undefined)}
         />
       )}
-
-      <div className="mt-10 p-2 border border-line font-medium rounded bg-slate-50 text-xs whitespace-pre-wrap  ">
-        {JSON.stringify(root, null, 2)}
-      </div>
+      {root && (
+        <div className="mt-10 p-2 border border-line font-medium rounded bg-slate-50 text-xs whitespace-pre-wrap  ">
+          {JSON.stringify(root, null, 2)}
+        </div>
+      )}
     </div>
   )
 }

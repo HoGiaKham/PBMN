@@ -6,8 +6,8 @@ import SelectDropdown from "@/components/common/form/SelectDropdown"
 import { ColumnDef } from "@/features/table-config/types"
 import { Trash2 } from "lucide-react"
 import { useMemo } from "react"
-import { useWorkflow } from "../../WorkflowProvider"
-import { Condition, ConditionOperator, operatorOptions } from "../types"
+import { useWorkflow } from "../../../WorkflowProvider"
+import { Condition, ConditionOperator, operatorOptions } from "../../types"
 
 export default function ConditionRow({
   condition,

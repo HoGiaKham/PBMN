@@ -19,9 +19,7 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
 
   async handle(job: Job<any>) {
     const batch = await this.logs.getOrCreateBatch();
-    const workflow = await this.workflowService.findOne(4);
-
-    const workflows = [workflow];
+    const workflows = await this.workflowService.findAllByRunning();
 
     const results = await Promise.allSettled(
       workflows.map(async (wf) => {

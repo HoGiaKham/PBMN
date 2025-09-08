@@ -18,9 +18,7 @@ export default function Navigation() {
   const pathname = usePathname()
 
   // Các item phù hợp (bằng hoặc là prefix của path hiện tại)
-  const matched = NAV_ITEMS.filter(
-    (i) => pathname === i.href || pathname.startsWith(i.href + "/"),
-  )
+  const matched = NAV_ITEMS.filter((i) => pathname === i.href || pathname.startsWith(i.href + "/"))
   const longest = matched.reduce((len, i) => Math.max(len, i.href.length), 0)
 
   const baseLinkCls =

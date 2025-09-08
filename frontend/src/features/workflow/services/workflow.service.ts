@@ -1,5 +1,6 @@
 import { httpRequest } from "@/lib/server"
 import { Workflow } from "../types"
+import { HttpResult } from "@/lib/types"
 
 /**
  * Lấy toàn bộ workflows
@@ -38,4 +39,11 @@ export async function deleteWorkflow(id: number): Promise<{ success: boolean }> 
   return await httpRequest(`/workflows/${id}`, {
     method: "DELETE",
   })
+}
+
+/**
+ * Chạy workflow
+ */
+export async function runWorkflow(): Promise<HttpResult> {
+  return await httpRequest(`/workflows/run`, { method: "POST" })
 }

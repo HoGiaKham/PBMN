@@ -3,6 +3,7 @@
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
+import StatusBadge from "@/components/common/StatusBadge"
 import { ActionEventResult, WorkflowActionEvent } from "@/features/workflow-logs/types"
 import { useActionEventsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
@@ -47,20 +48,19 @@ export default function ActionEventsPage() {
         label: "Kết quả",
         className: "w-[120px] text-center",
         render: (v) => (
-          <span
-            className={`px-2 py-1 rounded text-xs font-medium ${
-              v === "SUCCESS" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
-            }`}
-          >
-            {v}
-          </span>
+          <StatusBadge
+            variant={v === "SUCCESS" ? "active" : "failed"}
+            label={v === "SUCCESS" ? "Success" : "Failed"}
+            className="capitalize !text-[0.75rem] font-bold"
+          />
         ),
       },
       {
         key: "reason",
         field: "reason",
         label: "Reason",
-        className: "w-[260px] truncate italic text-slate-700",
+        className: "w-[260px]",
+        rowClassName: "truncate italic text-slate-700",
       },
       {
         key: "actionAt",
@@ -113,24 +113,6 @@ export default function ActionEventsPage() {
               className="w-full"
             />
           </div>
-
-          <div className="ml-auto flex items-center gap-2">
-            <label className="text-sm">Limit</label>
-            <select
-              value={limit}
-              onChange={(e) => {
-                setLimit(Number(e.target.value))
-                setPage(1)
-              }}
-              className="border rounded px-2 py-2"
-            >
-              {[20, 50, 100, 200].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
 
         <DataTable
@@ -141,6 +123,7 @@ export default function ActionEventsPage() {
           limit={data?.limit ?? limit}
           totalItems={data?.total ?? 0}
           onPageChange={setPage}
+          setLimit={setLimit}
         />
       </div>
     </section>

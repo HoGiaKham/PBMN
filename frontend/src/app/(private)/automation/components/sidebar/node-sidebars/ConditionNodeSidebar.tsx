@@ -1,35 +1,61 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { useReactFlow } from "reactflow"
 import { useWorkflow } from "../../../WorkflowProvider"
-import { Condition, ConditionGroup, MyNodeData, nodeTypeConfig } from "../../types"
-import ConditionBuilder from "../ConditionBuilder"
+import {
+  Condition,
+  ConditionGroup,
+  MyNodeData,
+  MyNodeDataTypeEnum,
+  nodeTypeConfig,
+} from "../../types"
+import ConditionBuilder from "../condition-builder/ConditionBuilder"
 
 export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
   const { selectedNode, setSelectedNode } = useWorkflow()
   const { setNodes } = useReactFlow()
   const [root, setRoot] = useState<ConditionGroup | Condition | undefined>(data.condition)
 
+  // Khi prop data thay đổi từ ngoài (chọn node khác/ load workflow), đồng bộ về local root
   useEffect(() => {
-    setRoot(data.condition)
-  }, [data])
+    setRoot(selectedNode?.data?.condition)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedNode?.id])
 
-  const handleSave = () => {
-    if (!selectedNode) return
-    setNodes((nds) =>
-      nds.map((n) =>
-        n.id === selectedNode.id ? { ...n, data: { ...n.data, condition: root } } : n,
-      ),
-    )
-    setSelectedNode({ ...selectedNode, data: { ...selectedNode.data, condition: root } })
+  // Helper cập nhật đồng bộ cả nodes và selectedNode
+  const syncSelectedNodeData = useCallback(
+    (patch: Partial<MyNodeData>) => {
+      if (!selectedNode) return
+      // Cập nhật vào graph nodes
+      setNodes((nds) =>
+        nds.map((n) => (n.id === selectedNode.id ? { ...n, data: { ...n.data, ...patch } } : n)),
+      )
+      const nextSelected = { ...selectedNode, data: { ...selectedNode.data, ...patch } }
+      setSelectedNode(nextSelected)
+    },
+    [selectedNode, setNodes, setSelectedNode],
+  )
+
+  // >>> HÀM SET ROOT TỰ ĐỘNG ĐẨY LÊN GRAPH + SELECTED NODE <<<
+  const handleSetRoot = useCallback(
+    (nextRoot: ConditionGroup | Condition | undefined) => {
+      setRoot(nextRoot) // local state cho UI/ConditionBuilder
+      syncSelectedNodeData({ condition: nextRoot }) // đồng bộ graph + sidebar selection
+    },
+    [syncSelectedNodeData],
+  )
+
+  // Toggle sang ACTION và cũng sync ngay
+  const handleToggleToAction = () => {
+    syncSelectedNodeData({ type: MyNodeDataTypeEnum.ACTION })
   }
 
   return (
     <>
       <div className="p-3 border-b border-line flex items-center gap-2.5">
-        <div className="w-[60px] h-[60px] border border-line flex items-center justify-center rounded-md">
-          <p className="scale-150">{nodeTypeConfig[data.type]?.icon}</p>
+        <div className="w-[40px] h-[40px] bg-black flex items-center justify-center rounded-md">
+          <p className="text-white scale-120">{nodeTypeConfig[data.type]?.icon}</p>
         </div>
         <div className="flex-1">
           <h3 className="text-sm font-semibold text-slate-800">
@@ -37,17 +63,19 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
           </h3>
           <h3 className="text-[12px] font-semibold text-slate-500 leading-none">{data.title}</h3>
         </div>
+
         <button
           type="button"
-          onClick={handleSave}
-          className="px-3 py-1.5 rounded bg-primary text-white text-sm"
+          onClick={handleToggleToAction}
+          className="px-3 py-1.5 rounded border border-line text-sm mr-2 hover:bg-slate-50"
         >
-          Lưu quy trình
+          Chuyển sang Action
         </button>
       </div>
 
-      <div className="p-3 bg-white">
-        <ConditionBuilder root={root} onChange={setRoot} />
+      <div className="p-3">
+        {/* Thay onChange={setRoot} bằng onChange={handleSetRoot} */}
+        <ConditionBuilder root={root} onChange={handleSetRoot} />
       </div>
     </>
   )

@@ -13,6 +13,10 @@ import {
 export class WorkflowProducer {
   constructor(@InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue) {}
 
+  async enqueueAutomation() {
+    return this.queue.add(JOBS.WORKFLOW_AUTOMATION, { trigger: "default" });
+  }
+
   async enqueueFacebook(payload: WorkflowFacebookJob) {
     return this.queue.add(JOBS.WORKFLOW_FACEBOOK, payload, {
       jobId: `${JOBS.WORKFLOW_FACEBOOK}:${payload.providerChannelId}`,

@@ -1,6 +1,6 @@
 "use client"
 
-import { Condition, ConditionGroup } from "../types"
+import { Condition, ConditionGroup } from "../../types"
 import ConditionRow from "./ConditionRow"
 import * as utils from "./condition-utils"
 
@@ -49,22 +49,22 @@ export default function ConditionGroupComponent({
             )}
           </div>
         ))}
-        <div className="absolute bottom-0 left-1/2 min-w-max -translate-x-1/2 flex items-center gap-8 bg-slate-100 px-5 translate-y-1/2 h-[30px] rounded-full">
+        <div className="absolute bottom-0 left-1/2 min-w-max -translate-x-1/2 grids grid-col-3 bg-slate-50 translate-y-1/2 rounded-full border border-line">
           <button
             onClick={() => onChange(utils.addCondition(group))}
-            className="font-semibold text-xs text-left text-blue-600 hover:underline"
+            className="font-semibold text-[0.8rem] text-left text-primary pl-5 pr-3 py-1.5 hover:underline transition-all"
           >
-            + Thêm điều kiện
+            Thêm điều kiện
           </button>
           <button
             onClick={() => onChange(utils.addGroup(group))}
-            className="font-semibold text-xs text-left text-green-600 hover:underline"
+            className="font-semibold text-[0.8rem] text-left text-green-700 px-3 py-1.5 hover:underline transition-all"
           >
-            + Thêm nhóm
+            Thêm nhóm
           </button>
           <button
             onClick={onRemove}
-            className="font-semibold text-xs text-left text-red-500 hover:underline"
+            className="font-semibold text-[0.8rem] text-left text-red-700 pl-3 pr-5 py-1.5 hover:underline transition-all"
           >
             Xoá nhóm
           </button>

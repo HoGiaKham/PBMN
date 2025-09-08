@@ -4,4 +4,5 @@ export class CreateOrUpdateWorkflowDto {
   nodes: any[];
   edges: any[];
   metadata?: any;
+  isRunning: boolean;
 }

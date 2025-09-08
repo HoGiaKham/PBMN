@@ -1,6 +1,7 @@
 export interface Workflow {
   id: number
   name: string
+  isRunning: boolean
   nodes: any[]
   edges: any[]
   metadata?: any

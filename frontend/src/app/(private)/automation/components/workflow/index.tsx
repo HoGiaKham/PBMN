@@ -2,11 +2,11 @@
 
 import { MouseEvent, useCallback, useEffect, useMemo } from "react"
 import ReactFlow, {
+  addEdge,
   Background,
   Controls,
   Edge,
   Node,
-  addEdge,
   useEdgesState,
   useNodesState,
 } from "reactflow"
@@ -14,12 +14,12 @@ import "reactflow/dist/style.css"
 import { useWorkflow } from "../../WorkflowProvider"
 import { edgeTypes, MyEdgeData, MyEdgeDataTypeEnum, MyNodeData, MyNodeDataTypeEnum } from "../types"
 import CardNode from "./CardNode"
-import ConditionNode from "./ConditionNode"
+import RootNode from "./RootNode"
 
-const initialNodes = [
+export const initialNodes = [
   {
     id: `${Date.now()}`,
-    type: "card",
+    type: "root",
     position: { x: 250, y: 0 },
     data: {
       title: "Initializing",
@@ -34,6 +34,7 @@ function FlowCanvas() {
   const [edges, setEdges, onEdgesChange] = useEdgesState<MyEdgeData>([])
   const {
     selectedWorkflow,
+    isSidebarOpen,
     setIsSidebarOpen,
     selectedNode,
     setSelectedNode,
@@ -63,7 +64,7 @@ function FlowCanvas() {
       const newId = `${Date.now()}`
       const newNode = {
         id: newId,
-        type: "card",
+        type: MyNodeDataTypeEnum.ACTION,
         position: { x: Math.random() * 400, y: Math.random() * 400 },
         data: {
           type: MyNodeDataTypeEnum.CONDITION,
@@ -107,10 +108,12 @@ function FlowCanvas() {
 
   const nodeTypes = useMemo(
     () => ({
-      card: (props: any) => (
+      root: (props: any) => (
+        <RootNode {...props} onAddNode={handleAddNode} onSelect={handleSelectNode} />
+      ),
+      action: (props: any) => (
         <CardNode {...props} onAddNode={handleAddNode} onSelect={handleSelectNode} />
       ),
-      condition: ConditionNode,
     }),
     [handleAddNode, handleSelectNode],
   )
