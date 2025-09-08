@@ -1,5 +1,5 @@
 import { RegisterQueueOptions } from "@nestjs/bullmq";
-import { QUEUES } from "src/common/constants/queue.constants";
+import { QUEUES } from "src/shared/value-objects/queue.constants";
 
 export const QueueConfigs = [
   {

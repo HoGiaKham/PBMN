@@ -5,7 +5,7 @@ import {
   OnGatewayConnection,
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
-import { NotificationPayload } from "../types/notification.type";
+import { NotificationPayload } from "../../../shared/types/notification.type";
 import { Logger } from "@nestjs/common";
 
 const isProd = process.env.NODE_ENV === "production";

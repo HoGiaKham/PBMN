@@ -1,7 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Job } from "bullmq";
-import { JOBS } from "src/common/constants/queue.constants";
+import { JOBS } from "src/shared/value-objects/queue.constants";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { AdChannelStatus } from "src/domains/channels/types/ad-channel-status.type";
@@ -10,7 +10,7 @@ import { Repository } from "typeorm";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { SyncAdAccountJob } from "../../../interfaces/jobs";
 import { FacebookSyncProducer } from "../../../producers/facebook-sync.producer";
-import { NotificationPayload } from "src/interfaces/websocket/types/notification.type";
+import { NotificationPayload } from "src/shared/types/notification.type";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 

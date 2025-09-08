@@ -7,7 +7,7 @@ import {
   FACEBOOK_QUEUE_EVENTS,
   PREFIX_QUEUE,
   QUEUES,
-} from "src/common/constants/queue.constants";
+} from "src/shared/value-objects/queue.constants";
 import { ChannelsModule } from "src/domains/channels/channels.module";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";

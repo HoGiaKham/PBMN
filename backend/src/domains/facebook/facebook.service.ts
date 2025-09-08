@@ -1,8 +1,8 @@
 import { NotificationService } from "./../notifications/notifications.service";
 import { HttpService } from "@nestjs/axios";
 import { Injectable } from "@nestjs/common";
-import { FACEBOOK_GRAPH_API_URL } from "src/common/constants/facebook.constants";
-import { HttpResult } from "src/common/dto/http-result.dto";
+import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { AccountsService } from "../accounts/accounts.service";
 import { ChannelProviderEnum } from "../channels/types/channel-provider.type";

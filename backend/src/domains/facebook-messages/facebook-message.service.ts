@@ -11,7 +11,7 @@ import {
   FACEBOOK_MESSAGE_FIELDS,
   FACEBOOK_MESSAGES_ENDPOINT,
   FACEBOOK_SEND_MESSAGE_ENDPOINT,
-} from "src/common/constants/facebook.constants";
+} from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
 import { ChannelsService } from "../channels/channels.service";
 import { Channel } from "../channels/entities/channel.entity";

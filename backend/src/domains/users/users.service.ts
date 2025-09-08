@@ -4,7 +4,7 @@ import * as bcrypt from "bcryptjs";
 import { DbUtilsService } from "src/common/services/db-utils.service";
 import { In, Repository } from "typeorm";
 import { User } from "./entities/user.entity";
-import { PaginatedResult } from "src/common/dto/paginated-result.dto";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { Role } from "../roles/entities/role.entity";

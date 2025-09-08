@@ -5,14 +5,14 @@ import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_IMAGES_FIELDS,
-} from "src/common/constants/facebook.constants";
+} from "src/shared/value-objects/facebook.constants";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
 import { FacebookAdImage } from "../../facebook/types/facebook-image.type";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import { UploadAssetParams } from "src/domains/facebook/types/upload-asset-param.type";
 import { ListFacebookImagesParams } from "src/domains/facebook/types/request.types";
 

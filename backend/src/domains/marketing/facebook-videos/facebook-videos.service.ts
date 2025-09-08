@@ -6,7 +6,7 @@ import {
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_GRAPH_VIDEO_API_URL,
   FACEBOOK_VIDEOS_FIELDS,
-} from "src/common/constants/facebook.constants";
+} from "src/shared/value-objects/facebook.constants";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
@@ -15,7 +15,7 @@ import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-a
 import { FacebookVideo } from "../../facebook/types/facebook-video.type";
 import { ListFacebookVideosParams } from "../../facebook/types/request.types";
 import { UploadAssetParams } from "../../facebook/types/upload-asset-param.type";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 
 function toFieldsParam(
   fields: string[] | string | undefined,

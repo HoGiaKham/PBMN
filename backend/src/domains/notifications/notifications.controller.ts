@@ -13,10 +13,10 @@ import {
   ValidationPipe,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
-import { HttpResult } from "src/common/dto/http-result.dto";
-import { PaginatedResult } from "src/common/dto/paginated-result.dto";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { NotificationPayload } from "src/interfaces/websocket/types/notification.type";
+import { NotificationPayload } from "src/shared/types/notification.type";
 import { GetNotificationsDto } from "./dto/get-notifications.dto";
 import { UpdateNotifcationDto } from "./dto/update-notification.dto";
 import { Notification } from "./entities/notification.entity";

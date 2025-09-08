@@ -12,7 +12,7 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { PaginatedResult } from "src/common/dto/paginated-result.dto";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";

@@ -2,8 +2,8 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { createHash } from "crypto";
-import { TTL_SHORT } from "src/common/constants/cache.constants";
-import { FACEBOOK_GRAPH_API_URL } from "src/common/constants/facebook.constants";
+import { TTL_SHORT } from "src/shared/value-objects/cache.constants";
+import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { FacebookAd, FacebookResponse } from "src/domains/facebook/types";

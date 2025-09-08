@@ -8,8 +8,8 @@ import {
   FACEBOOK_AD_ACCOUNTS_ENDPOINT,
   FACEBOOK_AD_ACCOUNTS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
-} from "src/common/constants/facebook.constants";
-import { HttpResult } from "src/common/dto/http-result.dto";
+} from "src/shared/value-objects/facebook.constants";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
@@ -21,7 +21,7 @@ import { ChannelProviderEnum } from "../channels/types/channel-provider.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 
 @Injectable()
 export class FacebookAdAccountsService {

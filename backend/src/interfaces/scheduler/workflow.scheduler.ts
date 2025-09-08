@@ -1,7 +1,7 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, OnModuleInit } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { JOBS, QUEUES } from "src/common/constants/queue.constants";
+import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 
 @Injectable()
 export class WorkflowScheduler implements OnModuleInit {

@@ -9,7 +9,7 @@ import {
   ValidationPipe,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
-import { HttpResult } from "src/common/dto/http-result.dto";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookPage } from "../facebook/types/facebook-page.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";

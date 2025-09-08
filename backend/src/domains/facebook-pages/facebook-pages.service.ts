@@ -5,15 +5,15 @@ import { createHash } from "crypto";
 import {
   FACEBOOK_PAGES_QUERY,
   TTL_DEFAULT,
-} from "src/common/constants/cache.constants";
+} from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_CONVERSATION_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_PAGES_ENDPOINT,
   FACEBOOK_PAGES_FIELDS,
-} from "src/common/constants/facebook.constants";
-import { HttpResult } from "src/common/dto/http-result.dto";
+} from "src/shared/value-objects/facebook.constants";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { In, Repository } from "typeorm";

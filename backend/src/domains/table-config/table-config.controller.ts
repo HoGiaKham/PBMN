@@ -17,7 +17,7 @@ import { SetActiveConfigDto } from "./dto/set-active-config.dto";
 import { UpsertTableConfigDto } from "./dto/upsert-table-config.dto";
 import { TableConfigSource } from "./enums";
 import { TableConfigService } from "./table-config.service";
-import { HttpResult } from "src/common/dto/http-result.dto";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("table-config")

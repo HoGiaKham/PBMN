@@ -1,6 +1,6 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
-import { FACEBOOK_GRAPH_API_URL } from "src/common/constants/facebook.constants";
+import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { FacebookAdAccountsService } from "src/domains/facebook-ad-accounts/facebook-ad-accounts.service";
 import { FacebookLocation, FacebookResponse } from "src/domains/facebook/types";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";

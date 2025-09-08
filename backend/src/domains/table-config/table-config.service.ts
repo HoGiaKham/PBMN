@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { HttpResult } from "src/common/dto/http-result.dto";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { In, IsNull, Repository } from "typeorm";
 import { GetActiveConfigQueryDto } from "./dto/get-active-config.dto";
@@ -17,7 +17,10 @@ import { TableConfigActive } from "./entities/table-config-active.entity";
 import { TableConfig, TableConfigScope } from "./entities/table-config.entity";
 import { TableConfigSource } from "./enums";
 import { TableConfigWithColumnMetas } from "./table-config-with-column-metas";
-import { TTL_DEFAULT, TTL_SHORT } from "src/common/constants/cache.constants";
+import {
+  TTL_DEFAULT,
+  TTL_SHORT,
+} from "src/shared/value-objects/cache.constants";
 import { MetadataOptions } from "./types/meta-data-options.type";
 
 @Injectable()

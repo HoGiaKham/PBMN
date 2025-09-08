@@ -1,12 +1,12 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_ADS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
-} from "src/common/constants/facebook.constants";
-import { HttpResult } from "src/common/dto/http-result.dto";
+} from "src/shared/value-objects/facebook.constants";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { FlowProducer, Job } from "bullmq";
-import { JOBS } from "src/common/constants/queue.constants";
+import { JOBS } from "src/shared/value-objects/queue.constants";
 import { AdChannelsService } from "src/domains/channels/ad-channels.service";
 import { WorkflowService } from "src/domains/workflow/workflow.service";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";

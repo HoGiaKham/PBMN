@@ -2,13 +2,13 @@ import { Injectable } from "@nestjs/common";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { Job } from "bullmq";
 import { SyncCampaignsJob } from "../../../interfaces/jobs";
-import { JOBS } from "src/common/constants/queue.constants";
+import { JOBS } from "src/shared/value-objects/queue.constants";
 import {
   FACEBOOK_CAMPAIGN_INSIGHTS_FIELDS,
   FACEBOOK_CAMPAIGNS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
-} from "src/common/constants/facebook.constants";
+} from "src/shared/value-objects/facebook.constants";
 import { HttpService } from "@nestjs/axios";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
 import { FacebookCampaign } from "src/domains/facebook/types/facebook-campaign.type";

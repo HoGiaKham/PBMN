@@ -2,7 +2,7 @@ import { InjectRedis } from "@nestjs-modules/ioredis";
 import { Injectable, Logger } from "@nestjs/common";
 import type RedisType from "ioredis";
 import { Cluster } from "ioredis";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 
 type RedisClient = RedisType | Cluster;
 

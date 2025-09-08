@@ -4,7 +4,7 @@ import {
   FACEBOOK_ADSETS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
-} from "src/common/constants/facebook.constants";
+} from "src/shared/value-objects/facebook.constants";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
@@ -12,7 +12,7 @@ import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-ad-accounts.service";
 import { ListFacebookAdsetsDto } from "./dto/list-facebook-adset.dto";
 import { FacebookAdset } from "../../facebook/types/facebook-adset.type";
-import { TTL_DEFAULT } from "src/common/constants/cache.constants";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 
 @Injectable()
 export class FacebookAdsetsService {

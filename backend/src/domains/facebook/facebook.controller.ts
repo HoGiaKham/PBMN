@@ -1,6 +1,6 @@
 import { Body, Controller, Post, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
-import { HttpResult } from "src/common/dto/http-result.dto";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookService } from "./facebook.service";
 

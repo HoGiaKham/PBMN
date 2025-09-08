@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { JOBS } from "src/common/constants/queue.constants";
+import { JOBS } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowValidateJob } from "../../../interfaces/workflow-jobs";
 

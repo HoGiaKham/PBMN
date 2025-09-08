@@ -10,7 +10,7 @@ import { Queue, QueueEvents } from "bullmq";
 import {
   FACEBOOK_QUEUE_EVENTS,
   QUEUES,
-} from "src/common/constants/queue.constants";
+} from "src/shared/value-objects/queue.constants";
 import { NotificationService } from "src/domains/notifications/notifications.service";
 
 @Injectable()
