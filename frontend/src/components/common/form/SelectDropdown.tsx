@@ -4,12 +4,12 @@ import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
 
-export interface Option<T = string> {
+export interface Option<T> {
   value: T
-  label: string | React.ReactElement
+  label: string | number | React.ReactElement
 }
 
-interface Props<T = string> {
+interface Props<T> {
   options: Option<T>[]
   value: T | null
   onChange: (val: T) => void
@@ -20,7 +20,7 @@ interface Props<T = string> {
   closeAfterSelect?: boolean
 }
 
-export default function SelectDropdown<T extends string | number>({
+export default function SelectDropdown<T>({
   options,
   value,
   onChange,

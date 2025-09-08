@@ -26,7 +26,7 @@ export default function StatusBadge({ variant, label, className }: StatusBadgePr
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 px-3 py-1 rounded-full text-[13px] font-semibold leading-normal",
+        "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[13px] font-semibold leading-normal",
         variantStyles[variant].classes,
         className,
       )}

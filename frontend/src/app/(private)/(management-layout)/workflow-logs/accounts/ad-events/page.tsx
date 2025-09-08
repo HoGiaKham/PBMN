@@ -3,13 +3,11 @@
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { AdEventResult, AdEventType, WorkflowAdEvent } from "@/features/workflow-logs/types"
-import { useAdEventsByAccountRunQuery } from "@/hooks/queries/useWorkflowLogsQuery"
+import { useAdEventsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
-import { ListChecks } from "lucide-react"
-import { useParams } from "next/navigation"
-import { useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import { useMemo, useState } from "react"
 
 const EVENT_TYPE_OPTIONS = [
   { value: undefined, label: "Tất cả" },
@@ -25,32 +23,25 @@ const RESULT_OPTIONS = [
 ] as const
 
 export default function AdEventsPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
-  const params = useParams()
-  const accountRunId = Number(params?.accountRunId)
+  const searchParams = useSearchParams()
+  const accountRunIdStr = searchParams.get("accountRunId")
+  const accountRunId =
+    accountRunIdStr && !Number.isNaN(Number(accountRunIdStr)) ? Number(accountRunIdStr) : undefined
 
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(50)
-
   const [eventType, setEventType] = useState<AdEventType | undefined>(undefined)
   const [result, setResult] = useState<AdEventResult | undefined>(undefined)
   const [adId, setAdId] = useState<string>("")
 
-  const { data, isLoading, refetch } = useAdEventsByAccountRunQuery(accountRunId, {
+  const { data, isLoading, refetch } = useAdEventsQuery({
     page,
     limit,
+    accountRunId, // optional: có thì lọc, không có thì lấy tất cả
     eventType,
     result,
     adId: adId || undefined,
   })
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Ad Events",
-      subTitle: `AccountRun #${accountRunId}`,
-      icon: <ListChecks className="text-primary" />,
-    })
-  }, [setHeaderSectionPage, accountRunId])
 
   const columns: DataColumn<WorkflowAdEvent>[] = useMemo(
     () => [
@@ -82,12 +73,7 @@ export default function AdEventsPage() {
         label: "Reason",
         className: "w-[240px] truncate italic text-slate-700",
       },
-      {
-        key: "ruleId",
-        field: "ruleId",
-        label: "Rule",
-        className: "w-[200px] truncate",
-      },
+      { key: "ruleId", field: "ruleId", label: "Rule", className: "w-[200px] truncate" },
       {
         key: "eventAt",
         label: "Event At",
@@ -100,16 +86,17 @@ export default function AdEventsPage() {
 
   return (
     <section>
-      <div className="p-6">
+      <div className="p-content">
         {/* Filters */}
         <div className="mb-3 flex gap-3 items-end flex-wrap">
-          <div className="w-[160px]">
+          <div className="w-[200px]">
             <AdvancedSelectDropdown
               options={EVENT_TYPE_OPTIONS as any}
               value={eventType}
               onChange={(val) => {
                 setEventType(val as AdEventType | undefined)
                 setPage(1)
+                refetch()
               }}
               label="Event Type"
               closeAfterSelect
@@ -122,6 +109,7 @@ export default function AdEventsPage() {
               onChange={(val) => {
                 setResult(val as AdEventResult | undefined)
                 setPage(1)
+                refetch()
               }}
               label="Result"
               closeAfterSelect
@@ -139,24 +127,6 @@ export default function AdEventsPage() {
               className="w-full"
             />
           </div>
-
-          <div className="ml-auto flex items-center gap-2">
-            <label className="text-sm">Limit</label>
-            <select
-              value={limit}
-              onChange={(e) => {
-                setLimit(Number(e.target.value))
-                setPage(1)
-              }}
-              className="border rounded px-2 py-2"
-            >
-              {[20, 50, 100, 200].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
         </div>
 
         <DataTable
@@ -166,7 +136,10 @@ export default function AdEventsPage() {
           page={data?.page ?? page}
           limit={data?.limit ?? limit}
           totalItems={data?.total ?? 0}
-          onPageChange={setPage}
+          onPageChange={(p) => {
+            setPage(p)
+            refetch()
+          }}
         />
       </div>
     </section>

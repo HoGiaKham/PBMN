@@ -1,5 +1,4 @@
-// src/domains/workflow-logs/workflow-logs.read.service.ts
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
@@ -28,26 +27,27 @@ export class WorkflowLogsReadService {
     private readonly actionRepo: Repository<WorkflowActionEvent>,
   ) {}
 
-  // ===== Batches =====
+  // ===== Batches (query-only) =====
   async listBatches(
-    q: BatchFilterDto,
+    q: BatchFilterDto & { batchId?: number },
     pageQ: PageQueryDto,
   ): Promise<PaginatedResult<WorkflowBatch>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
 
-    // Count
     const countQB = this.batchRepo.createQueryBuilder("b");
+    if (q.batchId) countQB.andWhere("b.id = :bid", { bid: q.batchId });
     if (q.businessDate)
       countQB.andWhere("b.businessDate = :bd", { bd: q.businessDate });
     if (q.batchKey) countQB.andWhere("b.batchKey = :bk", { bk: q.batchKey });
     const total = await countQB.getCount();
 
-    // Data
     const dataQB = this.batchRepo.createQueryBuilder("b");
+    if (q.batchId) dataQB.andWhere("b.id = :bid", { bid: q.batchId });
     if (q.businessDate)
       dataQB.andWhere("b.businessDate = :bd", { bd: q.businessDate });
     if (q.batchKey) dataQB.andWhere("b.batchKey = :bk", { bk: q.batchKey });
+
     const data = await dataQB
       .orderBy("b.windowStart", "DESC")
       .skip(skip)
@@ -57,28 +57,20 @@ export class WorkflowLogsReadService {
     return new PaginatedResult(data, total, page, limit);
   }
 
-  async getBatch(batchId: number): Promise<WorkflowBatch> {
-    const batch = await this.batchRepo.findOne({ where: { id: batchId } });
-    if (!batch) throw new NotFoundException("Batch not found");
-    return batch;
-  }
-
-  // ===== Runs =====
-  async runsInBatch(
-    batchId: number,
+  // ===== Runs (query-only) =====
+  async listRuns(
+    q: { runId?: number; batchId?: number },
     pageQ: PageQueryDto,
   ): Promise<PaginatedResult<WorkflowRun>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
 
-    const countQB = this.runRepo
-      .createQueryBuilder("r")
-      .where("r.batchId = :bid", { bid: batchId });
-    const total = await countQB.getCount();
+    const base = this.runRepo.createQueryBuilder("r");
+    if (q.runId) base.andWhere("r.id = :rid", { rid: q.runId });
+    if (q.batchId) base.andWhere("r.batchId = :bid", { bid: q.batchId });
 
-    const data = await this.runRepo
-      .createQueryBuilder("r")
-      .where("r.batchId = :bid", { bid: batchId })
+    const total = await base.getCount();
+    const data = await base
       .orderBy("r.startedAt", "DESC")
       .skip(skip)
       .take(limit)
@@ -87,28 +79,20 @@ export class WorkflowLogsReadService {
     return new PaginatedResult(data, total, page, limit);
   }
 
-  async getRun(runId: number): Promise<WorkflowRun> {
-    const run = await this.runRepo.findOne({ where: { id: runId } });
-    if (!run) throw new NotFoundException("Run not found");
-    return run;
-  }
-
-  // ===== Account runs =====
-  async accountsInRun(
-    runId: number,
+  // ===== Account runs (query-only) =====
+  async listAccounts(
+    q: { accountRunId?: number; runId?: number },
     pageQ: PageQueryDto,
   ): Promise<PaginatedResult<WorkflowAccountRun>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
 
-    const total = await this.accRepo
-      .createQueryBuilder("a")
-      .where("a.workflowRunId = :rid", { rid: runId })
-      .getCount();
+    const base = this.accRepo.createQueryBuilder("a");
+    if (q.accountRunId) base.andWhere("a.id = :aid", { aid: q.accountRunId });
+    if (q.runId) base.andWhere("a.workflowRunId = :rid", { rid: q.runId });
 
-    const data = await this.accRepo
-      .createQueryBuilder("a")
-      .where("a.workflowRunId = :rid", { rid: runId })
+    const total = await base.getCount();
+    const data = await base
       .orderBy("a.startedAt", "DESC")
       .skip(skip)
       .take(limit)
@@ -117,27 +101,22 @@ export class WorkflowLogsReadService {
     return new PaginatedResult(data, total, page, limit);
   }
 
-  async getAccountRun(accountRunId: number): Promise<WorkflowAccountRun> {
-    const acc = await this.accRepo.findOne({ where: { id: accountRunId } });
-    if (!acc) throw new NotFoundException("Account run not found");
-    return acc;
-  }
-
-  // ===== Ad events =====
-  async adEventsByAccountRun(
-    accountRunId: number,
-    q: AdEventsFilterDto,
+  // ===== Ad events (query-only) =====
+  async listAdEvents(
+    q: AdEventsFilterDto & { accountRunId?: number },
     pageQ: PageQueryDto,
   ): Promise<PaginatedResult<WorkflowAdEvent>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
 
-    const base = this.adRepo
-      .createQueryBuilder("e")
-      .where("e.workflowAccountRunId = :ar", { ar: accountRunId });
-    if (q.eventType) base.andWhere("e.eventType = :t", { t: q.eventType });
-    if (q.result) base.andWhere("e.result = :r", { r: q.result });
-    if (q.adId) base.andWhere("e.adId = :ad", { ad: q.adId });
+    const base = this.adRepo.createQueryBuilder("e");
+    if (q.accountRunId)
+      base.andWhere("e.workflowAccountRunId = :ar", { ar: q.accountRunId });
+    if ((q as any).eventType)
+      base.andWhere("e.eventType = :t", { t: (q as any).eventType });
+    if ((q as any).result)
+      base.andWhere("e.result = :r", { r: (q as any).result });
+    if ((q as any).adId) base.andWhere("e.adId = :ad", { ad: (q as any).adId });
 
     const total = await base.getCount();
     const data = await base
@@ -149,21 +128,22 @@ export class WorkflowLogsReadService {
     return new PaginatedResult(data, total, page, limit);
   }
 
-  // ===== Action events =====
-  async actionEventsByAccountRun(
-    accountRunId: number,
-    q: ActionEventsFilterDto,
+  // ===== Action events (query-only) =====
+  async listActionEvents(
+    q: ActionEventsFilterDto & { accountRunId?: number },
     pageQ: PageQueryDto,
   ): Promise<PaginatedResult<WorkflowActionEvent>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
 
-    const base = this.actionRepo
-      .createQueryBuilder("e")
-      .where("e.workflowAccountRunId = :ar", { ar: accountRunId });
-    if (q.action) base.andWhere("e.action = :a", { a: q.action });
-    if (q.result) base.andWhere("e.result = :r", { r: q.result });
-    if (q.adId) base.andWhere("e.adId = :ad", { ad: q.adId });
+    const base = this.actionRepo.createQueryBuilder("e");
+    if (q.accountRunId)
+      base.andWhere("e.workflowAccountRunId = :ar", { ar: q.accountRunId });
+    if ((q as any).action)
+      base.andWhere("e.action = :a", { a: (q as any).action });
+    if ((q as any).result)
+      base.andWhere("e.result = :r", { r: (q as any).result });
+    if ((q as any).adId) base.andWhere("e.adId = :ad", { ad: (q as any).adId });
 
     const total = await base.getCount();
     const data = await base

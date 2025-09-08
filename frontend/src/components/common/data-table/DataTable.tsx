@@ -5,6 +5,8 @@ import { formatNumber } from "@/lib/server"
 import clsx from "clsx"
 import React, { memo, useEffect, useMemo, useState } from "react"
 import DataTablePagination from "./DataTablePagination"
+import SelectDropdown from "../form/SelectDropdown"
+import { BASE_INPUT_CLASS, BASE_LABEL_CLASS } from "../form"
 
 export type DataColumn<T> = {
   key: string
@@ -20,6 +22,7 @@ interface DataTableProps<T> {
   loading: boolean
   page: number // trang hiện tại (1-based)
   limit: number // limit mỗi trang
+  setLimit?: (limit: number) => void
   totalItems: number // tổng bản ghi toàn bộ
   onPageChange: (page: number) => void
 }
@@ -29,7 +32,8 @@ function DataTableInner<T>({
   columns,
   loading,
   page,
-  limit = 10,
+  limit = 20,
+  setLimit,
   totalItems,
   onPageChange,
 }: DataTableProps<T>) {
@@ -89,7 +93,7 @@ function DataTableInner<T>({
               data.map((row, rowIndex) => (
                 <tr
                   key={`row-${rowIndex}`}
-                  className="border-t border-t-line hover:bg-slate-100 even:bg-slate-100 transition text-[0.825rem] tracking-tight font-medium"
+                  className="border-t border-t-line hover:bg-slate-50 even:bg-slate-100 transition text-[0.825rem] tracking-tight font-medium"
                 >
                   <td
                     className={`border-line relative px-2.5 py-1.5 border-r border-b text-center min-w-[60px] max-w-[60px] w-[60px]`}
@@ -115,11 +119,27 @@ function DataTableInner<T>({
           </tbody>
         </table>
       </div>
-      <div className="px- py-3 flex justify-end items-center gap-10">
-        <p className="text-[0.85rem] font-semibold text-slate-700">
-          {start} - {end} trên tổng số {formatNumber(totalItems)}
-        </p>
-        <DataTablePagination pageCount={pageCount} currentPage={page} onPageChange={onPageChange} />
+      <div className="py-3 flex justify-between items-center gap-10">
+        <div className="w-[140px] flex items-center gap-3">
+          <label className={clsx(BASE_LABEL_CLASS, "!font-medium")}>
+            Limit:
+          </label>
+          <SelectDropdown<number>
+            options={[10, 20, 50, 100, 200].map(v => ({ label: v, value: v }))}
+            value={limit}
+            onChange={(v) => setLimit?.(v as number)}
+          />
+        </div>
+        <div className="flex items-center gap-10">
+          <p className="text-[0.85rem] font-semibold text-slate-700">
+            {start} - {end} trên tổng số {formatNumber(totalItems)}
+          </p>
+          <DataTablePagination
+            pageCount={pageCount}
+            currentPage={page}
+            onPageChange={onPageChange}
+          />
+        </div>
       </div>
     </div>
   )

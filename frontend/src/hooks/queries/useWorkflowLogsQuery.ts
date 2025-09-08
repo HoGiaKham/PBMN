@@ -3,11 +3,8 @@
 import { useQuery, UseQueryOptions, UseQueryResult } from "@tanstack/react-query"
 import {
   WORKFLOW_BATCHES_KEY,
-  WORKFLOW_BATCH_KEY,
   WORKFLOW_RUNS_KEY,
-  WORKFLOW_RUN_KEY,
   WORKFLOW_ACCOUNT_RUNS_KEY,
-  WORKFLOW_ACCOUNT_RUN_KEY,
   WORKFLOW_AD_EVENTS_KEY,
   WORKFLOW_ACTION_EVENTS_KEY,
   WORKFLOW_ACCOUNT_SUMMARY_KEY,
@@ -27,14 +24,13 @@ import type {
 } from "@/features/workflow-logs/types"
 
 import {
+  // chỉ còn API query-based
   getWorkflowBatches,
-  getWorkflowBatch,
-  getWorkflowRunsInBatch,
-  getWorkflowRun,
-  getAccountsInRun,
-  getAccountRun,
-  getAdEventsByAccountRun,
-  getActionEventsByAccountRun,
+  getWorkflowRuns,
+  getWorkflowAccounts,
+  getAdEvents,
+  getActionEvents,
+  // others
   getSummaryByAccount,
   getBatchTreeByKey,
   AccountSummary,
@@ -59,10 +55,10 @@ function withDefaults<TQueryFnData, TError, TData = TQueryFnData>(
 }
 
 /** =========================
- * Batches
+ * Batches (LIST, id optional qua params)
  * ========================= */
 export function useWorkflowBatchesQuery(
-  params: BatchFilterParams,
+  params: BatchFilterParams & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowBatch>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowBatch>, Error> {
   return useQuery({
@@ -72,116 +68,64 @@ export function useWorkflowBatchesQuery(
   })
 }
 
-export function useWorkflowBatchQuery(
-  batchId: number | undefined,
-  options?: UseQueryOptions<WorkflowBatch, Error>,
-): UseQueryResult<WorkflowBatch, Error> {
-  return useQuery({
-    queryKey: batchId ? [WORKFLOW_BATCH_KEY, batchId] : [WORKFLOW_BATCH_KEY, "disabled"],
-    queryFn: () => getWorkflowBatch(batchId as number),
-    enabled: !!batchId,
-    ...withDefaults(options),
-  })
-}
-
 /** =========================
- * Runs
+ * Runs (LIST, runId/batchId optional)
  * ========================= */
-export function useWorkflowRunsInBatchQuery(
-  batchId: number | undefined,
-  params: PageParams,
+export function useWorkflowRunsQuery(
+  params: { runId?: number; batchId?: number } & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowRun>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowRun>, Error> {
   return useQuery({
-    queryKey: batchId ? [WORKFLOW_RUNS_KEY, batchId, params] : [WORKFLOW_RUNS_KEY, "disabled"],
-    queryFn: () => getWorkflowRunsInBatch(batchId as number, params),
-    enabled: !!batchId,
-    ...withDefaults(options),
-  })
-}
-
-export function useWorkflowRunQuery(
-  runId: number | undefined,
-  options?: UseQueryOptions<WorkflowRun, Error>,
-): UseQueryResult<WorkflowRun, Error> {
-  return useQuery({
-    queryKey: runId ? [WORKFLOW_RUN_KEY, runId] : [WORKFLOW_RUN_KEY, "disabled"],
-    queryFn: () => getWorkflowRun(runId as number),
-    enabled: !!runId,
+    queryKey: [WORKFLOW_RUNS_KEY, params],
+    queryFn: () => getWorkflowRuns(params),
     ...withDefaults(options),
   })
 }
 
 /** =========================
- * Account runs
+ * Account runs (LIST, accountRunId/runId optional)
  * ========================= */
-export function useAccountsInRunQuery(
-  runId: number | undefined,
-  params: PageParams,
+export function useWorkflowAccountsQuery(
+  params: { accountRunId?: number; runId?: number } & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowAccountRun>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowAccountRun>, Error> {
   return useQuery({
-    queryKey: runId
-      ? [WORKFLOW_ACCOUNT_RUNS_KEY, runId, params]
-      : [WORKFLOW_ACCOUNT_RUNS_KEY, "disabled"],
-    queryFn: () => getAccountsInRun(runId as number, params),
-    enabled: !!runId,
-    ...withDefaults(options),
-  })
-}
-
-export function useAccountRunQuery(
-  accountRunId: number | undefined,
-  options?: UseQueryOptions<WorkflowAccountRun, Error>,
-): UseQueryResult<WorkflowAccountRun, Error> {
-  return useQuery({
-    queryKey: accountRunId
-      ? [WORKFLOW_ACCOUNT_RUN_KEY, accountRunId]
-      : [WORKFLOW_ACCOUNT_RUN_KEY, "disabled"],
-    queryFn: () => getAccountRun(accountRunId as number),
-    enabled: !!accountRunId,
+    queryKey: [WORKFLOW_ACCOUNT_RUNS_KEY, params],
+    queryFn: () => getWorkflowAccounts(params),
     ...withDefaults(options),
   })
 }
 
 /** =========================
- * Ad events
+ * Ad events (LIST, accountRunId optional)
  * ========================= */
-export function useAdEventsByAccountRunQuery(
-  accountRunId: number | undefined,
-  params: AdEventsFilterParams,
+export function useAdEventsQuery(
+  params: AdEventsFilterParams & { accountRunId?: number } & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowAdEvent>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowAdEvent>, Error> {
   return useQuery({
-    queryKey: accountRunId
-      ? [WORKFLOW_AD_EVENTS_KEY, accountRunId, params]
-      : [WORKFLOW_AD_EVENTS_KEY, "disabled"],
-    queryFn: () => getAdEventsByAccountRun(accountRunId as number, params),
-    enabled: !!accountRunId,
+    queryKey: [WORKFLOW_AD_EVENTS_KEY, params],
+    queryFn: () => getAdEvents(params),
     ...withDefaults(options),
   })
 }
 
 /** =========================
- * Action events
+ * Action events (LIST, accountRunId optional)
  * ========================= */
-export function useActionEventsByAccountRunQuery(
-  accountRunId: number | undefined,
-  params: ActionEventsFilterParams,
+export function useActionEventsQuery(
+  params: ActionEventsFilterParams & { accountRunId?: number } & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowActionEvent>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowActionEvent>, Error> {
   return useQuery({
-    queryKey: accountRunId
-      ? [WORKFLOW_ACTION_EVENTS_KEY, accountRunId, params]
-      : [WORKFLOW_ACTION_EVENTS_KEY, "disabled"],
-    queryFn: () => getActionEventsByAccountRun(accountRunId as number, params),
-    enabled: !!accountRunId,
+    queryKey: [WORKFLOW_ACTION_EVENTS_KEY, params],
+    queryFn: () => getActionEvents(params),
     ...withDefaults(options),
   })
 }
 
 /** =========================
- * Summary
+ * Summary (vẫn cần đủ input)
  * ========================= */
 export function useAccountSummaryQuery(
   batchId: number | undefined,

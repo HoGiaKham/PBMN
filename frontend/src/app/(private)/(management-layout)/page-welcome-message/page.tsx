@@ -92,7 +92,7 @@ export default function PageWelcomeMessagePage() {
 
   return (
     <section>
-      <div className="p-6">
+      <div className="p-content">
         <div className="mb-4">
           <SearchInput
             className="w-[400px]"

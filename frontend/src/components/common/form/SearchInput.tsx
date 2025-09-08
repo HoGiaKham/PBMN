@@ -1,11 +1,14 @@
 "use client"
 
+import clsx from "clsx"
 import { Search, Loader } from "lucide-react"
 import { useState, useEffect, ChangeEvent, KeyboardEvent, FocusEvent } from "react"
+import { BASE_INPUT_CLASS } from "./inputStyles"
 
 interface SearchInputProps {
   className?: string
   placeholder?: string
+  defaultValue?: string
   onChange?: (value: string) => void
   onSubmit?: (value: string) => void
   onBlur?: (e: FocusEvent<HTMLInputElement>) => void
@@ -16,13 +19,14 @@ interface SearchInputProps {
 export default function SearchInput({
   className = "",
   placeholder = "Search for anything...",
+  defaultValue = "",
   onChange,
   onSubmit,
   onBlur,
   onFocus,
   debounceDelay = 300,
 }: SearchInputProps) {
-  const [value, setValue] = useState("")
+  const [value, setValue] = useState(defaultValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Debounce onChange
@@ -73,7 +77,11 @@ export default function SearchInput({
         onBlur={onBlur}
         placeholder={placeholder}
         disabled={isSubmitting}
-        className={`flex-1 border-none outline-none text-slate-900 placeholder-slate-600 text-sm font-medium bg-transparent leading-normal ${isSubmitting ? "bg-slate-100 text-slate-500 cursor-wait" : ""}`}
+        className={clsx(
+          BASE_INPUT_CLASS,
+          "flex-1 border-none outline-none !px-0 bg-transparent font-medium placeholder:font-semibold",
+          isSubmitting ? "bg-slate-100 text-slate-500 cursor-wait" : "",
+        )}
       />
 
       {isSubmitting && (

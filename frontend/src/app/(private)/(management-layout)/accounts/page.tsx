@@ -33,7 +33,7 @@ export default function AccountPage() {
   return (
     <main>
       <AccountTabSwitcher onTabChange={setCurrentTab} />
-      <div className="px-6 py-4">
+      <div className="p-content">
         {currentTab === ChannelProviderEnum.FACEBOOK && <FacebookAccountModal />}
 
         {currentTab === ChannelProviderEnum.GOOGLE && (

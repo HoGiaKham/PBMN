@@ -19,8 +19,8 @@ export default function AppSidebar() {
       )}
     >
       {/* Header + Logo */}
-      <div className="px-3 border-b border-line flex items-center justify-between">
-        <div className="h-[var(--header-height)] flex items-center space-x-2 overflow-hidden">
+      <div className="h-[var(--header-height)] px-3 border-b border-line flex items-center justify-between">
+        <div className="h-full flex items-center space-x-2 overflow-hidden">
           <Link
             href="/"
             className="w-10 h-10 flex items-center justify-center bg-[#DDEBE1] rounded-md flex-shrink-0"

@@ -6,6 +6,7 @@ import { Option } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
+import StatusBadge from "@/components/common/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
@@ -22,8 +23,6 @@ import { formatDate } from "@/lib/server"
 import { Columns3, PencilLine, SquarePlus, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import ColumnModalForm from "./components/ColumnModalForm"
-import clsx from "clsx"
-import StatusBadge from "@/components/common/StatusBadge"
 
 const enableOptions: Option<boolean | null>[] = [
   { value: null, label: "Tất cả" },
@@ -131,7 +130,7 @@ export default function ColumnConfigPage() {
 
   return (
     <section>
-      <div className="p-6">
+      <div className="p-content">
         {/* Bộ lọc nhanh */}
         <div className="mb-3 flex gap-3 items-center flex-wrap">
           <SearchInput

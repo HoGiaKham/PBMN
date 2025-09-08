@@ -12,7 +12,7 @@ export class WorkflowScheduler implements OnModuleInit {
       JOBS.WORKFLOW_AUTOMATION,
       { trigger: "auto" },
       {
-        repeat: { every: 10 * 60 * 1000 }, // 10 phút
+        repeat: { every: 100 * 60 * 1000 }, // 10 phút
         // repeat: { every: 60 * 1000 },
         removeOnComplete: true,
         removeOnFail: true,

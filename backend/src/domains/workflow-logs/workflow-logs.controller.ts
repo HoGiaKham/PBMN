@@ -1,13 +1,10 @@
-// src/domains/workflow-logs/workflow-logs.controller.ts
 import {
   Controller,
   Get,
-  Param,
   Query,
   UseGuards,
   DefaultValuePipe,
   ParseIntPipe,
-  NotFoundException,
 } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
@@ -26,88 +23,91 @@ import { ActionEventsFilterDto } from "./dto/action-events-filter.dto";
 export class WorkflowLogsController {
   constructor(private readonly service: WorkflowLogsReadService) {}
 
-  // GET /workflow-logs/batches
+  // ===== Batches =====
+  // GET /workflow-logs/batches?batchId?&businessDate?&batchKey?&page=&limit=
   @Get("batches")
   async listBatches(
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query("limit", new DefaultValuePipe(20), ParseIntPipe) limit: number,
-    @Query() q: BatchFilterDto,
+    @Query("batchId") batchId?: string,
+    @Query() q?: BatchFilterDto,
   ): Promise<PaginatedResult<WorkflowBatch>> {
-    return this.service.listBatches(q, { page, limit });
+    const id = batchId ? Number(batchId) : undefined;
+    return this.service.listBatches(
+      { ...(q || {}), batchId: Number.isFinite(id) ? id : undefined },
+      { page, limit },
+    );
   }
 
-  // GET /workflow-logs/batches/:batchId
-  @Get("batches/:batchId")
-  async getBatch(
-    @Param("batchId", ParseIntPipe) batchId: number,
-  ): Promise<WorkflowBatch> {
-    const batch = await this.service.getBatch(batchId);
-    if (!batch) throw new NotFoundException("Batch not found");
-    return batch;
-  }
-
-  // GET /workflow-logs/batches/:batchId/runs
-  @Get("batches/:batchId/runs")
-  async runsInBatch(
-    @Param("batchId", ParseIntPipe) batchId: number,
+  // ===== Runs =====
+  // GET /workflow-logs/runs?runId?&batchId?&page=&limit=
+  @Get("runs")
+  async listRuns(
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query("limit", new DefaultValuePipe(20), ParseIntPipe) limit: number,
+    @Query("runId") runId?: string,
+    @Query("batchId") batchId?: string,
   ): Promise<PaginatedResult<WorkflowRun>> {
-    return this.service.runsInBatch(batchId, { page, limit });
+    const r = runId ? Number(runId) : undefined;
+    const b = batchId ? Number(batchId) : undefined;
+    return this.service.listRuns(
+      {
+        runId: Number.isFinite(r) ? r : undefined,
+        batchId: Number.isFinite(b) ? b : undefined,
+      },
+      { page, limit },
+    );
   }
 
-  // GET /workflow-logs/runs/:runId
-  @Get("runs/:runId")
-  async getRun(
-    @Param("runId", ParseIntPipe) runId: number,
-  ): Promise<WorkflowRun> {
-    const run = await this.service.getRun(runId);
-    if (!run) throw new NotFoundException("Run not found");
-    return run;
-  }
-
-  // GET /workflow-logs/runs/:runId/accounts
-  @Get("runs/:runId/accounts")
-  async accountsInRun(
-    @Param("runId", ParseIntPipe) runId: number,
+  // ===== Account runs =====
+  // GET /workflow-logs/accounts?accountRunId?&runId?&page=&limit=
+  @Get("accounts")
+  async listAccounts(
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query("limit", new DefaultValuePipe(20), ParseIntPipe) limit: number,
+    @Query("accountRunId") accountRunId?: string,
+    @Query("runId") runId?: string,
   ): Promise<PaginatedResult<WorkflowAccountRun>> {
-    return this.service.accountsInRun(runId, { page, limit });
+    const a = accountRunId ? Number(accountRunId) : undefined;
+    const r = runId ? Number(runId) : undefined;
+    return this.service.listAccounts(
+      {
+        accountRunId: Number.isFinite(a) ? a : undefined,
+        runId: Number.isFinite(r) ? r : undefined,
+      },
+      { page, limit },
+    );
   }
 
-  // GET /workflow-logs/accounts/:accountRunId
-  @Get("accounts/:accountRunId")
-  async getAccountRun(
-    @Param("accountRunId", ParseIntPipe) accountRunId: number,
-  ): Promise<WorkflowAccountRun> {
-    const acc = await this.service.getAccountRun(accountRunId);
-    if (!acc) throw new NotFoundException("Account run not found");
-    return acc;
-  }
-
-  // GET /workflow-logs/accounts/:accountRunId/ad-events
-  @Get("accounts/:accountRunId/ad-events")
+  // ===== Ad events =====
+  // GET /workflow-logs/ad-events?accountRunId?&eventType?&result?&adId?&page=&limit=
+  @Get("ad-events")
   async adEvents(
-    @Param("accountRunId", ParseIntPipe) accountRunId: number,
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query("limit", new DefaultValuePipe(50), ParseIntPipe) limit: number,
-    @Query() q: AdEventsFilterDto,
+    @Query("accountRunId") accountRunId?: string,
+    @Query() q?: AdEventsFilterDto,
   ): Promise<PaginatedResult<WorkflowAdEvent>> {
-    return this.service.adEventsByAccountRun(accountRunId, q, { page, limit });
+    const ar = accountRunId ? Number(accountRunId) : undefined;
+    return this.service.listAdEvents(
+      { ...(q || {}), accountRunId: Number.isFinite(ar) ? ar : undefined },
+      { page, limit },
+    );
   }
 
-  // GET /workflow-logs/accounts/:accountRunId/action-events
-  @Get("accounts/:accountRunId/action-events")
+  // ===== Action events =====
+  // GET /workflow-logs/action-events?accountRunId?&action?&result?&adId?&page=&limit=
+  @Get("action-events")
   async actionEvents(
-    @Param("accountRunId", ParseIntPipe) accountRunId: number,
     @Query("page", new DefaultValuePipe(1), ParseIntPipe) page: number,
     @Query("limit", new DefaultValuePipe(50), ParseIntPipe) limit: number,
-    @Query() q: ActionEventsFilterDto,
+    @Query("accountRunId") accountRunId?: string,
+    @Query() q?: ActionEventsFilterDto,
   ): Promise<PaginatedResult<WorkflowActionEvent>> {
-    return this.service.actionEventsByAccountRun(accountRunId, q, {
-      page,
-      limit,
-    });
+    const ar = accountRunId ? Number(accountRunId) : undefined;
+    return this.service.listActionEvents(
+      { ...(q || {}), accountRunId: Number.isFinite(ar) ? ar : undefined },
+      { page, limit },
+    );
   }
 }

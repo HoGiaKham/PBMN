@@ -1,15 +1,13 @@
 "use client"
 
-import React, { useEffect, useMemo, useState } from "react"
-import { useParams } from "next/navigation"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { formatDate } from "@/lib/server"
-import { Bolt } from "lucide-react"
 import { ActionEventResult, WorkflowActionEvent } from "@/features/workflow-logs/types"
-import { useActionEventsByAccountRunQuery } from "@/hooks/queries/useWorkflowLogsQuery"
+import { useActionEventsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
+import { formatDate } from "@/lib/server"
+import { useSearchParams } from "next/navigation"
+import { useMemo, useState } from "react"
 
 const RESULT_OPTIONS = [
   { value: undefined, label: "Tất cả" },
@@ -18,32 +16,25 @@ const RESULT_OPTIONS = [
 ] as const
 
 export default function ActionEventsPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
-  const params = useParams()
-  const accountRunId = Number(params?.accountRunId)
+  const searchParams = useSearchParams()
+  const accountRunIdStr = searchParams.get("accountRunId")
+  const accountRunId =
+    accountRunIdStr && !Number.isNaN(Number(accountRunIdStr)) ? Number(accountRunIdStr) : undefined
 
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(50)
-
   const [result, setResult] = useState<ActionEventResult | undefined>(undefined)
   const [adId, setAdId] = useState<string>("")
   const [action, setAction] = useState<string>("")
 
-  const { data, isLoading, refetch } = useActionEventsByAccountRunQuery(accountRunId, {
+  const { data, isLoading, refetch } = useActionEventsQuery({
     page,
     limit,
+    accountRunId, // optional: có thì lọc, không có thì lấy tất cả
     result,
     adId: adId || undefined,
     action: action || undefined,
   })
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Action Events",
-      subTitle: `AccountRun #${accountRunId}`,
-      icon: <Bolt className="text-primary" />,
-    })
-  }, [setHeaderSectionPage, accountRunId])
 
   const columns: DataColumn<WorkflowActionEvent>[] = useMemo(
     () => [
@@ -83,7 +74,7 @@ export default function ActionEventsPage() {
 
   return (
     <section>
-      <div className="p-6">
+      <div className="p-content">
         {/* Filters */}
         <div className="mb-3 flex gap-3 items-end flex-wrap">
           <div className="w-[180px]">

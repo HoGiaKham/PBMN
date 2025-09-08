@@ -164,7 +164,7 @@ export default function RolesPage() {
 
   return (
     <section>
-      <div className="p-6">
+      <div className="p-content">
         <RBACMatrix
           roles={roles}
           setRoles={setRoles}

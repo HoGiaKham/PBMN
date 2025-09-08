@@ -53,7 +53,7 @@ export class WorkflowLogsService {
    * Làm tròn xuống mốc gần nhất theo intervalSec (UTC).
    * Ví dụ: intervalSec=600s → 02:43:12Z -> 02:40:00Z
    */
-  private roundToNSecUTC(d = new Date()): Date {
+  private roundToNSecLocal(d = new Date()): Date {
     const x = new Date(d);
     // tính tổng giây (UTC) trong ngày
     const total =
@@ -69,26 +69,34 @@ export class WorkflowLogsService {
   }
 
   /** Tạo batchKey: yyyy-mm-dd_HH:MM (UTC) từ thời điểm làm tròn theo intervalSec */
-  private makeBatchKeyUTC(date = new Date()): string {
-    const base = this.roundToNSecUTC(date);
-    const dateStr = base.toISOString().slice(0, 10);
+  private makeBatchKeyLocal(date = new Date()): string {
+    const base = this.roundToNSecLocal(date);
+
+    const dateStr =
+      base.getFullYear() +
+      "-" +
+      String(base.getMonth() + 1).padStart(2, "0") +
+      "-" +
+      String(base.getDate()).padStart(2, "0");
+
     const hm =
-      String(base.getUTCHours()).padStart(2, "0") +
+      String(base.getHours()).padStart(2, "0") +
       ":" +
-      String(base.getUTCMinutes()).padStart(2, "0");
+      String(base.getMinutes()).padStart(2, "0");
+
     return `${dateStr}_${hm}`;
   }
 
   /** Lấy hoặc tạo batch hiện tại theo intervalSec */
   async getOrCreateBatch(now = new Date()): Promise<WorkflowBatch> {
-    const batchKey = this.makeBatchKeyUTC(now);
+    const batchKey = this.makeBatchKeyLocal(now);
 
     console.log(batchKey);
 
     let batch = await this.batchRepo.findOne({ where: { batchKey } });
     if (batch) return batch;
 
-    const windowStart = this.roundToNSecUTC(now);
+    const windowStart = this.roundToNSecLocal(now);
     const windowEnd = new Date(windowStart.getTime() + this.intervalSec * 1000);
     const businessDate = windowStart.toISOString().slice(0, 10);
 

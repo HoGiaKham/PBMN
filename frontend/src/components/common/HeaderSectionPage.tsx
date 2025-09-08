@@ -30,7 +30,7 @@ export interface HeaderSectionPageProps {
 const HeaderIcon = memo(({ icon }: { icon?: ReactNode }) => {
   if (!icon) return null
   return (
-    <div className="w-[52px] h-[52px] flex items-center justify-center bg-white rounded-md shadow">
+    <div className="w-[45px] h-[45px] flex items-center justify-center bg-white rounded-df border border-line">
       {icon}
     </div>
   )
@@ -41,7 +41,7 @@ HeaderIcon.displayName = "HeaderIcon"
 const HeaderTitle = memo(({ title }: { title?: string }) => {
   if (!title) return null
   return (
-    <h1 className="text-[1.075rem] font-semibold leading-none mt-1 mb-1 text-primary">{title}</h1>
+    <h1 className="text-[1rem] font-semibold leading-none mt-1 mb-1 text-primary">{title}</h1>
   )
 })
 HeaderTitle.displayName = "HeaderTitle"
@@ -56,7 +56,7 @@ const HeaderBreadcrumbs = memo(
     const router = useRouter()
 
     return (
-      <div className="flex items-center gap-2 mt-1.5">
+      <div className="flex items-center gap-2">
         {showBackButton ? (
           <button
             onClick={() => router.back()}
@@ -65,7 +65,7 @@ const HeaderBreadcrumbs = memo(
             {subTitle}
           </button>
         ) : (
-          <p className="text-sm text-slate-700 font-semibold">{subTitle}</p>
+          <p className="text-[0.8rem] text-slate-600 font-semibold">{subTitle}</p>
         )}
         {labels?.map((label, index) => (
           <div key={index} className="flex items-center gap-2">
@@ -126,8 +126,8 @@ function HeaderSectionPageInner({
   actions,
 }: HeaderSectionPageProps): JSX.Element {
   return (
-    <div className="bg-slate-100 px-6 py-4 flex flex-wrap gap-4 max-w-full justify-between items-center">
-      <div className="flex-1 min-w-max flex items-start space-x-4">
+    <div className="h-[70px] bg-slate-50 px-content py-2 flex flex-wrap gap-4 max-w-full justify-between items-center">
+      <div className="flex-1 min-w-max flex items-center space-x-3">
         <HeaderIcon icon={icon} />
         <div>
           <HeaderTitle title={title} />

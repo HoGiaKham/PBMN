@@ -1,14 +1,13 @@
 "use client"
 import { useSocket } from "@/context/SocketContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { AlignStartVertical, Expand, Mail, PanelLeft, PanelRightClose } from "lucide-react"
+import { Mail } from "lucide-react"
 import { useEffect, useState } from "react"
 import SearchInput from "../common/form/SearchInput"
 import AppNotification from "./AppNotification"
-import { useTheme } from "@/context/ThemeContext"
 
 export default function AppHeader() {
-  const { sidebarCollapsed, toggleSidebar } = useTheme()
+  // const { sidebarCollapsed, toggleSidebar } = useTheme()
   const { currentUser } = useAuthStore()
   const { socket, isConnected } = useSocket()
   const [showNotificationAlert, setShowNotificationAlert] = useState(false)
@@ -33,17 +32,17 @@ export default function AppHeader() {
   }, [socket])
 
   return (
-    <header className="fixed left-[var(--sidebar-width)] h-[72px] right-0 flex justify-between px-6 border-b border-line bg-white z-[999]">
+    <header className="fixed left-[var(--sidebar-width)] h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[999]">
       <div className="flex items-center">
         <SearchInput className="w-[400px]" />
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         <button
           type="button"
-          className="rounded-df border border-line w-[40px] h-[40px] flex items-center justify-center shadow"
+          className="rounded-sm border border-line w-[36px] h-[36px] flex items-center justify-center"
         >
-          <Mail size={20} className="text-gray-700" />
+          <Mail size={18} className="text-gray-600" />
         </button>
 
         <AppNotification showAlert={showNotificationAlert} />

@@ -129,14 +129,14 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
     <div className="relative">
       <button
         onClick={handleToggleOpen}
-        className="relative rounded-df border border-line w-[40px] h-[40px] flex items-center justify-center shadow"
+        className="relative rounded-sm border border-line w-[36px] h-[36px] flex items-center justify-center"
         aria-label="Notifications"
       >
-        <Bell size={22} className="text-gray-700" />
+        <Bell size={18} className="text-gray-700" />
         {(showAlert || hasUnread) && (
           <span className="absolute -top-[5px] -right-[5px] w-[12px] h-[12px]">
             <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping"></span>
-            <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex rounded-full h-[10px] w-[10px] bg-red-600"></span>
+            <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex rounded-full h-[9px] w-[9px] bg-red-600"></span>
           </span>
         )}
       </button>

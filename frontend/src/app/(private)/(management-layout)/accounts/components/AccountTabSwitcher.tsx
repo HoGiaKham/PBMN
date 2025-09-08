@@ -41,7 +41,7 @@ export function AccountTabSwitcher({
   }
 
   return (
-    <div className="flex gap-4 border-b border-line pt-4 px-6">
+    <div className="flex gap-4 border-b border-line pt-content px-content">
       <button
         className={clsx(
           "pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold",

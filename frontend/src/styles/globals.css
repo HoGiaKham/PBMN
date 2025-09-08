@@ -13,7 +13,7 @@
 
   --sidebar-width: 280px;
   --sidebar-width-collapsed: 80px;
-  --header-height: 72px;
+  --header-height: 62px;
 }
 
 /* ------------------------------
@@ -31,6 +31,7 @@
   --font-poppins: var(--font-poppins);
   --radius-df: 5px;
   --breakpoint-3xl: 1920px;
+  --padding-content: 1rem;
 }
 
 /* ------------------------------
@@ -40,6 +41,7 @@
   height: calc(100vh - var(--header-height));
 
 }
+
 @utility h-screen-workflow {
   height: calc(100vh - var(--header-height) - 63px);
 }
