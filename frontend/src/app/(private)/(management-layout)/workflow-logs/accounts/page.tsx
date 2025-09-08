@@ -87,7 +87,7 @@ export default function WorkflowAccountsPage() {
       {
         key: "account",
         label: "Tài khoản",
-        className: "w-[220px] truncate font-medium",
+        className: "w-[220px] truncate",
         render: (_: any, row) =>
           (row as any)?.accountName ??
           (row as any)?.accountUsername ??
