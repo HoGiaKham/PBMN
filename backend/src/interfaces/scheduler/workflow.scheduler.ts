@@ -13,8 +13,8 @@ export class WorkflowScheduler implements OnModuleInit {
       { trigger: "auto" },
       {
         // delay: 60 * 1000,
-        // repeat: { every: 30 * 60 * 1000 }, // 10 phút
-        repeat: { every: 60 * 1000 },
+        repeat: { every: 30 * 60 * 1000 }, // 10 phút
+        // repeat: { every: 60 * 1000 },
         removeOnComplete: true,
         removeOnFail: true,
       },

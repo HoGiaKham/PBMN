@@ -50,9 +50,8 @@ const menuItems: MenuItem[] = [
     permission: "main.user",
     children: [
       { label: "Thông số quảng cáo", href: "/table-config", permission: "main.user" },
-      { label: "Mẫu tin nhắn", href: "/categories/a3d", permission: "main.user" },
-      { label: "Tệp của tôi", href: "/categories/1ad", permission: "main.user" },
-      { label: "Danh mục quảng cáo", href: "/categories/2ad", permission: "main.user" },
+      { label: "Mẫu tin nhắn", href: "/page-welcome-message", permission: "main.user" },
+      { label: "Tệp của tôi", href: "/my-files", permission: "main.user" },
     ],
   },
   {
@@ -63,7 +62,6 @@ const menuItems: MenuItem[] = [
       { label: "Quản lý tài khoản", href: "/accounts", permission: "main.account" },
       { label: "Quản lý chiến dịch", href: "/ad-channels", permission: "main.channel" },
       { label: "Tự động hoá", href: "/automation", permission: "main.automation" },
-      { label: "Tài nguyên", href: "/assets", permission: "main.user" },
     ],
   },
   {
