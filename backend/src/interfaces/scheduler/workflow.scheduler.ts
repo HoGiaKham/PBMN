@@ -12,7 +12,7 @@ export class WorkflowScheduler implements OnModuleInit {
     for (const r of repeatables) {
       if (r.name === JOBS.WORKFLOW_AUTOMATION) {
         console.debug(
-          `[WorkflowScheduler] Removing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}`
+          `[WorkflowScheduler] Removing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}`,
         );
         await this.queue.removeJobScheduler(r.key);
       }
@@ -22,7 +22,7 @@ export class WorkflowScheduler implements OnModuleInit {
       JOBS.WORKFLOW_AUTOMATION,
       { trigger: "auto" },
       {
-        repeat: { every: 100 * 60 * 1000 }, // 10 phút
+        repeat: { every: 10 * 60 * 1000 }, // 10 phút
         // repeat: { every: 60 * 1000 },
         removeOnComplete: true,
         removeOnFail: true,
