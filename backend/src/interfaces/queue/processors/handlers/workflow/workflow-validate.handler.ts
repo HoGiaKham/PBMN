@@ -21,7 +21,10 @@ export class WorkflowValidateHandler
       edges[currentNodeId] ?? [];
     const actions = new Set<string>();
 
-    if (ad.id === "120232546994930127") console.dir(ad, { depth: null });
+    // if (ad.id === "120232546994930127") {
+    //   console.dir(job.data.accountId, { depth: null });
+    //   console.dir(job.data.channelId, { depth: null });
+    // }
 
     while (nextEdges.length > 0) {
       const edge = nextEdges.shift();

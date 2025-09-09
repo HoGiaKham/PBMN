@@ -55,7 +55,7 @@ export default function AdEventsPage() {
   const columns: DataColumn<WorkflowAdEvent>[] = useMemo(
     () => [
       { key: "id", field: "id", label: "ID", className: "w-[100px] text-right" },
-      { key: "adId", field: "adId", label: "Ad ID", className: "w-[220px] truncate" },
+      { key: "adId", field: "adId", label: "ID Quảng cáo", className: "w-[220px] truncate" },
       { key: "eventType", field: "eventType", label: "Type", className: "w-[120px] text-center" },
       {
         key: "result",

@@ -10,8 +10,8 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/workflow-logs/batches", label: "Lịch sử" },
   { href: "/workflow-logs/runs", label: "Lịch sử chạy" },
   { href: "/workflow-logs/accounts", label: "Lịch sử tài khoản" },
-  { href: "/workflow-logs/accounts/action-events", label: "Lịch sử thay đổi quảng cáo" },
-  { href: "/workflow-logs/accounts/ad-events", label: "Lịch sử thao tác quảng cáo" },
+  { href: "/workflow-logs/accounts/action-events", label: "Lịch sử hành động" },
+  { href: "/workflow-logs/accounts/ad-events", label: "Lịch sử kiểm tra" },
 ]
 
 export default function Navigation() {

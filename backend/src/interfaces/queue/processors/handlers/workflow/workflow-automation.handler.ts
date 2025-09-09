@@ -31,10 +31,10 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
             workflowId: wf.id,
           },
         );
-
         // Đính kèm _ctx cho các handler phía sau
         await this.workflowProducer.enqueueTree({
           metadata: wf.metadata,
+          workflowId: wf.id,
           _ctx: { batchId: batch.id, workflowRunId: run.id },
         });
 

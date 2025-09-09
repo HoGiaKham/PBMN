@@ -7,6 +7,7 @@ import { CacheService } from "src/infrastructure/cache/cache.service";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import {
+  WorkflowActionJob,
   WorkflowFacebookJob,
   WorkflowValidateJob,
 } from "../../../interfaces/workflow-jobs";
@@ -29,8 +30,7 @@ export class WorkflowFacebookHandler
   ) {}
 
   async handle(job: Job<WorkflowFacebookJob>) {
-    const { metadata, accessToken, providerChannelId, currentNodeId, _ctx } =
-      job.data;
+    const { metadata, accessToken, providerChannelId, _ctx } = job.data;
 
     const fields = [metadata?.fields, "effective_status"].join(",");
 
@@ -60,15 +60,20 @@ export class WorkflowFacebookHandler
       );
 
       // 3) Truyền tiếp xuống flow validate + action
+      const payloadAction: WorkflowActionJob = {
+        ...job.data,
+      };
       const flow = await this.flowProducer.add({
         name: JOBS.WORKFLOW_ACTION,
         queueName: QUEUES.WORKFLOW,
-        data: { currentNodeId, metadata, _ctx },
+        // prefix: `${PREFIX_QUEUE}:${QUEUES.WORKFLOW}:${JOBS.WORKFLOW_ACTION}`,
+        data: payloadAction,
         children: (ads.data ?? []).map((ad: any) => {
           const payload: WorkflowValidateJob = { ...job.data, ad, _ctx };
           return {
             name: JOBS.WORKFLOW_VALIDATE,
             queueName: QUEUES.WORKFLOW,
+            // prefix: `${PREFIX_QUEUE}:${QUEUES.WORKFLOW}:${JOBS.WORKFLOW_ACTION}:${JOBS.WORKFLOW_VALIDATE}`,
             data: payload,
           };
         }),

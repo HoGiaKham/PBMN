@@ -202,9 +202,7 @@ export default function WorkflowHeader() {
             className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-red-800 font-semibold text-white rounded text-sm flex items-center gap-2.5"
           >
             <Trash size={17} />
-            <span className="leading-none relative top-[1px]">
-              Xóa workflow
-            </span>
+            <span className="leading-none relative top-[1px]">Xóa workflow</span>
           </button>
         )}
 
@@ -215,9 +213,7 @@ export default function WorkflowHeader() {
           className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-primary font-semibold text-white rounded text-sm flex items-center gap-2.5"
         >
           <Rocket size={17} />
-          <span className="leading-none relative top-[1px]">
-            Run workflow
-          </span>
+          <span className="leading-none relative top-[1px]">Run workflow</span>
         </button>
 
         {selectedWorkflow && (
@@ -228,9 +224,7 @@ export default function WorkflowHeader() {
             className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-primary font-semibold text-white rounded text-sm flex items-center gap-2.5"
           >
             <Save size={17} />
-            <span className="leading-none relative top-[1px]">
-              Lưu thay đổi
-            </span>
+            <span className="leading-none relative top-[1px]">Lưu thay đổi</span>
           </button>
         )}
       </div>

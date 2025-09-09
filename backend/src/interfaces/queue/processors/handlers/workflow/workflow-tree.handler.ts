@@ -24,7 +24,8 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
   ) {}
 
   async handle(job: Job<WorkflowTreeJob>) {
-    const { metadata, _ctx } = job.data as any;
+    const { metadata, _ctx, workflowId } = job.data;
+
     if (!metadata?.nodes || !_ctx?.batchId || !_ctx?.workflowRunId) {
       this.logger.warn("Missing metadata or _ctx");
       return { ok: false, reason: "Missing metadata/_ctx" };
@@ -64,6 +65,7 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
             accessToken: acc.accessToken as string,
             currentNodeId: node.id,
             metadata,
+            workflowId,
             _ctx: {
               batchId: _ctx.batchId,
               workflowRunId: _ctx.workflowRunId,

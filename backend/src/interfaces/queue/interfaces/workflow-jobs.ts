@@ -1,6 +1,7 @@
 import { FacebookAd } from "src/domains/facebook/types";
 export interface WorkflowBaseJob {
   metadata: any;
+  workflowId: number;
   _ctx: any;
 }
 

@@ -70,7 +70,7 @@ export default function WorkflowRunsPage() {
         className: "w-[120px]",
         render: (v) => (
           <StatusBadge
-            variant={v === "COMPLETED" ? "active" : "inactive"}
+            variant={v === "COMPLETED" ? "active" : "failed"}
             label={v === "COMPLETED" ? "Completed" : "Failed"}
             className="capitalize !text-[0.75rem] font-bold"
           />

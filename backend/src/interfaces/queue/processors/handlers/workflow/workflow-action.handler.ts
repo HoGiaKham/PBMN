@@ -18,11 +18,11 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
     private readonly flowProducer: FlowProducer,
     private readonly workflowService: WorkflowService,
     private readonly adChannelService: AdChannelsService,
-    private readonly logs: WorkflowLogsService, // 👈 inject logs
+    private readonly logs: WorkflowLogsService,
   ) {}
 
   async handle(job: Job<WorkflowActionJob>) {
-    const { _ctx } = job.data as any; // { batchId, workflowRunId, workflowAccountRunId }
+    const { _ctx } = job.data;
     const childrenValues = await job.getChildrenValues();
 
     const actionMap = new Map<string, Set<FacebookAd>>();
@@ -81,7 +81,7 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
       }
     }
 
-    // ✅ Kết thúc account run
+    // Kết thúc account run
     const accountStatus =
       actionSuccess > 0
         ? WorkflowAccountRunStatus.COMPLETED
@@ -93,7 +93,7 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
       { actionSuccess, actionFailed },
     );
 
-    // ✅ Nếu tất cả account của workflow run đã xong → finalize workflow run
+    // Nếu tất cả account của workflow run đã xong → finalize workflow run
     await this.logs.tryFinalizeWorkflowRun(_ctx.workflowRunId);
 
     this.logger.debug(

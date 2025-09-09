@@ -19,25 +19,25 @@ export class WorkflowProducer {
 
   async enqueueFacebook(payload: WorkflowFacebookJob) {
     return this.queue.add(JOBS.WORKFLOW_FACEBOOK, payload, {
-      jobId: `${JOBS.WORKFLOW_FACEBOOK}:${payload.providerChannelId}`,
+      jobId: `${JOBS.WORKFLOW_FACEBOOK}:${payload.workflowId}:${payload.providerChannelId}`,
     });
   }
 
   async enqueueValidate(payload: WorkflowValidateJob) {
     return this.queue.add(JOBS.WORKFLOW_VALIDATE, payload, {
-      jobId: `${JOBS.WORKFLOW_VALIDATE}:${payload.providerChannelId}:${payload.ad?.id ?? "unknown"}`,
+      jobId: `${JOBS.WORKFLOW_VALIDATE}:${payload.workflowId}:${payload.providerChannelId}:${payload.ad?.id ?? "unknown"}`,
     });
   }
 
   async enqueueAction(payload: WorkflowActionJob) {
     return this.queue.add(JOBS.WORKFLOW_ACTION, payload, {
-      jobId: `${JOBS.WORKFLOW_ACTION}:${payload.providerChannelId}`,
+      jobId: `${JOBS.WORKFLOW_ACTION}:${payload.workflowId}:${payload.providerChannelId}`,
     });
   }
 
   async enqueueTree(payload: WorkflowTreeJob) {
     return this.queue.add(JOBS.WORKFLOW_TREE, payload, {
-      jobId: `${JOBS.WORKFLOW_TREE}`,
+      jobId: `${JOBS.WORKFLOW_TREE}:${payload.workflowId}`,
     });
   }
 }

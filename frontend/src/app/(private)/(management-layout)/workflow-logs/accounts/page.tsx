@@ -99,10 +99,10 @@ export default function WorkflowAccountsPage() {
         key: "status",
         field: "status",
         label: "Trạng thái",
-        className: "w-[140px] text-center",
+        className: "w-[140px]",
         render: (v) => (
           <StatusBadge
-            variant={v === "COMPLETED" ? "active" : "inactive"}
+            variant={v === "COMPLETED" ? "active" : "failed"}
             label={v === "COMPLETED" ? "Completed" : "Failed"}
             className="capitalize !text-[0.75rem] font-bold"
           />

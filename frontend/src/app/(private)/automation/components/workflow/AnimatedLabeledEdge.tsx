@@ -2,8 +2,6 @@ import { BaseEdge, EdgeLabelRenderer, EdgeProps, getSmoothStepPath } from "react
 import { edgeLabelConfig, MyEdgeData, MyEdgeDataTypeEnum } from "../types"
 import clsx from "clsx"
 
-
-
 export default function AnimatedLabeledEdge({
   sourceX,
   sourceY,
@@ -24,13 +22,13 @@ export default function AnimatedLabeledEdge({
     targetPosition,
     borderRadius: 20,
   })
-  
+
   const TYPE_STYLES: Record<MyEdgeDataTypeEnum | "DEFAULT", string> = {
     [MyEdgeDataTypeEnum.TRUE]: "bg-emerald-800 text-white border-emerald-800",
     [MyEdgeDataTypeEnum.FALSE]: "bg-red-900 text-white border-red-900",
     [MyEdgeDataTypeEnum.CONTINUE]: "bg-blue-900 text-white border-blue-900",
     DEFAULT: "bg-slate-700 text-white border-slate-800",
-  };
+  }
 
   return (
     <g>
@@ -61,12 +59,12 @@ export default function AnimatedLabeledEdge({
           className={clsx(
             // base
             "px-1.5 py-0.5 rounded-full text-[10px] font-semibold border shadow-sm select-none",
-            TYPE_STYLES[data?.type ?? "DEFAULT"]
+            TYPE_STYLES[data?.type ?? "DEFAULT"],
           )}
         >
           {!!data?.type ? edgeLabelConfig[data?.type].label : "Underfined"}
         </div>
       </EdgeLabelRenderer>
-    </g >
+    </g>
   )
 }
