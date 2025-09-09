@@ -11,6 +11,7 @@ import {
   nodeTypeConfig,
 } from "../../types"
 import ConditionBuilder from "../condition-builder/ConditionBuilder"
+import { BaseTextarea } from "@/components/common/form"
 
 export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
   const { selectedNode, setSelectedNode } = useWorkflow()
@@ -51,9 +52,22 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
     syncSelectedNodeData({ type: MyNodeDataTypeEnum.ACTION })
   }
 
+  const handleChangeField = (field: keyof MyNodeData, value: any) => {
+    if (!selectedNode) return
+
+    // Cập nhật trong ReactFlow
+    setNodes((nds) =>
+      nds.map((n) => (n.id === selectedNode.id ? { ...n, data: { ...n.data, [field]: value } } : n)),
+    )
+    setSelectedNode({
+      ...selectedNode,
+      data: { ...selectedNode.data, [field]: value },
+    })
+  }
+
   return (
-    <>
-      <div className="p-3 py-5 border-b border-line flex items-center justify-between gap-2.5">
+    <section>
+      <div className="px-4 py-5 border-b border-line flex items-center justify-between gap-2.5">
         <div className="w-[42px] h-[42px] bg-black flex items-center justify-center rounded-md">
           <p className="text-white">{nodeTypeConfig[data.type]?.icon}</p>
         </div>
@@ -79,11 +93,24 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
           Chuyển sang Action
         </button>
       </div>
-
-      <div className="p-3">
+      <div className="px-4 py-5 border-b border-line">
+        <div className="">
+          <BaseTextarea
+            label="Mô tả"
+            value={data.description ?? ""}
+            onDebouncedChange={(val) => {
+              handleChangeField("description", val)
+            }}
+            debounceMs={500}
+            rows={3}
+          />
+        </div>
+      </div>
+      <div className="px-4 py-5">
         {/* Thay onChange={setRoot} bằng onChange={handleSetRoot} */}
         <ConditionBuilder root={root} onChange={handleSetRoot} />
       </div>
-    </>
+
+    </section>
   )
 }

@@ -36,9 +36,10 @@ export function ActionNodeSidebar({ data }: { data: MyNodeData }) {
 
   const handleChangeField = (field: keyof MyNodeData, value: any) => {
     if (!selectedNode) return
+
     // Cập nhật trong ReactFlow
     setNodes((nds) =>
-      nds.map((n) => (n.id === selectedNode.id ? { ...n, data: { ...n.data, action: value } } : n)),
+      nds.map((n) => (n.id === selectedNode.id ? { ...n, data: { ...n.data, [field]: value } } : n)),
     )
     setSelectedNode({
       ...selectedNode,
@@ -48,7 +49,7 @@ export function ActionNodeSidebar({ data }: { data: MyNodeData }) {
 
   return (
     <div className="">
-      <div className="p-3 py-5 border-b border-line flex items-center gap-2.5">
+      <div className="px-4 py-5 border-b border-line flex items-center gap-2.5">
         <div className="w-[42px] h-[42px] bg-black flex items-center justify-center rounded-md">
           <p className="text-white">{nodeTypeConfig[data.type]?.icon}</p>
         </div>
@@ -69,21 +70,14 @@ export function ActionNodeSidebar({ data }: { data: MyNodeData }) {
           Chuyển sang Condition
         </button>
       </div>
-      <div className="p-3">
-        <BaseTextInput
-          label="Tiêu đề"
-          value={data.title ?? ""}
-          onChange={(val) => {
-            handleChangeField("title", val)
-          }}
-          className="mb-3"
-        />
+      <div className="px-4 py-5">
         <BaseTextarea
           label="Mô tả"
           value={data.description ?? ""}
-          onChange={(val) => {
+          onDebouncedChange={(val) => {
             handleChangeField("description", val)
           }}
+          debounceMs={500}
           className="mb-3"
           rows={3}
         />

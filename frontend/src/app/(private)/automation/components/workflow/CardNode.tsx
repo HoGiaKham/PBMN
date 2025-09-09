@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react"
 import { memo } from "react"
 import { Handle, Node, Position } from "reactflow"
-import { MyNodeData, MyNodeDataTypeEnum, nodeTypeConfig } from "../types"
+import { actionWorkflowConfig, MyNodeData, MyNodeDataTypeEnum, nodeTypeConfig } from "../types"
 import { useWorkflow } from "../../WorkflowProvider"
 import clsx from "clsx"
 
@@ -30,13 +30,19 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
             e.stopPropagation() // chặn sự kiện lan lên nodeClick
             onSelect?.(node) // gọi callback bạn truyền từ FlowCanvas
           }}
-          className="w-[45px] h-[45px] border border-line flex items-center justify-center rounded-md">
-          {nodeTypeConfig[data.type].icon}
+          className="max-w-[45px] min-w-[45px] max-h-[45px] min-h-[45px] border border-line flex items-center justify-center rounded-md">
+          {data.type && nodeTypeConfig[data.type].icon}
         </button>
         <div className="flex-1">
-          <h3 className="text-[1.025rem] font-semibold text-slate-800">
+          <h3 className="text-[1.025rem] font-semibold text-slate-800 leading-none mt-1">
             {nodeTypeConfig[data.type].label}
           </h3>
+          <span className={clsx(
+            "text-[0.8rem] font-semibold leading-none",
+            !!data.action && actionWorkflowConfig[data.action].color
+          )}>
+            {!!data.action && actionWorkflowConfig[data.action].label}
+          </span>
         </div>
       </div>
       <div className="py-4 px-3 border-t border-line w-full">

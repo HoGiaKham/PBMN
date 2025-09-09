@@ -73,7 +73,7 @@ export default function WorkflowSidebar() {
 
       <div className="h-full overflow-y-auto custom-scrollbar">
         {(selectedNode || selectedEdge) && (
-          <div className="px-3 py-5 border-b border-line">
+          <div className="px-4 py-5 border-b border-line">
             <button
               type="button"
               tabIndex={-1}
