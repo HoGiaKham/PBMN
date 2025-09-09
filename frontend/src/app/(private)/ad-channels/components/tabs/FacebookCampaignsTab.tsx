@@ -1,5 +1,5 @@
 import { FacebookCampaign } from "@/features/facebook/types"
-import { TableConfigSource } from "@/features/table-config/types"
+import { DataSource, TableConfigSource } from "@/features/table-config/types"
 import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
 import { useEffect, useMemo } from "react"
@@ -20,7 +20,8 @@ export default function FacebookCampaignTab({ onView }: Props) {
     if (!activeConfig || activeConfig.source != TableConfigSource.CAMPAIGNS) return undefined
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
-      defaultCampaignFields: ["id", "name", "status"],
+      defaultFields: ["id", "name", "status"],
+      includeSources: [DataSource.CAMPAIGNS, DataSource.ADSETS, DataSource.INSIGHTS]
     })
   }, [activeConfig])
 

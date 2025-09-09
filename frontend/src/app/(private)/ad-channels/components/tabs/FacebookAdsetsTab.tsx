@@ -1,4 +1,4 @@
-import { TableConfigSource } from "@/features/table-config/types"
+import { DataSource, TableConfigSource } from "@/features/table-config/types"
 import { useAdsetsInfiniteQuery } from "@/hooks/queries/useAdsetsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
 import { useEffect, useMemo } from "react"
@@ -26,7 +26,8 @@ export default function FacebookAdsetsTab({ onView }: Props) {
     if (!activeConfig || activeConfig.source != TableConfigSource.ADSETS) return undefined
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
-      defaultCampaignFields: ["id", "name", "status", "campaign_id"],
+      defaultFields: ["id", "name", "status", "campaign_id"],
+      includeSources: [DataSource.INSIGHTS, DataSource.ADS, DataSource.ADSETS, DataSource.CAMPAIGNS],
     })
   }, [activeConfig])
 

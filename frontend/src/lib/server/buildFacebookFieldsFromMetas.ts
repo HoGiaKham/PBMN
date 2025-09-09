@@ -4,10 +4,8 @@ import { ColumnDef, DataSource } from "@/features/table-config/types"
 type BuildFieldsOptions = {
   /** Thêm 'id' nếu thiếu ở phần campaign. Mặc định: true */
   ensureId?: boolean
-  /** Thêm các field cố định vào phần campaign (luôn cộng thêm) */
-  extraCampaignFields?: string[]
   /** Chỉ lấy các nguồn nhất định (vd: ["campaign","insights"]); mặc định lấy tất cả có trong metas */
-  includeSources?: string[]
+  includeSources?: DataSource[]
   /**
    * Tham số chuỗi cho insights theo cú pháp Graph API:
    * ví dụ: 'date_preset(LAST_7D).action_report_time(conversion).use_unified_attribution_setting(true)'
@@ -16,7 +14,7 @@ type BuildFieldsOptions = {
   insightsParams?: string
 
   /** ⬇️ Field mặc định: vẫn được include dù activeConfig không có */
-  defaultCampaignFields?: string[]
+  defaultFields?: string[]
   defaultInsightsFields?: string[]
 }
 
@@ -32,7 +30,7 @@ const addAll = (set: Set<string>, arr?: string[]) => {
  * Build chuỗi fields cho Graph API từ metas + default fields.
  * - Gom theo source === CAMPAIGNS | INSIGHTS
  * - Khử trùng lặp
- * - Luôn cộng thêm defaultCampaignFields/defaultInsightsFields nếu truyền vào
+ * - Luôn cộng thêm defaultFields/defaultInsightsFields nếu truyền vào
  * - Hỗ trợ chèn params cho insights
  */
 export function buildFacebookFieldsFromMetas(
@@ -41,17 +39,19 @@ export function buildFacebookFieldsFromMetas(
 ): string | undefined {
   const {
     ensureId = true,
-    extraCampaignFields = [],
     includeSources,
     insightsParams,
-    defaultCampaignFields = [],
+    defaultFields = [],
     defaultInsightsFields = [],
   } = opts
 
-  const allow = (src: string) =>
+  const allow = (src: DataSource) =>
     !includeSources || includeSources.length === 0 || includeSources.includes(src)
 
+  const metaSet = new Set<string>()
   const campaignSet = new Set<string>()
+  const adsetSet = new Set<string>()
+  const adSet = new Set<string>()
   const insightsSet = new Set<string>()
 
   // từ metas
@@ -60,28 +60,33 @@ export function buildFacebookFieldsFromMetas(
       if (!m?.key) continue
       if (m.source === DataSource.CAMPAIGNS && allow(DataSource.CAMPAIGNS)) {
         campaignSet.add(m.key)
-      }
-      if (m.source === DataSource.INSIGHTS && allow(DataSource.INSIGHTS)) {
+      } else if (m.source === DataSource.ADSETS && allow(DataSource.ADSETS)) {
+        adsetSet.add(m.key)
+      } else if (m.source === DataSource.ADS && allow(DataSource.ADS)) {
+        adSet.add(m.key)
+      } else if (m.source === DataSource.INSIGHTS && allow(DataSource.INSIGHTS)) {
         insightsSet.add(m.key)
       }
     }
   }
 
   // default fields (luôn cộng thêm nếu source được allow)
-  if (allow(DataSource.CAMPAIGNS)) addAll(campaignSet, defaultCampaignFields)
+  if (allow(DataSource.CAMPAIGNS)) addAll(metaSet, Array.from(campaignSet))
+  if (allow(DataSource.ADSETS)) addAll(metaSet, Array.from(adsetSet))
+  if (allow(DataSource.ADS)) addAll(metaSet, Array.from(adSet))
   if (allow(DataSource.INSIGHTS)) addAll(insightsSet, defaultInsightsFields)
 
   // extra fields cho campaign (luôn cộng thêm)
-  addAll(campaignSet, extraCampaignFields)
+  addAll(metaSet, defaultFields)
 
   // luôn có id ở campaign nếu cần
   if (ensureId && allow(DataSource.CAMPAIGNS)) campaignSet.add("id")
 
-  const campaign = Array.from(campaignSet).join(",")
+  const meta = Array.from(metaSet).join(",")
   const insights = Array.from(insightsSet).join(",")
 
   const parts: string[] = []
-  if (campaign) parts.push(campaign)
+  if (meta) parts.push(meta)
   if (insights) {
     const head = insightsParams ? `insights.${insightsParams}` : "insights"
     parts.push(`${head}{${insights}}`)

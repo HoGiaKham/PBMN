@@ -1,8 +1,8 @@
 "use client"
 
-import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import Modal from "@/components/common/modal/Modal"
 import SearchInput from "@/components/common/form/SearchInput"
+import Modal from "@/components/common/modal/Modal"
+import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import { UpsertTableConfigDto } from "@/features/table-config/dto/upsert-table-config.dto"
 import {
   createTableConfig,
@@ -30,7 +30,7 @@ import {
 } from "@dnd-kit/core"
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import clsx from "clsx"
-import { AlignJustify, Info, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
+import { AlignJustify, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"
 import SortableRow from "./SortableRow"
@@ -480,20 +480,19 @@ export default function TableConfigModal() {
                     <DragOverlay>
                       {activeId != null
                         ? (() => {
-                            const meta = colMetaById.get(Number(activeId.toString()))
-                            if (!meta) return null
-                            return (
-                              <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
-                                <div className="flex items-center gap-3 flex-1 truncate">
-                                  <AlignJustify size={18} />
-                                  <p className="whitespace-nowrap truncate text-[0.8rem]">
-                                    {meta.label}
-                                  </p>
-                                </div>
-                                <Info size={14} className="min-w-[14px]" />
+                          const meta = colMetaById.get(Number(activeId.toString()))
+                          if (!meta) return null
+                          return (
+                            <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
+                              <div className="flex items-center gap-3 flex-1 truncate">
+                                <AlignJustify size={18} />
+                                <p className="whitespace-nowrap truncate text-[0.8rem]">
+                                  {meta.label}
+                                </p>
                               </div>
-                            )
-                          })()
+                            </div>
+                          )
+                        })()
                         : null}
                     </DragOverlay>
                   </DndContext>

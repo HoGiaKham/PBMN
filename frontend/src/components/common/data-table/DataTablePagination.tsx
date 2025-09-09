@@ -33,7 +33,7 @@ export default function DataTablePagination({
         renderOnZeroPageCount={null}
         containerClassName="flex items-center gap-2 select-none"
         pageLinkClassName={clsx(style.base)}
-        activeLinkClassName="bg-primary text-white hover:bg-primary hover:text-primary"
+        activeLinkClassName="!bg-primary !text-white"
         previousClassName={clsx(style.base, style.navigate)}
         nextClassName={clsx(style.base, style.navigate)}
         breakClassName="p-2 text-slate-700"
