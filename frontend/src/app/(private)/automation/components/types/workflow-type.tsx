@@ -1,5 +1,6 @@
-import { Database, GitBranch } from "lucide-react"
+import { CirclePlay, Cog, Database, GitFork, GitMerge, Settings } from "lucide-react"
 import AnimatedLabeledEdge from "../workflow/AnimatedLabeledEdge"
+import { ActionWorkflowEnum } from "./action-type"
 import { Condition, ConditionGroup } from "./condition-type"
 
 export enum MyEdgeDataTypeEnum {
@@ -19,6 +20,7 @@ export type MyNodeData = {
   title?: string
   description?: string
   condition?: ConditionGroup | Condition
+  action?: ActionWorkflowEnum
 }
 
 export type MyEdgeData = {
@@ -42,29 +44,29 @@ export const nodeTypeConfig: Record<
     label: "Khởi tạo",
     color: "text-blue-600",
     background: "bg-blue-50",
-    icon: <Database className="w-4 h-4" />,
+    icon: <CirclePlay size={22}/>,
   },
   [MyNodeDataTypeEnum.ACTION]: {
     label: "Hành động",
     color: "text-blue-600",
     background: "bg-blue-50",
-    icon: <Database className="w-4 h-4" />,
+    icon: <Settings size={22}/>,
   },
   [MyNodeDataTypeEnum.CONDITION]: {
     label: "Điều kiện",
     color: "text-violet-600",
     background: "bg-violet-50",
-    icon: <GitBranch className="w-4 h-4" />,
+    icon: <GitMerge size={22}/>,
   },
 }
 
 export const edgeLabelConfig: Record<MyEdgeDataTypeEnum, { label: string; color: string }> = {
   [MyEdgeDataTypeEnum.TRUE]: {
-    label: "True",
+    label: "Is True",
     color: "bg-green-100 text-green-700",
   },
   [MyEdgeDataTypeEnum.FALSE]: {
-    label: "False",
+    label: "Is False",
     color: "bg-red-100 text-red-700",
   },
   [MyEdgeDataTypeEnum.CONTINUE]: {

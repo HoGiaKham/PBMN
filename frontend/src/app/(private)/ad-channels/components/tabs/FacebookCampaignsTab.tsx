@@ -21,7 +21,7 @@ export default function FacebookCampaignTab({ onView }: Props) {
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
       defaultFields: ["id", "name", "status"],
-      includeSources: [DataSource.CAMPAIGNS, DataSource.ADSETS, DataSource.INSIGHTS]
+      includeSources: [DataSource.CAMPAIGNS, DataSource.ADSETS, DataSource.INSIGHTS],
     })
   }, [activeConfig])
 

@@ -53,21 +53,28 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
 
   return (
     <>
-      <div className="p-3 border-b border-line flex items-center gap-2.5">
-        <div className="w-[40px] h-[40px] bg-black flex items-center justify-center rounded-md">
-          <p className="text-white scale-120">{nodeTypeConfig[data.type]?.icon}</p>
+      <div className="p-3 py-5 border-b border-line flex items-center justify-between gap-2.5">
+        <div className="w-[42px] h-[42px] bg-black flex items-center justify-center rounded-md">
+          <p className="text-white">{nodeTypeConfig[data.type]?.icon}</p>
         </div>
         <div className="flex-1">
-          <h3 className="text-sm font-semibold text-slate-800">
+          <h3 className="text-md font-extrabold text-slate-900">
             {nodeTypeConfig[data.type]?.label}
           </h3>
-          <h3 className="text-[12px] font-semibold text-slate-500 leading-none">{data.title}</h3>
+          <div className="flex-1">
+            <h3 className="text-[12px] font-semibold text-slate-500 leading-none">
+              {data.title}
+            </h3>
+            <h3 className="text-[0.8rem] font-semibold text-slate-500">
+              Kiểm tra dữ liệu theo cài đặt
+            </h3>
+          </div>
         </div>
 
         <button
           type="button"
           onClick={handleToggleToAction}
-          className="px-3 py-1.5 rounded border border-line text-sm mr-2 hover:bg-slate-50"
+          className="px-3 py-1.5 rounded border border-line text-sm hover:bg-slate-50"
         >
           Chuyển sang Action
         </button>

@@ -2,6 +2,8 @@ import { Plus } from "lucide-react"
 import { memo } from "react"
 import { Handle, Node, Position } from "reactflow"
 import { MyNodeData, MyNodeDataTypeEnum, nodeTypeConfig } from "../types"
+import { useWorkflow } from "../../WorkflowProvider"
+import clsx from "clsx"
 
 type Props = {
   id: string
@@ -11,22 +13,16 @@ type Props = {
 }
 
 function CardNode({ id, data, onAddNode, onSelect }: Props) {
+  const { selectedNode } = useWorkflow();
   const node: any = { id, type: "card", data }
 
   return (
-    <div className="rounded-df border border-line bg-white w-72 overflow-hidden">
+    <div className={clsx(
+      "rounded-df border bg-white w-72 overflow-hidden transition-colors",
+      selectedNode?.id === id ? "border-primary" : "border-line"
+    )}>
       {/* Title + Subtitle */}
-      <div className="p-3 border-b border-line flex items-center gap-2.5">
-        <p className="w-[40px] h-[40px] border border-line flex items-center justify-center rounded-md">
-          {nodeTypeConfig[data.type].icon}
-        </p>
-        <div className="flex-1">
-          <h3 className="text-sm font-semibold text-slate-800 ">
-            {nodeTypeConfig[data.type].label}
-          </h3>
-        </div>
-      </div>
-      <div className="py-4 px-3">
+      <div className="p-3 flex items-center gap-2.5">
         <button
           type="button"
           tabIndex={-1}
@@ -34,20 +30,27 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
             e.stopPropagation() // chặn sự kiện lan lên nodeClick
             onSelect?.(node) // gọi callback bạn truyền từ FlowCanvas
           }}
-          className="nodrag text-xs text-white bg-primary py-1.5 px-3 rounded-2xl"
-        >
-          Xem chi tiết
+          className="w-[45px] h-[45px] border border-line flex items-center justify-center rounded-md">
+          {nodeTypeConfig[data.type].icon}
         </button>
+        <div className="flex-1">
+          <h3 className="text-[1.025rem] font-semibold text-slate-800">
+            {nodeTypeConfig[data.type].label}
+          </h3>
+        </div>
+      </div>
+      <div className="py-4 px-3 border-t border-line w-full">
+        <p className="text-[0.9rem] line-clamp-2 font-semibold text-slate-600 italic">
+          {data.description || "No description"}
+        </p>
       </div>
 
       {/* Handles */}
-      {id !== "1" && (
-        <Handle
-          type="target"
-          position={Position.Top}
-          className="!w-4.5 !h-4.5 !rounded-full !bg-white z-10 !border !border-line -translate-y-1/2 !top-0"
-        />
-      )}
+      <Handle
+        type="target"
+        position={Position.Top}
+        className="!w-4.5 !h-4.5 !rounded-full !bg-white z-10 !border !border-line -translate-y-1/2 !top-0"
+      />
 
       <Handle
         type="source"

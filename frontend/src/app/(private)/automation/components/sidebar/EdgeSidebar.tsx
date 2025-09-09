@@ -16,11 +16,11 @@ export default function EdgeSidebar() {
   const { selectedEdge, setSelectedEdge } = useWorkflow()
   const { setEdges } = useReactFlow()
 
-  const [edgeType, setEdgeType] = useState<MyEdgeDataTypeEnum>(
-    (selectedEdge?.data?.type as MyEdgeDataTypeEnum) ?? MyEdgeDataTypeEnum.CONTINUE,
-  )
+  // const [edgeType, handleChangeType] = useState<MyEdgeDataTypeEnum>(
+  //   (selectedEdge?.data?.type as MyEdgeDataTypeEnum) ?? MyEdgeDataTypeEnum.CONTINUE,
+  // )
 
-  const handleSave = () => {
+  const handleChangeType = (edgeType: MyEdgeDataTypeEnum) => {
     if (!selectedEdge) return
     setEdges((eds) =>
       eds.map((e) =>
@@ -34,7 +34,7 @@ export default function EdgeSidebar() {
   }
 
   return (
-    <>
+    <section>
       <div className="p-3 border-b border-line">
         <h3 className="text-sm font-semibold text-slate-800">Edge</h3>
         <p className="text-xs text-slate-500">{selectedEdge?.id}</p>
@@ -44,22 +44,12 @@ export default function EdgeSidebar() {
         <label className="text-xs text-slate-600">Loại Edge:</label>
         <AdvancedSelectDropdown<MyEdgeDataTypeEnum>
           options={EDGE_OPTIONS}
-          value={edgeType}
-          onChange={setEdgeType}
+          value={selectedEdge?.data?.type ?? null}
+          onChange={handleChangeType}
           placeholder="Chọn loại edge"
           className="w-full"
         />
       </div>
-
-      <div className="p-3 border-t border-line">
-        <button
-          type="button"
-          onClick={handleSave}
-          className="px-3 py-1.5 rounded bg-primary text-white text-sm"
-        >
-          Save
-        </button>
-      </div>
-    </>
+    </section>
   )
 }

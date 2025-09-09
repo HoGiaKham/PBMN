@@ -1,7 +1,9 @@
+import clsx from "clsx"
 import { Plus } from "lucide-react"
 import { memo } from "react"
 import { Handle, Node, Position } from "reactflow"
-import { MyNodeData, MyNodeDataTypeEnum, nodeTypeConfig } from "../types"
+import { useWorkflow } from "../../WorkflowProvider"
+import { MyNodeData, nodeTypeConfig } from "../types"
 
 type Props = {
   id: string
@@ -11,30 +13,31 @@ type Props = {
 }
 
 function RootNode({ id, data, onAddNode, onSelect }: Props) {
+  const { selectedNode } = useWorkflow();
   const node: any = { id, type: "card", data }
 
   return (
-    <div className="rounded-df border border-line bg-white w-72 overflow-hidden">
-      {/* Title + Subtitle */}
+    <div className={clsx(
+      "rounded-df border bg-white w-72 overflow-hidden transition-colors",
+      selectedNode?.id === id ? "border-primary" : "border-line"
+    )}>
       <div className="p-3 flex items-center gap-2.5">
-        <p className="w-[40px] h-[40px] border border-line flex items-center justify-center rounded-md">
+        <button
+          type="button"
+          tabIndex={-1}
+          onClick={(e) => {
+            e.stopPropagation() // chặn sự kiện lan lên nodeClick
+            onSelect?.(node) // gọi callback bạn truyền từ FlowCanvas
+          }}
+          className="w-[40px] h-[40px] border border-line flex items-center justify-center rounded-md">
           {nodeTypeConfig[data.type].icon}
-        </p>
+        </button>
         <div className="flex-1">
-          <h3 className="text-sm font-semibold text-slate-800 ">
+          <h3 className="text-[1rem] font-semibold text-slate-800">
             {nodeTypeConfig[data.type].label}
           </h3>
         </div>
       </div>
-
-      {/* Handles */}
-      {id !== "1" && (
-        <Handle
-          type="target"
-          position={Position.Top}
-          className="!w-4.5 !h-4.5 !rounded-full !bg-white z-10 !border !border-line -translate-y-1/2 !top-0"
-        />
-      )}
 
       <Handle
         type="source"

@@ -1,8 +1,11 @@
 import { Option } from "@/components/common/form"
 
-export type ActionWorkflow = "create_ad_new" | "pause"
+export enum ActionWorkflowEnum {
+  CREATE_NEW_AD = "create_new_ad",
+  PAUSE_AD = "pause_ad",
+}
 
-export const actionOptions: Option<ActionWorkflow>[] = [
-  { label: "Tạo quảng cáo mới", value: "create_ad_new" },
-  { label: "Tạm dừng", value: "pause" },
+export const actionOptions: Option<ActionWorkflowEnum>[] = [
+  { label: "Tạo quảng cáo mới", value: ActionWorkflowEnum.CREATE_NEW_AD },
+  { label: "Tạm dừng quảng cáo", value: ActionWorkflowEnum.PAUSE_AD },
 ]

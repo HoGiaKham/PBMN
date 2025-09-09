@@ -71,16 +71,16 @@ export default function WorkflowSidebar() {
         {isSidebarOpen ? <ArrowBigRightDash size={19} /> : <ArrowBigLeftDash size={19} />}
       </button>
 
-      <div className="h-full overflow-y-scroll custom-scrollbar">
+      <div className="h-full overflow-y-auto custom-scrollbar">
         {(selectedNode || selectedEdge) && (
-          <div className="px-3 py-3 border-b border-line">
+          <div className="px-3 py-5 border-b border-line">
             <button
               type="button"
               tabIndex={-1}
-              className="flex items-center gap-1 text-sm font-semibold"
+              className="flex items-center gap-2 text-[0.825rem] font-semibold"
               onClick={handleBack}
             >
-              <ArrowLeft size={19} />
+              <ArrowLeft size={18} />
               Quay lại
             </button>
           </div>

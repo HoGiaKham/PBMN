@@ -1,6 +1,6 @@
-import { useSortable } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { AlignJustify } from "lucide-react";
+import { useSortable } from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { AlignJustify } from "lucide-react"
 
 const SortableRow = ({ id, label, keyLabel }: { id: number; label: string; keyLabel: string }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
