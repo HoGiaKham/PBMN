@@ -1,9 +1,9 @@
 import clsx from "clsx"
 
-export const BASE_LABEL_CLASS = "text-[0.825rem] text-slate-900 font-semibold"
+export const BASE_LABEL_CLASS = "text-[0.85rem] text-slate-900 font-medium"
 
 export const BASE_INPUT_CLASS =
-  "w-full rounded-sm border px-3 py-2 outline-none transition text-[0.825rem] " +
+  "w-full rounded-sm border px-3 py-2 outline-none transition text-[0.85rem] " +
   "disabled:cursor-not-allowed disabled:opacity-80"
 
 export const inputClass = (

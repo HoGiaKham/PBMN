@@ -1,7 +1,6 @@
 "use client"
 
 import flatpickr from "flatpickr"
-import "flatpickr/dist/flatpickr.min.css"
 import { X } from "lucide-react"
 import { useEffect, useId, useRef, useState } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
@@ -49,7 +48,7 @@ export default function TimePicker({
   )
 
   const hasError = !!error
-  
+
   useEffect(() => {
     if (value instanceof Date) {
       const formatted = flatpickr.formatDate(value, "H:i")
@@ -68,7 +67,7 @@ export default function TimePicker({
     if (inputRef.current) {
       fp.current = flatpickr(inputRef.current, {
         enableTime: true,
-        noCalendar: true, // 🔑 chỉ hiện time picker
+        noCalendar: true, // chỉ hiện time picker
         dateFormat: "H:i",
         time_24hr: true,
         defaultDate: defaultValue || undefined,
@@ -103,6 +102,7 @@ export default function TimePicker({
           ref={inputRef}
           disabled={disabled}
           value={inner}
+          autoComplete="off"
           onChange={(e) => {
             setInner(e.target.value)
           }}

@@ -1,3 +1,5 @@
+"use client"
+
 import { Condition, ConditionGroup } from "@/features/workflow/types"
 
 export function createCondition(): Condition {

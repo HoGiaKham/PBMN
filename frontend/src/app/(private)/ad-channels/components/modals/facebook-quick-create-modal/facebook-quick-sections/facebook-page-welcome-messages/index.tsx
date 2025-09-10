@@ -20,6 +20,7 @@ import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { CustomerAction, customerActionOptions } from "./type"
 import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
+import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 
 export default function FacebookPageWelcomeMessages() {
   const { form } = useQuickAds()
@@ -143,7 +144,7 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
 
               <div className="border-b border-line py-6 pl-6 pr-6 bg-slate-50">
                 <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Hành động của khách hàng</p>
-                <SelectDropdown<CustomerAction>
+                <AdvancedSelectDropdown<CustomerAction>
                   options={customerActionOptions}
                   value={state.action.customerAction}
                   onChange={(val) => state.setActionField("customerAction", val)}

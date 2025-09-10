@@ -1,3 +1,5 @@
+"use client"
+
 import clsx from "clsx"
 import { Plus } from "lucide-react"
 import { memo } from "react"

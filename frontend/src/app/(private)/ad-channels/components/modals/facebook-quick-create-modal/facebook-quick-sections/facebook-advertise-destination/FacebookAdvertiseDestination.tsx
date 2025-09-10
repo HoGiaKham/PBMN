@@ -15,6 +15,8 @@ import PlacementModeField, { PlacementMode } from "./FacebookPlacementModeField"
 import { PlatformSection } from "./FacebookPlatformSection"
 import SelectDropdown, { Option } from "@/components/common/form/SelectDropdown"
 import { useState, useEffect } from "react"
+import clsx from "clsx"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 
 const DEVICE_PLATFORM_OPTIONS: Option<DevicePlatform | "all">[] = [
   { value: "all", label: "Tất cả" },
@@ -34,11 +36,11 @@ export type PlacementPayload = {
 export function isManualPlacements(t?: PlacementPayload): boolean {
   return Boolean(
     t?.publisher_platforms?.length ||
-      t?.facebook_positions?.length ||
-      t?.instagram_positions?.length ||
-      t?.messenger_positions?.length ||
-      t?.audience_network_positions?.length ||
-      t?.device_platforms?.length,
+    t?.facebook_positions?.length ||
+    t?.instagram_positions?.length ||
+    t?.messenger_positions?.length ||
+    t?.audience_network_positions?.length ||
+    t?.device_platforms?.length,
   )
 }
 
@@ -156,7 +158,7 @@ export default function FacebookAdvertiseDestination() {
 
           {/* Thiết bị */}
           <div>
-            <div className="text-sm text-slate-900 font-semibold mb-1">Thiết bị</div>
+            <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết bị</div>
             <SelectDropdown<DevicePlatform | "all">
               label="Thiết bị"
               options={DEVICE_PLATFORM_OPTIONS}
@@ -168,7 +170,7 @@ export default function FacebookAdvertiseDestination() {
 
           {/* Nền tảng */}
           <div className="pt-7">
-            <p className="text-sm text-slate-900 font-semibold mb-1">Nền tảng & vị trí quảng cáo</p>
+            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nền tảng & vị trí quảng cáo</p>
             <div className="grid grid-cols-3 gap-4">
               {entries.map(([platform, options]) => (
                 <PlatformSection

@@ -8,7 +8,7 @@ import {
   runWorkflow,
 } from "@/features/workflow/services/workflow.service"
 import { Workflow } from "@/features/workflow/types"
-import { Rocket, Save, Trash } from "lucide-react"
+import { Rocket, Save, Trash, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
 import { useReactFlow } from "reactflow"
@@ -50,15 +50,9 @@ export default function WorkflowHeader() {
         edges,
       } as Workflow)
 
-      const wf: Workflow =
-        ((response as any)?.id ?? (response as any)?.data ?? (response as any)?.workflow)
-          ? (response as any)?.data || (response as any)?.workflow || response
-          : response
+      if (!response.id) throw new Error("Response không có id workflow")
 
-      const id = (wf as any)?.id
-      if (!id) throw new Error("Response không có id workflow")
-
-      setSelectedWorkflow(wf)
+      setSelectedWorkflow(response)
       refreshWorkflows()
       showToast({
         status: "success",
@@ -73,7 +67,7 @@ export default function WorkflowHeader() {
         content: "Có lỗi xảy ra. Vui lòng thử lại sau",
       })
     } finally {
-      setIsSaving(false) // ✅ enable lại nút
+      setIsSaving(false)
     }
   }
 
@@ -94,12 +88,13 @@ export default function WorkflowHeader() {
       const id = (response as any)?.id
       if (!id) throw new Error("Response không có id workflow")
 
+      setSelectedWorkflow(response)
+      refreshWorkflows()
       showToast({
         status: "success",
         title: "Tạo workflow thành công",
         content: "Thay đổi sẽ được áp dụng cho lần chạy tiếp theo",
       })
-      refreshWorkflows()
     } catch (error) {
       console.error("Save workflow error:", error)
       showToast({
@@ -189,7 +184,7 @@ export default function WorkflowHeader() {
     <header className="flex items-center justify-between px-3 py-3 border-b border-line bg-white gap-2">
       {/* Dropdown chọn workflow */}
       <div className="flex items-center gap-2">
-        <div className="min-w-[300px]">
+        <div className="min-w-[300px] max-w-[300px]">
           <AdvancedSelectDropdown<number>
             options={workflowOptions}
             value={selectedWorkflow?.id ?? null}
@@ -220,6 +215,7 @@ export default function WorkflowHeader() {
               onChange={(val) => {
                 handleStatusChange(val)
               }}
+              className="mr-4"
             />
             <button
               type="button"
@@ -227,7 +223,7 @@ export default function WorkflowHeader() {
               onClick={handleDeleteWorkflow}
               className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-red-800 font-semibold text-white rounded text-sm flex items-center gap-2.5"
             >
-              <Trash size={17} />
+              <Trash2 size={16} />
               <span className="leading-none relative top-[1px]">Xóa workflow</span>
             </button>
           </>
@@ -239,7 +235,7 @@ export default function WorkflowHeader() {
           onClick={handleRunWorkflow}
           className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-primary font-semibold text-white rounded text-sm flex items-center gap-2.5"
         >
-          <Rocket size={17} />
+          <Rocket size={16} />
           <span className="leading-none relative top-[1px]">Run workflow</span>
         </button>
 
@@ -254,7 +250,7 @@ export default function WorkflowHeader() {
               isSaving ? "bg-gray-400 cursor-not-allowed" : "bg-primary",
             )}
           >
-            <Save size={17} />
+            <Save size={16} />
             <span className="leading-none relative top-[1px]">
               {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
             </span>

@@ -15,6 +15,8 @@ import { FacebookVideosList } from "./FacebookVideosList"
 import LocalFileUploader from "./LocalFileUploader"
 import FacebookPageWelcomeMessages from "../facebook-page-welcome-messages"
 import TextLoadingOverlay from "@/components/common/overlay/TextLoadingOverlay"
+import clsx from "clsx"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 
 type SelectedAsset =
   | { kind: "image"; url: string; id?: string; filename?: string }
@@ -189,7 +191,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
           {/* Messages */}
           <div className="w-full">
             <p className="mb-1 flex items-center">
-              <span className="text-sm text-slate-900 font-semibold leading-none">
+              <span className={clsx(BASE_LABEL_CLASS, "mb-1")}>
                 Văn bản chính
               </span>
               <span className="text-xs ml-1.5 relative font-semibold  -top-px text-slate-500 leading-none">
@@ -230,7 +232,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
           {/* Titles */}
           <div className="w-full">
             <p className="mb-1 flex items-center">
-              <span className="text-sm text-slate-900 font-semibold leading-none">Tiêu đề</span>
+              <span className={clsx(BASE_LABEL_CLASS, "mb-1")}>Tiêu đề</span>
               <span className="text-xs ml-1.5 relative font-semibold  -top-px text-slate-500 leading-none">
                 ({titles.length}/5)
               </span>
@@ -269,7 +271,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
           {/* Descriptions */}
           <div className="w-full">
             <p className="mb-1 flex items-center">
-              <span className="text-sm text-slate-900 font-semibold leading-none">Mô tả</span>
+              <span className={clsx(BASE_LABEL_CLASS, "mb-1")}>Mô tả</span>
               <span className="text-xs ml-1.5 relative font-semibold  -top-px text-slate-500 leading-none">
                 ({descriptions.length}/5)
               </span>

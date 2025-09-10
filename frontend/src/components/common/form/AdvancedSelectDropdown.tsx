@@ -79,13 +79,13 @@ export default function AdvancedSelectDropdown<T>({
         type="button"
         onClick={() => setOpen((v) => !v)}
         className={clsx(
-          "w-full inline-flex items-center justify-between gap-2 rounded border border-line bg-white px-3 py-2 text-sm hover:bg-gray-50",
+          "w-full inline-flex items-center justify-between gap-2 rounded border border-line bg-white px-3 py-2 text-[0.85rem] hover:bg-gray-50",
           buttonClassName,
         )}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
-        <p className="flex items-center gap-2">
+        <p className="flex items-center gap-2 text-nowrap truncate w-full text-left">
           {label && <span className="font-medium text-slate-700">{label}:</span>}
           <span className="flex-1">{selectedOption?.label ?? placeholder}</span>
         </p>
@@ -148,7 +148,7 @@ export default function AdvancedSelectDropdown<T>({
                       />
                       <span
                         className={clsx(
-                          "truncate text-sm",
+                          "truncate text-[0.8rem]",
                           checked ? "text-primary font-medium" : "text-slate-800",
                         )}
                       >

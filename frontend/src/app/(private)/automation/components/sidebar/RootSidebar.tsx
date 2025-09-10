@@ -16,13 +16,12 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
 
   // Đồng bộ khi selectedWorkflow thay đổi
   useEffect(() => {
-    if (selectedWorkflow?.scheduleType) {
-      setLocalSchedule(selectedWorkflow.scheduleType as ScheduleType)
-    }
-    if (selectedWorkflow?.time) {
-      setTimeValue(selectedWorkflow.time)
-    }
-  }, [selectedWorkflow])
+    setLocalSchedule(selectedWorkflow?.scheduleType as ScheduleType)
+  }, [selectedWorkflow?.scheduleType])
+
+  useEffect(() => {
+    setTimeValue(selectedWorkflow?.time || "")
+  }, [selectedWorkflow?.time])
 
   const handleNameChange = useCallback(
     (val: any) => {
@@ -42,11 +41,9 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
 
   const handleTimeChange = (val: string) => {
     setTimeValue(val)
+
     if (!selectedWorkflow) return
-    setSelectedWorkflow({
-      ...selectedWorkflow,
-      time: val,
-    } as Workflow)
+    setSelectedWorkflow((prev) => (prev ? ({ ...prev, time: val } as Workflow) : prev))
   }
 
   const handleScheduleChange = (val: ScheduleType) => {

@@ -9,6 +9,7 @@ import { AdStatus } from "@/features/facebook/types"
 import { Clock3 } from "lucide-react"
 import clsx from "clsx"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 
 export default function FacebookQuickCreateAdset() {
   const ctx = useQuickAds()
@@ -86,7 +87,7 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
       </div>
 
       <div className="w-1/2">
-        <p className="text-sm text-slate-900 font-semibold mb-1">Thiết lập quảng cáo</p>
+        <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết lập quảng cáo</p>
         <SelectDropdown<AdCreationMode>
           label="Thiết lập quảng cáo"
           options={creationOptions}

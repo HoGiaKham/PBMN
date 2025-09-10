@@ -1,3 +1,5 @@
+"use client"
+
 import { BaseEdge, EdgeLabelRenderer, EdgeProps, getSmoothStepPath, useReactFlow } from "reactflow"
 import { edgeLabelConfig, MyEdgeData, MyEdgeDataTypeEnum } from "@/features/workflow/types"
 import clsx from "clsx"

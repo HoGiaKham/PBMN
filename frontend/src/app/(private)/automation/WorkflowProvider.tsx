@@ -2,12 +2,19 @@
 
 import { getColumnGroupsWithColumns } from "@/features/table-config/services/table-config-service"
 import { ColumnGroup } from "@/features/table-config/types"
-import { createContext, ReactNode, useContext, useEffect, useState } from "react"
-import { Edge, Node } from "reactflow"
-import { MyEdgeData, MyNodeData } from "@/features/workflow/types"
-import { Workflow } from "@/features/workflow/types"
 import { getWorkflows } from "@/features/workflow/services/workflow.service"
+import { MyEdgeData, MyNodeData, Workflow } from "@/features/workflow/types"
 import { useRouter, useSearchParams } from "next/navigation"
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  SetStateAction,
+  useContext,
+  useEffect,
+  useState,
+} from "react"
+import { Edge, Node } from "reactflow"
 
 type WorkflowContextType = {
   groups: ColumnGroup[]
@@ -20,16 +27,16 @@ type WorkflowContextType = {
   refreshWorkflows: () => void
 
   selectedWorkflow: Workflow | null
-  setSelectedWorkflow: (wf: Workflow | null) => void
+  setSelectedWorkflow: Dispatch<SetStateAction<Workflow | null>>
 
   selectedNode: Node<MyNodeData> | null
-  setSelectedNode: (node: Node<MyNodeData> | null) => void
+  setSelectedNode: Dispatch<SetStateAction<Node<MyNodeData> | null>>
 
   selectedEdge: Edge<MyEdgeData> | null
-  setSelectedEdge: (edge: Edge<MyEdgeData> | null) => void
+  setSelectedEdge: Dispatch<SetStateAction<Edge<MyEdgeData> | null>>
 
   isSidebarOpen: boolean
-  setIsSidebarOpen: (value: boolean) => void
+  setIsSidebarOpen: Dispatch<SetStateAction<boolean>>
 }
 
 const WorkflowContext = createContext<WorkflowContextType | undefined>(undefined)
@@ -53,13 +60,6 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     try {
       const res = await getWorkflows()
       setWorkflows(res)
-      const idParam = searchParams.get("id")
-      if (idParam) {
-        const wf = res.find((w) => w.id === Number(idParam)) || null
-        setSelectedWorkflow(wf)
-      } else if (res.length > 0) {
-        setSelectedWorkflow(res[0])
-      }
     } catch (err) {
       console.error(err)
       setError("Không thể tải danh sách workflow")
@@ -86,28 +86,46 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     fetchWorkflows()
     fetchGroups()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Khi workflows đã load, check query param để set workflow mặc định
+  // Khi selectedWorkflow thay đổi, update query param
+  // Khi workflows đã load hoặc query param thay đổi
   useEffect(() => {
     if (workflows.length === 0) return
 
     const idParam = searchParams.get("id")
-    if (idParam) {
-      const wf = workflows.find((w) => w.id === Number(idParam)) || null
-      setSelectedWorkflow(wf)
-    }
-  }, [workflows, searchParams])
 
-  // Khi selectedWorkflow thay đổi, update query param
-  useEffect(() => {
-    if (selectedWorkflow) {
-      router.replace(`?id=${selectedWorkflow.id}`)
-    } else {
-      router.replace("?") // clear query
+    // Nếu chưa có selectedWorkflow
+    if (!selectedWorkflow) {
+      if (idParam) {
+        // Nếu URL đã có id, chọn workflow theo id
+        const wf = workflows.find(w => w.id === Number(idParam)) || null
+        if (wf) {
+          setSelectedWorkflow(wf)
+        } else {
+          // Nếu idParam không hợp lệ thì fallback về workflow đầu tiên
+          const first = workflows[0]
+          setSelectedWorkflow(first)
+          router.replace(`?id=${first.id}`)
+        }
+      } else {
+        // Nếu chưa có idParam thì fallback về workflow đầu tiên
+        const first = workflows[0]
+        setSelectedWorkflow(first)
+        router.replace(`?id=${first.id}`)
+      }
+      return
     }
-  }, [selectedWorkflow, router])
+
+    // Nếu đã có selectedWorkflow rồi
+    if (selectedWorkflow) {
+      if (selectedWorkflow.id.toString() !== idParam) {
+        router.replace(`?id=${selectedWorkflow.id}`)
+      }
+    }
+  }, [workflows, searchParams, selectedWorkflow, router])
+
+
 
   return (
     <WorkflowContext.Provider
