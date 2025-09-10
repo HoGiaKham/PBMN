@@ -10,28 +10,33 @@ import {
 import { Workflow } from "@/features/workflow/types"
 import { Rocket, Save, Trash } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { useReactFlow } from "reactflow"
 import { useWorkflow } from "../../WorkflowProvider"
 import { MyEdgeData } from "../types"
 import { initialNodes } from "../workflow"
+import clsx from "clsx"
 
 export default function WorkflowHeader() {
   const router = useRouter()
   const { getNodes, getEdges } = useReactFlow()
   const { workflows, selectedWorkflow, setSelectedWorkflow, refreshWorkflows } = useWorkflow()
 
+  const [isSaving, setIsSaving] = useState(false) // 🟢 state lưu trạng thái save
+
   const workflowOptions = useMemo(
-    () => [
-      ...workflows.map((wf: Workflow) => ({
+    () =>
+      workflows.map((wf: Workflow) => ({
         label: wf.name,
         value: wf.id,
       })),
-    ],
     [workflows],
   )
 
   const handleSaveWorkflow = async () => {
+    if (isSaving) return
+    setIsSaving(true)
+
     const nodes = getNodes()
     const edges = getEdges()
 
@@ -44,7 +49,6 @@ export default function WorkflowHeader() {
         edges,
       } as Workflow)
 
-      // Chuẩn hoá đối tượng workflow trả về (tuỳ service của bạn)
       const wf: Workflow =
         ((response as any)?.id ?? (response as any)?.data ?? (response as any)?.workflow)
           ? (response as any)?.data || (response as any)?.workflow || response
@@ -53,7 +57,6 @@ export default function WorkflowHeader() {
       const id = (wf as any)?.id
       if (!id) throw new Error("Response không có id workflow")
 
-      // Cập nhật list & state (tuỳ ý)
       setSelectedWorkflow(wf)
       refreshWorkflows()
       showToast({
@@ -61,7 +64,6 @@ export default function WorkflowHeader() {
         title: "Lưu workflow thành công",
         content: "Thay đổi sẽ được áp dụng cho lần chạy tiếp theo",
       })
-      // Redirect tới trang automation?id=<id>
       router.push(`/automation?id=${id}`)
     } catch (error) {
       console.error("Save workflow error:", error)
@@ -70,10 +72,15 @@ export default function WorkflowHeader() {
         title: "Lưu workflow thất bại",
         content: "Có lỗi xảy ra. Vui lòng thử lại sau",
       })
+    } finally {
+      setIsSaving(false) // ✅ enable lại nút
     }
   }
 
   const handleCreateWorkflow = async () => {
+    if (isSaving) return
+    setIsSaving(true)
+
     const nodes = initialNodes
     const edges = [] as MyEdgeData[]
 
@@ -92,7 +99,6 @@ export default function WorkflowHeader() {
         title: "Tạo workflow thành công",
         content: "Thay đổi sẽ được áp dụng cho lần chạy tiếp theo",
       })
-      router.push(`/automation?id=${id}`)
       refreshWorkflows()
     } catch (error) {
       console.error("Save workflow error:", error)
@@ -101,6 +107,8 @@ export default function WorkflowHeader() {
         title: "Tạo workflow thất bại",
         content: "Có lỗi xảy ra. Vui lòng thử lại sau",
       })
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -108,17 +116,11 @@ export default function WorkflowHeader() {
     try {
       if (!selectedWorkflow) return
       const id = selectedWorkflow.id
-
-      // (tuỳ chọn) xác nhận xoá
       if (!confirm(`Bạn chắc chắn muốn xoá workflow #${id}?`)) return
 
-      // gọi API xoá (hard delete)
-      const result = await deleteWorkflow(id) // có thể trả 204 hoặc { id }
-
-      // cập nhật danh sách
+      const result = await deleteWorkflow(id)
       await refreshWorkflows()
 
-      // nếu workflow đang được chọn vừa bị xoá -> reset & điều hướng
       if (selectedWorkflow?.id === id) {
         setSelectedWorkflow(null)
         router.replace("/automation")
@@ -128,7 +130,6 @@ export default function WorkflowHeader() {
           title: "Xóa workflow thành công",
           content: "Thay đổi sẽ được áp dụng cho lần chạy tiếp theo",
         })
-        // nếu không phải workflow đang chọn, có thể chỉ cần thông báo
         console.log("Deleted workflow:", result ?? { id })
       }
     } catch (error) {
@@ -145,6 +146,7 @@ export default function WorkflowHeader() {
     const wf = workflows.find((w) => w.id === Number(workflowId)) || null
     setSelectedWorkflow(wf)
   }
+
   const handleRunWorkflow = async () => {
     try {
       const result = await runWorkflow()
@@ -187,7 +189,13 @@ export default function WorkflowHeader() {
           type="button"
           tabIndex={-1}
           onClick={handleCreateWorkflow}
-          className="!outline-none px-3 py-1.5 bg-primary font-semibold text-white rounded text-sm"
+          disabled={isSaving}
+          className={clsx(
+            "!outline-none px-3 py-1.5 font-semibold rounded text-sm",
+            isSaving
+              ? "bg-gray-400 text-white cursor-not-allowed"
+              : "bg-primary text-white",
+          )}
         >
           Tạo mới
         </button>
@@ -221,10 +229,18 @@ export default function WorkflowHeader() {
             type="button"
             tabIndex={-1}
             onClick={handleSaveWorkflow}
-            className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-primary font-semibold text-white rounded text-sm flex items-center gap-2.5"
+            disabled={isSaving}
+            className={clsx(
+              "!outline-none pl-2.5 pr-5 py-2 leading-none font-semibold text-white rounded text-sm flex items-center gap-2.5",
+              isSaving
+                ? "bg-gray-400 cursor-not-allowed"
+                : "bg-primary",
+            )}
           >
             <Save size={17} />
-            <span className="leading-none relative top-[1px]">Lưu thay đổi</span>
+            <span className="leading-none relative top-[1px]">
+              {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
+            </span>
           </button>
         )}
       </div>

@@ -1,9 +1,9 @@
+import clsx from "clsx"
 import { Plus } from "lucide-react"
 import { memo } from "react"
 import { Handle, Node, Position } from "reactflow"
-import { actionWorkflowConfig, MyNodeData, MyNodeDataTypeEnum, nodeTypeConfig } from "../types"
 import { useWorkflow } from "../../WorkflowProvider"
-import clsx from "clsx"
+import { actionWorkflowConfig, MyNodeData, nodeTypeConfig } from "../types"
 
 type Props = {
   id: string
@@ -18,8 +18,8 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
 
   return (
     <div className={clsx(
-      "rounded-df border bg-white w-72 overflow-hidden transition-colors",
-      selectedNode?.id === id ? "border-primary" : "border-line"
+      "rounded-md border-2 bg-white w-72 overflow-hidden transition-colors",
+      selectedNode?.id === id ? "border-primary" : "border-slate-200"
     )}>
       {/* Title + Subtitle */}
       <div className="p-3 flex items-center gap-2.5">
@@ -27,18 +27,21 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
           type="button"
           tabIndex={-1}
           onClick={(e) => {
-            e.stopPropagation() // chặn sự kiện lan lên nodeClick
-            onSelect?.(node) // gọi callback bạn truyền từ FlowCanvas
+            e.stopPropagation()
+            onSelect?.(node)
           }}
-          className="max-w-[45px] min-w-[45px] max-h-[45px] min-h-[45px] border border-line flex items-center justify-center rounded-md">
+          className="max-w-[44px] min-w-[44px] max-h-[44px] min-h-[44px] border border-line flex items-center justify-center rounded-md">
           {data.type && nodeTypeConfig[data.type].icon}
         </button>
         <div className="flex-1">
-          <h3 className="text-[1.025rem] font-semibold text-slate-800 leading-none mt-1">
+          <h3 className={clsx(
+            "text-[1.025rem] font-semibold text-slate-800 leading-none",
+            !!data.action && "mt-1"
+          )}>
             {nodeTypeConfig[data.type].label}
           </h3>
           <span className={clsx(
-            "text-[0.8rem] font-semibold leading-none",
+            "text-[0.82rem] font-bold leading-none",
             !!data.action && actionWorkflowConfig[data.action].color
           )}>
             {!!data.action && actionWorkflowConfig[data.action].label}
@@ -46,7 +49,10 @@ function CardNode({ id, data, onAddNode, onSelect }: Props) {
         </div>
       </div>
       <div className="py-4 px-3 border-t border-line w-full">
-        <p className="text-[0.9rem] line-clamp-2 font-semibold text-slate-600 italic">
+        <p className={clsx(
+          "text-[0.9rem] line-clamp-2 font-medium text-slate-800 tracking-[-0.25px]",
+          !data.description && "italic"
+        )}>
           {data.description || "No description"}
         </p>
       </div>

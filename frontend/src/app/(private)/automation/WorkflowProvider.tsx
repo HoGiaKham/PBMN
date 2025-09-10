@@ -57,6 +57,8 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
       if (idParam) {
         const wf = res.find((w) => w.id === Number(idParam)) || null
         setSelectedWorkflow(wf)
+      } else if (res.length > 0) {
+        setSelectedWorkflow(res[0])
       }
     } catch (err) {
       console.error(err)

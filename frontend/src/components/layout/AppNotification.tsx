@@ -158,7 +158,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
         aria-modal="true"
         aria-label="Bảng thông báo"
         className={clsx(
-          "fixed right-0 top-0 h-dvh w-full max-w-[420px] z-[60] bg-white border-l border-line shadow-xl",
+          "fixed right-0 top-0 h-dvh w-full max-w-[500px] z-[60] bg-white border-l border-line shadow-xl",
           "transition-transform duration-300 will-change-transform",
           open ? "translate-x-0" : "translate-x-full",
         )}
@@ -318,14 +318,14 @@ function TabButton({ active, onClick, label, count }: TabButtonProps) {
       type="button"
       onClick={onClick}
       className={clsx(
-        "relative flex items-center px-4 py-2 text-[0.925rem] tracking-tight font-medium !outline-none rounded-t-lg border-x border-t -mb-px transition duration-150",
+        "relative flex items-center px-4 py-2 !outline-none rounded-t-lg border-x border-t -mb-px transition duration-150",
         active
           ? "text-primary border-line bg-white"
-          : "text-gray-500 border-transparent hover:text-gray-900",
+          : "text-slate-600 border-transparent hover:text-slate-900",
       )}
       aria-current={active ? "page" : undefined}
     >
-      <span className="align-middle">{label}</span>
+      <span className="align-middle tracking-[-0.25px] font-medium text-[0.9rem]">{label}</span>
       {typeof count === "number" && (
         <span
           className={clsx(

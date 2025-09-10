@@ -12,9 +12,10 @@ import ReactFlow, {
 } from "reactflow"
 import "reactflow/dist/style.css"
 import { useWorkflow } from "../../WorkflowProvider"
-import { edgeTypes, MyEdgeData, MyEdgeDataTypeEnum, MyNodeData, MyNodeDataTypeEnum } from "../types"
+import { MyEdgeData, MyEdgeDataTypeEnum, MyNodeData, MyNodeDataTypeEnum } from "../types"
 import CardNode from "./CardNode"
 import RootNode from "./RootNode"
+import AnimatedLabeledEdge from "./AnimatedLabeledEdge"
 
 export const initialNodes = [
   {
@@ -34,7 +35,6 @@ function FlowCanvas() {
   const [edges, setEdges, onEdgesChange] = useEdgesState<MyEdgeData>([])
   const {
     selectedWorkflow,
-    isSidebarOpen,
     setIsSidebarOpen,
     selectedNode,
     setSelectedNode,
@@ -99,11 +99,9 @@ function FlowCanvas() {
   const handleSelectEdge = useCallback(
     (evt: MouseEvent<Element>, edge: Edge<MyEdgeData>) => {
       evt.stopPropagation()
-      setSelectedNode(null)
       setSelectedEdge(edge)
-      setIsSidebarOpen(true)
     },
-    [setSelectedEdge, setSelectedNode, setIsSidebarOpen],
+    [setSelectedEdge],
   )
 
   const nodeTypes = useMemo(
@@ -117,6 +115,13 @@ function FlowCanvas() {
     }),
     [handleAddNode, handleSelectNode],
   )
+
+  const edgeTypes = useMemo(() => {
+    return {
+      animatedLabeled: AnimatedLabeledEdge,
+    }
+  }, [])
+
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

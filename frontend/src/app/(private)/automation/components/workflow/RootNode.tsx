@@ -18,8 +18,8 @@ function RootNode({ id, data, onAddNode, onSelect }: Props) {
 
   return (
     <div className={clsx(
-      "rounded-df border bg-white w-72 overflow-hidden transition-colors",
-      selectedNode?.id === id ? "border-primary" : "border-line"
+      "rounded border-2 bg-white w-72 overflow-hidden transition-colors",
+      selectedNode?.id === id ? "border-primary" : "border-slate-200"
     )}>
       <div className="p-3 flex items-center gap-2.5">
         <button
@@ -29,7 +29,7 @@ function RootNode({ id, data, onAddNode, onSelect }: Props) {
             e.stopPropagation() // chặn sự kiện lan lên nodeClick
             onSelect?.(node) // gọi callback bạn truyền từ FlowCanvas
           }}
-          className="w-[40px] h-[40px] border border-line flex items-center justify-center rounded-md">
+          className="max-w-[44px] min-w-[44px] max-h-[44px] min-h-[44px] border border-line flex items-center justify-center rounded-md">
           {nodeTypeConfig[data.type].icon}
         </button>
         <div className="flex-1">

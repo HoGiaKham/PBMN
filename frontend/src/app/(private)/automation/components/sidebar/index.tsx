@@ -1,25 +1,22 @@
 "use client"
 
+import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import { Workflow } from "@/features/workflow/types"
+import { formatDate } from "@/lib/server"
 import clsx from "clsx"
 import { ArrowBigLeftDash, ArrowBigRightDash, ArrowLeft } from "lucide-react"
 import { useCallback } from "react"
 import { useWorkflow } from "../../WorkflowProvider"
-import EdgeSidebar from "./EdgeSidebar"
 import NodeSidebar from "./NodeSidebar"
-import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
-import { Workflow } from "@/features/workflow/types"
-import { formatDate } from "@/lib/server"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 
 export default function WorkflowSidebar() {
   const {
     selectedWorkflow,
     setSelectedWorkflow,
     selectedNode,
-    selectedEdge,
     isSidebarOpen,
     setIsSidebarOpen,
-    setSelectedEdge,
     setSelectedNode,
   } = useWorkflow()
 
@@ -49,10 +46,9 @@ export default function WorkflowSidebar() {
   const handleBack = useCallback(
     (e: any) => {
       e.preventDefault()
-      setSelectedEdge(null)
       setSelectedNode(null)
     },
-    [setSelectedEdge, setSelectedNode],
+    [setSelectedNode],
   )
 
   return (
@@ -72,7 +68,7 @@ export default function WorkflowSidebar() {
       </button>
 
       <div className="h-full overflow-y-auto custom-scrollbar">
-        {(selectedNode || selectedEdge) && (
+        {(selectedNode) && (
           <div className="px-4 py-5 border-b border-line">
             <button
               type="button"
@@ -87,8 +83,8 @@ export default function WorkflowSidebar() {
         )}
         <div className="flex-1">
           {selectedNode && <NodeSidebar />}
-          {selectedEdge && <EdgeSidebar />}
-          {!selectedNode && !selectedEdge && selectedWorkflow && (
+          {/* {selectedEdge && <EdgeSidebar />} */}
+          {!selectedNode && selectedWorkflow && (
             <div className="p-4">
               <div className="flex items-center justify-between gap-5 text-[0.8rem] font-semibold text-slate-700 mb-5">
                 <ToggleSwitch
