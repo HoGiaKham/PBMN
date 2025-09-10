@@ -4,7 +4,7 @@ import { getColumnGroupsWithColumns } from "@/features/table-config/services/tab
 import { ColumnGroup } from "@/features/table-config/types"
 import { createContext, ReactNode, useContext, useEffect, useState } from "react"
 import { Edge, Node } from "reactflow"
-import { MyEdgeData, MyNodeData } from "./components/types"
+import { MyEdgeData, MyNodeData } from "@/features/workflow/types"
 import { Workflow } from "@/features/workflow/types"
 import { getWorkflows } from "@/features/workflow/services/workflow.service"
 import { useRouter, useSearchParams } from "next/navigation"
