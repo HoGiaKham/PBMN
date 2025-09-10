@@ -10,7 +10,6 @@ export const actionOptions: Option<ActionWorkflowEnum>[] = [
   { label: "Tạm dừng quảng cáo", value: ActionWorkflowEnum.PAUSE_AD },
 ]
 
-
 export const actionWorkflowConfig: Record<
   ActionWorkflowEnum,
   {

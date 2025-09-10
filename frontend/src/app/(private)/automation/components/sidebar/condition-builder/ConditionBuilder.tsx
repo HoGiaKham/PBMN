@@ -1,10 +1,10 @@
 "use client"
 
+import { Condition, ConditionGroup } from "@/features/workflow/types"
+import { GitMerge, GitPullRequestCreateArrow } from "lucide-react"
+import { createCondition, createGroup } from "./condition-utils"
 import ConditionGroupComponent from "./ConditionGroup"
 import ConditionRow from "./ConditionRow"
-import { Condition, ConditionGroup } from "../../types"
-import { createCondition, createGroup } from "./condition-utils"
-import { GitFork, GitMerge, GitPullRequestCreateArrow } from "lucide-react"
 
 export default function ConditionBuilder({
   root,

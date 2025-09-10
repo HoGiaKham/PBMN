@@ -8,11 +8,14 @@ export class WorkflowScheduler implements OnModuleInit {
   constructor(@InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue) {}
 
   async onModuleInit() {
-    const repeatables = await this.queue.getRepeatableJobs();
+    const repeatables = await this.queue.getJobSchedulers();
     for (const r of repeatables) {
-      if (r.name === JOBS.WORKFLOW_AUTOMATION) {
+      console.debug(
+        `[WorkflowScheduler] Listing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}, pattern=${r.pattern}`,
+      );
+      if (r.name === JOBS.WORKFLOW_AUTOMATION && !r.pattern) {
         console.debug(
-          `[WorkflowScheduler] Removing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}`,
+          `[WorkflowScheduler] Removing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}, pattern=${r.pattern}`,
         );
         await this.queue.removeJobScheduler(r.key);
       }
@@ -22,8 +25,7 @@ export class WorkflowScheduler implements OnModuleInit {
       JOBS.WORKFLOW_AUTOMATION,
       { trigger: "auto" },
       {
-        repeat: { every: 10 * 60 * 1000 }, // 10 phút
-        // repeat: { every: 60 * 1000 },
+        repeat: { every: 10 * 60 * 1000 },
         removeOnComplete: true,
         removeOnFail: true,
       },

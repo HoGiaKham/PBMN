@@ -1,5 +1,5 @@
 import { BaseEdge, EdgeLabelRenderer, EdgeProps, getSmoothStepPath, useReactFlow } from "reactflow"
-import { edgeLabelConfig, MyEdgeData, MyEdgeDataTypeEnum } from "../types"
+import { edgeLabelConfig, MyEdgeData, MyEdgeDataTypeEnum } from "@/features/workflow/types"
 import clsx from "clsx"
 
 type AnimatedLabeledEdgeProps = EdgeProps<MyEdgeData>
@@ -55,9 +55,7 @@ export default function AnimatedLabeledEdge({
     const nextType = TYPE_ORDER[(idx + 1) % TYPE_ORDER.length]
 
     setEdges((eds) =>
-      eds.map((e) =>
-        e.id === id ? { ...e, data: { ...e.data, type: nextType } } : e,
-      ),
+      eds.map((e) => (e.id === id ? { ...e, data: { ...e.data, type: nextType } } : e)),
     )
   }
 

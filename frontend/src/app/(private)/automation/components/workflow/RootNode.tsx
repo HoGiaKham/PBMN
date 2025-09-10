@@ -3,7 +3,7 @@ import { Plus } from "lucide-react"
 import { memo } from "react"
 import { Handle, Node, Position } from "reactflow"
 import { useWorkflow } from "../../WorkflowProvider"
-import { MyNodeData, nodeTypeConfig } from "../types"
+import { MyNodeData, nodeTypeConfig } from "@/features/workflow/types"
 
 type Props = {
   id: string
@@ -13,14 +13,16 @@ type Props = {
 }
 
 function RootNode({ id, data, onAddNode, onSelect }: Props) {
-  const { selectedNode } = useWorkflow();
+  const { selectedNode } = useWorkflow()
   const node: any = { id, type: "card", data }
 
   return (
-    <div className={clsx(
-      "rounded border-2 bg-white w-72 overflow-hidden transition-colors",
-      selectedNode?.id === id ? "border-primary" : "border-slate-200"
-    )}>
+    <div
+      className={clsx(
+        "rounded border-2 bg-white w-72 overflow-hidden transition-colors",
+        selectedNode?.id === id ? "border-primary" : "border-slate-200",
+      )}
+    >
       <div className="p-3 flex items-center gap-2.5">
         <button
           type="button"
@@ -29,7 +31,8 @@ function RootNode({ id, data, onAddNode, onSelect }: Props) {
             e.stopPropagation() // chặn sự kiện lan lên nodeClick
             onSelect?.(node) // gọi callback bạn truyền từ FlowCanvas
           }}
-          className="max-w-[44px] min-w-[44px] max-h-[44px] min-h-[44px] border border-line flex items-center justify-center rounded-md">
+          className="max-w-[44px] min-w-[44px] max-h-[44px] min-h-[44px] border border-line flex items-center justify-center rounded-md"
+        >
           {nodeTypeConfig[data.type].icon}
         </button>
         <div className="flex-1">

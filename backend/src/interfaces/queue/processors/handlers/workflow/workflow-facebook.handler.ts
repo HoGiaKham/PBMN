@@ -32,7 +32,9 @@ export class WorkflowFacebookHandler
   async handle(job: Job<WorkflowFacebookJob>) {
     const { metadata, accessToken, providerChannelId, _ctx } = job.data;
 
-    const fields = [metadata?.fields, "effective_status"].join(",");
+    const fields = [metadata?.fields, "effective_status", "created_time"].join(
+      ",",
+    );
 
     try {
       // 1) Fetch ads từ Facebook

@@ -9,7 +9,7 @@ import {
   MyNodeData,
   MyNodeDataTypeEnum,
   nodeTypeConfig,
-} from "../../types"
+} from "@/features/workflow/types"
 import ConditionBuilder from "../condition-builder/ConditionBuilder"
 import { BaseTextarea } from "@/components/common/form"
 
@@ -57,7 +57,9 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
 
     // Cập nhật trong ReactFlow
     setNodes((nds) =>
-      nds.map((n) => (n.id === selectedNode.id ? { ...n, data: { ...n.data, [field]: value } } : n)),
+      nds.map((n) =>
+        n.id === selectedNode.id ? { ...n, data: { ...n.data, [field]: value } } : n,
+      ),
     )
     setSelectedNode({
       ...selectedNode,
@@ -76,9 +78,7 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
             {nodeTypeConfig[data.type]?.label}
           </h3>
           <div className="flex-1">
-            <h3 className="text-[12px] font-semibold text-slate-500 leading-none">
-              {data.title}
-            </h3>
+            <h3 className="text-[12px] font-semibold text-slate-500 leading-none">{data.title}</h3>
             <h3 className="text-[0.8rem] font-semibold text-slate-500">
               Kiểm tra dữ liệu theo cài đặt
             </h3>
@@ -110,7 +110,6 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
         {/* Thay onChange={setRoot} bằng onChange={handleSetRoot} */}
         <ConditionBuilder root={root} onChange={handleSetRoot} />
       </div>
-
     </section>
   )
 }

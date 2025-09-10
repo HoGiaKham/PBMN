@@ -1,4 +1,4 @@
-import { Condition, ConditionGroup } from "../../types"
+import { Condition, ConditionGroup } from "@/features/workflow/types"
 
 export function createCondition(): Condition {
   return {

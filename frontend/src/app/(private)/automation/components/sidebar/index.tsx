@@ -1,47 +1,23 @@
 "use client"
 
-import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-import { Workflow } from "@/features/workflow/types"
-import { formatDate } from "@/lib/server"
 import clsx from "clsx"
 import { ArrowBigLeftDash, ArrowBigRightDash, ArrowLeft } from "lucide-react"
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import { useWorkflow } from "../../WorkflowProvider"
+import { MyNodeDataTypeEnum } from "@/features/workflow/types"
 import NodeSidebar from "./NodeSidebar"
+import RootSidebar from "./RootSidebar"
 
 export default function WorkflowSidebar() {
-  const {
-    selectedWorkflow,
-    setSelectedWorkflow,
-    selectedNode,
-    isSidebarOpen,
-    setIsSidebarOpen,
-    setSelectedNode,
-  } = useWorkflow()
+  const { selectedWorkflow, selectedNode, isSidebarOpen, setIsSidebarOpen, setSelectedNode } =
+    useWorkflow()
 
-  const handleNameChange = useCallback(
-    (val: any) => {
-      if (!selectedWorkflow) return
-      const nextName = typeof val === "string" ? val : (val?.target?.value ?? "")
-      setSelectedWorkflow({
-        ...selectedWorkflow,
-        name: nextName,
-      } as Workflow)
-    },
-    [setSelectedWorkflow, selectedWorkflow],
-  )
-
-  const handleStatusChange = useCallback(
-    (val: boolean) => {
-      if (!selectedWorkflow) return
-      setSelectedWorkflow({
-        ...selectedWorkflow,
-        isRunning: val,
-      } as Workflow)
-    },
-    [setSelectedWorkflow, selectedWorkflow],
-  )
+  const isActionOrCondition = useMemo(() => {
+    return (
+      selectedNode?.data?.type === MyNodeDataTypeEnum.ACTION ||
+      selectedNode?.data?.type === MyNodeDataTypeEnum.CONDITION
+    )
+  }, [selectedNode?.data?.type])
 
   const handleBack = useCallback(
     (e: any) => {
@@ -68,7 +44,7 @@ export default function WorkflowSidebar() {
       </button>
 
       <div className="h-full overflow-y-auto custom-scrollbar">
-        {(selectedNode) && (
+        {isActionOrCondition && (
           <div className="px-4 py-5 border-b border-line">
             <button
               type="button"
@@ -82,48 +58,9 @@ export default function WorkflowSidebar() {
           </div>
         )}
         <div className="flex-1">
-          {selectedNode && <NodeSidebar />}
-          {/* {selectedEdge && <EdgeSidebar />} */}
-          {!selectedNode && selectedWorkflow && (
-            <div className="p-4">
-              <div className="flex items-center justify-between gap-5 text-[0.8rem] font-semibold text-slate-700 mb-5">
-                <ToggleSwitch
-                  label={selectedWorkflow.isRunning ? "Đang hoạt động" : "Tạm ẩn"}
-                  checked={selectedWorkflow.isRunning}
-                  onChange={(val) => {
-                    handleStatusChange(val)
-                  }}
-                />
-                <div className="flex items-center justify-end gap-4">
-                  {selectedWorkflow.createdAt && (
-                    <p>Ngày tạo: {formatDate(selectedWorkflow.createdAt)}</p>
-                  )}
-                  {selectedWorkflow.updatedAt && (
-                    <p>Cập nhật lần cuối: {formatDate(selectedWorkflow.updatedAt)}</p>
-                  )}
-                </div>
-              </div>
-
-              <BaseTextInput
-                label="ID"
-                value={String(selectedWorkflow.id) ?? ""}
-                className="mb-3"
-                disabled
-              />
-              <BaseTextInput
-                value={selectedWorkflow.name ?? ""}
-                label="Tên workflow"
-                onDebouncedChange={handleNameChange}
-                placeholder="Tên workflow"
-              />
-
-              <div className="mt-3">
-                <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Metadata:</div>
-                <div className="p-2 border border-line font-medium rounded bg-slate-50 text-xs whitespace-pre-wrap  ">
-                  {JSON.stringify(selectedWorkflow.metadata, null, 2)}
-                </div>
-              </div>
-            </div>
+          {isActionOrCondition && <NodeSidebar />}
+          {!isActionOrCondition && selectedWorkflow && (
+            <RootSidebar selectedWorkflow={selectedWorkflow} />
           )}
         </div>
       </div>

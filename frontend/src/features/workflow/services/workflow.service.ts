@@ -44,6 +44,6 @@ export async function deleteWorkflow(id: number): Promise<{ success: boolean }> 
 /**
  * Chạy workflow
  */
-export async function runWorkflow(): Promise<HttpResult> {
-  return await httpRequest(`/workflows/run`, { method: "POST" })
+export async function runWorkflow(workflows: number[]): Promise<HttpResult> {
+  return await httpRequest(`/workflows/run`, { method: "POST", body: { workflows } })
 }

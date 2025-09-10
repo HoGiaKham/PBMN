@@ -11,18 +11,16 @@ import {
   MyNodeData,
   MyNodeDataTypeEnum,
   nodeTypeConfig,
-} from "../../types"
+} from "@/features/workflow/types"
 import { useEffect, useState } from "react"
 
 export function ActionNodeSidebar({ data }: { data: MyNodeData }) {
   const { selectedNode, setSelectedNode } = useWorkflow()
   const { setNodes } = useReactFlow()
 
-  // 🟢 state cục bộ
+  // state cục bộ
   const [localDescription, setLocalDescription] = useState(data.description ?? "")
-  const [localAction, setLocalAction] = useState<ActionWorkflowEnum | null>(
-    data.action ?? null,
-  )
+  const [localAction, setLocalAction] = useState<ActionWorkflowEnum | null>(data.action ?? null)
 
   // Khi chọn node khác → đồng bộ state cục bộ lại
   useEffect(() => {
@@ -48,7 +46,9 @@ export function ActionNodeSidebar({ data }: { data: MyNodeData }) {
   const handleChangeField = (field: keyof MyNodeData, value: any) => {
     if (!selectedNode) return
     setNodes((nds) =>
-      nds.map((n) => (n.id === selectedNode.id ? { ...n, data: { ...n.data, [field]: value } } : n)),
+      nds.map((n) =>
+        n.id === selectedNode.id ? { ...n, data: { ...n.data, [field]: value } } : n,
+      ),
     )
     setSelectedNode({
       ...selectedNode,

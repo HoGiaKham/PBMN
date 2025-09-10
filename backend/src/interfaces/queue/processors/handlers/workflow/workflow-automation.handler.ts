@@ -5,6 +5,7 @@ import { WorkflowService } from "src/domains/workflow/workflow.service";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowProducer } from "../../../producers/workflow.producer";
 import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
+import { WorkflowAutomationJob } from "src/interfaces/queue/interfaces/workflow-jobs";
 
 @Injectable()
 export class WorkflowAutomationHandler implements IJobHandler<any> {
@@ -17,9 +18,11 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
     private readonly logs: WorkflowLogsService,
   ) {}
 
-  async handle(job: Job<any>) {
+  async handle(job: Job<WorkflowAutomationJob>) {
+    const { workflows: ids } = job.data;
+
     const batch = await this.logs.getOrCreateBatch();
-    const workflows = await this.workflowService.findAllByRunning();
+    const workflows = await this.workflowService.findAllByRunning(ids);
 
     const results = await Promise.allSettled(
       workflows.map(async (wf) => {

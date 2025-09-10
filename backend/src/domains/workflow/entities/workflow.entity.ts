@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { WorkflowNode } from "../types";
+import { ScheduleType } from "../types/enums";
 
 @Entity("workflows")
 export class Workflow {
@@ -25,6 +26,18 @@ export class Workflow {
 
   @Column({ default: false })
   isRunning: boolean;
+
+  // Loại schedule (DAILY, WEEKLY, ...)
+  @Column({
+    type: "enum",
+    enum: ScheduleType,
+    default: ScheduleType.RUN_IMMEDIATELY,
+  })
+  scheduleType: ScheduleType;
+
+  // Thời gian (HH:mm) khi schedule != RUN_IMMEDIATELY
+  @Column({ type: "varchar", length: 10, nullable: true })
+  time: string | null;
 
   @Column({ type: "json" })
   nodes: WorkflowNode[];

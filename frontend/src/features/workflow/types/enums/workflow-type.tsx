@@ -55,11 +55,14 @@ export const nodeTypeConfig: Record<
   },
 }
 
-export const edgeLabelConfig: Record<MyEdgeDataTypeEnum, {
-  label: string;
-  color: string,
-  icon: React.ReactElement;
-}> = {
+export const edgeLabelConfig: Record<
+  MyEdgeDataTypeEnum,
+  {
+    label: string
+    color: string
+    icon: React.ReactElement
+  }
+> = {
   [MyEdgeDataTypeEnum.TRUE]: {
     label: "Is True",
     color: "bg-green-100 text-green-700",

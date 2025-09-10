@@ -10,19 +10,20 @@ import {
 import { Workflow } from "@/features/workflow/types"
 import { Rocket, Save, Trash } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { useReactFlow } from "reactflow"
 import { useWorkflow } from "../../WorkflowProvider"
-import { MyEdgeData } from "../types"
+import { MyEdgeData } from "@/features/workflow/types"
 import { initialNodes } from "../workflow"
 import clsx from "clsx"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 
 export default function WorkflowHeader() {
   const router = useRouter()
   const { getNodes, getEdges } = useReactFlow()
   const { workflows, selectedWorkflow, setSelectedWorkflow, refreshWorkflows } = useWorkflow()
 
-  const [isSaving, setIsSaving] = useState(false) // 🟢 state lưu trạng thái save
+  const [isSaving, setIsSaving] = useState(false)
 
   const workflowOptions = useMemo(
     () =>
@@ -34,7 +35,7 @@ export default function WorkflowHeader() {
   )
 
   const handleSaveWorkflow = async () => {
-    if (isSaving) return
+    if (isSaving || !selectedWorkflow) return
     setIsSaving(true)
 
     const nodes = getNodes()
@@ -42,9 +43,9 @@ export default function WorkflowHeader() {
 
     try {
       const response = await createOrUpdateWorkflow({
-        id: selectedWorkflow?.id,
-        name: selectedWorkflow?.name || "New Workflow",
-        isRunning: selectedWorkflow?.isRunning,
+        ...selectedWorkflow,
+        id: selectedWorkflow.id,
+        name: selectedWorkflow.name || "New Workflow",
         nodes,
         edges,
       } as Workflow)
@@ -64,7 +65,6 @@ export default function WorkflowHeader() {
         title: "Lưu workflow thành công",
         content: "Thay đổi sẽ được áp dụng cho lần chạy tiếp theo",
       })
-      router.push(`/automation?id=${id}`)
     } catch (error) {
       console.error("Save workflow error:", error)
       showToast({
@@ -148,8 +148,9 @@ export default function WorkflowHeader() {
   }
 
   const handleRunWorkflow = async () => {
+    if (!selectedWorkflow?.id) return
     try {
-      const result = await runWorkflow()
+      const result = await runWorkflow([selectedWorkflow?.id])
       if (result.success) {
         showToast({
           status: "success",
@@ -173,6 +174,17 @@ export default function WorkflowHeader() {
     }
   }
 
+  const handleStatusChange = useCallback(
+    (val: boolean) => {
+      if (!selectedWorkflow) return
+      setSelectedWorkflow({
+        ...selectedWorkflow,
+        isRunning: val,
+      } as Workflow)
+    },
+    [setSelectedWorkflow, selectedWorkflow],
+  )
+
   return (
     <header className="flex items-center justify-between px-3 py-3 border-b border-line bg-white gap-2">
       {/* Dropdown chọn workflow */}
@@ -192,9 +204,7 @@ export default function WorkflowHeader() {
           disabled={isSaving}
           className={clsx(
             "!outline-none px-3 py-1.5 font-semibold rounded text-sm",
-            isSaving
-              ? "bg-gray-400 text-white cursor-not-allowed"
-              : "bg-primary text-white",
+            isSaving ? "bg-gray-400 text-white cursor-not-allowed" : "bg-primary text-white",
           )}
         >
           Tạo mới
@@ -203,15 +213,24 @@ export default function WorkflowHeader() {
 
       <div className="flex items-center gap-2">
         {selectedWorkflow && (
-          <button
-            type="button"
-            tabIndex={-1}
-            onClick={handleDeleteWorkflow}
-            className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-red-800 font-semibold text-white rounded text-sm flex items-center gap-2.5"
-          >
-            <Trash size={17} />
-            <span className="leading-none relative top-[1px]">Xóa workflow</span>
-          </button>
+          <>
+            <ToggleSwitch
+              label={selectedWorkflow.isRunning ? "Đang hoạt động" : "Tạm ẩn"}
+              checked={selectedWorkflow.isRunning}
+              onChange={(val) => {
+                handleStatusChange(val)
+              }}
+            />
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={handleDeleteWorkflow}
+              className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-red-800 font-semibold text-white rounded text-sm flex items-center gap-2.5"
+            >
+              <Trash size={17} />
+              <span className="leading-none relative top-[1px]">Xóa workflow</span>
+            </button>
+          </>
         )}
 
         <button
@@ -232,9 +251,7 @@ export default function WorkflowHeader() {
             disabled={isSaving}
             className={clsx(
               "!outline-none pl-2.5 pr-5 py-2 leading-none font-semibold text-white rounded text-sm flex items-center gap-2.5",
-              isSaving
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-primary",
+              isSaving ? "bg-gray-400 cursor-not-allowed" : "bg-primary",
             )}
           >
             <Save size={17} />

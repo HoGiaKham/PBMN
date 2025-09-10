@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { CreateOrUpdateWorkflowDto } from "./dto/create-workflow.dto";
 import { Workflow } from "./entities/workflow.entity";
 import {
@@ -8,23 +8,33 @@ import {
   getWorkflowSourceKeys,
   mapEdgesBySource,
   mapNodesById,
+  ScheduleType,
 } from "./types";
+import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 @Injectable()
 export class WorkflowService {
   constructor(
     @InjectRepository(Workflow)
     private repo: Repository<Workflow>,
+    private readonly procedure: WorkflowProducer,
   ) {}
 
   async findAll() {
     return this.repo.find();
   }
 
-  async findAllByRunning() {
-    return this.repo.find({
-      where: { isRunning: true },
-    });
+  async findAllByRunning(ids?: number[]) {
+    const where: any = { isRunning: true };
+
+    if (ids && ids.length > 0) {
+      where.id = In(ids);
+    } else {
+      where.scheduleType = ScheduleType.RUN_IMMEDIATELY;
+    }
+
+    return this.repo.find({ where });
   }
 
   async findOne(id: number) {
@@ -65,7 +75,19 @@ export class WorkflowService {
       });
     }
 
-    return this.repo.save(workflow);
+    const result = await this.repo.save(workflow);
+
+    if (dto.scheduleType !== ScheduleType.RUN_IMMEDIATELY && !!dto?.time) {
+      const res = await this.procedure.enqueueAutomationRepeatable({
+        trigger: "scheduler",
+        workflows: [result.id],
+        scheduleType: workflow.scheduleType,
+        time: dto.time,
+      });
+      console.log(res?.id);
+    }
+
+    return result;
   }
 
   async delete(id: number) {
@@ -74,5 +96,13 @@ export class WorkflowService {
       throw new NotFoundException(`Workflow with id ${id} not found`);
     }
     return { id };
+  }
+
+  async run(workflows: number[]): Promise<HttpResult> {
+    const result = await this.procedure.enqueueAutomation({
+      trigger: "default",
+      workflows: workflows,
+    });
+    return { success: true, message: "Chạy workflow thành công", data: result };
   }
 }

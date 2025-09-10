@@ -1,8 +1,16 @@
 import { FacebookAd } from "src/domains/facebook/types";
+import { ScheduleType } from "src/domains/workflow/types";
 export interface WorkflowBaseJob {
   metadata: any;
   workflowId: number;
   _ctx: any;
+}
+
+export interface WorkflowAutomationJob {
+  trigger: "default" | "auto" | "scheduler";
+  scheduleType?: ScheduleType;
+  time?: string;
+  workflows?: number[];
 }
 
 export interface WorkflowTreeJob extends WorkflowBaseJob {

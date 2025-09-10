@@ -12,7 +12,12 @@ import ReactFlow, {
 } from "reactflow"
 import "reactflow/dist/style.css"
 import { useWorkflow } from "../../WorkflowProvider"
-import { MyEdgeData, MyEdgeDataTypeEnum, MyNodeData, MyNodeDataTypeEnum } from "../types"
+import {
+  MyEdgeData,
+  MyEdgeDataTypeEnum,
+  MyNodeData,
+  MyNodeDataTypeEnum,
+} from "@/features/workflow/types"
 import CardNode from "./CardNode"
 import RootNode from "./RootNode"
 import AnimatedLabeledEdge from "./AnimatedLabeledEdge"
@@ -121,7 +126,6 @@ function FlowCanvas() {
       animatedLabeled: AnimatedLabeledEdge,
     }
   }, [])
-
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

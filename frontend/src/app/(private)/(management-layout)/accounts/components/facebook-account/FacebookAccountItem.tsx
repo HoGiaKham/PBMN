@@ -9,14 +9,26 @@ type FacebookAccountItemProps = {
   account: Account
   onView?: (account: Account) => void
 }
-
 const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps) => {
   return (
     <div
       key={account.id}
-      className="d-flex flex-col bg-white rounded-lg border border-line hover:border-primary transition-all h-full"
+      className="relative bg-white rounded-lg border border-line hover:border-primary transition-all h-full"
     >
-      <div className="flex-1 p-4">
+      {/* Teal Glow Right */}
+      {/* Cool Blue Glow Top */}
+      <div
+        className="absolute inset-0 z-0"
+        style={{
+          background: "#ffffff",
+          backgroundImage: `        radial-gradient(          circle at top center,          rgba(70, 130, 180, 0.5), transparent 70%)
+      `,
+          filter: "blur(80px)",
+          backgroundRepeat: "no-repeat",
+        }}
+      />
+
+      <div className="relative z-1 flex-1 p-4">
         <div className="flex items-start justify-between">
           <div className="flex gap-3">
             <div className="flex-shrink-0">
@@ -65,7 +77,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
         )}
       </div>
 
-      <div className="flex items-center gap-2 border-t border-line px-2 py-2.5 bg-gray-100 rounded-b-md">
+      <div className="relative z-1 flex items-center gap-2 border-t border-line px-2 py-2.5 bg-white/15 backdrop-blur-md rounded-b-md">
         <Button
           type="button"
           onClick={() => onView?.(account)}
