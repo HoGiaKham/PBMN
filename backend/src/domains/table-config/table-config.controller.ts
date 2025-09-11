@@ -9,15 +9,18 @@ import {
   Put,
   Query,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { GetActiveConfigQueryDto } from "./dto/get-active-config.dto";
+import { GetMetadataQueryDto } from "./dto/get-metadata-query.dto";
 import { SetActiveConfigDto } from "./dto/set-active-config.dto";
 import { UpsertTableConfigDto } from "./dto/upsert-table-config.dto";
 import { TableConfigSource } from "./enums";
 import { TableConfigService } from "./table-config.service";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("table-config")
@@ -34,18 +37,12 @@ export class TableConfigController {
    * @note Chỉ đọc metadata, không phân quyền theo user.
    */
   @Get("metadata")
+  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   getMetadata(
     @CurrentUserId("userId") userId: number,
-    @Query("withColumns") withColumns?: string,
-    @Query("enable") enable?: string,
-    @Query("enableWorkflow") enableWorkflow?: string,
+    @Query() query: GetMetadataQueryDto,
   ) {
-    return this.service.getMetadata({
-      withColumns: withColumns !== "false",
-      enable: enable === undefined ? undefined : enable === "true",
-      enableWorkflow:
-        enableWorkflow === undefined ? undefined : enableWorkflow === "true",
-    });
+    return this.service.getMetadata(query);
   }
 
   /**

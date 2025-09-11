@@ -28,9 +28,7 @@ export class ColumnDef {
   @Column({ type: "enum", enum: ColumnFormat })
   format: ColumnFormat;
 
-  @Column({
-    type: "simple-array", // lưu kiểu "campaigns,adsets,ads"
-  })
+  @Column({ type: "json" })
   sources: DataSource[];
 
   @Column({ type: "int", default: 120 })

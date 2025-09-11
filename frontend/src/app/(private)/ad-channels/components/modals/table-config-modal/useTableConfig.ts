@@ -3,7 +3,7 @@ import {
   getAllTableConfigs,
   getColumnGroupsWithColumns,
 } from "@/features/table-config/services/table-config-service"
-import { ColumnDef, ColumnGroup, TableConfig } from "@/features/table-config/types"
+import { ColumnDef, ColumnGroup, DataSource, TableConfig, TableConfigSource } from "@/features/table-config/types"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"
 
@@ -46,12 +46,27 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
   const [configs, setConfigs] = useState<TableConfig[]>([])
   const [activeId, setActiveId] = useState<number | null>(initialActiveId)
 
+
+
   const doFetch = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
+      const toDataSource = (src: TableConfigSource): DataSource => {
+        switch (src) {
+          case TableConfigSource.CAMPAIGNS:
+            return DataSource.CAMPAIGNS
+          case TableConfigSource.ADSETS:
+            return DataSource.ADSETS
+          case TableConfigSource.ADS:
+            return DataSource.ADS
+          default:
+            throw new Error(`Unsupported TableConfigSource: ${src}`)
+        }
+      }
+
       const [g, cs] = await Promise.all([
-        getColumnGroupsWithColumns({ withColumns: true, enable: true }),
+        getColumnGroupsWithColumns({ withColumns: true, enable: true, sources: [toDataSource(selectedTab), DataSource.INSIGHTS] }),
         getAllTableConfigs({ source: selectedTab }),
       ])
       setGroups(g)

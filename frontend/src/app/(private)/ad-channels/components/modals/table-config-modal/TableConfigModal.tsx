@@ -11,6 +11,7 @@ import {
 } from "@/features/table-config/services/table-config-service"
 import {
   ColumnDef,
+  DataSource,
   TableConfig,
   TableConfigColumn,
   TableConfigScope,
@@ -480,19 +481,19 @@ export default function TableConfigModal() {
                     <DragOverlay>
                       {activeId != null
                         ? (() => {
-                            const meta = colMetaById.get(Number(activeId.toString()))
-                            if (!meta) return null
-                            return (
-                              <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
-                                <div className="flex items-center gap-3 flex-1 truncate">
-                                  <AlignJustify size={18} />
-                                  <p className="whitespace-nowrap truncate text-[0.8rem]">
-                                    {meta.label}
-                                  </p>
-                                </div>
+                          const meta = colMetaById.get(Number(activeId.toString()))
+                          if (!meta) return null
+                          return (
+                            <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
+                              <div className="flex items-center gap-3 flex-1 truncate">
+                                <AlignJustify size={18} />
+                                <p className="whitespace-nowrap truncate text-[0.8rem]">
+                                  {meta.label}
+                                </p>
                               </div>
-                            )
-                          })()
+                            </div>
+                          )
+                        })()
                         : null}
                     </DragOverlay>
                   </DndContext>

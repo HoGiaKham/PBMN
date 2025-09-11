@@ -22,6 +22,7 @@ import {
   TTL_SHORT,
 } from "src/shared/value-objects/cache.constants";
 import { MetadataOptions } from "./types/meta-data-options.type";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 
 @Injectable()
 export class TableConfigService {
@@ -60,16 +61,14 @@ export class TableConfigService {
    *  - Chỉ đọc metadata, không có quyền/lọc theo user.
    */
   async getMetadata(options: MetadataOptions): Promise<ColumnGroup[]> {
-    const { withColumns = true, enable, enableWorkflow } = options;
-
-    const cacheKey = `table_config:${withColumns ? "withColumns" : "withoutColumns"}:${enable ?? "all"}:${enableWorkflow ?? "all"}`;
+    const { withColumns = true, enable, enableWorkflow, sources } = options;
+    const cacheKey = buildCacheKey("table_config", options);
 
     const cached = await this.cacheService.get<ColumnGroup[]>(cacheKey);
     if (cached) {
       return cached;
     }
 
-    // Query builder để filter trong quan hệ columns
     const qb = this.groupRepo
       .createQueryBuilder("group")
       .orderBy("group.sortOrder", "ASC")
@@ -86,7 +85,26 @@ export class TableConfigService {
           enableWorkflow,
         });
       }
+
+      if (sources?.length) {
+        // build dynamic OR conditions bằng JSON_CONTAINS
+        const orWhere = sources
+          .map((_, i) => `JSON_CONTAINS(column.sources, :src${i})`)
+          .join(" OR ");
+
+        const params = sources.reduce(
+          (acc, s, i) => ({
+            ...acc,
+            [`src${i}`]: JSON.stringify(s), // phải stringify để thành '"campaigns"'
+          }),
+          {},
+        );
+
+        qb.andWhere(`(${orWhere})`, params);
+      }
     }
+
+    console.log(qb.getQueryAndParameters());
 
     const data = await qb.getMany();
 
