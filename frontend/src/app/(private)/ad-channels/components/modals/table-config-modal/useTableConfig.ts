@@ -3,7 +3,13 @@ import {
   getAllTableConfigs,
   getColumnGroupsWithColumns,
 } from "@/features/table-config/services/table-config-service"
-import { ColumnDef, ColumnGroup, DataSource, TableConfig, TableConfigSource } from "@/features/table-config/types"
+import {
+  ColumnDef,
+  ColumnGroup,
+  DataSource,
+  TableConfig,
+  TableConfigSource,
+} from "@/features/table-config/types"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"
 
@@ -46,8 +52,6 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
   const [configs, setConfigs] = useState<TableConfig[]>([])
   const [activeId, setActiveId] = useState<number | null>(initialActiveId)
 
-
-
   const doFetch = useCallback(async () => {
     setLoading(true)
     setError(null)
@@ -66,7 +70,11 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
       }
 
       const [g, cs] = await Promise.all([
-        getColumnGroupsWithColumns({ withColumns: true, enable: true, sources: [toDataSource(selectedTab), DataSource.INSIGHTS] }),
+        getColumnGroupsWithColumns({
+          withColumns: true,
+          enable: true,
+          sources: [toDataSource(selectedTab), DataSource.INSIGHTS],
+        }),
         getAllTableConfigs({ source: selectedTab }),
       ])
       setGroups(g)

@@ -128,8 +128,6 @@ export default function ColumnConfigPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setHeaderSectionPage])
 
-  console.log("here");
-
   return (
     <section>
       <div className="p-content">
@@ -338,12 +336,15 @@ const ColumnTable = React.memo(function ColumnTable({
         render: (sources) => (
           <div className="flex items-center gap-1">
             {sources.map((source: string) => (
-              <span key={source} className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-slate-700 text-xs font-medium truncate">
+              <span
+                key={source}
+                className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-slate-700 text-xs font-medium truncate"
+              >
                 {source}
               </span>
             ))}
           </div>
-        )
+        ),
       },
       {
         key: "enable",

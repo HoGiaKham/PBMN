@@ -1,4 +1,5 @@
 import { useFacebookInsightsQuery } from "@/hooks/queries/useInsightsQuery"
+import { formatMoney, formatNumber, formatPercent } from "@/lib/server"
 import { useMemo } from "react"
 import FacebookInsightSidebar from "./FacebookInsightSidebar"
 type Props = {
@@ -46,7 +47,7 @@ export default function FacebookInsightContent({
 
 function FacebookInsightPanel({
   accountId,
-  internalChannelId,
+  // internalChannelId,
   internalAccountId,
   campaignId,
   adsetId,
@@ -63,34 +64,22 @@ function FacebookInsightPanel({
     accountId,
     level,
     since: "2025-08-01",
-    until: "2025-08-31",
+    until: "2025-09-31",
     limit: 50,
     ...filters,
     fields: [
-      "spend",
-      "actions",
-      "cost_per_action_type",
-      "inline_link_clicks",
-      "inline_link_click_ctr",
-      "cost_per_inline_link_click",
-      "cpc",
-      "video_avg_time_watched_actions",
-      "date_start",
-      "date_stop",
+      "spend", // Tổng tiền đã chi tiêu
+      "actions", // Các hành động (click, like, lead, purchase…)
+      "cost_per_action_type", // Chi phí trung bình cho từng loại hành động
+      "inline_link_clicks", // Lượt click trực tiếp vào link trong quảng cáo
+      "inline_link_click_ctr", // CTR cho lượt click vào link (tỷ lệ %)
+      "cost_per_inline_link_click", // Chi phí trung bình cho mỗi link click
+      "cpc", // Chi phí trung bình cho mỗi click (mọi loại click)
+      "video_avg_time_watched_actions", // Thời gian trung bình người dùng xem video
+      "date_start", // Ngày bắt đầu của khoảng dữ liệu
+      "date_stop", // Ngày kết thúc của khoảng dữ liệu
     ],
   })
-
-  // ===== Helpers =====
-  const nf = useMemo(() => new Intl.NumberFormat("vi-VN"), [])
-  const vnd = useMemo(
-    () =>
-      new Intl.NumberFormat("vi-VN", {
-        style: "currency",
-        currency: "VND",
-        maximumFractionDigits: 0, // VND không có phần thập phân
-      }),
-    [],
-  )
 
   type Row = {
     spend?: string
@@ -118,22 +107,6 @@ function FacebookInsightPanel({
       : 0
   }
 
-  const fmtCount = (n: number) => (n > 0 ? nf.format(n) : "-")
-  const fmtMoney = (n: number) => (n > 0 ? vnd.format(Math.round(n)) : "-")
-  const fmtPercent = (s?: string) => {
-    if (!s) return "-"
-    const n = Number(s)
-    if (Number.isNaN(n)) return "-"
-    // API trả "0.4333" nghĩa là 0.4333% -> giữ 2 chữ số
-    return `${n.toFixed(2)}%`
-  }
-  const fmtSeconds = (s: string | number | undefined) => {
-    const n = Number(s ?? 0)
-    if (!n) return "-"
-    return `${nf.format(n)} s`
-  }
-
-  // ===== Map field =====
   const row = getFirstRow(data)
 
   // Purchases
@@ -145,13 +118,6 @@ function FacebookInsightPanel({
     "onsite_web_purchase",
     "onsite_app_purchase",
   ]
-  const purchases = pickAction(row, PURCHASE_TYPES)
-  let cpaPurchase = pickCostPer(row, PURCHASE_TYPES)
-  if (!cpaPurchase && purchases > 0) {
-    // fallback: tính spend / purchases
-    const spend = Number(row?.spend ?? 0)
-    if (spend > 0) cpaPurchase = spend / purchases
-  }
 
   // Initiate Checkout
   const INITIATE_TYPES = [
@@ -161,8 +127,6 @@ function FacebookInsightPanel({
     "onsite_conversion.initiate_checkout",
     "onsite_web_initiate_checkout",
   ]
-  const initiates = pickAction(row, INITIATE_TYPES)
-  const cpaInitiate = pickCostPer(row, INITIATE_TYPES)
 
   // Messaging conversation started
   const MSG_START_TYPES = [
@@ -170,7 +134,13 @@ function FacebookInsightPanel({
     "onsite_conversion.total_messaging_connection",
     "onsite_conversion.messaging_first_reply",
   ]
+
+  const initiates = pickAction(row, INITIATE_TYPES)
+  // Giá 1 lượt bắt đầu thanh toán
+  const cpaInitiate = pickCostPer(row, INITIATE_TYPES)
+  // Lượt bắt đầu trò chuyện qua tin nhắn
   const msgStarts = pickAction(row, MSG_START_TYPES)
+  // Giá 1 lượt bắt đầu trò chuyện
   const cpaMsgStart = pickCostPer(row, MSG_START_TYPES)
 
   // Avg watch time (video)
@@ -178,9 +148,17 @@ function FacebookInsightPanel({
     (a) => a.action_type === "video_view",
   )?.value
 
+  const purchases = pickAction(row, PURCHASE_TYPES)
+  let cpaPurchase = pickCostPer(row, PURCHASE_TYPES)
+  if (!cpaPurchase && purchases > 0) {
+    // fallback: tính spend / purchases
+    const spend = Number(row?.spend ?? 0)
+    if (spend > 0) cpaPurchase = spend / purchases
+  }
+
   // Link CTR & CPC
   const linkCtr = row?.inline_link_click_ctr
-  const linkCpc = Number(row?.cost_per_inline_link_click ?? 0) || Number(row?.cpc ?? 0) // fallback
+  const linkCpc = Number(row?.cost_per_inline_link_click ?? 0) || Number(row?.cpc ?? 0)
 
   return (
     <div className="p-4 space-y-4 overflow-auto">
@@ -212,18 +190,19 @@ function FacebookInsightPanel({
       {/* Metrics */}
       {!isLoading && !isError && (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-          <MetricCard label="Lượt mua" value={fmtCount(purchases)} />
-          <MetricCard label="Giá 1 lượt mua" value={fmtMoney(cpaPurchase)} />
-
-          <MetricCard label="Lượt bắt đầu thanh toán" value={fmtCount(initiates)} />
-          <MetricCard label="Giá 1 lượt bắt đầu thanh toán" value={fmtMoney(cpaInitiate)} />
-
-          <MetricCard label="Lượt bắt đầu trò chuyện qua tin nhắn" value={fmtCount(msgStarts)} />
-          <MetricCard label="Giá 1 lượt bắt đầu trò chuyện" value={fmtMoney(cpaMsgStart)} />
-
-          <MetricCard label="Thời gian xem trung bình" value={fmtSeconds(avgWatchSec)} />
-          <MetricCard label="CTR (nhấp vào liên kết)" value={fmtPercent(linkCtr)} />
-          <MetricCard label="CPC (nhấp vào liên kết)" value={fmtMoney(linkCpc)} />
+          <MetricCard label="Lượt mua" value={formatNumber(purchases)} />
+          <MetricCard label="Số tiền đã chi tiêu" value={formatMoney(row?.spend)} />
+          <MetricCard label="Giá 1 lượt mua" value={formatMoney(cpaPurchase)} />
+          <MetricCard label="Lượt bắt đầu thanh toán" value={formatNumber(initiates)} />
+          <MetricCard label="Giá 1 lượt bắt đầu thanh toán" value={formatMoney(cpaInitiate)} />
+          <MetricCard
+            label="Lượt bắt đầu trò chuyện qua tin nhắn"
+            value={formatNumber(msgStarts)}
+          />
+          <MetricCard label="Giá 1 lượt bắt đầu trò chuyện" value={formatMoney(cpaMsgStart)} />
+          <MetricCard label="Thời gian xem trung bình" value={formatNumber(avgWatchSec)} />
+          <MetricCard label="CTR (nhấp vào liên kết)" value={formatPercent(linkCtr)} />
+          <MetricCard label="CPC (nhấp vào liên kết)" value={formatMoney(linkCpc)} />
         </div>
       )}
     </div>

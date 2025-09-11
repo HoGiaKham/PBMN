@@ -2,12 +2,7 @@
 
 import clsx from "clsx"
 import { Search, Loader } from "lucide-react"
-import {
-  useState,
-  ChangeEvent,
-  KeyboardEvent,
-  FocusEvent,
-} from "react"
+import { useState, ChangeEvent, KeyboardEvent, FocusEvent } from "react"
 import { useDebouncedCallback } from "use-debounce"
 import { BASE_INPUT_CLASS } from "./inputStyles"
 
@@ -71,10 +66,7 @@ export default function SearchInput({
         className,
       )}
     >
-      <Search
-        className="w-5 h-5 mr-2 cursor-pointer text-slate-500"
-        onClick={triggerSubmit}
-      />
+      <Search className="w-5 h-5 mr-2 cursor-pointer text-slate-500" onClick={triggerSubmit} />
       <input
         type="text"
         value={value}
@@ -92,10 +84,7 @@ export default function SearchInput({
       />
 
       {isSubmitting && (
-        <Loader
-          size={16}
-          className="absolute right-3 text-slate-400 animate-spin"
-        />
+        <Loader size={16} className="absolute right-3 text-slate-400 animate-spin" />
       )}
     </div>
   )

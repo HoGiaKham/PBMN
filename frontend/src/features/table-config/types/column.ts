@@ -65,7 +65,6 @@ export const DATA_SOURCE_OPTIONS = [
   { value: DataSource.INSIGHTS, label: "Chỉ số (insights)" },
 ]
 
-
 export interface ColumnDef {
   id: number
   key: string // ví dụ: impressions, amount_spent
