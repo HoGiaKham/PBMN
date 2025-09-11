@@ -104,8 +104,6 @@ export class TableConfigService {
       }
     }
 
-    console.log(qb.getQueryAndParameters());
-
     const data = await qb.getMany();
 
     await this.cacheService.set(cacheKey, data, {

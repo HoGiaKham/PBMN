@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, ILike } from "typeorm";
+import { Repository } from "typeorm";
 import { ColumnDef } from "./entities/column.entity";
 import { ColumnGroup } from "./entities/column-group.entity";
 import { FilterColumnDto } from "./dto/filter-column.dto";
@@ -33,36 +33,53 @@ export class ColumnsService {
       enable,
       enableWorkflow,
     } = query;
-    const baseWhere: any = {};
 
-    if (groupId) baseWhere.group = { id: groupId };
-    if (format) baseWhere.format = format;
-    if (source) baseWhere.source = source;
-    if (enable !== undefined) baseWhere.enable = enable;
-    if (enableWorkflow !== undefined) baseWhere.enableWorkflow = enableWorkflow;
+    const qb = this.colRepo
+      .createQueryBuilder("column")
+      .leftJoinAndSelect("column.group", "group")
+      .orderBy("column.createdAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
 
-    const searchConditions: any[] = [];
-
-    // OR condition cho key và label
-    if (key) {
-      searchConditions.push({ ...baseWhere, key: ILike(`%${key}%`) });
-    }
-    if (label) {
-      searchConditions.push({ ...baseWhere, label: ILike(`%${label}%`) });
+    if (groupId) {
+      qb.andWhere("group.id = :groupId", { groupId });
     }
 
-    let finalWhere: any = baseWhere;
-    if (searchConditions.length > 0) {
-      finalWhere = searchConditions;
+    if (format) {
+      qb.andWhere("column.format = :format", { format });
     }
 
-    const [data, total] = await this.colRepo.findAndCount({
-      where: finalWhere,
-      relations: { group: true },
-      order: { createdAt: "DESC" },
-      skip: (page - 1) * limit,
-      take: limit,
-    });
+    if (enable !== undefined) {
+      qb.andWhere("column.enable = :enable", { enable });
+    }
+
+    if (enableWorkflow !== undefined) {
+      qb.andWhere("column.enableWorkflow = :enableWorkflow", {
+        enableWorkflow,
+      });
+    }
+
+    if (source) {
+      // MySQL JSON_CONTAINS(column.sources, '"ads"')
+      qb.andWhere("JSON_CONTAINS(column.sources, :source)", {
+        source: `"${source}"`,
+      });
+    }
+
+    if (key || label) {
+      if (key && label) {
+        qb.andWhere("(column.key LIKE :key OR column.label LIKE :label)", {
+          key: `%${key}%`,
+          label: `%${label}%`,
+        });
+      } else if (key) {
+        qb.andWhere("column.key LIKE :key", { key: `%${key}%` });
+      } else if (label) {
+        qb.andWhere("column.label LIKE :label", { label: `%${label}%` });
+      }
+    }
+
+    const [data, total] = await qb.getManyAndCount();
 
     return { data, total, page, limit };
   }

@@ -24,8 +24,6 @@ export class GetMetadataQueryDto {
   @Transform(({ value }) => {
     if (!value) return undefined;
 
-    console.log(value);
-
     // case 1: ?sources=campaigns&sources=insights → Nest sẽ đưa vào array sẵn
     if (Array.isArray(value)) return value;
 
