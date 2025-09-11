@@ -1,3 +1,5 @@
+import { DataSource } from "@/features/table-config/types"
+
 // Toán tử (so sánh, in, not in…)
 export type ConditionOperator =
   | "eq" // bằng
@@ -26,7 +28,7 @@ export interface Condition {
   field?: number
   key?: string
   group?: string
-  source?: string
+  sources?: DataSource[]
   operator: ConditionOperator
   value?: string | number
 }

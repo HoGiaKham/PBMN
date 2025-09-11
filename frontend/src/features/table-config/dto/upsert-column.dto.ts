@@ -5,7 +5,7 @@ export interface UpsertColumnDto {
   label: string
   description?: string
   format: ColumnFormat
-  source: DataSource
+  sources: DataSource[]
   defaultWidth: number
   groupId: number
   enable: boolean

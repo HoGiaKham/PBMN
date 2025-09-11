@@ -2,7 +2,13 @@
 
 import clsx from "clsx"
 import { Search, Loader } from "lucide-react"
-import { useState, useEffect, ChangeEvent, KeyboardEvent, FocusEvent } from "react"
+import {
+  useState,
+  ChangeEvent,
+  KeyboardEvent,
+  FocusEvent,
+} from "react"
+import { useDebouncedCallback } from "use-debounce"
 import { BASE_INPUT_CLASS } from "./inputStyles"
 
 interface SearchInputProps {
@@ -10,10 +16,10 @@ interface SearchInputProps {
   placeholder?: string
   defaultValue?: string
   onChange?: (value: string) => void
-  onSubmit?: (value: string) => void
+  onSubmit?: (value: string) => void | Promise<void>
   onBlur?: (e: FocusEvent<HTMLInputElement>) => void
   onFocus?: (e: FocusEvent<HTMLInputElement>) => void
-  debounceDelay?: number // optional: mặc định 300ms
+  debounceDelay?: number // mặc định 300ms
 }
 
 export default function SearchInput({
@@ -29,31 +35,25 @@ export default function SearchInput({
   const [value, setValue] = useState(defaultValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Debounce onChange
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      onChange?.(value)
-    }, debounceDelay)
-
-    return () => {
-      clearTimeout(handler)
-    }
-  }, [value, onChange, debounceDelay])
-
-  const triggerSubmit = () => {
-    if (isSubmitting) return
-
-    setIsSubmitting(true)
-    onSubmit?.(value)
-
-    // Lock for 1 second
-    setTimeout(() => {
-      setIsSubmitting(false)
-    }, 1000)
-  }
+  // Debounced onChange → gọi callback sau khi user ngừng gõ
+  const debouncedOnChange = useDebouncedCallback((val: string) => {
+    onChange?.(val)
+  }, debounceDelay)
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setValue(e.target.value)
+    const newValue = e.target.value
+    setValue(newValue)
+    debouncedOnChange(newValue)
+  }
+
+  const triggerSubmit = async () => {
+    if (isSubmitting) return
+    setIsSubmitting(true)
+    try {
+      await onSubmit?.(value)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -65,9 +65,16 @@ export default function SearchInput({
 
   return (
     <div
-      className={`relative flex items-center border border-line rounded-df pr-10 pl-2 py-2 h-[38px] max-h-[38px] bg-white transition-all duration-300 ${isSubmitting ? "opacity-70 cursor-wait ring-1 ring-primary/30" : ""} ${className}`}
+      className={clsx(
+        "relative flex items-center border border-line rounded-df pr-10 pl-2 py-2 h-[38px] max-h-[38px] bg-white transition-all duration-300",
+        isSubmitting && "opacity-70 cursor-wait ring-1 ring-primary/30",
+        className,
+      )}
     >
-      <Search className="w-5 h-5 mr-2 cursor-pointer text-slate-500" onClick={triggerSubmit} />
+      <Search
+        className="w-5 h-5 mr-2 cursor-pointer text-slate-500"
+        onClick={triggerSubmit}
+      />
       <input
         type="text"
         value={value}
@@ -80,12 +87,15 @@ export default function SearchInput({
         className={clsx(
           BASE_INPUT_CLASS,
           "flex-1 border-none outline-none !px-0 bg-transparent font-medium placeholder:font-semibold",
-          isSubmitting ? "bg-slate-100 text-slate-500 cursor-wait" : "",
+          isSubmitting && "bg-slate-100 text-slate-500 cursor-wait",
         )}
       />
 
       {isSubmitting && (
-        <Loader size={16} className="absolute right-3 text-slate-400 animate-spin" />
+        <Loader
+          size={16}
+          className="absolute right-3 text-slate-400 animate-spin"
+        />
       )}
     </div>
   )

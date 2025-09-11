@@ -58,13 +58,21 @@ export enum DataSource {
   INSIGHTS = "insights",
 }
 
+export const DATA_SOURCE_OPTIONS = [
+  { value: DataSource.CAMPAIGNS, label: "Chiến dịch" },
+  { value: DataSource.ADSETS, label: "Nhóm quảng cáo" },
+  { value: DataSource.ADS, label: "Quảng cáo" },
+  { value: DataSource.INSIGHTS, label: "Chỉ số (insights)" },
+]
+
+
 export interface ColumnDef {
   id: number
   key: string // ví dụ: impressions, amount_spent
   label: string
   description?: string | null
   format: ColumnFormat
-  source: DataSource
+  sources: DataSource[]
   defaultWidth: number
   enable: boolean
   enableWorkflow: boolean

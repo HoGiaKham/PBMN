@@ -140,10 +140,10 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
                 <label
                   key={role.id}
                   className={clsx(
-                    "flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer transition-all",
+                    "flex items-center gap-2 px-3 py-1 rounded border text-[0.8rem] capitalize cursor-pointer transition-all max-w-max",
                     {
-                      "bg-primary/10 border-primary text-primary font-semibold": isChecked,
-                      "bg-gray-50 border-gray-300 text-gray-600 hover:border-gray-400 hover:bg-gray-100 font-medium":
+                      "bg-primary-bg border-primary text-primary font-semibold": isChecked,
+                      "bg-slate-100 border-line text-slate-700 hover:border-slate-400 hover:bg-slate-200":
                         !isChecked,
                     },
                   )}

@@ -85,7 +85,7 @@ export class ColumnsService {
       label: dto.label.trim(),
       description: dto.description?.trim(),
       format: dto.format,
-      source: dto.source,
+      sources: dto.sources,
       defaultWidth: dto.defaultWidth,
       group,
       enable: dto.enable,
@@ -122,7 +122,7 @@ export class ColumnsService {
     col.label = dto.label.trim();
     col.description = dto.description?.trim();
     col.format = dto.format;
-    col.source = dto.source;
+    col.sources = dto.sources;
     col.defaultWidth = dto.defaultWidth;
     col.enable = dto.enable;
     col.enableWorkflow = dto.enableWorkflow;

@@ -99,7 +99,7 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
     if (!selectedWorkflow) {
       if (idParam) {
         // Nếu URL đã có id, chọn workflow theo id
-        const wf = workflows.find(w => w.id === Number(idParam)) || null
+        const wf = workflows.find((w) => w.id === Number(idParam)) || null
         if (wf) {
           setSelectedWorkflow(wf)
         } else {
@@ -124,8 +124,6 @@ export function WorkflowProvider({ children }: { children: ReactNode }) {
       }
     }
   }, [workflows, searchParams, selectedWorkflow, router])
-
-
 
   return (
     <WorkflowContext.Provider

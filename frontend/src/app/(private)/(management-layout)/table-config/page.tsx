@@ -128,6 +128,8 @@ export default function ColumnConfigPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setHeaderSectionPage])
 
+  console.log("here");
+
   return (
     <section>
       <div className="p-content">
@@ -143,7 +145,6 @@ export default function ColumnConfigPage() {
             onSubmit={() => setFilter((prev) => ({ ...prev, page: 1 }))}
             debounceDelay={300}
           />
-
           <div className="w-[180px]">
             <AdvancedSelectDropdown<boolean | null>
               options={enableOptions}
@@ -159,7 +160,6 @@ export default function ColumnConfigPage() {
               closeAfterSelect
             />
           </div>
-
           <div className="w-[240px]">
             <AdvancedSelectDropdown<boolean | null>
               options={enableOptions}
@@ -175,7 +175,6 @@ export default function ColumnConfigPage() {
               closeAfterSelect
             />
           </div>
-
           <div className="w-[200px]">
             <AdvancedSelectDropdown<ColumnFormat>
               options={[
@@ -194,7 +193,6 @@ export default function ColumnConfigPage() {
               searchable
             />
           </div>
-
           <div className="w-[200px]">
             <AdvancedSelectDropdown<DataSource>
               options={[
@@ -333,11 +331,19 @@ const ColumnTable = React.memo(function ColumnTable({
         render: (v) => <span className="text-slate-700">{v}</span>,
       },
       {
-        key: "source",
-        field: "source",
-        label: "Source",
+        key: "sources",
+        field: "sources",
+        label: "Sources",
         className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap truncate",
-        render: (v) => <span className="text-slate-700">{v}</span>,
+        render: (sources) => (
+          <div className="flex items-center gap-1">
+            {sources.map((source: string) => (
+              <span key={source} className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-slate-700 text-xs font-medium truncate">
+                {source}
+              </span>
+            ))}
+          </div>
+        )
       },
       {
         key: "enable",

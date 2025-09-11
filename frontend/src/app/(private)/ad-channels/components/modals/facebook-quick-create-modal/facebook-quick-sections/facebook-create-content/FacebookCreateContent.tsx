@@ -191,9 +191,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
           {/* Messages */}
           <div className="w-full">
             <p className="mb-1 flex items-center">
-              <span className={clsx(BASE_LABEL_CLASS, "mb-1")}>
-                Văn bản chính
-              </span>
+              <span className={clsx(BASE_LABEL_CLASS, "mb-1")}>Văn bản chính</span>
               <span className="text-xs ml-1.5 relative font-semibold  -top-px text-slate-500 leading-none">
                 ({messages.length}/5)
               </span>

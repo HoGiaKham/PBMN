@@ -32,8 +32,7 @@ const addAll = (set: Set<string>, arr?: string[]) => {
  * - Khử trùng lặp
  * - Luôn cộng thêm defaultFields/defaultInsightsFields nếu truyền vào
  * - Hỗ trợ chèn params cho insights
- */
-export function buildFacebookFieldsFromMetas(
+ */ export function buildFacebookFieldsFromMetas(
   metas: ColumnDef[] | undefined | null,
   opts: BuildFieldsOptions = {},
 ): string | undefined {
@@ -57,15 +56,18 @@ export function buildFacebookFieldsFromMetas(
   // từ metas
   if (metas?.length) {
     for (const m of metas) {
-      if (!m?.key) continue
-      if (m.source === DataSource.CAMPAIGNS && allow(DataSource.CAMPAIGNS)) {
-        campaignSet.add(m.key)
-      } else if (m.source === DataSource.ADSETS && allow(DataSource.ADSETS)) {
-        adsetSet.add(m.key)
-      } else if (m.source === DataSource.ADS && allow(DataSource.ADS)) {
-        adSet.add(m.key)
-      } else if (m.source === DataSource.INSIGHTS && allow(DataSource.INSIGHTS)) {
-        insightsSet.add(m.key)
+      if (!m?.key || !m?.sources?.length) continue
+
+      for (const src of m.sources) {
+        if (src === DataSource.CAMPAIGNS && allow(DataSource.CAMPAIGNS)) {
+          campaignSet.add(m.key)
+        } else if (src === DataSource.ADSETS && allow(DataSource.ADSETS)) {
+          adsetSet.add(m.key)
+        } else if (src === DataSource.ADS && allow(DataSource.ADS)) {
+          adSet.add(m.key)
+        } else if (src === DataSource.INSIGHTS && allow(DataSource.INSIGHTS)) {
+          insightsSet.add(m.key)
+        }
       }
     }
   }

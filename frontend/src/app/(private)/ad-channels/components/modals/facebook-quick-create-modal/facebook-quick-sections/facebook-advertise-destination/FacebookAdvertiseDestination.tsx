@@ -36,11 +36,11 @@ export type PlacementPayload = {
 export function isManualPlacements(t?: PlacementPayload): boolean {
   return Boolean(
     t?.publisher_platforms?.length ||
-    t?.facebook_positions?.length ||
-    t?.instagram_positions?.length ||
-    t?.messenger_positions?.length ||
-    t?.audience_network_positions?.length ||
-    t?.device_platforms?.length,
+      t?.facebook_positions?.length ||
+      t?.instagram_positions?.length ||
+      t?.messenger_positions?.length ||
+      t?.audience_network_positions?.length ||
+      t?.device_platforms?.length,
   )
 }
 

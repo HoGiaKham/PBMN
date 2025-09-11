@@ -28,8 +28,10 @@ export class ColumnDef {
   @Column({ type: "enum", enum: ColumnFormat })
   format: ColumnFormat;
 
-  @Column({ type: "enum", enum: DataSource })
-  source: DataSource;
+  @Column({
+    type: "simple-array", // lưu kiểu "campaigns,adsets,ads"
+  })
+  sources: DataSource[];
 
   @Column({ type: "int", default: 120 })
   defaultWidth: number;

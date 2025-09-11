@@ -12,6 +12,7 @@ import {
   ColumnDef,
   ColumnFormat,
   ColumnGroup,
+  DATA_SOURCE_OPTIONS,
   DataSource,
 } from "@/features/table-config/types"
 import clsx from "clsx"
@@ -24,11 +25,6 @@ type ColumnModalFormProps = {
   onSuccess: () => void
 }
 
-const sourceOptions: Option<DataSource>[] = Object.entries(DataSource).map(([, value]) => ({
-  value: value as DataSource,
-  label: value as string,
-}))
-
 export default function ColumnModalForm({
   column,
   groups = [],
@@ -37,7 +33,7 @@ export default function ColumnModalForm({
 }: ColumnModalFormProps) {
   const [key, setKey] = useState(column?.key || "")
   const [label, setLabel] = useState(column?.label || "")
-  const [source, setSource] = useState<DataSource>(column?.source || DataSource.INSIGHTS)
+  const [sources, setSources] = useState<DataSource[]>(column?.sources || [DataSource.INSIGHTS])
   const [description, setDescription] = useState(column?.description || "")
   const [format, setFormat] = useState<ColumnFormat>(column?.format || ColumnFormat.TEXT)
   const [groupId, setGroupId] = useState<number>(column?.group?.id || groups[0]?.id || 0)
@@ -66,7 +62,7 @@ export default function ColumnModalForm({
       label,
       description,
       format,
-      source,
+      sources,
       groupId,
       defaultWidth,
       enable,
@@ -85,6 +81,12 @@ export default function ColumnModalForm({
       console.error("Column save failed:", error)
       alert("Có lỗi xảy ra khi lưu cột")
     }
+  }
+
+  const handleToggleSource = (souce: DataSource) => {
+    setSources((prev) =>
+      prev.includes(souce) ? prev.filter((s) => s !== souce) : [...prev, souce],
+    )
   }
 
   return (
@@ -115,18 +117,18 @@ export default function ColumnModalForm({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 mb-4">
-          <div className="flex-1">
-            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nguồn dữ liệu</p>
+        <div className="grid grid-cols-[2fr_1fr_1fr] gap-2 mb-6 border-b border-line pb-6">
+          <div>
+            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nhóm cột</p>
             <AdvancedSelectDropdown
-              label="Nguồn dữ liệu"
-              options={sourceOptions}
-              value={source}
-              onChange={(val) => setSource(val)}
-              placeholder="Chọn nguồn dữ liệu"
+              label="Nhóm cột"
+              options={groupOptions}
+              value={groupId}
+              onChange={(val) => setGroupId(val)}
+              placeholder="Chọn nhóm"
             />
           </div>
-          <div className="flex-1">
+          <div>
             <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Định dạng</p>
             <AdvancedSelectDropdown
               label="Định dạng"
@@ -136,30 +138,48 @@ export default function ColumnModalForm({
               placeholder="Chọn định dạng"
             />
           </div>
+          <div>
+            <BaseTextInput
+              label="Chiều rộng mặc định"
+              type="number"
+              min={50}
+              value={String(defaultWidth)}
+              onChange={(v: string) => setDefaultWidth(Number(v))}
+            />
+          </div>
         </div>
 
-        <div className="mb-4">
-          <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nhóm cột</p>
-          <AdvancedSelectDropdown
-            label="Nhóm cột"
-            options={groupOptions}
-            value={groupId}
-            onChange={(val) => setGroupId(val)}
-            placeholder="Chọn nhóm"
-          />
+        <div className="mb-6 border-b border-line pb-6">
+          <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nguồn dữ liệu</p>
+          <div className="flex items-center gap-2">
+            {DATA_SOURCE_OPTIONS.map((source) => {
+              const isChecked = sources.includes(source.value)
+              return (
+                <label
+                  key={source.value}
+                  className={clsx(
+                    "flex items-center gap-2 px-3 py-1 rounded border text-[0.8rem] capitalize cursor-pointer transition-all max-w-max",
+                    {
+                      "bg-primary-bg border-primary text-primary font-semibold": isChecked,
+                      "bg-slate-100 border-line text-slate-700 hover:border-slate-400 hover:bg-slate-200":
+                        !isChecked,
+                    },
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    checked={isChecked}
+                    onChange={() => handleToggleSource(source.value)}
+                    className="hidden"
+                  />
+                  {source.label}
+                </label>
+              )
+            })}
+          </div>
         </div>
 
-        <div className="mb-4">
-          <BaseTextInput
-            label="Chiều rộng mặc định"
-            type="number"
-            min={50}
-            value={String(defaultWidth)}
-            onChange={(v: string) => setDefaultWidth(Number(v))}
-          />
-        </div>
-
-        <div className="grid grid-cols-3 mb-6">
+        <div className="grid grid-cols-3 mb-6 pb-6 border-b border-line">
           <ToggleSwitch
             id="enable"
             name="enable"

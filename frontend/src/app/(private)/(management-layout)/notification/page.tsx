@@ -323,9 +323,9 @@ const NotificationTable = React.memo(function NotificationTable({
         render: (v) => <span className="text-slate-700">{v}</span>,
       },
       {
-        key: "source",
-        field: "source",
-        label: "Source",
+        key: "sources",
+        field: "sources",
+        label: "Sources",
         className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap truncate",
         render: (v) => <span className="text-slate-700">{v}</span>,
       },

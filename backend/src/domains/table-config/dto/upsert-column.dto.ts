@@ -27,8 +27,9 @@ export class UpsertColumnDto {
   @IsEnum(ColumnFormat)
   format!: ColumnFormat;
 
-  @IsEnum(DataSource)
-  source!: DataSource;
+  @IsEnum(DataSource, { each: true })
+  @Type(() => String)
+  sources!: DataSource[];
 
   @IsInt()
   @Min(40)

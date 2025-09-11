@@ -47,10 +47,17 @@ function makeGenericColumn<T extends BaseRow>(meta: ColumnDefType): TColumnDef<T
   if (baseBuilder) return baseBuilder<T>(meta)
 
   // insight builder theo source (đã là generic trong file generate-insight-columns)
-  const insightBuilder = INSIGHT_COLUMN_BUILDERS[
-    meta.source as keyof typeof INSIGHT_COLUMN_BUILDERS
-  ] as (<U extends BaseRow>(m: ColumnDefType) => TColumnDef<U>) | undefined
-  if (insightBuilder) return insightBuilder<T>(meta)
+  const source = meta.sources?.find((s) => s in INSIGHT_COLUMN_BUILDERS) as
+    | keyof typeof INSIGHT_COLUMN_BUILDERS
+    | undefined
+
+  if (source) {
+    const insightBuilder = INSIGHT_COLUMN_BUILDERS[source] as
+      | (<U extends BaseRow>(m: ColumnDefType) => TColumnDef<U>)
+      | undefined
+
+    if (insightBuilder) return insightBuilder<T>(meta)
+  }
 
   // fallback mặc định
   return {
