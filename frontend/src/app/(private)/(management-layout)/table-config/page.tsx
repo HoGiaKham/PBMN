@@ -335,7 +335,7 @@ const ColumnTable = React.memo(function ColumnTable({
         className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap truncate",
         render: (sources) => (
           <div className="flex items-center gap-1">
-            {sources.map((source: string) => (
+            {sources?.map((source: string) => (
               <span
                 key={source}
                 className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-slate-700 text-xs font-medium truncate"
