@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { CreateOrUpdateWorkflowDto } from "./dto/create-workflow.dto";
@@ -61,6 +65,10 @@ export class WorkflowService {
         throw new NotFoundException(`Workflow with id ${dto.id} not found`);
       }
 
+      if (workflow.jobId) {
+        await this.procedure.removeRepeatableJob(workflow.jobId);
+      }
+
       this.repo.merge(workflow, {
         ...dto,
         metadata,
@@ -84,7 +92,15 @@ export class WorkflowService {
         scheduleType: workflow.scheduleType,
         time: dto.time,
       });
-      console.log(res?.id);
+
+      if (!res?.id) {
+        throw new InternalServerErrorException(
+          `Failed to enqueue repeatable job for workflow id ${result.id}`,
+        );
+      }
+
+      this.repo.merge(workflow, { jobId: res.id });
+      await this.repo.save(workflow);
     }
 
     return result;

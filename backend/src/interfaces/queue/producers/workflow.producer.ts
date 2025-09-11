@@ -19,16 +19,24 @@ export class WorkflowProducer {
     if (!workflows?.length || !time) return;
     const workflowId = workflows[0];
     const [hour, minute] = time.split(":").map(Number);
+    const jobId = `${JOBS.WORKFLOW_AUTOMATION}:${scheduleType}:${workflowId}`;
 
     return this.queue.add(JOBS.WORKFLOW_AUTOMATION, payload, {
       repeat: {
-        pattern: `${minute} ${hour} * * *`, // VD: "0 22 * * *" cho 22:00 hằng ngày
-        tz: "Asia/Ho_Chi_Minh", // để đúng múi giờ VN
+        pattern: `${minute} ${hour} * * *`,
+        tz: "Asia/Ho_Chi_Minh",
       },
-      jobId: `${JOBS.WORKFLOW_AUTOMATION}:${scheduleType}:${workflowId}`,
+      jobId,
       removeOnComplete: true,
       removeOnFail: true,
     });
+  }
+
+  async removeRepeatableJob(jobId: string) {
+    const job = await this.queue.getJobScheduler(jobId);
+    if (job?.id) {
+      await this.queue.removeJobScheduler(job.id);
+    }
   }
 
   async enqueueAutomation(payload: WorkflowAutomationJob) {

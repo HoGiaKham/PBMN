@@ -11,7 +11,7 @@ export class WorkflowScheduler implements OnModuleInit {
     const repeatables = await this.queue.getJobSchedulers();
     for (const r of repeatables) {
       console.debug(
-        `[WorkflowScheduler] Listing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}, pattern=${r.pattern}`,
+        `[WorkflowScheduler] Listing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}, pattern=${r.pattern}, pattern=${r.template}`,
       );
       if (r.name === JOBS.WORKFLOW_AUTOMATION && !r.pattern) {
         console.debug(

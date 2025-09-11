@@ -24,6 +24,9 @@ export class Workflow {
   @Column({ type: "varchar", length: 255 })
   name: string;
 
+  @Column({ type: "varchar", length: 255 })
+  jobId: string;
+
   @Column({ default: false })
   isRunning: boolean;
 
