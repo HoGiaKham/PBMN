@@ -3,7 +3,6 @@ import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { AxiosError } from "axios";
 import { Job } from "bullmq";
-import { createHash } from "crypto";
 import {
   FACEBOOK_AD_ACCOUNTS_ENDPOINT,
   FACEBOOK_AD_ACCOUNTS_FIELDS,
@@ -22,6 +21,7 @@ import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 
 @Injectable()
 export class FacebookAdAccountsService {
@@ -61,8 +61,7 @@ export class FacebookAdAccountsService {
     }
 
     // Hash token để tạo cache key an toàn
-    const tokenHash = createHash("md5").update(accessToken).digest("hex");
-    const cacheKey = `facebook:adaccounts:${tokenHash}`;
+    const cacheKey = buildCacheKey("facebook:adaccounts", { accessToken });
 
     // Kiểm tra cache
     const cached =
@@ -84,10 +83,9 @@ export class FacebookAdAccountsService {
         headers: { "Cache-Control": "no-store" },
       });
 
-      // Lưu cache với TTL = 600 giây và gắn tags
       await this.cacheService.set(cacheKey, data, {
         ttlSeconds: TTL_DEFAULT,
-        tags: [`facebook:adaccounts`, `facebook:adaccounts:${tokenHash}`],
+        tags: [`facebook:adaccounts`],
       });
 
       return data;
@@ -125,9 +123,6 @@ export class FacebookAdAccountsService {
     if (!accounts?.length) {
       return { success: false, message: "No ad accounts provided" };
     }
-
-    // Xoá cache ad-accounts toàn hệ thống
-    await this.cacheService.deleteKeysByTag(`facebook:adaccounts`);
 
     // Lấy thông tin accountUser để lấy token
     const accountUser = await this.accountUserRepo.findOne({

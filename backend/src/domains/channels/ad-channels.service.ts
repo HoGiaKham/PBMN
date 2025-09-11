@@ -35,6 +35,9 @@ export class AdChannelsService {
           ...(accountId !== undefined ? { accountId } : {}),
         },
       )
+      .leftJoin("ad_channel_workflows", "acw", "acw.adChannelId = adChannel.id")
+      .leftJoin("workflows", "wf", "wf.id = acw.workflowId")
+      .addSelect(["wf.id", "wf.name"])
       .orderBy("adChannel.createdAt", "DESC");
 
     return qb.getMany();

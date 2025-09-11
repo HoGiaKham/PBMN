@@ -5,6 +5,8 @@ export const CHANNELS_KEY = "channels"
 export const NOTIFICATIONS_KEY = "notifications"
 export const COLUMNS_KEY = "columns"
 export const COLUMN_GROUPS_KEY = "column-groups"
+export const WORKFLOWS_KEY = "workflows"
+export const ADCHANNEL_WORKFLOWS_KEY = "ad-channel-workflows"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"

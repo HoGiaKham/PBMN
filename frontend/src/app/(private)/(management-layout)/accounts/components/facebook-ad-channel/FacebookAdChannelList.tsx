@@ -1,6 +1,8 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import Modal from "@/components/common/modal/Modal"
 import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { getAllAdChannels } from "@/features/channel/services/ad-channel-service"
@@ -11,30 +13,38 @@ import {
 } from "@/features/facebook/services/facebook-service"
 import { FacebookAdAccount, FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import clsx from "clsx"
-import { CircleCheckBig, CircleX } from "lucide-react"
+import { CircleCheckBig, CircleX, MonitorCog } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { forkJoin, from } from "rxjs"
 import { toast } from "sonner"
+import FacebookAdChannelWorkflow from "./FacebookAdChannelWorkflow"
+import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 
 type FacebookAdChannelListProps = {
   account?: Account
 }
 
 export default function FacebookAdChannelList({ account }: FacebookAdChannelListProps) {
-  const [adAccounts, setAdAccounts] = useState<FacebookAdAccountWithStatus[]>([])
-  const [, setAdChannels] = useState<AdChannel[]>([])
+  const [adAccounts, setAdAccounts] = useState<
+    (FacebookAdAccountWithStatus & { adChannel?: AdChannel })[]
+  >([])
+  const [openModalWorkflow, setOpenModalWorkflow] = useState<boolean>(false)
+  const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
+  const [saving, setSaving] = useState<boolean>(false)
+  const loading = useDelayedLoading(saving, 800)
   const [error, setError] = useState<string | null>(null)
 
   const handleView = useCallback(() => {
     if (!account) {
       setAdAccounts([])
-      setAdChannels([])
       return
     }
 
     setError(null)
     const accessToken = account?.accountUsers?.[0]?.accessToken
     if (!accessToken) return
+    setSaving(true)
 
     const facebookPages$ = from(getFacebookAdAccounts(accessToken))
     const allAdChannels$ = from(getAllAdChannels({ accountId: account.id, isActive: true }))
@@ -43,22 +53,25 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
       next: ([accountsResponse, channelsResponse]) => {
         const fbAccounts: FacebookAdAccount[] = accountsResponse.data || []
 
-        const rows: FacebookAdAccountWithStatus[] = fbAccounts.map((fbAccount) => {
-          const matchedChannel = channelsResponse.find(
-            (channel) =>
-              channel.provider === AdChannelProviderEnum.FACEBOOK_AD &&
-              channel.adProviderId === fbAccount.id,
-          )
-          const isConnected = !!matchedChannel
-          return {
-            ...fbAccount,
-            isConnected,
-            initialConnected: isConnected,
-          }
-        })
+        const rows: (FacebookAdAccountWithStatus & { adChannel?: AdChannel })[] = fbAccounts.map(
+          (fbAccount) => {
+            const matchedChannel = channelsResponse.find(
+              (channel) =>
+                channel.provider === AdChannelProviderEnum.FACEBOOK_AD &&
+                channel.adProviderId === fbAccount.id,
+            )
+            const isConnected = !!matchedChannel
+            return {
+              ...fbAccount,
+              isConnected,
+              initialConnected: isConnected,
+              adChannel: matchedChannel,
+            }
+          },
+        )
 
         setAdAccounts(rows)
-        setAdChannels(channelsResponse || [])
+        setSaving(false)
       },
       error: (err: any) => {
         setError(`Lỗi khi lấy dữ liệu tài khoản quảng cáo: ${err.message}`)
@@ -94,6 +107,8 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
       return
     }
 
+    setSaving(true)
+
     try {
       const res = await connectFacebookAdAccounts(account.id, changes.changed)
       if (!res.success) {
@@ -108,9 +123,6 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
           content={`Đang đồng bộ dữ liệu chiến dịch theo thay đổi (${changes.toConnect.length} kết nối${changes.toDisconnect.length ? `, ${changes.toDisconnect.length} ngắt` : ""}).`}
         />
       ))
-
-      // cập nhật lại initialConnected = isConnected (coi như sync xong UI)
-      setAdAccounts((prev) => prev.map((x) => ({ ...x, initialConnected: !!x.isConnected })))
     } catch (error: any) {
       toast.custom(() => (
         <ToastMessage
@@ -120,51 +132,69 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
           content={`Có lỗi khi áp dụng thay đổi. ${error.message || ""}`}
         />
       ))
+    } finally {
+      setSaving(false)
     }
   }
+
+  const handleOpenModalWorkflow = useCallback((adChannel: AdChannel) => {
+    setSelectedAdChannel(adChannel)
+    setOpenModalWorkflow(true)
+  }, [])
 
   return (
     <div className="w-full">
       <div className="mb-3 flex gap-3 justify-between items-center">
         <h3 className="font-semibold text-lg">Tài khoản quảng cáo Facebook</h3>
         <div className="flex items-center gap-3">
+          <Button type="button" onClick={handleView} disabled={!account?.id || saving}>
+            Tải lại
+          </Button>
           <Button
             type="button"
             onClick={handleApplyChanges}
-            disabled={!account?.id || changes.changed.length === 0}
+            disabled={!account?.id || changes.changed.length === 0 || saving}
           >
             Áp dụng thay đổi
           </Button>
         </div>
       </div>
 
-      <div className="max-h-[700px] custom-scrollbar overflow-scroll border border-line rounded">
-        <table className="w-full min-w-[1000px] text-[0.95rem]">
+      <div className="max-h-[700px] custom-scrollbar overflow-scroll border border-line rounded relative">
+        <TableLoadingOverlay show={loading} text="Đang tải dữ liệu" />
+        <table className="w-full min-w-[1000px] text-[0.9rem] text-slate-700">
           <thead className="bg-slate-100 text-left sticky top-0 z-10">
             <tr>
               <th
                 scope="col"
                 rowSpan={2}
-                className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]"
+                className="px-3 py-2 border-r border-b border-line text-center min-w-max"
               ></th>
               <th
                 scope="col"
                 rowSpan={2}
-                className="px-4 py-2.5 border-r border-b border-line min-w-[500px]"
+                className="px-3 py-2 border-r border-b border-line min-w-[100px] max-w-max"
+              >
+                Hành động
+              </th>
+              <th
+                scope="col"
+                rowSpan={2}
+                className="px-3 py-2 border-r border-b border-line min-w-[500px]"
               >
                 Tài khoản
               </th>
               <th
                 scope="col"
                 rowSpan={2}
-                className="px-4 py-2.5 border-r border-b border-line min-w-[150px]"
+                className="px-3 py-2 border-r border-b border-line min-w-[150px]"
               >
                 Trạng thái
               </th>
               <th
                 scope="col"
                 rowSpan={2}
-                className="px-4 py-2.5 border-r border-b border-line min-w-[220px]"
+                className="px-3 py-2 border-r border-b border-line min-w-[220px]"
               >
                 Doanh nghiệp <br />
                 (Business Manager)
@@ -172,14 +202,14 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
 
               <th
                 colSpan={Object.keys(AD_ACCOUNT_TASK_INFO).length}
-                className="px-4 py-2.5 border-r border-b border-line w-full min-w-[600px] text-center font-semibold"
+                className="px-3 py-2 border-r border-b border-line w-full min-w-[600px] text-center font-semibold"
               >
                 Quyền truy cập
               </th>
             </tr>
             <tr className="text-[0.85rem]">
               {Object.keys(AD_ACCOUNT_TASK_INFO).map((key) => (
-                <th key={key} className="border-r border-b border-line px-4 py-2.5 text-center">
+                <th key={key} className="border-r border-b border-line px-3 py-2 text-center">
                   {AD_ACCOUNT_TASK_INFO[key].label}
                 </th>
               ))}
@@ -192,37 +222,41 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                 key={acc.id}
                 className="font-medium hover:bg-slate-100 even:bg-slate-100"
               >
-                <td className="px-4 py-2.5 text-center border-r border-b border-line">
+                <td className="px-3 py-2 text-center border-r border-b border-line">
                   <div className="flex items-center justify-center">
-                    <label className="relative inline-flex items-center cursor-pointer mt-1">
-                      <input
-                        type="checkbox"
-                        checked={acc.isConnected}
-                        onChange={() => toggleConnect(acc.id)}
-                        className="sr-only peer"
-                      />
-                      <div
-                        className={clsx(
-                          "w-9 h-5 bg-gray-300 rounded-full peer",
-                          "peer-checked:bg-primary transition-colors duration-300",
-                          "peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50",
-                        )}
-                      />
-                      <div
-                        className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full 
-                             transition-all duration-300 peer-checked:translate-x-4 shadow"
-                      />
-                    </label>
+                    <ToggleSwitch
+                      checked={!!acc.isConnected}
+                      onChange={() => toggleConnect(acc.id)}
+                    />
                   </div>
                 </td>
-                <td className="px-4 py-2.5 border-r border-b border-line">
+                <td className="px-3 py-2 border-r border-b border-line">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      if (acc.adChannel) handleOpenModalWorkflow(acc.adChannel)
+                    }}
+                    disabled={!acc.adChannel || !acc.initialConnected}
+                    className={clsx(
+                      "min-w-max inline-flex items-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
+                      "text-slate-700 border-line hover:border-primary hover:text-primary hover:bg-primary-bg",
+                      "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-slate-700 disabled:hover:bg-transparent",
+                    )}
+                  >
+                    <MonitorCog size={17} />
+                    Cài đặt tài khoản
+                  </button>
+                </td>
+                <td className="px-3 py-2 border-r border-b border-line">
                   <span className="font-bold text-[0.85rem]">{acc.name}</span>
                   <p className="mt-1 font-medium text-xs text-slate-700">ID: {acc.id}</p>
                 </td>
-                <td className="px-4 py-2.5 border-r border-b border-line">
+                <td className="px-3 py-2 border-r border-b border-line">
                   {getAccountStatusLabel(acc.account_status)}
                 </td>
-                <td className="px-4 py-2.5 border-r border-b border-line">
+                <td className="px-3 py-2 border-r border-b border-line">
                   {acc.business?.name ? (
                     <div className="w-full">
                       <p className="font-semibold text-[0.85rem] tracking-tight -mt-px">
@@ -243,7 +277,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                   return (
                     <td
                       key={taskKey}
-                      className={`border-b border-r border-line px-4 py-2.5`}
+                      className={`border-b border-r border-line px-3 py-2`}
                       title={`${label}: ${has ? "Đã cấp" : "Chưa cấp"}`}
                     >
                       <div className="flex items-center justify-center">
@@ -264,6 +298,16 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
           </tbody>
         </table>
       </div>
+
+      <Modal
+        isOpen={openModalWorkflow}
+        onClose={() => {
+          setSelectedAdChannel(null)
+          setOpenModalWorkflow(false)
+        }}
+      >
+        {selectedAdChannel && <FacebookAdChannelWorkflow adChannel={selectedAdChannel} />}
+      </Modal>
 
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
     </div>
