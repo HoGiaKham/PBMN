@@ -134,8 +134,8 @@ function WorkflowItem({ workflow, isSelected, onToggle }: WorkflowItemProps) {
           {workflow.name}
         </p>
       </div>
-      <div className="border-t border-line p-2.5 text-[0.775rem] flex items-center justify-between mt-2">
-        <p className="">
+      <div className="border-t border-line p-2.5 text-[0.775rem] flex items-center justify-between mt-2 font-semibold">
+        <p>
           {ScheduleConfig[workflow.scheduleType].label}
         </p>
         {workflow.time &&
