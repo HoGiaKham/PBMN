@@ -4,7 +4,10 @@ import { AdChannel } from "@/features/channel/types"
 import { useWorkflowsForAdChannelQuery } from "@/hooks/queries/useWorkflowsForAdChannelQuery"
 import { useWorkflowsQuery } from "@/hooks/queries/useWorkflowsQuery"
 
-import { addWorkflowToAdChannel, removeWorkflowFromAdChannel } from "@/features/channel/services/ad-channel-workflow.service"
+import {
+  addWorkflowToAdChannel,
+  removeWorkflowFromAdChannel,
+} from "@/features/channel/services/ad-channel-workflow.service"
 import { ScheduleConfig, Workflow } from "@/features/workflow/types"
 import { ADCHANNEL_WORKFLOWS_KEY } from "@/lib/constants"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -16,33 +19,25 @@ type FacebookAdChannelWorkflowProps = {
   adChannel: AdChannel
 }
 
-export default function FacebookAdChannelWorkflow({
-  adChannel,
-}: FacebookAdChannelWorkflowProps) {
+export default function FacebookAdChannelWorkflow({ adChannel }: FacebookAdChannelWorkflowProps) {
   const queryClient = useQueryClient()
 
   // Queries
-  const {
-    data: selectedWorkflows,
-    isLoading: isLoadingSelected,
-  } = useWorkflowsForAdChannelQuery(adChannel.id)
-  const {
-    data: workflows,
-    isLoading: isLoadingAll,
-  } = useWorkflowsQuery()
+  const { data: selectedWorkflows, isLoading: isLoadingSelected } = useWorkflowsForAdChannelQuery(
+    adChannel.id,
+  )
+  const { data: workflows, isLoading: isLoadingAll } = useWorkflowsQuery()
 
   // Mutations
   const addMutation = useMutation({
-    mutationFn: (workflowId: number) =>
-      addWorkflowToAdChannel(adChannel.id, workflowId),
+    mutationFn: (workflowId: number) => addWorkflowToAdChannel(adChannel.id, workflowId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannel.id] })
     },
   })
 
   const removeMutation = useMutation({
-    mutationFn: (workflowId: number) =>
-      removeWorkflowFromAdChannel(adChannel.id, workflowId),
+    mutationFn: (workflowId: number) => removeWorkflowFromAdChannel(adChannel.id, workflowId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannel.id] })
     },
@@ -117,32 +112,21 @@ function WorkflowItem({ workflow, isSelected, onToggle }: WorkflowItemProps) {
         {isSelected ? <Zap size={17} /> : <ZapOff size={17} />}
       </div>
       <div className="px-2.5 pt-2.5">
-        <div className={clsx(
-          "text-white w-[40px] h-[40px] mb-3 flex items-center justify-center rounded-full",
-          workflow.isRunning
-            ? "bg-red-700"
-            : "bg-green-700"
-        )}>
-          {workflow.isRunning ?
-            <Pause size={18} />
-            : <PlayIcon size={18} />
-          }
+        <div
+          className={clsx(
+            "text-white w-[40px] h-[40px] mb-3 flex items-center justify-center rounded-full",
+            workflow.isRunning ? "bg-red-700" : "bg-green-700",
+          )}
+        >
+          {workflow.isRunning ? <Pause size={18} /> : <PlayIcon size={18} />}
         </div>
       </div>
       <div className="font-semibold text-[0.85rem]  px-2.5">
-        <p className="line-clamp-1">
-          {workflow.name}
-        </p>
+        <p className="line-clamp-1">{workflow.name}</p>
       </div>
       <div className="border-t border-line p-2.5 text-[0.775rem] flex items-center justify-between mt-2 font-semibold">
-        <p>
-          {ScheduleConfig[workflow.scheduleType].label}
-        </p>
-        {workflow.time &&
-          <p>
-            Thời gian chạy: {workflow.time}
-          </p>
-        }
+        <p>{ScheduleConfig[workflow.scheduleType].label}</p>
+        {workflow.time && <p>Thời gian chạy: {workflow.time}</p>}
       </div>
     </button>
   )

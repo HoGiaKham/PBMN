@@ -14,6 +14,7 @@
   --sidebar-width: 280px;
   --sidebar-width-collapsed: 80px;
   --header-height: 62px;
+  --header-section-height: 70px;
 }
 
 /* ------------------------------
@@ -39,7 +40,10 @@
 ------------------------------ */
 @utility h-screen-minus-header {
   height: calc(100vh - var(--header-height));
+}
 
+@utility h-screen-minus-header-section {
+  height: calc(100vh - var(--header-height) - var(--header-section-height));
 }
 
 @utility h-screen-workflow {
