@@ -100,7 +100,7 @@ export default function CreateAdsPage() {
             </button>
           </div>
           <div className="p-content">
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2">
               {files.map((f, index) => (
                 <FileCard
                   key={index}
