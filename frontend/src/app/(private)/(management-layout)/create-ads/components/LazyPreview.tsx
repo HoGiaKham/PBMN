@@ -22,7 +22,7 @@ export default function LazyPreview({ name, size, type, src, alt }: Props) {
           observer.disconnect()
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     )
     if (ref.current) observer.observe(ref.current)
     return () => observer.disconnect()
@@ -41,12 +41,7 @@ export default function LazyPreview({ name, size, type, src, alt }: Props) {
       <div className="w-50 h-28 bg-gray-100 flex items-center justify-center overflow-hidden relative">
         {visible ? (
           type.startsWith("image/") ? (
-            <Image
-              src={src}
-              alt={alt ?? ""}
-              fill
-              className="object-cover rounded-md"
-            />
+            <Image src={src} alt={alt ?? ""} fill className="object-cover rounded-md" />
           ) : type.startsWith("video/") ? (
             <video src={src} controls className="w-full h-full rounded-md" />
           ) : (
@@ -59,9 +54,7 @@ export default function LazyPreview({ name, size, type, src, alt }: Props) {
 
       {/* info */}
       <div className="flex flex-col">
-        <span className="text-[0.9rem] font-medium text-slate-900 line-clamp-1">
-          {name}
-        </span>
+        <span className="text-[0.9rem] font-medium text-slate-900 line-clamp-1">{name}</span>
         <span className="text-xs text-gray-500 font-semibold">{formatSize(size)}</span>
       </div>
     </div>

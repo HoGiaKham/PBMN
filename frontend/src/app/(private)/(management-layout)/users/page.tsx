@@ -11,7 +11,7 @@ import { User } from "@/features/user/types/user.type"
 import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
 import { formatDate } from "@/lib/server"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
+import { CirclePlus, PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import UserModalForm from "./components/UserModalForm"
 
@@ -82,8 +82,8 @@ export default function UsersPage() {
         {
           label: "Tạo người dùng",
           onClick: handleCreate,
-          icon: <SquarePlus />,
-          className: "pl-2 pr-4 flex gap-2 items-center",
+          icon: <CirclePlus size={19} />,
+          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
       ],
     })
@@ -116,7 +116,11 @@ export default function UsersPage() {
         />
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={handleClose}>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleClose}
+        title={selectedUser ? "Cập nhật người dùng" : "Thêm người dùng mới"}
+      >
         <UserModalForm user={selectedUser} onClose={handleClose} onSuccess={() => refetch()} />
       </Modal>
     </section>

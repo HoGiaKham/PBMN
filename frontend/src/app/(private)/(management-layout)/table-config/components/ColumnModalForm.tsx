@@ -91,10 +91,6 @@ export default function ColumnModalForm({
 
   return (
     <div className="w-[900px] bg-white rounded-md">
-      <h2 className="font-semibold border-b border-line px-4 py-2 text-md">
-        {column ? "Cập nhật cột" : "Thêm cột mới"}
-      </h2>
-
       <form onSubmit={handleSubmit} className="px-4 py-3">
         <div className="mb-4">
           <BaseTextInput label="Key" required value={key} onChange={(v: string) => setKey(v)} />

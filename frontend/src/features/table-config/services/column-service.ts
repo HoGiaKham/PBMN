@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult } from "@/lib/types"
+import { HttpResult, PaginatedResult } from "@/lib/types"
 import { FilterColumnRequestDto } from "../dto/filter-column-request.dto"
 import { UpsertColumnDto } from "../dto/upsert-column.dto"
 import { ColumnDef, ColumnGroup } from "../types"
@@ -58,7 +58,7 @@ export async function getColumnGroupById(id: number): Promise<ColumnGroup | null
  */
 export async function getColumns(
   filter: FilterColumnRequestDto,
-): Promise<{ data: ColumnDef[]; page: number; limit: number; total: number }> {
+): Promise<PaginatedResult<ColumnDef>> {
   const query = buildQueryParams(filter)
   return httpRequest("/columns", { method: "GET", query })
 }

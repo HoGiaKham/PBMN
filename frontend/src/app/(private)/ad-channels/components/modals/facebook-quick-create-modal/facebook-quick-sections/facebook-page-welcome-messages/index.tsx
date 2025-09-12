@@ -46,7 +46,7 @@ export default function FacebookPageWelcomeMessages() {
           Tùy chỉnh mẫu tin nhắn
         </button>
 
-        <Modal isOpen={isModalOpen} onClose={handleClose}>
+        <Modal isOpen={isModalOpen} onClose={handleClose} title="">
           <FacebookPageWelcomeMessagesInner
             form={form}
             onClose={handleClose}

@@ -77,9 +77,6 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
 
   return (
     <div className="min-w-[900px] bg-white p-6 rounded-md shadow-md w-full">
-      <h2 className="text-xl font-semibold mb-4">
-        {user ? "Cập nhật người dùng" : "Thêm người dùng mới"}
-      </h2>
       <form onSubmit={handleSubmit}>
         <div className="mb-4">
           <BaseTextInput

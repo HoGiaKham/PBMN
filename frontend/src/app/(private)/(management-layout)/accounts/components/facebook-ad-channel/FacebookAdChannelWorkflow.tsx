@@ -71,9 +71,6 @@ export default function FacebookAdChannelWorkflow({ adChannel }: FacebookAdChann
 
   return (
     <div className="w-[900px] bg-white rounded-md">
-      <h2 className="font-semibold border-b border-line px-4 pb-3.5 pt-4 text-md">
-        Cài đặt tài khoản
-      </h2>
       <div className="min-h-[50vh] max-h-[50vh] overflow-auto custom-scrollbar mb-5">
         <div className="p-4 gap-3 grid grid-cols-3">
           {workflows?.map((workflow) => (

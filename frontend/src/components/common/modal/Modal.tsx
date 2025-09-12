@@ -7,12 +7,13 @@ import { ReactNode, useEffect, useId, useRef } from "react"
 import Portal from "./Portal"
 
 interface ModalProps {
+  title: string
   isOpen: boolean
   onClose: () => void
   children: ReactNode
 }
 
-export default function Modal({ isOpen, onClose, children }: ModalProps) {
+export default function Modal({ title, isOpen, onClose, children }: ModalProps) {
   const contentRef = useRef<HTMLDivElement>(null)
   const mouseDownInsideRef = useRef(false)
   const id = useId()
@@ -85,21 +86,24 @@ export default function Modal({ isOpen, onClose, children }: ModalProps) {
                 ref={contentRef}
                 role="dialog"
                 aria-modal="true"
-                className="relative bg-white rounded-md min-w-[320px] max-w-[90vw] max-h-[90vh] shadow-xl"
+                className="relative bg-white rounded-md min-w-[320px] max-w-[90vw] shadow-xl"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.2, ease: "easeInOut" }}
               >
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="absolute right-2 top-3 z-10 text-gray-500 hover:text-red-800 transition-colors"
-                  aria-label="Close modal"
-                >
-                  <X size={23} />
-                </button>
-                {children}
+                <div className="flex items-center justify-between w-full border-b border-line pl-4 pr-3 py-2.5">
+                  <h3 className="font-semibold text-[0.925rem]">{title}</h3>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className=" text-slate-500 hover:text-red-800 transition-colors p-0 leading-none"
+                    aria-label="Close modal"
+                  >
+                    <X size={22} />
+                  </button>
+                </div>
+                <div className="max-h-[90vh] overflow-auto custom-scrollbar">{children}</div>
               </motion.div>
             </motion.div>
           </>

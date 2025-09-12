@@ -5,7 +5,6 @@ import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import { Option } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
-import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
@@ -20,7 +19,7 @@ import {
 } from "@/features/table-config/types"
 import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
 import { formatDate } from "@/lib/server"
-import { Columns3, PencilLine, SquarePlus, Trash2 } from "lucide-react"
+import { CirclePlus, Columns3, PencilLine, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 
 const enableOptions: Option<boolean | null>[] = [
@@ -119,8 +118,8 @@ export default function NotificationPage() {
         {
           label: "Tạo column",
           onClick: handleCreate,
-          icon: <SquarePlus />,
-          className: "pl-2 pr-4 flex gap-2 items-center",
+          icon: <CirclePlus size={19} />,
+          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
       ],
     })

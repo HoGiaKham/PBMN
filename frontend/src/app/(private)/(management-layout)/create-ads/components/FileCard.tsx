@@ -24,11 +24,7 @@ export interface AdMetadata {
 interface FileCardProps {
   fileData: UploadFile
   index: number
-  onChange: (
-    index: number,
-    field: keyof AdMetadata,
-    value?: string | Date
-  ) => void
+  onChange: (index: number, field: keyof AdMetadata, value?: string | Date) => void
   onCardChange: (index: number, value: AdMetadata) => void
   onRemove: (index: number) => void
   onToggleGlobal: (index: number, value: boolean) => void
@@ -67,7 +63,7 @@ const FileCard = memo(function FileCard({
         <div
           className={clsx(
             "relative flex-1 h-[32px] flex items-center pt-0.5",
-            "rounded-t-md border-l border-r border-t border-line bg-white px-4 z-[2]"
+            "rounded-t-md border-l border-r border-t border-line bg-white px-4 z-[2]",
           )}
         >
           <span className="flex-1 text-[0.8rem] font-semibold text-primary leading-none">
@@ -121,9 +117,7 @@ const FileCard = memo(function FileCard({
             label="Thời gian chạy"
             defaultValue={adMetadata.timeRun}
             disabled={adMetadata.useGlobal}
-            onChange={(value) =>
-              onChange(index, "timeRun", value ?? undefined)
-            }
+            onChange={(value) => onChange(index, "timeRun", value ?? undefined)}
           />
         </div>
       </div>

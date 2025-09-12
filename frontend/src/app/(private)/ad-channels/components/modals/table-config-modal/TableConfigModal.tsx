@@ -11,10 +11,9 @@ import {
 } from "@/features/table-config/services/table-config-service"
 import {
   ColumnDef,
-  DataSource,
   TableConfig,
   TableConfigColumn,
-  TableConfigScope,
+  TableConfigScope
 } from "@/features/table-config/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import {
@@ -266,12 +265,8 @@ export default function TableConfigModal() {
         Tùy chỉnh cột
       </button>
 
-      <Modal isOpen={open} onClose={handleClose}>
+      <Modal isOpen={open} onClose={handleClose} title="Tùy chỉnh cột">
         <div className="min-w-[75vw] max-w-[75vw] relative">
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <h2 className="text-base font-semibold text-slate-800">Tùy chỉnh cột</h2>
-          </div>
-
           <TableLoadingOverlay show={visibleLoading} />
 
           {error && !loading && (
@@ -481,19 +476,19 @@ export default function TableConfigModal() {
                     <DragOverlay>
                       {activeId != null
                         ? (() => {
-                            const meta = colMetaById.get(Number(activeId.toString()))
-                            if (!meta) return null
-                            return (
-                              <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
-                                <div className="flex items-center gap-3 flex-1 truncate">
-                                  <AlignJustify size={18} />
-                                  <p className="whitespace-nowrap truncate text-[0.8rem]">
-                                    {meta.label}
-                                  </p>
-                                </div>
+                          const meta = colMetaById.get(Number(activeId.toString()))
+                          if (!meta) return null
+                          return (
+                            <div className="w-[calc(100%-0px)] flex items-center gap-6 justify-between bg-white pl-3 p-2 rounded border border-blue-300 shadow">
+                              <div className="flex items-center gap-3 flex-1 truncate">
+                                <AlignJustify size={18} />
+                                <p className="whitespace-nowrap truncate text-[0.8rem]">
+                                  {meta.label}
+                                </p>
                               </div>
-                            )
-                          })()
+                            </div>
+                          )
+                        })()
                         : null}
                     </DragOverlay>
                   </DndContext>

@@ -14,7 +14,7 @@ export default function CreateAdsPage() {
     title: "",
     content: "",
     timeRun: new Date(),
-    useGlobal: true
+    useGlobal: true,
   })
 
   useEffect(() => {
@@ -47,21 +47,16 @@ export default function CreateAdsPage() {
 
   const handleInputChange = useCallback(
     (index: number, field: keyof AdMetadata, value?: string | Date) => {
-      setFiles((prev) =>
-        prev.map((f, i) => (i === index ? { ...f, [field]: value } : f))
-      )
+      setFiles((prev) => prev.map((f, i) => (i === index ? { ...f, [field]: value } : f)))
     },
-    []
+    [],
   )
 
-  const handleCardChange = useCallback(
-    (index: number, value: AdMetadata) => {
-      setFiles((prev) =>
-        prev.map((f, i) => (i === index ? { ...f, adMetadata: { ...f.adMetadata, ...value } } : f))
-      )
-    },
-    []
-  )
+  const handleCardChange = useCallback((index: number, value: AdMetadata) => {
+    setFiles((prev) =>
+      prev.map((f, i) => (i === index ? { ...f, adMetadata: { ...f.adMetadata, ...value } } : f)),
+    )
+  }, [])
 
   const handleRemoveFile = useCallback((index: number) => {
     setFiles((prev) => prev.filter((_, i) => i !== index))
@@ -73,7 +68,9 @@ export default function CreateAdsPage() {
 
   const handleToggleGlobal = useCallback((index: number, value: boolean) => {
     setFiles((prev) =>
-      prev.map((f, i) => (i === index ? { ...f, adMetadata: { ...f.adMetadata, useGlobal: value } } : f))
+      prev.map((f, i) =>
+        i === index ? { ...f, adMetadata: { ...f.adMetadata, useGlobal: value } } : f,
+      ),
     )
   }, [])
 
@@ -85,9 +82,7 @@ export default function CreateAdsPage() {
           <div className="w-full bg-white mb-3 py-3 px-content flex items-center justify-between border-b border-line">
             <div className="flex items-center gap-5">
               <UploadButton onChange={handleFileChange} />
-              <p className="text-sm text-gray-600">
-                Đã chọn {files.length}/10 file
-              </p>
+              <p className="text-sm text-gray-600">Đã chọn {files.length}/10 file</p>
             </div>
             <button
               type="button"
@@ -118,10 +113,7 @@ export default function CreateAdsPage() {
         </div>
 
         {/* Sidebar */}
-        <GlobalConfigSidebar
-          globalConfig={globalConfig}
-          setGlobalConfig={setGlobalConfig}
-        />
+        <GlobalConfigSidebar globalConfig={globalConfig} setGlobalConfig={setGlobalConfig} />
       </div>
     </section>
   )

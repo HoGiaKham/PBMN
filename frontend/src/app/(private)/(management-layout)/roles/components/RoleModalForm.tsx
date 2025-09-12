@@ -37,9 +37,6 @@ export default function RoleModalForm({ role, onClose, onSuccess }: RoleModalFor
 
   return (
     <div className="min-w-[600px] bg-white p-6 rounded-md shadow-md w-full">
-      <h2 className="text-xl font-semibold mb-4">
-        {role ? "Chỉnh sửa vai trò" : "Tạo vai trò mới"}
-      </h2>
       <form onSubmit={handleSubmit}>
         <label className="block mb-4">
           <span className="block font-medium mb-1">Vai trò</span>

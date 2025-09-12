@@ -300,6 +300,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
       </div>
 
       <Modal
+        title="Cài đặt tài khoản"
         isOpen={openModalWorkflow}
         onClose={() => {
           setSelectedAdChannel(null)

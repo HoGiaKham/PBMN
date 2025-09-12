@@ -86,7 +86,10 @@ function DataTableInner<T>({
           <tbody>
             {data.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="font-medium text-center py-6 text-gray-500">
+                <td
+                  colSpan={columns.length + 1}
+                  className="font-semibold text-center text-sm py-6 text-slate-500"
+                >
                   Không có dữ liệu
                 </td>
               </tr>

@@ -4,6 +4,7 @@
 import {
   AudienceNetworkPosition,
   COMBINE_POSITION_OPTIONS,
+  DEVICE_PLATFORM_OPTIONS,
   DevicePlatform,
   FacebookPosition,
   InstagramPosition,
@@ -17,12 +18,6 @@ import SelectDropdown, { Option } from "@/components/common/form/SelectDropdown"
 import { useState, useEffect } from "react"
 import clsx from "clsx"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
-
-const DEVICE_PLATFORM_OPTIONS: Option<DevicePlatform | "all">[] = [
-  { value: "all", label: "Tất cả" },
-  { value: DevicePlatform.MOBILE, label: "Di động" },
-  { value: DevicePlatform.DESKTOP, label: "Máy tính" },
-]
 
 export type PlacementPayload = {
   publisher_platforms?: PublisherPlatform[]

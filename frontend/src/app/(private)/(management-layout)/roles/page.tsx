@@ -2,12 +2,12 @@
 
 import Modal from "@/components/common/modal/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { getAllPermissions } from "@/features/permission/services/permission-service"
 import { Permission } from "@/features/permission/types"
 import { deleteRole, getRoles, updateRolePermissions } from "@/features/role/services/role-service"
 import { Role } from "@/features/role/types"
-import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { RefreshCw, Shield, SquarePlus } from "lucide-react"
+import { CirclePlus, RefreshCw, Shield } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { catchError, finalize, forkJoin, from, of, switchMap, timer } from "rxjs"
 import RBACMatrix from "./components/RBACMatrix"
@@ -44,21 +44,21 @@ export default function RolesPage() {
           },
           icon: <RefreshCw size={16} />,
           variant: "secondary",
-          className: "pl-2 pr-4 flex gap-2 items-center border border-line",
+          className:
+            "pl-2 pr-4 flex gap-2 items-center border border-line text-[0.8rem] leading-none",
         },
         {
-          label: "Tạo vai trò",
+          label: "Tạo vai trò mới",
           onClick: handleCreate,
-          icon: <SquarePlus size={20} />,
-          variant: "primary",
-          className: "pl-2 pr-4 flex gap-2 items-center",
+          icon: <CirclePlus size={19} />,
+          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
         {
           label: "Lưu thay đổi",
           onClick: handleSaveChanges,
           disabled: !(changes?.length > 0),
           variant: "primary",
-          className: "px-4",
+          className: "px-4 text-[0.8rem]",
         },
       ],
     })
@@ -175,7 +175,11 @@ export default function RolesPage() {
           loading={loading}
         />
 
-        <Modal isOpen={isModalOpen} onClose={handleClose}>
+        <Modal
+          isOpen={isModalOpen}
+          onClose={handleClose}
+          title={selectedRole ? "Chỉnh sửa vai trò" : "Tạo vai trò mới"}
+        >
           <RoleModalForm
             role={selectedRole}
             onClose={handleClose}

@@ -11,7 +11,7 @@ import { deleteUser } from "@/features/user/services/user-service"
 import { User } from "@/features/user/types/user.type"
 import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
 import { formatDate } from "@/lib/server"
-import { PencilLine, SquarePlus, Trash2, UsersRound } from "lucide-react"
+import { CirclePlus, PencilLine, Trash2, UsersRound } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import PageWelcomeMessageModalForm from "./components/PageWelcomeMessageModalForm"
 
@@ -82,8 +82,8 @@ export default function PageWelcomeMessagePage() {
         {
           label: "Tạo người dùng",
           onClick: handleCreate,
-          icon: <SquarePlus />,
-          className: "pl-2 pr-4 flex gap-2 items-center",
+          icon: <CirclePlus size={19} />,
+          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
       ],
     })
@@ -116,7 +116,7 @@ export default function PageWelcomeMessagePage() {
         />
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={handleClose}>
+      <Modal title="" isOpen={isModalOpen} onClose={handleClose}>
         <PageWelcomeMessageModalForm
           user={selectedUser}
           onClose={handleClose}

@@ -37,7 +37,9 @@ export default function GlobalConfigSidebar({
             <DateTimePicker
               label="Thời gian chạy"
               defaultValue={globalConfig.timeRun}
-              onChange={(value) => setGlobalConfig((prev) => ({ ...prev, timeRun: value ?? undefined }))}
+              onChange={(value) =>
+                setGlobalConfig((prev) => ({ ...prev, timeRun: value ?? undefined }))
+              }
             />
           </div>
         </div>

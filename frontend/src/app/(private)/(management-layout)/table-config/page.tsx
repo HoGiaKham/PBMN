@@ -20,7 +20,7 @@ import {
 } from "@/features/table-config/types"
 import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
 import { formatDate } from "@/lib/server"
-import { Columns3, PencilLine, SquarePlus, Trash2 } from "lucide-react"
+import { CirclePlus, Columns3, PencilLine, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import ColumnModalForm from "./components/ColumnModalForm"
 
@@ -118,10 +118,10 @@ export default function ColumnConfigPage() {
       icon: <Columns3 className="text-primary" />,
       actions: [
         {
-          label: "Tạo column",
+          label: "Tạo dữ liệu mới",
           onClick: handleCreate,
-          icon: <SquarePlus />,
-          className: "pl-2 pr-4 flex gap-2 items-center",
+          icon: <CirclePlus size={19} />,
+          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
       ],
     })
@@ -225,7 +225,11 @@ export default function ColumnConfigPage() {
         />
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={handleClose}>
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleClose}
+        title={selected ? "Cập nhật cột" : "Thêm cột mới"}
+      >
         <ColumnModalForm
           column={selected}
           groups={groups}

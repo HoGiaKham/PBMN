@@ -52,7 +52,7 @@ const menuItems: MenuItem[] = [
     children: [
       { label: "Thông số quảng cáo", href: "/table-config", permission: "main.user" },
       { label: "Cài đặt tin nhắn mẫu", href: "/page-welcome-message", permission: "main.user" },
-      { label: "Cài đặt quảng cáo", href: "/setup-campaign", permission: "main.user" },
+      { label: "Cài đặt mẫu chiến dịch", href: "/template-campaign", permission: "main.user" },
       { label: "Bộ sưu tập", href: "/my-collection", permission: "main.user" },
     ],
   },

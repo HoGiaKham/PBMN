@@ -5,7 +5,7 @@ import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.d
 import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useFacebookPostsInfiniteQuery } from "@/hooks/queries/usePostsInfiniteQuery"
 import React from "react"
-import { useQuickAds } from "../../quick-ads.context"
+import { useQuickAds } from "../../../../app/(private)/ad-channels/components/modals/facebook-quick-create-modal/quick-ads.context"
 import FacebookPostRow from "./FacebookPostRow"
 import { FacebookPagePost } from "@/features/facebook/types"
 
@@ -14,7 +14,7 @@ type InnerProps = {
   selectedPage: AllowedChannelDto | null
 }
 
-export default function FacebookPost() {
+export default function FacebookPostModal() {
   const ctx = useQuickAds()
   if (!ctx.form) return null
   return <FacebookPostInner form={ctx.form} selectedPage={ctx.selectedPage} />

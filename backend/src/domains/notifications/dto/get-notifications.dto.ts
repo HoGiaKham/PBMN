@@ -1,31 +1,11 @@
 // notifications.dto.ts
 import { Type } from "class-transformer";
-import {
-  IsBoolean,
-  IsEnum,
-  IsInt,
-  IsOptional,
-  IsString,
-  Max,
-  Min,
-} from "class-validator";
+import { IsBoolean, IsEnum, IsOptional, IsString } from "class-validator";
+import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { NotificationStatus } from "../enums/notification-status.enum";
 import { NotificationType } from "../enums/notification-type.enum";
 
-export class GetNotificationsDto {
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  limit?: number = 20;
-
+export class GetNotificationsDto extends PaginatedQuery {
   @IsOptional()
   @IsBoolean()
   @Type(() => Boolean)

@@ -2,6 +2,7 @@ import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-colum
 import { getColumns } from "@/features/table-config/services/column-service"
 import { ColumnDef } from "@/features/table-config/types"
 import { COLUMNS_KEY } from "@/lib/constants"
+import { PaginatedResult } from "@/lib/types"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 /**
@@ -12,7 +13,7 @@ import { useQuery, UseQueryResult } from "@tanstack/react-query"
  */
 export function useColumnsQuery(
   params: FilterColumnRequestDto,
-): UseQueryResult<{ data: ColumnDef[]; page: number; limit: number; total: number }, Error> {
+): UseQueryResult<PaginatedResult<ColumnDef>, Error> {
   return useQuery({
     queryKey: [COLUMNS_KEY, params],
     queryFn: () => getColumns(params),

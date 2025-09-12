@@ -26,7 +26,7 @@ import { GenderRadios } from "../GenderRadios"
 import { useQuickAds } from "../quick-ads.context"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
-import FacebookGeoLocation from "../facebook-quick-sections/facebook-geo-location"
+import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
 
 export default function FacebookQuickCreateAdset() {
   const { form } = useQuickAds()
@@ -385,7 +385,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
             />
           </div>
 
-          <FacebookGeoLocation adset={adset} />
+          <FacebookGeoLocationComponent adset={adset} onChangeAdset={patchAdset} />
         </div>
       </div>
 

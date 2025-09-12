@@ -16,9 +16,8 @@ import { SearchFacebookLocationDto } from "@/features/marketing/facebook-geo-loc
 import { searchFacebookLocations } from "@/features/marketing/facebook-geo-location/services/facebook-geo-location.service"
 import clsx from "clsx"
 import { useRef, useState } from "react"
-import { useQuickAds } from "../../quick-ads.context"
-import GeoLocationResultList from "./FacebookLocationResultList"
 import FacebookGeoLocationList from "./FacebookGeoLocationList"
+import GeoLocationResultList from "./FacebookLocationResultList"
 
 const locationTypeOptions: Option<string>[] = [
   { value: "all", label: "Tất cả" },
@@ -30,10 +29,10 @@ const locationTypeOptions: Option<string>[] = [
 
 type Props = {
   adset: FacebookAdset
+  onChangeAdset: (update: Partial<FacebookAdset>) => void
 }
 
-export default function FacebookGeoLocationComponent({ adset }: Props) {
-  const { patchAdset } = useQuickAds()
+export default function FacebookGeoLocationComponent({ adset, onChangeAdset }: Props) {
   const [results, setResults] = useState<FacebookLocation[]>([])
   const [locationType, setLocationType] = useState<string>("city")
   const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([
@@ -79,14 +78,14 @@ export default function FacebookGeoLocationComponent({ adset }: Props) {
         include={includedLocations}
         exclude={excludedLocations}
         onInclude={(loc) => {
-          toggleGeoLocation(adset, patchAdset, loc, "include")
+          toggleGeoLocation(adset, onChangeAdset, loc, "include")
           setIncludedLocations((prev) =>
             prev.some((x) => x.key === loc.key) ? prev : [...prev, loc],
           )
           setExcludedLocations((prev) => prev.filter((x) => x.key !== loc.key))
         }}
         onExclude={(loc) => {
-          toggleGeoLocation(adset, patchAdset, loc, "exclude")
+          toggleGeoLocation(adset, onChangeAdset, loc, "exclude")
           setExcludedLocations((prev) =>
             prev.some((x) => x.key === loc.key) ? prev : [...prev, loc],
           )
@@ -120,7 +119,7 @@ export default function FacebookGeoLocationComponent({ adset }: Props) {
               <GeoLocationResultList
                 results={results}
                 onInclude={(item) => {
-                  toggleGeoLocation(adset, patchAdset, item, "include")
+                  toggleGeoLocation(adset, onChangeAdset, item, "include")
                   setIncludedLocations((prev) =>
                     prev.some((x) => x.key === item.key && x.type === item.type)
                       ? prev
@@ -130,7 +129,7 @@ export default function FacebookGeoLocationComponent({ adset }: Props) {
                   setShowResults(false)
                 }}
                 onExclude={(item) => {
-                  toggleGeoLocation(adset, patchAdset, item, "exclude")
+                  toggleGeoLocation(adset, onChangeAdset, item, "exclude")
                   setExcludedLocations((prev) =>
                     prev.some((x) => x.key === item.key && x.type === item.type)
                       ? prev
@@ -164,7 +163,7 @@ function normalizeGeo(input?: FacebookGeoLocation): {
 
 function toggleGeoLocation(
   adset: FacebookAdset,
-  patchAdset: (update: Partial<FacebookAdset>) => void,
+  onChangeAdset: (update: Partial<FacebookAdset>) => void,
   item: FacebookLocation,
   mode: "include" | "exclude",
 ) {
@@ -224,7 +223,7 @@ function toggleGeoLocation(
     }
   }
 
-  patchAdset({
+  onChangeAdset({
     targeting: {
       ...(adset.targeting ?? {}),
       geo_locations: geo,

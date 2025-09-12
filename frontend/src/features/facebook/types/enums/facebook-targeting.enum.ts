@@ -7,12 +7,6 @@ export enum PublisherPlatform {
   THREADS = "threads", // mới thêm Threads
 }
 
-/** Liệt kê loại thiết bị */
-export enum DevicePlatform {
-  MOBILE = "mobile",
-  DESKTOP = "desktop",
-}
-
 /** Vị trí quảng cáo trên Facebook */
 export enum FacebookPosition {
   FEED = "feed",
