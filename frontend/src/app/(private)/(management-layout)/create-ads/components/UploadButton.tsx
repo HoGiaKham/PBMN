@@ -1,5 +1,6 @@
 "use client"
 
+import { CloudUpload } from "lucide-react"
 import { useRef } from "react"
 
 export default function UploadButton({ onChange }: { onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
@@ -22,9 +23,10 @@ export default function UploadButton({ onChange }: { onChange: (e: React.ChangeE
       <button
         type="button"
         onClick={handleClick}
-        className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 text-sm font-semibold"
+        className="pl-2.5 pr-4 py-2 leading-0 flex items-center gap-2.5 rounded bg-primary hover:bg-primary-hover text-white text-[0.8rem] font-bold"
       >
-        📂 Tải từ máy tính
+        <CloudUpload size={18}/>
+        Tải từ máy tính
       </button>
     </div>
   )

@@ -1,103 +1,122 @@
 "use client"
 
-import { memo } from "react"
+import { BaseTextarea, BaseTextInput } from "@/components/common/form"
+import DateTimePicker from "@/components/common/form/DateTimePicker"
+import clsx from "clsx"
+import { CircleX } from "lucide-react"
+import { memo, useEffect } from "react"
 import LazyPreview from "./LazyPreview"
 
 export interface UploadFile {
-  file: File
-  title: string
-  content: string
-  timeRun: string
-  previewUrl: string
-  useGlobal: boolean
+	file: File
+	adMetadata: AdMetadata
+	previewUrl: string
+}
+
+export interface AdMetadata {
+	title: string
+	content: string
+	timeRun?: Date
+	useGlobal: boolean
 }
 
 interface FileCardProps {
-  fileData: UploadFile
-  index: number
-  onChange: (index: number, field: keyof UploadFile, value: string) => void
-  onRemove: (index: number) => void
-  onToggleGlobal: (index: number, value: boolean) => void
-  globalConfig: { title: string; content: string; timeRun: string }
+	fileData: UploadFile
+	index: number
+	onChange: (index: number, field: keyof AdMetadata, value?: string | Date) => void
+	onCardChange: (index: number, value: AdMetadata) => void
+	onRemove: (index: number) => void
+	onToggleGlobal: (index: number, value: boolean) => void
+	globalConfig: AdMetadata
 }
 
 const FileCard = memo(function FileCard({
-  fileData,
-  index,
-  onChange,
-  onRemove,
-  onToggleGlobal,
-  globalConfig,
+	fileData,
+	index,
+	onChange,
+	onCardChange,
+	onRemove,
+	onToggleGlobal,
+	globalConfig,
 }: FileCardProps) {
-  return (
-    <div className="relative border border-line rounded-df p-4 space-y-3 bg-white">
-      <span className="absolute top-2 left-2 text-xs font-semibold text-gray-500">
-        #{index + 1}
-      </span>
+	const { adMetadata } = fileData;
 
-      <button
-        onClick={() => onRemove(index)}
-        className="absolute top-2 right-2 text-red-500 hover:text-red-700 text-sm font-semibold"
-      >
-        ✕
-      </button>
+	useEffect(() => {
+		if (adMetadata.useGlobal) {
+			onCardChange(index, globalConfig)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [globalConfig, onCardChange, index])
 
-      <LazyPreview type={fileData.file.type} src={fileData.previewUrl} alt={fileData.file.name} />
+	return (
+		<div>
+			<div className="px-4 relative flex justify-between items-center">
+				<div
+					className={clsx(
+						"relative w-[75%] h-[28px] flex items-center pt-0.5",
+						"rounded-tl-lg",
+						"bg-primary-bg px-2.5 z-[2]",
+						// after pseudo
+						"after:content-[''] after:absolute",
+						"after:top-[0] after:bottom-[0] after:right-[-25px]",
+						"after:w-[50px] after:z-[-1] after:bg-primary-bg",
+						"after:rounded-tr-[10px]",
+						"after:[transform:skew(50deg,0)]"
+					)}
+				>
+					<span className="text-xs font-semibold text-primary leading-none">
+						Quảng cáo #{index + 1}
+					</span>
+				</div>
+				<button
+					type="button"
+					tabIndex={-1}
+					onClick={() => onRemove(index)}
+					className="rounded-full text-red-800 hover:text-red-800"
+				>
+					<CircleX size={18} />
+				</button>
+			</div>
+			<div className="relative border border-line rounded-md p-4 space-y-3 bg-white">
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={fileData.useGlobal}
-          onChange={(e) => onToggleGlobal(index, e.target.checked)}
-        />
-        Dùng cấu hình chung
-      </label>
+				<LazyPreview type={fileData.file.type} src={fileData.previewUrl} alt={fileData.file.name} />
 
-      {fileData.useGlobal ? (
-        <div className="space-y-2 text-left text-sm">
-          <p>
-            <strong>Tiêu đề:</strong> {globalConfig.title || "-"}
-          </p>
-          <p>
-            <strong>Nội dung:</strong> {globalConfig.content || "-"}
-          </p>
-          <p>
-            <strong>Thời gian chạy:</strong> {globalConfig.timeRun || "-"}
-          </p>
-        </div>
-      ) : (
-        <>
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Tiêu đề</label>
-            <input
-              type="text"
-              value={fileData.title}
-              onChange={(e) => onChange(index, "title", e.target.value)}
-              className="w-full border rounded px-3 py-2 text-sm focus:ring focus:ring-yellow-300"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Nội dung</label>
-            <textarea
-              value={fileData.content}
-              onChange={(e) => onChange(index, "content", e.target.value)}
-              className="w-full border rounded px-3 py-2 text-sm focus:ring focus:ring-yellow-300"
-              rows={3}
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-1">Thời gian chạy</label>
-            <input
-              type="datetime-local"
-              value={fileData.timeRun}
-              onChange={(e) => onChange(index, "timeRun", e.target.value)}
-              className="w-full border rounded px-3 py-2 text-sm focus:ring focus:ring-yellow-300"
-            />
-          </div>
-        </>
-      )}
-    </div>
-  )
+				<label className="flex items-center gap-2 text-sm">
+					<input
+						type="checkbox"
+						checked={adMetadata.useGlobal}
+						onChange={(e) => onToggleGlobal(index, e.target.checked)}
+					/>
+					Dùng cấu hình chung
+				</label>
+
+				<div>
+					<BaseTextInput
+						label="Tiêu đề"
+						value={adMetadata.title}
+						disabled={adMetadata.useGlobal}
+						onChange={(value) => onChange(index, "title", value)}
+					/>
+				</div>
+				<div>
+					<BaseTextarea
+						label="Nội dung"
+						value={adMetadata.content}
+						disabled={adMetadata.useGlobal}
+						onChange={(value) => onChange(index, "content", value)}
+					/>
+				</div>
+				<div>
+					<DateTimePicker
+						label="Thời gian chạy"
+						defaultValue={adMetadata.timeRun}
+						disabled={adMetadata.useGlobal}
+						onChange={(value) => onChange(index, "timeRun", value ?? undefined)}
+					/>
+				</div>
+			</div>
+		</div>
+	)
 })
 
 export default FileCard
