@@ -92,10 +92,22 @@ export class AdChannelsService {
     }
   }
 
-  async getAllForAutomation(isActive?: boolean): Promise<AdChannel[]> {
+  async getAllForAutomation({
+    workflowId,
+    isActive,
+  }: {
+    workflowId: number;
+    isActive?: boolean;
+  }): Promise<AdChannel[]> {
     const qb = this.adChannelRepo
       .createQueryBuilder("adChannel")
-      .innerJoinAndSelect("adChannel.accountAdChannels", "acc");
+      .innerJoinAndSelect("adChannel.accountAdChannels", "acc")
+      .innerJoin(
+        "ad_channel_workflows",
+        "acw",
+        "acw.adChannelId = adChannel.id",
+      )
+      .andWhere("acw.workflowId = :workflowId", { workflowId });
 
     if (isActive !== undefined) {
       qb.andWhere("acc.isActive = :isActive", { isActive });

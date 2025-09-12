@@ -34,7 +34,14 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
     const node: any = Object.values(metadata.nodes)[0];
     if (!node?.id) return { ok: false, reason: "No root node id" };
 
-    const adChannels = await this.adChannelService.getAllForAutomation(true);
+    // Lấy danh sách tài khoản chạy quảng cáo theo workflowId
+    const adChannels = await this.adChannelService.getAllForAutomation({
+      workflowId,
+      isActive: true,
+    });
+
+    // Thứ này cần điều chỉnh lại
+    // Hiện tại nhiều tài khoản nội bộ có thể đăng nhập vào cùng 1 tài khoản Facebook
     const validAccounts = adChannels.filter(
       (ch) => ch.accountAdChannels[0]?.accessToken,
     );
@@ -47,7 +54,7 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
       validAccounts.map(async (accChannel) => {
         const acc = accChannel.accountAdChannels[0];
 
-        // 1) start account run
+        // 1) Bắt đầu ghi logs workflow account
         const accRun = await this.logs.startWorkflowAccountRun(
           _ctx.batchId,
           _ctx.workflowRunId,
@@ -57,7 +64,8 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
         );
 
         try {
-          // 2) enqueue facebook
+          // 2) Chuyển từng account vào 1 job riêng (cùng 1 queue có concurrency)
+          // Chuyển sang workflow facebook handler xử lý
           const payload: WorkflowFacebookJob = {
             accountId: acc.id,
             channelId: accChannel.id,
@@ -76,7 +84,7 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
 
           return { ok: true, workflowAccountRunId: accRun.id };
         } catch (e: any) {
-          // 🔴 log fail: mark account run FAILED
+          // Log fail: mark account run FAILED
           await this.logs.finishWorkflowAccountRun(
             accRun.id,
             WorkflowAccountRunStatus.FAILED,

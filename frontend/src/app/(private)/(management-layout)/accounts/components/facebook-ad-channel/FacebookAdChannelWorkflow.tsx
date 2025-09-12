@@ -5,7 +5,7 @@ import { useWorkflowsForAdChannelQuery } from "@/hooks/queries/useWorkflowsForAd
 import { useWorkflowsQuery } from "@/hooks/queries/useWorkflowsQuery"
 
 import { addWorkflowToAdChannel, removeWorkflowFromAdChannel } from "@/features/channel/services/ad-channel-workflow.service"
-import { ScheduleConfig, ScheduleOptions, Workflow } from "@/features/workflow/types"
+import { ScheduleConfig, Workflow } from "@/features/workflow/types"
 import { ADCHANNEL_WORKFLOWS_KEY } from "@/lib/constants"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
@@ -120,12 +120,12 @@ function WorkflowItem({ workflow, isSelected, onToggle }: WorkflowItemProps) {
         <div className={clsx(
           "text-white w-[40px] h-[40px] mb-3 flex items-center justify-center rounded-full",
           workflow.isRunning
-            ? "bg-green-800"
-            : "bg-red-800"
+            ? "bg-red-700"
+            : "bg-green-700"
         )}>
           {workflow.isRunning ?
-            <PlayIcon size={18} />
-            : <Pause size={18} />
+            <Pause size={18} />
+            : <PlayIcon size={18} />
           }
         </div>
       </div>
