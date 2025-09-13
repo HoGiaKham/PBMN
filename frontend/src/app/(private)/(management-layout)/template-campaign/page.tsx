@@ -31,7 +31,7 @@ export default function TemplateCampaignPage() {
   }, [])
 
   const handleSave = useCallback((template: TemplateCampaign) => {
-    console.log(template);
+    setSelected(template)
     refetch()
   }, [refetch])
 
