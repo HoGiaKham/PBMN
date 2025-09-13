@@ -10,7 +10,6 @@ export interface Channel {
   providerId: string
   providerName: string
   providerCategory?: string
-  providerPicture?: string
   provider: ChannelProviderEnum
   accountChannels?: AccountChannel[]
   createdAt: Date

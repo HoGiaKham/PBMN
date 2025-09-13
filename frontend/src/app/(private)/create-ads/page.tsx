@@ -1,14 +1,15 @@
 "use client"
 
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { TvMinimalPlay } from "lucide-react"
+import { Account } from "@/features/account/types"
+import { AdChannel } from "@/features/channel/types"
+import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { useCallback, useEffect, useState } from "react"
 import FileCard, { AdMetadata, UploadFile } from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
+import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
 
 export default function CreateAdsPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const [files, setFiles] = useState<UploadFile[]>([])
   const [globalConfig, setGlobalConfig] = useState<AdMetadata>({
     title: "",
@@ -16,15 +17,26 @@ export default function CreateAdsPage() {
     timeRun: new Date(),
     useGlobal: true,
   })
+  const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
+  const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
+
+  const { data: accounts } = useAccountsWithAdChannelsQuery({ isActive: true })
 
   useEffect(() => {
-    setHeaderSectionPage({
-      title: "Tạo quảng cáo Facebook",
-      subTitle: "Define & organize ads",
-      icon: <TvMinimalPlay className="text-primary" />,
-      actions: [],
-    })
-  }, [setHeaderSectionPage])
+    if (!accounts || accounts.length <= 0) return
+    const account = accounts[0]
+    setSelectedAccount(account)
+    setSelectedAdChannel(account.accountAdChannels[0].adChannel)
+  }, [accounts])
+
+  useEffect(() => {
+    return () => {
+      // cleanup khi component bị unmount
+      files.forEach((f) => {
+        if (f.previewUrl) URL.revokeObjectURL(f.previewUrl)
+      })
+    }
+  }, [files])
 
   const handleFileChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -59,11 +71,22 @@ export default function CreateAdsPage() {
   }, [])
 
   const handleRemoveFile = useCallback((index: number) => {
-    setFiles((prev) => prev.filter((_, i) => i !== index))
+    setFiles((prev) => {
+      const fileToRemove = prev[index]
+      if (fileToRemove?.previewUrl) {
+        URL.revokeObjectURL(fileToRemove.previewUrl)
+      }
+      return prev.filter((_, i) => i !== index)
+    })
   }, [])
 
   const handleClearAll = useCallback(() => {
-    setFiles([])
+    setFiles((prev) => {
+      prev.forEach((f) => {
+        if (f.previewUrl) URL.revokeObjectURL(f.previewUrl)
+      })
+      return []
+    })
   }, [])
 
   const handleToggleGlobal = useCallback((index: number, value: boolean) => {
@@ -81,6 +104,14 @@ export default function CreateAdsPage() {
         <div className="flex-1">
           <div className="w-full bg-white mb-3 py-3 px-content flex items-center justify-between border-b border-line">
             <div className="flex items-center gap-5">
+              <AdAccountDropdown
+                accounts={accounts}
+                selectedAccountId={selectedAccount?.id}
+                selectedChannelId={selectedAdChannel?.id}
+                onSelectChannel={(channelId, accountId) => {
+                  console.log(channelId, accountId)
+                }}
+              />
               <UploadButton onChange={handleFileChange} />
               <p className="text-sm text-gray-600">Đã chọn {files.length}/10 file</p>
             </div>

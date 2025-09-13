@@ -1,8 +1,8 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import Modal from "@/components/common/modal/Modal"
+import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { getAllAdChannels } from "@/features/channel/services/ad-channel-service"
@@ -12,14 +12,12 @@ import {
   getFacebookAdAccounts,
 } from "@/features/facebook/services/facebook-service"
 import { FacebookAdAccount, FacebookAdAccountWithStatus } from "@/features/facebook/types"
-import clsx from "clsx"
-import { CircleCheckBig, CircleX, MonitorCog } from "lucide-react"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { forkJoin, from } from "rxjs"
 import { toast } from "sonner"
+import FacebookAdChannelItem from "./FacebookAdChannelItem"
 import FacebookAdChannelWorkflow from "./FacebookAdChannelWorkflow"
-import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 
 type FacebookAdChannelListProps = {
   account?: Account
@@ -217,83 +215,13 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
           </thead>
           <tbody>
             {adAccounts.map((acc) => (
-              <tr
-                onClick={() => toggleConnect(acc.id)}
+              <FacebookAdChannelItem
                 key={acc.id}
-                className="font-medium hover:bg-slate-100 even:bg-slate-100"
-              >
-                <td className="px-3 py-2 text-center border-r border-b border-line">
-                  <div className="flex items-center justify-center">
-                    <ToggleSwitch
-                      checked={!!acc.isConnected}
-                      onChange={() => toggleConnect(acc.id)}
-                    />
-                  </div>
-                </td>
-                <td className="px-3 py-2 border-r border-b border-line">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault()
-                      e.stopPropagation()
-                      if (acc.adChannel) handleOpenModalWorkflow(acc.adChannel)
-                    }}
-                    disabled={!acc.adChannel || !acc.initialConnected}
-                    className={clsx(
-                      "min-w-max inline-flex items-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
-                      "text-slate-700 border-line hover:border-primary hover:text-primary hover:bg-primary-bg",
-                      "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-slate-700 disabled:hover:bg-transparent",
-                    )}
-                  >
-                    <MonitorCog size={17} />
-                    Cài đặt tài khoản
-                  </button>
-                </td>
-                <td className="px-3 py-2 border-r border-b border-line">
-                  <span className="font-bold text-[0.85rem]">{acc.name}</span>
-                  <p className="mt-1 font-medium text-xs text-slate-700">ID: {acc.id}</p>
-                </td>
-                <td className="px-3 py-2 border-r border-b border-line">
-                  {getAccountStatusLabel(acc.account_status)}
-                </td>
-                <td className="px-3 py-2 border-r border-b border-line">
-                  {acc.business?.name ? (
-                    <div className="w-full">
-                      <p className="font-semibold text-[0.85rem] tracking-tight -mt-px">
-                        {acc.business?.name}
-                      </p>
-                      <p className="mt-1 font-medium text-xs">ID: {acc.business?.id}</p>
-                    </div>
-                  ) : (
-                    "-"
-                  )}
-                </td>
-                {(
-                  Object.keys(AD_ACCOUNT_TASK_INFO) as Array<keyof typeof AD_ACCOUNT_TASK_INFO>
-                ).map((taskKey) => {
-                  const has = acc?.user_tasks?.includes(taskKey)
-                  const label = AD_ACCOUNT_TASK_INFO[taskKey].label
-
-                  return (
-                    <td
-                      key={taskKey}
-                      className={`border-b border-r border-line px-3 py-2`}
-                      title={`${label}: ${has ? "Đã cấp" : "Chưa cấp"}`}
-                    >
-                      <div className="flex items-center justify-center">
-                        {has ? (
-                          <CircleCheckBig
-                            className="h-[18px] w-[18px] text-green-800"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <CircleX className="h-[20px] w-[20px] text-red-600" aria-hidden="true" />
-                        )}
-                      </div>
-                    </td>
-                  )
-                })}
-              </tr>
+                acc={acc}
+                accountAccessToken={account?.accountUsers?.[0]?.accessToken}
+                onToggleConnect={toggleConnect}
+                onOpenWorkflow={handleOpenModalWorkflow}
+              />
             ))}
           </tbody>
         </table>
@@ -312,44 +240,6 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
 
       {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
     </div>
-  )
-}
-
-function getAccountStatusLabel(status: number) {
-  const map: Record<number, { label: string; color: string }> = {
-    1: {
-      label: "Hoạt động",
-      color: "bg-green-100 text-green-900 border-green-900",
-    },
-    2: {
-      label: "Bị vô hiệu hóa",
-      color: "bg-red-100 text-red-900 border-red-900",
-    },
-    3: {
-      label: "Chưa thanh toán",
-      color: "bg-yellow-100 text-yellow-900 border-yellow-900",
-    },
-    7: {
-      label: "Chờ phê duyệt",
-      color: "bg-blue-100 text-blue-900 border-blue-900",
-    },
-    101: {
-      label: "Đã đóng",
-      color: "bg-gray-100 text-gray-900 border-gray-900",
-    },
-  }
-
-  const statusInfo = map[status] || {
-    label: "Không xác định",
-    color: "bg-gray-100 text-gray-500 border-gray-300",
-  }
-
-  return (
-    <span
-      className={`px-2.5 py-1 text-xs leading-none font-semibold rounded-full border ${statusInfo.color}`}
-    >
-      {statusInfo.label}
-    </span>
   )
 }
 

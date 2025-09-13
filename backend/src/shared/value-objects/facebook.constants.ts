@@ -81,7 +81,6 @@ export const FACEBOOK_PAGES_FIELDS = [
   "access_token", // Token page
   "category", // Danh mục page
   "is_owned", // Page có thuộc sở hữu của user không
-  "picture", // Ảnh đại diện page
   "tasks", // Quyền của account đối với page
   "business", // Thông tin doanh nghiệp sở hữu
 ].join(",");

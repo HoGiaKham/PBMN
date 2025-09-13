@@ -158,7 +158,6 @@ export class FacebookPagesService {
             providerId: page.id,
             providerName: page.name,
             providerCategory: page.category,
-            providerPicture: page.picture?.data?.url,
             provider: ChannelProviderEnum.FACEBOOK,
           });
 

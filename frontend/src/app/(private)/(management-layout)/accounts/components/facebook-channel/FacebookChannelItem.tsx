@@ -4,6 +4,7 @@ import React from "react"
 import clsx from "clsx"
 import { CircleCheckBig, CircleX } from "lucide-react"
 import type { FacebookPageWithStatus } from "@/features/facebook/types"
+import Image from "next/image"
 
 type Props = {
   item: FacebookPageWithStatus
@@ -71,12 +72,13 @@ const FacebookChannelItem = React.memo(
         {/* Tài khoản */}
         <td className="px-4 py-2.5 border-r border-b border-line align-middle">
           <div className="flex items-center gap-3">
-            {item.picture?.data?.url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img alt={item.name} src={item.picture.data.url} className="w-8 h-8 rounded" />
-            ) : (
-              <div className="w-8 h-8 rounded bg-gray-200" />
-            )}
+            <Image
+              src={`https://graph.facebook.com/v23.0/${item.id}/picture?type=large`}
+              alt={`${item.id} avatar`}
+              width={32}
+              height={32}
+              className="min-w-[32px] max-h-[32px] rounded"
+            />
             <div className="flex flex-col">
               <div className="font-medium">{item.name}</div>
               <div className="text-xs text-gray-500">ID: {item.id}</div>

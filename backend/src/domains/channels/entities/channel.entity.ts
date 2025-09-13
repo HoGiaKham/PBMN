@@ -31,9 +31,6 @@ export class Channel {
   @Column({ nullable: true })
   providerCategory?: string;
 
-  @Column({ type: "varchar", length: 1000, nullable: true })
-  providerPicture?: string;
-
   @Column({ type: "enum", enum: ChannelProviderEnum })
   provider: ChannelProvider;
 

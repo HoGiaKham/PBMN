@@ -3,8 +3,7 @@
 import FacebookAdStatusCard from "@/components/common/facebook-components/facebook-ad/FacebookAdStatusCard"
 import { useTemplateCampaign } from "@/components/common/facebook-components/facebook-template-campaign/template-campaign.context"
 import { AdStatus, FacebookAd } from "@/features/facebook/types"
-import { AdCreationMode } from "@/lib/shared/enums"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 export default function FacebookTemplateAd() {
   const { ad, patchAd } = useTemplateCampaign()

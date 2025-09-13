@@ -4,6 +4,7 @@ import {
   TemplateCampaignProvider,
   useTemplateCampaign,
 } from "@/components/common/facebook-components/facebook-template-campaign/template-campaign.context"
+import { BASE_LABEL_CLASS, inputClass } from "@/components/common/form"
 import { showToast } from "@/components/common/ToastMessage"
 import { createOrUpdateTemplateCampaign } from "@/features/marketing/template-campaign/services/template-campaign.service"
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
@@ -14,7 +15,6 @@ import { useEffect, useMemo, useState } from "react"
 import FacebookTemplateAd from "./facebook-templates/FacebookTemplateAd"
 import FacebookTemplateAdset from "./facebook-templates/FacebookTemplateAdset"
 import FacebookTemplateCampaign from "./facebook-templates/FacebookTemplateCampaign"
-import { BASE_LABEL_CLASS, BaseTextInput, inputClass } from "@/components/common/form"
 
 const STEPS: { key: string; label: string; icon: React.ReactElement }[] = [
   { key: "campaign", label: "Chiến dịch", icon: <FolderKanban size={18} /> },

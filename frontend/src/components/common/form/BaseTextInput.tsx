@@ -46,8 +46,6 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
     const [inner, setInner] = useState(value)
 
     useEffect(() => {
-      console.log(123)
-
       setInner(value)
     }, [value])
 

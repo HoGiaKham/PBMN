@@ -32,14 +32,13 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
           <div className="flex gap-3">
             <div className="flex-shrink-0">
               <Image
-                src={account.providerAccountAvatarUrl || "/default-avatar.png"}
+                src={`https://graph.facebook.com/v23.0/${account.providerAccountId}/picture?type=large&access_token=${account.accountUsers[0].accessToken}`}
                 alt="User avatar"
                 width={50}
                 height={50}
                 className="rounded-md border border-line"
               />
             </div>
-
             <div className="flex-1">
               <h3 className="mt-1 mb-2 leading-none text-lg font-semibold text-gray-800">
                 {account.providerAccountName}

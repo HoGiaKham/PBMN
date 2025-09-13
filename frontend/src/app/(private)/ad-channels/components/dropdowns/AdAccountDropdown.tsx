@@ -60,6 +60,11 @@ export default function AdAccountDropdown({
     )
   }, [selectedAccount, selectedChannelId])
 
+  const avatarUrl = useMemo(() => {
+    if (!selectedAccount?.providerAccountAvatarUrl) return "/images/avatar-default.png"
+    return selectedAccount.providerAccountAvatarUrl
+  }, [selectedAccount])
+
   return (
     <div className="relative inline-block text-left">
       <button
@@ -70,7 +75,7 @@ export default function AdAccountDropdown({
       >
         <span className="pr-3 border-r-2 border-gray-200">
           <Image
-            src={selectedAccount?.providerAccountAvatarUrl ?? ""}
+            src={avatarUrl}
             alt="Facebook Acocunt"
             width={28}
             height={28}

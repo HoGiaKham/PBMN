@@ -25,10 +25,6 @@ export class CreateOrUpdateChannelDto {
 
   @IsOptional()
   @IsString()
-  providerPicture?: string;
-
-  @IsOptional()
-  @IsString()
   providerCategory?: string;
 
   @IsOptional()

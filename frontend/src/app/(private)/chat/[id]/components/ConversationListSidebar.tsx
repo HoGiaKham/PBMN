@@ -40,7 +40,7 @@ export default function ConversationListSidebar({
           className="w-full shadow p-2 border border-line bg-white rounded-md flex items-center gap-2.5"
         >
           <Image
-            src={channel.providerPicture || ""}
+            src={`https://graph.facebook.com/v19.0/${channel.providerId}/picture?type=large`}
             alt="Provider"
             width={45}
             height={45}

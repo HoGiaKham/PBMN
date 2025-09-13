@@ -14,6 +14,7 @@ type Props = {
   ) => void
 }
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export default function FacebookCustomerActionFAQ({ value, onChange, onChangeField }: Props) {
   const maxFAQ = 5
   const { iceBreakers } = value

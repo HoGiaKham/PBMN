@@ -7,7 +7,6 @@ export * from "./facebook-frequency-control-spec.type";
 export * from "./facebook-targeting.type";
 export * from "./facebook-buying-type.type";
 export * from "./facebook-business.type";
-export * from "./facebook-picture.type";
 export * from "./facebook-marketing-base.type";
 export * from "./facebook-conversation.type";
 export * from "./facebook-ad-account.type";

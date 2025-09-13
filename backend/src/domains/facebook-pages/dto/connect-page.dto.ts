@@ -23,10 +23,6 @@ export class ConnectFacebookPageDto {
   @IsString()
   category?: string;
 
-  @IsOptional()
-  @IsString()
-  pictureUrl?: string;
-
   @IsNumber()
   @IsNotEmpty()
   accountId: number;

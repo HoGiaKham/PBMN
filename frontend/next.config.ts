@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   reactStrictMode: false,
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "graph.facebook.com", pathname: "/**" },
       { protocol: "https", hostname: "**.fbcdn.net", pathname: "/**" },
       { protocol: "https", hostname: "**.fbsbx.com", pathname: "/**" },
     ],

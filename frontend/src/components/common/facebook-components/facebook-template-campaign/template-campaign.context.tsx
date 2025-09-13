@@ -12,7 +12,6 @@ import {
   FacebookCampaign,
   OptimizationGoal,
 } from "@/features/facebook/types"
-import { formatDate } from "@/lib/server"
 import { createContext, useCallback, useContext, useMemo, useState } from "react"
 
 type Ctx = {
@@ -32,7 +31,6 @@ type Ctx = {
 const TemplateCampaignContext = createContext<Ctx | undefined>(undefined)
 
 export function TemplateCampaignProvider({ children }: { children: React.ReactNode }) {
-  const date = useMemo(() => formatDate(new Date()), [])
   const [campaign, setCampaign] = useState<FacebookCampaign | null>({
     status: CampaignStatus.PAUSED,
     objective: CampaignObjective.OUTCOME_ENGAGEMENT,

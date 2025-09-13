@@ -14,8 +14,8 @@ export default function GlobalConfigSidebar({
   setGlobalConfig,
 }: GlobalConfigSidebarProps) {
   return (
-    <div className="relative w-[400px] h-screen-minus-header-section">
-      <div className="fixed bottom-0 w-[400px] h-screen-minus-header-section bg-white border-l border-line p-content">
+    <div className="relative w-[400px] h-screen-minus-header">
+      <div className="fixed bottom-0 w-[400px] h-screen-minus-header bg-white border-l border-line p-content">
         <div className="w-full h-full space-y-3">
           <h3 className="font-bold">Cấu hình chung</h3>
 
