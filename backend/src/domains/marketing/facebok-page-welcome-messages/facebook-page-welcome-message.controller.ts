@@ -6,12 +6,14 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UseGuards,
 } from "@nestjs/common";
-import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
-import { PageWelcomeMessageService } from "./facebook-page-welcome-message.service";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { PageWelcomeMessage } from "./entities/facebook-page-welcome-message.entity";
+import { PageWelcomeMessageService } from "./facebook-page-welcome-message.service";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/page-welcome-message")
@@ -31,8 +33,10 @@ export class PageWelcomeMessageController {
   @Get()
   async findAll(
     @CurrentUserId() userId: number,
-  ): Promise<PageWelcomeMessage[]> {
-    return this.service.findAll(userId);
+    @Query("page") page = 1,
+    @Query("limit") limit = 10,
+  ): Promise<PaginatedResult<PageWelcomeMessage>> {
+    return this.service.findAll(userId, Number(page), Number(limit));
   }
 
   @Get(":id")

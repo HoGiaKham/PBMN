@@ -3,13 +3,12 @@
 import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { createOrUpdatePageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import clsx from "clsx"
 import { Pencil } from "lucide-react"
 import { useState } from "react"
-import { useQuickAds } from "../../../../app/(private)/ad-channels/components/modals/facebook-quick-create-modal/quick-ads.context"
+import { showToast } from "../../ToastMessage"
 import FacebookAutoFollowMessage from "./FacebookAutoFollowMessage"
 import FacebookCustomerAction from "./FacebookCustomerAction"
 import FacebookPageWelcomeTemplatePreview from "./FacebookPageWelcomeTemplatePreview"
@@ -18,18 +17,15 @@ import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { CustomerAction, customerActionOptions } from "./type"
 import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
-import { showToast } from "../../ToastMessage"
 
 type Props = {
+  pageWelcomeMessage: any
   onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
 }
 
-export default function FacebookPageWelcomeMessages({ onChange }: Props) {
-  const { form } = useQuickAds()
+export default function FacebookPageWelcomeMessages({ pageWelcomeMessage, onChange }: Props) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const handleClose = () => setIsModalOpen(false)
-
-  if (!form) return null
 
   return (
     <div className="border border-line rounded-df">
@@ -37,7 +33,7 @@ export default function FacebookPageWelcomeMessages({ onChange }: Props) {
         Mẫu tin nhắn
       </h5>
       <div className="p-4">
-        <FacebookPageWelcomeTemplatePreview form={form} />
+        <FacebookPageWelcomeTemplatePreview pageWelcomeMessage={pageWelcomeMessage} />
         <button
           type="button"
           tabIndex={-1}
@@ -48,9 +44,9 @@ export default function FacebookPageWelcomeMessages({ onChange }: Props) {
           Tùy chỉnh mẫu tin nhắn
         </button>
 
-        <Modal isOpen={isModalOpen} onClose={handleClose} title="">
+        <Modal isOpen={isModalOpen} onClose={handleClose} title="Tin nhắn mẫu">
           <FacebookPageWelcomeMessagesInner
-            form={form}
+            pageWelcomeMessage={pageWelcomeMessage}
             onChange={onChange}
             onClose={handleClose}
             onSuccess={handleClose}
@@ -62,14 +58,19 @@ export default function FacebookPageWelcomeMessages({ onChange }: Props) {
 }
 
 type InnerProps = {
-  form: QuickAdsDto
+  pageWelcomeMessage: any
   onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
   onClose: () => void
   onSuccess: () => void
 }
 
-function FacebookPageWelcomeMessagesInner({ form, onChange, onClose, onSuccess }: InnerProps) {
-  const state = useWelcomeMessageState({ form })
+export function FacebookPageWelcomeMessagesInner({
+  pageWelcomeMessage,
+  onChange,
+  onClose,
+  onSuccess,
+}: InnerProps) {
+  const state = useWelcomeMessageState({ pageWelcomeMessage })
 
   const handleSaveAsTemplate = async () => {
     const { payload } = state.buildPayload()
@@ -108,15 +109,11 @@ function FacebookPageWelcomeMessagesInner({ form, onChange, onClose, onSuccess }
 
   return (
     <div className="flex flex-col min-w-[65vw] max-w-[65vw] min-h-[90vh] max-h-[90vh] overflow-hidden bg-white rounded-md shadow-md w-full">
-      <h2 className="px-6 pt-4 pb-3 border-b border-line text-md font-bold leading-none">
-        Mẫu tin nhắn (Thiết lập nâng cao)
-      </h2>
-
       <div className="flex flex-1 gap-0 overflow-hidden">
         <div className="min-h-full flex-1 border-r border-line">
           <div className="w-full h-full overflow-y-scroll custom-scrollbar">
             <div className="min-h-full border-r border-line py-4">
-              <div className="border-b border-line pb-4 pl-6 pr-4">
+              <div className="border-b border-line pb-4 pl-3 pr-3">
                 <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Sử dụng mẫu có sẵn</p>
                 <FacebookPageWelcomeTemplates
                   value={state.selected ?? undefined}
@@ -124,7 +121,7 @@ function FacebookPageWelcomeMessagesInner({ form, onChange, onClose, onSuccess }
                 />
               </div>
 
-              <div className="space-y-4 border-b border-line py-6 pl-6 pr-6">
+              <div className="space-y-4 border-b border-line py-6 pl-3 pr-3">
                 <PageWelcomeModeSelect mode={state.mode} onChange={state.setMode} />
                 <BaseTextarea
                   label="Lời chào"
@@ -133,7 +130,7 @@ function FacebookPageWelcomeMessagesInner({ form, onChange, onClose, onSuccess }
                 />
               </div>
 
-              <div className="border-b border-line py-6 pl-6 pr-6 bg-slate-50">
+              <div className="border-b border-line py-6 pl-3 pr-3 bg-slate-50">
                 <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Hành động của khách hàng</p>
                 <AdvancedSelectDropdown<CustomerAction>
                   options={customerActionOptions}
@@ -183,7 +180,7 @@ function FacebookPageWelcomeMessagesInner({ form, onChange, onClose, onSuccess }
  */}
 
               {/* ===== NÂNG CAO ===== */}
-              <div className="pt-6 pl-6 pr-6">
+              <div className="pt-6 pl-3 pr-3">
                 <FacebookAutoFollowMessage
                   autoFollowUpText={state.autoFollowUpText}
                   setAutoFollowUpText={state.setAutoFollowUpText}

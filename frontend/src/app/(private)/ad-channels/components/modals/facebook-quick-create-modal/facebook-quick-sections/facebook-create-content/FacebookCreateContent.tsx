@@ -308,6 +308,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
       </div>
 
       <FacebookPageWelcomeMessages
+        pageWelcomeMessage={form?.ad?.creative?.object_story_spec?.video_data?.page_welcome_message}
         onChange={({ json }) => {
           patchAd({
             ...form.ad,

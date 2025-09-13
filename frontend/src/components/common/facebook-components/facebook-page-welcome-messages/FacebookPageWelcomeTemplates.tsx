@@ -21,8 +21,8 @@ export default function FacebookPageWelcomeTemplates({ value, onSelect }: Props)
   const loadTemplates = async () => {
     setLoading(true)
     try {
-      const data = await getPageWelcomeMessages()
-      setTemplates(data)
+      const data = await getPageWelcomeMessages(1, 100)
+      setTemplates(data.data)
     } finally {
       setLoading(false)
     }

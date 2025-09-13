@@ -45,7 +45,11 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
     const inputId = id ?? `in-${autoId}`
     const [inner, setInner] = useState(value)
 
-    useEffect(() => setInner(value), [value])
+    useEffect(() => {
+      console.log(123)
+
+      setInner(value)
+    }, [value])
 
     const debounced = useDebouncedCallback((v: string) => {
       onDebouncedChange?.(v)
@@ -71,7 +75,7 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
             value={inner}
             onChange={(e) => {
               const v = e.target.value
-              // setInner(v)
+              setInner(v)
               onChange?.(v)
               debounced(v)
             }}

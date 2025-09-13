@@ -1,20 +1,19 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 "use client"
 
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useMemo } from "react"
 import { PageWelcomeMessagePayload } from "./type"
 
 type Props = {
-  form: QuickAdsDto
+  pageWelcomeMessage: any
 }
 
-export default function FacebookPageWelcomeTemplatePreview({ form }: Props) {
+export default function FacebookPageWelcomeTemplatePreview({ pageWelcomeMessage }: Props) {
   const template: PageWelcomeMessagePayload = useMemo(() => {
-    const json = form.ad.creative?.object_story_spec?.video_data?.page_welcome_message
+    const json = pageWelcomeMessage
     if (!json) return null
     return JSON.parse(json)
-  }, [form.ad.creative?.object_story_spec?.video_data?.page_welcome_message])
+  }, [pageWelcomeMessage])
 
   if (!template) return null
 
@@ -24,7 +23,7 @@ export default function FacebookPageWelcomeTemplatePreview({ form }: Props) {
   const ice_breakers = image_format?.message?.ice_breakers
 
   return (
-    <div className="w-full bg-slate-50 px-5 pt-4 pb-8 rounded-df mb-7 border border-line relative">
+    <div className="w-full px-5 pt-4 pb-8 rounded-df mb-7 border border-line relative">
       <p className="text-[0.8rem] font-semibold mb-1">Lời chào</p>
       <p className="text-[0.8rem]">{greeting}</p>
       <p className="text-[0.8rem] font-semibold mt-2">Câu hỏi</p>

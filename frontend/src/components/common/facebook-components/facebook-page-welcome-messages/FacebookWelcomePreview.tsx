@@ -12,8 +12,17 @@ export default function FacebookWelcomePreview({ state }: Props) {
   const { mode, greeting, selectedImage, imageTitle, imageCaption } = state
 
   return (
-    <div className="w-[50%] py-4 pr-6 pl-4">
-      <div className="bg-primary-bg h-full w-full rounded-df p-6 flex flex-col gap-4">
+    <div className="w-[50%] py-4 px-3 relative overflow-hidden">
+      <div className="relative overflow-hidden bg-primary-bg h-full w-full rounded-df p-6 flex flex-col gap-4">
+        <div
+          className="absolute inset-0 z-0"
+          style={{
+            background: "#ffffff",
+            backgroundImage: `radial-gradient(circle at top center,rgba(70, 130, 180, 0.5),transparent 70%)`,
+            filter: "blur(80px)",
+            backgroundRepeat: "no-repeat",
+          }}
+        />
         {/* Greeting */}
         {greeting && <div className="text-sm whitespace-pre-line">{greeting}</div>}
 

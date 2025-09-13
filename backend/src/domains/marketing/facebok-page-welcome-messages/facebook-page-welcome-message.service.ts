@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { PageWelcomeMessage } from "./entities/facebook-page-welcome-message.entity";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
 export class PageWelcomeMessageService {
@@ -32,8 +33,19 @@ export class PageWelcomeMessageService {
     return this.repo.save(entity);
   }
 
-  async findAll(userId: number): Promise<PageWelcomeMessage[]> {
-    return this.repo.find({ where: { userId } });
+  async findAll(
+    userId: number,
+    page = 1,
+    limit = 20,
+  ): Promise<PaginatedResult<PageWelcomeMessage>> {
+    const [data, total] = await this.repo.findAndCount({
+      where: { userId },
+      skip: (page - 1) * limit,
+      take: limit,
+      order: { createdAt: "DESC" },
+    });
+
+    return { data, total, page, limit };
   }
 
   async findOne(id: number, userId: number): Promise<PageWelcomeMessage> {

@@ -1,87 +1,38 @@
 "use client"
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import SearchInput from "@/components/common/form/SearchInput"
+import { FacebookPageWelcomeMessagesInner } from "@/components/common/facebook-components/facebook-page-welcome-messages"
 import Modal from "@/components/common/modal/Modal"
-import StatusBadge from "@/components/common/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { FilterUserRequestDto } from "@/features/user/dto"
-import { deleteUser } from "@/features/user/services/user-service"
-import { User } from "@/features/user/types/user.type"
-import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
+import { deletePageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
+import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
+import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
+import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CirclePlus, PencilLine, Trash2, UsersRound } from "lucide-react"
+import { Bug, CirclePlus, PencilLine, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import PageWelcomeMessageModalForm from "./components/PageWelcomeMessageModalForm"
 
 export default function PageWelcomeMessagePage() {
-  const handleCreate = useCallback(() => {
-    setSelectedUser(undefined)
-    setIsModalOpen(true)
-  }, [])
-
-  const handleUpdate = useCallback((user: User) => {
-    setSelectedUser(user)
-    setIsModalOpen(true)
-  }, [])
-
-  const handleDelete = useCallback((user: User) => {
-    deleteUser(user.id)
-      .then((res) => {
-        if (res.success) {
-          refetch()
-          setMessage([
-            {
-              content: `[Xóa người dùng] Người dùng ${user.fullName} đã bị xóa thành công.`,
-              type: "success",
-            },
-          ])
-        } else {
-          setMessage([
-            {
-              content: `[Xóa người dùng] Người dùng ${user.fullName} đã bị xóa thất bại.`,
-              type: "error",
-            },
-          ])
-        }
-      })
-      .catch((err) => {
-        console.log(err)
-      })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const handleClose = useCallback(() => {
-    setIsModalOpen(false)
-    setSelectedUser(undefined)
-  }, [])
-
-  const handleChangePage = (newPage: number) => {
-    setFilter((prev) => ({ ...prev, page: newPage }))
-  }
-
   const { setHeaderSectionPage } = useManagementLayoutState()
-  const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined)
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [filter, setFilter] = useState<FilterUserRequestDto>({
-    page: 1,
-    limit: 20,
-    username: undefined,
-  })
-  const { data, isLoading, refetch } = useUsersQuery(filter)
   const { setMessage } = useMessageToastStore()
-  const [userName, setUserName] = useState<string | undefined>(undefined)
 
+  const [selected, setSelected] = useState<PageWelcomeMessage | undefined>(undefined)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const { page, limit, setPage, setLimit } = useTablePagination()
+
+  const { data, isLoading, refetch } = usePageWelcomeMessagesQuery(page, limit)
+
+  // Header section config
   useEffect(() => {
     setHeaderSectionPage({
-      title: "Quản lý người dùng",
-      subTitle: "Management your users",
-      icon: <UsersRound className="text-primary" />,
+      title: "Quản lý Welcome Message",
+      subTitle: "Page welcome messages",
+      icon: <Bug className="text-primary" />,
       actions: [
         {
-          label: "Tạo người dùng",
-          onClick: handleCreate,
+          label: "Tạo Welcome Message",
+          onClick: () => handleCreate(),
           icon: <CirclePlus size={19} />,
         },
       ],
@@ -89,56 +40,105 @@ export default function PageWelcomeMessagePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setHeaderSectionPage])
 
+  const handleCreate = useCallback(() => {
+    setSelected(undefined)
+    setIsModalOpen(true)
+  }, [])
+
+  const handleUpdate = useCallback((msg: PageWelcomeMessage) => {
+    setSelected(msg)
+    setIsModalOpen(true)
+  }, [])
+
+  const handleDelete = useCallback(
+    (msg: PageWelcomeMessage) => {
+      deletePageWelcomeMessage(msg.id)
+        .then((res) => {
+          if (res.success) {
+            refetch()
+            setMessage([
+              {
+                content: `[Xóa] Welcome message "${msg.name}" đã bị xóa thành công.`,
+                type: "success",
+              },
+            ])
+          } else {
+            setMessage([
+              {
+                content: `[Xóa] Welcome message "${msg.name}" thất bại.`,
+                type: "error",
+              },
+            ])
+          }
+        })
+        .catch((err) => {
+          console.error(err)
+          setMessage([
+            {
+              content: `[Xóa] Welcome message "${msg.name}" thất bại.`,
+              type: "error",
+            },
+          ])
+        })
+    },
+    [refetch, setMessage],
+  )
+
+  const handleClose = useCallback(() => {
+    setIsModalOpen(false)
+    setSelected(undefined)
+  }, [])
+
+  const handleChangePage = (newPage: number) => {
+    setPage(newPage)
+  }
+
   return (
     <section>
       <div className="p-content">
-        <div className="mb-4">
-          <SearchInput
-            className="w-[400px]"
-            placeholder="Tìm kiếm người dùng ..."
-            onChange={(value) => setUserName(value)}
-            onSubmit={() => {
-              setFilter((prev) => ({ ...prev, username: userName }))
-            }}
-            debounceDelay={0}
-          />
-        </div>
-        <UserTable
-          users={data?.data || []}
+        <PageWelcomeMessageTable
+          data={data?.data || []}
           total={data?.total}
-          limit={data?.limit}
           page={data?.page}
+          limit={data?.limit}
           loading={isLoading}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
           onChangePage={handleChangePage}
+          setLimit={setLimit}
         />
       </div>
 
-      <Modal title="" isOpen={isModalOpen} onClose={handleClose}>
-        <PageWelcomeMessageModalForm
-          user={selectedUser}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={handleClose}
+        title={selected?.config ? "Cập nhật tin nhắn mẫu" : "Tạo mới tin nhắn mẫu"}
+      >
+        <FacebookPageWelcomeMessagesInner
+          pageWelcomeMessage={selected?.config}
+          onChange={() => {}}
           onClose={handleClose}
-          onSuccess={() => refetch()}
+          onSuccess={handleClose}
         />
       </Modal>
     </section>
   )
 }
 
-interface UserTableProps {
-  loading: boolean
-  users: User[]
+interface TableProps {
+  data: PageWelcomeMessage[]
   total?: number
   page?: number
   limit?: number
-  onUpdate: (user: User) => void
-  onDelete: (user: User) => void
+  setLimit?: (limit: number) => void
+  loading: boolean
+  onUpdate: (msg: PageWelcomeMessage) => void
+  onDelete: (msg: PageWelcomeMessage) => void
   onChangePage: (page: number) => void
 }
 
-const UserTable = React.memo(function UserTable({
-  users,
+const PageWelcomeMessageTable = React.memo(function PageWelcomeMessageTable({
+  data,
   total = 0,
   page = 1,
   limit = 10,
@@ -146,14 +146,15 @@ const UserTable = React.memo(function UserTable({
   onUpdate,
   onDelete,
   onChangePage,
-}: UserTableProps) {
-  const columns: DataColumn<User>[] = useMemo(
+  setLimit,
+}: TableProps) {
+  const columns: DataColumn<PageWelcomeMessage>[] = useMemo(
     () => [
       {
         key: "action",
         label: "Hành động",
         className: "w-[110px] text-center",
-        render: (_: any, row: User) => (
+        render: (_: any, row: PageWelcomeMessage) => (
           <div className="flex justify-center items-center gap-2">
             <button
               onClick={() => onUpdate(row)}
@@ -180,54 +181,18 @@ const UserTable = React.memo(function UserTable({
           </div>
         ),
       },
-      { key: "username", field: "username", label: "Tên đăng nhập" },
-      { key: "fullName", field: "fullName", label: "Họ và tên" },
-      {
-        key: "isActive",
-        field: "isActive",
-        label: "Trạng thái",
-        render: (value: boolean) => (
-          <StatusBadge
-            variant={value ? "active" : "inactive"}
-            className="!text-[0.75rem] !px-2 !py-0.5"
-          />
-        ),
-      },
-      {
-        key: "roles",
-        label: "Vai trò",
-        render: (_: any, row: User) => (
-          <div className="flex flex-wrap gap-1">
-            {row.roles && row.roles.length > 0 ? (
-              row.roles.map((role) => (
-                <span
-                  key={role.id}
-                  className="leading-normal px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[0.775rem] font-medium border border-line"
-                >
-                  {role.name}
-                </span>
-              ))
-            ) : (
-              <span className="text-gray-400 italic font-medium">Không có</span>
-            )}
-          </div>
-        ),
-      },
-
+      { key: "name", field: "name", label: "Tên Welcome Message" },
       {
         key: "createdAt",
-        field: "createdAt",
         label: "Ngày tạo",
-        render: (_: any, row: User) => (
+        render: (_: any, row: PageWelcomeMessage) => (
           <div className="text-slate-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
         ),
       },
-
       {
         key: "updatedAt",
-        field: "updatedAt",
         label: "Cập nhật lần cuối",
-        render: (_: any, row: User) => (
+        render: (_: any, row: PageWelcomeMessage) => (
           <div className="text-slate-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
         ),
       },
@@ -237,13 +202,14 @@ const UserTable = React.memo(function UserTable({
 
   return (
     <DataTable
-      data={users}
+      data={data}
       columns={columns}
       loading={loading}
       page={page}
       limit={limit}
       totalItems={total}
       onPageChange={onChangePage}
+      setLimit={setLimit}
     />
   )
 })

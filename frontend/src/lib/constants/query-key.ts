@@ -8,6 +8,7 @@ export const COLUMN_GROUPS_KEY = "column-groups"
 export const WORKFLOWS_KEY = "workflows"
 export const ADCHANNEL_WORKFLOWS_KEY = "ad-channel-workflows"
 export const TEMPLATE_CAMPAIGN_KEY = "template-campaigns"
+export const PAGE_WELCOME_MESSAGES_KEY = "page-welcome-messages"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"

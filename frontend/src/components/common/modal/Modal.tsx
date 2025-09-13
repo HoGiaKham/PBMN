@@ -92,8 +92,8 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.2, ease: "easeInOut" }}
               >
-                <div className="flex items-center justify-between w-full border-b border-line pl-4 pr-3 py-3">
-                  <h3 className="font-semibold text-[0.925rem]">{title}</h3>
+                <div className="flex items-center justify-between w-full border-b border-line pl-4 pr-3 py-3.5">
+                  <h3 className="text-md font-bold leading-none">{title}</h3>
                   <button
                     type="button"
                     onClick={onClose}

@@ -1,5 +1,6 @@
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
+import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { useMemo, useState } from "react"
+import { parseWelcomeMessageToState } from "./parseWelcomeMessageToState"
 import {
   buildPageWelcomeMessage,
   CustomerActionValue,
@@ -10,13 +11,13 @@ import {
   PageWelcomeMessageMode,
   SelectedImage,
 } from "./type"
-import { parseWelcomeMessageToState } from "./parseWelcomeMessageToState"
-import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 
-export function useWelcomeMessageState({ form }: { form: QuickAdsDto }): WelcomeMessageState {
-  const parsed = parseWelcomeMessageToState(
-    form?.ad?.creative?.object_story_spec?.video_data?.page_welcome_message,
-  )
+export function useWelcomeMessageState({
+  pageWelcomeMessage,
+}: {
+  pageWelcomeMessage: any
+}): WelcomeMessageState {
+  const parsed = parseWelcomeMessageToState(pageWelcomeMessage)
 
   const [selected, setSelected] = useState<PageWelcomeMessage | null>(null)
   const [mode, setMode] = useState<PageWelcomeMessageMode>(

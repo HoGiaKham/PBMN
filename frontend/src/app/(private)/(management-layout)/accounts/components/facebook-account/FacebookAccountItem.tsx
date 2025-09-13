@@ -13,7 +13,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
   return (
     <div
       key={account.id}
-      className="relative bg-white rounded-lg border border-line hover:border-primary transition-all h-full"
+      className="relative overflow-hidden bg-white rounded-lg border border-line hover:border-primary transition-all h-full"
     >
       {/* Teal Glow Right */}
       {/* Cool Blue Glow Top */}
@@ -21,8 +21,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
         className="absolute inset-0 z-0"
         style={{
           background: "#ffffff",
-          backgroundImage: `        radial-gradient(          circle at top center,          rgba(70, 130, 180, 0.5), transparent 70%)
-      `,
+          backgroundImage: `radial-gradient(circle at top center,rgba(70, 130, 180, 0.5),transparent 70%)`,
           filter: "blur(80px)",
           backgroundRepeat: "no-repeat",
         }}

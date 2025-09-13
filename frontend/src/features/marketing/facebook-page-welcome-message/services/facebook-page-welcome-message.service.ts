@@ -1,11 +1,17 @@
-import { httpRequest } from "@/lib/server"
+import { buildQueryParams, httpRequest } from "@/lib/server"
 import { PageWelcomeMessage } from "../types"
 import { CreateOrUpdatePageWelcomeMessageDto } from "../dto"
+import { PaginatedResult } from "@/lib/shared/types"
 
 // [GET] /facebook/page-welcome-message
-export async function getPageWelcomeMessages(): Promise<PageWelcomeMessage[]> {
+export async function getPageWelcomeMessages(
+  page = 1,
+  limit = 10,
+): Promise<PaginatedResult<PageWelcomeMessage>> {
+  const query = buildQueryParams({ page, limit })
   return httpRequest(`/facebook/page-welcome-message`, {
     method: "GET",
+    query,
   })
 }
 
