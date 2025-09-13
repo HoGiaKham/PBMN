@@ -1,7 +1,12 @@
+import FacebookAdsetStatusCard from "@/components/common/facebook-components/facebook-adset/FacebookAdsetStatusCard"
+import FacebookAdvertiseDestination from "@/components/common/facebook-components/facebook-advertise-destination/FacebookAdvertiseDestination"
+import { FacebookGenderRadios } from "@/components/common/facebook-components/facebook-gender/FacebookGenderRadios"
+import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
+import DateTimePicker from "@/components/common/form/DateTimePicker"
+import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import { CurrencyInputVi, QuantityInputVi } from "@/components/common/form/NumberInput"
-import SelectDropdown, { Option } from "@/components/common/form/SelectDropdown"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import {
   AdsetStatus,
   BID_STRATEGY_LABELS,
@@ -17,16 +22,10 @@ import {
 } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import clsx from "clsx"
-import { Clock3 } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useMemo, useState } from "react"
 import ChannelDropdown from "../../../dropdowns/ChannelDropdown"
-import FacebookAdvertiseDestination from "../facebook-quick-sections/facebook-advertise-destination/FacebookAdvertiseDestination"
-import { GenderRadios } from "../GenderRadios"
 import { useQuickAds } from "../quick-ads.context"
-import DateTimePicker from "@/components/common/form/DateTimePicker"
-import { BASE_LABEL_CLASS } from "@/components/common/form"
-import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
 
 export default function FacebookQuickCreateAdset() {
   const { form } = useQuickAds()
@@ -155,32 +154,12 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
 
   return (
     <section className="space-y-4">
-      <div className="w-1/2 flex items-center justify-between p-2.5 border border-line rounded-df bg-slate-50">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-[36px] h-[36px] bg-primary text-white rounded-df">
-            <Clock3 size={18} />
-          </div>
-          <div className="flex flex-col">
-            <p
-              className={clsx("text-sm font-semibold inline-block transition-colors text-primary")}
-            >
-              {isActive ? "Nhóm quảng cáo đang bật" : "Nhóm quảng cáo đang tắt"}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {isActive
-                ? "Ngân sách sẽ được phân phối cho nhóm quảng cáo này."
-                : "Nhóm quảng cáo đang tạm dừng, không tiêu ngân sách."}
-            </p>
-          </div>
-        </div>
-
-        <ToggleSwitch
-          checked={isActive}
-          onChange={(checked) =>
-            patchAdset({ status: checked ? AdsetStatus.ACTIVE : AdsetStatus.PAUSED })
-          }
-        />
-      </div>
+      <FacebookAdsetStatusCard
+        isActive={isActive}
+        onToggle={(checked) =>
+          patchAdset({ status: checked ? AdsetStatus.ACTIVE : AdsetStatus.PAUSED })
+        }
+      />
 
       <div className="grid grid-cols-2">
         <BaseTextInput
@@ -202,7 +181,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
               Chọn điểm đến chuyển đổi và mục tiêu tối ưu để hệ thống phân phối quảng cáo và đo
               lường kết quả chính xác.
             </p>
-            <div className="grid grid-cols-[40%_60%] space-x-2 ">
+            <div className="grid grid-cols-[40%_60%] space-x-2">
               <div>
                 <SelectDropdown<DestinationType>
                   label={OUTCOME_LABELS[objective]}
@@ -372,7 +351,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
           </div>
 
           <div className="w-full mb-4">
-            <GenderRadios
+            <FacebookGenderRadios
               value={{ genders: adset.targeting?.genders }}
               onChange={(v) =>
                 patchAdset({
@@ -389,7 +368,9 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
         </div>
       </div>
 
-      <FacebookAdvertiseDestination />
+      <FacebookAdvertiseDestination adset={adset} patchAdset={patchAdset} />
+
+      {/* <FacebookAdvertiseDestination /> */}
     </section>
   )
 }

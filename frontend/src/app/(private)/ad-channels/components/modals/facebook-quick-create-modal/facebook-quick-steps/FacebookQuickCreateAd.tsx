@@ -3,13 +3,13 @@ import { useMemo, useState } from "react"
 import FacebookCreateContent from "../facebook-quick-sections/facebook-create-content/FacebookCreateContent"
 import { useQuickAds } from "../quick-ads.context"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
-import SelectDropdown, { Option } from "@/components/common/form/SelectDropdown"
+import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import { AdStatus } from "@/features/facebook/types"
 import { Clock3 } from "lucide-react"
 import clsx from "clsx"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
-import FacebookPostModal from "@/components/common/facebook-components/facebook-post-modal"
+import FacebookPostModal from "@/components/common/facebook-components/facebook-post/facebook-post-modal"
 
 export default function FacebookQuickCreateAdset() {
   const ctx = useQuickAds()

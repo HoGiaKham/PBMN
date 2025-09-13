@@ -3,7 +3,7 @@ import { useQuery, UseQueryResult } from "@tanstack/react-query"
 import { User } from "@/features/user/types"
 import { USERS_KEY } from "@/lib/constants"
 import { getUsers } from "@/features/user/services/user-service"
-import { PaginatedResult } from "@/lib/types"
+import { PaginatedResult } from "@/lib/shared/types"
 import { FilterUserRequestDto } from "@/features/user/dto"
 
 export function useUsersQuery(

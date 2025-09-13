@@ -1,7 +1,7 @@
 "use client"
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import Modal from "@/components/common/modal/Modal"
+import FacebookTemplateCampaignModal from "@/app/(private)/(management-layout)/template-campaign/components/TemplateCampaignModal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { deleteTemplateCampaign } from "@/features/marketing/template-campaign/services/template-campaign.service"
@@ -11,8 +11,6 @@ import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
 import { CirclePlus, MonitorCog, PencilLine, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import TemplateCampaignModalForm from "./components/TemplateCampaignModalForm"
-// import TemplateCampaignModalForm from "./components/TemplateCampaignModalForm"
 
 export default function TemplateCampaignPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
@@ -28,6 +26,11 @@ export default function TemplateCampaignPage() {
   }, [])
 
   const handleUpdate = useCallback((row: TemplateCampaign) => {
+    setSelected(row)
+    setIsModalOpen(true)
+  }, [])
+
+  const handleSave = useCallback((row: TemplateCampaign) => {
     setSelected(row)
     setIsModalOpen(true)
   }, [])
@@ -73,7 +76,7 @@ export default function TemplateCampaignPage() {
           campaigns={data?.data || []}
           total={data?.total}
           page={data?.page}
-          limit={Number(data?.limit)}
+          limit={limit}
           loading={isLoading}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
@@ -82,17 +85,11 @@ export default function TemplateCampaignPage() {
         />
       </div>
 
-      <Modal
+      <FacebookTemplateCampaignModal
+        selected={selected}
         isOpen={isModalOpen}
-        onClose={handleClose}
-        title={selected ? "Cập nhật Template Campaign" : "Tạo Template Campaign mới"}
-      >
-        <TemplateCampaignModalForm
-          campaign={selected}
-          onClose={handleClose}
-          onSuccess={() => refetch()}
-        />
-      </Modal>
+        setIsOpen={setIsModalOpen}
+      />
     </section>
   )
 }

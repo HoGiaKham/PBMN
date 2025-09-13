@@ -1,6 +1,5 @@
 import { Option } from "@/components/common/form"
 
-/** Liệt kê loại thiết bị */
 export enum DevicePlatform {
   MOBILE = "mobile",
   DESKTOP = "desktop",

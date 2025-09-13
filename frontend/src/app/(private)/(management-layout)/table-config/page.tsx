@@ -3,7 +3,7 @@
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import { Option } from "@/components/common/form"
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"

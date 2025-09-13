@@ -1,6 +1,6 @@
 import { httpRequest } from "@/lib/server"
 import { Workflow } from "../types"
-import { HttpResult } from "@/lib/types"
+import { HttpResult } from "@/lib/shared/types"
 
 /**
  * Lấy toàn bộ workflows

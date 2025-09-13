@@ -5,7 +5,7 @@ import { formatNumber } from "@/lib/server"
 import clsx from "clsx"
 import React, { memo, useEffect, useMemo, useState } from "react"
 import { BASE_LABEL_CLASS } from "../form"
-import SelectDropdown from "../form/SelectDropdown"
+import SelectDropdown from "../form/dropdown/SelectDropdown"
 import DataTablePagination from "./DataTablePagination"
 
 export type DataColumn<T> = {

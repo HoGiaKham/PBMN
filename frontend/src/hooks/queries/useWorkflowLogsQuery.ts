@@ -36,7 +36,7 @@ import {
   AccountSummary,
   BatchTree,
 } from "@/features/workflow-logs/services/workflow-logs.service"
-import { PaginatedResult } from "@/lib/types"
+import { PaginatedResult } from "@/lib/shared/types"
 
 /** =========================
  * Helpers (defaults)

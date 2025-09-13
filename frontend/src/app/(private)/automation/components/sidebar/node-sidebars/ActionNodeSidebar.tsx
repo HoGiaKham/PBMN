@@ -1,7 +1,7 @@
 "use client"
 
 import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import clsx from "clsx"
 import { useReactFlow } from "reactflow"
 import { useWorkflow } from "../../../WorkflowProvider"

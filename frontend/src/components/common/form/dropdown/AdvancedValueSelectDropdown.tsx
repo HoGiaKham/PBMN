@@ -4,12 +4,18 @@ import SearchInput from "@/components/common/form/SearchInput"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Option } from "./SelectDropdown"
+import * as styles from "./dropdownStyles"
 
-interface Props<T = string> {
+interface Option<T> {
+  label: string | React.ReactElement
+  value: any
+  data: T
+}
+
+interface Props<T> {
   options: Option<T>[]
-  value: T | null
-  onChange: (val: T) => void
+  value: any
+  onChange: ({ value, data }: { value: any; data: T }) => void
   label?: string
   placeholder?: string
   className?: string
@@ -22,7 +28,7 @@ interface Props<T = string> {
   filter?: (opt: Option<T>, q: string) => boolean
 }
 
-export default function AdvancedSelectDropdown<T>({
+export default function AdvancedValueSelectDropdown<T>({
   options,
   value,
   onChange,
@@ -57,12 +63,11 @@ export default function AdvancedSelectDropdown<T>({
     }
   }, [open])
 
-  // Reset query khi đóng dropdown
   useEffect(() => {
     if (!open) setQuery("")
   }, [open])
 
-  const selectedOption = options.find((o) => o.value === value)
+  const selectedOption = options.find((o) => o.value == value)
 
   const filteredOptions = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -73,19 +78,14 @@ export default function AdvancedSelectDropdown<T>({
   }, [options, query, filter])
 
   return (
-    <div className={clsx("w-full relative inline-block text-left", className)}>
+    <div className={clsx(styles.wrapper, className)}>
       <button
         ref={btnRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={clsx(
-          "w-full inline-flex items-center justify-between gap-2 rounded border border-line bg-white px-3 py-2 text-[0.85rem] hover:bg-gray-50",
-          buttonClassName,
-        )}
-        aria-haspopup="listbox"
-        aria-expanded={open}
+        className={clsx(styles.button, buttonClassName)}
       >
-        <p className="flex items-center gap-2 text-nowrap truncate w-full text-left">
+        <p className={styles.label}>
           {label && <span className="font-medium text-slate-700">{label}:</span>}
           <span className="flex-1">{selectedOption?.label ?? placeholder}</span>
         </p>
@@ -102,8 +102,7 @@ export default function AdvancedSelectDropdown<T>({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute right-0 z-[21] mt-2 w-full rounded-md border border-line bg-white shadow-lg"
-            role="listbox"
+            className={styles.popup}
           >
             {searchable && (
               <div className="p-2 border-b border-line">
@@ -113,7 +112,7 @@ export default function AdvancedSelectDropdown<T>({
                   onChange={(val) => setQuery(val)}
                   onSubmit={() => {
                     if (filteredOptions.length > 0) {
-                      onChange(filteredOptions[0].value)
+                      onChange({ value: filteredOptions[0].value, data: filteredOptions[0].data })
                       if (closeAfterSelect) setOpen(false)
                     }
                   }}
@@ -126,13 +125,13 @@ export default function AdvancedSelectDropdown<T>({
                 <p className="px-3 py-6 text-center text-sm text-slate-500">{noResultsText}</p>
               ) : (
                 filteredOptions.map((opt) => {
-                  const checked = opt.value === value
+                  const checked = opt.value == value
                   return (
                     <label
                       key={String(opt.value)}
                       className={clsx(
-                        "flex cursor-pointer items-center gap-2 rounded px-3 py-2",
-                        checked ? "bg-primary-bg" : "hover:bg-gray-50",
+                        styles.option,
+                        checked ? styles.optionChecked : styles.optionUnchecked,
                         labelClassName,
                       )}
                     >
@@ -142,14 +141,14 @@ export default function AdvancedSelectDropdown<T>({
                         className="h-4 w-4 cursor-pointer"
                         checked={checked}
                         onChange={() => {
-                          onChange(opt.value)
+                          onChange({ value: opt.value, data: opt.data })
                           if (closeAfterSelect) setOpen(false)
                         }}
                       />
                       <span
                         className={clsx(
-                          "truncate text-[0.8rem]",
-                          checked ? "text-primary font-medium" : "text-slate-800",
+                          styles.optionText,
+                          checked ? styles.optionTextChecked : styles.optionTextUnchecked,
                         )}
                       >
                         {opt.label}

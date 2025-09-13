@@ -1,27 +1,11 @@
+import FacebookObjectiveSelector from "@/components/common/facebook-components/facebook-campaign/FacebookObjectiveSelector"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
-import { CampaignObjective, CampaignStatus, OBJECTIVE_OPTIONS } from "@/features/facebook/types"
-import clsx from "clsx"
-import {
-  Briefcase,
-  Clock3,
-  Funnel,
-  Megaphone,
-  MousePointer,
-  Smartphone,
-  ThumbsUp,
-} from "lucide-react"
-import { useQuickAds } from "../quick-ads.context"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import { CampaignStatus } from "@/features/facebook/types"
+import clsx from "clsx"
+import { Clock3 } from "lucide-react"
 import { useMemo } from "react"
-
-export const OUTCOME_ICONS = {
-  OUTCOME_TRAFFIC: <MousePointer size={16} />,
-  OUTCOME_ENGAGEMENT: <ThumbsUp size={16} />,
-  OUTCOME_AWARENESS: <Megaphone size={16} />,
-  OUTCOME_LEADS: <Funnel size={16} />,
-  OUTCOME_APP_PROMOTION: <Smartphone size={16} />,
-  OUTCOME_SALES: <Briefcase size={16} />,
-} satisfies Record<CampaignObjective, React.ReactElement>
+import { useQuickAds } from "../quick-ads.context"
 
 export default function FacebookQuickCreateCampaign() {
   const { form, patchCampaign } = useQuickAds()
@@ -71,32 +55,10 @@ export default function FacebookQuickCreateCampaign() {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5 p-4 border border-line rounded-df">
-        {OBJECTIVE_OPTIONS.map((o) => (
-          <label
-            key={o.value}
-            className="group cursor-pointer flex items-center gap-2.5 hover:text-primary rounded-df transition"
-          >
-            <input
-              type="radio"
-              name="objective"
-              value={o.value}
-              checked={form.campaign.objective === o.value}
-              onChange={() => patchCampaign({ objective: o.value as CampaignObjective })}
-              className="h-4 w-4 cursor-pointer"
-            />
-            <p
-              className={clsx(
-                "group-hover:bg-primary group-hover:text-white transition w-[40px] h-[40px] flex items-center justify-center bg-[#efefef] rounded text-slate-700 select-none",
-                form.campaign.objective === o.value && "bg-primary text-white",
-              )}
-            >
-              {OUTCOME_ICONS[o.value]}
-            </p>
-            <p className="text-slate-700 text-[0.9rem] leading-none select-none">{o.label}</p>
-          </label>
-        ))}
-      </div>
+      <FacebookObjectiveSelector
+        value={form.campaign.objective}
+        onChange={(value) => patchCampaign({ objective: value })}
+      />
     </section>
   )
 }

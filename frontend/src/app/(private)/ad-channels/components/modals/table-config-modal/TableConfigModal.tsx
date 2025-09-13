@@ -13,7 +13,7 @@ import {
   ColumnDef,
   TableConfig,
   TableConfigColumn,
-  TableConfigScope
+  TableConfigScope,
 } from "@/features/table-config/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import {
@@ -465,7 +465,6 @@ export default function TableConfigModal() {
                               key={f.columnId}
                               id={f.columnId}
                               label={meta.label}
-                              keyLabel={meta.key}
                             />
                           )
                         })}

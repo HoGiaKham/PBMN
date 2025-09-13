@@ -2,7 +2,7 @@ import { FilterTemplateCampaignDto } from "@/features/marketing/template-campaig
 import { getTemplateCampaigns } from "@/features/marketing/template-campaign/services/template-campaign.service"
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { TEMPLATE_CAMPAIGN_KEY } from "@/lib/constants"
-import { PaginatedResult } from "@/lib/types"
+import { PaginatedResult } from "@/lib/shared/types"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 /**

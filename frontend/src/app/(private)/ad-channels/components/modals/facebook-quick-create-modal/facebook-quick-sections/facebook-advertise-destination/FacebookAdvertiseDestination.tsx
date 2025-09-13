@@ -14,7 +14,7 @@ import {
 import { useQuickAds } from "../../quick-ads.context"
 import PlacementModeField, { PlacementMode } from "./FacebookPlacementModeField"
 import { PlatformSection } from "./FacebookPlatformSection"
-import SelectDropdown, { Option } from "@/components/common/form/SelectDropdown"
+import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import { useState, useEffect } from "react"
 import clsx from "clsx"
 import { BASE_LABEL_CLASS } from "@/components/common/form"

@@ -1,8 +1,8 @@
 "use client"
 
 import { BaseTextInput } from "@/components/common/form"
-import AdvancedValueSelectDropdown from "@/components/common/form/AdvancedValueSelectDropdown"
-import SelectDropdown from "@/components/common/form/SelectDropdown"
+import AdvancedValueSelectDropdown from "@/components/common/form/dropdown/AdvancedValueSelectDropdown"
+import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import { ColumnDef } from "@/features/table-config/types"
 import { Trash2 } from "lucide-react"
 import { useMemo } from "react"

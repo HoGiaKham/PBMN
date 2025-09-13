@@ -7,7 +7,7 @@ import Button from "@/components/common/button/Button"
 import { Role } from "@/features/role/types"
 import { getRoles } from "@/features/role/services/role-service"
 import clsx from "clsx"
-import { BaseTextInput } from "@/components/common/form"
+import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 
 type UserModalFormProps = {
@@ -76,89 +76,95 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
   }
 
   return (
-    <div className="min-w-[900px] bg-white p-6 rounded-md shadow-md w-full">
-      <form onSubmit={handleSubmit}>
-        <div className="mb-4">
-          <BaseTextInput
-            label="Tên đăng nhập"
-            value={username}
-            onChange={(v: string) => setUsername(v)}
-            disabled={!!user}
-            required
-            className={clsx(
-              user
-                ? "bg-gray-100 text-gray-500 cursor-not-allowed opacity-75"
-                : "bg-white text-gray-800",
-            )}
-          />
-        </div>
+    <div className="min-w-[900px] bg-white rounded-md w-full">
+      <form onSubmit={handleSubmit} className="">
+        <div className="p-4">
+          <div className="mb-3">
+            <BaseTextInput
+              label="Tên đăng nhập"
+              value={username}
+              onChange={(v: string) => setUsername(v)}
+              disabled={!!user}
+              required
+              className={clsx(
+                user
+                  ? "bg-gray-100 text-gray-500 cursor-not-allowed opacity-75"
+                  : "bg-white text-gray-800",
+              )}
+            />
+          </div>
 
-        <div className="mb-4">
-          <BaseTextInput label="Họ tên" value={fullName} onChange={(v: string) => setFullName(v)} />
-        </div>
+          <div className="mb-3">
+            <BaseTextInput
+              label="Họ tên"
+              value={fullName}
+              onChange={(v: string) => setFullName(v)}
+            />
+          </div>
 
-        <div className="mb-4">
-          <BaseTextInput
-            label="Mật khẩu"
-            type="password"
-            value={password}
-            onChange={(v: string) => setPassword(v)}
-            placeholder={user ? "Để trống nếu không đổi" : ""}
-            required={!user}
-          />
-        </div>
+          <div className="mb-3">
+            <BaseTextInput
+              label="Mật khẩu"
+              type="password"
+              value={password}
+              onChange={(v: string) => setPassword(v)}
+              placeholder={user ? "Để trống nếu không đổi" : ""}
+              required={!user}
+            />
+          </div>
 
-        <div className="mb-4">
-          <BaseTextInput
-            label="Xác nhận mật khẩu"
-            type="password"
-            value={repeatPassword}
-            onChange={(v: string) => setRepeatPassword(v)}
-            required={!user}
-          />
-        </div>
+          <div className="mb-5">
+            <BaseTextInput
+              label="Xác nhận mật khẩu"
+              type="password"
+              value={repeatPassword}
+              onChange={(v: string) => setRepeatPassword(v)}
+              required={!user}
+            />
+          </div>
 
-        <div className="mb-6 flex items-center gap-3">
-          <ToggleSwitch
-            id="isActive"
-            name="isActive"
-            checked={isActive}
-            onChange={(val: boolean) => setIsActive(val)}
-            label="Đang hoạt động"
-          />
-        </div>
+          <div className="mb-5 flex items-center gap-3">
+            <ToggleSwitch
+              id="isActive"
+              name="isActive"
+              checked={isActive}
+              onChange={(val: boolean) => setIsActive(val)}
+              label="Đang hoạt động"
+            />
+          </div>
 
-        <div className="mb-4">
-          <span className="block font-medium text-[0.95rem] mb-2 leading-normal">Phân quyền</span>
-          <div className="flex flex-wrap gap-2">
-            {allRoles.map((role) => {
-              const isChecked = selectedRoles.includes(role.id)
-              return (
-                <label
-                  key={role.id}
-                  className={clsx(
-                    "flex items-center gap-2 px-3 py-1 rounded border text-[0.8rem] capitalize cursor-pointer transition-all max-w-max",
-                    {
-                      "bg-primary-bg border-primary text-primary font-semibold": isChecked,
-                      "bg-slate-100 border-line text-slate-700 hover:border-slate-400 hover:bg-slate-200":
-                        !isChecked,
-                    },
-                  )}
-                >
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    onChange={() => handleToggleRole(role.id)}
-                    className="hidden"
-                  />
-                  {role.name}
-                </label>
-              )
-            })}
+          <div className="">
+            <p className={clsx(BASE_LABEL_CLASS, "mb-2")}>Phân quyền</p>
+            <div className="flex flex-wrap gap-2">
+              {allRoles.map((role) => {
+                const isChecked = selectedRoles.includes(role.id)
+                return (
+                  <label
+                    key={role.id}
+                    className={clsx(
+                      "flex items-center gap-2 px-3 py-1 rounded border text-[0.8rem] capitalize cursor-pointer transition-all max-w-max",
+                      {
+                        "bg-primary-bg border-primary text-primary font-semibold": isChecked,
+                        "bg-slate-100 border-line text-slate-700 hover:border-slate-400 hover:bg-slate-200":
+                          !isChecked,
+                      },
+                    )}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => handleToggleRole(role.id)}
+                      className="hidden"
+                    />
+                    {role.name}
+                  </label>
+                )
+              })}
+            </div>
           </div>
         </div>
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 border-t border-line p-4">
           <Button type="button" variant="secondary" className="px-6" onClick={onClose}>
             Hủy
           </Button>

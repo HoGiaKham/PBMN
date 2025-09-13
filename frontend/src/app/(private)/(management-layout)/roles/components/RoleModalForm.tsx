@@ -1,6 +1,7 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
+import { BaseTextarea, BaseTextInput } from "@/components/common/form"
 import { createRole, updateRole } from "@/features/role/services/role-service"
 import { Role } from "@/features/role/types"
 import { useState } from "react"
@@ -36,27 +37,16 @@ export default function RoleModalForm({ role, onClose, onSuccess }: RoleModalFor
   }
 
   return (
-    <div className="min-w-[600px] bg-white p-6 rounded-md shadow-md w-full">
-      <form onSubmit={handleSubmit}>
-        <label className="block mb-4">
-          <span className="block font-medium mb-1">Vai trò</span>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded"
-            required
-          />
-        </label>
+    <div className="min-w-[600px] bg-white p-4 w-full">
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <BaseTextInput required label="Vai trò" value={name} onChange={(val) => setName(val)} />
 
-        <label className="block mb-4">
-          <span className="block font-medium mb-1">Mô tả</span>
-          <textarea
-            rows={6}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full border border-line px-3 py-2 rounded"
-          />
-        </label>
+        <BaseTextarea
+          label="Mô tả"
+          value={description}
+          rows={6}
+          onChange={(val) => setDescription(val)}
+        />
 
         <div className="flex justify-end gap-3">
           <Button type="button" variant="secondary" className="px-6" onClick={onClose}>

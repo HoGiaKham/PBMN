@@ -1,7 +1,7 @@
 "use client"
 
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import TimePicker from "@/components/common/form/TimePicker"
 import { ScheduleOptions, ScheduleType, Workflow } from "@/features/workflow/types"
 import { formatDate } from "@/lib/server"

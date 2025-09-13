@@ -1,7 +1,7 @@
 "use client"
 
 import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
-import SelectDropdown from "@/components/common/form/SelectDropdown"
+import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import Modal from "@/components/common/modal/Modal"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import {
@@ -20,7 +20,7 @@ import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { CustomerAction, customerActionOptions } from "./type"
 import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 
 export default function FacebookPageWelcomeMessages() {
   const { form } = useQuickAds()

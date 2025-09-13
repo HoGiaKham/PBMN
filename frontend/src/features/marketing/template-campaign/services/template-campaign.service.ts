@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginatedResult } from "@/lib/types"
+import { HttpResult, PaginatedResult } from "@/lib/shared/types"
 import { FilterTemplateCampaignDto, TemplateCampaignDto } from "../dto"
 import { TemplateCampaign } from "../types/template-campaign.type"
 

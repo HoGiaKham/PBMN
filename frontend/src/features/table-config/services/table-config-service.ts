@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult } from "@/lib/types"
+import { HttpResult } from "@/lib/shared/types"
 import { UpsertTableConfigDto } from "../dto/upsert-table-config.dto"
 import {
   ColumnGroup,

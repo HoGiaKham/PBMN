@@ -2,7 +2,7 @@ import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-colum
 import { getColumns } from "@/features/table-config/services/column-service"
 import { ColumnDef } from "@/features/table-config/types"
 import { COLUMNS_KEY } from "@/lib/constants"
-import { PaginatedResult } from "@/lib/types"
+import { PaginatedResult } from "@/lib/shared/types"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 /**

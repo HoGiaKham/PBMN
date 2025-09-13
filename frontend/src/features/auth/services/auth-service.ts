@@ -1,6 +1,6 @@
 import { getRuntimeConfig, httpRequest } from "@/lib/server"
 import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"
-import { HttpResult } from "@/lib/types"
+import { HttpResult } from "@/lib/shared/types"
 import axios from "axios"
 
 export async function login(payload: LoginRequestDto): Promise<LoginResponseDto> {

@@ -1,7 +1,7 @@
 import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import { useMemo } from "react"
-import { Option } from "../../../../../components/common/form/SelectDropdown"
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import { Option } from "../../../../../components/common/form/dropdown/SelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 
 type Props = {
   items: AllowedChannelDto[]

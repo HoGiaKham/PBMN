@@ -63,3 +63,12 @@ export interface FacebookTargeting {
     advantage_audience: 0 | 1
   }
 }
+
+export type PlacementPayload = {
+  publisher_platforms?: PublisherPlatform[]
+  facebook_positions?: FacebookPosition[]
+  instagram_positions?: InstagramPosition[]
+  messenger_positions?: MessengerPosition[]
+  audience_network_positions?: AudienceNetworkPosition[]
+  device_platforms?: DevicePlatform[]
+}

@@ -1,6 +1,6 @@
 "use client"
 
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import { creationOptions, PageWelcomeMessageMode } from "./type"
 import clsx from "clsx"
 import { BASE_LABEL_CLASS } from "@/components/common/form"

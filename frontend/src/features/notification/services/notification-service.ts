@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginatedResult } from "@/lib/types"
+import { HttpResult, PaginatedResult } from "@/lib/shared/types"
 import { BroadcastNotificationDto } from "../dto/broadcast-notification.dto"
 import { GetNotificationsDto } from "../dto/get-notifications.dto"
 import { UpdateNotificationDto } from "../dto/update-notification.dto"

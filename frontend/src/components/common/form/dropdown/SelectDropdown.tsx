@@ -3,6 +3,7 @@
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
+import * as styles from "./dropdownStyles"
 
 export interface Option<T> {
   value: T
@@ -52,19 +53,14 @@ export default function SelectDropdown<T>({
   const selectedOption = options.find((o) => o.value === value)
 
   return (
-    <div className={clsx("w-full relative inline-block text-left", className)}>
+    <div className={clsx(styles.wrapper, className)}>
       <button
         ref={btnRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className={clsx(
-          "w-full inline-flex items-center justify-between gap-2 rounded border border-line bg-white px-3 py-2 text-[0.85rem] hover:bg-gray-50",
-          buttonClassName,
-        )}
-        aria-haspopup="listbox"
-        aria-expanded={open}
+        className={clsx(styles.button, buttonClassName)}
       >
-        <p className="flex items-center gap-2 text-nowrap truncate w-full text-left">
+        <p className={styles.label}>
           {label && <span className="font-medium text-slate-700">{label}:</span>}
           <span className="flex-1">{selectedOption?.label ?? placeholder}</span>
         </p>
@@ -81,8 +77,7 @@ export default function SelectDropdown<T>({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute right-0 z-[21] mt-2 w-full rounded-md border border-line bg-white shadow-lg"
-            role="listbox"
+            className={styles.popup}
           >
             <div className="max-h-72 overflow-auto custom-scrollbar p-1">
               {options.map((opt) => {
@@ -91,8 +86,8 @@ export default function SelectDropdown<T>({
                   <label
                     key={String(opt.value)}
                     className={clsx(
-                      "flex cursor-pointer items-center gap-2 rounded px-3 py-2",
-                      checked ? "bg-primary-bg" : "hover:bg-gray-50",
+                      styles.option,
+                      checked ? styles.optionChecked : styles.optionUnchecked,
                     )}
                   >
                     <input
@@ -107,8 +102,8 @@ export default function SelectDropdown<T>({
                     />
                     <span
                       className={clsx(
-                        "truncate text-sm",
-                        checked ? "text-primary font-medium" : "text-slate-800",
+                        styles.optionText,
+                        checked ? styles.optionTextChecked : styles.optionTextUnchecked,
                       )}
                     >
                       {opt.label}

@@ -2,8 +2,8 @@
 
 import Button from "@/components/common/button/Button"
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
-import { Option } from "@/components/common/form/SelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
+import { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { UpsertColumnDto } from "@/features/table-config/dto/upsert-column.dto"
 import { createColumn, updateColumn } from "@/features/table-config/services/column-service"

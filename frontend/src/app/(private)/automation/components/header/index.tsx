@@ -1,6 +1,6 @@
 "use client"
 
-import AdvancedSelectDropdown from "@/components/common/form/AdvancedSelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { showToast } from "@/components/common/ToastMessage"
 import {

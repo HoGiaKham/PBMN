@@ -2,7 +2,7 @@ import { GetNotificationsDto } from "@/features/notification/dto/get-notificatio
 import { getNotifications } from "@/features/notification/services/notification-service"
 import { Notification } from "@/features/notification/types/notification.type"
 import { NOTIFICATIONS_KEY } from "@/lib/constants"
-import { PaginatedResult } from "@/lib/types"
+import { PaginatedResult } from "@/lib/shared/types"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 export function useNotificationsQuery(
