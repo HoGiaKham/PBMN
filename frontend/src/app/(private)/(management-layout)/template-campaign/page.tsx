@@ -88,7 +88,7 @@ export default function TemplateCampaignPage() {
         selected={selected}
         onSave={handleSave}
         isOpen={isModalOpen}
-        setIsOpen={setIsModalOpen}
+        setIsOpen={handleClose}
       />
     </section>
   )

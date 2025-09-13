@@ -89,9 +89,9 @@ export default function CreateAdsPage() {
               tabIndex={-1}
               onClick={handleClearAll}
               disabled={files.length <= 0}
-              className="ml-4 px-3 py-1 rounded bg-red-500 text-white text-sm hover:bg-red-600"
+              className="pl-2.5 pr-4 py-2 leading-0 flex items-center gap-2.5 rounded bg-primary hover:bg-primary-hover text-white text-[0.8rem] font-bold"
             >
-              Clear All
+              Xóa tất cả
             </button>
           </div>
           <div className="p-content">

@@ -1,29 +1,6 @@
 import { httpRequest } from "@/lib/server"
-
-// ==== Types ====
-
-// Entity trả về từ backend
-export interface PageWelcomeMessage {
-  id: number
-  userId: number
-  name: string
-  config: Record<string, any>
-  createdAt: string
-  updatedAt: string
-}
-
-// Tạo mới
-export interface CreatePageWelcomeMessageDto {
-  name: string
-  config: Record<string, any>
-}
-
-// Cập nhật
-export interface UpdatePageWelcomeMessageDto {
-  config: Record<string, any>
-}
-
-// ==== Services ====
+import { PageWelcomeMessage } from "../types"
+import { CreateOrUpdatePageWelcomeMessageDto } from "../dto"
 
 // [GET] /facebook/page-welcome-message
 export async function getPageWelcomeMessages(): Promise<PageWelcomeMessage[]> {
@@ -39,23 +16,12 @@ export async function getPageWelcomeMessage(id: number): Promise<PageWelcomeMess
   })
 }
 
-// [POST] /facebook/page-welcome-message
-export async function createPageWelcomeMessage(
-  payload: CreatePageWelcomeMessageDto,
+// [POST] /facebook/page-welcome-message  (tạo hoặc cập nhật tùy theo có id hay không)
+export async function createOrUpdatePageWelcomeMessage(
+  payload: CreateOrUpdatePageWelcomeMessageDto,
 ): Promise<PageWelcomeMessage> {
   return httpRequest(`/facebook/page-welcome-message`, {
     method: "POST",
-    body: payload,
-  })
-}
-
-// [PUT] /facebook/page-welcome-message/:id
-export async function updatePageWelcomeMessage(
-  id: number,
-  payload: UpdatePageWelcomeMessageDto,
-): Promise<PageWelcomeMessage> {
-  return httpRequest(`/facebook/page-welcome-message/${id}`, {
-    method: "PUT",
     body: payload,
   })
 }

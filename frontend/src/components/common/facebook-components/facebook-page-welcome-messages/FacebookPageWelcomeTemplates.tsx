@@ -1,21 +1,22 @@
 "use client"
 
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import {
   deletePageWelcomeMessage,
   getPageWelcomeMessages,
-  PageWelcomeMessage,
 } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
+import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { useEffect, useState } from "react"
-import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 
 type Props = {
+  value?: PageWelcomeMessage
   onSelect: (config: PageWelcomeMessage) => void
 }
 
-export default function FacebookPageWelcomeTemplates({ onSelect }: Props) {
+export default function FacebookPageWelcomeTemplates({ value, onSelect }: Props) {
   const [templates, setTemplates] = useState<PageWelcomeMessage[]>([])
   const [loading, setLoading] = useState(false)
-  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(value?.id || null)
 
   const loadTemplates = async () => {
     setLoading(true)

@@ -13,10 +13,10 @@ import { useQuickAds } from "../../quick-ads.context"
 import { FacebookImagesList } from "./FacebookImagesList"
 import { FacebookVideosList } from "./FacebookVideosList"
 import LocalFileUploader from "./LocalFileUploader"
-import FacebookPageWelcomeMessages from "../facebook-page-welcome-messages"
 import TextLoadingOverlay from "@/components/common/overlay/TextLoadingOverlay"
 import clsx from "clsx"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
+import FacebookPageWelcomeMessages from "@/components/common/facebook-components/facebook-page-welcome-messages"
 
 type SelectedAsset =
   | { kind: "image"; url: string; id?: string; filename?: string }
@@ -307,7 +307,23 @@ function FacebookCreateContentInner({ form }: InnerProps) {
         </div>
       </div>
 
-      <FacebookPageWelcomeMessages />
+      <FacebookPageWelcomeMessages onChange={({ json }) => {
+        console.log(json);
+        
+        patchAd({
+          ...form.ad,
+          creative: {
+            ...(form.ad?.creative ?? {}),
+            object_story_spec: {
+              ...(form.ad?.creative?.object_story_spec ?? {}),
+              video_data: {
+                ...(form.ad?.creative?.object_story_spec?.video_data ?? {}),
+                page_welcome_message: json,
+              },
+            },
+          },
+        })
+      }} />
 
       {/* Upload */}
       <LocalFileUploader

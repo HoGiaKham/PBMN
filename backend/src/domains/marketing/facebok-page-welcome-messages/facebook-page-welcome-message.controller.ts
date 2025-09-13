@@ -19,12 +19,13 @@ export class PageWelcomeMessageController {
   constructor(private readonly service: PageWelcomeMessageService) {}
 
   @Post()
-  async create(
+  async createOrUpdate(
     @CurrentUserId() userId: number,
     @Body("name") name: string,
     @Body("config") config: Record<string, any>,
+    @Body("id") id?: number,
   ): Promise<PageWelcomeMessage> {
-    return this.service.create(userId, name, config);
+    return this.service.createOrUpdate(userId, name, config, id);
   }
 
   @Get()
@@ -49,7 +50,7 @@ export class PageWelcomeMessageController {
     @Body("name") name: string,
     @Body("config") config: Record<string, any>,
   ): Promise<PageWelcomeMessage> {
-    return this.service.update(id, userId, name, config);
+    return this.service.createOrUpdate(userId, name, config, id);
   }
 
   @Delete(":id")

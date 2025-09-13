@@ -1,17 +1,15 @@
 "use client"
 
 import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
-import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
+import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
-import {
-  createPageWelcomeMessage,
-  PageWelcomeMessage,
-} from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
+import { createOrUpdatePageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
+import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import clsx from "clsx"
 import { Pencil } from "lucide-react"
 import { useState } from "react"
-import { useQuickAds } from "../../quick-ads.context"
+import { useQuickAds } from "../../../../app/(private)/ad-channels/components/modals/facebook-quick-create-modal/quick-ads.context"
 import FacebookAutoFollowMessage from "./FacebookAutoFollowMessage"
 import FacebookCustomerAction from "./FacebookCustomerAction"
 import FacebookPageWelcomeTemplatePreview from "./FacebookPageWelcomeTemplatePreview"
@@ -19,10 +17,13 @@ import FacebookPageWelcomeTemplates from "./FacebookPageWelcomeTemplates"
 import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { CustomerAction, customerActionOptions } from "./type"
-import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
-import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
+import { useWelcomeMessageState } from "./useWelcomeMessageState"; // <— HOOK GỘP
 
-export default function FacebookPageWelcomeMessages() {
+type Props = {
+  onChange: ({ value, json }: { value?: PageWelcomeMessage, json: string }) => void
+}
+
+export default function FacebookPageWelcomeMessages({ onChange }: Props) {
   const { form } = useQuickAds()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const handleClose = () => setIsModalOpen(false)
@@ -49,6 +50,7 @@ export default function FacebookPageWelcomeMessages() {
         <Modal isOpen={isModalOpen} onClose={handleClose} title="">
           <FacebookPageWelcomeMessagesInner
             form={form}
+            onChange={onChange}
             onClose={handleClose}
             onSuccess={handleClose}
           />
@@ -60,13 +62,12 @@ export default function FacebookPageWelcomeMessages() {
 
 type InnerProps = {
   form: QuickAdsDto
+  onChange: ({ value, json }: { value?: PageWelcomeMessage, json: string }) => void
   onClose: () => void
   onSuccess: () => void
 }
 
-function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerProps) {
-  const { patchAd } = useQuickAds()
-
+function FacebookPageWelcomeMessagesInner({ form, onChange, onClose, onSuccess }: InnerProps) {
   const state = useWelcomeMessageState({ form })
 
   const handleSaveAsTemplate = async () => {
@@ -74,7 +75,7 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
     const name = prompt("Nhập tên mẫu tin nhắn") // tạm, bạn có thể làm form input riêng
     if (!name) return
 
-    await createPageWelcomeMessage({
+    await createOrUpdatePageWelcomeMessage({
       name: name,
       config: payload,
     })
@@ -82,40 +83,16 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
   }
 
   const handleSave = () => {
-    const { json } = state.buildPayload()
-    patchAd({
-      ...form.ad,
-      creative: {
-        ...(form.ad?.creative ?? {}),
-        object_story_spec: {
-          ...(form.ad?.creative?.object_story_spec ?? {}),
-          video_data: {
-            ...(form.ad?.creative?.object_story_spec?.video_data ?? {}),
-            page_welcome_message: json,
-          },
-        },
-      },
-    })
-
+    const { payload, json } = state.buildPayload()
+    onChange({ value: payload, json })
     onSuccess()
   }
 
   const handleApplyTemplate = (template: PageWelcomeMessage) => {
     const stringify = JSON.stringify(template.config)
     state.refetch(stringify)
-    patchAd({
-      ...form.ad,
-      creative: {
-        ...(form.ad?.creative ?? {}),
-        object_story_spec: {
-          ...(form.ad?.creative?.object_story_spec ?? {}),
-          video_data: {
-            ...(form.ad?.creative?.object_story_spec?.video_data ?? {}),
-            page_welcome_message: stringify,
-          },
-        },
-      },
-    })
+    state.setSelected(template)
+    onChange({ json: stringify })
   }
 
   return (
@@ -130,7 +107,7 @@ function FacebookPageWelcomeMessagesInner({ form, onClose, onSuccess }: InnerPro
             <div className="min-h-full border-r border-line py-4">
               <div className="border-b border-line pb-4 pl-6 pr-4">
                 <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Sử dụng mẫu có sẵn</p>
-                <FacebookPageWelcomeTemplates onSelect={handleApplyTemplate} />
+                <FacebookPageWelcomeTemplates value={state.selected ?? undefined} onSelect={handleApplyTemplate} />
               </div>
 
               <div className="space-y-4 border-b border-line py-6 pl-6 pr-6">

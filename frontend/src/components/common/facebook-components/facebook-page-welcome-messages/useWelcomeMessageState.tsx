@@ -11,13 +11,14 @@ import {
   SelectedImage,
 } from "./type"
 import { parseWelcomeMessageToState } from "./parseWelcomeMessageToState"
+import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 
 export function useWelcomeMessageState({ form }: { form: QuickAdsDto }): WelcomeMessageState {
   const parsed = parseWelcomeMessageToState(
     form?.ad?.creative?.object_story_spec?.video_data?.page_welcome_message,
   )
-  console.log(parsed)
 
+  const [selected, setSelected] = useState<PageWelcomeMessage | null>(null)
   const [mode, setMode] = useState<PageWelcomeMessageMode>(
     parsed?.mode ?? PageWelcomeMessageMode.TEXT_AND_IMAGE,
   )
@@ -134,6 +135,9 @@ export function useWelcomeMessageState({ form }: { form: QuickAdsDto }): Welcome
   }
 
   return {
+    selected,
+    setSelected,
+
     mode,
     setMode,
     greeting,
@@ -162,8 +166,26 @@ export function useWelcomeMessageState({ form }: { form: QuickAdsDto }): Welcome
 }
 
 export type WelcomeMessageState = {
+  selected: PageWelcomeMessage | null
+  setSelected: React.Dispatch<React.SetStateAction<PageWelcomeMessage | null>>
+
   mode: PageWelcomeMessageMode
-  setMode: (m: PageWelcomeMessageMode) => void
+  setMode: React.Dispatch<React.SetStateAction<PageWelcomeMessageMode>>
+
+  selectedImage: SelectedImage | null
+  setSelectedImage: React.Dispatch<React.SetStateAction<SelectedImage | null>>
+
+  imageTitle: string
+  setImageTitle: React.Dispatch<React.SetStateAction<string>>
+
+  imageCaption: string
+  setImageCaption: React.Dispatch<React.SetStateAction<string>>
+
+  reengagementText: string
+  setReengagementText: React.Dispatch<React.SetStateAction<string>>
+
+  autoFollowUpText: string
+  setAutoFollowUpText: React.Dispatch<React.SetStateAction<string>>
 
   greeting: string
   setGreeting: (v: string) => void
@@ -174,21 +196,6 @@ export type WelcomeMessageState = {
     key: K,
     value: CustomerActionValue[K],
   ) => void
-
-  selectedImage: SelectedImage | null
-  setSelectedImage: (v: SelectedImage | null) => void
-
-  imageTitle: string
-  setImageTitle: (v: string) => void
-
-  imageCaption: string
-  setImageCaption: (v: string) => void
-
-  reengagementText: string
-  setReengagementText: (v: string) => void
-
-  autoFollowUpText: string
-  setAutoFollowUpText: (v: string) => void
 
   canSave: boolean
   buildPayload: () => {
