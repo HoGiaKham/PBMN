@@ -1,7 +1,6 @@
-import { PUBLISHER_PLATFORMS_LABELS, PublisherPlatform } from "@/features/facebook/types"
+import { PlacementPayload, PUBLISHER_PLATFORMS_LABELS, PublisherPlatform } from "@/features/facebook/types"
 import { useEffect, useRef } from "react"
-import { PlacementPayload } from "./FacebookAdvertiseDestination"
-import clsx from "clsx"
+ import clsx from "clsx"
 
 interface PlatformSectionProps {
   platform: PublisherPlatform
