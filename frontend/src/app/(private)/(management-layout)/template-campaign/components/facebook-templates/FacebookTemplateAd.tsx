@@ -27,7 +27,6 @@ function FacebookQuickCreateAdInner({ ad, patchAd }: InnerProps) {
         isActive={isActive}
         onToggle={(checked) => patchAd({ status: checked ? AdStatus.ACTIVE : AdStatus.PAUSED })}
       />
-
     </section>
   )
 }

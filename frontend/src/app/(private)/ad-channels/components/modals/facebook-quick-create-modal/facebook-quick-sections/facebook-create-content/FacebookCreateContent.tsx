@@ -307,23 +307,23 @@ function FacebookCreateContentInner({ form }: InnerProps) {
         </div>
       </div>
 
-      <FacebookPageWelcomeMessages onChange={({ json }) => {
-        console.log(json);
-        
-        patchAd({
-          ...form.ad,
-          creative: {
-            ...(form.ad?.creative ?? {}),
-            object_story_spec: {
-              ...(form.ad?.creative?.object_story_spec ?? {}),
-              video_data: {
-                ...(form.ad?.creative?.object_story_spec?.video_data ?? {}),
-                page_welcome_message: json,
+      <FacebookPageWelcomeMessages
+        onChange={({ json }) => {
+          patchAd({
+            ...form.ad,
+            creative: {
+              ...(form.ad?.creative ?? {}),
+              object_story_spec: {
+                ...(form.ad?.creative?.object_story_spec ?? {}),
+                video_data: {
+                  ...(form.ad?.creative?.object_story_spec?.video_data ?? {}),
+                  page_welcome_message: json,
+                },
               },
             },
-          },
-        })
-      }} />
+          })
+        }}
+      />
 
       {/* Upload */}
       <LocalFileUploader

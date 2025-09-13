@@ -30,10 +30,13 @@ export default function TemplateCampaignPage() {
     setIsModalOpen(true)
   }, [])
 
-  const handleSave = useCallback((template: TemplateCampaign) => {
-    setSelected(template)
-    refetch()
-  }, [refetch])
+  const handleSave = useCallback(
+    (template: TemplateCampaign) => {
+      setSelected(template)
+      refetch()
+    },
+    [refetch],
+  )
 
   const handleDelete = useCallback(
     async (row: TemplateCampaign) => {

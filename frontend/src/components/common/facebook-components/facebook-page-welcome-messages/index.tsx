@@ -17,10 +17,11 @@ import FacebookPageWelcomeTemplates from "./FacebookPageWelcomeTemplates"
 import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { CustomerAction, customerActionOptions } from "./type"
-import { useWelcomeMessageState } from "./useWelcomeMessageState"; // <— HOOK GỘP
+import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
+import { showToast } from "../../ToastMessage"
 
 type Props = {
-  onChange: ({ value, json }: { value?: PageWelcomeMessage, json: string }) => void
+  onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
 }
 
 export default function FacebookPageWelcomeMessages({ onChange }: Props) {
@@ -62,7 +63,7 @@ export default function FacebookPageWelcomeMessages({ onChange }: Props) {
 
 type InnerProps = {
   form: QuickAdsDto
-  onChange: ({ value, json }: { value?: PageWelcomeMessage, json: string }) => void
+  onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
   onClose: () => void
   onSuccess: () => void
 }
@@ -74,12 +75,22 @@ function FacebookPageWelcomeMessagesInner({ form, onChange, onClose, onSuccess }
     const { payload } = state.buildPayload()
     const name = prompt("Nhập tên mẫu tin nhắn") // tạm, bạn có thể làm form input riêng
     if (!name) return
-
-    await createOrUpdatePageWelcomeMessage({
-      name: name,
-      config: payload,
-    })
-    alert("Đã lưu mẫu tin nhắn")
+    try {
+      await createOrUpdatePageWelcomeMessage({
+        id: state?.selected?.id,
+        name: name,
+        config: payload,
+      })
+      showToast({
+        status: "success",
+        title: "Lưu mẫu tin nhắn thành công",
+      })
+    } catch {
+      showToast({
+        status: "failed",
+        title: "Lưu mẫu tin nhắn thất bại",
+      })
+    }
   }
 
   const handleSave = () => {
@@ -107,7 +118,10 @@ function FacebookPageWelcomeMessagesInner({ form, onChange, onClose, onSuccess }
             <div className="min-h-full border-r border-line py-4">
               <div className="border-b border-line pb-4 pl-6 pr-4">
                 <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Sử dụng mẫu có sẵn</p>
-                <FacebookPageWelcomeTemplates value={state.selected ?? undefined} onSelect={handleApplyTemplate} />
+                <FacebookPageWelcomeTemplates
+                  value={state.selected ?? undefined}
+                  onSelect={handleApplyTemplate}
+                />
               </div>
 
               <div className="space-y-4 border-b border-line py-6 pl-6 pr-6">

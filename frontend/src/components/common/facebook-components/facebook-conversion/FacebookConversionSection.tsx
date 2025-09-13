@@ -27,13 +27,13 @@ export default function FacebookConversionSection({ adset, objective, patchAdset
 
   const [selectedOptimization, setSelectedOptimization] = useState<OptimizationGoal | null>(
     adset.optimization_goal ??
-    (selectedDestination
-      ? (OUTCOME_DESTINATION_OPTIMIZATION[objective][selectedDestination]?.[0]?.value ?? null)
-      : null),
+      (selectedDestination
+        ? (OUTCOME_DESTINATION_OPTIMIZATION[objective][selectedDestination]?.[0]?.value ?? null)
+        : null),
   )
 
   // Khi đổi destination
-  useEffect(() => { 
+  useEffect(() => {
     const optimizationGoal = selectedDestination
       ? OUTCOME_DESTINATION_OPTIMIZATION[objective][selectedDestination]?.[0]?.value
       : null
