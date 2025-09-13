@@ -8,12 +8,14 @@ import { useMemo } from "react"
 
 interface TemplateCampaignModalProps {
   selected?: TemplateCampaign
+  onSave: (template: TemplateCampaign) => void
   isOpen: boolean
   setIsOpen: (open: boolean) => void
 }
 
 export default function TemplateCampaignModal({
   selected,
+  onSave,
   isOpen,
   setIsOpen,
 }: TemplateCampaignModalProps) {
@@ -34,11 +36,11 @@ export default function TemplateCampaignModal({
         ariaLabel: "Facebook quick create",
         tooltip: "Facebook quick create",
         icon: <HandCoins size={20} />,
-        render: () => selected && <FacebookTemplateCampaignForm selected={selected} />,
+        render: () => <FacebookTemplateCampaignForm selected={selected} onSave={onSave} />,
         remountOnSelect: true,
       },
     ],
-    [selected],
+    [selected, onSave],
   )
 
   return (

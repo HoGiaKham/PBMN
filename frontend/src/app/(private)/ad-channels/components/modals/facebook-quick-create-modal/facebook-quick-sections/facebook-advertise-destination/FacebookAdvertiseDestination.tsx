@@ -28,7 +28,7 @@ export type PlacementPayload = {
   device_platforms?: DevicePlatform[]
 }
 
-export function isManualPlacements(t?: PlacementPayload): boolean {
+function isManualPlacements(t?: PlacementPayload): boolean {
   return Boolean(
     t?.publisher_platforms?.length ||
       t?.facebook_positions?.length ||
@@ -39,7 +39,7 @@ export function isManualPlacements(t?: PlacementPayload): boolean {
   )
 }
 
-export function stripPlacements<T extends PlacementPayload & Record<string, any>>(
+function stripPlacements<T extends PlacementPayload & Record<string, any>>(
   t: T,
 ): Omit<T, keyof PlacementPayload> {
   const {

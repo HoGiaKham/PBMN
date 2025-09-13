@@ -125,12 +125,15 @@ function DataTableInner<T>({
         </table>
       </div>
       <div className="py-3 flex justify-between items-center gap-10">
-        <div className="w-[140px] flex items-center gap-3">
-          <label className={clsx(BASE_LABEL_CLASS, "!font-medium")}>Limit:</label>
+        <div className="min-w-max flex items-center gap-3">
+          <label className={clsx(BASE_LABEL_CLASS, "!font-medium min-w-max")}>
+            Kết quả mỗi trang:
+          </label>
           <SelectDropdown<number>
             options={[10, 20, 50, 100, 200].map((v) => ({ label: v, value: v }))}
             value={limit}
             onChange={(v) => setLimit?.(v as number)}
+            buttonClassName="!py-1 !px-2 min-w-[90px]"
           />
         </div>
         <div className="flex items-center gap-10">

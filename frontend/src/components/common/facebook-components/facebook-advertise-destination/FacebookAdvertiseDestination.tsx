@@ -21,11 +21,11 @@ import { BASE_LABEL_CLASS } from "@/components/common/form"
 function isManualPlacements(t?: PlacementPayload): boolean {
   return Boolean(
     t?.publisher_platforms?.length ||
-    t?.facebook_positions?.length ||
-    t?.instagram_positions?.length ||
-    t?.messenger_positions?.length ||
-    t?.audience_network_positions?.length ||
-    t?.device_platforms?.length,
+      t?.facebook_positions?.length ||
+      t?.instagram_positions?.length ||
+      t?.messenger_positions?.length ||
+      t?.audience_network_positions?.length ||
+      t?.device_platforms?.length,
   )
 }
 
@@ -45,7 +45,6 @@ function stripPlacements<T extends PlacementPayload & Record<string, any>>(
     Object.entries(t).filter(([key]) => !keysToRemove.includes(key as keyof PlacementPayload)),
   ) as Omit<T, keyof PlacementPayload>
 }
-
 
 const entries = Object.entries(COMBINE_POSITION_OPTIONS) as [
   PublisherPlatform,

@@ -83,7 +83,6 @@ export default function UsersPage() {
           label: "Tạo người dùng",
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
-          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
       ],
     })

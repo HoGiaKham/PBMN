@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation"
 import { JSX, memo, ReactNode } from "react"
 import Button from "./button/Button"
 import LinkButton from "./button/LinkButton"
+import clsx from "clsx"
 
 // ==================== Interface Definitions ====================
 export interface HeaderAction {
@@ -10,7 +11,7 @@ export interface HeaderAction {
   onClick?: () => void | Promise<void>
   icon?: ReactNode
   href?: string
-  className?: string
+  // className?: string
   variant?: "primary" | "secondary"
   disabled?: boolean
   type?: "button" | "submit" | "reset"
@@ -90,7 +91,7 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
             href={action.href}
             variant={action.variant || "primary"}
             type={action.type || "button"}
-            className={action.className || ""}
+            className={clsx(action?.icon ? "pl-2.5 pr-4 gap-2" : "")}
           >
             {action.icon}
             <span>{action.label}</span>
@@ -102,7 +103,7 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
             disabled={action.disabled}
             variant={action.variant || "primary"}
             type={action.type || "button"}
-            className={action.className || ""}
+            className={clsx(action?.icon ? "pl-2.5 pr-4 gap-2" : "")}
           >
             {action.icon}
             <span>{action.label}</span>

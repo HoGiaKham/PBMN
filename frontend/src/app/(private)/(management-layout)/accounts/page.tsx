@@ -24,7 +24,6 @@ export default function AccountPage() {
             alert("Chưa hỗ trợ tính năng này")
           },
           icon: <History size={18} />,
-          className: "pl-2 pr-4 flex gap-2 items-center border border-line",
         },
       ],
     })

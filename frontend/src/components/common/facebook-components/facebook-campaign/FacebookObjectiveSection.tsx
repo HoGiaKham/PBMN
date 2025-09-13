@@ -13,7 +13,7 @@ const OUTCOME_ICONS = {
   OUTCOME_SALES: <Briefcase size={16} />,
 } satisfies Record<CampaignObjective, React.ReactElement>
 
-export default function FacebookObjectiveSelector({
+export default function FacebookObjectiveSection({
   value,
   onChange,
 }: {

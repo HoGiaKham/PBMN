@@ -1,4 +1,4 @@
-import FacebookObjectiveSelector from "@/components/common/facebook-components/facebook-campaign/FacebookObjectiveSelector"
+import FacebookObjectiveSelector from "@/components/common/facebook-components/facebook-campaign/FacebookObjectiveSection"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { CampaignStatus } from "@/features/facebook/types"

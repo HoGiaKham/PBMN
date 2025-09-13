@@ -1,11 +1,11 @@
 import FacebookCampaignStatusCard from "@/components/common/facebook-components/facebook-campaign/FacebookCampaignStatusCard"
-import FacebookObjectiveSelector from "@/components/common/facebook-components/facebook-campaign/FacebookObjectiveSelector"
+import FacebookObjectiveSection from "@/components/common/facebook-components/facebook-campaign/FacebookObjectiveSection"
 import { useTemplateCampaign } from "@/components/common/facebook-components/facebook-template-campaign/template-campaign.context"
-import { CampaignStatus } from "@/features/facebook/types"
+import { CampaignStatus, OUTCOME_DESTINATION_OPTIMIZATION, OUTCOME_DESTINATION_OPTIONS } from "@/features/facebook/types"
 import { useMemo } from "react"
 
 export default function FacebookTemplateCampaign() {
-  const { campaign, patchCampaign } = useTemplateCampaign()
+  const { campaign, patchCampaign, patchAdset } = useTemplateCampaign()
 
   const isActive = useMemo(() => campaign?.status === CampaignStatus.ACTIVE, [campaign?.status])
 
@@ -20,11 +20,16 @@ export default function FacebookTemplateCampaign() {
             status: checked ? CampaignStatus.ACTIVE : CampaignStatus.PAUSED,
           })
         }
-      /> 
-      
-      <FacebookObjectiveSelector
+      />
+
+      <FacebookObjectiveSection
         value={campaign.objective}
-        onChange={(value) => patchCampaign({ objective: value })}
+        onChange={(value) => {
+          patchCampaign({ objective: value })
+          const destination_type = OUTCOME_DESTINATION_OPTIONS[value]?.[0]?.value;
+          const optimization_goal = OUTCOME_DESTINATION_OPTIMIZATION[value][destination_type]?.[0]?.value;
+          patchAdset({ destination_type, optimization_goal })
+        }}
       />
     </section>
   )

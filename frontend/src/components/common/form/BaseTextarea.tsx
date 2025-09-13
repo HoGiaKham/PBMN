@@ -96,7 +96,9 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
               onChange?.(v)
               debounced(v)
             }}
-            className={inputClass({ hasError, className }) + " resize-none overflow-hidden"}
+            className={
+              inputClass({ hasError, className }) + " resize-none overflow-auto custom-scrollbar"
+            }
             aria-invalid={hasError || undefined}
             aria-describedby={hint ? `${textareaId}-hint` : undefined}
             style={{

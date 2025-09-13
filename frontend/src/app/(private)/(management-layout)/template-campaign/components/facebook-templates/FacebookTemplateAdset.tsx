@@ -11,7 +11,7 @@ import { useMemo } from "react"
 
 export default function FacebookTemplateAdset() {
   const { adset, campaign, patchAdset } = useTemplateCampaign()
-  const objective = campaign?.objective
+  const objective = useMemo(() => campaign?.objective, [campaign?.objective])
   const isActive = useMemo(() => adset?.status === AdsetStatus.ACTIVE, [adset?.status])
 
   if (!adset || !objective) return
@@ -30,4 +30,4 @@ export default function FacebookTemplateAdset() {
       <FacebookAdvertiseDestination adset={adset} patchAdset={patchAdset} />
     </section>
   )
-} 
+}

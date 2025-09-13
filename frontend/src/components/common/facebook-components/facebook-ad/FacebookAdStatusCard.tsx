@@ -18,10 +18,7 @@ export default function FacebookAdStatusCard({ isActive, onToggle }: Props) {
         </div>
         <div className="flex flex-col">
           <p
-            className={clsx(
-              "text-sm font-semibold",
-              isActive ? "text-primary" : "text-slate-600",
-            )}
+            className={clsx("text-sm font-semibold", isActive ? "text-primary" : "text-slate-600")}
           >
             {isActive ? "Quảng cáo đang bật" : "Quảng cáo đang tắt"}
           </p>

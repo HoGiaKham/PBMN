@@ -30,6 +30,7 @@
   --color-foreground: var(--foreground);
 
   --font-poppins: var(--font-poppins);
+  --font-roboto: var(--font-roboto);
   --radius-df: 5px;
   --breakpoint-3xl: 1920px;
   --padding-content: 1rem;

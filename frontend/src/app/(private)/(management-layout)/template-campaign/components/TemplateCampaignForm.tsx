@@ -4,66 +4,89 @@ import {
   TemplateCampaignProvider,
   useTemplateCampaign,
 } from "@/components/common/facebook-components/facebook-template-campaign/template-campaign.context"
+import { showToast } from "@/components/common/ToastMessage"
+import { createOrUpdateTemplateCampaign } from "@/features/marketing/template-campaign/services/template-campaign.service"
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import clsx from "clsx"
-import { FolderKanban, LayoutDashboard, SquareKanban } from "lucide-react"
+import { JsonEditor } from "json-edit-react"
+import { Bug, FolderKanban, LayoutDashboard, SquareKanban } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import FacebookTemplateAd from "./facebook-templates/FacebookTemplateAd"
 import FacebookTemplateAdset from "./facebook-templates/FacebookTemplateAdset"
 import FacebookTemplateCampaign from "./facebook-templates/FacebookTemplateCampaign"
+import { BASE_LABEL_CLASS, BaseTextInput, inputClass } from "@/components/common/form"
 
 const STEPS: { key: string; label: string; icon: React.ReactElement }[] = [
   { key: "campaign", label: "Chiến dịch", icon: <FolderKanban size={18} /> },
   { key: "adset", label: "Nhóm quảng cáo", icon: <LayoutDashboard size={18} /> },
   { key: "ad", label: "Quảng cáo", icon: <SquareKanban size={18} /> },
+  { key: "debug", label: "Kiểm tra", icon: <Bug size={18} /> },
 ]
 
-function TemplateCampaignFormInner({ selected }: { selected: TemplateCampaign }) {
+function TemplateCampaignFormInner({
+  selected,
+  onSave,
+}: {
+  selected?: TemplateCampaign
+  onSave: (template: TemplateCampaign) => void
+}) {
   const [step, setStep] = useState<string>("campaign")
   const [submitting, setSubmitting] = useState(false)
-
+  const [name, setName] = useState(selected?.name || "")
   const { campaign, setCampaign, adset, setAdset, ad, setAd } = useTemplateCampaign()
 
   useEffect(() => {
-    if (selected.config) {
+    if (selected?.config) {
       setCampaign(selected.config.campaign)
       setAdset(selected.config.adset)
       setAd(selected.config.ad)
     }
+    setName(selected?.name || "")
   }, [selected, setCampaign, setAdset, setAd])
-
-  const canNext = useMemo(() => {
-    if (step === "campaign") {
-      return !!campaign?.name?.trim() && !!campaign?.objective
-    }
-    if (step === "adset") {
-      return !!adset?.name?.trim() && Number(adset?.daily_budget) > 0
-    }
-    if (step === "ad") {
-      return !!ad?.name?.trim()
-    }
-    return false
-  }, [campaign, adset, ad, step])
-
-  const onNext = () => {
-    const i = STEPS.findIndex((s) => s.key === step)
-    if (i < STEPS.length - 1) setStep(STEPS[i + 1].key)
-  }
-  const onPrev = () => {
-    const i = STEPS.findIndex((s) => s.key === step)
-    if (i > 0) setStep(STEPS[i - 1].key)
-  }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
-    console.log(selected)
-    console.log(campaign, adset, ad)
+    setSubmitting(true)
+    try {
+      const result = await createOrUpdateTemplateCampaign({
+        id: selected?.id ?? undefined,
+        name: name,
+        config: {
+          campaign: campaign || {},
+          adset: adset || {},
+          ad: ad || {},
+        },
+      })
+
+      onSave(result)
+
+      showToast({
+        status: "success",
+        title: "Lưu mẫu chiến dịch thành công.",
+      })
+    } catch {
+      showToast({
+        status: "failed",
+        title: "Lưu mẫu chiến dịch thất bại.",
+      })
+    } finally {
+      setSubmitting(false)
+    }
   }
+
+  const handleChangeJson = (props: any): any => {
+    const { ad, adset, campaign } = props.newData
+    setCampaign(campaign)
+    setAdset(adset)
+    setAd(ad)
+    return true
+  }
+  const data = useMemo(() => ({ campaign, adset, ad }), [campaign, adset, ad])
 
   return (
     <form onSubmit={submit} className="relative max-h-[100vh] overflow-hidden flex flex-col">
       {/* Stepper */}
-      <div className="p-4 w-full border-b border-line max-h-[153px]">
+      <div className="p-4 w-full border-b border-line h-[120px]">
         <nav className="w-full h-full">
           <ol className="relative flex gap-0">
             {STEPS.map((s, idx) => {
@@ -126,26 +149,50 @@ function TemplateCampaignFormInner({ selected }: { selected: TemplateCampaign })
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-scroll custom-scrollbar p-4 py-5 min-h-[calc(100vh-220px)]">
-        {!campaign && !adset && !ad ? (
-          <div className="p-6 text-sm text-zinc-500">
-            Chọn tài khoản quảng cáo trước để bắt đầu.
-          </div>
-        ) : (
-          <>
-            {step === "campaign" && <FacebookTemplateCampaign />}
-            {step === "adset" && <FacebookTemplateAdset />}
-            {step === "ad" && <FacebookTemplateAd />}
-          </>
-        )}
+      <div className="flex-1 overflow-y-scroll custom-scrollbar min-h-[calc(100vh-190px)]">
+        <div className="p-4 py-5">
+          {!campaign && !adset && !ad ? (
+            <div className="p-6 text-sm text-zinc-500">
+              Chọn tài khoản quảng cáo trước để bắt đầu.
+            </div>
+          ) : (
+            <>
+              {step === "campaign" && <FacebookTemplateCampaign />}
+              {step === "adset" && <FacebookTemplateAdset />}
+              {step === "ad" && <FacebookTemplateAd />}
+              {step === "debug" && (
+                <div className="max-h-[calc(100vh-230px)]">
+                  <div className="mb-4">
+                    <label className={clsx(BASE_LABEL_CLASS, "mb-1")}>Tên template</label>
+                    <input
+                      id="name"
+                      name="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className={inputClass()}
+                    />
+                  </div>
+
+                  <div className="border border-line bg-slate-50 p-2 rounded-df">
+                    <JsonEditor
+                      data={data}
+                      enableClipboard={false}
+                      onUpdate={(props) => handleChangeJson(props as any)}
+                      className="max-h-[calc(100vh-350px)] !bg-slate-50 !text-[0.8rem] !font-roboto overflow-auto custom-scrollbar !max-w-full"
+                    />
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
 
       {/* Actions */}
-      <div className="p-4 border-t border-line bg-slate-100">
+      <div className="p-4 border-t border-line bg-slate-100 h-[70px]">
         <div className="flex items-center justify-between">
           <button
             type="button"
-            onClick={onPrev}
             disabled={step === "campaign" || submitting}
             className={clsx(
               "rounded border border-line px-4 py-2 text-sm",
@@ -157,42 +204,33 @@ function TemplateCampaignFormInner({ selected }: { selected: TemplateCampaign })
             Quay lại
           </button>
 
-          {step !== "ad" && (
-            <button
-              type="button"
-              onClick={onNext}
-              disabled={!canNext || submitting}
-              className={clsx(
-                "rounded px-4 py-2 text-sm font-medium text-white",
-                !canNext || submitting ? "bg-zinc-400" : "bg-primary hover:bg-primary-hover",
-              )}
-            >
-              Tiếp tục
-            </button>
-          )}
 
-          {step === "ad" && (
-            <button
-              type="submit"
-              disabled={submitting}
-              className={clsx(
-                "rounded px-4 py-2 text-sm font-medium text-white transition",
-                submitting ? "bg-primary" : "bg-primary hover:bg-primary-hover",
-              )}
-            >
-              {submitting ? "Đang tạo..." : "Hoàn tất"}
-            </button>
-          )}
+          <button
+            type="submit"
+            disabled={submitting}
+            className={clsx(
+              "rounded px-4 py-2 text-sm font-medium text-white transition",
+              submitting ? "bg-primary" : "bg-primary hover:bg-primary-hover",
+            )}
+          >
+            {submitting ? "Đang lưu..." : "Hoàn tất"}
+          </button>
         </div>
       </div>
     </form>
   )
 }
 
-export default function TemplateCampaignForm({ selected }: { selected: TemplateCampaign }) {
+export default function TemplateCampaignForm({
+  selected,
+  onSave,
+}: {
+  selected?: TemplateCampaign
+  onSave: (template: TemplateCampaign) => void
+}) {
   return (
     <TemplateCampaignProvider>
-      <TemplateCampaignFormInner selected={selected} />
+      <TemplateCampaignFormInner selected={selected} onSave={onSave} />
     </TemplateCampaignProvider>
   )
 }

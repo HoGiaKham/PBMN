@@ -1,4 +1,3 @@
-
 /** Liệt kê các nền tảng publisher mà quảng cáo có thể hiển thị */
 export enum PublisherPlatform {
   FACEBOOK = "facebook",

@@ -30,10 +30,10 @@ export default function TemplateCampaignPage() {
     setIsModalOpen(true)
   }, [])
 
-  const handleSave = useCallback((row: TemplateCampaign) => {
-    setSelected(row)
-    setIsModalOpen(true)
-  }, [])
+  const handleSave = useCallback((template: TemplateCampaign) => {
+    console.log(template);
+    refetch()
+  }, [refetch])
 
   const handleDelete = useCallback(
     async (row: TemplateCampaign) => {
@@ -63,7 +63,6 @@ export default function TemplateCampaignPage() {
           label: "Tạo Template",
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
-          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
       ],
     })
@@ -87,6 +86,7 @@ export default function TemplateCampaignPage() {
 
       <FacebookTemplateCampaignModal
         selected={selected}
+        onSave={handleSave}
         isOpen={isModalOpen}
         setIsOpen={setIsModalOpen}
       />
@@ -122,7 +122,7 @@ const TemplateCampaignTable = React.memo(function TemplateCampaignTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[110px] text-center",
+        className: "w-[110px] min-w-[110px] max-w-[110px] whitespace-nowrap text-center",
         render: (_: any, row) => (
           <div className="flex items-center justify-center gap-2">
             <button
@@ -151,8 +151,8 @@ const TemplateCampaignTable = React.memo(function TemplateCampaignTable({
       {
         key: "name",
         field: "name",
-        label: "Tên campaign",
-        className: "w-[260px] truncate",
+        label: "Tên template",
+        className: "truncate",
       },
       {
         key: "createdAt",

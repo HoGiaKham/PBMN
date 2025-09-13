@@ -27,6 +27,7 @@ import Providers from "./providers"
 const roboto = Roboto({
   subsets: ["latin"],
   weight: ["400", "500", "700"],
+  variable: "--font-roboto",
   display: "swap",
 })
 
@@ -46,7 +47,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${roboto.className} ${poppins.variable} antialiased`}>
+      <body className={`${roboto.className} ${roboto.variable} ${poppins.variable} antialiased`}>
         <Toaster position="bottom-right" visibleToasts={5} duration={10000} />
         <Providers>{children}</Providers>
       </body>

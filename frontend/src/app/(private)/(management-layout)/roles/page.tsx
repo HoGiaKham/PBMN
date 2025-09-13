@@ -38,27 +38,23 @@ export default function RolesPage() {
       icon: <Shield className="text-primary" />,
       actions: [
         {
-          label: "Tải lại",
+          label: "Tải lại dữ liệu",
           onClick: () => {
             fetchAllData()
           },
           icon: <RefreshCw size={16} />,
           variant: "secondary",
-          className:
-            "pl-2 pr-4 flex gap-2 items-center border border-line text-[0.8rem] leading-none",
         },
         {
           label: "Tạo vai trò mới",
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
-          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
         {
           label: "Lưu thay đổi",
           onClick: handleSaveChanges,
           disabled: !(changes?.length > 0),
           variant: "primary",
-          className: "px-4 text-[0.8rem]",
         },
       ],
     })

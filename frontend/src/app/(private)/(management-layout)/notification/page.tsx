@@ -116,10 +116,9 @@ export default function NotificationPage() {
       icon: <Columns3 className="text-primary" />,
       actions: [
         {
-          label: "Tạo column",
+          label: "Tạo column mới",
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
-          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
         },
       ],
     })

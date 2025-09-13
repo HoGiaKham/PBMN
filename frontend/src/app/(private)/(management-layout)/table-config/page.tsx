@@ -118,10 +118,9 @@ export default function ColumnConfigPage() {
       icon: <Columns3 className="text-primary" />,
       actions: [
         {
-          label: "Tạo dữ liệu mới",
+          label: "Tạo thông số quảng cáo",
           onClick: handleCreate,
-          icon: <CirclePlus size={19} />,
-          className: "pl-2.5 pr-4 flex gap-2 items-center text-[0.8rem] leading-none",
+          icon: <CirclePlus size={18} />,
         },
       ],
     })

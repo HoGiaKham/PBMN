@@ -71,7 +71,7 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
             value={inner}
             onChange={(e) => {
               const v = e.target.value
-              setInner(v)
+              // setInner(v)
               onChange?.(v)
               debounced(v)
             }}
