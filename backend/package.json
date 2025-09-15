@@ -52,6 +52,7 @@
     "class-validator": "^0.14.2",
     "cookie-parser": "^1.4.7",
     "ioredis": "^5.7.0",
+    "minio": "^8.0.6",
     "multer": "^2.0.2",
     "mysql2": "^3.14.3",
     "nest-winston": "^1.10.2",

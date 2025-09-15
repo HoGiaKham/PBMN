@@ -10,6 +10,7 @@ import { FacebookInsightsModule } from "./facebook-insights/facebook-insights.mo
 import { FacebookPostsModule } from "./facebook-posts/facebook-posts.module";
 import { FacebookVideosModule } from "./facebook-videos/facebook-videos.module";
 import { TemplateCampaignModule } from "./template-campaigns/template-campaigns.module";
+import { FacebookAdsCreatorModule } from "./facebook-ads-creator/facebook-ads-creator.module";
 
 /**
  * MarketingModule
@@ -29,6 +30,7 @@ import { TemplateCampaignModule } from "./template-campaigns/template-campaigns.
     FacebookGeoLocationModule, // Module liên quan đến địa điểm do Facebook cung cấp
     PageWelcomeMessageModule, // Module hỗ trợ quản lý mẫu tin nhắn quảng cáo
     TemplateCampaignModule, // Module lưu cấu hình cần thiết để tạo nhanh quang cáo
+    FacebookAdsCreatorModule, // Module tạo hàng loạt quảng cáo
   ],
 })
 export class MarketingModule {}

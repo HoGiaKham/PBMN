@@ -63,7 +63,7 @@ const menuItems: MenuItem[] = [
     children: [
       { label: "Quản lý tài khoản", href: "/accounts", permission: "main.account" },
       { label: "Quản lý chiến dịch", href: "/ad-channels", permission: "main.channel" },
-      { label: "Tự động tạo quảng cáo", href: "/create-ads", permission: "main.user" },
+      { label: "Tự động tạo quảng cáo", href: "/ads-creator", permission: "main.user" },
     ],
   },
   {

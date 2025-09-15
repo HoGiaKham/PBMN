@@ -2,97 +2,86 @@ import {
   Controller,
   Get,
   Post,
+  Body,
   Query,
   UploadedFile,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
 } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
-import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { UploadService } from "./upload.service";
 
 @UseGuards(JwtAuthGuard)
 @Controller("upload")
 export class UploadController {
-  constructor(
-    private readonly config: ConfigService,
-    private readonly uploadsService: UploadService,
-  ) {}
+  constructor(private readonly uploadService: UploadService) {}
 
-  @Get()
-  async listFiles(
-    @CurrentUserId() userId: number,
-    @Query("destination") destination?: string,
-  ) {
-    const base = this.config.get<string>("PUBLIC_BASE_URL");
-    const items = await this.uploadsService.findByUser(userId, destination);
-
-    const toUrl = (relativePath: string) =>
-      base
-        ? `${base}${relativePath.startsWith("/") ? "" : "/"}${relativePath}`
-        : relativePath;
-
-    return items.map((s) => ({
-      id: s.id,
-      filename: s.filename,
-      originalname: s.originalName,
-      size: s.size,
-      mimeType: s.mimeType,
-      destination: s.destination,
-      relativePath: s.relativePath,
-      url: toUrl(s.relativePath),
-      createdAt: s.createdAt,
-    }));
-  }
-
+  /**
+   * Upload 1 file trực tiếp (Multer)
+   */
   @Post()
   @UseInterceptors(FileInterceptor("file"))
   async uploadFile(
     @UploadedFile() file: Express.Multer.File,
     @CurrentUserId() userId: number,
-    @Query("destination") destination?: string,
+    // @Query("destination") _destination?: string,
   ) {
-    const saved = await this.uploadsService.createFromMulter(file, userId, {
-      destination,
-    });
-
-    const base = this.config.get<string>("PUBLIC_BASE_URL");
-
-    return {
-      id: saved.id,
-      filename: saved.filename,
-      originalname: saved.originalName,
-      size: saved.size,
-      mimeType: saved.mimeType,
-      relativePath: saved.relativePath,
-      url: `${base}${saved.relativePath}`,
-      createdAt: saved.createdAt,
-    };
+    return this.uploadService.createFromMulter(file, userId);
   }
 
+  /**
+   * Upload nhiều file trực tiếp (Multer)
+   */
   @Post("multi")
   @UseInterceptors(FilesInterceptor("files", 20))
   async uploadMany(
     @UploadedFiles() files: Express.Multer.File[],
     @CurrentUserId() userId: number,
+    // @Query("destination") _destination?: string,
+  ) {
+    const results: any[] = [];
+    for (const f of files) {
+      results.push(await this.uploadService.createFromMulter(f, userId));
+    }
+    return results;
+  }
+
+  /**
+   * List file theo user
+   */
+  @Get()
+  async listFiles(
+    @CurrentUserId() userId: number,
     @Query("destination") destination?: string,
   ) {
-    const saved = await this.uploadsService.createManyFromMulter(
-      files,
+    return this.uploadService.findByUser(userId, destination);
+  }
+
+  /**
+   * Tạo presigned URL để client PUT file trực tiếp lên MinIO
+   */
+  @Post("presign")
+  async presign(
+    @CurrentUserId() userId: number,
+    @Body()
+    body: { originalName: string; mimeType: string; destination?: string },
+  ) {
+    return this.uploadService.createPresignedUrl(
       userId,
-      { destination },
+      body.originalName,
+      body.mimeType,
+      body.destination,
     );
-    return saved.map((s) => ({
-      id: s.id,
-      filename: s.filename,
-      originalname: s.originalName,
-      size: s.size,
-      mimeType: s.mimeType,
-      relativePath: s.relativePath,
-      createdAt: s.createdAt,
-    }));
+  }
+
+  /**
+   * Finalize sau khi client PUT thành công
+   */
+  @Post("complete")
+  async complete(@Body() body: { sessionId: string; size: number }) {
+    return this.uploadService.finalizeUpload(body.sessionId, body.size);
   }
 }

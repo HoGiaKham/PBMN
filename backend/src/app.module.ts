@@ -8,6 +8,7 @@ import { ExternalWebhooksModule } from "./interfaces/external-webhooks/external-
 import { MonitoringModule } from "./interfaces/monitoring/monitoring.module";
 import { QueueModule } from "./interfaces/queue/queue.module";
 import { WebsocketModule } from "./interfaces/websocket/websocket.module";
+import { StorageModule } from "./infrastructure/minio/minio.module";
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { WebsocketModule } from "./interfaces/websocket/websocket.module";
       envFilePath: [".env"],
       ignoreEnvFile: process.env.IGNORE_ENV_FILE === "true",
     }),
+    StorageModule,
     DatabaseModule,
     GlobalCacheModule,
     MonitoringModule,

@@ -3,20 +3,25 @@
 import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
 import { uploadImages } from "@/features/marketing/facebook-asset/services/facebook-image.service"
 import { uploadVideos } from "@/features/marketing/facebook-asset/services/facebook-video.service"
-import { buildQueryParams } from "@/lib/server"
-import { uploadFilesIndividually } from "@/lib/server/uploadFile"
 import clsx from "clsx"
 import React, { useEffect, useRef, useState } from "react"
+import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 
 const LOCAL_TEST_ASSET_URL = null
 const LOCAL_TEST_IMAGE_URL = null
-// const LOCAL_TEST_ASSET_URL =
-//   'https://ads.phanbonmiennam.net/api/api/files/1756037663727-499778001.mp4'
-// const LOCAL_TEST_IMAGE_URL =
-//   'https://ads.phanbonmiennam.net/api/api/files/demo.png'
+// const LOCAL_TEST_ASSET_URL = ".../demo.mp4"
+// const LOCAL_TEST_IMAGE_URL = ".../demo.png"
+
+type LocalFile = {
+  file: File
+  previewUrl: string
+  progress: number
+  message: string
+  uploadedUrl?: string
+  mimeType?: string
+}
 
 type LocalFileUploaderProps = {
-  uploadUrl?: string
   onUploaded?: () => void
   onError?: (err: Error) => void
   accept?: string
@@ -24,15 +29,7 @@ type LocalFileUploaderProps = {
   className?: string
 }
 
-type LocalFile = {
-  file: File
-  previewUrl: string
-  progress: number
-  message: string
-}
-
 export default function LocalFileUploader({
-  uploadUrl = "/upload",
   onUploaded,
   onError,
   accept = "image/*,video/*",
@@ -44,6 +41,8 @@ export default function LocalFileUploader({
   const inputRef = useRef<HTMLInputElement>(null)
   const { selectedAccountId: internalAccountId, selectedProviderChannelId: accountId } =
     useAdChannels()
+
+  const { uploadFile } = usePresignedUpload()
 
   const pickFile = () => inputRef.current?.click()
 
@@ -96,51 +95,53 @@ export default function LocalFileUploader({
     try {
       setUploading(true)
 
-      // 1) Upload tất cả file nội bộ
-      const results = await uploadFilesIndividually(
-        uploadUrl,
-        files.map((f) => f.file),
-        {
-          query: buildQueryParams({ destination: "FB_ADS" }),
-          onFileProgress: (index, percent) => {
-            updateFile(index, { progress: percent })
-          },
-          onFileComplete: (index, res: any) => {
-            // chỉ update trạng thái nội bộ
-            if (res?.url) {
-              updateFile(index, { message: "Đã upload xong nội bộ ✅" })
-            } else {
-              updateFile(index, { message: "❌ Upload nội bộ lỗi" })
-            }
-          },
-        },
+      // 1) Upload tất cả file nội bộ (presigned)
+      await Promise.allSettled(
+        files.map(async (f, index) => {
+          try {
+            const result = await uploadFile(f.file, {
+              destination: "FB_ADS",
+              onProgress: (p) => updateFile(index, { progress: p }),
+            })
+            updateFile(index, {
+              uploadedUrl: result.url,
+              mimeType: result.mimeType,
+              message: "Đã upload xong nội bộ ✅",
+              progress: 100,
+            })
+          } catch (err: any) {
+            updateFile(index, { message: `❌ Upload nội bộ lỗi: ${err.message}` })
+          }
+        }),
       )
 
       // 2) Sau khi tất cả file nội bộ đã xong, mới đẩy lên Facebook
       await Promise.allSettled(
-        results.map(async (res, i) => {
+        files.map(async (f, i) => {
           try {
-            if (!res?.url) throw new Error("Thiếu URL từ upload nội bộ")
+            if (!f.uploadedUrl) throw new Error("Thiếu URL từ upload nội bộ")
             if (!internalAccountId || !accountId)
               throw new Error("Thiếu internalAccountId/accountId để upload Facebook")
 
-            const isVideo = res.mimeType?.startsWith("video/")
-            const isImage = res.mimeType?.startsWith("image/")
+            const isVideo = f.mimeType?.startsWith("video/")
+            const isImage = f.mimeType?.startsWith("image/")
 
-            updateFile(i, { message: `Đang upload ${isVideo ? "Video" : "Ảnh"} lên Facebook...` })
+            updateFile(i, {
+              message: `Đang upload ${isVideo ? "Video" : "Ảnh"} lên Facebook...`,
+            })
 
             if (isVideo) {
               await uploadVideos({
                 internalAccountId,
                 accountId,
-                url: LOCAL_TEST_ASSET_URL || res.url,
+                url: LOCAL_TEST_ASSET_URL || f.uploadedUrl,
                 kind: "video",
               })
             } else if (isImage) {
               await uploadImages({
                 internalAccountId,
                 accountId,
-                url: LOCAL_TEST_IMAGE_URL || res.url,
+                url: LOCAL_TEST_IMAGE_URL || f.uploadedUrl,
                 kind: "image",
               })
             } else {
@@ -239,7 +240,7 @@ export default function LocalFileUploader({
                 <div className="mt-2">
                   <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-200">
                     <div
-                      className="h-full w-0 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-[width]"
+                      className="h-full rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-[width]"
                       style={{ width: `${f.progress}%` }}
                     />
                   </div>

@@ -21,7 +21,7 @@ export default function PageWelcomeMessagePage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination()
 
-  const { data, isLoading, refetch } = usePageWelcomeMessagesQuery(page, limit)
+  const { data, isLoading, refetch } = usePageWelcomeMessagesQuery({ page, limit })
 
   // Header section config
   useEffect(() => {

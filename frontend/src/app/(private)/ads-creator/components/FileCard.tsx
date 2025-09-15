@@ -7,28 +7,18 @@ import { CircleX } from "lucide-react"
 import { memo, useEffect, useState } from "react"
 import LazyPreview from "./LazyPreview"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-
-export interface UploadFile {
-  file: File
-  adMetadata: AdMetadata
-  previewUrl: string
-}
-
-export interface AdMetadata {
-  title: string
-  content: string
-  timeRun?: Date
-  useGlobal: boolean
-}
+import { UploadFile } from "@/lib/shared/types/upload-file.type"
+import { AdMetadata } from "@/features/marketing/ads-creator/types/upload-file.type"
 
 interface FileCardProps {
-  fileData: UploadFile
+  fileData: UploadFile & { adMetadata: AdMetadata }
   index: number
   onChange: (index: number, field: keyof AdMetadata, value?: string | Date) => void
   onCardChange: (index: number, value: AdMetadata) => void
   onRemove: (index: number) => void
   onToggleGlobal: (index: number, value: boolean) => void
   globalConfig: AdMetadata
+  progress?: number
 }
 
 const FileCard = memo(function FileCard({
@@ -39,18 +29,16 @@ const FileCard = memo(function FileCard({
   onRemove,
   onToggleGlobal,
   globalConfig,
+  progress,
 }: FileCardProps) {
   const { adMetadata } = fileData
 
-  // giữ state riêng cho global config trong card
   const [localGlobal, setLocalGlobal] = useState<AdMetadata>(globalConfig)
 
-  // update localGlobal khi globalConfig thay đổi
   useEffect(() => {
     setLocalGlobal(globalConfig)
   }, [globalConfig])
 
-  // khi đang dùng global → propagate state localGlobal ra cha
   useEffect(() => {
     if (adMetadata.useGlobal) {
       onCardChange(index, localGlobal)
@@ -79,14 +67,25 @@ const FileCard = memo(function FileCard({
           <CircleX size={18} />
         </button>
       </div>
+
       <div className="relative border border-line rounded-tl-none rounded-md p-4 space-y-3 bg-white">
         <LazyPreview
-          name={fileData.file.name}
-          size={fileData.file.size}
-          type={fileData.file.type}
-          src={fileData.previewUrl}
-          alt={fileData.file.name}
+          name={fileData.originalName}
+          size={fileData.size}
+          type={fileData.mimeType}
+          src={fileData.url}
+          alt={fileData.originalName}
         />
+
+        {/* progress bar nếu đang upload */}
+        {progress !== undefined && progress < 100 && (
+          <div className="w-full bg-gray-200 rounded h-2 overflow-hidden">
+            <div
+              className="bg-primary h-2 transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        )}
 
         <div className="mb-3 mt-4">
           <ToggleSwitch

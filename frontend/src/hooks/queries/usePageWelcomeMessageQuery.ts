@@ -5,10 +5,10 @@ import { queryClientParams } from "@/lib/server"
 import { PaginatedResult } from "@/lib/shared/types"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
-export function usePageWelcomeMessagesQuery(
+export function usePageWelcomeMessagesQuery({
   page = 1,
   limit = 10,
-): UseQueryResult<PaginatedResult<PageWelcomeMessage>, Error> {
+}): UseQueryResult<PaginatedResult<PageWelcomeMessage>, Error> {
   return useQuery<PaginatedResult<PageWelcomeMessage>, Error>({
     queryKey: [PAGE_WELCOME_MESSAGES_KEY, page, limit],
     queryFn: () => getPageWelcomeMessages(page, limit),
