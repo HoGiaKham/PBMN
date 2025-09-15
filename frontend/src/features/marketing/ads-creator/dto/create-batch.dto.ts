@@ -1,5 +1,31 @@
-import { BatchItem } from "../types/create-batch.type"
+export interface CreateAdsBatchDto {
+  items: AdBatchItem[]
 
-export interface CreateBatchDto {
-  items: BatchItem[]
+  accountId: number
+
+  providerAccountId: string
+
+  adChannelId: number
+
+  providerAdChannelId: string
+
+  templateCampaign?: any
+
+  pageWelcomeMessage?: any
+}
+
+export interface AdBatchItem {
+  media?: AdBatchItemMedia
+  message?: string
+  title?: string
+  linkDescription?: string
+  useGlobal: boolean
+  timeStart?: Date
+}
+
+export interface AdBatchItemMedia {
+  url: string
+  sessionId: string
+  size: number
+  [key: string]: any
 }

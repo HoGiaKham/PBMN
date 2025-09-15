@@ -7,7 +7,7 @@ export type BaseTextareaProps = Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,
   "onChange" | "value"
 > & {
-  value: string
+  value?: string
   onChange?: (value: string) => void
   onDebouncedChange?: (value: string) => void
   debounceMs?: number

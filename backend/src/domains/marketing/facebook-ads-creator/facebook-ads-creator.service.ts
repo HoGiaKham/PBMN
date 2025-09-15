@@ -7,10 +7,12 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import { UploadService } from "src/domains/upload/upload.service";
 import { Repository } from "typeorm";
+import { FacebookProducer } from "./../../../interfaces/queue/producers/facebook.producer";
 import { CreateBatchDto } from "./dto/create-batch.dto";
 import { AdBatch } from "./entities/ad-batch.entity";
 import { AdJobLog } from "./entities/ad-job-log.entity";
 import { AdJob } from "./entities/ad-job.entity";
+import { JobLogInput } from "./types/job-log.types";
 
 @Injectable()
 export class FacebookAdsCreatorService {
@@ -18,6 +20,7 @@ export class FacebookAdsCreatorService {
     @InjectRepository(AdBatch) private readonly batchRepo: Repository<AdBatch>,
     @InjectRepository(AdJob) private readonly jobRepo: Repository<AdJob>,
     @InjectRepository(AdJobLog) private readonly logRepo: Repository<AdJobLog>,
+    private readonly facebookProducer: FacebookProducer,
     private readonly uploadService: UploadService,
   ) {}
 
@@ -40,53 +43,76 @@ export class FacebookAdsCreatorService {
       }),
     );
 
-    // 3) Validate / finalize từng item
-    const settled = await Promise.allSettled(
-      dto.items.map(async (it, idx) => {
-        return { ...it };
-        if (it.sessionId) {
-          if (!it.size || it.size <= 0) {
-            throw new BadRequestException(`Item[${idx}] invalid size`);
-          }
-          const fin = await this.uploadService.finalizeUpload(
-            it.sessionId,
-            it.size,
-          );
-          return { uploadFileId: fin.id, ...it };
-        }
+    // 2) Validate / finalize từng media item
+    // const settled =
+    await Promise.allSettled(
+      dto.items.map(async (item) => {
+        await this.facebookProducer.enqueueAdCreator({
+          ...item,
+          accountId: dto.accountId,
+          providerAccountId: dto.providerAccountId,
+          adChannelId: dto.adChannelId,
+          providerAdChannelId: dto.providerAdChannelId,
+          userId,
+          templateCampaign: dto.templateCampaign,
+          pageWelcomeMessage: dto.pageWelcomeMessage,
+        });
 
-        throw new BadRequestException(`Item[${idx}] missing file info`);
+        return { ...item };
+        // if (item.media.sessionId) {
+        //   if (!item.media.size || item.media.size <= 0) {
+        //     throw new BadRequestException(`Item[${idx}] invalid size`);
+        //   }
+        //   const fin = await this.uploadService.finalizeUpload(
+        //     item.media.sessionId,
+        //     item.media.size,
+        //   );
+
+        //   return { uploadFileId: fin.id, ...it };
+        // }
+
+        // throw new BadRequestException(`Item[${idx}] missing file info`);
       }),
     );
 
-    const successes: any[] = [];
-    const failures: any[] = [];
+    // const successes: any[] = [];
+    // const failures: any[] = [];
 
-    settled.forEach((r, i) => {
-      if (r.status === "fulfilled") successes.push(r.value);
-      else
-        failures.push({
-          index: i,
-          error: r.reason?.message ?? String(r.reason),
-        });
-    });
+    // settled.forEach((r, i) => {
+    //   if (r.status === "fulfilled") {
+    //     this.facebookProducer.enqueueAdCreator({
+    //       media: {
+    //         url: r.value.url,
+    //         sessionId: r.value.sessionId,
+    //         size: r.value.size,
+    //       },
+    //     });
+    //     successes.push(r.value);
+    //   } else
+    //     failures.push({
+    //       index: i,
+    //       error: r.reason?.message ?? String(r.reason),
+    //     });
+    // });
 
     // 4) Tạo jobs cho item thành công
-    const jobs =
-      successes.length > 0
-        ? await this.jobRepo.save(
-            successes.map((s) =>
-              this.jobRepo.create({
-                batchId: batch.id,
-                uploadFileId: s.uploadFileId,
-                payload: {},
-                status: "pending",
-                attempts: 0,
-                maxAttempts: 5,
-              }),
-            ),
-          )
-        : [];
+    // const jobs =
+    //   successes.length > 0
+    //     ? await this.jobRepo.save(
+    //         successes.map((s) =>
+    //           this.jobRepo.create({
+    //             batchId: batch.id,
+    //             uploadFileId: s.uploadFileId,
+    //             payload: {},
+    //             status: "pending",
+    //             attempts: 0,
+    //             maxAttempts: 5,
+    //           }),
+    //         ),
+    //       )
+    //     : [];
+
+    const jobs = [];
 
     // 5) Update batch = running
     await this.batchRepo.update(batch.id, { status: "running" });
@@ -96,9 +122,7 @@ export class FacebookAdsCreatorService {
       batchId: batch.id,
       totalRequested: dto.items.length,
       totalAccepted: jobs.length,
-      totalRejected: failures.length,
-      jobs: jobs.map((j) => ({ id: j.id, uploadFileId: j.uploadFileId })),
-      errors: failures,
+      // totalRejected: failures.length,
     };
   }
 
@@ -143,21 +167,19 @@ export class FacebookAdsCreatorService {
 
     return { ok: true };
   }
-
-  /** Helper ghi log (được worker gọi trong từng bước) */
-  async appendLog(
-    jobId: number,
-    step: string,
-    status: "info" | "success" | "error",
-    message: string,
-    meta?: any,
-  ) {
-    const log = this.logRepo.create({ jobId, step, status, message, meta });
-    await this.logRepo.save(log);
-    return log;
+  /**
+   * Append nhiều logs cho job
+   */
+  async appendJobsLogs(jobId: number, logs: JobLogInput[]) {
+    const entities = logs.map((l) =>
+      this.logRepo.create({
+        jobId,
+        step: l.step,
+        status: l.status,
+        message: l.message,
+        meta: l.meta,
+      }),
+    );
+    return this.logRepo.save(entities);
   }
-
-  // === PLACEHOLDERS cho queue tích hợp sau ===
-  // private async enqueueBatchJobs(batchId: number) { /* push tất cả job pending của batch vào BullMQ */ }
-  // private async enqueueSingleJob(jobId: number) { /* push một job */ }
 }

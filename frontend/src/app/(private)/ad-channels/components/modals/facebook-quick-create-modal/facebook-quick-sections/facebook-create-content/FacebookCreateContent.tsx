@@ -327,11 +327,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
       />
 
       {/* Upload */}
-      <LocalFileUploader
-        uploadUrl="/upload"
-        accept="image/*,video/*"
-        onUploaded={handleLoadFromFacebook}
-      />
+      <LocalFileUploader accept="image/*,video/*" onUploaded={handleLoadFromFacebook} />
 
       {/* Message & Loading */}
       {infoMessage && <div className="text-sm text-gray-600 text-center py-5">{infoMessage}</div>}

@@ -1,1 +1,1 @@
-export * from "./create-batch.type"
+export * from "./batch.type"

@@ -92,8 +92,8 @@ export class FacebookImagesService {
 
   async uploadImage(userId: number, p: UploadAssetParams): Promise<any> {
     try {
-      if (!p.internalAccountId || !p.accountId) {
-        throw new BadRequestException("Missing internalAccountId/accountId");
+      if (!p.accountId || !p.providerAdChannelId) {
+        throw new BadRequestException("Missing accountId/providerAdChannelId");
       }
       if (!p.url || !/^https?:\/\//i.test(p.url)) {
         throw new BadRequestException("Invalid url");
@@ -104,7 +104,7 @@ export class FacebookImagesService {
 
       const token = await this.fbAdAccountsService.getAccessTokenById(
         userId,
-        p.internalAccountId,
+        p.accountId,
       );
       if (!token) {
         throw new BadRequestException(
@@ -113,7 +113,7 @@ export class FacebookImagesService {
       }
 
       // POST /{act}/adimages?url={p.url}
-      const endpoint = `${FACEBOOK_GRAPH_API_URL}/${p.accountId}/adimages`;
+      const endpoint = `${FACEBOOK_GRAPH_API_URL}/${p.providerAdChannelId}/adimages`;
 
       const { data } = await this.http.axiosRef.post(endpoint, null, {
         params: {

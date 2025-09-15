@@ -13,6 +13,7 @@ import { FacebookResponse } from "src/domains/facebook/types/facebook-response.t
 import { FacebookVideo } from "src/domains/facebook/types/facebook-video.type";
 import { FacebookVideosService } from "./facebook-videos.service";
 import { ListFacebookVideosParams } from "src/domains/facebook/types/request.types";
+import { UploadAssetParams } from "src/domains/facebook/types/upload-asset-param.type";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/videos")
@@ -22,23 +23,26 @@ export class FacebookVideosController {
   /**
    * POST /facebook/assets/upload-from-url
    * Body:
-   *  - internalAccountId: number (bắt buộc)
+   *  - accountId: number (bắt buộc)
    *  - accountId: string  (bắt buộc, ví dụ act_123...)
    *  - url: string        (bắt buộc) - URL public
    *  - kind?: 'image' | 'video'      (tùy chọn, auto detect nếu bỏ trống)
    *  - title?: string, description?: string  (tùy chọn cho video)
    */
   @Post("upload")
-  async uploadVideo(@CurrentUserId() userId: number, @Body() body: any) {
-    const internalAccountId = Number(body.internalAccountId);
-    const accountId = String(body.accountId);
+  async uploadVideo(
+    @CurrentUserId() userId: number,
+    @Body() body: UploadAssetParams,
+  ) {
+    const accountId = Number(body.accountId);
+    const providerAdChannelId = String(body.providerAdChannelId);
     const url = String(body.url);
     const title = body.title ? String(body.title) : undefined;
     const description = body.description ? String(body.description) : undefined;
 
     // validate cơ bản
-    if (!internalAccountId || !accountId) {
-      throw new BadRequestException("Missing internalAccountId/accountId");
+    if (!accountId || !providerAdChannelId) {
+      throw new BadRequestException("Missing accountId/providerAdChannelId");
     }
     if (!url || !/^https?:\/\//i.test(url)) {
       throw new BadRequestException("Invalid url");
@@ -48,8 +52,8 @@ export class FacebookVideosController {
     }
 
     return this.videosService.uploadVideo(userId, {
-      internalAccountId,
       accountId,
+      providerAdChannelId,
       url,
       title,
       description,
@@ -60,7 +64,7 @@ export class FacebookVideosController {
    * GET /facebook/assets/videos
    * Lấy danh sách videos đã upload vào ad account (/{ad_account_id}/advideos)
    * Query:
-   * - internalAccountId (number, bắt buộc)
+   * - accountId (number, bắt buộc)
    * - accountId (string, bắt buộc)  — ví dụ: act_123...
    * - fields? (string "a,b,c" hoặc string[])
    * - limit? / after? / before?

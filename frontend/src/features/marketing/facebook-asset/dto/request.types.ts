@@ -35,8 +35,8 @@ export type ListFacebookCreativesParams = {
 }
 
 export type UploadAssetParam = {
-  internalAccountId: number
-  accountId: string // act_...
+  accountId: number
+  providerAdChannelId: string // act_...
   url: string // URL public trả về từ upload nội bộ
   kind?: "image" | "video" // nếu không truyền, bạn có thể suy luận từ file.type
   title?: string // optional (video)

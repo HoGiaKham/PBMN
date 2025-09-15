@@ -91,8 +91,8 @@ export class FacebookVideosService {
 
   async uploadVideo(userId: number, p: UploadAssetParams): Promise<any> {
     try {
-      if (!p.internalAccountId || !p.accountId) {
-        throw new BadRequestException("Missing internalAccountId/accountId");
+      if (!p.accountId || !p.providerAdChannelId) {
+        throw new BadRequestException("Missing accountId/providerAdChannelId");
       }
       if (!p.url || !/^https?:\/\//i.test(p.url)) {
         throw new BadRequestException("Invalid url");
@@ -100,7 +100,7 @@ export class FacebookVideosService {
 
       const token = await this.fbAdAccountsService.getAccessTokenById(
         userId,
-        p.internalAccountId,
+        p.accountId,
       );
       if (!token) {
         throw new BadRequestException(
@@ -116,7 +116,7 @@ export class FacebookVideosService {
       }
 
       // POST /{act}/advideos?file_url={p.url}
-      const endpoint = `${FACEBOOK_GRAPH_VIDEO_API_URL}/${p.accountId}/advideos`;
+      const endpoint = `${FACEBOOK_GRAPH_VIDEO_API_URL}/${p.providerAdChannelId}/advideos`;
 
       const { data } = await this.http.axiosRef.post(endpoint, null, {
         params: {

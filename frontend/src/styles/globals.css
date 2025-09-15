@@ -1,39 +1,54 @@
 @import "tailwindcss";
 
-/* ------------------------------
-   Root variables
------------------------------- */
 :root {
-  --color-primary: #002366;
-  --color-primary-hover: #00337a;
-  --color-primary-bg: #d6e1f2;
-  --color-line: #cbd5e1;
-  --background: #ffffff;
-  --foreground: #171717;
-
+  /* Layout */
   --sidebar-width: 280px;
   --sidebar-width-collapsed: 80px;
   --header-height: 62px;
   --header-section-height: 70px;
+
+  /* Colors */
+  --background: #ffffff;
+  --foreground: #171717;
+  --color-line: #cbd5e1;
+
+  --color-primary: #002366;
+  --color-primary-hover: #00337a;
+  --color-primary-bg: #d6e1f2;
+
+  --color-danger: #c81e31;
+  --color-danger-hover: #991827;
+  --color-danger-bg: #fbd5d9;
+
+  --color-success: #134E4C;
+  --color-success-hover: #0c3a35;
+  --color-success-bg: #d2f4ea;
 }
 
-/* ------------------------------
-   Tailwind theme tokens
------------------------------- */
 @theme {
-  --color-primary: var(--color-primary);
-  --color-primary-hover: var(--color-primary-hover);
-  --color-primary-bg: var(--color-primary-bg);
-  --color-line: var(--color-line);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
+  /* Typography & base tokens */
   --font-poppins: var(--font-poppins);
   --font-roboto: var(--font-roboto);
   --radius-df: 5px;
   --breakpoint-3xl: 1920px;
   --padding-content: 1rem;
+
+  /* Colors */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-line: var(--color-line);
+
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-bg: var(--color-primary-bg);
+
+  --color-danger: var(--color-danger);
+  --color-danger-hover: var(--color-danger-hover);
+  --color-danger-bg: var(--color-danger-bg);
+
+  --color-success: var(--color-success);
+  --color-success-hover: var(--color-success-hover);
+  --color-success-bg: var(--color-success-bg);
 }
 
 /* ------------------------------

@@ -7,7 +7,7 @@ export type BaseTextInputProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
   "onChange" | "value"
 > & {
-  value: string
+  value?: string
   onChange?: (value: string) => void
   onDebouncedChange?: (value: string) => void
   debounceMs?: number

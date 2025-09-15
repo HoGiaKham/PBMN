@@ -1,11 +1,11 @@
 import { httpRequest } from "@/lib/server"
-import { CreateBatchDto } from "../dto"
+import { CreateAdsBatchDto } from "../dto"
 import { BatchResponse } from "../types"
 
 /**
  * Tạo batch mới
  */
-export async function createBatch(dto: CreateBatchDto): Promise<BatchResponse> {
+export async function createBatch(dto: CreateAdsBatchDto): Promise<BatchResponse> {
   return httpRequest("/facebook/ads-creator/batches", {
     method: "POST",
     body: dto,

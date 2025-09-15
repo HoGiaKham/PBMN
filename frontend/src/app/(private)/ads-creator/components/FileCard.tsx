@@ -2,27 +2,26 @@
 
 import { BaseTextarea, BaseTextInput } from "@/components/common/form"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import { AdBatchItem } from "@/features/marketing/ads-creator/dto"
 import clsx from "clsx"
 import { CircleX } from "lucide-react"
 import { memo, useEffect, useState } from "react"
 import LazyPreview from "./LazyPreview"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-import { UploadFile } from "@/lib/shared/types/upload-file.type"
-import { AdMetadata } from "@/features/marketing/ads-creator/types/upload-file.type"
 
 interface FileCardProps {
-  fileData: UploadFile & { adMetadata: AdMetadata }
+  item: AdBatchItem
   index: number
-  onChange: (index: number, field: keyof AdMetadata, value?: string | Date) => void
-  onCardChange: (index: number, value: AdMetadata) => void
+  onChange: (index: number, field: keyof AdBatchItem, value?: string | Date) => void
+  onCardChange: (index: number, value: AdBatchItem) => void
   onRemove: (index: number) => void
   onToggleGlobal: (index: number, value: boolean) => void
-  globalConfig: AdMetadata
+  globalConfig: AdBatchItem
   progress?: number
 }
 
 const FileCard = memo(function FileCard({
-  fileData,
+  item,
   index,
   onChange,
   onCardChange,
@@ -31,19 +30,17 @@ const FileCard = memo(function FileCard({
   globalConfig,
   progress,
 }: FileCardProps) {
-  const { adMetadata } = fileData
-
-  const [localGlobal, setLocalGlobal] = useState<AdMetadata>(globalConfig)
+  const [localGlobal, setLocalGlobal] = useState<AdBatchItem>(globalConfig)
 
   useEffect(() => {
     setLocalGlobal(globalConfig)
   }, [globalConfig])
 
   useEffect(() => {
-    if (adMetadata.useGlobal) {
+    if (item.useGlobal) {
       onCardChange(index, localGlobal)
     }
-  }, [localGlobal, adMetadata.useGlobal, index, onCardChange])
+  }, [localGlobal, item.useGlobal, index, onCardChange])
 
   return (
     <div>
@@ -70,11 +67,11 @@ const FileCard = memo(function FileCard({
 
       <div className="relative border border-line rounded-tl-none rounded-md p-4 space-y-3 bg-white">
         <LazyPreview
-          name={fileData.originalName}
-          size={fileData.size}
-          type={fileData.mimeType}
-          src={fileData.url}
-          alt={fileData.originalName}
+          name={item.media?.originalName}
+          size={item.media?.size}
+          type={item.media?.mimeType}
+          src={item.media?.url}
+          alt={item.media?.originalName}
         />
 
         {/* progress bar nếu đang upload */}
@@ -90,7 +87,7 @@ const FileCard = memo(function FileCard({
         <div className="mb-3 mt-4">
           <ToggleSwitch
             label="Cấu hình chung"
-            checked={adMetadata.useGlobal}
+            checked={item.useGlobal}
             onChange={(checked) => onToggleGlobal(index, checked)}
           />
         </div>
@@ -98,25 +95,33 @@ const FileCard = memo(function FileCard({
         <div>
           <BaseTextInput
             label="Tiêu đề"
-            value={adMetadata.title}
-            disabled={adMetadata.useGlobal}
+            value={item.title}
+            disabled={item.useGlobal}
             onChange={(value) => onChange(index, "title", value)}
+          />
+        </div>
+        <div>
+          <BaseTextInput
+            label="Mô tả"
+            value={item.linkDescription}
+            disabled={item.useGlobal}
+            onChange={(value) => onChange(index, "linkDescription", value)}
           />
         </div>
         <div>
           <BaseTextarea
             label="Nội dung"
-            value={adMetadata.content}
-            disabled={adMetadata.useGlobal}
-            onChange={(value) => onChange(index, "content", value)}
+            value={item.message}
+            disabled={item.useGlobal}
+            onChange={(value) => onChange(index, "message", value)}
           />
         </div>
         <div>
           <DateTimePicker
             label="Thời gian chạy"
-            defaultValue={adMetadata.timeRun}
-            disabled={adMetadata.useGlobal}
-            onChange={(value) => onChange(index, "timeRun", value ?? undefined)}
+            defaultValue={item.timeStart}
+            disabled={item.useGlobal}
+            onChange={(value) => onChange(index, "timeStart", value ?? undefined)}
           />
         </div>
       </div>

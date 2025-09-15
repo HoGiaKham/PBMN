@@ -22,7 +22,7 @@ export class FacebookImagesController {
   /**
    * POST /facebook/assets/upload-from-url
    * Body:
-   *  - internalAccountId: number (bắt buộc)
+   *  - accountId: number (bắt buộc)
    *  - accountId: string  (bắt buộc, ví dụ act_123...)
    *  - url: string        (bắt buộc) - URL public
    *  - kind?: 'image' | 'video'      (tùy chọn, auto detect nếu bỏ trống)
@@ -30,15 +30,15 @@ export class FacebookImagesController {
    */
   @Post("upload")
   async uploadImage(@CurrentUserId() userId: number, @Body() body: any) {
-    const internalAccountId = Number(body.internalAccountId);
-    const accountId = String(body.accountId);
+    const accountId = Number(body.accountId);
+    const providerAdChannelId = String(body.providerAdChannelId);
     const url = String(body.url);
     const title = body.title ? String(body.title) : undefined;
     const description = body.description ? String(body.description) : undefined;
 
     // validate cơ bản
-    if (!internalAccountId || !accountId) {
-      throw new BadRequestException("Missing internalAccountId/accountId");
+    if (!accountId || !providerAdChannelId) {
+      throw new BadRequestException("Missing accountId/accountId");
     }
     if (!url || !/^https?:\/\//i.test(url)) {
       throw new BadRequestException("Invalid url");
@@ -48,19 +48,20 @@ export class FacebookImagesController {
     }
 
     return this.imagesService.uploadImage(userId, {
-      internalAccountId,
       accountId,
+      providerAdChannelId,
       url,
       title,
       description,
     });
   }
+
   /**
    * GET /facebook/assets/images
    * Lấy danh sách images đã upload vào ad account (/{ad_account_id}/adimages)
    * Query:
-   * - internalAccountId (number, bắt buộc)
-   * - accountId (string, bắt buộc)
+   * - accountId (number, bắt buộc)
+   * - providerAdChannelId (string, bắt buộc)
    * - fields? (string "a,b,c" hoặc string[])
    * - limit? / after? / before?
    */

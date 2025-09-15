@@ -2,7 +2,10 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
-import { SyncAdAccountJob, SyncCampaignsJob } from "../interfaces/jobs";
+import {
+  SyncAdAccountJob,
+  SyncCampaignsJob,
+} from "../interfaces/facebook-sync-jobs";
 
 @Injectable()
 export class FacebookSyncProducer {

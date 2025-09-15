@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { Job } from "bullmq";
-import { SyncCampaignsJob } from "../../../interfaces/jobs";
+import { SyncCampaignsJob } from "../../../interfaces/facebook-sync-jobs";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import {
   FACEBOOK_CAMPAIGN_INSIGHTS_FIELDS,
@@ -21,7 +21,7 @@ import { AdCampaignInsightDaily } from "src/domains/marketing/facebook-campaigns
 const INSIGHT_DATE_PRESET = process.env.FB_INSIGHT_DATE_PRESET || "today"; // insight ngay hiện tại
 
 @Injectable()
-export class SyncFacebookCampaignsHandler
+export class FacebookSyncCampaignsHandler
   implements IJobHandler<SyncCampaignsJob>
 {
   readonly key = JOBS.SYNC_CAMPAIGNS;

@@ -13,6 +13,16 @@ export const QueueConfigs = [
     streams: { events: { maxLen: 1000 } },
   },
   {
+    name: QUEUES.FACEBOOK,
+    defaultJobOptions: {
+      removeOnComplete: true,
+      removeOnFail: { count: 1000, age: 7 * 24 * 60 * 60 * 1000 },
+      attempts: 3,
+      backoff: { type: "exponential", delay: 1000 },
+    },
+    streams: { events: { maxLen: 1000 } },
+  },
+  {
     name: QUEUES.WORKFLOW,
     defaultJobOptions: {
       removeOnComplete: true,

@@ -39,7 +39,7 @@ export default function LocalFileUploader({
   const [files, setFiles] = useState<LocalFile[]>([])
   const [uploading, setUploading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
-  const { selectedAccountId: internalAccountId, selectedProviderChannelId: accountId } =
+  const { selectedAccountId: accountId, selectedProviderChannelId: providerAdChannelId } =
     useAdChannels()
 
   const { uploadFile } = usePresignedUpload()
@@ -105,7 +105,6 @@ export default function LocalFileUploader({
             })
             updateFile(index, {
               uploadedUrl: result.url,
-              mimeType: result.mimeType,
               message: "Đã upload xong nội bộ ✅",
               progress: 100,
             })
@@ -120,8 +119,8 @@ export default function LocalFileUploader({
         files.map(async (f, i) => {
           try {
             if (!f.uploadedUrl) throw new Error("Thiếu URL từ upload nội bộ")
-            if (!internalAccountId || !accountId)
-              throw new Error("Thiếu internalAccountId/accountId để upload Facebook")
+            if (!accountId || !providerAdChannelId)
+              throw new Error("Thiếu accountId/providerAdChannelId để upload Facebook")
 
             const isVideo = f.mimeType?.startsWith("video/")
             const isImage = f.mimeType?.startsWith("image/")
@@ -132,15 +131,15 @@ export default function LocalFileUploader({
 
             if (isVideo) {
               await uploadVideos({
-                internalAccountId,
                 accountId,
+                providerAdChannelId,
                 url: LOCAL_TEST_ASSET_URL || f.uploadedUrl,
                 kind: "video",
               })
             } else if (isImage) {
               await uploadImages({
-                internalAccountId,
                 accountId,
+                providerAdChannelId,
                 url: LOCAL_TEST_IMAGE_URL || f.uploadedUrl,
                 kind: "image",
               })

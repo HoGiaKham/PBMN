@@ -8,17 +8,17 @@ import { AdChannelStatus } from "src/domains/channels/types/ad-channel-status.ty
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { Repository } from "typeorm";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
-import { SyncAdAccountJob } from "../../../interfaces/jobs";
+import { SyncAdAccountJob } from "../../../interfaces/facebook-sync-jobs";
 import { FacebookSyncProducer } from "../../../producers/facebook-sync.producer";
 import { NotificationPayload } from "src/shared/types/notification.type";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 
 @Injectable()
-export class SyncFacebookAdAccountHandler
+export class FacebookSyncAdAccountHandler
   implements IJobHandler<SyncAdAccountJob>
 {
-  private readonly logger = new Logger(SyncFacebookAdAccountHandler.name);
+  private readonly logger = new Logger(FacebookSyncAdAccountHandler.name);
   readonly key = JOBS.SYNC_AD_ACCOUNT;
   constructor(
     private readonly producer: FacebookSyncProducer,

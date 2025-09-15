@@ -6,11 +6,11 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { useState } from "react"
-import { AdMetadata } from "./FileCard"
+import { AdMetadataConfig } from "../page"
 
 interface GlobalConfigSidebarProps {
-  globalConfig: AdMetadata
-  setGlobalConfig: React.Dispatch<React.SetStateAction<AdMetadata>>
+  globalConfig: AdMetadataConfig
+  setGlobalConfig: React.Dispatch<React.SetStateAction<AdMetadataConfig>>
   templates: TemplateCampaign[]
   pageWelcomeMessages: PageWelcomeMessage[]
 }
@@ -54,18 +54,25 @@ export default function GlobalConfigSidebar({
             />
           </div>
           <div>
+            <BaseTextInput
+              label="Mô tả"
+              value={globalConfig.linkDescription}
+              onChange={(value) => setGlobalConfig((prev) => ({ ...prev, linkDescription: value }))}
+            />
+          </div>
+          <div>
             <BaseTextarea
               label="Nội dung"
-              value={globalConfig.content}
-              onChange={(value) => setGlobalConfig((prev) => ({ ...prev, content: value }))}
+              value={globalConfig.message}
+              onChange={(value) => setGlobalConfig((prev) => ({ ...prev, message: value }))}
             />
           </div>
           <div>
             <DateTimePicker
               label="Thời gian chạy"
-              defaultValue={globalConfig.timeRun}
+              defaultValue={globalConfig.timeStart}
               onChange={(value) =>
-                setGlobalConfig((prev) => ({ ...prev, timeRun: value ?? undefined }))
+                setGlobalConfig((prev) => ({ ...prev, timeStart: value ?? undefined }))
               }
             />
           </div>

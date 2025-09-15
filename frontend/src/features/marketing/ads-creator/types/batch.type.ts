@@ -1,12 +1,3 @@
-import { AdMetadata } from "./upload-file.type"
-
-export interface BatchItem {
-  url: string
-  sessionId: string
-  size: number
-  adMetadata: AdMetadata
-}
-
 export interface BatchJob {
   id: number
   uploadFileId: number
