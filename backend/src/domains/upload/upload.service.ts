@@ -27,7 +27,7 @@ export class UploadService {
     private readonly cache: CacheService,
   ) {
     this.bucket = this.config.getOrThrow<string>("MINIO_BUCKET");
-    this.publicUrl = this.config.getOrThrow<string>("MINIO_PUBLIC_URL"); // ví dụ: http://localhost:9000
+    this.publicUrl = this.config.getOrThrow<string>("MINIO_PUBLIC_URL");
   }
 
   async findByUser(
@@ -126,6 +126,10 @@ export class UploadService {
         this.bucket,
         key,
         TTL_UPLOAD_SESSION,
+      );
+      uploadUrl = uploadUrl.replace(
+        `http://${process.env.MINIO_ENDPOINT}:${process.env.MINIO_PORT}`,
+        this.publicUrl,
       );
     } catch (err: any) {
       console.debug(err);
