@@ -128,6 +128,8 @@ export class UploadService {
         TTL_UPLOAD_SESSION,
       );
     } catch (err: any) {
+      console.debug(err);
+      console.dir(err, { depth: null });
       throw new InternalServerErrorException(
         `Failed to create presigned URL: ${err.message}`,
       );
