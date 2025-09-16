@@ -22,7 +22,7 @@ export class FacebookAdsCreatorService {
     @InjectRepository(AdJobLog) private readonly logRepo: Repository<AdJobLog>,
     private readonly facebookProducer: FacebookProducer,
     private readonly uploadService: UploadService,
-  ) { }
+  ) {}
 
   /**
    * Tạo batch (pending) -> finalize/validate tất cả items song song (allSettled)

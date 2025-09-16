@@ -6,7 +6,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
-  ValidateNested
+  ValidateNested,
 } from "class-validator";
 import { FacebookCampaignDto } from "src/domains/facebook/dto";
 

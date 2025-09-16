@@ -21,4 +21,4 @@ import { FacebookAdsetsModule } from "../facebook-adsets/facebook-adsets.module"
   providers: [FacebookAdsService],
   exports: [FacebookAdsService],
 })
-export class FacebookAdsModule { }
+export class FacebookAdsModule {}

@@ -1,5 +1,5 @@
-import { CreateFacebookCampaignDto } from 'src/domains/marketing/facebook-campaigns/dto';
-import { FacebookAdsetsService } from 'src/domains/marketing/facebook-adsets/facebook-adsets.service';
+import { CreateFacebookCampaignDto } from "src/domains/marketing/facebook-campaigns/dto";
+import { FacebookAdsetsService } from "src/domains/marketing/facebook-adsets/facebook-adsets.service";
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
@@ -20,9 +20,9 @@ import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-a
 import { FacebookAd } from "../../facebook/types/facebook-ad.type";
 import { QuickAdsDto } from "./dto";
 import { ListFacebookAdsDto } from "./dto/list-facebook-ads.dto";
-import { FacebookCampaignsService } from '../facebook-campaigns/facebook-campaigns.service';
-import { CreateFacebookAdsetDto } from '../facebook-adsets/dto';
-import { CreateFacebookAdDto } from './dto/create-facebook-ad.dto';
+import { FacebookCampaignsService } from "../facebook-campaigns/facebook-campaigns.service";
+import { CreateFacebookAdsetDto } from "../facebook-adsets/dto";
+import { CreateFacebookAdDto } from "./dto/create-facebook-ad.dto";
 
 @Injectable()
 export class FacebookAdsService {
@@ -36,7 +36,7 @@ export class FacebookAdsService {
     private readonly fbAdAccountsService: FacebookAdAccountsService,
     private readonly fbCampaignsService: FacebookCampaignsService,
     private readonly fbAdsetsService: FacebookAdsetsService,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách Ads của 1 Ad Account.
@@ -150,7 +150,7 @@ export class FacebookAdsService {
           id: undefined,
           special_ad_categories: [],
         },
-      }
+      };
       // 1. Campaign: validate → create
       await this.fbCampaignsService.createCampaign(userId, campaignPayload); // validate only
 
@@ -169,7 +169,10 @@ export class FacebookAdsService {
 
       campaignPayload.validateOnly = false;
 
-      const { id: campaignId } = await this.fbCampaignsService.createCampaign(userId, campaignPayload);
+      const { id: campaignId } = await this.fbCampaignsService.createCampaign(
+        userId,
+        campaignPayload,
+      );
 
       this.notificationGateway.sendToUser(
         userId,
@@ -196,7 +199,7 @@ export class FacebookAdsService {
           ...dto.adset,
           id: undefined,
           campaign_id: campaignId,
-        }
+        },
       };
 
       await this.fbAdsetsService.createAdset(userId, adsetPayload); // validate only
@@ -216,7 +219,10 @@ export class FacebookAdsService {
 
       adsetPayload.validateOnly = false;
 
-      const { id: adsetId } = await this.fbAdsetsService.createAdset(userId, adsetPayload);
+      const { id: adsetId } = await this.fbAdsetsService.createAdset(
+        userId,
+        adsetPayload,
+      );
 
       this.notificationGateway.sendToUser(
         userId,
@@ -243,7 +249,7 @@ export class FacebookAdsService {
           ...dto.ad,
           id: undefined,
           adset_id: adsetId,
-        }
+        },
       };
 
       this.notificationGateway.sendToUser(
@@ -293,22 +299,24 @@ export class FacebookAdsService {
       }
     }
   }
-  
+
   /**
-    * Tạo 1 Ad (thường để PAUSED) cho ad account.
-    * - Lấy access_token theo userId + internalAccountId
-    * - POST Graph API: { name, objective, status, special_ad_categories, ... }
-    * - Không cache; có thể xoá cache list bằng tag nếu hệ thống hỗ trợ.
-    */
+   * Tạo 1 Ad (thường để PAUSED) cho ad account.
+   * - Lấy access_token theo userId + internalAccountId
+   * - POST Graph API: { name, objective, status, special_ad_categories, ... }
+   * - Không cache; có thể xoá cache list bằng tag nếu hệ thống hỗ trợ.
+   */
   async createAd(
     userId: number,
     dto: CreateFacebookAdDto,
   ): Promise<{ id: string }> {
-    const token = dto.accessToken || await this.fbAdAccountsService.getAccessTokenById(
-      userId,
-      dto.accountId,
-      dto.adChannelId,
-    );
+    const token =
+      dto.accessToken ||
+      (await this.fbAdAccountsService.getAccessTokenById(
+        userId,
+        dto.accountId,
+        dto.adChannelId,
+      ));
     if (!token) {
       throw new BadRequestException(
         "Missing Facebook access token for this user/account",
@@ -329,7 +337,9 @@ export class FacebookAdsService {
           "Content-Type": "application/json",
           "Cache-Control": "no-store",
         },
-        params: dto.validateOnly ? { execution_options: ["validate_only"] } : {},
+        params: dto.validateOnly
+          ? { execution_options: ["validate_only"] }
+          : {},
       });
 
       await this.cacheService.deleteKeysByTag("facebook:ads");

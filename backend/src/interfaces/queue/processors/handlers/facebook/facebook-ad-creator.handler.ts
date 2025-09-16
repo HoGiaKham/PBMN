@@ -24,8 +24,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     private adsetService: FacebookAdsetsService,
     private adService: FacebookAdsService,
     private videoService: FacebookVideosService,
-  ) { }
-
+  ) {}
 
   /**
    * Job handler
@@ -63,90 +62,110 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
 
       // Bước 2: Upload video (nếu có)
       if (media?.url) {
-        metadata.video = await this.runStep(adJob.id, "UPLOAD_ASSET", async () => {
-          // return this.videoService.uploadVideo(userId, {
-          //   accountId,
-          //   providerAdChannelId,
-          //   url: media.url,
-          // });
-          return { id: "758114120456281" };
-        }, {
-          start: "Đang tải video lên Facebook",
-          success: "Upload video thành công",
-          error: "Upload video thất bại",
-        });
+        metadata.video = await this.runStep(
+          adJob.id,
+          "UPLOAD_ASSET",
+          async () => {
+            // return this.videoService.uploadVideo(userId, {
+            //   accountId,
+            //   providerAdChannelId,
+            //   url: media.url,
+            // });
+            return { id: "758114120456281" };
+          },
+          {
+            start: "Đang tải video lên Facebook",
+            success: "Upload video thành công",
+            error: "Upload video thất bại",
+          },
+        );
       }
 
       // Bước 3: Tạo campaign
-      metadata.campaign = await this.runStep(adJob.id, "CREATE_CAMPAIGN", async () => {
-        return this.campaignService.createCampaign(userId, {
-          accountId,
-          adChannelId,
-          providerAdChannelId,
-          payload: {
-            ...templateCampaign.config.campaign,
-            name: `Test Campaign ${job.id}`,
-            special_ad_categories: [],
-          }
-        } satisfies CreateFacebookCampaignDto);
-      }, {
-        start: "Đang tạo chiến dịch",
-        success: "Tạo chiến dịch thành công",
-        error: "Tạo chiến dịch thất bại",
-      });
+      metadata.campaign = await this.runStep(
+        adJob.id,
+        "CREATE_CAMPAIGN",
+        async () => {
+          return this.campaignService.createCampaign(userId, {
+            accountId,
+            adChannelId,
+            providerAdChannelId,
+            payload: {
+              ...templateCampaign.config.campaign,
+              name: `Test Campaign ${job.id}`,
+              special_ad_categories: [],
+            },
+          } satisfies CreateFacebookCampaignDto);
+        },
+        {
+          start: "Đang tạo chiến dịch",
+          success: "Tạo chiến dịch thành công",
+          error: "Tạo chiến dịch thất bại",
+        },
+      );
 
       // Bước 4: Tạo adset1
-      metadata.adset = await this.runStep(adJob.id, "CREATE_ADSET", async () => {
-        return this.adsetService.createAdset(userId, {
-          accountId,
-          adChannelId,
-          providerAdChannelId,
-          payload: {
-            ...templateCampaign.config.adset,
-            name: `Test Adset ${job.id}`,
-            campaign_id: metadata.campaign.id,
-          }
-        } satisfies CreateFacebookAdsetDto);
-      }, {
-        start: "Đang tạo nhóm quảng cáo",
-        success: "Tạo nhóm quảng cáo thành công",
-        error: "Tạo nhóm quảng cáo thất bại",
-      });
-
+      metadata.adset = await this.runStep(
+        adJob.id,
+        "CREATE_ADSET",
+        async () => {
+          return this.adsetService.createAdset(userId, {
+            accountId,
+            adChannelId,
+            providerAdChannelId,
+            payload: {
+              ...templateCampaign.config.adset,
+              name: `Test Adset ${job.id}`,
+              campaign_id: metadata.campaign.id,
+            },
+          } satisfies CreateFacebookAdsetDto);
+        },
+        {
+          start: "Đang tạo nhóm quảng cáo",
+          success: "Tạo nhóm quảng cáo thành công",
+          error: "Tạo nhóm quảng cáo thất bại",
+        },
+      );
 
       // Bước 5: Tạo ad
-      metadata.ad = await this.runStep(adJob.id, "CREATE_AD", async () => {
-        return this.adService.createAd(userId, {
-          accountId,
-          adChannelId,
-          providerAdChannelId,
-          payload: {
-            ...templateCampaign.config.ad,
-            name: `Test Ad ${job.id}`,
-            adset_id: metadata.adset.id,
-            creative: {
-              object_story_spec: {
-                page_id: "761133633748494",
-                video_data: {
-                  video_id: metadata.video?.id,
-                  image_url: "https://scontent.fsgn4-1.fna.fbcdn.net/v/t15.13418-10/539858047_1295299865519886_4232816764145405387_n.jpg?stp=dst-jpg_s228x119_tt6&_nc_cat=101&ccb=1-7&_nc_sid=61326a&_nc_eui2=AeEHAK4_-0l8m7dMgEc_SBkrofbxBTdW1xOh9vEFN1bXE2w4V-vSuIjeGqz8UOcBA6BN7ghKT-9gxkoU-iWly6L9&_nc_ohc=olM4iabRsTYQ7kNvwF12ax0&_nc_oc=AdlbARv6aZhQY8u_xXiJoDN6zayYBCPmTk1rIVtJHaM1MyzwVq5l4gBRZJdqNATAek4&_nc_zt=23&_nc_ht=scontent.fsgn4-1.fna&edm=AM_bLsMEAAAA&_nc_gid=HnKT8QDXTpG8ZHldRXw0NA&oh=00_AfaiCYt5s-r3HPVYvMxDUHn0wXTGZ_V5UQNYlVFgw1zg-A&oe=68CF0404",
-                  link_description: "",
-                  message: "",
-                  title: "",
-                  call_to_action: {
-                    type: "MESSAGE_PAGE",
-                    value: { app_destination: "MESSENGER" },
+      metadata.ad = await this.runStep(
+        adJob.id,
+        "CREATE_AD",
+        async () => {
+          return this.adService.createAd(userId, {
+            accountId,
+            adChannelId,
+            providerAdChannelId,
+            payload: {
+              ...templateCampaign.config.ad,
+              name: `Test Ad ${job.id}`,
+              adset_id: metadata.adset.id,
+              creative: {
+                object_story_spec: {
+                  page_id: "761133633748494",
+                  video_data: {
+                    video_id: metadata.video?.id,
+                    image_url:
+                      "https://scontent.fsgn4-1.fna.fbcdn.net/v/t15.13418-10/539858047_1295299865519886_4232816764145405387_n.jpg?stp=dst-jpg_s228x119_tt6&_nc_cat=101&ccb=1-7&_nc_sid=61326a&_nc_eui2=AeEHAK4_-0l8m7dMgEc_SBkrofbxBTdW1xOh9vEFN1bXE2w4V-vSuIjeGqz8UOcBA6BN7ghKT-9gxkoU-iWly6L9&_nc_ohc=olM4iabRsTYQ7kNvwF12ax0&_nc_oc=AdlbARv6aZhQY8u_xXiJoDN6zayYBCPmTk1rIVtJHaM1MyzwVq5l4gBRZJdqNATAek4&_nc_zt=23&_nc_ht=scontent.fsgn4-1.fna&edm=AM_bLsMEAAAA&_nc_gid=HnKT8QDXTpG8ZHldRXw0NA&oh=00_AfaiCYt5s-r3HPVYvMxDUHn0wXTGZ_V5UQNYlVFgw1zg-A&oe=68CF0404",
+                    link_description: "",
+                    message: "",
+                    title: "",
+                    call_to_action: {
+                      type: "MESSAGE_PAGE",
+                      value: { app_destination: "MESSENGER" },
+                    },
                   },
-                }
-              }
-            }
-          }
-        } satisfies CreateFacebookAdDto);
-      }, {
-        start: "Đang tạo quảng cáo",
-        success: "Tạo quảng cáo thành công",
-        error: "Tạo quảng cáo thất bại",
-      });
+                },
+              },
+            },
+          } satisfies CreateFacebookAdDto);
+        },
+        {
+          start: "Đang tạo quảng cáo",
+          success: "Tạo quảng cáo thành công",
+          error: "Tạo quảng cáo thất bại",
+        },
+      );
       // Bước cuối: cập nhật job thành công
       await this.adsCreatorService.createOrUpdateJob(adJob.id, {
         batchId,
@@ -203,5 +222,4 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
       throw err;
     }
   }
-
 }

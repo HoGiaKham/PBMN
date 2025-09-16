@@ -26,7 +26,7 @@ export class FacebookCampaignsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách Campaigns của một Facebook Ad Account thông qua Graph API.
@@ -124,11 +124,13 @@ export class FacebookCampaignsService {
     userId: number,
     dto: CreateFacebookCampaignDto,
   ): Promise<{ id: string }> {
-    const token = dto.accessToken || await this.fbAdAccountsService.getAccessTokenById(
-      userId,
-      dto.accountId,
-      dto.adChannelId,
-    );
+    const token =
+      dto.accessToken ||
+      (await this.fbAdAccountsService.getAccessTokenById(
+        userId,
+        dto.accountId,
+        dto.adChannelId,
+      ));
     if (!token) {
       throw new BadRequestException(
         "Missing Facebook access token for this user/account",
@@ -149,7 +151,9 @@ export class FacebookCampaignsService {
           "Content-Type": "application/json",
           "Cache-Control": "no-store",
         },
-        params: dto.validateOnly ? { execution_options: ["validate_only"] } : {},
+        params: dto.validateOnly
+          ? { execution_options: ["validate_only"] }
+          : {},
       });
 
       await this.cacheService.deleteKeysByTag("facebook:campaigns");

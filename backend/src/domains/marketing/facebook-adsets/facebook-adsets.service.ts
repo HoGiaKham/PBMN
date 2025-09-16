@@ -23,7 +23,7 @@ export class FacebookAdsetsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách Adsets của 1 Ad Account.
@@ -119,11 +119,13 @@ export class FacebookAdsetsService {
     userId: number,
     dto: CreateFacebookAdsetDto,
   ): Promise<{ id: string }> {
-    const token = dto.accessToken || await this.fbAdAccountsService.getAccessTokenById(
-      userId,
-      dto.accountId,
-      dto.adChannelId,
-    );
+    const token =
+      dto.accessToken ||
+      (await this.fbAdAccountsService.getAccessTokenById(
+        userId,
+        dto.accountId,
+        dto.adChannelId,
+      ));
     if (!token) {
       throw new BadRequestException(
         "Missing Facebook access token for this user/account",
@@ -144,7 +146,9 @@ export class FacebookAdsetsService {
           "Content-Type": "application/json",
           "Cache-Control": "no-store",
         },
-        params: dto.validateOnly ? { execution_options: ["validate_only"] } : {},
+        params: dto.validateOnly
+          ? { execution_options: ["validate_only"] }
+          : {},
       });
 
       await this.cacheService.deleteKeysByTag("facebook:adsets");

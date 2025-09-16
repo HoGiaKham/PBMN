@@ -34,7 +34,7 @@ export class FacebookVideosService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   // ===== Videos ==============================================================
   async getVideos(

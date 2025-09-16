@@ -9,7 +9,7 @@ export class FacebookProducer {
   private readonly logger = new Logger(FacebookProducer.name);
   private static a = 1;
 
-  constructor(@InjectQueue(QUEUES.FACEBOOK) private readonly queue: Queue) { }
+  constructor(@InjectQueue(QUEUES.FACEBOOK) private readonly queue: Queue) {}
 
   enqueueAdCreator(payload: AdCreatorJob) {
     const now = new Date().toISOString().replace(/[-:.]/g, "").slice(0, 15);

@@ -17,4 +17,4 @@ import { AdCampaignInsightDaily } from "./entities/ad-campaign-insight-daily.ent
   providers: [FacebookCampaignsService],
   exports: [FacebookCampaignsService],
 })
-export class FacebookCampaignsModule { }
+export class FacebookCampaignsModule {}
