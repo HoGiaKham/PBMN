@@ -66,12 +66,12 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           adJob.id,
           "UPLOAD_ASSET",
           async () => {
-            // return this.videoService.uploadVideo(userId, {
-            //   accountId,
-            //   providerAdChannelId,
-            //   url: media.url,
-            // });
-            return { id: "758114120456281" };
+            return this.videoService.uploadVideo(userId, {
+              accountId,
+              providerAdChannelId,
+              url: media.url,
+            });
+            // return { id: "758114120456281" };
           },
           {
             start: "Đang tải video lên Facebook",
