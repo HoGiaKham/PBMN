@@ -9,8 +9,6 @@ import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 
 const LOCAL_TEST_ASSET_URL = null
 const LOCAL_TEST_IMAGE_URL = null
-// const LOCAL_TEST_ASSET_URL = ".../demo.mp4"
-// const LOCAL_TEST_IMAGE_URL = ".../demo.png"
 
 type LocalFile = {
   file: File
@@ -96,27 +94,40 @@ export default function LocalFileUploader({
       setUploading(true)
 
       // 1) Upload tất cả file nội bộ (presigned)
-      await Promise.allSettled(
+      const uploadedResults = await Promise.allSettled(
         files.map(async (f, index) => {
           try {
             const result = await uploadFile(f.file, {
               destination: "FB_ADS",
               onProgress: (p) => updateFile(index, { progress: p }),
             })
-            updateFile(index, {
+
+            const enrichedFile = {
+              ...f,
               uploadedUrl: result.url,
-              message: "Đã upload xong nội bộ ✅",
+              mimeType: result.type,
+            }
+
+            updateFile(index, {
+              ...enrichedFile,
+              message: "Đã upload xong nội bộ",
               progress: 100,
             })
+
+            return enrichedFile
           } catch (err: any) {
-            updateFile(index, { message: `❌ Upload nội bộ lỗi: ${err.message}` })
+            updateFile(index, { message: `Upload nội bộ lỗi: ${err.message}` })
+            throw err
           }
         }),
       )
 
       // 2) Sau khi tất cả file nội bộ đã xong, mới đẩy lên Facebook
       await Promise.allSettled(
-        files.map(async (f, i) => {
+        uploadedResults.map(async (res: any, i) => {
+          if (res.status !== "fulfilled") return
+
+          const f = res.value // file có uploadedUrl, mimeType
           try {
             if (!f.uploadedUrl) throw new Error("Thiếu URL từ upload nội bộ")
             if (!accountId || !providerAdChannelId)
@@ -147,12 +158,13 @@ export default function LocalFileUploader({
               throw new Error("File không phải ảnh hoặc video")
             }
 
-            updateFile(i, { message: "✅ Upload Facebook thành công" })
+            updateFile(i, { message: "Upload Facebook thành công" })
           } catch (err: any) {
-            updateFile(i, { message: `❌ ${err.message || "Upload Facebook lỗi"}` })
+            updateFile(i, { message: `${err.message || "Upload Facebook lỗi"}` })
           }
         }),
       )
+
     } catch (err: any) {
       onError?.(err instanceof Error ? err : new Error("Upload thất bại"))
     } finally {

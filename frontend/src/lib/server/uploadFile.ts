@@ -45,7 +45,7 @@ async function jsonFetch<T>(input: RequestInfo, init: RequestInit = {}): Promise
     try {
       const data = await res.json()
       msg = data?.message || msg
-    } catch {}
+    } catch { }
     throw new Error(msg)
   }
   return res.json()
@@ -93,7 +93,7 @@ export function putToPresignedUrl(opts: {
       const onAbort = () => {
         try {
           xhr.abort()
-        } catch {}
+        } catch { }
         reject(new Error("Upload aborted"))
       }
       if (signal.aborted) return onAbort()
@@ -126,7 +126,7 @@ export async function finalizeUpload(params: {
 export async function prepareUpload(
   file: File,
   opts?: { onProgress?: (percent: number) => void; signal?: AbortSignal; destination?: string },
-): Promise<{ sessionId: string; key: string; size: number; url: string }> {
+): Promise<{ sessionId: string; key: string; size: number; url: string, type: string }> {
   const pre = await presignUpload({
     originalName: file.name,
     mimeType: file.type,
@@ -140,7 +140,7 @@ export async function prepareUpload(
     signal: opts?.signal,
   })
 
-  return { sessionId: pre.sessionId, key: pre.key, size: file.size, url: pre.url }
+  return { sessionId: pre.sessionId, key: pre.key, size: file.size, type: file.type, url: pre.url }
 }
 
 /**
