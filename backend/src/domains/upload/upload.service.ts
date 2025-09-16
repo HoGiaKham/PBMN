@@ -132,8 +132,6 @@ export class UploadService {
         this.publicUrl,
       );
     } catch (err: any) {
-      console.debug(err);
-      console.dir(err, { depth: null });
       throw new InternalServerErrorException(
         `Failed to create presigned URL: ${err.message}`,
       );
