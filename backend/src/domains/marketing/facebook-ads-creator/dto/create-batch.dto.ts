@@ -7,6 +7,8 @@ import {
   IsString,
   ValidateNested,
 } from "class-validator";
+import { PageWelcomeMessage } from "../../facebok-page-welcome-messages/entities/facebook-page-welcome-message.entity";
+import { TemplateCampaign } from "../../template-campaigns/entities/template-campaign.entity";
 
 export class BatchItemMediaDto {
   @IsString()
@@ -61,10 +63,9 @@ export class CreateBatchDto {
   providerAdChannelId!: string;
 
   @IsObject()
-  @IsOptional()
-  templateCampaign?: Record<string, any>;
+  templateCampaign!: TemplateCampaign;
 
   @IsObject()
   @IsOptional()
-  pageWelcomeMessage?: Record<string, any>;
+  pageWelcomeMessage?: PageWelcomeMessage;
 }

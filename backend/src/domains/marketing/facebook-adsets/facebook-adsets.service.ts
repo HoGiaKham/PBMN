@@ -13,6 +13,7 @@ import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-a
 import { ListFacebookAdsetsDto } from "./dto/list-facebook-adset.dto";
 import { FacebookAdset } from "../../facebook/types/facebook-adset.type";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
+import { CreateFacebookAdsetDto } from "./dto";
 
 @Injectable()
 export class FacebookAdsetsService {
@@ -22,7 +23,7 @@ export class FacebookAdsetsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách Adsets của 1 Ad Account.
@@ -109,6 +110,46 @@ export class FacebookAdsetsService {
       });
 
       return result;
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
+  async createAdset(
+    userId: number,
+    dto: CreateFacebookAdsetDto,
+  ): Promise<{ id: string }> {
+    const token = dto.accessToken || await this.fbAdAccountsService.getAccessTokenById(
+      userId,
+      dto.accountId,
+      dto.adChannelId,
+    );
+    if (!token) {
+      throw new BadRequestException(
+        "Missing Facebook access token for this user/account",
+      );
+    }
+
+    const url = `${FACEBOOK_GRAPH_API_URL}/${dto.providerAdChannelId}/adsets`;
+
+    // Body gửi lên Graph (JSON)
+    const body: Record<string, any> = {
+      ...dto.payload,
+      access_token: token,
+    };
+
+    try {
+      const { data } = await this.http.axiosRef.post(url, body, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
+        params: dto.validateOnly ? { execution_options: ["validate_only"] } : {},
+      });
+
+      await this.cacheService.deleteKeysByTag("facebook:adsets");
+
+      return data;
     } catch (error) {
       handleFacebookApiError(error);
     }

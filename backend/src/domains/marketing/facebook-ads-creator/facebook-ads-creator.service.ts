@@ -12,7 +12,7 @@ import { CreateBatchDto } from "./dto/create-batch.dto";
 import { AdBatch } from "./entities/ad-batch.entity";
 import { AdJobLog } from "./entities/ad-job-log.entity";
 import { AdJob } from "./entities/ad-job.entity";
-import { JobLogInput } from "./types/job-log.types";
+import { JobLogInput, JobStatus } from "./types/job-log.types";
 
 @Injectable()
 export class FacebookAdsCreatorService {
@@ -22,7 +22,7 @@ export class FacebookAdsCreatorService {
     @InjectRepository(AdJobLog) private readonly logRepo: Repository<AdJobLog>,
     private readonly facebookProducer: FacebookProducer,
     private readonly uploadService: UploadService,
-  ) {}
+  ) { }
 
   /**
    * Tạo batch (pending) -> finalize/validate tất cả items song song (allSettled)
@@ -49,6 +49,7 @@ export class FacebookAdsCreatorService {
       dto.items.map(async (item) => {
         await this.facebookProducer.enqueueAdCreator({
           ...item,
+          batchId: batch.id,
           accountId: dto.accountId,
           providerAccountId: dto.providerAccountId,
           adChannelId: dto.adChannelId,
@@ -167,6 +168,48 @@ export class FacebookAdsCreatorService {
 
     return { ok: true };
   }
+
+  async createOrUpdateJob(
+    jobId?: number,
+    opts?: {
+      batchId: number;
+      status?: JobStatus;
+      payload?: Record<string, any>;
+      maxAttempts?: number;
+      errorMessage?: string;
+    },
+  ): Promise<AdJob> {
+    if (jobId) {
+      // Update job
+      const job = await this.jobRepo.findOne({ where: { id: jobId } });
+      if (!job) {
+        throw new NotFoundException(`Job ${jobId} not found`);
+      }
+
+      job.payload = opts?.payload ?? job.payload;
+      job.status = opts?.status ?? job.status;
+      job.errorMessage = opts?.errorMessage ?? job.errorMessage;
+      job.maxAttempts = opts?.maxAttempts ?? job.maxAttempts;
+      job.attempts = 0;
+      return this.jobRepo.save(job);
+    }
+
+    if (!opts) {
+      throw new BadRequestException("Missing options to create job");
+    }
+
+    // Create job mới
+    const job = this.jobRepo.create({
+      batchId: opts.batchId,
+      payload: opts.payload,
+      status: opts.status ?? "pending",
+      attempts: 0,
+      maxAttempts: opts.maxAttempts ?? 5,
+    });
+
+    return this.jobRepo.save(job);
+  }
+
   /**
    * Append nhiều logs cho job
    */

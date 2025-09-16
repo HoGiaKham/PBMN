@@ -34,7 +34,7 @@ export class FacebookVideosService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) {}
+  ) { }
 
   // ===== Videos ==============================================================
   async getVideos(
@@ -118,6 +118,8 @@ export class FacebookVideosService {
       // POST /{act}/advideos?file_url={p.url}
       const endpoint = `${FACEBOOK_GRAPH_VIDEO_API_URL}/${p.providerAdChannelId}/advideos`;
 
+      console.log(endpoint);
+
       const { data } = await this.http.axiosRef.post(endpoint, null, {
         params: {
           access_token: token,
@@ -148,27 +150,35 @@ export class FacebookVideosService {
     const start = Date.now();
 
     while (Date.now() - start < timeoutMs) {
-      const res = await this.http.axiosRef.get(
-        `${FACEBOOK_GRAPH_API_URL}/${videoId}`,
-        {
-          params: {
-            fields: "id,status",
-            access_token: token,
+      try {
+        const res = await this.http.axiosRef.get(
+          `${FACEBOOK_GRAPH_API_URL}/${videoId}`,
+          {
+            params: {
+              fields: "id,status",
+              access_token: token,
+            },
+            headers: { "Cache-Control": "no-store" },
           },
-          headers: { "Cache-Control": "no-store" },
-        },
-      );
+        );
+        console.log(`${FACEBOOK_GRAPH_API_URL}/${videoId}`);
+        console.log(token);
 
-      const status = res.data?.status;
-      const videoStatus = status?.video_status;
+        const status = res.data?.status;
+        const videoStatus = status?.video_status;
+        console.log(`Debug video status: ${videoId} >>> ${videoStatus}`);
 
-      // ✅ xong (ready hoặc error)
-      if (videoStatus && videoStatus !== "processing") {
-        return res.data;
+        // ✅ xong (ready hoặc error)
+        if (videoStatus && videoStatus !== "processing") {
+          return res.data;
+        }
+
+        // tiếp tục chờ
+        await new Promise((r) => setTimeout(r, 5000));
+      } catch (error) {
+        console.log(error);
+        await new Promise((r) => setTimeout(r, 5000));
       }
-
-      // tiếp tục chờ
-      await new Promise((r) => setTimeout(r, 5000));
     }
 
     throw new Error(

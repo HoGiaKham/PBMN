@@ -21,9 +21,9 @@ export default function GlobalConfigSidebar({
   templates,
   pageWelcomeMessages,
 }: GlobalConfigSidebarProps) {
-  const [selected, setSelected] = useState<TemplateCampaign | null>(null)
+  const [selectedTemplateCampagin, setSelectedTemplateCampaign] = useState<TemplateCampaign | null>(globalConfig.templateCampaign ?? null)
   const [selectedPageWelcomeMessage, setSelectedPageWelcomeMessage] =
-    useState<PageWelcomeMessage | null>(null)
+    useState<PageWelcomeMessage | null>(globalConfig.pageWelcomeMessage ?? null)
 
   return (
     <div className="relative w-[400px] h-screen-minus-header">
@@ -33,8 +33,11 @@ export default function GlobalConfigSidebar({
           <DefaultSelectDropdown
             label="Mẫu chiến dịch"
             options={templates}
-            value={selected}
-            onChange={(data) => setSelected(data)}
+            value={selectedTemplateCampagin}
+            onChange={(data) => {
+              setGlobalConfig((prev) => ({ ...prev, templateCampaign: data }))
+              setSelectedTemplateCampaign(data)
+            }}
             getLabel={(opt) => opt.name}
             getValue={(opt) => opt}
           />
@@ -42,7 +45,10 @@ export default function GlobalConfigSidebar({
             label="Tin nhắn mẫu"
             options={pageWelcomeMessages}
             value={selectedPageWelcomeMessage}
-            onChange={(data) => setSelectedPageWelcomeMessage(data)}
+            onChange={(data) => {
+              setGlobalConfig((prev) => ({ ...prev, pageWelcomeMessage: data }))
+              setSelectedPageWelcomeMessage(data)
+            }}
             getLabel={(opt) => opt.name}
             getValue={(opt) => opt}
           />

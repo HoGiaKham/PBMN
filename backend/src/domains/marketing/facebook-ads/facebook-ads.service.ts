@@ -1,3 +1,5 @@
+import { CreateFacebookCampaignDto } from 'src/domains/marketing/facebook-campaigns/dto';
+import { FacebookAdsetsService } from 'src/domains/marketing/facebook-adsets/facebook-adsets.service';
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
@@ -18,6 +20,9 @@ import { FacebookAdAccountsService } from "../../facebook-ad-accounts/facebook-a
 import { FacebookAd } from "../../facebook/types/facebook-ad.type";
 import { QuickAdsDto } from "./dto";
 import { ListFacebookAdsDto } from "./dto/list-facebook-ads.dto";
+import { FacebookCampaignsService } from '../facebook-campaigns/facebook-campaigns.service';
+import { CreateFacebookAdsetDto } from '../facebook-adsets/dto';
+import { CreateFacebookAdDto } from './dto/create-facebook-ad.dto';
 
 @Injectable()
 export class FacebookAdsService {
@@ -29,7 +34,9 @@ export class FacebookAdsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) {}
+    private readonly fbCampaignsService: FacebookCampaignsService,
+    private readonly fbAdsetsService: FacebookAdsetsService,
+  ) { }
 
   /**
    * Lấy danh sách Ads của 1 Ad Account.
@@ -132,18 +139,20 @@ export class FacebookAdsService {
     }
 
     try {
-      const campaignPayload = {
-        ...dto.campaign,
-        id: undefined,
-        special_ad_categories: [],
-      };
-      // 1. Campaign: validate → create
-      await this.createCampaign(
-        dto.adAccountId,
+      const campaignPayload: CreateFacebookCampaignDto = {
+        accountId: dto.internalAccountId,
+        adChannelId: dto.internalAdChannelId,
+        providerAdChannelId: dto.adAccountId,
+        validateOnly: true,
         accessToken,
-        campaignPayload,
-        true,
-      ); // validate only
+        payload: {
+          ...dto.campaign,
+          id: undefined,
+          special_ad_categories: [],
+        },
+      }
+      // 1. Campaign: validate → create
+      await this.fbCampaignsService.createCampaign(userId, campaignPayload); // validate only
 
       this.notificationGateway.sendToUser(
         userId,
@@ -158,14 +167,9 @@ export class FacebookAdsService {
         "create-ad",
       );
 
-      const campaignId = await this.createCampaign(
-        dto.adAccountId,
-        accessToken,
-        campaignPayload,
-        false,
-      );
+      campaignPayload.validateOnly = false;
 
-      this.cacheService.deleteKeysByTag("facebook:campaigns");
+      const { id: campaignId } = await this.fbCampaignsService.createCampaign(userId, campaignPayload);
 
       this.notificationGateway.sendToUser(
         userId,
@@ -182,13 +186,20 @@ export class FacebookAdsService {
       );
 
       // 2. Adset: validate → create
-      const adsetPayload = {
-        ...dto.adset,
-        id: undefined,
-        campaign_id: campaignId,
+      const adsetPayload: CreateFacebookAdsetDto = {
+        accountId: dto.internalAccountId,
+        adChannelId: dto.internalAdChannelId,
+        providerAdChannelId: dto.adAccountId,
+        validateOnly: true,
+        accessToken,
+        payload: {
+          ...dto.adset,
+          id: undefined,
+          campaign_id: campaignId,
+        }
       };
 
-      await this.createAdset(dto.adAccountId, accessToken, adsetPayload, true);
+      await this.fbAdsetsService.createAdset(userId, adsetPayload); // validate only
 
       this.notificationGateway.sendToUser(
         userId,
@@ -203,14 +214,9 @@ export class FacebookAdsService {
         "create-ad",
       );
 
-      const adsetId = await this.createAdset(
-        dto.adAccountId,
-        accessToken,
-        adsetPayload,
-        false,
-      );
+      adsetPayload.validateOnly = false;
 
-      this.cacheService.deleteKeysByTag("facebook:adsets");
+      const { id: adsetId } = await this.fbAdsetsService.createAdset(userId, adsetPayload);
 
       this.notificationGateway.sendToUser(
         userId,
@@ -227,13 +233,18 @@ export class FacebookAdsService {
       );
 
       // 3. Ad: validate → create
-      const adPayload = {
-        ...dto.ad,
-        id: undefined,
-        adset_id: adsetId,
+      const adPayload: CreateFacebookAdDto = {
+        accountId: dto.internalAccountId,
+        adChannelId: dto.internalAdChannelId,
+        providerAdChannelId: dto.adAccountId,
+        validateOnly: true,
+        accessToken,
+        payload: {
+          ...dto.ad,
+          id: undefined,
+          adset_id: adsetId,
+        }
       };
-
-      // await this.createAd(dto.adAccountId, accessToken, adPayload, true);
 
       this.notificationGateway.sendToUser(
         userId,
@@ -248,16 +259,8 @@ export class FacebookAdsService {
         "create-ad",
       );
 
-      // console.dir(adPayload, { depth: null });
-
-      const adId = await this.createAd(
-        dto.adAccountId,
-        accessToken,
-        adPayload,
-        false,
-      );
-
-      this.cacheService.deleteKeysByTag("facebook:ads");
+      adPayload.validateOnly = false;
+      const { id: adId } = await this.createAd(userId, adPayload);
 
       this.notificationGateway.sendToUser(
         userId,
@@ -290,62 +293,50 @@ export class FacebookAdsService {
       }
     }
   }
+  
+  /**
+    * Tạo 1 Ad (thường để PAUSED) cho ad account.
+    * - Lấy access_token theo userId + internalAccountId
+    * - POST Graph API: { name, objective, status, special_ad_categories, ... }
+    * - Không cache; có thể xoá cache list bằng tag nếu hệ thống hỗ trợ.
+    */
+  async createAd(
+    userId: number,
+    dto: CreateFacebookAdDto,
+  ): Promise<{ id: string }> {
+    const token = dto.accessToken || await this.fbAdAccountsService.getAccessTokenById(
+      userId,
+      dto.accountId,
+      dto.adChannelId,
+    );
+    if (!token) {
+      throw new BadRequestException(
+        "Missing Facebook access token for this user/account",
+      );
+    }
 
-  private async createCampaign(
-    adAccountId: string,
-    token: string,
-    payload: any,
-    validateOnly: boolean,
-  ) {
-    const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`;
-    const body = { access_token: token, ...payload };
-    const { data } = await this.http.axiosRef.post(url, body, {
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store",
-      },
-      params: validateOnly ? { execution_options: ["validate_only"] } : {},
-    });
-    return data.id;
-  }
+    const url = `${FACEBOOK_GRAPH_API_URL}/${dto.providerAdChannelId}/ads`;
 
-  private async createAdset(
-    adAccountId: string,
-    token: string,
-    payload: any,
-    validateOnly: boolean,
-  ) {
-    const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`;
-    const body = { access_token: token, ...payload };
-    const { data } = await this.http.axiosRef.post(url, body, {
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store",
-      },
-      params: validateOnly ? { execution_options: ["validate_only"] } : {},
-    });
-    return data.id;
-  }
+    // Body gửi lên Graph (JSON)
+    const body: Record<string, any> = {
+      ...dto.payload,
+      access_token: token,
+    };
 
-  private async createAd(
-    adAccountId: string,
-    token: string,
-    payload: any,
-    validateOnly: boolean,
-  ) {
-    const url = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`;
-    const body = { ...payload, access_token: token };
+    try {
+      const { data } = await this.http.axiosRef.post(url, body, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
+        params: dto.validateOnly ? { execution_options: ["validate_only"] } : {},
+      });
 
-    const { data } = await this.http.axiosRef.post(url, body, {
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "User-Agent": "nestjs-service/1.0",
-        "Accept-Encoding": "gzip, deflate, br",
-        Connection: "keep-alive",
-      },
-      params: validateOnly ? { execution_options: ["validate_only"] } : {},
-    });
-    return data.id;
+      await this.cacheService.deleteKeysByTag("facebook:ads");
+
+      return data;
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
   }
 }

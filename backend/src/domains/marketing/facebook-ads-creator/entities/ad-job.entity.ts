@@ -1,22 +1,16 @@
 import {
   Column,
   CreateDateColumn,
-  UpdateDateColumn,
   Entity,
-  PrimaryGeneratedColumn,
+  Index,
   ManyToOne,
   OneToMany,
-  Index,
+  PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from "typeorm";
+import { JobStatus } from "../types/job-log.types";
 import { AdBatch } from "./ad-batch.entity";
 import { AdJobLog } from "./ad-job-log.entity";
-
-export type JobStatus =
-  | "pending"
-  | "running"
-  | "retrying"
-  | "failed"
-  | "succeeded";
 
 @Entity({ name: "ad_jobs" })
 @Index("IDX_ad_jobs_batch", ["batchId"])
@@ -30,9 +24,6 @@ export class AdJob {
 
   @ManyToOne(() => AdBatch, (batch) => batch.jobs, { onDelete: "CASCADE" })
   batch: AdBatch;
-
-  @Column({ type: "int" })
-  uploadFileId: number;
 
   // payload cấu hình quảng cáo (title, content, scheduling, targeting, budget, pageId, accountId, ...)
   @Column({ type: "json" })

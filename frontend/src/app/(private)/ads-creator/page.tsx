@@ -2,18 +2,20 @@
 
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
+import { AdBatchItem } from "@/features/marketing/ads-creator/dto"
+import { createBatch } from "@/features/marketing/ads-creator/services/ads-creator.service"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
-import { useCallback, useEffect, useState } from "react"
-import { createBatch } from "@/features/marketing/ads-creator/services/ads-creator.service"
 import { usePresignedUpload } from "@/hooks/usePresignedUpload"
-import { HardDriveDownload, Trash2 } from "lucide-react"
+import { CloudUpload, Trash2 } from "lucide-react"
+import { useCallback, useEffect, useState } from "react"
 import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
-import { AdBatchItem } from "@/features/marketing/ads-creator/dto"
+import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
+import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 
 export interface AdMetadataConfig {
   message: string
@@ -21,6 +23,8 @@ export interface AdMetadataConfig {
   linkDescription: string
   useGlobal: boolean
   timeStart?: Date
+  templateCampaign?: TemplateCampaign,
+  pageWelcomeMessage?: PageWelcomeMessage,
 }
 
 export default function FacebookAdsCreatorPage() {
@@ -97,13 +101,15 @@ export default function FacebookAdsCreatorPage() {
         providerAccountId: selectedAccount.providerAccountId,
         adChannelId: selectedAdChannel.id,
         providerAdChannelId: selectedAdChannel.adProviderId,
+        templateCampaign: globalConfig.templateCampaign,
+        pageWelcomeMessage: globalConfig.pageWelcomeMessage,
         items,
       })
       console.log(response)
     } catch (error) {
       console.log(error)
     }
-  }, [items])
+  }, [items, globalConfig, selectedAccount, selectedAdChannel])
 
   const handleInputChange = useCallback(
     (index: number, field: keyof AdBatchItem, value?: string | Date) => {
@@ -170,7 +176,7 @@ export default function FacebookAdsCreatorPage() {
                 disabled={items.length <= 0}
                 className="h-[35px] pl-2.5 pr-4 py-2 leading-0 flex items-center gap-2.5 rounded bg-success hover:bg-success-hover text-white text-[0.85rem] font-bold"
               >
-                <HardDriveDownload size={18} />
+                <CloudUpload size={20} />
                 Đăng quảng cáo
               </button>
             </div>

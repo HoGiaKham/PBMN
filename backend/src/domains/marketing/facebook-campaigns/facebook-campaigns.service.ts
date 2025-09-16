@@ -26,7 +26,7 @@ export class FacebookCampaignsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách Campaigns của một Facebook Ad Account thông qua Graph API.
@@ -124,9 +124,10 @@ export class FacebookCampaignsService {
     userId: number,
     dto: CreateFacebookCampaignDto,
   ): Promise<{ id: string }> {
-    const token = await this.fbAdAccountsService.getAccessTokenById(
+    const token = dto.accessToken || await this.fbAdAccountsService.getAccessTokenById(
       userId,
-      dto.internalAccountId,
+      dto.accountId,
+      dto.adChannelId,
     );
     if (!token) {
       throw new BadRequestException(
@@ -134,28 +135,22 @@ export class FacebookCampaignsService {
       );
     }
 
-    const url = `${FACEBOOK_GRAPH_API_URL}/${dto.accountId}/campaigns`;
+    const url = `${FACEBOOK_GRAPH_API_URL}/${dto.providerAdChannelId}/campaigns`;
 
     // Body gửi lên Graph (JSON)
     const body: Record<string, any> = {
-      name: dto.name,
-      objective: dto.objective,
-      status: dto.status ?? "PAUSED",
-      special_ad_categories: dto.special_ad_categories ?? [],
+      ...dto.payload,
+      access_token: token,
     };
-    if (dto.special_ad_category_country) {
-      body.special_ad_category_country = dto.special_ad_category_country;
-    }
 
     try {
-      const { data } = await this.http.axiosRef.post<{ id: string }>(
-        url,
-        body,
-        {
-          params: { access_token: token },
-          headers: { "Cache-Control": "no-store" },
+      const { data } = await this.http.axiosRef.post(url, body, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
         },
-      );
+        params: dto.validateOnly ? { execution_options: ["validate_only"] } : {},
+      });
 
       await this.cacheService.deleteKeysByTag("facebook:campaigns");
 

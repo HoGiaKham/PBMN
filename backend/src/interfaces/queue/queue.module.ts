@@ -36,6 +36,10 @@ import { JobRegistry } from "./registry/job-registry.service";
 import { FacebookDispatcherProcessor } from "./processors/facebook-dispatcher.processor";
 import { FacebookAdCreatorHandler } from "./processors/handlers/facebook/facebook-ad-creator.handler";
 import { FacebookVideosModule } from "src/domains/marketing/facebook-videos/facebook-videos.module";
+import { FacebookAdsCreatorModule } from "src/domains/marketing/facebook-ads-creator/facebook-ads-creator.module";
+import { FacebookCampaignsModule } from "src/domains/marketing/facebook-campaigns/facebook-campaigns.module";
+import { FacebookAdsetsModule } from "src/domains/marketing/facebook-adsets/facebook-adsets.module";
+import { FacebookAdsModule } from "src/domains/marketing/facebook-ads/facebook-ads.module";
 
 @Module({
   imports: [
@@ -56,8 +60,12 @@ import { FacebookVideosModule } from "src/domains/marketing/facebook-videos/face
     WorkflowLogsModule, // Module ghi lịch sử workflow automation
     ChannelsModule, // Module quản lý tài khoản (pages & ads)
     FacebookAutomationModule,
-    FacebookAdAccountsModule,
-    FacebookVideosModule,
+    FacebookAdAccountsModule, // Module quản lý tài khoản quảng cáo
+    FacebookVideosModule, // Module quản lý video Facebook
+    FacebookCampaignsModule,
+    FacebookAdsetsModule,
+    FacebookAdsModule,
+    FacebookAdsCreatorModule, // Module tạo quảng cáo (ghi batch logs)
     WebsocketModule,
     ProducersModule,
   ],

@@ -1,6 +1,9 @@
-export interface AdCreatorJob {
-  accountId: number;
+import { PageWelcomeMessage } from "src/domains/marketing/facebok-page-welcome-messages/entities/facebook-page-welcome-message.entity";
+import { TemplateCampaign } from "src/domains/marketing/template-campaigns/entities/template-campaign.entity";
 
+export interface AdCreatorJob {
+  batchId: number;
+  accountId: number;
   providerAccountId: string;
 
   adChannelId: number;
@@ -13,6 +16,6 @@ export interface AdCreatorJob {
   media?: {
     url: string;
   };
-  templateCampaign: any;
-  pageWelcomeMessage: any;
+  templateCampaign: TemplateCampaign;
+  pageWelcomeMessage?: PageWelcomeMessage;
 }

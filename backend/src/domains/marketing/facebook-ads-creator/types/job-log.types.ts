@@ -8,3 +8,10 @@ export interface JobLogInput {
   message: string;
   meta?: any;
 }
+
+export type JobStatus =
+  | "pending"
+  | "running"
+  | "retrying"
+  | "failed"
+  | "succeeded";

@@ -1,6 +1,6 @@
 "use client"
 
-import { CloudUpload } from "lucide-react"
+import { CloudUpload, HardDriveDownload } from "lucide-react"
 import { useRef } from "react"
 
 export default function UploadButton({
@@ -43,7 +43,7 @@ export default function UploadButton({
         onClick={handleClick}
         className="h-[35px] pl-3 pr-4 py-2 leading-0 flex items-center gap-2.5 rounded bg-primary hover:bg-primary-hover text-white text-[0.85rem] font-bold"
       >
-        <CloudUpload size={20} />
+        <HardDriveDownload size={18} />
         Tải từ máy tính
       </button>
     </div>
