@@ -1,11 +1,11 @@
 # --- deps
-FROM node:22-alpine AS deps
+FROM node:22.14.0-alpine AS deps
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN node -v && npm -v && npm ci
 
 # --- build
-FROM node:22-alpine AS build
+FROM node:22.14.0-alpine AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -13,14 +13,14 @@ ENV NODE_ENV=production
 RUN npm run build
 
 # --- prod-deps
-FROM node:22-alpine AS prod-deps
+FROM node:22.14.0-alpine AS prod-deps
 WORKDIR /app
 COPY package*.json ./
 COPY --from=deps /app/node_modules ./node_modules
 RUN npm prune --omit=dev
 
 # --- runner
-FROM node:22-alpine AS runner
+FROM node:22.14.0-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
