@@ -24,7 +24,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     private adsetService: FacebookAdsetsService,
     private adService: FacebookAdsService,
     private videoService: FacebookVideosService,
-  ) {}
+  ) { }
 
   /**
    * Job handler
@@ -80,7 +80,14 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           },
         );
       }
-
+      console.debug(
+        {
+          ...templateCampaign.config.campaign,
+          name: `Test Campaign ${job.id}`,
+          special_ad_categories: [],
+        },
+        { depth: null },
+      );
       // Bước 3: Tạo campaign
       metadata.campaign = await this.runStep(
         adJob.id,
@@ -103,7 +110,14 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           error: "Tạo chiến dịch thất bại",
         },
       );
-
+      console.debug(
+        {
+          ...templateCampaign.config.adset,
+          name: `Test Adset ${job.id}`,
+          campaign_id: metadata.campaign.id,
+        },
+        { depth: null },
+      );
       // Bước 4: Tạo adset1
       metadata.adset = await this.runStep(
         adJob.id,
