@@ -34,7 +34,7 @@ export class FacebookVideosService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) {}
+  ) { }
 
   // ===== Videos ==============================================================
   async getVideos(
@@ -130,6 +130,8 @@ export class FacebookVideosService {
         timeout: 10 * 60 * 1000, // tối đa 10 phút
       });
 
+      console.debug(data);
+
       // Chờ xử lý xong (ready hoặc error)
       const videoInfo = await this.waitForVideoReady(data.id, token);
 
@@ -160,6 +162,9 @@ export class FacebookVideosService {
             headers: { "Cache-Control": "no-store" },
           },
         );
+
+        console.log(res.data);
+
 
         const status = res.data?.status;
         const videoStatus = status?.video_status;
