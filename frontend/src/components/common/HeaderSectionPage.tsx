@@ -91,7 +91,7 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
             href={action.href}
             variant={action.variant || "primary"}
             type={action.type || "button"}
-            className={clsx(action?.icon ? "pl-2.5 pr-4 gap-2" : "")}
+            className={clsx(action?.icon ? "flex pl-2.5 pr-4 gap-2" : "")}
           >
             {action.icon}
             <span>{action.label}</span>

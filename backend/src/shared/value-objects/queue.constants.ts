@@ -11,6 +11,7 @@ export const QUEUES = {
 export const JOBS = {
   SYNC_AD_ACCOUNT: "adaccount", // Job đồng bộ tài khoản quảng cáo
   SYNC_CAMPAIGNS: "campaign", // Job đồng bộ chiến dịch trong tài khoản quảng cáo
+  AD_BATCH_CREATOR: "ad_batch_creator", // Job tạo quảng cáo
   AD_CREATOR: "ad_creator", // Job tạo quảng cáo
   WORKFLOW_AUTOMATION: "workflow_automation", // Job chạy tự động
   WORKFLOW_TREE: "workflow_tree", // Job parent sau khi chạy tự động được kích hoạt

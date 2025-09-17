@@ -1,22 +1,38 @@
-import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
-import { Queue } from "bullmq";
+import { FlowProducer } from "bullmq";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import { AdCreatorJob } from "../interfaces/facebook-jobs";
 
 @Injectable()
 export class FacebookProducer {
   private readonly logger = new Logger(FacebookProducer.name);
-  private static a = 1;
 
-  constructor(@InjectQueue(QUEUES.FACEBOOK) private readonly queue: Queue) {}
+  constructor(private readonly flowProducer: FlowProducer) {}
 
-  enqueueAdCreator(payload: AdCreatorJob) {
-    const now = new Date().toISOString().replace(/[-:.]/g, "").slice(0, 15);
-    // Ví dụ: "20250915T103355"
-    this.logger.debug(`enqueueAdCreator ${now}`);
-    return this.queue.add(JOBS.AD_CREATOR, payload, {
-      jobId: `${JOBS.AD_CREATOR}:${payload.batchId}:${++FacebookProducer.a}`,
+  /**
+   * Enqueue một batch gồm nhiều job con
+   */
+  async enqueueAdCreator(
+    batchId: number,
+    userId: number,
+    items: AdCreatorJob[],
+  ) {
+    this.logger.debug(`enqueueBatchWithJobs - batchId=${batchId}`);
+
+    const flow = await this.flowProducer.add({
+      name: JOBS.AD_BATCH_CREATOR,
+      queueName: QUEUES.FACEBOOK,
+      data: { batchId, userId },
+      children: items.map((payload) => ({
+        name: JOBS.AD_CREATOR,
+        queueName: QUEUES.FACEBOOK,
+        data: payload,
+        opts: {
+          jobId: `${JOBS.AD_CREATOR}:${batchId}:${payload.jobId}`,
+        },
+      })),
     });
+
+    return flow;
   }
 }

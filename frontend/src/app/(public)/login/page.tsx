@@ -60,12 +60,14 @@ export default function LoginPage() {
             </p>
           </div>
           <h1 className="text-4xl font-extrabold text-white mb-6 leading-snug">
-            One Platform to Power<br />All Your Digital Growth
+            One Platform to Power
+            <br />
+            All Your Digital Growth
           </h1>
           <p className="text-gray-300 font-medium">
             SocialFlow centralizes your advertising data across multiple platforms into a single,
-            easy-to-use dashboard. Track performance, optimize campaigns, and make smarter decisions —
-            all in real time.
+            easy-to-use dashboard. Track performance, optimize campaigns, and make smarter decisions
+            — all in real time.
           </p>
         </div>
       </div>

@@ -13,11 +13,7 @@ interface BasePreviewProps {
 /**
  * ImagePreview
  */
-const ImagePreview = memo(function ImagePreview({
-  file,
-  visible,
-  onChange,
-}: BasePreviewProps) {
+const ImagePreview = memo(function ImagePreview({ file, visible, onChange }: BasePreviewProps) {
   if (!visible) {
     return (
       <div className="flex items-center justify-center text-xs text-gray-400 w-full h-full">
@@ -73,11 +69,7 @@ const ImagePreview = memo(function ImagePreview({
 /**
  * VideoPreview
  */
-const VideoPreview = memo(function VideoPreview({
-  file,
-  visible,
-  onChange,
-}: BasePreviewProps) {
+const VideoPreview = memo(function VideoPreview({ file, visible, onChange }: BasePreviewProps) {
   if (!visible) {
     return (
       <div className="flex items-center justify-center text-xs text-gray-400 w-full h-full">
@@ -160,23 +152,12 @@ export default function LazyPreview({ image, video, onChange }: Props) {
   }, [])
 
   return (
-    <div
-      ref={ref}
-      className="grid grid-cols-2 gap-2.5 h-50"
-    >
+    <div ref={ref} className="grid grid-cols-2 gap-2.5 h-50">
       <div className="bg-gray-100 flex items-center justify-center overflow-hidden relative rounded-df">
-        <VideoPreview
-          file={video}
-          visible={visible}
-          onChange={(file) => onChange("video", file)}
-        />
+        <VideoPreview file={video} visible={visible} onChange={(file) => onChange("video", file)} />
       </div>
       <div className="bg-gray-100 flex items-center justify-center overflow-hidden relative rounded-df">
-        <ImagePreview
-          file={image}
-          visible={visible}
-          onChange={(file) => onChange("image", file)}
-        />
+        <ImagePreview file={image} visible={visible} onChange={(file) => onChange("image", file)} />
       </div>
     </div>
   )

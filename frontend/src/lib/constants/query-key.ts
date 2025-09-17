@@ -9,6 +9,9 @@ export const WORKFLOWS_KEY = "workflows"
 export const ADCHANNEL_WORKFLOWS_KEY = "ad-channel-workflows"
 export const TEMPLATE_CAMPAIGN_KEY = "template-campaigns"
 export const PAGE_WELCOME_MESSAGES_KEY = "page-welcome-messages"
+export const AD_BATCHES_KEY = "ad-batches"
+export const AD_JOBS_KEY = "ad-jobs"
+export const AD_JOB_LOGS_KEY = "ad-job-logs"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"

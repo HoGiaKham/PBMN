@@ -70,8 +70,8 @@ const FileCard = memo(function FileCard({
           image={item.image}
           video={item.media}
           onChange={(type, file) => {
-            console.log(type, file);
-            onReplaceFile(index, type, file) 
+            console.log(type, file)
+            onReplaceFile(index, type, file)
           }}
         />
 

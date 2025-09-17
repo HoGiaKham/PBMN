@@ -1,20 +1,29 @@
-import { httpRequest } from "@/lib/server"
+import { buildQueryParams, httpRequest } from "@/lib/server"
 import { CreateAdsBatchDto } from "../dto"
-import { BatchResponse } from "../types"
+import { AdBatch, BatchResponse } from "../types"
+import { PaginatedResult } from "@/lib/shared/types"
 
 /**
  * Tạo batch mới
  */
-export async function createBatch(dto: CreateAdsBatchDto): Promise<BatchResponse> {
-  return httpRequest("/facebook/ads-creator/batches", {
-    method: "POST",
-    body: dto,
-  })
+export async function createBatch(body: CreateAdsBatchDto): Promise<BatchResponse> {
+  return httpRequest("/facebook/ads-creator/batches", { method: "POST", body })
+}
+
+/**
+ * Lấy danh sách batches có phân trang
+ */
+export async function getBatches(params?: {
+  page?: number
+  limit?: number
+}): Promise<PaginatedResult<AdBatch>> {
+  const query = buildQueryParams(params ?? {})
+  return httpRequest(`/facebook/ads-creator/batches`, { method: "GET", query })
 }
 
 /**
  * Lấy thông tin batch theo id
  */
-export async function getBatch(batchId: number) {
+export async function getBatch(batchId: number): Promise<AdBatch> {
   return httpRequest(`/facebook/ads-creator/batches/${batchId}`, { method: "GET" })
 }

@@ -41,6 +41,7 @@ import { FacebookCampaignsModule } from "src/domains/marketing/facebook-campaign
 import { FacebookAdsetsModule } from "src/domains/marketing/facebook-adsets/facebook-adsets.module";
 import { FacebookAdsModule } from "src/domains/marketing/facebook-ads/facebook-ads.module";
 import { FacebookImagesModule } from "src/domains/marketing/facebook-images/facebook-images.module";
+import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/facebook-ad-bactch-creator.handler";
 
 @Module({
   imports: [
@@ -112,6 +113,7 @@ import { FacebookImagesModule } from "src/domains/marketing/facebook-images/face
     FacebookSyncCampaignsHandler,
     // Facebook Handlers
     FacebookAdCreatorHandler,
+    FacebookAdBatchCreatorHandler,
     // Workflow Handlers
     WorkflowAutomationHandler,
     WorkflowTreeHandler,
@@ -130,6 +132,7 @@ export class QueueModule {
     syncAdAccountHandler: FacebookSyncAdAccountHandler,
     syncCampaignHandler: FacebookSyncCampaignsHandler,
     facebookAdCreatorHandler: FacebookAdCreatorHandler,
+    facebookAdBatchCreatorHandler: FacebookAdBatchCreatorHandler,
     workflowAutomationHandler: WorkflowAutomationHandler,
     workflowTreeHandler: WorkflowTreeHandler,
     workflowFacebookHandler: WorkflowFacebookHandler,
@@ -139,6 +142,7 @@ export class QueueModule {
     this.registry.register(syncAdAccountHandler);
     this.registry.register(syncCampaignHandler);
     this.registry.register(facebookAdCreatorHandler);
+    this.registry.register(facebookAdBatchCreatorHandler);
     this.registry.register(workflowAutomationHandler);
     this.registry.register(workflowTreeHandler);
     this.registry.register(workflowFacebookHandler);

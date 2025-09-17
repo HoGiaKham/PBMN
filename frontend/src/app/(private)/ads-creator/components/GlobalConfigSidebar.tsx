@@ -7,6 +7,7 @@ import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-m
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { useState } from "react"
 import { AdMetadataConfig } from "../page"
+import LinkButton from "@/components/common/button/LinkButton"
 
 interface GlobalConfigSidebarProps {
   globalConfig: AdMetadataConfig
@@ -21,7 +22,9 @@ export default function GlobalConfigSidebar({
   templates,
   pageWelcomeMessages,
 }: GlobalConfigSidebarProps) {
-  const [selectedTemplateCampagin, setSelectedTemplateCampaign] = useState<TemplateCampaign | null>(globalConfig.templateCampaign ?? null)
+  const [selectedTemplateCampagin, setSelectedTemplateCampaign] = useState<TemplateCampaign | null>(
+    globalConfig.templateCampaign ?? null,
+  )
   const [selectedPageWelcomeMessage, setSelectedPageWelcomeMessage] =
     useState<PageWelcomeMessage | null>(globalConfig.pageWelcomeMessage ?? null)
 
@@ -30,6 +33,7 @@ export default function GlobalConfigSidebar({
       <div className="fixed bottom-0 w-[400px] h-screen-minus-header bg-white border-l border-line p-content">
         <div className="w-full h-full space-y-3">
           <h3 className="font-bold">Cấu hình chung</h3>
+          <LinkButton href="/ads-creator">Quay lại</LinkButton>
           <DefaultSelectDropdown
             label="Mẫu chiến dịch"
             options={templates}

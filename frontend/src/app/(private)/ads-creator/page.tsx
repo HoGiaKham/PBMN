@@ -14,9 +14,9 @@ import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 import { CloudUpload, Trash2 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
-import FileCard from "./components/FileCard"
-import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
+import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
+import FileCard from "./components/FileCard"
 
 export interface AdMetadataConfig {
   message: string
@@ -24,8 +24,8 @@ export interface AdMetadataConfig {
   linkDescription: string
   useGlobal: boolean
   timeStart?: Date
-  templateCampaign?: TemplateCampaign,
-  pageWelcomeMessage?: PageWelcomeMessage,
+  templateCampaign?: TemplateCampaign
+  pageWelcomeMessage?: PageWelcomeMessage
 }
 
 export default function FacebookAdsCreatorPage() {
@@ -51,7 +51,7 @@ export default function FacebookAdsCreatorPage() {
 
     // tìm account đầu tiên có danh sách channel hợp lệ
     const accountWithChannel = accounts.find(
-      (acc) => acc.accountAdChannels && acc.accountAdChannels.length > 0
+      (acc) => acc.accountAdChannels && acc.accountAdChannels.length > 0,
     )
 
     if (!accountWithChannel) return
@@ -59,7 +59,6 @@ export default function FacebookAdsCreatorPage() {
     setSelectedAccount(accountWithChannel)
     setSelectedAdChannel(accountWithChannel.accountAdChannels[0].adChannel)
   }, [accounts])
-
 
   /**
    * Khi user chọn file từ input
@@ -125,17 +124,17 @@ export default function FacebookAdsCreatorPage() {
           prev.map((item, i) =>
             i === index
               ? {
-                ...item,
-                [type === "image" ? "image" : "media"]: newMedia,
-              }
-              : item
-          )
+                  ...item,
+                  [type === "image" ? "image" : "media"]: newMedia,
+                }
+              : item,
+          ),
         )
       } catch (err) {
         console.error("Replace upload failed", err)
       }
     },
-    [uploadFile]
+    [uploadFile],
   )
 
   /**
@@ -208,7 +207,7 @@ export default function FacebookAdsCreatorPage() {
   }
 
   const showLoading = useMemo(() => {
-    return loadingFile || Object.keys(progressMap).length > 0;
+    return loadingFile || Object.keys(progressMap).length > 0
   }, [loadingFile, progressMap])
 
   return (

@@ -2,6 +2,7 @@ import { PageWelcomeMessage } from "src/domains/marketing/facebok-page-welcome-m
 import { TemplateCampaign } from "src/domains/marketing/template-campaigns/entities/template-campaign.entity";
 
 export interface AdCreatorJob {
+  jobId: number;
   batchId: number;
   accountId: number;
   providerAccountId: string;

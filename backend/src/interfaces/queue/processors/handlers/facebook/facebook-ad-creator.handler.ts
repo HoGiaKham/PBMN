@@ -8,7 +8,6 @@ import { CreateFacebookAdsetDto } from "src/domains/marketing/facebook-adsets/dt
 import { FacebookAdsetsService } from "src/domains/marketing/facebook-adsets/facebook-adsets.service";
 import { CreateFacebookCampaignDto } from "src/domains/marketing/facebook-campaigns/dto";
 import { FacebookCampaignsService } from "src/domains/marketing/facebook-campaigns/facebook-campaigns.service";
-import { FacebookImagesService } from "src/domains/marketing/facebook-images/facebook-images.service";
 import { FacebookVideosService } from "src/domains/marketing/facebook-videos/facebook-videos.service";
 import { AdCreatorJob } from "src/interfaces/queue/interfaces/facebook-jobs";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
@@ -25,7 +24,6 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     private adsetService: FacebookAdsetsService,
     private adService: FacebookAdsService,
     private videoService: FacebookVideosService,
-    private imageService: FacebookImagesService,
   ) {}
 
   /**
@@ -33,6 +31,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
    */
   async handle(job: Job<AdCreatorJob>) {
     const {
+      jobId,
       batchId,
       userId,
       media,
@@ -44,36 +43,33 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     } = job.data;
 
     const metadata: {
-      jobId?: number;
+      jobId: number;
       video?: any;
       campaign?: any;
       adset?: any;
       ad?: any;
-    } = {};
+    } = {
+      jobId,
+    };
 
     try {
       console.debug(`Bắt đầu xử lý JOB ${job.id}`);
 
-      // Bước 1: Tạo Job log ban đầu
-      const adJob = await this.adsCreatorService.createOrUpdateJob(undefined, {
-        batchId,
-        status: "running",
-        payload: {},
-      });
-
-      metadata.jobId = adJob.id;
-
       // Bước 2: Upload video (nếu có)
       metadata.video = await this.runStep(
-        adJob.id,
+        metadata.jobId,
         "UPLOAD_ASSET",
         async () => {
+          // return {
+          //   id: "758114120456281",
+          //   picture:
+          //     "https://ads.phanbonmiennam.net/uploads/1/2025/09/17/1758097186236-2dd75ff1-f7ee-4265-b069-66e0bae308f0.jpg",
+          // };
           return this.videoService.uploadVideo(userId, {
             accountId,
             providerAdChannelId,
             url: media.url,
           });
-          return { id: "758114120456281" };
         },
         {
           start: "Đang tải video lên Facebook",
@@ -81,19 +77,10 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           error: "Upload video thất bại",
         },
       );
-      console.log(metadata.video);
 
-      console.debug(
-        {
-          ...templateCampaign.config.campaign,
-          name: `Test Campaign ${job.id}`,
-          special_ad_categories: [],
-        },
-        { depth: null },
-      );
       // Bước 3: Tạo campaign
       metadata.campaign = await this.runStep(
-        adJob.id,
+        metadata.jobId,
         "CREATE_CAMPAIGN",
         async () => {
           return this.campaignService.createCampaign(userId, {
@@ -102,7 +89,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
             providerAdChannelId,
             payload: {
               ...templateCampaign.config.campaign,
-              name: `Test Campaign ${job.id}`,
+              name: `Chiến dịch - ${batchId} - ${jobId}`,
               special_ad_categories: [],
             },
           } satisfies CreateFacebookCampaignDto);
@@ -113,17 +100,10 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           error: "Tạo chiến dịch thất bại",
         },
       );
-      console.debug(
-        {
-          ...templateCampaign.config.adset,
-          name: `Test Adset ${job.id}`,
-          campaign_id: metadata.campaign.id,
-        },
-        { depth: null },
-      );
+
       // Bước 4: Tạo adset1
       metadata.adset = await this.runStep(
-        adJob.id,
+        metadata.jobId,
         "CREATE_ADSET",
         async () => {
           return this.adsetService.createAdset(userId, {
@@ -132,7 +112,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
             providerAdChannelId,
             payload: {
               ...templateCampaign.config.adset,
-              name: `Test Adset ${job.id}`,
+              name: `Nhóm quảng cáo - ${batchId} - ${jobId}`,
               promoted_object: {
                 page_id: "761133633748494",
               },
@@ -147,17 +127,9 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         },
       );
 
-      console.debug(
-        {
-          ...templateCampaign.config.ad,
-          video_id: metadata.video?.id,
-          image_url: image?.url || metadata.video?.picture,
-        },
-        { depth: null },
-      );
       // Bước 5: Tạo ad
       metadata.ad = await this.runStep(
-        adJob.id,
+        metadata.jobId,
         "CREATE_AD",
         async () => {
           return this.adService.createAd(userId, {
@@ -166,7 +138,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
             providerAdChannelId,
             payload: {
               ...templateCampaign.config.ad,
-              name: `Test Ad ${job.id}`,
+              name: `Quảng cáo - ${batchId} - ${jobId}`,
               adset_id: metadata.adset.id,
               creative: {
                 object_story_spec: {
@@ -194,7 +166,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         },
       );
       // Bước cuối: cập nhật job thành công
-      await this.adsCreatorService.createOrUpdateJob(adJob.id, {
+      await this.adsCreatorService.createOrUpdateJob(metadata.jobId, {
         batchId,
         status: "succeeded",
       });

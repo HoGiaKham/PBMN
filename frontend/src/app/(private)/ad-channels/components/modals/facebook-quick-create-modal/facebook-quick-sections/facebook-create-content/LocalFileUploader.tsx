@@ -164,7 +164,6 @@ export default function LocalFileUploader({
           }
         }),
       )
-
     } catch (err: any) {
       onError?.(err instanceof Error ? err : new Error("Upload thất bại"))
     } finally {

@@ -1,4 +1,4 @@
-export interface BatchJob {
+export interface BatchJobResponse {
   id: number
   uploadFileId: number
 }
@@ -8,6 +8,6 @@ export interface BatchResponse {
   totalRequested: number
   totalAccepted: number
   totalRejected: number
-  jobs: BatchJob[]
+  jobs: BatchJobResponse[]
   errors: { index: number; error: string }[]
 }

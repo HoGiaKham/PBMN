@@ -5,7 +5,8 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { UploadService } from "src/domains/upload/upload.service";
+import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { Repository } from "typeorm";
 import { FacebookProducer } from "./../../../interfaces/queue/producers/facebook.producer";
 import { CreateBatchDto } from "./dto/create-batch.dto";
@@ -21,13 +22,15 @@ export class FacebookAdsCreatorService {
     @InjectRepository(AdJob) private readonly jobRepo: Repository<AdJob>,
     @InjectRepository(AdJobLog) private readonly logRepo: Repository<AdJobLog>,
     private readonly facebookProducer: FacebookProducer,
-    private readonly uploadService: UploadService,
   ) {}
 
   /**
-   * Tạo batch (pending) -> finalize/validate tất cả items song song (allSettled)
-   * -> tạo jobs cho items thành công -> update batch = running -> trả kết quả.
-   * Chưa enqueue (bạn sẽ tự thêm sau).
+   * Tạo batch mới với trạng thái "pending".
+   * - Lưu batch vào DB.
+   * - Gửi các item vào queue (enqueueAdCreator).
+   * - (Chưa tạo jobs thực tế, phần enqueue sẽ bổ sung sau).
+   * - Cập nhật batch sang trạng thái "running".
+   * - Trả về batchId và thống kê số lượng item.
    */
   async createBatch(userId: number, dto: CreateBatchDto) {
     if (!dto.items?.length) {
@@ -43,118 +46,106 @@ export class FacebookAdsCreatorService {
       }),
     );
 
-    // 2) Validate / finalize từng media item
-    // const settled =
-    await Promise.allSettled(
-      dto.items.map(async (item) => {
-        await this.facebookProducer.enqueueAdCreator({
-          ...item,
+    const jobs = await Promise.all(
+      dto.items.map((item) =>
+        this.createOrUpdateJob(undefined, {
           batchId: batch.id,
-          accountId: dto.accountId,
-          providerAccountId: dto.providerAccountId,
-          adChannelId: dto.adChannelId,
-          providerAdChannelId: dto.providerAdChannelId,
-          userId,
-          templateCampaign: dto.templateCampaign,
-          pageWelcomeMessage: dto.pageWelcomeMessage,
-        });
-
-        return { ...item };
-        // if (item.media.sessionId) {
-        //   if (!item.media.size || item.media.size <= 0) {
-        //     throw new BadRequestException(`Item[${idx}] invalid size`);
-        //   }
-        //   const fin = await this.uploadService.finalizeUpload(
-        //     item.media.sessionId,
-        //     item.media.size,
-        //   );
-
-        //   return { uploadFileId: fin.id, ...it };
-        // }
-
-        // throw new BadRequestException(`Item[${idx}] missing file info`);
-      }),
+          status: "running",
+          payload: item, // lưu payload gốc nếu muốn
+        }),
+      ),
     );
 
-    // const successes: any[] = [];
-    // const failures: any[] = [];
+    // 3) Enqueue flow cha + con (payload có kèm jobId)
+    await this.facebookProducer.enqueueAdCreator(
+      batch.id,
+      userId,
+      jobs.map((job, idx) => ({
+        ...dto.items[idx], // payload gốc
+        jobId: job.id, // gắn id từ DB vào payload
+        batchId: batch.id,
+        accountId: dto.accountId,
+        providerAccountId: dto.providerAccountId,
+        adChannelId: dto.adChannelId,
+        providerAdChannelId: dto.providerAdChannelId,
+        userId,
+        templateCampaign: dto.templateCampaign,
+        pageWelcomeMessage: dto.pageWelcomeMessage,
+      })),
+    );
 
-    // settled.forEach((r, i) => {
-    //   if (r.status === "fulfilled") {
-    //     this.facebookProducer.enqueueAdCreator({
-    //       media: {
-    //         url: r.value.url,
-    //         sessionId: r.value.sessionId,
-    //         size: r.value.size,
-    //       },
-    //     });
-    //     successes.push(r.value);
-    //   } else
-    //     failures.push({
-    //       index: i,
-    //       error: r.reason?.message ?? String(r.reason),
-    //     });
-    // });
-
-    // 4) Tạo jobs cho item thành công
-    // const jobs =
-    //   successes.length > 0
-    //     ? await this.jobRepo.save(
-    //         successes.map((s) =>
-    //           this.jobRepo.create({
-    //             batchId: batch.id,
-    //             uploadFileId: s.uploadFileId,
-    //             payload: {},
-    //             status: "pending",
-    //             attempts: 0,
-    //             maxAttempts: 5,
-    //           }),
-    //         ),
-    //       )
-    //     : [];
-
-    const jobs = [];
-
-    // 5) Update batch = running
+    // 4) Update batch = running
     await this.batchRepo.update(batch.id, { status: "running" });
 
-    // 6) Trả kết quả
+    // 5) Trả kết quả
     return {
       batchId: batch.id,
       totalRequested: dto.items.length,
       totalAccepted: jobs.length,
-      // totalRejected: failures.length,
     };
   }
 
+  /**
+   * Cập nhật batch với dữ liệu truyền sẵn (status, done, failed...)
+   */
+  async updateBatch(
+    batchId: number,
+    payload: Partial<Pick<AdBatch, "status" | "done" | "failed" | "total">>,
+  ) {
+    await this.batchRepo.update({ id: batchId }, payload);
+    return this.batchRepo.findOne({ where: { id: batchId } });
+  }
+
+  /**
+   * Lấy danh sách batches có phân trang theo user.
+   */
+  async getBatches(
+    userId: number,
+    query: PaginatedQuery,
+  ): Promise<PaginatedResult<AdBatch>> {
+    const { page, limit } = query;
+    const [data, total] = await this.batchRepo.findAndCount({
+      where: { userId },
+      order: { id: "DESC" },
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+
+    return { data, page, limit, total };
+  }
+
+  /**
+   * Lấy chi tiết 1 batch kèm danh sách jobs.
+   * - Kiểm tra batch tồn tại và thuộc về user.
+   */
   async getBatch(userId: number, batchId: number) {
-    const batch = await this.batchRepo.findOne({ where: { id: batchId } });
+    const batch = await this.batchRepo.findOne({
+      where: { id: batchId },
+      relations: ["jobs", "jobs.logs"], // load đủ 3 cấp
+    });
+
     if (!batch) throw new NotFoundException("Batch not found");
     if (batch.userId !== userId) throw new ForbiddenException();
-    const jobs = await this.jobRepo.find({
-      where: { batchId },
-      order: { id: "ASC" },
+
+    // Sort jobs và logs ASC
+    batch.jobs = (batch.jobs ?? []).sort((a, b) => a.id - b.id);
+    batch.jobs.forEach((job) => {
+      job.logs = (job.logs ?? []).sort((a, b) => a.id - b.id);
     });
-    return { ...batch, jobs };
+
+    return batch;
   }
 
-  async getJobLogs(userId: number, jobId: number) {
-    const job = await this.jobRepo.findOne({ where: { id: jobId } });
-    if (!job) throw new NotFoundException("Job not found");
-    const batch = await this.batchRepo.findOne({ where: { id: job.batchId } });
-    if (!batch || batch.userId !== userId) throw new ForbiddenException();
-
-    const logs = await this.logRepo.find({
-      where: { jobId },
-      order: { id: "ASC" },
-    });
-    return logs;
-  }
-
-  /** Retry thủ công một job (chưa enqueue – bạn gắn sau) */
+  /**
+   * Retry thủ công một job.
+   * - Reset status về "pending".
+   * - Reset attempts = 0 và xoá errorMessage.
+   * - TODO: enqueue lại job (sau).
+   */
   async retryJob(userId: number, jobId: number) {
     const job = await this.jobRepo.findOne({ where: { id: jobId } });
     if (!job) throw new NotFoundException("Job not found");
+
     const batch = await this.batchRepo.findOne({ where: { id: job.batchId } });
     if (!batch || batch.userId !== userId) throw new ForbiddenException();
 
@@ -164,11 +155,14 @@ export class FacebookAdsCreatorService {
     );
 
     // TODO: enqueue lại job này (BullMQ)
-    // await this.enqueueSingleJob(jobId)
-
     return { ok: true };
   }
 
+  /**
+   * Tạo mới hoặc cập nhật job.
+   * - Nếu có jobId: update job.
+   * - Nếu không có jobId: tạo job mới trong batch.
+   */
   async createOrUpdateJob(
     jobId?: number,
     opts?: {
@@ -211,7 +205,7 @@ export class FacebookAdsCreatorService {
   }
 
   /**
-   * Append nhiều logs cho job
+   * Ghi thêm nhiều logs cho một job.
    */
   async appendJobsLogs(jobId: number, logs: JobLogInput[]) {
     const entities = logs.map((l) =>
