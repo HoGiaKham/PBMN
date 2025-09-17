@@ -16,6 +16,7 @@ export interface CreateAdsBatchDto {
 
 export interface AdBatchItem {
   media?: AdBatchItemMedia
+  image?: AdBatchItemMedia
   message?: string
   title?: string
   linkDescription?: string

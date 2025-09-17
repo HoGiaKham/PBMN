@@ -114,6 +114,11 @@ export class FacebookImagesService {
 
       // POST /{act}/adimages?url={p.url}
       const endpoint = `${FACEBOOK_GRAPH_API_URL}/${p.providerAdChannelId}/adimages`;
+      console.log(endpoint);
+      console.log({
+        access_token: token,
+        url: p.url,
+      });
 
       const { data } = await this.http.axiosRef.post(endpoint, null, {
         params: {

@@ -17,7 +17,7 @@ interface FileCardProps {
   onRemove: (index: number) => void
   onToggleGlobal: (index: number, value: boolean) => void
   globalConfig: AdBatchItem
-  progress?: number
+  onReplaceFile: (index: number, type: "image" | "video", file: File) => void
 }
 
 const FileCard = memo(function FileCard({
@@ -28,7 +28,7 @@ const FileCard = memo(function FileCard({
   onRemove,
   onToggleGlobal,
   globalConfig,
-  progress,
+  onReplaceFile,
 }: FileCardProps) {
   const [localGlobal, setLocalGlobal] = useState<AdBatchItem>(globalConfig)
 
@@ -67,30 +67,13 @@ const FileCard = memo(function FileCard({
 
       <div className="relative border border-line rounded-tl-none rounded-md p-4 space-y-3 bg-white">
         <LazyPreview
-          name={item.media?.originalName}
-          size={item.media?.size}
-          type={item.media?.mimeType}
-          src={item.media?.url}
-          alt={item.media?.originalName}
+          image={item.image}
+          video={item.media}
+          onChange={(type, file) => {
+            console.log(type, file);
+            onReplaceFile(index, type, file) 
+          }}
         />
-
-        {/* progress bar nếu đang upload */}
-        {progress !== undefined && progress < 100 && (
-          <div className="w-full bg-gray-200 rounded h-2 overflow-hidden">
-            <div
-              className="bg-primary h-2 transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        )}
-
-        <div className="mb-3 mt-4">
-          <ToggleSwitch
-            label="Cấu hình chung"
-            checked={item.useGlobal}
-            onChange={(checked) => onToggleGlobal(index, checked)}
-          />
-        </div>
 
         <div>
           <BaseTextInput
@@ -122,6 +105,13 @@ const FileCard = memo(function FileCard({
             defaultValue={item.timeStart}
             disabled={item.useGlobal}
             onChange={(value) => onChange(index, "timeStart", value ?? undefined)}
+          />
+        </div>
+        <div className="mt-6">
+          <ToggleSwitch
+            label="Cấu hình chung"
+            checked={item.useGlobal}
+            onChange={(checked) => onToggleGlobal(index, checked)}
           />
         </div>
       </div>

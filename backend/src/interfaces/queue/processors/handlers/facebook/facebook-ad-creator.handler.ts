@@ -8,6 +8,7 @@ import { CreateFacebookAdsetDto } from "src/domains/marketing/facebook-adsets/dt
 import { FacebookAdsetsService } from "src/domains/marketing/facebook-adsets/facebook-adsets.service";
 import { CreateFacebookCampaignDto } from "src/domains/marketing/facebook-campaigns/dto";
 import { FacebookCampaignsService } from "src/domains/marketing/facebook-campaigns/facebook-campaigns.service";
+import { FacebookImagesService } from "src/domains/marketing/facebook-images/facebook-images.service";
 import { FacebookVideosService } from "src/domains/marketing/facebook-videos/facebook-videos.service";
 import { AdCreatorJob } from "src/interfaces/queue/interfaces/facebook-jobs";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
@@ -24,7 +25,8 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     private adsetService: FacebookAdsetsService,
     private adService: FacebookAdsService,
     private videoService: FacebookVideosService,
-  ) { }
+    private imageService: FacebookImagesService,
+  ) {}
 
   /**
    * Job handler
@@ -34,6 +36,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
       batchId,
       userId,
       media,
+      image,
       accountId,
       adChannelId,
       providerAdChannelId,
@@ -61,25 +64,25 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
       metadata.jobId = adJob.id;
 
       // Bước 2: Upload video (nếu có)
-      if (media?.url) {
-        metadata.video = await this.runStep(
-          adJob.id,
-          "UPLOAD_ASSET",
-          async () => {
-            return this.videoService.uploadVideo(userId, {
-              accountId,
-              providerAdChannelId,
-              url: media.url,
-            });
-            // return { id: "758114120456281" };
-          },
-          {
-            start: "Đang tải video lên Facebook",
-            success: "Upload video thành công",
-            error: "Upload video thất bại",
-          },
-        );
-      }
+      metadata.video = await this.runStep(
+        adJob.id,
+        "UPLOAD_ASSET",
+        async () => {
+          return this.videoService.uploadVideo(userId, {
+            accountId,
+            providerAdChannelId,
+            url: media.url,
+          });
+          return { id: "758114120456281" };
+        },
+        {
+          start: "Đang tải video lên Facebook",
+          success: "Upload video thành công",
+          error: "Upload video thất bại",
+        },
+      );
+      console.log(metadata.video);
+
       console.debug(
         {
           ...templateCampaign.config.campaign,
@@ -130,6 +133,9 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
             payload: {
               ...templateCampaign.config.adset,
               name: `Test Adset ${job.id}`,
+              promoted_object: {
+                page_id: "761133633748494",
+              },
               campaign_id: metadata.campaign.id,
             },
           } satisfies CreateFacebookAdsetDto);
@@ -141,6 +147,14 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         },
       );
 
+      console.debug(
+        {
+          ...templateCampaign.config.ad,
+          video_id: metadata.video?.id,
+          image_url: image?.url || metadata.video?.picture,
+        },
+        { depth: null },
+      );
       // Bước 5: Tạo ad
       metadata.ad = await this.runStep(
         adJob.id,
@@ -159,8 +173,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
                   page_id: "761133633748494",
                   video_data: {
                     video_id: metadata.video?.id,
-                    image_url:
-                      "https://scontent.fsgn4-1.fna.fbcdn.net/v/t15.13418-10/539858047_1295299865519886_4232816764145405387_n.jpg?stp=dst-jpg_s228x119_tt6&_nc_cat=101&ccb=1-7&_nc_sid=61326a&_nc_eui2=AeEHAK4_-0l8m7dMgEc_SBkrofbxBTdW1xOh9vEFN1bXE2w4V-vSuIjeGqz8UOcBA6BN7ghKT-9gxkoU-iWly6L9&_nc_ohc=olM4iabRsTYQ7kNvwF12ax0&_nc_oc=AdlbARv6aZhQY8u_xXiJoDN6zayYBCPmTk1rIVtJHaM1MyzwVq5l4gBRZJdqNATAek4&_nc_zt=23&_nc_ht=scontent.fsgn4-1.fna&edm=AM_bLsMEAAAA&_nc_gid=HnKT8QDXTpG8ZHldRXw0NA&oh=00_AfaiCYt5s-r3HPVYvMxDUHn0wXTGZ_V5UQNYlVFgw1zg-A&oe=68CF0404",
+                    image_url: image?.url || metadata.video?.picture,
                     link_description: "",
                     message: "",
                     title: "",

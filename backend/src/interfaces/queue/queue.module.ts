@@ -40,6 +40,7 @@ import { FacebookAdsCreatorModule } from "src/domains/marketing/facebook-ads-cre
 import { FacebookCampaignsModule } from "src/domains/marketing/facebook-campaigns/facebook-campaigns.module";
 import { FacebookAdsetsModule } from "src/domains/marketing/facebook-adsets/facebook-adsets.module";
 import { FacebookAdsModule } from "src/domains/marketing/facebook-ads/facebook-ads.module";
+import { FacebookImagesModule } from "src/domains/marketing/facebook-images/facebook-images.module";
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { FacebookAdsModule } from "src/domains/marketing/facebook-ads/facebook-a
     FacebookAutomationModule,
     FacebookAdAccountsModule, // Module quản lý tài khoản quảng cáo
     FacebookVideosModule, // Module quản lý video Facebook
+    FacebookImagesModule, // Module quản lý hình ảnh Facebook
     FacebookCampaignsModule,
     FacebookAdsetsModule,
     FacebookAdsModule,

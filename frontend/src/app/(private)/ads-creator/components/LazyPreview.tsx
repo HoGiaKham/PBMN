@@ -1,17 +1,147 @@
 "use client"
 
 import Image from "next/image"
-import { useEffect, useRef, useState } from "react"
+import { memo, useEffect, useRef, useState } from "react"
+import { AdBatchItemMedia } from "@/features/marketing/ads-creator/dto"
 
-interface Props {
-  name?: string
-  size?: number
-  type?: string
-  src?: string
-  alt?: string
+interface BasePreviewProps {
+  file?: AdBatchItemMedia
+  visible: boolean
+  onChange: (file: File) => void
 }
 
-export default function LazyPreview({ name, size, type, src, alt }: Props) {
+/**
+ * ImagePreview
+ */
+const ImagePreview = memo(function ImagePreview({
+  file,
+  visible,
+  onChange,
+}: BasePreviewProps) {
+  if (!visible) {
+    return (
+      <div className="flex items-center justify-center text-xs text-gray-400 w-full h-full">
+        Loading image...
+      </div>
+    )
+  }
+
+  if (file?.url && file?.mimeType?.startsWith("image/")) {
+    return (
+      <div className="relative w-full h-full">
+        <Image
+          src={file.url}
+          alt={file.originalName ?? "preview image"}
+          fill
+          sizes="200px"
+          className="object-cover rounded-df"
+        />
+        <label className="absolute top-2 left-2 bg-white text-black font-semibold px-2 py-1 rounded text-xs cursor-pointer">
+          Chọn lại
+          <input
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              if (e.target.files?.[0]) {
+                onChange(e.target.files[0])
+              }
+            }}
+          />
+        </label>
+      </div>
+    )
+  }
+
+  return (
+    <label className="flex items-center justify-center w-full h-full cursor-pointer text-primary font-semibold text-[0.85rem] leading-none">
+      Chọn hình ảnh
+      <input
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(e) => {
+          if (e.target.files?.[0]) {
+            onChange(e.target.files[0])
+          }
+        }}
+      />
+    </label>
+  )
+})
+
+/**
+ * VideoPreview
+ */
+const VideoPreview = memo(function VideoPreview({
+  file,
+  visible,
+  onChange,
+}: BasePreviewProps) {
+  if (!visible) {
+    return (
+      <div className="flex items-center justify-center text-xs text-gray-400 w-full h-full">
+        Loading video...
+      </div>
+    )
+  }
+
+  if (file?.url && file?.mimeType?.startsWith("video/")) {
+    return (
+      <div className="relative w-full h-full">
+        <video
+          src={file.url}
+          preload="metadata"
+          controls
+          className="w-full h-full rounded-df object-cover"
+          onClick={(e) => {
+            ;(e.currentTarget as HTMLVideoElement).controls = true
+          }}
+        />
+        <label className="absolute top-2 left-2 bg-white text-black font-semibold px-2.5 py-1 rounded text-xs cursor-pointer">
+          Chọn lại
+          <input
+            type="file"
+            accept="video/*"
+            hidden
+            onChange={(e) => {
+              if (e.target.files?.[0]) {
+                onChange(e.target.files[0])
+              }
+            }}
+          />
+        </label>
+      </div>
+    )
+  }
+
+  return (
+    <label className="flex items-center justify-center w-full h-full cursor-pointer text-primary font-semibold text-[0.85rem] leading-none">
+      Chọn video
+      <input
+        type="file"
+        accept="video/*"
+        hidden
+        onChange={(e) => {
+          if (e.target.files?.[0]) {
+            onChange(e.target.files[0])
+          }
+        }}
+      />
+    </label>
+  )
+})
+
+/**
+ * LazyPreview: chứa 2 block song song
+ */
+interface Props {
+  image?: AdBatchItemMedia
+  video?: AdBatchItemMedia
+  onChange: (kind: "image" | "video", file: File) => void
+}
+
+export default function LazyPreview({ image, video, onChange }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState(false)
 
@@ -29,68 +159,24 @@ export default function LazyPreview({ name, size, type, src, alt }: Props) {
     return () => observer.disconnect()
   }, [])
 
-  // format size sang KB/MB
-  const formatSize = (bytes?: number) => {
-    if (bytes == null) return "Unknown size"
-    if (bytes < 1024) return `${bytes} B`
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-  }
-
-  // fallback nếu thiếu type hoặc src
-  const renderPreview = () => {
-    if (!visible) return <span className="text-xs text-gray-400">Loading preview...</span>
-
-    if (!type || !src) {
-      return (
-        <div className="text-gray-400 text-sm flex items-center justify-center w-full h-full">
-          No preview
-        </div>
-      )
-    }
-
-    if (type.startsWith("image/")) {
-      return (
-        <Image
-          src={src}
-          alt={alt ?? "preview image"}
-          fill
-          sizes="200px"
-          className="object-cover rounded-md"
-        />
-      )
-    }
-
-    if (type.startsWith("video/")) {
-      return (
-        <video
-          src={src}
-          controls={false}
-          preload="metadata"
-          className="w-full h-full rounded-md object-cover"
-          onClick={(e) => {
-            ;(e.currentTarget as HTMLVideoElement).controls = true
-          }}
-        />
-      )
-    }
-
-    return <p className="text-sm text-gray-500">{alt ?? "Unsupported file type"}</p>
-  }
-
   return (
-    <div ref={ref} className="bg-slate-100 p-2 rounded-md flex gap-3">
-      {/* thumbnail */}
-      <div className="w-50 h-28 bg-gray-100 flex items-center justify-center overflow-hidden relative rounded-md">
-        {renderPreview()}
+    <div
+      ref={ref}
+      className="grid grid-cols-2 gap-2.5 h-50"
+    >
+      <div className="bg-gray-100 flex items-center justify-center overflow-hidden relative rounded-df">
+        <VideoPreview
+          file={video}
+          visible={visible}
+          onChange={(file) => onChange("video", file)}
+        />
       </div>
-
-      {/* info */}
-      <div className="flex flex-col">
-        <span className="text-[0.9rem] font-medium text-slate-900 line-clamp-1">
-          {name ?? "Unnamed file"}
-        </span>
-        <span className="text-xs text-gray-500 font-semibold">{formatSize(size)}</span>
+      <div className="bg-gray-100 flex items-center justify-center overflow-hidden relative rounded-df">
+        <ImagePreview
+          file={image}
+          visible={visible}
+          onChange={(file) => onChange("image", file)}
+        />
       </div>
     </div>
   )

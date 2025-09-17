@@ -89,13 +89,21 @@ export class FacebookVideosService {
     }
   }
 
-  async uploadVideo(userId: number, p: UploadAssetParams): Promise<any> {
+  async uploadVideo(
+    userId: number,
+    p: UploadAssetParams,
+  ): Promise<{ id: string; status: string; picture: string }> {
     try {
       if (!p.accountId || !p.providerAdChannelId) {
         throw new BadRequestException("Missing accountId/providerAdChannelId");
       }
       if (!p.url || !/^https?:\/\//i.test(p.url)) {
         throw new BadRequestException("Invalid url");
+      }
+      if (!/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(p.url)) {
+        throw new BadRequestException(
+          "Invalid video URL, must be a video file",
+        );
       }
 
       const token = await this.fbAdAccountsService.getAccessTokenById(
@@ -108,17 +116,8 @@ export class FacebookVideosService {
         );
       }
 
-      // chỉ cho phép video
-      if (!/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(p.url)) {
-        throw new BadRequestException(
-          "Invalid video URL, must be a video file",
-        );
-      }
-
       // POST /{act}/advideos?file_url={p.url}
       const endpoint = `${FACEBOOK_GRAPH_VIDEO_API_URL}/${p.providerAdChannelId}/advideos`;
-
-      console.log(endpoint);
 
       const { data } = await this.http.axiosRef.post(endpoint, null, {
         params: {
@@ -146,7 +145,7 @@ export class FacebookVideosService {
     videoId: string,
     token: string,
     timeoutMs = 2 * 60 * 1000,
-  ) {
+  ): Promise<{ id: string; status: string; picture: string }> {
     const start = Date.now();
 
     while (Date.now() - start < timeoutMs) {
@@ -155,18 +154,15 @@ export class FacebookVideosService {
           `${FACEBOOK_GRAPH_API_URL}/${videoId}`,
           {
             params: {
-              fields: "id,status",
+              fields: "id,status,picture",
               access_token: token,
             },
             headers: { "Cache-Control": "no-store" },
           },
         );
-        console.log(`${FACEBOOK_GRAPH_API_URL}/${videoId}`);
-        console.log(token);
 
         const status = res.data?.status;
         const videoStatus = status?.video_status;
-        console.log(`Debug video status: ${videoId} >>> ${videoStatus}`);
 
         // ✅ xong (ready hoặc error)
         if (videoStatus && videoStatus !== "processing") {

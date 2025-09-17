@@ -13,7 +13,10 @@ export interface AdCreatorJob {
   message?: string;
   title?: string;
   linkDescription?: string;
-  media?: {
+  media: {
+    url: string;
+  };
+  image?: {
     url: string;
   };
   templateCampaign: TemplateCampaign;

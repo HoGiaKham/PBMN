@@ -60,13 +60,12 @@ export default function LoginPage() {
             </p>
           </div>
           <h1 className="text-4xl font-extrabold text-white mb-6 leading-snug">
-            One Platform to Streamline <br />
-            All Products Analytics
+            One Platform to Power<br />All Your Digital Growth
           </h1>
           <p className="text-gray-300 font-medium">
-            Lorem ipsum dolor sit, amet elit. Soluta pariatur quae quibusdam consequatur accusamus,
-            eaque illum dolores tenetur veniam quaerat et libero ipsum debitis ipsa facere! Ea eaque
-            tempore illum?
+            SocialFlow centralizes your advertising data across multiple platforms into a single,
+            easy-to-use dashboard. Track performance, optimize campaigns, and make smarter decisions —
+            all in real time.
           </p>
         </div>
       </div>
@@ -89,7 +88,7 @@ export default function LoginPage() {
               rel="noopener noreferrer"
               className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
-              Terms of Service
+              Terms
             </Link>
             <Link
               href={"/privacy-policy"}
@@ -97,7 +96,7 @@ export default function LoginPage() {
               rel="noopener noreferrer"
               className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
-              Privacy Policy
+              Privacy
             </Link>
             <Link
               href={"/data-deletion"}
@@ -105,7 +104,7 @@ export default function LoginPage() {
               rel="noopener noreferrer"
               className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
-              User Data Deletion
+              Data Removal Policy
             </Link>
           </div>
         </div>
@@ -126,8 +125,8 @@ export default function LoginPage() {
           </div>
 
           <h1 className="text-4xl font-bold mb-4">Welcome back!</h1>
-          <p className="mb-10 font-medium text-gray-500">
-            Start manage your channel faster and better
+          <p className="mb-6 font-medium text-gray-500 text-[0.95rem]">
+            Start unlocking insights and managing everything in one place.
           </p>
 
           {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
@@ -135,7 +134,7 @@ export default function LoginPage() {
           {/* Tài khoản */}
           <div className="mb-3 flex items-center bg-slate-100 rounded-df">
             <div className="h-[50px] w-[50px] flex items-center justify-center">
-              <User size={22} className="text-slate-700" />
+              <User size={21} className="text-slate-900" />
             </div>
             <input
               autoFocus
@@ -145,7 +144,7 @@ export default function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               disabled={isSubmitting}
-              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-800 pr-4 leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-600"
+              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-900 pr-4 tracking-[-0.25px] leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-700"
               required
             />
           </div>
@@ -153,7 +152,7 @@ export default function LoginPage() {
           {/* Mật khẩu */}
           <div className="mb-5 flex items-center bg-slate-100 rounded-df">
             <div className="h-[50px] w-[50px] flex items-center justify-center">
-              <Lock size={20} className="text-slate-700" />
+              <Lock size={19} className="text-slate-900" />
             </div>
             <input
               type="password"
@@ -162,7 +161,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isSubmitting}
-              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-800 pr-4 leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-600"
+              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-900 pr-4 tracking-[-0.25px] leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-700"
               required
             />
           </div>

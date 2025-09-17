@@ -1,6 +1,6 @@
 "use client"
 
-import { CloudUpload, HardDriveDownload } from "lucide-react"
+import { HardDriveDownload } from "lucide-react"
 import { useRef } from "react"
 
 export default function UploadButton({
@@ -33,7 +33,7 @@ export default function UploadButton({
         ref={inputRef}
         type="file"
         multiple
-        accept="image/*,video/*"
+        accept="video/*"
         onChange={handleChange}
         className="hidden"
         disabled={totalFiles >= 10}

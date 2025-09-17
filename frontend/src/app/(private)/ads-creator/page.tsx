@@ -1,21 +1,22 @@
 "use client"
 
+import PageLoadingOverlay from "@/components/common/overlay/PageLoadingOverlay"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
 import { AdBatchItem } from "@/features/marketing/ads-creator/dto"
 import { createBatch } from "@/features/marketing/ads-creator/services/ads-creator.service"
+import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
+import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
 import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 import { CloudUpload, Trash2 } from "lucide-react"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
-import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
-import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 
 export interface AdMetadataConfig {
   message: string
@@ -41,22 +42,31 @@ export default function FacebookAdsCreatorPage() {
   const { data: accounts } = useAccountsWithAdChannelsQuery({ isActive: true })
   const { data: templates } = useTemplateCampaignsQuery({ limit: 50, page: 1 })
   const { data: pageWelcomeMessages } = usePageWelcomeMessagesQuery({ limit: 50, page: 1 })
-
-  const { uploadFile, saveFile, progressMap } = usePresignedUpload()
+  const [loadingFile, setLoadingFile] = useState<boolean>(false)
+  const { uploadFile, progressMap } = usePresignedUpload()
 
   // chọn account mặc định
   useEffect(() => {
     if (!accounts || accounts.length <= 0) return
-    const account = accounts[0]
-    setSelectedAccount(account)
-    setSelectedAdChannel(account.accountAdChannels[0].adChannel)
+
+    // tìm account đầu tiên có danh sách channel hợp lệ
+    const accountWithChannel = accounts.find(
+      (acc) => acc.accountAdChannels && acc.accountAdChannels.length > 0
+    )
+
+    if (!accountWithChannel) return
+
+    setSelectedAccount(accountWithChannel)
+    setSelectedAdChannel(accountWithChannel.accountAdChannels[0].adChannel)
   }, [accounts])
+
 
   /**
    * Khi user chọn file từ input
    */
   const handleFileChange = useCallback(
     async (itemsSelected: File[]) => {
+      setLoadingFile(true)
       try {
         const uploadPromises = itemsSelected.map(async (f) => {
           const { sessionId, key, size, url } = await uploadFile(f)
@@ -85,16 +95,70 @@ export default function FacebookAdsCreatorPage() {
         setItems((prev) => [...prev, ...results])
       } catch (err) {
         console.error("Upload failed", err)
+      } finally {
+        setLoadingFile(false)
       }
     },
     [uploadFile],
+  )
+
+  // Thêm hàm mới để replace file trong 1 item
+  const handleReplaceFile = useCallback(
+    async (index: number, type: "image" | "video", file: File) => {
+      try {
+        // gọi upload
+        const { sessionId, key, size, url } = await uploadFile(file)
+
+        const newMedia = {
+          url,
+          sessionId,
+          key,
+          filename: file.name,
+          originalName: file.name,
+          mimeType: file.type,
+          size,
+          createdAt: new Date().toISOString(),
+          relativePath: key,
+        }
+
+        setItems((prev) =>
+          prev.map((item, i) =>
+            i === index
+              ? {
+                ...item,
+                [type === "image" ? "image" : "media"]: newMedia,
+              }
+              : item
+          )
+        )
+      } catch (err) {
+        console.error("Replace upload failed", err)
+      }
+    },
+    [uploadFile]
   )
 
   /**
    * Khi user bấm Lưu toàn bộ
    */
   const handleSaveAll = useCallback(async () => {
-    if (!selectedAccount || !selectedAdChannel) return
+    if (!selectedAccount || !selectedAdChannel) {
+      alert("Please select account, channel and template campaign before saving.")
+      return
+    }
+
+    // validate các field bắt buộc
+    if (
+      !selectedAccount.id ||
+      !selectedAccount.providerAccountId ||
+      !selectedAdChannel.id ||
+      !selectedAdChannel.adProviderId ||
+      !globalConfig.templateCampaign
+    ) {
+      alert("Please select account, channel and template campaign before saving.")
+      return
+    }
+
     try {
       const response = await createBatch({
         accountId: selectedAccount.id,
@@ -138,14 +202,18 @@ export default function FacebookAdsCreatorPage() {
     const account = accounts?.find((acc) => acc.id === accountId) ?? null
     const channel =
       account?.accountAdChannels.find((ch) => ch.adChannel.id === channelId)?.adChannel ?? null
-    console.log(channel)
 
     setSelectedAccount(account)
     setSelectedAdChannel(channel)
   }
 
+  const showLoading = useMemo(() => {
+    return loadingFile || Object.keys(progressMap).length > 0;
+  }, [loadingFile, progressMap])
+
   return (
     <section>
+      <PageLoadingOverlay show={showLoading} />
       <div className="flex flex-wrap">
         {/* Main content */}
         <div className="flex-1">
@@ -183,7 +251,7 @@ export default function FacebookAdsCreatorPage() {
           </div>
 
           <div className="p-content">
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 grid-cols-1 md:grid-cols-2 3xl:grid-cols-3">
               {items.map((item, index) => (
                 <FileCard
                   key={index}
@@ -194,11 +262,7 @@ export default function FacebookAdsCreatorPage() {
                   onRemove={handleRemoveFile}
                   onToggleGlobal={handleToggleGlobal}
                   globalConfig={globalConfig}
-                  progress={
-                    item.media?.id || !item.media?.filename
-                      ? undefined
-                      : progressMap[item.media?.filename]
-                  }
+                  onReplaceFile={handleReplaceFile}
                 />
               ))}
             </div>

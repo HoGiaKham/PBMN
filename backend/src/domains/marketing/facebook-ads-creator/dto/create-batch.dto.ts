@@ -24,8 +24,12 @@ export class BatchItemMediaDto {
 export class BatchItemDto {
   @ValidateNested()
   @Type(() => BatchItemMediaDto)
+  media: BatchItemMediaDto;
+
+  @ValidateNested()
+  @Type(() => BatchItemMediaDto)
   @IsOptional()
-  media?: BatchItemMediaDto;
+  image?: BatchItemMediaDto;
 
   @IsString()
   @IsOptional()
