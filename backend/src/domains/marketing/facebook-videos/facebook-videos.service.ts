@@ -34,7 +34,7 @@ export class FacebookVideosService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   // ===== Videos ==============================================================
   async getVideos(
@@ -164,7 +164,6 @@ export class FacebookVideosService {
         );
 
         console.log(res.data);
-
 
         const status = res.data?.status;
         const videoStatus = status?.video_status;
