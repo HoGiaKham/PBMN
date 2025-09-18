@@ -112,26 +112,31 @@ export class FacebookImagesService {
         );
       }
 
-      // POST /{act}/adimages?url={p.url}
-      const endpoint = `${FACEBOOK_GRAPH_API_URL}/${p.providerAdChannelId}/adimages`;
-      console.log(endpoint);
-      console.log({
-        access_token: token,
-        url: p.url,
+      // tải ảnh từ p.url → buffer
+      const imgRes = await this.http.axiosRef.get<ArrayBuffer>(p.url, {
+        responseType: "arraybuffer",
       });
+      const buffer = Buffer.from(imgRes.data);
+      const base64 = buffer.toString("base64");
 
-      const { data } = await this.http.axiosRef.post(endpoint, null, {
-        params: {
+      // POST /{act}/adimages với bytes
+      const endpoint = `${FACEBOOK_GRAPH_API_URL}/${p.providerAdChannelId}/adimages`;
+      const { data } = await this.http.axiosRef.post(
+        endpoint,
+        {
+          bytes: base64,
           access_token: token,
-          url: p.url,
         },
-        headers: { "Cache-Control": "no-store" },
-        maxBodyLength: Infinity,
-        maxContentLength: Infinity,
-      });
+        {
+          headers: { "Content-Type": "application/json" },
+          maxBodyLength: Infinity,
+          maxContentLength: Infinity,
+        },
+      );
 
       this.cacheService.deleteKeysByTag("facebook:images");
-      return data; // Facebook trả dạng { images: { ... } }
+
+      return data; // { images: { ... } }
     } catch (error) {
       handleFacebookApiError(error);
     }

@@ -61,16 +61,16 @@ export class FacebookAdsCreatorService {
       batch.id,
       userId,
       jobs.map((job, idx) => ({
-        ...dto.items[idx], // payload gốc
-        jobId: job.id, // gắn id từ DB vào payload
+        ...dto.items[idx],
+        jobId: job.id,
         batchId: batch.id,
         accountId: dto.accountId,
         providerAccountId: dto.providerAccountId,
         adChannelId: dto.adChannelId,
         providerAdChannelId: dto.providerAdChannelId,
         userId,
-        templateCampaign: dto.templateCampaign,
-        pageWelcomeMessage: dto.pageWelcomeMessage,
+        globalConfig: dto.globalConfig,
+        pageWelcomeMessage: dto.globalConfig.pageWelcomeMessage,
       })),
     );
 

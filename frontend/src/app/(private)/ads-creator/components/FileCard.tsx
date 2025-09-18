@@ -6,17 +6,17 @@ import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { AdBatchItem } from "@/features/marketing/ads-creator/dto"
 import clsx from "clsx"
 import { CircleX } from "lucide-react"
-import { memo, useEffect, useState } from "react"
+import { memo, useMemo } from "react"
 import LazyPreview from "./LazyPreview"
+import { AdMetadataConfig } from "../page"
 
 interface FileCardProps {
   item: AdBatchItem
   index: number
   onChange: (index: number, field: keyof AdBatchItem, value?: string | Date) => void
-  onCardChange: (index: number, value: AdBatchItem) => void
   onRemove: (index: number) => void
   onToggleGlobal: (index: number, value: boolean) => void
-  globalConfig: AdBatchItem
+  globalConfig: AdMetadataConfig
   onReplaceFile: (index: number, type: "image" | "video", file: File) => void
 }
 
@@ -24,23 +24,14 @@ const FileCard = memo(function FileCard({
   item,
   index,
   onChange,
-  onCardChange,
   onRemove,
   onToggleGlobal,
   globalConfig,
   onReplaceFile,
 }: FileCardProps) {
-  const [localGlobal, setLocalGlobal] = useState<AdBatchItem>(globalConfig)
-
-  useEffect(() => {
-    setLocalGlobal(globalConfig)
-  }, [globalConfig])
-
-  useEffect(() => {
-    if (item.useGlobal) {
-      onCardChange(index, localGlobal)
-    }
-  }, [localGlobal, item.useGlobal, index, onCardChange])
+  const { title, message, linkDescription, timeStart } = useMemo(() => {
+    return item.useGlobal ? globalConfig : item;
+  }, [item, globalConfig])
 
   return (
     <div>
@@ -69,16 +60,13 @@ const FileCard = memo(function FileCard({
         <LazyPreview
           image={item.image}
           video={item.media}
-          onChange={(type, file) => {
-            console.log(type, file)
-            onReplaceFile(index, type, file)
-          }}
+          onChange={(type, file) => onReplaceFile(index, type, file)}
         />
 
         <div>
           <BaseTextInput
             label="Tiêu đề"
-            value={item.title}
+            value={title}
             disabled={item.useGlobal}
             onChange={(value) => onChange(index, "title", value)}
           />
@@ -86,7 +74,7 @@ const FileCard = memo(function FileCard({
         <div>
           <BaseTextInput
             label="Mô tả"
-            value={item.linkDescription}
+            value={linkDescription}
             disabled={item.useGlobal}
             onChange={(value) => onChange(index, "linkDescription", value)}
           />
@@ -94,7 +82,7 @@ const FileCard = memo(function FileCard({
         <div>
           <BaseTextarea
             label="Nội dung"
-            value={item.message}
+            value={message}
             disabled={item.useGlobal}
             onChange={(value) => onChange(index, "message", value)}
           />
@@ -102,7 +90,8 @@ const FileCard = memo(function FileCard({
         <div>
           <DateTimePicker
             label="Thời gian chạy"
-            defaultValue={item.timeStart}
+            value={timeStart}
+            defaultValue={timeStart}
             disabled={item.useGlobal}
             onChange={(value) => onChange(index, "timeStart", value ?? undefined)}
           />

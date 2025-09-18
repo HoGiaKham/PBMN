@@ -16,6 +16,7 @@ export class WorkflowValidateHandler
 
   async handle(job: Job<WorkflowValidateJob>) {
     const { ad, metadata, currentNodeId, _ctx } = job.data as any;
+
     const { nodes, edges } = metadata;
     const nextEdges: { type: string; target: string }[] =
       edges[currentNodeId] ?? [];

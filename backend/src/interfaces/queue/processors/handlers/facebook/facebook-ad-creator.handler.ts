@@ -1,5 +1,5 @@
 import { HttpService } from "@nestjs/axios";
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { FacebookAdsCreatorService } from "src/domains/marketing/facebook-ads-creator/facebook-ads-creator.service";
 import { CreateFacebookAdDto } from "src/domains/marketing/facebook-ads/dto";
@@ -8,6 +8,7 @@ import { CreateFacebookAdsetDto } from "src/domains/marketing/facebook-adsets/dt
 import { FacebookAdsetsService } from "src/domains/marketing/facebook-adsets/facebook-adsets.service";
 import { CreateFacebookCampaignDto } from "src/domains/marketing/facebook-campaigns/dto";
 import { FacebookCampaignsService } from "src/domains/marketing/facebook-campaigns/facebook-campaigns.service";
+import { FacebookImagesService } from "src/domains/marketing/facebook-images/facebook-images.service";
 import { FacebookVideosService } from "src/domains/marketing/facebook-videos/facebook-videos.service";
 import { AdCreatorJob } from "src/interfaces/queue/interfaces/facebook-jobs";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
@@ -15,6 +16,8 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 
 @Injectable()
 export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
+  private readonly logger = new Logger(FacebookAdCreatorHandler.name);
+
   readonly key = JOBS.AD_CREATOR;
 
   constructor(
@@ -24,6 +27,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     private adsetService: FacebookAdsetsService,
     private adService: FacebookAdsService,
     private videoService: FacebookVideosService,
+    private imageService: FacebookImagesService,
   ) {}
 
   /**
@@ -39,12 +43,20 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
       accountId,
       adChannelId,
       providerAdChannelId,
-      templateCampaign,
+      globalConfig,
+      useGlobal,
+      title,
+      message,
+      linkDescription,
+      pageWelcomeMessage,
     } = job.data;
+
+    const { templateCampaign } = globalConfig;
 
     const metadata: {
       jobId: number;
       video?: any;
+      image?: any;
       campaign?: any;
       adset?: any;
       ad?: any;
@@ -53,7 +65,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     };
 
     try {
-      console.debug(`Bắt đầu xử lý JOB ${job.id}`);
+      this.logger.debug(`Bắt đầu xử lý JOB ${job.id}`);
 
       // Bước 2: Upload video (nếu có)
       metadata.video = await this.runStep(
@@ -72,11 +84,21 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           });
         },
         {
-          start: "Đang tải video lên Facebook",
+          start: "Tải video lên Facebook",
           success: "Upload video thành công",
           error: "Upload video thất bại",
         },
       );
+
+      if (image?.url) {
+        const response = await this.imageService.uploadImage(userId, {
+          accountId,
+          providerAdChannelId,
+          // url: "https://ads.phanbonmiennam.net/uploads/1/2025/09/17/1758097186236-2dd75ff1-f7ee-4265-b069-66e0bae308f0.jpg",
+          url: image.url,
+        });
+        metadata.image = response?.images?.bytes?.hash;
+      }
 
       // Bước 3: Tạo campaign
       metadata.campaign = await this.runStep(
@@ -95,7 +117,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           } satisfies CreateFacebookCampaignDto);
         },
         {
-          start: "Đang tạo chiến dịch",
+          start: "Tạo chiến dịch",
           success: "Tạo chiến dịch thành công",
           error: "Tạo chiến dịch thất bại",
         },
@@ -121,11 +143,31 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           } satisfies CreateFacebookAdsetDto);
         },
         {
-          start: "Đang tạo nhóm quảng cáo",
+          start: "Tạo nhóm quảng cáo",
           success: "Tạo nhóm quảng cáo thành công",
           error: "Tạo nhóm quảng cáo thất bại",
         },
       );
+
+      const imagePayload = metadata.image?.images?.bytes?.hash
+        ? { image_hash: metadata.image.images.bytes.hash }
+        : { image_url: metadata.video?.picture };
+
+      const welcomeMessagePayload = pageWelcomeMessage?.config
+        ? { page_welcome_message: JSON.stringify(pageWelcomeMessage.config) }
+        : {};
+
+      const creativeFields = useGlobal
+        ? {
+            link_description: globalConfig.linkDescription,
+            message: globalConfig.message,
+            title: globalConfig.title,
+          }
+        : {
+            link_description: linkDescription,
+            message,
+            title,
+          };
 
       // Bước 5: Tạo ad
       metadata.ad = await this.runStep(
@@ -145,14 +187,13 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
                   page_id: "761133633748494",
                   video_data: {
                     video_id: metadata.video?.id,
-                    image_url: image?.url || metadata.video?.picture,
-                    link_description: "",
-                    message: "",
-                    title: "",
                     call_to_action: {
                       type: "MESSAGE_PAGE",
                       value: { app_destination: "MESSENGER" },
                     },
+                    ...creativeFields,
+                    ...imagePayload,
+                    ...welcomeMessagePayload,
                   },
                 },
               },
@@ -160,7 +201,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           } satisfies CreateFacebookAdDto);
         },
         {
-          start: "Đang tạo quảng cáo",
+          start: "Tạo quảng cáo",
           success: "Tạo quảng cáo thành công",
           error: "Tạo quảng cáo thất bại",
         },
@@ -181,6 +222,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           batchId,
           status: "failed",
           errorMessage: error.message,
+          payload: metadata,
         });
       }
 

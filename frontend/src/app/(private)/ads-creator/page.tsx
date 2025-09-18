@@ -3,10 +3,8 @@
 import PageLoadingOverlay from "@/components/common/overlay/PageLoadingOverlay"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
-import { AdBatchItem } from "@/features/marketing/ads-creator/dto"
+import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import { createBatch } from "@/features/marketing/ads-creator/services/ads-creator.service"
-import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
-import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
@@ -14,27 +12,17 @@ import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 import { CloudUpload, Trash2 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
-import UploadButton from "./components/UploadButton"
-import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import FileCard from "./components/FileCard"
+import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
+import UploadButton from "./components/UploadButton"
 
-export interface AdMetadataConfig {
-  message: string
-  title: string
-  linkDescription: string
-  useGlobal: boolean
-  timeStart?: Date
-  templateCampaign?: TemplateCampaign
-  pageWelcomeMessage?: PageWelcomeMessage
-}
 
 export default function FacebookAdsCreatorPage() {
   const [items, setItems] = useState<AdBatchItem[]>([])
-  const [globalConfig, setGlobalConfig] = useState<AdMetadataConfig>({
+  const [globalConfig, setGlobalConfig] = useState<AdCreatorGlobalConfig>({
     message: "",
     title: "",
     linkDescription: "",
-    useGlobal: true,
   })
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
   const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
@@ -124,9 +112,9 @@ export default function FacebookAdsCreatorPage() {
           prev.map((item, i) =>
             i === index
               ? {
-                  ...item,
-                  [type === "image" ? "image" : "media"]: newMedia,
-                }
+                ...item,
+                [type === "image" ? "image" : "media"]: newMedia,
+              }
               : item,
           ),
         )
@@ -141,20 +129,18 @@ export default function FacebookAdsCreatorPage() {
    * Khi user bấm Lưu toàn bộ
    */
   const handleSaveAll = useCallback(async () => {
-    if (!selectedAccount || !selectedAdChannel) {
-      alert("Please select account, channel and template campaign before saving.")
-      return
-    }
-
     // validate các field bắt buộc
     if (
-      !selectedAccount.id ||
-      !selectedAccount.providerAccountId ||
-      !selectedAdChannel.id ||
-      !selectedAdChannel.adProviderId ||
-      !globalConfig.templateCampaign
+      !selectedAccount?.id ||
+      !selectedAccount?.providerAccountId ||
+      !selectedAdChannel?.id ||
+      !selectedAdChannel?.adProviderId 
     ) {
-      alert("Please select account, channel and template campaign before saving.")
+      alert("Please select account, channel before saving.")
+      return
+    }
+    if (!globalConfig.templateCampaign) {
+      alert("Please template campaign before saving.")
       return
     }
 
@@ -164,8 +150,7 @@ export default function FacebookAdsCreatorPage() {
         providerAccountId: selectedAccount.providerAccountId,
         adChannelId: selectedAdChannel.id,
         providerAdChannelId: selectedAdChannel.adProviderId,
-        templateCampaign: globalConfig.templateCampaign,
-        pageWelcomeMessage: globalConfig.pageWelcomeMessage,
+        globalConfig,
         items,
       })
       console.log(response)
@@ -180,10 +165,6 @@ export default function FacebookAdsCreatorPage() {
     },
     [],
   )
-
-  const handleCardChange = useCallback((index: number, value: AdBatchItem) => {
-    setItems((prev) => prev.map((f, i) => (i === index ? { ...f, ...value } : f)))
-  }, [])
 
   const handleRemoveFile = useCallback((index: number) => {
     setItems((prev) => prev.filter((_, i) => i !== index))
@@ -257,7 +238,6 @@ export default function FacebookAdsCreatorPage() {
                   item={item}
                   index={index}
                   onChange={handleInputChange}
-                  onCardChange={handleCardChange}
                   onRemove={handleRemoveFile}
                   onToggleGlobal={handleToggleGlobal}
                   globalConfig={globalConfig}

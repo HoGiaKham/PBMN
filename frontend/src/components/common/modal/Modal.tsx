@@ -15,11 +15,10 @@ interface ModalProps {
 
 export default function Modal({ title, isOpen, onClose, children }: ModalProps) {
   const contentRef = useRef<HTMLDivElement>(null)
-  const mouseDownInsideRef = useRef(false)
   const id = useId()
   const { topId, register, unregister } = useOverlayStack()
 
-  // đăng ký/unregister modal vào stack
+  // đăng ký modal vào stack
   useEffect(() => {
     if (isOpen) register(id)
     return () => unregister(id)
@@ -35,7 +34,7 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
     return () => window.removeEventListener("keydown", onKey)
   }, [isOpen, onClose, topId, id])
 
-  // lock body scroll
+  // lock body scroll khi modal mở
   useEffect(() => {
     if (!isOpen) return
     const prev = document.body.style.overflow
@@ -45,39 +44,25 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
     }
   }, [isOpen])
 
-  // click outside logic (giữ nguyên code bạn có)
-  useEffect(() => {
-    if (!isOpen) return
-    const handleMouseDown = (e: MouseEvent) => {
-      mouseDownInsideRef.current = !!contentRef.current?.contains(e.target as Node)
-    }
-    const handleMouseUp = (e: MouseEvent) => {
-      const upInside = !!contentRef.current?.contains(e.target as Node)
-      if (!mouseDownInsideRef.current && !upInside) onClose()
-    }
-    window.addEventListener("mousedown", handleMouseDown)
-    window.addEventListener("mouseup", handleMouseUp)
-    return () => {
-      window.removeEventListener("mousedown", handleMouseDown)
-      window.removeEventListener("mouseup", handleMouseUp)
-    }
-  }, [isOpen, onClose])
-
   return (
     <Portal>
       <AnimatePresence initial={false} mode="wait">
         {isOpen && (
           <>
+            {/* Overlay */}
             <motion.div
-              className="fixed inset-0 z-[1001] bg-black/60"
+              className="fixed inset-0 z-[1000] bg-black/60"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2, ease: "easeInOut" }}
               aria-hidden
+              onClick={onClose} // click overlay để close
             />
+
+            {/* Modal content */}
             <motion.div
-              className="fixed inset-0 z-[1001] flex items-center justify-center"
+              className="fixed left-1/2 top-1/2 -translate-1/2 z-[1001] flex items-center justify-center"
               initial={{ opacity: 1 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 1 }}
@@ -92,17 +77,20 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ duration: 0.2, ease: "easeInOut" }}
               >
+                {/* Header */}
                 <div className="flex items-center justify-between w-full border-b border-line pl-4 pr-3 py-3.5">
                   <h3 className="text-md font-bold leading-none">{title}</h3>
                   <button
                     type="button"
                     onClick={onClose}
-                    className=" text-slate-500 hover:text-red-800 transition-colors p-0 leading-none"
+                    className="text-slate-500 hover:text-red-800 transition-colors p-0 leading-none"
                     aria-label="Close modal"
                   >
                     <X size={20} />
                   </button>
                 </div>
+
+                {/* Body */}
                 {children}
               </motion.div>
             </motion.div>

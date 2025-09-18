@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 
 type DateTimePickerProps = {
+  value?: Date | string | null
   defaultValue?: Date | string | null
   onChange?: (date: Date | null) => void
   label?: React.ReactNode
@@ -20,6 +21,7 @@ type DateTimePickerProps = {
 }
 
 export default function DateTimePicker({
+  value,
   defaultValue,
   onChange,
   label,
@@ -40,11 +42,25 @@ export default function DateTimePicker({
 
   const [inner, setInner] = useState<string>(
     defaultValue instanceof Date
-      ? flatpickr.formatDate(defaultValue, "Y-m-d H:i")
+      ? flatpickr.formatDate(defaultValue, "H:i d-m-Y")
       : (defaultValue as string) || "",
   )
 
   const hasError = !!error
+
+  useEffect(() => {
+    if (value instanceof Date) {
+      const formatted = flatpickr.formatDate(value, "H:i d-m-Y")
+      setInner(formatted)
+      fp.current?.setDate(value, false) // update UI
+    } else if (typeof value === "string") {
+      setInner(value)
+      fp.current?.setDate(value, false)
+    } else if (value === null || value === undefined) {
+      setInner("")
+      fp.current?.clear()
+    }
+  }, [value])
 
   // Init flatpickr 1 lần
   useEffect(() => {
@@ -54,11 +70,11 @@ export default function DateTimePicker({
         enableTime: true,
         time_24hr: true,
         allowInput: true,
-        dateFormat: "Y-m-d H:i",
+        dateFormat: "H:i d-m-Y",
         defaultDate: defaultValue || undefined,
         onChange: (selectedDates) => {
           const d = selectedDates[0] || null
-          setInner(d ? flatpickr.formatDate(d, "Y-m-d H:i") : "")
+          setInner(d ? flatpickr.formatDate(d, "H:i d-m-Y") : "")
           onChange?.(d)
         },
       })

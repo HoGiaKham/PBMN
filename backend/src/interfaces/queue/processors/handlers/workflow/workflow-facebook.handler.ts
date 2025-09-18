@@ -32,9 +32,12 @@ export class WorkflowFacebookHandler
   async handle(job: Job<WorkflowFacebookJob>) {
     const { metadata, accessToken, providerChannelId, _ctx } = job.data;
 
-    const fields = [metadata?.fields, "effective_status", "created_time"].join(
-      ",",
-    );
+    const fields = [
+      metadata?.fields,
+      "name",
+      "effective_status",
+      "created_time",
+    ].join(",");
 
     try {
       // 1) Fetch ads từ Facebook
@@ -71,20 +74,20 @@ export class WorkflowFacebookHandler
         data: payloadAction,
         opts: {
           jobId: `${JOBS.WORKFLOW_ACTION}:${job.data.workflowId}:${job.data.accountId}:${job.data.channelId}`,
-          removeOnComplete: true,
-          removeOnFail: true,
+          removeOnComplete: 8 * 60 * 1000,
+          removeOnFail: 8 * 60 * 1000,
         },
         children: (ads.data ?? []).map((ad: any) => {
           const payload: WorkflowValidateJob = { ...job.data, ad, _ctx };
           return {
             name: JOBS.WORKFLOW_VALIDATE,
             queueName: QUEUES.WORKFLOW,
+            data: payload,
             opts: {
               jobId: `${JOBS.WORKFLOW_VALIDATE}:${job.data.workflowId}:${job.data.accountId}:${job.data.channelId}:${ad.id}`,
-              removeOnComplete: true,
-              removeOnFail: true,
+              removeOnComplete: 8 * 60 * 1000,
+              removeOnFail: 8 * 60 * 1000,
             },
-            data: payload,
           };
         }),
       });

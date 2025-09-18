@@ -1,6 +1,6 @@
 "use client"
 
-import { BASE_LABEL_CLASS, Option } from "@/components/common/form"
+import { BASE_LABEL_CLASS, containerClass, Option } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import {
@@ -15,7 +15,7 @@ import {
 import { SearchFacebookLocationDto } from "@/features/marketing/facebook-geo-location/dto"
 import { searchFacebookLocations } from "@/features/marketing/facebook-geo-location/services/facebook-geo-location.service"
 import clsx from "clsx"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import FacebookGeoLocationList from "./FacebookGeoLocationList"
 import GeoLocationResultList from "./FacebookLocationResultList"
 
@@ -30,25 +30,28 @@ const locationTypeOptions: Option<string>[] = [
 type Props = {
   adset: FacebookAdset
   onChangeAdset: (update: Partial<FacebookAdset>) => void
+  containerClassName?: string
 }
 
-export default function FacebookGeoLocationComponent({ adset, onChangeAdset }: Props) {
+export default function FacebookGeoLocationComponent({ adset, onChangeAdset, containerClassName }: Props) {
   const [results, setResults] = useState<FacebookLocation[]>([])
   const [locationType, setLocationType] = useState<string>("city")
-  const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([
-    {
-      country_code: "VN",
-      country_name: "Việt Nam",
-      key: "VN",
-      name: "Việt Nam",
-      supports_city: true,
-      supports_region: true,
-      type: "country",
-    },
-  ])
+  const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([{
+    country_code: "VN",
+    country_name: "Việt Nam",
+    key: "VN",
+    name: "Việt Nam",
+    supports_city: true,
+    supports_region: true,
+    type: "country",
+  },])
   const [excludedLocations, setExcludedLocations] = useState<FacebookLocation[]>([])
   const [showResults, setShowResults] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    
+  }, [adset])
 
   async function handleSearch(query: string) {
     if (!query) {
@@ -70,7 +73,7 @@ export default function FacebookGeoLocationComponent({ adset, onChangeAdset }: P
   }
 
   return (
-    <div className="w-2/3" ref={containerRef}>
+    <div className={containerClassName} ref={containerRef}>
       <p className={clsx(BASE_LABEL_CLASS, "mb-2")}>Địa điểm</p>
 
       {/* Danh sách geo đã chọn */}

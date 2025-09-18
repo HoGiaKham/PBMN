@@ -1,6 +1,7 @@
 import { Type } from "class-transformer";
 import {
   IsArray,
+  IsDate,
   IsNumber,
   IsObject,
   IsOptional,
@@ -48,6 +49,29 @@ export class BatchItemDto {
   timeStart?: string;
 }
 
+export class AdCreatorGlobalConfigDto {
+  @IsString()
+  message!: string;
+
+  @IsString()
+  title!: string;
+
+  @IsString()
+  linkDescription!: string;
+
+  @IsOptional()
+  @IsDate()
+  @Type(() => Date)
+  timeStart?: Date;
+
+  @IsObject()
+  templateCampaign: TemplateCampaign;
+
+  @IsOptional()
+  @IsObject()
+  pageWelcomeMessage?: PageWelcomeMessage;
+}
+
 export class CreateBatchDto {
   @IsArray()
   @ValidateNested({ each: true })
@@ -66,10 +90,7 @@ export class CreateBatchDto {
   @IsString()
   providerAdChannelId!: string;
 
-  @IsObject()
-  templateCampaign!: TemplateCampaign;
-
-  @IsObject()
-  @IsOptional()
-  pageWelcomeMessage?: PageWelcomeMessage;
+  @ValidateNested()
+  @Type(() => AdCreatorGlobalConfigDto)
+  globalConfig: AdCreatorGlobalConfigDto;
 }

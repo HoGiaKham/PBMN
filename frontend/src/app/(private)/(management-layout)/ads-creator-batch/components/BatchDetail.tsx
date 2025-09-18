@@ -86,7 +86,7 @@ function JobLogs({ logs }: { logs: AdJobLog[] }) {
 							<div className="absolute left-0 top-0 w-[10px] h-[25px] flex items-center justify-center">
 								<p
 									className={clsx(
-										"block w-2 h-2 rounded-full bg-primary",
+										"w-2 h-2 rounded-full bg-primary",
 										// log.status === "success"
 										// 	? "bg-green-700"
 										// 	: log.status === "error"
