@@ -149,8 +149,8 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         },
       );
 
-      const imagePayload = metadata.image?.images?.bytes?.hash
-        ? { image_hash: metadata.image.images.bytes.hash }
+      const imagePayload = metadata.image
+        ? { image_hash: metadata.image }
         : { image_url: metadata.video?.picture };
 
       const welcomeMessagePayload = pageWelcomeMessage?.config
