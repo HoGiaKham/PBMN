@@ -3,12 +3,11 @@
 import { BaseTextarea, BaseTextInput } from "@/components/common/form"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-import { AdBatchItem } from "@/features/marketing/ads-creator/dto"
+import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import clsx from "clsx"
 import { CircleX } from "lucide-react"
 import { memo, useMemo } from "react"
-import LazyPreview from "./LazyPreview"
-import { AdMetadataConfig } from "../page"
+import LazyPreview from "./LazyPreview" 
 
 interface FileCardProps {
   item: AdBatchItem
@@ -16,7 +15,7 @@ interface FileCardProps {
   onChange: (index: number, field: keyof AdBatchItem, value?: string | Date) => void
   onRemove: (index: number) => void
   onToggleGlobal: (index: number, value: boolean) => void
-  globalConfig: AdMetadataConfig
+  globalConfig: AdCreatorGlobalConfig
   onReplaceFile: (index: number, type: "image" | "video", file: File) => void
 }
 

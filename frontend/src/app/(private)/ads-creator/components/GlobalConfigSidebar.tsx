@@ -58,10 +58,6 @@ export default function GlobalConfigSidebar({
     setOpenModal(false)
   }
 
-  useEffect(() => {
-
-  }, [])
-
   return (
     <div className="relative w-[400px] h-screen-minus-header">
       <div className="fixed bottom-0 w-[400px] h-screen-minus-header bg-white border-l border-line">
