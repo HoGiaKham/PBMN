@@ -23,12 +23,19 @@ export class FacebookProducer {
       name: JOBS.AD_BATCH_CREATOR,
       queueName: QUEUES.FACEBOOK,
       data: { batchId, userId },
+      opts: {
+        jobId: `${JOBS.AD_CREATOR}:${batchId}`,
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
       children: items.map((payload) => ({
         name: JOBS.AD_CREATOR,
         queueName: QUEUES.FACEBOOK,
         data: payload,
         opts: {
           jobId: `${JOBS.AD_CREATOR}:${batchId}:${payload.jobId}`,
+          removeOnComplete: true,
+          removeOnFail: true,
         },
       })),
     });

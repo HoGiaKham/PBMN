@@ -68,14 +68,22 @@ export class WorkflowFacebookHandler
       const flow = await this.flowProducer.add({
         name: JOBS.WORKFLOW_ACTION,
         queueName: QUEUES.WORKFLOW,
-        // prefix: `${PREFIX_QUEUE}:${QUEUES.WORKFLOW}:${JOBS.WORKFLOW_ACTION}`,
         data: payloadAction,
+        opts: {
+          jobId: `${JOBS.WORKFLOW_ACTION}:${job.data.workflowId}:${job.data.accountId}:${job.data.channelId}`,
+          removeOnComplete: true,
+          removeOnFail: true,
+        },
         children: (ads.data ?? []).map((ad: any) => {
           const payload: WorkflowValidateJob = { ...job.data, ad, _ctx };
           return {
             name: JOBS.WORKFLOW_VALIDATE,
             queueName: QUEUES.WORKFLOW,
-            // prefix: `${PREFIX_QUEUE}:${QUEUES.WORKFLOW}:${JOBS.WORKFLOW_ACTION}:${JOBS.WORKFLOW_VALIDATE}`,
+            opts: {
+              jobId: `${JOBS.WORKFLOW_VALIDATE}:${job.data.workflowId}:${job.data.accountId}:${job.data.channelId}:${ad.id}`,
+              removeOnComplete: true,
+              removeOnFail: true,
+            },
             data: payload,
           };
         }),
@@ -83,7 +91,7 @@ export class WorkflowFacebookHandler
 
       return { ok: true, flow };
     } catch (e: any) {
-      // 🔴 Nếu fetch ads lỗi: mark account run FAILED
+      // Nếu fetch ads lỗi: mark account run FAILED
       await this.logs.finishWorkflowAccountRun(
         _ctx.workflowAccountRunId,
         WorkflowAccountRunStatus.FAILED,
