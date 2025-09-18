@@ -7,7 +7,7 @@ import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-cre
 import clsx from "clsx"
 import { CircleX } from "lucide-react"
 import { memo, useMemo } from "react"
-import LazyPreview from "./LazyPreview" 
+import LazyPreview from "./LazyPreview"
 
 interface FileCardProps {
   item: AdBatchItem
@@ -29,7 +29,7 @@ const FileCard = memo(function FileCard({
   onReplaceFile,
 }: FileCardProps) {
   const { title, message, linkDescription, timeStart } = useMemo(() => {
-    return item.useGlobal ? globalConfig : item;
+    return item.useGlobal ? globalConfig : item
   }, [item, globalConfig])
 
   return (

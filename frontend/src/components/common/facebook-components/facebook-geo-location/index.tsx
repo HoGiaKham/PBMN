@@ -1,6 +1,6 @@
 "use client"
 
-import { BASE_LABEL_CLASS, containerClass, Option } from "@/components/common/form"
+import { BASE_LABEL_CLASS, Option } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import {
@@ -33,25 +33,29 @@ type Props = {
   containerClassName?: string
 }
 
-export default function FacebookGeoLocationComponent({ adset, onChangeAdset, containerClassName }: Props) {
+export default function FacebookGeoLocationComponent({
+  adset,
+  onChangeAdset,
+  containerClassName,
+}: Props) {
   const [results, setResults] = useState<FacebookLocation[]>([])
   const [locationType, setLocationType] = useState<string>("city")
-  const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([{
-    country_code: "VN",
-    country_name: "Việt Nam",
-    key: "VN",
-    name: "Việt Nam",
-    supports_city: true,
-    supports_region: true,
-    type: "country",
-  },])
+  const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([
+    {
+      country_code: "VN",
+      country_name: "Việt Nam",
+      key: "VN",
+      name: "Việt Nam",
+      supports_city: true,
+      supports_region: true,
+      type: "country",
+    },
+  ])
   const [excludedLocations, setExcludedLocations] = useState<FacebookLocation[]>([])
   const [showResults, setShowResults] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    
-  }, [adset])
+  useEffect(() => {}, [adset])
 
   async function handleSearch(query: string) {
     if (!query) {

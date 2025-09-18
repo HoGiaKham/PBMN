@@ -1,17 +1,16 @@
 "use client"
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import HeaderSectionPage from "@/components/common/HeaderSectionPage"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
+import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { AdBatch, AdBatchStatus } from "@/features/marketing/ads-creator/types"
 import { useAdBatchesQuery, useAdBatchQuery } from "@/hooks/queries/useAdsCreatorQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CircleFadingPlus, ClipboardClock, Eye } from "lucide-react"
+import { CircleFadingPlus, ClipboardClock, Eye, RefreshCw, RotateCcw } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import BatchDetail from "./components/BatchDetail"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 
 const BATCH_STATUS_MAP: Record<
   AdBatchStatus,
@@ -29,8 +28,13 @@ export default function AdsCreatorPage() {
   const [selectedBatchId, setSelectedBatchId] = useState<number | undefined>(undefined)
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination()
-  const { data, isLoading } = useAdBatchesQuery(page, limit)
-  const { data: batchDetail, isLoading: loadingDetail } = useAdBatchQuery(selectedBatchId)
+  const { data, isLoading, refetch, isRefetching } = useAdBatchesQuery(page, limit)
+  const {
+    data: batchDetail,
+    isLoading: loadingDetail,
+    refetch: refetchDetail,
+    isRefetching: isRefetchingDetail,
+  } = useAdBatchQuery(selectedBatchId)
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -39,13 +43,21 @@ export default function AdsCreatorPage() {
       icon: <ClipboardClock size={20} className="text-primary" />,
       actions: [
         {
+          label: "Tải lại dữ liệu",
+          icon: <RotateCcw size={15} />,
+          variant: "secondary",
+          onClick: () => {
+            refetch()
+          },
+        },
+        {
           label: "Tạo quảng cáo",
           href: "/ads-creator",
-          icon: <CircleFadingPlus size={18} />,
+          icon: <CircleFadingPlus size={17} />,
         },
       ],
     })
-  }, [setHeaderSectionPage])
+  }, [setHeaderSectionPage, refetch])
 
   const handleDetail = useCallback((batch: AdBatch) => {
     setSelectedBatchId(batch.id)
@@ -69,7 +81,7 @@ export default function AdsCreatorPage() {
           total={data?.total}
           page={page}
           limit={limit}
-          loading={isLoading}
+          loading={isLoading || isRefetching}
           onDetail={handleDetail}
           onChangePage={handleChangePage}
           setLimit={setLimit}
@@ -78,13 +90,11 @@ export default function AdsCreatorPage() {
 
       {/* Modal xem chi tiết batch + jobs */}
       <Modal isOpen={isDetailModalOpen} onClose={handleClose} title="Chi tiết Batch">
-        {loadingDetail ? (
-          <div>Đang tải...</div>
-        ) : batchDetail ? (
-          <BatchDetail batch={batchDetail} />
-        ) : (
-          <div>Không tìm thấy batch.</div>
-        )}
+        <BatchDetail
+          batch={batchDetail}
+          refetch={refetchDetail}
+          loading={loadingDetail || isRefetchingDetail}
+        />
       </Modal>
     </section>
   )

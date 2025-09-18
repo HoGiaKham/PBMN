@@ -16,7 +16,6 @@ import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
 
-
 export default function FacebookAdsCreatorPage() {
   const [items, setItems] = useState<AdBatchItem[]>([])
   const [globalConfig, setGlobalConfig] = useState<AdCreatorGlobalConfig>({
@@ -112,9 +111,9 @@ export default function FacebookAdsCreatorPage() {
           prev.map((item, i) =>
             i === index
               ? {
-                ...item,
-                [type === "image" ? "image" : "media"]: newMedia,
-              }
+                  ...item,
+                  [type === "image" ? "image" : "media"]: newMedia,
+                }
               : item,
           ),
         )
@@ -134,7 +133,7 @@ export default function FacebookAdsCreatorPage() {
       !selectedAccount?.id ||
       !selectedAccount?.providerAccountId ||
       !selectedAdChannel?.id ||
-      !selectedAdChannel?.adProviderId 
+      !selectedAdChannel?.adProviderId
     ) {
       alert("Please select account, channel before saving.")
       return

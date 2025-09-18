@@ -7,7 +7,7 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variantClasses: Record<string, string> = {
   primary: "bg-primary text-white hover:bg-primary-hover",
-  secondary: "bg-gray-200 text-gray-900 hover:bg-gray-300",
+  secondary: "bg-slate-200 text-slate-900 hover:bg-gray-200 border border-line",
 }
 
 const disabledVariantClasses: Record<string, string> = {
