@@ -1,13 +1,16 @@
 import { Type } from "class-transformer";
 import {
   IsArray,
-  IsDate,
+  IsBoolean,
+  IsDateString,
+  IsEnum,
   IsNumber,
   IsObject,
   IsOptional,
   IsString,
   ValidateNested,
 } from "class-validator";
+import { DevicePlatform } from "src/domains/facebook/types";
 import { PageWelcomeMessage } from "../../facebok-page-welcome-messages/entities/facebook-page-welcome-message.entity";
 import { TemplateCampaign } from "../../template-campaigns/entities/template-campaign.entity";
 
@@ -44,7 +47,7 @@ export class BatchItemDto {
   @IsOptional()
   linkDescription?: string;
 
-  @IsString()
+  @IsDateString()
   @IsOptional()
   timeStart?: string;
 }
@@ -59,17 +62,57 @@ export class AdCreatorGlobalConfigDto {
   @IsString()
   linkDescription!: string;
 
+  @IsDateString()
   @IsOptional()
-  @IsDate()
-  @Type(() => Date)
-  timeStart?: Date;
+  timeStart?: string;
 
   @IsObject()
-  templateCampaign: TemplateCampaign;
+  templateCampaign!: TemplateCampaign;
 
   @IsOptional()
   @IsObject()
   pageWelcomeMessage?: PageWelcomeMessage;
+
+  @IsOptional()
+  @IsBoolean()
+  enableRandomAge?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  ageMinFrom?: number;
+
+  @IsOptional()
+  @IsNumber()
+  ageMinTo?: number;
+
+  @IsOptional()
+  @IsNumber()
+  ageMaxFrom?: number;
+
+  @IsOptional()
+  @IsNumber()
+  ageMaxTo?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  enableRandomBudget?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  budgetFrom?: number;
+
+  @IsOptional()
+  @IsNumber()
+  budgetTo?: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsNumber({}, { each: true })
+  genders?: (1 | 2)[];
+
+  @IsOptional()
+  @IsEnum(DevicePlatform)
+  devicePlatform?: DevicePlatform;
 }
 
 export class CreateBatchDto {

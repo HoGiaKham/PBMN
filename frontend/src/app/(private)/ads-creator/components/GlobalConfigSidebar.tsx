@@ -9,14 +9,12 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import Modal from "@/components/common/modal/Modal"
-import SidePanel from "@/components/common/modal/SidePanel"
 import { DEVICE_PLATFORM_OPTIONS, DevicePlatform, FacebookAdset } from "@/features/facebook/types"
 import { AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import clsx from "clsx"
-import { HandCoins, X } from "lucide-react"
-import { useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 
 interface GlobalConfigSidebarProps {
   globalConfig: AdCreatorGlobalConfig
@@ -62,6 +60,29 @@ export default function GlobalConfigSidebar({
   const [budgetFrom, setBudgetFrom] = useState<number | undefined>(globalConfig.budgetFrom)
   const [budgetTo, setBudgetTo] = useState<number | undefined>(globalConfig.budgetTo)
 
+
+  useEffect(() => {
+    const adset = selectedTemplateCampaign?.config?.adset;
+    if (!adset) return;
+    const { targeting, daily_budget } = selectedTemplateCampaign?.config?.adset;
+    if (daily_budget && Number(daily_budget)) {
+      setBudgetFrom(Number(daily_budget))
+      setBudgetTo(Number(daily_budget))
+    }
+    if (targeting) {
+      const { age_max, age_min, genders, device_platforms } = targeting;
+      setAgeMaxFrom(age_max)
+      setAgeMaxTo(age_max)
+      setAgeMinFrom(age_min)
+      setAgeMinTo(age_min)
+      setGenders(genders ?? [0])
+      setSelectedDestination(device_platforms?.[0] ?? "all")
+    }
+
+    handleApply();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedTemplateCampaign])
+
   const handleApply = () => {
     setGlobalConfig((prev) => ({
       ...prev,
@@ -79,6 +100,8 @@ export default function GlobalConfigSidebar({
       enableRandomBudget,
       budgetFrom: enableRandomBudget ? budgetFrom : undefined,
       budgetTo: enableRandomBudget ? budgetTo : undefined,
+      genders: genders,
+      devicePlatform: selectedDestination === "all" ? undefined : selectedDestination,
     }))
     setOpenModal(false)
   }
@@ -112,11 +135,11 @@ export default function GlobalConfigSidebar({
           />
 
           <div className="flex items-center justify-center">
-            <Button variant="primary" type="button" onClick={() => setOpenModal(true)}>
+            <Button variant="primary" type="button" onClick={() => setOpenModal(true)} disabled={!selectedTemplateCampaign}>
               Mở cấu hình chi tiết
             </Button>
           </div>
-          <Modal isOpen={openModal} onClose={() => setOpenModal(false)} title="Cấu hình chung">
+          <Modal isOpen={openModal} onClose={handleApply} title="Cấu hình chung">
             <div className="px-4 w-[70vw] h-[80vh] overflow-auto custom-scrollbar">
               <div className="grid grid-cols-2 gap-0 h-full">
                 {/* Col 1 */}
@@ -135,7 +158,7 @@ export default function GlobalConfigSidebar({
                     </div>
                     <div className="col-span-3">
                       <BaseTextarea
-                        label="Nội dung"
+                        label="Văn bản chính"
                         value={localMessage}
                         onChange={setLocalMessage}
                         rows={3}
@@ -254,11 +277,8 @@ export default function GlobalConfigSidebar({
             </div>
 
             <div className="flex p-4 border-t border-line justify-end gap-2">
-              <Button variant="secondary" type="button" onClick={() => setOpenModal(false)}>
+              <Button variant="secondary" type="button" onClick={handleApply}>
                 Đóng
-              </Button>
-              <Button variant="primary" type="button" onClick={handleApply}>
-                Áp dụng thay đổi
               </Button>
             </div>
           </Modal>

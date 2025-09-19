@@ -1,4 +1,4 @@
-import { DevicePlatform, FacebookAdset } from "@/features/facebook/types"
+import { DevicePlatform } from "@/features/facebook/types"
 import { PageWelcomeMessage } from "../../facebook-page-welcome-message/types"
 import { TemplateCampaign } from "../../template-campaign/types"
 
@@ -18,8 +18,7 @@ export interface AdCreatorGlobalConfig {
   budgetFrom?: number
   budgetTo?: number
   genders?: number[]
-  devicePlatform?: DevicePlatform | "all"
-  adset?: FacebookAdset
+  devicePlatform?: DevicePlatform
 }
 
 export interface CreateAdsBatchDto {

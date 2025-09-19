@@ -37,7 +37,7 @@ export enum InstagramPosition {
 /** Vị trí quảng cáo trên Messenger */
 export enum MessengerPosition {
   HOME = "messenger_home",
-  SPONSORED_MESSAGES = "sponsored_messages",
+  // SPONSORED_MESSAGES = "sponsored_messages",
   STORY = "story",
 }
 
@@ -91,7 +91,7 @@ export const INSTAGRAM_POSITION_LABELS: Record<InstagramPosition, string> = {
 /** Nhãn hiển thị cho từng vị trí Messenger */
 export const MESSENGER_POSITION_LABELS: Record<MessengerPosition, string> = {
   [MessengerPosition.HOME]: "Trang chủ Messenger",
-  [MessengerPosition.SPONSORED_MESSAGES]: "Tin nhắn tài trợ",
+  // [MessengerPosition.SPONSORED_MESSAGES]: "Tin nhắn tài trợ",
   [MessengerPosition.STORY]: "Messenger Stories",
 }
 
@@ -185,10 +185,10 @@ export const COMBINE_POSITION_OPTIONS = {
   ],
   [PublisherPlatform.MESSENGER]: [
     { value: MessengerPosition.HOME, label: MESSENGER_POSITION_LABELS[MessengerPosition.HOME] },
-    {
-      value: MessengerPosition.SPONSORED_MESSAGES,
-      label: MESSENGER_POSITION_LABELS[MessengerPosition.SPONSORED_MESSAGES],
-    },
+    // {
+    //   value: MessengerPosition.SPONSORED_MESSAGES,
+    //   label: MESSENGER_POSITION_LABELS[MessengerPosition.SPONSORED_MESSAGES],
+    // },
     { value: MessengerPosition.STORY, label: MESSENGER_POSITION_LABELS[MessengerPosition.STORY] },
   ],
   [PublisherPlatform.AUDIENCE_NETWORK]: [

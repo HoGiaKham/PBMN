@@ -80,7 +80,7 @@ const FileCard = memo(function FileCard({
         </div>
         <div>
           <BaseTextarea
-            label="Nội dung"
+            label="Văn bản chính"
             value={message}
             disabled={item.useGlobal}
             onChange={(value) => onChange(index, "message", value)}

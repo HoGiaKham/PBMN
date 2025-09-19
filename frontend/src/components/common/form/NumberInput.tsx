@@ -1,6 +1,13 @@
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
 import { formatViCurrency, formatViDecimal, parseViNumber } from "@/lib/server"
-import React, { forwardRef, useEffect, useId, useState } from "react"
+import React, {
+  forwardRef,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useImperativeHandle,
+} from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 
 type CommonNumberProps = Omit<
@@ -14,21 +21,119 @@ type CommonNumberProps = Omit<
   label?: React.ReactNode
   hint?: React.ReactNode
   error?: React.ReactNode
+  /** vẫn giữ prop này để không breaking, nhưng formatting diễn ra realtime */
   formatOnBlur?: boolean
   left?: React.ReactNode
   right?: React.ReactNode
   containerClassName?: string
 }
 
-function useSyncRaw(value: number | null, toDisplay: (n: number) => string) {
-  const [raw, setRaw] = useState<string>(value == null ? "" : toDisplay(value))
-  useEffect(() => {
-    setRaw(value == null ? "" : toDisplay(value))
-  }, [value, toDisplay])
-  return [raw, setRaw] as const
+/* ---------- caret helpers (giữ vị trí con trỏ sau khi chèn dấu . , và ký hiệu tiền tệ) ---------- */
+function countDigitsBefore(str: string, pos: number) {
+  const slice = str.slice(0, Math.max(0, pos))
+  const m = slice.match(/\d/g)
+  return m ? m.length : 0
 }
 
-/* -------- Quantity (integer) -------- */
+function caretIndexFromDigits(newStr: string, digitsBefore: number) {
+  if (digitsBefore <= 0) {
+    const first = newStr.search(/\d/)
+    return first >= 0 ? first : newStr.length
+  }
+  let seen = 0
+  for (let i = 0; i < newStr.length; i++) {
+    if (/\d/.test(newStr[i])) {
+      seen++
+      if (seen === digitsBefore) {
+        // đặt sau chữ số thứ N
+        return i + 1
+      }
+    }
+  }
+  // nếu ít chữ số hơn kỳ vọng, đặt sau chữ số cuối (trước suffix, nếu có)
+  for (let i = newStr.length - 1; i >= 0; i--) {
+    if (/\d/.test(newStr[i])) return i + 1
+  }
+  return newStr.length
+}
+
+/* ---------- hook format realtime chung ---------- */
+function useRealtimeFormattedInput({
+  value,
+  toFormat,
+  toNormalize,
+  onChange,
+  onDebouncedChange,
+  debounceMs,
+}: {
+  value: number | null
+  toFormat: (n: number) => string
+  toNormalize: (num: number | null) => number | null
+  onChange?: (v: number | null) => void
+  onDebouncedChange?: (v: number | null) => void
+  debounceMs: number
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [text, setText] = useState<string>(value == null ? "" : toFormat(value))
+  const debounced = useDebouncedCallback(
+    (v: number | null) => onDebouncedChange?.(v),
+    debounceMs,
+  )
+
+  // đồng bộ khi value từ cha thay đổi (ví dụ reset form)
+  useEffect(() => {
+    const next = value == null ? "" : toFormat(value)
+    setText(next)
+  }, [value, toFormat])
+
+  function applyTextAndCaret(nextText: string, nextCaretDigitsFromStart: number) {
+    setText(nextText)
+    // đặt caret ở frame tiếp theo để chắc chắn sau khi React đã render
+    requestAnimationFrame(() => {
+      const el = inputRef.current
+      if (!el) return
+      const caret = caretIndexFromDigits(nextText, nextCaretDigitsFromStart)
+      el.setSelectionRange(caret, caret)
+    })
+  }
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const raw = e.target.value
+    const caretPos = e.target.selectionStart ?? raw.length
+    const digitsBefore = countDigitsBefore(raw, caretPos)
+
+    // cho phép rỗng hoàn toàn
+    if (raw === "") {
+      applyTextAndCaret("", 0)
+      onChange?.(null)
+      debounced(null)
+      return
+    }
+
+    // parse và format
+    const num = parseViNumber(raw)
+    // Nếu người dùng đang gõ ký tự không thể parse (vd chỉ có "-"), cho phép xoá tiếp
+    if (num == null) {
+      // giữ nguyên text người dùng nhưng không gọi onChange
+      setText(raw)
+      // caret đã có sẵn từ browser (do chưa đổi text), khỏi set lại để tránh nhảy
+      return
+    }
+
+    const normalized = toNormalize(num)
+    const formatted = normalized == null ? "" : toFormat(normalized)
+
+    applyTextAndCaret(formatted, digitsBefore)
+    onChange?.(normalized)
+    debounced(normalized)
+  }
+
+  return { inputRef, text, setText, handleChange }
+}
+
+/* =========================================
+   Quantity (integer)
+========================================= */
 export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
   (
     {
@@ -39,7 +144,6 @@ export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
       label,
       hint,
       error,
-      formatOnBlur = true,
       id,
       disabled,
       className,
@@ -52,15 +156,21 @@ export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
   ) => {
     const autoId = useId()
     const inputId = id ?? `qty-${autoId}`
-    const [focused, setFocused] = useState(false)
-    const [raw, setRaw] = useSyncRaw(value, (n) => formatViDecimal(Math.trunc(n), 0, true))
-    const debounced = useDebouncedCallback((v: number | null) => onDebouncedChange?.(v), debounceMs)
-    const showValue = focused
-      ? raw
-      : value == null
-        ? ""
-        : formatViDecimal(Math.trunc(value), 0, true)
     const hasError = !!error
+
+    const toFormat = (n: number) => formatViDecimal(Math.trunc(n), 0, true)
+    const toNormalize = (n: number | null) => (n == null ? null : Math.trunc(n))
+
+    const { inputRef, text, handleChange } = useRealtimeFormattedInput({
+      value,
+      toFormat,
+      toNormalize,
+      onChange,
+      onDebouncedChange,
+      debounceMs,
+    })
+
+    useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
 
     return (
       <div className={containerClass(containerClassName)}>
@@ -72,24 +182,12 @@ export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
         <div className="relative">
           {left && <div className="absolute left-2 top-1/2 -translate-y-1/2">{left}</div>}
           <input
-            ref={ref}
+            ref={inputRef}
             id={inputId}
-            value={showValue}
+            value={text}
             disabled={disabled}
             inputMode="numeric"
-            onFocus={() => setFocused(true)}
-            onBlur={() => {
-              setFocused(false)
-              if (formatOnBlur && value != null) setRaw(formatViDecimal(Math.trunc(value), 0, true))
-            }}
-            onChange={(e) => {
-              const v = e.target.value
-              setRaw(v)
-              const num = parseViNumber(v)
-              const intVal = num == null ? null : Math.trunc(num)
-              onChange?.(intVal)
-              debounced(intVal)
-            }}
+            onChange={handleChange}
             className={inputClass({ hasError, hasSlots: !!(left || right), className })}
             aria-invalid={hasError || undefined}
             {...rest}
@@ -104,7 +202,9 @@ export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
 )
 QuantityInputVi.displayName = "QuantityInputVi"
 
-/* -------- Float (decimal) -------- */
+/* =========================================
+   Float (decimal)
+========================================= */
 export const FloatInputVi = forwardRef<
   HTMLInputElement,
   CommonNumberProps & { fractionDigits?: number }
@@ -119,7 +219,6 @@ export const FloatInputVi = forwardRef<
       label,
       hint,
       error,
-      formatOnBlur = true,
       id,
       disabled,
       className,
@@ -132,15 +231,22 @@ export const FloatInputVi = forwardRef<
   ) => {
     const autoId = useId()
     const inputId = id ?? `flt-${autoId}`
-    const [focused, setFocused] = useState(false)
-    const [raw, setRaw] = useSyncRaw(value, (n) => formatViDecimal(n, fractionDigits, true))
-    const debounced = useDebouncedCallback((v: number | null) => onDebouncedChange?.(v), debounceMs)
-    const showValue = focused
-      ? raw
-      : value == null
-        ? ""
-        : formatViDecimal(value, fractionDigits, true)
     const hasError = !!error
+
+    const toFormat = (n: number) => formatViDecimal(n, fractionDigits, true)
+    const toNormalize = (n: number | null) =>
+      n == null ? null : Number(n.toFixed(Math.max(0, fractionDigits)))
+
+    const { inputRef, text, handleChange } = useRealtimeFormattedInput({
+      value,
+      toFormat,
+      toNormalize,
+      onChange,
+      onDebouncedChange,
+      debounceMs,
+    })
+
+    useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
 
     return (
       <div className={containerClass(containerClassName)}>
@@ -152,25 +258,12 @@ export const FloatInputVi = forwardRef<
         <div className="relative">
           {left && <div className="absolute left-2 top-1/2 -translate-y-1/2">{left}</div>}
           <input
-            ref={ref}
+            ref={inputRef}
             id={inputId}
-            value={showValue}
+            value={text}
             disabled={disabled}
             inputMode="decimal"
-            onFocus={() => setFocused(true)}
-            onBlur={() => {
-              setFocused(false)
-              if (formatOnBlur && value != null)
-                setRaw(formatViDecimal(value, fractionDigits, true))
-            }}
-            onChange={(e) => {
-              const v = e.target.value
-              setRaw(v)
-              const num = parseViNumber(v)
-              const rounded = num == null ? null : Number(num.toFixed(Math.max(0, fractionDigits)))
-              onChange?.(rounded)
-              debounced(rounded)
-            }}
+            onChange={handleChange}
             className={inputClass({ hasError, hasSlots: !!(left || right), className })}
             aria-invalid={hasError || undefined}
             {...rest}
@@ -185,7 +278,9 @@ export const FloatInputVi = forwardRef<
 )
 FloatInputVi.displayName = "FloatInputVi"
 
-/* -------- Currency (vi-VN) -------- */
+/* =========================================
+   Currency (vi-VN)
+========================================= */
 export const CurrencyInputVi = forwardRef<
   HTMLInputElement,
   CommonNumberProps & { currency?: string; fractionDigits?: number }
@@ -201,7 +296,6 @@ export const CurrencyInputVi = forwardRef<
       label,
       hint,
       error,
-      formatOnBlur = true,
       id,
       disabled,
       className,
@@ -214,15 +308,22 @@ export const CurrencyInputVi = forwardRef<
   ) => {
     const autoId = useId()
     const inputId = id ?? `cur-${autoId}`
-    const [focused, setFocused] = useState(false)
-    const [raw, setRaw] = useSyncRaw(value, (n) => formatViCurrency(n, currency, fractionDigits))
-    const debounced = useDebouncedCallback((v: number | null) => onDebouncedChange?.(v), debounceMs)
-    const showValue = focused
-      ? raw
-      : value == null
-        ? ""
-        : formatViCurrency(value, currency, fractionDigits)
     const hasError = !!error
+
+    const toFormat = (n: number) => formatViCurrency(n, currency, fractionDigits)
+    const toNormalize = (n: number | null) =>
+      n == null ? null : Number(n.toFixed(Math.max(0, fractionDigits)))
+
+    const { inputRef, text, handleChange } = useRealtimeFormattedInput({
+      value,
+      toFormat,
+      toNormalize,
+      onChange,
+      onDebouncedChange,
+      debounceMs,
+    })
+
+    useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
 
     return (
       <div className={containerClass(containerClassName)}>
@@ -234,26 +335,12 @@ export const CurrencyInputVi = forwardRef<
         <div className="relative">
           {left && <div className="absolute left-2 top-1/2 -translate-y-1/2">{left}</div>}
           <input
-            ref={ref}
+            ref={inputRef}
             id={inputId}
-            value={showValue}
+            value={text}
             disabled={disabled}
             inputMode="decimal"
-            onFocus={() => setFocused(true)}
-            onBlur={() => {
-              setFocused(false)
-              if (formatOnBlur && value != null)
-                setRaw(formatViCurrency(value, currency, fractionDigits))
-            }}
-            onChange={(e) => {
-              const v = e.target.value
-              setRaw(v)
-              const num = parseViNumber(v)
-              const normalized =
-                num == null ? null : Number(num.toFixed(Math.max(0, fractionDigits)))
-              onChange?.(normalized)
-              debounced(normalized)
-            }}
+            onChange={handleChange}
             className={inputClass({ hasError, hasSlots: !!(left || right), className })}
             aria-invalid={hasError || undefined}
             {...rest}

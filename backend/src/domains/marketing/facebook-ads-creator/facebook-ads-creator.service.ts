@@ -62,15 +62,14 @@ export class FacebookAdsCreatorService {
       userId,
       jobs.map((job, idx) => ({
         ...dto.items[idx],
+        userId: userId,
         jobId: job.id,
         batchId: batch.id,
         accountId: dto.accountId,
         providerAccountId: dto.providerAccountId,
         adChannelId: dto.adChannelId,
         providerAdChannelId: dto.providerAdChannelId,
-        userId,
         globalConfig: dto.globalConfig,
-        pageWelcomeMessage: dto.globalConfig.pageWelcomeMessage,
       })),
     );
 

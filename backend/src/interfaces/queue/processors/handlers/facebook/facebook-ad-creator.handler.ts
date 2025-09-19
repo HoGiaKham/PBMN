@@ -1,6 +1,7 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
+import { randomInt, randomStep } from "src/common/helper/random";
 import { FacebookAdsCreatorService } from "src/domains/marketing/facebook-ads-creator/facebook-ads-creator.service";
 import { CreateFacebookAdDto } from "src/domains/marketing/facebook-ads/dto";
 import { FacebookAdsService } from "src/domains/marketing/facebook-ads/facebook-ads.service";
@@ -48,10 +49,17 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
       title,
       message,
       linkDescription,
-      pageWelcomeMessage,
+      timeStart,
     } = job.data;
 
-    const { templateCampaign } = globalConfig;
+    const {
+      templateCampaign,
+      pageWelcomeMessage,
+      enableRandomAge,
+      enableRandomBudget,
+      genders,
+      devicePlatform,
+    } = globalConfig;
 
     const metadata: {
       jobId: number;
@@ -139,18 +147,62 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         metadata.jobId,
         "CREATE_ADSET",
         async () => {
+          const adsetPayload: CreateFacebookAdsetDto["payload"] = {
+            ...templateCampaign.config.adset,
+            name: `Nhóm quảng cáo - ${batchId} - ${jobId}`,
+            promoted_object: {
+              page_id: "761133633748494",
+            },
+            campaign_id: metadata.campaign.id,
+            targeting: {
+              ...templateCampaign.config.adset?.targeting,
+              ...(genders && genders.length > 0 ? { genders } : {}),
+              device_platforms: devicePlatform ? [devicePlatform] : [],
+            },
+            start_time: useGlobal ? globalConfig.timeStart : timeStart,
+          };
+
+          if (
+            enableRandomAge &&
+            globalConfig.ageMinFrom &&
+            globalConfig.ageMinTo &&
+            globalConfig.ageMaxFrom &&
+            globalConfig.ageMaxTo
+          ) {
+            const minAge = randomInt(
+              globalConfig.ageMinFrom,
+              globalConfig.ageMinTo,
+            );
+            const maxAge = randomInt(
+              globalConfig.ageMaxFrom ?? minAge,
+              globalConfig.ageMaxTo,
+            );
+
+            adsetPayload.targeting = {
+              ...adsetPayload.targeting,
+              age_min: minAge,
+              age_max: maxAge,
+            };
+          }
+          if (
+            enableRandomBudget &&
+            globalConfig.budgetFrom &&
+            globalConfig.budgetTo
+          ) {
+            const budget = randomStep(
+              globalConfig.budgetFrom,
+              globalConfig.budgetTo,
+              10000,
+            );
+
+            adsetPayload.daily_budget = budget.toString();
+          }
+
           return this.adsetService.createAdset(userId, {
             accountId,
             adChannelId,
             providerAdChannelId,
-            payload: {
-              ...templateCampaign.config.adset,
-              name: `Nhóm quảng cáo - ${batchId} - ${jobId}`,
-              promoted_object: {
-                page_id: "761133633748494",
-              },
-              campaign_id: metadata.campaign.id,
-            },
+            payload: adsetPayload,
           } satisfies CreateFacebookAdsetDto);
         },
         {

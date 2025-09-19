@@ -8,7 +8,7 @@ import { AdBatch, AdBatchStatus } from "@/features/marketing/ads-creator/types"
 import { useAdBatchesQuery, useAdBatchQuery } from "@/hooks/queries/useAdsCreatorQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CircleFadingPlus, ClipboardClock, Eye, RefreshCw, RotateCcw } from "lucide-react"
+import { CircleFadingPlus, ClipboardClock, Eye, RotateCcw } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import BatchDetail from "./components/BatchDetail"
 

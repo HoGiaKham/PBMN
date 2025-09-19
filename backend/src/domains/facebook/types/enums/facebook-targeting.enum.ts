@@ -54,7 +54,7 @@ export enum InstagramPosition {
 /** Vị trí quảng cáo trên Messenger */
 export enum MessengerPosition {
   HOME = "messenger_home",
-  SPONSORED_MESSAGES = "sponsored_messages",
+  // SPONSORED_MESSAGES = "sponsored_messages",
   STORY = "story",
 }
 

@@ -21,7 +21,7 @@ export default function MessageToast() {
   return (
     <>
       {message && (
-        <div className="w-full pt-6 px-6 flex gap-1">
+        <div className="w-full p-content pb-0 flex gap-1">
           <div className="flex flex-col gap-3 flex-1">
             {message.map((msg, index) => (
               <div

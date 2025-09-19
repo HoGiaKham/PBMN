@@ -22,6 +22,8 @@ export default function FacebookAdsCreatorPage() {
     message: "",
     title: "",
     linkDescription: "",
+    enableRandomAge: true,
+    enableRandomBudget: true,
   })
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
   const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
@@ -111,9 +113,9 @@ export default function FacebookAdsCreatorPage() {
           prev.map((item, i) =>
             i === index
               ? {
-                  ...item,
-                  [type === "image" ? "image" : "media"]: newMedia,
-                }
+                ...item,
+                [type === "image" ? "image" : "media"]: newMedia,
+              }
               : item,
           ),
         )
