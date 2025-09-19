@@ -119,7 +119,7 @@ export default function GlobalConfigSidebar({
 
   return (
     <div className="relative w-[400px] h-screen-minus-header">
-      <div className="fixed bottom-0 w-[400px] h-screen-minus-header bg-white border-l border-line z-[999]">
+      <div className="fixed bottom-0 w-[400px] h-screen-minus-header bg-white border-l border-line z-[1]">
         <div className="w-full space-y-3 p-content">
           <h3 className="font-bold">Cấu hình chung</h3>
           <DefaultSelectDropdown
