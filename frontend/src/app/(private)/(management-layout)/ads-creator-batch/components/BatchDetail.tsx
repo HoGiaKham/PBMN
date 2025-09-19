@@ -20,57 +20,50 @@ export default function BatchDetail({ batch, refetch, loading }: BatchDetailProp
   }
 
   return (
-    <div className="w-[70vw] h-[85vh] relative flex">
-      <div className="p-4 bg-slate-50 border-r border-line flex-1">
-        <div className="flex items-center justify-between gap-1 text-[0.8rem]">
-        </div>
-        <div className="flex items-start justify-between mb-5">
-          <div className="text-[0.8rem] space-y-2">
-            <div>
-              <span className="font-medium">Ngày tạo:</span>{" "}
-              {formatDate(batch.createdAt, "HH:mm dd/MM/yyyy")}
-            </div>
-            <div>
-              <span className="font-medium">Cập nhật:</span>{" "}
-              {formatDate(batch.updatedAt, "HH:mm dd/MM/yyyy")}
-            </div>
-            <div className="text-[0.8rem]">
-              <span className="font-medium">Batch ID:</span> {batch.id}
-            </div>
-          </div>
-          <Button variant="secondary" onClick={() => refetch()} className="">
-            Tải lại dữ liệu
-          </Button>
-        </div>
-        <div className="">
-          <BatchStatus status={batch.status} />
-          <div className="w-full rounded bg-slate-200 h-4 overflow-hidden">
-            {/* Hoàn thành */}
-            <div
-              className="h-full bg-green-700 inline-block transition-[width] duration-700 ease-in-out"
-              style={{ width: `${(batch.done / batch.total) * 100}%` }}
-            />
-            {/* Thất bại */}
-            <div
-              className="h-full bg-red-700 inline-block transition-[width] duration-700 ease-in-out"
-              style={{ width: `${(batch.failed / batch.total) * 100}%` }}
-            />
-          </div>
-
-          <div className="flex justify-between text-sm mt-2 font-semibold text-slate-700 text-[0.775rem] mb-3">
-            <div>
-              <span className="">{batch.total}</span> Tổng
-            </div>
-            <div>
-              <span className="text-green-700 ">{batch.done}</span> Hoàn thành
-            </div>
-            <div>
-              <span className="text-red-700 ">{batch.failed}</span> Thất bại
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="w-max h-[85vh] relative flex">
       <div className="w-max overflow-y-auto custom-scrollbar">
+        <div className="p-4 border-b border-line">
+          <div className="mb-2 flex items-center justify-between gap-4 text-[0.775rem]">
+            <Button variant="secondary" onClick={() => refetch()} className="">
+              Tải lại dữ liệu
+            </Button>
+            <div className="flex items-center gap-4">
+              <div>
+                <span className="font-medium">Ngày tạo:</span>{" "}
+                {formatDate(batch.createdAt, "HH:mm dd/MM/yyyy")}
+              </div>
+              <div>
+                <span className="font-medium">Cập nhật:</span>{" "}
+                {formatDate(batch.updatedAt, "HH:mm dd/MM/yyyy")}
+              </div>
+            </div>
+          </div>
+          <div className="flex-1">
+            <div className="w-full rounded bg-slate-200 h-4 overflow-hidden">
+              {/* Hoàn thành */}
+              <div
+                className="h-full bg-green-700 inline-block transition-[width] duration-700 ease-in-out"
+                style={{ width: `${(batch.done / batch.total) * 100}%` }}
+              />
+              {/* Thất bại */}
+              <div
+                className="h-full bg-red-700 inline-block transition-[width] duration-700 ease-in-out"
+                style={{ width: `${(batch.failed / batch.total) * 100}%` }}
+              />
+            </div>
+            <div className="flex justify-between text-sm mt-2 font-semibold text-slate-700 text-[0.775rem]">
+              <div>
+                <span className="">{batch.total}</span> Tổng
+              </div>
+              <div>
+                <span className="text-green-700 ">{batch.done}</span> Hoàn thành
+              </div>
+              <div>
+                <span className="text-red-700 ">{batch.failed}</span> Thất bại
+              </div>
+            </div>
+          </div>
+        </div>
         <JobTable batch={batch} jobs={batch.jobs || []} />
       </div>
     </div>
@@ -94,7 +87,7 @@ function JobTable({ batch, jobs }: { batch: AdBatch, jobs: AdJob[] }) {
               <p className={clsx("w-[1px] h-full bg-line")} />
             </div>
           </div>
-          <div className="flex-1 w-[750px] pl-4">
+          <div className="flex-1 w-[900px] pl-4">
             <div className="flex items-center justify-between h-[35px] w-full">
               <div className="text-[0.85rem] font-semibold leading-none">
                 Quảng cáo {batch.id} - {job.id}
@@ -272,17 +265,14 @@ const statusMap: Record<
   running: { label: "Đang chạy", color: "text-blue-700 bg-blue-100" },
   partial_failed: { label: "Lỗi một phần", color: "text-yellow-700 bg-yellow-100" },
   failed: { label: "Thất bại", color: "text-red-700 bg-red-100" },
-  succeeded: { label: "Thành công", color: "text-green-800 bg-green-100" },
+  succeeded: { label: "Thành công", color: "text-white bg-green-800" },
 };
 function BatchStatus({ status }: { status: AdBatchStatus }) {
   const s = statusMap[status];
 
   return (
-    <div className="flex items-center gap-2 mb-3 text-[0.8rem]">
-      <span className="font-medium">Trạng thái:</span>
-      <span
-        className={`inline-flex items-center rounded-full px-2 py-0.5 text-sm font-semibold ${s.color}`}
-      >
+    <div className="flex justify-center">
+      <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[0.775rem] font-semibold ${s.color}`}>
         {s.label}
       </span>
     </div>
