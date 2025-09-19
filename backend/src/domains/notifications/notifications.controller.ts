@@ -9,13 +9,11 @@ import {
   Put,
   Query,
   UseGuards,
-  UsePipes,
-  ValidationPipe,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
-import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { NotificationPayload } from "src/shared/types/notification.type";
 import { GetNotificationsDto } from "./dto/get-notifications.dto";
 import { UpdateNotifcationDto } from "./dto/update-notification.dto";
@@ -56,7 +54,6 @@ export class NotificationController {
   }
 
   @Post("broadcast")
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async broadcast(@Body() dto: NotificationPayload): Promise<HttpResult> {
     return this.notifications.notifyAll(dto);
   }

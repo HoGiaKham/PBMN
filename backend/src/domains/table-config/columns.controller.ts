@@ -10,15 +10,12 @@ import {
   Put,
   Query,
   UseGuards,
-  UsePipes,
-  ValidationPipe,
 } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { ColumnsService } from "./columns.service";
 import { FilterColumnDto } from "./dto/filter-column.dto";
 import { UpsertColumnDto } from "./dto/upsert-column.dto";
 
-@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 @UseGuards(JwtAuthGuard)
 @Controller("columns")
 export class ColumnsController {

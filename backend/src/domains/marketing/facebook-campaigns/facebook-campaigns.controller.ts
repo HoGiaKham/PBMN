@@ -6,8 +6,6 @@ import {
   Post,
   Query,
   UseGuards,
-  UsePipes,
-  ValidationPipe,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
@@ -31,7 +29,6 @@ export class FacebookCampaignsController {
    * - status / effective_status / objective / limit / after / before / search
    */
   @Get()
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getCampaigns(
     @CurrentUserId() userId: number,
     @Query() query: ListFacebookCampaignsDto,
@@ -40,7 +37,6 @@ export class FacebookCampaignsController {
   }
 
   @Post()
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createCampaign(
     @CurrentUserId() userId: number,
     @Body() dto: CreateFacebookCampaignDto,
@@ -49,7 +45,6 @@ export class FacebookCampaignsController {
   }
 
   @Get(":campaignId/children")
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getChildren(
     @CurrentUserId() userId: number,
     @Param("campaignId") campaignId: string,

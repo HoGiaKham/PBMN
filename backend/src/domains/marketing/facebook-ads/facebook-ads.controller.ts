@@ -1,20 +1,11 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  Query,
-  UseGuards,
-  UsePipes,
-  ValidationPipe,
-} from "@nestjs/common";
-import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
-import { FacebookAdsService } from "./facebook-ads.service";
 import { FacebookAd } from "../../facebook/types/facebook-ad.type";
 import { ListFacebookAdsDto } from "./dto/list-facebook-ads.dto";
 import { QuickAdsDto } from "./dto/quick-ads.dto";
+import { FacebookAdsService } from "./facebook-ads.service";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/ads")
@@ -29,7 +20,6 @@ export class FacebookAdsController {
    * - adsetId? / campaignId? / effective_status? / status? / limit? / after? / before? / search?
    */
   @Get()
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async getAds(
     @CurrentUserId() userId: number,
     @Query() query: ListFacebookAdsDto,
@@ -38,7 +28,6 @@ export class FacebookAdsController {
   }
 
   @Post("/create-quick-ads")
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async createQuickAds(
     @CurrentUserId() userId: number,
     @Body() dto: QuickAdsDto,

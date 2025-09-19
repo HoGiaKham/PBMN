@@ -1,21 +1,12 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Post,
-  Query,
-  UseGuards,
-  UsePipes,
-  ValidationPipe,
-} from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { FacebookRequestDto } from "../facebook/dto";
 import { FacebookPage } from "../facebook/types/facebook-page.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
 import { FacebookPagesService } from "./facebook-pages.service";
-import { FacebookRequestDto } from "../facebook/dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/pages")
@@ -43,7 +34,6 @@ export class FacebookPagesController {
    * @returns HttpResult
    */
   @Post("/connect")
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   async connectPages(
     @CurrentUserId() userId: number,
     @Query("accountId") accountId: number,

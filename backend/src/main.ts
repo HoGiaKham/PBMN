@@ -3,6 +3,7 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
 import { LoggingInterceptor } from "./common/interceptors";
+import { ValidationPipe } from "@nestjs/common";
 
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'
@@ -30,6 +31,13 @@ async function bootstrap() {
 
   app.use(cookieParser());
   app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalPipes(
+    new ValidationPipe({
+      transform: true, // để @Type hoạt động
+      whitelist: true, // loại bỏ field thừa
+      forbidNonWhitelisted: true, // nếu có field không khai báo -> báo lỗi
+    }),
+  );
 
   const config = new DocumentBuilder()
     .setTitle("SocialFlow")

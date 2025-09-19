@@ -9,8 +9,6 @@ import {
   Put,
   Query,
   UseGuards,
-  UsePipes,
-  ValidationPipe,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
@@ -37,7 +35,6 @@ export class TableConfigController {
    * @note Chỉ đọc metadata, không phân quyền theo user.
    */
   @Get("metadata")
-  @UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
   getMetadata(
     @CurrentUserId("userId") userId: number,
     @Query() query: GetMetadataQueryDto,
