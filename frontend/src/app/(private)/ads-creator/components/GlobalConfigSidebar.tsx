@@ -117,8 +117,6 @@ export default function GlobalConfigSidebar({
     setOpenModal(false)
   }
 
-  console.log(batches);
-
   return (
     <div className="relative w-[400px] h-screen-minus-header">
       <div className="fixed bottom-0 w-[400px] h-screen-minus-header bg-white border-l border-line z-[999]">
