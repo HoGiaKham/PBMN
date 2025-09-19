@@ -1,13 +1,6 @@
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
 import { formatViCurrency, formatViDecimal, parseViNumber } from "@/lib/server"
-import React, {
-  forwardRef,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useImperativeHandle,
-} from "react"
+import React, { forwardRef, useEffect, useId, useRef, useState, useImperativeHandle } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 
 type CommonNumberProps = Omit<
@@ -75,10 +68,7 @@ function useRealtimeFormattedInput({
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [text, setText] = useState<string>(value == null ? "" : toFormat(value))
-  const debounced = useDebouncedCallback(
-    (v: number | null) => onDebouncedChange?.(v),
-    debounceMs,
-  )
+  const debounced = useDebouncedCallback((v: number | null) => onDebouncedChange?.(v), debounceMs)
 
   // đồng bộ khi value từ cha thay đổi (ví dụ reset form)
   useEffect(() => {

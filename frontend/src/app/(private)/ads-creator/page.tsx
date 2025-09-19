@@ -15,6 +15,8 @@ import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDrop
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
+import { BatchToast } from "./components/BatchToast"
+import { showToast } from "@/components/common/ToastMessage"
 
 export default function FacebookAdsCreatorPage() {
   const [items, setItems] = useState<AdBatchItem[]>([])
@@ -33,6 +35,7 @@ export default function FacebookAdsCreatorPage() {
   const { data: pageWelcomeMessages } = usePageWelcomeMessagesQuery({ limit: 50, page: 1 })
   const [loadingFile, setLoadingFile] = useState<boolean>(false)
   const { uploadFile, progressMap } = usePresignedUpload()
+  const [toastBatchId, setToastBatchId] = useState<number | null>(null)
 
   // chọn account mặc định
   useEffect(() => {
@@ -119,8 +122,12 @@ export default function FacebookAdsCreatorPage() {
               : item,
           ),
         )
-      } catch (err) {
-        console.error("Replace upload failed", err)
+      } catch {
+        showToast({
+          status: "failed",
+          type: "ERROR",
+          title: "Xảy ra lỗi trong quá trình lưu dữ liệu",
+        })
       }
     },
     [uploadFile],
@@ -154,9 +161,14 @@ export default function FacebookAdsCreatorPage() {
         globalConfig,
         items,
       })
-      console.log(response)
+      setToastBatchId(response.batchId)
     } catch (error) {
       console.log(error)
+      showToast({
+        status: "failed",
+        type: "ERROR",
+        title: "Xảy ra lỗi trong quá trình tạo quảng cáo",
+      })
     }
   }, [items, globalConfig, selectedAccount, selectedAdChannel])
 
@@ -192,8 +204,11 @@ export default function FacebookAdsCreatorPage() {
     return loadingFile || Object.keys(progressMap).length > 0
   }, [loadingFile, progressMap])
 
+  console.log(toastBatchId);
+
   return (
     <section>
+      {toastBatchId && <BatchToast batchId={toastBatchId} onClose={() => setToastBatchId(null)} />}
       <PageLoadingOverlay show={showLoading} />
       <div className="flex flex-wrap">
         {/* Main content */}

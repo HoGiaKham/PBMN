@@ -50,6 +50,10 @@ export class BatchItemDto {
   @IsDateString()
   @IsOptional()
   timeStart?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  useGlobal?: boolean;
 }
 
 export class AdCreatorGlobalConfigDto {

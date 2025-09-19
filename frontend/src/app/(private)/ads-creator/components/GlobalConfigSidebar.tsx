@@ -3,7 +3,13 @@
 import Button from "@/components/common/button/Button"
 import { FacebookGenderRadios } from "@/components/common/facebook-components/facebook-gender/FacebookGenderRadios"
 import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
-import { BASE_LABEL_CLASS, BaseTextarea, BaseTextInput, CurrencyInputVi, QuantityInputVi } from "@/components/common/form"
+import {
+  BASE_LABEL_CLASS,
+  BaseTextarea,
+  BaseTextInput,
+  CurrencyInputVi,
+  QuantityInputVi,
+} from "@/components/common/form"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
@@ -56,21 +62,22 @@ export default function GlobalConfigSidebar({
   const [ageMinTo, setAgeMinTo] = useState<number | undefined>(globalConfig.ageMinTo)
   const [ageMaxFrom, setAgeMaxFrom] = useState<number | undefined>(globalConfig.ageMaxFrom)
   const [ageMaxTo, setAgeMaxTo] = useState<number | undefined>(globalConfig.ageMaxTo)
-  const [enableRandomBudget, setEnableRandomBudget] = useState(globalConfig.enableRandomBudget ?? false)
+  const [enableRandomBudget, setEnableRandomBudget] = useState(
+    globalConfig.enableRandomBudget ?? false,
+  )
   const [budgetFrom, setBudgetFrom] = useState<number | undefined>(globalConfig.budgetFrom)
   const [budgetTo, setBudgetTo] = useState<number | undefined>(globalConfig.budgetTo)
 
-
   useEffect(() => {
-    const adset = selectedTemplateCampaign?.config?.adset;
-    if (!adset) return;
-    const { targeting, daily_budget } = selectedTemplateCampaign?.config?.adset;
+    const adset = selectedTemplateCampaign?.config?.adset
+    if (!adset) return
+    const { targeting, daily_budget } = selectedTemplateCampaign?.config?.adset
     if (daily_budget && Number(daily_budget)) {
       setBudgetFrom(Number(daily_budget))
       setBudgetTo(Number(daily_budget))
     }
     if (targeting) {
-      const { age_max, age_min, genders, device_platforms } = targeting;
+      const { age_max, age_min, genders, device_platforms } = targeting
       setAgeMaxFrom(age_max)
       setAgeMaxTo(age_max)
       setAgeMinFrom(age_min)
@@ -79,7 +86,7 @@ export default function GlobalConfigSidebar({
       setSelectedDestination(device_platforms?.[0] ?? "all")
     }
 
-    handleApply();
+    handleApply()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedTemplateCampaign])
 
@@ -135,7 +142,12 @@ export default function GlobalConfigSidebar({
           />
 
           <div className="flex items-center justify-center">
-            <Button variant="primary" type="button" onClick={() => setOpenModal(true)} disabled={!selectedTemplateCampaign}>
+            <Button
+              variant="primary"
+              type="button"
+              onClick={() => setOpenModal(true)}
+              disabled={!selectedTemplateCampaign}
+            >
               Mở cấu hình chi tiết
             </Button>
           </div>
@@ -264,7 +276,7 @@ export default function GlobalConfigSidebar({
                   <FacebookGeoLocationComponent
                     adset={adset}
                     onChangeAdset={(value) => {
-                      console.log(value);
+                      console.log(value)
 
                       setAdset((prev) => ({
                         ...prev,

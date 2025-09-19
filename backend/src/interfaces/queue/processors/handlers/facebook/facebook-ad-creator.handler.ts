@@ -77,6 +77,11 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     try {
       this.logger.debug(`Bắt đầu xử lý JOB ${job.id}`);
 
+      await this.adsCreatorService.createOrUpdateJob(metadata.jobId, {
+        batchId,
+        status: "running",
+      });
+
       // Bước 2: Upload video (nếu có)
       metadata.video = await this.runStep(
         metadata.jobId,
@@ -271,6 +276,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           error: "Tạo quảng cáo thất bại",
         },
       );
+
       // Bước cuối: cập nhật job thành công
       await this.adsCreatorService.createOrUpdateJob(metadata.jobId, {
         batchId,

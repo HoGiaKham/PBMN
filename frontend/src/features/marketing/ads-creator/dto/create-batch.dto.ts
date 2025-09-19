@@ -47,7 +47,6 @@ export interface AdBatchItem {
 
 export interface AdBatchItemMedia {
   url: string
-  sessionId: string
-  size: number
+
   [key: string]: any
 }

@@ -50,7 +50,7 @@ export class FacebookAdsCreatorService {
       dto.items.map((item) =>
         this.createOrUpdateJob(undefined, {
           batchId: batch.id,
-          status: "running",
+          status: "pending",
           payload: item, // lưu payload gốc nếu muốn
         }),
       ),

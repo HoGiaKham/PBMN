@@ -35,7 +35,6 @@ async function bootstrap() {
     new ValidationPipe({
       transform: true, // để @Type hoạt động
       whitelist: true, // loại bỏ field thừa
-      forbidNonWhitelisted: true, // nếu có field không khai báo -> báo lỗi
     }),
   );
 

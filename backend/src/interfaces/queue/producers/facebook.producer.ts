@@ -28,7 +28,7 @@ export class FacebookProducer {
         removeOnComplete: true,
         removeOnFail: true,
       },
-      children: items.map((payload, index) => ({
+      children: items.map((payload) => ({
         name: JOBS.AD_CREATOR,
         queueName: QUEUES.FACEBOOK,
         data: payload,
@@ -36,7 +36,6 @@ export class FacebookProducer {
           jobId: `${JOBS.AD_CREATOR}:${batchId}:${payload.jobId}`,
           removeOnComplete: true,
           removeOnFail: true,
-          delay: index * 60_000,
         },
       })),
     });
