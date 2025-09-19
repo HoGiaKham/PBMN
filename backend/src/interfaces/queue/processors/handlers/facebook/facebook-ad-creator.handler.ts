@@ -1,4 +1,3 @@
-import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { randomInt, randomStep } from "src/common/helper/random";
@@ -11,6 +10,9 @@ import { CreateFacebookCampaignDto } from "src/domains/marketing/facebook-campai
 import { FacebookCampaignsService } from "src/domains/marketing/facebook-campaigns/facebook-campaigns.service";
 import { FacebookImagesService } from "src/domains/marketing/facebook-images/facebook-images.service";
 import { FacebookVideosService } from "src/domains/marketing/facebook-videos/facebook-videos.service";
+import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationService } from "src/domains/notifications/notifications.service";
 import { AdCreatorJob } from "src/interfaces/queue/interfaces/facebook-jobs";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
@@ -22,7 +24,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
   readonly key = JOBS.AD_CREATOR;
 
   constructor(
-    private readonly http: HttpService,
+    private readonly notificationService: NotificationService,
     private adsCreatorService: FacebookAdsCreatorService,
     private campaignService: FacebookCampaignsService,
     private adsetService: FacebookAdsetsService,
@@ -275,10 +277,24 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         status: "succeeded",
       });
 
+      await this.notificationService.notifyUser(userId, {
+        status: NotificationStatus.SUCCESS,
+        type: NotificationType.SUCCESS,
+        title: "Tạo quảng cáo thành công",
+        content: `"Quảng cáo - ${batchId} - ${jobId}" được khởi tạo thành công`,
+      });
+
       console.debug(`Kết thúc xử lý JOB ${job.id}`);
       return { ok: true, meta: metadata };
     } catch (error: any) {
       console.error("Job error:", error);
+
+      await this.notificationService.notifyUser(userId, {
+        status: NotificationStatus.FAILED,
+        type: NotificationType.ERROR,
+        title: "Tạo quảng cáo thất bại",
+        content: `Tạo quảng cáo ${batchId} - ${jobId} thất bại. Hãy kiểm tra lại Lịch sử tạo quảng cáo`,
+      });
 
       if (metadata.jobId) {
         await this.adsCreatorService.createOrUpdateJob(metadata.jobId, {
