@@ -1,6 +1,7 @@
 "use client"
 
 import PageLoadingOverlay from "@/components/common/overlay/PageLoadingOverlay"
+import { showToast } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
 import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
@@ -12,11 +13,10 @@ import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 import { CloudUpload, Trash2 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
+import { BatchModal } from "./components/BatchModal"
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
-import { BatchToast } from "./components/BatchToast"
-import { showToast } from "@/components/common/ToastMessage"
 
 export default function FacebookAdsCreatorPage() {
   const [items, setItems] = useState<AdBatchItem[]>([])
@@ -35,7 +35,8 @@ export default function FacebookAdsCreatorPage() {
   const { data: pageWelcomeMessages } = usePageWelcomeMessagesQuery({ limit: 50, page: 1 })
   const [loadingFile, setLoadingFile] = useState<boolean>(false)
   const { uploadFile, progressMap } = usePresignedUpload()
-  const [toastBatchId, setToastBatchId] = useState<number | null>(null)
+  const [batches, setBatches] = useState<number[]>([])
+  const [batchId, setBatchId] = useState<number | undefined>(undefined)
 
   // chọn account mặc định
   useEffect(() => {
@@ -151,7 +152,7 @@ export default function FacebookAdsCreatorPage() {
       alert("Please template campaign before saving.")
       return
     }
-
+    let batchId: any = null
     try {
       const response = await createBatch({
         accountId: selectedAccount.id,
@@ -161,14 +162,23 @@ export default function FacebookAdsCreatorPage() {
         globalConfig,
         items,
       })
-      setToastBatchId(response.batchId)
-    } catch (error) {
-      console.log(error)
+      batchId = response.batchId
+      showToast({
+        status: "success",
+        type: "SUCCESS",
+        title: "Yêu cầu đã được ghi nhận",
+        content: `Yêu cầu #${batchId} đã được gửi và đang chờ hệ thống xử lý.`,
+      })
+    } catch {
       showToast({
         status: "failed",
         type: "ERROR",
-        title: "Xảy ra lỗi trong quá trình tạo quảng cáo",
+        title: "Không thể thực hiện yêu cầu",
+        content: "Đã xảy ra lỗi khi gửi yêu cầu tạo quảng cáo. Vui lòng thử lại sau.",
       })
+
+    } finally {
+      if (batchId) setBatches((prev) => [batchId, ...prev])
     }
   }, [items, globalConfig, selectedAccount, selectedAdChannel])
 
@@ -204,11 +214,9 @@ export default function FacebookAdsCreatorPage() {
     return loadingFile || Object.keys(progressMap).length > 0
   }, [loadingFile, progressMap])
 
-  console.log(toastBatchId);
-
   return (
     <section>
-      {toastBatchId && <BatchToast batchId={toastBatchId} onClose={() => setToastBatchId(null)} />}
+      <BatchModal batchId={batchId} onClose={() => setBatchId(undefined)} />
       <PageLoadingOverlay show={showLoading} />
       <div className="flex flex-wrap">
         {/* Main content */}
@@ -266,6 +274,8 @@ export default function FacebookAdsCreatorPage() {
 
         {/* Sidebar */}
         <GlobalConfigSidebar
+          batches={batches}
+          setBatchId={setBatchId}
           globalConfig={globalConfig}
           setGlobalConfig={setGlobalConfig}
           templates={templates?.data ?? []}

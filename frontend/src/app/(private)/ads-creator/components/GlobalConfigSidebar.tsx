@@ -23,13 +23,17 @@ import clsx from "clsx"
 import { useEffect, useState } from "react"
 
 interface GlobalConfigSidebarProps {
+  batches: number[]
   globalConfig: AdCreatorGlobalConfig
+  setBatchId: React.Dispatch<React.SetStateAction<number | undefined>>
   setGlobalConfig: React.Dispatch<React.SetStateAction<AdCreatorGlobalConfig>>
   templates: TemplateCampaign[]
   pageWelcomeMessages: PageWelcomeMessage[]
 }
 
 export default function GlobalConfigSidebar({
+  batches,
+  setBatchId,
   globalConfig,
   setGlobalConfig,
   templates,
@@ -113,10 +117,12 @@ export default function GlobalConfigSidebar({
     setOpenModal(false)
   }
 
+  console.log(batches);
+
   return (
     <div className="relative w-[400px] h-screen-minus-header">
       <div className="fixed bottom-0 w-[400px] h-screen-minus-header bg-white border-l border-line z-[999]">
-        <div className="w-full h-full space-y-3 p-content">
+        <div className="w-full space-y-3 p-content">
           <h3 className="font-bold">Cấu hình chung</h3>
           <DefaultSelectDropdown
             label="Mẫu chiến dịch"
@@ -295,6 +301,21 @@ export default function GlobalConfigSidebar({
             </div>
           </Modal>
         </div>
+        {batches.length > 0 &&
+          <div className="p-content border-t border-line">
+            <div className="text-[0.9rem] font-semibold mb-2">
+              Lịch sử xử lý
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {batches.map((batch) => (
+                <button key={batch} onClick={() => setBatchId(batch)}
+                  className="hover:border-primary transition-colors flex justify-center items-center text-[0.8rem] font-semibold text-slate-700 border border-line px-2 py-2 rounded">
+                  Yêu cầu đăng quảng cáo<br /> #{batch}
+                </button>
+              ))}
+            </div>
+          </div>
+        }
       </div>
     </div>
   )
