@@ -38,8 +38,8 @@ const menuItems: MenuItem[] = [
     icon: <MonitorCog size={sizeIcon} />,
     permission: "main.user",
     children: [
-      { label: "Quản lý Automation", href: "/automation", permission: "main.user" },
-      { label: "Lịch sử hoạt động", href: "/workflow-logs", permission: "main.user" },
+      { label: "Cài đặt tự động hóa", href: "/automation", permission: "main.user" },
+      { label: "Nhật ký tự động hóa", href: "/workflow-logs", permission: "main.user" },
       { label: "Cấu hình hệ thống", href: "/system", permission: "admin.system" },
       { label: "Vai trò và quyền", href: "/roles", permission: "main.role" },
       { label: "Danh sách người dùng", href: "/users", permission: "main.user" },
