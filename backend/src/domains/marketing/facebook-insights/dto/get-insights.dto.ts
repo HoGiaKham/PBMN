@@ -3,6 +3,7 @@ import {
   IsDateString,
   IsEnum,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   Min,
@@ -15,7 +16,7 @@ export enum InsightLevel {
 }
 
 export class GetFacebookInsightsDto {
-  @IsString() internalAccountId: number;
+  @IsNumber() internalAccountId: number;
   @IsString() accountId: string; // act_.. hoặc id
   @IsEnum(InsightLevel) level: InsightLevel;
 
