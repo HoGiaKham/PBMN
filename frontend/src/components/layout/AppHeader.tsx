@@ -32,7 +32,7 @@ export default function AppHeader() {
   }, [socket])
 
   return (
-    <header className="fixed left-[var(--sidebar-width)] h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[999]">
+    <header className="fixed left-[var(--sidebar-width)] h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[101]">
       <div className="flex items-center">
         <SearchInput className="w-[400px]" />
       </div>

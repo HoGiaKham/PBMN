@@ -1,11 +1,17 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
-import { AdBatch, AdBatchStatus, AdJob, AdJobLog, JobStatus } from "@/features/marketing/ads-creator/types"
+import {
+  AdBatch,
+  AdBatchStatus,
+  AdJob,
+  AdJobLog,
+  JobStatus,
+} from "@/features/marketing/ads-creator/types"
 import { formatDate } from "@/lib/server"
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
 import clsx from "clsx"
-import { Airplay, CheckCircle2, CircleCheckBig, CircleDot, CircleDotDashed, Clock, Copy, Loader2, XCircle } from "lucide-react"
+import { CircleCheckBig, Clock, Copy, Loader2, XCircle } from "lucide-react"
 import React, { useState } from "react"
 
 interface BatchDetailProps {
@@ -70,7 +76,7 @@ export default function BatchDetail({ batch, refetch, loading }: BatchDetailProp
   )
 }
 
-function JobTable({ batch, jobs }: { batch: AdBatch, jobs: AdJob[] }) {
+function JobTable({ batch, jobs }: { batch: AdBatch; jobs: AdJob[] }) {
   if (!jobs.length) return <div>Chưa có job nào.</div>
   return (
     <div className="p-4 w-full text-[0.9rem]">
@@ -107,7 +113,8 @@ function JobTable({ batch, jobs }: { batch: AdBatch, jobs: AdJob[] }) {
 }
 
 function JobLogs({ logs }: { logs: AdJobLog[] }) {
-  if (!logs.length) return <div className="font-medium text-sm text-center py-2">Không có ghi nhận</div>
+  if (!logs.length)
+    return <div className="font-medium text-sm text-center py-2">Không có ghi nhận</div>
   return (
     <div className="w-full max-w-full">
       <div className="w-full">
@@ -119,7 +126,7 @@ function JobLogs({ logs }: { logs: AdJobLog[] }) {
                 <span
                   className={clsx(
                     "inline-block h-1.5 w-1.5 rounded-full bg-primary",
-                    "ring-2 ring-primary ring-offset-2 ring-offset-white"
+                    "ring-2 ring-primary ring-offset-2 ring-offset-white",
                   )}
                 />
               </div>
@@ -157,9 +164,9 @@ function JobLogs({ logs }: { logs: AdJobLog[] }) {
 const jobStatusConfig: Record<
   JobStatus,
   {
-    label: string;
-    badgeClass: string;
-    icon: React.ReactElement;
+    label: string
+    badgeClass: string
+    icon: React.ReactElement
     iconClass: string
   }
 > = {
@@ -187,10 +194,10 @@ const jobStatusConfig: Record<
     icon: <CircleCheckBig size={18} />,
     iconClass: "bg-green-50 border-green-200 text-green-600",
   },
-};
+}
 
 function JobStatusIcon({ status }: { status: JobStatus }) {
-  const { icon, iconClass } = jobStatusConfig[status];
+  const { icon, iconClass } = jobStatusConfig[status]
 
   return (
     <div
@@ -198,13 +205,13 @@ function JobStatusIcon({ status }: { status: JobStatus }) {
     >
       {icon}
     </div>
-  );
+  )
 }
 
 export function LogDescription({ log }: { log: AdJobLog }) {
-  const id = log.meta?.id;
+  const id = log.meta?.id
 
-  if (!id) return null;
+  if (!id) return null
 
   switch (log.step) {
     case "CREATE_CAMPAIGN":
@@ -212,32 +219,31 @@ export function LogDescription({ log }: { log: AdJobLog }) {
         <span className="h-[25px] inline-flex items-center">
           Chiến dịch mới đã được tạo với ID {id && <CopyableId id={id} />}
         </span>
-      );
+      )
     case "CREATE_ADSET":
       return (
         <span className="h-[25px] inline-flex items-center">
           Nhóm quảng cáo mới đã được tạo với ID {id && <CopyableId id={id} />}
         </span>
-      );
+      )
     case "CREATE_AD":
       return (
         <span className="h-[25px] inline-flex items-center">
           Quảng cáo mới đã được tạo với ID {id && <CopyableId id={id} />}
         </span>
-      );
+      )
     default:
-      return null;
+      return null
   }
-
 }
 function CopyableId({ id }: { id: string | number }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false)
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(String(id));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
+    await navigator.clipboard.writeText(String(id))
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
 
   return (
     <span className="h-[25px] inline-flex items-center gap-1 px-1.5 ml-2 py-0.5 text-[0.775rem] font-mono bg-slate-50 border border-gray-300">
@@ -249,32 +255,28 @@ function CopyableId({ id }: { id: string | number }) {
       >
         <Copy size={12} />
       </button>
-      {copied && (
-        <span className="ml-1 text-green-600 text-[10px]">Copied!</span>
-      )}
+      {copied && <span className="ml-1 text-green-600 text-[10px]">Copied!</span>}
     </span>
-  );
+  )
 }
 
-
-const statusMap: Record<
-  AdBatchStatus,
-  { label: string; color: string }
-> = {
+const statusMap: Record<AdBatchStatus, { label: string; color: string }> = {
   pending: { label: "Chờ xử lý", color: "text-gray-600 bg-gray-100" },
   running: { label: "Đang chạy", color: "text-blue-700 bg-blue-100" },
   partial_failed: { label: "Lỗi một phần", color: "text-yellow-700 bg-yellow-100" },
   failed: { label: "Thất bại", color: "text-red-700 bg-red-100" },
   succeeded: { label: "Thành công", color: "text-white bg-green-800" },
-};
+}
 function BatchStatus({ status }: { status: AdBatchStatus }) {
-  const s = statusMap[status];
+  const s = statusMap[status]
 
   return (
     <div className="flex justify-center">
-      <span className={`inline-flex items-center rounded-full px-3 py-0.5 text-[0.775rem] font-semibold ${s.color}`}>
+      <span
+        className={`inline-flex items-center rounded-full px-3 py-0.5 text-[0.775rem] font-semibold ${s.color}`}
+      >
         {s.label}
       </span>
     </div>
-  );
+  )
 }

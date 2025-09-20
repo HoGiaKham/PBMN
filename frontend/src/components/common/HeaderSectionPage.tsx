@@ -11,8 +11,7 @@ export interface HeaderAction {
   onClick?: () => void | Promise<void>
   icon?: ReactNode
   href?: string
-  // className?: string
-  variant?: "primary" | "secondary"
+  variant?: "primary" | "secondary" | "danger" | "success" | "outline"
   disabled?: boolean
   type?: "button" | "submit" | "reset"
 }
@@ -91,7 +90,7 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
             href={action.href}
             variant={action.variant || "primary"}
             type={action.type || "button"}
-            className={clsx(action?.icon ? "flex pl-2.5 pr-4 gap-2" : "")}
+            className={clsx(action?.icon ? "btn-icon" : "")}
           >
             {action.icon}
             <span>{action.label}</span>
@@ -103,7 +102,7 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
             disabled={action.disabled}
             variant={action.variant || "primary"}
             type={action.type || "button"}
-            className={clsx(action?.icon ? "pl-2.5 pr-4 gap-2" : "")}
+            className={clsx(action?.icon ? "btn-icon" : "")}
           >
             {action.icon}
             <span>{action.label}</span>

@@ -151,7 +151,7 @@ export default function SidePanel({
       {/* Overlay */}
       <div
         className={clsx(
-          "fixed inset-0 bg-black/60 z-[1000] transition-opacity",
+          "fixed inset-0 bg-black/60 z-[990] transition-opacity",
           isOpen ? "opacity-100" : "opacity-0 pointer-events-none",
         )}
         style={{ transitionDuration: `${overlayDurationMs}ms` }}
@@ -162,7 +162,7 @@ export default function SidePanel({
       {/* Panel */}
       <div
         className={clsx(
-          `fixed top-0 ${sideClass} z-[1001] h-full flex gap-0 transform transition-transform ease-in-out`,
+          `fixed top-0 ${sideClass} z-[991] h-full flex gap-0 transform transition-transform ease-in-out`,
           isOpen ? "translate-x-0" : translateClosed,
           width,
         )}

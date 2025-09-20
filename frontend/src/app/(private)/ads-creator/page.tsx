@@ -117,9 +117,9 @@ export default function FacebookAdsCreatorPage() {
           prev.map((item, i) =>
             i === index
               ? {
-                ...item,
-                [type === "image" ? "image" : "media"]: newMedia,
-              }
+                  ...item,
+                  [type === "image" ? "image" : "media"]: newMedia,
+                }
               : item,
           ),
         )
@@ -176,7 +176,6 @@ export default function FacebookAdsCreatorPage() {
         title: "Không thể thực hiện yêu cầu",
         content: "Đã xảy ra lỗi khi gửi yêu cầu tạo quảng cáo. Vui lòng thử lại sau.",
       })
-
     } finally {
       if (batchId) setBatches((prev) => [batchId, ...prev])
     }
@@ -236,7 +235,7 @@ export default function FacebookAdsCreatorPage() {
                 tabIndex={-1}
                 onClick={handleClearAll}
                 disabled={items.length <= 0}
-                className="h-[35px] pl-2.5 pr-4 py-2 leading-0 flex items-center gap-2.5 rounded bg-danger hover:bg-danger-hover text-white text-[0.85rem] font-bold"
+                className="btn-icon btn-danger"
               >
                 <Trash2 size={18} />
                 Xóa tất cả
@@ -246,7 +245,7 @@ export default function FacebookAdsCreatorPage() {
                 type="button"
                 onClick={handleSaveAll}
                 disabled={items.length <= 0}
-                className="h-[35px] pl-2.5 pr-4 py-2 leading-0 flex items-center gap-2.5 rounded bg-success hover:bg-success-hover text-white text-[0.85rem] font-bold"
+                className="btn-icon btn-success"
               >
                 <CloudUpload size={20} />
                 Đăng quảng cáo

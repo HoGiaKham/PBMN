@@ -79,9 +79,9 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
         <Button
           type="button"
           onClick={() => onView?.(account)}
-          className="pl-2 pr-4 flex gap-2 items-center text-[0.9rem]"
+          className="btn-icon"
         >
-          <SquarePen size={18} />
+          <SquarePen size={17} />
           Xem chi tiết
         </Button>
       </div>

@@ -34,7 +34,7 @@ async function bootstrap() {
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true, // để @Type hoạt động
-      whitelist: true, // loại bỏ field thừa
+      // whitelist: true, // loại bỏ field thừa
     }),
   );
 

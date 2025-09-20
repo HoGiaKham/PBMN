@@ -299,21 +299,23 @@ export default function GlobalConfigSidebar({
             </div>
           </Modal>
         </div>
-        {batches.length > 0 &&
+        {batches.length > 0 && (
           <div className="p-content border-t border-line">
-            <div className="text-[0.9rem] font-semibold mb-2">
-              Lịch sử xử lý
-            </div>
+            <div className="text-[0.9rem] font-semibold mb-2">Lịch sử xử lý</div>
             <div className="grid grid-cols-2 gap-2">
               {batches.map((batch) => (
-                <button key={batch} onClick={() => setBatchId(batch)}
-                  className="hover:border-primary transition-colors flex justify-center items-center text-[0.8rem] font-semibold text-slate-700 border border-line px-2 py-2 rounded">
-                  Yêu cầu đăng quảng cáo<br /> #{batch}
+                <button
+                  key={batch}
+                  onClick={() => setBatchId(batch)}
+                  className="hover:border-primary transition-colors flex justify-center items-center text-[0.8rem] font-semibold text-slate-700 border border-line px-2 py-2 rounded"
+                >
+                  Yêu cầu đăng quảng cáo
+                  <br /> #{batch}
                 </button>
               ))}
             </div>
           </div>
-        }
+        )}
       </div>
     </div>
   )

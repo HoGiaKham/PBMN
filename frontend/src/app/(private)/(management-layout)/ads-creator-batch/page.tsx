@@ -89,7 +89,11 @@ export default function AdsCreatorPage() {
       </div>
 
       {/* Modal xem chi tiết batch + jobs */}
-      <Modal isOpen={isDetailModalOpen} onClose={handleClose} title={`Phiên tạo quảng cáo #${batchDetail?.id}`}>
+      <Modal
+        isOpen={isDetailModalOpen}
+        onClose={handleClose}
+        title={`Phiên tạo quảng cáo #${batchDetail?.id}`}
+      >
         <BatchDetail
           batch={batchDetail}
           refetch={refetchDetail}

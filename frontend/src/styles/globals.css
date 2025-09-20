@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* ------------------------------
+   CSS Variables (tokens)
+------------------------------ */
 :root {
   /* Layout */
   --sidebar-width: 280px;
@@ -16,6 +19,10 @@
   --color-primary-hover: #00337a;
   --color-primary-bg: #d6e1f2;
 
+  --color-secondary: #F97316;
+  --color-secondary-hover: #EA580C;
+  --color-secondary-bg: #FFEDD5;
+
   --color-danger: #c81e31;
   --color-danger-hover: #991827;
   --color-danger-bg: #fbd5d9;
@@ -25,6 +32,9 @@
   --color-success-bg: #d2f4ea;
 }
 
+/* ------------------------------
+   Tailwind theme extension
+------------------------------ */
 @theme {
   /* Typography & base tokens */
   --font-poppins: var(--font-poppins);
@@ -42,6 +52,10 @@
   --color-primary-hover: var(--color-primary-hover);
   --color-primary-bg: var(--color-primary-bg);
 
+  --color-secondary: var(--color-secondary);
+  --color-secondary-hover: var(--color-secondary-hover);
+  --color-secondary-bg: var(--color-secondary-bg);
+
   --color-danger: var(--color-danger);
   --color-danger-hover: var(--color-danger-hover);
   --color-danger-bg: var(--color-danger-bg);
@@ -52,154 +66,184 @@
 }
 
 /* ------------------------------
-   Custom utilities
+   Base styles (reset + global)
 ------------------------------ */
-@utility h-screen-minus-header {
-  height: calc(100vh - var(--header-height));
-}
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-weight: 500;
+    overflow-x: hidden;
+  }
 
-@utility h-screen-minus-header-section {
-  height: calc(100vh - var(--header-height) - var(--header-section-height));
-}
+  button,
+  a,
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
 
-@utility h-screen-workflow {
-  height: calc(100vh - var(--header-height) - 63px);
-}
+  input[type="checkbox"] {
+    color: var(--color-primary);
+  }
 
-@utility custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: theme('colors.slate.200') transparent;
-}
+  /* Global scrollbar */
+  html,
+  body {
+    scrollbar-width: thin;
+    scrollbar-color: #a0aec0 transparent;
+  }
 
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background-color: theme('colors.slate.200');
-  border-radius: 6px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb {
+    background-color: theme('colors.slate.200');
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
 
-.custom-scrollbar::-webkit-scrollbar-button {
-  display: none;
+  html::-webkit-scrollbar-button,
+  body::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  /* Flatpickr overrides */
+  .flatpickr-calendar .flatpickr-current-month {
+    font-size: 0.925rem;
+    font-weight: 600;
+  }
 }
 
 /* ------------------------------
-   Layout: Sidebar + Collapsed
+   Components
 ------------------------------ */
-:root[data-layout="collapsed"] {
-  --sidebar-width: var(--sidebar-width-collapsed);
-}
+@layer components {
 
-.sidebar {
-  width: var(--sidebar-width);
-  transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
-}
+  /* Sidebar + collapsed layout */
+  :root[data-layout="collapsed"] {
+    --sidebar-width: var(--sidebar-width-collapsed);
+  }
 
-/* Khi collapsed, hover vào sidebar thì nở ra 280px (overlay) */
-:root[data-layout="collapsed"] .sidebar:hover {
-  width: 280px;
-}
+  .sidebar {
+    width: var(--sidebar-width);
+    transition: width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-.expandable {
-  transition: opacity 200ms ease, width 200ms ease;
-}
+  :root[data-layout="collapsed"] .sidebar:hover {
+    width: 280px;
+  }
 
-:root[data-layout="collapsed"] .sidebar .expandable {
-  opacity: 0;
-  width: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
+  .expandable {
+    transition: opacity 200ms ease, width 200ms ease;
+  }
 
-:root[data-layout="collapsed"] .sidebar:hover .expandable {
-  opacity: 1;
-  width: auto;
-  pointer-events: auto;
-}
+  :root[data-layout="collapsed"] .sidebar .expandable {
+    opacity: 0;
+    width: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
 
-.sidebar-transition {
-  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  :root[data-layout="collapsed"] .sidebar:hover .expandable {
+    opacity: 1;
+    width: auto;
+    pointer-events: auto;
+  }
+
+  .sidebar-transition {
+    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Table styles */
+  .table-custom tr th {
+    border-left: 1px solid var(--color-primary);
+  }
+
+  .table-striped tbody tr:nth-child(odd) {
+    background-color: #fff;
+  }
+
+  .table-striped tbody tr:nth-child(even) {
+    background-color: theme('colors.slate.50');
+  }
 }
 
 /* ------------------------------
-   Base styles
+   Utilities
 ------------------------------ */
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-weight: 500;
-  overflow-x: hidden;
-}
+@layer utilities {
+  .h-screen-minus-header {
+    height: calc(100vh - var(--header-height));
+  }
 
-button,
-a,
-input[type="checkbox"] {
-  cursor: pointer;
-}
+  .h-screen-minus-header-section {
+    height: calc(100vh - var(--header-height) - var(--header-section-height));
+  }
 
-input[type="checkbox"] {
-  color: var(--color-primary);
-}
+  .h-screen-workflow {
+    height: calc(100vh - var(--header-height) - 63px);
+  }
 
-/* ------------------------------
-   Scrollbar Global
------------------------------- */
-html,
-body {
-  scrollbar-width: thin;
-  scrollbar-color: #a0aec0 transparent;
-}
+  .custom-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.slate.200') transparent;
+  }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
 
-html::-webkit-scrollbar-track,
-body::-webkit-scrollbar-track {
-  background: transparent;
-}
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-html::-webkit-scrollbar-thumb,
-body::-webkit-scrollbar-thumb {
-  background-color: theme('colors.slate.200');
-  border-radius: 6px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: theme('colors.slate.200');
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
 
-html::-webkit-scrollbar-button,
-body::-webkit-scrollbar-button {
-  display: none;
-}
+  .custom-scrollbar::-webkit-scrollbar-button {
+    display: none;
+  }
 
-/* ------------------------------
-   Table styles
------------------------------- */
-.table-custom tr th {
-  border-left: 1px solid var(--color-primary);
-}
+  /* Button utilities */
+  .btn {
+    @apply h-[35px] px-3 py-2 leading-normal flex items-center gap-2.5 rounded text-[0.85rem] font-bold transition-colors;
+  }
 
-.table-striped tbody tr:nth-child(odd) {
-  background-color: #fff;
-}
+  .btn-icon {
+    @apply h-[35px] pl-2.5 pr-4 py-2 leading-normal flex items-center gap-2.5 rounded text-[0.85rem] font-bold transition-colors;
+  }
 
-.table-striped tbody tr:nth-child(even) {
-  background-color: theme('colors.slate.50');
-}
+  .btn-primary {
+    @apply bg-primary hover:bg-primary-hover text-white;
+  }
 
-/* ------------------------------
-   Flatpickr overrides
------------------------------- */
-.flatpickr-calendar .flatpickr-current-month {
-  font-size: 0.925rem;
-  font-weight: 600;
+  .btn-secondary {
+    @apply border border-slate-300 text-slate-700 bg-white hover:bg-slate-100;
+  }
+
+  .btn-danger {
+    @apply bg-danger hover:bg-danger-hover text-white;
+  }
+
+  .btn-success {
+    @apply bg-success hover:bg-success-hover text-white;
+  }
+
+  .btn-outline {
+    @apply border border-slate-300 text-slate-700 bg-white hover:bg-slate-100;
+  }
 }
