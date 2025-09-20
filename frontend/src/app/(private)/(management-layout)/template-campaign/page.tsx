@@ -64,9 +64,9 @@ export default function TemplateCampaignPage() {
       icon: <MonitorCog className="text-primary" />,
       actions: [
         {
-          label: "Tải lại dữ liệu",
-          icon: <RotateCcw size={15} />,
-          variant: "secondary",
+          icon: <RotateCcw size={16} />,
+          variant: "outline",
+          type: "reset",
           onClick: () => {
             refetch()
           },

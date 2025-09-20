@@ -7,7 +7,7 @@ import { getAllPermissions } from "@/features/permission/services/permission-ser
 import { Permission } from "@/features/permission/types"
 import { deleteRole, getRoles, updateRolePermissions } from "@/features/role/services/role-service"
 import { Role } from "@/features/role/types"
-import { CirclePlus, RefreshCw, Shield } from "lucide-react"
+import { CircleFadingPlus, CirclePlus, RotateCcw, Shield } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { catchError, finalize, forkJoin, from, of, switchMap, timer } from "rxjs"
 import RBACMatrix from "./components/RBACMatrix"
@@ -38,17 +38,17 @@ export default function RolesPage() {
       icon: <Shield className="text-primary" />,
       actions: [
         {
-          label: "Tải lại dữ liệu",
+          icon: <RotateCcw size={16} />,
+          variant: "outline",
+          type: "reset",
           onClick: () => {
             fetchAllData()
           },
-          icon: <RefreshCw size={16} />,
-          variant: "secondary",
         },
         {
           label: "Tạo vai trò mới",
           onClick: handleCreate,
-          icon: <CirclePlus size={19} />,
+          icon: <CircleFadingPlus size={19} />,
         },
         {
           label: "Lưu thay đổi",

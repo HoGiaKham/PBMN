@@ -222,6 +222,11 @@
     display: none;
   }
 
+  .custom-placeholder::placeholder {
+    font-size: 0.8rem;
+    line-height: none;
+  }
+
   /* Button utilities */
   .btn {
     @apply h-[36px] px-3 py-2 leading-none flex items-center gap-2.5 rounded-sm text-[0.85rem] font-semibold transition-colors;

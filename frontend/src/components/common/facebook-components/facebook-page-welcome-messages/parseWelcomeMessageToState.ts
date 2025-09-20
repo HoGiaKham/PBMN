@@ -8,7 +8,6 @@ export function parseWelcomeMessageToState(json?: string) {
   } catch {
     return null
   }
-  console.log(parsed)
 
   // init state defaults
   const greetings: Record<PageWelcomeMessageMode, string> = {

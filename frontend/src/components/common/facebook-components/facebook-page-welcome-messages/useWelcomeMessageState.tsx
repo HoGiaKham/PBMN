@@ -1,5 +1,5 @@
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { parseWelcomeMessageToState } from "./parseWelcomeMessageToState"
 import {
   buildPageWelcomeMessage,
@@ -122,7 +122,7 @@ export function useWelcomeMessageState({
     return { payload, json: JSON.stringify(payload) }
   }
 
-  const refetch = (newJson?: string) => {
+  const refetch = useCallback((newJson?: string) => {
     const newParsed = parseWelcomeMessageToState(newJson)
     if (!newParsed) return
     setMode(newParsed.mode ?? PageWelcomeMessageMode.TEXT_AND_IMAGE)
@@ -133,7 +133,7 @@ export function useWelcomeMessageState({
     setImageCaption(newParsed.imageCaption ?? "")
     setReengagementText(newParsed.reengagementText ?? "")
     setAutoFollowUpText(newParsed.autoFollowUpText ?? "")
-  }
+  }, [])
 
   return {
     selected,

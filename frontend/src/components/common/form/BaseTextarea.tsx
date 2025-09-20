@@ -1,5 +1,5 @@
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
-import React, { forwardRef, useEffect, useId, useRef, useState } from "react"
+import React, { forwardRef, useId, useRef, useEffect } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 import { X } from "lucide-react"
 
@@ -22,7 +22,7 @@ export type BaseTextareaProps = Omit<
 export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
   (
     {
-      value,
+      value = "",
       onChange,
       onDebouncedChange,
       debounceMs = 300,
@@ -42,10 +42,7 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
   ) => {
     const autoId = useId()
     const textareaId = id ?? `ta-${autoId}`
-    const [inner, setInner] = useState(value)
     const textareaRef = useRef<HTMLTextAreaElement | null>(null)
-
-    useEffect(() => setInner(value), [value])
 
     const debounced = useDebouncedCallback((v: string) => {
       onDebouncedChange?.(v)
@@ -58,7 +55,6 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
       const el = textareaRef.current
       if (!el) return
 
-      // luôn reset về auto để tính đúng scrollHeight
       el.style.height = "auto"
 
       const lineHeight = parseInt(window.getComputedStyle(el).lineHeight || "20", 10)
@@ -66,10 +62,10 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
 
       const newHeight = Math.max(el.scrollHeight, minHeight)
       el.style.height = newHeight + "px"
-    }, [inner, rows])
+    }, [value, rows])
 
     // Tính minHeight dựa theo rows
-    const lineHeight = 20 // giả định line-height ~20px
+    const lineHeight = 20
     const minHeight = rows * lineHeight < 38 ? 38 : rows * lineHeight
 
     return (
@@ -88,11 +84,10 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
               else if (ref) (ref as React.RefObject<HTMLTextAreaElement | null>).current = node
             }}
             disabled={disabled}
-            value={inner}
+            value={value}
             rows={rows}
             onChange={(e) => {
               const v = e.target.value
-              setInner(v)
               onChange?.(v)
               debounced(v)
             }}
@@ -112,11 +107,10 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
             {...rest}
           />
 
-          {clearable && !!inner && !disabled && (
+          {clearable && !!value && !disabled && (
             <button
               type="button"
               onClick={() => {
-                setInner("")
                 onChange?.("")
                 debounced("")
               }}

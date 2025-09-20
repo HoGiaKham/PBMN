@@ -2,7 +2,6 @@
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import { FacebookPageWelcomeMessagesInner } from "@/components/common/facebook-components/facebook-page-welcome-messages"
 import Modal from "@/components/common/modal/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
@@ -11,30 +10,41 @@ import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-m
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CirclePlus, FileCog, PencilLine, RotateCcw, Trash2 } from "lucide-react"
+import {
+  CircleFadingPlus,
+  CirclePlus,
+  Newspaper,
+  PencilLine,
+  RotateCcw,
+  Trash2,
+} from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { FacebookPageWelcomeMessagesModal } from "./components/PageWelcomeMessageModal"
 
 export default function PageWelcomeMessagePage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
   const { setMessage } = useMessageToastStore()
-
   const [selected, setSelected] = useState<PageWelcomeMessage | undefined>(undefined)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination()
-
   const { data, isLoading, refetch, isRefetching } = usePageWelcomeMessagesQuery({ page, limit })
+  const [messages, setMessages] = useState<PageWelcomeMessage[]>([])
+
+  useEffect(() => {
+    if (data?.data) setMessages(data.data)
+  }, [data])
 
   // Header section config
   useEffect(() => {
     setHeaderSectionPage({
       title: "Cài đặt tin nhắn mẫu",
       subTitle: "Define & manage template messages",
-      icon: <FileCog className="text-primary" />,
+      icon: <Newspaper className="text-primary" />,
       actions: [
         {
-          label: "Tải lại dữ liệu",
-          icon: <RotateCcw size={15} />,
-          variant: "secondary",
+          icon: <RotateCcw size={16} />,
+          variant: "outline",
+          type: "reset",
           onClick: () => {
             refetch()
           },
@@ -42,7 +52,7 @@ export default function PageWelcomeMessagePage() {
         {
           label: "Tạo tin nhắn mẫu",
           onClick: () => handleCreate(),
-          icon: <CirclePlus size={19} />,
+          icon: <CircleFadingPlus size={19} />,
         },
       ],
     })
@@ -98,22 +108,32 @@ export default function PageWelcomeMessagePage() {
     setSelected(undefined)
   }, [])
 
-  const handleChangePage = (newPage: number) => {
-    setPage(newPage)
-  }
+  const handleSuccess = useCallback(
+    (item: PageWelcomeMessage) => {
+      if (!selected) {
+        refetch()
+      } else {
+        setMessages((prev) => prev.map((m) => (m.id === item.id ? item : m)))
+      }
+
+      setIsModalOpen(false)
+      setSelected(undefined)
+    },
+    [refetch, selected],
+  )
 
   return (
     <section>
       <div className="p-content">
         <PageWelcomeMessageTable
-          data={data?.data || []}
+          data={messages}
           total={data?.total}
           page={data?.page}
           limit={data?.limit}
           loading={isLoading || isRefetching}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
-          onChangePage={handleChangePage}
+          onChangePage={setPage}
           setLimit={setLimit}
         />
       </div>
@@ -123,11 +143,10 @@ export default function PageWelcomeMessagePage() {
         onClose={handleClose}
         title={selected?.config ? "Cập nhật tin nhắn mẫu" : "Tạo mới tin nhắn mẫu"}
       >
-        <FacebookPageWelcomeMessagesInner
-          pageWelcomeMessage={selected?.config}
-          onChange={() => {}}
+        <FacebookPageWelcomeMessagesModal
+          pageWelcomeMessage={selected}
           onClose={handleClose}
-          onSuccess={handleClose}
+          onSuccess={handleSuccess}
         />
       </Modal>
     </section>

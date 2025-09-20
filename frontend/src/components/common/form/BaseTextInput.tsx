@@ -1,5 +1,5 @@
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
-import React, { forwardRef, useEffect, useId, useState } from "react"
+import React, { forwardRef, useId } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 import { X } from "lucide-react"
 
@@ -23,7 +23,7 @@ export type BaseTextInputProps = Omit<
 export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
   (
     {
-      value,
+      value = "",
       onChange,
       onDebouncedChange,
       debounceMs = 300,
@@ -43,11 +43,6 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
   ) => {
     const autoId = useId()
     const inputId = id ?? `in-${autoId}`
-    const [inner, setInner] = useState(value)
-
-    useEffect(() => {
-      setInner(value)
-    }, [value])
 
     const debounced = useDebouncedCallback((v: string) => {
       onDebouncedChange?.(v)
@@ -70,10 +65,9 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
             id={inputId}
             ref={ref}
             disabled={disabled}
-            value={inner}
+            value={value}
             onChange={(e) => {
               const v = e.target.value
-              setInner(v)
               onChange?.(v)
               debounced(v)
             }}
@@ -83,11 +77,10 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
             {...rest}
           />
 
-          {clearable && !!inner && !disabled && (
+          {clearable && !!value && !disabled && (
             <button
               type="button"
               onClick={() => {
-                setInner("")
                 onChange?.("")
                 debounced("")
               }}

@@ -4,10 +4,11 @@ import { JSX, memo, ReactNode } from "react"
 import Button from "./button/Button"
 import LinkButton from "./button/LinkButton"
 import clsx from "clsx"
+import SingleIconButton from "./button/SingleIconButton"
 
 // ==================== Interface Definitions ====================
 export interface HeaderAction {
-  label: string
+  label?: string
   onClick?: () => void | Promise<void>
   icon?: ReactNode
   href?: string
@@ -95,6 +96,23 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
             {action.icon}
             <span>{action.label}</span>
           </LinkButton>
+        ) : action.type === "reset" ? (
+          <button
+            key={index}
+            tabIndex={-1}
+            type={action.type || "button"}
+            className={`
+              w-[36px] h-[36px] flex items-center justify-center rounded-sm
+              bg-white border border-slate-300
+              hover:bg-slate-100
+              disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed
+              transition-colors
+            `}
+            disabled={action.disabled}
+            onClick={action.onClick}
+          >
+            <span className="transition-transform group-hover:scale-110">{action.icon}</span>
+          </button>
         ) : (
           <Button
             key={index}

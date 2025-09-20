@@ -51,9 +51,9 @@ export default function AdsCreatorPage() {
       icon: <ClipboardClock size={20} className="text-primary" />,
       actions: [
         {
-          label: "Tải lại dữ liệu",
-          icon: <RotateCcw size={15} />,
-          variant: "secondary",
+          icon: <RotateCcw size={16} />,
+          variant: "outline",
+          type: "reset",
           onClick: () => {
             refetch()
           },
