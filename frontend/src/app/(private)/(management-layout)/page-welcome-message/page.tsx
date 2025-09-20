@@ -10,7 +10,7 @@ import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-m
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { Bug, CirclePlus, PencilLine, Trash2 } from "lucide-react"
+import { Bug, CirclePlus, FileCog, MessagesSquare, PencilLine, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 
 export default function PageWelcomeMessagePage() {
@@ -26,12 +26,12 @@ export default function PageWelcomeMessagePage() {
   // Header section config
   useEffect(() => {
     setHeaderSectionPage({
-      title: "Quản lý Welcome Message",
-      subTitle: "Page welcome messages",
-      icon: <Bug className="text-primary" />,
+      title: "Cài đặt tin nhắn mẫu",
+      subTitle: "Define & manage template messages",
+      icon: <FileCog className="text-primary" />,
       actions: [
         {
-          label: "Tạo Welcome Message",
+          label: "Tạo tin nhắn mẫu",
           onClick: () => handleCreate(),
           icon: <CirclePlus size={19} />,
         },

@@ -220,11 +220,11 @@
 
   /* Button utilities */
   .btn {
-    @apply h-[35px] px-3 py-2 leading-normal flex items-center gap-2.5 rounded text-[0.85rem] font-bold transition-colors;
+    @apply h-[36px] px-3 py-2 leading-none flex items-center gap-2.5 rounded-sm text-[0.85rem] font-semibold transition-colors;
   }
 
   .btn-icon {
-    @apply h-[35px] pl-2.5 pr-4 py-2 leading-normal flex items-center gap-2.5 rounded text-[0.85rem] font-bold transition-colors;
+    @apply h-[36px] pl-2.5 pr-4 py-2 leading-none flex items-center gap-2.5 rounded text-[0.85rem] font-semibold transition-colors;
   }
 
   .btn-primary {
@@ -244,6 +244,6 @@
   }
 
   .btn-outline {
-    @apply border border-slate-300 text-slate-700 bg-white hover:bg-slate-100;
+    @apply border border-line text-slate-700 bg-white hover:bg-slate-100 hover:border-primary hover:text-primary;
   }
 }

@@ -27,14 +27,16 @@ export default function WorkflowBatchesPage() {
       {
         key: "action",
         label: "Hành động",
-        className: "w-[94px] text-center",
+        className: "w-[70px] max-w-[70px] text-center",
         render: (_: any, row) => (
-          <Link
-            href={`/workflow-logs/runs?batchId=${row.id}`}
-            className="inline-flex px-3 py-1.5 text-[0.825rem] rounded font-semibold text-slate-700 border border-line hover:border-primary hover:text-primary hover:bg-primary-bg transition-all"
-          >
-            Xem lịch sử chạy
-          </Link>
+          <div className="flex items-center justify-center">
+            <Link
+              href={`/workflow-logs/runs?batchId=${row.id}`}
+              className="btn btn-outline min-w-max justify-center !text-[0.825rem]"
+            >
+              Xem lịch sử chạy
+            </Link>
+          </div>
         ),
       },
       { key: "id", field: "id", label: "Batch ID", className: "w-[110px] text-right" },

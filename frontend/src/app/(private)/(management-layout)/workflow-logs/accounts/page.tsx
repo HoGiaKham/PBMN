@@ -54,18 +54,18 @@ export default function WorkflowAccountsPage() {
       {
         key: "action",
         label: "Hành động",
-        className: "w-[270px] text-center",
+        className: "!w-[180px] max-w-[180px] text-center",
         render: (_: any, row) => (
           <div className="flex gap-2 justify-center">
             <Link
               href={`/workflow-logs/accounts/ad-events?accountRunId=${(row as any)?.id ?? ""}`}
-              className="inline-flex px-3 py-1.5 text-[0.825rem] rounded font-semibold text-slate-700 border border-line hover:border-primary hover:text-primary hover:bg-primary-bg transition-all"
+              className="btn btn-outline min-w-max justify-center !text-[0.825rem]"
             >
               Xem event quảng cáo
             </Link>
             <Link
               href={`/workflow-logs/accounts/action-events?accountRunId=${(row as any)?.id ?? ""}`}
-              className="inline-flex px-3 py-1.5 text-[0.825rem] rounded font-semibold text-slate-700 border border-line hover:border-primary hover:text-primary hover:bg-primary-bg transition-all"
+              className="btn btn-outline min-w-max justify-center !text-[0.825rem]"
             >
               Xem chi tiết actions
             </Link>
@@ -104,7 +104,6 @@ export default function WorkflowAccountsPage() {
           <StatusBadge
             variant={v === "COMPLETED" ? "active" : "failed"}
             label={v === "COMPLETED" ? "Completed" : "Failed"}
-            className="capitalize !text-[0.75rem] font-bold"
           />
         ),
       },

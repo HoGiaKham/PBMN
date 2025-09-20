@@ -17,6 +17,7 @@ import { BatchModal } from "./components/BatchModal"
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
+import IconButton from "@/components/common/button/IconButton"
 
 export default function FacebookAdsCreatorPage() {
   const [items, setItems] = useState<AdBatchItem[]>([])
@@ -230,26 +231,26 @@ export default function FacebookAdsCreatorPage() {
               />
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <IconButton
                 type="button"
                 tabIndex={-1}
+                variant="danger"
                 onClick={handleClearAll}
                 disabled={items.length <= 0}
-                className="btn-icon btn-danger"
               >
                 <Trash2 size={18} />
                 Xóa tất cả
-              </button>
+              </IconButton>
               <UploadButton totalFiles={items.length} onChange={handleFileChange} />
-              <button
+              <IconButton
                 type="button"
+                variant="success"
                 onClick={handleSaveAll}
                 disabled={items.length <= 0}
-                className="btn-icon btn-success"
               >
                 <CloudUpload size={20} />
                 Đăng quảng cáo
-              </button>
+              </IconButton>
             </div>
           </div>
 

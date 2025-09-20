@@ -8,7 +8,7 @@ type LinkButtonProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
   disabled?: boolean
   children: React.ReactNode
 }
- 
+
 export default function LinkButton({
   href,
   variant = "primary",

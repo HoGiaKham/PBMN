@@ -63,7 +63,7 @@ export default function TemplateCampaignPage() {
       icon: <MonitorCog className="text-primary" />,
       actions: [
         {
-          label: "Tạo Template",
+          label: "Tạo mẫu chiến dịch",
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
         },

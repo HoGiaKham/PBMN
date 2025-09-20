@@ -1,5 +1,6 @@
 "use client"
 
+import IconButton from "@/components/common/button/IconButton"
 import { HardDriveDownload } from "lucide-react"
 import { useRef } from "react"
 
@@ -38,14 +39,10 @@ export default function UploadButton({
         className="hidden"
         disabled={totalFiles >= 10}
       />
-      <button
-        type="button"
-        onClick={handleClick}
-        className="btn-icon btn-primary"
-      >
+      <IconButton type="button" tabIndex={-1} variant="primary" onClick={handleClick}>
         <HardDriveDownload size={18} />
         Tải từ máy tính
-      </button>
+      </IconButton>
     </div>
   )
 }

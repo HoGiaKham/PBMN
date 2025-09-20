@@ -186,12 +186,7 @@ const UserTable = React.memo(function UserTable({
         key: "isActive",
         field: "isActive",
         label: "Trạng thái",
-        render: (value: boolean) => (
-          <StatusBadge
-            variant={value ? "active" : "inactive"}
-            className="!text-[0.75rem] !px-2 !py-0.5"
-          />
-        ),
+        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
       },
       {
         key: "roles",
@@ -218,18 +213,14 @@ const UserTable = React.memo(function UserTable({
         key: "createdAt",
         field: "createdAt",
         label: "Ngày tạo",
-        render: (_: any, row: User) => (
-          <div className="text-slate-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
-        ),
+        render: (_: any, row: User) => <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
       },
 
       {
         key: "updatedAt",
         field: "updatedAt",
         label: "Cập nhật lần cuối",
-        render: (_: any, row: User) => (
-          <div className="text-slate-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
-        ),
+        render: (_: any, row: User) => <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
       },
     ],
     [onUpdate, onDelete],

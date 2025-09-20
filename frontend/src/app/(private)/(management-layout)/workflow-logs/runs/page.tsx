@@ -43,12 +43,12 @@ export default function WorkflowRunsPage() {
       {
         key: "action",
         label: "Hành động",
-        className: "w-[120px] text-center",
+        className: "w-[80px] max-w-[80px] text-center",
         render: (_: any, row) => (
-          <div className="flex justify-center">
+          <div className="inline-flex justify-center">
             <Link
               href={`/workflow-logs/accounts?runId=${row.id}`}
-              className="inline-flex px-3 py-1.5 text-[0.825rem] rounded font-semibold text-slate-700 border border-line hover:border-primary hover:text-primary hover:bg-primary-bg transition-all"
+              className="btn btn-outline min-w-max justify-center !text-[0.825rem]"
             >
               Xem lịch sử tài khoản
             </Link>
@@ -72,7 +72,6 @@ export default function WorkflowRunsPage() {
           <StatusBadge
             variant={v === "COMPLETED" ? "active" : "failed"}
             label={v === "COMPLETED" ? "Completed" : "Failed"}
-            className="capitalize !text-[0.75rem] font-bold"
           />
         ),
       },

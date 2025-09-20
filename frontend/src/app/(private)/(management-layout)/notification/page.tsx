@@ -332,24 +332,14 @@ const NotificationTable = React.memo(function NotificationTable({
         field: "enable",
         label: "Trạng thái",
         className: "w-[140px] min-w-[140px] max-w-[140px] whitespace-nowrap",
-        render: (value: boolean) => (
-          <StatusBadge
-            variant={value ? "active" : "inactive"}
-            className="!text-[0.75rem] !px-2 !py-0.5"
-          />
-        ),
+        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
       },
       {
         key: "enableWorkflow",
         field: "enableWorkflow",
         label: "Automation",
         className: "w-[140px] min-w-[140px] max-w-[140px] whitespace-nowrap",
-        render: (value: boolean) => (
-          <StatusBadge
-            variant={value ? "active" : "inactive"}
-            className="!text-[0.75rem] !px-2 !py-0.5"
-          />
-        ),
+        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
       },
       {
         key: "defaultWidth",

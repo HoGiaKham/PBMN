@@ -1,4 +1,4 @@
-import Button from "@/components/common/button/Button"
+import IconButton from "@/components/common/button/IconButton"
 import { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
 import { Clock, Mail, SquarePen } from "lucide-react"
@@ -76,14 +76,10 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
       </div>
 
       <div className="relative z-1 flex items-center gap-2 border-t border-line px-2 py-2.5 bg-white/15 backdrop-blur-md rounded-b-md">
-        <Button
-          type="button"
-          onClick={() => onView?.(account)}
-          className="btn-icon"
-        >
+        <IconButton type="button" onClick={() => onView?.(account)}>
           <SquarePen size={17} />
           Xem chi tiết
-        </Button>
+        </IconButton>
       </div>
     </div>
   )

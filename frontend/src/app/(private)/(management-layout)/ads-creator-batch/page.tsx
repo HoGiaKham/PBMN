@@ -150,13 +150,7 @@ const AdBatchTable = React.memo(function AdBatchTable({
         className: "w-[160px]",
         render: (value: AdBatchStatus) => {
           const { variant, label } = BATCH_STATUS_MAP[value]
-          return (
-            <StatusBadge
-              variant={variant}
-              label={label}
-              className="!text-[0.75rem] !px-2 !py-0.5"
-            />
-          )
+          return <StatusBadge variant={variant} label={label} />
         },
       },
       { key: "total", field: "total", label: "Tổng", className: "w-[300px]" },

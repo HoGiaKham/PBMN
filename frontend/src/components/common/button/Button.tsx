@@ -1,6 +1,6 @@
 import React from "react"
 
-type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "danger" | "success" | "outline"
   children: React.ReactNode
 }
@@ -8,11 +8,17 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 export const variantClasses: Record<string, string> = {
   primary: "btn-primary",
   secondary: "btn-secondary",
+  danger: "btn-secondary",
+  success: "btn-secondary",
+  outline: "btn-secondary",
 }
 
 export const disabledVariantClasses: Record<string, string> = {
-  primary: "bg-primary/50 text-white cursor-not-allowed",
-  secondary: "bg-gray-200/70 text-gray-500 cursor-not-allowed",
+  primary: "btn-primary",
+  secondary: "btn-secondary",
+  danger: "btn-secondary",
+  success: "btn-secondary",
+  outline: "btn-secondary",
 }
 
 export default function Button({

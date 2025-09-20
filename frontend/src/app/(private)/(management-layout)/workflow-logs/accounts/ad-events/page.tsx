@@ -66,7 +66,6 @@ export default function AdEventsPage() {
           <StatusBadge
             variant={["PASS", "OK"].includes(v) ? "active" : "failed"}
             label={["PASS", "OK"].includes(v) ? normalizeText(v) : "Failed"}
-            className="!capitalize !text-[0.75rem] font-bold"
           />
         ),
       },
@@ -75,7 +74,7 @@ export default function AdEventsPage() {
         field: "reason",
         label: "Reason",
         className: "w-[240px]",
-        rowClassName: "truncate italic text-slate-700",
+        rowClassName: "truncate italic",
       },
       { key: "ruleId", field: "ruleId", label: "Rule", className: "w-[200px] truncate" },
       {

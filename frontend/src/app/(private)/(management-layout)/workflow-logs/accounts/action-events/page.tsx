@@ -51,7 +51,6 @@ export default function ActionEventsPage() {
           <StatusBadge
             variant={v === "SUCCESS" ? "active" : "failed"}
             label={v === "SUCCESS" ? "Success" : "Failed"}
-            className="capitalize !text-[0.75rem] font-bold"
           />
         ),
       },

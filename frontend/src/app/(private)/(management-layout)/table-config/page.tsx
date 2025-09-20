@@ -311,7 +311,7 @@ const ColumnTable = React.memo(function ColumnTable({
         label: "Tên nhóm",
         className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
         render: (_: any, row) => (
-          <span className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-slate-700 text-xs font-medium truncate">
+          <span className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-xs font-medium truncate">
             {row.group?.name}
           </span>
         ),
@@ -320,16 +320,14 @@ const ColumnTable = React.memo(function ColumnTable({
         key: "groupCode",
         label: "Mã nhóm",
         className: "w-[160px] min-w-[160px] max-w-[160px] truncate",
-        render: (_: any, row) => (
-          <span className="truncate text-slate-700 italic">{row.group?.code}</span>
-        ),
+        render: (_: any, row) => <span className="truncate italic">{row.group?.code}</span>,
       },
       {
         key: "format",
         field: "format",
         label: "Format",
         className: "w-[160px] min-w-[160px] max-w-[160px] whitespace-nowrap truncate",
-        render: (v) => <span className="text-slate-700">{v}</span>,
+        render: (v) => <span>{v}</span>,
       },
       {
         key: "sources",
@@ -341,7 +339,7 @@ const ColumnTable = React.memo(function ColumnTable({
             {sources?.map((source: string) => (
               <span
                 key={source}
-                className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-slate-700 text-xs font-medium truncate"
+                className="px-2 py-1.5 leading-none rounded bg-slate-50 border border-line text-xs font-medium truncate"
               >
                 {source}
               </span>
@@ -354,24 +352,14 @@ const ColumnTable = React.memo(function ColumnTable({
         field: "enable",
         label: "Trạng thái",
         className: "w-[140px] min-w-[140px] max-w-[140px] whitespace-nowrap",
-        render: (value: boolean) => (
-          <StatusBadge
-            variant={value ? "active" : "inactive"}
-            className="!text-[0.75rem] !px-2 !py-0.5"
-          />
-        ),
+        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
       },
       {
         key: "enableWorkflow",
         field: "enableWorkflow",
         label: "Automation",
         className: "w-[140px] min-w-[140px] max-w-[140px] whitespace-nowrap",
-        render: (value: boolean) => (
-          <StatusBadge
-            variant={value ? "active" : "inactive"}
-            className="!text-[0.75rem] !px-2 !py-0.5"
-          />
-        ),
+        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
       },
       {
         key: "defaultWidth",
@@ -384,18 +372,14 @@ const ColumnTable = React.memo(function ColumnTable({
         field: "createdAt",
         label: "Ngày tạo",
         className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap",
-        render: (_: any, row) => (
-          <div className="text-slate-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
-        ),
+        render: (_: any, row) => <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
       },
       {
         key: "updatedAt",
         field: "updatedAt",
         label: "Cập nhật",
         className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap",
-        render: (_: any, row) => (
-          <div className="text-slate-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
-        ),
+        render: (_: any, row) => <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
       },
     ],
     [onUpdate, onDelete],
