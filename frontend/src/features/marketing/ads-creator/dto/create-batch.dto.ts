@@ -3,6 +3,7 @@ import { PageWelcomeMessage } from "../../facebook-page-welcome-message/types"
 import { TemplateCampaign } from "../../template-campaign/types"
 
 export interface AdCreatorGlobalConfig {
+  pageId?: string
   message: string
   title: string
   linkDescription: string

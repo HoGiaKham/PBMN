@@ -15,12 +15,14 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import Modal from "@/components/common/modal/Modal"
+import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import { DEVICE_PLATFORM_OPTIONS, DevicePlatform, FacebookAdset } from "@/features/facebook/types"
 import { AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
+import ChannelDropdown from "../../ad-channels/components/dropdowns/ChannelDropdown"
 
 interface GlobalConfigSidebarProps {
   batches: number[]
@@ -29,6 +31,7 @@ interface GlobalConfigSidebarProps {
   setGlobalConfig: React.Dispatch<React.SetStateAction<AdCreatorGlobalConfig>>
   templates: TemplateCampaign[]
   pageWelcomeMessages: PageWelcomeMessage[]
+  allowedChannels: AllowedChannelDto[]
 }
 
 export default function GlobalConfigSidebar({
@@ -38,6 +41,7 @@ export default function GlobalConfigSidebar({
   setGlobalConfig,
   templates,
   pageWelcomeMessages,
+  allowedChannels,
 }: GlobalConfigSidebarProps) {
   const [selectedTemplateCampaign, setSelectedTemplateCampaign] = useState<TemplateCampaign | null>(
     globalConfig.templateCampaign ?? null,
@@ -47,6 +51,7 @@ export default function GlobalConfigSidebar({
   const [openModal, setOpenModal] = useState(false)
 
   // local states cho modal
+  const [localAdChannel, setLocalAdChannel] = useState<AllowedChannelDto | null>(null)
   const [localTitle, setLocalTitle] = useState(globalConfig.title ?? "")
   const [localDescription, setLocalDescription] = useState(globalConfig.linkDescription ?? "")
   const [localMessage, setLocalMessage] = useState(globalConfig.message ?? "")
@@ -132,6 +137,22 @@ export default function GlobalConfigSidebar({
             }}
             getLabel={(opt) => opt.name}
             getValue={(opt) => opt}
+          />
+          <DefaultSelectDropdown
+            options={allowedChannels}
+            value={localAdChannel}
+            onChange={(data) => {
+              setLocalAdChannel(data)
+              setGlobalConfig((prev) => ({ ...prev, pageId: data.channel.providerId }))
+            }}
+            label="Trang Facebook"
+            getLabel={(opt) =>
+              opt.accountChannel.businessName
+                ? `${opt.channel.providerName} • ${opt.accountChannel.businessName}`
+                : opt.channel.providerName
+            }
+            getValue={(opt) => opt}
+            closeAfterSelect
           />
           <DefaultSelectDropdown
             label="Tin nhắn mẫu"

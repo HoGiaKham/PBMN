@@ -318,7 +318,6 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
           <div className="grid gap-2 md:grid-cols-[20%_20%_50%] mb-4">
             <QuantityInputVi
               label="Tuổi từ"
-              formatOnBlur={true}
               value={adset.targeting?.age_min ?? null}
               onChange={(v) =>
                 patchAdset({
@@ -334,7 +333,6 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
 
             <QuantityInputVi
               label="đến"
-              formatOnBlur={true}
               value={adset.targeting?.age_max ?? null}
               onChange={(v) =>
                 patchAdset({

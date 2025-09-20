@@ -16,6 +16,7 @@ export interface AdCreatorJob {
   timeStart?: string;
   useGlobal?: boolean;
   globalConfig: {
+    pageId?: string;
     message?: string;
     title?: string;
     linkDescription?: string;

@@ -14,8 +14,6 @@ type CommonNumberProps = Omit<
   label?: React.ReactNode
   hint?: React.ReactNode
   error?: React.ReactNode
-  /** vẫn giữ prop này để không breaking, nhưng formatting diễn ra realtime */
-  formatOnBlur?: boolean
   left?: React.ReactNode
   right?: React.ReactNode
   containerClassName?: string

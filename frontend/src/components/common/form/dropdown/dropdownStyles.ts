@@ -7,7 +7,7 @@ export const button = `
 `
 
 export const label =
-  "flex items-center gap-2 text-nowrap truncate w-full text-left text-[0.85rem] text-slate-700"
+  "flex items-center gap-2 text-nowrap truncate w-full text-left text-[0.825rem] text-slate-700"
 
 export const popup =
   "absolute right-0 z-[21] mt-2 w-full rounded-md border border-line bg-white shadow-lg"
@@ -16,6 +16,6 @@ export const option = "flex cursor-pointer items-center gap-2 rounded px-3 py-2"
 export const optionChecked = "bg-primary-bg"
 export const optionUnchecked = "hover:bg-gray-50"
 
-export const optionText = "truncate text-[0.85rem]"
+export const optionText = "truncate text-[0.8rem]"
 export const optionTextChecked = "text-primary font-medium"
 export const optionTextUnchecked = "text-slate-800"

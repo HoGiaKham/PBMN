@@ -18,6 +18,7 @@ import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 import UploadButton from "./components/UploadButton"
 import IconButton from "@/components/common/button/IconButton"
+import { useAllowedChannelsQuery } from "@/hooks/queries/useChannelsQuery"
 
 export default function FacebookAdsCreatorPage() {
   const [items, setItems] = useState<AdBatchItem[]>([])
@@ -34,6 +35,11 @@ export default function FacebookAdsCreatorPage() {
   const { data: accounts } = useAccountsWithAdChannelsQuery({ isActive: true })
   const { data: templates } = useTemplateCampaignsQuery({ limit: 50, page: 1 })
   const { data: pageWelcomeMessages } = usePageWelcomeMessagesQuery({ limit: 50, page: 1 })
+  const { data: allowedChannels } = useAllowedChannelsQuery({
+    accountId: selectedAccount?.id ?? null,
+    adChannelId: selectedAdChannel?.id ?? null,
+  })
+
   const [loadingFile, setLoadingFile] = useState<boolean>(false)
   const { uploadFile, progressMap } = usePresignedUpload()
   const [batches, setBatches] = useState<number[]>([])
@@ -280,6 +286,7 @@ export default function FacebookAdsCreatorPage() {
           setGlobalConfig={setGlobalConfig}
           templates={templates?.data ?? []}
           pageWelcomeMessages={pageWelcomeMessages?.data ?? []}
+          allowedChannels={allowedChannels ?? []}
         />
       </div>
     </section>

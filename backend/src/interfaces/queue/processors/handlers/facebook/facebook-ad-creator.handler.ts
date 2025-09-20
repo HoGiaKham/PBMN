@@ -158,7 +158,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
             ...templateCampaign.config.adset,
             name: `Nhóm quảng cáo - ${batchId} - ${jobId}`,
             promoted_object: {
-              page_id: "761133633748494",
+              page_id: globalConfig.pageId,
             },
             campaign_id: metadata.campaign.id,
             targeting: {
@@ -253,7 +253,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
               adset_id: metadata.adset.id,
               creative: {
                 object_story_spec: {
-                  page_id: "761133633748494",
+                  page_id: globalConfig.pageId,
                   video_data: {
                     video_id: metadata.video?.id,
                     call_to_action: {

@@ -58,6 +58,10 @@ export class BatchItemDto {
 
 export class AdCreatorGlobalConfigDto {
   @IsString()
+  @IsOptional()
+  pageId?: string;
+
+  @IsString()
   message!: string;
 
   @IsString()
