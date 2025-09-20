@@ -16,20 +16,24 @@
   --color-line: #cbd5e1;
 
   --color-primary: #002366;
-  --color-primary-hover: #00337a;
+  --color-primary-hover: #001a4d;
   --color-primary-bg: #d6e1f2;
+  --color-primary-disabled: #4b5d99;
 
   --color-secondary: #F97316;
   --color-secondary-hover: #EA580C;
   --color-secondary-bg: #FFEDD5;
+  --color-secondary-disabled: #fb923c;
 
   --color-danger: #c81e31;
   --color-danger-hover: #991827;
   --color-danger-bg: #fbd5d9;
+  --color-danger-disabled: #e06c78;
 
   --color-success: #134E4C;
   --color-success-hover: #0c3a35;
   --color-success-bg: #d2f4ea;
+  --color-success-disabled: #4c7d7b;
 }
 
 /* ------------------------------
@@ -245,5 +249,36 @@
 
   .btn-outline {
     @apply border border-line text-slate-700 bg-white hover:bg-slate-100 hover:border-primary hover:text-primary;
+  }
+
+  .btn-primary:disabled {
+    background-color: var(--color-primary-disabled);
+    color: white;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary:disabled {
+    background-color: var(--color-secondary-disabled);
+    color: white;
+    cursor: not-allowed;
+  }
+
+  .btn-danger:disabled {
+    background-color: var(--color-danger-disabled);
+    color: white;
+    cursor: not-allowed;
+  }
+
+  .btn-success:disabled {
+    background-color: var(--color-success-disabled);
+    color: white;
+    cursor: not-allowed;
+  }
+
+  .btn-outline:disabled {
+    background-color: theme('colors.slate.200');
+    border-color: theme('colors.slate.300');
+    color: theme('colors.slate.500');
+    cursor: not-allowed;
   }
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import { FacebookPageWelcomeMessagesInner } from "@/components/common/facebook-components/facebook-page-welcome-messages"
 import Modal from "@/components/common/modal/Modal"
@@ -10,7 +11,7 @@ import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-m
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { Bug, CirclePlus, FileCog, MessagesSquare, PencilLine, Trash2 } from "lucide-react"
+import { CirclePlus, FileCog, PencilLine, RotateCcw, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 
 export default function PageWelcomeMessagePage() {
@@ -21,7 +22,7 @@ export default function PageWelcomeMessagePage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination()
 
-  const { data, isLoading, refetch } = usePageWelcomeMessagesQuery({ page, limit })
+  const { data, isLoading, refetch, isRefetching } = usePageWelcomeMessagesQuery({ page, limit })
 
   // Header section config
   useEffect(() => {
@@ -31,6 +32,14 @@ export default function PageWelcomeMessagePage() {
       icon: <FileCog className="text-primary" />,
       actions: [
         {
+          label: "Tải lại dữ liệu",
+          icon: <RotateCcw size={15} />,
+          variant: "secondary",
+          onClick: () => {
+            refetch()
+          },
+        },
+        {
           label: "Tạo tin nhắn mẫu",
           onClick: () => handleCreate(),
           icon: <CirclePlus size={19} />,
@@ -38,7 +47,7 @@ export default function PageWelcomeMessagePage() {
       ],
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setHeaderSectionPage])
+  }, [setHeaderSectionPage, refetch])
 
   const handleCreate = useCallback(() => {
     setSelected(undefined)
@@ -101,7 +110,7 @@ export default function PageWelcomeMessagePage() {
           total={data?.total}
           page={data?.page}
           limit={data?.limit}
-          loading={isLoading}
+          loading={isLoading || isRefetching}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
           onChangePage={handleChangePage}
@@ -156,28 +165,18 @@ const PageWelcomeMessageTable = React.memo(function PageWelcomeMessageTable({
         className: "w-[110px] text-center",
         render: (_: any, row: PageWelcomeMessage) => (
           <div className="flex justify-center items-center gap-2">
-            <button
+            <SingleIconButton
               onClick={() => onUpdate(row)}
-              tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-primary/10 transition"
               title="Chỉnh sửa"
-            >
-              <PencilLine
-                size={15}
-                className="text-primary group-hover:scale-110 transition-transform"
-              />
-            </button>
-            <button
+              variant="primary"
+              icon={<PencilLine size={16} />}
+            />
+            <SingleIconButton
               onClick={() => onDelete(row)}
-              tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-red-100 transition"
               title="Xoá"
-            >
-              <Trash2
-                size={15}
-                className="text-red-600 group-hover:scale-110 transition-transform"
-              />
-            </button>
+              variant="danger"
+              icon={<Trash2 size={16} />}
+            />
           </div>
         ),
       },

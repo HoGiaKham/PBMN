@@ -8,9 +8,17 @@ import { AdBatch, AdBatchStatus } from "@/features/marketing/ads-creator/types"
 import { useAdBatchesQuery, useAdBatchQuery } from "@/hooks/queries/useAdsCreatorQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CircleFadingPlus, ClipboardClock, Eye, RotateCcw } from "lucide-react"
+import {
+  CircleFadingPlus,
+  ClipboardClock,
+  Expand,
+  ExternalLink,
+  Eye,
+  RotateCcw,
+} from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import BatchDetail from "./components/BatchDetail"
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 
 const BATCH_STATUS_MAP: Record<
   AdBatchStatus,
@@ -132,14 +140,11 @@ const AdBatchTable = React.memo(function AdBatchTable({
         label: "Hành động",
         className: "w-[100px] text-center",
         render: (_: any, row: AdBatch) => (
-          <button
+          <SingleIconButton
             onClick={() => onDetail(row)}
-            tabIndex={-1}
-            className="group p-2 rounded-full hover:bg-primary-bg transition"
             title="Chi tiết"
-          >
-            <Eye size={18} className="text-primary group-hover:scale-110 transition-transform" />
-          </button>
+            icon={<ClipboardClock size={17} className="text-primary" />}
+          />
         ),
       },
       { key: "id", field: "id", label: "ID", className: "w-[120px]" },

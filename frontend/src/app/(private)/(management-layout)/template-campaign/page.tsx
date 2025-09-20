@@ -9,8 +9,9 @@ import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CirclePlus, MonitorCog, PencilLine, Trash2 } from "lucide-react"
+import { CirclePlus, MonitorCog, PencilLine, RotateCcw, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 
 export default function TemplateCampaignPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
@@ -18,7 +19,7 @@ export default function TemplateCampaignPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selected, setSelected] = useState<TemplateCampaign | undefined>(undefined)
   const { page, setPage, limit, setLimit } = useTablePagination(1, 20)
-  const { data, isLoading, refetch } = useTemplateCampaignsQuery({ page, limit })
+  const { data, isLoading, refetch, isRefetching } = useTemplateCampaignsQuery({ page, limit })
 
   const handleCreate = useCallback(() => {
     setSelected(undefined)
@@ -63,13 +64,21 @@ export default function TemplateCampaignPage() {
       icon: <MonitorCog className="text-primary" />,
       actions: [
         {
+          label: "Tải lại dữ liệu",
+          icon: <RotateCcw size={15} />,
+          variant: "secondary",
+          onClick: () => {
+            refetch()
+          },
+        },
+        {
           label: "Tạo mẫu chiến dịch",
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
         },
       ],
     })
-  }, [setHeaderSectionPage, handleCreate])
+  }, [setHeaderSectionPage, handleCreate, refetch])
 
   return (
     <section>
@@ -79,7 +88,7 @@ export default function TemplateCampaignPage() {
           total={data?.total}
           page={data?.page}
           limit={limit}
-          loading={isLoading}
+          loading={isLoading || isRefetching}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
           onChangePage={setPage}
@@ -128,26 +137,19 @@ const TemplateCampaignTable = React.memo(function TemplateCampaignTable({
         className: "w-[110px] min-w-[110px] max-w-[110px] whitespace-nowrap text-center",
         render: (_: any, row) => (
           <div className="flex items-center justify-center gap-2">
-            <button
+            <SingleIconButton
               onClick={() => onUpdate(row)}
-              className="group p-2 rounded-full hover:bg-primary/10"
               title="Chỉnh sửa"
-            >
-              <PencilLine
-                size={15}
-                className="text-primary group-hover:scale-110 transition-transform"
-              />
-            </button>
-            <button
+              variant="primary"
+              icon={<PencilLine size={16} />}
+            />
+
+            <SingleIconButton
               onClick={() => onDelete(row)}
-              className="group p-2 rounded-full hover:bg-red-100"
               title="Xoá"
-            >
-              <Trash2
-                size={15}
-                className="text-red-600 group-hover:scale-110 transition-transform"
-              />
-            </button>
+              variant="danger"
+              icon={<Trash2 size={16} />}
+            />
           </div>
         ),
       },

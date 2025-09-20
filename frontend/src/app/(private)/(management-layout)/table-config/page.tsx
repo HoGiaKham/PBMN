@@ -20,9 +20,10 @@ import {
 } from "@/features/table-config/types"
 import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
 import { formatDate } from "@/lib/server"
-import { CirclePlus, Columns3, PencilLine, Trash2 } from "lucide-react"
+import { CirclePlus, Columns3, PencilLine, RotateCcw, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import ColumnModalForm from "./components/ColumnModalForm"
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 
 const enableOptions: Option<boolean | null>[] = [
   { value: null, label: "Tất cả" },
@@ -48,7 +49,7 @@ export default function ColumnConfigPage() {
     enable: undefined,
     enableWorkflow: undefined,
   })
-  const { data, isLoading, refetch } = useColumnsQuery(filter)
+  const { data, isLoading, refetch, isRefetching } = useColumnsQuery(filter)
 
   const formatOptions: Option<ColumnFormat>[] = useMemo(
     () =>
@@ -118,6 +119,14 @@ export default function ColumnConfigPage() {
       icon: <Columns3 className="text-primary" />,
       actions: [
         {
+          label: "Tải lại dữ liệu",
+          icon: <RotateCcw size={15} />,
+          variant: "secondary",
+          onClick: () => {
+            refetch()
+          },
+        },
+        {
           label: "Tạo thông số quảng cáo",
           onClick: handleCreate,
           icon: <CirclePlus size={18} />,
@@ -125,7 +134,7 @@ export default function ColumnConfigPage() {
       ],
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setHeaderSectionPage])
+  }, [setHeaderSectionPage, refetch])
 
   return (
     <section>
@@ -217,7 +226,7 @@ export default function ColumnConfigPage() {
           total={data?.total}
           page={data?.page}
           limit={data?.limit}
-          loading={isLoading}
+          loading={isLoading || isRefetching}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
           onChangePage={handleChangePage}
@@ -269,28 +278,19 @@ const ColumnTable = React.memo(function ColumnTable({
         className: "w-[110px] min-w-[110px] max-w-[110px] whitespace-nowrap text-center",
         render: (_: any, row) => (
           <div className="justify-center flex items-center gap-2">
-            <button
+            <SingleIconButton
               onClick={() => onUpdate(row)}
-              tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-primary/10 transition"
               title="Chỉnh sửa"
-            >
-              <PencilLine
-                size={15}
-                className="text-primary group-hover:scale-110 transition-transform"
-              />
-            </button>
-            <button
+              variant="primary"
+              icon={<PencilLine size={16} />}
+            />
+
+            <SingleIconButton
               onClick={() => onDelete(row)}
-              tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-red-100 transition"
               title="Xoá"
-            >
-              <Trash2
-                size={15}
-                className="text-red-600 group-hover:scale-110 transition-transform"
-              />
-            </button>
+              variant="danger"
+              icon={<Trash2 size={16} />}
+            />
           </div>
         ),
       },

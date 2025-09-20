@@ -8,16 +8,8 @@ export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 export const variantClasses: Record<string, string> = {
   primary: "btn-primary",
   secondary: "btn-secondary",
-  danger: "btn-secondary",
-  success: "btn-secondary",
-  outline: "btn-secondary",
-}
-
-export const disabledVariantClasses: Record<string, string> = {
-  primary: "btn-primary",
-  secondary: "btn-secondary",
-  danger: "btn-secondary",
-  success: "btn-secondary",
+  danger: "btn-danger",
+  success: "btn-success",
   outline: "btn-secondary",
 }
 
@@ -28,9 +20,7 @@ export default function Button({
   disabled,
   ...props
 }: ButtonProps) {
-  const variantClass = disabled
-    ? disabledVariantClasses[variant] || ""
-    : variantClasses[variant] || ""
+  const variantClass = variantClasses[variant] || ""
 
   return (
     <button className={`btn ${variantClass} ${className}`} disabled={disabled} {...props}>

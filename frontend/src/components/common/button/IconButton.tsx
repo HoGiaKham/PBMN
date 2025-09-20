@@ -1,5 +1,5 @@
 import React from "react"
-import { disabledVariantClasses, variantClasses } from "./Button"
+import { variantClasses } from "./Button"
 
 type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: "primary" | "secondary" | "danger" | "success" | "outline"
@@ -13,9 +13,7 @@ export default function IconButton({
   disabled,
   ...props
 }: ButtonProps) {
-  const variantClass = disabled
-    ? disabledVariantClasses[variant] || ""
-    : variantClasses[variant] || ""
+  const variantClass = variantClasses[variant] || ""
 
   return (
     <button className={`btn-icon ${variantClass} ${className}`} disabled={disabled} {...props}>
