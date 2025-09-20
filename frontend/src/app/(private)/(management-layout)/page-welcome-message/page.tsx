@@ -10,14 +10,7 @@ import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-m
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import {
-  CircleFadingPlus,
-  CirclePlus,
-  Newspaper,
-  PencilLine,
-  RotateCcw,
-  Trash2,
-} from "lucide-react"
+import { CircleFadingPlus, ClipboardList, PencilLine, RotateCcw, Trash2 } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { FacebookPageWelcomeMessagesModal } from "./components/PageWelcomeMessageModal"
 
@@ -39,7 +32,7 @@ export default function PageWelcomeMessagePage() {
     setHeaderSectionPage({
       title: "Cài đặt tin nhắn mẫu",
       subTitle: "Define & manage template messages",
-      icon: <Newspaper className="text-primary" />,
+      icon: <ClipboardList className="text-primary" />,
       actions: [
         {
           icon: <RotateCcw size={16} />,
@@ -199,7 +192,7 @@ const PageWelcomeMessageTable = React.memo(function PageWelcomeMessageTable({
           </div>
         ),
       },
-      { key: "name", field: "name", label: "Tên Welcome Message" },
+      { key: "name", field: "name", label: "Tên mẫu tin nhắn" },
       {
         key: "createdAt",
         label: "Ngày tạo",

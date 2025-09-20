@@ -1,13 +1,13 @@
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { SquareX } from "lucide-react"
+import { X } from "lucide-react"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 
 const typeClassMap = {
-  success: "bg-green-100 text-green-800 border border-green-400",
-  error: "bg-red-100 text-red-800 border border-red-400",
-  info: "bg-blue-100 text-blue-800 border border-blue-400",
-  warning: "bg-yellow-100 text-yellow-800 border border-yellow-400",
+  success: "bg-success-bg text-success border border-success",
+  error: "bg-danger-bg text-danger border border-danger",
+  info: "bg-info-bg text-info border border-info",
+  warning: "bg-warning-bg text-warning border border-warning",
 }
 
 export default function MessageToast() {
@@ -22,19 +22,15 @@ export default function MessageToast() {
     <>
       {message && (
         <div className="w-full p-content pb-0 flex gap-1">
-          <div className="flex flex-col gap-3 flex-1">
+          <div className="flex flex-col gap-2 flex-1">
             {message.map((msg, index) => (
               <div
                 key={index}
-                className={`w-full py-3 pl-5 pr-3 rounded-df shadow-md flex items-center justify-between gap-4 ${typeClassMap[msg.type]}`}
+                className={`w-full py-2.5 px-3.5 rounded-sm flex items-center justify-between gap-4 ${typeClassMap[msg.type]}`}
               >
-                <p className="text-[15px] font-semibold leading-normal">{msg.content}</p>
-                <button
-                  type="button"
-                  onClick={clearMessage}
-                  className="text-inherit !outline-none opacity-55"
-                >
-                  <SquareX size={26} />
+                <p className="text-[0.8rem] font-semibold leading-normal">{msg.content}</p>
+                <button type="button" onClick={clearMessage} className="text-inherit !outline-none">
+                  <X size={16} />
                 </button>
               </div>
             ))}

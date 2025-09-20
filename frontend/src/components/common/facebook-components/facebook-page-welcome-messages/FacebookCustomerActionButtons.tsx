@@ -79,9 +79,8 @@ export default function FacebookCustomerActionButtons({ value, onChange }: Props
         type="button"
         onClick={addBtn}
         disabled={buttons.length >= maxButtons}
-        className="inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-[0.8rem] leading-normal hover:bg-gray-50 disabled:opacity-50"
       >
-        <CirclePlus size={16} />
         Thêm nút
       </button>
     </div>

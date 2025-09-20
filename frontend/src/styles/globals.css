@@ -10,7 +10,7 @@
   --header-height: 62px;
   --header-section-height: 70px;
 
-  /* Colors */
+  /* Colors */ 
   --background: #ffffff;
   --foreground: #171717;
   --color-line: #cbd5e1;
@@ -20,20 +20,30 @@
   --color-primary-bg: #d6e1f2;
   --color-primary-disabled: #4b5d99;
 
-  --color-secondary: #F97316;
-  --color-secondary-hover: #EA580C;
-  --color-secondary-bg: #FFEDD5;
+  --color-secondary: #f97316;
+  --color-secondary-hover: #ea580c;
+  --color-secondary-bg: #ffedd5;
   --color-secondary-disabled: #fb923c;
 
-  --color-danger: #c81e31;
+  --color-danger: #b91c1c;
   --color-danger-hover: #991827;
-  --color-danger-bg: #fbd5d9;
+  --color-danger-bg: #fee2e2;
   --color-danger-disabled: #e06c78;
 
-  --color-success: #134E4C;
+  --color-success: #134e4c;
   --color-success-hover: #0c3a35;
   --color-success-bg: #d2f4ea;
   --color-success-disabled: #4c7d7b;
+
+  --color-warning: #b45309;
+  --color-warning-hover: #b45309;
+  --color-warning-bg: #fffbeb;
+  --color-warning-disabled: #fcd34d;
+
+  --color-info: #2563eb;
+  --color-info-hover: #1d4ed8;
+  --color-info-bg: #dbeafe;
+  --color-info-disabled: #60a5fa;
 }
 
 /* ------------------------------
@@ -55,18 +65,32 @@
   --color-primary: var(--color-primary);
   --color-primary-hover: var(--color-primary-hover);
   --color-primary-bg: var(--color-primary-bg);
+  --color-primary-disabled: var(--color-primary-disabled);
 
   --color-secondary: var(--color-secondary);
   --color-secondary-hover: var(--color-secondary-hover);
   --color-secondary-bg: var(--color-secondary-bg);
+  --color-secondary-disabled: var(--color-secondary-disabled);
 
   --color-danger: var(--color-danger);
   --color-danger-hover: var(--color-danger-hover);
   --color-danger-bg: var(--color-danger-bg);
+  --color-danger-disabled: var(--color-danger-disabled);
 
   --color-success: var(--color-success);
   --color-success-hover: var(--color-success-hover);
   --color-success-bg: var(--color-success-bg);
+  --color-success-disabled: var(--color-success-disabled);
+
+  --color-warning: var(--color-warning);
+  --color-warning-hover: var(--color-warning-hover);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-warning-disabled: var(--color-warning-disabled);
+
+  --color-info: var(--color-info);
+  --color-info-hover: var(--color-info-hover);
+  --color-info-bg: var(--color-info-bg);
+  --color-info-disabled: var(--color-info-disabled);
 }
 
 /* ------------------------------

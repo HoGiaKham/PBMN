@@ -62,10 +62,9 @@ export default function FacebookCustomerActionFAQ({ value, onChange, onChangeFie
         type="button"
         onClick={addFAQ}
         disabled={iceBreakers.length >= maxFAQ}
-        className="inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-1.5 text-sm hover:bg-gray-50 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-[0.8rem] leading-normal hover:bg-gray-50 disabled:opacity-50"
       >
-        <CirclePlus size={16} />
-        Thêm câu hỏi
+        Thêm câu hỏi thường gặp
       </button>
     </div>
   )
