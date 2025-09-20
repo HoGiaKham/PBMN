@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { randomInt, randomStep } from "src/common/helper/random";
+import { randomInt } from "src/common/helper/random";
 import { FacebookAdsCreatorService } from "src/domains/marketing/facebook-ads-creator/facebook-ads-creator.service";
 import { CreateFacebookAdDto } from "src/domains/marketing/facebook-ads/dto";
 import { FacebookAdsService } from "src/domains/marketing/facebook-ads/facebook-ads.service";
@@ -196,10 +196,9 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
             globalConfig.budgetFrom &&
             globalConfig.budgetTo
           ) {
-            const budget = randomStep(
+            const budget = randomInt(
               globalConfig.budgetFrom,
               globalConfig.budgetTo,
-              10000,
             );
 
             adsetPayload.daily_budget = budget.toString();
