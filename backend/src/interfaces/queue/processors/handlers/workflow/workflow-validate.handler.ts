@@ -5,6 +5,25 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowValidateJob } from "../../../interfaces/workflow-jobs";
 
+type EvalLeaf = {
+  kind: "leaf";
+  key: string;
+  operator: string;
+  expectedValue: any;
+  actualValue: any;
+  result: boolean;
+  error?: string;
+};
+
+type EvalGroup = {
+  kind: "group";
+  logic: "AND" | "OR";
+  result: boolean;
+  children: EvalNode[];
+};
+
+type EvalNode = EvalLeaf | EvalGroup;
+
 @Injectable()
 export class WorkflowValidateHandler
   implements IJobHandler<WorkflowValidateJob>
@@ -16,16 +35,15 @@ export class WorkflowValidateHandler
 
   async handle(job: Job<WorkflowValidateJob>) {
     const { ad, metadata, currentNodeId, _ctx } = job.data as any;
-
     const { nodes, edges } = metadata;
+    console.log(JSON.stringify(ad, null, 2));
+
     const nextEdges: { type: string; target: string }[] =
       edges[currentNodeId] ?? [];
     const actions = new Set<string>();
 
-    // if (ad.id === "120232546994930127") {
-    //   console.dir(job.data.accountId, { depth: null });
-    //   console.dir(job.data.channelId, { depth: null });
-    // }
+    // Mảng log chi tiết (mỗi phần tử tương ứng 1 node đã đi qua)
+    const traversalLogs: any[] = [];
 
     while (nextEdges.length > 0) {
       const edge = nextEdges.shift();
@@ -35,68 +53,35 @@ export class WorkflowValidateHandler
       if (!currentNode) continue;
 
       if (currentNode.data.type === "condition" && currentNode.data.condition) {
-        // evaluate điều kiện
-        let pass = true;
+        // Build cây evaluate chi tiết cho condition node
+        let evalTree: EvalNode;
         try {
-          pass = this.evaluateCondition(ad, currentNode.data.condition);
+          evalTree = this.evaluateConditionTree(ad, currentNode.data.condition);
         } catch (e: any) {
-          // nếu evaluate lỗi => coi như FAIL và log lý do
-          pass = false;
-          await this.logs.adValidated(
-            {
-              batchId: _ctx.batchId,
-              workflowRunId: _ctx.workflowRunId,
-              workflowAccountRunId: _ctx.workflowAccountRunId,
-            },
-            String(ad.id),
-            false,
-            {
-              reason: "VALIDATE_EXCEPTION",
-              ruleId: currentNode.id,
-              data: { error: String(e?.message ?? e) },
-            },
-          );
-          // tiếp tục duyệt các nhánh theo FAIL
+          // Nếu bản thân evaluate throw lỗi cấp node, coi như fail
+          evalTree = {
+            kind: "leaf",
+            key: "_exception_",
+            operator: "exception",
+            expectedValue: null,
+            actualValue: null,
+            result: false,
+            error: String(e?.message ?? e),
+          };
         }
 
-        // ghi log cho điều kiện này
-        if (pass) {
-          await this.logs.adValidated(
-            {
-              batchId: _ctx.batchId,
-              workflowRunId: _ctx.workflowRunId,
-              workflowAccountRunId: _ctx.workflowAccountRunId,
-            },
-            String(ad.id),
-            true,
-            // pass: có thể không cần reason; nếu muốn lưu ruleId để truy vết:
-            {
-              ruleId: currentNode.id,
-              data: {
-                currentNodeId: currentNode.id,
-                condition: currentNode.data.condition,
-                ad: ad,
-              },
-            },
-          );
-        } else {
-          await this.logs.adValidated(
-            {
-              batchId: _ctx.batchId,
-              workflowRunId: _ctx.workflowRunId,
-              workflowAccountRunId: _ctx.workflowAccountRunId,
-            },
-            String(ad.id),
-            false,
-            {
-              reason: "CONDITION_FAILED",
-              ruleId: currentNode.id,
-              data: { condition: currentNode.data.condition, ad: ad },
-            },
-          );
-        }
+        const pass = evalTree.result;
 
-        // đẩy tiếp nhánh theo kết quả
+        // Push đầy đủ evalTree để xem được mọi leaf & group con
+        traversalLogs.push({
+          nodeId: currentNode.id,
+          type: "condition",
+          evalTree,
+          result: pass,
+          timestamp: new Date().toISOString(),
+        });
+
+        // Điều hướng theo kết quả
         const newEdges = edges[currentNode.id] ?? [];
         for (const nextEdge of newEdges) {
           if (pass && nextEdge.type === "true") nextEdges.push(nextEdge);
@@ -105,45 +90,199 @@ export class WorkflowValidateHandler
         }
       } else if (currentNode.data.type === "action") {
         actions.add(currentNode.id);
+
+        traversalLogs.push({
+          nodeId: currentNode.id,
+          type: "action",
+          actionId: currentNode.id,
+          timestamp: new Date().toISOString(),
+        });
       }
     }
 
-    return { ok: true, ad, actions: Array.from(actions) };
+    // console.log(JSON.stringify(traversalLogs, null, 2));
+
+    // Lưu log tổng hợp 1 lần (gồm cả eval tree của từng condition node)
+    await this.logs.adValidated(
+      {
+        batchId: _ctx.batchId,
+        workflowRunId: _ctx.workflowRunId,
+        workflowAccountRunId: _ctx.workflowAccountRunId,
+      },
+      String(ad.id),
+      true,
+      {
+        reason: "WORKFLOW_PATH",
+        data: {
+          traversalLogs,
+          actions: Array.from(actions),
+        },
+      },
+    );
+
+    return { ok: true, ad, actions: Array.from(actions), traversalLogs };
   }
 
-  // Evaluate condition group/leaf (giữ nguyên)
-  private evaluateCondition(ad: any, condition: any): boolean {
-    if (!condition) return true;
-
-    if (condition.type === "group" && Array.isArray(condition.children)) {
-      if (condition.logic === "AND") {
-        return condition.children.every((child) =>
-          this.evaluateCondition(ad, child),
-        );
-      }
-      if (condition.logic === "OR") {
-        return condition.children.some((child) =>
-          this.evaluateCondition(ad, child),
-        );
-      }
-      return true;
+  /**
+   * Evaluate condition thành một CÂY (tree) chi tiết:
+   * - group: { logic, children[], result }
+   * - leaf:  { key, operator, expectedValue, actualValue, result }
+   *
+   * Hỗ trợ key dạng dot-path (vd: "insights.data.0.spend"),
+   * fallback: nếu không có dot-path thì thử ad.insights.data[0][key] như cũ.
+   */
+  private evaluateConditionTree(ad: any, condition: any): EvalNode {
+    if (!condition) {
+      return {
+        kind: "leaf",
+        key: "_empty_",
+        operator: "always_true",
+        expectedValue: true,
+        actualValue: true,
+        result: true,
+      };
     }
 
-    const value = ad?.insights?.data?.[0]?.[condition.key];
+    // Nhóm điều kiện (AND/OR) có children
+    if (
+      condition.type === "group" &&
+      Array.isArray(condition.children) &&
+      condition.children.length >= 1
+    ) {
+      const logic: "AND" | "OR" =
+        condition.logic === "OR" ? "OR" : ("AND" as const);
 
-    switch (condition.operator) {
+      const children = condition.children.map((child: any) =>
+        this.evaluateConditionTree(ad, child),
+      );
+
+      const result =
+        logic === "AND"
+          ? children.every((c) => c.result)
+          : children.some((c) => c.result);
+
+      return {
+        kind: "group",
+        logic,
+        children,
+        result,
+      };
+    }
+
+    // Leaf condition
+    const key: string = condition.key;
+    const keys: string[] = condition.keys;
+    const expectedValue = condition.value;
+    const operator: string = condition.operator;
+
+    let actualValue: any;
+    let result = false;
+    let error: string | undefined = undefined;
+
+    try {
+      actualValue = this.getValueByPath(ad, { key, keys });
+      result = this.compare(operator, actualValue, expectedValue);
+    } catch (e: any) {
+      error = String(e?.message ?? e);
+      result = false;
+    }
+
+    const leaf: EvalLeaf = {
+      kind: "leaf",
+      key,
+      operator,
+      expectedValue,
+      actualValue,
+      result,
+      ...(error ? { error } : {}),
+    };
+
+    return leaf;
+  }
+
+  /**
+   * So sánh với các operator cơ bản. Có ép kiểu number khi phù hợp.
+   * Nếu actualValue là string số, sẽ Number() trước cho các toán tử số.
+   */
+  private compare(operator: string, actual: any, expected: any): boolean {
+    switch (operator) {
       case "gt":
-        return value > Number(condition.value);
+        return Number(actual) > Number(expected);
       case "gte":
-        return value >= Number(condition.value);
+        return Number(actual) >= Number(expected);
       case "lt":
-        return value < Number(condition.value);
+        return Number(actual) < Number(expected);
       case "lte":
-        return value <= Number(condition.value);
+        return Number(actual) <= Number(expected);
       case "eq":
-        return value == condition.value;
+        // dùng == để chấp nhận "3" == 3 như trước đây
+        // nếu muốn nghiêm ngặt, đổi thành ===
+        return actual == expected;
+      case "neq":
+        return actual != expected;
+      case "includes":
+        if (actual == null) return false;
+        if (Array.isArray(actual)) return actual.includes(expected);
+        return String(actual).includes(String(expected));
+      case "regex":
+        if (expected instanceof RegExp) {
+          return expected.test(String(actual));
+        }
+        try {
+          const re = new RegExp(String(expected));
+          return re.test(String(actual));
+        } catch {
+          return false;
+        }
       default:
+        // không rõ operator => coi như true để không chặn luồng
         return true;
     }
+  }
+
+  /**
+   * Lấy giá trị theo dot-path an toàn: "a.b.0.c"
+   * Hỗ trợ cả ký hiệu bracket số bằng cách thay thành dot (vd: "a.b[0].c")
+   */
+  private getValueByPath(
+    obj: any,
+    pathObj: { key: string; keys?: string[] },
+  ): any {
+    if (!pathObj || typeof pathObj !== "object") return undefined;
+
+    const { key, keys } = pathObj;
+    if (!key) return undefined;
+    const length = obj?.insights?.data?.length;
+
+    // Nếu đang cố gắng check ngày tạo thì lấy thêm số lượng insight có được
+    if (key === "start_time") {
+      return length;
+    }
+
+    // Chỉ lấy insight cuối cùng vì đây là ngày hiện tại
+    const data = obj?.insights?.data?.[length - 1]?.[key];
+    if (!keys) console.log(key, keys, data);
+
+    // Khi dữ liệu thuộc insight → actions → action_type thì dùng kiểu này
+    // Nếu có keys, xét theo keys priority trong từng metric
+    if (Array.isArray(keys) && keys.length > 0) {
+      if (!data) return undefined;
+      const value = this.pickFirstByPriority(data, keys);
+      return value;
+    }
+
+    // Nếu không có keys → lấy trực tiếp
+    return data;
+  }
+
+  private pickFirstByPriority(
+    data: { action_type?: string; value?: unknown }[] | null | undefined,
+    keys: string[],
+  ): number {
+    if (!data || !keys?.length) return 0;
+    const hit = keys.find((t) => data.some((a) => a?.action_type === t));
+    return hit
+      ? Number(data.find((a) => a?.action_type === hit)?.value || 0)
+      : 0;
   }
 }

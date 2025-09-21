@@ -1,5 +1,6 @@
 // src/features/columns/dto/upsert-column.dto.ts
 import {
+  IsArray,
   IsBoolean,
   IsEnum,
   IsInt,
@@ -45,4 +46,9 @@ export class UpsertColumnDto {
   @IsBoolean()
   @Type(() => Boolean)
   enableWorkflow!: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  keys?: string[];
 }

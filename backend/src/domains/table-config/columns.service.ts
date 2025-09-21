@@ -7,10 +7,10 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ColumnDef } from "./entities/column.entity";
-import { ColumnGroup } from "./entities/column-group.entity";
 import { FilterColumnDto } from "./dto/filter-column.dto";
 import { UpsertColumnDto } from "./dto/upsert-column.dto";
+import { ColumnGroup } from "./entities/column-group.entity";
+import { ColumnDef } from "./entities/column.entity";
 
 @Injectable()
 export class ColumnsService {
@@ -107,6 +107,7 @@ export class ColumnsService {
       group,
       enable: dto.enable,
       enableWorkflow: dto.enableWorkflow,
+      keys: dto.keys,
     });
 
     try {
@@ -143,6 +144,7 @@ export class ColumnsService {
     col.defaultWidth = dto.defaultWidth;
     col.enable = dto.enable;
     col.enableWorkflow = dto.enableWorkflow;
+    col.keys = dto.keys ?? [];
 
     try {
       return await this.colRepo.save(col);

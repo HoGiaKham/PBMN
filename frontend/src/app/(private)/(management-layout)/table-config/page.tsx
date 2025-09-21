@@ -162,7 +162,7 @@ export default function ColumnConfigPage() {
                   enable: val === null ? undefined : val,
                 }))
               }
-              label="Enable"
+              label="Trạng thái"
               closeAfterSelect
             />
           </div>
@@ -177,7 +177,7 @@ export default function ColumnConfigPage() {
                   enableWorkflow: val === null ? undefined : val,
                 }))
               }
-              label="Enable Workflow"
+              label="Automation"
               closeAfterSelect
             />
           </div>

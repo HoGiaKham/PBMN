@@ -7,6 +7,7 @@ export function createCondition(): Condition {
     id: `c-${Date.now()}`,
     field: undefined,
     key: undefined,
+    keys: undefined,
     operator: "eq",
     value: "",
   }

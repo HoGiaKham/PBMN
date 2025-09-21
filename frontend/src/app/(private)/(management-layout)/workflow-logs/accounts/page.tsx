@@ -54,7 +54,7 @@ export default function WorkflowAccountsPage() {
       {
         key: "action",
         label: "Hành động",
-        className: "!w-[180px] max-w-[180px] text-center",
+        className: "w-[180px] text-center",
         render: (_: any, row) => (
           <div className="flex gap-2 justify-center">
             <Link

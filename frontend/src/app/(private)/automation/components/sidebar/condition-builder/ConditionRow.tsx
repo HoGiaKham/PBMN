@@ -49,6 +49,7 @@ export default function ConditionRow({
             key: data.key,
             group: data.groupCode,
             sources: data.sources,
+            keys: data.keys ?? undefined,
           })
         }
         placeholder="Chọn trường"

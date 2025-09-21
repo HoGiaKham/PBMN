@@ -16,7 +16,8 @@ import {
   DataSource,
 } from "@/features/table-config/types"
 import clsx from "clsx"
-import { useState } from "react"
+import { useMemo, useState } from "react"
+import TagsEditor from "./TagsEditor"
 
 type ColumnModalFormProps = {
   column?: ColumnDef
@@ -40,6 +41,7 @@ export default function ColumnModalForm({
   const [defaultWidth, setDefaultWidth] = useState(column?.defaultWidth || 120)
   const [enable, setEnable] = useState<boolean>(!!column?.enable)
   const [enableWorkflow, setEnableWorkflow] = useState<boolean>(!!column?.enableWorkflow)
+  const [keys, setKeys] = useState<string[]>(column?.keys ?? [])
 
   const formatOptions: Option<ColumnFormat>[] = Object.entries(COLUMN_FORMAT_LABELS).map(
     ([val, text]) => ({
@@ -67,6 +69,7 @@ export default function ColumnModalForm({
       defaultWidth,
       enable,
       enableWorkflow,
+      keys,
     }
 
     try {
@@ -83,20 +86,20 @@ export default function ColumnModalForm({
     }
   }
 
-  const handleToggleSource = (souce: DataSource) => {
+  const handleToggleSource = (source: DataSource) => {
     setSources((prev) =>
-      prev.includes(souce) ? prev.filter((s) => s !== souce) : [...prev, souce],
+      prev.includes(source) ? prev.filter((s) => s !== source) : [...prev, source],
     )
   }
 
   return (
     <div className="w-[900px] bg-white rounded-md">
-      <form onSubmit={handleSubmit} className="px-4 py-3">
-        <div className="mb-4">
+      <form onSubmit={handleSubmit}>
+        <div className="mb-4 px-4 pt-4">
           <BaseTextInput label="Key" required value={key} onChange={(v: string) => setKey(v)} />
         </div>
 
-        <div className="mb-4">
+        <div className="mb-4 px-4">
           <BaseTextInput
             label="Tên hiển thị"
             required
@@ -105,7 +108,7 @@ export default function ColumnModalForm({
           />
         </div>
 
-        <div className="mb-4">
+        <div className="mb-4 px-4">
           <BaseTextInput
             label="Mô tả"
             value={description}
@@ -113,7 +116,7 @@ export default function ColumnModalForm({
           />
         </div>
 
-        <div className="grid grid-cols-[2fr_1fr_1fr] gap-2 mb-6 border-b border-line pb-6">
+        <div className="px-4 grid grid-cols-[2fr_1fr_1fr] gap-2 mb-6 border-b border-line pb-6">
           <div>
             <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nhóm cột</p>
             <AdvancedSelectDropdown
@@ -145,8 +148,8 @@ export default function ColumnModalForm({
           </div>
         </div>
 
-        <div className="mb-6 border-b border-line pb-6">
-          <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nguồn dữ liệu</p>
+        <div className="mb-6 border-b border-line pb-6 px-4 ">
+          <p className={clsx(BASE_LABEL_CLASS, "mb-2")}>Nguồn dữ liệu</p>
           <div className="flex items-center gap-2">
             {DATA_SOURCE_OPTIONS.map((source) => {
               const isChecked = sources.includes(source.value)
@@ -173,9 +176,14 @@ export default function ColumnModalForm({
               )
             })}
           </div>
+
+          <div className="mt-4">
+            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Loại hành động</p>
+            <TagsEditor value={keys} onChange={setKeys} />
+          </div>
         </div>
 
-        <div className="grid grid-cols-3 mb-6 pb-6 border-b border-line">
+        <div className="grid grid-cols-3 pb-6 border-b border-line px-4">
           <ToggleSwitch
             id="enable"
             name="enable"
@@ -194,7 +202,7 @@ export default function ColumnModalForm({
           />
         </div>
 
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 p-4">
           <Button type="button" variant="secondary" className="px-6" onClick={onClose}>
             Hủy
           </Button>

@@ -43,7 +43,7 @@ export default function WorkflowRunsPage() {
       {
         key: "action",
         label: "Hành động",
-        className: "w-[80px] max-w-[80px] text-center",
+        className: "w-[80px] text-center",
         render: (_: any, row) => (
           <div className="inline-flex justify-center">
             <Link

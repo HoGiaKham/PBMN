@@ -1,5 +1,6 @@
 import { BidStrategy } from "./enums/facebook-bid-strategy.enum";
 import { EffectiveStatus } from "./enums/facebook-effective-status.enum";
+import { FacebookInsight } from "./facebook-insight.type";
 
 /**
  * Interface cơ bản cho mọi entity (Campaign, Adset)
@@ -41,6 +42,11 @@ export interface FacebookMarketingBase<StatusT extends string = string> {
 
   /** Ngày cập nhật gần nhất */
   updated_time?: string;
+
+  /** Dự liệu insight */
+  insights?: {
+    data?: FacebookInsight[];
+  };
 
   /** Cho phép mở rộng thêm field tuỳ phiên bản API */
   [key: string]: unknown;

@@ -30,7 +30,6 @@ export default function FacebookAdChannelItem({
 
   return (
     <tr
-      onClick={() => onToggleConnect(acc.id)}
       key={acc.id}
       className="font-medium hover:bg-slate-100 even:bg-slate-100"
     >

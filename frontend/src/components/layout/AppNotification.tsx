@@ -8,9 +8,11 @@ import { Notification } from "@/features/notification/types/notification.type"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
-import { Ban, Bell, CheckCheck, CircleCheckBig, Info, Loader, X } from "lucide-react"
+import { Ban, Bell, CheckCheck, CircleCheckBig, ExternalLink, Info, Loader, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import SearchInput from "../common/form/SearchInput"
+import SingleIconButton from "../common/button/SingleIconButton"
+import Link from "next/link"
 
 type NotificationDropdownProps = {
   showAlert?: boolean
@@ -165,9 +167,14 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
       >
         {/* Header */}
         <div className="sticky top-0 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/60 pt-3">
-          <div className="flex items-center justify-between gap-2 px-3">
+          <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-3">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-lg">Thông báo</span>
+              <div className="flex items-center gap-3">
+                <span className="font-semibold text-lg leading-none">Thông báo</span>
+                <Link href={"/notification"} className="p-0">
+                  <ExternalLink size={17} className="relative -top-px" />
+                </Link>
+              </div>
               {isFetching && <span className="text-xs text-gray-500 font-medium">Đang tải...</span>}
             </div>
             <button
@@ -249,14 +256,14 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
             activeList.map((n: Notification) => (
               <li
                 key={n.id}
-                className="px-5 pt-5 pb-4 text-sm border-b border-line cursor-pointer hover:bg-gray-50 group relative"
+                className="px-4 pt-4 pb-3 text-sm border-b border-line cursor-pointer hover:bg-gray-50 group relative"
               >
-                <div className="flex items-start gap-5">
+                <div className="flex items-start gap-4">
                   <NotificationIcon status={n.status} />
                   <div className="relative top-[-4px] flex-1 min-w-0">
                     <div
                       className={clsx(
-                        "flex items-start justify-between gap-6 text-[0.95rem] font-semibold",
+                        "flex items-start justify-between gap-6 text-[0.9rem] font-semibold",
                         n.isRead ? "text-gray-600" : "text-gray-900",
                       )}
                     >
@@ -272,7 +279,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
                     </div>
                     <p
                       className={clsx(
-                        "mt-1 text-[0.85rem] line-clamp-2",
+                        "mt-1 text-[0.8rem] line-clamp-2",
                         n.isRead ? "text-gray-500" : "text-gray-700",
                       )}
                     >
@@ -343,26 +350,26 @@ function TabButton({ active, onClick, label, count }: TabButtonProps) {
 type NotificationIconProps = { status: NotificationStatus }
 
 const NotificationIcon = ({ status }: NotificationIconProps) => {
-  const baseWrapper = "w-[32px] h-[32px] rounded-sm flex items-center justify-center"
+  const baseWrapper = "w-[34px] h-[34px] rounded-sm flex items-center justify-center shadow-lg"
   switch (status) {
     case "success":
       return (
-        <div className={clsx(baseWrapper, "bg-green-100")}>
-          <CircleCheckBig size={18} className="text-green-600" />
+        <div className={clsx(baseWrapper, "bg-success-bg")}>
+          <CircleCheckBig size={18} className="text-success" />
         </div>
       )
     case "failed":
       return (
-        <div className={clsx(baseWrapper, "bg-red-100")}>
-          <Ban size={18} className="text-red-600" />
+        <div className={clsx(baseWrapper, "bg-danger-bg")}>
+          <Ban size={18} className="text-danger" />
         </div>
       )
     case "processing":
       return (
-        <div className={clsx(baseWrapper, "bg-blue-100")}>
+        <div className={clsx(baseWrapper, "bg-info-bg")}>
           <Loader
             size={18}
-            className="text-blue-600 animate-spin"
+            className="text-info animate-spin"
             style={{ animationDuration: "4s" }}
           />
         </div>

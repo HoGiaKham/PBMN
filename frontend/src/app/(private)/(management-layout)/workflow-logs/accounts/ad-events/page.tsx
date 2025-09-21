@@ -3,12 +3,14 @@
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
+import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
 import { AdEventResult, AdEventType, WorkflowAdEvent } from "@/features/workflow-logs/types"
 import { useAdEventsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
 import { useSearchParams } from "next/navigation"
 import { useMemo, useState } from "react"
+import AdEventLogModalContent from "./components/AdEventLogModalContent"
 
 const EVENT_TYPE_OPTIONS = [
   { value: undefined, label: "Tất cả" },
@@ -35,21 +37,31 @@ export default function AdEventsPage() {
   const [result, setResult] = useState<AdEventResult | undefined>(undefined)
   const [adId, setAdId] = useState<string>("")
 
+  // modal state
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [selectedEvent, setSelectedEvent] = useState<WorkflowAdEvent | null>(null)
+  const [selectedLogs, setSelectedLogs] = useState<any[]>([])
+
   const { data, isLoading, refetch } = useAdEventsQuery({
     page,
     limit,
-    accountRunId, // optional: có thì lọc, không có thì lấy tất cả
+    accountRunId,
     eventType,
     result,
     adId: adId || undefined,
   })
 
   function normalizeText(str: string) {
-    return str
-      .normalize("NFD") // tách ký tự base + dấu
-      .replace(/[\u0300-\u036f]/g, "") // xoá dấu
-      .toLowerCase() // chuyển về thường (tùy chọn)
-      .trim() // bỏ khoảng trắng đầu/cuối
+    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+  }
+
+  // lấy traversalLogs an toàn cho nhiều shape payload
+  const pickTraversalLogs = (row: WorkflowAdEvent): any[] => {
+    const a = (row as any)?.data?.traversalLogs
+    if (Array.isArray(a)) return a
+    const b = (row as any)?.data?.data?.traversalLogs
+    if (Array.isArray(b)) return b
+    return []
   }
 
   const columns: DataColumn<WorkflowAdEvent>[] = useMemo(
@@ -66,6 +78,7 @@ export default function AdEventsPage() {
           <StatusBadge
             variant={["PASS", "OK"].includes(v) ? "active" : "failed"}
             label={["PASS", "OK"].includes(v) ? normalizeText(v) : "Failed"}
+            className="uppercase"
           />
         ),
       },
@@ -83,8 +96,33 @@ export default function AdEventsPage() {
         className: "w-[200px]",
         render: (_: any, row) => formatDate(row.eventAt, "HH:mm:ss dd/MM/yyyy"),
       },
+      {
+        key: "view",
+        label: "Chi tiết",
+        className: "w-[140px] text-center",
+        render: (_: any, row) => {
+          const hasLogs = pickTraversalLogs(row).length > 0
+          return (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedEvent(row)
+                setSelectedLogs(pickTraversalLogs(row))
+                setIsModalOpen(true)
+              }}
+              disabled={!hasLogs}
+              className={`btn btn-outline min-w-max justify-center !text-[0.825rem] ${
+                !hasLogs ? "opacity-50 cursor-not-allowed" : ""
+              }`}
+              title={hasLogs ? "Xem traversal logs" : "Không có traversal logs"}
+            >
+              Xem log
+            </button>
+          )
+        },
+      },
     ],
-    [],
+    [], // không phụ thuộc state để tránh re-render cột
   )
 
   return (
@@ -98,8 +136,7 @@ export default function AdEventsPage() {
               value={eventType}
               onChange={(val) => {
                 setEventType(val as AdEventType | undefined)
-                setPage(1)
-                refetch()
+                setPage(1); refetch()
               }}
               label="Event Type"
               closeAfterSelect
@@ -111,8 +148,7 @@ export default function AdEventsPage() {
               value={result}
               onChange={(val) => {
                 setResult(val as AdEventResult | undefined)
-                setPage(1)
-                refetch()
+                setPage(1); refetch()
               }}
               label="Result"
               closeAfterSelect
@@ -122,10 +158,7 @@ export default function AdEventsPage() {
             <SearchInput
               placeholder="Lọc theo Ad ID…"
               onChange={(val) => setAdId(val)}
-              onSubmit={() => {
-                setPage(1)
-                refetch()
-              }}
+              onSubmit={() => { setPage(1); refetch() }}
               debounceDelay={300}
               className="w-full"
             />
@@ -139,13 +172,19 @@ export default function AdEventsPage() {
           page={data?.page ?? page}
           limit={data?.limit ?? limit}
           totalItems={data?.total ?? 0}
-          onPageChange={(p) => {
-            setPage(p)
-            refetch()
-          }}
+          onPageChange={(p) => { setPage(p); refetch() }}
           setLimit={setLimit}
         />
       </div>
+
+      {/* MODAL: nội dung tách riêng thành component */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={"Lịch sử xử lý chi tiết"}
+      >
+        <AdEventLogModalContent event={selectedEvent} logs={selectedLogs} />
+      </Modal>
     </section>
   )
 }

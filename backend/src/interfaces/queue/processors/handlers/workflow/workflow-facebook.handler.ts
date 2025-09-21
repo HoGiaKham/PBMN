@@ -33,11 +33,14 @@ export class WorkflowFacebookHandler
     const { metadata, accessToken, providerChannelId, _ctx } = job.data;
 
     const fields = [
-      metadata?.fields,
+      metadata?.fields["adFields"],
       "name",
       "effective_status",
       "created_time",
+      "adset{start_time}",
     ].join(",");
+
+    console.log(fields);
 
     try {
       // 1) Fetch ads từ Facebook
@@ -45,7 +48,7 @@ export class WorkflowFacebookHandler
         accessToken,
         providerChannelId,
         fields,
-        20,
+        1,
       );
 
       // 2) LOG tất cả ads fetch
@@ -57,10 +60,7 @@ export class WorkflowFacebookHandler
         },
         (ads.data ?? []).map((ad: any) => ({
           adId: String(ad.id),
-          data: {
-            name: ad.name,
-            status: ad.effective_status,
-          },
+          data: ad,
         })),
       );
 
@@ -74,8 +74,8 @@ export class WorkflowFacebookHandler
         data: payloadAction,
         opts: {
           jobId: `${JOBS.WORKFLOW_ACTION}:${job.data.workflowId}:${job.data.accountId}:${job.data.channelId}`,
-          removeOnComplete: 8 * 60 * 1000,
-          removeOnFail: 8 * 60 * 1000,
+          removeOnComplete: true,
+          removeOnFail: true,
         },
         children: (ads.data ?? []).map((ad: any) => {
           const payload: WorkflowValidateJob = { ...job.data, ad, _ctx };
@@ -85,8 +85,8 @@ export class WorkflowFacebookHandler
             data: payload,
             opts: {
               jobId: `${JOBS.WORKFLOW_VALIDATE}:${job.data.workflowId}:${job.data.accountId}:${job.data.channelId}:${ad.id}`,
-              removeOnComplete: 8 * 60 * 1000,
-              removeOnFail: 8 * 60 * 1000,
+              removeOnComplete: true,
+              removeOnFail: true,
             },
           };
         }),

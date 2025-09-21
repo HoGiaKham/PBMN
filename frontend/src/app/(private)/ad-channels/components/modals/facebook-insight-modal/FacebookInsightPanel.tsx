@@ -135,6 +135,7 @@ function FacebookInsightPanel({
     "onsite_conversion.messaging_first_reply",
   ]
 
+  // Số lượt bắt đầu thanh toán
   const initiates = pickAction(row, INITIATE_TYPES)
   // Giá 1 lượt bắt đầu thanh toán
   const cpaInitiate = pickCostPer(row, INITIATE_TYPES)

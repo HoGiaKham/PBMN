@@ -27,6 +27,7 @@ export interface Condition {
   id: string
   field?: number
   key?: string
+  keys?: string[]
   group?: string
   sources?: DataSource[]
   operator: ConditionOperator

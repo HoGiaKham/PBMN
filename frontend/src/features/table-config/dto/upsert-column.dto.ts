@@ -10,4 +10,5 @@ export interface UpsertColumnDto {
   groupId: number
   enable: boolean
   enableWorkflow: boolean
+  keys?: string[]
 }

@@ -56,6 +56,7 @@ export enum DataSource {
   ADSETS = "adsets",
   ADS = "ads",
   INSIGHTS = "insights",
+  INSIGHTS_ACTIONS = "insights.actions",
 }
 
 export const DATA_SOURCE_OPTIONS = [
@@ -63,6 +64,7 @@ export const DATA_SOURCE_OPTIONS = [
   { value: DataSource.ADSETS, label: "Nhóm quảng cáo" },
   { value: DataSource.ADS, label: "Quảng cáo" },
   { value: DataSource.INSIGHTS, label: "Chỉ số (insights)" },
+  { value: DataSource.INSIGHTS_ACTIONS, label: "Chỉ số (actions)" },
 ]
 
 export interface ColumnDef {
@@ -72,6 +74,7 @@ export interface ColumnDef {
   description?: string | null
   format: ColumnFormat
   sources: DataSource[]
+  keys?: string[] | null
   defaultWidth: number
   enable: boolean
   enableWorkflow: boolean

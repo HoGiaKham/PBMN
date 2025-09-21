@@ -12,7 +12,7 @@ export enum DataSource {
   ADSETS = "adsets",
   ADS = "ads",
   INSIGHTS = "insights",
-  INSIGHTS_UNIQUE_ACTIONS = "insights.unique_actions",
+  INSIGHTS_ACTIONS = "insights.actions",
 }
 
 export enum ColumnGroupCode {

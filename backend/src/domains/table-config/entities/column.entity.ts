@@ -11,11 +11,12 @@ import { ColumnFormat, DataSource } from "../enums";
 import { ColumnGroup } from "./column-group.entity";
 
 @Entity("column_def")
+@Index("idx_column_def_key", ["key"])
+@Index("idx_column_def_enable_flags", ["enable", "enableWorkflow"])
 export class ColumnDef {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Index({ unique: true })
   @Column({ type: "varchar", length: 128 })
   key: string;
 
@@ -30,6 +31,9 @@ export class ColumnDef {
 
   @Column({ type: "json" })
   sources: DataSource[];
+
+  @Column({ type: "json", nullable: true })
+  keys: string[];
 
   @Column({ type: "int", default: 120 })
   defaultWidth: number;

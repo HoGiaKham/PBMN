@@ -38,8 +38,6 @@ const menuItems: MenuItem[] = [
     icon: <MonitorCog size={sizeIcon} />,
     permission: "main.user",
     children: [
-      { label: "Cài đặt tự động hóa", href: "/automation", permission: "main.user" },
-      { label: "Nhật ký tự động hóa", href: "/workflow-logs", permission: "main.user" },
       { label: "Cấu hình hệ thống", href: "/system", permission: "admin.system" },
       { label: "Vai trò và quyền", href: "/roles", permission: "main.role" },
       { label: "Danh sách người dùng", href: "/users", permission: "main.user" },
@@ -50,6 +48,8 @@ const menuItems: MenuItem[] = [
     icon: <FolderCog size={sizeIcon} />,
     permission: "main.user",
     children: [
+      { label: "Cài đặt tự động hóa", href: "/automation", permission: "main.user" },
+      { label: "Nhật ký tự động hóa", href: "/workflow-logs", permission: "main.user" },
       { label: "Thông số quảng cáo", href: "/table-config", permission: "main.user" },
       { label: "Cài đặt tin nhắn mẫu", href: "/page-welcome-message", permission: "main.user" },
       { label: "Cài đặt mẫu chiến dịch", href: "/template-campaign", permission: "main.user" },

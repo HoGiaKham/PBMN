@@ -27,7 +27,7 @@ export default function WorkflowBatchesPage() {
       {
         key: "action",
         label: "Hành động",
-        className: "w-[70px] max-w-[70px] text-center",
+        className: "w-[70px] text-center",
         render: (_: any, row) => (
           <div className="flex items-center justify-center">
             <Link
