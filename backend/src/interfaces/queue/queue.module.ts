@@ -6,10 +6,16 @@ import { FlowProducer, Queue, QueueEvents } from "bullmq";
 import { ChannelsModule } from "src/domains/channels/channels.module";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
-import { FacebookAdAccountsModule } from "src/domains/facebook-ad-accounts/facebook-ad-accounts.module";
-import { FacebookAutomationModule } from "src/domains/marketing/facebook-automation/facebook-automation.module";
-import { AdCampaignInsightDaily } from "src/domains/marketing/facebook-campaigns/entities/ad-campaign-insight-daily.entity";
-import { AdCampaign } from "src/domains/marketing/facebook-campaigns/entities/ad-campaigns.entity";
+import { FacebookAdAccountsModule } from "src/domains/facebook-domain/facebook-ad-accounts/facebook-ad-accounts.module";
+import { FacebookAdsCreatorModule } from "src/domains/facebook-domain/facebook-ads-creator/facebook-ads-creator.module";
+import { FacebookAdsModule } from "src/domains/facebook-domain/facebook-ads/facebook-ads.module";
+import { FacebookAdsetsModule } from "src/domains/facebook-domain/facebook-adsets/facebook-adsets.module";
+import { FacebookAutomationModule } from "src/domains/facebook-domain/facebook-automation/facebook-automation.module";
+import { AdCampaignInsightDaily } from "src/domains/facebook-domain/facebook-campaigns/entities/ad-campaign-insight-daily.entity";
+import { AdCampaign } from "src/domains/facebook-domain/facebook-campaigns/entities/ad-campaigns.entity";
+import { FacebookCampaignsModule } from "src/domains/facebook-domain/facebook-campaigns/facebook-campaigns.module";
+import { FacebookImagesModule } from "src/domains/facebook-domain/facebook-images/facebook-images.module";
+import { FacebookVideosModule } from "src/domains/facebook-domain/facebook-videos/facebook-videos.module";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
 import { WorkflowLogsModule } from "src/domains/workflow-logs/workflow-logs.module";
 import { WorkflowModule } from "src/domains/workflow/workflow.module";
@@ -22,10 +28,15 @@ import { WorkflowScheduler } from "../scheduler/workflow.scheduler";
 import { WebsocketModule } from "../websocket/websocket.module";
 import { FacebookQueueEventsBridge } from "./bridges/facebook-queue-events.bridge";
 import { QueueConfigs } from "./configs/queue.config";
+import { FacebookDispatcherProcessor } from "./processors/facebook-dispatcher.processor";
 import { FacebookSyncDispatcherProcessor } from "./processors/facebook-sync-dispatcher.processor";
 import { FacebookSyncAdAccountHandler } from "./processors/handlers/facebook-sync/facebook-sync-ad-account.handler";
 import { FacebookSyncCampaignsHandler } from "./processors/handlers/facebook-sync/facebook-sync-campaigns.handler";
+import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/facebook-ad-bactch-creator.handler";
+import { FacebookAdCreatorHandler } from "./processors/handlers/facebook/facebook-ad-creator.handler";
+import { WorkflowActionProcessorHandler } from "./processors/handlers/workflow/workflow-action-processor.handler";
 import { WorkflowActionHandler } from "./processors/handlers/workflow/workflow-action.handler";
+import { WorkflowActionsModule } from "./processors/handlers/workflow/workflow-actions/workflow-actions.module";
 import { WorkflowAutomationHandler } from "./processors/handlers/workflow/workflow-automation.handler";
 import { WorkflowFacebookHandler } from "./processors/handlers/workflow/workflow-facebook.handler";
 import { WorkflowTreeHandler } from "./processors/handlers/workflow/workflow-tree.handler";
@@ -33,15 +44,6 @@ import { WorkflowValidateHandler } from "./processors/handlers/workflow/workflow
 import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
-import { FacebookDispatcherProcessor } from "./processors/facebook-dispatcher.processor";
-import { FacebookAdCreatorHandler } from "./processors/handlers/facebook/facebook-ad-creator.handler";
-import { FacebookVideosModule } from "src/domains/marketing/facebook-videos/facebook-videos.module";
-import { FacebookAdsCreatorModule } from "src/domains/marketing/facebook-ads-creator/facebook-ads-creator.module";
-import { FacebookCampaignsModule } from "src/domains/marketing/facebook-campaigns/facebook-campaigns.module";
-import { FacebookAdsetsModule } from "src/domains/marketing/facebook-adsets/facebook-adsets.module";
-import { FacebookAdsModule } from "src/domains/marketing/facebook-ads/facebook-ads.module";
-import { FacebookImagesModule } from "src/domains/marketing/facebook-images/facebook-images.module";
-import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/facebook-ad-bactch-creator.handler";
 
 @Module({
   imports: [
@@ -58,6 +60,7 @@ import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/fa
     BullModule.registerQueue(...QueueConfigs),
     HttpModule,
     NotificationsModule,
+    WorkflowActionsModule,
     WorkflowModule, // Module quản lý workflow automation
     WorkflowLogsModule, // Module ghi lịch sử workflow automation
     ChannelsModule, // Module quản lý tài khoản (pages & ads)
@@ -120,6 +123,7 @@ import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/fa
     WorkflowValidateHandler,
     WorkflowFacebookHandler,
     WorkflowActionHandler,
+    WorkflowActionProcessorHandler,
 
     // Scheduler
     WorkflowScheduler,
@@ -136,8 +140,9 @@ export class QueueModule {
     workflowAutomationHandler: WorkflowAutomationHandler,
     workflowTreeHandler: WorkflowTreeHandler,
     workflowFacebookHandler: WorkflowFacebookHandler,
-    workflowActionHandler: WorkflowActionHandler,
     workflowValidateHandler: WorkflowValidateHandler,
+    workflowActionHandler: WorkflowActionHandler,
+    workflowActionProcessorHandler: WorkflowActionProcessorHandler,
   ) {
     this.registry.register(syncAdAccountHandler);
     this.registry.register(syncCampaignHandler);
@@ -148,5 +153,6 @@ export class QueueModule {
     this.registry.register(workflowFacebookHandler);
     this.registry.register(workflowActionHandler);
     this.registry.register(workflowValidateHandler);
+    this.registry.register(workflowActionProcessorHandler);
   }
 }

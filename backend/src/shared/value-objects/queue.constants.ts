@@ -18,6 +18,13 @@ export const JOBS = {
   WORKFLOW_FACEBOOK: "workflow_facebook", // Job xử lý case liên quan facebook (lấy dữ liệu, validate)
   WORKFLOW_VALIDATE: "workflow_validate", // Job xử lý case liên quan facebook (lấy dữ liệu, validate)
   WORKFLOW_ACTION: "workflow_action", // Job thực hiện action sau khi workflow_facebook thực hiện xong
+  WORKFLOW_ACTION_PROCESSOR: "workflow_action_processor", // Job thực hiện action sau khi workflow_facebook thực hiện xong
+} as const;
+// Jobs trong queue
+
+export const WORKFLOW_ACTIONS = {
+  CREATE_NEW_AD: "create_new_ad",
+  PAUSE_AD: "pause_ad",
 } as const;
 
 export type JobName = (typeof JOBS)[keyof typeof JOBS];

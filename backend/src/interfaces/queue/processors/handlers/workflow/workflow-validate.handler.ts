@@ -36,7 +36,7 @@ export class WorkflowValidateHandler
   async handle(job: Job<WorkflowValidateJob>) {
     const { ad, metadata, currentNodeId, _ctx } = job.data as any;
     const { nodes, edges } = metadata;
-    console.log(JSON.stringify(ad, null, 2));
+    // console.log(JSON.stringify(ad, null, 2));
 
     const nextEdges: { type: string; target: string }[] =
       edges[currentNodeId] ?? [];
@@ -261,7 +261,6 @@ export class WorkflowValidateHandler
 
     // Chỉ lấy insight cuối cùng vì đây là ngày hiện tại
     const data = obj?.insights?.data?.[length - 1]?.[key];
-    if (!keys) console.log(key, keys, data);
 
     // Khi dữ liệu thuộc insight → actions → action_type thì dùng kiểu này
     // Nếu có keys, xét theo keys priority trong từng metric

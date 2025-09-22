@@ -1,0 +1,22 @@
+import { HttpModule } from "@nestjs/axios";
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
+import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
+import { FacebookConversationController } from "./facebook-conversation.controller";
+import { FacebookConversationService } from "./facebook-conversation.service";
+import { AccountsModule } from "src/domains/accounts/accounts.module";
+import { ChannelsModule } from "src/domains/channels/channels.module";
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([FacebookConversationEntity]),
+    HttpModule,
+    WebsocketModule,
+    AccountsModule,
+    ChannelsModule,
+  ],
+  controllers: [FacebookConversationController],
+  providers: [FacebookConversationService],
+})
+export class FacebookConversationModule {}

@@ -1,5 +1,6 @@
 "use client"
 
+import LinkButton from "@/components/common/button/LinkButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
@@ -46,12 +47,13 @@ export default function WorkflowRunsPage() {
         className: "w-[80px] text-center",
         render: (_: any, row) => (
           <div className="inline-flex justify-center">
-            <Link
+            <LinkButton
+              variant="outline"
               href={`/workflow-logs/accounts?runId=${row.id}`}
-              className="btn btn-outline min-w-max justify-center !text-[0.825rem]"
+              className="min-w-max"
             >
               Xem lịch sử tài khoản
-            </Link>
+            </LinkButton>
           </div>
         ),
       },

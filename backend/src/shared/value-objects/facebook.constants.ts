@@ -219,3 +219,20 @@ export const FACEBOOK_INSIGHTS_FIELDS = [
   "ad_id",
   "ad_name",
 ].join(",");
+
+export const FACEBOOK_ADS_FIELDS_BASE = ["id", "name"].join(",");
+export const FACEBOOK_ADS_FIELDS_ADSET =
+  "adset{id,name,optimization_goal,bid_strategy,daily_budget,lifetime_budget,campaign_id,bid_amount,billing_event,targeting,promoted_object,destination_type}";
+
+export const FACEBOOK_ADS_FIELDS_CAMPAIGN =
+  "campaign{id,name,bid_strategy,daily_budget,lifetime_budget,budget_remaining,start_time,stop_time,created_time,updated_time,status,objective,buying_type,special_ad_categories,special_ad_category_country,spend_cap}";
+
+export const FACEBOOK_ADS_FIELDS_CREATIVE =
+  "creative{id,name,object_story_id,object_story_spec,thumbnail_url,status,url_tags}";
+
+export const FACEBOOK_ADS_FIELDS_DETAILED = [
+  FACEBOOK_ADS_FIELDS_BASE,
+  FACEBOOK_ADS_FIELDS_ADSET,
+  FACEBOOK_ADS_FIELDS_CAMPAIGN,
+  FACEBOOK_ADS_FIELDS_CREATIVE,
+].join(",");

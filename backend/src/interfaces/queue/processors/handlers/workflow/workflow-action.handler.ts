@@ -4,10 +4,14 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 import { AdChannelsService } from "src/domains/channels/ad-channels.service";
 import { WorkflowService } from "src/domains/workflow/workflow.service";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
-import { WorkflowActionJob } from "src/interfaces/queue/interfaces/workflow-jobs";
-import { FacebookAd } from "src/domains/facebook/types";
+import {
+  WorkflowActionJob,
+  WorkflowActionProcessJob,
+} from "src/interfaces/queue/interfaces/workflow-jobs";
+import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
 import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
 import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/workflow-log.enums";
+import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
 
 @Injectable()
 export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
@@ -16,6 +20,7 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
 
   constructor(
     private readonly flowProducer: FlowProducer,
+    private readonly workflowProducer: WorkflowProducer,
     private readonly workflowService: WorkflowService,
     private readonly adChannelService: AdChannelsService,
     private readonly logs: WorkflowLogsService,
@@ -37,48 +42,67 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
       }
     }
 
-    let actionSuccess = 0;
-    let actionFailed = 0;
+    const actionSuccess = 0;
+    const actionFailed = 0;
 
     // Thực thi & log từng action/ad
     for (const [actionId, adSet] of actionMap.entries()) {
-      for (const ad of adSet) {
-        try {
-          // 🔧 TODO: gọi API thực tế để thực thi action, ví dụ pause/update...
-          const ok = true; // giả định thành công
+      const action = job.data.metadata.nodes?.[actionId];
 
-          await this.logs.actionRun(
-            {
-              batchId: _ctx.batchId,
-              workflowRunId: _ctx.workflowRunId,
-              workflowAccountRunId: _ctx.workflowAccountRunId,
-            },
-            String((ad as any).id),
-            actionId,
-            ok,
-            ok ? undefined : { reason: "API_ERROR" },
-          );
+      if (action?.data?.action) {
+        const payload: WorkflowActionProcessJob = {
+          currentNodeId: actionId,
+          accountId: job.data.accountId,
+          channelId: job.data.channelId,
+          providerChannelId: job.data.providerChannelId,
+          accessToken: job.data.accessToken,
+          workflowId: job.data.workflowId,
+          _ctx: job.data._ctx,
+          metadata: job.data.metadata,
+          actionType: action.data.action,
+          adSet: Array.from(adSet),
+        };
 
-          if (ok) {
-            actionSuccess++;
-          } else {
-            actionFailed++;
-          }
-        } catch (e: any) {
-          await this.logs.actionRun(
-            {
-              batchId: _ctx.batchId,
-              workflowRunId: _ctx.workflowRunId,
-              workflowAccountRunId: _ctx.workflowAccountRunId,
-            },
-            String((ad as any).id),
-            actionId,
-            false,
-            { reason: String(e?.message ?? e) },
-          );
-          actionFailed++;
-        }
+        await this.workflowProducer.enqueueActionProcessor(payload);
       }
+      // for (const ad of adSet) {
+      //   try {
+      //     // 🔧 TODO: gọi API thực tế để thực thi action, ví dụ pause/update...
+
+      //     const ok = true; // giả định thành công
+
+      //     await this.logs.actionRun(
+      //       {
+      //         batchId: _ctx.batchId,
+      //         workflowRunId: _ctx.workflowRunId,
+      //         workflowAccountRunId: _ctx.workflowAccountRunId,
+      //       },
+      //       String((ad as any).id),
+      //       actionId,
+      //       ok,
+      //       ok ? undefined : { reason: "API_ERROR" },
+      //     );
+
+      //     if (ok) {
+      //       actionSuccess++;
+      //     } else {
+      //       actionFailed++;
+      //     }
+      //   } catch (e: any) {
+      //     await this.logs.actionRun(
+      //       {
+      //         batchId: _ctx.batchId,
+      //         workflowRunId: _ctx.workflowRunId,
+      //         workflowAccountRunId: _ctx.workflowAccountRunId,
+      //       },
+      //       String((ad as any).id),
+      //       actionId,
+      //       false,
+      //       { reason: String(e?.message ?? e) },
+      //     );
+      //     actionFailed++;
+      //   }
+      // }
     }
 
     // Kết thúc account run

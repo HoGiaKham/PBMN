@@ -1,9 +1,8 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { FlowProducer, Job } from "bullmq";
-import { IFacebookAdsProvider } from "src/domains/marketing/facebook-automation/facebook-ads-provider";
+import { IFacebookAdsProvider } from "src/domains/facebook-domain/facebook-automation/facebook-ads-provider";
 import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/workflow-log.enums";
 import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
-import { CacheService } from "src/infrastructure/cache/cache.service";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import {
@@ -11,7 +10,6 @@ import {
   WorkflowFacebookJob,
   WorkflowValidateJob,
 } from "../../../interfaces/workflow-jobs";
-import { WorkflowProducer } from "../../../producers/workflow.producer";
 
 @Injectable()
 export class WorkflowFacebookHandler
@@ -22,8 +20,6 @@ export class WorkflowFacebookHandler
 
   constructor(
     private readonly flowProducer: FlowProducer,
-    private readonly workflowProducer: WorkflowProducer,
-    private readonly cacheService: CacheService,
     @Inject("IFacebookAdsProvider")
     private readonly facebookAdsProvider: IFacebookAdsProvider,
     private readonly logs: WorkflowLogsService,
@@ -40,7 +36,7 @@ export class WorkflowFacebookHandler
       "adset{start_time}",
     ].join(",");
 
-    console.log(fields);
+    this.logger.debug(fields);
 
     try {
       // 1) Fetch ads từ Facebook
@@ -48,7 +44,7 @@ export class WorkflowFacebookHandler
         accessToken,
         providerChannelId,
         fields,
-        1,
+        50,
       );
 
       // 2) LOG tất cả ads fetch

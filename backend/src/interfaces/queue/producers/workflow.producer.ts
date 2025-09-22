@@ -4,6 +4,7 @@ import { Queue } from "bullmq";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import {
   WorkflowActionJob,
+  WorkflowActionProcessJob,
   WorkflowAutomationJob,
   WorkflowFacebookJob,
   WorkflowTreeJob,
@@ -60,6 +61,12 @@ export class WorkflowProducer {
   async enqueueAction(payload: WorkflowActionJob) {
     return this.queue.add(JOBS.WORKFLOW_ACTION, payload, {
       jobId: `${JOBS.WORKFLOW_ACTION}:${payload.workflowId}:${payload.providerChannelId}`,
+    });
+  }
+
+  async enqueueActionProcessor(payload: WorkflowActionProcessJob) {
+    return this.queue.add(JOBS.WORKFLOW_ACTION_PROCESSOR, payload, {
+      jobId: `${JOBS.WORKFLOW_ACTION_PROCESSOR}:${payload.workflowId}:${payload.providerChannelId}:${payload.currentNodeId}`,
     });
   }
 

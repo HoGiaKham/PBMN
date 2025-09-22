@@ -10,13 +10,13 @@ import {
   FACEBOOK_GRAPH_API_URL,
 } from "src/shared/value-objects/facebook.constants";
 import { HttpService } from "@nestjs/axios";
-import { FacebookResponse } from "src/domains/facebook/types/facebook-response.type";
-import { FacebookCampaign } from "src/domains/facebook/types/facebook-campaign.type";
+import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
+import { FacebookCampaign } from "src/domains/facebook-domain/facebook/types/facebook-campaign.type";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { InjectRepository } from "@nestjs/typeorm";
-import { AdCampaign } from "src/domains/marketing/facebook-campaigns/entities/ad-campaigns.entity";
+import { AdCampaign } from "src/domains/facebook-domain/facebook-campaigns/entities/ad-campaigns.entity";
 import { Repository } from "typeorm";
-import { AdCampaignInsightDaily } from "src/domains/marketing/facebook-campaigns/entities/ad-campaign-insight-daily.entity";
+import { AdCampaignInsightDaily } from "src/domains/facebook-domain/facebook-campaigns/entities/ad-campaign-insight-daily.entity";
 
 const INSIGHT_DATE_PRESET = process.env.FB_INSIGHT_DATE_PRESET || "today"; // insight ngay hiện tại
 

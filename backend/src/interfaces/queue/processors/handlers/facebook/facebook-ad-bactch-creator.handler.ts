@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Job } from "bullmq";
-import { BatchStatus } from "src/domains/marketing/facebook-ads-creator/entities/ad-batch.entity";
-import { FacebookAdsCreatorService } from "src/domains/marketing/facebook-ads-creator/facebook-ads-creator.service";
+import { BatchStatus } from "src/domains/facebook-domain/facebook-ads-creator/entities/ad-batch.entity";
+import { FacebookAdsCreatorService } from "src/domains/facebook-domain/facebook-ads-creator/facebook-ads-creator.service";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 

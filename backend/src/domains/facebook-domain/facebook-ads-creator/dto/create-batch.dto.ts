@@ -1,0 +1,147 @@
+import { Type } from "class-transformer";
+import {
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsEnum,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from "class-validator";
+import { DevicePlatform } from "src/domains/facebook-domain/facebook/types";
+import { PageWelcomeMessage } from "src/domains/page-welcome-message/entities/page-welcome-message.entity";
+import { TemplateCampaign } from "src/domains/template-campaigns/entities/template-campaign.entity";
+
+export class BatchItemMediaDto {
+  @IsString()
+  url!: string;
+
+  @IsString()
+  sessionId!: string;
+
+  @IsNumber()
+  size!: number;
+}
+
+export class BatchItemDto {
+  @ValidateNested()
+  @Type(() => BatchItemMediaDto)
+  media: BatchItemMediaDto;
+
+  @ValidateNested()
+  @Type(() => BatchItemMediaDto)
+  @IsOptional()
+  image?: BatchItemMediaDto;
+
+  @IsString()
+  @IsOptional()
+  message?: string;
+
+  @IsString()
+  @IsOptional()
+  title?: string;
+
+  @IsString()
+  @IsOptional()
+  linkDescription?: string;
+
+  @IsDateString()
+  @IsOptional()
+  timeStart?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  useGlobal?: boolean;
+}
+
+export class AdCreatorGlobalConfigDto {
+  @IsString()
+  @IsOptional()
+  pageId?: string;
+
+  @IsString()
+  message!: string;
+
+  @IsString()
+  title!: string;
+
+  @IsString()
+  linkDescription!: string;
+
+  @IsDateString()
+  @IsOptional()
+  timeStart?: string;
+
+  @IsObject()
+  templateCampaign!: TemplateCampaign;
+
+  @IsOptional()
+  @IsObject()
+  pageWelcomeMessage?: PageWelcomeMessage;
+
+  @IsOptional()
+  @IsBoolean()
+  enableRandomAge?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  ageMinFrom?: number;
+
+  @IsOptional()
+  @IsNumber()
+  ageMinTo?: number;
+
+  @IsOptional()
+  @IsNumber()
+  ageMaxFrom?: number;
+
+  @IsOptional()
+  @IsNumber()
+  ageMaxTo?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  enableRandomBudget?: boolean;
+
+  @IsOptional()
+  @IsNumber()
+  budgetFrom?: number;
+
+  @IsOptional()
+  @IsNumber()
+  budgetTo?: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsNumber({}, { each: true })
+  genders?: (1 | 2)[];
+
+  @IsOptional()
+  @IsEnum(DevicePlatform)
+  devicePlatform?: DevicePlatform;
+}
+
+export class CreateBatchDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BatchItemDto)
+  items!: BatchItemDto[];
+
+  @IsNumber()
+  accountId!: number;
+
+  @IsString()
+  providerAccountId!: string;
+
+  @IsNumber()
+  adChannelId!: number;
+
+  @IsString()
+  providerAdChannelId!: string;
+
+  @ValidateNested()
+  @Type(() => AdCreatorGlobalConfigDto)
+  globalConfig: AdCreatorGlobalConfigDto;
+}

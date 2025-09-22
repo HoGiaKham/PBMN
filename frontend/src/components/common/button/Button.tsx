@@ -10,7 +10,7 @@ export const variantClasses: Record<string, string> = {
   secondary: "btn-secondary",
   danger: "btn-danger",
   success: "btn-success",
-  outline: "btn-secondary",
+  outline: "btn-outline",
 }
 
 export default function Button({

@@ -10,6 +10,7 @@ import { useWorkflowAccountsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { WorkflowAccountRun } from "@/features/workflow-logs/types"
 import { BaseTextInput } from "@/components/common/form"
 import StatusBadge from "@/components/common/StatusBadge"
+import LinkButton from "@/components/common/button/LinkButton"
 
 export default function WorkflowAccountsPage() {
   const searchParams = useSearchParams()
@@ -57,18 +58,20 @@ export default function WorkflowAccountsPage() {
         className: "w-[180px] text-center",
         render: (_: any, row) => (
           <div className="flex gap-2 justify-center">
-            <Link
+            <LinkButton
+              variant="outline"
               href={`/workflow-logs/accounts/ad-events?accountRunId=${(row as any)?.id ?? ""}`}
-              className="btn btn-outline min-w-max justify-center !text-[0.825rem]"
+              className="min-w-max"
             >
               Xem event quảng cáo
-            </Link>
-            <Link
+            </LinkButton>
+            <LinkButton
+              variant="outline"
               href={`/workflow-logs/accounts/action-events?accountRunId=${(row as any)?.id ?? ""}`}
-              className="btn btn-outline min-w-max justify-center !text-[0.825rem]"
+              className="min-w-max"
             >
               Xem chi tiết actions
-            </Link>
+            </LinkButton>
           </div>
         ),
       },

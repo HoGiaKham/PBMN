@@ -1,5 +1,6 @@
 "use client"
 
+import LinkButton from "@/components/common/button/LinkButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import { BaseTextInput } from "@/components/common/form"
 import SearchInput from "@/components/common/form/SearchInput"
@@ -30,12 +31,13 @@ export default function WorkflowBatchesPage() {
         className: "w-[70px] text-center",
         render: (_: any, row) => (
           <div className="flex items-center justify-center">
-            <Link
+            <LinkButton
+              variant="outline"
               href={`/workflow-logs/runs?batchId=${row.id}`}
-              className="btn btn-outline min-w-max justify-center !text-[0.825rem]"
+              className="min-w-max"
             >
               Xem lịch sử chạy
-            </Link>
+            </LinkButton>
           </div>
         ),
       },

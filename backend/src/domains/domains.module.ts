@@ -2,20 +2,17 @@ import { Module } from "@nestjs/common";
 import { AccountsModule } from "./accounts/accounts.module";
 import { AuthModule } from "./auth/auth.module";
 import { ChannelsModule } from "./channels/channels.module";
-import { FacebookAdAccountsModule } from "./facebook-ad-accounts/facebook-ad-accounts.module";
-import { FacebookConversationModule } from "./facebook-conversations/facebook-conversation.module";
-import { FacebookMessageModule } from "./facebook-messages/facebook-message.module";
-import { FacebookPagesModule } from "./facebook-pages/facebook-pages.module";
-import { FacebookModule } from "./facebook/facebook.module";
-import { MarketingModule } from "./marketing/marketing.module";
+import { FacebookDomainModule } from "./facebook-domain/facebook-domain.module";
 import { NotificationsModule } from "./notifications/notifications.module";
+import { PageWelcomeMessageModule } from "./page-welcome-message/page-welcome-message.module";
 import { PermissionsModule } from "./permissions/permissions.module";
 import { RolesModule } from "./roles/roles.module";
-import { UsersModule } from "./users/users.module";
 import { TableConfigModule } from "./table-config/table-config.module";
+import { TemplateCampaignModule } from "./template-campaigns/template-campaigns.module";
 import { UploadModule } from "./upload/upload.module";
-import { WorkflowModule } from "./workflow/workflow.module";
+import { UsersModule } from "./users/users.module";
 import { WorkflowLogsModule } from "./workflow-logs/workflow-logs.module";
+import { WorkflowModule } from "./workflow/workflow.module";
 
 @Module({
   imports: [
@@ -27,12 +24,9 @@ import { WorkflowLogsModule } from "./workflow-logs/workflow-logs.module";
     UsersModule,
     AccountsModule,
     ChannelsModule,
-    FacebookModule,
-    FacebookPagesModule,
-    FacebookAdAccountsModule,
-    FacebookConversationModule,
-    FacebookMessageModule,
-    MarketingModule,
+    PageWelcomeMessageModule,
+    TemplateCampaignModule,
+    FacebookDomainModule,
     TableConfigModule,
     WorkflowModule,
     WorkflowLogsModule,

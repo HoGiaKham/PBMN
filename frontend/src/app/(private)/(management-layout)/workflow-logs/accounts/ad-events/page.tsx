@@ -11,6 +11,7 @@ import { formatDate } from "@/lib/server"
 import { useSearchParams } from "next/navigation"
 import { useMemo, useState } from "react"
 import AdEventLogModalContent from "./components/AdEventLogModalContent"
+import Button from "@/components/common/button/Button"
 
 const EVENT_TYPE_OPTIONS = [
   { value: undefined, label: "Tất cả" },
@@ -66,6 +67,30 @@ export default function AdEventsPage() {
 
   const columns: DataColumn<WorkflowAdEvent>[] = useMemo(
     () => [
+      {
+        key: "view",
+        label: "Hành động",
+        className: "w-[140px] text-center",
+        render: (_: any, row) => {
+          const hasLogs = pickTraversalLogs(row).length > 0
+          return (
+            <div className="flex items-center justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setSelectedEvent(row)
+                  setSelectedLogs(pickTraversalLogs(row))
+                  setIsModalOpen(true)
+                }}
+                disabled={!hasLogs}
+              >
+                Xem chi tiết xử lý
+              </Button>
+            </div>
+          )
+        },
+      },
       { key: "id", field: "id", label: "ID", className: "w-[100px] text-right" },
       { key: "adId", field: "adId", label: "ID Quảng cáo", className: "w-[220px] truncate" },
       { key: "eventType", field: "eventType", label: "Type", className: "w-[120px] text-center" },
@@ -95,31 +120,6 @@ export default function AdEventsPage() {
         label: "Event At",
         className: "w-[200px]",
         render: (_: any, row) => formatDate(row.eventAt, "HH:mm:ss dd/MM/yyyy"),
-      },
-      {
-        key: "view",
-        label: "Chi tiết",
-        className: "w-[140px] text-center",
-        render: (_: any, row) => {
-          const hasLogs = pickTraversalLogs(row).length > 0
-          return (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedEvent(row)
-                setSelectedLogs(pickTraversalLogs(row))
-                setIsModalOpen(true)
-              }}
-              disabled={!hasLogs}
-              className={`btn btn-outline min-w-max justify-center !text-[0.825rem] ${
-                !hasLogs ? "opacity-50 cursor-not-allowed" : ""
-              }`}
-              title={hasLogs ? "Xem traversal logs" : "Không có traversal logs"}
-            >
-              Xem log
-            </button>
-          )
-        },
       },
     ],
     [], // không phụ thuộc state để tránh re-render cột
