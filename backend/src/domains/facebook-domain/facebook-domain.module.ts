@@ -22,7 +22,7 @@ import { FacebookMessageModule } from "./facebook-messages/facebook-message.modu
  */
 @Module({
   imports: [
-    FacebookModule,
+    FacebookModule, // Module quản lý tài khoản facebook
     FacebookPagesModule, // Module quản lý trang Facebook
     FacebookAdAccountsModule, // Module quản lý tài khoản Quảng cáo
     FacebookCampaignsModule, // Module quản lý Facebook Chiến dịch

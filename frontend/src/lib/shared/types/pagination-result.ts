@@ -4,3 +4,8 @@ export interface PaginatedResult<T> {
   page: number
   limit: number
 }
+
+export interface PaginatedQuery {
+  page: number
+  limit: number
+}

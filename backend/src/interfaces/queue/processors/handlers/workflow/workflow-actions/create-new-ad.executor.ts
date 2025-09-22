@@ -1,9 +1,10 @@
 import { Injectable } from "@nestjs/common";
+import { FacebookAdsScaleService } from "src/domains/facebook-domain/facebook-ad-action/facebook-ad-scale.service";
+import { ScalePattern } from "src/domains/facebook-domain/facebook-ad-action/types/pattern-scale.type";
 import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
 import { WorkflowFacebookBase } from "src/interfaces/queue/interfaces/workflow-jobs";
 import { WORKFLOW_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IActionExecutor } from "./action-executor.interface";
-import { FacebookAdsScaleService } from "src/domains/facebook-domain/facebook-ad-action/facebook-ad-scale.service";
 
 @Injectable()
 export class CreateNewAdExecutor implements IActionExecutor {
@@ -32,39 +33,29 @@ export class CreateNewAdExecutor implements IActionExecutor {
     // 1. Gom nhóm ads theo page_id + campaign objective + adset optimization_goal
     const groups: Record<string, FacebookAd[]> = {};
     for (const ad of adsWin) {
+      // if (!ad.creative?.object_story_spec) continue;
       const key = this.facebookAdsService.buildGroupKey(ad);
       if (!groups[key]) groups[key] = [];
       groups[key].push(ad);
     }
-
+    const allPatterns: ScalePattern[] = [];
     // 2. Scale theo từng nhóm
-    for (const [key, ads] of Object.entries(groups)) {
+    for (const [, ads] of Object.entries(groups)) {
       try {
         const ids = ads.map((ad) => ad.id);
-        const patternResult = this.facebookAdsService.assignPatterns(ids);
-
-        console.log(
-          `🟢 Group ${key}: ${ids.length} ads → pattern ${patternResult.name}`,
-        );
-
-        await this.facebookAdsService.scaleAds(
-          [
-            {
-              size: ids.length,
-              ids,
-              pattern: patternResult.name,
-            },
-          ],
-          ads,
-          metadata.providerChannelId,
-        );
-
+        const patternResults = this.facebookAdsService.assignPatterns(ids);
+        allPatterns.push(...patternResults);
         success += ids.length;
-      } catch (err) {
-        console.error(`❌ Error scaling group ${key}`, err.message);
+      } catch {
         failed += ads.length;
       }
     }
+
+    await this.facebookAdsService.scaleAds(
+      allPatterns,
+      adsWin,
+      metadata.providerChannelId,
+    );
 
     return { success, failed };
   }

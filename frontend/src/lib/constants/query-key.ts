@@ -12,6 +12,7 @@ export const PAGE_WELCOME_MESSAGES_KEY = "page-welcome-messages"
 export const AD_BATCHES_KEY = "ad-batches"
 export const AD_JOBS_KEY = "ad-jobs"
 export const AD_JOB_LOGS_KEY = "ad-job-logs"
+export const AD_ACTION_LOGS_KEY = "ad-action-logs"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"

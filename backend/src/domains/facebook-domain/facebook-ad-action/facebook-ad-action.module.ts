@@ -7,9 +7,13 @@ import { FacebookCampaignsModule } from "../facebook-campaigns/facebook-campaign
 import { FacebookAdsScaleService } from "./facebook-ad-scale.service";
 import { FacebookAdActionController } from "./facebook-ad-action.controller";
 import { FacebookAdAccountsModule } from "../facebook-ad-accounts/facebook-ad-accounts.module";
+import { AdActionLogService } from "./ad-action-log.service";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { AdActionLog } from "./entities/ad-action-log.entity";
 
 @Module({
   imports: [
+    TypeOrmModule.forFeature([AdActionLog]),
     HttpModule,
     NotificationsModule,
     WebsocketModule,
@@ -18,7 +22,7 @@ import { FacebookAdAccountsModule } from "../facebook-ad-accounts/facebook-ad-ac
     FacebookAdsetsModule,
   ],
   controllers: [FacebookAdActionController],
-  providers: [FacebookAdsScaleService],
-  exports: [FacebookAdsScaleService],
+  providers: [AdActionLogService, FacebookAdsScaleService],
+  exports: [AdActionLogService, FacebookAdsScaleService],
 })
 export class FacebookAdActionModule {}

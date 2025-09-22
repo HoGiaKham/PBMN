@@ -53,7 +53,11 @@ export default function AdEventsPage() {
   })
 
   function normalizeText(str: string) {
-    return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
+    return str
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
   }
 
   // lấy traversalLogs an toàn cho nhiều shape payload
@@ -136,7 +140,8 @@ export default function AdEventsPage() {
               value={eventType}
               onChange={(val) => {
                 setEventType(val as AdEventType | undefined)
-                setPage(1); refetch()
+                setPage(1)
+                refetch()
               }}
               label="Event Type"
               closeAfterSelect
@@ -148,7 +153,8 @@ export default function AdEventsPage() {
               value={result}
               onChange={(val) => {
                 setResult(val as AdEventResult | undefined)
-                setPage(1); refetch()
+                setPage(1)
+                refetch()
               }}
               label="Result"
               closeAfterSelect
@@ -158,7 +164,10 @@ export default function AdEventsPage() {
             <SearchInput
               placeholder="Lọc theo Ad ID…"
               onChange={(val) => setAdId(val)}
-              onSubmit={() => { setPage(1); refetch() }}
+              onSubmit={() => {
+                setPage(1)
+                refetch()
+              }}
               debounceDelay={300}
               className="w-full"
             />
@@ -172,7 +181,10 @@ export default function AdEventsPage() {
           page={data?.page ?? page}
           limit={data?.limit ?? limit}
           totalItems={data?.total ?? 0}
-          onPageChange={(p) => { setPage(p); refetch() }}
+          onPageChange={(p) => {
+            setPage(p)
+            refetch()
+          }}
           setLimit={setLimit}
         />
       </div>

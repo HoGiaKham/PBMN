@@ -16,3 +16,9 @@ export type GroupKey = {
   campaignObjective: string;
   adsetOptimizationGoal: string;
 };
+
+export interface ScalePattern {
+  size: number; // số lượng ads trong nhóm
+  ids: string[]; // danh sách id ads
+  pattern: string; // tên pattern, ví dụ "1-2-1"
+}

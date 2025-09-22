@@ -29,11 +29,15 @@ export default function AdEventLogModalContent({
               <span className="text-slate-500">• nodeId:</span>{" "}
               <span className="font-mono">{log.nodeId}</span>{" "}
               <span className="ml-2 text-slate-500">• result:</span>{" "}
-              <span className={`font-semibold ${log.result ? "text-emerald-600" : "text-rose-600"}`}>
+              <span
+                className={`font-semibold ${log.result ? "text-emerald-600" : "text-rose-600"}`}
+              >
                 {String(log.result).toUpperCase()}
               </span>
               {log.timestamp && (
-                <span className="ml-2 text-slate-500">• {new Date(log.timestamp).toLocaleString()}</span>
+                <span className="ml-2 text-slate-500">
+                  • {new Date(log.timestamp).toLocaleString()}
+                </span>
               )}
             </div>
           </div>
@@ -60,7 +64,9 @@ function EvalTreeView({ node, depth = 0 }: { node: any; depth?: number }) {
 
   if (node.kind === "group") {
     return (
-      <div className={`border-l ${depth ? "border-slate-200" : "border-transparent"} ${pad} space-y-2`}>
+      <div
+        className={`border-l ${depth ? "border-slate-200" : "border-transparent"} ${pad} space-y-2`}
+      >
         <div className="text-sm">
           <span className="rounded bg-slate-100 px-2 py-0.5 mr-2 font-mono">GROUP</span>
           <span className="text-slate-600">logic:</span>{" "}
@@ -88,8 +94,7 @@ function EvalTreeView({ node, depth = 0 }: { node: any; depth?: number }) {
       <div className="rounded bg-white p-2 text-xs leading-5">
         <div>
           <span className="rounded bg-amber-50 px-2 py-0.5 mr-2 font-mono">LEAF</span>
-          <span className="text-slate-600">key:</span>{" "}
-          <span className="font-mono">{node.key}</span>
+          <span className="text-slate-600">key:</span> <span className="font-mono">{node.key}</span>
         </div>
         <div className="mt-1 grid grid-cols-1 md:grid-cols-2 gap-x-6">
           <div>

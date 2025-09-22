@@ -9,10 +9,16 @@ import {
   FACEBOOK_GRAPH_API_URL,
 } from "src/shared/value-objects/facebook.constants";
 import { FacebookCampaignsService } from "../facebook-campaigns/facebook-campaigns.service";
-import { PatternConfig } from "./types/pattern-scale.type";
+import { PatternConfig, ScalePattern } from "./types/pattern-scale.type";
 import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
 import { FacebookAdsetsService } from "../facebook-adsets/facebook-adsets.service";
 import { FacebookAd, FacebookResponse } from "../facebook/types";
+import { AdActionLogService } from "./ad-action-log.service";
+import {
+  AdActionStatus,
+  AdActionType,
+  AdEntityType,
+} from "./types/enums/ad-action-log.enum";
 
 @Injectable()
 export class FacebookAdsScaleService {
@@ -126,41 +132,97 @@ export class FacebookAdsScaleService {
     private readonly fbAdAccountsService: FacebookAdAccountsService,
     private readonly fbCampaignsService: FacebookCampaignsService,
     private readonly fbAdsetsService: FacebookAdsetsService,
+    private readonly adActionLogService: AdActionLogService,
   ) {}
 
   private pickRandom<T>(arr: T[]): T {
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  /**
-   * Lấy 1 pattern random theo số lượng ids và gán id vào cấu trúc
-   */
-  assignPatterns(ids: string[]) {
-    const candidates = this.patterns[ids.length];
-    if (!candidates) {
-      throw new Error(`Chưa có pattern cho ${ids.length} ads`);
+  assignPatterns(ids: string[]): ScalePattern[] {
+    const n = ids.length;
+
+    if (n <= 4) {
+      const candidates = this.patterns[n];
+      if (!candidates) {
+        throw new Error(`Chưa có pattern cho ${n} ads`);
+      }
+
+      const pattern = this.pickRandom(candidates);
+      return [
+        {
+          size: n,
+          ids,
+          pattern: pattern.name,
+        },
+      ];
     }
 
-    const pattern = this.pickRandom(candidates);
+    if (n === 5) {
+      return this.assignPatternsForChunks([2, 3], ids);
+    }
+    if (n === 6) {
+      return this.assignPatternsForChunks([3, 3], ids);
+    }
 
-    // mapping id thật vào config
-    const campaigns = pattern.structure.map((campaign) => ({
-      adsets: campaign.adsets.map((adset) => ({
-        ads: adset.ads.map((i) => ids[i]),
-      })),
-    }));
+    const chunks: number[] = [];
+    const full = Math.floor(n / 6);
+    const remainder = n % 6;
 
-    return {
-      name: pattern.name,
-      campaigns,
-    };
+    for (let i = 0; i < full; i++) chunks.push(6);
+
+    if (remainder > 0) {
+      if (remainder === 5) chunks.push(2, 3);
+      else if (remainder === 6) chunks.push(3, 3);
+      else chunks.push(remainder);
+    }
+
+    return this.assignPatternsForChunks(chunks, ids);
+  }
+
+  /**
+   * Helper: chia ids thành các block và trả về ScalePattern[]
+   */
+  private assignPatternsForChunks(
+    chunks: number[],
+    ids: string[],
+  ): ScalePattern[] {
+    let start = 0;
+    const results: ScalePattern[] = [];
+
+    chunks.forEach((size) => {
+      const subset = ids.slice(start, start + size);
+
+      const candidates = this.patterns[size];
+      if (!candidates) {
+        throw new Error(`Chưa có pattern cho ${size} ads`);
+      }
+
+      const pattern = this.pickRandom(candidates);
+
+      results.push({
+        size,
+        ids: subset,
+        pattern: pattern.name,
+      });
+
+      start += size;
+    });
+
+    return results;
   }
 
   buildGroupKey(ad: FacebookAd): string {
     const pageId = ad.creative?.object_story_spec?.page_id || "";
     const campaignObjective = ad.campaign?.objective || "";
+    const destinationType = ad.adset?.destination_type || "";
     const adsetOptimizationGoal = ad.adset?.optimization_goal || "";
-    return `${pageId}::${campaignObjective}::${adsetOptimizationGoal}`;
+    return [
+      pageId,
+      campaignObjective,
+      destinationType,
+      adsetOptimizationGoal,
+    ].join("::");
   }
 
   async getDetailAds(
@@ -200,62 +262,149 @@ export class FacebookAdsScaleService {
     }
   }
 
+  /** Xây cây kế hoạch theo pattern để log (trước khi gọi API) */
+  private buildScalePlanTree(
+    pattern: string,
+    sampleAds: FacebookAd[],
+    adAccountId: string,
+  ) {
+    const [campaignCount, adsetCount, adCount] = pattern.split("-").map(Number);
+    const first = sampleAds[0];
+
+    const campaigns = Array.from({ length: campaignCount }).map(() => {
+      const campaignPayload = {
+        name: `[Scale] ${first?.campaign?.id || "Campaign"}`,
+        objective: first?.campaign?.objective,
+        status: "PAUSED",
+        // có thể bổ sung buying_type, special_ad_categories... nếu cần
+      };
+
+      const adsets = Array.from({ length: adsetCount }).map(() => {
+        const adsetPayload = {
+          name: `[Scale] ${first?.adset?.id || "Adset"}`,
+          // campaign_id sẽ cập nhật khi đã tạo campaign
+          campaign_id: "{campaign_id}",
+          daily_budget: first?.adset?.daily_budget,
+          billing_event: first?.adset?.billing_event,
+          optimization_goal: first?.adset?.optimization_goal,
+          targeting: first?.adset?.targeting,
+          status: "PAUSED",
+        };
+
+        const ads = Array.from({ length: adCount }).map((_a, aIdx) => {
+          const src = sampleAds[aIdx % sampleAds.length];
+          return {
+            sourceAdId: src.id,
+            payload: {
+              name: `[Scale] ${src.id || "Ad"}`,
+              adset_id: "{adset_id}",
+              creative: { creative_id: src.creative?.id },
+              status: "PAUSED",
+            },
+          };
+        });
+
+        return { payload: adsetPayload, ads };
+      });
+
+      return { payload: campaignPayload, adsets };
+    });
+
+    return {
+      adAccountId,
+      pattern,
+      sourceAdIds: sampleAds.map((a) => a.id),
+      campaigns, // cây kế hoạch
+    };
+  }
+
   async scaleAds(
-    patterns: { size: number; ids: string[]; pattern: string }[],
+    patterns: ScalePattern[],
     ads: FacebookAd[],
     adAccountId: string,
   ) {
     for (const group of patterns) {
-      const [campaignCount, adsetCount, adCount] = group.pattern
-        .split("-")
-        .map(Number);
-
       const sampleAds = ads.filter((a) => group.ids.includes(a.id));
       if (!sampleAds.length) continue;
 
-      for (let c = 0; c < campaignCount; c++) {
-        // 🟢 Giả lập payload Campaign
-        const campaignPayload = {
-          name: `[Scale] ${sampleAds[0].campaign?.id || "Campaign"}`,
-          objective: sampleAds[0].campaign?.objective,
-          status: "PAUSED",
-        };
-        const campaignUrl = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`;
+      // 1) Tạo kế hoạch (tree) & lưu 1 log batch (PENDING)
+      const plan = this.buildScalePlanTree(
+        group.pattern,
+        sampleAds,
+        adAccountId,
+      );
 
-        console.log("CREATE CAMPAIGN:", campaignUrl, campaignPayload);
+      const batchLog = await this.adActionLogService.createBatch({
+        adAccountId,
+        entityType: AdEntityType.CAMPAIGN, // root là campaign cho scale
+        actionType: AdActionType.CREATE,
+        description: `Sao chép quảng cáo theo mẫu ${group.pattern}`,
+        sourceAdIds: plan.sourceAdIds,
+        payload: plan,
+      });
 
-        for (let s = 0; s < adsetCount; s++) {
-          // 🟢 Giả lập payload Adset
-          const adsetPayload = {
-            name: `[Scale] ${sampleAds[0].adset?.id || "Adset"}`,
-            campaign_id: "{campaign_id}", // giả sử nhận về từ campaign
-            daily_budget: sampleAds[0].adset?.daily_budget,
-            billing_event: sampleAds[0].adset?.billing_event,
-            optimization_goal: sampleAds[0].adset?.optimization_goal,
-            targeting: sampleAds[0].adset?.targeting,
-            status: "PAUSED",
-          };
-          const adsetUrl = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`;
+      // 2) Thực thi (demo: mock API) và gắn kết quả vào bản sao của plan
+      //    => Chỉ 1 lần update finishBatch ở cuối
+      const exec = JSON.parse(JSON.stringify(plan)); // deep clone đơn giản
+      const errors: any[] = [];
 
-          console.log("  CREATE ADSET:", adsetUrl, adsetPayload);
+      try {
+        // Loop campaigns
+        for (const camp of exec.campaigns) {
+          // const { data: campRes } = await this.http.axiosRef.post(`${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`, camp.payload);
+          const campRes = { id: "{campaign_id}" }; // mock
+          camp.result = { status: "SUCCESS", id: campRes.id };
+          // update campaign_id vào adset payloads
+          for (const aset of camp.adsets) {
+            aset.payload.campaign_id = campRes.id;
 
-          for (let a = 0; a < adCount; a++) {
-            const sourceAd = sampleAds[a % sampleAds.length];
+            // const { data: asetRes } = await this.http.axiosRef.post(`${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`, aset.payload);
+            const asetRes = { id: "{adset_id}" }; // mock
+            aset.result = { status: "SUCCESS", id: asetRes.id };
 
-            // 🟢 Giả lập payload Ad
-            const adPayload = {
-              name: `[Scale] ${sourceAd.id || "Ad"}`,
-              adset_id: "{adset_id}", // giả sử nhận về từ adset
-              creative: {
-                creative_id: sourceAd.creative?.id, // ✅ chỉ truyền id
-              },
-              status: "PAUSED",
-            };
-            const adUrl = `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`;
-
-            console.log("    CREATE AD:", adUrl, adPayload);
+            // Loop ads
+            for (const ad of aset.ads) {
+              ad.payload.adset_id = asetRes.id;
+              try {
+                // const { data: adRes } = await this.http.axiosRef.post(`${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`, ad.payload);
+                const adRes = { id: "{ad_id}" }; // mock
+                ad.result = { status: "SUCCESS", id: adRes.id };
+              } catch (e: any) {
+                ad.result = {
+                  status: "FAILED",
+                  error: e?.response?.data || String(e),
+                };
+                errors.push(ad.result.error);
+              }
+            }
           }
         }
+
+        const hasFail =
+          exec.campaigns.some((c) => c.result?.status === "FAILED") ||
+          exec.campaigns.some((c) =>
+            c.adsets?.some(
+              (s) =>
+                s.result?.status === "FAILED" ||
+                s.ads?.some((a) => a.result?.status === "FAILED"),
+            ),
+          );
+
+        await this.adActionLogService.finishBatch(
+          batchLog.id,
+          hasFail ? AdActionStatus.FAILED : AdActionStatus.SUCCESS,
+          exec,
+          hasFail ? { errors } : undefined,
+        );
+      } catch (e: any) {
+        // Lỗi cấp batch
+        errors.push(e?.response?.data || String(e));
+        await this.adActionLogService.finishBatch(
+          batchLog.id,
+          AdActionStatus.FAILED,
+          exec, // lưu những gì đã làm được
+          { errors },
+        );
       }
     }
   }

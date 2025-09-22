@@ -49,7 +49,6 @@ const menuItems: MenuItem[] = [
     permission: "main.user",
     children: [
       { label: "Cài đặt tự động hóa", href: "/automation", permission: "main.user" },
-      { label: "Nhật ký tự động hóa", href: "/workflow-logs", permission: "main.user" },
       { label: "Thông số quảng cáo", href: "/table-config", permission: "main.user" },
       { label: "Cài đặt tin nhắn mẫu", href: "/page-welcome-message", permission: "main.user" },
       { label: "Cài đặt mẫu chiến dịch", href: "/template-campaign", permission: "main.user" },
@@ -64,7 +63,6 @@ const menuItems: MenuItem[] = [
       { label: "Quản lý tài khoản", href: "/accounts", permission: "main.account" },
       { label: "Quản lý chiến dịch", href: "/ad-channels", permission: "main.channel" },
       { label: "Tạo quảng cáo", href: "/ads-creator", permission: "main.user" },
-      { label: "Lịch sử tạo quảng cáo", href: "/ads-creator-batch", permission: "main.user" },
     ],
   },
   {
@@ -76,12 +74,22 @@ const menuItems: MenuItem[] = [
       { label: "Tin nhắn trực tuyến", href: "/chat", permission: "main.channel-chat" },
     ],
   },
+  {
+    label: "Lịch sử ứng dụng",
+    icon: <FolderCog size={sizeIcon} />,
+    permission: "main.user",
+    children: [
+      { label: "Lịch sử tạo quảng cáo", href: "/ads-creator-batch", permission: "main.user" },
+      { label: "Lịch sử quảng cáo", href: "/ad-action-logs", permission: "main.user" },
+      { label: "Nhật ký tự động hóa", href: "/workflow-logs", permission: "main.user" },
+    ],
+  },
 ]
 
 /* === UTILS === */
 const styles = {
   baseLink:
-    "font-semibold text-[0.885rem] tracking-tight flex items-center gap-3 p-1.5 rounded-sm transition-all",
+    "font-semibold text-[0.85rem] tracking-[-0.01em] flex items-center gap-3 p-1.5 rounded-sm transition-all",
   activeLink: "bg-primary-bg text-primary hover:bg-primary-bg hover:text-primary",
   inactiveLink: "text-gray-700 hover:text-primary hover:bg-slate-50",
   iconBase: "w-[28px] h-[28px] rounded-sm flex items-center justify-center transition-all",
