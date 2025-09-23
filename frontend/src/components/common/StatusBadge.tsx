@@ -21,7 +21,7 @@ const variantStyles: Record<Variant, { classes: string; label: string }> = {
     label: "Không hoạt động",
   },
   failed: {
-    classes: "bg-red-100 border border-red-700 text-red-800",
+    classes: "bg-danger-bg border border-danger text-danger",
     label: "Lỗi",
   },
 }
@@ -30,7 +30,7 @@ export default function StatusBadge({ variant, label, className }: StatusBadgePr
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold leading-normal text-[0.75rem]",
+        "inline-flex items-center gap-1 px-2 py-1 rounded-md font-semibold border-none leading-normal text-[0.775rem]",
         variantStyles[variant].classes,
         className,
       )}

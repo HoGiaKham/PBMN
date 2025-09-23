@@ -4,11 +4,10 @@ import { AdActionType, AdEntityType, AdActionStatus } from "./enums/ad-action-lo
 export interface AdActionLog {
   id: string
   adAccountId: string
-  sourceAdId?: string
   sourceAdIds?: string[]
   entityType: AdEntityType
   actionType: AdActionType
-  description?: string 
+  description?: string
   payload: any
   response?: any
   error?: any

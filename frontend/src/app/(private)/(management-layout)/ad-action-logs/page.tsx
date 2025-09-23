@@ -1,5 +1,6 @@
 "use client"
 
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import Modal from "@/components/common/modal/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
@@ -7,11 +8,10 @@ import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-ac
 import { useAdActionLogsQuery } from "@/hooks/queries/useAdActionLogsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { ClipboardClock, ClipboardList, PencilLine, RotateCcw, X } from "lucide-react"
+import { ClipboardClock, ClipboardList, RotateCcw } from "lucide-react"
 import React, { useEffect, useMemo, useState } from "react"
-import { BaseTextarea } from "@/components/common/form"
 import { AdActionLogDetailModal } from "./components/AdActionLogDetailModal"
-import SingleIconButton from "@/components/common/button/SingleIconButton"
+import StatusBadge from "@/components/common/StatusBadge"
 
 export default function AdActionLogsPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
@@ -106,6 +106,7 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
         render: (_: any, row: AdActionLog) => (
           <div className="flex justify-center items-center gap-2">
             <SingleIconButton
+              tabIndex={-1}
               onClick={() => onViewDetail(row)}
               title="Chỉnh sửa"
               variant="primary"
@@ -117,7 +118,17 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
       { key: "adAccountId", field: "adAccountId", label: "Tài khoản quảng cáo" },
       { key: "entityType", field: "entityType", label: "Loại đối tượng" },
       { key: "actionType", field: "actionType", label: "Hành động" },
-      { key: "status", field: "status", label: "Trạng thái" },
+      {
+        key: "status",
+        field: "status",
+        label: "Trạng thái",
+        render: (v) => (
+          <StatusBadge
+            variant={["SUCCESS"].includes(v) ? "active" : "failed"}
+            label={["SUCCESS"].includes(v) ? "Thành công" : "Thất bại"}
+          />
+        ),
+      },
       {
         key: "sourceAdIds",
         field: "sourceAdIds",
@@ -129,7 +140,7 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
                 {row.sourceAdIds.map((id) => (
                   <span
                     key={id}
-                    className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-xs font-medium"
+                    className="px-2 py-1 rounded-full bg-primary-bg text-primary text-xs font-semibold"
                   >
                     {id}
                   </span>
@@ -137,11 +148,6 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
               </div>
             )
           }
-          return (
-            <span className="px-2 py-0.5 rounded bg-blue-100 text-blue-700 text-xs font-medium">
-              {row.sourceAdId || "-"}
-            </span>
-          )
         },
       },
       {

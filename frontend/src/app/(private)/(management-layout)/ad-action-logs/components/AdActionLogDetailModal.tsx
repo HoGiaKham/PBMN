@@ -16,15 +16,13 @@ function ActionLogContent({ log }: { log: AdActionLog }) {
     case "PAUSE":
       return (
         <p>
-          ⏸ Đã tạm dừng {log.entityType} ID:{" "}
-          <span className="font-mono">{log.sourceAdId}</span>
+          ⏸ Đã tạm dừng {log.entityType} ID: <span className="font-mono">{log.sourceAdId}</span>
         </p>
       )
     case "RESUME":
       return (
         <p>
-          ▶️ Đã khôi phục {log.entityType} ID:{" "}
-          <span className="font-mono">{log.sourceAdId}</span>
+          ▶️ Đã khôi phục {log.entityType} ID: <span className="font-mono">{log.sourceAdId}</span>
         </p>
       )
     default:

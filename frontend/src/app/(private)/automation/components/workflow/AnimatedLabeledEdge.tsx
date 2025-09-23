@@ -25,7 +25,7 @@ export default function AnimatedLabeledEdge({
     targetY,
     sourcePosition,
     targetPosition,
-    borderRadius: 20,
+    borderRadius: 10,
   })
 
   const { setEdges } = useReactFlow()

@@ -21,10 +21,6 @@ export class AdActionLog {
   @Index()
   adAccountId: string;
 
-  @Column({ nullable: true })
-  @Index()
-  sourceAdId?: string;
-
   @Column({ type: "json", nullable: true })
   sourceAdIds?: string[];
 
@@ -36,7 +32,6 @@ export class AdActionLog {
   @Index()
   actionType: AdActionType;
 
-  // 🟢 Đổi từ patternName -> description
   @Column({ type: "varchar", length: 255, nullable: true })
   @Index()
   description?: string;

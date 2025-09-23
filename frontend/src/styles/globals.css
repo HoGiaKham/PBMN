@@ -253,11 +253,11 @@
 
   /* Button utilities */
   .btn {
-    @apply h-[36px] px-3 py-2 leading-none flex items-center gap-2.5 rounded-sm text-[0.85rem] font-semibold transition-colors;
+    @apply h-[36px] outline-none px-3 py-2 leading-none flex items-center gap-2.5 rounded-sm text-[0.85rem] font-semibold transition-colors;
   }
 
   .btn-icon {
-    @apply h-[36px] pl-2.5 pr-4 py-2 leading-none flex items-center gap-2.5 rounded text-[0.85rem] font-semibold transition-colors;
+    @apply h-[36px] outline-none pl-2.5 pr-4 py-2 leading-none flex items-center gap-2.5 rounded text-[0.85rem] font-semibold transition-colors;
   }
 
   .btn-primary {

@@ -138,6 +138,7 @@ const TemplateCampaignTable = React.memo(function TemplateCampaignTable({
         render: (_: any, row) => (
           <div className="flex items-center justify-center gap-2">
             <SingleIconButton
+              tabIndex={-1}
               onClick={() => onUpdate(row)}
               title="Chỉnh sửa"
               variant="primary"
@@ -145,6 +146,7 @@ const TemplateCampaignTable = React.memo(function TemplateCampaignTable({
             />
 
             <SingleIconButton
+              tabIndex={-1}
               onClick={() => onDelete(row)}
               title="Xoá"
               variant="danger"

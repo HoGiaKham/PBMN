@@ -32,6 +32,7 @@ export default function WorkflowBatchesPage() {
         render: (_: any, row) => (
           <div className="flex items-center justify-center">
             <LinkButton
+              size="sm"
               variant="outline"
               href={`/workflow-logs/runs?batchId=${row.id}`}
               className="min-w-max"

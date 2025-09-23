@@ -16,6 +16,6 @@ export function useAdActionLogsQuery(
   return useQuery({
     queryKey: [AD_ACTION_LOGS_KEY, params],
     queryFn: () => getAdActionLogs(params),
-    ...queryClientParams
+    ...queryClientParams,
   })
 }

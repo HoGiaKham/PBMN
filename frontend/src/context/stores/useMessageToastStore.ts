@@ -12,9 +12,7 @@ type MessageToastStore = {
 }
 
 export const useMessageToastStore = create<MessageToastStore>((set) => ({
-  message: [
-    { type: "success", content: "[Xóa] Welcome message Mẫu tin nhắn 3 đã bị xóa thành công." },
-  ],
+  message: [],
   setMessage: (message) => set({ message }),
   clearMessage: () => set({ message: null }),
 }))

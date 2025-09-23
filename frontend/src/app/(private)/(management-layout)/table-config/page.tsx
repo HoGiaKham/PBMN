@@ -279,6 +279,7 @@ const ColumnTable = React.memo(function ColumnTable({
         render: (_: any, row) => (
           <div className="justify-center flex items-center gap-2">
             <SingleIconButton
+              tabIndex={-1}
               onClick={() => onUpdate(row)}
               title="Chỉnh sửa"
               variant="primary"
@@ -286,6 +287,7 @@ const ColumnTable = React.memo(function ColumnTable({
             />
 
             <SingleIconButton
+              tabIndex={-1}
               onClick={() => onDelete(row)}
               title="Xoá"
               variant="danger"

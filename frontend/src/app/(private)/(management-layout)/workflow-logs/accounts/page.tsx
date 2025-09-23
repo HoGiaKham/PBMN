@@ -60,6 +60,7 @@ export default function WorkflowAccountsPage() {
           <div className="flex gap-2 justify-center">
             <LinkButton
               variant="outline"
+              size="sm"
               href={`/workflow-logs/accounts/ad-events?accountRunId=${(row as any)?.id ?? ""}`}
               className="min-w-max"
             >
@@ -67,6 +68,7 @@ export default function WorkflowAccountsPage() {
             </LinkButton>
             <LinkButton
               variant="outline"
+              size="sm"
               href={`/workflow-logs/accounts/action-events?accountRunId=${(row as any)?.id ?? ""}`}
               className="min-w-max"
             >

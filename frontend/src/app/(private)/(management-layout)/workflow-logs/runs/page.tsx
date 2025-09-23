@@ -48,6 +48,7 @@ export default function WorkflowRunsPage() {
         render: (_: any, row) => (
           <div className="inline-flex justify-center">
             <LinkButton
+              size="sm"
               variant="outline"
               href={`/workflow-logs/accounts?runId=${row.id}`}
               className="min-w-max"

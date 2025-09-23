@@ -178,12 +178,14 @@ const PageWelcomeMessageTable = React.memo(function PageWelcomeMessageTable({
         render: (_: any, row: PageWelcomeMessage) => (
           <div className="flex justify-center items-center gap-2">
             <SingleIconButton
+              tabIndex={-1}
               onClick={() => onUpdate(row)}
               title="Chỉnh sửa"
               variant="primary"
               icon={<PencilLine size={16} />}
             />
             <SingleIconButton
+              tabIndex={-1}
               onClick={() => onDelete(row)}
               title="Xoá"
               variant="danger"

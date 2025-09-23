@@ -22,7 +22,7 @@ export default function SingleIconButton({
   ...props
 }: SingleIconButtonProps) {
   const baseClass =
-    "group p-2 rounded-full transition disabled:opacity-50 disabled:cursor-not-allowed"
+    "outline-none group p-2 rounded-full transition disabled:opacity-50 disabled:cursor-not-allowed"
 
   const variantClass = variantClasses[variant]
 

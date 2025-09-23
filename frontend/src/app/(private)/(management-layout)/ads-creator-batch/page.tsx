@@ -141,6 +141,7 @@ const AdBatchTable = React.memo(function AdBatchTable({
         className: "w-[100px] text-center",
         render: (_: any, row: AdBatch) => (
           <SingleIconButton
+            tabIndex={-1}
             onClick={() => onDetail(row)}
             title="Chi tiết"
             icon={<ClipboardClock size={17} className="text-primary" />}

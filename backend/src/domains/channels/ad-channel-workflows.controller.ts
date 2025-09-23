@@ -20,7 +20,6 @@ export class AdChannelWorkflowsController {
   // Lấy danh sách workflow của 1 adChannel
   @Get(":channelId/workflows")
   async getWorkflowsForChannel(@Param("channelId") channelId: number) {
-    console.log(123);
     return this.adChannelWorkflowsService.getWorkflowsForChannel(channelId);
   }
 

@@ -15,16 +15,29 @@ import Button from "@/components/common/button/Button"
 
 const EVENT_TYPE_OPTIONS = [
   { value: undefined, label: "Tất cả" },
-  { value: "FETCH", label: "FETCH" },
-  { value: "VALIDATE", label: "VALIDATE" },
+  { value: "FETCH", label: "Lấy dữ liệu" },
+  { value: "VALIDATE", label: "Xác thực" },
 ] as const
 
 const RESULT_OPTIONS = [
   { value: undefined, label: "Tất cả" },
-  { value: "OK", label: "OK" },
-  { value: "PASS", label: "PASS" },
-  { value: "FAIL", label: "FAIL" },
+  { value: "OK", label: "Thành công" },
+  { value: "PASS", label: "Hợp lệ" },
+  { value: "FAIL", label: "Thất bại" },
 ] as const
+
+const EVENT_TYPE_MAP: Record<string, { label: string }> = {
+  ALL: { label: "Tất cả" },
+  FETCH: { label: "Lấy dữ liệu" },
+  VALIDATE: { label: "Xác thực" },
+}
+
+const STATUS_MAP: Record<string, { label: string; variant: "active" | "failed" }> = {
+  PASS: { label: "Hợp lệ", variant: "active" },
+  OK: { label: "Thành công", variant: "active" },
+  FAIL: { label: "Thất bại", variant: "failed" },
+  ERROR: { label: "Lỗi", variant: "failed" },
+}
 
 export default function AdEventsPage() {
   const searchParams = useSearchParams()
@@ -51,13 +64,10 @@ export default function AdEventsPage() {
     result,
     adId: adId || undefined,
   })
-
-  function normalizeText(str: string) {
-    return str
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .trim()
+  const LABEL_MAP: Record<string, string> = {
+    PASS: "Pass",
+    OK: "Ok",
+    FAIL: "Failed",
   }
 
   // lấy traversalLogs an toàn cho nhiều shape payload
@@ -81,6 +91,7 @@ export default function AdEventsPage() {
             <div className="flex items-center justify-center">
               <Button
                 type="button"
+                size="sm"
                 variant="outline"
                 onClick={() => {
                   setSelectedEvent(row)
@@ -97,19 +108,19 @@ export default function AdEventsPage() {
       },
       { key: "id", field: "id", label: "ID", className: "w-[100px] text-right" },
       { key: "adId", field: "adId", label: "ID Quảng cáo", className: "w-[220px] truncate" },
-      { key: "eventType", field: "eventType", label: "Type", className: "w-[120px] text-center" },
+      {
+        key: "eventType",
+        field: "eventType",
+        label: "Type",
+        className: "w-[120px] text-center",
+        render: (v) => (EVENT_TYPE_MAP[v]?.label)
+      },
       {
         key: "result",
         field: "result",
         label: "Kết quả",
         className: "w-[120px] text-center",
-        render: (v) => (
-          <StatusBadge
-            variant={["PASS", "OK"].includes(v) ? "active" : "failed"}
-            label={["PASS", "OK"].includes(v) ? normalizeText(v) : "Failed"}
-            className="uppercase"
-          />
-        ),
+        render: (v) => <StatusBadge variant={STATUS_MAP[v].variant} label={STATUS_MAP[v].label} />,
       },
       {
         key: "reason",
