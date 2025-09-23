@@ -51,8 +51,7 @@ export default function PauseLogList({ log }: Props) {
           <ul className="list-disc ml-5 space-y-1 text-xs">
             {error.errors.map((e: any, i: number) => (
               <li key={i}>
-                Quảng cáo <span className="font-mono">{e.adId}</span>:{" "}
-                {e.error || "Thất bại"}
+                Quảng cáo <span className="font-mono">{e.adId}</span>: {e.error || "Thất bại"}
               </li>
             ))}
           </ul>

@@ -3,57 +3,70 @@
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import TimePicker from "@/components/common/form/TimePicker"
-import { ScheduleOptions, ScheduleType, Workflow } from "@/features/workflow/types"
+import {
+  ScheduleOptions,
+  ScheduleType,
+  Workflow,
+  WorkflowTypeEnum,
+} from "@/features/workflow/types"
 import { formatDate } from "@/lib/server"
 import clsx from "clsx"
+import Image from "next/image"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useWorkflow } from "../../WorkflowProvider"
+import WorkflowFacebookAds from "./workflow-types/WorkflowFacebookAds"
 
 export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Workflow }) {
   const { setSelectedWorkflow } = useWorkflow()
+
+  // Local state
+  const [localName, setLocalName] = useState<string>("")
   const [localSchedule, setLocalSchedule] = useState<ScheduleType | null>(null)
-  const [timeValue, setTimeValue] = useState<string>("")
+  const [localTime, setLocalTime] = useState<string>("")
+  const [localType, setLocalType] = useState<WorkflowTypeEnum | null>(null)
 
-  // Đồng bộ khi selectedWorkflow thay đổi
+  // Cập nhật local state khi selectedWorkflow thay đổi
   useEffect(() => {
-    setLocalSchedule(selectedWorkflow?.scheduleType as ScheduleType)
-  }, [selectedWorkflow?.scheduleType])
+    if (selectedWorkflow) {
+      setLocalName(selectedWorkflow.name ?? "")
+      setLocalSchedule(selectedWorkflow.scheduleType ?? ScheduleType.RUN_IMMEDIATELY)
+      setLocalTime(selectedWorkflow.time ?? "")
+      setLocalType(selectedWorkflow?.metadata?.workflowType ?? null)
+    }
+  }, [selectedWorkflow])
 
-  useEffect(() => {
-    setTimeValue(selectedWorkflow?.time || "")
-  }, [selectedWorkflow?.time])
-
+  // Đồng bộ name sang workflow (debounced ở BaseTextInput)
   const handleNameChange = useCallback(
-    (val: any) => {
-      if (!selectedWorkflow) return
-      const nextName = typeof val === "string" ? val : (val?.target?.value ?? "")
-      setSelectedWorkflow({
-        ...selectedWorkflow,
-        name: nextName,
-      } as Workflow)
+    (val: string) => {
+      setLocalName(val)
+      setSelectedWorkflow((prev) => (prev ? ({ ...prev, name: val } as Workflow) : prev))
     },
-    [setSelectedWorkflow, selectedWorkflow],
+    [setSelectedWorkflow],
   )
 
-  const shouldShowTimeInput = useMemo(() => {
-    return localSchedule !== ScheduleType.RUN_IMMEDIATELY
-  }, [localSchedule])
+  // Đồng bộ schedule
+  const handleScheduleChange = (val: ScheduleType) => {
+    setLocalSchedule(val)
+    setSelectedWorkflow((prev) => (prev ? ({ ...prev, scheduleType: val } as Workflow) : prev))
+  }
 
+  // Đồng bộ time
   const handleTimeChange = (val: string) => {
-    setTimeValue(val)
-
-    if (!selectedWorkflow) return
+    setLocalTime(val)
     setSelectedWorkflow((prev) => (prev ? ({ ...prev, time: val } as Workflow) : prev))
   }
 
-  const handleScheduleChange = (val: ScheduleType) => {
-    setLocalSchedule(val)
-    if (!selectedWorkflow) return
-    setSelectedWorkflow({
-      ...selectedWorkflow,
-      scheduleType: val,
-    } as Workflow)
+  const handleSelectType = (type: WorkflowTypeEnum) => {
+    setLocalType(type)
+    setSelectedWorkflow((prev) =>
+      prev ? ({ ...prev, metadata: { ...prev.metadata, workflowType: type } } as Workflow) : prev,
+    )
   }
+
+  const shouldShowTimeInput = useMemo(
+    () => localSchedule !== ScheduleType.RUN_IMMEDIATELY,
+    [localSchedule],
+  )
 
   return (
     <div className="w-full">
@@ -63,6 +76,7 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
           <p>Cập nhật lần cuối: {formatDate(selectedWorkflow.updatedAt)}</p>
         )}
       </div>
+
       <div className="p-4">
         <div className="grid grid-cols-2 gap-3 mb-4">
           <div>
@@ -77,7 +91,7 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
           <div>
             <TimePicker
               label="Giờ chạy"
-              value={timeValue}
+              value={localTime}
               disabled={!shouldShowTimeInput}
               onChange={(time) => {
                 if (!time) return
@@ -88,17 +102,41 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
         </div>
 
         <BaseTextInput
-          value={selectedWorkflow.name ?? ""}
-          label="Tên workflow"
-          onDebouncedChange={handleNameChange}
-          placeholder="Tên workflow"
+          value={localName}
+          onChange={handleNameChange}
+          label="Tên luồng hoạt động"
+          placeholder="Tên luồng hoạt động"
         />
 
         <div className="mt-4">
-          <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Metadata:</div>
-          <div className="p-2 border border-line font-medium rounded bg-slate-50 text-xs whitespace-pre-wrap">
-            {JSON.stringify(selectedWorkflow.metadata, null, 2)}
+          <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Chọn loại luồng hoạt động</p>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => handleSelectType(WorkflowTypeEnum.FACEBOOK_ADS)}
+              className={clsx(
+                "p-2 rounded border text-sm font-medium flex text-left gap-3",
+                localType === "facebook_ads"
+                  ? "bg-primary-bg text-primary border-primary"
+                  : "bg-white text-slate-700 border-line hover:border-primary",
+              )}
+            >
+              <div className="bg-primary min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px] flex items-center justify-center rounded-df">
+                <Image alt="Facebook" src={"/images/facebook-white.webp"} width={22} height={22} />
+              </div>
+              <p className="font-semibold text-[0.825rem] tracking-tight">
+                Luồng hoạt động quảng cáo Facebook
+              </p>
+            </button>
           </div>
+        </div>
+        {localType === WorkflowTypeEnum.FACEBOOK_ADS && (
+          <WorkflowFacebookAds workflow={selectedWorkflow} setWorkflow={setSelectedWorkflow} />
+        )}
+
+        <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Metadata:</div>
+        <div className="p-2 border border-line font-medium rounded bg-slate-50 text-xs whitespace-pre-wrap">
+          {JSON.stringify(selectedWorkflow.metadata?.facebookAdsConfig, null, 2)}
         </div>
       </div>
     </div>

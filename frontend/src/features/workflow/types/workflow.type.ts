@@ -1,4 +1,6 @@
+import { DevicePlatform } from "@/features/facebook/types"
 import { ScheduleType } from "./enums/schedule.type"
+import { WorkflowTypeEnum } from "./enums"
 
 export interface Workflow {
   id: number
@@ -13,9 +15,24 @@ export interface Workflow {
     edges: any
     keys: any
     fields: any
+    workflowType?: WorkflowTypeEnum
+    facebookAdsConfig?: FacebookAdsConfig
   }
   createdBy?: number
   updatedBy?: number
   createdAt?: string
   updatedAt?: string
+}
+
+export interface FacebookAdsConfig {
+  selectedDevice?: DevicePlatform
+  timeStart?: Date
+  genders?: number[]
+  ageMinFrom?: number
+  ageMinTo?: number
+  ageMaxFrom?: number
+  ageMaxTo?: number
+  budgetFrom?: number
+  budgetTo?: number
+  adset?: any
 }

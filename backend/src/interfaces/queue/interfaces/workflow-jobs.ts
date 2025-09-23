@@ -1,4 +1,5 @@
 import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
+import { FacebookAdsConfig } from "src/domains/workflow/dto";
 import { ScheduleType } from "src/domains/workflow/types";
 
 export interface WorkflowAutomationJob {
@@ -25,6 +26,10 @@ export interface WorkflowFacebookBase {
   accessToken: string;
 }
 
+export interface WorkflowFacebookExecutor extends WorkflowFacebookBase {
+  config?: FacebookAdsConfig;
+}
+
 export interface WorkflowBaseJob extends WorkflowFacebookBase {
   metadata: any;
   workflowId: number;
@@ -32,11 +37,6 @@ export interface WorkflowBaseJob extends WorkflowFacebookBase {
 
 // Job dành cho workflow_action
 export interface WorkflowActionJob extends WorkflowBaseJob {
-  currentNodeId: string;
-  accountId: number;
-  channelId: number;
-  providerChannelId: string;
-  accessToken: string;
   _ctx: {
     batchId: number;
     workflowRunId: number;

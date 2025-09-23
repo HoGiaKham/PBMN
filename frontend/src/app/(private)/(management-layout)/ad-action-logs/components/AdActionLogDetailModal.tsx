@@ -48,12 +48,13 @@ export function AdActionLogDetailModal({ log, onClose }: Props) {
             <p className="text-slate-700">
               {log.adAccountId}
               <span
-                className={`ml-2 px-2 py-0.5 rounded-full text-xs ${log.status === "SUCCESS"
-                  ? "bg-green-100 text-green-700"
-                  : log.status === "FAILED"
-                    ? "bg-red-100 text-red-700"
-                    : "bg-gray-100 text-gray-600"
-                  }`}
+                className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
+                  log.status === "SUCCESS"
+                    ? "bg-green-100 text-green-700"
+                    : log.status === "FAILED"
+                      ? "bg-red-100 text-red-700"
+                      : "bg-gray-100 text-gray-600"
+                }`}
               >
                 {log.status}
               </span>

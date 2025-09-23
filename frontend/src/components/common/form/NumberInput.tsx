@@ -302,7 +302,7 @@ export const CurrencyInputVi = forwardRef<
     const toNormalize = (n: number | null) =>
       n == null ? null : Number(n.toFixed(Math.max(0, fractionDigits)))
 
-    const { inputRef, text, handleChange } = useRealtimeFormattedInput({
+    const { inputRef, text, handleChange, setText } = useRealtimeFormattedInput({
       value,
       toFormat,
       toNormalize,
@@ -312,6 +312,18 @@ export const CurrencyInputVi = forwardRef<
     })
 
     useImperativeHandle(ref, () => inputRef.current as HTMLInputElement)
+
+    function handleCurrencyChange(e: React.ChangeEvent<HTMLInputElement>) {
+      const raw = e.target.value.trim()
+      if (raw === "₫" || raw === "" || raw === "0 ₫") {
+        // người dùng xoá hết → set về "0"
+        setText("") // hiển thị trống
+        onChange?.(null) // 👈 trả về null
+        onDebouncedChange?.(null)
+        return
+      }
+      handleChange(e)
+    }
 
     return (
       <div className={containerClass(containerClassName)}>
@@ -328,7 +340,7 @@ export const CurrencyInputVi = forwardRef<
             value={text}
             disabled={disabled}
             inputMode="decimal"
-            onChange={handleChange}
+            onChange={handleCurrencyChange}
             className={inputClass({ hasError, hasSlots: !!(left || right), className })}
             aria-invalid={hasError || undefined}
             {...rest}

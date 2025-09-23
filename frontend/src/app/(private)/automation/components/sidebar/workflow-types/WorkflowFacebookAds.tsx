@@ -1,0 +1,136 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { FacebookGenderRadios } from "@/components/common/facebook-components/facebook-gender/FacebookGenderRadios"
+import { BASE_LABEL_CLASS, CurrencyInputVi, QuantityInputVi } from "@/components/common/form"
+import DateTimePicker from "@/components/common/form/DateTimePicker"
+import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
+import { DEVICE_PLATFORM_OPTIONS, DevicePlatform } from "@/features/facebook/types"
+import clsx from "clsx"
+import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
+import { FacebookAdsConfig, Workflow } from "@/features/workflow/types"
+
+type WorkflowFacebookAdsProps = {
+  workflow: Workflow
+  setWorkflow: React.Dispatch<React.SetStateAction<Workflow | null>>
+}
+
+export default function WorkflowFacebookAds({ workflow, setWorkflow }: WorkflowFacebookAdsProps) {
+  const config: FacebookAdsConfig = workflow.metadata?.facebookAdsConfig ?? {
+    selectedDevice: undefined,
+    timeStart: undefined,
+    genders: undefined,
+    ageMinFrom: undefined,
+    ageMinTo: undefined,
+    ageMaxFrom: undefined,
+    ageMaxTo: undefined,
+    budgetFrom: undefined,
+    budgetTo: undefined,
+    adset: undefined,
+  }
+
+  const [localConfig, setLocalConfig] = useState<FacebookAdsConfig>(config)
+
+  // Sync local → workflow.metadata
+  useEffect(() => {
+    setWorkflow((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        metadata: {
+          ...(prev.metadata ?? {}),
+          facebookAdsConfig: localConfig,
+        },
+      } as Workflow
+    })
+  }, [localConfig, setWorkflow])
+
+  return (
+    <div className="space-y-4 mt-5">
+      <div>
+        <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết bị</div>
+        <SelectDropdown<DevicePlatform | "all">
+          label="Thiết bị"
+          options={DEVICE_PLATFORM_OPTIONS}
+          value={localConfig.selectedDevice ?? "all"}
+          onChange={(value) =>
+            setLocalConfig((prev) => ({
+              ...prev,
+              selectedDevice: value === "all" ? undefined : value,
+            }))
+          }
+          placeholder="Chọn loại thiết bị"
+        />
+      </div>
+
+      <DateTimePicker
+        label="Thời gian chạy"
+        value={localConfig.timeStart}
+        defaultValue={localConfig.timeStart}
+        onChange={(value) => setLocalConfig((prev) => ({ ...prev, timeStart: value ?? undefined }))}
+      />
+
+      <FacebookGenderRadios
+        value={{ genders: localConfig.genders }}
+        onChange={(value) => setLocalConfig((prev) => ({ ...prev, genders: value.genders }))}
+      />
+
+      {/* Giới hạn độ tuổi */}
+      <div className="grid grid-cols-2 gap-3">
+        <QuantityInputVi
+          label="Độ tuổi nhỏ nhất từ"
+          min={13}
+          max={65}
+          value={localConfig.ageMinFrom ?? null}
+          onChange={(val) => setLocalConfig((prev) => ({ ...prev, ageMinFrom: Number(val) }))}
+        />
+        <QuantityInputVi
+          label="Độ tuổi nhỏ nhất đến"
+          min={13}
+          max={65}
+          value={localConfig.ageMinTo ?? null}
+          onChange={(val) => setLocalConfig((prev) => ({ ...prev, ageMinTo: Number(val) }))}
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <QuantityInputVi
+          label="Độ tuổi lớn nhất từ"
+          min={13}
+          max={65}
+          value={localConfig.ageMaxFrom ?? null}
+          onChange={(val) => setLocalConfig((prev) => ({ ...prev, ageMaxFrom: Number(val) }))}
+        />
+        <QuantityInputVi
+          label="Độ tuổi lớn nhất đến"
+          min={13}
+          max={65}
+          value={localConfig.ageMaxTo ?? null}
+          onChange={(val) => setLocalConfig((prev) => ({ ...prev, ageMaxTo: Number(val) }))}
+        />
+      </div>
+
+      {/* Random Budget */}
+      <div className="grid grid-cols-2 gap-3">
+        <CurrencyInputVi
+          label="Ngân sách thấp nhất"
+          value={localConfig.budgetFrom ?? 0}
+          onChange={(val) => setLocalConfig((prev) => ({ ...prev, budgetFrom: Number(val) }))}
+        />
+        <CurrencyInputVi
+          label="Ngân sách cao nhất"
+          value={localConfig.budgetTo ?? 0}
+          onChange={(val) => setLocalConfig((prev) => ({ ...prev, budgetTo: Number(val) }))}
+        />
+      </div>
+
+      {/* Vị trí quảng cáo */}
+      <FacebookGeoLocationComponent
+        adset={localConfig.adset}
+        onChangeAdset={(value) =>
+          setLocalConfig((prev) => ({ ...prev, adset: { ...prev.adset, ...value } }))
+        }
+      />
+    </div>
+  )
+}

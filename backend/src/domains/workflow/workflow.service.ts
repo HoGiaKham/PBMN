@@ -50,7 +50,13 @@ export class WorkflowService {
     const fields = this.buildFacebookFieldsFromKeys(keys);
     const nodes = this.mapNodesById(dto.nodes);
     const edges = this.mapEdgesBySource(dto.edges);
-    const metadata = { keys, fields, nodes, edges };
+    const metadata = {
+      ...dto.metadata,
+      keys,
+      fields,
+      nodes,
+      edges,
+    };
     console.debug(metadata, { depth: null });
     if (dto.id) {
       // update

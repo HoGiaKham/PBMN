@@ -18,6 +18,8 @@ import {
 import { PatternConfig, ScalePattern } from "./types/pattern-scale.type";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { FacebookAdsConfig } from "src/domains/workflow/dto";
+import { randomInt } from "src/common/helper/random";
 
 @Injectable()
 export class FacebookAdScaleService {
@@ -266,6 +268,7 @@ export class FacebookAdScaleService {
     pattern: string,
     sampleAds: FacebookAd[],
     adAccountId: string,
+    config?: FacebookAdsConfig,
   ) {
     const [campaignCount, adsetCount, adCount] = pattern.split("-").map(Number);
     const first = sampleAds[0];
@@ -279,7 +282,8 @@ export class FacebookAdScaleService {
       };
 
       const adsets = Array.from({ length: adsetCount }).map(() => {
-        const adsetPayload = {
+        // base adset
+        const adsetPayload: any = {
           name: `[Scale] ${first?.adset?.id || "Adset"}`,
           daily_budget:
             first?.adset?.daily_budget ?? first?.campaign?.daily_budget,
@@ -287,13 +291,52 @@ export class FacebookAdScaleService {
           destination_type: first?.adset?.destination_type,
           optimization_goal: first?.adset?.optimization_goal,
           promoted_object: first?.adset?.promoted_object,
-          targeting: first?.adset?.targeting,
+          targeting: { ...(first?.adset?.targeting ?? {}) },
           bid_strategy:
             first?.adset?.bid_strategy ?? first?.campaign?.bid_strategy,
           bid_amount: first?.adset?.bid_amount ?? first?.campaign?.bid_amount,
           status: "PAUSED",
         };
 
+        /** =========== Apply config overrides =========== */
+        if (config) {
+          // random age
+          if (
+            config.ageMinFrom !== undefined &&
+            config.ageMinTo !== undefined &&
+            config.ageMaxFrom !== undefined &&
+            config.ageMaxTo !== undefined
+          ) {
+            const minAge = randomInt(config.ageMinFrom, config.ageMinTo);
+            const maxAge = randomInt(config.ageMaxFrom, config.ageMaxTo);
+            adsetPayload.targeting.age_min = minAge;
+            adsetPayload.targeting.age_max = maxAge;
+          }
+
+          // genders
+          if (config.genders && config.genders.length > 0) {
+            adsetPayload.targeting.genders = config.genders;
+          }
+
+          // selected device
+          if (config.selectedDevice) {
+            adsetPayload.targeting.device_platforms = [config.selectedDevice];
+          }
+
+          // budget
+          if (
+            config.budgetFrom !== undefined &&
+            config.budgetTo !== undefined &&
+            config.budgetFrom < config.budgetTo
+          ) {
+            adsetPayload.daily_budget = randomInt(
+              config.budgetFrom,
+              config.budgetTo,
+            );
+          }
+        }
+
+        /** =========== build ads =========== */
         const ads = Array.from({ length: adCount }).map((_a, aIdx) => {
           const src = sampleAds[aIdx % sampleAds.length];
           return {
@@ -326,6 +369,7 @@ export class FacebookAdScaleService {
     ads: FacebookAd[],
     adAccountId: string,
     accessToken: string,
+    config?: FacebookAdsConfig,
   ) {
     for (const group of patterns) {
       const sampleAds = ads.filter((a) => group.ids.includes(a.id));
@@ -336,6 +380,7 @@ export class FacebookAdScaleService {
         group.pattern,
         sampleAds,
         adAccountId,
+        config,
       );
 
       // Bắt đầu ghi log pending.

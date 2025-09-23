@@ -10,7 +10,7 @@ import {
 } from "@/features/workflow/services/workflow.service"
 import { MyEdgeData, Workflow } from "@/features/workflow/types"
 import clsx from "clsx"
-import { Rocket, Save, Trash2 } from "lucide-react"
+import { CircleFadingPlus, GitPullRequestCreateArrow, Rocket, Save, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
 import { useReactFlow } from "reactflow"
@@ -47,6 +47,10 @@ export default function WorkflowHeader() {
         name: selectedWorkflow.name || "New Workflow",
         nodes,
         edges,
+        metadata: {
+          workflowType: selectedWorkflow.metadata?.workflowType,
+          facebookAdsConfig: selectedWorkflow.metadata?.facebookAdsConfig,
+        },
       } as Workflow)
 
       if (!response.id) throw new Error("Response không có id workflow")
@@ -196,12 +200,10 @@ export default function WorkflowHeader() {
           tabIndex={-1}
           onClick={handleCreateWorkflow}
           disabled={isSaving}
-          className={clsx(
-            "!outline-none px-3 py-1.5 font-semibold rounded text-sm",
-            isSaving ? "bg-gray-400 text-white cursor-not-allowed" : "bg-primary text-white",
-          )}
+          className={clsx("btn-icon btn-primary", isSaving ? "cursor-not-allowed" : "")}
         >
-          Tạo mới
+          <CircleFadingPlus size={18} />
+          Tạo sơ đồ mới
         </button>
       </div>
 
@@ -220,9 +222,9 @@ export default function WorkflowHeader() {
               type="button"
               tabIndex={-1}
               onClick={handleDeleteWorkflow}
-              className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-red-800 font-semibold text-white rounded text-sm flex items-center gap-2.5"
+              className="btn-icon btn-danger"
             >
-              <Trash2 size={16} />
+              <Trash2 size={17} />
               <span className="leading-none relative top-[1px]">Xóa workflow</span>
             </button>
           </>
@@ -232,9 +234,9 @@ export default function WorkflowHeader() {
           type="button"
           tabIndex={-1}
           onClick={handleRunWorkflow}
-          className="!outline-none pl-2.5 pr-5 py-2 leading-none bg-primary font-semibold text-white rounded text-sm flex items-center gap-2.5"
+          className="btn-icon btn-primary"
         >
-          <Rocket size={16} />
+          <Rocket size={17} />
           <span className="leading-none relative top-[1px]">Run workflow</span>
         </button>
 
@@ -245,11 +247,11 @@ export default function WorkflowHeader() {
             onClick={handleSaveWorkflow}
             disabled={isSaving}
             className={clsx(
-              "!outline-none pl-2.5 pr-5 py-2 leading-none font-semibold text-white rounded text-sm flex items-center gap-2.5",
+              "btn-icon btn-primary",
               isSaving ? "bg-gray-400 cursor-not-allowed" : "bg-primary",
             )}
           >
-            <Save size={16} />
+            <Save size={17} />
             <span className="leading-none relative top-[1px]">
               {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
             </span>

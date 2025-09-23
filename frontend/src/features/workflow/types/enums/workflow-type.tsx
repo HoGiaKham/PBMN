@@ -2,6 +2,10 @@ import { GitMerge, MonitorCog, Settings, SkipForward } from "lucide-react"
 import { ActionWorkflowEnum } from "./action-type"
 import { Condition, ConditionGroup } from "./condition-type"
 
+export enum WorkflowTypeEnum {
+  FACEBOOK_ADS = "facebook_ads",
+}
+
 export enum MyEdgeDataTypeEnum {
   TRUE = "true",
   FALSE = "false",

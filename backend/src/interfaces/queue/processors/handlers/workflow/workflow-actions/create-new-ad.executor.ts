@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { FacebookAdScaleService } from "src/domains/facebook-domain/facebook-ad-action/facebook-ad-scale.service";
 import { ScalePattern } from "src/domains/facebook-domain/facebook-ad-action/types/pattern-scale.type";
 import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
-import { WorkflowFacebookBase } from "src/interfaces/queue/interfaces/workflow-jobs";
+import { WorkflowFacebookExecutor } from "src/interfaces/queue/interfaces/workflow-jobs";
 import { WORKFLOW_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IActionExecutor } from "./action-executor.interface";
 
@@ -16,7 +16,7 @@ export class CreateNewAdExecutor implements IActionExecutor {
 
   async execute(
     adSet: FacebookAd[],
-    metadata: WorkflowFacebookBase,
+    metadata: WorkflowFacebookExecutor,
   ): Promise<{ success: number; failed: number }> {
     let success = 0;
     let failed = 0;
@@ -60,6 +60,7 @@ export class CreateNewAdExecutor implements IActionExecutor {
       adsWin,
       metadata.providerChannelId,
       metadata.accessToken,
+      metadata.config,
     );
 
     return { success, failed };

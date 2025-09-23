@@ -1,3 +1,4 @@
+import { DevicePlatform } from "src/domains/facebook-domain/facebook/types";
 import { ScheduleType } from "../types/enums";
 
 export class CreateOrUpdateWorkflowDto {
@@ -12,6 +13,26 @@ export class CreateOrUpdateWorkflowDto {
     edges: any;
     keys: any;
     fields: any;
+
+    workflowType?: WorkflowTypeEnum;
+    facebookAdsConfig?: FacebookAdsConfig;
   };
   isRunning: boolean;
+}
+
+export enum WorkflowTypeEnum {
+  FACEBOOK_ADS = "facebook_ads",
+}
+
+export interface FacebookAdsConfig {
+  selectedDevice?: DevicePlatform;
+  timeStart?: Date;
+  genders?: number[];
+  ageMinFrom?: number;
+  ageMinTo?: number;
+  ageMaxFrom?: number;
+  ageMaxTo?: number;
+  budgetFrom?: number;
+  budgetTo?: number;
+  adset?: any;
 }

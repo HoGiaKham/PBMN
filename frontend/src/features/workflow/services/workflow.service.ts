@@ -26,10 +26,7 @@ export async function getWorkflow(id: number): Promise<Workflow> {
  * - Nếu không có id → create
  */
 export async function createOrUpdateWorkflow(payload: Partial<Workflow>): Promise<Workflow> {
-  return await httpRequest("/workflows", {
-    method: "POST",
-    body: JSON.stringify(payload),
-  })
+  return await httpRequest("/workflows", { method: "POST", body: payload })
 }
 
 /**

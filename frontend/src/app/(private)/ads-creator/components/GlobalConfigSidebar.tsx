@@ -22,7 +22,6 @@ import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-m
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
-import ChannelDropdown from "../../ad-channels/components/dropdowns/ChannelDropdown"
 
 interface GlobalConfigSidebarProps {
   batches: number[]

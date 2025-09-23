@@ -15,11 +15,11 @@ export class WorkflowActionProcessorHandler
 
   constructor(
     private readonly logs: WorkflowLogsService,
-    private readonly executorRegistry: ActionExecutorRegistry, // 👈 inject registry
+    private readonly executorRegistry: ActionExecutorRegistry,
   ) {}
 
   async handle(job: Job<WorkflowActionProcessJob>) {
-    const { actionType, adSet } = job.data;
+    const { actionType, adSet, metadata } = job.data;
 
     // lấy executor từ registry
     const executor = this.executorRegistry.get(actionType);
@@ -38,6 +38,7 @@ export class WorkflowActionProcessorHandler
       channelId: job.data.channelId,
       providerChannelId: job.data.providerChannelId,
       accessToken: job.data.accessToken,
+      config: metadata.facebookAdsConfig,
     });
 
     return { ok: true, success, failed };
