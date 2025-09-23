@@ -1,9 +1,6 @@
 export enum AdActionType {
-  CREATE = "CREATE",
-  PAUSE = "PAUSE",
-  RESUME = "RESUME",
-  UPDATE = "UPDATE",
-  DELETE = "DELETE",
+  CREATE_NEW_AD = "create_new_ad",
+  PAUSE_AD = "pause_ad",
 }
 
 export enum AdEntityType {

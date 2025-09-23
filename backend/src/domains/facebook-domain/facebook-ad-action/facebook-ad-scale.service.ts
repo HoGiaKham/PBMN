@@ -8,10 +8,6 @@ import {
   FACEBOOK_ADS_FIELDS_DETAILED,
   FACEBOOK_GRAPH_API_URL,
 } from "src/shared/value-objects/facebook.constants";
-import { FacebookCampaignsService } from "../facebook-campaigns/facebook-campaigns.service";
-import { PatternConfig, ScalePattern } from "./types/pattern-scale.type";
-import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
-import { FacebookAdsetsService } from "../facebook-adsets/facebook-adsets.service";
 import { FacebookAd, FacebookResponse } from "../facebook/types";
 import { AdActionLogService } from "./ad-action-log.service";
 import {
@@ -19,10 +15,13 @@ import {
   AdActionType,
   AdEntityType,
 } from "./types/enums/ad-action-log.enum";
+import { PatternConfig, ScalePattern } from "./types/pattern-scale.type";
+import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 
 @Injectable()
-export class FacebookAdsScaleService {
-  private readonly logger = new Logger(FacebookAdsScaleService.name);
+export class FacebookAdScaleService {
+  private readonly logger = new Logger(FacebookAdScaleService.name);
 
   private readonly patterns: Record<number, PatternConfig[]> = {
     1: [
@@ -129,9 +128,6 @@ export class FacebookAdsScaleService {
     private readonly notificationGateway: NotificationGateway,
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
-    private readonly fbAdAccountsService: FacebookAdAccountsService,
-    private readonly fbCampaignsService: FacebookCampaignsService,
-    private readonly fbAdsetsService: FacebookAdsetsService,
     private readonly adActionLogService: AdActionLogService,
   ) {}
 
@@ -213,7 +209,10 @@ export class FacebookAdsScaleService {
   }
 
   buildGroupKey(ad: FacebookAd): string {
-    const pageId = ad.creative?.object_story_spec?.page_id || "";
+    const pageId =
+      ad.creative?.object_story_spec?.page_id ||
+      ad.adset?.promoted_object?.page_id ||
+      "";
     const campaignObjective = ad.campaign?.objective || "";
     const destinationType = ad.adset?.destination_type || "";
     const adsetOptimizationGoal = ad.adset?.optimization_goal || "";
@@ -276,18 +275,22 @@ export class FacebookAdsScaleService {
         name: `[Scale] ${first?.campaign?.id || "Campaign"}`,
         objective: first?.campaign?.objective,
         status: "PAUSED",
-        // có thể bổ sung buying_type, special_ad_categories... nếu cần
+        special_ad_categories: first?.campaign?.special_ad_categories ?? [],
       };
 
       const adsets = Array.from({ length: adsetCount }).map(() => {
         const adsetPayload = {
           name: `[Scale] ${first?.adset?.id || "Adset"}`,
-          // campaign_id sẽ cập nhật khi đã tạo campaign
-          campaign_id: "{campaign_id}",
-          daily_budget: first?.adset?.daily_budget,
+          daily_budget:
+            first?.adset?.daily_budget ?? first?.campaign?.daily_budget,
           billing_event: first?.adset?.billing_event,
+          destination_type: first?.adset?.destination_type,
           optimization_goal: first?.adset?.optimization_goal,
+          promoted_object: first?.adset?.promoted_object,
           targeting: first?.adset?.targeting,
+          bid_strategy:
+            first?.adset?.bid_strategy ?? first?.campaign?.bid_strategy,
+          bid_amount: first?.adset?.bid_amount ?? first?.campaign?.bid_amount,
           status: "PAUSED",
         };
 
@@ -322,6 +325,7 @@ export class FacebookAdsScaleService {
     patterns: ScalePattern[],
     ads: FacebookAd[],
     adAccountId: string,
+    accessToken: string,
   ) {
     for (const group of patterns) {
       const sampleAds = ads.filter((a) => group.ids.includes(a.id));
@@ -334,10 +338,11 @@ export class FacebookAdsScaleService {
         adAccountId,
       );
 
+      // Bắt đầu ghi log pending.
       const batchLog = await this.adActionLogService.createBatch({
         adAccountId,
         entityType: AdEntityType.CAMPAIGN, // root là campaign cho scale
-        actionType: AdActionType.CREATE,
+        actionType: AdActionType.CREATE_NEW_AD,
         description: `Sao chép quảng cáo theo mẫu ${group.pattern}`,
         sourceAdIds: plan.sourceAdIds,
         payload: plan,
@@ -351,24 +356,60 @@ export class FacebookAdsScaleService {
       try {
         // Loop campaigns
         for (const camp of exec.campaigns) {
-          // const { data: campRes } = await this.http.axiosRef.post(`${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`, camp.payload);
-          const campRes = { id: "{campaign_id}" }; // mock
+          const { data: campRes } = await this.http.axiosRef.post(
+            `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`,
+            { ...camp.payload, access_token: accessToken },
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "Cache-Control": "no-store",
+              },
+            },
+          );
+          // const campRes = { id: "{campaign_id}" }; // mock
           camp.result = { status: "SUCCESS", id: campRes.id };
           // update campaign_id vào adset payloads
-          for (const aset of camp.adsets) {
-            aset.payload.campaign_id = campRes.id;
+          for (const adset of camp.adsets) {
+            adset.payload.campaign_id = campRes.id;
 
-            // const { data: asetRes } = await this.http.axiosRef.post(`${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`, aset.payload);
-            const asetRes = { id: "{adset_id}" }; // mock
-            aset.result = { status: "SUCCESS", id: asetRes.id };
+            const { data: adsetRes } = await this.http.axiosRef.post(
+              `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`,
+              { ...adset.payload, access_token: accessToken },
+              {
+                headers: {
+                  "Content-Type": "application/json",
+                  "Cache-Control": "no-store",
+                },
+              },
+            );
+            // const adsetRes = { id: "{adset_id}" }; // mock
+            adset.result = { status: "SUCCESS", id: adsetRes.id };
 
             // Loop ads
-            for (const ad of aset.ads) {
-              ad.payload.adset_id = asetRes.id;
+            for (const ad of adset.ads) {
+              ad.payload.adset_id = adsetRes.id;
+
               try {
-                // const { data: adRes } = await this.http.axiosRef.post(`${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`, ad.payload);
-                const adRes = { id: "{ad_id}" }; // mock
+                const { data: adRes } = await this.http.axiosRef.post(
+                  `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`,
+                  { ...ad.payload, access_token: accessToken },
+                  {
+                    headers: {
+                      "Content-Type": "application/json",
+                      "Cache-Control": "no-store",
+                    },
+                  },
+                );
+                // const adRes = { id: "{ad_id}" }; // mock
                 ad.result = { status: "SUCCESS", id: adRes.id };
+                if (adRes.id) {
+                  await this.notificationService.notifyAll({
+                    status: NotificationStatus.SUCCESS,
+                    type: NotificationType.SYSTEM,
+                    title: "Tạo bản sao quảng cáo thành công",
+                    content: `Quảng cáo #${adRes.id} đã được hệ thống thêm mới vào tài khoản ${adAccountId}.`,
+                  });
+                }
               } catch (e: any) {
                 ad.result = {
                   status: "FAILED",
@@ -397,6 +438,8 @@ export class FacebookAdsScaleService {
           hasFail ? { errors } : undefined,
         );
       } catch (e: any) {
+        console.log("eerro");
+
         // Lỗi cấp batch
         errors.push(e?.response?.data || String(e));
         await this.adActionLogService.finishBatch(

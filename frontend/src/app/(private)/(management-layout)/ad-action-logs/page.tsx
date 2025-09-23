@@ -12,6 +12,7 @@ import { ClipboardClock, ClipboardList, RotateCcw } from "lucide-react"
 import React, { useEffect, useMemo, useState } from "react"
 import { AdActionLogDetailModal } from "./components/AdActionLogDetailModal"
 import StatusBadge from "@/components/common/StatusBadge"
+import { AdActionType } from "@/features/marketing/facebook-ad-action/types/enums/ad-action-log.enum"
 
 export default function AdActionLogsPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
@@ -69,7 +70,7 @@ export default function AdActionLogsPage() {
         />
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={handleClose} title="Chi tiết log">
+      <Modal isOpen={isModalOpen} onClose={handleClose} title="Lịch sử thao tác quảng cáo">
         <AdActionLogDetailModal log={selected} onClose={handleClose} />
       </Modal>
     </section>
@@ -97,11 +98,35 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
   setLimit,
   onViewDetail,
 }: TableProps) {
+  const STATUS_MAP: Record<string, any> = {
+    SUCCESS: {
+      variant: "active",
+      label: "Thành công",
+    },
+    FAILED: {
+      variant: "failed",
+      label: "Thất bại",
+    },
+    PENDING: {
+      variant: "pending",
+      label: "Đang xử lý",
+    },
+  }
+
+  const ACTION_TYPE_MAP: Record<AdActionType, any> = {
+    create_new_ad: {
+      label: "Tạo mới quảng cáo",
+    },
+    pause_ad: {
+      label: "Tạm dừng quảng cáo",
+    },
+  }
+
   const columns: DataColumn<AdActionLog>[] = useMemo(
     () => [
       {
         key: "actions",
-        label: "Chi tiết",
+        label: "Hành động",
         className: "w-[100px] text-center",
         render: (_: any, row: AdActionLog) => (
           <div className="flex justify-center items-center gap-2">
@@ -116,23 +141,30 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
         ),
       },
       { key: "adAccountId", field: "adAccountId", label: "Tài khoản quảng cáo" },
-      { key: "entityType", field: "entityType", label: "Loại đối tượng" },
-      { key: "actionType", field: "actionType", label: "Hành động" },
+      {
+        key: "entityType",
+        field: "entityType",
+        label: "Loại đối tượng",
+        className: "min-w-[120px]",
+      },
+      {
+        key: "actionType",
+        field: "actionType",
+        label: "Hành động",
+        className: "min-w-[150px]",
+        render: (v: AdActionType) => <div>{ACTION_TYPE_MAP[v].label}</div>,
+      },
       {
         key: "status",
         field: "status",
         label: "Trạng thái",
-        render: (v) => (
-          <StatusBadge
-            variant={["SUCCESS"].includes(v) ? "active" : "failed"}
-            label={["SUCCESS"].includes(v) ? "Thành công" : "Thất bại"}
-          />
-        ),
+        className: "min-w-[120px]",
+        render: (v) => <StatusBadge variant={STATUS_MAP[v].variant} label={STATUS_MAP[v].label} />,
       },
       {
         key: "sourceAdIds",
         field: "sourceAdIds",
-        label: "Danh sách Ad gốc",
+        label: "Danh sách quảng cáo gốc",
         render: (_: any, row: AdActionLog) => {
           if (row.sourceAdIds?.length) {
             return (
@@ -154,11 +186,13 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
         key: "description",
         field: "description",
         label: "Mô tả",
+        className: "min-w-[250px]",
         render: (_: any, row: AdActionLog) => row.description || "-",
       },
       {
         key: "createdAt",
         label: "Ngày tạo",
+        className: "min-w-[150px]",
         render: (_: any, row: AdActionLog) => (
           <div className="text-slate-700">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
         ),
@@ -166,11 +200,13 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
       {
         key: "updatedAt",
         label: "Cập nhật lần cuối",
+        className: "min-w-[150px]",
         render: (_: any, row: AdActionLog) => (
           <div className="text-slate-700">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
         ),
       },
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [onViewDetail],
   )
 

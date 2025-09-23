@@ -7,6 +7,7 @@ import {
   FacebookTargeting,
   FrequencyControlSpec,
   OptimizationGoal,
+  DestinationType,
 } from "src/domains/facebook-domain/facebook/types";
 
 /**
@@ -32,6 +33,12 @@ export interface FacebookAdset extends FacebookMarketingBase<AdsetStatus> {
    * Nếu không set thì chạy vô thời hạn hoặc theo campaign
    */
   end_time?: string | null;
+
+  /**
+   * Mục tiêu tối ưu hoá của adset (OptimizationGoal)
+   * Ví dụ: REACH, LINK_CLICKS, CONVERSIONS...
+   */
+  destination_type?: DestinationType;
 
   /**
    * Mục tiêu tối ưu hoá của adset (OptimizationGoal)

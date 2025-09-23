@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import { FacebookAdsScaleService } from "src/domains/facebook-domain/facebook-ad-action/facebook-ad-scale.service";
+import { FacebookAdScaleService } from "src/domains/facebook-domain/facebook-ad-action/facebook-ad-scale.service";
 import { ScalePattern } from "src/domains/facebook-domain/facebook-ad-action/types/pattern-scale.type";
 import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
 import { WorkflowFacebookBase } from "src/interfaces/queue/interfaces/workflow-jobs";
@@ -10,7 +10,9 @@ import { IActionExecutor } from "./action-executor.interface";
 export class CreateNewAdExecutor implements IActionExecutor {
   readonly type = WORKFLOW_ACTIONS.CREATE_NEW_AD;
 
-  constructor(private readonly facebookAdsService: FacebookAdsScaleService) {}
+  constructor(
+    private readonly facebookAdScaleService: FacebookAdScaleService,
+  ) {}
 
   async execute(
     adSet: FacebookAd[],
@@ -20,7 +22,7 @@ export class CreateNewAdExecutor implements IActionExecutor {
     let failed = 0;
 
     // Lấy chi tiết ads từ Graph API
-    const response = await this.facebookAdsService.getDetailAds(
+    const response = await this.facebookAdScaleService.getDetailAds(
       metadata.accessToken,
       adSet.map((ad) => ad.id),
     );
@@ -33,17 +35,19 @@ export class CreateNewAdExecutor implements IActionExecutor {
     // 1. Gom nhóm ads theo page_id + campaign objective + adset optimization_goal
     const groups: Record<string, FacebookAd[]> = {};
     for (const ad of adsWin) {
-      // if (!ad.creative?.object_story_spec) continue;
-      const key = this.facebookAdsService.buildGroupKey(ad);
+      if (!ad.creative?.object_story_spec) continue;
+      if (!ad.name.startsWith("[Scale]")) continue;
+      const key = this.facebookAdScaleService.buildGroupKey(ad);
       if (!groups[key]) groups[key] = [];
       groups[key].push(ad);
     }
+
     const allPatterns: ScalePattern[] = [];
     // 2. Scale theo từng nhóm
     for (const [, ads] of Object.entries(groups)) {
       try {
         const ids = ads.map((ad) => ad.id);
-        const patternResults = this.facebookAdsService.assignPatterns(ids);
+        const patternResults = this.facebookAdScaleService.assignPatterns(ids);
         allPatterns.push(...patternResults);
         success += ids.length;
       } catch {
@@ -51,10 +55,11 @@ export class CreateNewAdExecutor implements IActionExecutor {
       }
     }
 
-    await this.facebookAdsService.scaleAds(
+    await this.facebookAdScaleService.scaleAds(
       allPatterns,
       adsWin,
       metadata.providerChannelId,
+      metadata.accessToken,
     );
 
     return { success, failed };

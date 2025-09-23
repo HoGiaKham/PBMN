@@ -113,7 +113,7 @@ export default function AdEventsPage() {
         field: "eventType",
         label: "Type",
         className: "w-[120px] text-center",
-        render: (v) => (EVENT_TYPE_MAP[v]?.label)
+        render: (v) => EVENT_TYPE_MAP[v]?.label,
       },
       {
         key: "result",
