@@ -25,6 +25,8 @@ import { useCallback, useMemo, useState } from "react"
 import { useReactFlow } from "reactflow"
 import { useWorkflow } from "../../WorkflowProvider"
 import { initialNodes } from "../workflow"
+import Button from "@/components/common/button/Button"
+import IconButton from "@/components/common/button/IconButton"
 
 export default function WorkflowHeader() {
   const router = useRouter()
@@ -149,6 +151,55 @@ export default function WorkflowHeader() {
     }
   }
 
+  const handleCloneWorkflow = async () => {
+    if (isSaving) return
+    setIsSaving(true)
+
+    try {
+      if (!selectedWorkflow) {
+        showToast({
+          status: "failed",
+          title: "Clone thất bại",
+          content: "Không có workflow nào được chọn để clone",
+        })
+        return
+      }
+
+      const nodes = getNodes()
+      const edges = getEdges()
+
+      const response = await createOrUpdateWorkflow({
+        name: `Bản sao của ${selectedWorkflow.name || "Workflow"}`,
+        nodes,
+        edges,
+        metadata: {
+          workflowType: selectedWorkflow.metadata?.workflowType,
+          facebookAdsConfig: selectedWorkflow.metadata?.facebookAdsConfig,
+        },
+      } as Workflow)
+
+      const id = (response as any)?.id
+      if (!id) throw new Error("Response không có id workflow")
+
+      setSelectedWorkflow(response)
+      refreshWorkflows()
+      showToast({
+        status: "success",
+        title: "Clone workflow thành công",
+        content: "Một bản sao workflow đã được tạo mới",
+      })
+    } catch (error) {
+      console.error("Clone workflow error:", error)
+      showToast({
+        status: "failed",
+        title: "Clone workflow thất bại",
+        content: "Có lỗi xảy ra. Vui lòng thử lại sau",
+      })
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   const handleChangeWorkflow = (workflowId: number | string) => {
     const wf = workflows.find((w) => w.id === Number(workflowId)) || null
     setSelectedWorkflow(wf)
@@ -204,16 +255,23 @@ export default function WorkflowHeader() {
             placeholder="Chọn workflow"
           />
         </div>
-        <button
+        <IconButton
           type="button"
           tabIndex={-1}
           onClick={handleCreateWorkflow}
           disabled={isSaving}
-          className={clsx("btn-icon btn-primary", isSaving ? "cursor-not-allowed" : "")}
         >
           <AlarmClockPlus size={19} />
           Tạo tiến trình mới
-        </button>
+        </IconButton>
+        <Button
+          type="button"
+          tabIndex={-1}
+          onClick={handleCloneWorkflow}
+          disabled={isSaving}
+        >
+          Nhân bản tiến trình
+        </Button>
       </div>
 
       <div className="flex items-center gap-2">
@@ -227,44 +285,37 @@ export default function WorkflowHeader() {
               }}
               className="mr-4"
             />
-            <button
+            <IconButton
               type="button"
               tabIndex={-1}
               onClick={handleDeleteWorkflow}
-              className="btn-icon btn-danger"
+              variant="danger"
             >
               <Trash2 size={17} />
-              <span className="leading-none relative top-[1px]">Xóa workflow</span>
-            </button>
+              Xóa workflow
+            </IconButton>
           </>
         )}
 
-        <button
+        <IconButton
           type="button"
           tabIndex={-1}
           onClick={handleRunWorkflow}
-          className="btn-icon btn-primary"
         >
-          <Rocket size={17} />
-          <span className="leading-none relative top-[1px]">Run workflow</span>
-        </button>
+          <Rocket size={16} />
+          Run workflow
+        </IconButton>
 
         {selectedWorkflow && (
-          <button
+          <IconButton
             type="button"
             tabIndex={-1}
             onClick={handleSaveWorkflow}
             disabled={isSaving}
-            className={clsx(
-              "btn-icon btn-primary",
-              isSaving ? "bg-gray-400 cursor-not-allowed" : "bg-primary",
-            )}
           >
             <Save size={17} />
-            <span className="leading-none relative top-[1px]">
-              {isSaving ? "Đang lưu..." : "Lưu thay đổi"}
-            </span>
-          </button>
+            Lưu thay đổi
+          </IconButton>
         )}
       </div>
     </header>

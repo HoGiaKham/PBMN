@@ -421,13 +421,13 @@ export class FacebookAdScaleService {
         payload: plan,
       });
 
-      // 2) Thực thi (demo: mock API) và gắn kết quả vào bản sao của plan
+      // 2) Thực thi và gắn kết quả vào bản sao của plan
       //    => Chỉ 1 lần update finishBatch ở cuối
       const exec = JSON.parse(JSON.stringify(plan)); // deep clone đơn giản
       const errors: any[] = [];
 
       try {
-        // Loop campaigns
+        // Xử lý danh sách chiến dịch
         for (const camp of exec.campaigns) {
           const { data: campRes } = await this.http.axiosRef.post(
             `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/campaigns`,
@@ -439,57 +439,63 @@ export class FacebookAdScaleService {
               },
             },
           );
-          // const campRes = { id: "{campaign_id}" }; // mock
           camp.result = { status: "SUCCESS", id: campRes.id };
-          // update campaign_id vào adset payloads
+
+          // Xử lý danh sách Nhóm quảng cáo
           for (const adset of camp.adsets) {
             adset.payload.campaign_id = campRes.id;
-
-            const { data: adsetRes } = await this.http.axiosRef.post(
-              `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`,
-              { ...adset.payload, access_token: accessToken },
-              {
-                headers: {
-                  "Content-Type": "application/json",
-                  "Cache-Control": "no-store",
-                },
-              },
-            );
-            // const adsetRes = { id: "{adset_id}" }; // mock
-            adset.result = { status: "SUCCESS", id: adsetRes.id };
-
-            // Loop ads
-            for (const ad of adset.ads) {
-              ad.payload.adset_id = adsetRes.id;
-
-              try {
-                const { data: adRes } = await this.http.axiosRef.post(
-                  `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`,
-                  { ...ad.payload, access_token: accessToken },
-                  {
-                    headers: {
-                      "Content-Type": "application/json",
-                      "Cache-Control": "no-store",
-                    },
+            try {
+              const { data: adsetRes } = await this.http.axiosRef.post(
+                `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/adsets`,
+                { ...adset.payload, access_token: accessToken },
+                {
+                  headers: {
+                    "Content-Type": "application/json",
+                    "Cache-Control": "no-store",
                   },
-                );
-                // const adRes = { id: "{ad_id}" }; // mock
-                ad.result = { status: "SUCCESS", id: adRes.id };
-                if (adRes.id) {
-                  await this.notificationService.notifyAll({
-                    status: NotificationStatus.SUCCESS,
-                    type: NotificationType.SYSTEM,
-                    title: "Tạo bản sao quảng cáo thành công",
-                    content: `Quảng cáo #${adRes.id} đã được hệ thống thêm mới vào tài khoản ${adAccountId}.`,
-                  });
+                },
+              );
+              adset.result = { status: "SUCCESS", id: adsetRes.id };
+
+              // Xử lý danh sách Quảng cáo
+              for (const ad of adset.ads) {
+                ad.payload.adset_id = adsetRes.id;
+
+                try {
+                  const { data: adRes } = await this.http.axiosRef.post(
+                    `${FACEBOOK_GRAPH_API_URL}/${adAccountId}/ads`,
+                    { ...ad.payload, access_token: accessToken },
+                    {
+                      headers: {
+                        "Content-Type": "application/json",
+                        "Cache-Control": "no-store",
+                      },
+                    },
+                  );
+                  // const adRes = { id: "{ad_id}" }; // mock
+                  ad.result = { status: "SUCCESS", id: adRes.id };
+                  if (adRes.id) {
+                    await this.notificationService.notifyAll({
+                      status: NotificationStatus.SUCCESS,
+                      type: NotificationType.SYSTEM,
+                      title: "Tạo bản sao quảng cáo thành công",
+                      content: `Quảng cáo #${adRes.id} đã được hệ thống thêm mới vào tài khoản ${adAccountId}.`,
+                    });
+                  }
+                } catch (e: any) {
+                  ad.result = {
+                    status: "FAILED",
+                    error: e?.response?.data || String(e),
+                  };
+                  errors.push(ad.result.error);
                 }
-              } catch (e: any) {
-                ad.result = {
-                  status: "FAILED",
-                  error: e?.response?.data || String(e),
-                };
-                errors.push(ad.result.error);
               }
+            } catch (e: any) {
+              adset.result = {
+                status: "FAILED",
+                error: e?.response?.data || String(e),
+              };
+              errors.push(adset.result.error);
             }
           }
         }

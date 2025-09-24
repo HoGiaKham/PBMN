@@ -104,16 +104,16 @@ function AdNode({ ad }: { ad: any }) {
         level={2}
       />
       {open && (
-        <>
-          <div className="border-t border-line">
-            <div className="ml-[120px] mr-3 my-3 p-3 text-[0.8rem] text-slate-700 space-y-1 bg-slate-50 border border-line rounded">
+        <div>
+          <div className="ml-[120px] mr-3 my-3">
+            <div className="p-3 text-[0.8rem] text-slate-700 space-y-1 bg-slate-50 border border-line rounded">
               <div>Trạng thái: {ad.payload?.status}</div>
               <div>Adset ID: {ad.payload?.adset_id}</div>
               <div>Creative ID: {ad.payload?.creative?.creative_id}</div>
             </div>
           </div>
           <ErrorBox error={ad.result?.error?.error || ad.result?.error} level={2} />
-        </>
+        </div>
       )}
     </div>
   )
@@ -138,17 +138,19 @@ function AdsetNode({ adset }: { adset: any }) {
         level={1}
       />
       {open && (
-        <>
-          <div>
-            <div className="ml-[80px] mr-3 my-3 p-3 text-[0.8rem] text-slate-700 space-y-1 bg-slate-50 border border-line rounded">
+        <div>
+          <div className="ml-[80px] mr-3 my-3">
+            <div className="p-3 text-[0.8rem] text-slate-700 space-y-1 bg-slate-50 border border-line rounded">
               <div>Trạng thái: {adset.payload?.status}</div>
               <div>Ngân sách: {adset.payload?.daily_budget || "N/A"}</div>
               <div>Optimization Goal: {adset.payload?.optimization_goal}</div>
               <div>Destination: {adset.payload?.destination_type}</div>
             </div>
           </div>
-          <ErrorBox error={adset.result?.error?.error || adset.result?.error} level={1} />
-        </>
+          <div className="my-3">
+            <ErrorBox error={adset.result?.error?.error || adset.result?.error} level={1} />
+          </div>
+        </div>
       )}
       {adset.ads?.map((ad: any, i: number) => (
         <AdNode key={i} ad={ad} />
@@ -176,9 +178,9 @@ function CampaignNode({ campaign }: { campaign: any }) {
         level={0}
       />
       {open && (
-        <>
-          <div>
-            <div className="ml-[40px] m-3 p-3 text-[0.8rem] text-slate-700 space-y-1 bg-slate-50 border border-line rounded">
+        <div>
+          <div className="ml-[40px] mr-3 my-3">
+            <div className="p-3 text-[0.8rem] text-slate-700 space-y-1 bg-slate-50 border border-line rounded">
               <div>Trạng thái: {campaign.payload?.status}</div>
               <div>Mục tiêu: {campaign.payload?.objective || "N/A"}</div>
               <div>
@@ -187,7 +189,7 @@ function CampaignNode({ campaign }: { campaign: any }) {
             </div>
           </div>
           <ErrorBox error={campaign.result?.error?.error || campaign.result?.error} level={0} />
-        </>
+        </div>
       )}
       {campaign.adsets?.map((adset: any, i: number) => (
         <AdsetNode key={i} adset={adset} />
