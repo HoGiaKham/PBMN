@@ -2,6 +2,7 @@ import {
   AudienceNetworkPosition,
   DevicePlatform,
   FacebookPosition,
+  Gender,
   InstagramPosition,
   PublisherPlatform,
 } from "./enums/facebook-targeting.enum";
@@ -19,7 +20,7 @@ export interface FacebookTargeting {
   age_max?: number;
 
   /** Giới tính (1=male, 2=female) */
-  genders?: number[];
+  genders?: Gender[];
 
   /** Thông tin bao gồm vị trí địa lý */
   geo_locations?: FacebookGeoLocation;

@@ -26,7 +26,7 @@ export interface Workflow {
 
 export interface FacebookAdsConfig {
   selectedDevice?: DevicePlatform
-  timeStart?: Date
+  timeStart?: string
   genders?: number[]
   ageMinFrom?: number
   ageMinTo?: number

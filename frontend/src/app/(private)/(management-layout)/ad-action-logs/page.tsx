@@ -165,11 +165,12 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
         key: "sourceAdIds",
         field: "sourceAdIds",
         label: "Danh sách quảng cáo gốc",
+        className: "w-[400px]",
         render: (_: any, row: AdActionLog) => {
           if (row.sourceAdIds?.length) {
             return (
               <div className="flex flex-wrap gap-1">
-                {row.sourceAdIds.map((id) => (
+                {row.sourceAdIds.slice(0, 2).map((id) => (
                   <span
                     key={id}
                     className="px-2 py-1 rounded-full bg-primary-bg text-primary text-xs font-semibold"
@@ -177,6 +178,22 @@ const AdActionLogsTable = React.memo(function AdActionLogsTable({
                     {id}
                   </span>
                 ))}
+
+                {row.sourceAdIds.length > 2 && (
+                  <div className="relative group">
+                    <span className="px-2 py-1 rounded-full bg-slate-200 text-slate-600 text-xs font-medium cursor-pointer">
+                      +{row.sourceAdIds.length - 2}
+                    </span>
+
+                    <div className="absolute left-full -top-1 ml-1 z-10 hidden group-hover:block w-max max-w-xs rounded bg-white border border-slate-200 shadow-lg p-2.5 text-xs text-slate-700">
+                      {row.sourceAdIds.map((id) => (
+                        <div key={id} className="py-0.5">
+                          {id}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )
           }

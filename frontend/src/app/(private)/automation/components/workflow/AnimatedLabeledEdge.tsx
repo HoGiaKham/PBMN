@@ -92,7 +92,7 @@ export default function AnimatedLabeledEdge({
             type="button"
             onClick={handleToggleType}
             className={clsx(
-              "px-2 py-0.5 rounded-full text-[12px] font-semibold border-2 shadow-sm select-none",
+              "px-2.5 py-1 rounded-full text-[0.825rem] font-semibold border-2 shadow-sm select-none",
               TYPE_STYLES[currentType ?? "DEFAULT"],
             )}
           >

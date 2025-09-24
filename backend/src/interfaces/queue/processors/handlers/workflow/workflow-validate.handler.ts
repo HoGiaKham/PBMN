@@ -8,6 +8,7 @@ import { WorkflowValidateJob } from "../../../interfaces/workflow-jobs";
 type EvalLeaf = {
   kind: "leaf";
   key: string;
+  keys?: string[];
   operator: string;
   expectedValue: any;
   actualValue: any;
@@ -190,6 +191,7 @@ export class WorkflowValidateHandler
     const leaf: EvalLeaf = {
       kind: "leaf",
       key,
+      keys,
       operator,
       expectedValue,
       actualValue,

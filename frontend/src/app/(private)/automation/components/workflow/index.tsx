@@ -1,5 +1,11 @@
 "use client"
 
+import {
+  MyEdgeData,
+  MyEdgeDataTypeEnum,
+  MyNodeData,
+  MyNodeDataTypeEnum,
+} from "@/features/workflow/types"
 import { MouseEvent, useCallback, useEffect, useMemo } from "react"
 import ReactFlow, {
   addEdge,
@@ -12,15 +18,9 @@ import ReactFlow, {
 } from "reactflow"
 import "reactflow/dist/style.css"
 import { useWorkflow } from "../../WorkflowProvider"
-import {
-  MyEdgeData,
-  MyEdgeDataTypeEnum,
-  MyNodeData,
-  MyNodeDataTypeEnum,
-} from "@/features/workflow/types"
+import AnimatedLabeledEdge from "./AnimatedLabeledEdge"
 import CardNode from "./CardNode"
 import RootNode from "./RootNode"
-import AnimatedLabeledEdge from "./AnimatedLabeledEdge"
 
 export const initialNodes = [
   {
@@ -40,6 +40,7 @@ function FlowCanvas() {
   const [edges, setEdges, onEdgesChange] = useEdgesState<MyEdgeData>([])
   const {
     selectedWorkflow,
+    setSelectedWorkflow,
     setIsSidebarOpen,
     selectedNode,
     setSelectedNode,
@@ -87,7 +88,7 @@ function FlowCanvas() {
         }),
       )
     },
-    [setEdges, setNodes],
+    [setNodes, setEdges],
   )
 
   // Sự kiện chọn node
@@ -118,7 +119,8 @@ function FlowCanvas() {
         <CardNode {...props} onAddNode={handleAddNode} onSelect={handleSelectNode} />
       ),
     }),
-    [handleAddNode, handleSelectNode],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
   )
 
   const edgeTypes = useMemo(() => {
@@ -128,39 +130,6 @@ function FlowCanvas() {
   }, [])
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Delete" && selectedEdge) {
-        setEdges((eds) => eds.filter((ed) => ed.id !== selectedEdge.id))
-        setSelectedEdge(null)
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [selectedEdge, setEdges, setSelectedEdge])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Delete") {
-        if (selectedEdge) {
-          // Xóa edge
-          setEdges((eds) => eds.filter((ed) => ed.id !== selectedEdge.id))
-          setSelectedEdge(null)
-        }
-        if (selectedNode) {
-          // Xóa node
-          setNodes((nds) => nds.filter((nd) => nd.id !== selectedNode.id))
-          setEdges((eds) =>
-            eds.filter((ed) => ed.source !== selectedNode.id && ed.target !== selectedNode.id),
-          )
-          setSelectedNode(null)
-        }
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown)
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [selectedEdge, selectedNode, setEdges, setNodes, setSelectedEdge, setSelectedNode])
-
-  useEffect(() => {
     if (selectedWorkflow) {
       setNodes(selectedWorkflow.nodes || [])
       setEdges(selectedWorkflow.edges || [])
@@ -168,7 +137,8 @@ function FlowCanvas() {
       setNodes(initialNodes)
       setEdges([])
     }
-  }, [selectedWorkflow, setNodes, setEdges])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedWorkflow?.nodes, selectedWorkflow?.nodes])
 
   return (
     <div className="flex-1 h-full">

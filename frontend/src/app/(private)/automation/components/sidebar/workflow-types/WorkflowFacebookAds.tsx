@@ -1,14 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { FacebookGenderRadios } from "@/components/common/facebook-components/facebook-gender/FacebookGenderRadios"
-import { BASE_LABEL_CLASS, CurrencyInputVi, QuantityInputVi } from "@/components/common/form"
-import DateTimePicker from "@/components/common/form/DateTimePicker"
-import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
-import { DEVICE_PLATFORM_OPTIONS, DevicePlatform } from "@/features/facebook/types"
-import clsx from "clsx"
 import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
+import { BASE_LABEL_CLASS, CurrencyInputVi, QuantityInputVi } from "@/components/common/form"
+import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
+import TimePicker from "@/components/common/form/TimePicker"
+import { DEVICE_PLATFORM_OPTIONS, DevicePlatform } from "@/features/facebook/types"
 import { FacebookAdsConfig, Workflow } from "@/features/workflow/types"
+import clsx from "clsx"
+import { useEffect, useState } from "react"
 
 type WorkflowFacebookAdsProps = {
   workflow: Workflow
@@ -18,7 +18,7 @@ type WorkflowFacebookAdsProps = {
 export default function WorkflowFacebookAds({ workflow, setWorkflow }: WorkflowFacebookAdsProps) {
   const config: FacebookAdsConfig = workflow.metadata?.facebookAdsConfig ?? {
     selectedDevice: undefined,
-    timeStart: undefined,
+    timeStart: "00:00",
     genders: undefined,
     ageMinFrom: undefined,
     ageMinTo: undefined,
@@ -46,7 +46,7 @@ export default function WorkflowFacebookAds({ workflow, setWorkflow }: WorkflowF
   }, [localConfig, setWorkflow])
 
   return (
-    <div className="space-y-4 mt-5">
+    <div className="space-y-4 mt-4">
       <div>
         <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết bị</div>
         <SelectDropdown<DevicePlatform | "all">
@@ -63,7 +63,7 @@ export default function WorkflowFacebookAds({ workflow, setWorkflow }: WorkflowF
         />
       </div>
 
-      <DateTimePicker
+      <TimePicker
         label="Thời gian chạy"
         value={localConfig.timeStart}
         defaultValue={localConfig.timeStart}

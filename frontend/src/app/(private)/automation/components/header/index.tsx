@@ -10,7 +10,16 @@ import {
 } from "@/features/workflow/services/workflow.service"
 import { MyEdgeData, Workflow } from "@/features/workflow/types"
 import clsx from "clsx"
-import { CircleFadingPlus, GitPullRequestCreateArrow, Rocket, Save, Trash2 } from "lucide-react"
+import {
+  AlarmClockPlus,
+  CircleFadingPlus,
+  DiamondPlus,
+  FunnelPlus,
+  GitPullRequestCreateArrow,
+  Rocket,
+  Save,
+  Trash2,
+} from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
 import { useReactFlow } from "reactflow"
@@ -202,8 +211,8 @@ export default function WorkflowHeader() {
           disabled={isSaving}
           className={clsx("btn-icon btn-primary", isSaving ? "cursor-not-allowed" : "")}
         >
-          <CircleFadingPlus size={18} />
-          Tạo sơ đồ mới
+          <AlarmClockPlus size={19} />
+          Tạo tiến trình mới
         </button>
       </div>
 

@@ -68,17 +68,17 @@ export const edgeLabelConfig: Record<
   }
 > = {
   [MyEdgeDataTypeEnum.TRUE]: {
-    label: "Is True",
+    label: "Hợp lệ",
     color: "bg-green-100 text-green-700",
     icon: <SkipForward size={16} />,
   },
   [MyEdgeDataTypeEnum.FALSE]: {
-    label: "Is False",
+    label: "Không hợp lệ",
     color: "bg-red-100 text-red-700",
     icon: <SkipForward size={16} />,
   },
   [MyEdgeDataTypeEnum.CONTINUE]: {
-    label: "Continue",
+    label: "Tiếp tục",
     color: "bg-blue-100 text-blue-700",
     icon: <SkipForward size={16} />,
   },

@@ -364,9 +364,48 @@ const ColumnTable = React.memo(function ColumnTable({
         render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
       },
       {
+        key: "keys",
+        field: "keys",
+        label: "Keys",
+        className: "w-[300px] min-w-[300px] max-w-[300px]",
+        render: (keys) => {
+          if (!keys?.length) return null
+
+          return (
+            <div className="flex flex-wrap gap-1">
+              {keys.slice(0, 2).map((k: string) => (
+                <span
+                  key={k}
+                  title={k}
+                  className="px-2 py-1 rounded-full bg-slate-50 border border-line text-xs font-medium truncate"
+                >
+                  {k}
+                </span>
+              ))}
+
+              {keys.length > 2 && (
+                <div className="relative group">
+                  <span className="px-2 py-1 rounded-full bg-slate-200 text-slate-600 text-xs font-medium cursor-pointer">
+                    +{keys.length - 2}
+                  </span>
+
+                  <div className="absolute left-full -top-1 ml-1 z-10 hidden group-hover:block w-max max-w-xs rounded bg-white border border-slate-200 shadow-lg p-2.5 text-xs text-slate-700">
+                    {keys.map((k: string) => (
+                      <div key={k} className="py-0.5">
+                        {k}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        },
+      },
+      {
         key: "defaultWidth",
         field: "defaultWidth",
-        label: "Width",
+        label: "Chiều dài cột",
         className: "w-[120px] min-w-[120px] max-w-[120px] text-right whitespace-nowrap",
       },
       {

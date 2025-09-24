@@ -48,6 +48,12 @@ export interface FacebookMarketingBase<StatusT extends string = string> {
     data?: FacebookInsight[];
   };
 
+  /**
+   * Giá thầu tối đa (nếu có), đơn vị cent
+   * (string dạng số, ví dụ "200" = $2.00)
+   */
+  bid_amount?: string | null;
+
   /** Cho phép mở rộng thêm field tuỳ phiên bản API */
   [key: string]: unknown;
 }

@@ -16,55 +16,38 @@ import { BaseTextarea } from "@/components/common/form"
 export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
   const { selectedNode, setSelectedNode } = useWorkflow()
   const { setNodes } = useReactFlow()
-  const [root, setRoot] = useState<ConditionGroup | Condition | undefined>(data.condition)
 
-  // Khi prop data thay đổi từ ngoài (chọn node khác/ load workflow), đồng bộ về local root
+  const [root, setRoot] = useState<ConditionGroup | Condition | undefined>(data.condition)
+  const [description, setDescription] = useState(data.description ?? "") // local state cho description
+
+  // Khi chọn node khác → đồng bộ lại local state
   useEffect(() => {
     setRoot(selectedNode?.data?.condition)
+    setDescription(selectedNode?.data?.description ?? "")
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedNode?.id])
 
-  // Helper cập nhật đồng bộ cả nodes và selectedNode
   const syncSelectedNodeData = useCallback(
     (patch: Partial<MyNodeData>) => {
       if (!selectedNode) return
-      // Cập nhật vào graph nodes
       setNodes((nds) =>
         nds.map((n) => (n.id === selectedNode.id ? { ...n, data: { ...n.data, ...patch } } : n)),
       )
-      const nextSelected = { ...selectedNode, data: { ...selectedNode.data, ...patch } }
-      setSelectedNode(nextSelected)
+      setSelectedNode({ ...selectedNode, data: { ...selectedNode.data, ...patch } })
     },
     [selectedNode, setNodes, setSelectedNode],
   )
 
-  // >>> HÀM SET ROOT TỰ ĐỘNG ĐẨY LÊN GRAPH + SELECTED NODE <<<
   const handleSetRoot = useCallback(
     (nextRoot: ConditionGroup | Condition | undefined) => {
-      setRoot(nextRoot) // local state cho UI/ConditionBuilder
-      syncSelectedNodeData({ condition: nextRoot }) // đồng bộ graph + sidebar selection
+      setRoot(nextRoot)
+      syncSelectedNodeData({ condition: nextRoot })
     },
     [syncSelectedNodeData],
   )
 
-  // Toggle sang ACTION và cũng sync ngay
   const handleToggleToAction = () => {
     syncSelectedNodeData({ type: MyNodeDataTypeEnum.ACTION })
-  }
-
-  const handleChangeField = (field: keyof MyNodeData, value: any) => {
-    if (!selectedNode) return
-
-    // Cập nhật trong ReactFlow
-    setNodes((nds) =>
-      nds.map((n) =>
-        n.id === selectedNode.id ? { ...n, data: { ...n.data, [field]: value } } : n,
-      ),
-    )
-    setSelectedNode({
-      ...selectedNode,
-      data: { ...selectedNode.data, [field]: value },
-    })
   }
 
   return (
@@ -93,21 +76,23 @@ export function ConditionNodeSidebar({ data }: { data: MyNodeData }) {
           Chuyển sang Action
         </button>
       </div>
+
       <div className="px-4 py-5 border-b border-line">
-        <div className="">
-          <BaseTextarea
-            label="Mô tả"
-            value={data.description ?? ""}
-            onDebouncedChange={(val) => {
-              handleChangeField("description", val)
-            }}
-            debounceMs={500}
-            rows={3}
-          />
-        </div>
+        <BaseTextarea
+          label="Mô tả"
+          value={description} // dùng local state để gõ mượt
+          onChange={(val) => {
+            setDescription(val) // update local state ngay
+          }}
+          onDebouncedChange={(val) => {
+            syncSelectedNodeData({ description: val })
+          }}
+          debounceMs={500}
+          rows={3}
+        />
       </div>
+
       <div className="px-4 py-5">
-        {/* Thay onChange={setRoot} bằng onChange={handleSetRoot} */}
         <ConditionBuilder root={root} onChange={handleSetRoot} />
       </div>
     </section>

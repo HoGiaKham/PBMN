@@ -1,4 +1,7 @@
-import { DevicePlatform } from "src/domains/facebook-domain/facebook/types";
+import {
+  DevicePlatform,
+  Gender,
+} from "src/domains/facebook-domain/facebook/types";
 import { ScheduleType } from "../types/enums";
 
 export class CreateOrUpdateWorkflowDto {
@@ -26,8 +29,8 @@ export enum WorkflowTypeEnum {
 
 export interface FacebookAdsConfig {
   selectedDevice?: DevicePlatform;
-  timeStart?: Date;
-  genders?: number[];
+  timeStart?: string;
+  genders?: Gender[];
   ageMinFrom?: number;
   ageMinTo?: number;
   ageMaxFrom?: number;

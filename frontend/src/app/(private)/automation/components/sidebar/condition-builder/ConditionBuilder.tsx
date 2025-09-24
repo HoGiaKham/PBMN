@@ -47,11 +47,11 @@ export default function ConditionBuilder({
           onRemove={() => onChange(undefined)}
         />
       )}
-      {root && (
+      {/* {root && (
         <div className="mt-10 p-2 border border-line font-medium rounded bg-slate-50 text-xs whitespace-pre-wrap  ">
           {JSON.stringify(root, null, 2)}
         </div>
-      )}
+      )} */}
     </div>
   )
 }

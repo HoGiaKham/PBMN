@@ -1,14 +1,19 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { randomInt } from "src/common/helper/random";
+import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationService } from "src/domains/notifications/notifications.service";
+import { FacebookAdsConfig } from "src/domains/workflow/dto";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import {
   FACEBOOK_ADS_FIELDS_DETAILED,
   FACEBOOK_GRAPH_API_URL,
 } from "src/shared/value-objects/facebook.constants";
-import { FacebookAd, FacebookResponse } from "../facebook/types";
+import { FacebookAdsetDto } from "../facebook/dto";
+import { AdsetStatus, FacebookAd, FacebookResponse } from "../facebook/types";
 import { AdActionLogService } from "./ad-action-log.service";
 import {
   AdActionStatus,
@@ -16,10 +21,6 @@ import {
   AdEntityType,
 } from "./types/enums/ad-action-log.enum";
 import { PatternConfig, ScalePattern } from "./types/pattern-scale.type";
-import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { FacebookAdsConfig } from "src/domains/workflow/dto";
-import { randomInt } from "src/common/helper/random";
 
 @Injectable()
 export class FacebookAdScaleService {
@@ -283,21 +284,28 @@ export class FacebookAdScaleService {
 
       const adsets = Array.from({ length: adsetCount }).map(() => {
         // base adset
-        const adsetPayload: any = {
+        const adsetPayload: FacebookAdsetDto = {
           name: `[Scale] ${first?.adset?.id || "Adset"}`,
           daily_budget:
-            first?.adset?.daily_budget ?? first?.campaign?.daily_budget,
+            first?.adset?.daily_budget ??
+            first?.campaign?.daily_budget ??
+            undefined,
           billing_event: first?.adset?.billing_event,
           destination_type: first?.adset?.destination_type,
           optimization_goal: first?.adset?.optimization_goal,
           promoted_object: first?.adset?.promoted_object,
-          targeting: { ...(first?.adset?.targeting ?? {}) },
+          targeting: { ...((first?.adset?.targeting ?? {}) as any) },
           bid_strategy:
-            first?.adset?.bid_strategy ?? first?.campaign?.bid_strategy,
-          bid_amount: first?.adset?.bid_amount ?? first?.campaign?.bid_amount,
-          status: "PAUSED",
+            first?.adset?.bid_strategy ??
+            first?.campaign?.bid_strategy ??
+            undefined,
+          bid_amount:
+            first?.adset?.bid_amount ??
+            first?.campaign?.bid_amount ??
+            undefined,
+          status: AdsetStatus.PAUSED,
         };
-
+        if (!adsetPayload.targeting) adsetPayload.targeting = {};
         /** =========== Apply config overrides =========== */
         if (config) {
           // random age
@@ -329,10 +337,30 @@ export class FacebookAdScaleService {
             config.budgetTo !== undefined &&
             config.budgetFrom < config.budgetTo
           ) {
-            adsetPayload.daily_budget = randomInt(
-              config.budgetFrom,
-              config.budgetTo,
+            adsetPayload.daily_budget = String(
+              randomInt(config.budgetFrom, config.budgetTo),
             );
+          }
+
+          // time start
+          if (config.timeStart !== undefined) {
+            const [hourStr, minuteStr] = config.timeStart.split(":");
+            const hour = parseInt(hourStr, 10);
+            const minute = parseInt(minuteStr, 10);
+
+            const now = new Date();
+
+            // Tạo object thời gian bắt đầu dựa trên hôm nay
+            const start = new Date(now);
+            start.setHours(hour, minute, 0, 0);
+
+            // Nếu đã quá giờ start_time hôm nay thì chuyển sang ngày mai
+            if (start <= now) {
+              start.setDate(start.getDate() + 1);
+            }
+
+            // Facebook cần dạng ISO string, thường là UTC
+            adsetPayload.start_time = start.toISOString();
           }
         }
 

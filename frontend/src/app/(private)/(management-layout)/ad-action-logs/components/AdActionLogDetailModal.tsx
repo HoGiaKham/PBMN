@@ -5,6 +5,8 @@ import CreateLogTree from "./CreateLogTree"
 import { FileText } from "lucide-react"
 import { AdActionType } from "@/features/marketing/facebook-ad-action/types/enums/ad-action-log.enum"
 import PauseLogList from "./PauseLogList"
+import clsx from "clsx"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 
 type Props = {
   log?: AdActionLog
@@ -30,7 +32,20 @@ function ActionLogContent({ log }: { log: AdActionLog }) {
 /** Modal chính */
 export function AdActionLogDetailModal({ log, onClose }: Props) {
   if (!log) return null
-
+  const STATUS_MAP: Record<string, any> = {
+    SUCCESS: {
+      variant: "active",
+      label: "Thành công",
+    },
+    FAILED: {
+      variant: "failed",
+      label: "Thất bại",
+    },
+    PENDING: {
+      variant: "pending",
+      label: "Đang xử lý",
+    },
+  }
   return (
     <div className="flex flex-col min-w-[65vw] max-w-[65vw] min-h-[75vh] max-h-[75vh] bg-white">
       {/* Content */}
@@ -38,13 +53,12 @@ export function AdActionLogDetailModal({ log, onClose }: Props) {
         <div className="p-4 text-sm">
           {/* Mô tả */}
           <div className="mb-3">
-            <p className="text-slate-500 text-xs">Mô tả</p>
-            <p className="text-slate-700">{log.description || "-"}</p>
+            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Mô tả: {log.description || "-"}</p>
           </div>
 
           {/* Tài khoản */}
           <div className="mb-3">
-            <p className="text-slate-500 text-xs">Tài khoản quảng cáo</p>
+            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Tài khoản quảng cáo</p>
             <p className="text-slate-700">
               {log.adAccountId}
               <span
@@ -56,16 +70,16 @@ export function AdActionLogDetailModal({ log, onClose }: Props) {
                       : "bg-gray-100 text-gray-600"
                 }`}
               >
-                {log.status}
+                {STATUS_MAP[log.status].label}
               </span>
             </p>
           </div>
 
           {/* Quảng cáo gốc */}
           <div>
-            <p className="text-slate-500 text-xs mb-1">Danh sách quảng cáo gốc</p>
+            <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Danh sách quảng cáo gốc</p>
             {log.sourceAdIds?.length ? (
-              <ul className="grid grid-cols-4 gap-x-4 gap-y-1 text-slate-700">
+              <ul className="flex flex-wrap gap-6 text-slate-700">
                 {log.sourceAdIds.map((id: string) => (
                   <li key={id} className="flex items-center text-xs">
                     <FileText size={14} className="mr-1 text-slate-500" />

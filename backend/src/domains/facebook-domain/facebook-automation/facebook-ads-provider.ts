@@ -44,13 +44,13 @@ export class FacebookAdsProvider implements IFacebookAdsProvider {
       access_token: accessToken,
       fields,
       limit,
-      // filtering: JSON.stringify([
-      // 	{
-      // 		field: "effective_status",
-      // 		operator: "IN",
-      // 		value: ["ACTIVE"],
-      // 	},
-      // ]),
+      filtering: JSON.stringify([
+        {
+          field: "effective_status",
+          operator: "IN",
+          value: ["ACTIVE"],
+        },
+      ]),
     };
     if (after) params.after = after;
     if (before) params.before = before;

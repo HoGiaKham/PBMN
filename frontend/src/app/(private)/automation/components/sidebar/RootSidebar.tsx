@@ -121,8 +121,8 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
                   : "bg-white text-slate-700 border-line hover:border-primary",
               )}
             >
-              <div className="bg-primary min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px] flex items-center justify-center rounded-df">
-                <Image alt="Facebook" src={"/images/facebook-white.webp"} width={22} height={22} />
+              <div className="min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px] flex items-center justify-center rounded-df">
+                <Image alt="Facebook" src={"/images/facebook.png"} width={32} height={32} />
               </div>
               <p className="font-semibold text-[0.825rem] tracking-tight">
                 Luồng hoạt động quảng cáo Facebook
@@ -131,13 +131,21 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
           </div>
         </div>
         {localType === WorkflowTypeEnum.FACEBOOK_ADS && (
+          <p className="mt-4 text-[0.775rem] text-slate-600 leading-relaxed tracking-tight">
+            Luồng này sẽ tự động lấy danh sách quảng cáo từ các tài khoản Facebook Ads liên kết và
+            đánh giá hiệu suất. Hệ thống sẽ <span className="font-medium">scale/clone</span> quảng
+            cáo hiệu quả hoặc <span className="font-medium">tạm dừng</span> quảng cáo kém để tối ưu
+            chiến dịch.
+          </p>
+        )}
+        {localType === WorkflowTypeEnum.FACEBOOK_ADS && (
           <WorkflowFacebookAds workflow={selectedWorkflow} setWorkflow={setSelectedWorkflow} />
         )}
 
-        <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Metadata:</div>
+        {/* <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Metadata:</div>
         <div className="p-2 border border-line font-medium rounded bg-slate-50 text-xs whitespace-pre-wrap">
           {JSON.stringify(selectedWorkflow.metadata?.facebookAdsConfig, null, 2)}
-        </div>
+        </div> */}
       </div>
     </div>
   )

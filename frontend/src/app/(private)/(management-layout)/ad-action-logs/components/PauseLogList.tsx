@@ -10,7 +10,7 @@ type Props = {
 /** Hiển thị 1 dòng quảng cáo */
 function AdRow({ ad }: { ad: any }) {
   return (
-    <li className="flex items-center justify-between border-b border-line py-2 px-1 text-sm">
+    <li className="flex items-center justify-between border-b border-line py-2 px-3 text-sm last:border-b-0">
       <div className="flex items-center">
         <FileText size={14} className="mr-2 text-slate-500" />
         <span className="font-mono">{ad.id}</span>

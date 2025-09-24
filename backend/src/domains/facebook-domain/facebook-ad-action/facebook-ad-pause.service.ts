@@ -64,7 +64,7 @@ export class FacebookAdPauseService {
           status: NotificationStatus.SUCCESS,
           type: NotificationType.SYSTEM,
           title: "Tạm dừng quảng cáo thành công",
-          content: `Quảng cáo #${ad.id} đã được tạm dừng trong tài khoản ${adAccountId}.`,
+          content: `Quảng cáo ${ad.id} đã được tạm dừng trong tài khoản ${adAccountId}.`,
         });
       } catch (e: any) {
         const err = e?.response?.data || String(e);
@@ -77,7 +77,7 @@ export class FacebookAdPauseService {
           status: NotificationStatus.FAILED,
           type: NotificationType.SYSTEM,
           title: "Tạm dừng quảng cáo thất bại",
-          content: `Không thể tạm dừng quảng cáo #${ad.id} trong tài khoản ${adAccountId}.`,
+          content: `Không thể tạm dừng quảng cáo ${ad.id} trong tài khoản ${adAccountId}.`,
         });
       }
     }
