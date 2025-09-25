@@ -1,4 +1,3 @@
-import { InjectQueue } from "@nestjs/bullmq";
 import {
   Inject,
   Injectable,
@@ -6,12 +5,9 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
-import { Queue, QueueEvents } from "bullmq";
-import {
-  FACEBOOK_QUEUE_EVENTS,
-  QUEUES,
-} from "src/shared/value-objects/queue.constants";
+import { QueueEvents } from "bullmq";
 import { NotificationService } from "src/domains/notifications/notifications.service";
+import { FACEBOOK_QUEUE_EVENTS } from "src/shared/value-objects/queue.constants";
 
 @Injectable()
 export class FacebookQueueEventsBridge
@@ -20,7 +16,6 @@ export class FacebookQueueEventsBridge
   private readonly logger = new Logger(FacebookQueueEventsBridge.name);
 
   constructor(
-    @InjectQueue(QUEUES.FACEBOOK_SYNC) private readonly queue: Queue,
     @Inject(FACEBOOK_QUEUE_EVENTS) private readonly queueEvents: QueueEvents,
     private readonly notificationService: NotificationService,
   ) {}

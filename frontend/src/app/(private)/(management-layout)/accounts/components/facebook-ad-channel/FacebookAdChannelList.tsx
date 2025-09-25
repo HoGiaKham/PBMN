@@ -3,7 +3,7 @@
 import Button from "@/components/common/button/Button"
 import Modal from "@/components/common/modal/Modal"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { ToastMessage } from "@/components/common/ToastMessage"
+import { showToast, ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { getAllAdChannels } from "@/features/channel/services/ad-channel-service"
 import { AdChannel, AdChannelProviderEnum } from "@/features/channel/types"
@@ -113,23 +113,29 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
         throw new Error(res.message || "Kết nối thất bại")
       }
 
-      toast.custom(() => (
-        <ToastMessage
-          type="SYSTEM"
-          status="success"
-          title="Cập nhật kết nối tài khoản quảng cáo"
-          content={`Đang đồng bộ dữ liệu chiến dịch theo thay đổi (${changes.toConnect.length} kết nối${changes.toDisconnect.length ? `, ${changes.toDisconnect.length} ngắt` : ""}).`}
-        />
-      ))
+      setAdAccounts((prev) =>
+        prev.map((it) => {
+          const changed = changes.changed.find((c) => c.id === it.id)
+          if (changed) {
+            return { ...it, initialConnected: it.isConnected }
+          }
+          return it
+        }),
+      )
+
+      showToast({
+        status: "success",
+        type: "SYSTEM",
+        title: "Cập nhật kết nối tài khoản quảng cáo",
+        content: `Đang đồng bộ dữ liệu chiến dịch theo thay đổi (${changes.toConnect.length} kết nối${changes.toDisconnect.length ? `, ${changes.toDisconnect.length} ngắt` : ""})`,
+      })
     } catch (error: any) {
-      toast.custom(() => (
-        <ToastMessage
-          type="SYSTEM"
-          status="failed"
-          title="Cập nhật kết nối tài khoản quảng cáo"
-          content={`Có lỗi khi áp dụng thay đổi. ${error.message || ""}`}
-        />
-      ))
+      showToast({
+        status: "failed",
+        type: "SYSTEM",
+        title: "Cập nhật kết nối tài khoản quảng cáo",
+        content: `Có lỗi khi áp dụng thay đổi. ${error.message || ""}`,
+      })
     } finally {
       setSaving(false)
     }
@@ -143,11 +149,11 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
   return (
     <div className="w-full">
       <div className="mb-3 flex gap-3 justify-between items-center">
-        <h3 className="font-semibold text-lg">Tài khoản quảng cáo Facebook</h3>
+        <h3 className="font-semibold text-md">Tài khoản quảng cáo Facebook</h3>
         <div className="flex items-center gap-3">
-          <Button type="button" onClick={handleView} disabled={!account?.id || saving}>
+          {/* <Button type="button" onClick={handleView} disabled={!account?.id || saving}>
             Tải lại
-          </Button>
+          </Button> */}
           <Button
             type="button"
             onClick={handleApplyChanges}
@@ -160,7 +166,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
 
       <div className="max-h-[700px] custom-scrollbar overflow-scroll border border-line rounded relative">
         <TableLoadingOverlay show={loading} text="Đang tải dữ liệu" />
-        <table className="w-full min-w-[1000px] text-[0.9rem] text-slate-700">
+        <table className="w-full min-w-[1000px] text-[0.825rem] text-slate-700">
           <thead className="bg-slate-100 text-left sticky top-0 z-10">
             <tr>
               <th

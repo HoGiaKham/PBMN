@@ -5,7 +5,7 @@ import { ChannelProviderEnum } from "@/features/channel/types"
 import { History, Wallet } from "lucide-react"
 import { useEffect, useState } from "react"
 import { AccountTabSwitcher } from "./components/AccountTabSwitcher"
-import FacebookAccountModal from "./components/facebook-account/FacebookAccountModal"
+import FacebookAccountContainer from "./components/facebook-account/FacebookAccountContainer"
 
 export default function AccountPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
@@ -33,7 +33,7 @@ export default function AccountPage() {
     <main>
       <AccountTabSwitcher onTabChange={setCurrentTab} />
       <div className="p-content">
-        {currentTab === ChannelProviderEnum.FACEBOOK && <FacebookAccountModal />}
+        {currentTab === ChannelProviderEnum.FACEBOOK && <FacebookAccountContainer />}
 
         {currentTab === ChannelProviderEnum.GOOGLE && (
           <div className="text-gray-500 italic font-medium text-center">

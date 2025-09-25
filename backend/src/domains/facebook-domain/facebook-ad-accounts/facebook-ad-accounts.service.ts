@@ -2,26 +2,26 @@ import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { AxiosError } from "axios";
-import { Job } from "bullmq";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
+import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { AdChannelStatus } from "src/domains/channels/types/ad-channel-status.type";
+import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_AD_ACCOUNTS_ENDPOINT,
   FACEBOOK_AD_ACCOUNTS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
 } from "src/shared/value-objects/facebook.constants";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
-import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { CacheService } from "src/infrastructure/cache/cache.service";
-import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import { In, Repository } from "typeorm";
-import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
+import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
-import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
-import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
-import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
-import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
-import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 
 @Injectable()
 export class FacebookAdAccountsService {
@@ -132,27 +132,83 @@ export class FacebookAdAccountsService {
     if (!accountUser?.accessToken) {
       return {
         success: false,
-        message: "No ad accounts access token provided",
+        message: "No account access token provided",
       };
     }
 
-    const jobs: Job<any, any, string>[] = [];
-    for (const account of accounts) {
-      const job = await this.producer.enqueueConnectAdAccount({
-        userId,
-        accountId,
-        accessToken: accountUser.accessToken,
-        facebookAdAccount: account,
-      });
-      jobs.push(job);
-    }
+    // Xử lý song song từng account
+    const results = await Promise.all(
+      accounts.map(async (fbAccount) => {
+        // 1. Tìm channel đã tồn tại theo providerId
+        let channel = await this.adChannelRepo.findOne({
+          where: {
+            adProviderId: fbAccount.id,
+            provider: ChannelProviderEnum.FACEBOOK_AD,
+          },
+        });
+
+        // 2. Nếu chưa có thì tạo mới channel
+        if (!channel) {
+          const newEntity = this.adChannelRepo.create({
+            adProviderId: fbAccount.id,
+            adProviderName: fbAccount.name,
+            provider: ChannelProviderEnum.FACEBOOK_AD,
+            status:
+              fbAccount.account_status === 1
+                ? AdChannelStatus.ACTIVE
+                : AdChannelStatus.INACTIVE,
+          });
+          channel = await this.adChannelRepo.save(newEntity);
+        }
+
+        // 3. Kiểm tra mapping accountAdChannel
+        const existingAccountChannel = await this.accountAdChannelRepo.findOne({
+          where: {
+            userId,
+            accountId,
+            adChannelId: channel.id,
+          },
+        });
+
+        if (existingAccountChannel) {
+          existingAccountChannel.isActive = true;
+          existingAccountChannel.accessToken = accountUser.accessToken;
+          existingAccountChannel.ownerId = fbAccount.owner;
+          existingAccountChannel.businessId = fbAccount.business?.id;
+          existingAccountChannel.businessName = fbAccount.business?.name;
+          existingAccountChannel.userTasks = fbAccount.user_tasks;
+          await this.accountAdChannelRepo.save(existingAccountChannel);
+        } else {
+          await this.accountAdChannelRepo.insert({
+            userId,
+            accountId,
+            adChannelId: channel.id,
+            accessToken: accountUser.accessToken,
+            isActive: true,
+            ownerId: fbAccount.owner,
+            businessId: fbAccount.business?.id,
+            businessName: fbAccount.business?.name,
+            userTasks: fbAccount.user_tasks,
+          });
+        }
+
+        return channel.id;
+      }),
+    );
+
+    await this.producer.enqueueConnectAdAccount({
+      accessToken: accountUser.accessToken,
+      userId,
+      accountId: accountId,
+      adChannels: accounts,
+    });
 
     return {
       success: true,
-      message: "Enqueued ad-account connections",
+      message: "Connected ad accounts successfully",
       data: {
-        count: jobs.length,
-        jobs: jobs.map((job) => ({ ...job.data, id: job.id })),
+        count: results.length,
+        channelIds: results,
       },
     };
   }

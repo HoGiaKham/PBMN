@@ -1,10 +1,10 @@
-import { FacebookAdAccount } from "src/domains/facebook-domain/facebook/types/facebook-ad-account.type";
+import { FacebookAdAccount } from "src/domains/facebook-domain/facebook/types";
 
 export interface SyncAdAccountJob {
   userId: number;
   accountId: number;
   accessToken: string;
-  facebookAdAccount: FacebookAdAccount;
+  adChannels: FacebookAdAccount[];
 }
 
 export interface SyncCampaignsJob {

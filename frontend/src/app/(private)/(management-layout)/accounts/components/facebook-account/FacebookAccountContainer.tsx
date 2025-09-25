@@ -14,7 +14,7 @@ import FacebookAdChannelList from "../facebook-ad-channel/FacebookAdChannelList"
 import FacebookChannelList from "../facebook-channel/FacebookChannelList"
 import FacebookAccountItem from "./FacebookAccountItem"
 
-export default function FacebookAccountModal() {
+export default function FacebookAccountContainer() {
   const { data, refetch, isFetching } = useAccountsQuery()
   const visibleLoading = useDelayedLoading(isFetching, 1200)
 

@@ -255,22 +255,12 @@ export default function WorkflowHeader() {
             placeholder="Chọn workflow"
           />
         </div>
-        <IconButton
-          type="button"
-          tabIndex={-1}
-          onClick={handleCreateWorkflow}
-          disabled={isSaving}
-        >
+        <IconButton type="button" tabIndex={-1} onClick={handleCreateWorkflow} disabled={isSaving}>
           <AlarmClockPlus size={19} />
-          Tạo tiến trình mới
+          Tạo worfklow mới
         </IconButton>
-        <Button
-          type="button"
-          tabIndex={-1}
-          onClick={handleCloneWorkflow}
-          disabled={isSaving}
-        >
-          Nhân bản tiến trình
+        <Button type="button" tabIndex={-1} onClick={handleCloneWorkflow} disabled={isSaving}>
+          Nhân bản worfklow
         </Button>
       </div>
 
@@ -285,34 +275,20 @@ export default function WorkflowHeader() {
               }}
               className="mr-4"
             />
-            <IconButton
-              type="button"
-              tabIndex={-1}
-              onClick={handleDeleteWorkflow}
-              variant="danger"
-            >
+            <IconButton type="button" tabIndex={-1} onClick={handleDeleteWorkflow} variant="danger">
               <Trash2 size={17} />
               Xóa workflow
             </IconButton>
           </>
         )}
 
-        <IconButton
-          type="button"
-          tabIndex={-1}
-          onClick={handleRunWorkflow}
-        >
+        <IconButton type="button" tabIndex={-1} onClick={handleRunWorkflow}>
           <Rocket size={16} />
           Run workflow
         </IconButton>
 
         {selectedWorkflow && (
-          <IconButton
-            type="button"
-            tabIndex={-1}
-            onClick={handleSaveWorkflow}
-            disabled={isSaving}
-          >
+          <IconButton type="button" tabIndex={-1} onClick={handleSaveWorkflow} disabled={isSaving}>
             <Save size={17} />
             Lưu thay đổi
           </IconButton>

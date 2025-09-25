@@ -16,12 +16,25 @@ export class FacebookSyncProducer {
   ) {}
 
   enqueueConnectAdAccount(payload: SyncAdAccountJob) {
+    const now = new Date();
+    const pad = (n: number) => n.toString().padStart(2, "0");
+
+    const yy = now.getFullYear().toString().slice(-2);
+    const mm = pad(now.getMonth() + 1);
+    const dd = pad(now.getDate());
+    const hh = pad(now.getHours());
+    const mi = pad(now.getMinutes());
+    const ss = pad(now.getSeconds());
+
+    const timestamp = `${yy}${mm}${dd}:${hh}${mi}${ss}`;
+
     this.logger.debug(
       "[Producer] enqueueConnectAdAccount",
-      `${JOBS.SYNC_AD_ACCOUNT}:${payload.userId}:${payload.accountId}:${payload.facebookAdAccount.id}`,
+      `${JOBS.SYNC_AD_ACCOUNT}:${payload.userId}:${payload.accountId}:${timestamp}`,
     );
+
     return this.queue.add(JOBS.SYNC_AD_ACCOUNT, payload, {
-      jobId: `${JOBS.SYNC_AD_ACCOUNT}:user_${payload.userId}:account_${payload.accountId}:${payload.facebookAdAccount.id}`,
+      jobId: `${JOBS.SYNC_AD_ACCOUNT}:user_${payload.userId}:account_${payload.accountId}:${timestamp}`,
     });
   }
 
