@@ -1,6 +1,16 @@
 import { httpRequest } from "@/lib/server"
 import { Workflow } from "../types"
 import { HttpResult } from "@/lib/shared/types"
+import { SchedulerJobInfo } from "../types/scheduler-job-info.type"
+
+/**
+ * Lấy toàn bộ schedulers đang chạy
+ */
+export async function getSchedulers(): Promise<SchedulerJobInfo[]> {
+  return await httpRequest("/workflows/schedulers", {
+    method: "GET",
+  })
+}
 
 /**
  * Lấy toàn bộ workflows

@@ -27,6 +27,9 @@ export class Workflow {
   @Column({ type: "varchar", length: 255, nullable: true, unique: true })
   jobId: string;
 
+  @Column({ type: "varchar", length: 255, nullable: true, unique: true })
+  repeatJobKey: string;
+
   @Column({ default: false })
   isRunning: boolean;
 

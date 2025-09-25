@@ -1,15 +1,19 @@
+import { InjectQueue } from "@nestjs/bullmq";
 import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { Queue } from "bullmq";
+import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { QUEUES } from "src/shared/value-objects/queue.constants";
 import { In, Repository } from "typeorm";
 import { CreateOrUpdateWorkflowDto } from "./dto/create-workflow.dto";
 import { Workflow } from "./entities/workflow.entity";
 import { Condition, ConditionGroup, ScheduleType } from "./types";
-import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { SchedulerJobInfo } from "./types/scheduler-job-info.type";
 
 @Injectable()
 export class WorkflowService {
@@ -17,7 +21,15 @@ export class WorkflowService {
     @InjectRepository(Workflow)
     private repo: Repository<Workflow>,
     private readonly procedure: WorkflowProducer,
+    @InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue,
   ) {}
+
+  /**
+   * Lấy danh sách tất cả repeatable jobs (scheduler) trong queue WORKFLOW
+   */
+  async listSchedulers(): Promise<SchedulerJobInfo[]> {
+    return await this.queue.getJobSchedulers();
+  }
 
   async findAll() {
     return this.repo.find();
@@ -57,7 +69,7 @@ export class WorkflowService {
       nodes,
       edges,
     };
-    console.debug(metadata, { depth: null });
+    // console.debug(metadata, { depth: null });
     if (dto.id) {
       // update
       workflow = await this.repo.findOneBy({ id: dto.id });
@@ -65,14 +77,16 @@ export class WorkflowService {
         throw new NotFoundException(`Workflow with id ${dto.id} not found`);
       }
 
-      if (workflow.jobId) {
-        await this.procedure.removeRepeatableJob(workflow.jobId);
+      if (workflow.repeatJobKey) {
+        await this.procedure.removeRepeatableJob(workflow.repeatJobKey);
       }
 
       this.repo.merge(workflow, {
         ...dto,
         metadata,
         updatedBy: userId,
+        jobId: undefined,
+        repeatJobKey: undefined,
       });
     } else {
       // create
@@ -80,6 +94,8 @@ export class WorkflowService {
         ...dto,
         metadata,
         createdBy: userId,
+        jobId: undefined,
+        repeatJobKey: undefined,
       });
     }
 
@@ -99,7 +115,10 @@ export class WorkflowService {
         );
       }
 
-      this.repo.merge(workflow, { jobId: res.id });
+      this.repo.merge(workflow, {
+        jobId: res.id,
+        repeatJobKey: res?.repeatJobKey,
+      });
       await this.repo.save(workflow);
     }
 
@@ -107,10 +126,23 @@ export class WorkflowService {
   }
 
   async delete(id: number) {
-    const result = await this.repo.delete(id); // hard delete
+    // lấy workflow trước khi xóa
+    const workflow = await this.repo.findOneBy({ id });
+    if (!workflow) {
+      throw new NotFoundException(`Workflow with id ${id} not found`);
+    }
+
+    // nếu workflow có repeatJobKey thì xóa scheduler trên Redis
+    if (workflow.repeatJobKey) {
+      await this.procedure.removeRepeatableJob(workflow.repeatJobKey);
+    }
+
+    // xóa trong DB
+    const result = await this.repo.delete(id);
     if (!result.affected) {
       throw new NotFoundException(`Workflow with id ${id} not found`);
     }
+
     return { id };
   }
 

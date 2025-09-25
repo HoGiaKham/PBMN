@@ -1,5 +1,7 @@
 "use client"
 
+import Button from "@/components/common/button/Button"
+import IconButton from "@/components/common/button/IconButton"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { showToast } from "@/components/common/ToastMessage"
@@ -9,24 +11,12 @@ import {
   runWorkflow,
 } from "@/features/workflow/services/workflow.service"
 import { MyEdgeData, Workflow } from "@/features/workflow/types"
-import clsx from "clsx"
-import {
-  AlarmClockPlus,
-  CircleFadingPlus,
-  DiamondPlus,
-  FunnelPlus,
-  GitPullRequestCreateArrow,
-  Rocket,
-  Save,
-  Trash2,
-} from "lucide-react"
+import { AlarmClockPlus, Rocket, Save, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
 import { useReactFlow } from "reactflow"
 import { useWorkflow } from "../../WorkflowProvider"
 import { initialNodes } from "../workflow"
-import Button from "@/components/common/button/Button"
-import IconButton from "@/components/common/button/IconButton"
 
 export default function WorkflowHeader() {
   const router = useRouter()
@@ -167,8 +157,11 @@ export default function WorkflowHeader() {
 
       const nodes = getNodes()
       const edges = getEdges()
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { id: _, ...clone } = selectedWorkflow
 
       const response = await createOrUpdateWorkflow({
+        ...clone,
         name: `Bản sao của ${selectedWorkflow.name || "Workflow"}`,
         nodes,
         edges,

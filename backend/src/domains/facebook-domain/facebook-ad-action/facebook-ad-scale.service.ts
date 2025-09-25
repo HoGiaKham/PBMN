@@ -517,8 +517,6 @@ export class FacebookAdScaleService {
           hasFail ? { errors } : undefined,
         );
       } catch (e: any) {
-        console.log("eerro");
-
         // Lỗi cấp batch
         errors.push(e?.response?.data || String(e));
         await this.adActionLogService.finishBatch(

@@ -76,7 +76,19 @@ export default function TimePicker({
           const d = selectedDates[0] || null
           const formatted = d ? flatpickr.formatDate(d, "H:i") : ""
           setInner(formatted)
+          console.log(1, formatted)
+
           onChange?.(formatted || null)
+        },
+        onClose: (selectedDates, dateStr) => {
+          // xử lý khi user gõ tay rồi blur
+          if (dateStr) {
+            setInner(dateStr)
+            onChange?.(dateStr)
+          } else {
+            setInner("")
+            onChange?.(null)
+          }
         },
       })
     }

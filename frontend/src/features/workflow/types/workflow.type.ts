@@ -8,6 +8,8 @@ export interface Workflow {
   isRunning: boolean
   scheduleType: ScheduleType
   time?: string
+  jobId?: string
+  repeatJobKey?: string
   nodes: any[]
   edges: any[]
   metadata?: {

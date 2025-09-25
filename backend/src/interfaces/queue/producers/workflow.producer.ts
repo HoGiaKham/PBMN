@@ -18,13 +18,17 @@ export class WorkflowProducer {
   async enqueueAutomationRepeatable(payload: WorkflowAutomationJob) {
     const { workflows, scheduleType, time } = payload;
     if (!workflows?.length || !time) return;
+
     const workflowId = workflows[0];
-    const [hour, minute] = time.split(":").map(Number);
     const jobId = `${JOBS.WORKFLOW_AUTOMATION}:${scheduleType}:${workflowId}`;
+
+    // time ở frontend đã build sẵn cron pattern (vd: "30 9 * * *")
+    const isCron =
+      typeof time === "string" && time.trim().split(/\s+/).length === 5;
 
     return this.queue.add(JOBS.WORKFLOW_AUTOMATION, payload, {
       repeat: {
-        pattern: `${minute} ${hour} * * *`,
+        pattern: isCron ? time : undefined,
         tz: "Asia/Ho_Chi_Minh",
       },
       jobId,
@@ -34,10 +38,11 @@ export class WorkflowProducer {
   }
 
   async removeRepeatableJob(jobId: string) {
-    const job = await this.queue.getJobScheduler(jobId);
-    if (job?.id) {
-      await this.queue.removeJobScheduler(job.id);
-    }
+    // const job = await this.queue.getJobScheduler(jobId);
+
+    // if (job?.id) {
+    await this.queue.removeJobScheduler(jobId);
+    // }
   }
 
   async enqueueAutomation(payload: WorkflowAutomationJob) {

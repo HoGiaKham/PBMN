@@ -113,15 +113,7 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
         throw new Error(res.message || "Kết nối thất bại")
       }
 
-      setAdAccounts((prev) =>
-        prev.map((it) => {
-          const changed = changes.changed.find((c) => c.id === it.id)
-          if (changed) {
-            return { ...it, initialConnected: it.isConnected }
-          }
-          return it
-        }),
-      )
+      handleView()
 
       showToast({
         status: "success",

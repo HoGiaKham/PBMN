@@ -20,6 +20,11 @@ import { WorkflowService } from "./workflow.service";
 export class WorkflowController {
   constructor(private readonly service: WorkflowService) {}
 
+  @Get("schedulers")
+  async listSchedulers() {
+    return this.service.listSchedulers();
+  }
+
   @Get()
   findAll() {
     return this.service.findAll();
