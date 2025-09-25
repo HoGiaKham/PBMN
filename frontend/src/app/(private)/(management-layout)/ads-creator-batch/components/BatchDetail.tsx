@@ -3,15 +3,15 @@
 import Button from "@/components/common/button/Button"
 import {
   AdBatch,
-  AdBatchStatus,
   AdJob,
   AdJobLog,
   JobStatus,
+  LogStatus
 } from "@/features/marketing/ads-creator/types"
 import { formatDate } from "@/lib/server"
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
 import clsx from "clsx"
-import { CircleCheckBig, Clock, Copy, Loader2, XCircle } from "lucide-react"
+import { CircleCheckBig, Clock, Copy, FolderPlus, ImageIcon, Info, Layers, Loader2, Megaphone, Upload, XCircle } from "lucide-react"
 import React, { useState } from "react"
 
 interface BatchDetailProps {
@@ -57,7 +57,7 @@ export default function BatchDetail({ batch, refetch, loading }: BatchDetailProp
                 style={{ width: `${(batch.failed / batch.total) * 100}%` }}
               />
             </div>
-            <div className="flex justify-between text-sm mt-2 font-semibold text-slate-700 text-[0.775rem]">
+            <div className="flex justify-between text-sm mt-2 font-medium tracking-tight text-slate-700 text-[0.825rem]">
               <div>
                 <span className="">{batch.total}</span> Tổng
               </div>
@@ -94,7 +94,7 @@ function JobTable({ batch, jobs }: { batch: AdBatch; jobs: AdJob[] }) {
             </div>
           </div>
           <div className="flex-1 w-[900px] pl-4">
-            <div className="flex items-center justify-between h-[35px] w-full">
+            <div className="flex items-center justify-between h-[35px] w-full mb-1.5">
               <div className="text-[0.85rem] font-semibold leading-none">
                 Quảng cáo {batch.id} - {job.id}
               </div>
@@ -115,30 +115,28 @@ function JobTable({ batch, jobs }: { batch: AdBatch; jobs: AdJob[] }) {
 function JobLogs({ logs }: { logs: AdJobLog[] }) {
   if (!logs.length)
     return <div className="font-medium text-sm text-center py-2">Không có ghi nhận</div>
+
+  const lastTime = logs[logs.length - 1]?.createdAt
+
   return (
     <div className="w-full max-w-full">
       <div className="w-full">
         {logs.map((log) => (
-          <div key={log.id} className="flex relative pl-6 ml-1 max-w-full pb-6">
+          <div key={log.id} className="flex relative pl-8 ml-1 max-w-full pb-6">
             {/* Status indicator */}
             <div className="absolute left-0 top-0 bottom-0 flex flex-col items-center">
-              <div className="w-[25px] h-[25px] flex items-center justify-center">
-                <span
-                  className={clsx(
-                    "inline-block h-1.5 w-1.5 rounded-full bg-primary",
-                    "ring-2 ring-primary ring-offset-2 ring-offset-white",
-                  )}
-                />
+              <div className="w-[34px] h-[34px] flex items-center justify-center relative z-[1]">
+                <LogStatusIndicator step={log.step} status={log.status} />
               </div>
-              <div className="flex-1 flex justify-center w-[2px] bg-primary h-full" />
+              <div className="flex-1 flex justify-center w-[1px] bg-line h-full -my-2" />
             </div>
             <div className="flex-1 w-full max-w-full ml-2.5">
               <div className="flex gap-3.5">
-                <span className="min-w-max text-xs text-slate-500 h-[25px] flex items-center leading-none">
+                <span className="min-w-max text-xs text-slate-500 h-[34px] flex items-center leading-none">
                   {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}
                 </span>
-                <div className="font-medium ">
-                  <p className="text-[0.8rem] text-slate-700 h-[25px] leading-none flex items-center">
+                <div className="font-medium">
+                  <p className="text-[0.8rem] text-slate-700 h-[34px] leading-none flex items-center">
                     {log.message}
                   </p>
                   <div className="text-[0.8rem] text-slate-700">
@@ -146,16 +144,46 @@ function JobLogs({ logs }: { logs: AdJobLog[] }) {
                   </div>
                 </div>
               </div>
-              {log.meta && (
+              {/* {log.meta && (
                 <div className="hidden w-full max-w-full overflow-hidden">
                   <pre className="bg-slate-50 text-xs p-2 rounded mt-1 overflow-auto custom-scrollbar">
                     {JSON.stringify(log.meta, null, 2)}
                   </pre>
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         ))}
+        {lastTime && (
+          <div className="flex relative pl-8 ml-1 max-w-full">
+            <div className="absolute left-0 top-0 bottom-0 flex flex-col items-center">
+              <div className="w-[34px] h-[34px] flex items-center justify-center">
+                <div
+                  className={clsx(
+                    "h-[30px] w-[30px] rounded-full flex items-center justify-center border",
+                    "bg-green-50 border-green-200 text-green-600"
+                  )}
+                  title="Kết thúc xử lý"
+                >
+                  <CircleCheckBig size={16} />
+                </div>
+              </div>
+              {/* không có đường thẳng nối xuống */}
+            </div>
+            <div className="flex-1 w-full max-w-full ml-2.5">
+              <div className="flex gap-3.5">
+                <span className="min-w-max text-xs text-slate-500 h-[25px] flex items-center leading-none">
+                  {formatDate(lastTime, "HH:mm:ss dd/MM/yyyy")}
+                </span>
+                <div className="font-medium">
+                  <p className="text-[0.8rem] text-slate-700 h-[25px] leading-none flex items-center">
+                    Kết thúc xử lý
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -185,7 +213,7 @@ const jobStatusConfig: Record<
   failed: {
     label: "Thất bại",
     badgeClass: "bg-red-100 text-red-800",
-    icon: <XCircle size={17} />,
+    icon: <XCircle size={19} />,
     iconClass: "bg-red-50 border-red-200 text-red-600",
   },
   succeeded: {
@@ -260,23 +288,46 @@ function CopyableId({ id }: { id: string | number }) {
   )
 }
 
-const statusMap: Record<AdBatchStatus, { label: string; color: string }> = {
-  pending: { label: "Chờ xử lý", color: "text-gray-600 bg-gray-100" },
-  running: { label: "Đang chạy", color: "text-blue-700 bg-blue-100" },
-  partial_failed: { label: "Lỗi một phần", color: "text-yellow-700 bg-yellow-100" },
-  failed: { label: "Thất bại", color: "text-red-700 bg-red-100" },
-  succeeded: { label: "Thành công", color: "text-white bg-green-800" },
+const logStatusConfig: Record<
+  LogStatus,
+  { iconWrapper: string; text: string }
+> = {
+  success: {
+    iconWrapper: "bg-green-50 border-green-200 text-green-600",
+    text: "Thành công",
+  },
+  error: {
+    iconWrapper: "bg-red-50 border-red-200 text-red-600",
+    text: "Thất bại",
+  },
+  info: {
+    iconWrapper: "bg-blue-50 border-blue-200 text-blue-600",
+    text: "Thông tin",
+  },
 }
-function BatchStatus({ status }: { status: AdBatchStatus }) {
-  const s = statusMap[status]
+
+// Định nghĩa icon cho từng step
+const logStepConfig: Record<string, React.ReactElement> = {
+  UPLOAD_VIDEO: <Upload size={16} />,
+  UPLOAD_IMAGE: <ImageIcon size={16} />,
+  CREATE_CAMPAIGN: <FolderPlus size={16} />,
+  CREATE_ADSET: <Layers size={16} />,
+  CREATE_AD: <Megaphone size={16} />,
+}
+
+// Nếu cần fallback cho step chưa biết
+const fallbackIcon = <Info size={16} />
+
+function LogStatusIndicator({ step, status }: { step: string; status: LogStatus }) {
+  const s = logStatusConfig[status]
+  const icon = logStepConfig[step] || fallbackIcon
 
   return (
-    <div className="flex justify-center">
-      <span
-        className={`inline-flex items-center rounded-full px-3 py-0.5 text-[0.775rem] font-semibold ${s.color}`}
-      >
-        {s.label}
-      </span>
+    <div
+      className={`h-[30px] w-[30px] rounded-full flex items-center justify-center border ${s.iconWrapper}`}
+      title={`${step} - ${s.text}`}
+    >
+      {icon}
     </div>
   )
 }
