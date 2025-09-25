@@ -11,7 +11,7 @@ export default function ChannelPage() {
   useEffect(() => {
     setHeaderSectionPage({
       title: "Quản lý trang Facebook",
-      subTitle: "Management your Facebook pages",
+      subTitle: "Theo dõi và quản lý các trang Facebook của bạn",
       icon: <Folder className="text-primary" />,
       actions: [],
     })

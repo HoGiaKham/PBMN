@@ -107,7 +107,6 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
           </div>
         )}
       </div>
-
     </div>
   )
 }

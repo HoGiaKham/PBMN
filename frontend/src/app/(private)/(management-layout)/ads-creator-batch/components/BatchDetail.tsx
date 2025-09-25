@@ -6,12 +6,24 @@ import {
   AdJob,
   AdJobLog,
   JobStatus,
-  LogStatus
+  LogStatus,
 } from "@/features/marketing/ads-creator/types"
 import { formatDate } from "@/lib/server"
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
 import clsx from "clsx"
-import { CircleCheckBig, Clock, Copy, FolderPlus, ImageIcon, Info, Layers, Loader2, Megaphone, Upload, XCircle } from "lucide-react"
+import {
+  CircleCheckBig,
+  Clock,
+  Copy,
+  FolderPlus,
+  ImageIcon,
+  Info,
+  Layers,
+  Loader2,
+  Megaphone,
+  Upload,
+  XCircle,
+} from "lucide-react"
 import React, { useState } from "react"
 
 interface BatchDetailProps {
@@ -161,7 +173,7 @@ function JobLogs({ logs }: { logs: AdJobLog[] }) {
                 <div
                   className={clsx(
                     "h-[30px] w-[30px] rounded-full flex items-center justify-center border",
-                    "bg-green-50 border-green-200 text-green-600"
+                    "bg-green-50 border-green-200 text-green-600",
                   )}
                   title="Kết thúc xử lý"
                 >
@@ -288,10 +300,7 @@ function CopyableId({ id }: { id: string | number }) {
   )
 }
 
-const logStatusConfig: Record<
-  LogStatus,
-  { iconWrapper: string; text: string }
-> = {
+const logStatusConfig: Record<LogStatus, { iconWrapper: string; text: string }> = {
   success: {
     iconWrapper: "bg-green-50 border-green-200 text-green-600",
     text: "Thành công",

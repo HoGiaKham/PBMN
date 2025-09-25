@@ -31,7 +31,7 @@ export default function PageWelcomeMessagePage() {
   useEffect(() => {
     setHeaderSectionPage({
       title: "Cài đặt tin nhắn mẫu",
-      subTitle: "Define & manage template messages",
+      subTitle: "Theo dõi và quản lý các trang Facebook của bạn",
       icon: <ClipboardList className="text-primary" />,
       actions: [
         {

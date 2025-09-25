@@ -75,13 +75,13 @@ const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Lịch sử ứng dụng",
+    label: "Theo dõi hoạt động",
     icon: <FolderCog size={sizeIcon} />,
     permission: "main.user",
     children: [
+      { label: "Lịch sử thao tác quảng cáo", href: "/ad-action-logs", permission: "main.user" },
       { label: "Lịch sử tạo quảng cáo", href: "/ads-creator-batch", permission: "main.user" },
-      { label: "Lịch sử quảng cáo", href: "/ad-action-logs", permission: "main.user" },
-      { label: "Nhật ký tự động hóa", href: "/workflow-logs", permission: "main.user" },
+      { label: "Lịch sử xử lý", href: "/workflow-logs", permission: "main.user" },
     ],
   },
 ]

@@ -60,7 +60,7 @@ export default function TemplateCampaignPage() {
   useEffect(() => {
     setHeaderSectionPage({
       title: "Cài đặt mẫu chiến dịch",
-      subTitle: "Define & manage template campaigns",
+      subTitle: "Quản lý và sử dụng lại mẫu chiến dịch có sẵn",
       icon: <MonitorCog className="text-primary" />,
       actions: [
         {

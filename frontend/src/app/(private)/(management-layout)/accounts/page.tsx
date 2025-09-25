@@ -14,7 +14,7 @@ export default function AccountPage() {
   useEffect(() => {
     setHeaderSectionPage({
       title: "Quản lý tài khoản",
-      subTitle: "Management your accounts",
+      subTitle: "Quản lý thông tin và hoạt động của tài khoản",
       icon: <Wallet className="text-primary" />,
       actions: [
         {

@@ -1,5 +1,6 @@
 "use client"
 
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
@@ -8,17 +9,9 @@ import { AdBatch, AdBatchStatus } from "@/features/marketing/ads-creator/types"
 import { useAdBatchesQuery, useAdBatchQuery } from "@/hooks/queries/useAdsCreatorQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import {
-  CircleFadingPlus,
-  ClipboardClock,
-  Expand,
-  ExternalLink,
-  Eye,
-  RotateCcw,
-} from "lucide-react"
+import { CircleFadingPlus, ClipboardClock, RotateCcw } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import BatchDetail from "./components/BatchDetail"
-import SingleIconButton from "@/components/common/button/SingleIconButton"
 
 const BATCH_STATUS_MAP: Record<
   AdBatchStatus,
@@ -46,8 +39,8 @@ export default function AdsCreatorPage() {
 
   useEffect(() => {
     setHeaderSectionPage({
-      title: "Lịch sử tạo quảng cáo tự động",
-      subTitle: "History of automated ad creation",
+      title: "Lịch sử tạo quảng cáo",
+      subTitle: "Theo dõi các lần tạo quảng cáo thông qua ứng dụng",
       icon: <ClipboardClock size={20} className="text-primary" />,
       actions: [
         {

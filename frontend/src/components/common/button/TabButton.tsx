@@ -19,9 +19,7 @@ export default function TabButton({ active, onClick, label }: TabButtonProps) {
       )}
       aria-current={active ? "page" : undefined}
     >
-      <span className="align-middle tracking-tight font-semibold text-[0.825rem]">
-        {label}
-      </span>
+      <span className="align-middle tracking-tight font-semibold text-[0.825rem]">{label}</span>
     </button>
   )
 }

@@ -87,14 +87,16 @@ export default function WorkflowScheduleTime({ workflow, onChange }: Props) {
 
   /** callback build pattern và bắn ngược ra ngoài */
   const handleChange = useCallback(
-    (next: Partial<{
-      scheduleType: ScheduleType
-      dailyTime: string
-      weeklyTime: string
-      weekday: number | ""
-      monthlyTime: string
-      monthDay: number | undefined
-    }>) => {
+    (
+      next: Partial<{
+        scheduleType: ScheduleType
+        dailyTime: string
+        weeklyTime: string
+        weekday: number | ""
+        monthlyTime: string
+        monthDay: number | undefined
+      }>,
+    ) => {
       const merged = {
         scheduleType,
         dailyTime,
@@ -122,7 +124,7 @@ export default function WorkflowScheduleTime({ workflow, onChange }: Props) {
         pattern = buildCronMonthly(merged.monthlyTime, merged.monthDay)
       }
 
-      console.log(merged.monthDay, merged.monthlyTime);
+      console.log(merged.monthDay, merged.monthlyTime)
 
       setScheduleType(merged.scheduleType)
       setDailyTime(merged.dailyTime)
@@ -174,8 +176,8 @@ export default function WorkflowScheduleTime({ workflow, onChange }: Props) {
               options={daysOfWeek}
               value={weekday}
               onChange={({ value }) => handleChange({ weekday: Number(value) })}
-              getLabel={opt => opt.label}
-              getValue={opt => opt.value}
+              getLabel={(opt) => opt.label}
+              getValue={(opt) => opt.value}
             />
           </div>
           <TimePicker
@@ -201,7 +203,7 @@ export default function WorkflowScheduleTime({ workflow, onChange }: Props) {
             label="Giờ chạy"
             value={monthlyTime}
             onChange={(t) => {
-              console.log(monthDay);
+              console.log(monthDay)
 
               handleChange({ monthlyTime: t || "" })
             }}

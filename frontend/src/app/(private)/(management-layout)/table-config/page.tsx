@@ -115,7 +115,7 @@ export default function ColumnConfigPage() {
   useEffect(() => {
     setHeaderSectionPage({
       title: "Thông số quảng cáo",
-      subTitle: "Define & organize table columns",
+      subTitle: "Thiết lập và sắp xếp các trường dữ liệu",
       icon: <Columns3 className="text-primary" />,
       actions: [
         {

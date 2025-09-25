@@ -36,9 +36,7 @@ export default function SchedulerJobs() {
   return (
     <div className="space-y-8">
       <div className="flex items-center justify-between">
-        <h3>
-
-        </h3>
+        <h3></h3>
         <button
           onClick={handleRefetch}
           disabled={loadingJobs || loadingWorkflows}
@@ -63,8 +61,9 @@ export default function SchedulerJobs() {
                     setSelectedWorkflowId(wf.id)
                     setSelectedScheduleType(wf.scheduleType)
                   }}
-                  className={`border rounded-df p-3 cursor-pointer transition ${isSelected ? "bg-blue-50 border-blue-400" : "bg-gray-50 hover:bg-gray-100"
-                    }`}
+                  className={`border rounded-df p-3 cursor-pointer transition ${
+                    isSelected ? "bg-blue-50 border-blue-400" : "bg-gray-50 hover:bg-gray-100"
+                  }`}
                 >
                   <div className="flex justify-between items-center mb-1">
                     <h4 className="font-semibold text-sm">{wf.name}</h4>
@@ -102,10 +101,11 @@ export default function SchedulerJobs() {
                   return (
                     <div
                       key={job.key}
-                      className={`border rounded-df p-3 transition ${isHighlighted
+                      className={`border rounded-df p-3 transition ${
+                        isHighlighted
                           ? "bg-yellow-50 border-yellow-400"
                           : "bg-gray-50 hover:bg-gray-100"
-                        }`}
+                      }`}
                     >
                       <h4 className="font-semibold text-sm">{job.name}</h4>
                       <p className="text-xs text-gray-600 font-mono">Key: {job.key}</p>
@@ -117,9 +117,7 @@ export default function SchedulerJobs() {
                         Next: {job.next ? new Date(job.next).toLocaleString() : "-"}
                       </p>
                       <p className="text-xs text-gray-600">
-                        Next: {
-                          JSON.stringify(job.template, null, 2)
-                        }
+                        Next: {JSON.stringify(job.template, null, 2)}
                       </p>
                     </div>
                   )

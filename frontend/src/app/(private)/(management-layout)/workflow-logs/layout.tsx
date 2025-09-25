@@ -10,8 +10,8 @@ export default function ManagementLayout({ children }: { children: React.ReactNo
 
   useEffect(() => {
     setHeaderSectionPage({
-      title: "Nhật ký tự động hóa",
-      subTitle: "Track and review process activities",
+      title: "Lịch sử xử lý",
+      subTitle: "Theo dõi các hoạt động tự động và kết quả thực thi",
       icon: <History className="text-primary" />,
     })
   }, [setHeaderSectionPage])

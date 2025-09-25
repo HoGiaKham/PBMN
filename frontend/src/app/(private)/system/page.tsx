@@ -12,12 +12,7 @@ export default function SystemPage() {
     <section>
       <div className="px-content pt-content flex border-b border-line bg-slate-50">
         {tabs.map(({ key, label }) => (
-          <TabButton
-            key={key}
-            active={tab === key}
-            onClick={() => setTab(key)}
-            label={label}
-          />
+          <TabButton key={key} active={tab === key} onClick={() => setTab(key)} label={label} />
         ))}
       </div>
 
@@ -37,13 +32,7 @@ export default function SystemPage() {
 }
 
 /* ---------------- UI helper ---------------- */
-type TabKey =
-  | "jobs"
-  | "broadcast"
-  | "config"
-  | "links"
-  | "logs"
-  | "integrations"
+type TabKey = "jobs" | "broadcast" | "config" | "links" | "logs" | "integrations"
 
 const tabs: { key: TabKey; label: string }[] = [
   { key: "jobs", label: "Tác vụ hệ thống" },

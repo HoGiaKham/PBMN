@@ -70,7 +70,7 @@ export default function UsersPage() {
   useEffect(() => {
     setHeaderSectionPage({
       title: "Quản lý người dùng",
-      subTitle: "Management your users",
+      subTitle: "Quản lý thông tin và quyền của người dùng",
       icon: <UsersRound className="text-primary" />,
       actions: [
         {

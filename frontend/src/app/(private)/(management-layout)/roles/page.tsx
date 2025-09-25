@@ -34,7 +34,7 @@ export default function RolesPage() {
   useEffect(() => {
     setHeaderSectionPage({
       title: "Quản lý vai trò",
-      subTitle: "Management your roles & permissions",
+      subTitle: "Quản lý vai trò và quyền hạn của người dùng",
       icon: <Shield className="text-primary" />,
       actions: [
         {
