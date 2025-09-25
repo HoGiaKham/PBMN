@@ -64,22 +64,6 @@ export default function AppSidebar() {
           <SidebarMenu />
         </div>
       </div>
-
-      <div className="p-4 px-3">
-        <div className="flex flex-col gap-4 mb-4 px-2.5 py-3.5 rounded-df transition-all border border-line bg-slate-50 text-gray-700">
-          <Link
-            href={"/"}
-            className="font-semibold text-[0.9rem] flex items-center gap-3"
-            title="Trung tâm hỗ trợ"
-          >
-            <Info size={18} />
-            <span className="leading-none expandable">Trung tâm hỗ trợ</span>
-          </Link>
-        </div>
-        <p className="text-xs font-semibold text-gray-500 expandable">
-          © {new Date().getFullYear()} SocialFlow. All rights reserved.
-        </p>
-      </div>
     </aside>
   )
 }
