@@ -27,6 +27,20 @@ export class FacebookSyncAdAccountHandler
     //   } as NotificationPayload,
     //   step: "saved-channel",
     // });
+    const adAccountSubscribedFields: string[] = [
+      "adaccount",
+      "adcampaign",
+      "adset",
+      "ad",
+      "ad_recommendations",
+      "ads_async_creation_request",
+      "creative_fatigue",
+      "in_process_ad_objects",
+      "product_set_issue",
+      "with_issues_ad_objects",
+    ];
+
+    const subscribedFieldsParam = adAccountSubscribedFields.join(",");
 
     const chunkSize = 50;
     const results: any[] = [];
@@ -36,7 +50,7 @@ export class FacebookSyncAdAccountHandler
 
       const batchPayload = chunk.map((id) => ({
         method: "POST",
-        relative_url: `${id}/subscribed_apps`,
+        relative_url: `${id}/subscribed_apps?subscribed_fields=${subscribedFieldsParam}`,
       }));
 
       try {

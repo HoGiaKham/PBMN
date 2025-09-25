@@ -1,12 +1,16 @@
 import { Controller, Get, Logger, Post, Query, Req, Res } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Request, Response } from "express";
+import { FacebookWebhookService } from "./facebook-webhook.service";
 
 @Controller("webhook/facebook")
 export class FacebookWebhookController {
   private readonly logger = new Logger(FacebookWebhookController.name);
 
-  constructor(private configService: ConfigService) {}
+  constructor(
+    private configService: ConfigService,
+    private facebookWebhookService: FacebookWebhookService,
+  ) {}
 
   @Get()
   verifyWebhook(
@@ -29,19 +33,8 @@ export class FacebookWebhookController {
   }
 
   @Post()
-  handleWebhook(@Req() req: Request, @Res() res: Response) {
-    // const body = req.body;
-    this.logger.debug("New message received:", req.body);
-
-    // if (body.object === 'page') {
-    //   body.entry.forEach((entry) => {
-    //     const event = entry.messaging?.[0];
-    //     this.logger.debug('New message received:', event);
-    //     // Handle message logic here
-    //   });
-    // }
+  async handleWebhook(@Req() req: Request, @Res() res: Response) {
+    await this.facebookWebhookService.handleWebhook(req.body);
     return res.status(200).send("EVENT_RECEIVED");
-
-    // return res.sendStatus(404);
   }
 }

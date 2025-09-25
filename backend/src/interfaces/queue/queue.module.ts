@@ -44,6 +44,8 @@ import { WorkflowValidateHandler } from "./processors/handlers/workflow/workflow
 import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
+import { WebhookModule } from "src/domains/webhook/webhook.module";
+import { FacebookWebhookHandler } from "./processors/handlers/facebook/facebook-webhook.handler";
 
 @Module({
   imports: [
@@ -73,6 +75,7 @@ import { JobRegistry } from "./registry/job-registry.service";
     FacebookAdsModule,
     FacebookAdsCreatorModule, // Module tạo quảng cáo (ghi batch logs)
     WebsocketModule,
+    WebhookModule,
     ProducersModule,
   ],
   providers: [
@@ -117,6 +120,7 @@ import { JobRegistry } from "./registry/job-registry.service";
     // Facebook Handlers
     FacebookAdCreatorHandler,
     FacebookAdBatchCreatorHandler,
+    FacebookWebhookHandler,
     // Workflow Handlers
     WorkflowAutomationHandler,
     WorkflowTreeHandler,
@@ -137,6 +141,7 @@ export class QueueModule {
     syncCampaignHandler: FacebookSyncCampaignsHandler,
     facebookAdCreatorHandler: FacebookAdCreatorHandler,
     facebookAdBatchCreatorHandler: FacebookAdBatchCreatorHandler,
+    facebookWebhookHandler: FacebookWebhookHandler,
     workflowAutomationHandler: WorkflowAutomationHandler,
     workflowTreeHandler: WorkflowTreeHandler,
     workflowFacebookHandler: WorkflowFacebookHandler,
@@ -148,6 +153,7 @@ export class QueueModule {
     this.registry.register(syncCampaignHandler);
     this.registry.register(facebookAdCreatorHandler);
     this.registry.register(facebookAdBatchCreatorHandler);
+    this.registry.register(facebookWebhookHandler);
     this.registry.register(workflowAutomationHandler);
     this.registry.register(workflowTreeHandler);
     this.registry.register(workflowFacebookHandler);
