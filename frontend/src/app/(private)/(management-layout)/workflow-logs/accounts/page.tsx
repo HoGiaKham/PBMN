@@ -64,7 +64,7 @@ export default function WorkflowAccountsPage() {
               href={`/workflow-logs/accounts/ad-events?accountRunId=${(row as any)?.id ?? ""}`}
               className="min-w-max"
             >
-              Xem event quảng cáo
+              Kiểm tra quảng cáo
             </LinkButton>
             <LinkButton
               variant="outline"
@@ -72,7 +72,7 @@ export default function WorkflowAccountsPage() {
               href={`/workflow-logs/accounts/action-events?accountRunId=${(row as any)?.id ?? ""}`}
               className="min-w-max"
             >
-              Xem chi tiết actions
+              Xem hành động
             </LinkButton>
           </div>
         ),

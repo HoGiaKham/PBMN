@@ -37,7 +37,7 @@ export default function WorkflowBatchesPage() {
               href={`/workflow-logs/runs?batchId=${row.id}`}
               className="min-w-max"
             >
-              Xem lịch sử chạy
+              Xem chi tiết
             </LinkButton>
           </div>
         ),
