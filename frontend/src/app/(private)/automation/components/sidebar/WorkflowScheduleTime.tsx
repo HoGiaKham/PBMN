@@ -1,11 +1,12 @@
 "use client"
 
-import { BASE_LABEL_CLASS } from "@/components/common/form"
+import { BASE_LABEL_CLASS, QuantityInputVi } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import TimePicker from "@/components/common/form/TimePicker"
 import { ScheduleOptions, ScheduleType, Workflow } from "@/features/workflow/types"
 import clsx from "clsx"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 
 /** Helpers */
 const pad2 = (n: number) => String(n).padStart(2, "0")
@@ -34,140 +35,178 @@ function parseCron(cron?: string | null) {
   }
 }
 
+const daysOfWeek = [
+  { value: "", label: "--Chọn--" },
+  { value: 0, label: "Chủ nhật" },
+  { value: 1, label: "Thứ 2" },
+  { value: 2, label: "Thứ 3" },
+  { value: 3, label: "Thứ 4" },
+  { value: 4, label: "Thứ 5" },
+  { value: 5, label: "Thứ 6" },
+  { value: 6, label: "Thứ 7" },
+]
+
 type Props = {
   workflow: Workflow
-  onChange: (timePattern: string) => void
-  onScheduleTypeChange: (type: ScheduleType) => void
+  onChange: (scheduleType: ScheduleType, pattern: string) => void
 }
 
-export default function WorkflowScheduleTime({ workflow, onChange, onScheduleTypeChange }: Props) {
+export default function WorkflowScheduleTime({ workflow, onChange }: Props) {
+  const [scheduleType, setScheduleType] = useState<ScheduleType>(ScheduleType.RUN_IMMEDIATELY)
   const [dailyTime, setDailyTime] = useState("")
   const [weeklyTime, setWeeklyTime] = useState("")
   const [weekday, setWeekday] = useState<number | "">("")
   const [monthlyTime, setMonthlyTime] = useState("")
-  const [monthDay, setMonthDay] = useState<number | "">("")
+  const [monthDay, setMonthDay] = useState<number | undefined>(undefined)
 
-  // Parse lại khi workflow đổi
+  // Init state khi đổi workflow.id
   useEffect(() => {
     if (!workflow) return
+    setScheduleType(workflow.scheduleType ?? ScheduleType.RUN_IMMEDIATELY)
+
     if (isCron5(workflow.time)) {
-      const parsed = parseCron(workflow.time)
-      if (workflow.scheduleType === ScheduleType.DAILY && parsed.hhmm) {
-        setDailyTime(parsed.hhmm)
-      }
-      if (workflow.scheduleType === ScheduleType.WEEKLY && parsed.hhmm) {
-        setWeeklyTime(parsed.hhmm)
-        setWeekday(parsed.weekday ?? "")
-      }
-      if (workflow.scheduleType === ScheduleType.MONTHLY && parsed.hhmm) {
-        setMonthlyTime(parsed.hhmm)
-        setMonthDay(parsed.monthDay ?? "")
+      const p = parseCron(workflow.time)
+      if (workflow.scheduleType === ScheduleType.DAILY && p.hhmm) {
+        setDailyTime(p.hhmm)
+      } else if (workflow.scheduleType === ScheduleType.WEEKLY && p.hhmm) {
+        setWeeklyTime(p.hhmm)
+        setWeekday(p.weekday ?? "")
+      } else if (workflow.scheduleType === ScheduleType.MONTHLY && p.hhmm) {
+        setMonthlyTime(p.hhmm)
+        setMonthDay(p.monthDay)
       }
     } else {
       setDailyTime("")
       setWeeklyTime("")
       setWeekday("")
       setMonthlyTime("")
-      setMonthDay("")
+      setMonthDay(undefined)
     }
-  }, [workflow])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workflow.id])
+
+  /** callback build pattern và bắn ngược ra ngoài */
+  const handleChange = useCallback(
+    (next: Partial<{
+      scheduleType: ScheduleType
+      dailyTime: string
+      weeklyTime: string
+      weekday: number | ""
+      monthlyTime: string
+      monthDay: number | undefined
+    }>) => {
+      const merged = {
+        scheduleType,
+        dailyTime,
+        weeklyTime,
+        weekday,
+        monthlyTime,
+        monthDay,
+        ...next,
+      }
+
+      let pattern = ""
+      if (merged.scheduleType === ScheduleType.DAILY && merged.dailyTime) {
+        pattern = buildCronDaily(merged.dailyTime)
+      } else if (
+        merged.scheduleType === ScheduleType.WEEKLY &&
+        merged.weeklyTime &&
+        merged.weekday !== ""
+      ) {
+        pattern = buildCronWeekly(merged.weeklyTime, merged.weekday as number)
+      } else if (
+        merged.scheduleType === ScheduleType.MONTHLY &&
+        merged.monthlyTime &&
+        merged.monthDay
+      ) {
+        pattern = buildCronMonthly(merged.monthlyTime, merged.monthDay)
+      }
+
+      console.log(merged.monthDay, merged.monthlyTime);
+
+      setScheduleType(merged.scheduleType)
+      setDailyTime(merged.dailyTime)
+      setWeeklyTime(merged.weeklyTime)
+      setWeekday(merged.weekday)
+      setMonthlyTime(merged.monthlyTime)
+      setMonthDay(merged.monthDay)
+
+      onChange(merged.scheduleType, pattern)
+    },
+    [scheduleType, dailyTime, weeklyTime, weekday, monthlyTime, monthDay, onChange],
+  )
 
   return (
-    <div>
+    <div className="grid grid-cols-[40%_60%] space-x-3">
       {/* Chọn ScheduleType */}
-      <div className="mb-3">
+      <div className="col">
         <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thời gian chạy</p>
         <AdvancedSelectDropdown<ScheduleType>
           options={ScheduleOptions}
-          value={workflow.scheduleType}
-          onChange={(val) => {
-            onScheduleTypeChange(val)
-            // reset state khi đổi type
-            setDailyTime("")
-            setWeeklyTime("")
-            setWeekday("")
-            setMonthlyTime("")
-            setMonthDay("")
-            onChange("")
-          }}
+          value={scheduleType}
+          onChange={(val) =>
+            handleChange({
+              scheduleType: val,
+              dailyTime: "",
+              weeklyTime: "",
+              weekday: "",
+              monthlyTime: "",
+              monthDay: undefined,
+            })
+          }
           className="w-full"
         />
       </div>
 
-      {/* Daily */}
-      {workflow.scheduleType === ScheduleType.DAILY && (
+      {scheduleType === ScheduleType.DAILY && (
         <TimePicker
           label="Giờ chạy"
           value={dailyTime}
-          onChange={(time) => {
-            setDailyTime(time || "")
-            if (time) onChange(buildCronDaily(time))
-          }}
+          onChange={(t) => handleChange({ dailyTime: t || "" })}
         />
       )}
 
-      {/* Weekly */}
-      {workflow.scheduleType === ScheduleType.WEEKLY && (
-        <>
-          <div className="mb-2">
+      {scheduleType === ScheduleType.WEEKLY && (
+        <div className="grid grid-cols-2 gap-2">
+          <div>
             <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Chọn thứ</p>
-            <select
+            <DefaultSelectDropdown
+              options={daysOfWeek}
               value={weekday}
-              onChange={(e) => {
-                const d = e.target.value === "" ? "" : Number(e.target.value)
-                setWeekday(d)
-                if (weeklyTime && d !== "") onChange(buildCronWeekly(weeklyTime, d as number))
-              }}
-              className="border rounded px-2 py-1 text-sm w-full"
-            >
-              <option value="">--Chọn--</option>
-              <option value={0}>Chủ nhật</option>
-              <option value={1}>Thứ 2</option>
-              <option value={2}>Thứ 3</option>
-              <option value={3}>Thứ 4</option>
-              <option value={4}>Thứ 5</option>
-              <option value={5}>Thứ 6</option>
-              <option value={6}>Thứ 7</option>
-            </select>
+              onChange={({ value }) => handleChange({ weekday: Number(value) })}
+              getLabel={opt => opt.label}
+              getValue={opt => opt.value}
+            />
           </div>
           <TimePicker
             label="Giờ chạy"
             value={weeklyTime}
-            onChange={(time) => {
-              setWeeklyTime(time || "")
-              if (time && weekday !== "") onChange(buildCronWeekly(time, weekday as number))
-            }}
+            onChange={(t) => handleChange({ weeklyTime: t || "" })}
           />
-        </>
+        </div>
       )}
 
-      {/* Monthly */}
-      {workflow.scheduleType === ScheduleType.MONTHLY && (
-        <>
-          <div className="mb-2">
+      {scheduleType === ScheduleType.MONTHLY && (
+        <div className="grid grid-cols-2 gap-2">
+          <div>
             <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Chọn ngày</p>
-            <input
-              type="number"
+            <QuantityInputVi
+              value={monthDay ?? null}
               min={1}
               max={31}
-              value={monthDay}
-              onChange={(e) => {
-                const d = e.target.value === "" ? "" : Number(e.target.value)
-                setMonthDay(d)
-                if (monthlyTime && d !== "") onChange(buildCronMonthly(monthlyTime, d as number))
-              }}
-              className="border rounded px-2 py-1 text-sm w-20"
+              onChange={(val) => handleChange({ monthDay: val ?? undefined })}
             />
           </div>
           <TimePicker
             label="Giờ chạy"
             value={monthlyTime}
-            onChange={(time) => {
-              setMonthlyTime(time || "")
-              if (time && monthDay !== "") onChange(buildCronMonthly(time, monthDay as number))
+            onChange={(t) => {
+              console.log(monthDay);
+
+              handleChange({ monthlyTime: t || "" })
             }}
           />
-        </>
+        </div>
       )}
     </div>
   )

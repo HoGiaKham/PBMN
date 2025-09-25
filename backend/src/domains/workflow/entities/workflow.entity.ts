@@ -41,8 +41,8 @@ export class Workflow {
   })
   scheduleType: ScheduleType;
 
-  // Thời gian (HH:mm) khi schedule != RUN_IMMEDIATELY
-  @Column({ type: "varchar", length: 10, nullable: true })
+  // Thời gian (mm * * * *) khi schedule != RUN_IMMEDIATELY
+  @Column({ type: "varchar", length: 15, nullable: true })
   time: string | null;
 
   @Column({ type: "json" })

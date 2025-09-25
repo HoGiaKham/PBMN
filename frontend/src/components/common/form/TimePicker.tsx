@@ -2,12 +2,11 @@
 
 import flatpickr from "flatpickr"
 import { X } from "lucide-react"
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useId, useRef } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 
 type TimePickerProps = {
   value?: Date | string | null
-  defaultValue?: Date | string | null
   onChange?: (time: string | null) => void
   label?: React.ReactNode
   hint?: React.ReactNode
@@ -23,7 +22,6 @@ type TimePickerProps = {
 
 export default function TimePicker({
   value,
-  defaultValue,
   onChange,
   label,
   hint,
@@ -41,62 +39,51 @@ export default function TimePicker({
   const autoId = useId()
   const inputId = `tp-${autoId}`
 
-  const [inner, setInner] = useState<string>(
-    defaultValue instanceof Date
-      ? flatpickr.formatDate(defaultValue, "H:i")
-      : (defaultValue as string) || "",
-  )
-
   const hasError = !!error
 
+  // giữ callback mới nhất
+  const onChangeRef = useRef(onChange)
   useEffect(() => {
-    if (value instanceof Date) {
-      const formatted = flatpickr.formatDate(value, "H:i")
-      setInner(formatted)
-      fp.current?.setDate(value, false) // update UI
-    } else if (typeof value === "string") {
-      setInner(value)
-      fp.current?.setDate(value, false)
-    } else if (value === null || value === undefined) {
-      setInner("")
-      fp.current?.clear()
-    }
-  }, [value])
+    onChangeRef.current = onChange
+  }, [onChange])
 
+  // khởi tạo flatpickr
   useEffect(() => {
-    if (inputRef.current) {
-      fp.current = flatpickr(inputRef.current, {
-        enableTime: true,
-        noCalendar: true, // chỉ hiện time picker
-        dateFormat: "H:i",
-        time_24hr: true,
-        defaultDate: defaultValue || undefined,
-        allowInput: true,
-        onChange: (selectedDates) => {
-          const d = selectedDates[0] || null
-          const formatted = d ? flatpickr.formatDate(d, "H:i") : ""
-          setInner(formatted)
-          console.log(1, formatted)
+    if (!inputRef.current) return
 
-          onChange?.(formatted || null)
-        },
-        onClose: (selectedDates, dateStr) => {
-          // xử lý khi user gõ tay rồi blur
-          if (dateStr) {
-            setInner(dateStr)
-            onChange?.(dateStr)
-          } else {
-            setInner("")
-            onChange?.(null)
-          }
-        },
-      })
-    }
+    fp.current = flatpickr(inputRef.current, {
+      enableTime: true,
+      noCalendar: true,
+      dateFormat: "H:i",
+      time_24hr: true,
+      allowInput: true,
+      onChange: (selectedDates: Date[]) => {
+        const d = selectedDates[0] || null
+        const formatted = d ? flatpickr.formatDate(d, "H:i") : ""
+        onChangeRef.current?.(formatted || null)
+      },
+      onClose: (_, dateStr: string) => {
+        onChangeRef.current?.(dateStr || null)
+      },
+    })
+
     return () => {
       fp.current?.destroy()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // sync value từ props -> flatpickr UI
+  useEffect(() => {
+    if (!fp.current) return
+
+    if (value instanceof Date) {
+      fp.current.setDate(value, false)
+    } else if (typeof value === "string") {
+      fp.current.setDate(value, false)
+    } else {
+      fp.current.clear()
+    }
+  }, [value])
 
   return (
     <div className={containerClass(containerClassName)}>
@@ -113,22 +100,23 @@ export default function TimePicker({
           id={inputId}
           ref={inputRef}
           disabled={disabled}
-          value={inner}
+          value={value instanceof Date ? flatpickr.formatDate(value, "H:i") : value || ""}
           autoComplete="off"
-          onChange={(e) => {
-            setInner(e.target.value)
-          }}
-          className={inputClass({ hasError, hasSlots: !!(left || right), className })}
+          onChange={(e) => onChange?.(e.target.value || null)}
+          className={inputClass({
+            hasError,
+            hasSlots: !!(left || right),
+            className,
+          })}
           aria-invalid={hasError || undefined}
           aria-describedby={hint ? `${inputId}-hint` : undefined}
           placeholder={placeholder}
         />
 
-        {clearable && !!inner && !disabled && (
+        {clearable && !!value && !disabled && (
           <button
             type="button"
             onClick={() => {
-              setInner("")
               fp.current?.clear()
               onChange?.(null)
             }}

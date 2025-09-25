@@ -6,11 +6,7 @@ import { useWorkflowsQuery } from "@/hooks/queries/useWorkflowsQuery"
 import { useState } from "react"
 
 export default function SchedulerJobs() {
-  const {
-    data: jobs = [],
-    refetch: refetchJobs,
-    isFetching: loadingJobs,
-  } = useSchedulerJobsQuery()
+  const { data: jobs = [], refetch: refetchJobs, isFetching: loadingJobs } = useSchedulerJobsQuery()
   const {
     data: workflows = [],
     refetch: refetchWorkflows,
@@ -30,9 +26,7 @@ export default function SchedulerJobs() {
   const orphanJobs = jobs.filter((j: SchedulerJobInfo) => !workflowMap.has(j.key))
 
   const badge = (color: string, text: string) => (
-    <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${color}`}>
-      {text}
-    </span>
+    <span className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${color}`}>{text}</span>
   )
 
   const handleRefetch = async () => {
@@ -66,8 +60,9 @@ export default function SchedulerJobs() {
                     setSelectedWorkflowId(wf.id)
                     setSelectedScheduleType(wf.scheduleType)
                   }}
-                  className={`border rounded-df p-3 cursor-pointer transition ${isSelected ? "bg-blue-50 border-blue-400" : "bg-gray-50 hover:bg-gray-100"
-                    }`}
+                  className={`border rounded-df p-3 cursor-pointer transition ${
+                    isSelected ? "bg-blue-50 border-blue-400" : "bg-gray-50 hover:bg-gray-100"
+                  }`}
                 >
                   <div className="flex justify-between items-center mb-1">
                     <h4 className="font-semibold text-sm">{wf.name}</h4>
@@ -80,9 +75,7 @@ export default function SchedulerJobs() {
                   <p className="text-xs text-gray-600">ID: {wf.id}</p>
                   <p className="text-xs text-gray-600">Schedule: {wf.scheduleType}</p>
                   <p className="text-xs text-gray-600">Time: {wf.time || "-"}</p>
-                  <p className="text-xs text-gray-600 font-mono">
-                    RepeatJobKey: {wf.jobId || "-"}
-                  </p>
+                  <p className="text-xs text-gray-600 font-mono">RepeatJobKey: {wf.jobId || "-"}</p>
                 </div>
               )
             })}
@@ -107,10 +100,11 @@ export default function SchedulerJobs() {
                   return (
                     <div
                       key={job.key}
-                      className={`border rounded-df p-3 transition ${isHighlighted
-                        ? "bg-yellow-50 border-yellow-400"
-                        : "bg-gray-50 hover:bg-gray-100"
-                        }`}
+                      className={`border rounded-df p-3 transition ${
+                        isHighlighted
+                          ? "bg-yellow-50 border-yellow-400"
+                          : "bg-gray-50 hover:bg-gray-100"
+                      }`}
                     >
                       <h4 className="font-semibold text-sm">{job.name}</h4>
                       <p className="text-xs text-gray-600 font-mono">Key: {job.key}</p>
@@ -135,22 +129,20 @@ export default function SchedulerJobs() {
               <p className="text-sm text-gray-500">✅ Không có orphan jobs</p>
             ) : (
               <div className="grid grid-cols-3 gap-2">
-                {
-                  orphanJobs.map((job) => (
-                    <div
-                      key={job.key}
-                      className="border rounded-md p-3 bg-gray-50 hover:bg-gray-100 transition"
-                    >
-                      <h4 className="font-semibold text-sm">{job.name}</h4>
-                      <p className="text-xs text-gray-600 font-mono">Key: {job.key}</p>
-                      <p className="text-xs text-gray-600">Every: {job.every || "-"}</p>
-                      <p className="text-xs text-gray-600">Pattern: {job.pattern || "-"}</p>
-                      <p className="text-xs text-gray-600">
-                        Next: {job.next ? new Date(job.next).toLocaleString() : "-"}
-                      </p>
-                    </div>
-                  ))
-                }
+                {orphanJobs.map((job) => (
+                  <div
+                    key={job.key}
+                    className="border rounded-md p-3 bg-gray-50 hover:bg-gray-100 transition"
+                  >
+                    <h4 className="font-semibold text-sm">{job.name}</h4>
+                    <p className="text-xs text-gray-600 font-mono">Key: {job.key}</p>
+                    <p className="text-xs text-gray-600">Every: {job.every || "-"}</p>
+                    <p className="text-xs text-gray-600">Pattern: {job.pattern || "-"}</p>
+                    <p className="text-xs text-gray-600">
+                      Next: {job.next ? new Date(job.next).toLocaleString() : "-"}
+                    </p>
+                  </div>
+                ))}
               </div>
             )}
           </section>

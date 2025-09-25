@@ -52,18 +52,6 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
       </div>
 
       <div className="p-4 space-y-4">
-        <WorkflowScheduleTime
-          workflow={selectedWorkflow}
-          onChange={(pattern) =>
-            setSelectedWorkflow((prev) => (prev ? { ...prev, time: pattern } : prev) as Workflow)
-          }
-          onScheduleTypeChange={(type) =>
-            setSelectedWorkflow(
-              (prev) => (prev ? { ...prev, scheduleType: type } : prev) as Workflow,
-            )
-          }
-        />
-
         {/* Tên workflow */}
         <BaseTextInput
           value={localName}
@@ -72,8 +60,18 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
           placeholder="Tên luồng hoạt động"
         />
 
+        <WorkflowScheduleTime
+          workflow={selectedWorkflow}
+          onChange={(scheduleType, pattern) =>
+            setSelectedWorkflow((prev) =>
+              prev ? ({ ...prev, scheduleType, time: pattern } as Workflow) : prev,
+            )
+          }
+        />
+      </div>
+      <div className="p-4 border-t border-line mt-4">
         {/* Chọn loại workflow */}
-        <div className="mt-4">
+        <div className="mt-2">
           <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Chọn loại luồng hoạt động</p>
           <div className="grid grid-cols-2 gap-3">
             <button
@@ -98,7 +96,7 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
 
         {/* Cấu hình riêng cho Facebook Ads */}
         {localType === WorkflowTypeEnum.FACEBOOK_ADS && (
-          <>
+          <div className="">
             <p className="mt-4 text-[0.775rem] text-slate-600 leading-relaxed tracking-tight">
               Luồng này sẽ tự động lấy danh sách quảng cáo từ các tài khoản Facebook Ads liên kết và
               đánh giá hiệu suất. Hệ thống sẽ <span className="font-medium">scale/clone</span> quảng
@@ -106,9 +104,10 @@ export default function RootSidebar({ selectedWorkflow }: { selectedWorkflow: Wo
               ưu chiến dịch.
             </p>
             <WorkflowFacebookAds workflow={selectedWorkflow} setWorkflow={setSelectedWorkflow} />
-          </>
+          </div>
         )}
       </div>
+
     </div>
   )
 }
