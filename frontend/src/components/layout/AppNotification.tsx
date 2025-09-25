@@ -9,10 +9,9 @@ import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
 import { Ban, Bell, CheckCheck, CircleCheckBig, ExternalLink, Info, Loader, X } from "lucide-react"
+import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import SearchInput from "../common/form/SearchInput"
-import SingleIconButton from "../common/button/SingleIconButton"
-import Link from "next/link"
 
 type NotificationDropdownProps = {
   showAlert?: boolean

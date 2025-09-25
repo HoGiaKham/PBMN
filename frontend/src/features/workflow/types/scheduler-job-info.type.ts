@@ -5,4 +5,5 @@ export interface SchedulerJobInfo {
   pattern?: string
   next?: number
   tz?: string
+  template?: any
 }

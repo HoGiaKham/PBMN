@@ -66,7 +66,6 @@ export default function WorkflowFacebookAds({ workflow, setWorkflow }: WorkflowF
       <TimePicker
         label="Thời gian chạy"
         value={localConfig.timeStart}
-        defaultValue={localConfig.timeStart}
         onChange={(value) => setLocalConfig((prev) => ({ ...prev, timeStart: value ?? undefined }))}
       />
 
