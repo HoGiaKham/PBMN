@@ -1,17 +1,16 @@
 // src/features/columns/dto/filter-column.dto.ts
+import { Type } from "class-transformer";
 import {
   IsBoolean,
   IsEnum,
   IsInt,
   IsOptional,
-  IsPositive,
   IsString,
-  Min,
 } from "class-validator";
-import { Type } from "class-transformer";
+import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { ColumnFormat, DataSource } from "../enums";
 
-export class FilterColumnDto {
+export class FilterColumnDto extends PaginatedQuery {
   @IsOptional()
   @IsString()
   key?: string;
@@ -42,15 +41,4 @@ export class FilterColumnDto {
   @IsOptional()
   @IsEnum(DataSource)
   source?: DataSource;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsPositive()
-  limit = 20;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page = 1;
 }

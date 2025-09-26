@@ -13,11 +13,13 @@ import { UploadModule } from "./upload/upload.module";
 import { UsersModule } from "./users/users.module";
 import { WorkflowLogsModule } from "./workflow-logs/workflow-logs.module";
 import { WorkflowModule } from "./workflow/workflow.module";
+import { FileUploadModule } from "./upload/file-upload.module";
 
 @Module({
   imports: [
     AuthModule,
     UploadModule,
+    FileUploadModule,
     NotificationsModule,
     PermissionsModule,
     RolesModule,

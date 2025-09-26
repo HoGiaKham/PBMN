@@ -14,6 +14,7 @@ export const AD_BATCHES_KEY = "ad-batches"
 export const AD_JOBS_KEY = "ad-jobs"
 export const AD_JOB_LOGS_KEY = "ad-job-logs"
 export const AD_ACTION_LOGS_KEY = "ad-action-logs"
+export const FILES_KEY = "file-uploads"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"
