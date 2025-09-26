@@ -31,6 +31,18 @@ export class WorkflowService {
     return await this.queue.getJobSchedulers();
   }
 
+  /**
+   * Lấy danh sách tất cả repeatable jobs (scheduler) trong queue WORKFLOW
+   */
+  async removeSchedulers(repeatJobKey: string): Promise<HttpResult> {
+    try {
+      await this.queue.removeJobScheduler(repeatJobKey);
+      return { success: true, message: "Xóa thành công" };
+    } catch (error) {
+      return { success: false, message: "Xóa thất bại", data: error.message };
+    }
+  }
+
   async findAll() {
     return this.repo.find();
   }

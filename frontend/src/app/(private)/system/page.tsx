@@ -4,6 +4,7 @@ import TabButton from "@/components/common/button/TabButton"
 import { useState } from "react"
 import BroadcastForm from "./components/BroadcastForm"
 import SchedulerJobs from "./components/SchedulerJobs"
+import SystemLinks from "./components/SystemLinks"
 
 export default function SystemPage() {
   const [tab, setTab] = useState<TabKey>("jobs")
@@ -16,16 +17,14 @@ export default function SystemPage() {
         ))}
       </div>
 
-      <div className="p-4">
+      <div className="p-content">
         {/* Tab content */}
-        <div className="mt-4">
-          {tab === "jobs" && <SchedulerJobs />}
-          {tab === "broadcast" && <BroadcastForm />}
-          {/* {tab === "config" && <div className="text-center mx-auto">Config content...</div>}
-          {tab === "links" && <div className="text-center mx-auto">Links content...</div>}
+        {tab === "jobs" && <SchedulerJobs />}
+        {tab === "broadcast" && <BroadcastForm />}
+        {tab === "links" && <SystemLinks />}
+        {/* {tab === "config" && <div className="text-center mx-auto">Config content...</div>}
           {tab === "logs" && <div className="text-center mx-auto">Logs content...</div>}
           {tab === "integrations" && <div className="text-center mx-auto">Integrations content...</div>} */}
-        </div>
       </div>
     </section>
   )
@@ -39,6 +38,5 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "broadcast", label: "Thông báo realtime" },
   { key: "config", label: "Cấu hình hệ thống" },
   { key: "links", label: "Liên kết hệ thống" },
-  { key: "logs", label: "Giám sát & Logs" },
   { key: "integrations", label: "Tích hợp bên ngoài" },
 ]

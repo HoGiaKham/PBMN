@@ -1,4 +1,4 @@
-import { httpRequest } from "@/lib/server"
+import { buildQueryParams, httpRequest } from "@/lib/server"
 import { Workflow } from "../types"
 import { HttpResult } from "@/lib/shared/types"
 import { SchedulerJobInfo } from "../types/scheduler-job-info.type"
@@ -10,6 +10,14 @@ export async function getSchedulers(): Promise<SchedulerJobInfo[]> {
   return await httpRequest("/workflows/schedulers", {
     method: "GET",
   })
+}
+
+/**
+ * Xóa scheduler theo repeatJobKey
+ */
+export async function removeSchedulers(repeatJobKey: string): Promise<HttpResult> {
+  const query = buildQueryParams({ repeatJobKey })
+  return await httpRequest("/workflows/schedulers", { method: "DELETE", query })
 }
 
 /**

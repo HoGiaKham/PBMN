@@ -7,6 +7,7 @@ import {
   Param,
   ParseIntPipe,
   Post,
+  Query,
   UseGuards,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
@@ -23,6 +24,11 @@ export class WorkflowController {
   @Get("schedulers")
   async listSchedulers() {
     return this.service.listSchedulers();
+  }
+
+  @Delete("schedulers")
+  async removeSchedulers(@Query("repeatJobKey") repeatJobKey: string) {
+    return this.service.removeSchedulers(repeatJobKey);
   }
 
   @Get()
