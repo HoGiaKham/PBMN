@@ -39,8 +39,8 @@ const menuItems: MenuItem[] = [
     permission: "main.user",
     children: [
       { label: "Cấu hình hệ thống", href: "/system", permission: "admin.system" },
-      { label: "Vai trò và quyền", href: "/roles", permission: "main.role" },
-      { label: "Danh sách người dùng", href: "/users", permission: "main.user" },
+      { label: "Quản lý vai trò & quyền", href: "/roles", permission: "main.role" },
+      { label: "Quản lý người dùng", href: "/users", permission: "main.user" },
     ],
   },
   {
