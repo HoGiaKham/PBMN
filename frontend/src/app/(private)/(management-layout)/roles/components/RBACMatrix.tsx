@@ -267,7 +267,7 @@ export default function RBACMatrix({
                       <EllipsisVertical size={18} className="text-gray-500 hover:text-black" />
                     </button>
                   </div>
-                  <p className="text-[0.95rem] pr-14 w-full leading-none font-semibold text-nowrap">
+                  <p className="text-[0.85rem] pr-14 w-full leading-none font-semibold text-nowrap">
                     {role.name}
                   </p>
                   {openDropdownId === role.id && (
@@ -305,7 +305,7 @@ export default function RBACMatrix({
             {filteredGroupedPermissions.map((group, index) => (
               <React.Fragment key={group.item.action}>
                 <tr className="!bg-primary-bg">
-                  <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-2.5 font-bold tracking-tight text-primary text-[0.875rem]">
+                  <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-2.5 font-bold tracking-tight text-primary text-[0.85rem]">
                     <span className="inline-block mr-2">{index + 1}.</span>
                     {group.item.description || group.item.action}
                   </td>
@@ -331,7 +331,7 @@ export default function RBACMatrix({
 
                 {group.children.map((child, childIndex) => (
                   <tr key={child.item.action}>
-                    <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-9 min-w-[300px] font-semibold tracking-tight text-slate-700 text-[0.875rem]">
+                    <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-9 min-w-[300px] font-semibold tracking-tight text-slate-700 text-[0.85rem]">
                       <span className="inline-block mr-2">
                         {index + 1}.{childIndex + 1}.
                       </span>
