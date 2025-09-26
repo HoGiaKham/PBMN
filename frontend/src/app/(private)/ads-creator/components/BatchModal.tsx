@@ -19,7 +19,7 @@ export const BatchModal: React.FC<BatchToastProps> = ({ batchId, onClose }) => {
   } = useAdBatchQuery(batchId)
 
   return (
-    <Modal isOpen={!!batchId} onClose={onClose} title="Chi tiết Batch">
+    <Modal isOpen={!!batchId} onClose={onClose} title={`Phiên tạo quảng cáo #${batchDetail?.id}`}>
       <BatchDetail
         batch={batchDetail}
         refetch={refetchDetail}

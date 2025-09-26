@@ -3,7 +3,7 @@ import { getFiles } from "@/features/file-upload/services/file-upload.service"
 import { UploadFile } from "@/features/file-upload/types/upload-file"
 import { FILES_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types" 
+import { PaginatedResult } from "@/lib/shared/types"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 /**

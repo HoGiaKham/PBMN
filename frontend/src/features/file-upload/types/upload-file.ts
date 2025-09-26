@@ -10,7 +10,7 @@ export interface UploadFile {
   relativePath: string
   userId?: number | null
   hash?: string | null
-  createdAt: string  // chú ý: khi trả về qua API sẽ là string (ISO date)
+  createdAt: string // chú ý: khi trả về qua API sẽ là string (ISO date)
   updatedAt: string
-  url?: string       // tuỳ backend có trả thêm URL public hay không
+  url?: string // tuỳ backend có trả thêm URL public hay không
 }

@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types" 
+import { PaginatedResult } from "@/lib/shared/types"
 import { GetFilesDto } from "../dto/get-files.dto"
 import { UploadFile } from "../types/upload-file"
 

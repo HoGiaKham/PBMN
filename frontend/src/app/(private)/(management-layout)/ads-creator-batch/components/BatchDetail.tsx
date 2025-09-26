@@ -115,7 +115,7 @@ function JobTable({ batch, jobs }: { batch: AdBatch; jobs: AdJob[] }) {
               </span>
             </div>
             <div className="px-4 py-3 border border-line rounded-sm w-full">
-              <JobLogs logs={job.logs || []} />
+              <JobLogs logs={job.logs || []} batch={batch} />
             </div>
           </div>
         </div>
@@ -124,7 +124,7 @@ function JobTable({ batch, jobs }: { batch: AdBatch; jobs: AdJob[] }) {
   )
 }
 
-function JobLogs({ logs }: { logs: AdJobLog[] }) {
+function JobLogs({ batch, logs }: { batch: AdBatch; logs: AdJobLog[] }) {
   if (!logs.length)
     return <div className="font-medium text-sm text-center py-2">Không có ghi nhận</div>
 
@@ -189,7 +189,11 @@ function JobLogs({ logs }: { logs: AdJobLog[] }) {
                 </span>
                 <div className="font-medium">
                   <p className="text-[0.8rem] text-slate-700 h-[25px] leading-none flex items-center">
-                    Kết thúc xử lý
+                    {batch.status === "running"
+                      ? "Đang xử lý"
+                      : batch.status === "pending"
+                        ? "Tạm dừng xử lý"
+                        : "Kết thúc xử lý"}
                   </p>
                 </div>
               </div>

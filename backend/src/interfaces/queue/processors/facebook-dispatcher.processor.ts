@@ -6,7 +6,7 @@ import { JobRegistry } from "../registry/job-registry.service";
 
 @Injectable()
 @Processor(QUEUES.FACEBOOK, {
-  concurrency: 1,
+  concurrency: 20,
   limiter: { duration: 5_000, max: 1 },
 })
 export class FacebookDispatcherProcessor extends WorkerHost {
