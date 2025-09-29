@@ -11,6 +11,7 @@ import { useUrlState } from "@/hooks/useUrlState"
 import { formatNumber } from "@/lib/server"
 import MediaLightboxIframe from "@/components/common/modal/MediaLightboxIframe"
 import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
+import TabButton from "@/components/common/button/TabButton"
 
 export default function MyFilesPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
@@ -21,7 +22,7 @@ export default function MyFilesPage() {
   const [previewFile, setPreviewFile] = useState<LightboxFile | null>(null)
 
   // đồng bộ tab với query param
-  const [currentTab, setCurrentTab] = useUrlState("tab", "uploaded", { resetOthers: true })
+  const [currentTab, setCurrentTab] = useUrlState("tab", "system", { resetOthers: true })
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -42,47 +43,34 @@ export default function MyFilesPage() {
     <section className="w-full">
       <div className="flex">
         {/* Danh sách file */}
-        <div className="p-content flex-1">
+        <div className="flex-1">
           {/* Tabs */}
-          <div className="flex mb-3 gap-4">
-            <button
-              onClick={() => handleChangeTab("uploaded")}
-              className={`px-3 py-1 rounded ${
-                currentTab === "uploaded" ? "bg-primary text-white" : "bg-gray-100"
-              }`}
-            >
-              Uploaded Files
-            </button>
-            <button
+          <div className="flex mb-3 gap-4 px-content pt-content border-b border-line bg-slate-50">
+            <TabButton
+              active={currentTab === "system"}
+              label="Tệp hệ thống"
+              onClick={() => handleChangeTab("system")}
+            />
+            <TabButton
+              active={currentTab === "facebook-account"}
+              label="Tài khoản Facebook"
               onClick={() => handleChangeTab("facebook-account")}
-              className={`px-3 py-1 rounded ${
-                currentTab === "facebook-account" ? "bg-primary text-white" : "bg-gray-100"
-              }`}
-            >
-              Tài khoản Facebook
-            </button>
-            <button
-              onClick={() => handleChangeTab("facebook-page")}
-              className={`px-3 py-1 rounded ${
-                currentTab === "facebook-page" ? "bg-primary text-white" : "bg-gray-100"
-              }`}
-            >
-              Trang Facebook
-            </button>
+            />
           </div>
+          <div className="p-content">
+            {/* Content theo tab */}
+            {currentTab === "system" && (
+              <SystemFiles onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
+            )}
 
-          {/* Content theo tab */}
-          {currentTab === "uploaded" && (
-            <SystemFiles onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
-          )}
+            {currentTab === "facebook-account" && (
+              <FacebookAccounts onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
+            )}
 
-          {currentTab === "facebook-account" && (
-            <FacebookAccounts onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
-          )}
-
-          {currentTab === "facebook-page" && (
-            <FacebookPages onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
-          )}
+            {currentTab === "facebook-page" && (
+              <FacebookPages onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
+            )}
+          </div>
         </div>
 
         {/* Sidebar detail */}

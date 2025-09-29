@@ -1,31 +1,34 @@
 export interface FacebookRequestDto {
-  /** ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ */
-  internalAccountId?: number
+  /** ID tài khoản Facebook trong hệ thống nội bộ */
+  internalAccountId?: number;
 
-  /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
-  accountId?: string
+  /** ID kênh quảng cáo Facebook trong hệ thống nội bộ */
+  internalAdChannelId?: number;
 
-  /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
-  internalPageId?: number
+  /** ID tài khoản quảng cáo Facebook (ví dụ: act_1234567890) */
+  accountId?: string;
 
-  /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
-  pageId?: string
+  /** ID trang Facebook trong hệ thống nội bộ */
+  internalPageId?: number;
 
-  /** Danh sách fields sẽ được lấy ở Backend */
-  fields?: string
+  /** ID trang Facebook (ví dụ: 1234567890) */
+  pageId?: string;
 
-  /** Giới hạn số lượng campaign trả về */
-  limit?: number
+  /** Danh sách các field cần lấy từ Backend (ngăn cách bằng dấu phẩy) */
+  fields?: string;
 
-  /** Cursor paging: lấy dữ liệu từ sau cursor này */
-  after?: string
+  /** Số lượng campaign tối đa trả về */
+  limit?: number;
 
-  /** Cursor paging: lấy dữ liệu từ trước cursor này */
-  before?: string
+  /** Cursor paging: lấy dữ liệu bắt đầu từ sau cursor này */
+  after?: string;
 
-  /** Từ khóa tìm kiếm theo tên campaign (filter phía BE) */
-  search?: string
+  /** Cursor paging: lấy dữ liệu bắt đầu từ trước cursor này */
+  before?: string;
 
-  /** Token */
-  accessToken?: string
+  /** Từ khóa tìm kiếm campaign theo tên (lọc tại Backend) */
+  search?: string;
+
+  /** Facebook Access Token */
+  accessToken?: string;
 }

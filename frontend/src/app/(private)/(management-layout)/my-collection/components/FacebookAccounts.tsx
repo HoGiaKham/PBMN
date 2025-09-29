@@ -25,37 +25,30 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
 
   return (
     <div className="bg-white rounded">
-      <h2 className="text-lg font-semibold mb-3">Quản lý Tài khoản Facebook</h2>
 
       {/* Dropdown chọn account */}
-      <div className="mb-4">
+      <div className="mb-4 flex items-center gap-2">
+        <DefaultSelectDropdown
+          value={activeTab}
+          options={[
+            { value: "video", label: "Video" },
+            { value: "image", label: "Hình ảnh" },
+          ]}
+          onChange={(opt) => setActiveTab(opt.value)}
+          getLabel={(opt) => opt.label}
+          getValue={(opt) => opt.value}
+          className="max-w-[200px]"
+          buttonClassName="max-w-[200px]"
+        />
         <DefaultSelectDropdown
           value={selectedAccount?.id}
           options={adChannels}
           onChange={(opt) => setAccountId(opt.adProviderId)}
           getLabel={(opt) => opt.adProviderName}
           getValue={(opt) => opt.id}
+          className="max-w-[400px]"
+          buttonClassName="max-w-[400px]"
         />
-      </div>
-
-      {/* Tabs cho video / ảnh */}
-      <div className="flex gap-3 mb-4">
-        <button
-          onClick={() => setActiveTab("video")}
-          className={`px-3 py-1 rounded ${
-            activeTab === "video" ? "bg-primary text-white" : "bg-gray-100"
-          }`}
-        >
-          Video
-        </button>
-        <button
-          onClick={() => setActiveTab("image")}
-          className={`px-3 py-1 rounded ${
-            activeTab === "image" ? "bg-primary text-white" : "bg-gray-100"
-          }`}
-        >
-          Hình ảnh
-        </button>
       </div>
 
       {/* Nội dung tab */}
@@ -63,6 +56,7 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
         <FacebookVideosTab
           accountId={selectedAccount?.adProviderId}
           internalAccountId={selectedAccount?.accountId}
+          internalAdChannelId={selectedAccount?.id}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
         />
@@ -70,6 +64,7 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
         <FacebookImagesTab
           accountId={selectedAccount?.adProviderId}
           internalAccountId={selectedAccount?.accountId}
+          internalAdChannelId={selectedAccount?.id}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
         />

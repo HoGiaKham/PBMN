@@ -34,7 +34,7 @@ export class FacebookVideosService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) { }
+  ) {}
 
   // ===== Videos ==============================================================
   async getVideos(
@@ -47,6 +47,7 @@ export class FacebookVideosService {
         (await this.fbAdAccountsService.getAccessTokenById(
           userId,
           paramsIn.internalAccountId,
+          paramsIn.internalAdChannelId,
         ));
       if (!token)
         throw new BadRequestException(
