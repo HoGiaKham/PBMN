@@ -13,7 +13,7 @@ import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdCha
 import { useAllowedChannelsQuery } from "@/hooks/queries/useChannelsQuery"
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
-import { CloudUpload, Trash2 } from "lucide-react"
+import { CloudUpload, Trash2, Video } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
 import { BatchModal } from "./components/BatchModal"
@@ -120,44 +120,6 @@ export default function FacebookAdsCreatorPage() {
     [modalContext],
   )
 
-  // Thêm hàm mới để replace file trong 1 item
-  // const handleReplaceFile = useCallback(
-  //   async (index: number, type: "image" | "video", file: File) => {
-  //     try {
-  //       // gọi upload
-  //       // const { sessionId, key, size, url } = await uploadFile(file)
-  //       // const newMedia = {
-  //       //   url,
-  //       //   sessionId,
-  //       //   key,
-  //       //   filename: file.name,
-  //       //   originalName: file.name,
-  //       //   mimeType: file.type,
-  //       //   size,
-  //       //   createdAt: new Date().toISOString(),
-  //       //   relativePath: key,
-  //       // }
-  //       // setItems((prev) =>
-  //       //   prev.map((item, i) =>
-  //       //     i === index
-  //       //       ? {
-  //       //         ...item,
-  //       //         [type === "image" ? "image" : "media"]: newMedia,
-  //       //       }
-  //       //       : item,
-  //       //   ),
-  //       // )
-  //     } catch {
-  //       showToast({
-  //         status: "failed",
-  //         type: "ERROR",
-  //         title: "Xảy ra lỗi trong quá trình lưu dữ liệu",
-  //       })
-  //     }
-  //   },
-  //   [],
-  // )
-
   /**
    * Khi user bấm Lưu toàn bộ
    */
@@ -260,8 +222,8 @@ export default function FacebookAdsCreatorPage() {
                 Xóa tất cả
               </IconButton>
               <IconButton type="button" variant="primary" onClick={handleOpen}>
-                <CloudUpload size={18} />
-                Thêm video
+                <Video size={18} />
+                Trình quản lý file phương tiện
               </IconButton>
               <IconButton
                 type="button"

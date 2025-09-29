@@ -111,7 +111,7 @@ export default function FacebookImagesTab({
           <button
             onClick={() => fetchNextPage()}
             disabled={isFetchingNextPage}
-            className="px-4 py-1.5 text-sm rounded-full border border-line bg-white hover:bg-gray-100 disabled:opacity-50"
+            className="px-3 py-1 text-[0.8rem] rounded-sm border border-line bg-white hover:bg-gray-100 disabled:opacity-50"
           >
             {isFetchingNextPage ? "Đang tải..." : "Tải thêm"}
           </button>
