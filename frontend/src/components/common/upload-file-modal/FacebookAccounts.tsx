@@ -4,11 +4,10 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { useAdChannelsQuery } from "@/hooks/queries/useAdChannelsQuery"
 import { useState } from "react"
+import FacebookFileUploader from "./FacebookFileUploader"
 import FacebookImagesTab from "./FacebookImagesTab"
 import FacebookVideosTab from "./FacebookVideosTab"
 import { UnifiedMediaFile } from "./UploadFileModal"
-import LocalFileUploader from "./SystemFileUploader"
-import FacebookFileUploader from "./FacebookFileUploader"
 
 type Props = {
   onPreviewFile: (file: LightboxFile) => void
@@ -66,6 +65,8 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
         <FacebookVideosTab
           accountId={selectedAccount?.adProviderId}
           internalAccountId={selectedAccount?.accountId}
+          internalAdChannelId={selectedAccount?.id}
+          accessToken={selectedAccount?.accountAdChannels?.[0]?.accessToken}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
           multiSelect={true}
@@ -74,6 +75,7 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
         <FacebookImagesTab
           accountId={selectedAccount?.adProviderId}
           internalAccountId={selectedAccount?.accountId}
+          internalAdChannelId={selectedAccount?.id}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
         />

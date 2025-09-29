@@ -32,8 +32,9 @@ function mapLightboxFile(video: FacebookVideo): LightboxFile | null {
 
 type Props = {
   accessToken?: string
-  accountId?: string
-  internalAccountId?: number
+  accountId: string
+  internalAccountId: number
+  internalAdChannelId: number
   onPreviewFile: (file: LightboxFile) => void
   onSelectFile: (file: UnifiedMediaFile | UnifiedMediaFile[]) => void
   multiSelect?: boolean
@@ -43,6 +44,7 @@ export default function FacebookVideosTab({
   accessToken,
   accountId,
   internalAccountId,
+  internalAdChannelId,
   onPreviewFile,
   onSelectFile,
   multiSelect = true,
@@ -51,6 +53,7 @@ export default function FacebookVideosTab({
     useFacebookVideosInfiniteQuery({
       accountId,
       internalAccountId,
+      internalAdChannelId,
       accessToken,
       fields: ["id", "title", "picture", "source", "created_time", "length"].join(","),
       limit: 60,

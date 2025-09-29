@@ -58,6 +58,7 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
           internalAdChannelId={selectedAccount?.id}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
+          accessToken={selectedAccount?.accountAdChannels?.[0]?.accessToken}
         />
       ) : (
         <FacebookImagesTab
@@ -66,6 +67,7 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
           internalAdChannelId={selectedAccount?.id}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
+          accessToken={selectedAccount?.accountAdChannels?.[0]?.accessToken}
         />
       )}
     </div>

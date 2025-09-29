@@ -31,8 +31,9 @@ function mapLightboxFile(img: any): LightboxFile | null {
 
 type Props = {
   accessToken?: string
-  accountId?: string
-  internalAccountId?: number
+  accountId: string
+  internalAccountId: number
+  internalAdChannelId: number
   onPreviewFile: (file: LightboxFile) => void
   onSelectFile: (file: UnifiedMediaFile) => void
 }
@@ -41,12 +42,14 @@ export default function FacebookImagesTab({
   accessToken,
   accountId,
   internalAccountId,
+  internalAdChannelId,
   onPreviewFile,
   onSelectFile,
 }: Props) {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useFacebookImagesInfiniteQuery({
       internalAccountId,
+      internalAdChannelId,
       accountId,
       accessToken,
       fields: ["hash", "url", "name"].join(","), // các field Facebook trả về cho adimages
