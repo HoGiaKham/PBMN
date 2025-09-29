@@ -6,6 +6,7 @@ import {
   AttributionSpec,
   EffectiveStatus,
   FacebookAdCreative,
+  FacebookCallToAction,
   FacebookMarketingBase,
   FacebookResponse,
   FacebookTargeting,
@@ -73,4 +74,7 @@ export interface FacebookAd extends FacebookMarketingBase<AdStatus> {
 
   /** Trạng thái thực tế (kế thừa từ base nhưng export để FE dễ import) */
   effective_status?: EffectiveStatus
+  
+  /** Trạng thái thực tế (kế thừa từ base nhưng export để FE dễ import) */
+  callToAction?: FacebookCallToAction
 }

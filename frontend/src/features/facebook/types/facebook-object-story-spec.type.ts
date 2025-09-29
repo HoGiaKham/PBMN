@@ -1,33 +1,4 @@
-// Cho phép các CTA phổ biến, đồng thời mở rộng mọi string khác nếu cần
-export type FacebookCallToActionType =
-  | "MESSAGE_PAGE"
-  | "LEARN_MORE"
-  | "SHOP_NOW"
-  | "SIGN_UP"
-  | "CONTACT_US"
-  | "APPLY_NOW"
-  | "BOOK_NOW"
-  | "BUY_NOW"
-  | "CALL_NOW"
-  | "DOWNLOAD"
-  | "GET_OFFER"
-  | "INSTALL_MOBILE_APP"
-  | (string & {})
-
-/** Value của CTA (link bắt buộc; các field khác tuỳ chọn) */
-export interface FacebookCallToActionValue {
-  link?: string
-  app_link?: string
-  app_destination?: string
-  link_caption?: string
-  link_description?: string
-}
-
-/** Cấu trúc CTA chung dùng cho video_data/link_data */
-export interface FacebookCallToAction {
-  type: FacebookCallToActionType
-  value?: FacebookCallToActionValue
-}
+import { FacebookCallToAction } from "./facebook-call-to-action.type"
 
 /** Dùng cho quảng cáo video */
 export interface FacebookVideoData {

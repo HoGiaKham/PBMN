@@ -9,6 +9,7 @@ import {
   CampaignStatus,
   FacebookAd,
   FacebookAdset,
+  FacebookCallToActionType,
   FacebookCampaign,
   OptimizationGoal,
 } from "@/features/facebook/types"
@@ -60,6 +61,10 @@ export function TemplateCampaignProvider({ children }: { children: React.ReactNo
     creative: {
       object_story_spec: {},
     },
+    callToAction: {
+      type: FacebookCallToActionType.MESSAGE_PAGE,
+      value: { app_destination: "MESSENGER" },
+    }
   })
 
   // patch

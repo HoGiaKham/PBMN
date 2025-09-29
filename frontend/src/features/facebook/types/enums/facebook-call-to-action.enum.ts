@@ -1,0 +1,22 @@
+// Cho phép các CTA phổ biến, đồng thời mở rộng mọi string khác nếu cần
+export enum FacebookCallToActionType {
+  MESSAGE_PAGE = "MESSAGE_PAGE",
+  LEARN_MORE = "LEARN_MORE",
+  SHOP_NOW = "SHOP_NOW",
+  SIGN_UP = "SIGN_UP",
+  CONTACT_US = "CONTACT_US",
+  APPLY_NOW = "APPLY_NOW",
+  BOOK_NOW = "BOOK_NOW",
+  BUY_NOW = "BUY_NOW",
+  CALL_NOW = "CALL_NOW",
+  DOWNLOAD = "DOWNLOAD",
+  GET_OFFER = "GET_OFFER",
+  INSTALL_MOBILE_APP = "INSTALL_MOBILE_APP",
+  USE_APP = "USE_APP",
+  PLAY_GAME = "PLAY_GAME",
+  WATCH_MORE = "WATCH_MORE",
+  GET_DIRECTIONS = "GET_DIRECTIONS",
+  GET_QUOTE = "GET_QUOTE",
+  SUBSCRIBE = "SUBSCRIBE",
+  DONATE_NOW = "DONATE_NOW",
+}

@@ -206,6 +206,10 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
             title,
           };
 
+      const callToAction = {
+        call_to_action: templateCampaign.config.ad.callToAction,
+      };
+      delete templateCampaign.config.ad.callToAction;
       // Bước 5: Tạo ad
       metadata.ad = await this.runStep(
         metadata.jobId,
@@ -224,12 +228,9 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
                   page_id: globalConfig.pageId,
                   video_data: {
                     video_id: metadata.video?.id,
-                    call_to_action: {
-                      type: "MESSAGE_PAGE",
-                      value: { app_destination: "MESSENGER" },
-                    },
                     ...creativeFields,
                     ...metadata.image,
+                    ...callToAction,
                     ...welcomeMessagePayload,
                   },
                 },
