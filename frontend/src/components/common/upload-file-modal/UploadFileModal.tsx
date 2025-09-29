@@ -13,6 +13,7 @@ export interface UnifiedMediaFile {
   mimeType?: string
   size?: number
   url?: string
+  hash?: string
   previewImage?: string
   sourceType: "system" | "facebook-video" | "facebook-image"
 }
@@ -20,13 +21,23 @@ export interface UnifiedMediaFile {
 type TabKey = "system" | "facebook"
 
 interface UploadFileModalProps {
+  multiple?: boolean
+  adChannel?: number
+  type?: "image" | "video"
   isOpen: boolean
   onClose: () => void
   onChange: (files: UnifiedMediaFile[]) => void
 }
 
-function UploadFileModal({ isOpen, onClose, onChange }: UploadFileModalProps) {
-  const [tab, setTab] = useState<TabKey>("system")
+function UploadFileModal({
+  multiple = true,
+  adChannel,
+  type,
+  isOpen,
+  onClose,
+  onChange,
+}: UploadFileModalProps) {
+  const [tab, setTab] = useState<TabKey>("facebook")
   const [files, setFiles] = useState<UnifiedMediaFile[]>([])
   const handleChangeTab = useCallback((next: TabKey) => setTab(next), [])
 
@@ -64,7 +75,13 @@ function UploadFileModal({ isOpen, onClose, onChange }: UploadFileModalProps) {
             )}
 
             {tab === "facebook" && (
-              <FacebookAccounts onPreviewFile={() => {}} onSelectFile={handleSelectFiles} />
+              <FacebookAccounts
+                onPreviewFile={() => {}}
+                onSelectFile={handleSelectFiles}
+                multiple={multiple}
+                adChannel={adChannel}
+                type={type}
+              />
             )}
           </div>
         </div>

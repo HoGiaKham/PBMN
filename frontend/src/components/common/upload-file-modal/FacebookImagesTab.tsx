@@ -2,13 +2,15 @@
 
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { useFacebookImagesInfiniteQuery } from "@/hooks/queries/useFacebookImagesInfiniteQuery"
-import Image from "next/image"
+import { useState } from "react"
+import MediaFileItem from "./MediaFileItem"
 import { UnifiedMediaFile } from "./UploadFileModal"
 
 // Mapper FacebookImage → UnifiedMediaFile
 function mapFacebookImage(img: any): UnifiedMediaFile {
   return {
-    id: img.hash ?? img.id,
+    id: img.id,
+    hash: img.hash,
     name: img.name ?? "Không có tiêu đề",
     url: img.url,
     previewImage: img.url,
@@ -35,7 +37,8 @@ type Props = {
   internalAccountId: number
   internalAdChannelId: number
   onPreviewFile: (file: LightboxFile) => void
-  onSelectFile: (file: UnifiedMediaFile) => void
+  onSelectFile: (file: UnifiedMediaFile | UnifiedMediaFile[]) => void
+  multiSelect?: boolean
 }
 
 export default function FacebookImagesTab({
@@ -45,6 +48,7 @@ export default function FacebookImagesTab({
   internalAdChannelId,
   onPreviewFile,
   onSelectFile,
+  multiSelect = true,
 }: Props) {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useFacebookImagesInfiniteQuery({
@@ -52,53 +56,51 @@ export default function FacebookImagesTab({
       internalAdChannelId,
       accountId,
       accessToken,
-      fields: ["hash", "url", "name"].join(","), // các field Facebook trả về cho adimages
-      limit: 20,
+      fields: ["hash", "url", "name"].join(","),
+      limit: 60,
     })
+  const [selected, setSelected] = useState<UnifiedMediaFile[]>([])
 
   if (isLoading) return <p>Đang tải ảnh...</p>
 
   const images = data?.pages.flatMap((page) => page.data) || []
   if (!images.length) return <p>Không có ảnh nào.</p>
 
+  const toggleSelect = (file: UnifiedMediaFile) => {
+    const prev = [...selected]
+    let nextSelected: UnifiedMediaFile[]
+
+    if (!multiSelect) {
+      // single select
+      nextSelected = prev.find((f) => f.id === file.id) ? [] : [file]
+    } else {
+      // multi select
+      nextSelected = prev.find((f) => f.id === file.id)
+        ? prev.filter((f) => f.id !== file.id)
+        : [...prev, file]
+    }
+
+    setSelected(nextSelected)
+    onSelectFile(nextSelected) // gửi danh sách thay vì 1 file
+  }
+
   return (
     <div>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 xl:grid-cols-10 gap-2">
         {images.map((img) => {
           const unified = mapFacebookImage(img)
           const lightbox = mapLightboxFile(img)
-          return (
-            <div
-              key={unified.id}
-              className="border border-[#E2E8F0] rounded-2xl bg-white flex flex-col"
-            >
-              {/* Preview */}
-              <div
-                className="w-full h-[150px] flex items-center justify-center bg-white rounded-t-2xl relative overflow-hidden cursor-pointer"
-                onClick={() => {
-                  onSelectFile(unified)
-                  if (lightbox) onPreviewFile(lightbox)
-                }}
-              >
-                <Image
-                  src={unified.previewImage ?? ""}
-                  alt={unified.name}
-                  fill
-                  sizes="200px"
-                  className="object-cover cursor-pointer select-none"
-                />
-              </div>
+          const isSelected = selected.some((f) => f.id === unified.id)
 
-              {/* Info */}
-              <div
-                className="flex-1 space-y-1 text-sm py-[8px] px-[12px] border-t border-t-[#E2E8F0] rounded-b-2xl cursor-pointer hover:bg-slate-50"
-                onClick={() => onSelectFile(unified)}
-              >
-                <div className="font-medium text-slate-800 truncate text-[0.8rem] select-none">
-                  {unified.name}
-                </div>
-              </div>
-            </div>
+          return (
+            <MediaFileItem
+              key={unified.id}
+              file={unified}
+              lightbox={lightbox}
+              onSelect={toggleSelect}
+              onPreview={onPreviewFile}
+              isSelected={isSelected}
+            />
           )
         })}
       </div>

@@ -10,23 +10,25 @@ import { memo, useMemo } from "react"
 import LazyPreview from "./LazyPreview"
 
 interface FileCardProps {
+  cardId: number
   item: AdBatchItem
   index: number
   onChange: (index: number, field: keyof AdBatchItem, value?: string | Date) => void
   onRemove: (index: number) => void
   onToggleGlobal: (index: number, value: boolean) => void
   globalConfig: AdCreatorGlobalConfig
-  onReplaceFile: (index: number, type: "image" | "video", file: File) => void
+  onPickFile: (cardId: number, type: "image" | "video") => void
 }
 
 const FileCard = memo(function FileCard({
+  cardId,
   item,
   index,
   onChange,
   onRemove,
   onToggleGlobal,
   globalConfig,
-  onReplaceFile,
+  onPickFile,
 }: FileCardProps) {
   const { title, message, linkDescription, timeStart } = useMemo(() => {
     return item.useGlobal ? globalConfig : item
@@ -59,7 +61,7 @@ const FileCard = memo(function FileCard({
         <LazyPreview
           image={item.image}
           video={item.media}
-          onChange={(type, file) => onReplaceFile(index, type, file)}
+          onPick={(type) => onPickFile(cardId, type)}
         />
 
         <div>

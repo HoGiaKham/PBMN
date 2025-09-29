@@ -2,7 +2,9 @@
 
 import IconButton from "@/components/common/button/IconButton"
 import { showToast } from "@/components/common/ToastMessage"
-import UploadFileModal, { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
+import UploadFileModal, {
+  UnifiedMediaFile,
+} from "@/components/common/upload-file-modal/UploadFileModal"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
 import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
@@ -18,6 +20,8 @@ import { BatchModal } from "./components/BatchModal"
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
 
+type ModalContext = { mode: "add" } | { mode: "replace"; cardId: number; type: "image" | "video" }
+
 export default function FacebookAdsCreatorPage() {
   const [items, setItems] = useState<AdBatchItem[]>([])
   const [globalConfig, setGlobalConfig] = useState<AdCreatorGlobalConfig>({
@@ -29,7 +33,9 @@ export default function FacebookAdsCreatorPage() {
   })
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
   const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
-
+  const [modalContext, setModalContext] = useState<ModalContext | null>(null)
+  const [batches, setBatches] = useState<number[]>([])
+  const [batchId, setBatchId] = useState<number | undefined>(undefined)
   const { data: accounts } = useAccountsWithAdChannelsQuery({ isActive: true })
   const { data: templates } = useTemplateCampaignsQuery({ limit: 50, page: 1 })
   const { data: pageWelcomeMessages } = usePageWelcomeMessagesQuery({ limit: 50, page: 1 })
@@ -37,14 +43,6 @@ export default function FacebookAdsCreatorPage() {
     accountId: selectedAccount?.id ?? null,
     adChannelId: selectedAdChannel?.id ?? null,
   })
-  const [open, setOpen] = useState(false)
-
-  const handleOpen = useCallback(() => setOpen(true), [])
-  const handleClose = useCallback(() => setOpen(false), [])
-
-  const [loadingFile, setLoadingFile] = useState<boolean>(false)
-  const [batches, setBatches] = useState<number[]>([])
-  const [batchId, setBatchId] = useState<number | undefined>(undefined)
 
   // chọn account mặc định
   useEffect(() => {
@@ -61,68 +59,104 @@ export default function FacebookAdsCreatorPage() {
     setSelectedAdChannel(accountWithChannel.accountAdChannels[0].adChannel)
   }, [accounts])
 
+  const handleOpen = useCallback(() => setModalContext({ mode: "add" }), [])
+
+  const handlePickFile = useCallback((cardId: number, type: "image" | "video") => {
+    setModalContext({ mode: "replace", cardId, type })
+  }, [])
+
+  const handleClose = useCallback(() => setModalContext(null), [])
+
   /**
    * Khi user chọn file từ input
    */
-  const handleFileChange = useCallback(async (itemsSelected: UnifiedMediaFile[]) => {
-    setLoadingFile(true)
-    try {
-      const items: AdBatchItem[] = itemsSelected
-        .filter((f) => f.url && f.previewImage)
-        .map((f) => ({
-          title: "",
-          message: "",
-          linkDescription: "",
-          timeStart: undefined,
-          useGlobal: true,
-          media: { id: String(f.id), url: f.url!, image: f.previewImage! },
-        }));
+  const handleFileChange = useCallback(
+    async (itemsSelected: UnifiedMediaFile[]) => {
+      if (!modalContext) return 
 
-      setItems((prev) => [...prev, ...items])
-    } catch (err) {
-      console.error("Upload failed", err)
-    } finally {
-      setLoadingFile(false)
-    }
-  }, [])
+      if (modalContext.mode === "add") {
+        // thêm mới nhiều item
+        const newItems: AdBatchItem[] = itemsSelected
+          .filter((f) => f.url && f.previewImage)
+          .map((f) => ({
+            title: "",
+            message: "",
+            linkDescription: "",
+            timeStart: undefined,
+            useGlobal: true,
+            media: { id: String(f.id), url: f.url!, image: f.previewImage! },
+          }))
 
-  // Thêm hàm mới để replace file trong 1 item
-  const handleReplaceFile = useCallback(
-    async (index: number, type: "image" | "video", file: File) => {
-      try {
-        // gọi upload
-        // const { sessionId, key, size, url } = await uploadFile(file)
-        // const newMedia = {
-        //   url,
-        //   sessionId,
-        //   key,
-        //   filename: file.name,
-        //   originalName: file.name,
-        //   mimeType: file.type,
-        //   size,
-        //   createdAt: new Date().toISOString(),
-        //   relativePath: key,
-        // }
-        // setItems((prev) =>
-        //   prev.map((item, i) =>
-        //     i === index
-        //       ? {
-        //         ...item,
-        //         [type === "image" ? "image" : "media"]: newMedia,
-        //       }
-        //       : item,
-        //   ),
-        // )
-      } catch {
-        showToast({
-          status: "failed",
-          type: "ERROR",
-          title: "Xảy ra lỗi trong quá trình lưu dữ liệu",
-        })
+        setItems((prev) => [...prev, ...newItems])
+      }
+
+      if (modalContext.mode === "replace") {
+        // thay thế đúng card
+        const f = itemsSelected[0] // chỉ lấy file đầu tiên
+        if (!f?.url) return
+
+        setItems((prev) =>
+          prev.map((item, i) =>
+            i === modalContext.cardId
+              ? {
+                ...item,
+                [modalContext.type === "image" ? "image" : "media"]:
+                  modalContext.type === "image"
+                    ? {
+                      hash: f.hash!,
+                      url: f.url!,
+                    }
+                    : {
+                      id: String(f.id),
+                      url: f.url!,
+                      image: f.previewImage!,
+                    },
+              }
+              : item,
+          ),
+        )
       }
     },
-    [],
+    [modalContext],
   )
+
+  // Thêm hàm mới để replace file trong 1 item
+  // const handleReplaceFile = useCallback(
+  //   async (index: number, type: "image" | "video", file: File) => {
+  //     try {
+  //       // gọi upload
+  //       // const { sessionId, key, size, url } = await uploadFile(file)
+  //       // const newMedia = {
+  //       //   url,
+  //       //   sessionId,
+  //       //   key,
+  //       //   filename: file.name,
+  //       //   originalName: file.name,
+  //       //   mimeType: file.type,
+  //       //   size,
+  //       //   createdAt: new Date().toISOString(),
+  //       //   relativePath: key,
+  //       // }
+  //       // setItems((prev) =>
+  //       //   prev.map((item, i) =>
+  //       //     i === index
+  //       //       ? {
+  //       //         ...item,
+  //       //         [type === "image" ? "image" : "media"]: newMedia,
+  //       //       }
+  //       //       : item,
+  //       //   ),
+  //       // )
+  //     } catch {
+  //       showToast({
+  //         status: "failed",
+  //         type: "ERROR",
+  //         title: "Xảy ra lỗi trong quá trình lưu dữ liệu",
+  //       })
+  //     }
+  //   },
+  //   [],
+  // )
 
   /**
    * Khi user bấm Lưu toàn bộ
@@ -225,11 +259,7 @@ export default function FacebookAdsCreatorPage() {
                 <Trash2 size={18} />
                 Xóa tất cả
               </IconButton>
-              <IconButton
-                type="button"
-                variant="primary"
-                onClick={handleOpen}
-              >
+              <IconButton type="button" variant="primary" onClick={handleOpen}>
                 <CloudUpload size={18} />
                 Thêm video
               </IconButton>
@@ -250,20 +280,38 @@ export default function FacebookAdsCreatorPage() {
               {items.map((item, index) => (
                 <FileCard
                   key={index}
+                  cardId={index}
                   item={item}
                   index={index}
                   onChange={handleInputChange}
                   onRemove={handleRemoveFile}
                   onToggleGlobal={handleToggleGlobal}
                   globalConfig={globalConfig}
-                  onReplaceFile={handleReplaceFile}
+                  // onReplaceFile={handleReplaceFile}
+                  onPickFile={(cardId, type) => {
+                    handlePickFile(cardId, type)
+                    console.log("Pick file for card", cardId, "type", type)
+                  }}
                 />
               ))}
             </div>
           </div>
         </div>
 
-        <UploadFileModal isOpen={open} onClose={handleClose} onChange={handleFileChange} />
+        <UploadFileModal
+          isOpen={!!modalContext}
+          onClose={handleClose}
+          onChange={handleFileChange}
+          type={
+            modalContext?.mode === "add"
+              ? "video"
+              : modalContext?.mode === "replace"
+                ? modalContext.type
+                : undefined
+          }
+          adChannel={selectedAdChannel?.id}
+          multiple={modalContext?.mode === "add"}
+        />
 
         {/* Sidebar */}
         <GlobalConfigSidebar

@@ -22,6 +22,7 @@ interface Props<T> {
   searchPlaceholder?: string
   noResultsText?: string
   filter?: (opt: T, q: string) => boolean
+  disabled?: boolean
 }
 
 export default function DefaultSelectDropdown<T>({
@@ -40,6 +41,7 @@ export default function DefaultSelectDropdown<T>({
   searchPlaceholder = "Tìm kiếm...",
   noResultsText = "Không có kết quả",
   filter,
+  disabled = false,
 }: Props<T>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -78,8 +80,12 @@ export default function DefaultSelectDropdown<T>({
       <button
         ref={btnRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={clsx(styles.button, buttonClassName)}
+        onClick={() => !disabled && setOpen((v) => !v)}
+        className={clsx(
+          styles.button,
+          disabled && "cursor-not-allowed opacity-60",
+          buttonClassName,
+        )}
       >
         <p className={styles.label}>
           {label && <span className="font-medium text-slate-700">{label}:</span>}

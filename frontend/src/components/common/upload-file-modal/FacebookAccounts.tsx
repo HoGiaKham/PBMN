@@ -10,19 +10,28 @@ import FacebookVideosTab from "./FacebookVideosTab"
 import { UnifiedMediaFile } from "./UploadFileModal"
 
 type Props = {
+  multiple?: boolean
+  adChannel?: number
+  type?: "image" | "video"
   onPreviewFile: (file: LightboxFile) => void
   onSelectFile: (files: UnifiedMediaFile | UnifiedMediaFile[]) => void
 }
 
-export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props) {
+export default function FacebookAccounts({
+  multiple = true,
+  adChannel,
+  type,
+  onPreviewFile,
+  onSelectFile,
+}: Props) {
   const { data: adChannels, isLoading: isLoadingAccounts } = useAdChannelsQuery({ isActive: true })
-  const [accountId, setAccountId] = useState("accountId")
-  const [activeTab, setActiveTab] = useState("video")
+  const [selectedAdChannelId, setSelectedAdChannelId] = useState(adChannel)
+  const [activeTab, setActiveTab] = useState<string>(type ?? "video")
 
   if (isLoadingAccounts) return <p>Đang tải danh sách tài khoản...</p>
   if (!adChannels?.length) return <p>Không có tài khoản Facebook nào khả dụng.</p>
 
-  const selectedAccount = adChannels.find((a) => a.adProviderId === accountId) || adChannels[0]
+  const selectedAccount = adChannels.find((a) => a.id === selectedAdChannelId) || adChannels[0]
 
   return (
     <div className="bg-white rounded">
@@ -39,6 +48,7 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
       {/* Dropdown chọn account */}
       <div className="mb-4 flex items-center gap-2">
         <DefaultSelectDropdown
+          disabled={!!type}
           value={activeTab}
           options={[
             { value: "video", label: "Video" },
@@ -51,9 +61,10 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
           buttonClassName="max-w-[200px]"
         />
         <DefaultSelectDropdown
+          disabled={!!adChannel}
           value={selectedAccount?.id}
           options={adChannels}
-          onChange={(opt) => setAccountId(opt.adProviderId)}
+          onChange={(opt) => setSelectedAdChannelId(opt.id)}
           getLabel={(opt) => opt.adProviderName}
           getValue={(opt) => opt.id}
           className="max-w-[400px]"
@@ -65,20 +76,22 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
       {activeTab === "video" ? (
         <FacebookVideosTab
           accountId={selectedAccount?.adProviderId}
-          internalAccountId={selectedAccount?.accountId}
-          internalAdChannelId={selectedAccount?.id}
+          internalAccountId={selectedAccount?.accountAdChannels?.[0]?.accountId}
+          internalAdChannelId={selectedAccount?.accountAdChannels?.[0]?.adChannelId}
           accessToken={selectedAccount?.accountAdChannels?.[0]?.accessToken}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
-          multiSelect={true}
+          multiSelect={multiple}
         />
       ) : (
         <FacebookImagesTab
           accountId={selectedAccount?.adProviderId}
-          internalAccountId={selectedAccount?.accountId}
-          internalAdChannelId={selectedAccount?.id}
+          internalAccountId={selectedAccount?.accountAdChannels?.[0]?.accountId}
+          internalAdChannelId={selectedAccount?.accountAdChannels?.[0]?.adChannelId}
+          accessToken={selectedAccount?.accountAdChannels?.[0]?.accessToken}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
+          multiSelect={multiple}
         />
       )}
     </div>

@@ -85,53 +85,12 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
       metadata.video = {
         id: media.id,
         url: media.url,
+        image: media.image,
       };
 
-      // Bước 2: Upload video (nếu có)
-      // metadata.video = await this.runStep(
-      //   metadata.jobId,
-      //   "UPLOAD_VIDEO",
-      //   async () => {
-      //     // return {
-      //     //   id: "758114120456281",
-      //     //   picture:
-      //     //     "https://ads.phanbonmiennam.net/uploads/1/2025/09/17/1758097186236-2dd75ff1-f7ee-4265-b069-66e0bae308f0.jpg",
-      //     // };
-      //     return this.videoService.uploadVideo(userId, {
-      //       accountId,
-      //       adChannelId,
-      //       providerAdChannelId,
-      //       url: media.url,
-      //     });
-      //   },
-      //   {
-      //     start: "Upload video lên Facebook",
-      //     success: "Upload video lên Facebook thành công",
-      //     error: "Upload video lên Facebook thất bại",
-      //   },
-      // );
-
-      if (image?.url) {
-        const response = await this.runStep(
-          metadata.jobId,
-          "UPLOAD_IMAGE",
-          async () => {
-            return this.imageService.uploadImage(userId, {
-              accountId,
-              adChannelId,
-              providerAdChannelId,
-              // url: "https://ads.phanbonmiennam.net/uploads/1/2025/09/17/1758097186236-2dd75ff1-f7ee-4265-b069-66e0bae308f0.jpg",
-              url: image.url!,
-            });
-          },
-          {
-            start: "Upload hình ảnh lên Facebook",
-            success: "Upload hình ảnh lên Facebook thành công",
-            error: "Upload hình ảnh lên Facebook thất bại",
-          },
-        );
-        metadata.image = response?.images?.bytes?.hash;
-      }
+      metadata.image = {
+        image_hash: image?.hash,
+      };
 
       // Bước 3: Tạo campaign
       metadata.campaign = await this.runStep(
@@ -225,10 +184,8 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         },
       );
 
-      console.log(metadata.image);
-
       const imagePayload = metadata.image
-        ? { image_url: metadata.image }
+        ? { ...metadata.image }
         : { image_url: media.image };
 
       const welcomeMessagePayload = pageWelcomeMessage?.config
