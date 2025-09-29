@@ -73,15 +73,15 @@ export default function AdAccountDropdown({
         onClick={() => setOpen((x) => !x)}
         className="inline-flex items-center gap-3 px-3 rounded-sm border border-line bg-white text-sm hover:bg-gray-50"
       >
-        <span className="pr-3 border-r-2 border-gray-200">
+        <p className="pr-3 border-r-2 border-gray-200">
           <Image
             src={avatarUrl}
             alt="Facebook Acocunt"
             width={28}
             height={28}
-            className="rounded border border-line"
+            className="max-w-[28px] max-h-[28px] overflow-hidden rounded border border-line"
           />
-        </span>
+        </p>
         {selectedChannel?.adChannel.adProviderId && (
           <div className="truncate min-w-[230px] max-w-[230px] flex items-center gap-2 py-2">
             <p className="border border-gray-300 text-slate-700 p-1.5 rounded-full bg-gray-100">
