@@ -62,11 +62,11 @@ function UploadFileModal({ isOpen, onClose, onChange }: UploadFileModalProps) {
           {/* Nội dung */}
           <div className="min-h-[300px]">
             {tab === "system" && (
-              <SystemFiles onPreviewFile={() => { }} onSelectFile={(file) => { }} />
+              <SystemFiles onPreviewFile={() => {}} onSelectFile={(file) => {}} />
             )}
 
             {tab === "facebook" && (
-              <FacebookAccounts onPreviewFile={() => { }} onSelectFile={(file) => { }} />
+              <FacebookAccounts onPreviewFile={() => {}} onSelectFile={(file) => {}} />
             )}
           </div>
         </div>

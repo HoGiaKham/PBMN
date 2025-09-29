@@ -175,7 +175,9 @@ export default function FacebookFileUploader({
         <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
           <div className="text-slate-500 text-sm">
             <span className="font-medium">Kéo & thả</span> hoặc
-            <button type="button" className="ml-1 text-primary underline">chọn file</button>
+            <button type="button" className="ml-1 text-primary underline">
+              chọn file
+            </button>
           </div>
           <input
             ref={inputRef}
@@ -197,11 +199,23 @@ export default function FacebookFileUploader({
           <div key={i} className="flex gap-3">
             <div className="relative w-14 aspect-square rounded overflow-hidden border border-line bg-slate-100">
               {f.file.type.startsWith("image/") ? (
-                <Image src={f.previewUrl} alt={f.file.name} fill unoptimized className="object-cover" />
+                <Image
+                  src={f.previewUrl}
+                  alt={f.file.name}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
               ) : f.file.type.startsWith("video/") ? (
-                <video src={f.previewUrl} className="absolute inset-0 w-full h-full object-cover" muted />
+                <video
+                  src={f.previewUrl}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  muted
+                />
               ) : (
-                <div className="absolute inset-0 grid place-items-center text-xs text-slate-500">FILE</div>
+                <div className="absolute inset-0 grid place-items-center text-xs text-slate-500">
+                  FILE
+                </div>
               )}
             </div>
             <div className="flex-1 flex flex-col items-start gap-[6px]">
@@ -209,7 +223,9 @@ export default function FacebookFileUploader({
                 {f.file.name}
               </div>
               <div className="text-xs text-slate-600 leading-none flex gap-4">
-                <span>{(f.file.size / 1024 / 1024).toFixed(2)} MB • {f.file.type}</span>
+                <span>
+                  {(f.file.size / 1024 / 1024).toFixed(2)} MB • {f.file.type}
+                </span>
                 {f.message && <span>{f.message}</span>}
               </div>
               <button

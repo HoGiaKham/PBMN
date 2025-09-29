@@ -35,7 +35,7 @@ export default function MediaFileItem({
     <div
       className={clsx(
         "flex flex-col border rounded p-1 bg-slate-100 cursor-pointer",
-        isSelected ? "border-primary" : "border-transparent"
+        isSelected ? "border-primary" : "border-transparent",
       )}
       onClick={handleClick}
     >

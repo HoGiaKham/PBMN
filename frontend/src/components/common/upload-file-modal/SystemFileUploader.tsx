@@ -108,7 +108,6 @@ export default function SystemFileUploader({
         <div className="">
           <h4 className="text-sm font-semibold text-slate-800">Upload file hệ thống</h4>
           <p className="text-xs text-slate-500 mt-0.5">Ảnh hoặc video. Kéo thả hoặc chọn từ máy.</p>
-
         </div>
         {files.length > 0 && (
           <div className="">
@@ -143,7 +142,9 @@ export default function SystemFileUploader({
         <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
           <div className="text-slate-500 text-sm">
             <span className="font-medium">Kéo & thả</span> hoặc
-            <button type="button" className="ml-1 text-primary underline">chọn file</button>
+            <button type="button" className="ml-1 text-primary underline">
+              chọn file
+            </button>
           </div>
           <input
             ref={inputRef}
@@ -165,11 +166,23 @@ export default function SystemFileUploader({
           <div key={i} className="flex gap-3">
             <div className="relative w-14 aspect-square rounded overflow-hidden border border-line bg-slate-100">
               {f.file.type.startsWith("image/") ? (
-                <Image src={f.previewUrl} alt={f.file.name} fill unoptimized className="object-cover" />
+                <Image
+                  src={f.previewUrl}
+                  alt={f.file.name}
+                  fill
+                  unoptimized
+                  className="object-cover"
+                />
               ) : f.file.type.startsWith("video/") ? (
-                <video src={f.previewUrl} className="absolute inset-0 w-full h-full object-cover" muted />
+                <video
+                  src={f.previewUrl}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  muted
+                />
               ) : (
-                <div className="absolute inset-0 grid place-items-center text-xs text-slate-500">FILE</div>
+                <div className="absolute inset-0 grid place-items-center text-xs text-slate-500">
+                  FILE
+                </div>
               )}
             </div>
             <div className="flex-1 flex flex-col items-start gap-[8px] justify-start">
@@ -178,7 +191,9 @@ export default function SystemFileUploader({
               </div>
               <div className="text-xs text-slate-600 leading-none flex items-center gap-3">
                 {(f.file.size / 1024 / 1024).toFixed(2)} MB • {f.file.type}
-              {f.message && <div className="text-xs text-slate-600 leading-none">{f.message}</div>}
+                {f.message && (
+                  <div className="text-xs text-slate-600 leading-none">{f.message}</div>
+                )}
               </div>
               <button
                 type="button"
@@ -192,8 +207,6 @@ export default function SystemFileUploader({
           </div>
         ))}
       </div>
-
-
     </div>
   )
 }

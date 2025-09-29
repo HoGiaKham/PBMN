@@ -32,23 +32,24 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
           accountId={selectedAccount.id}
           providerAdChannelId={selectedAccount.adProviderId}
           onUploaded={() => {
-            console.log("Uploaded from facebook accounts");
+            console.log("Uploaded from facebook accounts")
           }}
         />
       </div>
       {/* Dropdown chọn account */}
-      <div className="mb-4 flex items-center gap-2"><DefaultSelectDropdown
-        value={activeTab}
-        options={[
-          { value: "video", label: "Video" },
-          { value: "image", label: "Hình ảnh" },
-        ]}
-        onChange={(opt) => setActiveTab(opt.value)}
-        getLabel={(opt) => opt.label}
-        getValue={(opt) => opt.value}
-        className="max-w-[200px]"
-        buttonClassName="max-w-[200px]"
-      />
+      <div className="mb-4 flex items-center gap-2">
+        <DefaultSelectDropdown
+          value={activeTab}
+          options={[
+            { value: "video", label: "Video" },
+            { value: "image", label: "Hình ảnh" },
+          ]}
+          onChange={(opt) => setActiveTab(opt.value)}
+          getLabel={(opt) => opt.label}
+          getValue={(opt) => opt.value}
+          className="max-w-[200px]"
+          buttonClassName="max-w-[200px]"
+        />
         <DefaultSelectDropdown
           value={selectedAccount?.id}
           options={adChannels}
