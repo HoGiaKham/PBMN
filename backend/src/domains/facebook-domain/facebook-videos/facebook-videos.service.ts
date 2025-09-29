@@ -34,7 +34,7 @@ export class FacebookVideosService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,
-  ) {}
+  ) { }
 
   // ===== Videos ==============================================================
   async getVideos(
@@ -61,6 +61,9 @@ export class FacebookVideosService {
         after: paramsIn.after,
         before: paramsIn.before,
       };
+
+      console.log(url);
+      console.debug(params, { depth: null });
 
       const tokenHash = createHash("md5").update(token).digest("hex");
       const cacheKey = buildCacheKey("facebook:videos", {
