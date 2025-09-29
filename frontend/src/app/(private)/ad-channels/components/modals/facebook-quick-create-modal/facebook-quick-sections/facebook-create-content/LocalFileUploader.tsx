@@ -37,8 +37,11 @@ export default function LocalFileUploader({
   const [files, setFiles] = useState<LocalFile[]>([])
   const [uploading, setUploading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
-  const { selectedAccountId: accountId, selectedProviderChannelId: providerAdChannelId } =
-    useAdChannels()
+  const {
+    selectedAccountId: accountId,
+    selectedProviderChannelId: providerAdChannelId,
+    selectedChannelId: adChannelId,
+  } = useAdChannels()
 
   const { uploadFile } = usePresignedUpload()
 
@@ -89,7 +92,7 @@ export default function LocalFileUploader({
   }
 
   const handleUploadAll = async () => {
-    if (files.length === 0) return
+    if (files.length === 0 || !adChannelId) return
     try {
       setUploading(true)
 
@@ -143,6 +146,7 @@ export default function LocalFileUploader({
             if (isVideo) {
               await uploadVideos({
                 accountId,
+                adChannelId,
                 providerAdChannelId,
                 url: LOCAL_TEST_ASSET_URL || f.uploadedUrl,
                 kind: "video",
@@ -150,6 +154,7 @@ export default function LocalFileUploader({
             } else if (isImage) {
               await uploadImages({
                 accountId,
+                adChannelId,
                 providerAdChannelId,
                 url: LOCAL_TEST_IMAGE_URL || f.uploadedUrl,
                 kind: "image",

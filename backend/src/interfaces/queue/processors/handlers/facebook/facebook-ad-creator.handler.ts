@@ -94,6 +94,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           // };
           return this.videoService.uploadVideo(userId, {
             accountId,
+            adChannelId,
             providerAdChannelId,
             url: media.url,
           });
@@ -112,6 +113,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           async () => {
             return this.imageService.uploadImage(userId, {
               accountId,
+              adChannelId,
               providerAdChannelId,
               // url: "https://ads.phanbonmiennam.net/uploads/1/2025/09/17/1758097186236-2dd75ff1-f7ee-4265-b069-66e0bae308f0.jpg",
               url: image.url,

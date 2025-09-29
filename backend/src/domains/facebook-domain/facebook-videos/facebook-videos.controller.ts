@@ -1,19 +1,11 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Get,
-  Post,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { FacebookUploadAssetDto } from "src/domains/facebook-domain/facebook/dto/facebook-upload-asset.dto";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
 import { FacebookVideo } from "src/domains/facebook-domain/facebook/types/facebook-video.type";
-import { FacebookVideosService } from "./facebook-videos.service";
-import { UploadAssetParams } from "src/domains/facebook-domain/facebook/types/upload-asset-param.type";
 import { FacebookRequestDto } from "../facebook/dto";
+import { FacebookVideosService } from "./facebook-videos.service";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/videos")
@@ -32,32 +24,9 @@ export class FacebookVideosController {
   @Post("upload")
   async uploadVideo(
     @CurrentUserId() userId: number,
-    @Body() body: UploadAssetParams,
+    @Body() body: FacebookUploadAssetDto,
   ) {
-    const accountId = Number(body.accountId);
-    const providerAdChannelId = String(body.providerAdChannelId);
-    const url = String(body.url);
-    const title = body.title ? String(body.title) : undefined;
-    const description = body.description ? String(body.description) : undefined;
-
-    // validate cơ bản
-    if (!accountId || !providerAdChannelId) {
-      throw new BadRequestException("Missing accountId/providerAdChannelId");
-    }
-    if (!url || !/^https?:\/\//i.test(url)) {
-      throw new BadRequestException("Invalid url");
-    }
-    if (!/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(url)) {
-      throw new BadRequestException("URL must point to a video file");
-    }
-
-    return this.videosService.uploadVideo(userId, {
-      accountId,
-      providerAdChannelId,
-      url,
-      title,
-      description,
-    });
+    return this.videosService.uploadVideo(userId, body);
   }
 
   /**

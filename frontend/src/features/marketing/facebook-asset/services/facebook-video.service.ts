@@ -1,7 +1,7 @@
 import { FacebookRequestDto } from "@/features/facebook/dto"
 import { FacebookResponse, FacebookVideo } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { UploadAssetParam } from "../dto"
+import { FacebookUploadAssetDto } from "../dto"
 
 /**
  * Lấy danh sách videos đã upload vào ad account (/{ad_account_id}/advideos)
@@ -14,6 +14,6 @@ export async function getVideos(
   return httpRequest("/facebook/videos", { method: "GET", query })
 }
 
-export async function uploadVideos(body: UploadAssetParam) {
+export async function uploadVideos(body: FacebookUploadAssetDto) {
   return httpRequest("/facebook/videos/upload", { method: "POST", body })
 }

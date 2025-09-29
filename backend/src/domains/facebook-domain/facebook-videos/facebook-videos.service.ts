@@ -13,9 +13,8 @@ import {
   FACEBOOK_VIDEOS_FIELDS,
 } from "src/shared/value-objects/facebook.constants";
 import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
-import { FacebookRequestDto } from "../facebook/dto";
+import { FacebookRequestDto, FacebookUploadAssetDto } from "../facebook/dto";
 import { FacebookVideo } from "../facebook/types";
-import { UploadAssetParams } from "../facebook/types/upload-asset-param.type";
 
 function toFieldsParam(
   fields: string[] | string | undefined,
@@ -108,9 +107,13 @@ export class FacebookVideosService {
 
   async uploadVideo(
     userId: number,
-    p: UploadAssetParams,
+    p: FacebookUploadAssetDto,
   ): Promise<{ id: string; status: string; picture: string }> {
     try {
+      if (!/\.(mp4|mov|m4v|avi|wmv|mkv)(\?|#|$)/i.test(p.url)) {
+        throw new BadRequestException("URL must point to a video file");
+      }
+
       if (!p.accountId || !p.providerAdChannelId) {
         throw new BadRequestException("Missing accountId/providerAdChannelId");
       }
@@ -126,6 +129,7 @@ export class FacebookVideosService {
       const token = await this.fbAdAccountsService.getAccessTokenById(
         userId,
         p.accountId,
+        p.adChannelId,
       );
       if (!token) {
         throw new BadRequestException(

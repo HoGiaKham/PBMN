@@ -1,20 +1,20 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { createHash } from "crypto";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { FacebookUploadAssetDto } from "src/domains/facebook-domain/facebook/dto/facebook-upload-asset.dto";
+import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_IMAGES_FIELDS,
 } from "src/shared/value-objects/facebook.constants";
-import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
-import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
-import { CacheService } from "src/infrastructure/cache/cache.service";
-import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
-import { UploadAssetParams } from "src/domains/facebook-domain/facebook/types/upload-asset-param.type";
 import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
-import { FacebookAdImage } from "../facebook/types";
 import { FacebookRequestDto } from "../facebook/dto";
+import { FacebookAdImage } from "../facebook/types";
 
 function toFieldsParam(
   fields: string[] | string | undefined,
@@ -134,8 +134,12 @@ export class FacebookImagesService {
     }
   }
 
-  async uploadImage(userId: number, p: UploadAssetParams): Promise<any> {
+  async uploadImage(userId: number, p: FacebookUploadAssetDto): Promise<any> {
     try {
+      if (!/\.(jpe?g|png|gif|webp|bmp|tiff?)(\?|#|$)/i.test(p.url)) {
+        throw new BadRequestException("URL must point to an image file");
+      }
+
       if (!p.accountId || !p.providerAdChannelId) {
         throw new BadRequestException("Missing accountId/providerAdChannelId");
       }
@@ -149,6 +153,7 @@ export class FacebookImagesService {
       const token = await this.fbAdAccountsService.getAccessTokenById(
         userId,
         p.accountId,
+        p.adChannelId,
       );
       if (!token) {
         throw new BadRequestException(

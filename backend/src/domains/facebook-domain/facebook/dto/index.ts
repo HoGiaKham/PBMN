@@ -12,3 +12,4 @@ export * from "./facebook-video-data.dto";
 export * from "./facebook-object-story-spec.dto";
 export * from "./facebook-promoted-object.dto";
 export * from "./facebook-targeting-automation.dto";
+export * from "./facebook-upload-asset.dto";

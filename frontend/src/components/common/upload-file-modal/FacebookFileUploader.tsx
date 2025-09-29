@@ -20,6 +20,7 @@ type LocalFile = {
 
 type Props = {
   accountId: number
+  adChannelId: number
   providerAdChannelId: string
   onUploaded?: () => void
   onError?: (err: Error) => void
@@ -30,6 +31,7 @@ type Props = {
 
 export default function FacebookFileUploader({
   accountId,
+  adChannelId,
   providerAdChannelId,
   onUploaded,
   onError,
@@ -107,6 +109,7 @@ export default function FacebookFileUploader({
             if (isVideo) {
               await uploadVideos({
                 accountId,
+                adChannelId,
                 providerAdChannelId,
                 url: result.url,
                 kind: "video",
@@ -114,6 +117,7 @@ export default function FacebookFileUploader({
             } else if (isImage) {
               await uploadImages({
                 accountId,
+                adChannelId,
                 providerAdChannelId,
                 url: result.url,
                 kind: "image",

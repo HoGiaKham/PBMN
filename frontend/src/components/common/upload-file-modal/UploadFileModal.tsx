@@ -1,11 +1,10 @@
 "use client"
 
-import { useCallback, useState, memo, useRef } from "react"
 import Modal from "@/components/common/modal/Modal"
-import FacebookAccounts from "./FacebookAccounts"
+import { memo, useCallback, useRef, useState } from "react"
 import TabButton from "../button/TabButton"
+import FacebookAccounts from "./FacebookAccounts"
 import SystemFiles from "./SystemFile"
-import LocalFileUploader from "./SystemFileUploader"
 
 export interface UnifiedMediaFile {
   id: string | number
@@ -44,7 +43,7 @@ function UploadFileModal({ isOpen, onClose, onChange }: UploadFileModalProps) {
 
   return (
     <Modal title="Quản lý File" isOpen={isOpen} onClose={onClose}>
-      <div className="w-[70vw] h-[70vh] overflow-auto custom-scrollbar">
+      <div className="w-[65vw] h-[70vh] overflow-auto custom-scrollbar">
         {/* Tabs */}
         <div className="flex gap-3 mb-4 pt-3 px-3 border-b border-line bg-slate-50">
           <TabButton

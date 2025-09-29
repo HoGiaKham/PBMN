@@ -2,7 +2,7 @@
 import { FacebookRequestDto } from "@/features/facebook/dto"
 import { FacebookAdImage, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { UploadAssetParam } from "../dto"
+import { FacebookUploadAssetDto } from "../dto"
 
 /**
  * Lấy danh sách images đã upload vào ad account (/{ad_account_id}/adimages)
@@ -15,6 +15,6 @@ export async function getImages(
   return httpRequest("/facebook/images", { method: "GET", query })
 }
 
-export async function uploadImages(body: UploadAssetParam) {
+export async function uploadImages(body: FacebookUploadAssetDto) {
   return httpRequest("/facebook/images/upload", { method: "POST", body })
 }

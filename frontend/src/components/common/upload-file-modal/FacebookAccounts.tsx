@@ -23,12 +23,14 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
   if (!adChannels?.length) return <p>Không có tài khoản Facebook nào khả dụng.</p>
 
   const selectedAccount = adChannels.find((a) => a.adProviderId === accountId) || adChannels[0]
+  console.log(selectedAccount);
 
   return (
     <div className="bg-white rounded">
       <div className="mb-4">
         <FacebookFileUploader
-          accountId={selectedAccount.id}
+          accountId={selectedAccount.accountAdChannels?.[0]?.accountId}
+          adChannelId={selectedAccount.accountAdChannels?.[0]?.adChannelId}
           providerAdChannelId={selectedAccount.adProviderId}
           onUploaded={() => {
             console.log("Uploaded from facebook accounts")
