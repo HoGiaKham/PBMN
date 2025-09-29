@@ -12,7 +12,7 @@ import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookAdImage } from "src/domains/facebook-domain/facebook/types/facebook-image.type";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
 import { FacebookImagesService } from "./facebook-images.service";
-import { ListFacebookImagesParams } from "src/domains/facebook-domain/facebook/types/request.types";
+import { FacebookRequestDto } from "../facebook/dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/images")
@@ -68,7 +68,7 @@ export class FacebookImagesController {
   @Get()
   getImages(
     @CurrentUserId() userId: number,
-    @Query() q: ListFacebookImagesParams,
+    @Query() q: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookAdImage>> {
     return this.imagesService.getImages(userId, q);
   }

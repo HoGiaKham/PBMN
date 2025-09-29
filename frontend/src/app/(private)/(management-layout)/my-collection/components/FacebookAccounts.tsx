@@ -25,7 +25,6 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
 
   return (
     <div className="bg-white rounded">
-
       {/* Dropdown chọn account */}
       <div className="mb-4 flex items-center gap-2">
         <DefaultSelectDropdown

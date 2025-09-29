@@ -12,9 +12,9 @@ import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/fac
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import { UploadAssetParams } from "src/domains/facebook-domain/facebook/types/upload-asset-param.type";
-import { ListFacebookImagesParams } from "src/domains/facebook-domain/facebook/types/request.types";
 import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
 import { FacebookAdImage } from "../facebook/types";
+import { FacebookRequestDto } from "../facebook/dto";
 
 function toFieldsParam(
   fields: string[] | string | undefined,
@@ -38,15 +38,26 @@ export class FacebookImagesService {
   // ===== Images ==============================================================
   async getImages(
     userId: number,
-    paramsIn: ListFacebookImagesParams,
+    paramsIn: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookAdImage>> {
     try {
-      const token =
-        paramsIn.accessToken ||
-        (await this.fbAdAccountsService.getAccessTokenById(
+      let token: string | undefined = undefined;
+
+      if (paramsIn.accessToken) {
+        // Ưu tiên dùng accessToken truyền vào
+        token = paramsIn.accessToken;
+      } else {
+        // Nếu không có accessToken thì bắt buộc phải có internalAccountId
+        if (typeof paramsIn.internalAccountId !== "number") {
+          throw new Error("Thiếu accessToken hoặc internalAccountId");
+        }
+
+        token = await this.fbAdAccountsService.getAccessTokenById(
           userId,
           paramsIn.internalAccountId,
-        ));
+          paramsIn.internalAdChannelId ?? undefined,
+        );
+      }
       if (!token)
         throw new BadRequestException(
           "Missing Facebook access token for this user/account",
@@ -55,7 +66,7 @@ export class FacebookImagesService {
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/adimages`;
       const params = {
         access_token: token,
-        fields: toFieldsParam(paramsIn.fields, FACEBOOK_IMAGES_FIELDS),
+        fields: toFieldsParam(paramsIn.fields ?? [], FACEBOOK_IMAGES_FIELDS),
         limit: paramsIn.limit ?? FACEBOOK_DEFAULT_LIMIT,
         after: paramsIn.after,
         before: paramsIn.before,

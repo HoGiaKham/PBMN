@@ -1,13 +1,14 @@
+import { FacebookRequestDto } from "@/features/facebook/dto"
 import { FacebookResponse, FacebookVideo } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { ListFacebookVideosParams, UploadAssetParam } from "../dto"
+import { UploadAssetParam } from "../dto"
 
 /**
  * Lấy danh sách videos đã upload vào ad account (/{ad_account_id}/advideos)
  * GET /facebook/videos
  */
 export async function getVideos(
-  params: Partial<ListFacebookVideosParams>,
+  params: Partial<FacebookRequestDto>,
 ): Promise<FacebookResponse<FacebookVideo>> {
   const query = buildQueryParams(params)
   return httpRequest("/facebook/videos", { method: "GET", query })

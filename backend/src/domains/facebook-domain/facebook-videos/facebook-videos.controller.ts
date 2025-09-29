@@ -12,8 +12,8 @@ import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
 import { FacebookVideo } from "src/domains/facebook-domain/facebook/types/facebook-video.type";
 import { FacebookVideosService } from "./facebook-videos.service";
-import { ListFacebookVideosParams } from "src/domains/facebook-domain/facebook/types/request.types";
 import { UploadAssetParams } from "src/domains/facebook-domain/facebook/types/upload-asset-param.type";
+import { FacebookRequestDto } from "../facebook/dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/videos")
@@ -72,7 +72,7 @@ export class FacebookVideosController {
   @Get()
   getVideos(
     @CurrentUserId() userId: number,
-    @Query() q: ListFacebookVideosParams,
+    @Query() q: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookVideo>> {
     return this.videosService.getVideos(userId, q);
   }

@@ -1,19 +1,19 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { createHash } from "crypto";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_GRAPH_VIDEO_API_URL,
   FACEBOOK_VIDEOS_FIELDS,
 } from "src/shared/value-objects/facebook.constants";
-import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
-import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
-import { CacheService } from "src/infrastructure/cache/cache.service";
-import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
-import { ListFacebookVideosParams } from "../facebook/types/request.types";
+import { FacebookRequestDto } from "../facebook/dto";
 import { FacebookVideo } from "../facebook/types";
 import { UploadAssetParams } from "../facebook/types/upload-asset-param.type";
 
@@ -39,16 +39,27 @@ export class FacebookVideosService {
   // ===== Videos ==============================================================
   async getVideos(
     userId: number,
-    paramsIn: ListFacebookVideosParams,
+    paramsIn: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookVideo>> {
     try {
-      const token =
-        paramsIn.accessToken ||
-        (await this.fbAdAccountsService.getAccessTokenById(
+      let token: string | undefined = undefined;
+
+      if (paramsIn.accessToken) {
+        // Ưu tiên dùng accessToken truyền vào
+        token = paramsIn.accessToken;
+      } else {
+        // Nếu không có accessToken thì bắt buộc phải có internalAccountId
+        if (typeof paramsIn.internalAccountId !== "number") {
+          throw new Error("Thiếu accessToken hoặc internalAccountId");
+        }
+
+        token = await this.fbAdAccountsService.getAccessTokenById(
           userId,
           paramsIn.internalAccountId,
-          paramsIn.internalAdChannelId,
-        ));
+          paramsIn.internalAdChannelId ?? undefined,
+        );
+      }
+
       if (!token)
         throw new BadRequestException(
           "Missing Facebook access token for this user/account",
@@ -57,7 +68,7 @@ export class FacebookVideosService {
       const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.accountId}/advideos`;
       const params = {
         access_token: token,
-        fields: toFieldsParam(paramsIn.fields, FACEBOOK_VIDEOS_FIELDS),
+        fields: toFieldsParam(paramsIn.fields ?? [], FACEBOOK_VIDEOS_FIELDS),
         limit: paramsIn.limit ?? FACEBOOK_DEFAULT_LIMIT,
         after: paramsIn.after,
         before: paramsIn.before,

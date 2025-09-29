@@ -1,5 +1,5 @@
 import { FacebookRequestDto } from "@/features/facebook/dto"
-import { FacebookVideo, FacebookResponse } from "@/features/facebook/types"
+import { FacebookResponse, FacebookVideo } from "@/features/facebook/types"
 import { getVideos } from "@/features/marketing/facebook-asset/services/facebook-video.service"
 import { FACEBOOK_VIDEOS_KEY } from "@/lib/constants"
 import { getNextCursor, queryClientParams } from "@/lib/server"
@@ -11,7 +11,7 @@ const EMPTY_INFINITE = {
   pageParams: [],
 }
 
-export function useFacebookVideosInfiniteQuery(params: Partial<Omit<FacebookRequestDto, "after">>) {
+export function useFacebookVideosInfiniteQuery(params: Partial<FacebookRequestDto>) {
   const queryClient = useQueryClient()
   const isReady = Boolean(params.accountId) // tuỳ theo bạn yêu cầu param nào bắt buộc
   const key = useMemo(() => [FACEBOOK_VIDEOS_KEY, params] as const, [params])

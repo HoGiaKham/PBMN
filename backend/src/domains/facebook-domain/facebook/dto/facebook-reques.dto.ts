@@ -8,6 +8,12 @@ export class FacebookRequestDto {
   @IsInt()
   internalAccountId?: number | null;
 
+  /** ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  internalAdChannelId?: number | null;
+
   /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
   @IsOptional()
   @IsString()

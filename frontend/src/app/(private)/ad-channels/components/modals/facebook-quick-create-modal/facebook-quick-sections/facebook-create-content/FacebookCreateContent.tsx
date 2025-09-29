@@ -66,13 +66,13 @@ function FacebookCreateContentInner({ form }: InnerProps) {
           getImages({
             internalAccountId,
             accountId,
-            fields: ["hash", "url", "url_128", "width", "height", "created_time"],
+            fields: ["hash", "url", "url_128", "width", "height", "created_time"].join(","),
             limit: 50,
           }),
           getVideos({
             internalAccountId,
             accountId,
-            fields: ["id", "title", "picture", "source", "created_time", "length"],
+            fields: ["id", "title", "picture", "source", "created_time", "length"].join(","),
             limit: 50,
           }),
         ])

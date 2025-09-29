@@ -1,14 +1,15 @@
 // src/features/facebook/assets/services.ts
+import { FacebookRequestDto } from "@/features/facebook/dto"
 import { FacebookAdImage, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { ListFacebookImagesParams, UploadAssetParam } from "../dto"
+import { UploadAssetParam } from "../dto"
 
 /**
  * Lấy danh sách images đã upload vào ad account (/{ad_account_id}/adimages)
  * GET /facebook/images
  */
 export async function getImages(
-  params: Partial<ListFacebookImagesParams>,
+  params: Partial<FacebookRequestDto>,
 ): Promise<FacebookResponse<FacebookAdImage>> {
   const query = buildQueryParams(params)
   return httpRequest("/facebook/images", { method: "GET", query })
