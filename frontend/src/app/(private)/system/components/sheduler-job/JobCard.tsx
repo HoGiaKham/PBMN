@@ -17,7 +17,7 @@ export default function JobCard({ job, workflow, highlighted, onDelete }: JobCar
     <div
       className={clsx(
         "relative border border-line rounded-df p-3 transition",
-        highlighted ? "bg-primary-bg border-primary" : "bg-slate-50 hover:bg-slate-100",
+        highlighted ? "bg-blue-50 border-primary" : "bg-slate-50 hover:bg-slate-100",
       )}
     >
       {onDelete && (
@@ -31,24 +31,24 @@ export default function JobCard({ job, workflow, highlighted, onDelete }: JobCar
         </div>
       )}
 
-      <div className="space-y-2 text-xs text-slate-700">
+      <div className="space-y-2 text-[0.825rem] text-slate-700">
         <div className="grid grid-cols-[25%_1fr]">
-          <span className="font-medium">Workflow</span>
+          <span className="font-semibold">Workflow</span>
           <span>{workflow ? workflow.name : job.pattern ? "-" : "System Job"}</span>
         </div>
 
         <div className="grid grid-cols-[25%_1fr]">
-          <span className="font-medium">Key</span>
+          <span className="font-semibold">Key</span>
           <span>{job.key}</span>
         </div>
 
         <div className="grid grid-cols-[25%_1fr]">
-          <span className="font-medium">Pattern</span>
+          <span className="font-semibold">Thời gian</span>
           <span>{job.pattern || "-"}</span>
         </div>
 
         <div className="grid grid-cols-[25%_1fr]">
-          <span className="font-medium">Lần chạy tiếp theo</span>
+          <span className="font-semibold">Lần chạy tiếp theo</span>
           <span>{job.next ? new Date(job.next).toLocaleString() : "-"}</span>
         </div>
       </div>

@@ -1,140 +1,134 @@
 "use client"
 
-import Modal from "@/components/common/modal/Modal"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import MediaLightbox, { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { useFilesQuery } from "@/hooks/queries/useFilesQuery"
-import { useTablePagination } from "@/hooks/useTablePagination"
-import { getRuntimeConfig } from "@/lib/server"
-import { ClipboardList, PlayCircle, RotateCcw } from "lucide-react"
-import Image from "next/image"
-import { useEffect, useMemo, useState } from "react"
-import { UploadFile } from "@/features/file-upload/types/upload-file"
+import { ClipboardList } from "lucide-react"
+import { useEffect, useState } from "react"
+import FacebookAccounts from "./components/FacebookAccounts"
+import FacebookPages from "./components/FacebookPages"
+import SystemFiles from "./components/SystemFile"
+import { useUrlState } from "@/hooks/useUrlState"
+import { formatNumber } from "@/lib/server"
+import MediaLightboxIframe from "@/components/common/modal/MediaLightboxIframe"
+
+export interface UnifiedMediaFile {
+  id: string | number
+  name: string
+  mimeType?: string
+  size?: number
+  url?: string
+  previewImage?: string
+  sourceType: "system" | "facebook-video" | "facebook-image"
+}
 
 export default function MyFilesPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
-  const { page, limit, setPage, setLimit } = useTablePagination()
-  const { data, refetch, isLoading, isRefetching } = useFilesQuery({ page, limit })
-  const { MINIO_PUBLIC_URL } = getRuntimeConfig()
 
-  const [previewFile, setPreviewFile] = useState<(UploadFile & { url?: string }) | null>(null)
+  // Sidebar detail
+  const [selectedFile, setSelectedFile] = useState<UnifiedMediaFile | null>(null)
+  // Lightbox preview
+  const [previewFile, setPreviewFile] = useState<LightboxFile | null>(null)
 
-  // Header config
+  // đồng bộ tab với query param
+  const [currentTab, setCurrentTab] = useUrlState("tab", "uploaded", { resetOthers: true })
+
   useEffect(() => {
     setHeaderSectionPage({
       title: "File của tôi",
       subTitle: "Theo dõi và quản lý file hệ thống của bạn",
       icon: <ClipboardList className="text-primary" />,
-      actions: [
-        {
-          icon: <RotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => void refetch(),
-        },
-      ],
+      actions: [],
     })
-  }, [setHeaderSectionPage, refetch])
+  }, [setHeaderSectionPage])
 
-  // Định nghĩa cột cho DataTable
-  const columns: DataColumn<UploadFile>[] = useMemo(
-    () => [
-      {
-        key: "preview",
-        label: "File",
-        render: (_: any, row: UploadFile) => {
-          const fileUrl =
-            MINIO_PUBLIC_URL && row.bucket && row.relativePath
-              ? `${MINIO_PUBLIC_URL}/${row.bucket}/${row.relativePath}`
-              : undefined
-
-          return (
-            <div className="flex items-center gap-3">
-              <div className="w-[50px] h-[50px]">
-                {row.mimeType?.startsWith("image/") && fileUrl ? (
-                  <div
-                    className="w-full h-full overflow-hidden rounded cursor-pointer relative"
-                    onClick={() => setPreviewFile({ ...row, url: fileUrl })}
-                  >
-                    <Image
-                      src={fileUrl}
-                      alt={row.originalName}
-                      fill
-                      sizes="50px"
-                      className="object-cover"
-                    />
-                  </div>
-                ) : row.mimeType?.startsWith("video/") && fileUrl ? (
-                  <button
-                    onClick={() => setPreviewFile({ ...row, url: fileUrl })}
-                    className="flex items-center justify-center w-full h-full bg-gray-200 rounded hover:bg-gray-300"
-                  >
-                    <PlayCircle size={24} className="text-blue-600" />
-                  </button>
-                ) : (
-                  <span className="text-gray-500 text-xs">Không preview</span>
-                )}
-              </div>
-              {row.originalName}
-            </div>
-          )
-        },
-      },
-      {
-        key: "size",
-        label: "Kích thước",
-        render: (_: any, row: UploadFile) => `${(row.size / 1024).toFixed(1)} KB`,
-      },
-      { key: "mimeType", field: "mimeType", label: "Loại" },
-      {
-        key: "createdAt",
-        label: "Ngày tải lên",
-        render: (_: any, row: UploadFile) => new Date(row.createdAt).toLocaleString("vi-VN"),
-      },
-    ],
-    [MINIO_PUBLIC_URL],
-  )
+  const handleChangeTab = (tab: string) => {
+    setCurrentTab(tab)
+    setSelectedFile(null)
+    setPreviewFile(null)
+  }
 
   return (
-    <section>
-      <div className="p-content">
-        <DataTable
-          data={data?.data || []}
-          columns={columns}
-          loading={isLoading || isRefetching}
-          page={data?.page ?? page}
-          limit={data?.limit ?? limit}
-          totalItems={data?.total ?? 0}
-          onPageChange={setPage}
-          setLimit={setLimit}
-        />
+    <section className="w-full">
+      <div className="flex">
+        {/* Danh sách file */}
+        <div className="p-content flex-1">
+          {/* Tabs */}
+          <div className="flex mb-3 gap-4">
+            <button
+              onClick={() => handleChangeTab("uploaded")}
+              className={`px-3 py-1 rounded ${
+                currentTab === "uploaded" ? "bg-primary text-white" : "bg-gray-100"
+              }`}
+            >
+              Uploaded Files
+            </button>
+            <button
+              onClick={() => handleChangeTab("facebook-account")}
+              className={`px-3 py-1 rounded ${
+                currentTab === "facebook-account" ? "bg-primary text-white" : "bg-gray-100"
+              }`}
+            >
+              Tài khoản Facebook
+            </button>
+            <button
+              onClick={() => handleChangeTab("facebook-page")}
+              className={`px-3 py-1 rounded ${
+                currentTab === "facebook-page" ? "bg-primary text-white" : "bg-gray-100"
+              }`}
+            >
+              Trang Facebook
+            </button>
+          </div>
+
+          {/* Content theo tab */}
+          {currentTab === "uploaded" && (
+            <SystemFiles onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
+          )}
+
+          {currentTab === "facebook-account" && (
+            <FacebookAccounts onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
+          )}
+
+          {currentTab === "facebook-page" && (
+            <FacebookPages onPreviewFile={setPreviewFile} onSelectFile={setSelectedFile} />
+          )}
+        </div>
+
+        {/* Sidebar detail */}
+        <div className="min-w-[400px]">
+          <div className="w-[400px] border-l border-line p-content fixed right-0 bottom-0 text-slate-800 h-screen-minus-header-section">
+            {selectedFile ? (
+              <div>
+                <h3 className="font-semibold text-lg mb-2">{selectedFile.name}</h3>
+                {selectedFile.mimeType && (
+                  <p className="text-sm text-gray-600">Loại tệp: {selectedFile.mimeType}</p>
+                )}
+                {selectedFile.size && (
+                  <p className="text-sm text-gray-600">
+                    Kích thước: {formatNumber(selectedFile.size)} bytes
+                  </p>
+                )}
+                <p className="text-sm text-gray-600">Nguồn: {selectedFile.sourceType}</p>
+                {selectedFile.url && (
+                  <p className="text-sm text-gray-600 break-all">URL: {selectedFile.url}</p>
+                )}
+              </div>
+            ) : (
+              <p className="text-gray-500">Chọn file để xem chi tiết</p>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Modal preview */}
-      <Modal isOpen={!!previewFile} title="Preview" onClose={() => setPreviewFile(null)}>
-        {previewFile && (
-          <div className="min-w-[50vw] h-[80vh] p-4">
-            {previewFile.mimeType.startsWith("image/") ? (
-              <div className="relative h-full w-full flex justify-center">
-                <Image
-                  src={previewFile.url!}
-                  alt={previewFile.originalName}
-                  fill
-                  sizes="100vw"
-                  className="object-contain"
-                />
-              </div>
-            ) : previewFile.mimeType.startsWith("video/") ? (
-              <video controls className="h-full mx-auto">
-                <source src={previewFile.url} type={previewFile.mimeType} />
-                Trình duyệt không hỗ trợ video.
-              </video>
-            ) : (
-              <p>Không thể preview loại file này</p>
-            )}
-          </div>
-        )}
-      </Modal>
+      {previewFile &&
+        previewFile.url &&
+        selectedFile?.sourceType &&
+        (selectedFile?.sourceType === "facebook-video" ? (
+          <MediaLightboxIframe url={previewFile.url} onClose={() => setPreviewFile(null)} />
+        ) : (
+          <MediaLightbox file={previewFile} onClose={() => setPreviewFile(null)} />
+        ))}
     </section>
   )
 }

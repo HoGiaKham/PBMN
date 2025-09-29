@@ -2,6 +2,7 @@ import { IsIn, IsOptional } from "class-validator";
 import { FacebookRequestDto } from "src/domains/facebook-domain/facebook/dto";
 
 export type ListFacebookVideosParams = {
+  accessToken?: string;
   internalAccountId: number;
   accountId: string; // act_... hoặc ID
   fields?: string[] | string; // chấp nhận mảng hoặc chuỗi "a,b,c"
@@ -12,6 +13,7 @@ export type ListFacebookVideosParams = {
 };
 
 export type ListFacebookImagesParams = {
+  accessToken?: string;
   internalAccountId: number;
   accountId: string;
   fields?: string[] | string;

@@ -1,4 +1,3 @@
-// hooks/queries/usePostsInfiniteQuery.ts
 import type { FacebookPagePost, FacebookResponse } from "@/features/facebook/types"
 import type { ListFacebookPostsDto } from "@/features/marketing/facebook-asset/dto"
 import { getPagePosts } from "@/features/marketing/facebook-asset/services/facebook-post.service"

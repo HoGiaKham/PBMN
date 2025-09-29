@@ -26,6 +26,6 @@ export interface FacebookRequestDto {
   /** Từ khóa tìm kiếm theo tên campaign (filter phía BE) */
   search?: string
 
-  /** Từ khóa tìm kiếm theo tên campaign (filter phía BE) */
+  /** Token */
   accessToken?: string
 }

@@ -26,6 +26,8 @@ export const FACEBOOK_ADS_KEY = "facebook:ads"
 export const FACEBOOK_POSTS_KEY = "facebook:pages"
 export const FACEBOOK_INSIGHT_KEY = "facebook:insights"
 export const FACEBOOK_POSTS_INFINITE_KEY = "facebook:posts-infinite"
+export const FACEBOOK_VIDEOS_KEY = "facebook:vides-infinite"
+export const FACEBOOK_IMAGES_KEY = "facebook:images-infinite"
 
 // WORKFLOW LOGS
 export const WORKFLOW_BATCHES_KEY = "workflow-logs:batches"

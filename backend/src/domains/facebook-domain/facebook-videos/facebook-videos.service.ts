@@ -42,10 +42,12 @@ export class FacebookVideosService {
     paramsIn: ListFacebookVideosParams,
   ): Promise<FacebookResponse<FacebookVideo>> {
     try {
-      const token = await this.fbAdAccountsService.getAccessTokenById(
-        userId,
-        paramsIn.internalAccountId,
-      );
+      const token =
+        paramsIn.accessToken ||
+        (await this.fbAdAccountsService.getAccessTokenById(
+          userId,
+          paramsIn.internalAccountId,
+        ));
       if (!token)
         throw new BadRequestException(
           "Missing Facebook access token for this user/account",
