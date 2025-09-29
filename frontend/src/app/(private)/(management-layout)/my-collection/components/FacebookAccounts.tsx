@@ -4,9 +4,9 @@ import { useAdChannelsQuery } from "@/hooks/queries/useAdChannelsQuery"
 import { useUrlState } from "@/hooks/useUrlState"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { UnifiedMediaFile } from "../page"
 import FacebookVideosTab from "./FacebookVideosTab"
 import FacebookImagesTab from "./FacebookImagesTab"
+import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
 
 type Props = {
   onPreviewFile: (file: LightboxFile) => void
@@ -30,7 +30,7 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
       {/* Dropdown chọn account */}
       <div className="mb-4">
         <DefaultSelectDropdown
-          value={selectedAccount?.adProviderId}
+          value={selectedAccount?.id}
           options={adChannels}
           onChange={(opt) => setAccountId(opt.adProviderId)}
           getLabel={(opt) => opt.adProviderName}

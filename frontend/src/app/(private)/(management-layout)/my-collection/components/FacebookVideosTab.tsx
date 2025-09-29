@@ -1,11 +1,11 @@
 "use client"
 
 import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/useFacebookVideosInfiniteQuery"
-import { UnifiedMediaFile } from "../page"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { Play } from "lucide-react"
 import Image from "next/image"
 import { FacebookVideo } from "@/features/facebook/types"
+import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
 
 function mapFacebookVideo(video: FacebookVideo): UnifiedMediaFile {
   return {

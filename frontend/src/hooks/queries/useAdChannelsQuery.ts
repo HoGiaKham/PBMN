@@ -7,7 +7,7 @@ import { useQuery, UseQueryResult } from "@tanstack/react-query"
 export function useAdChannelsQuery(params?: GetChannelsParams): UseQueryResult<AdChannel[], Error> {
   return useQuery<AdChannel[], Error>({
     queryKey: [AD_CHANNELS_KEY, params],
-    queryFn: () => getAllAdChannels(),
+    queryFn: () => getAllAdChannels(params),
     ...queryClientParams,
   })
 }

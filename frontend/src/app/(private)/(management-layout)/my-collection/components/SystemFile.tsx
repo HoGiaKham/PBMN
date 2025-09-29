@@ -7,8 +7,8 @@ import { getRuntimeConfig } from "@/lib/server"
 import { Play } from "lucide-react"
 import Image from "next/image"
 import { useEffect, useState } from "react"
-import { UnifiedMediaFile } from "../page"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
 
 type Props = {
   onPreviewFile: (file: LightboxFile) => void

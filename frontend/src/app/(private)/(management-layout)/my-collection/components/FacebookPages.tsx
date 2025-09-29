@@ -1,12 +1,12 @@
 "use client"
 
-import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
-import { useUrlState } from "@/hooks/useUrlState"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { UnifiedMediaFile } from "../page"
-import FacebookVideosTab from "./FacebookVideosTab"
+import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
+import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
+import { useUrlState } from "@/hooks/useUrlState"
 import FacebookImagesTab from "./FacebookImagesTab"
+import FacebookVideosTab from "./FacebookVideosTab"
 
 type Props = {
   onPreviewFile: (file: LightboxFile) => void

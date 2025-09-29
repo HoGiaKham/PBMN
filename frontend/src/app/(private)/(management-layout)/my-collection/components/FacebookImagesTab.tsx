@@ -1,9 +1,9 @@
 "use client"
 
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
 import { useFacebookImagesInfiniteQuery } from "@/hooks/queries/useFacebookImagesInfiniteQuery"
 import Image from "next/image"
-import { UnifiedMediaFile } from "../page"
 
 // Mapper FacebookImage → UnifiedMediaFile
 function mapFacebookImage(img: any): UnifiedMediaFile {

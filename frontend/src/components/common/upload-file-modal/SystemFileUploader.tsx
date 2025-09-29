@@ -1,0 +1,199 @@
+"use client"
+
+import React, { useEffect, useRef, useState } from "react"
+import clsx from "clsx"
+import { usePresignedUpload } from "@/hooks/usePresignedUpload"
+import Image from "next/image"
+import IconButton from "../button/IconButton"
+import { HardDriveUpload, Upload } from "lucide-react"
+
+type LocalFile = {
+  file: File
+  previewUrl: string
+  progress: number
+  message: string
+  uploadedUrl?: string
+  mimeType?: string
+}
+
+type Props = {
+  onUploaded?: () => void
+  onError?: (err: Error) => void
+  accept?: string
+  disabled?: boolean
+  className?: string
+}
+
+export default function SystemFileUploader({
+  onUploaded,
+  onError,
+  accept = "image/*,video/*",
+  disabled = false,
+  className = "",
+}: Props) {
+  const [files, setFiles] = useState<LocalFile[]>([])
+  const [uploading, setUploading] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const { uploadFile } = usePresignedUpload()
+
+  const pickFile = () => inputRef.current?.click()
+
+  useEffect(() => {
+    return () => files.forEach((f) => URL.revokeObjectURL(f.previewUrl))
+  }, [files])
+
+  const addFiles = (newFiles: File[]) => {
+    const mapped: LocalFile[] = newFiles.map((f) => ({
+      file: f,
+      previewUrl: URL.createObjectURL(f),
+      progress: 0,
+      message: "",
+    }))
+    setFiles((prev) => [...prev, ...mapped])
+  }
+
+  const clearFile = (index: number) => {
+    setFiles((prev) => {
+      const copy = [...prev]
+      URL.revokeObjectURL(copy[index].previewUrl)
+      copy.splice(index, 1)
+      return copy
+    })
+  }
+
+  const updateFile = (index: number, patch: Partial<LocalFile>) => {
+    setFiles((prev) => {
+      const copy = [...prev]
+      copy[index] = { ...copy[index], ...patch }
+      return copy
+    })
+  }
+
+  const handleUploadAll = async () => {
+    if (files.length === 0) return
+    try {
+      setUploading(true)
+
+      await Promise.allSettled(
+        files.map(async (f, index) => {
+          try {
+            const result = await uploadFile(f.file, {
+              destination: "SYSTEM_FILES",
+              onProgress: (p) => updateFile(index, { progress: p }),
+            })
+
+            updateFile(index, {
+              uploadedUrl: result.url,
+              mimeType: result.type,
+              message: "Upload thành công",
+              progress: 100,
+            })
+          } catch (err: any) {
+            updateFile(index, { message: `Lỗi: ${err.message}` })
+            throw err
+          }
+        }),
+      )
+    } catch (err: any) {
+      onError?.(err instanceof Error ? err : new Error("Upload thất bại"))
+    } finally {
+      onUploaded?.()
+      setUploading(false)
+    }
+  }
+
+  return (
+    <div className={clsx("rounded-df border border-line bg-white", className)}>
+      <div className="flex items-center justify-between gap-4 px-4 pt-4">
+        <div className="">
+          <h4 className="text-sm font-semibold text-slate-800">Upload file hệ thống</h4>
+          <p className="text-xs text-slate-500 mt-0.5">Ảnh hoặc video. Kéo thả hoặc chọn từ máy.</p>
+
+        </div>
+        {files.length > 0 && (
+          <div className="">
+            <IconButton
+              type="button"
+              variant="primary"
+              onClick={handleUploadAll}
+              disabled={uploading || disabled}
+            >
+              <HardDriveUpload size={18} />
+              {uploading ? "Đang upload..." : "Upload tất cả"}
+            </IconButton>
+          </div>
+        )}
+      </div>
+
+      {/* Dropzone */}
+      <div
+        onClick={pickFile}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault()
+          if (e.dataTransfer.files) addFiles(Array.from(e.dataTransfer.files))
+        }}
+        className={clsx(
+          "mx-4 my-3 rounded-df border-2 border-dashed transition",
+          "bg-slate-50/60 hover:bg-slate-50",
+          "border-slate-300",
+          disabled ? "opacity-60 pointer-events-none" : "cursor-pointer",
+        )}
+      >
+        <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+          <div className="text-slate-500 text-sm">
+            <span className="font-medium">Kéo & thả</span> hoặc
+            <button type="button" className="ml-1 text-primary underline">chọn file</button>
+          </div>
+          <input
+            ref={inputRef}
+            type="file"
+            multiple
+            accept={accept}
+            className="hidden"
+            disabled={disabled}
+            onChange={(e) => {
+              if (e.target.files) addFiles(Array.from(e.target.files))
+            }}
+          />
+        </div>
+      </div>
+
+      {/* File list */}
+      <div className="grid grid-cols-3 px-4 gap-3 my-4">
+        {files.map((f, i) => (
+          <div key={i} className="flex gap-3">
+            <div className="relative w-14 aspect-square rounded overflow-hidden border border-line bg-slate-100">
+              {f.file.type.startsWith("image/") ? (
+                <Image src={f.previewUrl} alt={f.file.name} fill unoptimized className="object-cover" />
+              ) : f.file.type.startsWith("video/") ? (
+                <video src={f.previewUrl} className="absolute inset-0 w-full h-full object-cover" muted />
+              ) : (
+                <div className="absolute inset-0 grid place-items-center text-xs text-slate-500">FILE</div>
+              )}
+            </div>
+            <div className="flex-1 flex flex-col items-start gap-[8px] justify-start">
+              <div className="truncate text-[0.8rem] font-semibold text-slate-900 leading-none">
+                {f.file.name}
+              </div>
+              <div className="text-xs text-slate-600 leading-none flex items-center gap-3">
+                {(f.file.size / 1024 / 1024).toFixed(2)} MB • {f.file.type}
+              {f.message && <div className="text-xs text-slate-600 leading-none">{f.message}</div>}
+              </div>
+              <button
+                type="button"
+                tabIndex={-1}
+                onClick={() => clearFile(i)}
+                className="text-xs text-danger p-0 leading-none"
+              >
+                Xóa
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+
+    </div>
+  )
+}

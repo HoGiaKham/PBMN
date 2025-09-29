@@ -57,7 +57,7 @@ export class FacebookVideosService {
       const params = {
         access_token: token,
         fields: toFieldsParam(paramsIn.fields, FACEBOOK_VIDEOS_FIELDS),
-        limit: FACEBOOK_DEFAULT_LIMIT,
+        limit: paramsIn.limit ?? FACEBOOK_DEFAULT_LIMIT,
         after: paramsIn.after,
         before: paramsIn.before,
       };

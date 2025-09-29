@@ -1,48 +1,24 @@
 "use client"
 
+import { useState, useCallback } from "react"
 import IconButton from "@/components/common/button/IconButton"
 import { HardDriveDownload } from "lucide-react"
-import { useRef } from "react"
+import UploadFileModal from "@/components/common/upload-file-modal/UploadFileModal"
 
-export default function UploadButton({
-  totalFiles,
-  onChange,
-}: {
-  totalFiles: number
-  onChange: (files: File[]) => void
-}) {
-  const inputRef = useRef<HTMLInputElement | null>(null)
+export default function UploadButton({ onChange }: { onChange: (files: File[]) => void }) {
+  const [open, setOpen] = useState(false)
 
-  const handleClick = () => {
-    inputRef.current?.click()
-  }
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return
-    const selected = Array.from(e.target.files)
-
-    // Cắt chỉ lấy 10 file
-    const limited = selected.slice(0, 10 - totalFiles)
-
-    onChange(limited)
-    e.target.value = ""
-  }
+  const handleOpen = useCallback(() => setOpen(true), [])
+  const handleClose = useCallback(() => setOpen(false), [])
 
   return (
-    <div>
-      <input
-        ref={inputRef}
-        type="file"
-        multiple
-        accept="video/*"
-        onChange={handleChange}
-        className="hidden"
-        disabled={totalFiles >= 10}
-      />
-      <IconButton type="button" tabIndex={-1} variant="primary" onClick={handleClick}>
+    <>
+      <IconButton type="button" variant="primary" onClick={handleOpen}>
         <HardDriveDownload size={18} />
-        Tải từ máy tính
+        Tải lên hoặc chọn video có sẵn
       </IconButton>
-    </div>
+
+      <UploadFileModal isOpen={open} onClose={handleClose} onChange={onChange} />
+    </>
   )
 }

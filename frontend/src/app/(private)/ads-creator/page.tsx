@@ -247,7 +247,7 @@ export default function FacebookAdsCreatorPage() {
                 <Trash2 size={18} />
                 Xóa tất cả
               </IconButton>
-              <UploadButton totalFiles={items.length} onChange={handleFileChange} />
+              <UploadButton onChange={handleFileChange} />
               <IconButton
                 type="button"
                 variant="success"

@@ -10,16 +10,7 @@ import SystemFiles from "./components/SystemFile"
 import { useUrlState } from "@/hooks/useUrlState"
 import { formatNumber } from "@/lib/server"
 import MediaLightboxIframe from "@/components/common/modal/MediaLightboxIframe"
-
-export interface UnifiedMediaFile {
-  id: string | number
-  name: string
-  mimeType?: string
-  size?: number
-  url?: string
-  previewImage?: string
-  sourceType: "system" | "facebook-video" | "facebook-image"
-}
+import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
 
 export default function MyFilesPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
