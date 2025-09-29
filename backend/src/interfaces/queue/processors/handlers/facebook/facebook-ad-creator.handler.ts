@@ -88,9 +88,15 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         image: media.image,
       };
 
-      metadata.image = {
-        image_hash: image?.hash,
-      };
+      if (image?.hash) {
+        metadata.image = {
+          image_hash: image?.hash,
+        };
+      } else {
+        metadata.image = {
+          image_url: media.image,
+        };
+      }
 
       // Bước 3: Tạo campaign
       metadata.campaign = await this.runStep(
@@ -184,10 +190,6 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         },
       );
 
-      const imagePayload = metadata.image
-        ? { ...metadata.image }
-        : { image_url: media.image };
-
       const welcomeMessagePayload = pageWelcomeMessage?.config
         ? { page_welcome_message: JSON.stringify(pageWelcomeMessage.config) }
         : {};
@@ -227,7 +229,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
                       value: { app_destination: "MESSENGER" },
                     },
                     ...creativeFields,
-                    ...imagePayload,
+                    ...metadata.image,
                     ...welcomeMessagePayload,
                   },
                 },
