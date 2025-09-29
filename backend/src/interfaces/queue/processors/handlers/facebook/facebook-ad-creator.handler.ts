@@ -82,29 +82,34 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         status: "running",
       });
 
+      metadata.video = {
+        id: media.id,
+        url: media.url,
+      };
+
       // Bước 2: Upload video (nếu có)
-      metadata.video = await this.runStep(
-        metadata.jobId,
-        "UPLOAD_VIDEO",
-        async () => {
-          // return {
-          //   id: "758114120456281",
-          //   picture:
-          //     "https://ads.phanbonmiennam.net/uploads/1/2025/09/17/1758097186236-2dd75ff1-f7ee-4265-b069-66e0bae308f0.jpg",
-          // };
-          return this.videoService.uploadVideo(userId, {
-            accountId,
-            adChannelId,
-            providerAdChannelId,
-            url: media.url,
-          });
-        },
-        {
-          start: "Upload video lên Facebook",
-          success: "Upload video lên Facebook thành công",
-          error: "Upload video lên Facebook thất bại",
-        },
-      );
+      // metadata.video = await this.runStep(
+      //   metadata.jobId,
+      //   "UPLOAD_VIDEO",
+      //   async () => {
+      //     // return {
+      //     //   id: "758114120456281",
+      //     //   picture:
+      //     //     "https://ads.phanbonmiennam.net/uploads/1/2025/09/17/1758097186236-2dd75ff1-f7ee-4265-b069-66e0bae308f0.jpg",
+      //     // };
+      //     return this.videoService.uploadVideo(userId, {
+      //       accountId,
+      //       adChannelId,
+      //       providerAdChannelId,
+      //       url: media.url,
+      //     });
+      //   },
+      //   {
+      //     start: "Upload video lên Facebook",
+      //     success: "Upload video lên Facebook thành công",
+      //     error: "Upload video lên Facebook thất bại",
+      //   },
+      // );
 
       if (image?.url) {
         const response = await this.runStep(
@@ -116,7 +121,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
               adChannelId,
               providerAdChannelId,
               // url: "https://ads.phanbonmiennam.net/uploads/1/2025/09/17/1758097186236-2dd75ff1-f7ee-4265-b069-66e0bae308f0.jpg",
-              url: image.url,
+              url: image.url!,
             });
           },
           {
@@ -220,9 +225,11 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         },
       );
 
+      console.log(metadata.image);
+
       const imagePayload = metadata.image
-        ? { image_hash: metadata.image }
-        : { image_url: metadata.video?.picture };
+        ? { image_url: metadata.image }
+        : { image_url: media.image };
 
       const welcomeMessagePayload = pageWelcomeMessage?.config
         ? { page_welcome_message: JSON.stringify(pageWelcomeMessage.config) }

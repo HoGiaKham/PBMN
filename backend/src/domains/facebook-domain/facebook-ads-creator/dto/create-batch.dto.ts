@@ -16,13 +16,21 @@ import { TemplateCampaign } from "src/domains/template-campaigns/entities/templa
 
 export class BatchItemMediaDto {
   @IsString()
+  id!: string;
+
+  @IsString()
   url!: string;
 
   @IsString()
-  sessionId!: string;
+  image!: string;
+}
 
-  @IsNumber()
-  size!: number;
+export class BatchItemImageDto {
+  @IsString()
+  url!: string;
+
+  @IsString()
+  hash!: string;
 }
 
 export class BatchItemDto {
@@ -31,9 +39,9 @@ export class BatchItemDto {
   media: BatchItemMediaDto;
 
   @ValidateNested()
-  @Type(() => BatchItemMediaDto)
+  @Type(() => BatchItemImageDto)
   @IsOptional()
-  image?: BatchItemMediaDto;
+  image?: BatchItemImageDto;
 
   @IsString()
   @IsOptional()

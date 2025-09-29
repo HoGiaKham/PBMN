@@ -38,7 +38,7 @@ export interface CreateAdsBatchDto {
 
 export interface AdBatchItem {
   media?: AdBatchItemMedia
-  image?: AdBatchItemMedia
+  image?: AdBatchItemImage
   message?: string
   title?: string
   linkDescription?: string
@@ -47,7 +47,12 @@ export interface AdBatchItem {
 }
 
 export interface AdBatchItemMedia {
+  id: string
   url: string
+  image: string
+}
 
-  [key: string]: any
+export interface AdBatchItemImage {
+  url?: string
+  hash?: string
 }

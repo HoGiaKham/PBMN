@@ -1,10 +1,11 @@
 "use client"
 
 import Modal from "@/components/common/modal/Modal"
-import { memo, useCallback, useRef, useState } from "react"
+import { memo, useCallback, useState } from "react"
 import TabButton from "../button/TabButton"
 import FacebookAccounts from "./FacebookAccounts"
 import SystemFiles from "./SystemFile"
+import Button from "../button/Button"
 
 export interface UnifiedMediaFile {
   id: string | number
@@ -21,25 +22,23 @@ type TabKey = "system" | "facebook"
 interface UploadFileModalProps {
   isOpen: boolean
   onClose: () => void
-  onChange: (files: File[]) => void
+  onChange: (files: UnifiedMediaFile[]) => void
 }
 
 function UploadFileModal({ isOpen, onClose, onChange }: UploadFileModalProps) {
   const [tab, setTab] = useState<TabKey>("system")
-  const inputRef = useRef<HTMLInputElement | null>(null)
-
+  const [files, setFiles] = useState<UnifiedMediaFile[]>([])
   const handleChangeTab = useCallback((next: TabKey) => setTab(next), [])
 
-  const handleSelectFiles = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      if (!e.target.files) return
-      const selected = Array.from(e.target.files)
-      onChange(selected)
-      e.target.value = ""
-      onClose()
-    },
-    [onChange, onClose],
-  )
+  const handleSelectFiles = (selected: UnifiedMediaFile | UnifiedMediaFile[]) => {
+    if (Array.isArray(selected)) {
+      // files là UnifiedMediaFile[]
+      setFiles(selected)
+    } else {
+      // files là UnifiedMediaFile
+      setFiles([selected])
+    }
+  }
 
   return (
     <Modal title="Quản lý File" isOpen={isOpen} onClose={onClose}>
@@ -65,12 +64,17 @@ function UploadFileModal({ isOpen, onClose, onChange }: UploadFileModalProps) {
             )}
 
             {tab === "facebook" && (
-              <FacebookAccounts onPreviewFile={() => {}} onSelectFile={(file) => {}} />
+              <FacebookAccounts onPreviewFile={() => {}} onSelectFile={handleSelectFiles} />
             )}
           </div>
         </div>
       </div>
-      <div className="flex items-center justify-end border-t border-line p-3">
+      <div className="flex gap-2 items-center justify-end border-t border-line p-3">
+        {files.length > 0 && (
+          <p className="bg-primary-bg text-primary rounded-full text-sm px-3 py-1 mr-3">
+            Đã chọn {files.length} files
+          </p>
+        )}
         <button
           type="button"
           onClick={onClose}
@@ -78,6 +82,17 @@ function UploadFileModal({ isOpen, onClose, onChange }: UploadFileModalProps) {
         >
           Đóng
         </button>
+        <Button
+          variant="primary"
+          type="button"
+          tabIndex={-1}
+          onClick={() => {
+            onChange(files)
+            onClose()
+          }}
+        >
+          Xác nhận
+        </Button>
       </div>
     </Modal>
   )

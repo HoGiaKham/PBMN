@@ -45,7 +45,7 @@ export default function MyFilesPage() {
         {/* Danh sách file */}
         <div className="flex-1">
           {/* Tabs */}
-          <div className="flex mb-3 gap-4 px-content pt-content border-b border-line bg-slate-50">
+          <div className="flex gap-4 px-content pt-content border-b border-line bg-slate-50">
             <TabButton
               active={currentTab === "system"}
               label="Tệp hệ thống"

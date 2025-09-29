@@ -1,24 +1,22 @@
 "use client"
 
-import PageLoadingOverlay from "@/components/common/overlay/PageLoadingOverlay"
+import IconButton from "@/components/common/button/IconButton"
 import { showToast } from "@/components/common/ToastMessage"
+import UploadFileModal, { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
 import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import { createBatch } from "@/features/marketing/ads-creator/services/ads-creator.service"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
+import { useAllowedChannelsQuery } from "@/hooks/queries/useChannelsQuery"
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
-import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 import { CloudUpload, Trash2 } from "lucide-react"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
 import { BatchModal } from "./components/BatchModal"
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
-import UploadButton from "./components/UploadButton"
-import IconButton from "@/components/common/button/IconButton"
-import { useAllowedChannelsQuery } from "@/hooks/queries/useChannelsQuery"
 
 export default function FacebookAdsCreatorPage() {
   const [items, setItems] = useState<AdBatchItem[]>([])
@@ -39,9 +37,12 @@ export default function FacebookAdsCreatorPage() {
     accountId: selectedAccount?.id ?? null,
     adChannelId: selectedAdChannel?.id ?? null,
   })
+  const [open, setOpen] = useState(false)
+
+  const handleOpen = useCallback(() => setOpen(true), [])
+  const handleClose = useCallback(() => setOpen(false), [])
 
   const [loadingFile, setLoadingFile] = useState<boolean>(false)
-  const { uploadFile, progressMap } = usePresignedUpload()
   const [batches, setBatches] = useState<number[]>([])
   const [batchId, setBatchId] = useState<number | undefined>(undefined)
 
@@ -63,73 +64,55 @@ export default function FacebookAdsCreatorPage() {
   /**
    * Khi user chọn file từ input
    */
-  const handleFileChange = useCallback(
-    async (itemsSelected: File[]) => {
-      setLoadingFile(true)
-      try {
-        const uploadPromises = itemsSelected.map(async (f) => {
-          const { sessionId, key, size, url } = await uploadFile(f)
-          const item: AdBatchItem = {
-            title: "",
-            message: "",
-            linkDescription: "",
-            timeStart: undefined,
-            useGlobal: true,
-            media: {
-              url,
-              sessionId,
-              key,
-              filename: f.name,
-              originalName: f.name,
-              mimeType: f.type,
-              size,
-              createdAt: new Date().toISOString(),
-              relativePath: key,
-            },
-          }
-          return item
-        })
+  const handleFileChange = useCallback(async (itemsSelected: UnifiedMediaFile[]) => {
+    setLoadingFile(true)
+    try {
+      const items: AdBatchItem[] = itemsSelected
+        .filter((f) => f.url && f.previewImage)
+        .map((f) => ({
+          title: "",
+          message: "",
+          linkDescription: "",
+          timeStart: undefined,
+          useGlobal: true,
+          media: { id: String(f.id), url: f.url!, image: f.previewImage! },
+        }));
 
-        const results = await Promise.all(uploadPromises)
-        setItems((prev) => [...prev, ...results])
-      } catch (err) {
-        console.error("Upload failed", err)
-      } finally {
-        setLoadingFile(false)
-      }
-    },
-    [uploadFile],
-  )
+      setItems((prev) => [...prev, ...items])
+    } catch (err) {
+      console.error("Upload failed", err)
+    } finally {
+      setLoadingFile(false)
+    }
+  }, [])
 
   // Thêm hàm mới để replace file trong 1 item
   const handleReplaceFile = useCallback(
     async (index: number, type: "image" | "video", file: File) => {
       try {
         // gọi upload
-        const { sessionId, key, size, url } = await uploadFile(file)
-
-        const newMedia = {
-          url,
-          sessionId,
-          key,
-          filename: file.name,
-          originalName: file.name,
-          mimeType: file.type,
-          size,
-          createdAt: new Date().toISOString(),
-          relativePath: key,
-        }
-
-        setItems((prev) =>
-          prev.map((item, i) =>
-            i === index
-              ? {
-                  ...item,
-                  [type === "image" ? "image" : "media"]: newMedia,
-                }
-              : item,
-          ),
-        )
+        // const { sessionId, key, size, url } = await uploadFile(file)
+        // const newMedia = {
+        //   url,
+        //   sessionId,
+        //   key,
+        //   filename: file.name,
+        //   originalName: file.name,
+        //   mimeType: file.type,
+        //   size,
+        //   createdAt: new Date().toISOString(),
+        //   relativePath: key,
+        // }
+        // setItems((prev) =>
+        //   prev.map((item, i) =>
+        //     i === index
+        //       ? {
+        //         ...item,
+        //         [type === "image" ? "image" : "media"]: newMedia,
+        //       }
+        //       : item,
+        //   ),
+        // )
       } catch {
         showToast({
           status: "failed",
@@ -138,7 +121,7 @@ export default function FacebookAdsCreatorPage() {
         })
       }
     },
-    [uploadFile],
+    [],
   )
 
   /**
@@ -216,14 +199,9 @@ export default function FacebookAdsCreatorPage() {
     setSelectedAdChannel(channel)
   }
 
-  const showLoading = useMemo(() => {
-    return loadingFile || Object.keys(progressMap).length > 0
-  }, [loadingFile, progressMap])
-
   return (
     <section>
       <BatchModal batchId={batchId} onClose={() => setBatchId(undefined)} />
-      <PageLoadingOverlay show={showLoading} />
       <div className="flex flex-wrap">
         {/* Main content */}
         <div className="flex-1">
@@ -247,7 +225,14 @@ export default function FacebookAdsCreatorPage() {
                 <Trash2 size={18} />
                 Xóa tất cả
               </IconButton>
-              <UploadButton onChange={handleFileChange} />
+              <IconButton
+                type="button"
+                variant="primary"
+                onClick={handleOpen}
+              >
+                <CloudUpload size={18} />
+                Thêm video
+              </IconButton>
               <IconButton
                 type="button"
                 variant="success"
@@ -277,6 +262,8 @@ export default function FacebookAdsCreatorPage() {
             </div>
           </div>
         </div>
+
+        <UploadFileModal isOpen={open} onClose={handleClose} onChange={handleFileChange} />
 
         {/* Sidebar */}
         <GlobalConfigSidebar

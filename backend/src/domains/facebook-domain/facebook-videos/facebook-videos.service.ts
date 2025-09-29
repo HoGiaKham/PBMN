@@ -73,9 +73,6 @@ export class FacebookVideosService {
         before: paramsIn.before,
       };
 
-      console.log(url);
-      console.debug(params, { depth: null });
-
       const tokenHash = createHash("md5").update(token).digest("hex");
       const cacheKey = buildCacheKey("facebook:videos", {
         url,
@@ -148,7 +145,7 @@ export class FacebookVideosService {
           description: p.description,
         },
         headers: { "Cache-Control": "no-store" },
-        timeout: 10 * 60 * 1000, // tối đa 10 phút
+        timeout: 60 * 10 * 1000, // tối đa 10 phút
       });
 
       console.debug(data);

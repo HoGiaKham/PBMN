@@ -22,12 +22,12 @@ const ImagePreview = memo(function ImagePreview({ file, visible, onChange }: Bas
     )
   }
 
-  if (file?.url && file?.mimeType?.startsWith("image/")) {
+  if (file?.url) {
     return (
       <div className="relative w-full h-full">
         <Image
           src={file.url}
-          alt={file.originalName ?? "preview image"}
+          alt={"preview image"}
           fill
           sizes="200px"
           className="object-cover rounded-df"
@@ -78,7 +78,7 @@ const VideoPreview = memo(function VideoPreview({ file, visible, onChange }: Bas
     )
   }
 
-  if (file?.url && file?.mimeType?.startsWith("video/")) {
+  if (file?.url) {
     return (
       <div className="relative w-full h-full">
         <video
@@ -87,7 +87,7 @@ const VideoPreview = memo(function VideoPreview({ file, visible, onChange }: Bas
           controls
           className="w-full h-full rounded-df object-cover"
           onClick={(e) => {
-            ;(e.currentTarget as HTMLVideoElement).controls = true
+            ; (e.currentTarget as HTMLVideoElement).controls = true
           }}
         />
         <label className="absolute top-2 left-2 bg-white text-black font-semibold px-2.5 py-1 rounded text-xs cursor-pointer">

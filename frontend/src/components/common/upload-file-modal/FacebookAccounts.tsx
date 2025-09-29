@@ -11,7 +11,7 @@ import { UnifiedMediaFile } from "./UploadFileModal"
 
 type Props = {
   onPreviewFile: (file: LightboxFile) => void
-  onSelectFile: (file: UnifiedMediaFile | UnifiedMediaFile[]) => void
+  onSelectFile: (files: UnifiedMediaFile | UnifiedMediaFile[]) => void
 }
 
 export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props) {
@@ -23,7 +23,6 @@ export default function FacebookAccounts({ onPreviewFile, onSelectFile }: Props)
   if (!adChannels?.length) return <p>Không có tài khoản Facebook nào khả dụng.</p>
 
   const selectedAccount = adChannels.find((a) => a.adProviderId === accountId) || adChannels[0]
-  console.log(selectedAccount);
 
   return (
     <div className="bg-white rounded">

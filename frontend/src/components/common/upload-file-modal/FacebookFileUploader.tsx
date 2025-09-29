@@ -198,7 +198,7 @@ export default function FacebookFileUploader({
       </div>
 
       {/* File list */}
-      <div className="grid grid-cols-3 px-4 gap-3 my-4">
+      <div className="grid grid-cols-2 px-4 gap-3 my-4">
         {files.map((f, i) => (
           <div key={i} className="flex gap-3">
             <div className="relative w-14 aspect-square rounded overflow-hidden border border-line bg-slate-100">
@@ -226,11 +226,11 @@ export default function FacebookFileUploader({
               <div className="truncate text-[0.8rem] font-semibold text-slate-900 leading-none">
                 {f.file.name}
               </div>
-              <div className="text-xs text-slate-600 leading-none flex gap-4">
+              <div className="text-xs text-slate-600 leading-none flex gap-4 mt-0.5">
                 <span>
                   {(f.file.size / 1024 / 1024).toFixed(2)} MB • {f.file.type}
                 </span>
-                {f.message && <span>{f.message}</span>}
+                {f.message && <span className="truncate">{f.message}</span>}
               </div>
               <button
                 type="button"

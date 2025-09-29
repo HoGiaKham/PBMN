@@ -36,9 +36,13 @@ export interface AdCreatorJob {
   };
 
   media: {
+    id: string;
     url: string;
+    image: string;
   };
+
   image?: {
-    url: string;
+    url?: string;
+    hash?: string;
   };
 }

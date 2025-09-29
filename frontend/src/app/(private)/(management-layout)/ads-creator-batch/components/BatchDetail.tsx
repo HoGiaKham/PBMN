@@ -12,9 +12,11 @@ import { formatDate } from "@/lib/server"
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
 import clsx from "clsx"
 import {
+  Briefcase,
   CircleCheckBig,
   Clock,
   Copy,
+  Folder,
   FolderPlus,
   ImageIcon,
   Info,
@@ -323,7 +325,7 @@ const logStatusConfig: Record<LogStatus, { iconWrapper: string; text: string }> 
 const logStepConfig: Record<string, React.ReactElement> = {
   UPLOAD_VIDEO: <Upload size={16} />,
   UPLOAD_IMAGE: <ImageIcon size={16} />,
-  CREATE_CAMPAIGN: <FolderPlus size={16} />,
+  CREATE_CAMPAIGN: <Briefcase size={16} />,
   CREATE_ADSET: <Layers size={16} />,
   CREATE_AD: <Megaphone size={16} />,
 }

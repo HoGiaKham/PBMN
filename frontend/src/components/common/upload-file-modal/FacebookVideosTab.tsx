@@ -1,13 +1,11 @@
 "use client"
 
-import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/useFacebookVideosInfiniteQuery"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { Play } from "lucide-react"
-import Image from "next/image"
 import { FacebookVideo } from "@/features/facebook/types"
-import { UnifiedMediaFile } from "./UploadFileModal"
-import { useEffect, useState } from "react"
+import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/useFacebookVideosInfiniteQuery"
+import { useState } from "react"
 import MediaFileItem from "./MediaFileItem"
+import { UnifiedMediaFile } from "./UploadFileModal"
 
 function mapFacebookVideo(video: FacebookVideo): UnifiedMediaFile {
   return {
@@ -60,32 +58,27 @@ export default function FacebookVideosTab({
     })
   const [selected, setSelected] = useState<UnifiedMediaFile[]>([])
 
-  useEffect(() => {
-    console.log(selected)
-  }, [selected])
-
   if (isLoading) return <p>Đang tải video...</p>
 
   const videos = data?.pages.flatMap((p) => p.data) || []
   if (!videos.length) return <p>Chưa có video nào.</p>
 
   const toggleSelect = (file: UnifiedMediaFile) => {
-    setSelected((prev) => {
-      // Nếu multiSelect = false thì chỉ giữ 1 file duy nhất trong selected
-      if (!multiSelect) {
-        return prev.find((f) => f.id === file.id) ? [] : [file]
-      }
+    const prev = [...selected]
+    let nextSelected: UnifiedMediaFile[]
 
-      // Multi select: toggle on/off trong danh sách
-      return prev.find((f) => f.id === file.id)
+    if (!multiSelect) {
+      // single select
+      nextSelected = prev.find((f) => f.id === file.id) ? [] : [file]
+    } else {
+      // multi select
+      nextSelected = prev.find((f) => f.id === file.id)
         ? prev.filter((f) => f.id !== file.id)
         : [...prev, file]
-    })
-
-    // Callback khi single select
-    if (!multiSelect) {
-      onSelectFile(file)
     }
+
+    setSelected(nextSelected)
+    onSelectFile(nextSelected) // gửi danh sách thay vì 1 file
   }
 
   return (
