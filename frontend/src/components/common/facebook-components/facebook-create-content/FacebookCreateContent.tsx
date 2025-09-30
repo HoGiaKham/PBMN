@@ -14,7 +14,7 @@ import { getImages } from "@/features/marketing/facebook-asset/services/facebook
 import { getVideos } from "@/features/marketing/facebook-asset/services/facebook-video.service"
 import { CirclePlus, CircleX } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
-import { useQuickAds } from "../../quick-ads.context"
+import { useQuickAds } from "../../../../app/(private)/ad-channels/components/modals/facebook-quick-create-modal/quick-ads.context"
 import { FacebookImagesList } from "./FacebookImagesList"
 import { FacebookVideosList } from "./FacebookVideosList"
 import LocalFileUploader from "./LocalFileUploader"

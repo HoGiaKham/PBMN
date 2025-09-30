@@ -15,7 +15,7 @@ import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessa
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
 import { CloudUpload, Trash2, Video } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
-import AdAccountDropdown from "../ad-channels/components/dropdowns/AdAccountDropdown"
+import AdAccountDropdown from "../../../components/common/AdAccountDropdown"
 import { BatchModal } from "./components/BatchModal"
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"

@@ -1,6 +1,6 @@
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import { useMemo, useState } from "react"
-import FacebookCreateContent from "../facebook-quick-sections/facebook-create-content/FacebookCreateContent"
+import FacebookCreateContent from "../../../../../../../components/common/facebook-components/facebook-create-content/FacebookCreateContent"
 import { useQuickAds } from "../quick-ads.context"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
