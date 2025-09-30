@@ -3,11 +3,11 @@ import { SchedulerJobInfo, Workflow } from "@/features/workflow/types"
 interface Props {
   workflows: Workflow[]
   jobs: SchedulerJobInfo[]
-  selectedWorkflowId?: number
+  selectedRepeatJobKey?: string
   onSelect: (wf: Workflow) => void
 }
 
-export default function WorkflowTable({ workflows, jobs, selectedWorkflowId, onSelect }: Props) {
+export default function WorkflowTable({ workflows, jobs, selectedRepeatJobKey, onSelect }: Props) {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full border border-line rounded-md text-[0.825rem]">
@@ -30,7 +30,7 @@ export default function WorkflowTable({ workflows, jobs, selectedWorkflowId, onS
         <tbody>
           {workflows.map((wf) => {
             const job = wf.repeatJobKey && jobs.find((j) => j.key === wf.repeatJobKey)
-            const isSelected = selectedWorkflowId && Number(selectedWorkflowId) === wf.id
+            const isSelected = selectedRepeatJobKey && selectedRepeatJobKey === wf.repeatJobKey
 
             return (
               <tr
@@ -46,7 +46,6 @@ export default function WorkflowTable({ workflows, jobs, selectedWorkflowId, onS
                 </td>
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-2">
-                    {/* Schedule type */}
                     {wf.scheduleType === "RUN_IMMEDIATELY" ? (
                       <span className="px-2 py-0.5 rounded bg-gray-200 text-gray-700 text-xs font-semibold">
                         Thủ công
@@ -61,7 +60,6 @@ export default function WorkflowTable({ workflows, jobs, selectedWorkflowId, onS
                       </span>
                     )}
 
-                    {/* Running status */}
                     {wf.isRunning ? (
                       <span className="px-2 py-0.5 rounded bg-primary-bg text-primary text-xs font-semibold">
                         Đang chạy
@@ -76,7 +74,7 @@ export default function WorkflowTable({ workflows, jobs, selectedWorkflowId, onS
                 <td className="px-3 py-2 text-slate-600">{wf.time || "(none)"}</td>
                 <td className="px-3 py-2 text-slate-600">
                   <div className="mb-1">ID: {wf.jobId || "(none)"}</div>
-                  <div className="">Key: {wf.repeatJobKey || "(none)"}</div>
+                  <div>Key: {wf.repeatJobKey || "(none)"}</div>
                 </td>
               </tr>
             )

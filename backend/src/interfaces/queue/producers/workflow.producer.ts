@@ -16,25 +16,31 @@ export class WorkflowProducer {
   constructor(@InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue) {}
 
   async enqueueAutomationRepeatable(payload: WorkflowAutomationJob) {
-    const { workflows, scheduleType, time } = payload;
-    if (!workflows?.length || !time) return;
+    const { trigger, scheduleType, time } = payload;
+    if (!time) return;
 
-    const workflowId = workflows[0];
-    const jobId = `${JOBS.WORKFLOW_AUTOMATION}:${scheduleType}:${workflowId}`;
+    const jobId = `${JOBS.WORKFLOW_AUTOMATION_SCHEDULER}:${scheduleType}:${time}`;
 
-    // time ở frontend đã build sẵn cron pattern (vd: "30 9 * * *")
     const isCron =
       typeof time === "string" && time.trim().split(/\s+/).length === 5;
 
-    return this.queue.add(JOBS.WORKFLOW_AUTOMATION, payload, {
-      repeat: {
-        pattern: isCron ? time : undefined,
-        tz: "Asia/Ho_Chi_Minh",
+    return this.queue.add(
+      JOBS.WORKFLOW_AUTOMATION_SCHEDULER,
+      { trigger, scheduleType, time },
+      {
+        repeat: {
+          pattern: isCron ? time : undefined,
+          tz: "Asia/Ho_Chi_Minh",
+        },
+        jobId,
+        removeOnComplete: true,
+        removeOnFail: true,
       },
-      jobId,
-      removeOnComplete: true,
-      removeOnFail: true,
-    });
+    );
+  }
+
+  async getRepeatableJob(jobId: string) {
+    return this.queue.getJobScheduler(jobId);
   }
 
   async removeRepeatableJob(jobId: string) {
@@ -42,7 +48,7 @@ export class WorkflowProducer {
   }
 
   async enqueueAutomation(payload: WorkflowAutomationJob) {
-    return this.queue.add(JOBS.WORKFLOW_AUTOMATION, { ...payload });
+    return this.queue.add(JOBS.WORKFLOW_AUTOMATION, payload);
   }
 
   async enqueueFacebook(payload: WorkflowFacebookJob) {

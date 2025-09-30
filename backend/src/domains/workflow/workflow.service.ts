@@ -1,15 +1,11 @@
 import { InjectQueue } from "@nestjs/bullmq";
-import {
-  Injectable,
-  InternalServerErrorException,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Queue } from "bullmq";
 import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { QUEUES } from "src/shared/value-objects/queue.constants";
-import { In, Repository } from "typeorm";
+import { In, Not, Repository } from "typeorm";
 import { CreateOrUpdateWorkflowDto } from "./dto/create-workflow.dto";
 import { Workflow } from "./entities/workflow.entity";
 import { Condition, ConditionGroup, ScheduleType } from "./types";
@@ -47,13 +43,36 @@ export class WorkflowService {
     return this.repo.find();
   }
 
-  async findAllByRunning(ids?: number[]) {
+  async findAllByRunning(params: {
+    trigger: "default" | "auto" | "scheduler";
+    ids?: number[];
+    scheduleType?: ScheduleType;
+    time?: string;
+  }) {
+    const { trigger, ids, scheduleType, time } = params;
+
     const where: any = { isRunning: true };
 
-    if (ids && ids.length > 0) {
-      where.id = In(ids);
-    } else {
-      where.scheduleType = ScheduleType.RUN_IMMEDIATELY;
+    switch (trigger) {
+      case "default":
+        if (ids && ids.length > 0) {
+          where.id = In(ids);
+        }
+        break;
+
+      case "auto":
+        where.scheduleType = ScheduleType.RUN_IMMEDIATELY;
+        break;
+
+      case "scheduler":
+        if (!scheduleType || !time) {
+          throw new Error(
+            "scheduleType và time là bắt buộc khi trigger = scheduler",
+          );
+        }
+        where.scheduleType = scheduleType;
+        where.time = time;
+        break;
     }
 
     return this.repo.find({ where });
@@ -67,71 +86,114 @@ export class WorkflowService {
     return workflow;
   }
 
-  async createOrUpdate(userId: number, dto: CreateOrUpdateWorkflowDto) {
-    let workflow: Workflow | null;
-
+  private buildMetadata(dto: CreateOrUpdateWorkflowDto) {
     const keys = this.getWorkflowSourceKeys(dto.nodes);
     const fields = this.buildFacebookFieldsFromKeys(keys);
     const nodes = this.mapNodesById(dto.nodes);
     const edges = this.mapEdgesBySource(dto.edges);
-    const metadata = {
-      ...dto.metadata,
-      keys,
-      fields,
-      nodes,
-      edges,
-    };
-    // console.debug(metadata, { depth: null });
-    if (dto.id) {
-      // update
-      workflow = await this.repo.findOneBy({ id: dto.id });
-      if (!workflow) {
+    return { ...dto.metadata, keys, fields, nodes, edges };
+  }
+
+  async createOrUpdate(userId: number, dto: CreateOrUpdateWorkflowDto) {
+    let workflow: Workflow | null;
+    const isUpdate = !!dto.id;
+
+    // snapshot dữ liệu cũ để cleanup job
+    let oldScheduleType: ScheduleType | null = null;
+    let oldTime: string | null = null;
+    let oldRepeatJobKey: string | null = null;
+
+    if (isUpdate) {
+      const existing = await this.repo.findOneBy({ id: dto.id });
+      if (!existing) {
         throw new NotFoundException(`Workflow with id ${dto.id} not found`);
       }
 
-      if (workflow.repeatJobKey) {
-        await this.procedure.removeRepeatableJob(workflow.repeatJobKey);
-      }
+      oldScheduleType = existing.scheduleType;
+      oldTime = existing.time;
+      oldRepeatJobKey = existing.repeatJobKey;
 
-      this.repo.merge(workflow, {
+      this.repo.merge(existing, {
         ...dto,
-        metadata,
+        metadata: this.buildMetadata(dto),
         updatedBy: userId,
-        jobId: undefined,
-        repeatJobKey: undefined,
       });
+      workflow = existing;
     } else {
-      // create
       workflow = this.repo.create({
         ...dto,
-        metadata,
+        metadata: this.buildMetadata(dto),
         createdBy: userId,
-        jobId: undefined,
-        repeatJobKey: undefined,
       });
     }
 
     const result = await this.repo.save(workflow);
 
-    if (dto.scheduleType !== ScheduleType.RUN_IMMEDIATELY && !!dto?.time) {
-      const res = await this.procedure.enqueueAutomationRepeatable({
+    // ---------------------------
+    // ALWAYS cleanup old job if necessary
+    // ---------------------------
+    if (isUpdate && oldScheduleType && oldTime && oldRepeatJobKey) {
+      const stillExist = await this.repo.exists({
+        where: {
+          scheduleType: oldScheduleType,
+          time: oldTime,
+          id: Not(result.id),
+        },
+      });
+      if (!stillExist) {
+        await this.procedure.removeRepeatableJob(oldRepeatJobKey);
+      }
+    }
+
+    // ---------------------------
+    // Setup job cho workflow hiện tại
+    // ---------------------------
+    // Nếu RUN_IMMEDIATELY → không cần job
+    if (dto.scheduleType === ScheduleType.RUN_IMMEDIATELY || !dto.time) {
+      if (result.jobId || result.repeatJobKey) {
+        this.repo.merge(result, { jobId: undefined, repeatJobKey: undefined });
+        await this.repo.save(result);
+      }
+      return result;
+    }
+
+    // Nếu là scheduler → check nhóm mới
+    const sameGroup = await this.repo.find({
+      where: {
+        scheduleType: dto.scheduleType,
+        time: dto.time,
+        id: Not(result.id),
+      },
+    });
+
+    let jobRes: { id: string; repeatJobKey: string } | null = null;
+
+    if (sameGroup.length > 0) {
+      // reuse jobId từ workflow khác
+      const any = sameGroup.find((w) => w.jobId && w.repeatJobKey);
+      if (any) {
+        jobRes = { id: any.jobId, repeatJobKey: any.repeatJobKey };
+      }
+    }
+
+    if (!jobRes) {
+      // không có ai cùng nhóm -> enqueue job mới
+      const job = await this.procedure.enqueueAutomationRepeatable({
         trigger: "scheduler",
-        workflows: [result.id],
-        scheduleType: workflow.scheduleType,
+        scheduleType: dto.scheduleType,
         time: dto.time,
       });
-
-      if (!res?.id) {
-        throw new InternalServerErrorException(
-          `Failed to enqueue repeatable job for workflow id ${result.id}`,
-        );
+      if (job?.id && job?.repeatJobKey) {
+        jobRes = { id: job.id, repeatJobKey: job.repeatJobKey };
       }
+    }
 
-      this.repo.merge(workflow, {
-        jobId: res.id,
-        repeatJobKey: res?.repeatJobKey,
+    if (jobRes) {
+      this.repo.merge(result, {
+        jobId: jobRes.id,
+        repeatJobKey: jobRes.repeatJobKey,
       });
-      await this.repo.save(workflow);
+      await this.repo.save(result);
     }
 
     return result;

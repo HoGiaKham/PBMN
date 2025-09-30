@@ -10,7 +10,10 @@ import { WorkflowAutomationJob } from "src/interfaces/queue/interfaces/workflow-
 @Injectable()
 export class WorkflowAutomationHandler implements IJobHandler<any> {
   private readonly logger = new Logger(WorkflowAutomationHandler.name);
-  readonly key = JOBS.WORKFLOW_AUTOMATION;
+  readonly keys = [
+    JOBS.WORKFLOW_AUTOMATION,
+    JOBS.WORKFLOW_AUTOMATION_SCHEDULER,
+  ];
 
   constructor(
     private readonly workflowService: WorkflowService,
@@ -19,15 +22,23 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
   ) {}
 
   async handle(job: Job<WorkflowAutomationJob>) {
-    const { workflows: ids } = job.data;
+    const { workflows: ids, trigger, scheduleType, time } = job.data;
 
     const batch = await this.logs.getOrCreateBatch();
     // Lấy danh sách workflows đủ điều kiện chạy (có trong ids hoặc là run_imediately)
     // Nếu ids = undefined => Chỉ lấy những workflow RUN_IMEDIATELY
     // Nếu có ids => Chỉ lấy những workflows thuộc ids đó
-    const workflows = await this.workflowService.findAllByRunning(ids);
+    const workflows = await this.workflowService.findAllByRunning({
+      trigger,
+      ids,
+      scheduleType,
+      time,
+    });
 
     this.logger.debug("Debug info:", {
+      time,
+      trigger,
+      scheduleType,
       ids,
       workflowIds: workflows.map((w) => w.id),
     });

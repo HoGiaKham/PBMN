@@ -14,6 +14,7 @@ export const JOBS = {
   AD_BATCH_CREATOR: "ad_batch_creator", // Job tạo quảng cáo
   AD_CREATOR: "ad_creator", // Job tạo quảng cáo
   WORKFLOW_AUTOMATION: "workflow_automation", // Job chạy tự động
+  WORKFLOW_AUTOMATION_SCHEDULER: "workflow_automation_scheduler", // Job chạy tự động
   WORKFLOW_TREE: "workflow_tree", // Job parent sau khi chạy tự động được kích hoạt
   WORKFLOW_FACEBOOK: "workflow_facebook", // Job xử lý case liên quan facebook (lấy dữ liệu, validate)
   WORKFLOW_VALIDATE: "workflow_validate", // Job xử lý case liên quan facebook (lấy dữ liệu, validate)

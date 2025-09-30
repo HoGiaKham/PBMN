@@ -1,17 +1,17 @@
 "use client"
 
+import { useState } from "react"
+import { RefreshCcw } from "lucide-react"
 import IconButton from "@/components/common/button/IconButton"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import { showToast } from "@/components/common/ToastMessage"
 import { removeSchedulers } from "@/features/workflow/services/workflow.service"
-import { ScheduleType } from "@/features/workflow/types"
+import { ScheduleType, Workflow, SchedulerJobInfo } from "@/features/workflow/types"
 import { useSchedulerJobsQuery } from "@/hooks/queries/useSchedulerJobsQuery"
 import { useWorkflowsQuery } from "@/hooks/queries/useWorkflowsQuery"
-import { RefreshCcw } from "lucide-react"
-import { useState } from "react"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import JobCard from "./sheduler-job/JobCard"
 import WorkflowTable from "./sheduler-job/WorkflowTable"
-import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 
 export default function SchedulerJobs() {
   const {
@@ -32,10 +32,17 @@ export default function SchedulerJobs() {
     loadingJobs || loadingWorkflows || refetchingJobs || refetchingWorkflows,
   )
 
-  const [selectedWorkflowId, setSelectedWorkflowId] = useState<number | null>(null)
-  const [selectedScheduleType, setSelectedScheduleType] = useState<ScheduleType | null>(null)
+  // highlight theo repeatJobKey
+  const [selectedRepeatJobKey, setSelectedRepeatJobKey] = useState<string | null>(null)
 
-  const workflowMap = new Map(workflows.map((wf) => [wf.repeatJobKey, wf]))
+  // group workflows theo repeatJobKey
+  const workflowMap = new Map<string, Workflow[]>()
+  workflows.forEach((wf) => {
+    if (!wf.repeatJobKey) return
+    const group = workflowMap.get(wf.repeatJobKey) ?? []
+    group.push(wf)
+    workflowMap.set(wf.repeatJobKey, group)
+  })
 
   const handleRefetch = async () => {
     await Promise.all([refetchJobs(), refetchWorkflows()])
@@ -43,9 +50,9 @@ export default function SchedulerJobs() {
 
   const handleRemoveSchedulers = async (repeatJobKey: string) => {
     try {
-      const resposne = await removeSchedulers(repeatJobKey)
-      if (!resposne.success) throw new Error(resposne.data)
-      handleRefetch()
+      const response = await removeSchedulers(repeatJobKey)
+      if (!response.success) throw new Error(response.data)
+      await handleRefetch()
       showToast({
         status: "success",
         type: "SUCCESS",
@@ -81,40 +88,40 @@ export default function SchedulerJobs() {
         </IconButton>
       </div>
 
-      <div className="space-y-3 grid grid-cols-[70%_1fr] space-x-3 relative">
+      <div className="relative">
         <TableLoadingOverlay show={showing} />
-        <section>
-          <WorkflowTable
-            workflows={workflows}
-            jobs={jobs}
-            selectedWorkflowId={selectedWorkflowId ?? undefined}
-            onSelect={(wf) => {
-              setSelectedWorkflowId(wf.id)
-              setSelectedScheduleType(wf.scheduleType)
-            }}
-          />
-        </section>
 
+        {/* Danh sách jobs */}
         <section>
-          <div className="grid grid-cols-1 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             {sortedJobs.map((job) => {
-              const wf = workflowMap.get(job.key)
-              const isHighlighted =
-                (wf && wf.id === selectedWorkflowId) ||
-                (!job.pattern && selectedScheduleType === ScheduleType.RUN_IMMEDIATELY)
+              const wfGroup = workflowMap.get(job.key) ?? []
+              const isHighlighted = selectedRepeatJobKey === job.key
 
               return (
                 <JobCard
                   key={job.key}
                   job={job}
-                  workflow={wf}
+                  workflows={wfGroup}
                   highlighted={isHighlighted}
-                  onDelete={!wf ? handleRemoveSchedulers : undefined}
+                  onSelect={() => setSelectedRepeatJobKey(job.key)}
+                  onDelete={handleRemoveSchedulers}
                 />
               )
             })}
           </div>
         </section>
+        
+        {/* Bảng workflows */}
+        <section className="mt-3">
+          <WorkflowTable
+            workflows={workflows}
+            jobs={jobs}
+            selectedRepeatJobKey={selectedRepeatJobKey ?? undefined}
+            onSelect={(wf) => setSelectedRepeatJobKey(wf.repeatJobKey || null)}
+          />
+        </section>
+
       </div>
     </div>
   )
