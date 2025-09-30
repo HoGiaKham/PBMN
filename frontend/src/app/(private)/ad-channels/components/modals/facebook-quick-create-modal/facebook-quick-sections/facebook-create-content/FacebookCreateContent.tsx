@@ -3,7 +3,12 @@
 import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
 import { BaseTextarea } from "@/components/common/form/BaseTextarea"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
-import { FacebookAdImage, FacebookResponse, FacebookVideo } from "@/features/facebook/types"
+import {
+  FacebookAdImage,
+  FacebookCallToActionType,
+  FacebookResponse,
+  FacebookVideo,
+} from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { getImages } from "@/features/marketing/facebook-asset/services/facebook-image.service"
 import { getVideos } from "@/features/marketing/facebook-asset/services/facebook-video.service"
@@ -147,7 +152,7 @@ function FacebookCreateContentInner({ form }: InnerProps) {
             link_description: descriptions[0],
             image_url: video.picture,
             call_to_action: {
-              type: "MESSAGE_PAGE",
+              type: FacebookCallToActionType.MESSAGE_PAGE,
               value: { app_destination: "MESSENGER" },
             },
           },

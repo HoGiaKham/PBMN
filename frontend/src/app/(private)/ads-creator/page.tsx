@@ -72,7 +72,7 @@ export default function FacebookAdsCreatorPage() {
    */
   const handleFileChange = useCallback(
     async (itemsSelected: UnifiedMediaFile[]) => {
-      if (!modalContext) return 
+      if (!modalContext) return
 
       if (modalContext.mode === "add") {
         // thêm mới nhiều item
@@ -99,19 +99,19 @@ export default function FacebookAdsCreatorPage() {
           prev.map((item, i) =>
             i === modalContext.cardId
               ? {
-                ...item,
-                [modalContext.type === "image" ? "image" : "media"]:
-                  modalContext.type === "image"
-                    ? {
-                      hash: f.hash!,
-                      url: f.url!,
-                    }
-                    : {
-                      id: String(f.id),
-                      url: f.url!,
-                      image: f.previewImage!,
-                    },
-              }
+                  ...item,
+                  [modalContext.type === "image" ? "image" : "media"]:
+                    modalContext.type === "image"
+                      ? {
+                          hash: f.hash!,
+                          url: f.url!,
+                        }
+                      : {
+                          id: String(f.id),
+                          url: f.url!,
+                          image: f.previewImage!,
+                        },
+                }
               : item,
           ),
         )

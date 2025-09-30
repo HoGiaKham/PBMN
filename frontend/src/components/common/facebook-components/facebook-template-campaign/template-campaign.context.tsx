@@ -64,7 +64,7 @@ export function TemplateCampaignProvider({ children }: { children: React.ReactNo
     callToAction: {
       type: FacebookCallToActionType.MESSAGE_PAGE,
       value: { app_destination: "MESSENGER" },
-    }
+    },
   })
 
   // patch

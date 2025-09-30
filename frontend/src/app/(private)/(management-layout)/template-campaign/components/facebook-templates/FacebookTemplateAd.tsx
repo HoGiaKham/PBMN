@@ -3,7 +3,12 @@
 import FacebookAdStatusCard from "@/components/common/facebook-components/facebook-ad/FacebookAdStatusCard"
 import FacebookCTASection from "@/components/common/facebook-components/facebook-cta/FacebookCTASection"
 import { useTemplateCampaign } from "@/components/common/facebook-components/facebook-template-campaign/template-campaign.context"
-import { AdStatus, FacebookAd, FacebookCallToAction, FacebookCallToActionType } from "@/features/facebook/types"
+import {
+  AdStatus,
+  FacebookAd,
+  FacebookCallToAction,
+  FacebookCallToActionType,
+} from "@/features/facebook/types"
 import { useMemo, useState } from "react"
 
 export default function FacebookTemplateAd() {
@@ -26,7 +31,7 @@ function FacebookQuickCreateAdInner({ ad, patchAd }: InnerProps) {
   }
 
   const [callToAction, setCallToAction] = useState<FacebookCallToAction>(
-    ad.callToAction || defaultCTA
+    ad.callToAction || defaultCTA,
   )
 
   return (
