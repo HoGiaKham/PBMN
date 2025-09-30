@@ -89,20 +89,19 @@ export class WorkflowLogsService {
   /** Lấy hoặc tạo batch hiện tại theo intervalSec */
   async getOrCreateBatch(now = new Date()): Promise<WorkflowBatch> {
     const batchKey = this.makeBatchKeyLocal(now);
-    let batch = await this.batchRepo.findOne({ where: { batchKey } });
-    if (batch) return batch;
-
     const windowStart = this.roundToNSecLocal(now);
     const windowEnd = new Date(windowStart.getTime() + this.intervalSec * 1000);
     const businessDate = windowStart.toISOString().slice(0, 10);
 
-    batch = this.batchRepo.create({
-      batchKey,
-      businessDate,
-      windowStart,
-      windowEnd,
-    });
-    return this.batchRepo.save(batch);
+    await this.batchRepo
+      .createQueryBuilder()
+      .insert()
+      .into(WorkflowBatch)
+      .values({ batchKey, businessDate, windowStart, windowEnd })
+      .orIgnore() // tránh lỗi Duplicate entry
+      .execute();
+
+    return await this.batchRepo.findOneOrFail({ where: { batchKey } });
   }
 
   /** Thử “đóng” workflow run khi tất cả account run đã xong */

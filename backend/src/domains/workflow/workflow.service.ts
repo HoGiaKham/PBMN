@@ -33,6 +33,7 @@ export class WorkflowService {
   async removeSchedulers(repeatJobKey: string): Promise<HttpResult> {
     try {
       await this.queue.removeJobScheduler(repeatJobKey);
+      await this.repo.update({ repeatJobKey }, { repeatJobKey: undefined });
       return { success: true, message: "Xóa thành công" };
     } catch (error) {
       return { success: false, message: "Xóa thất bại", data: error.message };
@@ -150,8 +151,8 @@ export class WorkflowService {
     // ---------------------------
     // Nếu RUN_IMMEDIATELY → không cần job
     if (dto.scheduleType === ScheduleType.RUN_IMMEDIATELY || !dto.time) {
-      if (result.jobId || result.repeatJobKey) {
-        this.repo.merge(result, { jobId: undefined, repeatJobKey: undefined });
+      if (result.repeatJobKey) {
+        this.repo.merge(result, { repeatJobKey: undefined });
         await this.repo.save(result);
       }
       return result;
@@ -166,13 +167,13 @@ export class WorkflowService {
       },
     });
 
-    let jobRes: { id: string; repeatJobKey: string } | null = null;
+    let jobRes: { repeatJobKey: string } | null = null;
 
     if (sameGroup.length > 0) {
       // reuse jobId từ workflow khác
-      const any = sameGroup.find((w) => w.jobId && w.repeatJobKey);
+      const any = sameGroup.find((w) => w.repeatJobKey);
       if (any) {
-        jobRes = { id: any.jobId, repeatJobKey: any.repeatJobKey };
+        jobRes = { repeatJobKey: any.repeatJobKey };
       }
     }
 
@@ -183,14 +184,13 @@ export class WorkflowService {
         scheduleType: dto.scheduleType,
         time: dto.time,
       });
-      if (job?.id && job?.repeatJobKey) {
-        jobRes = { id: job.id, repeatJobKey: job.repeatJobKey };
+      if (job?.repeatJobKey) {
+        jobRes = { repeatJobKey: job.repeatJobKey };
       }
     }
 
     if (jobRes) {
       this.repo.merge(result, {
-        jobId: jobRes.id,
         repeatJobKey: jobRes.repeatJobKey,
       });
       await this.repo.save(result);

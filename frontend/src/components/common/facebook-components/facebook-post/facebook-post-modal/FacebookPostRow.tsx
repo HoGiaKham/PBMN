@@ -86,21 +86,15 @@ export default function FacebookPostRow({
               <div className="flex gap-5 mt-1 text-[0.75rem] text-slate-600">
                 <div className="flex items-center gap-1.5">
                   <ThumbsUp size={13} />
-                  <p className="leading-none">
-                    {likeCount}
-                  </p>
+                  <p className="leading-none">{likeCount}</p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <MessageCircle size={13} />
-                  <p className="leading-none">
-                    {commentCount}
-                  </p>
+                  <p className="leading-none">{commentCount}</p>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Link size={13} />
-                  <p className="leading-none">
-                    {shareCount}
-                  </p>
+                  <p className="leading-none">{shareCount}</p>
                 </div>
               </div>
               <EligibilityStatus fbEligible={fbEligible} igEligible={igEligible} />

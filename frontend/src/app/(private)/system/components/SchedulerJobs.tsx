@@ -111,7 +111,7 @@ export default function SchedulerJobs() {
             })}
           </div>
         </section>
-        
+
         {/* Bảng workflows */}
         <section className="mt-3">
           <WorkflowTable
@@ -121,7 +121,6 @@ export default function SchedulerJobs() {
             onSelect={(wf) => setSelectedRepeatJobKey(wf.repeatJobKey || null)}
           />
         </section>
-
       </div>
     </div>
   )

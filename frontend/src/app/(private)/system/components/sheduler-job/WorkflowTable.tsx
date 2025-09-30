@@ -73,8 +73,7 @@ export default function WorkflowTable({ workflows, jobs, selectedRepeatJobKey, o
                 </td>
                 <td className="px-3 py-2 text-slate-600">{wf.time || "(none)"}</td>
                 <td className="px-3 py-2 text-slate-600">
-                  <div className="mb-1">ID: {wf.jobId || "(none)"}</div>
-                  <div>Key: {wf.repeatJobKey || "(none)"}</div>
+                  <div> {wf.repeatJobKey || "(none)"}</div>
                 </td>
               </tr>
             )

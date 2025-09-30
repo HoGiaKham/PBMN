@@ -25,9 +25,6 @@ export class Workflow {
   name: string;
 
   @Column({ type: "varchar", length: 255, nullable: true })
-  jobId: string;
-
-  @Column({ type: "varchar", length: 255, nullable: true })
   repeatJobKey: string;
 
   @Column({ default: false })

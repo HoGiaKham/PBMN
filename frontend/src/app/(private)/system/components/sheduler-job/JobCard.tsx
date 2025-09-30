@@ -40,10 +40,10 @@ export default function JobCard({ job, workflows, highlighted, onSelect, onDelet
           <div>
             {workflows.length > 0
               ? workflows.map((wf) => (
-                <p key={wf.id} className="">
-                  {wf.name}
-                </p>
-              ))
+                  <p key={wf.id} className="">
+                    {wf.name}
+                  </p>
+                ))
               : "Không có workflow"}
           </div>
         </div>
