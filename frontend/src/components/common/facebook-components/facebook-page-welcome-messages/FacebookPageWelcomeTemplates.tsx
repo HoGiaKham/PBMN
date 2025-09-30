@@ -1,12 +1,12 @@
 "use client"
 
-import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import {
   deletePageWelcomeMessage,
   getPageWelcomeMessages,
 } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { useEffect, useState } from "react"
+import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
 
 type Props = {
   value?: PageWelcomeMessage
@@ -48,13 +48,12 @@ export default function FacebookPageWelcomeTemplates({ value, onSelect }: Props)
 
   return (
     <div className="w-full">
-      <AdvancedSelectDropdown<number>
-        options={templates.map((tpl) => ({
-          value: tpl.id,
-          label: `${tpl.id} - ${tpl.name}`,
-        }))}
+      <DefaultSelectDropdown
+        options={templates}
+        getLabel={(opt) => opt.name}
+        getValue={(opt) => opt.id}
         value={selectedId}
-        onChange={handleChange}
+        onChange={(opt) => handleChange(opt.id)}
         placeholder="Chọn mẫu tin nhắn..."
         noResultsText="Không có mẫu nào"
       />

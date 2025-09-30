@@ -20,7 +20,7 @@ export default function FacebookAutoFollowMessage({
 }: Props) {
   return (
     <div className="border border-line rounded-df">
-      <h5 className="text-[0.85rem] text-slate-900 font-bold py-3 px-4 leading-none border-b border-line bg-slate-50 rounded-t-df">
+      <h5 className="text-[0.825rem] text-slate-700 font-semibold py-3 px-4 leading-none border-b border-line bg-slate-50 rounded-t-df">
         Tin nhắn trao đổi thêm
       </h5>
       <div className="p-4 space-y-7">

@@ -1,21 +1,21 @@
+"use client"
+
+import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
+import FacebookAdContent from "@/components/common/facebook-components/facebook-ad-content/FacebookAdContent"
+import FacebookAdStatusCard from "@/components/common/facebook-components/facebook-ad/FacebookAdStatusCard"
+import FacebookPostModal from "@/components/common/facebook-components/facebook-post/facebook-post-modal"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
-import { useMemo, useState } from "react"
-import FacebookCreateContent from "../../../../../../../components/common/facebook-components/facebook-create-content/FacebookCreateContent"
-import { useQuickAds } from "../quick-ads.context"
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import { AdStatus } from "@/features/facebook/types"
-import { Clock3 } from "lucide-react"
+import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import clsx from "clsx"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-import { BASE_LABEL_CLASS } from "@/components/common/form"
-import FacebookPostModal from "@/components/common/facebook-components/facebook-post/facebook-post-modal"
+import { useMemo, useState } from "react"
+import { useQuickAds } from "../quick-ads.context"
 
 export default function FacebookQuickCreateAdset() {
   const ctx = useQuickAds()
-
   if (!ctx.form) return null
-
   return <FacebookQuickCreateAdInner form={ctx.form} />
 }
 
@@ -35,6 +35,8 @@ type InnerProps = {
 
 function FacebookQuickCreateAdInner({ form }: InnerProps) {
   const { patchAd, selectedPage } = useQuickAds()
+  const { selectedChannelId } = useAdChannels()
+
   const [mode, setMode] = useState<AdCreationMode>(AdCreationMode.CREATE_NEW)
   const isActive = useMemo(() => form?.ad.status === AdStatus.ACTIVE, [form?.ad.status])
 
@@ -44,39 +46,19 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
 
     return {
       canCreateContent: upper.has("CREATE_CONTENT"),
-      // canAdvertise:
-      //   upper.has('ADVERTISE') || upper.has('MANAGE_ADS') || upper.has('ADS_MANAGEMENT'),
       canManage: upper.has("MANAGEMENT") || upper.has("MANAGE"),
     }
   }, [selectedPage?.accountChannel?.tasks])
 
   return (
     <section className="space-y-4">
-      <div className="w-1/2 flex items-center justify-between p-2.5 border border-line rounded-df bg-slate-50">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-[36px] h-[36px] bg-primary text-white rounded-df">
-            <Clock3 size={18} />
-          </div>
-          <div className="flex flex-col">
-            <p
-              className={clsx("text-sm font-semibold inline-block transition-colors text-primary")}
-            >
-              {isActive ? "Quảng cáo đang bật" : "Quảng cáo đang tắt"}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {isActive
-                ? "Quảng cáo này đang hiển thị tới khách hàng mục tiêu."
-                : "Quảng cáo này đang tạm dừng và sẽ không hiển thị cho khách hàng."}
-            </p>
-          </div>
-        </div>
+      {/* Trạng thái quảng cáo */}
+      <FacebookAdStatusCard
+        isActive={isActive}
+        onToggle={(checked) => patchAd({ status: checked ? AdStatus.ACTIVE : AdStatus.PAUSED })}
+      />
 
-        <ToggleSwitch
-          checked={isActive}
-          onChange={(checked) => patchAd({ status: checked ? AdStatus.ACTIVE : AdStatus.PAUSED })}
-        />
-      </div>
-
+      {/* Tên quảng cáo */}
       <div className="w-1/2">
         <BaseTextInput
           label="Tên quảng cáo"
@@ -86,6 +68,7 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
         />
       </div>
 
+      {/* Chọn mode tạo quảng cáo */}
       <div className="w-1/2">
         <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết lập quảng cáo</p>
         <SelectDropdown<AdCreationMode>
@@ -98,10 +81,56 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
         />
       </div>
 
+      {/* Nếu chọn sử dụng bài viết có sẵn */}
       {mode === AdCreationMode.USE_EXISTING_POST && <FacebookPostModal />}
 
+      {/* Nếu chọn tạo mới */}
       {mode === AdCreationMode.CREATE_NEW && (canCreateContent || canManage) && (
-        <FacebookCreateContent />
+        <FacebookAdContent
+          adChannelId={selectedChannelId ?? undefined}
+          initialMessages={
+            form.ad?.creative?.object_story_spec?.video_data?.message
+              ? [form.ad.creative.object_story_spec.video_data.message]
+              : [""]
+          }
+          initialTitles={
+            form.ad?.creative?.object_story_spec?.video_data?.title
+              ? [form.ad.creative.object_story_spec.video_data.title]
+              : [""]
+          }
+          initialDescriptions={
+            form.ad?.creative?.object_story_spec?.video_data?.link_description
+              ? [form.ad.creative.object_story_spec.video_data.link_description]
+              : [""]
+          }
+          initialPageWelcomeMessage={
+            form.ad?.creative?.object_story_spec?.video_data?.page_welcome_message
+          }
+          initialCTA={form.ad?.callToAction}
+          initialSelectedImage={null} // nếu muốn khởi tạo sẵn ảnh đã chọn
+          initialSelectedVideo={null} // nếu muốn khởi tạo sẵn video đã chọn
+          onChange={(v) => {
+            patchAd({
+              creative: {
+                ...form.ad.creative,
+                object_story_spec: {
+                  ...form.ad.creative?.object_story_spec,
+                  page_id: form.adset.promoted_object?.page_id,
+                  video_data: {
+                    ...form.ad.creative?.object_story_spec?.video_data,
+                    message: v.messages[0] || "",
+                    title: v.titles[0] || "",
+                    link_description: v.descriptions[0] || "",
+                    page_welcome_message: v.pageWelcomeMessage,
+                    video_id: String(v.selectedVideo?.id),
+                    image_url: v.selectedImage?.url ?? v.selectedVideo?.previewImage,
+                    call_to_action: v.cta ?? undefined,
+                  },
+                },
+              },
+            })
+          }}
+        />
       )}
     </section>
   )

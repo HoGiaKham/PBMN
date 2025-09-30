@@ -74,7 +74,7 @@ export function FacebookPageWelcomeMessagesInner({
 
   const handleSaveAsTemplate = async () => {
     const { payload } = state.buildPayload()
-    const name = prompt("Nhập tên mẫu tin nhắn") // tạm, bạn có thể làm form input riêng
+    const name = state?.selected?.name ?? prompt("Nhập tên mẫu tin nhắn")
     if (!name) return
     try {
       await createOrUpdatePageWelcomeMessage({
@@ -104,7 +104,6 @@ export function FacebookPageWelcomeMessagesInner({
     const stringify = JSON.stringify(template.config)
     state.refetch(stringify)
     state.setSelected(template)
-    onChange({ json: stringify })
   }
 
   return (
@@ -202,14 +201,14 @@ export function FacebookPageWelcomeMessagesInner({
           onClick={onClose}
           className="rounded border border-line bg-white px-3 py-2 text-[13px] hover:bg-gray-50"
         >
-          Hủy
+          Đóng
         </button>
         <button
           type="button"
           onClick={handleSaveAsTemplate}
           className="rounded border border-line bg-white px-3 py-2 text-[13px] hover:bg-gray-50"
         >
-          Lưu thành mẫu
+          {state.selected ? "Cập nhật mẫu" : "Lưu thành mẫu"}
         </button>
         <button
           type="button"

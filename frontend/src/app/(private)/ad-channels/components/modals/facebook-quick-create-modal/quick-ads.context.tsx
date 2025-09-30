@@ -9,6 +9,7 @@ import {
   BillingEvent,
   CampaignObjective,
   CampaignStatus,
+  FacebookCallToActionType,
   FacebookCampaign,
   OptimizationGoal,
 } from "@/features/facebook/types"
@@ -163,6 +164,10 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
           creative: {
             object_story_spec: {},
           },
+          callToAction: {
+            type: FacebookCallToActionType.MESSAGE_PAGE,
+            value: { app_destination: "MESSENGER" },
+          }
         },
       }
       return result

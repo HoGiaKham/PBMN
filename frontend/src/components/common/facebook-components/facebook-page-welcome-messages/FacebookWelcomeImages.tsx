@@ -2,7 +2,7 @@
 
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import { FacebookAdImage } from "@/features/facebook/types"
-import { FacebookImagesList } from "../facebook-create-content/FacebookImagesList"
+import { FacebookImagesList } from "../facebook-ad-content/FacebookImagesList"
 import { SelectedImage } from "./type"
 
 type Props = {
