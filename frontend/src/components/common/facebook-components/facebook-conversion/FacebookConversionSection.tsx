@@ -40,8 +40,7 @@ function FacebookConversionSection({
 
   const selectedDestination = destination ?? destinations[0]?.value
   const selectedOptimization =
-    optimization ??
-    (selectedDestination ? optimizationGoals[0]?.value : undefined)
+    optimization ?? (selectedDestination ? optimizationGoals[0]?.value : undefined)
 
   return (
     <div className="border border-line rounded-df">

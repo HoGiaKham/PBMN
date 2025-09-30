@@ -1,3 +1,5 @@
+"use client"
+
 import {
   PlacementPayload,
   PUBLISHER_PLATFORMS_LABELS,
@@ -10,7 +12,7 @@ interface PlatformSectionProps {
   platform: PublisherPlatform
   options: readonly { value: string; label: string }[]
   targeting: PlacementPayload
-  patch: (v: { targeting: PlacementPayload }) => void
+  patch: (v: PlacementPayload) => void
   colSpan?: string
 }
 
@@ -51,21 +53,22 @@ export function PlatformSection({
 
   const togglePlatform = () => {
     const currentPlatforms = new Set(targeting.publisher_platforms ?? [])
+
     if (allChecked) {
       // bỏ hết
       currentPlatforms.delete(platform)
       patch({
-        targeting: { ...targeting, publisher_platforms: Array.from(currentPlatforms), [field]: [] },
+        ...targeting,
+        publisher_platforms: Array.from(currentPlatforms),
+        [field]: [],
       })
     } else {
       // chọn hết
       currentPlatforms.add(platform)
       patch({
-        targeting: {
-          ...targeting,
-          publisher_platforms: Array.from(currentPlatforms),
-          [field]: allValues,
-        },
+        ...targeting,
+        publisher_platforms: Array.from(currentPlatforms),
+        [field]: allValues,
       })
     }
   }
@@ -80,15 +83,16 @@ export function PlatformSection({
       curPositions.add(pos)
     }
 
-    if (curPositions.size > 0) curPlatforms.add(platform)
-    else curPlatforms.delete(platform)
+    if (curPositions.size > 0) {
+      curPlatforms.add(platform)
+    } else {
+      curPlatforms.delete(platform)
+    }
 
     patch({
-      targeting: {
-        ...targeting,
-        publisher_platforms: Array.from(curPlatforms),
-        [field]: Array.from(curPositions),
-      },
+      ...targeting,
+      publisher_platforms: Array.from(curPlatforms),
+      [field]: Array.from(curPositions),
     })
   }
 

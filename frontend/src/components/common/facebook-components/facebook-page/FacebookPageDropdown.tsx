@@ -1,0 +1,41 @@
+import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
+
+type Props = {
+  items: AllowedChannelDto[]
+  value: number | null
+  onChange: (channelId: number) => void
+  label?: string
+  placeholder?: string
+  className?: string
+  buttonClassName?: string
+}
+
+export default function FacebookPageDropdown({
+  items,
+  value,
+  onChange,
+  label,
+  placeholder = "Chưa chọn",
+  className,
+  buttonClassName,
+}: Props) {
+  return (
+    <DefaultSelectDropdown
+      options={items}
+      value={value}
+      getLabel={(opt) =>
+        opt.accountChannel.businessName
+          ? `${opt.channel.providerName} • ${opt.accountChannel.businessName}`
+          : opt.channel.providerName
+      }
+      getValue={(opt) => opt.channel.id}
+      onChange={(opt) => onChange(opt.channel.id)}
+      label={label}
+      placeholder={placeholder}
+      className={className}
+      buttonClassName={buttonClassName}
+      closeAfterSelect
+    />
+  )
+}
