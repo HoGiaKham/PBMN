@@ -24,7 +24,13 @@ export default function FacebookTemplateAdset() {
           patchAdset({ status: checked ? AdsetStatus.ACTIVE : AdsetStatus.PAUSED })
         }
       />
-      <FacebookConversionSection adset={adset} objective={objective} patchAdset={patchAdset} />
+      <FacebookConversionSection
+        destination={adset.destination_type}
+        optimization={adset.optimization_goal}
+        objective={objective}
+        onDestinationChange={(d) => patchAdset({ destination_type: d })}
+        onOptimizationChange={(o) => patchAdset({ optimization_goal: o })}
+      />
       <FacebookBudgetScheduleSection adset={adset} patchAdset={patchAdset} />
       <FacebookTargetingSection adset={adset} patchAdset={patchAdset} />
       <FacebookAdvertiseDestination adset={adset} patchAdset={patchAdset} />

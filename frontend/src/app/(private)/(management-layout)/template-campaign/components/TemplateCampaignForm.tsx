@@ -46,6 +46,10 @@ function TemplateCampaignFormInner({
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!name?.trim()) {
+      alert("Vui lòng nhập tên")
+      return
+    }
     setSubmitting(true)
     try {
       const result = await createOrUpdateTemplateCampaign({

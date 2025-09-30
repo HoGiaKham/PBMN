@@ -41,13 +41,15 @@ function FacebookQuickCreateAdInner({ ad, patchAd }: InnerProps) {
         isActive={isActive}
         onToggle={(checked) => patchAd({ status: checked ? AdStatus.ACTIVE : AdStatus.PAUSED })}
       />
-      <FacebookCTASection
-        value={callToAction}
-        onChange={(value) => {
-          patchAd({ callToAction: value })
-          setCallToAction(value)
-        }}
-      />
+      <div className="w-1/2">
+        <FacebookCTASection
+          value={callToAction}
+          onChange={(value) => {
+            patchAd({ callToAction: value })
+            setCallToAction(value)
+          }}
+        />
+      </div>
     </section>
   )
 }
