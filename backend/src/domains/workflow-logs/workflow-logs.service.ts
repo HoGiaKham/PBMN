@@ -135,11 +135,13 @@ export class WorkflowLogsService {
 
   async startWorkflowRun(
     batchId: number,
+    workflowId: number,
     workflowName: string,
     meta?: Record<string, any>,
   ): Promise<WorkflowRun> {
     const run = this.runRepo.create({
       batchId,
+      workflowId,
       workflowName,
       startedAt: new Date(),
       status: WorkflowRunStatus.RUNNING,

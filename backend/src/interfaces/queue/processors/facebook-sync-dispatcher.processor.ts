@@ -5,7 +5,7 @@ import { QUEUES } from "src/shared/value-objects/queue.constants";
 import { JobRegistry } from "../registry/job-registry.service";
 
 @Injectable()
-@Processor(QUEUES.FACEBOOK_SYNC, { concurrency: 30 })
+@Processor(QUEUES.FACEBOOK_SYNC, { concurrency: 50 })
 export class FacebookSyncDispatcherProcessor extends WorkerHost {
   private readonly logger = new Logger(FacebookSyncDispatcherProcessor.name);
 

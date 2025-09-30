@@ -38,17 +38,11 @@ export class WorkflowProducer {
   }
 
   async removeRepeatableJob(jobId: string) {
-    // const job = await this.queue.getJobScheduler(jobId);
-
-    // if (job?.id) {
     await this.queue.removeJobScheduler(jobId);
-    // }
   }
 
   async enqueueAutomation(payload: WorkflowAutomationJob) {
-    return this.queue.add(JOBS.WORKFLOW_AUTOMATION, {
-      ...payload,
-    });
+    return this.queue.add(JOBS.WORKFLOW_AUTOMATION, { ...payload });
   }
 
   async enqueueFacebook(payload: WorkflowFacebookJob) {
@@ -77,7 +71,7 @@ export class WorkflowProducer {
 
   async enqueueTree(payload: WorkflowTreeJob) {
     return this.queue.add(JOBS.WORKFLOW_TREE, payload, {
-      jobId: `${JOBS.WORKFLOW_TREE}:${payload.workflowId}:tree`,
+      jobId: `${JOBS.WORKFLOW_TREE}:${payload._ctx.batchId}:${payload._ctx.workflowRunId}:tree`,
     });
   }
 }

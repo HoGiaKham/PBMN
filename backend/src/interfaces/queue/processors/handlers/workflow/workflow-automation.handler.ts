@@ -27,12 +27,17 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
     // Nếu có ids => Chỉ lấy những workflows thuộc ids đó
     const workflows = await this.workflowService.findAllByRunning(ids);
 
+    this.logger.debug("Debug info:", {
+      ids,
+      workflowIds: workflows.map((w) => w.id),
+    });
+
     // Chuyển từng workflow vào job (cùng 1 queue có concurrency) riêng.
     // Bắt đầu ghi logs về workflow
     // Workflow sẽ chuyển sang workflow-tree.handler xử lý
     const results = await Promise.allSettled(
       workflows.map(async (wf) => {
-        const run = await this.logs.startWorkflowRun(batch.id, wf.name, {
+        const run = await this.logs.startWorkflowRun(batch.id, wf.id, wf.name, {
           triggerJobId: job.id,
           workflowId: wf.id,
         });

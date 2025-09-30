@@ -24,10 +24,7 @@ export const QueueConfigs = [
     name: QUEUES.WORKFLOW,
     defaultJobOptions: {
       removeOnComplete: true,
-      // removeOnFail: { count: 1000, age: 7 * 24 * 60 * 60 * 1000 },
       removeOnFail: true,
-      // attempts: 3,
-      // backoff: { type: "exponential", delay: 1000 },
     },
     streams: { events: { maxLen: 1000 } },
   },
