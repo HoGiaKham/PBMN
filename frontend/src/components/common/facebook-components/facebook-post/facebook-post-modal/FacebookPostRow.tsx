@@ -4,6 +4,7 @@ import { FacebookPagePost } from "@/features/facebook/types"
 import { formatDate } from "@/lib/server"
 import React from "react"
 import { EligibilityStatus } from "./EligibilityStatus"
+import { Link, MessageCircle, ThumbsUp } from "lucide-react"
 
 export default function FacebookPostRow({
   post,
@@ -27,6 +28,11 @@ export default function FacebookPostRow({
     typeof (post as any).is_instagram_eligible === "boolean"
       ? (post as any).is_instagram_eligible
       : undefined
+
+  // số liệu tương tác
+  const likeCount = post.reactions?.summary?.total_count ?? 0
+  const commentCount = post.comments?.summary?.total_count ?? 0
+  const shareCount = post.shares?.count ?? 0
 
   return (
     <tr
@@ -75,7 +81,30 @@ export default function FacebookPostRow({
               {post.message || "(Không có nội dung)"}
             </p>
 
-            <EligibilityStatus fbEligible={fbEligible} igEligible={igEligible} />
+            <div className="flex items-center gap-6">
+              {/* hiển thị tương tác */}
+              <div className="flex gap-5 mt-1 text-[0.75rem] text-slate-600">
+                <div className="flex items-center gap-1.5">
+                  <ThumbsUp size={13} />
+                  <p className="leading-none">
+                    {likeCount}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <MessageCircle size={13} />
+                  <p className="leading-none">
+                    {commentCount}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Link size={13} />
+                  <p className="leading-none">
+                    {shareCount}
+                  </p>
+                </div>
+              </div>
+              <EligibilityStatus fbEligible={fbEligible} igEligible={igEligible} />
+            </div>
           </div>
         </div>
       </td>

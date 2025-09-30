@@ -167,7 +167,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
           callToAction: {
             type: FacebookCallToActionType.MESSAGE_PAGE,
             value: { app_destination: "MESSENGER" },
-          }
+          },
         },
       }
       return result

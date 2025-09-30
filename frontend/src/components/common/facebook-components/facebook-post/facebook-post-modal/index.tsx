@@ -30,7 +30,7 @@ function FacebookPostInner({ form, selectedPage }: InnerProps) {
       internalPageId: selectedPage?.channel?.id,
       source: "promotable_posts",
       fields:
-        "id,message,created_time,is_published,status_type,permalink_url,full_picture,attachments{media_type,media,url,unshimmed_url},is_eligible_for_promotion,promotion_status,is_instagram_eligible",
+        "id,message,created_time,is_published,status_type,permalink_url,full_picture,attachments{media_type,media,url,unshimmed_url},is_eligible_for_promotion,promotion_status,is_instagram_eligible,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares",
       limit: 30,
     })
 

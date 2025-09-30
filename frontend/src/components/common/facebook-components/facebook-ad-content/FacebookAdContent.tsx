@@ -5,17 +5,9 @@ import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { BaseTextarea } from "@/components/common/form/BaseTextarea"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import clsx from "clsx"
-import {
-  CirclePlus,
-  CircleX,
-  Image as ImageIcon,
-  Video,
-  X,
-} from "lucide-react"
+import { CirclePlus, CircleX, Image as ImageIcon, Video, X } from "lucide-react"
 import { useEffect, useState } from "react"
-import UploadFileModal, {
-  UnifiedMediaFile,
-} from "../../upload-file-modal/UploadFileModal"
+import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"
 import { FacebookCallToAction } from "@/features/facebook/types"
 import FacebookCTASection from "../facebook-cta/FacebookCTASection"
 import Image from "next/image"
@@ -59,19 +51,12 @@ export default function FacebookAdContent({
   // state local
   const [messages, setMessages] = useState<string[]>(initialMessages)
   const [titles, setTitles] = useState<string[]>(initialTitles)
-  const [descriptions, setDescriptions] =
-    useState<string[]>(initialDescriptions)
-  const [pageWelcomeMessage, setPageWelcomeMessage] = useState(
-    initialPageWelcomeMessage,
-  )
+  const [descriptions, setDescriptions] = useState<string[]>(initialDescriptions)
+  const [pageWelcomeMessage, setPageWelcomeMessage] = useState(initialPageWelcomeMessage)
   const [cta, setCta] = useState<FacebookCallToAction | null>(initialCTA)
 
-  const [selectedImage, setSelectedImage] = useState<UnifiedMediaFile | null>(
-    initialSelectedImage,
-  )
-  const [selectedVideo, setSelectedVideo] = useState<UnifiedMediaFile | null>(
-    initialSelectedVideo,
-  )
+  const [selectedImage, setSelectedImage] = useState<UnifiedMediaFile | null>(initialSelectedImage)
+  const [selectedVideo, setSelectedVideo] = useState<UnifiedMediaFile | null>(initialSelectedVideo)
 
   // modal control: "image" | "video" | null
   const [modalContext, setModalContext] = useState<ModalContext>(null)
@@ -88,35 +73,22 @@ export default function FacebookAdContent({
       cta,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    messages,
-    titles,
-    descriptions,
-    pageWelcomeMessage,
-    selectedImage,
-    selectedVideo,
-    cta,
-  ])
+  }, [messages, titles, descriptions, pageWelcomeMessage, selectedImage, selectedVideo, cta])
 
   // helpers
   const updateMessage = (i: number, v: string) =>
     setMessages((prev) => prev.map((m, idx) => (idx === i ? v : m)))
-  const addMessage = () =>
-    messages.length < 5 && setMessages((prev) => [...prev, ""])
-  const removeMessage = (i: number) =>
-    setMessages((prev) => prev.filter((_, idx) => idx !== i))
+  const addMessage = () => messages.length < 5 && setMessages((prev) => [...prev, ""])
+  const removeMessage = (i: number) => setMessages((prev) => prev.filter((_, idx) => idx !== i))
 
   const updateTitle = (i: number, v: string) =>
     setTitles((prev) => prev.map((t, idx) => (idx === i ? v : t)))
-  const addTitle = () =>
-    titles.length < 5 && setTitles((prev) => [...prev, ""])
-  const removeTitle = (i: number) =>
-    setTitles((prev) => prev.filter((_, idx) => idx !== i))
+  const addTitle = () => titles.length < 5 && setTitles((prev) => [...prev, ""])
+  const removeTitle = (i: number) => setTitles((prev) => prev.filter((_, idx) => idx !== i))
 
   const updateDescription = (i: number, v: string) =>
     setDescriptions((prev) => prev.map((d, idx) => (idx === i ? v : d)))
-  const addDescription = () =>
-    descriptions.length < 5 && setDescriptions((prev) => [...prev, ""])
+  const addDescription = () => descriptions.length < 5 && setDescriptions((prev) => [...prev, ""])
   const removeDescription = (i: number) =>
     setDescriptions((prev) => prev.filter((_, idx) => idx !== i))
 
@@ -126,9 +98,7 @@ export default function FacebookAdContent({
         {/* Messages */}
         <div>
           <p className="mb-1">
-            <span className={clsx(BASE_LABEL_CLASS, "leading-none")}>
-              Văn bản chính
-            </span>
+            <span className={clsx(BASE_LABEL_CLASS, "leading-none")}>Văn bản chính</span>
             <span className="text-[0.775rem] ml-1.5 font-semibold text-slate-500 leading-none">
               ({messages.length}/5)
             </span>
@@ -142,11 +112,7 @@ export default function FacebookAdContent({
                 containerClassName="flex-1"
               />
               {i > 0 && (
-                <button
-                  type="button"
-                  onClick={() => removeMessage(i)}
-                  className="text-red-500"
-                >
+                <button type="button" onClick={() => removeMessage(i)} className="text-red-500">
                   <CircleX size={16} />
                 </button>
               )}
@@ -166,9 +132,7 @@ export default function FacebookAdContent({
         {/* Titles */}
         <div>
           <p className="mb-1">
-            <span className={clsx(BASE_LABEL_CLASS, "leading-none")}>
-              Tiêu đề
-            </span>
+            <span className={clsx(BASE_LABEL_CLASS, "leading-none")}>Tiêu đề</span>
             <span className="text-[0.775rem] ml-1.5 font-semibold text-slate-500 leading-none">
               ({titles.length}/5)
             </span>
@@ -182,11 +146,7 @@ export default function FacebookAdContent({
                 containerClassName="flex-1"
               />
               {i > 0 && (
-                <button
-                  type="button"
-                  onClick={() => removeTitle(i)}
-                  className="text-red-500"
-                >
+                <button type="button" onClick={() => removeTitle(i)} className="text-red-500">
                   <CircleX size={16} />
                 </button>
               )}
@@ -206,9 +166,7 @@ export default function FacebookAdContent({
         {/* Descriptions */}
         <div>
           <p className="mb-1">
-            <span className={clsx(BASE_LABEL_CLASS, "leading-none")}>
-              Mô tả
-            </span>
+            <span className={clsx(BASE_LABEL_CLASS, "leading-none")}>Mô tả</span>
             <span className="text-[0.775rem] ml-1.5 font-semibold text-slate-500 leading-none">
               ({descriptions.length}/5)
             </span>
@@ -222,11 +180,7 @@ export default function FacebookAdContent({
                 containerClassName="flex-1"
               />
               {i > 0 && (
-                <button
-                  type="button"
-                  onClick={() => removeDescription(i)}
-                  className="text-red-500"
-                >
+                <button type="button" onClick={() => removeDescription(i)} className="text-red-500">
                   <CircleX size={16} />
                 </button>
               )}
@@ -244,10 +198,7 @@ export default function FacebookAdContent({
         </div>
 
         {/* CTA section */}
-        <FacebookCTASection
-          value={cta ?? undefined}
-          onChange={(next) => setCta(next)}
-        />
+        <FacebookCTASection value={cta ?? undefined} onChange={(next) => setCta(next)} />
       </div>
       <div className="w-full space-y-4">
         {/* Buttons open modal */}
@@ -310,7 +261,6 @@ export default function FacebookAdContent({
             </div>
           )}
         </div>
-
       </div>
 
       {/* Welcome message */}

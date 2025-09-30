@@ -14,12 +14,12 @@ export default function TabButton({ active, onClick, label }: TabButtonProps) {
       className={clsx(
         "relative flex items-center px-4 pt-2.5 pb-2 !outline-none rounded-t-lg border-x border-t -mb-px transition duration-150",
         active
-          ? "text-slate-900 border-line bg-white"
+          ? "text-slate-700 border-line bg-white"
           : "text-slate-500 border-transparent hover:text-slate-900",
       )}
       aria-current={active ? "page" : undefined}
     >
-      <span className="align-middle tracking-tight font-semibold text-[0.85rem]">{label}</span>
+      <span className="align-middle tracking-[-0.05px] font-semibold text-[0.85rem]">{label}</span>
     </button>
   )
 }

@@ -6,7 +6,8 @@ import FacebookAdStatusCard from "@/components/common/facebook-components/facebo
 import FacebookPostModal from "@/components/common/facebook-components/facebook-post/facebook-post-modal"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
-import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import { AdStatus } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import clsx from "clsx"
@@ -24,7 +25,7 @@ enum AdCreationMode {
   USE_EXISTING_POST = "USE_EXISTING_POST",
 }
 
-const creationOptions: Option<AdCreationMode>[] = [
+const creationOptions: { label: string; value: AdCreationMode }[] = [
   { value: AdCreationMode.CREATE_NEW, label: "Tạo quảng cáo" },
   { value: AdCreationMode.USE_EXISTING_POST, label: "Sử dụng bài viết có sẵn" },
 ]
@@ -71,13 +72,14 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
       {/* Chọn mode tạo quảng cáo */}
       <div className="w-1/2">
         <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết lập quảng cáo</p>
-        <SelectDropdown<AdCreationMode>
+        <DefaultSelectDropdown
           label="Thiết lập quảng cáo"
-          options={creationOptions}
           value={mode}
-          onChange={(val) => setMode(val)}
+          options={creationOptions}
+          getLabel={(opt) => opt.label}
+          getValue={(opt) => opt.value}
+          onChange={(opt) => setMode(opt.value)}
           placeholder="Chọn cách tạo"
-          buttonClassName="py-2.5"
         />
       </div>
 
