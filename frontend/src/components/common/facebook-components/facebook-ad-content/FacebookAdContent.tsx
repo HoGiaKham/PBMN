@@ -13,7 +13,7 @@ import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/Uploa
 import FacebookCTASection from "../facebook-cta/FacebookCTASection"
 
 type Props = {
-  adChannelId?: number
+  adChannelId: number
 
   // dữ liệu controlled từ cha
   initialMessages?: string[]

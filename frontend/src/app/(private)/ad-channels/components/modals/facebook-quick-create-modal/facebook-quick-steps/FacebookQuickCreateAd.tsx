@@ -87,9 +87,9 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
       {mode === AdCreationMode.USE_EXISTING_POST && <FacebookPostModal />}
 
       {/* Nếu chọn tạo mới */}
-      {mode === AdCreationMode.CREATE_NEW && (canCreateContent || canManage) && (
+      {mode === AdCreationMode.CREATE_NEW && selectedChannelId && (canCreateContent || canManage) && (
         <FacebookAdContent
-          adChannelId={selectedChannelId ?? undefined}
+          adChannelId={selectedChannelId}
           initialMessages={
             form.ad?.creative?.object_story_spec?.video_data?.message
               ? [form.ad.creative.object_story_spec.video_data.message]
