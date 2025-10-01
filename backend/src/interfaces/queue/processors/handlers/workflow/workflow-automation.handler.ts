@@ -35,13 +35,13 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
       time,
     });
 
-    this.logger.debug("Debug info:", {
-      time,
-      trigger,
-      scheduleType,
-      ids,
-      workflowIds: workflows.map((w) => w.id),
-    });
+    // this.logger.debug("Debug info:", {
+    //   time,
+    //   trigger,
+    //   scheduleType,
+    //   ids,
+    //   workflowIds: workflows.map((w) => w.id),
+    // });
 
     // Chuyển từng workflow vào job (cùng 1 queue có concurrency) riêng.
     // Bắt đầu ghi logs về workflow
