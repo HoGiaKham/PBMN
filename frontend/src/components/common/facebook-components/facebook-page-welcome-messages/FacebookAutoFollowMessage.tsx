@@ -1,5 +1,6 @@
 import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
 import * as React from "react"
+import { EmojiTextarea } from "../../form/EmojiTextarea"
 
 type Props = {
   autoFollowUpText: string
@@ -33,7 +34,7 @@ export default function FacebookAutoFollowMessage({
             </span>
           </div>
 
-          <BaseTextarea
+          <EmojiTextarea
             value={reengagementText}
             onChange={(v: string) => v.length <= maxLengthReengagement && setReengagementText(v)}
             placeholder='Hãy nhập tin nhắn trao đổi thêm "Xin chào! Bạn cần hỗ trợ gì thêm không?"'
@@ -44,13 +45,13 @@ export default function FacebookAutoFollowMessage({
         {/* Auto follow up */}
         <div className="space-y-1">
           <div className="flex items-center justify-between">
-            <label className={BASE_LABEL_CLASS}>Auto follow-up</label>
+            <label className={BASE_LABEL_CLASS}>Nội dung</label>
             <span className="text-xs text-gray-500">
               {autoFollowUpText.length}/{maxLengthAutoFollowUp}
             </span>
           </div>
 
-          <BaseTextarea
+          <EmojiTextarea
             value={autoFollowUpText}
             onChange={(v: string) => v.length <= maxLengthAutoFollowUp && setAutoFollowUpText(v)}
             placeholder='Hãy nhập tin nhắn trao đổi thêm "Xin chào! Bạn cần hỗ trợ gì thêm không?"'

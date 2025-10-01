@@ -17,6 +17,7 @@ import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { CustomerAction, customerActionOptions } from "./type"
 import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
+import { EmojiTextarea } from "../../form/EmojiTextarea"
 
 type Props = {
   pageWelcomeMessage: any
@@ -122,7 +123,7 @@ export function FacebookPageWelcomeMessagesInner({
 
               <div className="space-y-4 border-b border-line py-6 pl-3 pr-3">
                 <PageWelcomeModeSelect mode={state.mode} onChange={state.setMode} />
-                <BaseTextarea
+                <EmojiTextarea
                   label="Lời chào"
                   value={state.greeting}
                   onChange={state.setGreeting}

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef } from "react"
+import React, { useState, useRef, useEffect } from "react"
 import { Smile } from "lucide-react"
 import { EmojiPicker } from "frimousse"
 import { BaseTextInput, BaseTextInputProps } from "./BaseTextInput"
@@ -14,14 +14,39 @@ export const EmojiTextInput: React.FC<EmojiTextInputProps> = ({
 }) => {
   const [showEmoji, setShowEmoji] = useState(false)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const pickerRef = useRef<HTMLDivElement | null>(null)
+
+  // 📌 click outside để ẩn popup
+  useEffect(() => {
+    const handleMouseDown = (e: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setShowEmoji(false)
+      }
+    }
+    const handleTouchStart = (e: TouchEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setShowEmoji(false)
+      }
+    }
+
+    if (showEmoji) {
+      document.addEventListener("mousedown", handleMouseDown)
+      document.addEventListener("touchstart", handleTouchStart)
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown)
+      document.removeEventListener("touchstart", handleTouchStart)
+    }
+  }, [showEmoji])
 
   const insertEmoji = (emoji: string) => {
     const el = inputRef.current
     if (!el) return
-
     const start = el.selectionStart ?? value.length
     const end = el.selectionEnd ?? value.length
-    const newValue = (value || "").substring(0, start) + emoji + (value || "").substring(end)
+
+    const newValue =
+      (value || "").substring(0, start) + emoji + (value || "").substring(end)
     onChange?.(newValue)
 
     requestAnimationFrame(() => {
@@ -31,7 +56,7 @@ export const EmojiTextInput: React.FC<EmojiTextInputProps> = ({
   }
 
   return (
-    <div className="relative inline-block w-full">
+    <div ref={pickerRef} className="relative inline-block w-full">
       <BaseTextInput
         ref={inputRef}
         value={value}
@@ -39,8 +64,9 @@ export const EmojiTextInput: React.FC<EmojiTextInputProps> = ({
         right={
           <button
             type="button"
+            tabIndex={-1}
             onClick={() => setShowEmoji((prev) => !prev)}
-            className="text-slate-500 hover:text-slate-700"
+            className="!outline-none text-slate-500 hover:text-slate-700"
           >
             <Smile size={18} />
           </button>
@@ -59,7 +85,7 @@ export const EmojiTextInput: React.FC<EmojiTextInputProps> = ({
             }}
             className="isolate flex h-[368px] w-80 flex-col bg-white border border-slate-200 rounded-lg shadow-lg"
           >
-            <EmojiPicker.Search className="z-10 mx-2 mt-2 appearance-none rounded-md bg-slate-100 px-2.5 py-2 text-sm" />
+            <EmojiPicker.Search className="z-10 mx-2 mt-2 appearance-none rounded-df bg-slate-100 px-2.5 py-2 text-sm" />
 
             <EmojiPicker.Viewport className="relative flex-1 outline-hidden custom-scrollbar">
               <EmojiPicker.Loading className="absolute inset-0 flex items-center justify-center text-slate-400 text-sm">
@@ -81,13 +107,13 @@ export const EmojiTextInput: React.FC<EmojiTextInputProps> = ({
                     </div>
                   ),
                   Row: ({ children, ...props }) => (
-                    <div className="scroll-my-1.5 px-1.5 flex gap-1 flex-wrap" {...props}>
+                    <div className="scroll-my-1.5 px-1.5 flex gap-1" {...props}>
                       {children}
                     </div>
                   ),
                   Emoji: ({ emoji, ...props }) => (
                     <button
-                      className="flex size-8 items-center justify-center rounded-md text-lg hover:bg-slate-100 data-[active]:bg-slate-100 transition-transform hover:scale-110"
+                      className="flex size-8 items-center justify-center rounded-md text-lg hover:bg-slate-100 data-[active]:bg-slate-100"
                       {...props}
                     >
                       {emoji.emoji}

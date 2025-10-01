@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef } from "react"
+import React, { useState, useRef, useEffect } from "react"
 import { Smile } from "lucide-react"
 import { EmojiPicker } from "frimousse"
 import { BaseTextarea, BaseTextareaProps } from "./BaseTextarea"
@@ -14,6 +14,32 @@ export const EmojiTextarea: React.FC<EmojiTextareaProps> = ({
 }) => {
   const [showEmoji, setShowEmoji] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
+  const pickerRef = useRef<HTMLDivElement | null>(null)
+
+  // 📌 cơ chế click outside
+  useEffect(() => {
+    const handleMouseDown = (e: MouseEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setShowEmoji(false)
+      }
+    }
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
+        setShowEmoji(false)
+      }
+    }
+
+    if (showEmoji) {
+      document.addEventListener("mousedown", handleMouseDown)
+      document.addEventListener("touchstart", handleTouchStart)
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleMouseDown)
+      document.removeEventListener("touchstart", handleTouchStart)
+    }
+  }, [showEmoji])
 
   const insertEmoji = (emoji: string) => {
     const el = textareaRef.current
@@ -38,7 +64,7 @@ export const EmojiTextarea: React.FC<EmojiTextareaProps> = ({
       value={value}
       onChange={onChange}
       right={
-        <div className="relative flex items-center justify-center">
+        <div ref={pickerRef} className="relative flex items-center justify-center">
           <button
             type="button"
             tabIndex={-1}
@@ -57,9 +83,9 @@ export const EmojiTextarea: React.FC<EmojiTextareaProps> = ({
                     setShowEmoji(false)
                   }
                 }}
-                className="isolate flex h-[368px] w-80 flex-col bg-white border border-slate-200 rounded-lg shadow-lg"
+                className="isolate flex h-[368px] w-80 flex-col bg-white border border-line rounded-lg shadow-lg"
               >
-                <EmojiPicker.Search className="z-10 mx-2 mt-2 appearance-none rounded-md bg-slate-100 px-2.5 py-2 text-sm" />
+                <EmojiPicker.Search className="z-10 mx-2 mt-2 appearance-none rounded-df bg-slate-100 px-2.5 py-2 text-sm" />
 
                 <EmojiPicker.Viewport className="relative flex-1 outline-hidden custom-scrollbar">
                   <EmojiPicker.Loading className="absolute inset-0 flex items-center justify-center text-slate-400 text-sm">
@@ -90,7 +116,7 @@ export const EmojiTextarea: React.FC<EmojiTextareaProps> = ({
                       ),
                       Emoji: ({ emoji, ...props }) => (
                         <button
-                          className="flex size-8 items-center justify-center rounded-md text-lg data-[active]:bg-slate-100"
+                          className="flex size-8 items-center justify-center rounded-md text-lg hover:bg-slate-100 data-[active]:bg-slate-100"
                           {...props}
                         >
                           {emoji.emoji}
