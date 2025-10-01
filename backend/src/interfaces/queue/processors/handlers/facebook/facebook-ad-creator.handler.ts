@@ -10,6 +10,11 @@ import { CreateFacebookCampaignDto } from "src/domains/facebook-domain/facebook-
 import { FacebookCampaignsService } from "src/domains/facebook-domain/facebook-campaigns/facebook-campaigns.service";
 import { FacebookImagesService } from "src/domains/facebook-domain/facebook-images/facebook-images.service";
 import { FacebookVideosService } from "src/domains/facebook-domain/facebook-videos/facebook-videos.service";
+import {
+  AdsetStatus,
+  AdStatus,
+  CampaignStatus,
+} from "src/domains/facebook-domain/facebook/types";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationService } from "src/domains/notifications/notifications.service";
@@ -110,6 +115,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
             payload: {
               ...templateCampaign.config.campaign,
               name: `Chiến dịch - ${batchId} - ${jobId}`,
+              status: CampaignStatus.ACTIVE,
               special_ad_categories: [],
             },
           } satisfies CreateFacebookCampaignDto);
@@ -129,6 +135,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
           const adsetPayload: CreateFacebookAdsetDto["payload"] = {
             ...templateCampaign.config.adset,
             name: `Nhóm quảng cáo - ${batchId} - ${jobId}`,
+            status: AdsetStatus.ACTIVE,
             promoted_object: {
               page_id: globalConfig.pageId,
             },
@@ -223,6 +230,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
               ...templateCampaign.config.ad,
               name: `Quảng cáo - ${batchId} - ${jobId}`,
               adset_id: metadata.adset.id,
+              status: AdStatus.ACTIVE,
               creative: {
                 object_story_spec: {
                   page_id: globalConfig.pageId,
