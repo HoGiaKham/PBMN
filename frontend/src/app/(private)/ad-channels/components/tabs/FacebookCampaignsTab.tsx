@@ -96,12 +96,12 @@ export default function FacebookCampaignTab({ onView }: Props) {
             prev.map((c) =>
               c.id === row.id
                 ? {
-                  ...c,
-                  status:
-                    c.status === CampaignStatus.PAUSED
-                      ? CampaignStatus.ACTIVE
-                      : CampaignStatus.PAUSED,
-                }
+                    ...c,
+                    status:
+                      c.status === CampaignStatus.PAUSED
+                        ? CampaignStatus.ACTIVE
+                        : CampaignStatus.PAUSED,
+                  }
                 : c,
             ),
           )

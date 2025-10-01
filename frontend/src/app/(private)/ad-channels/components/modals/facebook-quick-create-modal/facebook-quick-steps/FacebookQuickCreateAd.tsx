@@ -87,53 +87,55 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
       {mode === AdCreationMode.USE_EXISTING_POST && <FacebookPostModal />}
 
       {/* Nếu chọn tạo mới */}
-      {mode === AdCreationMode.CREATE_NEW && selectedChannelId && (canCreateContent || canManage) && (
-        <FacebookAdContent
-          adChannelId={selectedChannelId}
-          initialMessages={
-            form.ad?.creative?.object_story_spec?.video_data?.message
-              ? [form.ad.creative.object_story_spec.video_data.message]
-              : [""]
-          }
-          initialTitles={
-            form.ad?.creative?.object_story_spec?.video_data?.title
-              ? [form.ad.creative.object_story_spec.video_data.title]
-              : [""]
-          }
-          initialDescriptions={
-            form.ad?.creative?.object_story_spec?.video_data?.link_description
-              ? [form.ad.creative.object_story_spec.video_data.link_description]
-              : [""]
-          }
-          initialPageWelcomeMessage={
-            form.ad?.creative?.object_story_spec?.video_data?.page_welcome_message
-          }
-          initialCTA={form.ad?.callToAction}
-          initialSelectedImage={null} // nếu muốn khởi tạo sẵn ảnh đã chọn
-          initialSelectedVideo={null} // nếu muốn khởi tạo sẵn video đã chọn
-          onChange={(v) => {
-            patchAd({
-              creative: {
-                ...form.ad.creative,
-                object_story_spec: {
-                  ...form.ad.creative?.object_story_spec,
-                  page_id: form.adset.promoted_object?.page_id,
-                  video_data: {
-                    ...form.ad.creative?.object_story_spec?.video_data,
-                    message: v.messages[0] || "",
-                    title: v.titles[0] || "",
-                    link_description: v.descriptions[0] || "",
-                    page_welcome_message: v.pageWelcomeMessage,
-                    video_id: String(v.selectedVideo?.id),
-                    image_url: v.selectedImage?.url ?? v.selectedVideo?.previewImage,
-                    call_to_action: v.cta ?? undefined,
+      {mode === AdCreationMode.CREATE_NEW &&
+        selectedChannelId &&
+        (canCreateContent || canManage) && (
+          <FacebookAdContent
+            adChannelId={selectedChannelId}
+            initialMessages={
+              form.ad?.creative?.object_story_spec?.video_data?.message
+                ? [form.ad.creative.object_story_spec.video_data.message]
+                : [""]
+            }
+            initialTitles={
+              form.ad?.creative?.object_story_spec?.video_data?.title
+                ? [form.ad.creative.object_story_spec.video_data.title]
+                : [""]
+            }
+            initialDescriptions={
+              form.ad?.creative?.object_story_spec?.video_data?.link_description
+                ? [form.ad.creative.object_story_spec.video_data.link_description]
+                : [""]
+            }
+            initialPageWelcomeMessage={
+              form.ad?.creative?.object_story_spec?.video_data?.page_welcome_message
+            }
+            initialCTA={form.ad?.callToAction}
+            initialSelectedImage={null} // nếu muốn khởi tạo sẵn ảnh đã chọn
+            initialSelectedVideo={null} // nếu muốn khởi tạo sẵn video đã chọn
+            onChange={(v) => {
+              patchAd({
+                creative: {
+                  ...form.ad.creative,
+                  object_story_spec: {
+                    ...form.ad.creative?.object_story_spec,
+                    page_id: form.adset.promoted_object?.page_id,
+                    video_data: {
+                      ...form.ad.creative?.object_story_spec?.video_data,
+                      message: v.messages[0] || "",
+                      title: v.titles[0] || "",
+                      link_description: v.descriptions[0] || "",
+                      page_welcome_message: v.pageWelcomeMessage,
+                      video_id: String(v.selectedVideo?.id),
+                      image_url: v.selectedImage?.url ?? v.selectedVideo?.previewImage,
+                      call_to_action: v.cta ?? undefined,
+                    },
                   },
                 },
-              },
-            })
-          }}
-        />
-      )}
+              })
+            }}
+          />
+        )}
     </section>
   )
 }
