@@ -132,14 +132,14 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         /** Chiến dịch */
         campaign: {
           name: `Chiến dịch mới ${date}`,
-          status: CampaignStatus.PAUSED,
+          status: CampaignStatus.ACTIVE,
           objective: CampaignObjective.OUTCOME_ENGAGEMENT,
         },
 
         /** Nhóm quảng cáo */
         adset: {
           name: `Nhóm quảng cáo mới ${date}`,
-          status: AdsetStatus.PAUSED,
+          status: AdsetStatus.ACTIVE,
           billing_event: BillingEvent.IMPRESSIONS,
           bid_strategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
           optimization_goal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
@@ -160,7 +160,7 @@ export function QuickAdsProvider({ children }: { children: React.ReactNode }) {
         /** Quảng cáo */
         ad: {
           name: `Quảng cáo mới ${date}`,
-          status: AdStatus.PAUSED,
+          status: AdStatus.ACTIVE,
           creative: {
             object_story_spec: {},
           },

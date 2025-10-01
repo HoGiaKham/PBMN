@@ -13,7 +13,13 @@ import {
   FACEBOOK_GRAPH_API_URL,
 } from "src/shared/value-objects/facebook.constants";
 import { FacebookAdsetDto } from "../facebook/dto";
-import { AdsetStatus, FacebookAd, FacebookResponse } from "../facebook/types";
+import {
+  AdsetStatus,
+  AdStatus,
+  CampaignStatus,
+  FacebookAd,
+  FacebookResponse,
+} from "../facebook/types";
 import { AdActionLogService } from "./ad-action-log.service";
 import {
   AdActionStatus,
@@ -278,7 +284,7 @@ export class FacebookAdScaleService {
       const campaignPayload = {
         name: `[Scale] ${first?.campaign?.id || "Campaign"}`,
         objective: first?.campaign?.objective,
-        status: "PAUSED",
+        status: CampaignStatus.ACTIVE,
         special_ad_categories: first?.campaign?.special_ad_categories ?? [],
       };
 
@@ -303,7 +309,7 @@ export class FacebookAdScaleService {
             first?.adset?.bid_amount ??
             first?.campaign?.bid_amount ??
             undefined,
-          status: AdsetStatus.PAUSED,
+          status: AdsetStatus.ACTIVE,
         };
         if (!adsetPayload.targeting) adsetPayload.targeting = {};
         /** =========== Apply config overrides =========== */
@@ -373,7 +379,7 @@ export class FacebookAdScaleService {
               name: `[Scale] ${src.id || "Ad"}`,
               adset_id: "{adset_id}",
               creative: { creative_id: src.creative?.id },
-              status: "PAUSED",
+              status: AdStatus.ACTIVE,
             },
           };
         });
