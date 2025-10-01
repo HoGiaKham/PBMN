@@ -2,15 +2,15 @@
 
 import FacebookPageWelcomeMessages from "@/components/common/facebook-components/facebook-page-welcome-messages"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
-import { BaseTextarea } from "@/components/common/form/BaseTextarea"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
+import { FacebookCallToAction } from "@/features/facebook/types"
 import clsx from "clsx"
 import { CirclePlus, CircleX, Image as ImageIcon, Video, X } from "lucide-react"
-import { useEffect, useState } from "react"
-import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"
-import { FacebookCallToAction } from "@/features/facebook/types"
-import FacebookCTASection from "../facebook-cta/FacebookCTASection"
 import Image from "next/image"
+import { useEffect, useState } from "react"
+import { EmojiTextarea } from "../../form/EmojiTextarea"
+import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"
+import FacebookCTASection from "../facebook-cta/FacebookCTASection"
 
 type Props = {
   adChannelId?: number
@@ -105,7 +105,7 @@ export default function FacebookAdContent({
           </p>
           {messages.map((msg, i) => (
             <div key={i} className="flex gap-2 mb-2">
-              <BaseTextarea
+              <EmojiTextarea
                 value={msg}
                 onChange={(v) => updateMessage(i, v)}
                 placeholder="Nhập tùy chọn khác cho văn bản chính"

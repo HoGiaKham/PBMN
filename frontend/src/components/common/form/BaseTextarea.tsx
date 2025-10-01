@@ -14,6 +14,8 @@ export type BaseTextareaProps = Omit<
   label?: React.ReactNode
   hint?: React.ReactNode
   error?: React.ReactNode
+  left?: React.ReactNode
+  right?: React.ReactNode
   clearable?: boolean
   containerClassName?: string
   maxHeight?: number | string
@@ -29,6 +31,8 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
       label,
       hint,
       error,
+      left,
+      right,
       clearable,
       className,
       containerClassName,
@@ -56,10 +60,8 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
       if (!el) return
 
       el.style.height = "auto"
-
       const lineHeight = parseInt(window.getComputedStyle(el).lineHeight || "20", 10)
       const minHeight = Math.max(lineHeight * (rows ?? 1), 38)
-
       const newHeight = Math.max(el.scrollHeight, minHeight)
       el.style.height = newHeight + "px"
     }, [value, rows])
@@ -75,7 +77,10 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
             {label}
           </label>
         )}
+
         <div className="relative flex">
+          {left && <div className="absolute left-2 top-2 flex items-start">{left}</div>}
+
           <textarea
             id={textareaId}
             ref={(node) => {
@@ -92,7 +97,12 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
               debounced(v)
             }}
             className={
-              inputClass({ hasError, className }) + " resize-none overflow-auto custom-scrollbar"
+              inputClass({
+                hasError,
+                hasLeft: !!left,
+                hasRight: !!right || clearable,
+                className,
+              }) + " resize-none overflow-auto custom-scrollbar"
             }
             aria-invalid={hasError || undefined}
             aria-describedby={hint ? `${textareaId}-hint` : undefined}
@@ -119,6 +129,12 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
             >
               <X size={16} />
             </button>
+          )}
+
+          {!clearable && right && (
+            <div className="absolute right-3 top-2 flex items-center justify-center h-[20px]">
+              {right}
+            </div>
           )}
         </div>
 

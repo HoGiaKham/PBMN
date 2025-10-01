@@ -176,7 +176,12 @@ export const QuantityInputVi = forwardRef<HTMLInputElement, CommonNumberProps>(
             disabled={disabled}
             inputMode="numeric"
             onChange={handleChange}
-            className={inputClass({ hasError, hasSlots: !!(left || right), className })}
+            className={inputClass({
+              hasError,
+              hasLeft: !!left,
+              hasRight: !!right,
+              className,
+            })}
             aria-invalid={hasError || undefined}
             {...rest}
           />
@@ -252,7 +257,12 @@ export const FloatInputVi = forwardRef<
             disabled={disabled}
             inputMode="decimal"
             onChange={handleChange}
-            className={inputClass({ hasError, hasSlots: !!(left || right), className })}
+            className={inputClass({
+              hasError,
+              hasLeft: !!left,
+              hasRight: !!right,
+              className,
+            })}
             aria-invalid={hasError || undefined}
             {...rest}
           />
@@ -341,7 +351,12 @@ export const CurrencyInputVi = forwardRef<
             disabled={disabled}
             inputMode="decimal"
             onChange={handleCurrencyChange}
-            className={inputClass({ hasError, hasSlots: !!(left || right), className })}
+            className={inputClass({
+              hasError,
+              hasLeft: !!left,
+              hasRight: !!right,
+              className,
+            })}
             aria-invalid={hasError || undefined}
             {...rest}
           />

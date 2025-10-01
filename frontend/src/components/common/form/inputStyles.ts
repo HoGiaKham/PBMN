@@ -8,14 +8,20 @@ export const BASE_INPUT_CLASS =
   "disabled:cursor-not-allowed disabled:opacity-80"
 
 export const inputClass = (
-  opts: { hasError?: boolean; hasSlots?: boolean; className?: string } = {},
+  opts: {
+    hasError?: boolean
+    hasLeft?: boolean
+    hasRight?: boolean
+    className?: string
+  } = {},
 ) =>
   clsx(
     BASE_INPUT_CLASS,
     opts.hasError
       ? "border-red-500 focus:ring-2 focus:ring-red-200"
       : "border-zinc-300 focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200",
-    opts.hasSlots && "pl-9 pr-9",
+    opts.hasLeft && "pl-8",
+    opts.hasRight && "pr-8",
     opts.className,
   )
 

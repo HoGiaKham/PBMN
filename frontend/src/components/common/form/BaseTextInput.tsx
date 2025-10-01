@@ -71,7 +71,12 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
               onChange?.(v)
               debounced(v)
             }}
-            className={inputClass({ hasError, hasSlots: !!(left || right), className })}
+            className={inputClass({
+              hasError,
+              hasLeft: !!left,
+              hasRight: !!right || clearable,
+              className,
+            })}
             aria-invalid={hasError || undefined}
             aria-describedby={hint ? `${inputId}-hint` : undefined}
             {...rest}
@@ -92,7 +97,9 @@ export const BaseTextInput = forwardRef<HTMLInputElement, BaseTextInputProps>(
           )}
 
           {!clearable && right && (
-            <div className="absolute right-2 top-1/2 -translate-y-1/2">{right}</div>
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center">
+              {right}
+            </div>
           )}
         </div>
 

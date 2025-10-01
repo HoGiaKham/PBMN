@@ -105,7 +105,8 @@ export default function TimePicker({
           onChange={(e) => onChange?.(e.target.value || null)}
           className={inputClass({
             hasError,
-            hasSlots: !!(left || right),
+            hasLeft: !!left,
+            hasRight: !!right,
             className,
           })}
           aria-invalid={hasError || undefined}

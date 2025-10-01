@@ -15,7 +15,6 @@ import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/
 export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
   private readonly logger = new Logger(WorkflowTreeHandler.name);
   readonly key = JOBS.WORKFLOW_TREE;
-
   constructor(
     private readonly workflowProducer: WorkflowProducer,
     private readonly flowProducer: FlowProducer,

@@ -105,7 +105,12 @@ export default function DateTimePicker({
             setInner(e.target.value)
             // không gọi onChange ở đây, flatpickr sẽ parse khi blur
           }}
-          className={inputClass({ hasError, hasSlots: !!(left || right), className })}
+          className={inputClass({
+            hasError,
+            hasLeft: !!left,
+            hasRight: !!right || clearable,
+            className,
+          })}
           aria-invalid={hasError || undefined}
           aria-describedby={hint ? `${inputId}-hint` : undefined}
           placeholder={placeholder}
