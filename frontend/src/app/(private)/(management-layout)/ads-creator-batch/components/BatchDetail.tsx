@@ -1,6 +1,7 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
+import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import {
   AdBatch,
   AdJob,
@@ -16,8 +17,6 @@ import {
   CircleCheckBig,
   Clock,
   Copy,
-  Folder,
-  FolderPlus,
   ImageIcon,
   Info,
   Layers,
@@ -41,6 +40,7 @@ export default function BatchDetail({ batch, refetch, loading }: BatchDetailProp
 
   return (
     <div className="w-max h-[85vh] relative flex">
+      <TableLoadingOverlay show={loading} text="Đang tải dữ liệu" />
       <div className="w-max overflow-y-auto custom-scrollbar">
         <div className="p-4 border-b border-line">
           <div className="mb-2 flex items-center justify-between gap-4 text-[0.775rem]">

@@ -1,11 +1,11 @@
 "use client"
 
-import React, { useEffect, useRef, useState } from "react"
-import clsx from "clsx"
 import { usePresignedUpload } from "@/hooks/usePresignedUpload"
+import clsx from "clsx"
+import { HardDriveUpload } from "lucide-react"
 import Image from "next/image"
+import { useEffect, useRef, useState } from "react"
 import IconButton from "../button/IconButton"
-import { HardDriveUpload, Upload } from "lucide-react"
 
 type LocalFile = {
   file: File

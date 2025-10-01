@@ -32,7 +32,7 @@ function AdRow({ ad }: { ad: any }) {
 
 /** Danh sách log Pause Ads */
 export default function PauseLogList({ log }: Props) {
-  const { payload, response, error } = log
+  const { response, error } = log
   const ads = response || []
 
   return (

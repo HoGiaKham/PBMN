@@ -70,9 +70,7 @@ function UploadFileModal({
         <div className="px-3 pb-3">
           {/* Nội dung */}
           <div className="min-h-[300px]">
-            {tab === "system" && (
-              <SystemFiles onPreviewFile={() => {}} onSelectFile={(file) => {}} />
-            )}
+            {tab === "system" && <SystemFiles onPreviewFile={() => {}} onSelectFile={() => {}} />}
 
             {tab === "facebook" && (
               <FacebookAccounts

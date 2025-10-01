@@ -1,5 +1,4 @@
-import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
-import * as React from "react"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { EmojiTextarea } from "../../form/EmojiTextarea"
 
 type Props = {

@@ -64,11 +64,6 @@ export default function AdEventsPage() {
     result,
     adId: adId || undefined,
   })
-  const LABEL_MAP: Record<string, string> = {
-    PASS: "Pass",
-    OK: "Ok",
-    FAIL: "Failed",
-  }
 
   // lấy traversalLogs an toàn cho nhiều shape payload
   const pickTraversalLogs = (row: WorkflowAdEvent): any[] => {

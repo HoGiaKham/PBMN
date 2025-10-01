@@ -7,13 +7,14 @@ import UploadFileModal, {
 } from "@/components/common/upload-file-modal/UploadFileModal"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
-import { DistanceUnit, FacebookLocation, FacebookLocationType } from "@/features/facebook/types"
+import { FacebookLocation } from "@/features/facebook/types"
 import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import { createBatch } from "@/features/marketing/ads-creator/services/ads-creator.service"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { useAllowedChannelsQuery } from "@/hooks/queries/useChannelsQuery"
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
+import { locationsToGeo } from "@/lib/server/mapFacebookGeoLocation"
 import { CloudUpload, Trash2, Video } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import AdAccountDropdown from "../../../components/common/AdAccountDropdown"
@@ -152,54 +153,8 @@ export default function FacebookAdsCreatorPage() {
     try {
       globalConfig.templateCampaign.config.adset.targeting = {
         ...(globalConfig.templateCampaign.config.adset.targeting ?? {}),
-
-        geo_locations: {
-          countries: tempTemplateCampaign.includedLocations
-            .filter((i) => i.type === FacebookLocationType.COUNTRY)
-            .map((i) => i.country_code!),
-
-          regions: tempTemplateCampaign.includedLocations
-            .filter((i) => i.type === FacebookLocationType.REGION)
-            .map((i) => ({
-              key: i.key,
-              name: i.name,
-              country: i.country_code,
-            })),
-
-          cities: tempTemplateCampaign.includedLocations
-            .filter((i) => i.type === FacebookLocationType.CITY)
-            .map((i) => ({
-              key: i.key,
-              name: i.name,
-              country: i.country_code,
-              radius: 80,
-              distance_unit: DistanceUnit.KILOMETER,
-            })),
-        },
-
-        excluded_geo_locations: {
-          countries: tempTemplateCampaign.excludedLocations
-            .filter((i) => i.type === FacebookLocationType.COUNTRY)
-            .map((i) => i.country_code!),
-
-          regions: tempTemplateCampaign.excludedLocations
-            .filter((i) => i.type === FacebookLocationType.REGION)
-            .map((i) => ({
-              key: i.key,
-              name: i.name,
-              country: i.country_code,
-            })),
-
-          cities: tempTemplateCampaign.excludedLocations
-            .filter((i) => i.type === FacebookLocationType.CITY)
-            .map((i) => ({
-              key: i.key,
-              name: i.name,
-              country: i.country_code,
-              radius: 80,
-              distance_unit: DistanceUnit.KILOMETER,
-            })),
-        },
+        geo_locations: locationsToGeo(tempTemplateCampaign.includedLocations),
+        excluded_geo_locations: locationsToGeo(tempTemplateCampaign.excludedLocations),
       }
 
       const response = await createBatch({
@@ -227,7 +182,7 @@ export default function FacebookAdsCreatorPage() {
     } finally {
       if (batchId) setBatches((prev) => [batchId, ...prev])
     }
-  }, [items, globalConfig, selectedAccount, selectedAdChannel])
+  }, [items, globalConfig, selectedAccount, selectedAdChannel, tempTemplateCampaign])
 
   const handleInputChange = useCallback(
     (index: number, field: keyof AdBatchItem, value?: string | Date) => {

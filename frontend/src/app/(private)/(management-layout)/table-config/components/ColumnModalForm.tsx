@@ -16,7 +16,7 @@ import {
   DataSource,
 } from "@/features/table-config/types"
 import clsx from "clsx"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import TagsEditor from "./TagsEditor"
 
 type ColumnModalFormProps = {

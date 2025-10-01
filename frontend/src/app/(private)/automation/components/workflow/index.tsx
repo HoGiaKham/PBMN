@@ -38,15 +38,7 @@ export const initialNodes = [
 function FlowCanvas() {
   const [nodes, setNodes, onNodesChange] = useNodesState<MyNodeData>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<MyEdgeData>([])
-  const {
-    selectedWorkflow,
-    setSelectedWorkflow,
-    setIsSidebarOpen,
-    selectedNode,
-    setSelectedNode,
-    selectedEdge,
-    setSelectedEdge,
-  } = useWorkflow()
+  const { selectedWorkflow, setIsSidebarOpen, setSelectedNode, setSelectedEdge } = useWorkflow()
 
   // Sự kiện kéo edge (dây nối giữa các node)
   const onConnect = useCallback(

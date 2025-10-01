@@ -7,6 +7,7 @@ import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import TimePicker from "@/components/common/form/TimePicker"
 import { DEVICE_PLATFORM_OPTIONS, DevicePlatform } from "@/features/facebook/types"
 import { FacebookAdsConfig, Workflow } from "@/features/workflow/types"
+import { geoToLocations, locationsToGeo } from "@/lib/server/mapFacebookGeoLocation"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
 
@@ -26,7 +27,8 @@ export default function WorkflowFacebookAds({ workflow, setWorkflow }: WorkflowF
     ageMaxTo: undefined,
     budgetFrom: undefined,
     budgetTo: undefined,
-    adset: undefined,
+    includedLocations: undefined,
+    excludedLocations: undefined,
   }
 
   const [localConfig, setLocalConfig] = useState<FacebookAdsConfig>(config)
@@ -125,9 +127,16 @@ export default function WorkflowFacebookAds({ workflow, setWorkflow }: WorkflowF
 
       {/* Vị trí quảng cáo */}
       <FacebookGeoLocationComponent
-        adset={localConfig.adset}
-        onChangeAdset={(value) =>
-          setLocalConfig((prev) => ({ ...prev, adset: { ...prev.adset, ...value } }))
+        includedLocations={geoToLocations(config?.includedLocations)}
+        excludedLocations={geoToLocations(config?.excludedLocations)}
+        onChangeLocations={({ include, exclude }) =>
+          setLocalConfig((prev) => ({
+            ...prev,
+            adsetGeo: {
+              included: locationsToGeo(include),
+              excluded: locationsToGeo(exclude),
+            },
+          }))
         }
       />
     </div>

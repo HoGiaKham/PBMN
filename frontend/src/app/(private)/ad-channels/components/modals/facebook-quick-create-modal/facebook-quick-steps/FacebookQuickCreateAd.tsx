@@ -7,7 +7,6 @@ import FacebookPostModal from "@/components/common/facebook-components/facebook-
 import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import { AdStatus } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import clsx from "clsx"

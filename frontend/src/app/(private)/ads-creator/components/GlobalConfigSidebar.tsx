@@ -20,11 +20,11 @@ import {
   DEVICE_PLATFORM_OPTIONS,
   DevicePlatform,
   FacebookLocation,
-  FacebookLocationType,
 } from "@/features/facebook/types"
 import { AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
+import { geoToLocations } from "@/lib/server/mapFacebookGeoLocation"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
 import { TempTemplateCampaign } from "../page"
@@ -81,17 +81,14 @@ export default function GlobalConfigSidebar({
 
   useEffect(() => {
     const adset = selectedTemplateCampaign?.config?.adset
-
     if (!adset) return
     const { targeting, daily_budget } = adset
 
-    // budget
     if (daily_budget && Number(daily_budget)) {
       setBudgetFrom(Number(daily_budget))
       setBudgetTo(Number(daily_budget))
     }
 
-    // targeting
     if (targeting) {
       const { age_max, age_min, genders, device_platforms, geo_locations, excluded_geo_locations } =
         targeting
@@ -103,50 +100,16 @@ export default function GlobalConfigSidebar({
       setGenders(genders ?? [0])
       setSelectedDestination(device_platforms?.[0] ?? "all")
 
-      const included = [
-        ...(geo_locations?.countries ?? []).map((c) => ({
-          key: c,
-          type: FacebookLocationType.COUNTRY,
-          country_code: c,
-          name: c,
-        })),
-        ...(geo_locations?.regions ?? []).map((r) => ({
-          key: r.key,
-          type: FacebookLocationType.REGION,
-          name: r.name ?? r.key,
-        })),
-        ...(geo_locations?.cities ?? []).map((c) => ({
-          key: c.key,
-          type: FacebookLocationType.CITY,
-          name: c.name ?? c.key,
-        })),
-      ]
-
-      const excluded = [
-        ...(excluded_geo_locations?.countries ?? []).map((c) => ({
-          key: c,
-          type: FacebookLocationType.COUNTRY,
-          country_code: c,
-          name: c,
-        })),
-        ...(excluded_geo_locations?.regions ?? []).map((r) => ({
-          key: r.key,
-          type: FacebookLocationType.REGION,
-          name: r.name ?? r.key,
-        })),
-        ...(excluded_geo_locations?.cities ?? []).map((c) => ({
-          key: c.key,
-          type: FacebookLocationType.CITY,
-          name: c.name ?? c.key,
-        })),
-      ]
+      // dùng helper
+      const included = geoToLocations(geo_locations)
+      const excluded = geoToLocations(excluded_geo_locations)
 
       setIncludedLocations(included)
       setExcludedLocations(excluded)
 
       setTempTemplateCampaign({
-        excludedLocations: excluded,
         includedLocations: included,
+        excludedLocations: excluded,
       })
     }
 

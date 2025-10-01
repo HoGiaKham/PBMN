@@ -20,7 +20,6 @@ import {
   closestCenter,
   DndContext,
   DragEndEvent,
-  DragOverlay,
   DragStartEvent,
   KeyboardSensor,
   PointerSensor,
@@ -30,7 +29,7 @@ import {
 } from "@dnd-kit/core"
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import clsx from "clsx"
-import { AlignJustify, PenLine, Save, Settings2, Trash2, X } from "lucide-react"
+import { PenLine, Save, Settings2, Trash2, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"
 import SortableRow from "./SortableRow"
@@ -209,7 +208,7 @@ export default function TableConfigModal() {
   )
 
   // cần để hiển thị DragOverlay
-  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null)
+  const [, setActiveId] = useState<UniqueIdentifier | null>(null)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),

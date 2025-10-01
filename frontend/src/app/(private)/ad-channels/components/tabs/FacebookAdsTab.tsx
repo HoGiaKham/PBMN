@@ -1,12 +1,12 @@
-import { FacebookAd, CampaignStatus, AdStatus } from "@/features/facebook/types"
+import { AdStatus, FacebookAd } from "@/features/facebook/types"
+import { updateAdStatus } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 import { DataSource, TableConfigSource } from "@/features/table-config/types"
 import { useAdsInfiniteQuery } from "@/hooks/queries/useAdsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
-import { useEffect, useMemo, useState, useCallback } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useActiveTableConfig } from "../../provider.active-config"
 import { useAdChannels } from "../../provider.ad-channels"
 import AdTable from "../tables/ads/AdTable"
-import { updateAdStatus } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 
 type Props = {
   onView: (row: FacebookAd) => void

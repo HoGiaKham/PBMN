@@ -7,7 +7,6 @@ import SearchInput from "@/components/common/form/SearchInput"
 import { WorkflowBatch } from "@/features/workflow-logs/types"
 import { useWorkflowBatchesQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
-import Link from "next/link"
 import { useMemo, useState } from "react"
 
 export default function WorkflowBatchesPage() {

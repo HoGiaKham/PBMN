@@ -3,7 +3,7 @@
 import Button from "@/components/common/button/Button"
 import Modal from "@/components/common/modal/Modal"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { showToast, ToastMessage } from "@/components/common/ToastMessage"
+import { showToast } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { getAllAdChannels } from "@/features/channel/services/ad-channel-service"
 import { AdChannel, AdChannelProviderEnum } from "@/features/channel/types"

@@ -7,7 +7,6 @@ import StatusBadge from "@/components/common/StatusBadge"
 import { WorkflowRun } from "@/features/workflow-logs/types"
 import { useWorkflowRunsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
-import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
 

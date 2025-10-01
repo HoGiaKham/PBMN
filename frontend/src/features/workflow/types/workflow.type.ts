@@ -1,4 +1,4 @@
-import { DevicePlatform } from "@/features/facebook/types"
+import { DevicePlatform, FacebookGeoLocation } from "@/features/facebook/types"
 import { ScheduleType } from "./enums/schedule.type"
 import { WorkflowTypeEnum } from "./enums"
 
@@ -35,5 +35,6 @@ export interface FacebookAdsConfig {
   ageMaxTo?: number
   budgetFrom?: number
   budgetTo?: number
-  adset?: any
+  includedLocations?: FacebookGeoLocation
+  excludedLocations?: FacebookGeoLocation
 }

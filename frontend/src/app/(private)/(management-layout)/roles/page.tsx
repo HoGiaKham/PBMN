@@ -7,7 +7,7 @@ import { getAllPermissions } from "@/features/permission/services/permission-ser
 import { Permission } from "@/features/permission/types"
 import { deleteRole, getRoles, updateRolePermissions } from "@/features/role/services/role-service"
 import { Role } from "@/features/role/types"
-import { CircleFadingPlus, CirclePlus, RotateCcw, Shield } from "lucide-react"
+import { CircleFadingPlus, RotateCcw, Shield } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 import { catchError, finalize, forkJoin, from, of, switchMap, timer } from "rxjs"
 import RBACMatrix from "./components/RBACMatrix"

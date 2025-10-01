@@ -2,13 +2,9 @@
 
 import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
 import { QuantityInputVi } from "@/components/common/form/NumberInput"
-import {
-  DistanceUnit,
-  FacebookAdset,
-  FacebookLocation,
-  FacebookLocationType,
-} from "@/features/facebook/types"
+import { FacebookAdset } from "@/features/facebook/types"
 import { FacebookGenderRadios } from "../facebook-gender/FacebookGenderRadios"
+import { geoToLocations, locationsToGeo } from "@/lib/server/mapFacebookGeoLocation"
 
 type Props = {
   adset: FacebookAdset
@@ -16,44 +12,8 @@ type Props = {
 }
 
 export default function FacebookTargetingSection({ adset, patchAdset }: Props) {
-  // ===== Convert adset.targeting thành danh sách location để truyền xuống component con =====
-  const includedLocations: FacebookLocation[] = [
-    ...(adset.targeting?.geo_locations?.countries ?? []).map((c) => ({
-      key: c,
-      type: FacebookLocationType.COUNTRY,
-      country_code: c,
-      name: c,
-    })),
-    ...(adset.targeting?.geo_locations?.regions ?? []).map((r) => ({
-      key: r.key,
-      type: FacebookLocationType.REGION,
-      name: r.name ?? r.key,
-    })),
-    ...(adset.targeting?.geo_locations?.cities ?? []).map((c) => ({
-      key: c.key,
-      type: FacebookLocationType.CITY,
-      name: c.name ?? c.key,
-    })),
-  ]
-
-  const excludedLocations: FacebookLocation[] = [
-    ...(adset.targeting?.excluded_geo_locations?.countries ?? []).map((c) => ({
-      key: c,
-      type: FacebookLocationType.COUNTRY,
-      country_code: c,
-      name: c,
-    })),
-    ...(adset.targeting?.excluded_geo_locations?.regions ?? []).map((r) => ({
-      key: r.key,
-      type: FacebookLocationType.REGION,
-      name: r.name ?? r.key,
-    })),
-    ...(adset.targeting?.excluded_geo_locations?.cities ?? []).map((c) => ({
-      key: c.key,
-      type: FacebookLocationType.CITY,
-      name: c.name ?? c.key,
-    })),
-  ]
+  const includedLocations = geoToLocations(adset.targeting?.geo_locations)
+  const excludedLocations = geoToLocations(adset.targeting?.excluded_geo_locations)
 
   return (
     <div className="border border-line rounded-df">
@@ -114,53 +74,11 @@ export default function FacebookTargetingSection({ adset, patchAdset }: Props) {
           includedLocations={includedLocations}
           excludedLocations={excludedLocations}
           onChangeLocations={({ include, exclude }) => {
-            console.log(include, exclude)
-
             patchAdset({
               targeting: {
                 ...(adset.targeting ?? {}),
-                geo_locations: {
-                  countries: include
-                    .filter((i) => i.type === FacebookLocationType.COUNTRY)
-                    .map((i) => i.country_code!),
-                  regions: include
-                    .filter((i) => i.type === FacebookLocationType.REGION)
-                    .map((i) => ({
-                      key: i.key,
-                      name: i.name,
-                      country: i.country_code,
-                    })),
-                  cities: include
-                    .filter((i) => i.type === FacebookLocationType.CITY)
-                    .map((i) => ({
-                      key: i.key,
-                      name: i.name,
-                      country: i.country_code,
-                      radius: 80,
-                      distance_unit: DistanceUnit.KILOMETER,
-                    })),
-                },
-                excluded_geo_locations: {
-                  countries: exclude
-                    .filter((i) => i.type === FacebookLocationType.COUNTRY)
-                    .map((i) => i.country_code!),
-                  regions: exclude
-                    .filter((i) => i.type === FacebookLocationType.REGION)
-                    .map((i) => ({
-                      key: i.key,
-                      name: i.name,
-                      country: i.country_code,
-                    })),
-                  cities: exclude
-                    .filter((i) => i.type === FacebookLocationType.CITY)
-                    .map((i) => ({
-                      key: i.key,
-                      name: i.name,
-                      country: i.country_code,
-                      radius: 80,
-                      distance_unit: DistanceUnit.KILOMETER,
-                    })),
-                },
+                geo_locations: locationsToGeo(include),
+                excluded_geo_locations: locationsToGeo(exclude),
               },
             })
           }}

@@ -1,15 +1,15 @@
 "use client"
 
-import { useState } from "react"
-import { RefreshCcw } from "lucide-react"
 import IconButton from "@/components/common/button/IconButton"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import { showToast } from "@/components/common/ToastMessage"
 import { removeSchedulers } from "@/features/workflow/services/workflow.service"
-import { ScheduleType, Workflow, SchedulerJobInfo } from "@/features/workflow/types"
+import { Workflow } from "@/features/workflow/types"
 import { useSchedulerJobsQuery } from "@/hooks/queries/useSchedulerJobsQuery"
 import { useWorkflowsQuery } from "@/hooks/queries/useWorkflowsQuery"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
+import { RefreshCcw } from "lucide-react"
+import { useState } from "react"
 import JobCard from "./sheduler-job/JobCard"
 import WorkflowTable from "./sheduler-job/WorkflowTable"
 
