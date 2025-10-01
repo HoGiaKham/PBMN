@@ -22,7 +22,7 @@ export enum CustomerAction {
   BUTTONS = "buttons",
 }
 
-export const customerActionOptions: Option<CustomerAction>[] = [
+export const customerActionOptions: { label: string; value: CustomerAction }[] = [
   { value: CustomerAction.ICE_BREAKERS, label: "Câu hỏi thường gặp" },
   { value: CustomerAction.QUICK_REPLIES, label: "Câu trả lời nhanh" },
   { value: CustomerAction.BUTTONS, label: "Nút" },

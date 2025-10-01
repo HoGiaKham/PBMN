@@ -45,8 +45,7 @@ export const EmojiTextInput: React.FC<EmojiTextInputProps> = ({
     const start = el.selectionStart ?? value.length
     const end = el.selectionEnd ?? value.length
 
-    const newValue =
-      (value || "").substring(0, start) + emoji + (value || "").substring(end)
+    const newValue = (value || "").substring(0, start) + emoji + (value || "").substring(end)
     onChange?.(newValue)
 
     requestAnimationFrame(() => {

@@ -13,10 +13,13 @@ interface ModalProps {
   children: ReactNode
 }
 
+const BASE_Z = 1000
+const STEP = 10
+
 export default function Modal({ title, isOpen, onClose, children }: ModalProps) {
   const contentRef = useRef<HTMLDivElement>(null)
   const id = useId()
-  const { topId, register, unregister } = useOverlayStack()
+  const { topId, register, unregister, stack } = useOverlayStack()
 
   // đăng ký modal vào stack
   useEffect(() => {
@@ -44,6 +47,11 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
     }
   }, [isOpen])
 
+  // Tính zIndex dựa theo vị trí trong stack
+  const index = stack.indexOf(id)
+  const overlayZ = BASE_Z + index * STEP
+  const contentZ = overlayZ + 1
+
   return (
     <Portal>
       <AnimatePresence initial={false} mode="wait">
@@ -51,7 +59,8 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
           <>
             {/* Overlay */}
             <motion.div
-              className="fixed inset-0 z-[1000] bg-black/60"
+              className="fixed inset-0 bg-black/60"
+              style={{ zIndex: overlayZ }}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -62,7 +71,8 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
 
             {/* Modal content */}
             <motion.div
-              className="fixed left-1/2 top-1/2 -translate-1/2 z-[1001] flex items-center justify-center"
+              className="fixed left-1/2 top-1/2 -translate-1/2 flex items-center justify-center"
+              style={{ zIndex: contentZ }}
               initial={{ opacity: 1 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 1 }}

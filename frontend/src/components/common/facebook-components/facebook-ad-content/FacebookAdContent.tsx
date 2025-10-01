@@ -265,6 +265,7 @@ export default function FacebookAdContent({
 
       {/* Welcome message */}
       <FacebookPageWelcomeMessages
+        adChannelId={adChannelId}
         pageWelcomeMessage={pageWelcomeMessage}
         onChange={({ json }) => setPageWelcomeMessage(json)}
       />

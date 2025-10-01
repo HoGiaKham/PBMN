@@ -124,7 +124,7 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
                 onChange?.("")
                 debounced("")
               }}
-              className="absolute right-2 top-2 text-zinc-500 hover:text-zinc-700"
+              className="absolute right-2 top-0 text-zinc-500 hover:text-zinc-700 h-[38px] flex items-center justify-center"
               aria-label="Xóa"
             >
               <X size={16} />
@@ -132,7 +132,7 @@ export const BaseTextarea = forwardRef<HTMLTextAreaElement, BaseTextareaProps>(
           )}
 
           {!clearable && right && (
-            <div className="absolute right-3 top-2 flex items-center justify-center h-[20px]">
+            <div className="absolute right-3 top-0 flex items-center justify-center h-[38px]">
               {right}
             </div>
           )}

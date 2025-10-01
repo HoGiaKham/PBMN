@@ -53,7 +53,7 @@ function UploadFileModal({
 
   return (
     <Modal title="Quản lý File" isOpen={isOpen} onClose={onClose}>
-      <div className="w-[65vw] h-[70vh] overflow-auto custom-scrollbar">
+      <div className="w-[60vw] h-[70vh] overflow-auto custom-scrollbar">
         {/* Tabs */}
         <div className="flex gap-3 mb-4 pt-3 px-3 border-b border-line bg-slate-50">
           <TabButton

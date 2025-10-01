@@ -7,16 +7,11 @@ import { BaseTextarea, BaseTextareaProps } from "./BaseTextarea"
 
 export type EmojiTextareaProps = BaseTextareaProps & {}
 
-export const EmojiTextarea: React.FC<EmojiTextareaProps> = ({
-  value = "",
-  onChange,
-  ...rest
-}) => {
+export const EmojiTextarea: React.FC<EmojiTextareaProps> = ({ value = "", onChange, ...rest }) => {
   const [showEmoji, setShowEmoji] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const pickerRef = useRef<HTMLDivElement | null>(null)
 
-  // 📌 cơ chế click outside
   useEffect(() => {
     const handleMouseDown = (e: MouseEvent) => {
       if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) {
@@ -47,8 +42,7 @@ export const EmojiTextarea: React.FC<EmojiTextareaProps> = ({
 
     const start = el.selectionStart
     const end = el.selectionEnd
-    const newValue =
-      (value || "").substring(0, start) + emoji + (value || "").substring(end)
+    const newValue = (value || "").substring(0, start) + emoji + (value || "").substring(end)
 
     onChange?.(newValue)
 
@@ -107,10 +101,7 @@ export const EmojiTextarea: React.FC<EmojiTextareaProps> = ({
                         </div>
                       ),
                       Row: ({ children, ...props }) => (
-                        <div
-                          className="scroll-my-1.5 px-1.5 flex gap-1"
-                          {...props}
-                        >
+                        <div className="scroll-my-1.5 px-1.5 flex gap-1" {...props}>
                           {children}
                         </div>
                       ),

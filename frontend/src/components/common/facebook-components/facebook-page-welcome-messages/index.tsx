@@ -1,30 +1,33 @@
 "use client"
 
-import { BASE_LABEL_CLASS, BaseTextarea } from "@/components/common/form"
-import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
 import Modal from "@/components/common/modal/Modal"
 import { createOrUpdatePageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import clsx from "clsx"
 import { Pencil } from "lucide-react"
 import { useState } from "react"
+import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
+import { EmojiTextarea } from "../../form/EmojiTextarea"
 import { showToast } from "../../ToastMessage"
 import FacebookAutoFollowMessage from "./FacebookAutoFollowMessage"
 import FacebookCustomerAction from "./FacebookCustomerAction"
 import FacebookPageWelcomeTemplatePreview from "./FacebookPageWelcomeTemplatePreview"
 import FacebookPageWelcomeTemplates from "./FacebookPageWelcomeTemplates"
+import FacebookWelcomeImages from "./FacebookWelcomeImages"
 import FacebookWelcomePreview from "./FacebookWelcomePreview"
+import FacebookWelcomeVideos from "./FacebookWelcomeVideos"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
-import { CustomerAction, customerActionOptions } from "./type"
-import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
-import { EmojiTextarea } from "../../form/EmojiTextarea"
+import { customerActionOptions, PageWelcomeMessageMode } from "./type"
+import { useWelcomeMessageState } from "./useWelcomeMessageState"; // <— HOOK GỘP
 
 type Props = {
+  adChannelId: number
   pageWelcomeMessage: any
   onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
 }
 
-export default function FacebookPageWelcomeMessages({ pageWelcomeMessage, onChange }: Props) {
+export default function FacebookPageWelcomeMessages({ adChannelId, pageWelcomeMessage, onChange }: Props) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const handleClose = () => setIsModalOpen(false)
 
@@ -47,6 +50,7 @@ export default function FacebookPageWelcomeMessages({ pageWelcomeMessage, onChan
 
         <Modal isOpen={isModalOpen} onClose={handleClose} title="Tin nhắn mẫu">
           <FacebookPageWelcomeMessagesInner
+            adChannelId={adChannelId}
             pageWelcomeMessage={pageWelcomeMessage}
             onChange={onChange}
             onClose={handleClose}
@@ -59,6 +63,7 @@ export default function FacebookPageWelcomeMessages({ pageWelcomeMessage, onChan
 }
 
 type InnerProps = {
+  adChannelId: number
   pageWelcomeMessage: any
   onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
   onClose: () => void
@@ -66,6 +71,7 @@ type InnerProps = {
 }
 
 export function FacebookPageWelcomeMessagesInner({
+  adChannelId,
   pageWelcomeMessage,
   onChange,
   onClose,
@@ -130,12 +136,40 @@ export function FacebookPageWelcomeMessagesInner({
                 />
               </div>
 
+              {/* IMAGE */}
+              {state.mode === PageWelcomeMessageMode.TEXT_AND_IMAGE && (
+                <section className="border-b border-line py-6 pl-3 pr-3 bg-white">
+                  <FacebookWelcomeImages
+                    adChannelId={adChannelId}
+                    imageCaption={state.imageCaption}
+                    imageTitle={state.imageTitle}
+                    onChangeImageCaption={state.setImageCaption}
+                    onChangeImageTitle={state.setImageTitle}
+                  />
+                </section>
+              )}
+
+              {/* VIDEO */}
+              {state.mode === PageWelcomeMessageMode.TEXT_AND_VIDEO && (
+                <section className="border-b border-line py-6 pl-3 pr-3 bg-white">
+                  <FacebookWelcomeVideos
+                    adChannelId={adChannelId}
+                    imageCaption={state.imageCaption}
+                    imageTitle={state.imageTitle}
+                    onChangeImageCaption={state.setImageCaption}
+                    onChangeImageTitle={state.setImageTitle}
+                  />
+                </section>
+              )}
+
               <div className="border-b border-line py-6 pl-3 pr-3 bg-slate-50">
                 <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Hành động của khách hàng</p>
-                <AdvancedSelectDropdown<CustomerAction>
+                <DefaultSelectDropdown
                   options={customerActionOptions}
+                  getValue={(opt) => opt.value}
+                  getLabel={(opt) => opt.label}
                   value={state.action.customerAction}
-                  onChange={(val) => state.setActionField("customerAction", val)}
+                  onChange={(val) => state.setActionField("customerAction", val.value)}
                   placeholder="Chọn loại hành động"
                   buttonClassName="py-2.5"
                   className="mb-3"
@@ -143,41 +177,6 @@ export function FacebookPageWelcomeMessagesInner({
 
                 <FacebookCustomerAction state={state} />
               </div>
-              {/* TEXT */}
-              {/* {state.mode === PageWelcomeMessageMode.TEXT && (
-                <section className="space-y-2">
-                  <BaseTextarea value={state.textGreeting} onChange={state.setTextGreeting} />
-                  <FacebookCustomerAction
-                    title="Hành động (Text)"
-                    value={state.textAction}
-                    onChange={state.setTextAction}
-                  />
-                </section>
-              )} */}
-
-              {/* IMAGE */}
-              {/* {state.mode === PageWelcomeMessageMode.TEXT_AND_IMAGE && (
-                <section className="space-y-2">
-                 
-                  <FacebookCustomerAction
-                    title="Hành động (Image)"
-                    value={state.imageAction}
-                    onChange={state.setImageAction}
-                  />
-                </section>
-              )} */}
-
-              {/* VIDEO */}
-              {/* {state.mode === PageWelcomeMessageMode.TEXT_AND_VIDEO && (
-                <section className="space-y-2">
-                  <FacebookCustomerAction
-                    title="Hành động (Video)"
-                    value={state.videoAction}
-                    onChange={state.setVideoAction}
-                  />
-                </section>
-              )}
- */}
 
               {/* ===== NÂNG CAO ===== */}
               <div className="pt-6 pl-3 pr-3">
