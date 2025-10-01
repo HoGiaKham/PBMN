@@ -16,18 +16,25 @@ import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import Modal from "@/components/common/modal/Modal"
 import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
-import { DEVICE_PLATFORM_OPTIONS, DevicePlatform, FacebookAdset } from "@/features/facebook/types"
+import {
+  DEVICE_PLATFORM_OPTIONS,
+  DevicePlatform,
+  FacebookLocation,
+  FacebookLocationType,
+} from "@/features/facebook/types"
 import { AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
+import { TempTemplateCampaign } from "../page"
 
 interface GlobalConfigSidebarProps {
   batches: number[]
   globalConfig: AdCreatorGlobalConfig
   setBatchId: React.Dispatch<React.SetStateAction<number | undefined>>
   setGlobalConfig: React.Dispatch<React.SetStateAction<AdCreatorGlobalConfig>>
+  setTempTemplateCampaign: React.Dispatch<React.SetStateAction<TempTemplateCampaign>>
   templates: TemplateCampaign[]
   pageWelcomeMessages: PageWelcomeMessage[]
   allowedChannels: AllowedChannelDto[]
@@ -38,6 +45,7 @@ export default function GlobalConfigSidebar({
   setBatchId,
   globalConfig,
   setGlobalConfig,
+  setTempTemplateCampaign,
   templates,
   pageWelcomeMessages,
   allowedChannels,
@@ -57,13 +65,8 @@ export default function GlobalConfigSidebar({
   const [localTimeStart, setLocalTimeStart] = useState<Date | undefined>(globalConfig.timeStart)
   const [genders, setGenders] = useState<number[]>([0])
   const [selectedDestination, setSelectedDestination] = useState<DevicePlatform | "all">("all")
-  const [adset, setAdset] = useState<FacebookAdset>({
-    targeting: {
-      geo_locations: {
-        countries: ["VN"],
-      },
-    },
-  })
+  const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([])
+  const [excludedLocations, setExcludedLocations] = useState<FacebookLocation[]>([])
 
   const [enableRandomAge, setEnableRandomAge] = useState(globalConfig.enableRandomAge ?? false)
   const [ageMinFrom, setAgeMinFrom] = useState<number | undefined>(globalConfig.ageMinFrom)
@@ -78,25 +81,85 @@ export default function GlobalConfigSidebar({
 
   useEffect(() => {
     const adset = selectedTemplateCampaign?.config?.adset
+
     if (!adset) return
-    const { targeting, daily_budget } = selectedTemplateCampaign?.config?.adset
+    const { targeting, daily_budget } = adset
+
+    // budget
     if (daily_budget && Number(daily_budget)) {
       setBudgetFrom(Number(daily_budget))
       setBudgetTo(Number(daily_budget))
     }
+
+    // targeting
     if (targeting) {
-      const { age_max, age_min, genders, device_platforms } = targeting
+      const { age_max, age_min, genders, device_platforms, geo_locations, excluded_geo_locations } =
+        targeting
+
       setAgeMaxFrom(age_max)
       setAgeMaxTo(age_max)
       setAgeMinFrom(age_min)
       setAgeMinTo(age_min)
       setGenders(genders ?? [0])
       setSelectedDestination(device_platforms?.[0] ?? "all")
+
+      const included = [
+        ...(geo_locations?.countries ?? []).map((c) => ({
+          key: c,
+          type: FacebookLocationType.COUNTRY,
+          country_code: c,
+          name: c,
+        })),
+        ...(geo_locations?.regions ?? []).map((r) => ({
+          key: r.key,
+          type: FacebookLocationType.REGION,
+          name: r.name ?? r.key,
+        })),
+        ...(geo_locations?.cities ?? []).map((c) => ({
+          key: c.key,
+          type: FacebookLocationType.CITY,
+          name: c.name ?? c.key,
+        })),
+      ]
+
+      const excluded = [
+        ...(excluded_geo_locations?.countries ?? []).map((c) => ({
+          key: c,
+          type: FacebookLocationType.COUNTRY,
+          country_code: c,
+          name: c,
+        })),
+        ...(excluded_geo_locations?.regions ?? []).map((r) => ({
+          key: r.key,
+          type: FacebookLocationType.REGION,
+          name: r.name ?? r.key,
+        })),
+        ...(excluded_geo_locations?.cities ?? []).map((c) => ({
+          key: c.key,
+          type: FacebookLocationType.CITY,
+          name: c.name ?? c.key,
+        })),
+      ]
+
+      setIncludedLocations(included)
+      setExcludedLocations(excluded)
+
+      setTempTemplateCampaign({
+        excludedLocations: excluded,
+        includedLocations: included,
+      })
     }
 
     handleApply()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedTemplateCampaign])
+
+  useEffect(() => {
+    setTempTemplateCampaign({
+      includedLocations,
+      excludedLocations,
+    })
+  }, [setTempTemplateCampaign, includedLocations, excludedLocations])
 
   const handleApply = () => {
     setGlobalConfig((prev) => ({
@@ -298,14 +361,11 @@ export default function GlobalConfigSidebar({
 
                   {/* Vị trí quảng cáo */}
                   <FacebookGeoLocationComponent
-                    adset={adset}
-                    onChangeAdset={(value) => {
-                      console.log(value)
-
-                      setAdset((prev) => ({
-                        ...prev,
-                        ...value,
-                      }))
+                    includedLocations={includedLocations}
+                    excludedLocations={excludedLocations}
+                    onChangeLocations={({ include, exclude }) => {
+                      setIncludedLocations(include)
+                      setExcludedLocations(exclude)
                     }}
                   />
                 </div>

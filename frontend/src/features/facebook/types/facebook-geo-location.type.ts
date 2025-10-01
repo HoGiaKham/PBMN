@@ -2,12 +2,16 @@ import { DistanceUnit, LocationType } from "./enums"
 
 export interface FacebookCity {
   key: string
+  name?: string
+  country?: string
   radius?: number
   distance_unit?: DistanceUnit
 }
 
 export interface FacebookRegion {
   key: string
+  name?: string
+  country?: string
 }
 
 export interface FacebookGeoLocation {

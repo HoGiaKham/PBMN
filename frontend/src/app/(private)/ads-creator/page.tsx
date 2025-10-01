@@ -7,6 +7,7 @@ import UploadFileModal, {
 } from "@/components/common/upload-file-modal/UploadFileModal"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
+import { DistanceUnit, FacebookLocation, FacebookLocationType } from "@/features/facebook/types"
 import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import { createBatch } from "@/features/marketing/ads-creator/services/ads-creator.service"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
@@ -19,6 +20,11 @@ import AdAccountDropdown from "../../../components/common/AdAccountDropdown"
 import { BatchModal } from "./components/BatchModal"
 import FileCard from "./components/FileCard"
 import GlobalConfigSidebar from "./components/GlobalConfigSidebar"
+
+export interface TempTemplateCampaign {
+  includedLocations: FacebookLocation[]
+  excludedLocations: FacebookLocation[]
+}
 
 type ModalContext = { mode: "add" } | { mode: "replace"; cardId: number; type: "image" | "video" }
 
@@ -42,6 +48,10 @@ export default function FacebookAdsCreatorPage() {
   const { data: allowedChannels } = useAllowedChannelsQuery({
     accountId: selectedAccount?.id ?? null,
     adChannelId: selectedAdChannel?.id ?? null,
+  })
+  const [tempTemplateCampaign, setTempTemplateCampaign] = useState<TempTemplateCampaign>({
+    includedLocations: [],
+    excludedLocations: [],
   })
 
   // chọn account mặc định
@@ -140,6 +150,58 @@ export default function FacebookAdsCreatorPage() {
     }
     let batchId: any = null
     try {
+      globalConfig.templateCampaign.config.adset.targeting = {
+        ...(globalConfig.templateCampaign.config.adset.targeting ?? {}),
+
+        geo_locations: {
+          countries: tempTemplateCampaign.includedLocations
+            .filter((i) => i.type === FacebookLocationType.COUNTRY)
+            .map((i) => i.country_code!),
+
+          regions: tempTemplateCampaign.includedLocations
+            .filter((i) => i.type === FacebookLocationType.REGION)
+            .map((i) => ({
+              key: i.key,
+              name: i.name,
+              country: i.country_code,
+            })),
+
+          cities: tempTemplateCampaign.includedLocations
+            .filter((i) => i.type === FacebookLocationType.CITY)
+            .map((i) => ({
+              key: i.key,
+              name: i.name,
+              country: i.country_code,
+              radius: 80,
+              distance_unit: DistanceUnit.KILOMETER,
+            })),
+        },
+
+        excluded_geo_locations: {
+          countries: tempTemplateCampaign.excludedLocations
+            .filter((i) => i.type === FacebookLocationType.COUNTRY)
+            .map((i) => i.country_code!),
+
+          regions: tempTemplateCampaign.excludedLocations
+            .filter((i) => i.type === FacebookLocationType.REGION)
+            .map((i) => ({
+              key: i.key,
+              name: i.name,
+              country: i.country_code,
+            })),
+
+          cities: tempTemplateCampaign.excludedLocations
+            .filter((i) => i.type === FacebookLocationType.CITY)
+            .map((i) => ({
+              key: i.key,
+              name: i.name,
+              country: i.country_code,
+              radius: 80,
+              distance_unit: DistanceUnit.KILOMETER,
+            })),
+        },
+      }
+
       const response = await createBatch({
         accountId: selectedAccount.id,
         providerAccountId: selectedAccount.providerAccountId,
@@ -281,6 +343,7 @@ export default function FacebookAdsCreatorPage() {
           setBatchId={setBatchId}
           globalConfig={globalConfig}
           setGlobalConfig={setGlobalConfig}
+          setTempTemplateCampaign={setTempTemplateCampaign}
           templates={templates?.data ?? []}
           pageWelcomeMessages={pageWelcomeMessages?.data ?? []}
           allowedChannels={allowedChannels ?? []}

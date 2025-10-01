@@ -1,8 +1,19 @@
+// Định nghĩa enum
+export enum FacebookLocationType {
+  CITY = "city",
+  REGION = "region",
+  COUNTRY = "country",
+  ZIP = "zip",
+  SUBCITY = "subcity",
+  NEIGHBORHOOD = "neighborhood",
+}
+
+// Interface dùng enum thay cho string union
 export interface FacebookLocation {
   key: string
   name: string
-  type: "city" | "region" | "country" | "zip"
-  country_code: string
+  type: FacebookLocationType
+  country_code?: string
   country_name?: string
   region?: string
   region_id?: string

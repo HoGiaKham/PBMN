@@ -11,6 +11,15 @@ type Props = {
   noResultsText?: string
 }
 
+export const locationTypeMap: Record<string, string> = {
+  city: "Thành phố",
+  subcity: "Quận/Huyện",
+  region: "Vùng/miền",
+  country: "Quốc gia",
+  zip: "Mã bưu điện",
+  neighborhood: "Khu vực lân cận",
+}
+
 export default function GeoLocationResultList({
   results,
   onInclude,
@@ -26,12 +35,24 @@ export default function GeoLocationResultList({
           "hover:bg-gray-50",
         )}
       >
-        <div className="flex-1 truncate">
+        <div className="flex-1 truncate flex items-center gap-1">
           <span className="font-medium text-[0.8rem]">{item.name}</span>
           {item.country_name && (
-            <span className="ml-2 text-[11px] text-slate-500">{item.country_name}</span>
+            <>
+              <span className="mx-1 inline-block h-1 w-1 rounded-full bg-slate-400" />
+              <span className="text-[11px] text-slate-500">{item.country_name}</span>
+            </>
+          )}
+          {item.type && (
+            <>
+              <span className="mx-1 inline-block h-1 w-1 rounded-full bg-slate-400" />
+              <span className="text-[11px] text-slate-500">
+                {locationTypeMap[item.type] ?? item.type}
+              </span>
+            </>
           )}
         </div>
+
         <div className="flex gap-2">
           <button
             className="rounded bg-green-100 px-2 py-1 text-[11px] font-semibold text-green-800 hover:bg-green-200"

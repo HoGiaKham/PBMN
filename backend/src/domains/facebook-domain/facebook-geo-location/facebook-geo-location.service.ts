@@ -26,7 +26,7 @@ export class FacebookGeoLocationService {
   async searchLocations(
     userId: number,
     dto: SearchFacebookLocationDto,
-  ): Promise<FacebookResponse<FacebookLocation[]>> {
+  ): Promise<FacebookResponse<FacebookLocation>> {
     const token = await this.fbAdAccountsService.getAccessTokenById(
       userId,
       dto.internalAccountId,
@@ -54,13 +54,18 @@ export class FacebookGeoLocationService {
 
     try {
       const { data } = await this.http.axiosRef.get<
-        FacebookResponse<FacebookLocation[]>
+        FacebookResponse<FacebookLocation>
       >(url, {
         params,
         headers: { "Cache-Control": "no-store" },
       });
 
-      return data;
+      const result: FacebookResponse<FacebookLocation> = {
+        data: data.data.filter((item) => item.type !== "subcity"),
+        paging: data.paging,
+      };
+
+      return result;
     } catch (error) {
       handleFacebookApiError(error);
     }

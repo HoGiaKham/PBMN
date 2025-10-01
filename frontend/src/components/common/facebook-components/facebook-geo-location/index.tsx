@@ -3,60 +3,43 @@
 import { BASE_LABEL_CLASS, Option } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
-import {
-  DistanceUnit,
-  FacebookAdset,
-  FacebookCity,
-  FacebookGeoLocation,
-  FacebookLocation,
-  FacebookRegion,
-  LocationType,
-} from "@/features/facebook/types"
+import { FacebookLocation, FacebookLocationType } from "@/features/facebook/types"
 import { SearchFacebookLocationDto } from "@/features/marketing/facebook-geo-location/dto"
 import { searchFacebookLocations } from "@/features/marketing/facebook-geo-location/services/facebook-geo-location.service"
 import clsx from "clsx"
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import FacebookGeoLocationList from "./FacebookGeoLocationList"
 import GeoLocationResultList from "./FacebookLocationResultList"
 
-const locationTypeOptions: Option<string>[] = [
+const locationTypeOptions: Option<"all" | FacebookLocationType>[] = [
   { value: "all", label: "Tất cả" },
-  { value: "city", label: "Thành phố" },
-  { value: "region", label: "Vùng/miền" },
-  { value: "country", label: "Quốc gia" },
-  { value: "zip", label: "Zip" },
+  { value: FacebookLocationType.CITY, label: "Thành phố" },
+  { value: FacebookLocationType.REGION, label: "Vùng/miền" },
+  { value: FacebookLocationType.COUNTRY, label: "Quốc gia" },
+  { value: FacebookLocationType.ZIP, label: "Zip" },
 ]
 
 type Props = {
-  adset: FacebookAdset
-  onChangeAdset: (update: Partial<FacebookAdset>) => void
+  includedLocations: FacebookLocation[]
+  excludedLocations: FacebookLocation[]
+  onChangeLocations: (update: { include: FacebookLocation[]; exclude: FacebookLocation[] }) => void
   containerClassName?: string
 }
 
 export default function FacebookGeoLocationComponent({
-  adset,
-  onChangeAdset,
+  includedLocations,
+  excludedLocations,
+  onChangeLocations,
   containerClassName,
 }: Props) {
   const [results, setResults] = useState<FacebookLocation[]>([])
-  const [locationType, setLocationType] = useState<string>("city")
-  const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([
-    {
-      country_code: "VN",
-      country_name: "Việt Nam",
-      key: "VN",
-      name: "Việt Nam",
-      supports_city: true,
-      supports_region: true,
-      type: "country",
-    },
-  ])
-  const [excludedLocations, setExcludedLocations] = useState<FacebookLocation[]>([])
+  const [locationType, setLocationType] = useState<"all" | FacebookLocationType>(
+    FacebookLocationType.REGION,
+  )
   const [showResults, setShowResults] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {}, [adset])
-
+  /** Search API */
   async function handleSearch(query: string) {
     if (!query) {
       setResults([])
@@ -76,6 +59,33 @@ export default function FacebookGeoLocationComponent({
     }
   }
 
+  /** Helpers */
+  const removeByKey = <T extends { key: string }>(arr: T[], key: string) =>
+    arr.filter((x) => x.key !== key)
+
+  /** Actions */
+  const handleInclude = (loc: FacebookLocation) => {
+    const include = includedLocations.some((x) => x.key === loc.key && x.type === loc.type)
+      ? includedLocations
+      : [...includedLocations, loc]
+    const exclude = removeByKey(excludedLocations, loc.key)
+    onChangeLocations({ include, exclude })
+  }
+
+  const handleExclude = (loc: FacebookLocation) => {
+    const exclude = excludedLocations.some((x) => x.key === loc.key && x.type === loc.type)
+      ? excludedLocations
+      : [...excludedLocations, loc]
+    const include = removeByKey(includedLocations, loc.key)
+    onChangeLocations({ include, exclude })
+  }
+
+  const handleRemove = (loc: FacebookLocation) => {
+    const include = removeByKey(includedLocations, loc.key)
+    const exclude = removeByKey(excludedLocations, loc.key)
+    onChangeLocations({ include, exclude })
+  }
+
   return (
     <div className={containerClassName} ref={containerRef}>
       <p className={clsx(BASE_LABEL_CLASS, "mb-2")}>Địa điểm</p>
@@ -84,29 +94,14 @@ export default function FacebookGeoLocationComponent({
       <FacebookGeoLocationList
         include={includedLocations}
         exclude={excludedLocations}
-        onInclude={(loc) => {
-          toggleGeoLocation(adset, onChangeAdset, loc, "include")
-          setIncludedLocations((prev) =>
-            prev.some((x) => x.key === loc.key) ? prev : [...prev, loc],
-          )
-          setExcludedLocations((prev) => prev.filter((x) => x.key !== loc.key))
-        }}
-        onExclude={(loc) => {
-          toggleGeoLocation(adset, onChangeAdset, loc, "exclude")
-          setExcludedLocations((prev) =>
-            prev.some((x) => x.key === loc.key) ? prev : [...prev, loc],
-          )
-          setIncludedLocations((prev) => prev.filter((x) => x.key !== loc.key))
-        }}
-        onRemove={(loc) => {
-          setIncludedLocations((prev) => prev.filter((x) => x.key !== loc.key))
-          setExcludedLocations((prev) => prev.filter((x) => x.key !== loc.key))
-        }}
+        onInclude={handleInclude}
+        onExclude={handleExclude}
+        onRemove={handleRemove}
       />
 
       <div className="mt-2 relative">
         <div className="flex items-center gap-2">
-          <AdvancedSelectDropdown<string>
+          <AdvancedSelectDropdown<"all" | FacebookLocationType>
             options={locationTypeOptions}
             value={locationType}
             onChange={(val) => setLocationType(val)}
@@ -126,23 +121,11 @@ export default function FacebookGeoLocationComponent({
               <GeoLocationResultList
                 results={results}
                 onInclude={(item) => {
-                  toggleGeoLocation(adset, onChangeAdset, item, "include")
-                  setIncludedLocations((prev) =>
-                    prev.some((x) => x.key === item.key && x.type === item.type)
-                      ? prev
-                      : [...prev, item],
-                  )
-                  setExcludedLocations((prev) => prev.filter((x) => x.key !== item.key))
+                  handleInclude(item)
                   setShowResults(false)
                 }}
                 onExclude={(item) => {
-                  toggleGeoLocation(adset, onChangeAdset, item, "exclude")
-                  setExcludedLocations((prev) =>
-                    prev.some((x) => x.key === item.key && x.type === item.type)
-                      ? prev
-                      : [...prev, item],
-                  )
-                  setIncludedLocations((prev) => prev.filter((x) => x.key !== item.key))
+                  handleExclude(item)
                   setShowResults(false)
                 }}
               />
@@ -152,89 +135,4 @@ export default function FacebookGeoLocationComponent({
       </div>
     </div>
   )
-}
-
-function normalizeGeo(input?: FacebookGeoLocation): {
-  countries: string[]
-  regions: FacebookRegion[]
-  cities: FacebookCity[]
-  location_types?: LocationType
-} {
-  return {
-    countries: [...(input?.countries ?? [])],
-    regions: [...(input?.regions ?? [])],
-    cities: [...(input?.cities ?? [])],
-    location_types: input?.location_types,
-  }
-}
-
-function toggleGeoLocation(
-  adset: FacebookAdset,
-  onChangeAdset: (update: Partial<FacebookAdset>) => void,
-  item: FacebookLocation,
-  mode: "include" | "exclude",
-) {
-  const geo = normalizeGeo(adset.targeting?.geo_locations)
-  const excluded = normalizeGeo(adset.targeting?.excluded_geo_locations)
-
-  const removeByKey = <T extends { key: string }>(arr: T[], key: string) =>
-    arr.filter((x) => x.key !== key)
-
-  if (mode === "include") {
-    if (item.type === "country" && item.country_code) {
-      excluded.countries = excluded.countries.filter((c) => c !== item.country_code)
-      if (!geo.countries.includes(item.country_code)) {
-        geo.countries.push(item.country_code)
-      }
-    }
-    if (item.type === "region") {
-      excluded.regions = removeByKey(excluded.regions, item.key)
-      if (!geo.regions.some((r) => r.key === item.key)) {
-        geo.regions.push({ key: item.key })
-      }
-    }
-    if (item.type === "city") {
-      excluded.cities = removeByKey(excluded.cities, item.key)
-      if (!geo.cities.some((c) => c.key === item.key)) {
-        geo.cities.push({
-          key: item.key,
-          radius: 80,
-          distance_unit: DistanceUnit.KILOMETER,
-        })
-      }
-    }
-  }
-
-  if (mode === "exclude") {
-    if (item.type === "country" && item.country_code) {
-      geo.countries = geo.countries.filter((c) => c !== item.country_code)
-      if (!excluded.countries.includes(item.country_code)) {
-        excluded.countries.push(item.country_code)
-      }
-    }
-    if (item.type === "region") {
-      geo.regions = removeByKey(geo.regions, item.key)
-      if (!excluded.regions.some((r) => r.key === item.key)) {
-        excluded.regions.push({ key: item.key })
-      }
-    }
-    if (item.type === "city") {
-      geo.cities = removeByKey(geo.cities, item.key)
-      if (!excluded.cities.some((c) => c.key === item.key)) {
-        excluded.cities.push({
-          key: item.key,
-          radius: 80,
-          distance_unit: DistanceUnit.KILOMETER,
-        })
-      }
-    }
-  }
-
-  onChangeAdset({
-    targeting: {
-      ...(adset.targeting ?? {}),
-      geo_locations: geo,
-      excluded_geo_locations: excluded,
-    },
-  })
 }

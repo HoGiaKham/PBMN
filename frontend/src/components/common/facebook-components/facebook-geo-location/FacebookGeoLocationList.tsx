@@ -3,6 +3,7 @@
 import { FacebookLocation } from "@/features/facebook/types"
 import clsx from "clsx"
 import { MapPinCheckInside, MapPinXInside } from "lucide-react"
+import { locationTypeMap } from "./FacebookLocationResultList"
 
 type Props = {
   include: FacebookLocation[]
@@ -21,8 +22,8 @@ export default function FacebookGeoLocationList({
 }: Props) {
   // Gộp lại danh sách, đánh dấu trạng thái
   const allLocations: (FacebookLocation & { status: "include" | "exclude" })[] = [
-    ...include.map((l) => ({ ...l, status: "include" as const })),
-    ...exclude.map((l) => ({ ...l, status: "exclude" as const })),
+    ...(include ?? []).map((l) => ({ ...l, status: "include" as const })),
+    ...(exclude ?? []).map((l) => ({ ...l, status: "exclude" as const })),
   ]
 
   return (
@@ -47,8 +48,28 @@ export default function FacebookGeoLocationList({
               <MapPinXInside size={18} />
             </button>
           )}
-          <div className="flex-1 text-left text-[0.8rem] select-none">
-            {loc.name} - {loc.key} - {loc.type}
+          <div className="flex-1 truncate flex items-center gap-1">
+            <span className="font-medium text-[0.8rem]">{loc.name}</span>
+            {loc.key && (
+              <>
+                <span className="mx-1 inline-block h-1 w-1 rounded-full bg-slate-400" />
+                <span className="text-[11px] text-slate-500">{loc.key}</span>
+              </>
+            )}
+            {loc.country_name && (
+              <>
+                <span className="mx-1 inline-block h-1 w-1 rounded-full bg-slate-400" />
+                <span className="text-[11px] text-slate-500">{loc.country_name}</span>
+              </>
+            )}
+            {loc.type && (
+              <>
+                <span className="mx-1 inline-block h-1 w-1 rounded-full bg-slate-400" />
+                <span className="text-[11px] text-slate-500">
+                  {locationTypeMap[loc.type] ?? loc.type}
+                </span>
+              </>
+            )}
           </div>
           <button
             className="rounded bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-gray-200"
