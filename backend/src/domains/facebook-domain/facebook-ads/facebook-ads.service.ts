@@ -24,6 +24,7 @@ import { CreateFacebookAdDto } from "./dto/create-facebook-ad.dto";
 import { ListFacebookAdsDto } from "./dto/list-facebook-ads.dto";
 import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
 import { FacebookAd } from "../facebook/types";
+import { UpdateFacebookCampaignStatusDto } from "../facebook/dto";
 
 @Injectable()
 export class FacebookAdsService {
@@ -346,6 +347,54 @@ export class FacebookAdsService {
       await this.cacheService.deleteKeysByTag("facebook:ads");
 
       return data;
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
+  /**
+   * Update status của một Campaign.
+   * - Lấy access_token theo userId + internalAccountId
+   * - POST Graph API: { status }
+   * - Không cache; xoá cache list campaign theo tag
+   */
+  async updateAdStatus(
+    userId: number,
+    dto: UpdateFacebookCampaignStatusDto,
+  ): Promise<HttpResult> {
+    const token =
+      dto.accessToken ||
+      (await this.fbAdAccountsService.getAccessTokenById(
+        userId,
+        dto.accountId,
+        dto.adChannelId,
+      ));
+
+    if (!token) {
+      throw new BadRequestException(
+        "Missing Facebook access token for this user/account",
+      );
+    }
+
+    const url = `${FACEBOOK_GRAPH_API_URL}/${dto.requestId}`;
+
+    const body: Record<string, any> = {
+      status: dto.status,
+      access_token: token,
+    };
+
+    try {
+      const { data } = await this.http.axiosRef.post(url, body, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
+      });
+
+      // clear cache
+      await this.cacheService.deleteKeysByTag("facebook:ads");
+
+      return { success: true, ...data };
     } catch (error) {
       handleFacebookApiError(error);
     }

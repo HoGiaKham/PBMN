@@ -19,7 +19,7 @@ import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import FacebookWelcomeVideos from "./FacebookWelcomeVideos"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { customerActionOptions, PageWelcomeMessageMode } from "./type"
-import { useWelcomeMessageState } from "./useWelcomeMessageState"; // <— HOOK GỘP
+import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
 
 type Props = {
   adChannelId: number
@@ -27,7 +27,11 @@ type Props = {
   onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
 }
 
-export default function FacebookPageWelcomeMessages({ adChannelId, pageWelcomeMessage, onChange }: Props) {
+export default function FacebookPageWelcomeMessages({
+  adChannelId,
+  pageWelcomeMessage,
+  onChange,
+}: Props) {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const handleClose = () => setIsModalOpen(false)
 

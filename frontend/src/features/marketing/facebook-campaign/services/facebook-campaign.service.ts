@@ -2,6 +2,8 @@ import { FacebookCampaign, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { CreateFacebookCampaignDto, ListFacebookCampaignsDto } from "../dto"
 import { CampaignChildrenResult, GetCampaignChildrenParams } from "../dto/get-campaign-children.dto"
+import { UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
+import { HttpResult } from "@/lib/shared/types"
 
 /**
  * Lấy danh sách campaigns của 1 account Facebook
@@ -22,6 +24,20 @@ export async function getCampaigns(
  */
 export async function createCampaign(payload: CreateFacebookCampaignDto): Promise<{ id: string }> {
   return httpRequest(`/facebook/campaigns`, { method: "POST", body: payload })
+}
+
+/**
+ * Tạo mới 1 Facebook Campaign
+ * @param payload - Dữ liệu tạo campaign (CreateFacebookCampaignDto)
+ * @returns { id: string } - ID campaign vừa tạo từ server
+ */
+export async function updateCampaignStatus(
+  payload: UpdateFacebookCampaignStatusDto,
+): Promise<HttpResult> {
+  return httpRequest(`/facebook/campaigns/${payload.requestId}/status`, {
+    method: "PUT",
+    body: payload,
+  })
 }
 
 export async function getCampaignChildren(

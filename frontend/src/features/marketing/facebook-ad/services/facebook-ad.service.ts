@@ -3,6 +3,7 @@ import { buildQueryParams, httpRequest } from "@/lib/server"
 import { ListFacebookAdsDto } from "../dto"
 import { QuickAdsDto } from "../dto/quick-ads.dto"
 import { HttpResult } from "@/lib/shared/types"
+import { UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
 
 /**
  * Lấy danh sách ads (quảng cáo) của 1 account Facebook
@@ -24,4 +25,15 @@ export async function createQuickAds(params: Partial<QuickAdsDto>): Promise<Http
     method: "POST",
     body: params,
   })
+}
+
+/**
+ * Tạo mới 1 Facebook Campaign
+ * @param payload - Dữ liệu tạo campaign (CreateFacebookCampaignDto)
+ * @returns { id: string } - ID campaign vừa tạo từ server
+ */
+export async function updateAdStatus(
+  payload: UpdateFacebookCampaignStatusDto,
+): Promise<HttpResult> {
+  return httpRequest(`/facebook/ads/${payload.requestId}/status`, { method: "PUT", body: payload })
 }

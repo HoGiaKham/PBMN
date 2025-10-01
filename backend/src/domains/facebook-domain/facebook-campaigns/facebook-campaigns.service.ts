@@ -1,11 +1,5 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
-import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
-import {
-  FACEBOOK_CAMPAIGNS_FIELDS,
-  FACEBOOK_DEFAULT_LIMIT,
-  FACEBOOK_GRAPH_API_URL,
-} from "src/shared/value-objects/facebook.constants";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import {
@@ -15,11 +9,19 @@ import {
 } from "src/domains/facebook-domain/facebook/types";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
 import { CacheService } from "src/infrastructure/cache/cache.service";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
+import {
+  FACEBOOK_CAMPAIGNS_FIELDS,
+  FACEBOOK_DEFAULT_LIMIT,
+  FACEBOOK_GRAPH_API_URL,
+} from "src/shared/value-objects/facebook.constants";
+import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
 import { GetCampaignChildrenDto } from "./dto";
 import { CreateFacebookCampaignDto } from "./dto/create-facebook-campaign.dto";
 import { ListFacebookCampaignsDto } from "./dto/list-facebook-campaign.dto";
 import { CampaignChildrenResult } from "./types";
-import { FacebookAdAccountsService } from "../facebook-ad-accounts/facebook-ad-accounts.service";
+import { UpdateFacebookCampaignStatusDto } from "../facebook/dto";
 
 @Injectable()
 export class FacebookCampaignsService {
@@ -163,6 +165,57 @@ export class FacebookCampaignsService {
 
       return data;
     } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
+  /**
+   * Update status của một Campaign.
+   * - Lấy access_token theo userId + internalAccountId
+   * - POST Graph API: { status }
+   * - Không cache; xoá cache list campaign theo tag
+   */
+  async updateCampaignStatus(
+    userId: number,
+    dto: UpdateFacebookCampaignStatusDto,
+  ): Promise<HttpResult> {
+    const token =
+      dto.accessToken ||
+      (await this.fbAdAccountsService.getAccessTokenById(
+        userId,
+        dto.accountId,
+        dto.adChannelId,
+      ));
+
+    if (!token) {
+      throw new BadRequestException(
+        "Missing Facebook access token for this user/account",
+      );
+    }
+
+    const url = `${FACEBOOK_GRAPH_API_URL}/${dto.requestId}`;
+
+    const body: Record<string, any> = {
+      status: dto.status,
+      access_token: token,
+    };
+
+    try {
+      const { data } = await this.http.axiosRef.post(url, body, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+        },
+      });
+
+      // clear cache
+      await this.cacheService.deleteKeysByTag("facebook:campaigns");
+      console.log(data);
+
+      return { success: true, ...data };
+    } catch (error) {
+      console.log(error);
+
       handleFacebookApiError(error);
     }
   }

@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Post,
+  Put,
   Query,
   UseGuards,
 } from "@nestjs/common";
@@ -15,6 +16,7 @@ import { GetCampaignChildrenDto } from "./dto";
 import { CreateFacebookCampaignDto } from "./dto/create-facebook-campaign.dto";
 import { ListFacebookCampaignsDto } from "./dto/list-facebook-campaign.dto";
 import { FacebookCampaignsService } from "./facebook-campaigns.service";
+import { UpdateFacebookCampaignStatusDto } from "../facebook/dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/campaigns")
@@ -42,6 +44,18 @@ export class FacebookCampaignsController {
     @Body() dto: CreateFacebookCampaignDto,
   ): Promise<{ id: string }> {
     return this.fbCampaignsService.createCampaign(userId, dto);
+  }
+
+  @Put(":campaignId/status")
+  async updateStatus(
+    @CurrentUserId() userId: number,
+    @Param("campaignId") campaignId: string,
+    @Body() dto: UpdateFacebookCampaignStatusDto,
+  ): Promise<{ success: boolean }> {
+    return this.fbCampaignsService.updateCampaignStatus(userId, {
+      ...dto,
+      requestId: campaignId,
+    });
   }
 
   @Get(":campaignId/children")

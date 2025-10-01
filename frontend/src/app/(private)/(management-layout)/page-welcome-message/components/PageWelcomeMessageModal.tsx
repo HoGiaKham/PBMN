@@ -8,7 +8,10 @@ import FacebookWelcomeImages from "@/components/common/facebook-components/faceb
 import FacebookWelcomePreview from "@/components/common/facebook-components/facebook-page-welcome-messages/FacebookWelcomePreview"
 import FacebookWelcomeVideos from "@/components/common/facebook-components/facebook-page-welcome-messages/FacebookWelcomeVideos"
 import PageWelcomeModeSelect from "@/components/common/facebook-components/facebook-page-welcome-messages/PageWelcomeModeSelect"
-import { customerActionOptions, PageWelcomeMessageMode } from "@/components/common/facebook-components/facebook-page-welcome-messages/type"
+import {
+  customerActionOptions,
+  PageWelcomeMessageMode,
+} from "@/components/common/facebook-components/facebook-page-welcome-messages/type"
 import { useWelcomeMessageState } from "@/components/common/facebook-components/facebook-page-welcome-messages/useWelcomeMessageState" // <— HOOK GỘP
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
 import { EmojiTextarea } from "@/components/common/form/EmojiTextarea"
@@ -79,31 +82,32 @@ export function FacebookPageWelcomeMessagesModal({
               </div>
 
               {/* IMAGE */}
-              {state.mode === PageWelcomeMessageMode.TEXT_AND_IMAGE && pageWelcomeMessage?.adChannelId && (
-                <section className="border-b border-line py-6 pl-3 pr-3 bg-white">
-                  <FacebookWelcomeImages
-                    adChannelId={pageWelcomeMessage?.adChannelId}
-                    imageCaption={state.imageCaption}
-                    imageTitle={state.imageTitle}
-                    onChangeImageCaption={state.setImageCaption}
-                    onChangeImageTitle={state.setImageTitle}
-                  />
-                </section>
-              )}
+              {state.mode === PageWelcomeMessageMode.TEXT_AND_IMAGE &&
+                pageWelcomeMessage?.adChannelId && (
+                  <section className="border-b border-line py-6 pl-3 pr-3 bg-white">
+                    <FacebookWelcomeImages
+                      adChannelId={pageWelcomeMessage?.adChannelId}
+                      imageCaption={state.imageCaption}
+                      imageTitle={state.imageTitle}
+                      onChangeImageCaption={state.setImageCaption}
+                      onChangeImageTitle={state.setImageTitle}
+                    />
+                  </section>
+                )}
 
               {/* VIDEO */}
-              {state.mode === PageWelcomeMessageMode.TEXT_AND_VIDEO && pageWelcomeMessage?.adChannelId && (
-                <section className="border-b border-line py-6 pl-3 pr-3 bg-white">
-                  <FacebookWelcomeVideos
-                    adChannelId={pageWelcomeMessage?.adChannelId}
-                    imageCaption={state.imageCaption}
-                    imageTitle={state.imageTitle}
-                    onChangeImageCaption={state.setImageCaption}
-                    onChangeImageTitle={state.setImageTitle}
-                  />
-                </section>
-              )}
-
+              {state.mode === PageWelcomeMessageMode.TEXT_AND_VIDEO &&
+                pageWelcomeMessage?.adChannelId && (
+                  <section className="border-b border-line py-6 pl-3 pr-3 bg-white">
+                    <FacebookWelcomeVideos
+                      adChannelId={pageWelcomeMessage?.adChannelId}
+                      imageCaption={state.imageCaption}
+                      imageTitle={state.imageTitle}
+                      onChangeImageCaption={state.setImageCaption}
+                      onChangeImageTitle={state.setImageTitle}
+                    />
+                  </section>
+                )}
 
               <div className="border-b border-line py-6 pl-3 pr-3 bg-slate-50">
                 <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Hành động của khách hàng</p>

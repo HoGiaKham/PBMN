@@ -12,7 +12,10 @@ import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
-import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
+import {
+  TTL_DEFAULT,
+  TTL_ONE_DAY,
+} from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_AD_ACCOUNTS_ENDPOINT,
   FACEBOOK_AD_ACCOUNTS_FIELDS,
@@ -279,6 +282,13 @@ export class FacebookAdAccountsService {
     adChannelId?: number,
   ): Promise<string | undefined> {
     try {
+      const cacheKey = `ad-account:access-token:${userId}:${accountId}:${adChannelId}`;
+
+      // Kiểm tra cache
+      const cached = await this.cacheService.get<string | undefined>(cacheKey);
+
+      if (cached) return cached;
+
       const record = await this.accountAdChannelRepo.findOne({
         where: {
           userId,
@@ -286,6 +296,11 @@ export class FacebookAdAccountsService {
           ...(adChannelId ? { adChannelId: adChannelId } : {}),
         },
         select: ["accessToken"],
+      });
+
+      await this.cacheService.set(cacheKey, record?.accessToken, {
+        ttlSeconds: TTL_ONE_DAY,
+        tags: [`ad-account:access-token:${userId}:${accountId}`],
       });
 
       return record?.accessToken;

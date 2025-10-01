@@ -1,6 +1,8 @@
 import { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { ListFacebookAdsetsDto } from "../dto"
+import { UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
+import { HttpResult } from "@/lib/shared/types"
 
 /**
  * Lấy danh sách adsets của 1 account Facebook
@@ -11,4 +13,18 @@ export async function getAdsets(
 ): Promise<FacebookResponse<FacebookAdset>> {
   const query = buildQueryParams(params)
   return httpRequest(`/facebook/adsets`, { method: "GET", query })
+}
+
+/**
+ * Tạo mới 1 Facebook Campaign
+ * @param payload - Dữ liệu tạo campaign (CreateFacebookCampaignDto)
+ * @returns { id: string } - ID campaign vừa tạo từ server
+ */
+export async function updateAdsetStatus(
+  payload: UpdateFacebookCampaignStatusDto,
+): Promise<HttpResult> {
+  return httpRequest(`/facebook/adsets/${payload.requestId}/status`, {
+    method: "PUT",
+    body: payload,
+  })
 }

@@ -1,11 +1,12 @@
-import { FacebookAd } from "@/features/facebook/types"
+import { FacebookAd, CampaignStatus, AdStatus } from "@/features/facebook/types"
 import { DataSource, TableConfigSource } from "@/features/table-config/types"
 import { useAdsInfiniteQuery } from "@/hooks/queries/useAdsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useState, useCallback } from "react"
 import { useActiveTableConfig } from "../../provider.active-config"
 import { useAdChannels } from "../../provider.ad-channels"
 import AdTable from "../tables/ads/AdTable"
+import { updateAdStatus } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 
 type Props = {
   onView: (row: FacebookAd) => void
@@ -16,6 +17,7 @@ export default function FacebookAdsTab({ onView }: Props) {
     accounts,
     selectedAccountId,
     selectedChannelId,
+    selectedProviderChannelId,
     selectedCampaignId,
     selectedAdsetId,
     refreshTick,
@@ -40,16 +42,16 @@ export default function FacebookAdsTab({ onView }: Props) {
     )
 
     return {
-      internalAccountId: acc?.id ?? null, // id nội bộ
-      accountId: pivot?.adChannel?.adProviderId ?? null, // FB ad account id (act_123/123)
+      internalAccountId: acc?.id ?? null,
+      accountId: pivot?.adChannel?.adProviderId ?? null,
     }
   }, [accounts, selectedAccountId, selectedChannelId])
 
   const { data, error, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, reset } =
     useAdsInfiniteQuery(
       {
-        internalAccountId: internalAccountId,
-        accountId: accountId,
+        internalAccountId,
+        accountId,
         campaignId: selectedCampaignId,
         adsetId: selectedAdsetId,
         limit: 30,
@@ -57,6 +59,14 @@ export default function FacebookAdsTab({ onView }: Props) {
       },
       { hardResetWhenParamsMissing: true },
     )
+
+  // local state cho ads
+  const [ads, setAds] = useState<FacebookAd[]>([])
+
+  useEffect(() => {
+    const flatItems = data?.pages?.flatMap((p) => p.data ?? []) ?? []
+    setAds(flatItems)
+  }, [data?.pages])
 
   useEffect(() => {
     if (!internalAccountId || !accountId) return
@@ -69,21 +79,49 @@ export default function FacebookAdsTab({ onView }: Props) {
     onView(row)
   }
 
-  const flatItems = useMemo(() => {
-    return data?.pages?.flatMap((p) => p.data ?? []) ?? []
-  }, [data?.pages])
+  const handleToggleStatus = useCallback(
+    async (row: FacebookAd) => {
+      if (!row.id || !selectedAccountId || !selectedChannelId || !selectedProviderChannelId) return
+      try {
+        const result = await updateAdStatus({
+          accountId: selectedAccountId,
+          adChannelId: selectedChannelId,
+          providerAdChannelId: selectedProviderChannelId,
+          requestId: row.id,
+          status: row.status === AdStatus.PAUSED ? AdStatus.ACTIVE : AdStatus.PAUSED,
+        })
+
+        if (result?.success) {
+          setAds((prev) =>
+            prev.map((ad) =>
+              ad.id === row.id
+                ? {
+                    ...ad,
+                    status: ad.status === AdStatus.PAUSED ? AdStatus.ACTIVE : AdStatus.PAUSED,
+                  }
+                : ad,
+            ),
+          )
+        }
+      } catch (err) {
+        console.error("Update ad status failed", err)
+      }
+    },
+    [selectedAccountId, selectedChannelId, selectedProviderChannelId],
+  )
 
   return (
     <div className="w-full">
       {!selectedChannelId && <div className="p-4">Chưa chọn kênh quảng cáo</div>}
       {error && <div className="p-4 text-red-600">Lỗi: {error.message}</div>}
       <AdTable
-        data={{ items: flatItems, hasMore: !!hasNextPage }}
+        data={{ items: ads, hasMore: !!hasNextPage }}
         hasMore={!!hasNextPage}
         isFetchingMore={isFetchingNextPage}
         onLoadMore={fetchNextPage}
         onNameClick={handleClickName}
         onView={onView}
+        onToggleStatus={handleToggleStatus}
       />
     </div>
   )

@@ -8,6 +8,7 @@ import BodyVirtual from "../BodyVirtual"
 import Header from "../Header"
 import { makeColumnsForAdset } from "../generate-columns/generate-columns"
 import { useDragHorizontalScroll } from "../useDragHorizontalScroll"
+import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 
 type DataLike = FacebookAdset[] | { items: FacebookAdset[]; hasMore?: boolean }
 
@@ -18,6 +19,7 @@ export type AdsetTableProps = {
   onLoadMore?: () => void | Promise<any>
   onNameClick?: (row: FacebookAdset) => void
   onView?: (row: FacebookAdset) => void
+  onToggleStatus?: (row: FacebookAdset) => void // optional, giống CampaignTable
 }
 
 export default function AdsetTable({
@@ -27,7 +29,9 @@ export default function AdsetTable({
   onLoadMore,
   onNameClick,
   onView,
+  onToggleStatus,
 }: AdsetTableProps) {
+  const [loading, setLoading] = useState<boolean>(false)
   const { activeConfig } = useActiveTableConfig()
 
   const items: FacebookAdset[] = useMemo(() => {
@@ -37,15 +41,25 @@ export default function AdsetTable({
   const hasMore =
     typeof hasMoreProp === "boolean" ? hasMoreProp : Array.isArray(data) ? false : !!data?.hasMore
 
-  const [rows, setRows] = useState<FacebookAdset[]>([])
-  useEffect(() => setRows(items), [items])
-
   const columns = useMemo(() => {
-    return makeColumnsForAdset({ onNameClick, onView, activeConfig })
-  }, [onNameClick, onView, activeConfig])
+    return makeColumnsForAdset({
+      onNameClick,
+      onView,
+      onToggleStatus: async (row) => {
+        if (!onToggleStatus) return
+        setLoading(true)
+        try {
+          await onToggleStatus(row)
+        } finally {
+          setLoading(false)
+        }
+      },
+      activeConfig,
+    })
+  }, [onNameClick, onView, onToggleStatus, activeConfig])
 
   const table = useReactTable({
-    data: rows,
+    data: items,
     columns,
     columnResizeMode: "onChange",
     getCoreRowModel: getCoreRowModel(),
@@ -53,12 +67,13 @@ export default function AdsetTable({
 
   const containerRef = useRef<HTMLDivElement | null>(null)
   const rowVirtualizer = useVirtualizer({
-    count: rows.length,
+    count: items.length,
     getScrollElement: () => containerRef.current,
     estimateSize: () => 60,
-    getItemKey: (i) => rows[i].id ?? `tmp-${i}`,
+    getItemKey: (i) => items[i].id ?? `tmp-${i}`,
     overscan: 8,
   })
+
   const dragHeaderProps = useDragHorizontalScroll(containerRef)
 
   useEffect(() => {
@@ -67,7 +82,9 @@ export default function AdsetTable({
     const onScroll = () => {
       const threshold = 600
       const distance = el.scrollHeight - el.scrollTop - el.clientHeight
-      if (distance < threshold && hasMore && !isFetchingMore) onLoadMore()
+      if (distance < threshold && hasMore && !isFetchingMore) {
+        onLoadMore()
+      }
     }
     el.addEventListener("scroll", onScroll)
     return () => el.removeEventListener("scroll", onScroll)
@@ -82,7 +99,8 @@ export default function AdsetTable({
   const totalSize = rowVirtualizer.getTotalSize()
 
   return (
-    <div className="flex h-[70vh] flex-col overflow-hidden rounded-b-lg border border-line bg-white">
+    <div className="flex h-[70vh] flex-col overflow-hidden rounded-b-lg border border-line bg-white relative">
+      <TableLoadingOverlay show={loading} text={"Đang cập nhật dữ liệu"} />
       <div ref={containerRef} className="relative h-full overflow-auto custom-scrollbar">
         <Header
           headerGroups={table.getHeaderGroups()}
@@ -94,14 +112,13 @@ export default function AdsetTable({
           virtualRows={virtualRows as any}
           totalSize={totalSize}
           getColStyle={getColStyle}
-          // measureElement={measureElement}
         />
       </div>
       <InfiniteFooter
         hasNextPage={hasMore}
         isFetchingNextPage={isFetchingMore}
         canFetchNextPage={!!onLoadMore}
-        total={rows.length}
+        total={items.length}
       />
     </div>
   )

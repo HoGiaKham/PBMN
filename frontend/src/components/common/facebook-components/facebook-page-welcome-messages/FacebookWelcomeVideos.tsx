@@ -5,7 +5,6 @@ import Image from "next/image"
 import { useState } from "react"
 import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"
 
-
 type Props = {
   adChannelId: number
   imageTitle: string
@@ -14,9 +13,7 @@ type Props = {
   onChangeImageCaption: (v: string) => void
 }
 
-export default function FacebookWelcomeVideos({
-  adChannelId,
-}: Props) {
+export default function FacebookWelcomeVideos({ adChannelId }: Props) {
   const [open, setOpen] = useState<boolean>(false)
   const [selectedImage, setSelectedImage] = useState<UnifiedMediaFile | null>(null)
 

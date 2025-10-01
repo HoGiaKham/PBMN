@@ -1,10 +1,19 @@
-import { Controller, Get, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Put,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
+import { UpdateFacebookCampaignStatusDto } from "../facebook/dto";
+import { FacebookAdset } from "../facebook/types";
 import { ListFacebookAdsetsDto } from "./dto/list-facebook-adset.dto";
 import { FacebookAdsetsService } from "./facebook-adsets.service";
-import { FacebookAdset } from "../facebook/types";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/adsets")
@@ -24,5 +33,17 @@ export class FacebookAdsetsController {
     @Query() query: ListFacebookAdsetsDto,
   ): Promise<FacebookResponse<FacebookAdset>> {
     return this.fbAdsetsService.getAdsets(userId, query);
+  }
+
+  @Put(":adsetId/status")
+  async updateStatus(
+    @CurrentUserId() userId: number,
+    @Param("adsetId") adsetId: string,
+    @Body() dto: UpdateFacebookCampaignStatusDto,
+  ): Promise<{ success: boolean }> {
+    return this.fbAdsetsService.updateAdsetStatus(userId, {
+      ...dto,
+      requestId: adsetId,
+    });
   }
 }

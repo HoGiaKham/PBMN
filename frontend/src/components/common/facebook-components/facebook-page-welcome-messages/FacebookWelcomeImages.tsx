@@ -5,7 +5,7 @@ import { Image as ImageIcon } from "lucide-react"
 import Image from "next/image"
 import { useState } from "react"
 import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"
- 
+
 type Props = {
   adChannelId: number
   imageTitle: string

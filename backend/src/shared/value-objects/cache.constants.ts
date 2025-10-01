@@ -1,3 +1,4 @@
+export const TTL_ONE_DAY = 86400;
 export const TTL_DEFAULT = 600;
 export const TTL_SHORT = 300;
 export const TTL_UPLOAD_SESSION = 3600;
