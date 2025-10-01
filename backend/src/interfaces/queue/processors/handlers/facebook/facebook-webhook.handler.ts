@@ -17,10 +17,84 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
    * Job handler
    */
   async handle(job: Job<FacebookWebhookJob>) {
+    const { source, payload } = job.data;
+
+    const { event, description } = this.parseFacebookWebhook(payload);
+
     await this.webhookService.handleWebhookLog(
-      job.data.source,
-      job.data.payload,
+      source,
+      { ...payload, description }, // lưu payload + description
+      event,
     );
+
+    this.logger.log(`[Webhook][${source}] ${event} -> ${description}`);
+
     return { ok: true };
+  }
+
+  parseFacebookWebhook(payload: any): { event: string; description: string } {
+    const entry = payload?.entry?.[0];
+    if (!entry?.changes?.length) {
+      return { event: "unknown", description: "Không phân tích được payload" };
+    }
+
+    const change = entry.changes[0];
+    const field = change.field;
+    const value = change.value;
+
+    switch (field) {
+      case "in_process_ad_objects": {
+        const { id, level, status_name } = value;
+        return {
+          event: "ad_object_update",
+          description: `${level} (${id}) chuyển sang trạng thái ${status_name}`,
+        };
+      }
+
+      case "with_issues_ad_objects": {
+        return {
+          event: "ad_object_issue",
+          description: `${value.level} (${value.id}) gặp lỗi ${value.error_code}: ${value.error_message}`,
+        };
+      }
+
+      case "creative_fatigue": {
+        return {
+          event: "creative_fatigue",
+          description: `AdGroup ${value.adgroup_id} trong Account ${value.ad_account_id} fatigue ${value.creative_fatigue_level}: ${value.creative_fatigue_message}`,
+        };
+      }
+
+      case "ad_recommendations": {
+        return {
+          event: "ad_recommendations",
+          description: `AdAccount ${value.ad_account_id} có đề xuất ${value.recommendation_type}: ${value.recommendation_message}`,
+        };
+      }
+
+      case "plugin_comment": {
+        return {
+          event: "plugin_comment",
+          description: `User ${value.from.name} (${value.from.id}) đã comment: "${value.message}" (id=${value.id})`,
+        };
+      }
+
+      case "ad_account": {
+        return {
+          event: "ad_account_update",
+          description: `AdAccount ${value.id} (Business ${value.business}) status=${value.account_status}, disable_reason=${value.disable_reason}`,
+        };
+      }
+
+      case "permissions": {
+        return {
+          event: "permissions_update",
+          description: `User ${entry.uid} permission ${field} -> ${value.verb}`,
+        };
+      }
+
+      default:
+        return { event: field, description: `Webhook nhận event ${field}` };
+    }
   }
 }
