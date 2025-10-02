@@ -9,7 +9,7 @@ export const variantClasses: Record<string, string> = {
 }
 
 export const sizeClasses: Record<string, string> = {
-  sm: "!h-[32px] !px-2.5 !text-[0.8rem] !leading-none",
+  sm: "!h-[32px] !px-2.5 !text-[0.8rem] !leading-none !gap-1.5",
   md: "!h-[36px] !px-3 !text-[0.85rem] !leading-none",
   lg: "!h-[44px] !px-4 !text-[0.95rem] !leading-none",
 }

@@ -5,7 +5,7 @@ import clsx from "clsx"
 import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 import Image from "next/image"
 import IconButton from "../button/IconButton"
-import { HardDriveUpload } from "lucide-react"
+import { CloudUpload, HardDriveUpload, Trash2 } from "lucide-react"
 import { uploadImages } from "@/features/marketing/facebook-asset/services/facebook-image.service"
 import { uploadVideos } from "@/features/marketing/facebook-asset/services/facebook-video.service"
 import { useUploadFileModal } from "./UploadFileModal.context"
@@ -165,17 +165,30 @@ export default function FacebookFileUploader({
           <h4 className="text-sm font-semibold text-slate-800">Upload file Facebook</h4>
           <p className="text-xs text-slate-500 mt-0.5">Ảnh hoặc video. Kéo thả hoặc chọn từ máy.</p>
         </div>
-        {files.length > 0 && (
+        <div className="flex items-center gap-2">
+          <IconButton
+            type="button"
+            variant="danger"
+            size="sm"
+            onClick={() => setFiles([])}
+            disabled={uploading || files.length === 0}
+            className="!leading-normal"
+          >
+            <Trash2 size={15} />
+            Xóa tất cả
+          </IconButton>
           <IconButton
             type="button"
             variant="primary"
+            size="sm"
             onClick={handleUploadAll}
-            disabled={uploading || disabled}
+            disabled={uploading || disabled || files.length === 0}
+            className="!leading-normal"
           >
-            <HardDriveUpload size={18} />
+            <CloudUpload size={15} />
             {uploading ? "Đang upload..." : "Upload tất cả"}
           </IconButton>
-        )}
+        </div>
       </div>
 
       {/* Dropzone */}

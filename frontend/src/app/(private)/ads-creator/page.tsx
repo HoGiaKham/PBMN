@@ -215,7 +215,7 @@ export default function FacebookAdsCreatorPage() {
   return (
     <section>
       <BatchModal batchId={batchId} onClose={() => setBatchId(undefined)} />
-      <div className="flex flex-wrap">
+      <div className="flex flex-wrap bg-slate-100">
         {/* Main content */}
         <div className="flex-1">
           <div className="w-full bg-white mb-3 py-3 px-content flex items-center justify-between border-b border-line">
