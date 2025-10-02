@@ -153,8 +153,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       <div className="overflow-hidden border border-line rounded">
         <div
           ref={containerRef}
-          className="custom-scrollbar overflow-scroll"
-          style={{ maxHeight: "85vh" }}
+          className="custom-scrollbar overflow-scroll max-h-[85vh]"
         >
           <table
             className="w-full text-[0.85rem] border-separate border-spacing-0"

@@ -155,81 +155,84 @@ export default function FacebookAdChannelList({ account }: Props) {
       </div>
 
       {/* Table */}
-      <div className="max-h-[700px] custom-scrollbar overflow-scroll border border-line rounded relative">
-        <TableLoadingOverlay show={isLoading || saving} text="Đang tải dữ liệu" />
-        <table className="w-full min-w-[1000px] text-[0.85rem] text-slate-700 border-separate border-spacing-0">
-          <thead className="bg-slate-100 text-left sticky top-0 z-10">
-            <tr>
-              <th
-                scope="col"
-                rowSpan={2}
-                className="px-3 py-2 border-r border-b border-line text-center min-w-max"
-              ></th>
-              <th
-                scope="col"
-                rowSpan={2}
-                className="px-3 py-2 border-r border-b border-line min-w-[100px] max-w-max"
-              >
-                Hành động
-              </th>
-              <th
-                scope="col"
-                rowSpan={2}
-                className="px-3 py-2 border-r border-b border-line min-w-[500px]"
-              >
-                Tài khoản
-              </th>
-              <th
-                scope="col"
-                rowSpan={2}
-                className="px-3 py-2 border-r border-b border-line min-w-[150px]"
-              >
-                Trạng thái
-              </th>
-              <th
-                scope="col"
-                rowSpan={2}
-                className="px-3 py-2 border-r border-b border-line min-w-[220px]"
-              >
-                Doanh nghiệp<br /> (Business Manager)
-              </th>
-              <th
-                colSpan={Object.keys(AD_ACCOUNT_TASK_INFO).length}
-                className="px-3 py-2 border-r border-b border-line w-full min-w-[600px] text-center font-semibold"
-              >
-                Quyền truy cập
-              </th>
-            </tr>
-            <tr className="text-[0.85rem]">
-              {Object.keys(AD_ACCOUNT_TASK_INFO).map((key) => (
-                <th key={key} className="border-r border-b border-line px-3 py-2 text-center">
-                  {AD_ACCOUNT_TASK_INFO[key].label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {adAccounts.map((acc) => (
-              <FacebookAdChannelItem
-                key={acc.id}
-                acc={acc}
-                onDesiredChange={handleDesiredChange}
-                baselineTick={baselineTick}
-                accountAccessToken={accessToken}
-                onOpenWorkflow={handleOpenModalWorkflow}
-              />
-            ))}
-          </tbody>
-        </table>
-        <div ref={sentinelRef} className="h-1 w-full pointer-events-none" />
-      </div>
+      <div className="overflow-hidden border border-line rounded">
 
-      <InfiniteFooter
-        hasNextPage={hasNextPage}
-        isFetchingNextPage={isFetchingNextPage}
-        canFetchNextPage={!!fetchNextPage}
-        total={adAccounts.length}
-      />
+        <div className="max-h-[700px] custom-scrollbar overflow-scroll relative">
+          <TableLoadingOverlay show={isLoading || saving} text="Đang tải dữ liệu" />
+          <table className="w-full min-w-[1000px] text-[0.85rem] text-slate-700 border-separate border-spacing-0">
+            <thead className="bg-slate-100 text-left sticky top-0 z-10">
+              <tr>
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="px-3 py-2 border-r border-b border-line text-center min-w-max"
+                ></th>
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="px-3 py-2 border-r border-b border-line min-w-[100px] max-w-max"
+                >
+                  Hành động
+                </th>
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="px-3 py-2 border-r border-b border-line min-w-[500px]"
+                >
+                  Tài khoản
+                </th>
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="px-3 py-2 border-r border-b border-line min-w-[150px]"
+                >
+                  Trạng thái
+                </th>
+                <th
+                  scope="col"
+                  rowSpan={2}
+                  className="px-3 py-2 border-r border-b border-line min-w-[220px]"
+                >
+                  Doanh nghiệp<br /> (Business Manager)
+                </th>
+                <th
+                  colSpan={Object.keys(AD_ACCOUNT_TASK_INFO).length}
+                  className="px-3 py-2 border-r border-b border-line w-full min-w-[600px] text-center font-semibold"
+                >
+                  Quyền truy cập
+                </th>
+              </tr>
+              <tr className="text-[0.85rem]">
+                {Object.keys(AD_ACCOUNT_TASK_INFO).map((key) => (
+                  <th key={key} className="border-r border-b border-line px-3 py-2 text-center">
+                    {AD_ACCOUNT_TASK_INFO[key].label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {adAccounts.map((acc) => (
+                <FacebookAdChannelItem
+                  key={acc.id}
+                  acc={acc}
+                  onDesiredChange={handleDesiredChange}
+                  baselineTick={baselineTick}
+                  accountAccessToken={accessToken}
+                  onOpenWorkflow={handleOpenModalWorkflow}
+                />
+              ))}
+            </tbody>
+          </table>
+          <div ref={sentinelRef} className="h-1 w-full pointer-events-none" />
+        </div>
+
+        <InfiniteFooter
+          hasNextPage={hasNextPage}
+          isFetchingNextPage={isFetchingNextPage}
+          canFetchNextPage={!!fetchNextPage}
+          total={adAccounts.length}
+        />
+      </div>
 
       <Modal
         title="Cài đặt tài khoản"
