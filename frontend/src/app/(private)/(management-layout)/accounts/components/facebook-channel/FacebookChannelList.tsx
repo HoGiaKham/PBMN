@@ -157,7 +157,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           style={{ maxHeight: "85vh" }}
         >
           <table
-            className="w-full text-[0.95rem] border-separate border-spacing-0"
+            className="w-full text-[0.85rem] border-separate border-spacing-0"
             style={{ minWidth: 1000 }}
           >
             <thead className="bg-slate-100 text-left sticky top-0 z-10">
@@ -183,7 +183,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 {ACCESS_KEYS.map((key) => (
                   <th
                     key={key}
-                    className="border-r border-b border-line px-4 py-2.5 text-center min-w-[120px]"
+                    className="border-r border-b border-line px-3 py-2 text-center min-w-[120px]"
                   >
                     {TASK_INFO[key].label}
                   </th>

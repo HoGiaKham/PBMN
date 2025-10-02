@@ -157,7 +157,7 @@ export default function FacebookAdChannelList({ account }: Props) {
       {/* Table */}
       <div className="max-h-[700px] custom-scrollbar overflow-scroll border border-line rounded relative">
         <TableLoadingOverlay show={isLoading || saving} text="Đang tải dữ liệu" />
-        <table className="w-full min-w-[1000px] text-[0.825rem] text-slate-700">
+        <table className="w-full min-w-[1000px] text-[0.85rem] text-slate-700 border-separate border-spacing-0">
           <thead className="bg-slate-100 text-left sticky top-0 z-10">
             <tr>
               <th
@@ -191,7 +191,7 @@ export default function FacebookAdChannelList({ account }: Props) {
                 rowSpan={2}
                 className="px-3 py-2 border-r border-b border-line min-w-[220px]"
               >
-                Doanh nghiệp (Business Manager)
+                Doanh nghiệp<br /> (Business Manager)
               </th>
               <th
                 colSpan={Object.keys(AD_ACCOUNT_TASK_INFO).length}

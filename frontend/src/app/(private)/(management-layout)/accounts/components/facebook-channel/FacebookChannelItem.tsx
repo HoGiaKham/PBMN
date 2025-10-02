@@ -51,7 +51,7 @@ const FacebookChannelItem = memo(
     return (
       <tr className="hover:bg-slate-100 even:bg-slate-100">
         {/* Toggle */}
-        <td className="px-4 py-2.5 text-center border-r border-b border-line">
+        <td className="px-3 py-2 text-center border-r border-b border-line">
           <label
             className="relative inline-flex items-center cursor-pointer"
             onClick={(e) => e.stopPropagation()} // phòng khi ancestor có onClick
@@ -74,7 +74,7 @@ const FacebookChannelItem = memo(
         </td>
 
         {/* Tài khoản */}
-        <td className="px-4 py-2.5 border-r border-b border-line align-middle">
+        <td className="px-3 py-2 border-r border-b border-line align-middle">
           <div className="flex items-center gap-3">
             <Image
               src={`https://graph.facebook.com/v23.0/${item.id}/picture?type=large`}
@@ -91,7 +91,7 @@ const FacebookChannelItem = memo(
         </td>
 
         {/* Doanh nghiệp */}
-        <td className="px-4 py-2.5 border-r border-b border-line align-middle">
+        <td className="px-3 py-2 border-r border-b border-line align-middle">
           {item.business?.name ? (
             <div className="w-full">
               <p className="font-semibold text-[0.85rem] tracking-tight -mt-px">
@@ -108,7 +108,7 @@ const FacebookChannelItem = memo(
         {accessKeys.map((key) => {
           const has = Array.isArray(tasks) ? tasks.includes(key) : false
           return (
-            <td key={key} className="border-b border-r border-line px-4 py-2.5">
+            <td key={key} className="border-b border-r border-line px-3 py-2">
               <div className="flex items-center justify-center">
                 {has ? (
                   <CircleCheckBig className="h-[18px] w-[18px] text-green-800" aria-hidden="true" />
