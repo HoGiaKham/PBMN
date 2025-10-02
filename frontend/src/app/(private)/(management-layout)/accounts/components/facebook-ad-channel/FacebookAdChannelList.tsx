@@ -141,7 +141,7 @@ export default function FacebookAdChannelList({ account }: Props) {
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
 
   return (
-    <div className="w-full">
+    <div className="w-full pb-20">
       {/* Header */}
       <div className="mb-3 flex gap-3 justify-between items-center">
         <h3 className="font-semibold text-md">Tài khoản quảng cáo Facebook</h3>
