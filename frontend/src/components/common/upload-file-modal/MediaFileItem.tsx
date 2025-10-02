@@ -1,10 +1,10 @@
 "use client"
 
-import Image from "next/image"
-import { Play } from "lucide-react"
-import clsx from "clsx"
-import { UnifiedMediaFile } from "./UploadFileModal"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import clsx from "clsx"
+import { Play } from "lucide-react"
+import Image from "next/image"
+import { UnifiedMediaFile } from "./UploadFileModal"
 
 type Props = {
   file: UnifiedMediaFile

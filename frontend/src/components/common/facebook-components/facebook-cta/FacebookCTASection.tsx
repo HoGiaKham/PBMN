@@ -2,6 +2,8 @@
 
 import { FacebookCallToAction, FacebookCallToActionType } from "@/features/facebook/types"
 import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
+import clsx from "clsx"
+import { BASE_LABEL_CLASS } from "../../form"
 
 const CTA_OPTIONS: {
   label: string
@@ -78,8 +80,9 @@ type Props = {
 export default function FacebookCTASection({ value, onChange }: Props) {
   return (
     <div className="mb-4">
-      <label className="block text-sm font-medium mb-2">Nút kêu gọi hành động</label>
+      <label className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nút kêu gọi hành động</label>
       <DefaultSelectDropdown
+        label="Hành động"
         value={value?.type}
         options={CTA_OPTIONS}
         getLabel={(opt) => opt.label}

@@ -12,7 +12,7 @@ import {
 } from "@/components/common/form"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
+import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import Modal from "@/components/common/modal/Modal"
 import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
@@ -229,11 +229,13 @@ export default function GlobalConfigSidebar({
                   </div>
                   <div>
                     <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết bị</div>
-                    <SelectDropdown<DevicePlatform | "all">
+                    <DefaultSelectDropdown<Option<DevicePlatform | "all">>
                       label="Thiết bị"
                       options={DEVICE_PLATFORM_OPTIONS}
+                      getLabel={(opt) => String(opt.label)}
+                      getValue={(opt) => opt.value}
                       value={selectedDestination}
-                      onChange={(value) => setSelectedDestination(value)}
+                      onChange={(opt) => setSelectedDestination(opt.value)}
                       placeholder="Chọn loại thiết bị"
                     />
                   </div>

@@ -32,6 +32,8 @@ type Props = {
     optimization_goal?: OptimizationGoal
     promoted_object?: { page_id: string } | undefined
   }) => void
+
+  disabled?: boolean
 }
 
 function FacebookConversionWithPagesSection({
@@ -43,6 +45,7 @@ function FacebookConversionWithPagesSection({
   selectedPage,
   onChangePage,
   onChange,
+  disabled = false,
 }: Props) {
   const [hasPage, setHasPage] = useState(false)
 
@@ -138,6 +141,7 @@ function FacebookConversionWithPagesSection({
                     OUTCOME_DESTINATION_OPTIMIZATION[objective][opt.value]?.[0]?.value,
                 })
               }
+              disabled={disabled}
               placeholder="Chọn loại chuyển đổi"
             />
           </div>
@@ -149,6 +153,7 @@ function FacebookConversionWithPagesSection({
                 value={selectedOptimization}
                 getValue={(opt) => opt.value}
                 getLabel={(opt) => opt.label}
+                disabled={disabled}
                 onChange={(opt) => onChange({ optimization_goal: opt.value })}
                 placeholder="Chọn mục tiêu hiệu quả"
               />
@@ -158,7 +163,7 @@ function FacebookConversionWithPagesSection({
       </div>
 
       {hasPage && (
-        <div className="px-4 border-t border-line pt-4.5 mt-7">
+        <div className="px-4 border-t border-line pt-4.5 mt-1 mb-4">
           <h5 className="text-sm text-slate-900 font-bold mb-1">Trang Facebook</h5>
           <p className="text-xs text-zinc-700 mb-2">
             Trang này sẽ đại diện cho doanh nghiệp bạn trong quảng cáo và cuộc trò chuyện.

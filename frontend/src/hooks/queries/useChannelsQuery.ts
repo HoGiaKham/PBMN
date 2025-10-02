@@ -2,6 +2,7 @@ import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import { getAllChannels, getAllowedChannels } from "@/features/channel/services/channel-service"
 import { Channel, GetAllowedChannelsParams, GetChannelsParams } from "@/features/channel/types"
 import { ALLOWED_CHANNELS_KEY, CHANNELS_KEY } from "@/lib/constants"
+import { queryClientParams } from "@/lib/server"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 export function useChannelsQuery(params?: GetChannelsParams): UseQueryResult<Channel[], Error> {
@@ -26,8 +27,6 @@ export function useAllowedChannelsQuery({ accountId, adChannelId }: GetAllowedCh
       return getAllowedChannels(accountId, adChannelId)
     },
     placeholderData: [] as AllowedChannelDto[],
-    // staleTime: 5 * 60 * 1000,
-    retry: 1,
-    refetchOnWindowFocus: false,
+    ...queryClientParams,
   })
 }

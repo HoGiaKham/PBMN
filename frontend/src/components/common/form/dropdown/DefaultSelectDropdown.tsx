@@ -6,10 +6,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useMemo, useRef, useState } from "react"
 import * as styles from "./dropdownStyles"
 
-interface Props<T> {
-  options: T[]
-  value: any
-  onChange: (data: T) => void
+interface BaseProps<T> {
   getLabel: (opt: T) => string
   getValue: (opt: T) => any
   label?: string
@@ -23,7 +20,26 @@ interface Props<T> {
   noResultsText?: string
   filter?: (opt: T, q: string) => boolean
   disabled?: boolean
+  clearLabel?: string
 }
+
+// Trường hợp có allowClear = true
+interface ClearableProps<T> extends BaseProps<T> {
+  options: T[]
+  allowClear: true
+  value: any | null
+  onChange: (data: T | null) => void
+}
+
+// Trường hợp không allowClear hoặc undefined
+interface NonClearableProps<T> extends BaseProps<T> {
+  options: T[]
+  allowClear?: false
+  value: any
+  onChange: (data: T) => void
+}
+
+type Props<T> = ClearableProps<T> | NonClearableProps<T>
 
 export default function DefaultSelectDropdown<T>({
   options,
@@ -42,6 +58,8 @@ export default function DefaultSelectDropdown<T>({
   noResultsText = "Không có kết quả",
   filter,
   disabled = false,
+  allowClear = false,
+  clearLabel = "-- Không chọn --",
 }: Props<T>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -123,6 +141,36 @@ export default function DefaultSelectDropdown<T>({
             )}
 
             <div className="max-h-72 overflow-auto custom-scrollbar p-1">
+              {/* Option clear selection */}
+              {allowClear && (
+                <label
+                  className={clsx(
+                    styles.option,
+                    value == null ? styles.optionChecked : styles.optionUnchecked,
+                    labelClassName,
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="dropdown-radio"
+                    className="h-4 w-4 cursor-pointer"
+                    checked={value == null}
+                    onChange={() => {
+                      ;(onChange as (data: T | null) => void)(null)
+                      if (closeAfterSelect) setOpen(false)
+                    }}
+                  />
+                  <span
+                    className={clsx(
+                      styles.optionText,
+                      value == null ? styles.optionTextChecked : styles.optionTextUnchecked,
+                    )}
+                  >
+                    {clearLabel}
+                  </span>
+                </label>
+              )}
+
               {filteredOptions.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-slate-500">{noResultsText}</p>
               ) : (

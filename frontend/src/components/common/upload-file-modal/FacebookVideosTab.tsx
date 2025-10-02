@@ -3,7 +3,7 @@
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { FacebookVideo } from "@/features/facebook/types"
 import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/useFacebookVideosInfiniteQuery"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import MediaFileItem from "./MediaFileItem"
 import { UnifiedMediaFile } from "./UploadFileModal"
 
@@ -36,6 +36,7 @@ type Props = {
   onPreviewFile: (file: LightboxFile) => void
   onSelectFile: (file: UnifiedMediaFile | UnifiedMediaFile[]) => void
   multiSelect?: boolean
+  refreshKey?: number
 }
 
 export default function FacebookVideosTab({
@@ -46,8 +47,9 @@ export default function FacebookVideosTab({
   onPreviewFile,
   onSelectFile,
   multiSelect = true,
+  refreshKey,
 }: Props) {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
+  const { data, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useFacebookVideosInfiniteQuery({
       accountId,
       internalAccountId,
@@ -57,6 +59,12 @@ export default function FacebookVideosTab({
       limit: 60,
     })
   const [selected, setSelected] = useState<UnifiedMediaFile[]>([])
+
+  useEffect(() => {
+    if (refreshKey !== undefined) {
+      refetch()
+    }
+  }, [refreshKey, refetch])
 
   if (isLoading) return <p>Đang tải video...</p>
 

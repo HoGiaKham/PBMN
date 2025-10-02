@@ -1,13 +1,13 @@
 "use client"
 
 import { BaseTextInput } from "@/components/common/form"
-import AdvancedValueSelectDropdown from "@/components/common/form/dropdown/AdvancedValueSelectDropdown"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import { ColumnDef } from "@/features/table-config/types"
+import { Condition, ConditionOperator, operatorOptions } from "@/features/workflow/types"
 import { Trash2 } from "lucide-react"
 import { useMemo } from "react"
 import { useWorkflow } from "../../../WorkflowProvider"
-import { Condition, ConditionOperator, operatorOptions } from "@/features/workflow/types"
 
 export default function ConditionRow({
   condition,
@@ -24,9 +24,8 @@ export default function ConditionRow({
     () =>
       groups.flatMap((g) =>
         (g.columns ?? []).map((c: ColumnDef) => ({
-          label: `${g.name} - ${c.label}`,
-          value: c.id,
-          data: { ...c, groupCode: g.code },
+          ...c,
+          groupCode: g.code,
         })),
       ),
     [groups],
@@ -39,21 +38,22 @@ export default function ConditionRow({
   return (
     <div className="space-y-2">
       {/* Field */}
-      <AdvancedValueSelectDropdown<ColumnDef & { groupCode: string }>
+      <DefaultSelectDropdown
         options={fieldOptions}
+        getLabel={(opt) => opt.label}
+        getValue={(opt) => opt.id}
         value={condition.field}
-        onChange={({ value, data }) =>
+        onChange={(opt) =>
           onChange({
             ...condition,
-            field: value,
-            key: data.key,
-            group: data.groupCode,
-            sources: data.sources,
-            keys: data.keys ?? undefined,
+            field: opt.id,
+            key: opt.key,
+            group: opt.groupCode,
+            sources: opt.sources,
+            keys: opt.keys ?? undefined,
           })
         }
         placeholder="Chọn trường"
-        className="w-full"
       />
 
       <div className="flex items-center gap-2">

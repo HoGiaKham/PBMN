@@ -5,6 +5,7 @@ import { BaseRow } from "../generate-columns"
 export function makeNameColumn<T extends BaseRow>(
   onNameClick?: (row: T) => void,
   onView?: (row: T) => void,
+  onEdit?: (row: T) => void,
   nameHeader?: string,
 ): TColumnDef<T> {
   return {
@@ -15,7 +16,7 @@ export function makeNameColumn<T extends BaseRow>(
     minSize: 360,
     cell: ({ row, getValue }) => {
       return (
-        <div className="flex items-center gap-4 w-full pr-4">
+        <div className="flex items-center gap-4 w-full pr-4 group">
           <div className="flex flex-col w-full">
             <button
               type="button"
@@ -34,9 +35,19 @@ export function makeNameColumn<T extends BaseRow>(
                   type="button"
                   tabIndex={-1}
                   onClick={() => onView?.(row.original)}
-                  className="leading-none text-[0.8rem] hover:underline font-semibold"
+                  className="opacity-100 group-hover:opacity-100 transition-all outline-none leading-none text-[0.8rem] hover:underline font-semibold"
                 >
-                  Xem thông tin
+                  Xem biểu đồ
+                </button>
+              )}
+              {!!onEdit && (
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  onClick={() => onEdit?.(row.original)}
+                  className="opacity-100 group-hover:opacity-100 transition-all outline-none leading-none text-[0.8rem] hover:underline font-semibold"
+                >
+                  Chỉnh sửa
                 </button>
               )}
             </div>

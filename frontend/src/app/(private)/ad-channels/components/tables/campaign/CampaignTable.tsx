@@ -47,6 +47,9 @@ export default function CampaignTable({
     return makeColumnsForCampaign({
       onNameClick,
       onView,
+      onEdit: (row) => {
+        console.log(row)
+      },
       onToggleStatus: async (row) => {
         if (!onToggleStatus) return
         setLoading(true)

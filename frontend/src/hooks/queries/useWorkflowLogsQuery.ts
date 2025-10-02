@@ -1,55 +1,45 @@
 "use client"
 
-import { useQuery, UseQueryOptions, UseQueryResult } from "@tanstack/react-query"
 import {
+  WORKFLOW_ACCOUNT_RUNS_KEY,
+  WORKFLOW_ACCOUNT_SUMMARY_KEY,
+  WORKFLOW_ACTION_EVENTS_KEY,
+  WORKFLOW_AD_EVENTS_KEY,
+  WORKFLOW_BATCH_TREE_KEY,
   WORKFLOW_BATCHES_KEY,
   WORKFLOW_RUNS_KEY,
-  WORKFLOW_ACCOUNT_RUNS_KEY,
-  WORKFLOW_AD_EVENTS_KEY,
-  WORKFLOW_ACTION_EVENTS_KEY,
-  WORKFLOW_ACCOUNT_SUMMARY_KEY,
-  WORKFLOW_BATCH_TREE_KEY,
 } from "@/lib/constants"
-
+import { useQuery, UseQueryOptions, UseQueryResult } from "@tanstack/react-query"
 import type {
-  WorkflowBatch,
-  WorkflowRun,
-  WorkflowAccountRun,
-  WorkflowAdEvent,
-  WorkflowActionEvent,
+  ActionEventsFilterParams,
+  AdEventsFilterParams,
   BatchFilterParams,
   PageParams,
-  AdEventsFilterParams,
-  ActionEventsFilterParams,
+  WorkflowAccountRun,
+  WorkflowActionEvent,
+  WorkflowAdEvent,
+  WorkflowBatch,
+  WorkflowRun,
 } from "@/features/workflow-logs/types"
-
 import {
-  // chỉ còn API query-based
-  getWorkflowBatches,
-  getWorkflowRuns,
-  getWorkflowAccounts,
-  getAdEvents,
-  getActionEvents,
-  // others
-  getSummaryByAccount,
-  getBatchTreeByKey,
   AccountSummary,
   BatchTree,
+  getActionEvents,
+  getAdEvents,
+  getBatchTreeByKey,
+  getSummaryByAccount,
+  getWorkflowAccounts,
+  getWorkflowBatches,
+  getWorkflowRuns,
 } from "@/features/workflow-logs/services/workflow-logs.service"
+import { queryClientParams } from "@/lib/server"
 import { PaginatedResult } from "@/lib/shared/types"
-
-/** =========================
- * Helpers (defaults)
- * ========================= */
-const DEFAULT_STALE = 1000 * 60 * 5 // 5 phút
 
 function withDefaults<TQueryFnData, TError, TData = TQueryFnData>(
   options?: UseQueryOptions<TQueryFnData, TError, TData>,
 ): Omit<UseQueryOptions<TQueryFnData, TError, TData>, "queryKey" | "queryFn"> {
   return {
-    staleTime: DEFAULT_STALE,
-    retry: 1,
-    refetchOnWindowFocus: false,
+    ...queryClientParams,
     ...(options ?? {}),
   }
 }

@@ -2,7 +2,7 @@
 
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { useFacebookImagesInfiniteQuery } from "@/hooks/queries/useFacebookImagesInfiniteQuery"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import MediaFileItem from "./MediaFileItem"
 import { UnifiedMediaFile } from "./UploadFileModal"
 
@@ -39,6 +39,7 @@ type Props = {
   onPreviewFile: (file: LightboxFile) => void
   onSelectFile: (file: UnifiedMediaFile | UnifiedMediaFile[]) => void
   multiSelect?: boolean
+  refreshKey?: number
 }
 
 export default function FacebookImagesTab({
@@ -49,8 +50,9 @@ export default function FacebookImagesTab({
   onPreviewFile,
   onSelectFile,
   multiSelect = true,
+  refreshKey,
 }: Props) {
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
+  const { data, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useFacebookImagesInfiniteQuery({
       internalAccountId,
       internalAdChannelId,
@@ -60,6 +62,12 @@ export default function FacebookImagesTab({
       limit: 60,
     })
   const [selected, setSelected] = useState<UnifiedMediaFile[]>([])
+
+  useEffect(() => {
+    if (refreshKey !== undefined) {
+      refetch()
+    }
+  }, [refreshKey, refetch])
 
   if (isLoading) return <p>Đang tải ảnh...</p>
 

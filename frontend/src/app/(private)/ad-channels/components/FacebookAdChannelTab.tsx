@@ -15,6 +15,7 @@ import TableConfigModal from "./modals/table-config-modal/TableConfigModal"
 import FacebookAdsetsTab from "./tabs/FacebookAdsetsTab"
 import FacebookAdsTab from "./tabs/FacebookAdsTab"
 import FacebookCampaignTab from "./tabs/FacebookCampaignsTab"
+import Modal from "@/components/common/modal/Modal"
 
 const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
   {
@@ -142,6 +143,7 @@ export default function FacebookAdChannelTab() {
 
 function FacebookAdChannelTabInner() {
   const { refetch } = useActiveTableConfig()
+  const [isModeOpen, setIsModeOpen] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -151,6 +153,7 @@ function FacebookAdChannelTabInner() {
 
   const handleOpenFacebookCreateModal = (): void => {
     setIsModalOpen(true)
+    // setIsModeOpen(true)
   }
 
   return (
@@ -160,6 +163,9 @@ function FacebookAdChannelTabInner() {
         <TableConfigDropdown onChange={handleChangeActiveConfig} />
         <TableConfigModal />
       </div>
+      <Modal title="" isOpen={isModeOpen} onClose={() => setIsModeOpen(false)}>
+        <div className="w-[40vw]">asd</div>
+      </Modal>
       {/* Tạo nhanh chiến dịch, nhóm quảng cáo, quảng cáo */}
       <FacebookQuickCreateModal isOpen={isModalOpen} setIsOpen={setIsModalOpen} />
     </div>

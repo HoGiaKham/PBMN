@@ -67,7 +67,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
 
     refetchingRef.current = true
     Promise.resolve(refetch())
-      .catch(() => { })
+      .catch(() => {})
       .finally(() => {
         refetchingRef.current = false
         setShouldRefetch(false)
@@ -168,7 +168,10 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
         <div className="sticky top-0 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/60 pt-3">
           <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-3">
             <div className="flex items-center gap-2">
-              <Link href={"/notification"} className="flex items-center gap-3 hover:text-slate-950 text-slate-800">
+              <Link
+                href={"/notification"}
+                className="flex items-center gap-3 hover:text-slate-950 text-slate-800"
+              >
                 <span className="font-semibold text-lg leading-none">Thông báo</span>
               </Link>
               {isFetching && <span className="text-xs text-gray-500 font-medium">Đang tải...</span>}

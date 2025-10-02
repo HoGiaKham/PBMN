@@ -5,6 +5,7 @@ import { USERS_KEY } from "@/lib/constants"
 import { getUsers } from "@/features/user/services/user-service"
 import { PaginatedResult } from "@/lib/shared/types"
 import { FilterUserRequestDto } from "@/features/user/dto"
+import { queryClientParams } from "@/lib/server"
 
 export function useUsersQuery(
   params: FilterUserRequestDto,
@@ -12,8 +13,6 @@ export function useUsersQuery(
   return useQuery<PaginatedResult<User>, Error>({
     queryKey: [USERS_KEY, params],
     queryFn: () => getUsers(params),
-    staleTime: 1000 * 60 * 5,
-    retry: 1,
-    refetchOnWindowFocus: false,
+    ...queryClientParams,
   })
 }

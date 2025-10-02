@@ -11,7 +11,7 @@ export function useNotificationsQuery(
   return useQuery<PaginatedResult<Notification>, Error>({
     queryKey: [NOTIFICATIONS_KEY, params],
     queryFn: () => getNotifications(params),
-    staleTime: 1000 * 60 * 2,
+    staleTime: 1000 * 60 * 5,
     retry: 1,
     refetchOnWindowFocus: false,
     placeholderData: (prev) => prev,

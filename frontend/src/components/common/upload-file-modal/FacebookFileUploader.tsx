@@ -8,6 +8,7 @@ import IconButton from "../button/IconButton"
 import { HardDriveUpload } from "lucide-react"
 import { uploadImages } from "@/features/marketing/facebook-asset/services/facebook-image.service"
 import { uploadVideos } from "@/features/marketing/facebook-asset/services/facebook-video.service"
+import { useUploadFileModal } from "./UploadFileModal.context"
 
 type LocalFile = {
   file: File
@@ -39,12 +40,25 @@ export default function FacebookFileUploader({
   disabled = false,
   className = "",
 }: Props) {
+  const { setDisableClose, setDisableConfirm } = useUploadFileModal()
+
   const [files, setFiles] = useState<LocalFile[]>([])
   const [uploading, setUploading] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const { uploadFile } = usePresignedUpload()
 
   const pickFile = () => inputRef.current?.click()
+
+  // 🔹 Theo dõi files để disable/enable
+  useEffect(() => {
+    if (files.length > 0) {
+      setDisableClose(true)
+      setDisableConfirm(true)
+    } else {
+      setDisableClose(false)
+      setDisableConfirm(false)
+    }
+  }, [files.length, setDisableClose, setDisableConfirm])
 
   useEffect(() => {
     return () => files.forEach((f) => URL.revokeObjectURL(f.previewUrl))
@@ -133,6 +147,9 @@ export default function FacebookFileUploader({
           }
         }),
       )
+
+      // 🔹 Sau khi upload hết thì clear file => enable lại
+      setFiles([])
     } catch (err: any) {
       onError?.(err instanceof Error ? err : new Error("Upload thất bại"))
     } finally {
@@ -176,7 +193,7 @@ export default function FacebookFileUploader({
           disabled ? "opacity-60 pointer-events-none" : "cursor-pointer",
         )}
       >
-        <div className="flex flex-col items-center justify-center gap-2 px-4 py-8 text-center">
+        <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
           <div className="text-slate-500 text-sm">
             <span className="font-medium">Kéo & thả</span> hoặc
             <button type="button" className="ml-1 text-primary underline">

@@ -1,51 +1,78 @@
+"use client"
+
+import { useEffect, useMemo } from "react"
+import FacebookCampaignStatusCard from "@/components/common/facebook-components/facebook-campaign/FacebookCampaignStatusCard"
 import FacebookObjectiveSelector from "@/components/common/facebook-components/facebook-campaign/FacebookObjectiveSection"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import LazySelectDropdown from "@/components/common/form/dropdown/LazySelectDropdown"
 import { CampaignStatus } from "@/features/facebook/types"
-import clsx from "clsx"
-import { Clock3 } from "lucide-react"
-import { useMemo } from "react"
 import { useQuickAds } from "../quick-ads.context"
+import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
+import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
+import clsx from "clsx"
 
 export default function FacebookQuickCreateCampaign() {
   const { form, patchCampaign } = useQuickAds()
+  const { selectedAccountId, selectedProviderChannelId } = useAdChannels()
 
-  const isActive = useMemo(
-    () => form?.campaign.status === CampaignStatus.ACTIVE,
-    [form?.campaign.status],
+  const { data, fetchNextPage, hasNextPage } = useCampaignsInfiniteQuery(
+    {
+      internalAccountId: selectedAccountId,
+      accountId: selectedProviderChannelId,
+      limit: 30,
+      fields: "id,name",
+    },
+    { hardResetWhenParamsMissing: true },
   )
 
-  if (!form) return null
+  // Flatten danh sách campaign từ các page
+  const campaigns = useMemo(() => {
+    if (!data?.pages) return []
+    return data.pages.flatMap((p) => p.data)
+  }, [data])
 
-  return (
+  useEffect(() => {
+    if (!form?.campaign.id) {
+      return
+    }
+  }, [form?.campaign.id])
+
+  const isActive = form?.campaign.status === CampaignStatus.ACTIVE
+
+  return !form ? null : (
     <section className="space-y-4">
-      <div className="w-1/2 flex items-center justify-between p-2.5 border border-line rounded-df bg-slate-50">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-[36px] h-[36px] bg-primary text-white rounded-df">
-            <Clock3 size={18} />
-          </div>
-          <div className="flex flex-col">
-            <p
-              className={clsx("text-sm font-semibold inline-block transition-colors text-primary")}
-            >
-              {isActive ? "Chiến dịch đang bật" : "Chiến dịch đang tắt"}
-            </p>
-            <p className="text-xs text-slate-500 mt-0.5">
-              {isActive
-                ? "Ngân sách sẽ được phân phối cho tất cả nhóm quảng cáo trong chiến dịch này."
-                : "Chiến dịch đang tạm dừng, nhóm quảng cáo bên trong sẽ không tiêu ngân sách."}
-            </p>
-          </div>
-        </div>
+      {/* Trạng thái Campaign */}
+      <FacebookCampaignStatusCard
+        isActive={isActive}
+        onToggle={(checked) =>
+          patchCampaign({
+            status: checked ? CampaignStatus.ACTIVE : CampaignStatus.PAUSED,
+          })
+        }
+      />
 
-        <ToggleSwitch
-          checked={isActive}
-          onChange={(checked) =>
-            patchCampaign({ status: checked ? CampaignStatus.ACTIVE : CampaignStatus.PAUSED })
-          }
+      {/* Dropdown chọn Campaign */}
+      <div className="w-1/2">
+        <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Chiến dịch</p>
+        <LazySelectDropdown
+          label="Chiến dịch"
+          options={campaigns}
+          value={form.campaign.id}
+          onChange={(opt) => patchCampaign({ id: opt?.id ?? undefined })}
+          getLabel={(o) => o.name ?? "Unknown"}
+          getValue={(o) => o.id}
+          onLoadMore={async () => {
+            await fetchNextPage()
+            return []
+          }}
+          hasMore={!!hasNextPage}
+          loadingText="Đang tải thêm chiến dịch..."
+          endText="Hết chiến dịch rồi"
         />
       </div>
 
+      {/* Tên Campaign */}
       <div className="w-1/2">
         <BaseTextInput
           label="Tên chiến dịch"
@@ -55,6 +82,7 @@ export default function FacebookQuickCreateCampaign() {
         />
       </div>
 
+      {/* Mục tiêu Campaign */}
       <FacebookObjectiveSelector
         value={form.campaign.objective}
         onChange={(value) => patchCampaign({ objective: value })}

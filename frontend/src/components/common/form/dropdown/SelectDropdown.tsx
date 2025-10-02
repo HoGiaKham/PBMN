@@ -7,7 +7,7 @@ import * as styles from "./dropdownStyles"
 
 export interface Option<T> {
   value: T
-  label: string | number | React.ReactElement
+  label: string | number
 }
 
 interface Props<T> {

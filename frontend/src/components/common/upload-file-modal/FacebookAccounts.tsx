@@ -27,6 +27,8 @@ export default function FacebookAccounts({
   const { data: adChannels, isLoading: isLoadingAccounts } = useAdChannelsQuery({ isActive: true })
   const [selectedAdChannelId, setSelectedAdChannelId] = useState(adChannel)
   const [activeTab, setActiveTab] = useState<string>(type ?? "video")
+  const [videoRefreshKey, setVideoRefreshKey] = useState(0)
+  const [imageRefreshKey, setImageRefreshKey] = useState(0)
 
   if (isLoadingAccounts) return <p>Đang tải danh sách tài khoản...</p>
   if (!adChannels?.length) return <p>Không có tài khoản Facebook nào khả dụng.</p>
@@ -40,8 +42,10 @@ export default function FacebookAccounts({
           accountId={selectedAccount.accountAdChannels?.[0]?.accountId}
           adChannelId={selectedAccount.accountAdChannels?.[0]?.adChannelId}
           providerAdChannelId={selectedAccount.adProviderId}
+          accept={activeTab === "video" ? "video/*" : "image/*"}
           onUploaded={() => {
-            console.log("Uploaded from facebook accounts")
+            if (activeTab === "video") setVideoRefreshKey((k) => k + 1)
+            if (activeTab === "image") setImageRefreshKey((k) => k + 1)
           }}
         />
       </div>
@@ -82,6 +86,7 @@ export default function FacebookAccounts({
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
           multiSelect={multiple}
+          refreshKey={videoRefreshKey}
         />
       ) : (
         <FacebookImagesTab
@@ -92,6 +97,7 @@ export default function FacebookAccounts({
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
           multiSelect={multiple}
+          refreshKey={imageRefreshKey}
         />
       )}
     </div>

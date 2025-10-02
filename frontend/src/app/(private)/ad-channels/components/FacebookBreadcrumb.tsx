@@ -4,6 +4,7 @@ import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { CircleFadingPlus } from "lucide-react"
 import { useAdChannels } from "../provider.ad-channels"
+import IconButton from "@/components/common/button/IconButton"
 
 interface FacebookBreadcrumbProps {
   handleOpenFacebookCreateModal: () => void
@@ -18,17 +19,10 @@ export default function FacebookBreadcrumb({
     <div className="flex items-center gap-2">
       {/* Button tạo nhanh quảng cáo */}
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          tabIndex={-1}
-          onClick={handleOpenFacebookCreateModal}
-          className={clsx(
-            "!outline-none inline-flex items-center max-h-[38px] h-[38px] justify-start py-2 gap-2 rounded bg-primary text-white pl-2.5 pr-5 text-[0.825rem] font-bold",
-          )}
-        >
-          <CircleFadingPlus size={17} />
-          <span className="flex-1 leading-none select-none ">Tạo quảng cáo</span>
-        </button>
+        <IconButton type="button" tabIndex={-1} onClick={handleOpenFacebookCreateModal}>
+          <CircleFadingPlus size={18} />
+          Tạo quảng cáo
+        </IconButton>
       </div>
 
       {/* Label hiển thị Campaign được chọn */}

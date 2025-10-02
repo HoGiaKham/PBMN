@@ -8,6 +8,11 @@ import { AdsetStatus, CampaignObjective, PlacementPayload } from "@/features/fac
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useMemo } from "react"
 import { useQuickAds } from "../quick-ads.context"
+import { BASE_LABEL_CLASS } from "@/components/common/form"
+import clsx from "clsx"
+import LazySelectDropdown from "@/components/common/form/dropdown/LazySelectDropdown"
+import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
+import { useAdsetsInfiniteQuery } from "@/hooks/queries/useAdsetsQuery"
 
 export default function FacebookQuickCreateAdset() {
   const { form } = useQuickAds()
@@ -22,8 +27,26 @@ type InnerProps = {
 }
 
 function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
-  const { adset } = form
+  const { campaign, adset } = form
   const { patchAdset, selectedPage, setSelectedPage, allowedChannels } = useQuickAds()
+  const { selectedAccountId, selectedProviderChannelId } = useAdChannels()
+
+  const { data, fetchNextPage, hasNextPage } = useAdsetsInfiniteQuery(
+    {
+      internalAccountId: selectedAccountId,
+      accountId: selectedProviderChannelId,
+      campaignId: campaign.id,
+      limit: 30,
+      fields: "id,name",
+    },
+    { hardResetWhenParamsMissing: true },
+  )
+
+  // Flatten danh sách adset từ các page
+  const adsets = useMemo(() => {
+    if (!data?.pages) return []
+    return data.pages.flatMap((p) => p.data)
+  }, [data])
 
   const isActive = useMemo(() => form.adset.status === AdsetStatus.ACTIVE, [form.adset.status])
 
@@ -35,6 +58,26 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
           patchAdset({ status: checked ? AdsetStatus.ACTIVE : AdsetStatus.PAUSED })
         }
       />
+      {/* Dropdown chọn Campaign */}
+      <div className="w-1/2">
+        <p className={clsx(BASE_LABEL_CLASS, "mb-1")}>Nhóm quảng cáo</p>
+        <LazySelectDropdown
+          label="Nhóm quảng cáo"
+          options={adsets}
+          value={adset.id}
+          onChange={(opt) => patchAdset({ id: opt?.id ?? undefined })}
+          getLabel={(o) => o.name ?? "Unknown"}
+          getValue={(o) => o.id}
+          onLoadMore={async () => {
+            await fetchNextPage()
+            return []
+          }}
+          hasMore={!!hasNextPage}
+          loadingText="Đang tải thêm nhóm quảng cáo..."
+          endText="Hết nhóm quảng cáo rồi"
+          allowClear
+        />
+      </div>
 
       <div className="grid grid-cols-2">
         <BaseTextInput
@@ -55,6 +98,7 @@ function FacebookQuickCreateAdsetInner({ form, objective }: InnerProps) {
         selectedPage={selectedPage}
         onChangePage={setSelectedPage}
         onChange={(v) => patchAdset(v)}
+        disabled={!!adset?.id}
       />
 
       <FacebookBudgetScheduleSection adset={adset} patchAdset={patchAdset} />
