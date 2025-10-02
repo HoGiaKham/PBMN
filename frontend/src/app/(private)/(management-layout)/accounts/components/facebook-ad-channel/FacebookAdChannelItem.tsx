@@ -1,111 +1,181 @@
 "use client"
 
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { AdChannel } from "@/features/channel/types"
 import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import clsx from "clsx"
 import { CircleCheckBig, CircleX, MonitorCog } from "lucide-react"
 import Image from "next/image"
-import { useMemo } from "react"
+import React, { memo, useMemo, useState, useEffect, useCallback, SyntheticEvent } from "react"
 import { AD_ACCOUNT_TASK_INFO } from "./FacebookAdChannelList"
 
 type Props = {
-  acc: FacebookAdAccountWithStatus & { adChannel?: AdChannel }
+  acc: FacebookAdAccountWithStatus
   accountAccessToken?: string
-  onToggleConnect: (id: string) => void
-  onOpenWorkflow: (adChannel: AdChannel) => void
+  onDesiredChange: (id: string, next: boolean, baseline: boolean) => void
+  baselineTick: number
+  onOpenWorkflow?: (adChannel: AdChannel) => void
 }
 
-export default function FacebookAdChannelItem({
-  acc,
-  accountAccessToken,
-  onToggleConnect,
-  onOpenWorkflow,
-}: Props) {
-  const avatarUrl = useMemo(
-    () =>
-      `https://graph.facebook.com/v23.0/${acc.owner}/picture?type=large&access_token=${accountAccessToken}`,
-    [acc.owner, accountAccessToken],
-  )
+const FacebookAdChannelItem = memo(
+  function FacebookAdChannelItem({
+    acc,
+    accountAccessToken,
+    onDesiredChange,
+    baselineTick,
+    onOpenWorkflow,
+  }: Props) {
+    // avatar url: fallback owner -> id
+    const avatarUrl = useMemo(() => {
+      const idForAvatar = acc.owner ?? acc.id
+      return `https://graph.facebook.com/v23.0/${idForAvatar}/picture?type=large&access_token=${accountAccessToken}`
+    }, [acc.owner, acc.id, accountAccessToken])
 
-  return (
-    <tr key={acc.id} className="font-medium hover:bg-slate-100 even:bg-slate-100">
-      <td className="px-3 py-2 text-center border-r border-b border-line">
-        <div className="flex items-center justify-center">
-          <ToggleSwitch checked={!!acc.isConnected} onChange={() => onToggleConnect(acc.id)} />
-        </div>
-      </td>
-      <td className="px-3 py-2 border-r border-b border-line">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault()
-            e.stopPropagation()
-            if (acc.adChannel) onOpenWorkflow(acc.adChannel)
-          }}
-          disabled={!acc.adChannel || !acc.initialConnected}
-          className={clsx(
-            "min-w-max inline-flex items-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
-            "text-slate-700 border-line hover:border-primary hover:text-primary hover:bg-primary-bg",
-            "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-slate-700 disabled:hover:bg-transparent",
-          )}
-        >
-          <MonitorCog size={17} />
-          Cài đặt tài khoản
-        </button>
-      </td>
-      <td className="px-3 py-2 border-r border-b border-line flex gap-3">
-        <Image
-          src={avatarUrl}
-          alt={`${acc.business?.id} avatar`}
-          width={42}
-          height={42}
-          className="min-w-[42px] max-h-[42px] rounded-df border border-line"
-        />
-        <div className="">
-          <span className="font-bold text-[0.85rem]">{acc.name}</span>
-          <p className="mt-1 font-medium text-xs text-slate-700">ID: {acc.id}</p>
-        </div>
-      </td>
-      <td className="px-3 py-2 border-r border-b border-line">
-        {getAccountStatusLabel(acc.account_status)}
-      </td>
-      <td className="px-3 py-2 border-r border-b border-line">
-        {acc.business?.name ? (
-          <div className="w-full">
-            <p className="font-semibold text-[0.85rem] tracking-tight -mt-px">
-              {acc.business?.name}
-            </p>
-            <p className="mt-1 font-medium text-xs">ID: {acc.business?.id}</p>
+    // local baseline state
+    const initial = useMemo(() => acc.initialConnected ?? false, [acc.initialConnected])
+    const [baseline, setBaseline] = useState<boolean>(initial)
+    const [isConnected, setIsConnected] = useState<boolean>(
+      acc.isConnected !== undefined ? !!Number(acc.isConnected as any) : initial,
+    )
+
+    // sync khi props thay đổi
+    useEffect(() => {
+      setBaseline(initial)
+      setIsConnected(acc.isConnected !== undefined ? !!Number(acc.isConnected as any) : initial)
+    }, [acc.id, initial, acc.isConnected])
+
+    // commit baseline khi apply
+    useEffect(() => {
+      setBaseline(isConnected)
+    }, [baselineTick]) // eslint-disable-line react-hooks/exhaustive-deps
+
+    // toggle connect
+    const onToggle = useCallback(
+      (e?: SyntheticEvent) => {
+        if (e) e.stopPropagation() // KHÔNG preventDefault ở đây
+        setIsConnected((prev) => {
+          const next = !prev
+          // defer để tránh "update cha trong lúc render con"
+          queueMicrotask(() => onDesiredChange(acc.id, next, baseline))
+          return next
+        })
+      },
+      [baseline, acc.id, onDesiredChange],
+    )
+
+    return (
+      <tr className="font-medium hover:bg-slate-100 even:bg-slate-100">
+        {/* Toggle */}
+        <td className="px-3 py-2 text-center border-r border-b border-line">
+          <label
+            className="relative inline-flex items-center cursor-pointer"
+            onClick={(e) => e.stopPropagation()} // phòng khi ancestor có onClick
+          >
+            <input
+              type="checkbox"
+              checked={isConnected}
+              onChange={onToggle}
+              className="sr-only peer"
+            />
+            <div
+              className={clsx(
+                "w-9 h-5 bg-gray-300 rounded-full peer",
+                "peer-checked:bg-primary transition-colors duration-300",
+                "peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50",
+              )}
+            />
+            <div className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-all duration-300 peer-checked:translate-x-4 shadow" />
+          </label>
+        </td>
+
+        {/* Workflow */}
+        <td className="px-3 py-2 border-r border-b border-line">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              if (acc.adChannel && onOpenWorkflow) onOpenWorkflow(acc.adChannel)
+            }}
+            disabled={!acc.adChannel || !acc.initialConnected}
+            className={clsx(
+              "min-w-max inline-flex items-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
+              "text-slate-700 border-line hover:border-primary hover:text-primary hover:bg-primary-bg",
+              "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-slate-700 disabled:hover:bg-transparent",
+            )}
+          >
+            <MonitorCog size={17} />
+            Cài đặt tài khoản
+          </button>
+        </td>
+
+        {/* Info */}
+        <td className="px-3 py-2 border-r border-b border-line flex gap-3">
+          <Image
+            src={avatarUrl}
+            alt={`${acc.business?.id} avatar`}
+            width={42}
+            height={42}
+            className="min-w-[42px] max-h-[42px] rounded-df border border-line"
+          />
+          <div>
+            <span className="font-bold text-[0.85rem]">{acc.name}</span>
+            <p className="mt-1 font-medium text-xs text-slate-700">ID: {acc.id}</p>
           </div>
-        ) : (
-          "-"
+        </td>
+
+        {/* Status */}
+        <td className="px-3 py-2 border-r border-b border-line">
+          {getAccountStatusLabel(acc.account_status)}
+        </td>
+
+        {/* Business */}
+        <td className="px-3 py-2 border-r border-b border-line">
+          {acc.business?.name ? (
+            <div>
+              <p className="font-semibold text-[0.85rem] tracking-tight">{acc.business?.name}</p>
+              <p className="mt-1 font-medium text-xs">ID: {acc.business?.id}</p>
+            </div>
+          ) : (
+            "-"
+          )}
+        </td>
+
+        {/* Tasks */}
+        {(Object.keys(AD_ACCOUNT_TASK_INFO) as Array<keyof typeof AD_ACCOUNT_TASK_INFO>).map(
+          (taskKey) => {
+            const has = acc?.user_tasks?.includes(taskKey)
+            const label = AD_ACCOUNT_TASK_INFO[taskKey].label
+            return (
+              <td
+                key={taskKey}
+                className="border-b border-r border-line px-3 py-2"
+                title={`${label}: ${has ? "Đã cấp" : "Chưa cấp"}`}
+              >
+                <div className="flex items-center justify-center">
+                  {has ? (
+                    <CircleCheckBig
+                      className="h-[18px] w-[18px] text-green-800"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <CircleX className="h-[20px] w-[20px] text-red-600" aria-hidden="true" />
+                  )}
+                </div>
+              </td>
+            )
+          },
         )}
-      </td>
-      {(Object.keys(AD_ACCOUNT_TASK_INFO) as Array<keyof typeof AD_ACCOUNT_TASK_INFO>).map(
-        (taskKey) => {
-          const has = acc?.user_tasks?.includes(taskKey)
-          const label = AD_ACCOUNT_TASK_INFO[taskKey].label
-          return (
-            <td
-              key={taskKey}
-              className="border-b border-r border-line px-3 py-2"
-              title={`${label}: ${has ? "Đã cấp" : "Chưa cấp"}`}
-            >
-              <div className="flex items-center justify-center">
-                {has ? (
-                  <CircleCheckBig className="h-[18px] w-[18px] text-green-800" aria-hidden="true" />
-                ) : (
-                  <CircleX className="h-[20px] w-[20px] text-red-600" aria-hidden="true" />
-                )}
-              </div>
-            </td>
-          )
-        },
-      )}
-    </tr>
-  )
-}
+      </tr>
+    )
+  },
+  (prev, next) =>
+    prev.acc === next.acc &&
+    prev.baselineTick === next.baselineTick &&
+    prev.onDesiredChange === next.onDesiredChange &&
+    prev.onOpenWorkflow === next.onOpenWorkflow,
+)
+
+export default FacebookAdChannelItem
 
 function getAccountStatusLabel(status: number) {
   const map: Record<number, { label: string; color: string }> = {

@@ -2,7 +2,7 @@
 
 import { FacebookAd } from "@/features/facebook/types"
 import { CampaignChildrenResult } from "@/features/marketing/facebook-campaign/dto/get-campaign-children.dto"
-import { useCampaignChildrenQuery } from "@/hooks/queries/useCampaignsQuery"
+import { useCampaignChildrenQuery } from "@/hooks/queries/infinite/useCampaignsQuery"
 import { File, Folder, FolderOpen } from "lucide-react"
 import { useMemo, useState } from "react"
 

@@ -9,6 +9,7 @@ import {
 } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { AdChannelWorkflowsService } from "./ad-channel-workflows.service";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 
 @UseGuards(JwtAuthGuard)
 @Controller("ad-channel-workflows")
@@ -19,17 +20,25 @@ export class AdChannelWorkflowsController {
 
   // Lấy danh sách workflow của 1 adChannel
   @Get(":channelId/workflows")
-  async getWorkflowsForChannel(@Param("channelId") channelId: number) {
-    return this.adChannelWorkflowsService.getWorkflowsForChannel(channelId);
+  async getWorkflowsForChannel(
+    @CurrentUserId() userId: number,
+    @Param("channelId") channelId: number,
+  ) {
+    return this.adChannelWorkflowsService.getWorkflowsForChannel(
+      userId,
+      channelId,
+    );
   }
 
   // Gán workflow vào adChannel
   @Post(":channelId/workflows/:workflowId")
   async addWorkflowToChannel(
+    @CurrentUserId() userId: number,
     @Param("channelId") channelId: number,
     @Param("workflowId") workflowId: number,
   ) {
     return this.adChannelWorkflowsService.addWorkflowToChannel(
+      userId,
       channelId,
       workflowId,
     );
@@ -38,10 +47,12 @@ export class AdChannelWorkflowsController {
   // Gỡ workflow khỏi adChannel
   @Delete(":channelId/workflows/:workflowId")
   async removeWorkflowFromChannel(
+    @CurrentUserId() userId: number,
     @Param("channelId") channelId: number,
     @Param("workflowId") workflowId: number,
   ) {
     return this.adChannelWorkflowsService.removeWorkflowFromChannel(
+      userId,
       channelId,
       workflowId,
     );

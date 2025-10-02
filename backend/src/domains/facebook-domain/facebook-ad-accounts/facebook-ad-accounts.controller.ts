@@ -6,6 +6,7 @@ import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccountsService } from "./facebook-ad-accounts.service";
 import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
+import { FacebookRequestDto } from "../facebook/dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/ad-accounts")
@@ -20,9 +21,10 @@ export class FacebookAdAccountsController {
    */
   @Get()
   async getAdAccounts(
-    @Query("accessToken") accessToken: string,
+    @CurrentUserId() userId: number,
+    @Query() params: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookAdAccount>> {
-    return this.facebookAdAccountService.getAdAccounts(accessToken);
+    return this.facebookAdAccountService.getAdAccounts(userId, params);
   }
 
   /**

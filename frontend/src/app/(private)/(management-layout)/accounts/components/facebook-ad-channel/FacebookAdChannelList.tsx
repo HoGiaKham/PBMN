@@ -1,163 +1,162 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
+import InfiniteFooter from "@/components/common/InfiniteFooter"
 import Modal from "@/components/common/modal/Modal"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { showToast } from "@/components/common/ToastMessage"
+import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
-import { getAllAdChannels } from "@/features/channel/services/ad-channel-service"
-import { AdChannel, AdChannelProviderEnum } from "@/features/channel/types"
-import {
-  connectFacebookAdAccounts,
-  getFacebookAdAccounts,
-} from "@/features/facebook/services/facebook-service"
-import { FacebookAdAccount, FacebookAdAccountWithStatus } from "@/features/facebook/types"
-import { useDelayedLoading } from "@/hooks/useDelayedLoading"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { forkJoin, from } from "rxjs"
+import { AdChannel } from "@/features/channel/types"
+import { connectFacebookAdAccounts } from "@/features/facebook/services/facebook-service"
+import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
+import { useFacebookAdAccountsInfiniteQuery } from "@/hooks/queries/infinite/useFacebookAdAccountQuery"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import FacebookAdChannelItem from "./FacebookAdChannelItem"
 import FacebookAdChannelWorkflow from "./FacebookAdChannelWorkflow"
 
-type FacebookAdChannelListProps = {
-  account?: Account
+export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
+  MANAGE: { label: "Quản lý tài khoản quảng cáo", color: "bg-blue-100 text-blue-800" },
+  ADVERTISE: { label: "Chạy quảng cáo", color: "bg-green-100 text-green-800" },
+  ANALYZE: { label: "Phân tích hiệu quả", color: "bg-pink-100 text-pink-800" },
+  DRAFT: { label: "Tạo nháp", color: "bg-yellow-100 text-yellow-800" },
 }
 
-export default function FacebookAdChannelList({ account }: FacebookAdChannelListProps) {
-  const [adAccounts, setAdAccounts] = useState<
-    (FacebookAdAccountWithStatus & { adChannel?: AdChannel })[]
-  >([])
-  const [openModalWorkflow, setOpenModalWorkflow] = useState<boolean>(false)
-  const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
-  const [saving, setSaving] = useState<boolean>(false)
-  const loading = useDelayedLoading(saving, 800)
-  const [error, setError] = useState<string | null>(null)
+type Props = { account?: Account }
 
-  const handleView = useCallback(() => {
-    if (!account) {
-      setAdAccounts([])
-      return
-    }
+export default function FacebookAdChannelList({ account }: Props) {
+  const accountId = account?.id
+  const accessToken = account?.accountUsers?.[0]?.accessToken
 
-    setError(null)
-    const accessToken = account?.accountUsers?.[0]?.accessToken
-    if (!accessToken) return
-    setSaving(true)
-
-    const facebookPages$ = from(getFacebookAdAccounts(accessToken))
-    const allAdChannels$ = from(getAllAdChannels({ accountId: account.id, isActive: true }))
-
-    const sub = forkJoin([facebookPages$, allAdChannels$]).subscribe({
-      next: ([accountsResponse, channelsResponse]) => {
-        const fbAccounts: FacebookAdAccount[] = accountsResponse.data || []
-
-        const rows: (FacebookAdAccountWithStatus & { adChannel?: AdChannel })[] = fbAccounts.map(
-          (fbAccount) => {
-            const matchedChannel = channelsResponse.find(
-              (channel) =>
-                channel.provider === AdChannelProviderEnum.FACEBOOK_AD &&
-                channel.adProviderId === fbAccount.id,
-            )
-            const isConnected = !!matchedChannel
-            return {
-              ...fbAccount,
-              isConnected,
-              initialConnected: isConnected,
-              adChannel: matchedChannel,
-            }
-          },
-        )
-
-        setAdAccounts(rows)
-        setSaving(false)
-      },
-      error: (err: any) => {
-        setError(`Lỗi khi lấy dữ liệu tài khoản quảng cáo: ${err.message}`)
-      },
+  const { data, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isLoading } =
+    useFacebookAdAccountsInfiniteQuery({
+      internalAccountId: accountId,
+      accessToken,
+      limit: 40,
     })
 
-    return () => sub.unsubscribe()
-  }, [account])
+  const [openModalWorkflow, setOpenModalWorkflow] = useState<boolean>(false)
+  const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
+  const [adAccounts, setAdAccounts] = useState<FacebookAdAccountWithStatus[]>([])
+  const [saving, setSaving] = useState(false)
+  const [baselineTick, setBaselineTick] = useState(0)
 
+  const overridesRef = useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
+  const [changeCount, setChangeCount] = useState(0)
+
+  // merge react-query data vào state
   useEffect(() => {
-    handleView()
-  }, [handleView])
+    const flat: FacebookAdAccountWithStatus[] = data?.pages?.flatMap((p) => p.data ?? []) ?? []
+    setAdAccounts(flat)
+  }, [data?.pages])
 
-  // toggle: chỉ đổi isConnected của item được click
-  const toggleConnect = (accId: string) => {
-    setAdAccounts((prev) =>
-      prev.map((it) => (it.id === accId ? { ...it, isConnected: !it.isConnected } : it)),
-    )
-  }
+  const handleDesiredChange = useCallback((id: string, next: boolean, baseline: boolean) => {
+    const map = overridesRef.current
 
-  // tính diff để gửi lên API
-  const changes = useMemo(() => {
-    const changed = adAccounts.filter((a) => a.isConnected !== a.initialConnected)
-    const toConnect = changed.filter((a) => a.isConnected && !a.initialConnected)
-    const toDisconnect = changed.filter((a) => !a.isConnected && a.initialConnected)
-    return { changed, toConnect, toDisconnect }
-  }, [adAccounts])
-
-  const handleApplyChanges = async () => {
-    if (!account?.id) return
-    if (changes.changed.length === 0) {
-      toast.message("Không có thay đổi nào cần áp dụng.")
-      return
-    }
-
-    setSaving(true)
-
-    try {
-      const res = await connectFacebookAdAccounts(account.id, changes.changed)
-      if (!res.success) {
-        throw new Error(res.message || "Kết nối thất bại")
+    if (next === baseline) {
+      if (map.has(id)) {
+        map.delete(id)
+        setChangeCount(map.size)
       }
-
-      handleView()
-
-      showToast({
-        status: "success",
-        type: "SYSTEM",
-        title: "Cập nhật kết nối tài khoản quảng cáo",
-        content: `Đang đồng bộ dữ liệu chiến dịch theo thay đổi (${changes.toConnect.length} kết nối${changes.toDisconnect.length ? `, ${changes.toDisconnect.length} ngắt` : ""})`,
-      })
-    } catch (error: any) {
-      showToast({
-        status: "failed",
-        type: "SYSTEM",
-        title: "Cập nhật kết nối tài khoản quảng cáo",
-        content: `Có lỗi khi áp dụng thay đổi. ${error.message || ""}`,
-      })
-    } finally {
-      setSaving(false)
+    } else {
+      map.set(id, { next, baseline })
+      setChangeCount(map.size)
     }
-  }
+  }, [])
 
   const handleOpenModalWorkflow = useCallback((adChannel: AdChannel) => {
     setSelectedAdChannel(adChannel)
     setOpenModalWorkflow(true)
   }, [])
 
+  const handleApplyChanges = async () => {
+    if (!accountId || overridesRef.current.size === 0) {
+      toast.message("Không có thay đổi nào cần áp dụng.")
+      return
+    }
+
+    const entries = Array.from(overridesRef.current.entries())
+    const payload: FacebookAdAccountWithStatus[] = entries.map(([id, v]) => {
+      const original = adAccounts.find((a) => a.id === id)
+      return {
+        ...(original ?? ({ id } as FacebookAdAccountWithStatus)),
+        isConnected: v.next,
+        initialConnected: v.baseline,
+      }
+    })
+
+    const toConnect = entries.filter(([, v]) => v.next && !v.baseline).length
+    const toDisconnect = entries.filter(([, v]) => !v.next && v.baseline).length
+
+    try {
+      setSaving(true)
+      const res = await connectFacebookAdAccounts(accountId, payload)
+      if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
+
+      toast.custom(() => (
+        <ToastMessage
+          type="SYSTEM"
+          status="success"
+          title="Cập nhật kết nối tài khoản quảng cáo"
+          content={`Đã đồng bộ: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`}
+        />
+      ))
+
+      overridesRef.current.clear()
+      setChangeCount(0)
+      setBaselineTick((t) => t + 1)
+      refetch()
+    } catch (error: any) {
+      toast.custom(() => (
+        <ToastMessage
+          type="SYSTEM"
+          status="failed"
+          title="Cập nhật kết nối tài khoản quảng cáo"
+          content={`Có lỗi khi áp dụng: ${error?.message || ""}`}
+        />
+      ))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // infinite scroll
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
+    if (!fetchNextPage) return
+    const el = sentinelRef.current
+    if (!el) return
+    const root = containerRef.current ?? undefined
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage()
+        }
+      },
+      { root, rootMargin: "600px" },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
   return (
     <div className="w-full">
+      {/* Header */}
       <div className="mb-3 flex gap-3 justify-between items-center">
         <h3 className="font-semibold text-md">Tài khoản quảng cáo Facebook</h3>
-        <div className="flex items-center gap-3">
-          {/* <Button type="button" onClick={handleView} disabled={!account?.id || saving}>
-            Tải lại
-          </Button> */}
-          <Button
-            type="button"
-            onClick={handleApplyChanges}
-            disabled={!account?.id || changes.changed.length === 0 || saving}
-          >
-            Áp dụng thay đổi
-          </Button>
-        </div>
+        <Button
+          type="button"
+          onClick={handleApplyChanges}
+          disabled={saving || !accountId || changeCount === 0}
+        >
+          {saving ? "Đang áp dụng..." : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ""}`}
+        </Button>
       </div>
 
+      {/* Table */}
       <div className="max-h-[700px] custom-scrollbar overflow-scroll border border-line rounded relative">
-        <TableLoadingOverlay show={loading} text="Đang tải dữ liệu" />
+        <TableLoadingOverlay show={isLoading || saving} text="Đang tải dữ liệu" />
         <table className="w-full min-w-[1000px] text-[0.825rem] text-slate-700">
           <thead className="bg-slate-100 text-left sticky top-0 z-10">
             <tr>
@@ -192,10 +191,8 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
                 rowSpan={2}
                 className="px-3 py-2 border-r border-b border-line min-w-[220px]"
               >
-                Doanh nghiệp <br />
-                (Business Manager)
+                Doanh nghiệp (Business Manager)
               </th>
-
               <th
                 colSpan={Object.keys(AD_ACCOUNT_TASK_INFO).length}
                 className="px-3 py-2 border-r border-b border-line w-full min-w-[600px] text-center font-semibold"
@@ -216,14 +213,23 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
               <FacebookAdChannelItem
                 key={acc.id}
                 acc={acc}
-                accountAccessToken={account?.accountUsers?.[0]?.accessToken}
-                onToggleConnect={toggleConnect}
+                onDesiredChange={handleDesiredChange}
+                baselineTick={baselineTick}
+                accountAccessToken={accessToken}
                 onOpenWorkflow={handleOpenModalWorkflow}
               />
             ))}
           </tbody>
         </table>
+        <div ref={sentinelRef} className="h-1 w-full pointer-events-none" />
       </div>
+
+      <InfiniteFooter
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        canFetchNextPage={!!fetchNextPage}
+        total={adAccounts.length}
+      />
 
       <Modal
         title="Cài đặt tài khoản"
@@ -235,27 +241,6 @@ export default function FacebookAdChannelList({ account }: FacebookAdChannelList
       >
         {selectedAdChannel && <FacebookAdChannelWorkflow adChannel={selectedAdChannel} />}
       </Modal>
-
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
     </div>
   )
-}
-
-export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
-  MANAGE: {
-    label: "Quản lý tài khoản quảng cáo",
-    color: "bg-blue-100 text-blue-800",
-  },
-  ADVERTISE: {
-    label: "Chạy quảng cáo",
-    color: "bg-green-100 text-green-800",
-  },
-  ANALYZE: {
-    label: "Phân tích hiệu quả",
-    color: "bg-pink-100 text-pink-800",
-  },
-  DRAFT: {
-    label: "Tạo nháp",
-    color: "bg-yellow-100 text-yellow-800",
-  },
 }

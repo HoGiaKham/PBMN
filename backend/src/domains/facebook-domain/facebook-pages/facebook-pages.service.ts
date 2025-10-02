@@ -1,7 +1,16 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { createHash } from "crypto";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
+import { Channel } from "src/domains/channels/entities/channel.entity";
+import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationService } from "src/domains/notifications/notifications.service";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import {
   FACEBOOK_PAGES_QUERY,
   TTL_DEFAULT,
@@ -13,9 +22,6 @@ import {
   FACEBOOK_PAGES_ENDPOINT,
   FACEBOOK_PAGES_FIELDS,
 } from "src/shared/value-objects/facebook.constants";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
-import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { CacheService } from "src/infrastructure/cache/cache.service";
 import { In, Repository } from "typeorm";
 import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
 import { FacebookRequestDto } from "../facebook/dto";
@@ -23,12 +29,6 @@ import { FacebookConversation } from "../facebook/types/facebook-conversation.ty
 import { FacebookPage } from "../facebook/types/facebook-page.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
-import { NotificationService } from "src/domains/notifications/notifications.service";
-import { Channel } from "src/domains/channels/entities/channel.entity";
-import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
-import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 
 @Injectable()
 export class FacebookPagesService {
@@ -53,16 +53,17 @@ export class FacebookPagesService {
     try {
       if (!dto.accessToken) throw new NotFoundException("Missing");
 
-      const hash = createHash("md5").update(dto.accessToken).digest("hex");
-      const cacheKey = `${FACEBOOK_PAGES_QUERY}:${hash}:${dto.after || "first"}`;
+      const cacheKey = buildCacheKey(`${FACEBOOK_PAGES_QUERY}:${userId}`, {
+        accessToken: dto.accessToken,
+        after: dto.after,
+      });
+
       const cached =
         await this.cacheService.get<FacebookResponse<FacebookPageWithStatus>>(
           cacheKey,
         );
 
-      if (cached) {
-        return cached;
-      }
+      if (cached) return cached;
 
       const params: Record<string, string | number | string[] | undefined> = {
         access_token: dto.accessToken,
@@ -125,7 +126,7 @@ export class FacebookPagesService {
 
       await this.cacheService.set(cacheKey, result, {
         ttlSeconds: TTL_DEFAULT,
-        tags: [`${FACEBOOK_PAGES_QUERY}`],
+        tags: [`${FACEBOOK_PAGES_QUERY}`, `${FACEBOOK_PAGES_QUERY}:${userId}`],
       });
 
       return result;
@@ -293,6 +294,8 @@ export class FacebookPagesService {
     if (!pages?.length) {
       return { success: false, message: "No pages provided" };
     }
+
+    await this.cacheService.deleteKeysByTag(FACEBOOK_PAGES_QUERY);
 
     // 1) Lấy danh sách channel theo providerId (id của Facebook Page)
     const providerIds = pages.map((p) => String(p.id));

@@ -1,6 +1,6 @@
 "use client"
 
-import React from "react"
+import React, { memo, SyntheticEvent, useCallback, useEffect, useMemo, useState } from "react"
 import clsx from "clsx"
 import { CircleCheckBig, CircleX } from "lucide-react"
 import type { FacebookPageWithStatus } from "@/features/facebook/types"
@@ -10,48 +10,52 @@ type Props = {
   item: FacebookPageWithStatus
   accessKeys: string[]
   onDesiredChange: (id: string, next: boolean, baseline: boolean) => void
-  baselineTick: number // tăng sau khi Apply để item commit baseline
+  baselineTick: number
 }
 
-const FacebookChannelItem = React.memo(
+const FacebookChannelItem = memo(
   function FacebookChannelItem({ item, accessKeys, onDesiredChange, baselineTick }: Props) {
-    const initial = React.useMemo(() => item.initialConnected ?? false, [item.initialConnected])
-    // baseline = “mốc ban đầu” để tính diff cục bộ cho item
-    const [baseline, setBaseline] = React.useState<boolean>(initial)
-    const [isConnected, setIsConnected] = React.useState<boolean>(
+    const initial = useMemo(() => item.initialConnected ?? false, [item.initialConnected])
+    const [baseline, setBaseline] = useState<boolean>(initial)
+    const [isConnected, setIsConnected] = useState<boolean>(
       item.isConnected !== undefined ? !!Number(item.isConnected as any) : initial,
     )
 
-    // Khi dữ liệu server đổi (id/initial đổi), sync lại local state
-    React.useEffect(() => {
+    // (Ổn định hơn) Sync theo id + initial
+    useEffect(() => {
       setBaseline(initial)
-      setIsConnected(item.isConnected !== undefined ? !!Number(item.isConnected as any) : initial)
-    }, [item.id, initial, item.isConnected])
+      setIsConnected(initial)
+    }, [item.id, initial])
 
-    // Sau khi Apply thành công, parent tăng baselineTick -> commit baseline = current
-    React.useEffect(() => {
+    // Commit baseline sau khi Apply
+    useEffect(() => {
       setBaseline(isConnected)
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [baselineTick])
 
-    const onToggle = React.useCallback(
-      (e?: React.SyntheticEvent) => {
-        if (e) e.stopPropagation()
-        if (e) e.preventDefault()
-        const next = !isConnected
-        setIsConnected(next) // UI phản hồi ngay
-        onDesiredChange(item.id, next, baseline) // báo về parent để cập nhật overrides
+    const onToggle = useCallback(
+      (e?: SyntheticEvent) => {
+        if (e) e.stopPropagation() // KHÔNG preventDefault ở đây
+        setIsConnected((prev) => {
+          const next = !prev
+          // defer để tránh "update cha trong lúc render con"
+          queueMicrotask(() => onDesiredChange(item.id, next, baseline))
+          return next
+        })
       },
-      [isConnected, item.id, baseline, onDesiredChange],
+      [item.id, baseline, onDesiredChange],
     )
 
     const tasks: string[] | undefined = (item as any)?.tasks
 
     return (
-      <tr onClick={onToggle} className="hover:bg-slate-100 even:bg-slate-100">
+      <tr className="hover:bg-slate-100 even:bg-slate-100">
         {/* Toggle */}
         <td className="px-4 py-2.5 text-center border-r border-b border-line">
-          <label className="relative inline-flex items-center cursor-pointer">
+          <label
+            className="relative inline-flex items-center cursor-pointer"
+            onClick={(e) => e.stopPropagation()} // phòng khi ancestor có onClick
+          >
             <input
               type="checkbox"
               checked={isConnected}

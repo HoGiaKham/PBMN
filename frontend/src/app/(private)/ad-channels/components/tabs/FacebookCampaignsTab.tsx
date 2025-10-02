@@ -1,6 +1,6 @@
 import { FacebookCampaign, CampaignStatus } from "@/features/facebook/types"
 import { DataSource, TableConfigSource } from "@/features/table-config/types"
-import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery"
+import { useCampaignsInfiniteQuery } from "@/hooks/queries/infinite/useCampaignsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
 import { useEffect, useMemo, useState, useCallback } from "react"
 import { useActiveTableConfig } from "../../provider.active-config"

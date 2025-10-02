@@ -43,13 +43,11 @@ export const connectFacebookPages = async (
  * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
  */
 export async function getFacebookAdAccounts(
-  accessToken: string,
+  params: Partial<FacebookRequestDto>,
 ): Promise<FacebookResponse<FacebookAdAccount>> {
-  return httpRequest(`/facebook/ad-accounts?accessToken=${accessToken}`, {
-    method: "GET",
-  })
+  const query = buildQueryParams(params)
+  return httpRequest(`/facebook/ad-accounts`, { method: "GET", query })
 }
-
 /**
  * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
  */

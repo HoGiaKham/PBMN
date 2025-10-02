@@ -12,7 +12,7 @@ import { BASE_LABEL_CLASS } from "@/components/common/form"
 import clsx from "clsx"
 import LazySelectDropdown from "@/components/common/form/dropdown/LazySelectDropdown"
 import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
-import { useAdsetsInfiniteQuery } from "@/hooks/queries/useAdsetsQuery"
+import { useAdsetsInfiniteQuery } from "@/hooks/queries/infinite/useAdsetsQuery"
 
 export default function FacebookQuickCreateAdset() {
   const { form } = useQuickAds()

@@ -19,18 +19,24 @@ export class AdChannelWorkflowsService {
   ) {}
 
   /**
-   * Lấy danh sách workflows được gán vào một adChannel
+   * Lấy danh sách workflows được gán vào một adChannel cho đúng user
    */
-  async getWorkflowsForChannel(channelId: number): Promise<Workflow[]> {
+  async getWorkflowsForChannel(
+    userId: number,
+    channelId: number,
+  ): Promise<Workflow[]> {
     const channel = await this.adChannelRepo.findOne({
       where: { id: channelId },
-      relations: ["accountAdChannels"], // giữ logic giống ad_channel
+      relations: ["accountAdChannels"], // giữ nguyên như bạn đang dùng
     });
 
     if (!channel) return [];
 
     const relations = await this.acwRepo.find({
-      where: { adChannel: { id: channelId } },
+      where: {
+        userId,
+        adChannel: { id: channelId },
+      },
       relations: ["workflow"],
     });
 
@@ -38,21 +44,31 @@ export class AdChannelWorkflowsService {
   }
 
   /**
-   * Gán một workflow vào adChannel
+   * Gán một workflow vào adChannel cho đúng user
    */
-  async addWorkflowToChannel(channelId: number, workflowId: number) {
+  async addWorkflowToChannel(
+    userId: number,
+    channelId: number,
+    workflowId: number,
+  ) {
     const channel = await this.adChannelRepo.findOneBy({ id: channelId });
     if (!channel) throw new NotFoundException("AdChannel không tồn tại");
 
     const workflow = await this.workflowRepo.findOneBy({ id: workflowId });
     if (!workflow) throw new NotFoundException("Workflow không tồn tại");
 
+    // kiểm tra tồn tại theo (userId, channelId, workflowId)
     const existing = await this.acwRepo.findOne({
-      where: { adChannel: { id: channelId }, workflow: { id: workflowId } },
+      where: {
+        userId,
+        adChannel: { id: channelId },
+        workflow: { id: workflowId },
+      },
     });
     if (existing) return existing;
 
     const relation = this.acwRepo.create({
+      userId,
       adChannel: channel,
       workflow,
     });
@@ -61,11 +77,19 @@ export class AdChannelWorkflowsService {
   }
 
   /**
-   * Gỡ workflow khỏi adChannel
+   * Gỡ workflow khỏi adChannel cho đúng user
    */
-  async removeWorkflowFromChannel(channelId: number, workflowId: number) {
+  async removeWorkflowFromChannel(
+    userId: number,
+    channelId: number,
+    workflowId: number,
+  ) {
     const relation = await this.acwRepo.findOne({
-      where: { adChannel: { id: channelId }, workflow: { id: workflowId } },
+      where: {
+        userId,
+        adChannel: { id: channelId },
+        workflow: { id: workflowId },
+      },
     });
 
     if (!relation) {

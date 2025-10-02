@@ -1,18 +1,19 @@
 import { HttpService } from "@nestjs/axios";
-import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { AxiosError } from "axios";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { AdChannelProviderEnum } from "src/domains/channels/types/ad-channel-provider.type";
 import { AdChannelStatus } from "src/domains/channels/types/ad-channel-status.type";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import {
+  FACEBOOK_AD_ACCOUNT_QUERY,
   TTL_DEFAULT,
   TTL_ONE_DAY,
 } from "src/shared/value-objects/cache.constants";
@@ -22,6 +23,7 @@ import {
   FACEBOOK_DEFAULT_LIMIT,
 } from "src/shared/value-objects/facebook.constants";
 import { In, Repository } from "typeorm";
+import { FacebookRequestDto } from "../facebook/dto";
 import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
@@ -57,44 +59,100 @@ export class FacebookAdAccountsService {
    * @param accessToken - Facebook access token có quyền đọc ad-accounts.
    */
   async getAdAccounts(
-    accessToken: string,
-  ): Promise<FacebookResponse<FacebookAdAccount>> {
-    if (!accessToken) {
-      throw new BadRequestException("accessToken is required");
-    }
+    userId: number,
+    dto: FacebookRequestDto,
+  ): Promise<FacebookResponse<FacebookAdAccountWithStatus>> {
+    if (!dto.accessToken) throw new NotFoundException("Missing");
 
-    // Hash token để tạo cache key an toàn
-    const cacheKey = buildCacheKey("facebook:adaccounts", { accessToken });
+    const cacheKey = buildCacheKey(`${FACEBOOK_AD_ACCOUNT_QUERY}:${userId}`, {
+      accessToken: dto.accessToken,
+      after: dto.after,
+    });
 
-    // Kiểm tra cache
+    // check cache
     const cached =
-      await this.cacheService.get<FacebookResponse<FacebookAdAccount>>(
-        cacheKey,
-      );
+      await this.cacheService.get<
+        FacebookResponse<FacebookAdAccountWithStatus>
+      >(cacheKey);
     if (cached) return cached;
 
+    const params: Record<string, string | number | string[] | undefined> = {
+      access_token: dto.accessToken,
+      fields: dto.fields ?? FACEBOOK_AD_ACCOUNTS_FIELDS,
+      limit: dto.limit ?? FACEBOOK_DEFAULT_LIMIT,
+    };
+
+    if (dto.after) params.after = dto.after;
+    if (dto.before) params.before = dto.before;
+
     try {
-      // Gọi API Facebook
       const { data } = await this.http.axiosRef.get<
         FacebookResponse<FacebookAdAccount>
       >(FACEBOOK_AD_ACCOUNTS_ENDPOINT, {
-        params: {
-          access_token: accessToken,
-          fields: FACEBOOK_AD_ACCOUNTS_FIELDS,
-          limit: FACEBOOK_DEFAULT_LIMIT,
-        },
+        params,
         headers: { "Cache-Control": "no-store" },
       });
 
-      await this.cacheService.set(cacheKey, data, {
-        ttlSeconds: TTL_DEFAULT,
-        tags: [`facebook:adaccounts`],
+      const accounts = data?.data ?? [];
+      if (accounts.length === 0) {
+        return { data: [], paging: data?.paging };
+      }
+
+      const accountIds = accounts.map((p) => p.id);
+
+      // Query DB để xem account nào đã connect
+      const qb = this.accountAdChannelRepo
+        .createQueryBuilder("aac")
+        .innerJoin(AdChannel, "ch", "ch.id = aac.adChannelId")
+        .where("aac.accountId = :accountId", {
+          accountId: dto.internalAccountId,
+        })
+        .andWhere("ch.provider = :provider", {
+          provider: AdChannelProviderEnum.FACEBOOK_AD,
+        })
+        .andWhere("aac.userId = :userId", { userId })
+        .andWhere("ch.adProviderId IN (:...accountIds)", { accountIds })
+        .select([
+          "ch.id AS id",
+          "aac.id AS accountAdChannelId",
+          "aac.isActive AS isActive",
+          "ch.id AS channelId",
+          "ch.adProviderId AS adProviderId",
+        ]);
+
+      const rows = await qb.getRawMany<{
+        isActive: number;
+        adProviderId: string;
+      }>();
+
+      const byProviderId = new Map(rows.map((r) => [r.adProviderId, r]));
+
+      // Annotate accounts
+      const annotated: FacebookAdAccountWithStatus[] = accounts.map((acc) => {
+        const hit = byProviderId.get(acc.id);
+        console.log(hit);
+
+        return {
+          ...acc,
+          isConnected: hit?.isActive === 1 ? true : false,
+          initialConnected: hit?.isActive === 1 ? true : false,
+          adChannel: hit,
+        };
       });
 
-      return data;
+      const result = { data: annotated, paging: data?.paging };
+
+      await this.cacheService.set(cacheKey, result, {
+        ttlSeconds: TTL_DEFAULT,
+        tags: [
+          `${FACEBOOK_AD_ACCOUNT_QUERY}`,
+          `${FACEBOOK_AD_ACCOUNT_QUERY}:${userId}`,
+        ],
+      });
+
+      return result;
     } catch (error) {
-      // Xử lý lỗi từ API Facebook
-      handleFacebookApiError(error as AxiosError);
+      handleFacebookApiError(error);
     }
   }
 
@@ -123,6 +181,8 @@ export class FacebookAdAccountsService {
     accountId: number,
     accounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
+    await this.cacheService.deleteKeysByTag(FACEBOOK_AD_ACCOUNT_QUERY);
+
     if (!accounts?.length) {
       return { success: false, message: "No ad accounts provided" };
     }
@@ -224,6 +284,8 @@ export class FacebookAdAccountsService {
     if (!accounts?.length) {
       return { success: false, message: "No ad accounts provided" };
     }
+
+    await this.cacheService.deleteKeysByTag(FACEBOOK_AD_ACCOUNT_QUERY);
 
     // 1) Lấy danh sách channel theo adProviderId (id của Facebook Ad Account)
     const adProviderIds = accounts.map((a) => String(a.id));

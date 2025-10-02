@@ -1,7 +1,7 @@
 import { AdStatus, FacebookAd } from "@/features/facebook/types"
 import { updateAdStatus } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 import { DataSource, TableConfigSource } from "@/features/table-config/types"
-import { useAdsInfiniteQuery } from "@/hooks/queries/useAdsQuery"
+import { useAdsInfiniteQuery } from "@/hooks/queries/infinite/useAdsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useActiveTableConfig } from "../../provider.active-config"

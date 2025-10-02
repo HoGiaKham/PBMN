@@ -1,6 +1,6 @@
 "use client"
 
-import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/useFacebookVideosInfiniteQuery"
+import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/infinite/useFacebookVideosInfiniteQuery"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { Play } from "lucide-react"
 import Image from "next/image"

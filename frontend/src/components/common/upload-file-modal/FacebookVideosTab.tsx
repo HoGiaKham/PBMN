@@ -2,7 +2,7 @@
 
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { FacebookVideo } from "@/features/facebook/types"
-import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/useFacebookVideosInfiniteQuery"
+import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/infinite/useFacebookVideosInfiniteQuery"
 import { useEffect, useState } from "react"
 import MediaFileItem from "./MediaFileItem"
 import { UnifiedMediaFile } from "./UploadFileModal"

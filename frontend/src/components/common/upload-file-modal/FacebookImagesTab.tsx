@@ -1,7 +1,7 @@
 "use client"
 
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { useFacebookImagesInfiniteQuery } from "@/hooks/queries/useFacebookImagesInfiniteQuery"
+import { useFacebookImagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookImagesInfiniteQuery"
 import { useEffect, useState } from "react"
 import MediaFileItem from "./MediaFileItem"
 import { UnifiedMediaFile } from "./UploadFileModal"

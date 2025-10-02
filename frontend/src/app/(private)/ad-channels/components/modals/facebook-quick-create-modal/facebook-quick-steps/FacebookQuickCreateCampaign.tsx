@@ -8,7 +8,7 @@ import LazySelectDropdown from "@/components/common/form/dropdown/LazySelectDrop
 import { CampaignStatus } from "@/features/facebook/types"
 import { useQuickAds } from "../quick-ads.context"
 import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
-import { useCampaignsInfiniteQuery } from "@/hooks/queries/useCampaignsQuery"
+import { useCampaignsInfiniteQuery } from "@/hooks/queries/infinite/useCampaignsQuery"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
 import clsx from "clsx"
 

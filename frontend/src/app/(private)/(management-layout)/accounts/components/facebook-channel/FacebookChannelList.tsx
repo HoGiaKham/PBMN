@@ -5,8 +5,8 @@ import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
 import { FacebookPageWithStatus } from "@/features/facebook/types"
-import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/useFacebookPagesQuery"
-import React from "react"
+import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import FacebookChannelItem from "./FacebookChannelItem"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
@@ -32,22 +32,22 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     limit: 40,
   })
 
-  const [pages, setPages] = React.useState<FacebookPageWithStatus[]>([])
-  const [loading, setLoading] = React.useState(false)
+  const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
+  const [loading, setLoading] = useState(false)
 
   // Map<id, { next: boolean, baseline: boolean }>
-  const overridesRef = React.useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
-  const [changeCount, setChangeCount] = React.useState(0)
-  const [baselineTick, setBaselineTick] = React.useState(0) // tăng sau khi apply
+  const overridesRef = useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
+  const [changeCount, setChangeCount] = useState(0)
+  const [baselineTick, setBaselineTick] = useState(0) // tăng sau khi apply
 
   // Merge dữ liệu fetch vào state (KHÔNG dùng state để toggle nữa)
-  React.useEffect(() => {
+  useEffect(() => {
     const flat: FacebookPageWithStatus[] = data?.pages?.flatMap((p) => p.data ?? []) ?? []
     setPages(flat)
   }, [data?.pages])
 
   // Callback ổn định để item báo về mong muốn mới
-  const handleDesiredChange = React.useCallback((id: string, next: boolean, baseline: boolean) => {
+  const handleDesiredChange = useCallback((id: string, next: boolean, baseline: boolean) => {
     const map = overridesRef.current
 
     if (next === baseline) {
@@ -61,7 +61,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     }
   }, [])
 
-  const ACCESS_KEYS = React.useMemo(() => Object.keys(TASK_INFO), [])
+  const ACCESS_KEYS = useMemo(() => Object.keys(TASK_INFO), [])
 
   const handleApplyChanges = async () => {
     if (!accountId) return
@@ -114,9 +114,9 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   }
 
   // infinite scroll
-  const containerRef = React.useRef<HTMLDivElement | null>(null)
-  const sentinelRef = React.useRef<HTMLDivElement | null>(null)
-  React.useEffect(() => {
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+  useEffect(() => {
     if (!fetchNextPage) return
     const el = sentinelRef.current
     if (!el) return
