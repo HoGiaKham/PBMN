@@ -72,7 +72,7 @@ export class FacebookSyncAdAccountHandler
         );
       }
     }
-    console.log(results);
+
     // 6. Chuyển sang queue đồng bộ chiến dịch
     // await this.producer.enqueueSyncFbCampaigns({
     //   userId,

@@ -149,7 +149,7 @@ export class FacebookAdsService {
         accessToken,
         payload: {
           ...dto.campaign,
-          id: undefined,
+          id: dto.campaign.id ?? undefined,
           special_ad_categories: [],
         },
       };
@@ -171,10 +171,13 @@ export class FacebookAdsService {
 
       campaignPayload.validateOnly = false;
 
-      const { id: campaignId } = await this.fbCampaignsService.createCampaign(
+      const campaignResult = await this.fbCampaignsService.createCampaign(
         userId,
         campaignPayload,
       );
+
+      const campaignId =
+        "id" in campaignResult ? campaignResult.id : campaignPayload.payload.id;
 
       this.notificationGateway.sendToUser(
         userId,
@@ -199,7 +202,7 @@ export class FacebookAdsService {
         accessToken,
         payload: {
           ...dto.adset,
-          id: undefined,
+          id: dto.adset.id ?? undefined,
           campaign_id: campaignId,
         },
       };
@@ -221,10 +224,13 @@ export class FacebookAdsService {
 
       adsetPayload.validateOnly = false;
 
-      const { id: adsetId } = await this.fbAdsetsService.createAdset(
+      const adsetResult = await this.fbAdsetsService.createAdset(
         userId,
         adsetPayload,
       );
+
+      const adsetId =
+        "id" in adsetResult ? adsetResult.id : adsetPayload.payload.id;
 
       this.notificationGateway.sendToUser(
         userId,

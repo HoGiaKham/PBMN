@@ -203,8 +203,6 @@ export default function WorkflowScheduleTime({ workflow, onChange }: Props) {
             label="Giờ chạy"
             value={monthlyTime}
             onChange={(t) => {
-              console.log(monthDay)
-
               handleChange({ monthlyTime: t || "" })
             }}
           />

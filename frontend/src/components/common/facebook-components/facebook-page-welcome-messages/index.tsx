@@ -20,6 +20,7 @@ import FacebookWelcomeVideos from "./FacebookWelcomeVideos"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { customerActionOptions, PageWelcomeMessageMode } from "./type"
 import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
+import IconButton from "../../button/IconButton"
 
 type Props = {
   adChannelId: number
@@ -42,15 +43,16 @@ export default function FacebookPageWelcomeMessages({
       </h5>
       <div className="p-4">
         <FacebookPageWelcomeTemplatePreview pageWelcomeMessage={pageWelcomeMessage} />
-        <button
+        <IconButton
           type="button"
+          size="sm"
+          variant="outline"
           tabIndex={-1}
           onClick={() => setIsModalOpen(true)}
-          className="inline-flex items-center gap-2 leading-none rounded border border-line bg-white pl-2 pr-2.5 py-2 text-[13px] hover:bg-gray-50"
         >
           <Pencil size={14} />
           Tùy chỉnh mẫu tin nhắn
-        </button>
+        </IconButton>
 
         <Modal isOpen={isModalOpen} onClose={handleClose} title="Tin nhắn mẫu">
           <FacebookPageWelcomeMessagesInner

@@ -7,6 +7,7 @@ import {
   BillingEvent,
   CampaignObjective,
   CampaignStatus,
+  DestinationType,
   FacebookAd,
   FacebookAdset,
   FacebookCallToActionType,
@@ -41,6 +42,7 @@ export function TemplateCampaignProvider({ children }: { children: React.ReactNo
     status: AdsetStatus.PAUSED,
     billing_event: BillingEvent.IMPRESSIONS,
     bid_strategy: BidStrategy.LOWEST_COST_WITHOUT_CAP,
+    destination_type: DestinationType.MESSENGER,
     optimization_goal: OptimizationGoal.MESSAGING_PURCHASE_CONVERSION,
     daily_budget: "400000",
     targeting: {

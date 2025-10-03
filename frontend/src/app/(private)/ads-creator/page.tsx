@@ -269,7 +269,6 @@ export default function FacebookAdsCreatorPage() {
                   // onReplaceFile={handleReplaceFile}
                   onPickFile={(cardId, type) => {
                     handlePickFile(cardId, type)
-                    console.log("Pick file for card", cardId, "type", type)
                   }}
                 />
               ))}

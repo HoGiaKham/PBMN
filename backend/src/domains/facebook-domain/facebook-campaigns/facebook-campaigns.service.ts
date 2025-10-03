@@ -10,7 +10,10 @@ import {
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
-import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
+import {
+  FACEBOOK_CAMPAIGNS_QUERY,
+  TTL_DEFAULT,
+} from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_CAMPAIGNS_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
@@ -21,7 +24,10 @@ import { GetCampaignChildrenDto } from "./dto";
 import { CreateFacebookCampaignDto } from "./dto/create-facebook-campaign.dto";
 import { ListFacebookCampaignsDto } from "./dto/list-facebook-campaign.dto";
 import { CampaignChildrenResult } from "./types";
-import { UpdateFacebookCampaignStatusDto } from "../facebook/dto";
+import {
+  FacebookRequestDto,
+  UpdateFacebookCampaignStatusDto,
+} from "../facebook/dto";
 
 @Injectable()
 export class FacebookCampaignsService {
@@ -119,6 +125,75 @@ export class FacebookCampaignsService {
     }
   }
 
+  async getCampaignDetail(
+    userId: number,
+    campaignId: string,
+    dto: FacebookRequestDto,
+  ): Promise<FacebookCampaign> {
+    if (!dto.internalAccountId || !dto.internalAdChannelId)
+      throw new BadRequestException(
+        "Missing Facebook access token for this user/account",
+      );
+
+    // Lấy access token theo user + internalAccountId (tài khoản nội bộ)
+    const token = await this.fbAdAccountsService.getAccessTokenById(
+      userId,
+      dto.internalAccountId,
+      dto.internalAdChannelId,
+    );
+
+    if (!token) {
+      throw new BadRequestException(
+        "Missing Facebook access token for this user/account",
+      );
+    }
+
+    // Endpoint cho 1 campaign cụ thể
+    const url = `${FACEBOOK_GRAPH_API_URL}/${campaignId}`;
+
+    // Query params
+    const params: Record<string, string | number | undefined> = {
+      access_token: token,
+      fields: dto.fields ?? FACEBOOK_CAMPAIGNS_FIELDS,
+    };
+
+    // Cache key riêng cho campaign này
+    const cacheKey = buildCacheKey(
+      `${FACEBOOK_CAMPAIGNS_QUERY}:detail:${campaignId}`,
+      {
+        url,
+        params,
+        token,
+        userId,
+        internalAccountId: dto.internalAccountId,
+        internalAdChannelId: dto.internalAdChannelId,
+        campaignId,
+      },
+    );
+
+    const cached = await this.cacheService.get<FacebookCampaign>(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
+    try {
+      // Gọi Graph API để lấy chi tiết 1 campaign
+      const { data } = await this.http.axiosRef.get<FacebookCampaign>(url, {
+        params,
+        headers: { "Cache-Control": "no-store" },
+      });
+
+      await this.cacheService.set(cacheKey, data, {
+        ttlSeconds: TTL_DEFAULT,
+        tags: [FACEBOOK_CAMPAIGNS_QUERY, `${FACEBOOK_CAMPAIGNS_QUERY}:detail`],
+      });
+
+      return data;
+    } catch (error) {
+      handleFacebookApiError(error);
+    }
+  }
+
   /**
    * Tạo 1 Campaign (thường để PAUSED) cho ad account.
    * - Lấy access_token theo userId + internalAccountId
@@ -141,8 +216,10 @@ export class FacebookCampaignsService {
         "Missing Facebook access token for this user/account",
       );
     }
-
-    const url = `${FACEBOOK_GRAPH_API_URL}/${dto.providerAdChannelId}/campaigns`;
+    const isUpdate = !!dto.payload.id;
+    const url = isUpdate
+      ? `${FACEBOOK_GRAPH_API_URL}/${dto.payload.id}`
+      : `${FACEBOOK_GRAPH_API_URL}/${dto.providerAdChannelId}/campaigns`;
 
     // Body gửi lên Graph (JSON)
     const body: Record<string, any> = {
@@ -210,12 +287,9 @@ export class FacebookCampaignsService {
 
       // clear cache
       await this.cacheService.deleteKeysByTag("facebook:campaigns");
-      console.log(data);
 
       return { success: true, ...data };
     } catch (error) {
-      console.log(error);
-
       handleFacebookApiError(error);
     }
   }

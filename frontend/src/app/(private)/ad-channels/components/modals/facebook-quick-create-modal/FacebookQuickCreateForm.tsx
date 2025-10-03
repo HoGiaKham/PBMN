@@ -94,7 +94,7 @@ function FacebookQuickCreateFormInner() {
       } else {
         setStatus("ad", "error")
         showToast({
-          status: "success",
+          status: "failed",
           title: "Tạo quảng cáo thất bại",
         })
       }
@@ -112,7 +112,7 @@ function FacebookQuickCreateFormInner() {
   return (
     <div className="relative max-h-[100vh] overflow-hidden flex flex-col">
       {/* Stepper */}
-      <div className="p-4 w-full border-b border-line max-h-[153px]">
+      <div className="p-4 w-full border-b border-line max-h-[160px]">
         <nav className="w-full h-full">
           <ol className="relative flex gap-0">
             {STEPS.map((s, idx) => {
@@ -125,7 +125,7 @@ function FacebookQuickCreateFormInner() {
               return (
                 <li
                   key={s.key}
-                  className={clsx("relative", isLast ? "min-w-[120px] max-w-[120px]" : "flex-1")}
+                  className={clsx("relative", isLast ? "min-w-[200px] max-w-[200px]" : "flex-1")}
                 >
                   <button
                     type="button"
@@ -167,7 +167,7 @@ function FacebookQuickCreateFormInner() {
                     <p className="text-[0.825rem] font-semibold text-slate-600 leading-none">
                       Step {idx + 1}
                     </p>
-                    <div className="pt-3 flex items-center gap-1">
+                    <div className="pt-3 flex items-center gap-3">
                       <p
                         className={clsx(
                           "select-none text-[0.95rem] font-bold leading-none",
@@ -176,6 +176,20 @@ function FacebookQuickCreateFormInner() {
                       >
                         {s.label}
                       </p>
+                      <div
+                        className={clsx(
+                          "inline-flex items-center gap-1 text-[0.75rem] rounded-full px-2 py-0.5 font-semibold",
+                          form?.[s.key]?.id
+                            ? "bg-primary-bg text-primary"
+                            : "bg-success-bg text-success",
+                        )}
+                      >
+                        {form?.[s.key]?.id ? (
+                          <span>Cập nhật: {form?.[s.key]?.id}</span>
+                        ) : (
+                          <span>Tạo mới</span>
+                        )}
+                      </div>
                     </div>
                     <p
                       className={clsx(
@@ -194,7 +208,7 @@ function FacebookQuickCreateFormInner() {
       </div>
 
       {/* Body */}
-      <div className="flex-1 overflow-y-scroll custom-scrollbar p-4 py-5 min-h-[calc(100vh-220px)]">
+      <div className="flex-1 overflow-y-scroll custom-scrollbar p-4 py-5 min-h-[calc(100vh-227px)]">
         {!form ? (
           <div className="p-6 text-sm text-zinc-500">
             Chọn tài khoản quảng cáo trước để bắt đầu.

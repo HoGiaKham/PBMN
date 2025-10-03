@@ -1,7 +1,12 @@
+import { FacebookRequestDto } from "@/features/facebook/dto"
 import { FacebookPagePost, FacebookResponse } from "@/features/facebook/types"
 import { ListFacebookPostsDto } from "@/features/marketing/facebook-asset/dto"
-import { getPagePosts } from "@/features/marketing/facebook-asset/services/facebook-post.service"
+import {
+  getPagePosts,
+  getPostDetail,
+} from "@/features/marketing/facebook-asset/services/facebook-post.service"
 import { FACEBOOK_POSTS_KEY } from "@/lib/constants"
+import { queryClientParams } from "@/lib/server"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 export function useFacebookPostsQuery(
@@ -10,9 +15,22 @@ export function useFacebookPostsQuery(
   return useQuery<FacebookResponse<FacebookPagePost>, Error>({
     queryKey: [FACEBOOK_POSTS_KEY, params],
     queryFn: () => getPagePosts(params),
-    staleTime: 1000 * 60 * 5, // cache 5 phút
-    retry: 1,
-    refetchOnWindowFocus: false,
     enabled: !!params.pageId,
+    ...queryClientParams,
+  })
+}
+
+export function useFacebookPostDetailQuery(
+  postId: string | null | undefined,
+  params: Partial<FacebookRequestDto>,
+) {
+  return useQuery({
+    queryKey: ["facebook-post-detail", postId, params],
+    queryFn: () => {
+      if (!postId) throw new Error("Missing postId")
+      return getPostDetail(postId, params)
+    },
+    enabled: !!postId,
+    ...queryClientParams,
   })
 }

@@ -29,6 +29,8 @@ function FacebookConversionSection({
   onDestinationChange,
   onOptimizationChange,
 }: Props) {
+  console.log(destination, optimization, objective)
+
   const destinations = useMemo(() => {
     return OUTCOME_DESTINATION_OPTIONS[objective] || []
   }, [objective])
@@ -44,7 +46,7 @@ function FacebookConversionSection({
 
   return (
     <div className="border border-line rounded-df">
-      <h5 className="text-[0.9rem] font-bold py-3 px-4 border-b border-line bg-slate-50 rounded-t-df">
+      <h5 className="text-[0.9rem] font-bold py-2 px-4 border-b border-line bg-slate-50 rounded-t-df">
         Lượt chuyển đổi
       </h5>
       <div className="py-4 px-4">

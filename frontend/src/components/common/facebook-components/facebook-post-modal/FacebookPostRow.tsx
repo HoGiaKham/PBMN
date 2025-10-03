@@ -105,6 +105,8 @@ export default function FacebookPostRow({
 
       {/* ID */}
       <td className="text-[0.8rem] px-4 py-2.5 border-r border-b border-line align-top text-slate-600">
+        {post.id}
+        <br />
         {post.id.split("_")?.[1]}
       </td>
 

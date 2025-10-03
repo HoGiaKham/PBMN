@@ -1,19 +1,22 @@
 import { HttpService } from "@nestjs/axios";
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
-import { createHash } from "crypto";
-import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
-import {
-  FACEBOOK_DEFAULT_LIMIT,
-  FACEBOOK_GRAPH_API_URL,
-  FACEBOOK_PAGE_POSTS_FIELDS,
-} from "src/shared/value-objects/facebook.constants";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
 import { ListFacebookPostsDto } from "src/domains/facebook-domain/facebook/types/request.types";
 import { CacheService } from "src/infrastructure/cache/cache.service";
+import {
+  FACEBOOK_POSTS_QUERY,
+  TTL_DEFAULT,
+} from "src/shared/value-objects/cache.constants";
+import {
+  FACEBOOK_DEFAULT_LIMIT,
+  FACEBOOK_GRAPH_API_URL,
+  FACEBOOK_PAGE_POSTS_FIELDS,
+} from "src/shared/value-objects/facebook.constants";
 import { FacebookPagePost } from "../facebook/types";
+import { FacebookRequestDto } from "../facebook/dto";
 
 @Injectable()
 export class FacebookPostsService {
@@ -31,7 +34,7 @@ export class FacebookPostsService {
     paramsIn: ListFacebookPostsDto,
   ): Promise<FacebookResponse<FacebookPagePost>> {
     try {
-      if (!paramsIn.internalPageId) {
+      if (!paramsIn.internalChannelId) {
         throw new BadRequestException(
           "Missing Facebook access token for this account id",
         );
@@ -39,7 +42,7 @@ export class FacebookPostsService {
 
       const token = await this.channelsService.getAccessTokenForUserChannel(
         userId,
-        paramsIn.internalPageId,
+        paramsIn.internalChannelId,
       );
 
       if (!token)
@@ -47,8 +50,9 @@ export class FacebookPostsService {
           "Missing Facebook access token for this user/account",
         );
 
-      const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.pageId}/feed`;
-      const params = {
+      const url = `${FACEBOOK_GRAPH_API_URL}/${paramsIn.pageId}/posts`;
+
+      const params: Record<string, any> = {
         access_token: token,
         fields: paramsIn.fields ?? FACEBOOK_PAGE_POSTS_FIELDS,
         limit: paramsIn.limit ?? FACEBOOK_DEFAULT_LIMIT,
@@ -56,11 +60,22 @@ export class FacebookPostsService {
         before: paramsIn.before,
       };
 
-      const tokenHash = createHash("md5").update(token).digest("hex");
-      const cacheKey = buildCacheKey("facebook:posts", {
+      // ✅ Nếu có search → thêm filtering
+      // if (paramsIn.search) {
+      //   const quickFilters = [
+      //     {
+      //       field: "id",
+      //       operator: "IN",
+      //       value: [paramsIn.search], // phải là array
+      //     },
+      //   ];
+
+      //   params.filtering = JSON.stringify(quickFilters);
+      // }
+
+      const cacheKey = buildCacheKey(`${FACEBOOK_POSTS_QUERY}:${userId}`, {
         url,
         params,
-        tokenHash,
         userId,
       });
 
@@ -79,11 +94,71 @@ export class FacebookPostsService {
 
       await this.cacheService.set(cacheKey, data, {
         ttlSeconds: TTL_DEFAULT,
-        tags: ["facebook:posts"],
+        tags: [FACEBOOK_POSTS_QUERY],
       });
       return data;
     } catch (error) {
       handleFacebookApiError(error);
+    }
+  }
+
+  async getPagePostDetail(
+    userId: number,
+    postId: string,
+    paramsIn: FacebookRequestDto,
+  ): Promise<FacebookPagePost | null> {
+    try {
+      if (!paramsIn.internalChannelId) {
+        throw new BadRequestException(
+          "Missing Facebook access token for this account id",
+        );
+      }
+
+      const token = await this.channelsService.getAccessTokenForUserChannel(
+        userId,
+        paramsIn.internalChannelId,
+      );
+
+      if (!token) {
+        throw new BadRequestException(
+          "Missing Facebook access token for this user/account",
+        );
+      }
+
+      const url = `${FACEBOOK_GRAPH_API_URL}/${postId}`;
+
+      const params: Record<string, any> = {
+        access_token: token,
+        fields: paramsIn.fields ?? FACEBOOK_PAGE_POSTS_FIELDS,
+      };
+
+      const cacheKey = buildCacheKey(
+        `${FACEBOOK_POSTS_QUERY}:detail:${userId}`,
+        {
+          url,
+          params,
+          userId,
+          postId,
+        },
+      );
+
+      const cached = await this.cacheService.get<FacebookPagePost>(cacheKey);
+      if (cached) return cached;
+
+      const { data } = await this.http.axiosRef.get<FacebookPagePost>(url, {
+        params,
+        headers: { "Cache-Control": "no-store" },
+      });
+
+      await this.cacheService.set(cacheKey, data, {
+        ttlSeconds: TTL_DEFAULT,
+        tags: [FACEBOOK_POSTS_QUERY, `${FACEBOOK_POSTS_QUERY}:detail`],
+      });
+
+      return data;
+    } catch (error) {
+      handleFacebookApiError(error);
+      return null;
     }
   }
 }

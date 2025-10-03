@@ -23,7 +23,7 @@ export class FacebookRequestDto {
   @IsOptional()
   @Type(() => Number)
   @IsInt()
-  internalPageId?: number | null;
+  internalChannelId?: number | null;
 
   /** ID trang Facebook (thường dạng 1234567890) */
   @IsOptional()

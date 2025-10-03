@@ -9,6 +9,7 @@ type Props = {
   placeholder?: string
   className?: string
   buttonClassName?: string
+  disabled?: boolean // ✅ Thêm prop disabled
 }
 
 export default function FacebookPageDropdown({
@@ -19,6 +20,7 @@ export default function FacebookPageDropdown({
   placeholder = "Chưa chọn",
   className,
   buttonClassName,
+  disabled = false, // ✅ Giá trị mặc định
 }: Props) {
   return (
     <DefaultSelectDropdown
@@ -36,6 +38,7 @@ export default function FacebookPageDropdown({
       className={className}
       buttonClassName={buttonClassName}
       closeAfterSelect
+      disabled={disabled} // ✅ Truyền xuống dropdown
     />
   )
 }

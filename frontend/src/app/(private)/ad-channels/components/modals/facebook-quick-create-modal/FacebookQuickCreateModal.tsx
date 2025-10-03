@@ -2,8 +2,8 @@
 
 import SidePanel from "@/components/common/modal/SidePanel"
 import { HandCoins, X } from "lucide-react"
-import FacebookQuickCreateForm from "./FacebookQuickCreateForm"
 import { useMemo } from "react"
+import FacebookQuickCreateForm from "./FacebookQuickCreateForm"
 
 interface FacebookQuickCreateModalProps {
   isOpen: boolean

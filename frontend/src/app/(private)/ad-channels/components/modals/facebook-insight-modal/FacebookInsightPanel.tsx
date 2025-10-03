@@ -18,8 +18,6 @@ export default function FacebookInsightContent({
   adsetId,
   adId,
 }: Props) {
-  console.log(accountId)
-
   return (
     <div className="flex max-h-screen">
       <div className="w-[300px] bg-slate-100 min-h-screen border-r border-line">

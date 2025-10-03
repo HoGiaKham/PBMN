@@ -4,6 +4,7 @@ import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.ser
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowValidateJob } from "../../../interfaces/workflow-jobs";
+import { getCurrentDateInTimezone } from "src/common/helper/date-time.helper";
 
 type EvalLeaf = {
   kind: "leaf";
@@ -93,9 +94,9 @@ export class WorkflowValidateHandler
         actions.add(currentNode.id);
 
         traversalLogs.push({
-          nodeId: currentNode.id,
-          type: "action",
           actionId: currentNode.id,
+          type: "action",
+          action: currentNode.data?.action,
           timestamp: new Date().toISOString(),
         });
       }
@@ -254,25 +255,38 @@ export class WorkflowValidateHandler
 
     const { key, keys } = pathObj;
     if (!key) return undefined;
+
     const length = obj?.insights?.data?.length;
 
-    // Nếu đang cố gắng check ngày tạo thì lấy thêm số lượng insight có được
+    // Nếu đang check ngày tạo → trả về số lượng insight luôn
     if (key === "start_time") {
       return length;
     }
 
-    // Chỉ lấy insight cuối cùng vì đây là ngày hiện tại
-    const data = obj?.insights?.data?.[length - 1]?.[key];
+    const today = getCurrentDateInTimezone("Asia/Ho_Chi_Minh");
+    const insightsData = obj?.insights?.data;
+    const lastInsight = insightsData?.[length - 1];
 
-    // Khi dữ liệu thuộc insight → actions → action_type thì dùng kiểu này
-    // Nếu có keys, xét theo keys priority trong từng metric
-    if (Array.isArray(keys) && keys.length > 0) {
-      if (!data) return undefined;
-      const value = this.pickFirstByPriority(data, keys);
-      return value;
+    let data: any = undefined; // 👈 đưa ra ngoài
+
+    if (lastInsight) {
+      const { date_start, date_stop } = lastInsight;
+      if (date_start === today && date_stop === today) {
+        data = lastInsight[key];
+      } else {
+        return undefined; // ⬅️ không cần xử lý tiếp
+      }
+    } else {
+      return undefined;
     }
 
-    // Nếu không có keys → lấy trực tiếp
+    // Nếu có keys → chọn theo priority
+    if (Array.isArray(keys) && keys.length > 0) {
+      if (!data) return undefined;
+      return this.pickFirstByPriority(data, keys);
+    }
+
+    // Nếu không có keys → trả trực tiếp
     return data;
   }
 

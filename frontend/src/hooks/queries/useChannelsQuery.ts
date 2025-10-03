@@ -9,9 +9,7 @@ export function useChannelsQuery(params?: GetChannelsParams): UseQueryResult<Cha
   return useQuery<Channel[], Error>({
     queryKey: [CHANNELS_KEY, params],
     queryFn: () => getAllChannels(params),
-    staleTime: 1000 * 60 * 5,
-    retry: 1,
-    refetchOnWindowFocus: false,
+    ...queryClientParams,
   })
 }
 

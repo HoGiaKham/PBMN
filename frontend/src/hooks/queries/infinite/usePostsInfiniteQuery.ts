@@ -11,9 +11,7 @@ const EMPTY_INFINITE: InfiniteData<FacebookResponse<FacebookPagePost>, string | 
   pageParams: [undefined],
 }
 
-export function useFacebookPostsInfiniteQuery(
-  params: Partial<Omit<ListFacebookPostsDto, "after">>,
-) {
+export function useFacebookPostsInfiniteQuery(params: Partial<ListFacebookPostsDto>) {
   const queryClient = useQueryClient()
 
   // Điều kiện "sẵn sàng" gọi API (ví dụ cần pageId hoặc accessToken)

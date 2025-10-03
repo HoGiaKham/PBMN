@@ -117,8 +117,8 @@ export default function WorkflowHeader() {
       const id = selectedWorkflow.id
       if (!confirm(`Bạn chắc chắn muốn xoá workflow #${id}?`)) return
 
-      const result = await deleteWorkflow(id)
-      await refreshWorkflows()
+      await deleteWorkflow(id)
+      refreshWorkflows()
 
       if (selectedWorkflow?.id === id) {
         setSelectedWorkflow(null)
@@ -129,7 +129,6 @@ export default function WorkflowHeader() {
           title: "Xóa workflow thành công",
           content: "Thay đổi sẽ được áp dụng cho lần chạy tiếp theo",
         })
-        console.log("Deleted workflow:", result ?? { id })
       }
     } catch (error) {
       console.error("Delete workflow error:", error)

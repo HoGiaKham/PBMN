@@ -11,6 +11,7 @@ import { useEffect, useState } from "react"
 import { EmojiTextarea } from "../../form/EmojiTextarea"
 import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"
 import FacebookCTASection from "../facebook-cta/FacebookCTASection"
+import IconButton from "../../button/IconButton"
 
 type Props = {
   adChannelId: number
@@ -58,7 +59,6 @@ export default function FacebookAdContent({
   const [selectedImage, setSelectedImage] = useState<UnifiedMediaFile | null>(initialSelectedImage)
   const [selectedVideo, setSelectedVideo] = useState<UnifiedMediaFile | null>(initialSelectedVideo)
 
-  // modal control: "image" | "video" | null
   const [modalContext, setModalContext] = useState<ModalContext>(null)
 
   // Sync changes ra ngoài
@@ -118,15 +118,16 @@ export default function FacebookAdContent({
               )}
             </div>
           ))}
-          <button
+          <IconButton
             type="button"
+            size="sm"
+            variant="outline"
             onClick={addMessage}
             disabled={messages.length >= 5}
-            className="inline-flex items-center gap-2 rounded border border-line bg-white px-2.5 py-2 text-[13px] hover:bg-gray-50"
           >
             <CirclePlus size={16} />
             Thêm lựa chọn văn bản
-          </button>
+          </IconButton>
         </div>
 
         {/* Titles */}
@@ -152,15 +153,16 @@ export default function FacebookAdContent({
               )}
             </div>
           ))}
-          <button
+          <IconButton
             type="button"
+            size="sm"
+            variant="outline"
             onClick={addTitle}
             disabled={titles.length >= 5}
-            className="inline-flex items-center gap-2 rounded border border-line bg-white px-2.5 py-2 text-[13px] hover:bg-gray-50"
           >
             <CirclePlus size={16} />
             Thêm lựa chọn tiêu đề
-          </button>
+          </IconButton>
         </div>
 
         {/* Descriptions */}
@@ -186,81 +188,88 @@ export default function FacebookAdContent({
               )}
             </div>
           ))}
-          <button
+          <IconButton
             type="button"
+            size="sm"
+            variant="outline"
             onClick={addDescription}
             disabled={descriptions.length >= 5}
-            className="inline-flex items-center gap-2 rounded border border-line bg-white px-2.5 py-2 text-[13px] hover:bg-gray-50"
           >
             <CirclePlus size={16} />
             Thêm lựa chọn mô tả
-          </button>
+          </IconButton>
         </div>
 
         {/* CTA section */}
         <FacebookCTASection value={cta ?? undefined} onChange={(next) => setCta(next)} />
       </div>
-      <div className="w-full space-y-4">
+
+      <div className="w-full">
         {/* Buttons open modal */}
         <div className="flex gap-3">
-          <button
+          <IconButton
             type="button"
-            className="inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-[13px] hover:bg-gray-50"
+            size="sm"
+            variant="outline"
             onClick={() => setModalContext("image")}
           >
             <ImageIcon size={18} />
             Chọn hình ảnh
-          </button>
-          <button
+          </IconButton>
+
+          <IconButton
             type="button"
-            className="inline-flex items-center gap-2 rounded border border-line bg-white px-3 py-2 text-[13px] hover:bg-gray-50"
+            size="sm"
+            variant="outline"
             onClick={() => setModalContext("video")}
           >
             <Video size={18} />
             Chọn video
-          </button>
+          </IconButton>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 items-stretch">
-          {/* Preview image */}
-          {selectedImage && (
-            <div className="relative w-full aspect-video border rounded-md overflow-hidden flex items-center justify-center bg-black">
-              <Image
-                src={selectedImage.previewImage || selectedImage.url || ""}
-                alt={selectedImage.name}
-                fill
-                className="object-contain" // giữ nguyên tỷ lệ, hiển thị ngang
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-              <button
-                type="button"
-                className="absolute top-1 right-1 bg-white/80 rounded-full p-1 text-red-500"
-                onClick={() => setSelectedImage(null)}
-              >
-                <X size={16} />
-              </button>
-            </div>
-          )}
+        {(selectedImage || selectedVideo) && (
+          <div className="flex items-start gap-3 mt-4">
+            {/* Preview image */}
+            {selectedImage && (
+              <div className="relative w-[300px] aspect-video border rounded-md overflow-hidden flex items-center justify-center bg-black">
+                <Image
+                  src={selectedImage.previewImage || selectedImage.url || ""}
+                  alt={selectedImage.name}
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+                <button
+                  type="button"
+                  className="absolute top-2 right-2 bg-white hover:bg-white text-danger rounded-full p-1 shadow-md transition duration-200 hover:scale-110"
+                  onClick={() => setSelectedImage(null)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            )}
 
-          {/* Preview video */}
-          {selectedVideo && (
-            <div className="relative w-full aspect-video border rounded-md overflow-hidden bg-black">
-              <video
-                src={selectedVideo.url}
-                controls
-                className="w-full h-full object-contain" // video fit ngang, giữ tỷ lệ
-                poster={selectedVideo.previewImage}
-              />
-              <button
-                type="button"
-                className="absolute top-1 right-1 bg-white/80 rounded-full p-1 text-red-500"
-                onClick={() => setSelectedVideo(null)}
-              >
-                <X size={16} />
-              </button>
-            </div>
-          )}
-        </div>
+            {/* Preview video */}
+            {selectedVideo && (
+              <div className="relative w-[300px] aspect-video border rounded-md overflow-hidden bg-black">
+                <video
+                  src={selectedVideo.url}
+                  controls
+                  className="w-full h-full object-contain"
+                  poster={selectedVideo.previewImage}
+                />
+                <button
+                  type="button"
+                  className="absolute top-2 right-2 bg-white hover:bg-white text-danger rounded-full p-1 shadow-md transition duration-200 hover:scale-110"
+                  onClick={() => setSelectedVideo(null)}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Welcome message */}

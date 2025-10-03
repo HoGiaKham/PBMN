@@ -1,13 +1,14 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable } from "@nestjs/common";
-import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { AccountsService } from "src/domains/accounts/accounts.service";
-import { NotificationService } from "src/domains/notifications/notifications.service";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationService } from "src/domains/notifications/notifications.service";
+import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 
 @Injectable()
 export class FacebookService {
@@ -15,6 +16,7 @@ export class FacebookService {
     private readonly http: HttpService,
     private readonly accountService: AccountsService,
     private readonly notificationService: NotificationService,
+    private readonly facebookSyncProducer: FacebookSyncProducer,
   ) {}
 
   async connectAccount(userId: number, code: string): Promise<HttpResult> {
@@ -50,7 +52,7 @@ export class FacebookService {
       const accessToken = longLivedData.access_token;
       const profile = await this.getFacebookProfile(accessToken);
 
-      await this.accountService.createOrUpdate({
+      const account = await this.accountService.createOrUpdate({
         userId,
         provider: ChannelProviderEnum.FACEBOOK,
         accessToken,
@@ -61,22 +63,11 @@ export class FacebookService {
         expiresAt,
       });
 
-      // Cập nhật profile và page access token trong từng page thuộc acocunt đó
-      // Table: channel, account_channel
-
-      // const { data: pages } = await this.http.axiosRef.get<FacebookResponse<FacebookPage>>(`${FACEBOOK_GRAPH_API_URL}/me/accounts`, {
-      //   params: {
-      //     access_token: accessToken,
-      //     fields: 'id,name,access_token,category,is_owned,picture',
-      //   },
-      // })
-
-      // const channels = this.mapFacebookPagesToChannels(userId, account.id, pages.data)
-      // await this.channelService.createOrUpdateMany(channels)
-      //End
-
-      // Cập nhật bussiness của account
-      //
+      await this.facebookSyncProducer.enqueueConnectAccount({
+        accessToken,
+        userId,
+        accountId: account.id,
+      });
 
       this.notificationService.notifyUser(userId, {
         type: NotificationType.SUCCESS,

@@ -3,9 +3,10 @@
 import { FacebookGenderRadios } from "@/components/common/facebook-components/facebook-gender/FacebookGenderRadios"
 import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
 import { BASE_LABEL_CLASS, CurrencyInputVi, QuantityInputVi } from "@/components/common/form"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import TimePicker from "@/components/common/form/TimePicker"
-import { DEVICE_PLATFORM_OPTIONS, DevicePlatform } from "@/features/facebook/types"
+import { DEVICE_PLATFORM_OPTIONS } from "@/features/facebook/types"
 import { FacebookAdsConfig, Workflow } from "@/features/workflow/types"
 import { geoToLocations, locationsToGeo } from "@/lib/server/mapFacebookGeoLocation"
 import clsx from "clsx"
@@ -51,17 +52,20 @@ export default function WorkflowFacebookAds({ workflow, setWorkflow }: WorkflowF
     <div className="space-y-4 mt-4">
       <div>
         <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết bị</div>
-        <SelectDropdown<DevicePlatform | "all">
+        <DefaultSelectDropdown
           label="Thiết bị"
           options={DEVICE_PLATFORM_OPTIONS}
-          value={localConfig.selectedDevice ?? "all"}
+          getLabel={(opt) => String(opt.label)}
+          getValue={(opt) => opt.value}
+          value={localConfig.selectedDevice}
           onChange={(value) =>
             setLocalConfig((prev) => ({
               ...prev,
-              selectedDevice: value === "all" ? undefined : value,
+              selectedDevice: value?.value === "all" ? undefined : value?.value,
             }))
           }
           placeholder="Chọn loại thiết bị"
+          allowClear={true}
         />
       </div>
 

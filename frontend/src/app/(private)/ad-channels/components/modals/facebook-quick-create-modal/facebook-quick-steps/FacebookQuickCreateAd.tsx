@@ -3,17 +3,17 @@
 import { useAdChannels } from "@/app/(private)/ad-channels/provider.ad-channels"
 import FacebookAdContent from "@/components/common/facebook-components/facebook-ad-content/FacebookAdContent"
 import FacebookAdStatusCard from "@/components/common/facebook-components/facebook-ad/FacebookAdStatusCard"
-import FacebookPostModal from "@/components/common/facebook-components/facebook-post/facebook-post-modal"
+import FacebookPost from "@/components/common/facebook-components/facebook-post/FacebookPost"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { AdStatus } from "@/features/facebook/types"
+import { AdStatus, FacebookPagePost } from "@/features/facebook/types"
 import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import clsx from "clsx"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useQuickAds } from "../quick-ads.context"
 
-export default function FacebookQuickCreateAdset() {
+export default function FacebookQuickCreateAd() {
   const ctx = useQuickAds()
   if (!ctx.form) return null
   return <FacebookQuickCreateAdInner form={ctx.form} />
@@ -37,11 +37,13 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
   const { patchAd, selectedPage } = useQuickAds()
   const { selectedChannelId } = useAdChannels()
 
-  const [mode, setMode] = useState<AdCreationMode>(AdCreationMode.CREATE_NEW)
+  const [mode, setMode] = useState<AdCreationMode>(AdCreationMode.USE_EXISTING_POST)
+
   const isActive = useMemo(() => form?.ad.status === AdStatus.ACTIVE, [form?.ad.status])
 
   const { canCreateContent, canManage } = useMemo(() => {
     const tasks = selectedPage?.accountChannel?.tasks ?? []
+
     const upper = new Set(tasks.map((t) => String(t).toUpperCase()))
 
     return {
@@ -49,6 +51,27 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
       canManage: upper.has("MANAGEMENT") || upper.has("MANAGE"),
     }
   }, [selectedPage?.accountChannel?.tasks])
+
+  useEffect(() => {
+    patchAd({
+      creative: {
+        ...form.ad.creative,
+        object_story_id: undefined,
+        object_story_spec: undefined,
+      },
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedPage?.channel?.id, patchAd])
+
+  const handleSelectPost = (post: FacebookPagePost) => {
+    patchAd({
+      creative: {
+        ...form.ad.creative,
+        object_story_id: post.id,
+        object_story_spec: undefined,
+      },
+    })
+  }
 
   return (
     <section className="space-y-4">
@@ -77,13 +100,37 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
           options={creationOptions}
           getLabel={(opt) => opt.label}
           getValue={(opt) => opt.value}
-          onChange={(opt) => setMode(opt.value)}
+          onChange={(opt) => {
+            patchAd({
+              creative: {
+                ...form.ad.creative,
+                object_story_id: undefined,
+                object_story_spec: undefined,
+              },
+            })
+            setMode(opt.value)
+          }}
           placeholder="Chọn cách tạo"
         />
       </div>
 
-      {/* Nếu chọn sử dụng bài viết có sẵn */}
-      {mode === AdCreationMode.USE_EXISTING_POST && <FacebookPostModal />}
+      {/* Modal chọn bài viết có sẵn */}
+      {mode === AdCreationMode.USE_EXISTING_POST && (
+        <FacebookPost
+          form={form}
+          selectedPage={selectedPage}
+          onClear={() =>
+            patchAd({
+              creative: {
+                ...form.ad.creative,
+                object_story_id: undefined,
+                object_story_spec: undefined,
+              },
+            })
+          }
+          onSelectPost={handleSelectPost}
+        />
+      )}
 
       {/* Nếu chọn tạo mới */}
       {mode === AdCreationMode.CREATE_NEW &&
@@ -110,8 +157,8 @@ function FacebookQuickCreateAdInner({ form }: InnerProps) {
               form.ad?.creative?.object_story_spec?.video_data?.page_welcome_message
             }
             initialCTA={form.ad?.callToAction}
-            initialSelectedImage={null} // nếu muốn khởi tạo sẵn ảnh đã chọn
-            initialSelectedVideo={null} // nếu muốn khởi tạo sẵn video đã chọn
+            initialSelectedImage={null}
+            initialSelectedVideo={null}
             onChange={(v) => {
               patchAd({
                 creative: {

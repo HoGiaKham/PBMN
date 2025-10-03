@@ -277,7 +277,7 @@
   }
 
   .btn-outline {
-    @apply border border-line text-slate-700 bg-white hover:bg-slate-100 hover:border-primary hover:text-primary;
+    @apply border border-line text-slate-900 bg-white hover:bg-gray-50 !font-medium;
   }
 
   .btn-primary:disabled {

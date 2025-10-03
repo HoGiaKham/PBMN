@@ -130,7 +130,6 @@ export class FacebookAdAccountsService {
       // Annotate accounts
       const annotated: FacebookAdAccountWithStatus[] = accounts.map((acc) => {
         const hit = byProviderId.get(acc.id);
-        console.log(hit);
 
         return {
           ...acc,

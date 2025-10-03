@@ -15,6 +15,7 @@ interface SearchInputProps {
   onBlur?: (e: FocusEvent<HTMLInputElement>) => void
   onFocus?: (e: FocusEvent<HTMLInputElement>) => void
   debounceDelay?: number // mặc định 300ms
+  disabled?: boolean // ✅ thêm prop disabled
 }
 
 export default function SearchInput({
@@ -26,13 +27,16 @@ export default function SearchInput({
   onBlur,
   onFocus,
   debounceDelay = 300,
+  disabled = false,
 }: SearchInputProps) {
   const [value, setValue] = useState(defaultValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Debounced onChange → gọi callback sau khi user ngừng gõ
   const debouncedOnChange = useDebouncedCallback((val: string) => {
-    onChange?.(val)
+    if (!disabled) {
+      onChange?.(val)
+    }
   }, debounceDelay)
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -42,7 +46,7 @@ export default function SearchInput({
   }
 
   const triggerSubmit = async () => {
-    if (isSubmitting) return
+    if (isSubmitting || disabled) return
     setIsSubmitting(true)
     try {
       await onSubmit?.(value)
@@ -63,10 +67,17 @@ export default function SearchInput({
       className={clsx(
         "relative flex items-center border border-line rounded-df pr-10 pl-2 py-2 h-[38px] max-h-[38px] bg-white transition-all duration-300",
         isSubmitting && "opacity-70 cursor-wait ring-1 ring-primary/30",
+        disabled && "opacity-60 pointer-events-none select-none",
         className,
       )}
     >
-      <Search className="w-5 h-5 mr-2 cursor-pointer text-slate-500" onClick={triggerSubmit} />
+      <Search
+        className={clsx(
+          "w-5 h-5 mr-2 cursor-pointer text-slate-500",
+          (isSubmitting || disabled) && "cursor-not-allowed opacity-50",
+        )}
+        onClick={triggerSubmit}
+      />
       <input
         type="text"
         value={value}
@@ -75,11 +86,11 @@ export default function SearchInput({
         onFocus={onFocus}
         onBlur={onBlur}
         placeholder={placeholder}
-        disabled={isSubmitting}
+        disabled={disabled || isSubmitting} // ✅ disable input
         className={clsx(
           BASE_INPUT_CLASS,
           "flex-1 border-none outline-none !px-0 bg-transparent font-medium placeholder:font-semibold",
-          isSubmitting && "bg-slate-100 text-slate-500 cursor-wait",
+          (isSubmitting || disabled) && "bg-slate-100 text-slate-500 cursor-not-allowed",
         )}
       />
 

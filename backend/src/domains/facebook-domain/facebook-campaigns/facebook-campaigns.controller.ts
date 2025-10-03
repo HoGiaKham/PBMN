@@ -16,7 +16,10 @@ import { GetCampaignChildrenDto } from "./dto";
 import { CreateFacebookCampaignDto } from "./dto/create-facebook-campaign.dto";
 import { ListFacebookCampaignsDto } from "./dto/list-facebook-campaign.dto";
 import { FacebookCampaignsService } from "./facebook-campaigns.service";
-import { UpdateFacebookCampaignStatusDto } from "../facebook/dto";
+import {
+  FacebookRequestDto,
+  UpdateFacebookCampaignStatusDto,
+} from "../facebook/dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/campaigns")
@@ -36,6 +39,22 @@ export class FacebookCampaignsController {
     @Query() query: ListFacebookCampaignsDto,
   ): Promise<FacebookResponse<FacebookCampaign>> {
     return this.fbCampaignsService.getCampaigns(userId, query);
+  }
+
+  /**
+   * GET /facebook/campaign/:campaignId
+   * Lấy chi tiết 1 campaign
+   * Query params:
+   * - internalAccountId (bắt buộc)
+   * - fields (optional)
+   */
+  @Get(":campaignId")
+  async getCampaignDetail(
+    @CurrentUserId() userId: number,
+    @Param("campaignId") campaignId: string,
+    @Query() query: FacebookRequestDto,
+  ): Promise<FacebookCampaign> {
+    return this.fbCampaignsService.getCampaignDetail(userId, campaignId, query);
   }
 
   @Post()

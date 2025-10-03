@@ -1,23 +1,46 @@
 "use client"
 
-import { useMemo } from "react"
-import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
-import { CurrencyInputVi } from "@/components/common/form/NumberInput"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
+import { Option } from "@/components/common/form/dropdown/SelectDropdown"
+import { CurrencyInputVi } from "@/components/common/form/NumberInput"
 import {
   BID_STRATEGY_LABELS,
   BILLING_EVENT_LABELS,
   BidStrategy,
   BillingEvent,
-  FacebookAdset,
 } from "@/features/facebook/types"
+import { useMemo } from "react"
+import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
 
 type Props = {
-  adset: FacebookAdset
-  patchAdset: (p: Partial<FacebookAdset>) => void
+  billingEvent?: BillingEvent
+  bidStrategy?: BidStrategy
+  dailyBudget?: string
+  startTime?: string | null
+  endTime?: string | null
+
+  onChange: (
+    v: Partial<{
+      billing_event: BillingEvent
+      bid_strategy: BidStrategy
+      daily_budget: string
+      start_time: string | undefined
+      end_time: string | undefined
+    }>,
+  ) => void
+
+  disabled?: boolean
 }
 
-export default function FacebookBudgetScheduleSection({ adset, patchAdset }: Props) {
+export default function FacebookBudgetScheduleSection({
+  billingEvent,
+  bidStrategy,
+  dailyBudget,
+  startTime,
+  endTime,
+  onChange,
+  disabled = false,
+}: Props) {
   const billingEventOptions = useMemo<Option<BillingEvent>[]>(() => {
     return (Object.values(BillingEvent) as BillingEvent[]).map((be) => ({
       value: be,
@@ -34,47 +57,56 @@ export default function FacebookBudgetScheduleSection({ adset, patchAdset }: Pro
 
   return (
     <div className="border border-line rounded-df">
-      <h5 className="text-[0.9rem] font-bold py-3 px-4 border-b border-line bg-slate-50 rounded-t-df">
+      <h5 className="text-[0.9rem] font-bold py-2 px-4 border-b border-line bg-slate-50 rounded-t-df">
         Ngân sách và lịch chạy
       </h5>
       <div className="p-4">
         <div className="grid grid-cols-2 gap-2 mb-4">
-          <SelectDropdown<BillingEvent>
+          <DefaultSelectDropdown
             label="Cách tính phí"
             options={billingEventOptions}
-            value={adset.billing_event ?? null}
-            onChange={(v) => patchAdset({ billing_event: v ?? undefined })}
+            getValue={(opt) => opt.value}
+            getLabel={(opt) => String(opt.label)}
+            value={billingEvent ?? null}
+            onChange={(v) => onChange({ billing_event: v.value ?? undefined })}
             placeholder="Chọn hình thức tính phí"
+            disabled={disabled}
           />
-          <SelectDropdown<BidStrategy>
+          <DefaultSelectDropdown
             label="Chiến lược đấu giá"
             options={bidStrategyOptions}
-            value={adset.bid_strategy ?? null}
-            onChange={(v) => patchAdset({ bid_strategy: v ?? undefined })}
+            getValue={(opt) => opt.value}
+            getLabel={(opt) => String(opt.label)}
+            value={bidStrategy ?? null}
+            onChange={(v) => onChange({ bid_strategy: v.value ?? undefined })}
             placeholder="Chọn chiến lược"
+            disabled={disabled}
           />
         </div>
 
         <CurrencyInputVi
           label="Ngân sách hàng ngày (VND)"
           required
-          value={Number(adset.daily_budget ?? 0)}
-          onChange={(v) => patchAdset({ daily_budget: v != null ? String(v) : undefined })}
+          value={Number(dailyBudget ?? 0)}
+          onChange={(v) => onChange({ daily_budget: v != null ? String(v) : undefined })}
           placeholder="Ví dụ: 200000"
+          disabled={disabled}
         />
 
         <div className="grid grid-cols-2 gap-2 mt-4">
           <DateTimePicker
-            defaultValue={adset.start_time ? new Date(adset.start_time) : new Date()}
-            onChange={(d) => patchAdset({ start_time: d ? d.toISOString() : undefined })}
+            defaultValue={startTime ? new Date(startTime) : new Date()}
+            onChange={(d) => onChange({ start_time: d ? d.toISOString() : undefined })}
             label="Ngày bắt đầu"
             clearable
+            disabled={disabled}
           />
           <DateTimePicker
-            defaultValue={adset.end_time ? new Date(adset.end_time) : null}
-            onChange={(d) => patchAdset({ end_time: d ? d.toISOString() : undefined })}
+            defaultValue={endTime ? new Date(endTime) : null}
+            onChange={(d) => onChange({ end_time: d ? d.toISOString() : undefined })}
             label="Ngày kết thúc"
             clearable
+            disabled={disabled}
           />
         </div>
       </div>

@@ -5,11 +5,11 @@ export interface FacebookRequestDto {
   /** ID kênh quảng cáo Facebook trong hệ thống nội bộ */
   internalAdChannelId?: number
 
+  /** ID trang Facebook trong hệ thống nội bộ */
+  internalChannelId?: number
+
   /** ID tài khoản quảng cáo Facebook (ví dụ: act_1234567890) */
   accountId?: string
-
-  /** ID trang Facebook trong hệ thống nội bộ */
-  internalPageId?: number
 
   /** ID trang Facebook (ví dụ: 1234567890) */
   pageId?: string

@@ -1,20 +1,19 @@
 "use client"
 
 import { BASE_LABEL_CLASS } from "@/components/common/form"
-import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import {
   AudienceNetworkPosition,
   COMBINE_POSITION_OPTIONS,
-  DEVICE_PLATFORM_OPTIONS,
   DevicePlatform,
   FacebookPosition,
   InstagramPosition,
   MessengerPosition,
   PlacementPayload,
-  PublisherPlatform,
+  PublisherPlatform
 } from "@/features/facebook/types"
 import clsx from "clsx"
 import { memo, useCallback, useEffect, useMemo, useState } from "react"
+import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
 import PlacementModeField, { PlacementMode } from "./FacebookPlacementModeField"
 import { PlatformSection } from "./FacebookPlatformSection"
 
@@ -54,13 +53,14 @@ const entries = Object.entries(COMBINE_POSITION_OPTIONS) as [
 type Props = {
   value?: PlacementPayload
   onChange: (v?: PlacementPayload) => void
+  disabled?: boolean // ✅ Thêm prop disabled
 }
 
-function FacebookAdvertiseDestination({ value, onChange }: Props) {
+function FacebookAdvertiseDestination({ value, onChange, disabled = false }: Props) {
   const targeting: PlacementPayload = useMemo(() => value ?? {}, [value])
   const mode: PlacementMode = isManualPlacements(targeting) ? "MANUAL" : "AUTO"
 
-  const [selectedDevice, setSelectedDevice] = useState<DevicePlatform | "all">("all")
+  const [selectedDevice, setSelectedDevice] = useState<DevicePlatform | null>(null)
 
   // đồng bộ selectedDevice với value.device_platforms
   useEffect(() => {
@@ -69,7 +69,7 @@ function FacebookAdvertiseDestination({ value, onChange }: Props) {
       targeting.device_platforms.includes(DevicePlatform.MOBILE) &&
       targeting.device_platforms.includes(DevicePlatform.DESKTOP)
     ) {
-      setSelectedDevice("all")
+      setSelectedDevice(null)
     } else if (targeting.device_platforms.includes(DevicePlatform.MOBILE)) {
       setSelectedDevice(DevicePlatform.MOBILE)
     } else if (targeting.device_platforms.includes(DevicePlatform.DESKTOP)) {
@@ -79,6 +79,7 @@ function FacebookAdvertiseDestination({ value, onChange }: Props) {
 
   const setMode = useCallback(
     (next: PlacementMode) => {
+      if (disabled) return // ✅ Không làm gì khi disabled
       if (next === mode) return
 
       if (next === "AUTO") {
@@ -104,14 +105,15 @@ function FacebookAdvertiseDestination({ value, onChange }: Props) {
         onChange(fullTargeting)
       }
     },
-    [mode, targeting, onChange],
+    [mode, targeting, onChange, disabled],
   )
 
   const handleDeviceChange = useCallback(
-    (val: DevicePlatform | "all") => {
-      setSelectedDevice(val)
+    (val: DevicePlatform | null) => {
+      if (disabled) return // ✅ Không cho thay đổi khi disable
 
-      if (val === "all") {
+      setSelectedDevice(val)
+      if (val === null) {
         onChange({
           ...targeting,
           device_platforms: [DevicePlatform.MOBILE, DevicePlatform.DESKTOP],
@@ -123,7 +125,7 @@ function FacebookAdvertiseDestination({ value, onChange }: Props) {
         })
       }
     },
-    [onChange, targeting],
+    [onChange, targeting, disabled],
   )
 
   const platformEntries = useMemo(() => entries, [])
@@ -137,8 +139,11 @@ function FacebookAdvertiseDestination({ value, onChange }: Props) {
   }
 
   return (
-    <div className="border border-line rounded-df">
-      <h5 className="text-[0.9rem] text-slate-900 font-bold py-3 px-4 border-b border-line bg-slate-50 rounded-t-df">
+    <div className={clsx("border border-line rounded-df relative")}>
+      {/* overlay cho disabled */}
+      {disabled && <div className="absolute inset-0 z-10 bg-white/40 rounded-df"></div>}
+
+      <h5 className="text-[0.9rem] text-slate-900 font-bold py-2 px-4 border-b border-line bg-slate-50 rounded-t-df">
         Vị trí quảng cáo
       </h5>
 
@@ -146,17 +151,28 @@ function FacebookAdvertiseDestination({ value, onChange }: Props) {
         <div className="px-4 pt-6 pb-2">
           <PlacementModeField mode={mode} onChange={setMode} />
         </div>
+
         <div className="border-t border-line px-4 pt-6 pb-4 relative">
           {mode === "AUTO" && <div className="absolute inset-0 z-20 bg-white/50"></div>}
 
           <div>
             <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết bị</div>
-            <SelectDropdown<DevicePlatform | "all">
+            <DefaultSelectDropdown
               label="Thiết bị"
-              options={DEVICE_PLATFORM_OPTIONS}
+              options={[
+                { value: DevicePlatform.MOBILE, label: "Di động" },
+                { value: DevicePlatform.DESKTOP, label: "Máy tính" },
+              ]}
               value={selectedDevice}
-              onChange={handleDeviceChange}
-              placeholder="Chọn loại thiết bị"
+              getLabel={(opt) => opt.label}
+              getValue={(opt) => opt.value}
+              onChange={(opt) => {
+                handleDeviceChange(opt?.value ?? null)
+              }}
+              clearLabel="Tất cả"
+              placeholder="Tất cả"
+              allowClear={true}
+              disabled={disabled}
             />
           </div>
 

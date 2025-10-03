@@ -10,13 +10,14 @@ type Props = {
   className?: string
   name?: string
   label?: string
+  disabled?: boolean // ✅ thêm prop disabled
 }
 
 const FEMALE = 2
 const MALE = 1
 const ALL = 0
 
-export function FacebookGenderRadios({ value, onChange, className = "" }: Props) {
+export function FacebookGenderRadios({ value, onChange, className = "", disabled = false }: Props) {
   const selected = useMemo<number>(() => {
     const g = value.genders ?? []
     if (g.includes(FEMALE) && g.includes(MALE)) return ALL
@@ -26,6 +27,7 @@ export function FacebookGenderRadios({ value, onChange, className = "" }: Props)
   }, [value.genders])
 
   const handleChange = (val: number) => {
+    if (disabled) return // ✅ không cho thay đổi khi disabled
     if (val === ALL) return onChange({ genders: [FEMALE, MALE] })
     if (val === MALE) return onChange({ genders: [MALE] })
     if (val === FEMALE) return onChange({ genders: [FEMALE] })
@@ -33,7 +35,7 @@ export function FacebookGenderRadios({ value, onChange, className = "" }: Props)
   }
 
   return (
-    <div>
+    <div className={clsx(disabled && "opacity-60 pointer-events-none select-none")}>
       <fieldset className={clsx("flex items-center gap-10", className)}>
         <legend className={clsx(BASE_LABEL_CLASS, "inline-block pb-2")}>Giới tính</legend>
 
@@ -45,6 +47,7 @@ export function FacebookGenderRadios({ value, onChange, className = "" }: Props)
             value={ALL}
             checked={selected === ALL}
             onChange={() => handleChange(ALL)}
+            disabled={disabled} // ✅ disable input
           />
           <span>Tất cả</span>
         </label>
@@ -57,6 +60,7 @@ export function FacebookGenderRadios({ value, onChange, className = "" }: Props)
             value={MALE}
             checked={selected === MALE}
             onChange={() => handleChange(MALE)}
+            disabled={disabled}
           />
           <span>Nam</span>
         </label>
@@ -69,6 +73,7 @@ export function FacebookGenderRadios({ value, onChange, className = "" }: Props)
             value={FEMALE}
             checked={selected === FEMALE}
             onChange={() => handleChange(FEMALE)}
+            disabled={disabled}
           />
           <span>Nữ</span>
         </label>

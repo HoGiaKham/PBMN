@@ -12,7 +12,6 @@ import {
 } from "@/components/common/form"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import SelectDropdown, { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import Modal from "@/components/common/modal/Modal"
 import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
@@ -64,7 +63,7 @@ export default function GlobalConfigSidebar({
   const [localMessage, setLocalMessage] = useState(globalConfig.message ?? "")
   const [localTimeStart, setLocalTimeStart] = useState<Date | undefined>(globalConfig.timeStart)
   const [genders, setGenders] = useState<number[]>([0])
-  const [selectedDestination, setSelectedDestination] = useState<DevicePlatform | "all">("all")
+  const [selectedDestination, setSelectedDestination] = useState<DevicePlatform | "all" | null>(null)
   const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([])
   const [excludedLocations, setExcludedLocations] = useState<FacebookLocation[]>([])
 
@@ -98,7 +97,7 @@ export default function GlobalConfigSidebar({
       setAgeMinFrom(age_min)
       setAgeMinTo(age_min)
       setGenders(genders ?? [0])
-      setSelectedDestination(device_platforms?.[0] ?? "all")
+      setSelectedDestination(device_platforms?.[0] ?? null)
 
       // dùng helper
       const included = geoToLocations(geo_locations)
@@ -142,7 +141,7 @@ export default function GlobalConfigSidebar({
       budgetFrom: enableRandomBudget ? budgetFrom : undefined,
       budgetTo: enableRandomBudget ? budgetTo : undefined,
       genders: genders,
-      devicePlatform: selectedDestination === "all" ? undefined : selectedDestination,
+      devicePlatform: selectedDestination === "all" || selectedDestination === null ? undefined : selectedDestination,
     }))
     setOpenModal(false)
   }
@@ -229,13 +228,13 @@ export default function GlobalConfigSidebar({
                   </div>
                   <div>
                     <div className={clsx(BASE_LABEL_CLASS, "mb-1")}>Thiết bị</div>
-                    <DefaultSelectDropdown<Option<DevicePlatform | "all">>
+                    <DefaultSelectDropdown
                       label="Thiết bị"
                       options={DEVICE_PLATFORM_OPTIONS}
                       getLabel={(opt) => String(opt.label)}
                       getValue={(opt) => opt.value}
                       value={selectedDestination}
-                      onChange={(opt) => setSelectedDestination(opt.value)}
+                      onChange={(opt) => setSelectedDestination(opt.value ?? "all")}
                       placeholder="Chọn loại thiết bị"
                     />
                   </div>

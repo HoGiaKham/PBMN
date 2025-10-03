@@ -35,13 +35,34 @@ export default function FacebookTemplateAdset() {
         onOptimizationChange={(o) => patchAdset({ optimization_goal: o })}
       />
 
-      {/* Budget & schedule: chưa refactor nên vẫn truyền adset + patchAdset */}
-      <FacebookBudgetScheduleSection adset={adset} patchAdset={patchAdset} />
+      {/* ✅ Budget & schedule: dùng version mới */}
+      <FacebookBudgetScheduleSection
+        billingEvent={adset.billing_event}
+        bidStrategy={adset.bid_strategy}
+        dailyBudget={adset.daily_budget}
+        startTime={adset.start_time}
+        endTime={adset.end_time}
+        onChange={(patch) => patchAdset(patch)}
+      />
 
-      {/* Targeting: chưa refactor nên vẫn truyền adset + patchAdset */}
-      <FacebookTargetingSection adset={adset} patchAdset={patchAdset} />
+      {/* ✅ Targeting: dùng version mới */}
+      <FacebookTargetingSection
+        ageMin={adset.targeting?.age_min}
+        ageMax={adset.targeting?.age_max}
+        genders={adset.targeting?.genders}
+        geoLocations={adset.targeting?.geo_locations}
+        excludedGeoLocations={adset.targeting?.excluded_geo_locations}
+        onChange={(patch) =>
+          patchAdset({
+            targeting: {
+              ...adset.targeting,
+              ...patch,
+            },
+          })
+        }
+      />
 
-      {/* Advertise destination: refactor xong → controlled */}
+      {/* Advertise destination */}
       <FacebookAdvertiseDestination
         value={adset.targeting as PlacementPayload}
         onChange={(v) => patchAdset({ targeting: v })}

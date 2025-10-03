@@ -2,7 +2,7 @@ import { FacebookCampaign, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { CreateFacebookCampaignDto, ListFacebookCampaignsDto } from "../dto"
 import { CampaignChildrenResult, GetCampaignChildrenParams } from "../dto/get-campaign-children.dto"
-import { UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
+import { FacebookRequestDto, UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
 import { HttpResult } from "@/lib/shared/types"
 
 /**
@@ -15,6 +15,19 @@ export async function getCampaigns(
 ): Promise<FacebookResponse<FacebookCampaign>> {
   const query = buildQueryParams(params)
   return httpRequest(`/facebook/campaigns`, { method: "GET", query })
+}
+
+/**
+ * Lấy danh sách campaigns của 1 account Facebook
+ * @param accountId - ID tài khoản quảng cáo Facebook lưu trong nội bộ hệ thống
+ * @param params - Các tham số filter & paging (theo ListFacebookCampaignsDto)
+ */
+export async function getCampaignDetail(
+  campaignId: string,
+  params: Partial<FacebookRequestDto>,
+): Promise<FacebookCampaign> {
+  const query = buildQueryParams(params)
+  return httpRequest(`/facebook/campaigns/${campaignId}`, { method: "GET", query })
 }
 
 /**

@@ -29,7 +29,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     if (!socket) return
 
     socket.on("create-ad", (data: any) => {
-      console.log("[Socket] create-ad:", data)
       const step = data.meta.key as StepKey
       let status: Status
       if (data.meta.status) {

@@ -10,7 +10,10 @@ import {
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
-import { UpdateFacebookCampaignStatusDto } from "../facebook/dto";
+import {
+  FacebookRequestDto,
+  UpdateFacebookCampaignStatusDto,
+} from "../facebook/dto";
 import { FacebookAdset } from "../facebook/types";
 import { ListFacebookAdsetsDto } from "./dto/list-facebook-adset.dto";
 import { FacebookAdsetsService } from "./facebook-adsets.service";
@@ -33,6 +36,19 @@ export class FacebookAdsetsController {
     @Query() query: ListFacebookAdsetsDto,
   ): Promise<FacebookResponse<FacebookAdset>> {
     return this.fbAdsetsService.getAdsets(userId, query);
+  }
+
+  /**
+   * GET /facebook/adsets/:adsetId
+   * Lấy chi tiết 1 adset
+   */
+  @Get(":adsetId")
+  async getAdsetDetail(
+    @CurrentUserId() userId: number,
+    @Param("adsetId") adsetId: string,
+    @Query() query: FacebookRequestDto,
+  ): Promise<FacebookAdset> {
+    return this.fbAdsetsService.getAdsetDetail(userId, adsetId, query);
   }
 
   @Put(":adsetId/status")

@@ -13,32 +13,46 @@ const OUTCOME_ICONS = {
   OUTCOME_SALES: <Briefcase size={16} />,
 } satisfies Record<CampaignObjective, React.ReactElement>
 
+interface FacebookObjectiveSectionProps {
+  value?: CampaignObjective
+  onChange: (objective: CampaignObjective) => void
+  disabled?: boolean
+}
+
 export default function FacebookObjectiveSection({
   value,
   onChange,
-}: {
-  value?: CampaignObjective
-  onChange: (objective: CampaignObjective) => void
-}) {
+  disabled = false,
+}: FacebookObjectiveSectionProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5 p-4 border border-line rounded-df">
+    <div
+      className={clsx(
+        "grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5 p-4 border border-line rounded-df",
+        disabled && "opacity-60 pointer-events-none select-none",
+      )}
+    >
       {OBJECTIVE_OPTIONS.map((o) => (
         <label
           key={o.value}
-          className="group cursor-pointer flex items-center gap-2.5 hover:text-primary rounded-df transition"
+          className={clsx(
+            "group cursor-pointer flex items-center gap-2.5 rounded-df transition",
+            !disabled && "hover:text-primary",
+          )}
         >
           <input
             type="radio"
             name="objective"
             value={o.value}
             checked={value === o.value}
+            disabled={disabled}
             onChange={() => onChange(o.value as CampaignObjective)}
-            className="h-4 w-4 cursor-pointer"
+            className="h-4 w-4 cursor-pointer disabled:cursor-not-allowed"
           />
           <p
             className={clsx(
-              "group-hover:bg-primary group-hover:text-white transition w-[40px] h-[40px] flex items-center justify-center bg-[#efefef] rounded text-slate-700 select-none",
+              "transition w-[40px] h-[40px] flex items-center justify-center bg-[#efefef] rounded text-slate-700 select-none",
               value === o.value && "bg-primary text-white",
+              !disabled && "group-hover:bg-primary group-hover:text-white",
             )}
           >
             {OUTCOME_ICONS[o.value]}

@@ -46,6 +46,7 @@ import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
 import { WebhookModule } from "src/domains/webhook/webhook.module";
 import { FacebookWebhookHandler } from "./processors/handlers/facebook/facebook-webhook.handler";
+import { FacebookSyncAccountHandler } from "./processors/handlers/facebook-sync/facebook-sync-account.handler";
 
 @Module({
   imports: [
@@ -115,6 +116,7 @@ import { FacebookWebhookHandler } from "./processors/handlers/facebook/facebook-
     WorkflowDispatcherProcessor,
 
     // Facebook Sync Handlers
+    FacebookSyncAccountHandler,
     FacebookSyncAdAccountHandler,
     FacebookSyncCampaignsHandler,
     // Facebook Handlers
@@ -137,6 +139,7 @@ import { FacebookWebhookHandler } from "./processors/handlers/facebook/facebook-
 export class QueueModule {
   constructor(
     private readonly registry: JobRegistry,
+    facebookSyncAccountHandler: FacebookSyncAccountHandler,
     syncAdAccountHandler: FacebookSyncAdAccountHandler,
     syncCampaignHandler: FacebookSyncCampaignsHandler,
     facebookAdCreatorHandler: FacebookAdCreatorHandler,
@@ -149,6 +152,7 @@ export class QueueModule {
     workflowActionHandler: WorkflowActionHandler,
     workflowActionProcessorHandler: WorkflowActionProcessorHandler,
   ) {
+    this.registry.register(facebookSyncAccountHandler);
     this.registry.register(syncAdAccountHandler);
     this.registry.register(syncCampaignHandler);
     this.registry.register(facebookAdCreatorHandler);

@@ -1,18 +1,17 @@
 "use client"
 
 import { BASE_LABEL_CLASS, Option } from "@/components/common/form"
-import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import { FacebookLocation, FacebookLocationType } from "@/features/facebook/types"
 import { SearchFacebookLocationDto } from "@/features/marketing/facebook-geo-location/dto"
 import { searchFacebookLocations } from "@/features/marketing/facebook-geo-location/services/facebook-geo-location.service"
 import clsx from "clsx"
 import { useRef, useState } from "react"
+import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
 import FacebookGeoLocationList from "./FacebookGeoLocationList"
 import GeoLocationResultList from "./FacebookLocationResultList"
 
-const locationTypeOptions: Option<"all" | FacebookLocationType>[] = [
-  { value: "all", label: "Tất cả" },
+const locationTypeOptions: Option<FacebookLocationType>[] = [
   { value: FacebookLocationType.CITY, label: "Thành phố" },
   { value: FacebookLocationType.REGION, label: "Vùng/miền" },
   { value: FacebookLocationType.COUNTRY, label: "Quốc gia" },
@@ -24,6 +23,7 @@ type Props = {
   excludedLocations: FacebookLocation[]
   onChangeLocations: (update: { include: FacebookLocation[]; exclude: FacebookLocation[] }) => void
   containerClassName?: string
+  disabled?: boolean // ✅ thêm prop disabled
 }
 
 export default function FacebookGeoLocationComponent({
@@ -31,9 +31,10 @@ export default function FacebookGeoLocationComponent({
   excludedLocations,
   onChangeLocations,
   containerClassName,
+  disabled = false,
 }: Props) {
   const [results, setResults] = useState<FacebookLocation[]>([])
-  const [locationType, setLocationType] = useState<"all" | FacebookLocationType>(
+  const [locationType, setLocationType] = useState<FacebookLocationType | null>(
     FacebookLocationType.REGION,
   )
   const [showResults, setShowResults] = useState(false)
@@ -41,6 +42,8 @@ export default function FacebookGeoLocationComponent({
 
   /** Search API */
   async function handleSearch(query: string) {
+    if (disabled) return // ✅ không search khi disabled
+
     if (!query) {
       setResults([])
       return
@@ -48,8 +51,7 @@ export default function FacebookGeoLocationComponent({
     try {
       const res = await searchFacebookLocations({
         query,
-        location_types:
-          locationType === "all" ? ["city", "region", "country", "zip"] : [locationType],
+        location_types: !locationType ? ["city", "region", "country", "zip"] : [locationType],
         country_code: "VN",
       } as Partial<SearchFacebookLocationDto>)
       setResults(res.data)
@@ -65,6 +67,7 @@ export default function FacebookGeoLocationComponent({
 
   /** Actions */
   const handleInclude = (loc: FacebookLocation) => {
+    if (disabled) return // ✅ chặn action
     const include = includedLocations.some((x) => x.key === loc.key && x.type === loc.type)
       ? includedLocations
       : [...includedLocations, loc]
@@ -73,6 +76,7 @@ export default function FacebookGeoLocationComponent({
   }
 
   const handleExclude = (loc: FacebookLocation) => {
+    if (disabled) return
     const exclude = excludedLocations.some((x) => x.key === loc.key && x.type === loc.type)
       ? excludedLocations
       : [...excludedLocations, loc]
@@ -81,13 +85,19 @@ export default function FacebookGeoLocationComponent({
   }
 
   const handleRemove = (loc: FacebookLocation) => {
+    if (disabled) return
     const include = removeByKey(includedLocations, loc.key)
     const exclude = removeByKey(excludedLocations, loc.key)
     onChangeLocations({ include, exclude })
   }
 
   return (
-    <div className={containerClassName} ref={containerRef}>
+    <div
+      className={clsx(containerClassName, "relative", disabled && "opacity-60 pointer-events-none")}
+      ref={containerRef}
+    >
+      {disabled && <div className="absolute inset-0 z-10 bg-white/40 rounded-df"></div>}
+
       <p className={clsx(BASE_LABEL_CLASS, "mb-2")}>Địa điểm</p>
 
       {/* Danh sách geo đã chọn */}
@@ -101,12 +111,15 @@ export default function FacebookGeoLocationComponent({
 
       <div className="mt-2 relative">
         <div className="flex items-center gap-2">
-          <AdvancedSelectDropdown<"all" | FacebookLocationType>
+          <DefaultSelectDropdown
             options={locationTypeOptions}
             value={locationType}
-            onChange={(val) => setLocationType(val)}
+            getValue={(opt) => opt.value}
+            getLabel={(opt) => String(opt.label)}
+            onChange={(val) => setLocationType(val.value ?? null)}
             closeAfterSelect
             className="!w-[150px]"
+            disabled={disabled} // ✅ disable dropdown
           />
 
           <div className="flex-1 relative">
@@ -114,10 +127,11 @@ export default function FacebookGeoLocationComponent({
               placeholder="Tìm kiếm thành phố, vùng, quốc gia..."
               onSubmit={handleSearch}
               className="w-full"
-              onFocus={() => setShowResults(true)}
+              onFocus={() => !disabled && setShowResults(true)}
               onBlur={() => setTimeout(() => setShowResults(false), 50)}
+              disabled={disabled} // ✅ disable search input
             />
-            {showResults && (
+            {showResults && !disabled && (
               <GeoLocationResultList
                 results={results}
                 onInclude={(item) => {

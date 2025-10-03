@@ -117,7 +117,7 @@ function FacebookConversionWithPagesSection({
 
   return (
     <div className="border border-line rounded-df">
-      <h5 className="text-[0.9rem] font-bold py-3 px-4 border-b border-line bg-slate-50 rounded-t-df">
+      <h5 className="text-[0.9rem] font-bold py-2 px-4 border-b border-line bg-slate-50 rounded-t-df">
         Lượt chuyển đổi
       </h5>
       <div className="py-4 px-4">
@@ -168,7 +168,7 @@ function FacebookConversionWithPagesSection({
           <p className="text-xs text-zinc-700 mb-2">
             Trang này sẽ đại diện cho doanh nghiệp bạn trong quảng cáo và cuộc trò chuyện.
           </p>
-          <div className="bg-primary-bg p-2.5 rounded-df">
+          <div className="bg-primary-bg p-2.5 rounded-df border border-line">
             {selectedPage && (
               <div className="flex items-center gap-2 mb-3">
                 <Image
@@ -181,7 +181,7 @@ function FacebookConversionWithPagesSection({
                 />
                 <div className="flex-1">
                   <p className="font-bold text-sm">Trang Facebook</p>
-                  <p className="text-[0.9rem] font-medium text-slate-800">
+                  <p className="text-[0.85rem] font-medium text-slate-900">
                     {selectedPage.channel.providerName}
                   </p>
                 </div>
@@ -192,6 +192,7 @@ function FacebookConversionWithPagesSection({
               value={selectedPage?.channel.id ?? null}
               onChange={handleChangeChannel}
               label="Trang Facebook"
+              disabled={disabled}
             />
           </div>
         </div>

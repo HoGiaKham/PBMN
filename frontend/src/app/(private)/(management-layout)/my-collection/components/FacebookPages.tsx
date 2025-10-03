@@ -15,8 +15,6 @@ type Props = {
 
 export default function FacebookPages({ onPreviewFile, onSelectFile }: Props) {
   const { data: pages, isLoading: isLoadingPages } = useChannelsQuery({ isActive: true })
-  console.log(pages)
-
   const [pageId, setPageId] = useUrlState("pageId")
   const [activeTab, setActiveTab] = useUrlState("fbPageTab", "video")
 

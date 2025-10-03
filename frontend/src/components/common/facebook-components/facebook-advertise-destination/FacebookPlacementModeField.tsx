@@ -11,7 +11,6 @@ interface PlacementModeProps {
 export default function PlacementModeField({ mode, onChange, className }: PlacementModeProps) {
   return (
     <fieldset className={clsx("grid grid-cols-2", className)}>
-      {/* <legend className={clsx(BASE_LABEL_CLASS, "inline-block pb-2")}>Vị trí quảng cáo</legend> */}
 
       <label className="flex items-start gap-3">
         <input
