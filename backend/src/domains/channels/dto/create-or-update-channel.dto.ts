@@ -17,11 +17,11 @@ export class CreateOrUpdateChannelDto {
 
   @IsNotEmpty()
   @IsString()
-  providerId: string; // 🔄 was: pageId
+  providerId: string;
 
   @IsNotEmpty()
   @IsString()
-  providerName: string; // 🔄 was: name
+  providerName: string;
 
   @IsOptional()
   @IsString()

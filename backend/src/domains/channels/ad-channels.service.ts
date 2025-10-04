@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { AccountAdChannel } from "./entities/account-ad-channel.entity";
 import { AdChannel } from "./entities/ad-channel.entity";
+import { CreateOrUpdateAdChannelDto } from "./dto/create-or-update-ad-channel.dto";
 
 @Injectable()
 export class AdChannelsService {
@@ -60,36 +61,56 @@ export class AdChannelsService {
     return channel;
   }
 
-  /**
-   * Lấy accessToken của user + accountId từ bảng account_ad_channel.
-   *
-   * @param userId - ID người dùng
-   * @param accountId - ID tài khoản nội bộ
-   * @returns accessToken (string) hoặc undefined nếu không tìm thấy
-   */
-  async getAccessTokenForUserAdChannel(
-    userId: number,
-    accountId: number,
-    adChannelId?: number,
-  ): Promise<string | undefined> {
-    try {
-      const record = await this.accountAdChannelRepo.findOne({
+  async createOrUpdateMany(
+    dtos: CreateOrUpdateAdChannelDto[],
+  ): Promise<AdChannel[]> {
+    const results: AdChannel[] = [];
+
+    for (const dto of dtos) {
+      // 1. Tìm channel theo providerId + provider
+      let channel = await this.adChannelRepo.findOne({
         where: {
-          userId,
-          accountId,
-          ...(adChannelId ? { adChannelId: adChannelId } : {}),
+          adProviderId: dto.adProviderId,
+          provider: dto.provider,
         },
-        select: ["accessToken"],
       });
 
-      return record?.accessToken;
-    } catch (error) {
-      this.logger.error(
-        `Error fetching accessToken: ${error.message}`,
-        error.stack,
-      );
-      return undefined;
+      // 2. Tạo hoặc cập nhật channel
+      if (channel) {
+        channel = this.adChannelRepo.merge(channel, dto); // chỉ merge các field hợp lệ trong Channel
+      } else {
+        channel = this.adChannelRepo.create(dto); // dto phải chỉ chứa field thuộc về Channel
+      }
+
+      const savedChannel = await this.adChannelRepo.save(channel);
+      results.push(savedChannel);
+
+      // 3. Kiểm tra tồn tại của bản ghi account_channel
+      const existingAccountChannel = await this.accountAdChannelRepo.findOne({
+        where: {
+          accountId: dto.accountId,
+          adChannelId: savedChannel.id,
+          userId: dto.userId,
+        },
+      });
+
+      if (existingAccountChannel) {
+        // Đã tồn tại → cập nhật accessToken nếu cần
+        await this.accountAdChannelRepo.update(
+          { id: existingAccountChannel.id },
+          { accessToken: dto.accessToken },
+        );
+      } else {
+        // Chưa tồn tại → insert mới
+        await this.accountAdChannelRepo.insert({
+          accountId: dto.accountId,
+          adChannelId: savedChannel.id,
+          userId: dto.userId,
+          accessToken: dto.accessToken,
+        });
+      }
     }
+    return results;
   }
 
   async getAllForAutomation({

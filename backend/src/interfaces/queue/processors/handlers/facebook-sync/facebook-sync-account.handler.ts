@@ -9,6 +9,10 @@ import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.consta
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncAccountJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
+import { AdChannelsService } from "src/domains/channels/ad-channels.service";
+import { CreateOrUpdateAdChannelDto } from "src/domains/channels/dto/create-or-update-ad-channel.dto";
+import { FacebookAdAccount } from "src/domains/facebook-domain/facebook/types";
+import { AdChannelProviderEnum } from "src/domains/channels/types/ad-channel-provider.type";
 
 @Injectable()
 export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
@@ -18,45 +22,86 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
   constructor(
     private readonly http: HttpService,
     private readonly channelService: ChannelsService,
+    private readonly adChannelService: AdChannelsService,
   ) {}
 
   async handle(job: Job<SyncAccountJob>) {
     const { accountId, accessToken, userId } = job.data;
 
-    try {
-      // 1️⃣ Lấy danh sách channel hiện có
-      const existingChannels = await this.channelService.getAll(
-        userId,
-        accountId,
-        true,
-      );
+    await Promise.allSettled([
+      this.syncChannels(userId, accountId, accessToken),
+      this.syncAdChannels(userId, accountId, accessToken),
+    ]);
 
-      const ids = existingChannels.map((item) => item.providerId);
+    return { ok: true };
+  }
 
-      // 2️⃣ Gọi Graph API để lấy thông tin page theo ids
-      const pagesData = await this.fetchPagesByIds.call(this, ids, accessToken);
-      this.logger.log(`✅ Lấy được ${pagesData.length} pages`);
+  private async syncChannels(
+    userId: number,
+    accountId: number,
+    accessToken: string,
+  ) {
+    const existingChannels = await this.channelService.getAll(
+      userId,
+      accountId,
+      true,
+    );
+    const ids = existingChannels.map((item) => item.providerId);
+    const pagesData = await this.fetchPagesByIds(ids, accessToken);
 
-      // 3️⃣ Map pages → DTO phù hợp với Channel
-      const channels = this.mapFacebookPagesToChannels(
-        userId,
-        accountId,
-        pagesData,
-      );
+    const channels = this.mapFacebookPagesToChannels(
+      userId,
+      accountId,
+      pagesData,
+    );
 
-      // 4️⃣ Gọi service để tạo hoặc cập nhật nhiều channel 1 lúc
-      if (channels.length > 0) {
-        await this.channelService.createOrUpdateMany(channels);
-        this.logger.log(`✅ Đã create/update ${channels.length} channels`);
-      }
-
-      return { ok: true, accountId };
-    } catch {
-      return { ok: false, accountId };
+    if (channels.length > 0) {
+      await this.channelService.createOrUpdateMany(channels);
     }
   }
 
-  mapFacebookPagesToChannels(
+  private async syncAdChannels(
+    userId: number,
+    accountId: number,
+    accessToken: string,
+  ) {
+    const existingAdChannels = await this.adChannelService.getAll(
+      userId,
+      accountId,
+      true,
+    );
+    const ids = existingAdChannels.map((item) => item.adProviderId);
+    const accountsData = await this.fetchAdAccountsByIds(ids, accessToken);
+
+    const accounts = this.mapFacebookAccountsToAdChannels(
+      userId,
+      accountId,
+      accessToken,
+      accountsData,
+    );
+
+    if (accounts.length > 0) {
+      await this.adChannelService.createOrUpdateMany(accounts);
+    }
+  }
+
+  private mapFacebookAccountsToAdChannels(
+    userId: number,
+    accountId: number,
+    accessToken: string,
+    accounts: FacebookAdAccount[],
+  ): CreateOrUpdateAdChannelDto[] {
+    return accounts.map((page) => ({
+      userId,
+      accountId,
+      adProviderId: page.id,
+      adProviderName: page.name,
+      accessToken: accessToken,
+      provider: AdChannelProviderEnum.FACEBOOK_AD,
+    }));
+  }
+
+  private mapFacebookPagesToChannels(
     userId: number,
     accountId: number,
     pages: FacebookPage[],
@@ -72,7 +117,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     }));
   }
 
-  async fetchPagesByIds(
+  private async fetchPagesByIds(
     ids: string[],
     accessToken: string,
   ): Promise<FacebookPage[]> {
@@ -100,5 +145,38 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     }
 
     return allPages;
+  }
+
+  private async fetchAdAccountsByIds(
+    ids: string[],
+    accessToken: string,
+  ): Promise<FacebookAdAccount[]> {
+    const chunkSize = 50;
+    const allAdAccounts: any[] = [];
+
+    for (let i = 0; i < ids.length; i += chunkSize) {
+      const group = ids.slice(i, i + chunkSize);
+
+      const batch = group.map((id) => ({
+        method: "GET",
+        relative_url: `${id}?fields=id,account_id,name,account_status,currency,timezone_name,amount_spent`,
+      }));
+
+      const { data: batchResponses } = await this.http.axiosRef.post(
+        `${FACEBOOK_GRAPH_API_URL}`,
+        {
+          access_token: accessToken,
+          batch,
+        },
+      );
+
+      const adAccounts = batchResponses
+        .map((resp: any) => (resp.code === 200 ? JSON.parse(resp.body) : null))
+        .filter(Boolean);
+
+      allAdAccounts.push(...adAccounts);
+    }
+
+    return allAdAccounts;
   }
 }
