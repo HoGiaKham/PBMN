@@ -1,6 +1,7 @@
 "use client"
 
 import { FacebookConversation } from "@/features/facebook/types"
+import { formatMessageTime } from "@/lib/server"
 
 interface Props {
   conversation?: FacebookConversation
@@ -8,18 +9,15 @@ interface Props {
 
 export default function ConversationInfoSidebar({ conversation }: Props) {
   return (
-    <aside className="border-l border-line p-4 bg-gray-50">
+    <aside className="border-l border-line p-4 bg-white">
       <h3 className="font-semibold text-lg mb-2">Thông tin</h3>
       {conversation ? (
-        <div className="space-y-2">
-          <p>
-            <strong>ID:</strong> {conversation.id}
-          </p>
+        <div className="space-y-2 hidden"> 
           <p>
             <strong>Tên:</strong> {conversation.userName}
           </p>
           <p>
-            <strong>Cập nhật:</strong> {conversation.updatedAt}
+            <strong>Cập nhật:</strong> {formatMessageTime(conversation.updatedAt)}
           </p>
         </div>
       ) : (

@@ -1,7 +1,6 @@
 "use client"
 
 import {
-  getFacebookMessages,
   sendFacebookMessage,
 } from "@/features/facebook/services/facebook-message-service"
 import { FacebookMessage } from "@/features/facebook/types"
@@ -14,43 +13,28 @@ interface ChatMessagesProps {
   conversationId?: number
   channelId?: number
   psid?: string
+  messages: FacebookMessage[]
+  loading: boolean
+  reloadMessages: () => Promise<void>
 }
 
-export default function ChatMessage({ conversationId, psid, channelId }: ChatMessagesProps) {
-  const [messages, setMessages] = useState<FacebookMessage[]>([])
-  const [loading, setLoading] = useState(true)
+export default function ChatMessage({
+  conversationId,
+  psid,
+  channelId,
+  messages,
+  loading,
+  reloadMessages,
+}: ChatMessagesProps) {
   const [input, setInput] = useState("")
   const [sending, setSending] = useState(false)
-
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }
-
-  const fetchMessages = async () => {
-    if (!conversationId) return
-    setLoading(true)
-    const data = await getFacebookMessages(conversationId)
-    setMessages(data)
-    setLoading(false)
-  }
-
+  // Auto scroll xuống cuối khi có messages mới
   useEffect(() => {
-    if (conversationId) {
-      fetchMessages()
-    } else {
-      setMessages([])
-      setInput("")
-      setSending(false)
-      setLoading(false)
+    if (!loading) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationId])
-
-  // Scroll sau mỗi lần render tin nhắn
-  useEffect(() => {
-    if (!loading) scrollToBottom()
   }, [messages, loading])
 
   const handleSend = async (e: React.FormEvent) => {
@@ -58,7 +42,6 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
     if (!input.trim() || sending || !psid || !conversationId || !channelId) return
 
     setSending(true)
-
     try {
       const success = await sendFacebookMessage({
         psid,
@@ -69,7 +52,7 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
 
       if (success) {
         setInput("")
-        await fetchMessages()
+        await reloadMessages()
       } else {
         alert("❌ Gửi tin nhắn thất bại")
       }
@@ -81,17 +64,23 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
   }
 
   return (
-    <div className="h-[calc(100%-60px)] flex flex-col bg-white">
+    <div className="h-[calc(100%-60px)] flex flex-col bg-slate-100">
       <div className="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-2">
         {loading ? (
-          <div className="text-gray-500 text-center mt-10 font-semibold">Đang tải tin nhắn...</div>
+          <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
+            Đang tải tin nhắn...
+          </div>
         ) : messages.length === 0 ? (
-          <div className="text-gray-500 text-center mt-10 font-semibold">Chưa có tin nhắn</div>
+          <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
+            Không tìm thấy tin nhắn
+          </div>
         ) : (
           messages.map((msg) => (
             <div key={msg.id} className={`w-full`}>
               <div
-                className={`flex ${msg.direction === "outbound" ? "justify-end" : "justify-start"}`}
+                className={`flex ${
+                  msg.direction === "outbound" ? "justify-end" : "justify-start"
+                }`}
               >
                 <div
                   className={`px-4 py-3 rounded-lg font-medium max-w-[70%] ${
@@ -114,8 +103,6 @@ export default function ChatMessage({ conversationId, psid, channelId }: ChatMes
             </div>
           ))
         )}
-
-        {/* Anchor cuối để scroll tới */}
         <div ref={messagesEndRef} />
       </div>
 

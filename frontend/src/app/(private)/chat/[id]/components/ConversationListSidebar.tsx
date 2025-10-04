@@ -7,6 +7,7 @@ import { ChevronsUpDown } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import ChannelDropdown from "./ChannelDropdown" // 👈 import component mới
 
 interface Props {
   channel: Channel
@@ -31,61 +32,69 @@ export default function ConversationListSidebar({
   }
 
   return (
-    <div className="max-h-full border-r border-line flex flex-col bg-gray-50">
-      <div className="min-h-[98px] max-h-[98px] relative p-4 border-b border-line">
-        {/* Channel Dropdown Button */}
+    <div className="max-h-full border-r border-line flex flex-col bg-white relative">
+      {/* Header */}
+      <div className="h-[85px] max-h-[85px] relative p-3 border-b border-line">
         <button
           type="button"
           onClick={() => setOpenDropdown((prev) => !prev)}
-          className="w-full shadow p-2 border border-line bg-white rounded-md flex items-center gap-2.5"
+          className="w-full p-2 border border-line bg-white rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative z-[1001]"
         >
           <Image
-            src={`https://graph.facebook.com/v19.0/${channel.providerId}/picture?type=large`}
+            src={`https://graph.facebook.com/v23.0/${channel.providerId}/picture?type=large`}
             alt="Provider"
-            width={45}
-            height={45}
+            width={40}
+            height={40}
             className="rounded-df"
           />
           <div className="text-left flex-1 overflow-hidden">
-            <h4 className="font-bold text-[1.04rem] leading-none mb-1.5 mt-1 truncate">
+            <h4 className="font-bold text-[0.9rem] leading-none mb-1.5 mt-1 line-clamp-1">
               {channel.providerName}
             </h4>
-            <p className="font-medium text-sm truncate text-gray-500">ID: {channel.providerId}</p>
+            <p className="font-medium text-[0.775rem] line-clamp-1 text-slate-700">
+              ID: {channel.providerId}
+            </p>
           </div>
-          <span className="text-gray-400 text-sm">
+          <span
+            className={`text-gray-400 text-sm transition-transform ${openDropdown ? "rotate-180" : "rotate-0"
+              }`}
+          >
             <ChevronsUpDown size={19} />
           </span>
         </button>
 
-        {/* Dropdown */}
-        {openDropdown && (
-          <div className="custom-scrollbar absolute z-10 mt-2 w-full bg-white shadow border border-line rounded-md max-h-[500px] overflow-x-visible overflow-y-auto">
-            {channels.map((ch) => (
-              <div
-                key={ch.id}
-                onClick={() => handleChangeChannel(ch.id)}
-                className={`px-4 py-2 hover:bg-gray-100 cursor-pointer ${
-                  ch.id === channel.id ? "bg-gray-100 font-semibold" : ""
-                }`}
-              >
-                <div className="text-sm font-medium mb-1">{ch.providerName}</div>
-                <div className="text-xs text-gray-500 font-medium">{ch.providerId}</div>
-              </div>
-            ))}
-          </div>
-        )}
+        {/* Dropdown Component */}
+        <ChannelDropdown
+          open={openDropdown}
+          channels={channels}
+          currentChannelId={channel.id}
+          onClose={() => setOpenDropdown(false)}
+          onSelect={handleChangeChannel}
+        />
       </div>
 
-      <div className="custom-scrollbar max-h-[calc(100vh-98px-72px)] flex-1 overflow-y-auto pb-10">
+      {/* Conversation List */}
+      <div className="custom-scrollbar max-h-[calc(100vh-85px-62px)] flex-1 overflow-y-scroll">
         {conversations.map((conv) => (
           <div
             key={conv.id}
             onClick={() => onSelect(conv.id)}
-            className={`p-3 cursor-pointer hover:bg-gray-100 ${conv.id === selectedId ? "bg-gray-200 font-semibold" : ""}`}
+            className={`p-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-r border-line flex items-center gap-2.5 ${conv.id === selectedId ? "bg-slate-100 font-semibold" : ""}`}
           >
-            <div className="font-medium pb-2">{conv.userName || "Người dùng ẩn danh"}</div>
-            <div className="text-[13px] font-medium text-gray-500 truncate">
-              {conv.snippet || "..."}
+            <Image
+              src={`/images/avatar-placeholder.png`}
+              alt="Provider"
+              width={40}
+              height={40}
+              className="max-h-[40px] rounded-full border border-line"
+            />
+            <div className="">
+              <div className="font-medium pb-0.5 line-clamp-1">
+                {conv.userName || "Người dùng ẩn danh"}
+              </div>
+              <div className="text-[0.75rem] font-medium text-gray-500 line-clamp-1">
+                {conv.snippet || "..."}
+              </div>
             </div>
           </div>
         ))}

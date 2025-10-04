@@ -6,30 +6,38 @@ export default function FacebookPageMenu() {
   const { data } = useChannelsQuery({ isActive: true })
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {data?.map((item) => (
-        <Link
-          key={item.id}
-          href={`chat/${item.id}`}
-          className="block bg-white rounded-md p-4 border border-line hover:border-primary"
-        >
-          <div className="flex gap-4">
-            <Image
-              src={`https://graph.facebook.com/v23.0/${item.providerId}/picture?type=large`}
-              alt={`${item.accountId} avatar`}
-              width={50}
-              height={50}
-              className="min-w-[50px] max-h-[50px] rounded-df border border-line"
-            />
-            <div>
-              <div className="font-semibold text-[1.05rem] text-primary mb-2">
-                {item.providerName}
+    <div className="">
+      <div className="">
+
+        <p >
+          {data?.length} trang đã được kết nối
+        </p>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-2">
+        {data?.map((item) => (
+          <Link
+            key={item.id}
+            href={`chat/${item.id}`}
+            className="block bg-white rounded-md p-2 border border-line hover:border-primary"
+          >
+            <div className="flex gap-2">
+              <Image
+                src={`https://graph.facebook.com/v23.0/${item.providerId}/picture?type=large`}
+                alt={`${item.accountId} avatar`}
+                width={50}
+                height={50}
+                className="min-w-[50px] max-h-[50px] rounded-df border border-line"
+              />
+              <div>
+                <div className="font-semibold text-[0.85rem] text-slate-900 leading-normal mb-1 line-clamp-1">
+                  {item.providerName}
+                </div>
+                <div className="text-[0.775rem] text-slate-700 font-medium">ID: {item.providerId}</div>
               </div>
-              <div className="text-sm text-gray-500 font-medium">ID: {item.providerId}</div>
             </div>
-          </div>
-        </Link>
-      ))}
+          </Link>
+        ))}
+      </div>
     </div>
   )
 }

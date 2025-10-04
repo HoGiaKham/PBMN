@@ -5,13 +5,17 @@ import { useEffect, useState } from "react"
 
 import { Channel } from "@/features/channel/types"
 import { getFacebookConversations } from "@/features/facebook/services/facebook-conversation-service"
-import { syncFacebookMessages } from "@/features/facebook/services/facebook-message-service"
-import { FacebookConversation } from "@/features/facebook/types"
+import {
+  getFacebookMessages,
+  syncFacebookMessages,
+} from "@/features/facebook/services/facebook-message-service"
+import { FacebookConversation, FacebookMessage } from "@/features/facebook/types"
 
 import ChatMessage from "./ChatMessage"
 import ChatMessageHeader from "./ChatMessagesHeader"
 import ConversationInfoSidebar from "./ConversationInfoSidebar"
 import ConversationListSidebar from "./ConversationListSidebar"
+import { showToast } from "@/components/common/ToastMessage"
 
 interface ChatPageProps {
   channel: Channel
@@ -19,15 +23,16 @@ interface ChatPageProps {
 
 export default function ChatPage({ channel }: ChatPageProps) {
   const [conversations, setConversations] = useState<FacebookConversation[]>([])
+  const [messages, setMessages] = useState<FacebookMessage[]>([])
   const [loading, setLoading] = useState(false)
+  const [loadingMessages, setLoadingMessages] = useState(false)
 
   const router = useRouter()
   const searchParams = useSearchParams()
   const selectedId = Number(searchParams.get("conversationId"))
-
   const selectedConversation = conversations.find((c) => c.id === selectedId)
 
-  // Load danh sách hội thoại
+  // Load danh sách hội thoại khi channel đổi
   useEffect(() => {
     const fetchConversations = async () => {
       try {
@@ -41,12 +46,32 @@ export default function ChatPage({ channel }: ChatPageProps) {
     fetchConversations()
   }, [channel.id])
 
-  //
+  // Load tin nhắn khi conversationId đổi
+  useEffect(() => {
+    const fetchMessages = async () => {
+      if (!selectedId) {
+        setMessages([])
+        return
+      }
+      try {
+        setLoadingMessages(true)
+        const data = await getFacebookMessages(selectedId)
+        setMessages(data)
+      } catch (error) {
+        console.error("Lỗi tải tin nhắn:", error)
+      } finally {
+        setLoadingMessages(false)
+      }
+    }
+
+    fetchMessages()
+  }, [selectedId])
+
   const handleSelectConversation = (id: number) => {
     router.replace(`?conversationId=${id}`)
   }
 
-  // Đồng bộ cuộc hội thoại
+  // Đồng bộ cuộc hội thoại từ Facebook → DB
   const handleSync = async () => {
     if (!selectedConversation) return
     try {
@@ -55,7 +80,13 @@ export default function ChatPage({ channel }: ChatPageProps) {
       setLoading(false)
 
       if (result) {
-        alert("✅ Đồng bộ thành công")
+        await handleReload() // reload tin nhắn sau khi sync thành công
+        showToast({
+          status: "success",
+          type: "SUCCESS",
+          title: "Đồng bộ tin nhắn",
+          content: "Tin nhắn đã được đồng bộ thành công.",
+        })
       } else {
         alert("❌ Lỗi khi đồng bộ tin nhắn")
       }
@@ -65,8 +96,22 @@ export default function ChatPage({ channel }: ChatPageProps) {
     }
   }
 
+  // Reload tin nhắn
+  const handleReload = async () => {
+    if (!selectedId) return
+    try {
+      setLoadingMessages(true)
+      const data = await getFacebookMessages(selectedId)
+      setMessages(data)
+    } catch (error) {
+      console.error("Lỗi reload tin nhắn:", error)
+    } finally {
+      setLoadingMessages(false)
+    }
+  }
+
   return (
-    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[300px_1fr_340px] text-sm">
+    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[340px_1fr_340px] text-sm">
       {/* Sidebar */}
       <ConversationListSidebar
         channel={channel}
@@ -81,12 +126,16 @@ export default function ChatPage({ channel }: ChatPageProps) {
           conversation={selectedConversation}
           loading={loading}
           onSync={handleSync}
+          onReload={handleReload}
         />
 
         <ChatMessage
           conversationId={selectedId}
           psid={selectedConversation?.psid}
           channelId={channel.id}
+          messages={messages}
+          loading={loadingMessages}
+          reloadMessages={handleReload}
         />
       </main>
 
