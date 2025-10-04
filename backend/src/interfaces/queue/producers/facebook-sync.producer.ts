@@ -83,7 +83,7 @@ export class FacebookSyncProducer {
     );
 
     return this.queue.add(JOBS.SYNC_PAGE, payload, {
-      jobId: `${JOBS.SYNC_PAGE}:user_${payload.userId}:account_${payload.accountId}:${timestamp}`,
+      jobId: `${JOBS.SYNC_PAGE}:user_${payload.userId}:account_${payload.accountId}:page_${payload.page.id}:${timestamp}`,
     });
   }
 

@@ -67,7 +67,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
 
     try {
       let nextUrl: string | null =
-        `${url}?fields=${fields}&access_token=${accessToken}`;
+        `${url}?fields=${fields}&limit=50&access_token=${accessToken}`;
 
       // Lấy channel trước để tránh gọi nhiều lần
       const channel = await this.channelService.getByProviderId(
