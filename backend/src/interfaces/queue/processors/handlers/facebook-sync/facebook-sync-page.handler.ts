@@ -44,7 +44,8 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         {},
         {
           params: {
-            subscribed_fields: "messages,messaging_postbacks",
+            subscribed_fields:
+              "messages,messaging_postbacks,message_deliveries,message_reads,messaging_handovers",
             access_token: accessToken,
           },
         },

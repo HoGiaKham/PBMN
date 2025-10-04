@@ -2,7 +2,7 @@
 
 import clsx from "clsx"
 import { formatMessageTime } from "@/lib/server"
-import { FacebookMessage } from "@/features/facebook/types" 
+import { FacebookMessage } from "@/features/facebook/types"
 import MessageAttachments from "./MessageAttachments"
 
 interface ChatMessageItemProps {

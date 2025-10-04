@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { WebhookLog } from "./entities/webhook-log.entity";
 import { FacebookProducer } from "src/interfaces/queue/producers/facebook.producer";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
 export class WebhookService {
@@ -21,5 +22,37 @@ export class WebhookService {
     await this.repo.save(log);
 
     return log;
+  }
+
+  /**
+   * Lấy danh sách webhook log có phân trang, sắp xếp theo createdAt DESC
+   */
+  async getWebhookLogs(
+    page = 1,
+    limit = 20,
+    filters?: { source?: string; event?: string },
+  ): Promise<PaginatedResult<WebhookLog>> {
+    const qb = this.repo
+      .createQueryBuilder("log")
+      .orderBy("log.createdAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    if (filters?.source) {
+      qb.andWhere("log.source = :source", { source: filters.source });
+    }
+
+    if (filters?.event) {
+      qb.andWhere("log.event = :event", { event: filters.event });
+    }
+
+    const [items, total] = await qb.getManyAndCount();
+
+    return {
+      data: items,
+      total,
+      page,
+      limit,
+    };
   }
 }

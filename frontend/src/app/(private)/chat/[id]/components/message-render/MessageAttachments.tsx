@@ -21,7 +21,10 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
         switch (kind) {
           case "image":
             return (
-              <div key={att.id} className="relative w-48 h-48 rounded-md overflow-hidden border border-line">
+              <div
+                key={att.id}
+                className="relative w-48 h-48 rounded-md overflow-hidden border border-line"
+              >
                 <Image
                   src={previewUrl || url}
                   alt={att.name || "Image attachment"}
@@ -36,7 +39,10 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
 
           case "video":
             return (
-              <div key={att.id} className="w-64 max-w-full rounded-md overflow-hidden border border-line">
+              <div
+                key={att.id}
+                className="w-64 max-w-full rounded-md overflow-hidden border border-line"
+              >
                 <video
                   src={url}
                   controls

@@ -5,6 +5,7 @@ import { useState } from "react"
 import BroadcastForm from "./components/BroadcastForm"
 import SchedulerJobs from "./components/SchedulerJobs"
 import SystemLinks from "./components/SystemLinks"
+import WebhookLogsTab from "./components/WebhookLogsTab"
 
 export default function SystemPage() {
   const [tab, setTab] = useState<TabKey>("jobs")
@@ -22,6 +23,7 @@ export default function SystemPage() {
         {tab === "jobs" && <SchedulerJobs />}
         {tab === "broadcast" && <BroadcastForm />}
         {tab === "links" && <SystemLinks />}
+        {tab === "webhook" && <WebhookLogsTab />}
         {/* {tab === "config" && <div className="text-center mx-auto">Config content...</div>}
           {tab === "logs" && <div className="text-center mx-auto">Logs content...</div>}
           {tab === "integrations" && <div className="text-center mx-auto">Integrations content...</div>} */}
@@ -31,7 +33,7 @@ export default function SystemPage() {
 }
 
 /* ---------------- UI helper ---------------- */
-type TabKey = "jobs" | "broadcast" | "config" | "links" | "logs" | "integrations"
+type TabKey = "jobs" | "broadcast" | "config" | "links" | "logs" | "integrations" | "webhook"
 
 const tabs: { key: TabKey; label: string }[] = [
   { key: "jobs", label: "Tác vụ hệ thống" },
@@ -39,4 +41,5 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "config", label: "Cấu hình hệ thống" },
   { key: "links", label: "Liên kết hệ thống" },
   { key: "integrations", label: "Tích hợp bên ngoài" },
+  { key: "webhook", label: "Webhook logs" },
 ]

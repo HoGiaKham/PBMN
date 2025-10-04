@@ -23,7 +23,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
     await this.webhookService.handleWebhookLog(
       source,
-      { ...payload, description }, // lưu payload + description
+      { ...payload, description },
       event,
     );
 
@@ -32,12 +32,35 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     return { ok: true };
   }
 
+  /**
+   * Phân tích payload webhook Facebook
+   * - Nếu là Messenger (object=page + messaging) → xử lý riêng
+   * - Nếu có changes (ad_account, permissions...) → xử lý theo field
+   */
   parseFacebookWebhook(payload: any): { event: string; description: string } {
+    const objectType = payload?.object;
     const entry = payload?.entry?.[0];
+
+    // 1️⃣ Messenger webhook (tin nhắn Page)
+    if (objectType === "page" && entry?.messaging?.length) {
+      const msg = entry.messaging[0];
+      const senderId = msg.sender?.id;
+      const recipientId = msg.recipient?.id;
+      const text = msg.message?.text;
+      const mid = msg.message?.mid;
+
+      return {
+        event: "messenger_message",
+        description: `Tin nhắn mới từ PSID ${senderId} đến Page ${recipientId}: "${text || "(không có text)"}" (mid=${mid})`,
+      };
+    }
+
+    // 2️⃣ Trường hợp không có changes → unknown
     if (!entry?.changes?.length) {
       return { event: "unknown", description: "Không phân tích được payload" };
     }
 
+    // 3️⃣ Ads / Permission / Comment webhook
     const change = entry.changes[0];
     const field = change.field;
     const value = change.value;
