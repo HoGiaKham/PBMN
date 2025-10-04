@@ -8,10 +8,7 @@ export default function FacebookPageMenu() {
   return (
     <div className="">
       <div className="">
-
-        <p >
-          {data?.length} trang đã được kết nối
-        </p>
+        <p>{data?.length} trang đã được kết nối</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-2">
         {data?.map((item) => (
@@ -32,7 +29,9 @@ export default function FacebookPageMenu() {
                 <div className="font-semibold text-[0.85rem] text-slate-900 leading-normal mb-1 line-clamp-1">
                   {item.providerName}
                 </div>
-                <div className="text-[0.775rem] text-slate-700 font-medium">ID: {item.providerId}</div>
+                <div className="text-[0.775rem] text-slate-700 font-medium">
+                  ID: {item.providerId}
+                </div>
               </div>
             </div>
           </Link>

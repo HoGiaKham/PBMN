@@ -56,8 +56,9 @@ export default function ConversationListSidebar({
             </p>
           </div>
           <span
-            className={`text-gray-400 text-sm transition-transform ${openDropdown ? "rotate-180" : "rotate-0"
-              }`}
+            className={`text-gray-400 text-sm transition-transform ${
+              openDropdown ? "rotate-180" : "rotate-0"
+            }`}
           >
             <ChevronsUpDown size={19} />
           </span>

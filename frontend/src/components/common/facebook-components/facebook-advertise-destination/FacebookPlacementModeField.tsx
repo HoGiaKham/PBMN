@@ -11,7 +11,6 @@ interface PlacementModeProps {
 export default function PlacementModeField({ mode, onChange, className }: PlacementModeProps) {
   return (
     <fieldset className={clsx("grid grid-cols-2", className)}>
-
       <label className="flex items-start gap-3">
         <input
           type="radio"

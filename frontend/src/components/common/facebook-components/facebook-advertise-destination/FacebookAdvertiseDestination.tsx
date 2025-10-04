@@ -9,7 +9,7 @@ import {
   InstagramPosition,
   MessengerPosition,
   PlacementPayload,
-  PublisherPlatform
+  PublisherPlatform,
 } from "@/features/facebook/types"
 import clsx from "clsx"
 import { memo, useCallback, useEffect, useMemo, useState } from "react"

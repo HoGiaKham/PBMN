@@ -63,7 +63,9 @@ export default function GlobalConfigSidebar({
   const [localMessage, setLocalMessage] = useState(globalConfig.message ?? "")
   const [localTimeStart, setLocalTimeStart] = useState<Date | undefined>(globalConfig.timeStart)
   const [genders, setGenders] = useState<number[]>([0])
-  const [selectedDestination, setSelectedDestination] = useState<DevicePlatform | "all" | null>(null)
+  const [selectedDestination, setSelectedDestination] = useState<DevicePlatform | "all" | null>(
+    null,
+  )
   const [includedLocations, setIncludedLocations] = useState<FacebookLocation[]>([])
   const [excludedLocations, setExcludedLocations] = useState<FacebookLocation[]>([])
 
@@ -141,7 +143,10 @@ export default function GlobalConfigSidebar({
       budgetFrom: enableRandomBudget ? budgetFrom : undefined,
       budgetTo: enableRandomBudget ? budgetTo : undefined,
       genders: genders,
-      devicePlatform: selectedDestination === "all" || selectedDestination === null ? undefined : selectedDestination,
+      devicePlatform:
+        selectedDestination === "all" || selectedDestination === null
+          ? undefined
+          : selectedDestination,
     }))
     setOpenModal(false)
   }

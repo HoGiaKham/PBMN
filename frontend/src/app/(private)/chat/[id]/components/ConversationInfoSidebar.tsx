@@ -12,7 +12,7 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
     <aside className="border-l border-line p-4 bg-white">
       <h3 className="font-semibold text-lg mb-2">Thông tin</h3>
       {conversation ? (
-        <div className="space-y-2 hidden"> 
+        <div className="space-y-2 hidden">
           <p>
             <strong>Tên:</strong> {conversation.userName}
           </p>

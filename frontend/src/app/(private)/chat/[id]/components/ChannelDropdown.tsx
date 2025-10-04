@@ -66,9 +66,7 @@ export default function ChannelDropdown({
             {/* List */}
             <div className="overflow-y-auto custom-scrollbar max-h-[400px] p-1">
               {filtered.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-slate-500">
-                  Không có kết quả
-                </p>
+                <p className="px-3 py-6 text-center text-sm text-slate-500">Không có kết quả</p>
               ) : (
                 filtered.map((ch) => (
                   <div
@@ -78,12 +76,8 @@ export default function ChannelDropdown({
                       ch.id === currentChannelId ? "bg-gray-100 font-semibold" : ""
                     }`}
                   >
-                    <div className="text-[0.85rem] font-medium mb-1">
-                      {ch.providerName}
-                    </div>
-                    <div className="text-[0.777rem] text-gray-500 font-medium">
-                      {ch.providerId}
-                    </div>
+                    <div className="text-[0.85rem] font-medium mb-1">{ch.providerName}</div>
+                    <div className="text-[0.777rem] text-gray-500 font-medium">{ch.providerId}</div>
                   </div>
                 ))
               )}
