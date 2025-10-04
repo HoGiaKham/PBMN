@@ -76,8 +76,23 @@ export class FacebookConversationService {
       channelId: number;
     }[],
   ): Promise<void> {
-    await Promise.all(
-      conversations.map((conv) => this.upsertConversation(conv)),
-    );
+    if (conversations.length === 0) return;
+
+    await this.conversationRepo
+      .createQueryBuilder()
+      .insert()
+      .into(FacebookConversationEntity)
+      .values(conversations)
+      .orUpdate(
+        [
+          "userName",
+          "snippet",
+          "unreadCount",
+          "lastMessageAt",
+          "psid", // optional: nếu muốn update psid khi có thay đổi
+        ],
+        ["conversationId", "channelId"], // cột để xác định trùng
+      )
+      .execute();
   }
 }
