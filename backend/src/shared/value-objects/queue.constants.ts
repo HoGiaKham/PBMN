@@ -11,6 +11,7 @@ export const QUEUES = {
 export const JOBS = {
   SYNC_ACCOUNT: "account", // Job đồng bộ tài khoản Facebook
   SYNC_AD_ACCOUNT: "adaccount", // Job đồng bộ tài khoản quảng cáo
+  SYNC_PAGE: "page", // Job đồng bộ tài khoản quảng cáo
   SYNC_CAMPAIGNS: "campaign", // Job đồng bộ chiến dịch trong tài khoản quảng cáo
   AD_BATCH_CREATOR: "ad_batch_creator", // Job tạo quảng cáo
   AD_CREATOR: "ad_creator", // Job tạo quảng cáo

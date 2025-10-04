@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
 import { Repository } from "typeorm";
+import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
 
 @Injectable()
 export class FacebookConversationService {
@@ -18,5 +18,66 @@ export class FacebookConversationService {
       order: { lastMessageAt: "DESC" },
       relations: ["channel", "assignee"],
     });
+  }
+
+  /**
+   * Tạo hoặc cập nhật conversation dựa vào conversationId + channelId
+   */
+  async upsertConversation(data: {
+    conversationId: string;
+    psid: string;
+    userName?: string;
+    snippet?: string;
+    unreadCount?: number;
+    lastMessageAt?: Date;
+    channelId: number;
+  }): Promise<void> {
+    const existing = await this.conversationRepo.findOne({
+      where: {
+        conversationId: data.conversationId,
+        channelId: data.channelId,
+      },
+    });
+
+    if (existing) {
+      await this.conversationRepo.update(
+        { id: existing.id },
+        {
+          snippet: data.snippet,
+          unreadCount: data.unreadCount ?? 0,
+          lastMessageAt: data.lastMessageAt,
+          userName: data.userName,
+        },
+      );
+    } else {
+      await this.conversationRepo.insert({
+        conversationId: data.conversationId,
+        psid: data.psid,
+        userName: data.userName,
+        snippet: data.snippet,
+        unreadCount: data.unreadCount ?? 0,
+        lastMessageAt: data.lastMessageAt,
+        channelId: data.channelId,
+      });
+    }
+  }
+
+  /**
+   * Upsert nhiều conversations một lượt (dùng Promise.all)
+   */
+  async upsertMany(
+    conversations: {
+      conversationId: string;
+      psid: string;
+      userName?: string;
+      snippet?: string;
+      unreadCount?: number;
+      lastMessageAt?: Date;
+      channelId: number;
+    }[],
+  ): Promise<void> {
+    await Promise.all(
+      conversations.map((conv) => this.upsertConversation(conv)),
+    );
   }
 }

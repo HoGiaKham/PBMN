@@ -6,10 +6,9 @@ import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-er
 import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationService } from "src/domains/notifications/notifications.service";
 import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import {
   FACEBOOK_PAGES_QUERY,
@@ -29,12 +28,14 @@ import { FacebookConversation } from "../facebook/types/facebook-conversation.ty
 import { FacebookPage } from "../facebook/types/facebook-page.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
+import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 
 @Injectable()
 export class FacebookPagesService {
   private readonly logger = new Logger(FacebookPagesService.name);
 
   constructor(
+    private readonly producer: FacebookSyncProducer,
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly notificationService: NotificationService,
@@ -42,6 +43,8 @@ export class FacebookPagesService {
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
+    @InjectRepository(AccountUser)
+    private readonly accountUserRepo: Repository<AccountUser>,
     @InjectRepository(FacebookConversationEntity)
     private readonly facebookConversationRepo: Repository<FacebookConversationEntity>,
   ) {}
@@ -140,11 +143,32 @@ export class FacebookPagesService {
     accountId: number,
     pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
-    await this.cacheService.deleteKeysByTag(FACEBOOK_PAGES_QUERY);
+    // 1. Xóa cache pages theo user để đảm bảo dữ liệu sau khi connect được cập nhật
+    await this.cacheService.deleteKeysByTag(
+      `${FACEBOOK_PAGES_QUERY}:${userId}`,
+    );
 
-    for (const page of pages) {
-      try {
-        // 1. Tìm channel đã tồn tại theo providerId
+    // 2. Kiểm tra đầu vào
+    if (!pages?.length) {
+      return { success: false, message: "No pages provided" };
+    }
+
+    // 3. Lấy accessToken từ bảng account_user
+    const accountUser = await this.accountUserRepo.findOne({
+      where: { userId, accountId },
+    });
+
+    if (!accountUser?.accessToken) {
+      return {
+        success: false,
+        message: "No account access token provided",
+      };
+    }
+
+    // 4. Xử lý song song từng page
+    const results = await Promise.all(
+      pages.map(async (page) => {
+        // Tìm channel theo providerId
         let channel = await this.channelRepo.findOne({
           where: {
             providerId: page.id,
@@ -152,20 +176,19 @@ export class FacebookPagesService {
           },
         });
 
-        // 2. Nếu chưa có thì tạo mới channel
+        // Nếu chưa có → tạo mới channel
         if (!channel) {
-          channel = this.channelRepo.create({
-            accountId: accountId,
+          const newEntity = this.channelRepo.create({
+            accountId,
             providerId: page.id,
             providerName: page.name,
             providerCategory: page.category,
             provider: ChannelProviderEnum.FACEBOOK,
           });
-
-          channel = await this.channelRepo.save(channel);
+          channel = await this.channelRepo.save(newEntity);
         }
 
-        // 3. Kiểm tra accountChannel
+        // Kiểm tra accountChannel mapping
         const existingAccountChannel = await this.accountChannelRepo.findOne({
           where: {
             userId,
@@ -175,16 +198,13 @@ export class FacebookPagesService {
         });
 
         if (existingAccountChannel) {
-          // 4. Nếu tồn tại → cập nhật isActive = true + token mới (nếu cần)
           existingAccountChannel.isActive = true;
           existingAccountChannel.accessToken = page.access_token;
           existingAccountChannel.tasks = page.tasks;
           existingAccountChannel.businessId = page.business?.id;
           existingAccountChannel.businessName = page.business?.name;
-
           await this.accountChannelRepo.save(existingAccountChannel);
         } else {
-          // 5. Nếu chưa có → tạo mới
           await this.accountChannelRepo.insert({
             userId,
             accountId,
@@ -197,92 +217,30 @@ export class FacebookPagesService {
           });
         }
 
-        // Xử lý cuộc hội thoại
-        const fbConversations: any[] = [];
-        //   await this.fetchAllFacebookConversations(
-        //   page.access_token,
-        //   page.id,
-        // );
-        this.logger.debug(
-          `Fetched ${fbConversations?.length} conversations from page ${page.id}`,
-        );
+        // Trả về channel.id để thống kê
+        return channel.id;
+      }),
+    );
 
-        if (!channel) {
-          console.warn(`Không tìm thấy channel cho pageId ${page.id}`);
-          continue;
-        }
-
-        for (const fbConv of fbConversations) {
-          // 🔄 Mapping dữ liệu từ Facebook -> dạng lưu vào DB
-          const conversationId = fbConv.id;
-          const snippet = fbConv.snippet;
-          const unreadCount = fbConv.unread_count || 0;
-          const lastMessageAt = fbConv.updated_time
-            ? new Date(fbConv.updated_time)
-            : undefined;
-
-          // 🎯 Xác định người dùng chính (thường là user gửi tin nhắn)
-          const psid = fbConv.participants?.data?.[0]?.id ?? null;
-          const userName = fbConv.participants?.data?.[0]?.name ?? null;
-
-          if (!psid) {
-            console.warn(
-              `Không tìm thấy PSID trong conversation ${conversationId}`,
-            );
-            continue;
-          }
-
-          // Kiểm tra tồn tại
-          const existing = await this.facebookConversationRepo.findOne({
-            where: {
-              conversationId,
-              channelId: channel.id,
-            },
-          });
-
-          if (existing) {
-            await this.facebookConversationRepo.update(
-              { id: existing.id },
-              {
-                snippet,
-                unreadCount,
-                lastMessageAt,
-                userName,
-              },
-            );
-          } else {
-            await this.facebookConversationRepo.insert({
-              conversationId,
-              psid,
-              userName,
-              snippet,
-              unreadCount,
-              lastMessageAt,
-              channelId: channel.id,
-            });
-          }
-        }
-
-        this.notificationService.notifyUser(userId, {
-          type: NotificationType.SUCCESS,
-          status: NotificationStatus.SUCCESS,
-          title: `Kết nối page ${page.name}`,
-          content: `Bạn đã kết nối thành công. Lưu ${fbConversations?.length || 0} cuộc hội thoại vào hệ thống`,
-        });
-      } catch (error) {
-        this.notificationService.notifyUser(userId, {
-          type: NotificationType.ERROR,
-          status: NotificationStatus.FAILED,
-          title: `Kết nối page ${page.name}`,
-          content: `Bạn đã kết nối thất bại. ${error.message}`,
-        });
-        continue;
-      }
-    }
+    // 5. Enqueue job xử lý background cho từng page (đồng bộ conversation, webhook...)
+    await Promise.all(
+      pages.map((page) =>
+        this.producer.enqueueConnectPage({
+          userId,
+          accountId,
+          page,
+          accessToken: page.access_token,
+        }),
+      ),
+    );
 
     return {
       success: true,
-      message: "Pages connected and conversations synced.",
+      message: "Connected pages successfully",
+      data: {
+        count: results.length,
+        channelIds: results,
+      },
     };
   }
 

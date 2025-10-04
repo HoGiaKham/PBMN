@@ -17,6 +17,7 @@ import { FacebookCampaignsModule } from "src/domains/facebook-domain/facebook-ca
 import { FacebookImagesModule } from "src/domains/facebook-domain/facebook-images/facebook-images.module";
 import { FacebookVideosModule } from "src/domains/facebook-domain/facebook-videos/facebook-videos.module";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
+import { WebhookModule } from "src/domains/webhook/webhook.module";
 import { WorkflowLogsModule } from "src/domains/workflow-logs/workflow-logs.module";
 import { WorkflowModule } from "src/domains/workflow/workflow.module";
 import {
@@ -30,10 +31,13 @@ import { FacebookQueueEventsBridge } from "./bridges/facebook-queue-events.bridg
 import { QueueConfigs } from "./configs/queue.config";
 import { FacebookDispatcherProcessor } from "./processors/facebook-dispatcher.processor";
 import { FacebookSyncDispatcherProcessor } from "./processors/facebook-sync-dispatcher.processor";
+import { FacebookSyncAccountHandler } from "./processors/handlers/facebook-sync/facebook-sync-account.handler";
 import { FacebookSyncAdAccountHandler } from "./processors/handlers/facebook-sync/facebook-sync-ad-account.handler";
 import { FacebookSyncCampaignsHandler } from "./processors/handlers/facebook-sync/facebook-sync-campaigns.handler";
+import { FacebookSyncPageHandler } from "./processors/handlers/facebook-sync/facebook-sync-page.handler";
 import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/facebook-ad-bactch-creator.handler";
 import { FacebookAdCreatorHandler } from "./processors/handlers/facebook/facebook-ad-creator.handler";
+import { FacebookWebhookHandler } from "./processors/handlers/facebook/facebook-webhook.handler";
 import { WorkflowActionProcessorHandler } from "./processors/handlers/workflow/workflow-action-processor.handler";
 import { WorkflowActionHandler } from "./processors/handlers/workflow/workflow-action.handler";
 import { WorkflowActionsModule } from "./processors/handlers/workflow/workflow-actions/workflow-actions.module";
@@ -44,9 +48,7 @@ import { WorkflowValidateHandler } from "./processors/handlers/workflow/workflow
 import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
-import { WebhookModule } from "src/domains/webhook/webhook.module";
-import { FacebookWebhookHandler } from "./processors/handlers/facebook/facebook-webhook.handler";
-import { FacebookSyncAccountHandler } from "./processors/handlers/facebook-sync/facebook-sync-account.handler";
+import { FacebookConversationModule } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.module";
 
 @Module({
   imports: [
@@ -75,6 +77,7 @@ import { FacebookSyncAccountHandler } from "./processors/handlers/facebook-sync/
     FacebookAdsetsModule,
     FacebookAdsModule,
     FacebookAdsCreatorModule, // Module tạo quảng cáo (ghi batch logs)
+    FacebookConversationModule,
     WebsocketModule,
     WebhookModule,
     ProducersModule,
@@ -118,6 +121,7 @@ import { FacebookSyncAccountHandler } from "./processors/handlers/facebook-sync/
     // Facebook Sync Handlers
     FacebookSyncAccountHandler,
     FacebookSyncAdAccountHandler,
+    FacebookSyncPageHandler,
     FacebookSyncCampaignsHandler,
     // Facebook Handlers
     FacebookAdCreatorHandler,
@@ -140,8 +144,9 @@ export class QueueModule {
   constructor(
     private readonly registry: JobRegistry,
     facebookSyncAccountHandler: FacebookSyncAccountHandler,
-    syncAdAccountHandler: FacebookSyncAdAccountHandler,
-    syncCampaignHandler: FacebookSyncCampaignsHandler,
+    facebookSyncAdAccountHandler: FacebookSyncAdAccountHandler,
+    facebookSyncPageHandler: FacebookSyncPageHandler,
+    facebookSyncCampaignHandler: FacebookSyncCampaignsHandler,
     facebookAdCreatorHandler: FacebookAdCreatorHandler,
     facebookAdBatchCreatorHandler: FacebookAdBatchCreatorHandler,
     facebookWebhookHandler: FacebookWebhookHandler,
@@ -153,8 +158,9 @@ export class QueueModule {
     workflowActionProcessorHandler: WorkflowActionProcessorHandler,
   ) {
     this.registry.register(facebookSyncAccountHandler);
-    this.registry.register(syncAdAccountHandler);
-    this.registry.register(syncCampaignHandler);
+    this.registry.register(facebookSyncAdAccountHandler);
+    this.registry.register(facebookSyncPageHandler);
+    this.registry.register(facebookSyncCampaignHandler);
     this.registry.register(facebookAdCreatorHandler);
     this.registry.register(facebookAdBatchCreatorHandler);
     this.registry.register(facebookWebhookHandler);

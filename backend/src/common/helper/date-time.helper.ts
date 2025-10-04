@@ -9,3 +9,20 @@ export function getCurrentDateInTimezone(timeZone = "Asia/Ho_Chi_Minh") {
   // en-CA → format mặc định là YYYY-MM-DD
   return formatter.format(new Date());
 }
+
+/**
+ * Helper: format timestamp để thêm vào jobId tránh bị trùng job
+ */
+export function formatTimestampKeyForQueue(): string {
+  const now = new Date();
+  const pad = (n: number) => n.toString().padStart(2, "0");
+
+  const yy = now.getFullYear().toString().slice(-2);
+  const mm = pad(now.getMonth() + 1);
+  const dd = pad(now.getDate());
+  const hh = pad(now.getHours());
+  const mi = pad(now.getMinutes());
+  const ss = pad(now.getSeconds());
+
+  return `${yy}${mm}${dd}:${hh}${mi}${ss}`;
+}

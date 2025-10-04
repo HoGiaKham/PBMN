@@ -1,10 +1,11 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { AccountChannel } from "./entities/account-channel.entity";
-import { CreateOrUpdateChannelDto } from "./dto/create-or-update-channel.dto";
-import { Channel } from "./entities/channel.entity";
 import { AllowedChannelDto } from "./dto/allowed-channel.dto";
+import { CreateOrUpdateChannelDto } from "./dto/create-or-update-channel.dto";
+import { AccountChannel } from "./entities/account-channel.entity";
+import { Channel } from "./entities/channel.entity";
+import { ChannelProviderEnum } from "./types/channel-provider.type";
 
 @Injectable()
 export class ChannelsService {
@@ -57,6 +58,27 @@ export class ChannelsService {
     return channel;
   }
 
+  /**
+   * Lấy Channel dựa trên providerId + provider
+   */
+  async getByProviderId(
+    providerId: string,
+    provider: ChannelProviderEnum,
+  ): Promise<Channel> {
+    const channel = await this.channelRepo.findOne({
+      where: { providerId, provider },
+      relations: ["accountChannels"],
+    });
+
+    if (!channel) {
+      throw new NotFoundException(
+        `Không tìm thấy Channel với providerId=${providerId} và provider=${provider}`,
+      );
+    }
+
+    return channel;
+  }
+
   async getAllowedChannels(
     userId: number,
     accountId?: number,
@@ -66,7 +88,7 @@ export class ChannelsService {
 
     const qb = this.accountChannelRepo
       .createQueryBuilder("ac")
-      .innerJoinAndSelect("ac.channel", "ch") // lấy full Channel
+      .innerJoinAndSelect("ac.channel", "ch")
       .where("ac.userId = :userId", { userId })
       .andWhere("ac.accountId = :accountId", { accountId })
       .andWhere("ac.isActive = :isActive", { isActive: true })
@@ -74,13 +96,8 @@ export class ChannelsService {
         `JSON_OVERLAPS(COALESCE(ac.tasks, JSON_ARRAY()), JSON_ARRAY('ADVERTISE','MANAGE'))`,
       );
 
-    // if (adChannelId) {
-    //   qb.andWhere('ac.channelId = :channelId', { channelId: adChannelId });
-    // }
-
-    // Chỉ select các cột cần ở AC; Channel lấy full
     qb.select([
-      "ch", // full channel
+      "ch",
       "ac.id",
       "ac.isActive",
       "ac.tasks",
@@ -91,9 +108,8 @@ export class ChannelsService {
       "ac.updatedAt",
     ]);
 
-    const links = await qb.getMany(); // AccountChannel[] (ac) với ch đã hydrate
+    const links = await qb.getMany();
 
-    // map sang DTO gọn
     return links.map((ac) => ({
       channel: ac.channel,
       accountChannel: {
@@ -115,7 +131,6 @@ export class ChannelsService {
     const results: Channel[] = [];
 
     for (const dto of dtos) {
-      // 1. Tìm channel theo providerId + provider
       let channel = await this.channelRepo.findOne({
         where: {
           providerId: dto.providerId,
@@ -123,17 +138,15 @@ export class ChannelsService {
         },
       });
 
-      // 2. Tạo hoặc cập nhật channel
       if (channel) {
-        channel = this.channelRepo.merge(channel, dto); // chỉ merge các field hợp lệ trong Channel
+        channel = this.channelRepo.merge(channel, dto);
       } else {
-        channel = this.channelRepo.create(dto); // dto phải chỉ chứa field thuộc về Channel
+        channel = this.channelRepo.create(dto);
       }
 
       const savedChannel = await this.channelRepo.save(channel);
       results.push(savedChannel);
 
-      // 3. Kiểm tra tồn tại của bản ghi account_channel
       const existingAccountChannel = await this.accountChannelRepo.findOne({
         where: {
           accountId: dto.accountId,
@@ -143,13 +156,11 @@ export class ChannelsService {
       });
 
       if (existingAccountChannel) {
-        // Đã tồn tại → cập nhật accessToken nếu cần
         await this.accountChannelRepo.update(
           { id: existingAccountChannel.id },
           { accessToken: dto.accessToken },
         );
       } else {
-        // Chưa tồn tại → insert mới
         await this.accountChannelRepo.insert({
           accountId: dto.accountId,
           channelId: savedChannel.id,

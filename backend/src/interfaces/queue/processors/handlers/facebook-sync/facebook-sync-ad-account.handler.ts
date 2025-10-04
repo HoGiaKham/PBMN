@@ -17,16 +17,6 @@ export class FacebookSyncAdAccountHandler
   async handle(job: Job<SyncAdAccountJob>) {
     const { accountId, accessToken, adChannels } = job.data;
 
-    // await job.updateProgress({
-    //   userId,
-    //   notification: {
-    //     type: NotificationType.SYSTEM,
-    //     status: NotificationStatus.SUCCESS,
-    //     title: `Kết nối tài khoản quảng cáo thành công`,
-    //     content: `Hệ thống đã lưu tài khoản ${adChannels.name}.`,
-    //   } as NotificationPayload,
-    //   step: "saved-channel",
-    // });
     const adAccountSubscribedFields: string[] = [
       "adaccount",
       "adcampaign",

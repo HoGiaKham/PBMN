@@ -1,9 +1,11 @@
 import { HttpModule } from "@nestjs/axios";
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
+import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
 import { FacebookPagesController } from "./facebook-pages.controller";
 import { FacebookPagesService } from "./facebook-pages.service";
@@ -12,11 +14,13 @@ import { FacebookPagesService } from "./facebook-pages.service";
   imports: [
     TypeOrmModule.forFeature([
       Channel,
+      AccountUser,
       AccountChannel,
       FacebookConversationEntity,
     ]),
     NotificationsModule,
     HttpModule,
+    ProducersModule,
   ],
   controllers: [FacebookPagesController],
   providers: [FacebookPagesService],

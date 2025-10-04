@@ -1,4 +1,5 @@
 import { FacebookAdAccount } from "src/domains/facebook-domain/facebook/types";
+import { FacebookPage } from "src/domains/facebook-domain/facebook/types/facebook-page.type";
 
 export interface SyncAccountJob {
   userId: number;
@@ -11,6 +12,13 @@ export interface SyncAdAccountJob {
   accountId: number;
   accessToken: string;
   adChannels: FacebookAdAccount[];
+}
+
+export interface SyncPageJob {
+  userId: number;
+  accountId: number;
+  accessToken: string;
+  page: FacebookPage;
 }
 
 export interface SyncCampaignsJob {
