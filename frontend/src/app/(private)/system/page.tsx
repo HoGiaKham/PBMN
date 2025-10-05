@@ -12,7 +12,7 @@ export default function SystemPage() {
 
   return (
     <section>
-      <div className="px-content pt-content flex border-b border-line bg-slate-50">
+      <div className="px-content pt-2 flex border-b border-line bg-slate-50">
         {tabs.map(({ key, label }) => (
           <TabButton key={key} active={tab === key} onClick={() => setTab(key)} label={label} />
         ))}
@@ -41,5 +41,5 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "config", label: "Cấu hình hệ thống" },
   { key: "links", label: "Liên kết hệ thống" },
   { key: "integrations", label: "Tích hợp bên ngoài" },
-  { key: "webhook", label: "Webhook logs" },
+  { key: "webhook", label: "Lịch sử Webhook" },
 ]

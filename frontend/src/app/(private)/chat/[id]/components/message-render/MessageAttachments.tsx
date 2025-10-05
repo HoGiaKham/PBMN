@@ -22,7 +22,7 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
           case "image":
             return (
               <div
-                key={att.id}
+                key={att.id + att.name}
                 className="relative w-48 h-48 rounded-md overflow-hidden border border-line"
               >
                 <Image

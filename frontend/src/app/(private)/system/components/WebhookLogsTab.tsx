@@ -1,62 +1,136 @@
 "use client"
 
 import { useWebhookLogsInfiniteQuery } from "@/hooks/queries/infinite/useWebhookLogsInfiniteQuery"
- import { useMemo } from "react"
+import { formatDate } from "@/lib/server"
+import { useMemo, useRef, useState } from "react"
 
 export default function WebhookLogsTab() {
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useWebhookLogsInfiniteQuery({ limit: 50 })
+  const {
+    data,
+    isLoading,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage
+  } = useWebhookLogsInfiniteQuery({ limit: 50 })
 
   const logs = useMemo(() => {
     return data?.pages.flatMap((p) => p.data) ?? []
   }, [data])
 
-  return (
-    <div>
-      <h2 className="text-lg font-semibold mb-4">Webhook Logs</h2>
+  const [selectedLog, setSelectedLog] = useState<any>(null)
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null)
 
-      {isLoading ? (
-        <div className="text-center text-gray-500 py-10">Đang tải dữ liệu...</div>
-      ) : logs.length === 0 ? (
-        <div className="text-center text-gray-500 py-10">Không có log nào</div>
-      ) : (
-        <div className="overflow-x-auto border rounded-md">
-          <table className="min-w-full divide-y divide-line text-sm">
-            <thead className="bg-gray-50">
+  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const target = e.currentTarget
+    const { scrollTop, scrollHeight, clientHeight } = target
+
+    if (
+      scrollHeight - scrollTop - clientHeight < 100 &&
+      hasNextPage &&
+      !isFetchingNextPage
+    ) {
+      fetchNextPage()
+    }
+  }
+
+  return (
+    <div className="flex">
+      {/* 🧭 Cột trái */}
+      <div
+        ref={scrollContainerRef}
+        onScroll={handleScroll}
+        className="w-2/3 bg-[#0e141b] text-[#d4d4d4] border border-[#2b3240] rounded-l-md max-h-[85vh] overflow-y-auto overflow-x-hidden custom-scrollbar"
+      >
+        {isLoading ? (
+          <div className="text-center text-gray-400 py-10">Đang tải dữ liệu...</div>
+        ) : logs.length === 0 ? (
+          <div className="text-center text-gray-400 py-10">Không có log nào</div>
+        ) : (
+          <table className="min-w-full text-[0.8rem]">
+            <thead className="bg-[#1c222b] sticky top-0 z-10">
               <tr>
-                <th className="px-4 py-2 text-left font-semibold">ID</th>
-                <th className="px-4 py-2 text-left font-semibold">Source</th>
-                <th className="px-4 py-2 text-left font-semibold">Event</th>
-                <th className="px-4 py-2 text-left font-semibold">Thời gian</th>
+                <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[100px]">
+                  Severity
+                </th>
+                <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[140px] min-w-[140px]">
+                  Thời gian
+                </th>
+                <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[220px] min-w-[220px]">
+                  Source
+                </th>
+                <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4]">
+                  Event
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {logs.map((log) => (
-                <tr key={log.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-2 font-medium">{log.id}</td>
-                  <td className="px-4 py-2">{log.source}</td>
-                  <td className="px-4 py-2">{log.event ?? "-"}</td>
-                  <td className="px-4 py-2 text-gray-600">
-                    {new Date(log.createdAt).toLocaleString("vi-VN")}
+                <tr
+                  key={log.id}
+                  onClick={() => setSelectedLog(log)}
+                  className={`cursor-pointer transition-colors ${
+                    selectedLog?.id === log.id
+                      ? "bg-[#007acc33]" // dòng được chọn
+                      : "hover:bg-[#2a2d2e]"
+                  }`}
+                >
+                  <td className="px-3 py-1.5 font-medium">
+                    <StatusBadge />
+                  </td>
+                  <td className="px-3 py-1.5 text-[#cccccc]">
+                    {formatDate(log.createdAt)}
+                  </td>
+                  <td className="px-3 py-1.5 truncate">
+                    <span className="inline-block mr-2 text-[#569cd6]">
+                      {log.source}
+                    </span>
+                    <span className="text-[#4fd1c5] font-medium">
+                      {log.event}
+                    </span>
+                  </td>
+                  <td className="px-3 py-1.5 text-[#e5e7eb] truncate">
+                    {log.payload?.description ?? "-"}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        )}
 
-          {hasNextPage && (
-            <div className="p-4 text-center">
-              <button
-                onClick={() => fetchNextPage()}
-                disabled={isFetchingNextPage}
-                className="px-4 py-2 bg-blue-500 text-white rounded-md disabled:opacity-50"
-              >
-                {isFetchingNextPage ? "Đang tải..." : "Tải thêm"}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+        {isFetchingNextPage && (
+          <div className="text-center text-gray-400 py-3">Đang tải thêm...</div>
+        )}
+      </div>
+
+      {/* 📜 Cột phải */}
+      <div className="w-1/3 border border-[#2b3240] border-l-0 rounded-r-md p-4 bg-[#0e141b] text-[#d4d4d4] max-h-[85vh] overflow-auto">
+        {selectedLog ? (
+          <>
+            <h3 className="font-semibold mb-3 text-[#9cdcfe]">Log Details</h3>
+            <p className="text-[0.8rem] mb-3 text-[#cccccc] whitespace-pre-wrap break-all">
+              {selectedLog.payload?.description}
+            </p>
+            <pre className="text-xs whitespace-pre-wrap break-all bg-[#1c222b] border border-[#2b3240] rounded p-3 overflow-y-auto overflow-x-hidden max-h-[70vh] text-[#e5e7eb]">
+              {JSON.stringify(selectedLog.payload, null, 2)}
+            </pre>
+          </>
+        ) : (
+          <div className="text-gray-500 text-sm text-center pt-10">
+            Chọn một log ở bên trái để xem chi tiết payload
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const StatusBadge = () => {
+  return (
+    <div className="relative flex items-center gap-2">
+      <p className="h-[18px] w-[3px] bg-green-500 rounded-full"></p>
+      <p className="text-green-400 font-semibold">
+        INFO
+      </p>
     </div>
   )
 }
