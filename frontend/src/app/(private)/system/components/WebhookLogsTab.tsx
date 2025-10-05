@@ -68,11 +68,10 @@ export default function WebhookLogsTab() {
                 <tr
                   key={log.id}
                   onClick={() => setSelectedLog(log)}
-                  className={`cursor-pointer transition-colors ${
-                    selectedLog?.id === log.id
+                  className={`cursor-pointer transition-colors ${selectedLog?.id === log.id
                       ? "bg-[#007acc33]" // dòng được chọn
                       : "hover:bg-[#2a2d2e]"
-                  }`}
+                    }`}
                 >
                   <td className="px-3 py-1.5 font-medium">
                     <StatusBadge />
@@ -106,7 +105,6 @@ export default function WebhookLogsTab() {
       <div className="w-1/3 border border-[#2b3240] border-l-0 rounded-r-md p-4 bg-[#0e141b] text-[#d4d4d4] max-h-[85vh] overflow-auto">
         {selectedLog ? (
           <>
-            <h3 className="font-semibold mb-3 text-[#9cdcfe]">Log Details</h3>
             <p className="text-[0.8rem] mb-3 text-[#cccccc] whitespace-pre-wrap break-all">
               {selectedLog.payload?.description}
             </p>
