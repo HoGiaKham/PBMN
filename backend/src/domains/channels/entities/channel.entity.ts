@@ -12,6 +12,7 @@ import {
   ChannelProvider,
   ChannelProviderEnum,
 } from "../types/channel-provider.type";
+import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
 
 @Entity("channel")
 @Unique(["providerId"])
@@ -33,6 +34,13 @@ export class Channel {
 
   @Column({ type: "enum", enum: ChannelProviderEnum })
   provider: ChannelProvider;
+
+  @Column({
+    type: "enum",
+    enum: ChannelWebhookStatusEnum,
+    default: ChannelWebhookStatusEnum.INACTIVE,
+  })
+  webhookStatus: ChannelWebhookStatusEnum;
 
   @OneToMany(() => AccountChannel, (ac) => ac.channel)
   accountChannels: AccountChannel[];

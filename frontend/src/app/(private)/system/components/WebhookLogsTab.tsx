@@ -5,13 +5,8 @@ import { formatDate } from "@/lib/server"
 import { useMemo, useRef, useState } from "react"
 
 export default function WebhookLogsTab() {
-  const {
-    data,
-    isLoading,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage
-  } = useWebhookLogsInfiniteQuery({ limit: 50 })
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useWebhookLogsInfiniteQuery({ limit: 50 })
 
   const logs = useMemo(() => {
     return data?.pages.flatMap((p) => p.data) ?? []
@@ -24,11 +19,7 @@ export default function WebhookLogsTab() {
     const target = e.currentTarget
     const { scrollTop, scrollHeight, clientHeight } = target
 
-    if (
-      scrollHeight - scrollTop - clientHeight < 100 &&
-      hasNextPage &&
-      !isFetchingNextPage
-    ) {
+    if (scrollHeight - scrollTop - clientHeight < 100 && hasNextPage && !isFetchingNextPage) {
       fetchNextPage()
     }
   }
@@ -68,24 +59,19 @@ export default function WebhookLogsTab() {
                 <tr
                   key={log.id}
                   onClick={() => setSelectedLog(log)}
-                  className={`cursor-pointer transition-colors ${selectedLog?.id === log.id
+                  className={`cursor-pointer transition-colors ${
+                    selectedLog?.id === log.id
                       ? "bg-[#007acc33]" // dòng được chọn
                       : "hover:bg-[#2a2d2e]"
-                    }`}
+                  }`}
                 >
                   <td className="px-3 py-1.5 font-medium">
                     <StatusBadge />
                   </td>
-                  <td className="px-3 py-1.5 text-[#cccccc]">
-                    {formatDate(log.createdAt)}
-                  </td>
+                  <td className="px-3 py-1.5 text-[#cccccc]">{formatDate(log.createdAt)}</td>
                   <td className="px-3 py-1.5 truncate">
-                    <span className="inline-block mr-2 text-[#569cd6]">
-                      {log.source}
-                    </span>
-                    <span className="text-[#4fd1c5] font-medium">
-                      {log.event}
-                    </span>
+                    <span className="inline-block mr-2 text-[#569cd6]">{log.source}</span>
+                    <span className="text-[#4fd1c5] font-medium">{log.event}</span>
                   </td>
                   <td className="px-3 py-1.5 text-[#e5e7eb] truncate">
                     {log.payload?.description ?? "-"}
@@ -126,9 +112,7 @@ const StatusBadge = () => {
   return (
     <div className="relative flex items-center gap-2">
       <p className="h-[18px] w-[3px] bg-green-500 rounded-full"></p>
-      <p className="text-green-400 font-semibold">
-        INFO
-      </p>
+      <p className="text-green-400 font-semibold">INFO</p>
     </div>
   )
 }

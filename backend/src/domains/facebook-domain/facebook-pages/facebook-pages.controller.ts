@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
@@ -27,6 +35,14 @@ export class FacebookPagesController {
     return this.facebookPagesService.getPages(userId, params);
   }
 
+  @Get(":channelId/check-webhook")
+  // @UseGuards(AuthGuard)
+  async checkWebhook(
+    @CurrentUserId() userId: number,
+    @Param("channelId") channelId: number,
+  ) {
+    return this.facebookPagesService.checkWebhookStatus(userId, channelId);
+  }
   /**
    * [GET] /facebook/pages/connect
    * Lưu thông tin các pages được kết nối vào hệ thống nội bộ

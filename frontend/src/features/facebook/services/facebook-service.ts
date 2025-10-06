@@ -27,6 +27,17 @@ export async function getFacebookPages(
 }
 
 /**
+ * Kiểm tra trạng thái webhook của 1 Page (channel)
+ */
+export async function checkFacebookPageWebhook(
+  channelId: number,
+): Promise<{ status: string; message: string }> {
+  return httpRequest(`/facebook/pages/${channelId}/check-webhook`, {
+    method: "GET",
+  })
+}
+
+/**
  * Lưu các trang facebook
  */
 export const connectFacebookPages = async (

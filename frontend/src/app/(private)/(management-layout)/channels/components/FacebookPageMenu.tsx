@@ -9,9 +9,7 @@ export default function FacebookPageMenu() {
   return (
     <div className="">
       <div className="mb-3 flex items-center gap-3">
-        <SearchInput 
-          className="w-[400px]"
-        />
+        <SearchInput className="w-[400px]" />
         <p className="text-sm font-semibold">{data?.length} trang đã được kết nối</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-2">
@@ -36,9 +34,7 @@ export default function FacebookPageMenu() {
                 <div className="text-[0.775rem] text-slate-700 font-medium mb-1">
                   ID: {item.providerId}
                 </div>
-                <p className="text-[0.775rem]">
-                  Đồng bộ
-                </p>
+                <p className="text-[0.775rem] hidden">Đồng bộ</p>
               </div>
             </div>
           </Link>

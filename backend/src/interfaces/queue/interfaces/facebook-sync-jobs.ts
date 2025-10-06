@@ -16,6 +16,7 @@ export interface SyncAdAccountJob {
 
 export interface SyncPageJob {
   userId: number;
+  channelId: number;
   accountId: number;
   accessToken: string;
   page: FacebookPage;

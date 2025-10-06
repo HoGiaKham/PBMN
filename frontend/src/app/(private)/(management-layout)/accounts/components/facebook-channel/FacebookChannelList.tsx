@@ -3,7 +3,10 @@
 import Button from "@/components/common/button/Button"
 import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
-import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
+import {
+  checkFacebookPageWebhook,
+  connectFacebookPages,
+} from "@/features/facebook/services/facebook-service"
 import { FacebookPageWithStatus } from "@/features/facebook/types"
 import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -29,7 +32,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useFacebookPagesInfiniteQuery({
     internalAccountId: accountId,
     accessToken,
-    limit: 40,
+    limit: 50,
   })
 
   const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
@@ -113,6 +116,16 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     }
   }
 
+  async function handleCheckWebhook(channelId: number) {
+    try {
+      const result = await checkFacebookPageWebhook(channelId)
+      console.log("Webhook status:", result)
+      // { status: 'active', message: 'Webhook đang hoạt động' }
+    } catch (error) {
+      console.error("Lỗi khi kiểm tra webhook:", error)
+    }
+  }
+
   // infinite scroll
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
@@ -165,6 +178,9 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[500px]">
                   Tài khoản
                 </th>
+                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[170px]">
+                  Trạng thái webhook
+                </th>
                 <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[220px]">
                   Doanh nghiệp <br /> (Business Manager)
                 </th>
@@ -195,6 +211,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                   accessKeys={ACCESS_KEYS}
                   onDesiredChange={handleDesiredChange}
                   baselineTick={baselineTick}
+                  onCheckWebhook={handleCheckWebhook}
                 />
               ))}
             </tbody>

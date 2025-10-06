@@ -3,10 +3,11 @@ import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { NotificationService } from "src/domains/notifications/notifications.service";
+import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
@@ -15,20 +16,16 @@ import {
   TTL_DEFAULT,
 } from "src/shared/value-objects/cache.constants";
 import {
-  FACEBOOK_CONVERSATION_FIELDS,
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
   FACEBOOK_PAGES_ENDPOINT,
   FACEBOOK_PAGES_FIELDS,
 } from "src/shared/value-objects/facebook.constants";
 import { In, Repository } from "typeorm";
-import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
 import { FacebookRequestDto } from "../facebook/dto";
-import { FacebookConversation } from "../facebook/types/facebook-conversation.type";
 import { FacebookPage } from "../facebook/types/facebook-page.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
-import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 
 @Injectable()
 export class FacebookPagesService {
@@ -38,15 +35,12 @@ export class FacebookPagesService {
     private readonly producer: FacebookSyncProducer,
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
-    private readonly notificationService: NotificationService,
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-    @InjectRepository(FacebookConversationEntity)
-    private readonly facebookConversationRepo: Repository<FacebookConversationEntity>,
   ) {}
 
   async getPages(
@@ -105,13 +99,16 @@ export class FacebookPagesService {
         .select([
           "ac.id AS accountChannelId",
           "ac.isActive AS isActive",
+          "ch.webhookStatus AS webhookStatus",
           "ch.id AS channelId",
           "ch.providerId AS providerId",
         ]);
 
       const rows = await qb.getRawMany<{
+        channelId: number;
         isActive: number;
         providerId: string;
+        webhookStatus: ChannelWebhookStatusEnum;
       }>();
 
       const byProviderId = new Map(rows.map((r) => [r.providerId, r]));
@@ -120,6 +117,8 @@ export class FacebookPagesService {
         const hit = byProviderId.get(p.id);
         return {
           ...p,
+          channelId: hit?.channelId,
+          webhookStatus: hit?.webhookStatus,
           isConnected: hit?.isActive === 1 ? true : false,
           initialConnected: hit?.isActive === 1 ? true : false,
         };
@@ -224,11 +223,12 @@ export class FacebookPagesService {
 
     // 5. Enqueue job xử lý background cho từng page (đồng bộ conversation, webhook...)
     await Promise.all(
-      pages.map((page) =>
+      pages.map((page, i) =>
         this.producer.enqueueConnectPage({
           userId,
           accountId,
           page,
+          channelId: results[i],
           accessToken: page.access_token,
         }),
       ),
@@ -253,9 +253,12 @@ export class FacebookPagesService {
       return { success: false, message: "No pages provided" };
     }
 
-    await this.cacheService.deleteKeysByTag(FACEBOOK_PAGES_QUERY);
+    // Xóa cache pages
+    await this.cacheService.deleteKeysByTag(
+      `${FACEBOOK_PAGES_QUERY}:${userId}`,
+    );
 
-    // 1) Lấy danh sách channel theo providerId (id của Facebook Page)
+    // 1️⃣ Lấy danh sách channel theo providerId (id của Facebook Page)
     const providerIds = pages.map((p) => String(p.id));
     const channels = await this.channelRepo.find({
       select: ["id", "providerId"],
@@ -273,74 +276,127 @@ export class FacebookPagesService {
       };
     }
 
-    const channelIds = channels.map((c) => c.id);
+    // 2️⃣ Gỡ webhook cho từng page song song
+    await Promise.all(
+      pages.map(async (page) => {
+        const channel = channels.find((c) => c.providerId === String(page.id));
+        if (!channel) return;
 
-    // 2) Batch UPDATE: set isActive=false cho mapping của user/account với các channel trên
-    const result = await this.accountChannelRepo
-      .createQueryBuilder()
-      .update(AccountChannel)
-      .set({ isActive: false })
-      .where("userId = :userId", { userId })
-      .andWhere("accountId = :accountId", { accountId })
-      .andWhere("channelId IN (:...channelIds)", { channelIds })
-      .execute();
+        try {
+          const url = `${FACEBOOK_GRAPH_API_URL}/${page.id}/subscribed_apps`;
+          await this.http.axiosRef.delete(url, {
+            params: {
+              access_token: `${process.env.FACEBOOK_CLIENT_ID}|${process.env.FACEBOOK_CLIENT_SECRET}`, // access_token của page
+            },
+          });
+
+          // ✅ Cập nhật trạng thái webhook thành INACTIVE sau khi gỡ thành công
+          await this.channelRepo.update(channel.id, {
+            webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
+          });
+
+          this.logger.log(
+            `Unsubscribed webhook for page ${page.id} successfully`,
+          );
+        } catch (error) {
+          this.logger.error(
+            `Failed to unsubscribe webhook for page ${page.id}: ${error.message}`,
+          );
+
+          // ❌ Đánh dấu lỗi nếu gỡ thất bại
+          await this.channelRepo.update(channel.id, {
+            webhookStatus: ChannelWebhookStatusEnum.ERROR,
+          });
+        }
+      }),
+    );
+
+    // 3️⃣ Xóa mapping giữa account và channel (nếu bạn có logic này)
+    const affected = await this.accountChannelRepo.delete({
+      userId,
+      accountId,
+      channelId: In(channels.map((c) => c.id)),
+    });
 
     return {
       success: true,
-      message: "Disconnected pages successfully",
-      data: {
-        requestedProviderIds: providerIds,
-        channelIds,
-        affected: result.affected ?? 0,
-      },
+      message: "Disconnected pages and unsubscribed webhooks successfully",
+      data: { affected: affected.affected },
     };
   }
 
-  private async fetchAllFacebookConversations(
-    pageAccessToken: string,
-    pageId: string,
-  ): Promise<FacebookConversation[]> {
-    const baseUrl = `${FACEBOOK_GRAPH_API_URL}/${pageId}/conversations`;
+  async checkWebhookStatus(
+    userId: number,
+    channelId: number,
+  ): Promise<{ status: ChannelWebhookStatusEnum; message: string }> {
+    // 1. Lấy channel theo ID
+    const channel = await this.channelRepo.findOne({
+      where: { id: channelId, provider: ChannelProviderEnum.FACEBOOK },
+    });
 
-    let nextUrl: string | null = baseUrl;
-    const allConversations: FacebookConversation[] = [];
-
-    let params: Record<string, any> = {
-      fields: FACEBOOK_CONVERSATION_FIELDS,
-      limit: FACEBOOK_DEFAULT_LIMIT + 150,
-      access_token: pageAccessToken,
-    };
-
-    while (nextUrl) {
-      try {
-        const response = await this.http.axiosRef.get<
-          FacebookResponse<FacebookConversation>
-        >(nextUrl, {
-          params,
-        });
-
-        const data = response.data;
-        allConversations.push(...data.data);
-
-        this.logger.debug(
-          `Fetched conversations ${pageId} url: ${data.paging?.next}`,
-        );
-
-        if (data.paging?.next) {
-          const url = new URL(data.paging.next);
-          nextUrl = `${url.origin}${url.pathname}`;
-          params = Object.fromEntries(url.searchParams.entries());
-        } else {
-          nextUrl = null;
-        }
-      } catch (error) {
-        throw new Error(
-          `Lỗi khi gọi Facebook API conversations (pageId: ${pageId}):`,
-          error?.response?.data || error.message,
-        );
-      }
+    if (!channel) {
+      throw new NotFoundException(`Không tìm thấy channel ID=${channelId}`);
     }
 
-    return allConversations;
+    // 2. Lấy token của người dùng cho channel đó (trong bảng account_channel)
+    const accountChannel = await this.accountChannelRepo.findOne({
+      where: { userId, channelId, isActive: true },
+    });
+
+    if (!accountChannel?.accessToken) {
+      throw new NotFoundException(
+        `Không tìm thấy access token cho channel ID=${channelId}`,
+      );
+    }
+
+    const pageId = channel.providerId;
+    const accessToken = accountChannel.accessToken;
+    const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/subscribed_apps`;
+
+    try {
+      // 3. Gọi API kiểm tra page đã subscribe chưa
+      const response = await this.http.axiosRef.get(url, {
+        params: { access_token: accessToken },
+      });
+
+      const subscribedApps = response.data?.data || [];
+      const found = subscribedApps.some(
+        (app: any) => app.subscribed_fields?.length > 0,
+      );
+
+      if (found) {
+        // ✅ Đã subscribe webhook
+        await this.channelRepo.update(channelId, {
+          webhookStatus: ChannelWebhookStatusEnum.ACTIVE,
+        });
+
+        return {
+          status: ChannelWebhookStatusEnum.ACTIVE,
+          message: "Webhook đang hoạt động",
+        };
+      } else {
+        // ❌ Không thấy app nào subscribe
+        await this.channelRepo.update(channelId, {
+          webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
+        });
+
+        return {
+          status: ChannelWebhookStatusEnum.INACTIVE,
+          message: "Webhook chưa được subscribe",
+        };
+      }
+    } catch (error) {
+      // 🛑 Lỗi API
+      const errorMsg = error.response?.data?.error?.message || error.message;
+
+      await this.channelRepo.update(channelId, {
+        webhookStatus: ChannelWebhookStatusEnum.ERROR,
+      });
+
+      return {
+        status: ChannelWebhookStatusEnum.ERROR,
+        message: `Lỗi khi kiểm tra webhook: ${errorMsg}`,
+      };
+    }
   }
 }

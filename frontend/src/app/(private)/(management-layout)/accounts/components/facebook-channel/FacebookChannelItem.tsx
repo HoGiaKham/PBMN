@@ -1,20 +1,33 @@
 "use client"
 
-import React, { memo, SyntheticEvent, useCallback, useEffect, useMemo, useState } from "react"
-import clsx from "clsx"
-import { CircleCheckBig, CircleX } from "lucide-react"
+import SingleIconButton from "@/components/common/button/SingleIconButton"
+import StatusBadge from "@/components/common/StatusBadge"
+import {
+  ChannelWebhookStatusEnum,
+  ChannelWebhookStatusLabel,
+} from "@/features/channel/types/enums/channel-webhook-status.enum"
 import type { FacebookPageWithStatus } from "@/features/facebook/types"
+import clsx from "clsx"
+import { BellRing, CircleCheckBig, CircleX } from "lucide-react"
 import Image from "next/image"
+import { memo, SyntheticEvent, useCallback, useEffect, useMemo, useState } from "react"
 
 type Props = {
   item: FacebookPageWithStatus
   accessKeys: string[]
   onDesiredChange: (id: string, next: boolean, baseline: boolean) => void
   baselineTick: number
+  onCheckWebhook?: (channelId: number) => void
 }
 
 const FacebookChannelItem = memo(
-  function FacebookChannelItem({ item, accessKeys, onDesiredChange, baselineTick }: Props) {
+  function FacebookChannelItem({
+    item,
+    accessKeys,
+    onDesiredChange,
+    baselineTick,
+    onCheckWebhook,
+  }: Props) {
     const initial = useMemo(() => item.initialConnected ?? false, [item.initialConnected])
     const [baseline, setBaseline] = useState<boolean>(initial)
     const [isConnected, setIsConnected] = useState<boolean>(
@@ -89,7 +102,29 @@ const FacebookChannelItem = memo(
             </div>
           </div>
         </td>
-
+        <td className="px-3 py-2 border-r border-b border-line align-middle">
+          <div className="flex items-center gap-2">
+            {item.channelId && (
+              <SingleIconButton
+                variant="primary"
+                icon={<BellRing size={15} />}
+                onClick={() => onCheckWebhook?.(item.channelId!)}
+              />
+            )}
+            {item.webhookStatus && (
+              <StatusBadge
+                variant={
+                  item.webhookStatus === ChannelWebhookStatusEnum.ACTIVE
+                    ? "active"
+                    : item.webhookStatus === ChannelWebhookStatusEnum.INACTIVE
+                      ? "inactive"
+                      : "failed"
+                }
+                label={ChannelWebhookStatusLabel[item.webhookStatus]}
+              />
+            )}
+          </div>
+        </td>
         {/* Doanh nghiệp */}
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           {item.business?.name ? (

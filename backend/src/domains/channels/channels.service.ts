@@ -6,6 +6,7 @@ import { CreateOrUpdateChannelDto } from "./dto/create-or-update-channel.dto";
 import { AccountChannel } from "./entities/account-channel.entity";
 import { Channel } from "./entities/channel.entity";
 import { ChannelProviderEnum } from "./types/channel-provider.type";
+import { ChannelWebhookStatusEnum } from "./types/channel-webhook-status.enum";
 
 @Injectable()
 export class ChannelsService {
@@ -171,6 +172,23 @@ export class ChannelsService {
     }
 
     return results;
+  }
+
+  async updateWebhookStatus(
+    channelId: number,
+    status: ChannelWebhookStatusEnum,
+  ): Promise<Channel> {
+    const channel = await this.channelRepo.findOne({
+      where: { id: channelId },
+    });
+
+    if (!channel) {
+      throw new NotFoundException(`Không tìm thấy channel với ID ${channelId}`);
+    }
+
+    channel.webhookStatus = status;
+
+    return await this.channelRepo.save(channel);
   }
 
   async getAccessTokenForUserChannel(

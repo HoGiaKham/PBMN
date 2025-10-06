@@ -11,6 +11,9 @@ import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.consta
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncPageJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
+import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FACEBOOK_PAGES_QUERY } from "src/shared/value-objects/cache.constants";
 
 @Injectable()
 export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
@@ -21,25 +24,31 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     private readonly http: HttpService,
     private readonly facebookConversationService: FacebookConversationService,
     private readonly notificationService: NotificationService,
+    private readonly cacheService: CacheService,
     private readonly channelService: ChannelsService,
   ) {}
 
   async handle(job: Job<SyncPageJob>) {
-    const { userId, page, accessToken } = job.data;
+    const { userId, channelId, page, accessToken } = job.data;
     const pageId = page.id;
     this.logger.log(`Start syncing page conversations: pageId=${pageId}`);
-
-    await this.subscribePageWebhook(pageId, accessToken);
+    await this.cacheService.deleteKeysByTag(
+      `${FACEBOOK_PAGES_QUERY}:${userId}`,
+    );
+    await this.subscribePageWebhook(channelId, pageId, accessToken);
     await this.syncPageConversations(userId, pageId, accessToken);
-
     this.logger.log(`Done syncing conversations for page ${pageId}`);
     return { ok: true, pageId };
   }
 
-  private async subscribePageWebhook(pageId: string, accessToken: string) {
+  private async subscribePageWebhook(
+    channelId: number,
+    pageId: string,
+    accessToken: string,
+  ) {
     const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/subscribed_apps`;
     try {
-      await this.http.axiosRef.post(
+      const result = await this.http.axiosRef.post(
         url,
         {},
         {
@@ -50,7 +59,26 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
           },
         },
       );
-      this.logger.log(`Subscribed webhook for page ${pageId} successfully`);
+
+      if (result.data?.success === true) {
+        await this.channelService.updateWebhookStatus(
+          channelId,
+          ChannelWebhookStatusEnum.ACTIVE,
+        );
+        this.logger.log(`Subscribed webhook for page ${pageId} successfully`);
+      } else {
+        // ⚠️ Nếu response không phải true, ghi log + đánh dấu error
+        this.logger.warn(
+          `Unexpected response when subscribing webhook for page ${pageId}: ${JSON.stringify(
+            result.data,
+          )}`,
+        );
+
+        await this.channelService.updateWebhookStatus(
+          channelId,
+          ChannelWebhookStatusEnum.ERROR,
+        );
+      }
     } catch (error) {
       this.logger.error(
         `Failed to subscribe webhook for page ${pageId}: ${error.message}`,

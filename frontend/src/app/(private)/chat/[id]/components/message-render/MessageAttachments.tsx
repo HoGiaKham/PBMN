@@ -22,7 +22,7 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
           case "image":
             return (
               <div
-                key={att.id + att.name}
+                key={att.id + att.name + att.name}
                 className="relative w-48 h-48 rounded-md overflow-hidden border border-line"
               >
                 <Image
@@ -40,7 +40,7 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
           case "video":
             return (
               <div
-                key={att.id}
+                key={att.id + att.name}
                 className="w-64 max-w-full rounded-md overflow-hidden border border-line"
               >
                 <video
@@ -53,14 +53,14 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
 
           case "sticker":
             return (
-              <div key={att.id} className="w-24 h-24 relative">
+              <div key={att.id + att.name} className="w-24 h-24 relative">
                 <Image src={url} alt={att.name || "Sticker"} fill className="object-contain" />
               </div>
             )
 
           case "file":
             return (
-              <div key={att.id} className="text-sm">
+              <div key={att.id + att.name} className="text-sm">
                 <a
                   href={url}
                   target="_blank"
@@ -75,7 +75,7 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
 
           default:
             return (
-              <div key={att.id} className="text-gray-500 text-xs">
+              <div key={att.id + att.name} className="text-gray-500 text-xs">
                 [Không hỗ trợ hiển thị loại file này]
               </div>
             )
