@@ -24,7 +24,7 @@ import {
 export class FacebookWebhookController {
   constructor(
     private readonly facebookWebhookService: FacebookWebhookService,
-  ) {}
+  ) { }
 
   /**
    * [POST] /facebook/webhook/subscribe
@@ -70,6 +70,13 @@ export class FacebookWebhookController {
     @Param("pageId") pageId: string,
     @Query("accessToken") accessToken: string,
   ): Promise<WebhookSubscriptionResponse> {
+    if (pageId.startsWith("act_")) {
+      return this.facebookWebhookService.checkAdWebhookStatus(
+        userId,
+        pageId,
+        accessToken,
+      );
+    }
     return this.facebookWebhookService.checkWebhookStatus(
       userId,
       pageId,

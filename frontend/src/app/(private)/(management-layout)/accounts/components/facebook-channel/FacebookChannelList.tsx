@@ -38,7 +38,9 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const [webhookModal, setWebhookModal] = useState<{
     isOpen: boolean
     channelId: number | null
-  }>({ isOpen: false, channelId: null })
+    pageId: string | null
+    accessToken: string | null
+  }>({ isOpen: false, channelId: null, pageId: null, accessToken: null })
 
   // Map<id, { next: boolean, baseline: boolean }>
   const overridesRef = useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
@@ -118,8 +120,8 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     }
   }
 
-  function handleCheckWebhook(channelId: number) {
-    setWebhookModal({ isOpen: true, channelId })
+  function handleCheckWebhook(channelId: number, pageId: string, accessToken: string) {
+    setWebhookModal({ isOpen: true, channelId, pageId, accessToken })
   }
 
   // infinite scroll
@@ -226,8 +228,10 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       {/* Webhook Details Modal */}
       <WebhookDetailsModal
         isOpen={webhookModal.isOpen}
-        onClose={() => setWebhookModal({ isOpen: false, channelId: null })}
+        onClose={() => setWebhookModal({ isOpen: false, channelId: null, pageId: null, accessToken: null })}
         channelId={webhookModal.channelId}
+        accessToken={webhookModal.accessToken}
+        pageId={webhookModal.pageId}
       />
     </div>
   )

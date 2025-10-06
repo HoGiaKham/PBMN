@@ -7,7 +7,6 @@ import {
 import { useEffect, useMemo } from "react"
 import { getNextCursor, queryClientParams } from "@/lib/server"
 
-
 // Type riêng cho Facebook infinite queries (chỉ dùng string cursor)
 export type FacebookInfiniteQueryConfig<TData, TParams> = {
   queryKey: readonly unknown[]
@@ -82,7 +81,6 @@ export function useFacebookInfiniteQuery<TData, TParams>(
 
   return { ...query, reset }
 }
-
 
 // Utility để tạo query key từ params
 export function createQueryKey(baseKey: string, params: any) {

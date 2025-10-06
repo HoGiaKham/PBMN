@@ -148,9 +148,7 @@ export default function FacebookAdChannelWebhookTab({
 
       {/* Webhook Fields Info */}
       <div className="border border-line rounded-df p-3 bg-blue-50">
-        <h3 className="font-medium text-sm mb-2 text-primary">
-          Các trường Webhook
-        </h3>
+        <h3 className="font-medium text-sm mb-2 text-primary">Các trường Webhook</h3>
         <div className="flex flex-wrap gap-1">
           {FACEBOOK_WEBHOOK_FIELDS.AD_ACCOUNT_DEFAULT.map((field) => (
             <span
@@ -169,8 +167,8 @@ export default function FacebookAdChannelWebhookTab({
       {/* Help Text */}
       <div className="text-xs text-slate-500">
         <p>
-          <strong>Lưu ý:</strong> Webhook sẽ được đăng ký với Facebook để nhận thông báo
-          real-time về các thay đổi trong Ad Account như campaigns, adsets, ads...
+          <strong>Lưu ý:</strong> Webhook sẽ được đăng ký với Facebook để nhận thông báo real-time
+          về các thay đổi trong Ad Account như campaigns, adsets, ads...
         </p>
       </div>
     </div>

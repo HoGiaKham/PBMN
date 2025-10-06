@@ -240,7 +240,6 @@ export default function FacebookAdChannelList({ account }: Props) {
         onClose={() => {
           setSelectedAdChannel(null)
           setOpenModalWorkflow(false)
-          refetch() // Refresh data after webhook changes
         }}
       />
     </div>

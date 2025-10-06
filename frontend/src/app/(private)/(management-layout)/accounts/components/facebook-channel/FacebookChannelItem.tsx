@@ -17,7 +17,7 @@ type Props = {
   accessKeys: string[]
   onDesiredChange: (id: string, next: boolean, baseline: boolean) => void
   baselineTick: number
-  onCheckWebhook?: (channelId: number) => void
+  onCheckWebhook?: (channelId: number, pageId: string, accessToken: string) => void
 }
 
 const FacebookChannelItem = memo(
@@ -108,7 +108,7 @@ const FacebookChannelItem = memo(
               <SingleIconButton
                 variant="primary"
                 icon={<BellRing size={15} />}
-                onClick={() => onCheckWebhook?.(item.channelId!)}
+                onClick={() => onCheckWebhook?.(item.channelId!, item.id, item.access_token!)}
               />
             )}
             {item.webhookStatus && (

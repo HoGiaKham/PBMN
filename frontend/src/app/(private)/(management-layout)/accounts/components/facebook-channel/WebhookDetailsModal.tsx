@@ -18,8 +18,8 @@ interface WebhookDetailsModalProps {
   isOpen: boolean
   onClose: () => void
   channelId: number | null
-  pageId?: string
-  accessToken?: string
+  pageId: string | null
+  accessToken: string | null
 }
 
 export default function WebhookDetailsModal({
@@ -104,7 +104,9 @@ export default function WebhookDetailsModal({
 
     try {
       setActionLoading(true)
-      const result = await subscribePageWebhookWithDefaults(pageId, accessToken, [...FACEBOOK_WEBHOOK_FIELDS.PAGE_DEFAULT])
+      const result = await subscribePageWebhookWithDefaults(pageId, accessToken, [
+        ...FACEBOOK_WEBHOOK_FIELDS.PAGE_DEFAULT,
+      ])
 
       if (result.success) {
         toast.success("Đăng ký webhook thành công!")

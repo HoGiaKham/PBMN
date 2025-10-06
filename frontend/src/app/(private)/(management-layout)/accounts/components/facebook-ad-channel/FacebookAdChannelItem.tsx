@@ -94,7 +94,8 @@ const FacebookAdChannelItem = memo(
             onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()
-              if (acc.adChannel && onOpenWorkflow) onOpenWorkflow({...acc.adChannel, adProviderName: acc.name})
+              if (acc.adChannel && onOpenWorkflow)
+                onOpenWorkflow({ ...acc.adChannel, adProviderName: acc.name })
             }}
             disabled={!acc.adChannel || !acc.initialConnected}
             className={clsx(

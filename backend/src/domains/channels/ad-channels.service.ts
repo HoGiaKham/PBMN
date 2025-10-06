@@ -4,6 +4,7 @@ import { Repository } from "typeorm";
 import { AccountAdChannel } from "./entities/account-ad-channel.entity";
 import { AdChannel } from "./entities/ad-channel.entity";
 import { CreateOrUpdateAdChannelDto } from "./dto/create-or-update-ad-channel.dto";
+import { ChannelWebhookStatusEnum } from "./types/channel-webhook-status.enum";
 
 @Injectable()
 export class AdChannelsService {
@@ -111,6 +112,23 @@ export class AdChannelsService {
       }
     }
     return results;
+  }
+
+  async updateWebhookStatus(
+    channelId: number,
+    status: ChannelWebhookStatusEnum,
+  ): Promise<AdChannel> {
+    const channel = await this.adChannelRepo.findOne({
+      where: { id: channelId },
+    });
+
+    if (!channel) {
+      throw new NotFoundException(`Không tìm thấy channel với ID ${channelId}`);
+    }
+
+    channel.webhookStatus = status;
+
+    return await this.adChannelRepo.save(channel);
   }
 
   async getAllForAutomation({

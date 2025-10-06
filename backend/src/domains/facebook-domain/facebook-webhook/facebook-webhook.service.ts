@@ -1,10 +1,12 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { AdChannelsService } from "src/domains/channels/ad-channels.service";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
+import { AdChannelProviderEnum } from "src/domains/channels/types/ad-channel-provider.type";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
 import {
@@ -31,13 +33,14 @@ export class FacebookWebhookService {
   constructor(
     private readonly http: HttpService,
     private readonly channelService: ChannelsService,
+    private readonly adChannelService: AdChannelsService,
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
     @InjectRepository(AdChannel)
     private readonly adChannelRepo: Repository<AdChannel>,
-  ) {}
+  ) { }
 
   /**
    * Subscribe to Facebook page webhooks
@@ -337,20 +340,97 @@ export class FacebookWebhookService {
         `Failed to check webhook status for page ${pageId}: ${error.message}`,
       );
 
-      // Update channel webhook status to ERROR
-      const channel = await this.channelRepo.findOne({
-        where: {
-          providerId: pageId,
-          provider: ChannelProviderEnum.FACEBOOK,
-        },
+      const errorMsg = error.response?.data?.error?.message || error.message;
+
+      return {
+        success: false,
+        message: `Failed to check webhook status: ${errorMsg}`,
+        pageId,
+        webhookStatus: ChannelWebhookStatusEnum.ERROR,
+        subscribedApps: [],
+      };
+    }
+  }
+
+  /**
+   * Check webhook subscription status for a Facebook page
+   * @param userId - User ID
+   * @param pageId - Facebook page ID
+   * @param accessToken - Facebook access token
+   * @returns WebhookSubscriptionResponse with subscription details
+   */
+  async checkAdWebhookStatus(
+    userId: number,
+    pageId: string,
+    accessToken: string,
+  ): Promise<WebhookSubscriptionResponse> {
+    const url = FACEBOOK_WEBHOOK_STATUS_ENDPOINT(pageId);
+
+    try {
+      this.logger.log(`Checking webhook status for page ${pageId}`);
+
+      const response = await this.http.axiosRef.get(url, {
+        params: { access_token: accessToken },
       });
 
-      if (channel) {
-        await this.channelService.updateWebhookStatus(
-          channel.id,
-          ChannelWebhookStatusEnum.ERROR,
-        );
+      const subscribedApps = response.data?.data || [];
+
+      // Filter apps with subscribed fields
+
+      if (subscribedApps.length > 0) {
+        // Webhook is active 
+
+        // Update channel webhook status to ACTIVE
+        const channel = await this.adChannelRepo.findOne({
+          where: {
+            adProviderId: pageId,
+            provider: AdChannelProviderEnum.FACEBOOK_AD,
+          },
+        });
+
+        if (channel) {
+          await this.adChannelService.updateWebhookStatus(
+            channel.id,
+            ChannelWebhookStatusEnum.ACTIVE,
+          );
+        }
+
+        return {
+          success: true,
+          message: `Webhook is active with ${subscribedApps.length} subscribed applications`,
+          pageId,
+          webhookStatus: subscribedApps.find((app) => app.app_id === process.env.FACEBOOK_CLIENT_ID) ? ChannelWebhookStatusEnum.ACTIVE : ChannelWebhookStatusEnum.INACTIVE,
+          subscribedApps: subscribedApps,
+        };
+      } else {
+        // No active subscriptions
+        const channel = await this.adChannelRepo.findOne({
+          where: {
+            adProviderId: pageId,
+            provider: AdChannelProviderEnum.FACEBOOK_AD,
+          },
+        });
+
+        if (channel) {
+          await this.channelService.updateWebhookStatus(
+            channel.id,
+            ChannelWebhookStatusEnum.INACTIVE,
+          );
+        }
+
+        return {
+          success: true,
+          message: "No active webhook subscriptions found",
+          pageId,
+          subscribedFields: [],
+          webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
+          subscribedApps: [],
+        };
       }
+    } catch (error) {
+      this.logger.error(
+        `Failed to check webhook status for page ${pageId}: ${error.message}`,
+      );
 
       const errorMsg = error.response?.data?.error?.message || error.message;
 
