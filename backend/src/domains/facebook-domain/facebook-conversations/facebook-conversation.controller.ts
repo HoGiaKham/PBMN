@@ -1,5 +1,6 @@
-import { Controller, Get, Param, UseGuards } from "@nestjs/common";
+import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { GetConversationsByIdsDto } from "./dto/get-conversation.dto";
 import { FacebookConversationService } from "./facebook-conversation.service";
 
 @UseGuards(JwtAuthGuard)
@@ -7,7 +8,15 @@ import { FacebookConversationService } from "./facebook-conversation.service";
 export class FacebookConversationController {
   constructor(
     private readonly facebookConversationService: FacebookConversationService,
-  ) {}
+  ) { }
+
+  @Get("group-ids")
+  async getConversationsByIds(
+    @Query()
+    query: GetConversationsByIdsDto,
+  ) {
+    return this.facebookConversationService.getByGroupIds(query.groupIds);
+  }
 
   @Get(":channelId")
   async getConversationsByChannel(@Param("channelId") channelId: number) {

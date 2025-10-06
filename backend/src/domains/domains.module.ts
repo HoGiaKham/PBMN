@@ -14,6 +14,7 @@ import { UsersModule } from "./users/users.module";
 import { WorkflowLogsModule } from "./workflow-logs/workflow-logs.module";
 import { WorkflowModule } from "./workflow/workflow.module";
 import { FileUploadModule } from "./upload/file-upload.module";
+import { GroupChannelChatModule } from "./group-channel-chat/group-channel-chat.module";
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { FileUploadModule } from "./upload/file-upload.module";
     TableConfigModule,
     WorkflowModule,
     WorkflowLogsModule,
+    GroupChannelChatModule,
   ],
 })
 export class DomainsModule {}

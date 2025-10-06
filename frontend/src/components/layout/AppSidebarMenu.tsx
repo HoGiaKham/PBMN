@@ -72,6 +72,7 @@ const menuItems: MenuItem[] = [
     children: [
       { label: "Quản lý kênh chat", href: "/channels", permission: "main.channel-chat" },
       { label: "Tin nhắn trực tuyến", href: "/chat", permission: "main.channel-chat" },
+      { label: "Nhóm chat đa kênh", href: "/multi-chat", permission: "main.channel-chat" },
     ],
   },
   {

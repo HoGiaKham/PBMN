@@ -1,4 +1,4 @@
-import { httpRequest } from "@/lib/server"
+import { buildQueryParams, httpRequest } from "@/lib/server"
 import { FacebookConversation } from "../types"
 
 /**
@@ -8,4 +8,17 @@ export async function getFacebookConversations(channelId: number): Promise<Faceb
   return await httpRequest(`/facebook/conversations/${channelId}`, {
     method: "GET",
   })
+}
+
+/**
+ * Lấy danh sách hội thoại theo channelId
+ */
+export async function getFacebookConversationsByGroupIds(groupIds: number[]):
+  Promise<FacebookConversation[]> {
+  const query = buildQueryParams({ groupIds });
+  return await httpRequest(`/facebook/conversations/group-ids`, {
+    method: "GET",
+    query,
+  })
+
 }

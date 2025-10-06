@@ -8,7 +8,7 @@ export class FacebookConversationService {
   constructor(
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
-  ) {}
+  ) { }
 
   async getByChannelId(
     channelId: number,
@@ -20,6 +20,23 @@ export class FacebookConversationService {
     });
   }
 
+  async getByGroupIds(groupIds: number[]) {
+    if (!groupIds.length) return []
+    console.log(Array.isArray(groupIds));
+
+    if (!Array.isArray(groupIds) || groupIds.length === 0) {
+      console.log(123);
+
+      return [];
+    }
+
+    const qb = this.conversationRepo.createQueryBuilder('c')
+      .leftJoinAndSelect('c.assignee', 'assignee')
+      .where('c.channelId IN (:...ids)', { ids: groupIds })
+      .orderBy('c.lastMessageAt', 'DESC')
+
+    return qb.getMany()
+  }
   /**
    * Tạo hoặc cập nhật conversation dựa vào conversationId + channelId
    */
