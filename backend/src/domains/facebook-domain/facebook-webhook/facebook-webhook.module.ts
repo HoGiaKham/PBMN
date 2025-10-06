@@ -1,0 +1,21 @@
+import { HttpModule } from "@nestjs/axios";
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { Channel } from "src/domains/channels/entities/channel.entity";
+import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
+import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { ChannelsModule } from "src/domains/channels/channels.module";
+import { FacebookWebhookController } from "./facebook-webhook.controller";
+import { FacebookWebhookService } from "./facebook-webhook.service";
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([Channel, AccountChannel, AdChannel]),
+    HttpModule,
+    ChannelsModule,
+  ],
+  controllers: [FacebookWebhookController],
+  providers: [FacebookWebhookService],
+  exports: [FacebookWebhookService],
+})
+export class FacebookWebhookModule {}

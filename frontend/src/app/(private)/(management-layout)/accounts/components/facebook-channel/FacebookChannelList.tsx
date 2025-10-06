@@ -3,16 +3,14 @@
 import Button from "@/components/common/button/Button"
 import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
-import {
-  checkFacebookPageWebhook,
-  connectFacebookPages,
-} from "@/features/facebook/services/facebook-service"
+import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
 import { FacebookPageWithStatus } from "@/features/facebook/types"
 import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import FacebookChannelItem from "./FacebookChannelItem"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
+import WebhookDetailsModal from "./WebhookDetailsModal"
 
 export const TASK_INFO: Record<string, { label: string }> = {
   MANAGE: { label: "Quản lý trang" },
@@ -37,6 +35,10 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
   const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
   const [loading, setLoading] = useState(false)
+  const [webhookModal, setWebhookModal] = useState<{
+    isOpen: boolean
+    channelId: number | null
+  }>({ isOpen: false, channelId: null })
 
   // Map<id, { next: boolean, baseline: boolean }>
   const overridesRef = useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
@@ -116,14 +118,8 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     }
   }
 
-  async function handleCheckWebhook(channelId: number) {
-    try {
-      const result = await checkFacebookPageWebhook(channelId)
-      console.log("Webhook status:", result)
-      // { status: 'active', message: 'Webhook đang hoạt động' }
-    } catch (error) {
-      console.error("Lỗi khi kiểm tra webhook:", error)
-    }
+  function handleCheckWebhook(channelId: number) {
+    setWebhookModal({ isOpen: true, channelId })
   }
 
   // infinite scroll
@@ -178,7 +174,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[500px]">
                   Tài khoản
                 </th>
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[170px]">
+                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[180px]">
                   Trạng thái webhook
                 </th>
                 <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[220px]">
@@ -226,6 +222,13 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           total={pages.length}
         />
       </div>
+
+      {/* Webhook Details Modal */}
+      <WebhookDetailsModal
+        isOpen={webhookModal.isOpen}
+        onClose={() => setWebhookModal({ isOpen: false, channelId: null })}
+        channelId={webhookModal.channelId}
+      />
     </div>
   )
 }

@@ -3,7 +3,6 @@
 import { AdChannel } from "@/features/channel/types"
 import { useWorkflowsForAdChannelQuery } from "@/hooks/queries/useWorkflowsForAdChannelQuery"
 import { useWorkflowsQuery } from "@/hooks/queries/useWorkflowsQuery"
-
 import {
   addWorkflowToAdChannel,
   removeWorkflowFromAdChannel,
@@ -15,31 +14,33 @@ import clsx from "clsx"
 import { Pause, PlayIcon, Zap, ZapOff } from "lucide-react"
 import { useCallback, useMemo } from "react"
 
-type FacebookAdChannelWorkflowProps = {
-  adChannel: AdChannel
+type FacebookAdChannelWorkflowTabProps = {
+  adChannel?: AdChannel
 }
 
-export default function FacebookAdChannelWorkflow({ adChannel }: FacebookAdChannelWorkflowProps) {
+export default function FacebookAdChannelWorkflowTab({
+  adChannel,
+}: FacebookAdChannelWorkflowTabProps) {
   const queryClient = useQueryClient()
 
   // Queries
   const { data: selectedWorkflows, isLoading: isLoadingSelected } = useWorkflowsForAdChannelQuery(
-    adChannel.id,
+    adChannel?.id || 0,
   )
   const { data: workflows, isLoading: isLoadingAll } = useWorkflowsQuery()
 
   // Mutations
   const addMutation = useMutation({
-    mutationFn: (workflowId: number) => addWorkflowToAdChannel(adChannel.id, workflowId),
+    mutationFn: (workflowId: number) => addWorkflowToAdChannel(adChannel!.id, workflowId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannel.id] })
+      queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannel!.id] })
     },
   })
 
   const removeMutation = useMutation({
-    mutationFn: (workflowId: number) => removeWorkflowFromAdChannel(adChannel.id, workflowId),
+    mutationFn: (workflowId: number) => removeWorkflowFromAdChannel(adChannel!.id, workflowId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannel.id] })
+      queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannel!.id] })
     },
   })
 
@@ -61,28 +62,32 @@ export default function FacebookAdChannelWorkflow({ adChannel }: FacebookAdChann
     [selectedIds, addMutation, removeMutation],
   )
 
+  if (!adChannel) {
+    return (
+      <div className="flex items-center justify-center min-h-[50vh]">
+        <p className="text-slate-500">Không có dữ liệu Ad Channel</p>
+      </div>
+    )
+  }
+
   if (isLoadingAll || isLoadingSelected) {
     return (
-      <div className="w-[900px] bg-white rounded-md min-h-[50vh] flex items-center justify-center">
+      <div className="flex items-center justify-center min-h-[50vh]">
         <p className="text-slate-500">Đang tải dữ liệu...</p>
       </div>
     )
   }
 
   return (
-    <div className="w-[900px] bg-white rounded-md">
-      <div className="min-h-[50vh] max-h-[50vh] overflow-auto custom-scrollbar mb-5">
-        <div className="p-4 gap-3 grid grid-cols-3">
-          {workflows?.map((workflow) => (
-            <WorkflowItem
-              key={workflow.id}
-              workflow={workflow}
-              isSelected={selectedIds.has(workflow.id)}
-              onToggle={handleToggle}
-            />
-          ))}
-        </div>
-      </div>
+    <div className="p-4 gap-3 grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4">
+      {workflows?.map((workflow) => (
+        <WorkflowItem
+          key={workflow.id}
+          workflow={workflow}
+          isSelected={selectedIds.has(workflow.id)}
+          onToggle={handleToggle}
+        />
+      ))}
     </div>
   )
 }
@@ -118,7 +123,7 @@ function WorkflowItem({ workflow, isSelected, onToggle }: WorkflowItemProps) {
           {workflow.isRunning ? <Pause size={18} /> : <PlayIcon size={18} />}
         </div>
       </div>
-      <div className="font-semibold text-[0.85rem]  px-2.5">
+      <div className="font-semibold text-[0.85rem] px-2.5">
         <p className="line-clamp-1">{workflow.name}</p>
       </div>
       <div className="border-t border-line p-2.5 text-[0.775rem] flex items-center justify-between mt-2 font-semibold">

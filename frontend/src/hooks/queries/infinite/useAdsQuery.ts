@@ -2,70 +2,27 @@ import { FacebookAd, FacebookResponse } from "@/features/facebook/types"
 import { ListFacebookAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { getAds } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 import { FACEBOOK_ADS_KEY } from "@/lib/constants"
-import { getNextCursor } from "@/lib/server"
 import {
-  InfiniteData,
-  useInfiniteQuery,
-  UseInfiniteQueryResult,
-  useQueryClient,
-} from "@tanstack/react-query"
-import { useEffect, useMemo } from "react"
-
-const EMPTY_INFINITE_ADS: InfiniteData<FacebookResponse<FacebookAd>, string | undefined> = {
-  pages: [],
-  pageParams: [],
-}
+  useFacebookInfiniteQuery,
+  createEmptyInfinite,
+  createQueryKey,
+  isFacebookParamsReady,
+} from "./infinite-query-utils"
 
 export function useAdsInfiniteQuery(
-  params: Partial<Omit<ListFacebookAdsDto, "after">>,
+  params: Partial<ListFacebookAdsDto>,
   opts?: { hardResetWhenParamsMissing?: boolean },
-): UseInfiniteQueryResult<InfiniteData<FacebookResponse<FacebookAd>, string | undefined>, Error> & {
-  reset: () => Promise<void>
-} {
-  const queryClient = useQueryClient()
+) {
+  const emptyInfinite = createEmptyInfinite<FacebookResponse<FacebookAd>, string | undefined>()
+  const queryKey = createQueryKey(FACEBOOK_ADS_KEY, params)
+  const isReady = isFacebookParamsReady(params)
 
-  // fields có thể là string hoặc array (tùy bạn triển khai buildQueryParams)
-  const hasFields =
-    typeof (params as any).fields === "string"
-      ? (params as any).fields.trim().length > 0
-      : Array.isArray((params as any).fields)
-        ? (params as any).fields.length > 0
-        : false
-
-  const isReady = Boolean(params.accountId && params.internalAccountId && hasFields)
-  const key = useMemo(() => [FACEBOOK_ADS_KEY, params] as const, [params])
-
-  useEffect(() => {
-    if (!isReady && opts?.hardResetWhenParamsMissing) {
-      queryClient.removeQueries({ queryKey: key })
-    }
-  }, [isReady, opts?.hardResetWhenParamsMissing, key, queryClient])
-
-  const q = useInfiniteQuery<
-    FacebookResponse<FacebookAd>, // TQueryFnData
-    Error, // TError
-    InfiniteData<FacebookResponse<FacebookAd>, string | undefined>, // TData
-    typeof key, // TQueryKey
-    string | undefined // TPageParam
-  >({
-    queryKey: key,
-    enabled: isReady,
-    staleTime: 1000 * 60 * 5,
-    retry: 1,
-    refetchOnWindowFocus: false,
-    initialPageParam: undefined,
-    queryFn: ({ pageParam }) => getAds({ ...params, after: pageParam }), // chỉ chạy khi enabled=true
-    getNextPageParam: (lastPage) => getNextCursor(lastPage),
-    placeholderData: !isReady ? EMPTY_INFINITE_ADS : undefined,
+  return useFacebookInfiniteQuery<FacebookResponse<FacebookAd>, Partial<ListFacebookAdsDto>>({
+    queryKey,
+    queryFn: ({ after }) => getAds({ ...params, after }),
+    isReady,
+    params,
+    emptyInfinite,
+    options: opts,
   })
-
-  const reset = useMemo(() => {
-    return async () => {
-      await queryClient.cancelQueries({ queryKey: key, exact: true })
-      queryClient.removeQueries({ queryKey: key, exact: true })
-      return queryClient.refetchQueries({ queryKey: key, exact: true })
-    }
-  }, [queryClient, key])
-
-  return { ...q, reset }
 }

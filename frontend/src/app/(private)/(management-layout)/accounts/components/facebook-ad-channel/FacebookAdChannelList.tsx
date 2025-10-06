@@ -2,7 +2,6 @@
 
 import Button from "@/components/common/button/Button"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
-import Modal from "@/components/common/modal/Modal"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import { ToastMessage } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
@@ -13,7 +12,7 @@ import { useFacebookAdAccountsInfiniteQuery } from "@/hooks/queries/infinite/use
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import FacebookAdChannelItem from "./FacebookAdChannelItem"
-import FacebookAdChannelWorkflow from "./FacebookAdChannelWorkflow"
+import FacebookAdChannelSettings from "./FacebookAdChannelSettings"
 
 export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
   MANAGE: { label: "Quản lý tài khoản quảng cáo", color: "bg-blue-100 text-blue-800" },
@@ -234,16 +233,16 @@ export default function FacebookAdChannelList({ account }: Props) {
         />
       </div>
 
-      <Modal
-        title="Cài đặt tài khoản"
+      <FacebookAdChannelSettings
+        adChannel={selectedAdChannel || undefined}
+        accessToken={accessToken}
         isOpen={openModalWorkflow}
         onClose={() => {
           setSelectedAdChannel(null)
           setOpenModalWorkflow(false)
+          refetch() // Refresh data after webhook changes
         }}
-      >
-        {selectedAdChannel && <FacebookAdChannelWorkflow adChannel={selectedAdChannel} />}
-      </Modal>
+      />
     </div>
   )
 }

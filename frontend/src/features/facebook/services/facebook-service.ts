@@ -1,5 +1,6 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { HttpResult } from "@/lib/shared/types"
+import { FacebookRequestDto } from "../dto"
 import {
   FacebookAdAccount,
   FacebookAdAccountWithStatus,
@@ -7,7 +8,6 @@ import {
   FacebookPageWithStatus,
   FacebookResponse,
 } from "../types"
-import { FacebookRequestDto } from "../dto"
 
 /**
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)
@@ -24,17 +24,6 @@ export async function getFacebookPages(
 ): Promise<FacebookResponse<FacebookPage>> {
   const query = buildQueryParams(params)
   return httpRequest(`/facebook/pages`, { method: "GET", query })
-}
-
-/**
- * Kiểm tra trạng thái webhook của 1 Page (channel)
- */
-export async function checkFacebookPageWebhook(
-  channelId: number,
-): Promise<{ status: string; message: string }> {
-  return httpRequest(`/facebook/pages/${channelId}/check-webhook`, {
-    method: "GET",
-  })
 }
 
 /**
@@ -71,3 +60,24 @@ export async function connectFacebookAdAccounts(
     body: adAccounts,
   })
 }
+
+// Re-export webhook service functions for convenience
+export {
+  // Page webhook functions
+  subscribePageWebhook,
+  unsubscribePageWebhook,
+  checkPageWebhookStatus,
+  subscribePageWebhookWithDefaults,
+
+  // Ad account webhook functions
+  subscribeAdAccountsWebhook,
+  subscribeAdAccountsWebhookWithDefaults,
+
+  // Constants and types
+  FACEBOOK_WEBHOOK_FIELDS,
+  type WebhookSubscriptionDto,
+  type WebhookUnsubscriptionDto,
+  type WebhookSubscriptionResponse,
+  type AdAccountWebhookSubscriptionDto,
+  type AdAccountWebhookBatchResponse,
+} from "./facebook-webhook.service"

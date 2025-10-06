@@ -49,6 +49,7 @@ import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.pr
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
 import { FacebookConversationModule } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.module";
+import { FacebookWebhookModule } from "src/domains/facebook-domain/facebook-webhook/facebook-webhook.module";
 
 @Module({
   imports: [
@@ -78,6 +79,7 @@ import { FacebookConversationModule } from "src/domains/facebook-domain/facebook
     FacebookAdsModule,
     FacebookAdsCreatorModule, // Module tạo quảng cáo (ghi batch logs)
     FacebookConversationModule,
+    FacebookWebhookModule, // Module quản lý webhook Facebook
     WebsocketModule,
     WebhookModule,
     ProducersModule,

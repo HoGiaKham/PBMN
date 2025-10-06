@@ -4,14 +4,17 @@ import { Job } from "bullmq";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
+import { FacebookWebhookService } from "src/domains/facebook-domain/facebook-webhook/facebook-webhook.service";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationService } from "src/domains/notifications/notifications.service";
-import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
+import {
+  FACEBOOK_GRAPH_API_URL,
+  FACEBOOK_WEBHOOK_DEFAULT_FIELDS,
+} from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncPageJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
-import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FACEBOOK_PAGES_QUERY } from "src/shared/value-objects/cache.constants";
 
@@ -23,6 +26,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
   constructor(
     private readonly http: HttpService,
     private readonly facebookConversationService: FacebookConversationService,
+    private readonly facebookWebhookService: FacebookWebhookService,
     private readonly notificationService: NotificationService,
     private readonly cacheService: CacheService,
     private readonly channelService: ChannelsService,
@@ -35,48 +39,35 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     await this.cacheService.deleteKeysByTag(
       `${FACEBOOK_PAGES_QUERY}:${userId}`,
     );
-    await this.subscribePageWebhook(channelId, pageId, accessToken);
+    await this.subscribePageWebhook(userId, channelId, pageId, accessToken);
     await this.syncPageConversations(userId, pageId, accessToken);
     this.logger.log(`Done syncing conversations for page ${pageId}`);
     return { ok: true, pageId };
   }
 
   private async subscribePageWebhook(
+    userId: number,
     channelId: number,
     pageId: string,
     accessToken: string,
   ) {
-    const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/subscribed_apps`;
     try {
-      const result = await this.http.axiosRef.post(
-        url,
-        {},
+      const result = await this.facebookWebhookService.subscribeToWebhook(
+        userId,
         {
-          params: {
-            subscribed_fields:
-              "messages,messaging_postbacks,message_deliveries,message_reads,messaging_handovers",
-            access_token: accessToken,
-          },
+          pageId,
+          accessToken,
+          subscribedFields: FACEBOOK_WEBHOOK_DEFAULT_FIELDS,
         },
       );
 
-      if (result.data?.success === true) {
-        await this.channelService.updateWebhookStatus(
-          channelId,
-          ChannelWebhookStatusEnum.ACTIVE,
+      if (result.success) {
+        this.logger.log(
+          `Subscribed webhook for page ${pageId} successfully with fields: ${result.subscribedFields?.join(", ")}`,
         );
-        this.logger.log(`Subscribed webhook for page ${pageId} successfully`);
       } else {
-        // ⚠️ Nếu response không phải true, ghi log + đánh dấu error
         this.logger.warn(
-          `Unexpected response when subscribing webhook for page ${pageId}: ${JSON.stringify(
-            result.data,
-          )}`,
-        );
-
-        await this.channelService.updateWebhookStatus(
-          channelId,
-          ChannelWebhookStatusEnum.ERROR,
+          `Failed to subscribe webhook for page ${pageId}: ${result.message}`,
         );
       }
     } catch (error) {

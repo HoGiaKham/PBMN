@@ -236,3 +236,114 @@ export const FACEBOOK_ADS_FIELDS_DETAILED = [
   FACEBOOK_ADS_FIELDS_CAMPAIGN,
   FACEBOOK_ADS_FIELDS_CREATIVE,
 ].join(",");
+
+/**
+ * ===============================
+ * WEBHOOK SUBSCRIPTION FIELDS
+ * ===============================
+ */
+
+/** Default fields for webhook subscription */
+export const FACEBOOK_WEBHOOK_DEFAULT_FIELDS = [
+  "messages",
+  "messaging_postbacks",
+  "message_deliveries",
+  "message_reads",
+  "messaging_handovers",
+];
+
+/** Default fields for Ad Account webhook subscription */
+export const FACEBOOK_AD_ACCOUNT_WEBHOOK_DEFAULT_FIELDS = [
+  "adaccount",
+  "adcampaign",
+  "adset",
+  "ad",
+  "ad_recommendations",
+  "ads_async_creation_request",
+  "creative_fatigue",
+  "in_process_ad_objects",
+  "product_set_issue",
+  "with_issues_ad_objects",
+];
+
+/** All available webhook subscription fields */
+export const FACEBOOK_WEBHOOK_ALL_FIELDS = [
+  "messages",
+  "messaging_postbacks",
+  "message_deliveries",
+  "message_reads",
+  "messaging_handovers",
+  "messaging_optins",
+  "messaging_referrals",
+  "messaging_policy_enforcement",
+  "messaging_page_feedback",
+  "messaging_handovers",
+  "messaging_customer_information",
+  "messaging_ice_breakers",
+  "messaging_private_replies",
+  "messaging_payments",
+  "messaging_pre_checkouts",
+  "messaging_checkout_updates",
+  "messaging_account_linking",
+  "messaging_game_plays",
+  "messaging_app_roles",
+  "messaging_reaction",
+  "standby",
+  "mention",
+  "comment",
+  "feed",
+  "live_comments",
+  "live_videos",
+  "live_reactions",
+  "video",
+  "photos",
+  "albums",
+  "posts",
+  "likes",
+  "shares",
+  "reactions",
+  "reviews",
+  "ratings",
+  "business_payment",
+  "business_verification",
+  "business_dispute",
+  "business_leadgen",
+  "business_insights",
+  "business_webhooks",
+  "business_media",
+  "business_events",
+  "business_communication",
+  "business_analytics",
+  "business_catalogs",
+  "business_orders",
+  "business_products",
+  "business_inventory",
+  "business_pricing",
+  "business_promotions",
+  "business_ads",
+  "business_campaigns",
+  "business_ad_sets",
+  "business_ad_creatives",
+  "business_ad_insights",
+  "business_custom_audiences",
+  "business_pixel",
+  "business_conversions",
+  "business_events_manager",
+  "business_app_events",
+  "business_page_events",
+  "business_instagram_events",
+  "business_whatsapp_events",
+  "business_messenger_events",
+];
+
+/** Endpoint for subscribing to page webhooks */
+export const FACEBOOK_WEBHOOK_SUBSCRIBE_ENDPOINT = (pageId: string) =>
+  `${FACEBOOK_GRAPH_API_URL}/${pageId}/subscribed_apps`;
+
+/** Endpoint for unsubscribing from page webhooks */
+export const FACEBOOK_WEBHOOK_UNSUBSCRIBE_ENDPOINT = (pageId: string) =>
+  `${FACEBOOK_GRAPH_API_URL}/${pageId}/subscribed_apps`;
+
+/** Endpoint for checking webhook subscription status */
+export const FACEBOOK_WEBHOOK_STATUS_ENDPOINT = (pageId: string) =>
+  `${FACEBOOK_GRAPH_API_URL}/${pageId}/subscribed_apps`;

@@ -1,12 +1,21 @@
 "use client"
 
-import { useWebhookLogsInfiniteQuery } from "@/hooks/queries/infinite/useWebhookLogsInfiniteQuery"
-import { formatDate } from "@/lib/server"
+import { getWebhookLogs } from "@/features/webhook/services/webhook.service"
+import { WEBHOOK_LOGS_KEY } from "@/lib/constants"
+import { formatDate, queryClientParams } from "@/lib/server"
+import { useInfiniteQuery } from "@tanstack/react-query"
 import { useMemo, useRef, useState } from "react"
 
 export default function WebhookLogsTab() {
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } =
-    useWebhookLogsInfiniteQuery({ limit: 50 })
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    ...queryClientParams,
+    queryKey: [WEBHOOK_LOGS_KEY, { limit: 50 }],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 50 }),
+    getNextPageParam: (lastPage) => {
+      return lastPage.page < lastPage.total ? lastPage.page + 1 : undefined
+    },
+  })
 
   const logs = useMemo(() => {
     return data?.pages.flatMap((p) => p.data) ?? []

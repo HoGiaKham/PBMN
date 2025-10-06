@@ -312,91 +312,24 @@ export class FacebookPagesService {
     );
 
     // 3️⃣ Xóa mapping giữa account và channel (nếu bạn có logic này)
-    const affected = await this.accountChannelRepo.delete({
-      userId,
-      accountId,
-      channelId: In(channels.map((c) => c.id)),
-    });
+    const channelIds = channels.map((c) => c.id);
+    const result = await this.accountChannelRepo
+      .createQueryBuilder()
+      .update(AccountChannel)
+      .set({ isActive: false })
+      .where("userId = :userId", { userId })
+      .andWhere("accountId = :accountId", { accountId })
+      .andWhere("channelId IN (:...channelIds)", { channelIds })
+      .execute();
 
     return {
       success: true,
-      message: "Disconnected pages and unsubscribed webhooks successfully",
-      data: { affected: affected.affected },
+      message: "Disconnected pages successfully",
+      data: {
+        requestedProviderIds: providerIds,
+        channelIds,
+        affected: result.affected ?? 0,
+      },
     };
-  }
-
-  async checkWebhookStatus(
-    userId: number,
-    channelId: number,
-  ): Promise<{ status: ChannelWebhookStatusEnum; message: string }> {
-    // 1. Lấy channel theo ID
-    const channel = await this.channelRepo.findOne({
-      where: { id: channelId, provider: ChannelProviderEnum.FACEBOOK },
-    });
-
-    if (!channel) {
-      throw new NotFoundException(`Không tìm thấy channel ID=${channelId}`);
-    }
-
-    // 2. Lấy token của người dùng cho channel đó (trong bảng account_channel)
-    const accountChannel = await this.accountChannelRepo.findOne({
-      where: { userId, channelId, isActive: true },
-    });
-
-    if (!accountChannel?.accessToken) {
-      throw new NotFoundException(
-        `Không tìm thấy access token cho channel ID=${channelId}`,
-      );
-    }
-
-    const pageId = channel.providerId;
-    const accessToken = accountChannel.accessToken;
-    const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/subscribed_apps`;
-
-    try {
-      // 3. Gọi API kiểm tra page đã subscribe chưa
-      const response = await this.http.axiosRef.get(url, {
-        params: { access_token: accessToken },
-      });
-
-      const subscribedApps = response.data?.data || [];
-      const found = subscribedApps.some(
-        (app: any) => app.subscribed_fields?.length > 0,
-      );
-
-      if (found) {
-        // ✅ Đã subscribe webhook
-        await this.channelRepo.update(channelId, {
-          webhookStatus: ChannelWebhookStatusEnum.ACTIVE,
-        });
-
-        return {
-          status: ChannelWebhookStatusEnum.ACTIVE,
-          message: "Webhook đang hoạt động",
-        };
-      } else {
-        // ❌ Không thấy app nào subscribe
-        await this.channelRepo.update(channelId, {
-          webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
-        });
-
-        return {
-          status: ChannelWebhookStatusEnum.INACTIVE,
-          message: "Webhook chưa được subscribe",
-        };
-      }
-    } catch (error) {
-      // 🛑 Lỗi API
-      const errorMsg = error.response?.data?.error?.message || error.message;
-
-      await this.channelRepo.update(channelId, {
-        webhookStatus: ChannelWebhookStatusEnum.ERROR,
-      });
-
-      return {
-        status: ChannelWebhookStatusEnum.ERROR,
-        message: `Lỗi khi kiểm tra webhook: ${errorMsg}`,
-      };
-    }
   }
 }

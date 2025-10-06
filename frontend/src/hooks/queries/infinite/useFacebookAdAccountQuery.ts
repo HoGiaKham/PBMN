@@ -2,45 +2,29 @@ import { FacebookRequestDto } from "@/features/facebook/dto"
 import { getFacebookAdAccounts } from "@/features/facebook/services/facebook-service"
 import { FacebookResponse, FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import { FACEBOOK_AD_ACCOUNT_KEY } from "@/lib/constants"
-import { getNextCursor, queryClientParams } from "@/lib/server"
-import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query"
-import { useMemo } from "react"
+import {
+  useFacebookInfiniteQuery,
+  createEmptyInfinite,
+  createQueryKey,
+  isAccessTokenReady,
+} from "./infinite-query-utils"
 
-const EMPTY_INFINITE = {
-  pages: [],
-  pageParams: [],
-}
-
-export function useFacebookAdAccountsInfiniteQuery(
-  params: Partial<Omit<FacebookRequestDto, "after">>,
-) {
-  const queryClient = useQueryClient()
-  const isReady = Boolean(params.accessToken)
-  const key = useMemo(() => [FACEBOOK_AD_ACCOUNT_KEY, params] as const, [params])
-
-  const q = useInfiniteQuery<
+export function useFacebookAdAccountsInfiniteQuery(params: Partial<FacebookRequestDto>) {
+  const emptyInfinite = createEmptyInfinite<
     FacebookResponse<FacebookAdAccountWithStatus>,
-    Error,
-    InfiniteData<FacebookResponse<FacebookAdAccountWithStatus>, string | undefined>,
-    typeof key,
     string | undefined
+  >()
+  const queryKey = createQueryKey(FACEBOOK_AD_ACCOUNT_KEY, params)
+  const isReady = isAccessTokenReady(params)
+
+  return useFacebookInfiniteQuery<
+    FacebookResponse<FacebookAdAccountWithStatus>,
+    Partial<FacebookRequestDto>
   >({
-    ...queryClientParams,
-    queryKey: key,
-    enabled: isReady,
-    initialPageParam: undefined,
-    queryFn: ({ pageParam }) => getFacebookAdAccounts({ ...params, after: pageParam }),
-    getNextPageParam: (lastPage) => getNextCursor(lastPage),
-    placeholderData: !isReady ? EMPTY_INFINITE : undefined,
+    queryKey,
+    queryFn: ({ after }) => getFacebookAdAccounts({ ...params, after }),
+    isReady,
+    params,
+    emptyInfinite,
   })
-
-  const reset = useMemo(() => {
-    return async () => {
-      await queryClient.cancelQueries({ queryKey: key, exact: true })
-      queryClient.removeQueries({ queryKey: key, exact: true })
-      return queryClient.refetchQueries({ queryKey: key, exact: true })
-    }
-  }, [queryClient, key])
-
-  return { ...q, reset }
 }

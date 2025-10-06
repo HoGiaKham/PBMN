@@ -12,6 +12,7 @@ import {
   AdChannelProviderEnum,
 } from "../types/ad-channel-provider.type";
 import { AdChannelStatus } from "../types/ad-channel-status.type";
+import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
 import { AccountAdChannel } from "./account-ad-channel.entity";
 
 @Entity("ad_channel")
@@ -35,6 +36,13 @@ export class AdChannel {
     default: AdChannelStatus.ACTIVE,
   })
   status: AdChannelStatus;
+
+  @Column({
+    type: "enum",
+    enum: ChannelWebhookStatusEnum,
+    default: ChannelWebhookStatusEnum.INACTIVE,
+  })
+  webhookStatus: ChannelWebhookStatusEnum;
 
   @OneToMany(() => AccountAdChannel, (ac) => ac.adChannel)
   accountAdChannels: AccountAdChannel[];
