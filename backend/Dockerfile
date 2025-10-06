@@ -1,8 +1,11 @@
 # --- deps
 FROM node:22.14.0-alpine AS deps
 WORKDIR /app
+
+RUN npm install -g npm@11.6.0
+
 COPY package*.json ./
-RUN node -v && npm -v && npm ci
+RUN node -v && npm -v && npm i
 
 # --- build
 FROM node:22.14.0-alpine AS build
