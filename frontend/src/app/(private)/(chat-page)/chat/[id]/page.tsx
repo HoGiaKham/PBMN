@@ -23,10 +23,10 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
     fetchData()
   }, [id])
 
-  if (!channel) return <div></div>
+  if (!channel) return null
 
   return (
-    <ChatEventProvider channelId={channel.id}>
+    <ChatEventProvider channelIds={[channel.id]}>
       <ChatPage channel={channel} />
     </ChatEventProvider>
   )

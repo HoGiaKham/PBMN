@@ -7,21 +7,22 @@ import {
   getFacebookMessages,
   syncFacebookMessages,
 } from "@/features/facebook/services/facebook-message-service"
-import { FacebookMessage } from "@/features/facebook/types"
+import { FacebookConversation, FacebookMessage } from "@/features/facebook/types"
 
 import { showToast } from "@/components/common/ToastMessage"
+import { useChatMessage, useConversationUpdate } from "@/context/ChatEventContext"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { useGroupConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
+import ChatMessage from "../../components/ChatMessage"
 import ChatMessageHeader from "../../components/ChatMessagesHeader"
 import ConversationInfoSidebar from "../../components/ConversationInfoSidebar"
 import GroupConversationListSidebar from "./GroupConversationListSidebar"
-import ChatMessage from "../../components/ChatMessage"
 
 interface ChatPageProps {
   groupChannelChat: GroupChannelChat
 }
 
-export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
+export default function GroupChatPage({ groupChannelChat }: ChatPageProps) {
   const groupIds = useMemo(() => groupChannelChat.channels.map((channel) => channel.id), [groupChannelChat.id])
 
   const {
@@ -44,10 +45,11 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
   const searchParams = useSearchParams()
   const selectedId = Number(searchParams.get("conversationId"))
 
-  // Flatten conversations từ infinite query
-  const conversations = useMemo(() => {
-    return conversationsData?.pages.flatMap(page => page.data) ?? []
-  }, [conversationsData])
+  const [conversations, setConversations] = useState(conversationsData?.pages.flatMap(page => page.data) ?? [])
+
+  useEffect(() => {
+    setConversations(conversationsData?.pages.flatMap(page => page.data) ?? [])
+  }, [conversationsData?.pages])
 
   const selectedConversation = useMemo(() =>
     conversations.find((c) => c.id === selectedId),
@@ -74,6 +76,37 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
 
     fetchMessages()
   }, [selectedId])
+
+  // 🔥 Listen to real-time message events
+  useChatMessage(
+    useCallback(
+      (newMessage: FacebookMessage) => {
+        // Only add message if it belongs to current conversation
+        if (newMessage.conversationId === selectedId) {
+          setMessages((prev) => {
+            // Prevent duplicate messages
+            if (prev.some((msg) => msg.id === newMessage.id)) {
+              return prev
+            }
+            return [...prev, newMessage]
+          })
+        }
+      },
+      [selectedId]
+    )
+  )
+  useConversationUpdate(
+    useCallback(
+      (updatedConversation: FacebookConversation) => {
+
+        setConversations(prev => {
+          const list = prev.filter(conv => updatedConversation.id !== conv.id);
+          return [updatedConversation, ...list]
+        })
+      },
+      []
+    )
+  )
 
   const handleSelectConversation = (id: number) => {
     router.replace(`?conversationId=${id}`)

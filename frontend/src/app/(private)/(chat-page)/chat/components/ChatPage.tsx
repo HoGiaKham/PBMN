@@ -44,10 +44,11 @@ export default function ChatPage({ channel }: ChatPageProps) {
   const searchParams = useSearchParams()
   const selectedId = Number(searchParams.get("conversationId"))
 
-  // Flatten conversations từ infinite query
-  const conversations = useMemo(() => {
-    return conversationsData?.pages.flatMap(page => page.data) ?? []
-  }, [conversationsData])
+  const [conversations, setConversations] = useState(conversationsData?.pages.flatMap(page => page.data) ?? [])
+
+  useEffect(() => {
+    setConversations(conversationsData?.pages.flatMap(page => page.data) ?? [])
+  }, [conversationsData?.pages])
 
   const selectedConversation = useMemo(() =>
     conversations.find((c) => c.id === selectedId),
@@ -79,7 +80,6 @@ export default function ChatPage({ channel }: ChatPageProps) {
   useChatMessage(
     useCallback(
       (newMessage: FacebookMessage) => {
-        console.log('[ChatPage] New message received:', newMessage)
         // Only add message if it belongs to current conversation
         if (newMessage.conversationId === selectedId) {
           setMessages((prev) => {
@@ -97,10 +97,13 @@ export default function ChatPage({ channel }: ChatPageProps) {
   useConversationUpdate(
     useCallback(
       (updatedConversation: FacebookConversation) => {
-        console.log('[ChatPage] Conversation updated:', updatedConversation)
 
+        setConversations(prev => {
+          const list = prev.filter(conv => updatedConversation.id !== conv.id);
+          return [updatedConversation, ...list]
+        })
       },
-      [selectedId]
+      []
     )
   )
 

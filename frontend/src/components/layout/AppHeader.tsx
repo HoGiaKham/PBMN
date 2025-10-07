@@ -39,7 +39,7 @@ export default function AppHeader() {
       sidebarCollapsed ? "left-[var(--sidebar-width-collapsed)]" : "left-[var(--sidebar-width)]"
     )}>
       <div className="flex items-center gap-2">
-        <button onClick={toggleSidebar}>
+        <button onClick={toggleSidebar} className="border border-line rounded-full p-2">
           <Menu size={18} className="text-gray-600" />
         </button>
         <div className="flex items-center">

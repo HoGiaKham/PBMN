@@ -1,5 +1,6 @@
 "use client"
 
+import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 import { useGroupChannelChats } from "@/context/GroupChannelChatContext"
 import { FacebookConversation } from "@/features/facebook/types"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
@@ -8,7 +9,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import GroupChannelChatDropdown from "./GroupChannelChatDropdown"
-import AvatarGroupChannelChat, { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
+import { formatMessageTime } from "@/lib/server"
 
 interface Props {
   groupChannelChat: GroupChannelChat
@@ -68,7 +69,7 @@ export default function GroupConversationListSidebar({
         <button
           type="button"
           onClick={() => setOpenDropdown((prev) => !prev)}
-          className="w-full p-2 border border-line bg-white rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative z-[1001]"
+          className="w-full p-2 border border-line bg-white rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative"
         >
           <AvatarGroupChannelChatCompact items={groupChannelChat.channels} />
           <div className="text-left flex-1 overflow-hidden">
@@ -112,22 +113,26 @@ export default function GroupConversationListSidebar({
               height={40}
               className="max-h-[40px] rounded-full border border-line"
             />
-            <div className="">
+            <div className="flex-1">
               <div className="font-medium pb-0.5 line-clamp-1">
                 {conv.userName || "Người dùng ẩn danh"}
               </div>
-              <div className="text-[0.75rem] font-medium text-gray-500 line-clamp-1">
-                {conv.snippet || "..."}
-              </div>
-              <div className="text-[0.75rem] font-medium text-gray-500 line-clamp-1">
-                {groupChannelChat.channelMetadata?.[conv.channelId].providerName}
+              <div className="flex items-center justify-between w-full gap-3 mt-0.5">
+                <div className="flex-1 text-[0.725rem] leading-none font-medium text-slate-500 line-clamp-1">
+                  {conv.snippet || "..."}
+                </div>
+                {conv.lastMessageAt &&
+                  <div className="text-[0.7rem] leading-none font-medium text-slate-500 line-clamp-1">
+                    {formatMessageTime(conv.lastMessageAt)}
+                  </div>
+                }
               </div>
             </div>
           </div>
         ))}
 
         {isFetchingNextPage && (
-          <div className="py-3 text-center text-gray-500 text-sm">
+          <div className="py-3 text-center text-slate-500 text-sm">
             Đang tải thêm...
           </div>
         )}

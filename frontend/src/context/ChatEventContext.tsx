@@ -33,27 +33,23 @@ const ChatEventContext = createContext<ChatEventContextValue | null>(null)
 
 interface ChatEventProviderProps {
   children: React.ReactNode
-  channelId: number
+  channelIds: number[]
 }
 
-export function ChatEventProvider({ children, channelId }: ChatEventProviderProps) {
+export function ChatEventProvider({ children, channelIds }: ChatEventProviderProps) {
   const { socket, joinGroup, leaveGroup } = useSocket()
-  
+
   // Use Map + Set for efficient event management
   const listenersRef = useRef<Map<ChatEventType, Set<EventCallback<any>>>>(new Map())
 
   // Subscribe to socket events from backend
   useEffect(() => {
-    if (!socket || !channelId) return
-
-    // ✅ Join channel-specific room để nhận events
-    const roomId = `channel:${channelId}`
-    joinGroup(roomId)
+    if (!socket || !channelIds) return
 
     const handleNewMessage = (message: FacebookMessage) => {
       const listeners = listenersRef.current.get("message:new")
       // console.log('[ChatEventProvider] New message received:', message)
-      
+
       if (listeners) {
         listeners.forEach(callback => callback(message))
       }
@@ -62,25 +58,35 @@ export function ChatEventProvider({ children, channelId }: ChatEventProviderProp
     const handleConversationUpdate = (conversation: FacebookConversation) => {
       const listeners = listenersRef.current.get("conversation:update")
       // console.log('[ChatEventProvider] Conversation updated:', conversation)
-      
+
       if (listeners) {
         listeners.forEach(callback => callback(conversation))
       }
     }
 
-    // Subscribe to socket events
-    socket.on(`channel:${channelId}:new_message`, handleNewMessage)
-    socket.on(`channel:${channelId}:conversation_update`, handleConversationUpdate)
+    // ✅ Join channel-specific room để nhận events
+    channelIds.forEach(channelId => {
+      const roomId = `channel:${channelId}`
+      joinGroup(roomId)
+
+      // Subscribe to socket events
+      socket.on(`channel:${channelId}:new_message`, handleNewMessage)
+      socket.on(`channel:${channelId}:conversation_update`, handleConversationUpdate)
+    })
 
     // Cleanup socket listeners when channelId changes or unmount
     return () => {
-      socket.off(`channel:${channelId}:new_message`, handleNewMessage)
-      socket.off(`channel:${channelId}:conversation_update`, handleConversationUpdate)
-      
-      // ✅ Leave room khi unmount hoặc channelId change
-      leaveGroup(roomId)
+      channelIds.forEach(channelId => {
+        const roomId = `channel:${channelId}`
+        
+        socket.off(`channel:${channelId}:new_message`, handleNewMessage)
+        socket.off(`channel:${channelId}:conversation_update`, handleConversationUpdate)
+
+        // ✅ Leave room khi unmount hoặc channelId change
+        leaveGroup(roomId)
+      })
     }
-  }, [socket, channelId, joinGroup, leaveGroup])
+  }, [socket, channelIds, joinGroup, leaveGroup])
 
   // Subscribe method for child components
   const subscribe = useCallback(<T extends ChatEventType>(
