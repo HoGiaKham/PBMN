@@ -7,6 +7,7 @@ import { ChevronsUpDown } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
+import GroupChannelChatDropdown from "./GroupChannelChatDropdown"
 
 interface Props {
   groupChannelChat: GroupChannelChat
@@ -29,14 +30,14 @@ export default function GroupConversationListSidebar({
   hasNextPage,
   onLoadMore,
 }: Props) {
-  const channels = useGroupChannelChats()
+  const groupChannelChats = useGroupChannelChats()
   const router = useRouter()
   const [openDropdown, setOpenDropdown] = useState(false)
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const handleChangeChannel = (channelId: number) => {
     setOpenDropdown(false)
-    router.push(`/chat/${channelId}`)
+    router.push(`/multi-chat/${channelId}`)
   }
 
   // Sự kiện scroll kích hoạt việc load thêm dữ liệu
@@ -85,13 +86,13 @@ export default function GroupConversationListSidebar({
         </button>
 
         {/* Dropdown Component */}
-        {/* <ChannelDropdown
+        <GroupChannelChatDropdown
           open={openDropdown}
-          channels={channels}
+          groupChannelChats={groupChannelChats}
           currentChannelId={groupChannelChat.id}
           onClose={() => setOpenDropdown(false)}
           onSelect={handleChangeChannel}
-        /> */}
+        />
       </div>
 
       {/* Conversation List */}

@@ -5,10 +5,11 @@ import { Channel } from "@/features/channel/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import { useMemo, useState } from "react"
 import Image from "next/image"
+import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 
 interface ChannelDropdownProps {
   open: boolean
-  channels: Channel[]
+  groupChannelChats: GroupChannelChat[]
   currentChannelId: number
   onClose: () => void
   onSelect: (id: number) => void
@@ -16,7 +17,7 @@ interface ChannelDropdownProps {
 
 export default function GroupChannelChatDropdown({
   open,
-  channels,
+  groupChannelChats,
   currentChannelId,
   onClose,
   onSelect,
@@ -25,13 +26,13 @@ export default function GroupChannelChatDropdown({
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return channels
-    return channels.filter(
+    if (!q) return groupChannelChats
+    return groupChannelChats.filter(
       (ch) =>
-        ch.providerName.toLowerCase().includes(q) ||
-        String(ch.providerId).toLowerCase().includes(q),
+        ch.name.toLowerCase().includes(q) ||
+        String(ch.id).toLowerCase().includes(q),
     )
-  }, [query, channels])
+  }, [query, groupChannelChats])
 
   return (
     <AnimatePresence>
@@ -66,16 +67,16 @@ export default function GroupChannelChatDropdown({
                     className={`px-4 py-3 cursor-pointer flex items-center gap-3 hover:bg-gray-100 transition ${ch.id === currentChannelId ? "bg-gray-100 font-semibold" : ""
                       }`}
                   >
-                    <Image
+                    {/* <Image
                       src={`https://graph.facebook.com/v23.0/${ch.providerId}/picture?type=large`}
-                      alt={`${ch.providerId} avatar`}
+                      alt={`${ch.id} avatar`}
                       width={34}
                       height={34}
                       className="min-w-[34px] max-h-[34px] rounded"
-                    />
+                    /> */}
                     <div className="flex-1">
-                      <div className="text-[0.825rem] font-medium">{ch.providerName}</div>
-                      <div className="text-[0.7rem] text-gray-500 font-medium">ID: {ch.providerId}</div>
+                      <div className="text-[0.825rem] font-medium">{ch.name}</div>
+                      <div className="text-[0.7rem] text-gray-500 font-medium">ID: {ch.id}</div>
                     </div>
                   </div>
                 ))
