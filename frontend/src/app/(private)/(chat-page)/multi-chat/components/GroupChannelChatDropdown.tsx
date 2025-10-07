@@ -1,12 +1,10 @@
 "use client"
 
-import { AnimatePresence, motion } from "framer-motion"
-import { Channel } from "@/features/channel/types"
-import SearchInput from "@/components/common/form/SearchInput"
-import { useMemo, useState } from "react"
-import Image from "next/image"
-import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import AvatarGroupChannelChat from "@/components/common/AvatarGroupList"
+import SearchInput from "@/components/common/form/SearchInput"
+import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
+import { AnimatePresence, motion } from "framer-motion"
+import { useMemo, useState } from "react"
 
 interface ChannelDropdownProps {
   open: boolean

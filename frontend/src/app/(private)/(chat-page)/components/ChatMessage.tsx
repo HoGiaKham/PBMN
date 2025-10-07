@@ -77,7 +77,7 @@ export default function ChatMessage({
       </div>
 
       {/* Nhập tin nhắn */}
-      <form onSubmit={handleSend} className="p-4 border-t border-line flex items-center gap-2">
+      <form onSubmit={handleSend} className="p-4 border-t border-line flex items-center gap-2 bg-white">
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -87,7 +87,7 @@ export default function ChatMessage({
         <button
           type="submit"
           disabled={sending}
-          className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-df"
+          className="bg-primary hover:bg-primary-hover text-white p-2 rounded-df"
         >
           <Send className="w-4 h-4" />
         </button>

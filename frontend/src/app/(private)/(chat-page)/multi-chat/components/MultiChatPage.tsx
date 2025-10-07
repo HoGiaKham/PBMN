@@ -15,6 +15,7 @@ import { useGroupConversationInfiniteQuery } from "@/hooks/queries/useConversati
 import ChatMessageHeader from "../../components/ChatMessagesHeader"
 import ConversationInfoSidebar from "../../components/ConversationInfoSidebar"
 import GroupConversationListSidebar from "./GroupConversationListSidebar"
+import ChatMessage from "../../components/ChatMessage"
 
 interface ChatPageProps {
   groupChannelChat: GroupChannelChat
@@ -148,14 +149,14 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
           onReload={handleReload}
         />
 
-        {/* <ChatMessage
+        <ChatMessage
           conversationId={selectedId}
           psid={selectedConversation?.psid}
-          channelId={channel.id}
+          channelId={selectedConversation?.channelId}
           messages={messages}
           loading={loadingMessages}
           reloadMessages={handleReload}
-        /> */}
+        />
       </main>
 
       {/* Info Sidebar */}
