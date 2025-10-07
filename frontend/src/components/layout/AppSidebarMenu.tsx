@@ -1,15 +1,30 @@
 "use client"
 
+import { useTheme } from "@/context/ThemeContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import clsx from "clsx"
 import {
   Bell,
+  Bot,
   BriefcaseBusiness,
   ChevronDown,
+  FileStack,
   FolderCog,
+  History,
   House,
+  ListChecks,
   Mail,
+  Megaphone,
+  MessageCircle,
   MonitorCog,
+  Network,
+  Send,
+  Settings,
+  ShieldCheck,
+  Table,
+  UserCog,
+  Users,
+  Workflow,
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -25,8 +40,13 @@ export type MenuItem = {
   children?: MenuItem[]
 }
 
-const menuItems: MenuItem[] = [
-  { label: "Trang chủ", href: "/home", icon: <House size={sizeIcon} />, permission: "main.user" },
+export const menuItems: MenuItem[] = [
+  {
+    label: "Trang chủ",
+    href: "/home",
+    icon: <House size={sizeIcon} />,
+    permission: "main.user",
+  },
   {
     label: "Trung tâm thông báo",
     href: "/notification",
@@ -38,9 +58,24 @@ const menuItems: MenuItem[] = [
     icon: <MonitorCog size={sizeIcon} />,
     permission: "main.user",
     children: [
-      { label: "Cấu hình hệ thống", href: "/system", permission: "admin.system" },
-      { label: "Quản lý vai trò & quyền", href: "/roles", permission: "main.role" },
-      { label: "Quản lý người dùng", href: "/users", permission: "main.user" },
+      {
+        label: "Cấu hình hệ thống",
+        href: "/system",
+        icon: <Settings size={sizeIcon} />,
+        permission: "admin.system",
+      },
+      {
+        label: "Quản lý vai trò & quyền",
+        href: "/roles",
+        icon: <ShieldCheck size={sizeIcon} />,
+        permission: "main.role",
+      },
+      {
+        label: "Quản lý người dùng",
+        href: "/users",
+        icon: <Users size={sizeIcon} />,
+        permission: "main.user",
+      },
     ],
   },
   {
@@ -48,11 +83,36 @@ const menuItems: MenuItem[] = [
     icon: <FolderCog size={sizeIcon} />,
     permission: "main.user",
     children: [
-      { label: "Cài đặt tự động hóa", href: "/automation", permission: "main.user" },
-      { label: "Thông số quảng cáo", href: "/table-config", permission: "main.user" },
-      { label: "Cài đặt tin nhắn mẫu", href: "/page-welcome-message", permission: "main.user" },
-      { label: "Cài đặt mẫu chiến dịch", href: "/template-campaign", permission: "main.user" },
-      { label: "Quản lý file phương tiện", href: "/my-collection", permission: "main.user" },
+      {
+        label: "Cài đặt tự động hóa",
+        href: "/automation",
+        icon: <Bot size={sizeIcon} />,
+        permission: "main.user",
+      },
+      {
+        label: "Thông số quảng cáo",
+        href: "/table-config",
+        icon: <Table size={sizeIcon} />,
+        permission: "main.user",
+      },
+      {
+        label: "Cài đặt tin nhắn mẫu",
+        href: "/page-welcome-message",
+        icon: <MessageCircle size={sizeIcon} />,
+        permission: "main.user",
+      },
+      {
+        label: "Cài đặt mẫu chiến dịch",
+        href: "/template-campaign",
+        icon: <FileStack size={sizeIcon} />,
+        permission: "main.user",
+      },
+      {
+        label: "Quản lý file phương tiện",
+        href: "/my-collection",
+        icon: <FolderCog size={sizeIcon} />,
+        permission: "main.user",
+      },
     ],
   },
   {
@@ -60,9 +120,24 @@ const menuItems: MenuItem[] = [
     icon: <BriefcaseBusiness size={sizeIcon} />,
     permission: "main.marketing",
     children: [
-      { label: "Quản lý tài khoản", href: "/accounts", permission: "main.account" },
-      { label: "Quản lý chiến dịch", href: "/ad-channels", permission: "main.channel" },
-      { label: "Tạo quảng cáo", href: "/ads-creator", permission: "main.user" },
+      {
+        label: "Quản lý tài khoản",
+        href: "/accounts",
+        icon: <UserCog size={sizeIcon} />,
+        permission: "main.account",
+      },
+      {
+        label: "Quản lý chiến dịch",
+        href: "/ad-channels",
+        icon: <ListChecks size={sizeIcon} />,
+        permission: "main.channel",
+      },
+      {
+        label: "Tạo quảng cáo",
+        href: "/ads-creator",
+        icon: <Megaphone size={sizeIcon} />,
+        permission: "main.user",
+      },
     ],
   },
   {
@@ -70,9 +145,24 @@ const menuItems: MenuItem[] = [
     icon: <Mail size={sizeIcon} />,
     permission: "main.channel-chat",
     children: [
-      { label: "Quản lý kênh chat", href: "/channels", permission: "main.channel-chat" },
-      { label: "Tin nhắn trực tuyến", href: "/chat", permission: "main.channel-chat" },
-      { label: "Nhóm chat đa kênh", href: "/multi-chat", permission: "main.channel-chat" },
+      {
+        label: "Quản lý kênh chat",
+        href: "/channels",
+        icon: <Network size={sizeIcon} />,
+        permission: "main.channel-chat",
+      },
+      {
+        label: "Tin nhắn trực tuyến",
+        href: "/chat",
+        icon: <MessageCircle size={sizeIcon} />,
+        permission: "main.channel-chat",
+      },
+      {
+        label: "Nhóm chat đa kênh",
+        href: "/multi-chat",
+        icon: <Send size={sizeIcon} />,
+        permission: "main.channel-chat",
+      },
     ],
   },
   {
@@ -80,9 +170,24 @@ const menuItems: MenuItem[] = [
     icon: <FolderCog size={sizeIcon} />,
     permission: "main.user",
     children: [
-      { label: "Lịch sử thao tác quảng cáo", href: "/ad-action-logs", permission: "main.user" },
-      { label: "Lịch sử tạo quảng cáo", href: "/ads-creator-batch", permission: "main.user" },
-      { label: "Lịch sử xử lý", href: "/workflow-logs", permission: "main.user" },
+      {
+        label: "Lịch sử thao tác quảng cáo",
+        href: "/ad-action-logs",
+        icon: <History size={sizeIcon} />,
+        permission: "main.user",
+      },
+      {
+        label: "Lịch sử tạo quảng cáo",
+        href: "/ads-creator-batch",
+        icon: <History size={sizeIcon} />,
+        permission: "main.user",
+      },
+      {
+        label: "Lịch sử xử lý",
+        href: "/workflow-logs",
+        icon: <Workflow size={sizeIcon} />,
+        permission: "main.user",
+      },
     ],
   },
 ]
@@ -93,7 +198,7 @@ const styles = {
     "font-semibold text-[0.85rem] tracking-[-0.01em] flex items-center gap-3 p-1.5 rounded-sm transition-all",
   activeLink: "bg-primary-bg text-primary hover:bg-primary-bg hover:text-primary",
   inactiveLink: "text-gray-700 hover:text-primary hover:bg-slate-50",
-  iconBase: "w-[28px] h-[28px] rounded-sm flex items-center justify-center transition-all",
+  iconBase: "w-[28px] h-[28px] min-w-[28px] min-h-[28px] rounded-sm flex items-center justify-center transition-all",
   iconActive: "bg-primary text-white",
   iconInactive: "bg-slate-100 text-slate-800",
 }
@@ -183,6 +288,7 @@ function AccordionPanel({
 
 /* === RECURSIVE LIST (ACCORDION PER LEVEL) === */
 function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
+  const { sidebarCollapsed } = useTheme()
   const pathname = usePathname()
   // 1 parent mở tại cùng level
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -209,22 +315,31 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
           return (
             <div key={itemKey(it)}>
               {it.href ? (
-                <Link href={it.href} className={linkClass}>
-                  {isChild ? (
+                <Link href={it.href} className={clsx(
+                  linkClass,
+                  sidebarCollapsed && "w-[40px] h-[40px] max-w-[40px] max-h-[40px] group-hover:max-w-full group-hover:max-h-full group-hover:w-full group-hover:h-full")
+                }>
+                  {(isChild && !sidebarCollapsed) ? (
                     <Bullet active={isActive} />
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span className="leading-none">{it.label}</span>
+                  <span className={clsx(
+                    "leading-none truncate",
+                    sidebarCollapsed && "hidden group-hover:inline"
+                  )}>{it.label}</span>
                 </Link>
               ) : (
                 <div className={clsx(linkClass, "cursor-default")}>
-                  {isChild ? (
+                  {(isChild && !sidebarCollapsed) ? (
                     <Bullet active={isActive} />
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span className="leading-none">{it.label}</span>
+                  <span className={clsx(
+                    "leading-none truncate",
+                    sidebarCollapsed && "hidden group-hover:inline"
+                  )}>{it.label}</span>
                 </div>
               )}
             </div>
@@ -237,13 +352,17 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
         const panelId = `panel-${k}`
 
         return (
-          <div key={k} className="space-y-0.5">
+          <div key={k} className={clsx(
+            "space-y-0.5",
+            sidebarCollapsed && ""
+          )}>
             <button
               type="button"
               className={clsx(
                 linkClass,
                 open && !isActive && "bg-slate-100",
                 "justify-between w-full text-left",
+                sidebarCollapsed && "w-[40px] h-[40px] max-w-[40px] max-h-[40px] group-hover:max-w-full group-hover:max-h-full"
               )}
               aria-expanded={open}
               aria-controls={panelId}
@@ -255,12 +374,16 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                 ) : (
                   <span className={iconClass}>{it.icon}</span>
                 )}
-                <span className="leading-none truncate">{it.label}</span>
+                <span className={clsx(
+                  "leading-none truncate",
+                  sidebarCollapsed && "hidden group-hover:inline"
+                )}>{it.label}</span>
               </span>
               <span
                 className={clsx(
                   "w-7 flex items-center justify-center rounded-sm transition-transform duration-300",
                   open ? "rotate-180" : "rotate-0",
+                  sidebarCollapsed && "hidden group-hover:flex"
                 )}
               >
                 <ChevronDown size={15} />

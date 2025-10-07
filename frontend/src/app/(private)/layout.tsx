@@ -5,6 +5,8 @@ import AppSidebar from "@/components/layout/AppSidebar"
 import { loadRuntimeConfig } from "@/lib/server"
 import { useEffect, useState } from "react"
 import Providers from "./providers"
+import { useTheme } from "@/context/ThemeContext"
+import clsx from "clsx"
 
 export default function PrivateLayout({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false)
@@ -27,18 +29,31 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
 
   return (
     <Providers>
-      <div className="flex min-h-screen w-full max-w-full">
-        {/* Sidebar */}
-        <AppSidebar />
-
-        {/* Header */}
-        <AppHeader />
-
-        {/* Content */}
-        <main className="flex-1 w-full max-w-full pt-[var(--header-height)] pl-[var(--sidebar-width)] bg-white">
-          {children}
-        </main>
-      </div>
+      <PrivateLayoutInner >
+        {children}
+      </PrivateLayoutInner>
     </Providers>
+  )
+}
+
+function PrivateLayoutInner({ children }: { children: React.ReactNode }) {
+  const { sidebarCollapsed } = useTheme()
+
+  return (
+    <div className="flex min-h-screen w-full max-w-full">
+      {/* Sidebar */}
+      <AppSidebar />
+
+      {/* Header */}
+      <AppHeader />
+
+      {/* Content */}
+      <main className={clsx(
+        "flex-1 w-full max-w-full pt-[var(--header-height)] bg-white transition-all duration-300",
+        sidebarCollapsed ? "pl-[var(--sidebar-width-collapsed)]" : "pl-[var(--sidebar-width)]"
+      )}>
+        {children}
+      </main>
+    </div>
   )
 }

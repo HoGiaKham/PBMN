@@ -10,16 +10,20 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import SidebarMenu from "./AppSidebarMenu"
+import { useTheme } from "@/context/ThemeContext"
 
 export default function AppSidebar() {
+  const { sidebarCollapsed } = useTheme()
+
   return (
     <aside
       className={clsx(
-        "sidebar fixed z-[100] left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between",
+        "sidebar fixed z-[2000] group left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between transition-all duration-300",
+        sidebarCollapsed ? "w-[var(--sidebar-width-collapsed)] hover:w-[var(--sidebar-width)]" : "w-[var(--sidebar-width)] "
       )}
     >
       {/* Header + Logo */}
-      <div className="h-[var(--header-height)] px-3 border-b border-line flex items-center justify-between">
+      <div className="h-[var(--header-height)] px-3 border-b border-line flex items-center justify-between overflow-hidden">
         <div className="h-full flex items-center space-x-2 overflow-hidden">
           <Link
             href="/"
@@ -34,10 +38,13 @@ export default function AppSidebar() {
             />
           </Link>
 
-          {/* text logo ẩn khi collapsed, hiện lại khi hover */}
+          {/* Ẩn text logo khi collapsed */}
           <Link
             href="/"
-            className="relative font-poppins font-semibold text-primary text-[18px] tracking-tight leading-none expandable"
+            className={clsx(
+              "relative font-poppins font-semibold text-primary text-[18px] tracking-tight leading-none whitespace-nowrap",
+              sidebarCollapsed && "hidden group-hover:block"
+            )}
           >
             SocialFlow
             <p className="absolute top-full left-0 w-[25px] h-[4px] rounded-full bg-primary mt-0.5"></p>
@@ -45,22 +52,27 @@ export default function AppSidebar() {
         </div>
       </div>
 
+      {/* Body */}
       <div className="flex-1 h-full overflow-y-auto custom-scrollbar">
         <div className="h-[84px] flex items-center px-3">
-          <UserDropdown />
+          <UserDropdown collapsed={sidebarCollapsed} />
         </div>
 
-        <div className="px-3 mt-4 relative">
-          <div className="absolute z-[-1] left-0 right-0 top-1/2 -translate-y-1/2 w-full border-t border-dashed border-line" />
-          <div className="min-w-max w-max border border-dashed border-line px-2.5 py-1.5 leading-none text-sm font-semibold text-gray-500 bg-white rounded-df expandable">
-            <span className="relative top-[1px]">Main Menu</span>
+        {/* Section title */}
+        {!sidebarCollapsed && (
+          <div className="px-3 mt-4 relative">
+            <div className="absolute z-[-1] left-0 right-0 top-1/2 -translate-y-1/2 w-full border-t border-dashed border-line" />
+            <div className="min-w-max w-max border border-dashed border-line px-2.5 py-1.5 leading-none text-sm font-semibold text-gray-500 bg-white rounded-df">
+              <span className="relative top-[1px]">Main Menu</span>
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className="py-3 px-3">
-          {/* Nếu muốn ẩn label trong menu khi collapsed, bạn có thể
-              dùng các class .expandable bên trong SidebarMenu (tuỳ bạn chỉnh trong component đó).
-              Ở đây giữ nguyên. */}
+        {/* Menu */}
+        <div className={clsx(
+          "py-3 px-3",
+          sidebarCollapsed && ""
+        )}>
           <SidebarMenu />
         </div>
       </div>
@@ -68,13 +80,12 @@ export default function AppSidebar() {
   )
 }
 
-/* ==== UserDropdown (sửa toggle + điều kiện open) ==== */
-function UserDropdown() {
+/* ==== UserDropdown (ẩn info khi collapsed) ==== */
+function UserDropdown({ collapsed }: { collapsed: boolean }) {
   const { currentUser } = useAuthStore()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
-
   const { logout } = useLogout({ redirectTo: "/login", clearAllStorage: false })
 
   useEffect(() => {
@@ -84,9 +95,7 @@ function UserDropdown() {
       }
     }
     document.addEventListener("mousedown", handleClickOutside)
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
+    return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [])
 
   const handleChangePassword = () => {
@@ -100,12 +109,15 @@ function UserDropdown() {
 
   return (
     <div
-      className="relative bg-slate-50 w-full p-2 border border-line rounded-md"
+      className={clsx(
+        "relative w-full transition-all duration-300",
+        collapsed ? "p-0 border-line group-hover:bg-slate-50 group-hover:p-2 group-hover:border group-hover:border-line group-hover:rounded-md" : "bg-slate-50 p-2 border border-line rounded-md"
+      )}
       ref={dropdownRef}
     >
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(v => !v)}
         className="flex items-center text-left w-full justify-between gap-2.5"
       >
         <div className="flex-1 flex items-center gap-2.5">
@@ -113,8 +125,8 @@ function UserDropdown() {
             <UserRound size={24} />
           </p>
 
-          {/* block thông tin ẩn khi collapsed, hiện khi hover */}
-          <div className="max-h-[40px] flex flex-col justify-between gap-1.5 expandable">
+          {/* Ẩn thông tin khi collapsed */}
+          <div className={clsx("max-h-[40px] flex flex-col justify-between gap-1.5", collapsed && "hidden group-hover:flex")}>
             <p
               className="text-[14px] font-bold text-gray-900 leading-none truncate max-w-[140px] pt-0.5"
               title={currentUser?.fullName}
@@ -126,7 +138,7 @@ function UserDropdown() {
             </p>
           </div>
         </div>
-        <ChevronsUpDown size={19} className="text-gray-400 expandable" />
+        <ChevronsUpDown size={19} className={clsx("text-gray-400", collapsed && "hidden group-hover:block")} />
       </button>
 
       {open && (
