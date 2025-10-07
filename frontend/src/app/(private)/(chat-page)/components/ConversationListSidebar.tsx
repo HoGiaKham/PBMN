@@ -6,14 +6,19 @@ import { FacebookConversation } from "@/features/facebook/types"
 import { ChevronsUpDown } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
-import ChannelDropdown from "./ChannelDropdown" // 👈 import component mới
+import { useEffect, useRef, useState } from "react"
+import ChannelDropdown from "./ChannelDropdown"; // 👈 import component mới
 
 interface Props {
   channel: Channel
   conversations: FacebookConversation[]
   selectedId?: number
   onSelect: (id: number) => void
+  isLoading?: boolean
+  isFetchingNextPage?: boolean
+  hasNextPage?: boolean
+  onLoadMore?: () => void
+  error?: Error | null
 }
 
 export default function ConversationListSidebar({
@@ -21,15 +26,39 @@ export default function ConversationListSidebar({
   conversations,
   selectedId,
   onSelect,
+  isFetchingNextPage,
+  hasNextPage,
+  onLoadMore,
 }: Props) {
   const channels = useChannels()
   const router = useRouter()
   const [openDropdown, setOpenDropdown] = useState(false)
+  const listRef = useRef<HTMLDivElement | null>(null);
 
   const handleChangeChannel = (channelId: number) => {
     setOpenDropdown(false)
     router.push(`/chat/${channelId}`)
   }
+
+  //  Sự kiện scroll kích hoạt việc load thêm dữ liệu
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || !onLoadMore) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+
+      // Khi cuộn gần cuối (cách 200px)
+      if (scrollTop + clientHeight >= scrollHeight - 200) {
+        if (hasNextPage && !isFetchingNextPage) {
+          onLoadMore();
+        }
+      }
+    };
+
+    el.addEventListener("scroll", handleScroll);
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [hasNextPage, isFetchingNextPage, onLoadMore]);
 
   return (
     <div className="max-h-full border-r border-line flex flex-col bg-white relative">
@@ -56,9 +85,8 @@ export default function ConversationListSidebar({
             </p>
           </div>
           <span
-            className={`text-gray-400 text-sm transition-transform ${
-              openDropdown ? "rotate-180" : "rotate-0"
-            }`}
+            className={`text-gray-400 text-sm transition-transform ${openDropdown ? "rotate-180" : "rotate-0"
+              }`}
           >
             <ChevronsUpDown size={19} />
           </span>
@@ -75,12 +103,16 @@ export default function ConversationListSidebar({
       </div>
 
       {/* Conversation List */}
-      <div className="custom-scrollbar max-h-[calc(100vh-85px-62px)] flex-1 overflow-y-scroll">
+      <div
+        ref={listRef}
+        className="custom-scrollbar max-h-[calc(100vh-85px-62px)] flex-1 overflow-y-scroll"
+      >
         {conversations.map((conv) => (
           <div
             key={conv.id}
             onClick={() => onSelect(conv.id)}
-            className={`p-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-r border-line flex items-center gap-2.5 ${conv.id === selectedId ? "bg-slate-100 font-semibold" : ""}`}
+            className={`p-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-r border-line flex items-center gap-2.5 ${conv.id === selectedId ? "bg-slate-100 font-semibold" : ""
+              }`}
           >
             <Image
               src={`/images/avatar-placeholder.png`}
@@ -89,7 +121,7 @@ export default function ConversationListSidebar({
               height={40}
               className="max-h-[40px] rounded-full border border-line"
             />
-            <div className="">
+            <div>
               <div className="font-medium pb-0.5 line-clamp-1">
                 {conv.userName || "Người dùng ẩn danh"}
               </div>
@@ -99,6 +131,12 @@ export default function ConversationListSidebar({
             </div>
           </div>
         ))}
+
+        {isFetchingNextPage && (
+          <div className="py-3 text-center text-gray-500 text-sm">
+            Đang tải thêm...
+          </div>
+        )}
       </div>
     </div>
   )

@@ -2,6 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
+import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
 export class FacebookConversationService {
@@ -12,31 +14,61 @@ export class FacebookConversationService {
 
   async getByChannelId(
     channelId: number,
-  ): Promise<FacebookConversationEntity[]> {
-    return this.conversationRepo.find({
+    query: PaginatedQuery,
+  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+    const { page = 1, limit = 50 } = query;
+
+    const [data, total] = await this.conversationRepo.findAndCount({
       where: { channelId },
       order: { lastMessageAt: "DESC" },
-      relations: ["channel", "assignee"],
+      relations: ["assignee"],
+      skip: (page - 1) * limit,
+      take: limit,
     });
+
+    return {
+      data,
+      total,
+      page,
+      limit,
+    };
   }
 
-  async getByGroupIds(groupIds: number[]) {
-    if (!groupIds.length) return []
-    console.log(Array.isArray(groupIds));
 
-    if (!Array.isArray(groupIds) || groupIds.length === 0) {
-      console.log(123);
-
-      return [];
-    }
-
-    const qb = this.conversationRepo.createQueryBuilder('c')
-      .leftJoinAndSelect('c.assignee', 'assignee')
-      .where('c.channelId IN (:...ids)', { ids: groupIds })
-      .orderBy('c.lastMessageAt', 'DESC')
-
-    return qb.getMany()
+ 
+async getByGroupIds(
+  groupIds: number[],
+  query: PaginatedQuery,
+): Promise<PaginatedResult<FacebookConversationEntity>> {
+  if (!Array.isArray(groupIds) || groupIds.length === 0) {
+    return {
+      data: [],
+      total: 0,
+      page: query.page ?? 1,
+      limit: query.limit ?? 50,
+    };
   }
+
+  const { page = 1, limit = 50 } = query;
+
+  const qb = this.conversationRepo
+    .createQueryBuilder("c")
+    .leftJoinAndSelect("c.assignee", "assignee")
+    .where("c.channelId IN (:...ids)", { ids: groupIds })
+    .orderBy("c.lastMessageAt", "DESC")
+    .skip((page - 1) * limit)
+    .take(limit);
+
+  const [data, total] = await qb.getManyAndCount();
+
+  return {
+    data,
+    total,
+    page,
+    limit,
+  };
+}
+
   /**
    * Tạo hoặc cập nhật conversation dựa vào conversationId + channelId
    */

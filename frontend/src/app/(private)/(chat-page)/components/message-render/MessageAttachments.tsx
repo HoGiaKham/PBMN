@@ -30,9 +30,9 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
                   alt={att.name || "Image attachment"}
                   fill
                   className="object-cover"
-                  // Nếu domain ảnh chưa whitelist trong next.config.js:
-                  // unoptimized
-                  // priority={false}
+                // Nếu domain ảnh chưa whitelist trong next.config.js:
+                // unoptimized
+                // priority={false}
                 />
               </div>
             )
@@ -46,6 +46,8 @@ export default function MessageAttachments({ attachments }: MessageAttachmentsPr
                 <video
                   src={url}
                   controls
+                  controlsList="nodownload noplaybackrate noremoteplayback nofullscreen noPictureInPicture"
+                  disablePictureInPicture={true}
                   className="w-full h-auto max-h-[400px] object-contain bg-black"
                 />
               </div>

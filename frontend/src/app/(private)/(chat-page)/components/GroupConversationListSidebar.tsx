@@ -1,19 +1,23 @@
 "use client"
 
-import { useChannels } from "@/context/ChannelContext"
+import { useGroupChannelChats } from "@/context/GroupChannelChatContext"
 import { FacebookConversation } from "@/features/facebook/types"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { ChevronsUpDown } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
-import ChannelDropdown from "./ChannelDropdown"; // 👈 import component mới
+import { useEffect, useRef, useState } from "react"
 
 interface Props {
   groupChannelChat: GroupChannelChat
   conversations: FacebookConversation[]
   selectedId?: number
   onSelect: (id: number) => void
+  isLoading?: boolean
+  isFetchingNextPage?: boolean
+  hasNextPage?: boolean
+  onLoadMore?: () => void
+  error?: Error | null
 }
 
 export default function GroupConversationListSidebar({
@@ -21,15 +25,39 @@ export default function GroupConversationListSidebar({
   conversations,
   selectedId,
   onSelect,
+  isFetchingNextPage,
+  hasNextPage,
+  onLoadMore,
 }: Props) {
-  const channels = useChannels()
+  const channels = useGroupChannelChats()
   const router = useRouter()
   const [openDropdown, setOpenDropdown] = useState(false)
+  const listRef = useRef<HTMLDivElement | null>(null);
 
   const handleChangeChannel = (channelId: number) => {
     setOpenDropdown(false)
     router.push(`/chat/${channelId}`)
   }
+
+  // Sự kiện scroll kích hoạt việc load thêm dữ liệu
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || !onLoadMore) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+
+      // Khi cuộn gần cuối (cách 200px)
+      if (scrollTop + clientHeight >= scrollHeight - 200) {
+        if (hasNextPage && !isFetchingNextPage) {
+          onLoadMore();
+        }
+      }
+    };
+
+    el.addEventListener("scroll", handleScroll);
+    return () => el.removeEventListener("scroll", handleScroll);
+  }, [hasNextPage, isFetchingNextPage, onLoadMore]);
 
   return (
     <div className="max-h-full border-r border-line flex flex-col bg-white relative">
@@ -57,17 +85,20 @@ export default function GroupConversationListSidebar({
         </button>
 
         {/* Dropdown Component */}
-        <ChannelDropdown
+        {/* <ChannelDropdown
           open={openDropdown}
           channels={channels}
           currentChannelId={groupChannelChat.id}
           onClose={() => setOpenDropdown(false)}
           onSelect={handleChangeChannel}
-        />
+        /> */}
       </div>
 
       {/* Conversation List */}
-      <div className="custom-scrollbar max-h-[calc(100vh-85px-62px)] flex-1 overflow-y-scroll">
+      <div
+        ref={listRef}
+        className="custom-scrollbar max-h-[calc(100vh-85px-62px)] flex-1 overflow-y-scroll"
+      >
         {conversations.map((conv) => (
           <div
             key={conv.id}
@@ -94,6 +125,12 @@ export default function GroupConversationListSidebar({
             </div>
           </div>
         ))}
+
+        {isFetchingNextPage && (
+          <div className="py-3 text-center text-gray-500 text-sm">
+            Đang tải thêm...
+          </div>
+        )}
       </div>
     </div>
   )

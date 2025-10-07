@@ -1,17 +1,17 @@
 "use client"
 
 import { useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 import {
   getFacebookMessages,
   syncFacebookMessages,
 } from "@/features/facebook/services/facebook-message-service"
-import { FacebookConversation, FacebookMessage } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/facebook/types"
 
 import { showToast } from "@/components/common/ToastMessage"
-import { getFacebookConversationsByGroupIds } from "@/features/facebook/services/facebook-conversation-service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
+import { useGroupConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
 import ChatMessageHeader from "./ChatMessagesHeader"
 import ConversationInfoSidebar from "./ConversationInfoSidebar"
 import GroupConversationListSidebar from "./GroupConversationListSidebar"
@@ -21,7 +21,20 @@ interface ChatPageProps {
 }
 
 export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
-  const [conversations, setConversations] = useState<FacebookConversation[]>([])
+  const groupIds = useMemo(() => groupChannelChat.channels.map((channel) => channel.id), [groupChannelChat.id])
+
+  const {
+    data: conversationsData,
+    isLoading: isLoadingConversations,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    error: conversationsError,
+  } = useGroupConversationInfiniteQuery({
+    groupIds: groupIds,
+    limit: 50,
+    page: 1,
+  })
   const [messages, setMessages] = useState<FacebookMessage[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingMessages, setLoadingMessages] = useState(false)
@@ -29,22 +42,16 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
   const selectedId = Number(searchParams.get("conversationId"))
-  const selectedConversation = conversations.find((c) => c.id === selectedId)
 
-  // Load danh sách hội thoại khi channel đổi
-  useEffect(() => {
-    const fetchConversations = async () => {
-      try {
-        const ids = groupChannelChat.channels.map((channel) => channel.id);
-        const data = await getFacebookConversationsByGroupIds(ids)
-        setConversations(data)
-      } catch (error) {
-        console.error("Lỗi tải hội thoại:", error)
-      }
-    }
+  // Flatten conversations từ infinite query
+  const conversations = useMemo(() => {
+    return conversationsData?.pages.flatMap(page => page.data) ?? []
+  }, [conversationsData])
 
-    fetchConversations()
-  }, [groupChannelChat, setConversations])
+  const selectedConversation = useMemo(() =>
+    conversations.find((c) => c.id === selectedId),
+    [conversations, selectedId]
+  )
 
   // Load tin nhắn khi conversationId đổi
   useEffect(() => {
@@ -70,6 +77,13 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
   const handleSelectConversation = (id: number) => {
     router.replace(`?conversationId=${id}`)
   }
+
+  const handleLoadMoreConversations = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage()
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
 
   // Đồng bộ cuộc hội thoại từ Facebook → DB
   const handleSync = async () => {
@@ -118,6 +132,11 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
         conversations={conversations}
         selectedId={selectedId}
         onSelect={handleSelectConversation}
+        isLoading={isLoadingConversations}
+        isFetchingNextPage={isFetchingNextPage}
+        hasNextPage={hasNextPage}
+        onLoadMore={handleLoadMoreConversations}
+        error={conversationsError}
       />
 
       {/* Main Chat */}

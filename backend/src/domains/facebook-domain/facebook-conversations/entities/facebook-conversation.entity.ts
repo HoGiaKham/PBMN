@@ -7,27 +7,29 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   Unique,
+  Index,
 } from "typeorm";
-import { Channel } from "src/domains/channels/entities/channel.entity"; // tùy bạn đổi lại path
+import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
 
 @Entity("facebook_conversation")
-@Unique(["conversationId", "channelId"]) // Tránh trùng hội thoại trong cùng channel
+@Unique(["conversationId", "channelId"])
+@Index("IDX_fb_conversation_channel_lastMessageAt", ["channelId", "lastMessageAt"])
 export class FacebookConversationEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
   @Column()
-  conversationId: string; // ID từ Facebook
+  conversationId: string;
 
   @Column()
-  psid: string; // Page-scoped ID của user
+  psid: string;
 
   @Column({ nullable: true })
   userName?: string;
 
   @Column({ nullable: true, type: "text" })
-  snippet?: string; // Nội dung tin nhắn cuối
+  snippet?: string;
 
   @Column({ default: 0 })
   unreadCount: number;
