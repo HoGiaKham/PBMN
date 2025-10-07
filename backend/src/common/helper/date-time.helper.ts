@@ -13,7 +13,7 @@ export function getCurrentDateInTimezone(timeZone = "Asia/Ho_Chi_Minh") {
 /**
  * Helper: format timestamp để thêm vào jobId tránh bị trùng job
  */
-export function formatTimestampKeyForQueue(): string {
+export function formatTimestampKeyForQueue(prefix = ""): string {
   const now = new Date();
   const pad = (n: number) => n.toString().padStart(2, "0");
 
@@ -24,5 +24,8 @@ export function formatTimestampKeyForQueue(): string {
   const mi = pad(now.getMinutes());
   const ss = pad(now.getSeconds());
 
-  return `${yy}${mm}${dd}:${hh}${mi}${ss}`;
+  const timestamp = `${yy}${mm}${dd}${hh}${mi}${ss}`;
+  const micro = Math.floor(performance.now() * 1000) % 1000000; 
+
+  return `${prefix}${timestamp}${micro}`;
 }

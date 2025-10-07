@@ -14,8 +14,10 @@ import { FacebookAutomationModule } from "src/domains/facebook-domain/facebook-a
 import { AdCampaignInsightDaily } from "src/domains/facebook-domain/facebook-campaigns/entities/ad-campaign-insight-daily.entity";
 import { AdCampaign } from "src/domains/facebook-domain/facebook-campaigns/entities/ad-campaigns.entity";
 import { FacebookCampaignsModule } from "src/domains/facebook-domain/facebook-campaigns/facebook-campaigns.module";
+import { FacebookConversationModule } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.module";
 import { FacebookImagesModule } from "src/domains/facebook-domain/facebook-images/facebook-images.module";
 import { FacebookVideosModule } from "src/domains/facebook-domain/facebook-videos/facebook-videos.module";
+import { FacebookWebhookModule } from "src/domains/facebook-domain/facebook-webhook/facebook-webhook.module";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
 import { WebhookModule } from "src/domains/webhook/webhook.module";
 import { WorkflowLogsModule } from "src/domains/workflow-logs/workflow-logs.module";
@@ -35,6 +37,7 @@ import { FacebookSyncAccountHandler } from "./processors/handlers/facebook-sync/
 import { FacebookSyncAdAccountHandler } from "./processors/handlers/facebook-sync/facebook-sync-ad-account.handler";
 import { FacebookSyncCampaignsHandler } from "./processors/handlers/facebook-sync/facebook-sync-campaigns.handler";
 import { FacebookSyncPageHandler } from "./processors/handlers/facebook-sync/facebook-sync-page.handler";
+import { FacebookActionsModule } from "./processors/handlers/facebook/facebook-actions/facebook-actions.module";
 import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/facebook-ad-bactch-creator.handler";
 import { FacebookAdCreatorHandler } from "./processors/handlers/facebook/facebook-ad-creator.handler";
 import { FacebookWebhookHandler } from "./processors/handlers/facebook/facebook-webhook.handler";
@@ -48,8 +51,6 @@ import { WorkflowValidateHandler } from "./processors/handlers/workflow/workflow
 import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
-import { FacebookConversationModule } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.module";
-import { FacebookWebhookModule } from "src/domains/facebook-domain/facebook-webhook/facebook-webhook.module";
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { FacebookWebhookModule } from "src/domains/facebook-domain/facebook-webh
     HttpModule,
     NotificationsModule,
     WorkflowActionsModule,
+    FacebookActionsModule,
     WorkflowModule, // Module quản lý workflow automation
     WorkflowLogsModule, // Module ghi lịch sử workflow automation
     ChannelsModule, // Module quản lý tài khoản (pages & ads)

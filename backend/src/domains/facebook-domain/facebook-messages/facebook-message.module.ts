@@ -18,5 +18,6 @@ import { ChannelsModule } from "src/domains/channels/channels.module";
   ],
   controllers: [FacebookMessageController],
   providers: [FacebookMessageService],
+  exports: [FacebookMessageService],
 })
 export class FacebookMessageModule {}

@@ -35,40 +35,48 @@ export class FacebookConversationService {
   }
 
 
- 
-async getByGroupIds(
-  groupIds: number[],
-  query: PaginatedQuery,
-): Promise<PaginatedResult<FacebookConversationEntity>> {
-  if (!Array.isArray(groupIds) || groupIds.length === 0) {
+
+  async getByGroupIds(
+    groupIds: number[],
+    query: PaginatedQuery,
+  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+    if (!Array.isArray(groupIds) || groupIds.length === 0) {
+      return {
+        data: [],
+        total: 0,
+        page: query.page ?? 1,
+        limit: query.limit ?? 50,
+      };
+    }
+
+    const { page = 1, limit = 50 } = query;
+
+    const qb = this.conversationRepo
+      .createQueryBuilder("c")
+      .leftJoinAndSelect("c.assignee", "assignee")
+      .where("c.channelId IN (:...ids)", { ids: groupIds })
+      .orderBy("c.lastMessageAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const [data, total] = await qb.getManyAndCount();
+
     return {
-      data: [],
-      total: 0,
-      page: query.page ?? 1,
-      limit: query.limit ?? 50,
+      data,
+      total,
+      page,
+      limit,
     };
   }
 
-  const { page = 1, limit = 50 } = query;
-
-  const qb = this.conversationRepo
-    .createQueryBuilder("c")
-    .leftJoinAndSelect("c.assignee", "assignee")
-    .where("c.channelId IN (:...ids)", { ids: groupIds })
-    .orderBy("c.lastMessageAt", "DESC")
-    .skip((page - 1) * limit)
-    .take(limit);
-
-  const [data, total] = await qb.getManyAndCount();
-
-  return {
-    data,
-    total,
-    page,
-    limit,
-  };
-}
-
+  /**
+   * Lấy danh sách conversation theo PSID (Facebook user ID)
+   */
+  async getByPsid(psid: string): Promise<FacebookConversationEntity | null> {
+    return this.conversationRepo.findOne({
+      where: { psid },
+    });
+  }
   /**
    * Tạo hoặc cập nhật conversation dựa vào conversationId + channelId
    */
@@ -145,5 +153,39 @@ async getByGroupIds(
     //     ["conversationId", "channelId"], // cột để xác định trùng
     //   )
     //   .execute();
+  }
+
+  /**
+   * Cập nhật conversation khi nhận được tin nhắn mới
+   */
+  async updateConversationOnNewMessage(data: {
+    conversationId: number;
+    snippet: string;
+    lastMessageAt: Date;
+    direction: "inbound" | "outbound";
+  }): Promise<FacebookConversationEntity> {
+    const conversation = await this.conversationRepo.findOne({
+      where: { id: data.conversationId },
+    });
+
+    if (!conversation) {
+      throw new Error("Conversation not found");
+    }
+
+    // Cập nhật snippet và lastMessageAt
+    conversation.snippet = data.snippet;
+    conversation.lastMessageAt = data.lastMessageAt;
+
+    // Nếu là tin nhắn đến (inbound), tăng unreadCount và đánh dấu chưa đọc
+    if (data.direction === "inbound") {
+      conversation.unreadCount = (conversation.unreadCount || 0) + 1;
+      conversation.isRead = false;
+    }
+    // Nếu là tin nhắn đi (outbound), không thay đổi unreadCount nhưng đánh dấu đã đọc
+    else {
+      conversation.isRead = true;
+    }
+
+    return this.conversationRepo.save(conversation);
   }
 }

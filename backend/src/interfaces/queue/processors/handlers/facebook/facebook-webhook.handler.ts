@@ -4,6 +4,8 @@ import { WebhookService } from "src/domains/webhook/webhook.service";
 import { FacebookWebhookJob } from "src/interfaces/queue/interfaces/facebook-webhook";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
+import { FacebookActionExecutorRegistry } from "./facebook-actions/facebook-action-executor.registry";
+import { IFacebookActionExecutor } from "./facebook-actions/facebook-action-executor.interface";
 
 @Injectable()
 export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
@@ -11,7 +13,10 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
   readonly key = JOBS.WEBHOOK_EVENT;
 
-  constructor(private readonly webhookService: WebhookService) {}
+  constructor(
+    private readonly executorRegistry: FacebookActionExecutorRegistry,
+    private readonly webhookService: WebhookService,
+  ) { }
 
   /**
    * Job handler
@@ -19,7 +24,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
   async handle(job: Job<FacebookWebhookJob>) {
     const { source, payload } = job.data;
 
-    const { event, description } = this.parseFacebookWebhook(payload);
+    const { event, description, executor } = this.parseFacebookWebhook(payload);
 
     await this.webhookService.handleWebhookLog(
       source,
@@ -27,9 +32,20 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
       event,
     );
 
-    this.logger.log(`[Webhook][${source}] ${event} -> ${description}`);
+    if (!executor) {
+      this.logger.error(`No executor found for event=${event}`);
+      return { ok: false, reason: "NO_EXECUTOR" };
+    }
 
-    return { ok: true };
+    try {
+      await executor.execute(payload);
+
+      // this.logger.log(`[Webhook][${source}] ${event} -> ${description}`);
+
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: error.message };
+    }
   }
 
   /**
@@ -37,21 +53,23 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
    * - Nếu là Messenger (object=page + messaging) → xử lý riêng
    * - Nếu có changes (ad_account, permissions...) → xử lý theo field
    */
-  parseFacebookWebhook(payload: any): { event: string; description: string } {
+  parseFacebookWebhook(payload: any): { event: string; description: string, executor?: IFacebookActionExecutor } {
     const objectType = payload?.object;
     const entry = payload?.entry?.[0];
 
     // 1️⃣ Messenger webhook (tin nhắn Page)
     if (objectType === "page" && entry?.messaging?.length) {
+      const executor = this.executorRegistry.get("facebook_message");
       const msg = entry.messaging[0];
       const senderId = msg.sender?.id;
       const recipientId = msg.recipient?.id;
       const text = msg.message?.text;
       const mid = msg.message?.mid;
-
+      
       return {
         event: "messenger_message",
         description: `Tin nhắn mới từ PSID ${senderId} đến Page ${recipientId}: "${text || "(không có text)"}" (mid=${mid})`,
+        executor,
       };
     }
 

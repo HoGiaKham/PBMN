@@ -4,7 +4,8 @@ import { getChannelById } from "@/features/channel/services/channel-service"
 import { Channel } from "@/features/channel/types"
 import { use, useEffect, useState } from "react"
 import ChatPage from "../components/ChatPage"
- 
+import { ChatEventProvider } from "@/context/ChatEventContext"
+
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const [channel, setChannel] = useState<Channel | null>(null)
@@ -24,5 +25,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
   if (!channel) return <div></div>
 
-  return <ChatPage channel={channel} />
+  return (
+    <ChatEventProvider channelId={channel.id}>
+      <ChatPage channel={channel} />
+    </ChatEventProvider>
+  )
 }

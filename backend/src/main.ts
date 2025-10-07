@@ -1,9 +1,9 @@
+import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
 import { LoggingInterceptor } from "./common/interceptors";
-import { ValidationPipe } from "@nestjs/common";
 
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'
@@ -47,6 +47,9 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api-docs", app, document);
+  
+  // Handle tạm để xử lý vấn đề trong trường hợp Facebook webhook gửi không đúng định dạng
+  // app.use('/webhook/facebook', bodyParser.raw({ type: 'application/json' }));
 
   await app.listen(process.env.PORT ?? 3001);
 }

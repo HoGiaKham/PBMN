@@ -54,76 +54,6 @@ export class FacebookMessageService {
   async deleteMessage(id: number) {
     return this.messageRepo.delete(id);
   }
-  async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
-    const { id: userId, username } = user;
-    const { psid, message, conversationId, channelId } = dto;
-
-    // Lấy channel + accessToken xác thực user có quyền
-    const channel: Channel = await this.channelsService.getById(
-      userId,
-      channelId,
-    );
-    const accessToken = channel.accountChannels?.find(
-      (ac) => ac.userId === userId,
-    )?.accessToken;
-
-    if (!accessToken) {
-      throw new NotFoundException(
-        "Không tìm thấy pageAccessToken cho user/channel",
-      );
-    }
-
-    // Gửi message tới Facebook
-    const fbResponse = await this.sendToFacebook(psid, message, accessToken);
-
-    // Lưu vào DB nếu gửi thành công
-    const newMsg = this.messageRepo.create({
-      messageId: fbResponse.message_id,
-      conversationId,
-      channelId,
-      senderPsid: psid,
-      senderName: username,
-      message,
-      attachments: null,
-      sentAt: new Date(),
-      fromInternal: true,
-      internalUserId: userId,
-      direction: "outbound",
-    });
-
-    await this.messageRepo.save(newMsg);
-
-    return { success: true, messageId: fbResponse.message_id };
-  }
-
-  private async sendToFacebook(
-    psid: string,
-    message: string,
-    accessToken: string,
-  ) {
-    const payload = {
-      recipient: { id: psid },
-      message: { text: message },
-    };
-
-    const params = { access_token: accessToken };
-
-    try {
-      const response = await firstValueFrom(
-        this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
-          params,
-        }),
-      );
-
-      return response.data;
-    } catch (error) {
-      console.error(
-        "Gửi Facebook thất bại:",
-        error?.response?.data || error.message,
-      );
-      throw new BadRequestException("Không thể gửi tin nhắn Facebook");
-    }
-  }
 
   async syncMessagesFromFacebook(
     userId: number,
@@ -209,4 +139,77 @@ export class FacebookMessageService {
 
     return synced;
   }
+
+  async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
+    const { id: userId, username } = user;
+    const { psid, message, conversationId, channelId } = dto;
+
+    // Lấy channel + accessToken xác thực user có quyền
+    const channel: Channel = await this.channelsService.getById(
+      userId,
+      channelId,
+    );
+    const accessToken = channel.accountChannels?.find(
+      (ac) => ac.userId === userId,
+    )?.accessToken;
+
+    if (!accessToken) {
+      throw new NotFoundException(
+        "Không tìm thấy pageAccessToken cho user/channel",
+      );
+    }
+
+    // Gửi message tới Facebook
+    const fbResponse = await this.sendToFacebook(psid, message, accessToken);
+
+    // Lưu vào DB nếu gửi thành công
+    const newMsg = this.messageRepo.create({
+      messageId: fbResponse.message_id,
+      conversationId,
+      channelId,
+      senderPsid: psid,
+      senderName: username,
+      message,
+      attachments: null,
+      sentAt: new Date(),
+      fromInternal: true,
+      internalUserId: userId,
+      direction: "outbound",
+    });
+
+    await this.messageRepo.save(newMsg);
+
+    return { success: true, messageId: fbResponse.message_id };
+  }
+
+  private async sendToFacebook(
+    psid: string,
+    message: string,
+    accessToken: string,
+  ) {
+    const payload = {
+      recipient: { id: psid },
+      message: { text: message },
+    };
+
+    const params = { access_token: accessToken };
+
+    try {
+      const response = await firstValueFrom(
+        this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
+          params,
+        }),
+      );
+
+      return response.data;
+    } catch (error) {
+      console.error(
+        "Gửi Facebook thất bại:",
+        error?.response?.data || error.message,
+      );
+      throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+    }
+  }
+
+  
 }

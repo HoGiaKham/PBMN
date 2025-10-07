@@ -30,7 +30,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     private readonly notificationService: NotificationService,
     private readonly cacheService: CacheService,
     private readonly channelService: ChannelsService,
-  ) {}
+  ) { }
 
   async handle(job: Job<SyncPageJob>) {
     const { userId, channelId, page, accessToken } = job.data;
@@ -107,14 +107,16 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
 
         // Mapping dữ liệu → gọi service upsertMany
         const mapped = conversations
-          .map((conv) => {
-            const psid = conv.participants?.data?.[0]?.id ?? null;
-            if (!psid) return null;
+          .map((conv: any) => {
+            const participants = conv.participants?.data ?? [];
+            const userParticipant = participants.find((p: any) => p.id !== pageId);
+
+            if (!userParticipant?.id) return null;
 
             return {
               conversationId: conv.id,
-              psid,
-              userName: conv.participants?.data?.[0]?.name ?? null,
+              psid: userParticipant.id,
+              userName: userParticipant.name,
               snippet: conv.snippet,
               unreadCount: conv.unread_count || 0,
               lastMessageAt: conv.updated_time

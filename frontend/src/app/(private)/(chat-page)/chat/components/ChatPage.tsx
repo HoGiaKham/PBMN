@@ -8,10 +8,11 @@ import {
   getFacebookMessages,
   syncFacebookMessages,
 } from "@/features/facebook/services/facebook-message-service"
-import { FacebookMessage } from "@/features/facebook/types"
+import { FacebookConversation, FacebookMessage } from "@/features/facebook/types"
 
 import { showToast } from "@/components/common/ToastMessage"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
+import { useChatMessage, useConversationUpdate } from "@/context/ChatEventContext"
 import ChatMessage from "../../components/ChatMessage"
 import ChatMessageHeader from "../../components/ChatMessagesHeader"
 import ConversationInfoSidebar from "../../components/ConversationInfoSidebar"
@@ -73,6 +74,35 @@ export default function ChatPage({ channel }: ChatPageProps) {
 
     fetchMessages()
   }, [selectedId])
+
+  // 🔥 Listen to real-time message events
+  useChatMessage(
+    useCallback(
+      (newMessage: FacebookMessage) => {
+        console.log('[ChatPage] New message received:', newMessage)
+        // Only add message if it belongs to current conversation
+        if (newMessage.conversationId === selectedId) {
+          setMessages((prev) => {
+            // Prevent duplicate messages
+            if (prev.some((msg) => msg.id === newMessage.id)) {
+              return prev
+            }
+            return [...prev, newMessage]
+          })
+        }
+      },
+      [selectedId]
+    )
+  )
+  useConversationUpdate(
+    useCallback(
+      (updatedConversation: FacebookConversation) => {
+        console.log('[ChatPage] Conversation updated:', updatedConversation)
+
+      },
+      [selectedId]
+    )
+  )
 
   const handleSelectConversation = (id: number) => {
     router.replace(`?conversationId=${id}`)

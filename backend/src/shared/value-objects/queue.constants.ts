@@ -31,6 +31,10 @@ export const WORKFLOW_ACTIONS = {
   PAUSE_AD: "pause_ad",
 } as const;
 
+export const FACEBOOK_ACTIONS = {
+  FACEBOOK_MESSAGE: "facebook_message",
+} as const;
+
 export type JobName = (typeof JOBS)[keyof typeof JOBS];
 
 export const FACEBOOK_QUEUE_EVENTS = "FACEBOOK_QUEUE_EVENTS";
