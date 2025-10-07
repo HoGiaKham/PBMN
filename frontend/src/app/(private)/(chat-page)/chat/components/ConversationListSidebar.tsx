@@ -40,7 +40,7 @@ export default function ConversationListSidebar({
     router.push(`/chat/${channelId}`)
   }
 
-  //  Sự kiện scroll kích hoạt việc load thêm dữ liệu
+  // Sự kiện scroll kích hoạt việc load thêm dữ liệu
   useEffect(() => {
     const el = listRef.current;
     if (!el || !onLoadMore) return;

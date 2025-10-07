@@ -4,7 +4,7 @@ import { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { use, useEffect, useState } from "react"
-import MultiChatPage from "../../components/MultiChatPage"
+import MultiChatPage from "../components/MultiChatPage"
 
 export default function MultiChatIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)

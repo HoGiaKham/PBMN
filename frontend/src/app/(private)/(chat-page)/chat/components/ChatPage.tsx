@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useMemo, useState } from "react"
 
+import { Channel } from "@/features/channel/types"
 import {
   getFacebookMessages,
   syncFacebookMessages,
@@ -10,19 +11,17 @@ import {
 import { FacebookMessage } from "@/features/facebook/types"
 
 import { showToast } from "@/components/common/ToastMessage"
-import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
-import { useGroupConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
-import ChatMessageHeader from "./ChatMessagesHeader"
-import ConversationInfoSidebar from "./ConversationInfoSidebar"
-import GroupConversationListSidebar from "./GroupConversationListSidebar"
+import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
+import ChatMessage from "../../components/ChatMessage"
+import ChatMessageHeader from "../../components/ChatMessagesHeader"
+import ConversationInfoSidebar from "../../components/ConversationInfoSidebar"
+import ConversationListSidebar from "./ConversationListSidebar"
 
 interface ChatPageProps {
-  groupChannelChat: GroupChannelChat
+  channel: Channel
 }
 
-export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
-  const groupIds = useMemo(() => groupChannelChat.channels.map((channel) => channel.id), [groupChannelChat.id])
-
+export default function ChatPage({ channel }: ChatPageProps) {
   const {
     data: conversationsData,
     isLoading: isLoadingConversations,
@@ -30,11 +29,12 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
     hasNextPage,
     fetchNextPage,
     error: conversationsError,
-  } = useGroupConversationInfiniteQuery({
-    groupIds: groupIds,
+  } = useConversationInfiniteQuery({
+    channelId: channel.id,
     limit: 50,
     page: 1,
   })
+
   const [messages, setMessages] = useState<FacebookMessage[]>([])
   const [loading, setLoading] = useState(false)
   const [loadingMessages, setLoadingMessages] = useState(false)
@@ -78,12 +78,12 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
     router.replace(`?conversationId=${id}`)
   }
 
+  // Handle infinite scroll cho conversations
   const handleLoadMoreConversations = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage()
     }
   }, [hasNextPage, isFetchingNextPage, fetchNextPage])
-
 
   // Đồng bộ cuộc hội thoại từ Facebook → DB
   const handleSync = async () => {
@@ -127,8 +127,8 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
   return (
     <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[340px_1fr_340px] text-sm">
       {/* Sidebar */}
-      <GroupConversationListSidebar
-        groupChannelChat={groupChannelChat}
+      <ConversationListSidebar
+        channel={channel}
         conversations={conversations}
         selectedId={selectedId}
         onSelect={handleSelectConversation}
@@ -139,6 +139,7 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
         error={conversationsError}
       />
 
+
       {/* Main Chat */}
       <main className="flex flex-col h-full min-h-full overflow-hidden">
         <ChatMessageHeader
@@ -148,14 +149,14 @@ export default function MultiChatPage({ groupChannelChat }: ChatPageProps) {
           onReload={handleReload}
         />
 
-        {/* <ChatMessage
+        <ChatMessage
           conversationId={selectedId}
           psid={selectedConversation?.psid}
           channelId={channel.id}
           messages={messages}
           loading={loadingMessages}
           reloadMessages={handleReload}
-        /> */}
+        />
       </main>
 
       {/* Info Sidebar */}
