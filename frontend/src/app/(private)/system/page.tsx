@@ -12,7 +12,7 @@ export default function SystemPage() {
 
   return (
     <section>
-      <div className="px-content pt-2 flex border-b border-line bg-slate-50">
+      <div className="px-content pt-2.5 flex border-b border-line bg-slate-50">
         {tabs.map(({ key, label }) => (
           <TabButton key={key} active={tab === key} onClick={() => setTab(key)} label={label} />
         ))}

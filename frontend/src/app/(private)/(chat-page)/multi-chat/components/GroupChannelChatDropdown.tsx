@@ -1,6 +1,6 @@
 "use client"
 
-import AvatarGroupChannelChat from "@/components/common/AvatarGroupList"
+import AvatarGroupChannelChat, { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 import SearchInput from "@/components/common/form/SearchInput"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { AnimatePresence, motion } from "framer-motion"
@@ -66,9 +66,10 @@ export default function GroupChannelChatDropdown({
                     className={`px-4 py-3 cursor-pointer flex items-center gap-3 hover:bg-gray-100 transition ${ch.id === currentChannelId ? "bg-gray-100 font-semibold" : ""
                       }`}
                   >
-                    <AvatarGroupChannelChat items={ch.channels} />
+                    <AvatarGroupChannelChatCompact items={ch.channels} />
                     <div className="flex-1">
-                      <div className="text-[0.825rem] font-medium">{ch.name}</div>
+                      <div className="text-[0.85rem] font-medium">{ch.name}</div>
+                      <div className="text-[0.85rem] font-medium text-slate-500">{ch.channels.length} trang</div>
                     </div>
                   </div>
                 ))

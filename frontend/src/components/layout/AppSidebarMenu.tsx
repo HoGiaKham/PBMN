@@ -36,7 +36,7 @@ export type MenuItem = {
   label: string
   href?: string
   icon?: ReactNode
-  permission: string
+  permission?: string
   children?: MenuItem[]
 }
 
@@ -45,18 +45,17 @@ export const menuItems: MenuItem[] = [
     label: "Trang chủ",
     href: "/home",
     icon: <House size={sizeIcon} />,
-    permission: "main.user",
+    permission: "main.dashboard",
   },
   {
     label: "Trung tâm thông báo",
     href: "/notification",
     icon: <Bell size={sizeIcon} />,
-    permission: "main.user",
+    permission: "main.notification",
   },
   {
     label: "Quản trị hệ thống",
     icon: <MonitorCog size={sizeIcon} />,
-    permission: "main.user",
     children: [
       {
         label: "Cấu hình hệ thống",
@@ -81,44 +80,42 @@ export const menuItems: MenuItem[] = [
   {
     label: "Thiết lập danh mục",
     icon: <FolderCog size={sizeIcon} />,
-    permission: "main.user",
     children: [
       {
         label: "Cài đặt tự động hóa",
         href: "/automation",
         icon: <Bot size={sizeIcon} />,
-        permission: "main.user",
+        permission: "main.automation",
       },
       {
         label: "Thông số quảng cáo",
         href: "/table-config",
         icon: <Table size={sizeIcon} />,
-        permission: "main.user",
+        permission: "main.ads-metric",
       },
       {
         label: "Cài đặt tin nhắn mẫu",
         href: "/page-welcome-message",
         icon: <MessageCircle size={sizeIcon} />,
-        permission: "main.user",
+        permission: "main.page-welcome-message",
       },
       {
         label: "Cài đặt mẫu chiến dịch",
         href: "/template-campaign",
         icon: <FileStack size={sizeIcon} />,
-        permission: "main.user",
+        permission: "main.template-campaign",
       },
       {
         label: "Quản lý file phương tiện",
         href: "/my-collection",
         icon: <FolderCog size={sizeIcon} />,
-        permission: "main.user",
+        permission: "main.media",
       },
     ],
   },
   {
     label: "Trung tâm tiếp thị",
     icon: <BriefcaseBusiness size={sizeIcon} />,
-    permission: "main.marketing",
     children: [
       {
         label: "Quản lý tài khoản",
@@ -130,67 +127,66 @@ export const menuItems: MenuItem[] = [
         label: "Quản lý chiến dịch",
         href: "/ad-channels",
         icon: <ListChecks size={sizeIcon} />,
-        permission: "main.channel",
+        permission: "main.ad-channels",
       },
       {
         label: "Tạo quảng cáo",
         href: "/ads-creator",
         icon: <Megaphone size={sizeIcon} />,
-        permission: "main.user",
+        permission: "main.ads-creator",
       },
     ],
   },
   {
     label: "Liên lạc đa kênh",
     icon: <Mail size={sizeIcon} />,
-    permission: "main.channel-chat",
     children: [
       {
         label: "Quản lý kênh chat",
         href: "/channels",
         icon: <Network size={sizeIcon} />,
-        permission: "main.channel-chat",
+        permission: "main.channels",
       },
       {
         label: "Tin nhắn trực tuyến",
         href: "/chat",
         icon: <MessageCircle size={sizeIcon} />,
-        permission: "main.channel-chat",
+        permission: "main.chat",
       },
       {
         label: "Nhóm chat đa kênh",
         href: "/multi-chat",
         icon: <Send size={sizeIcon} />,
-        permission: "main.channel-chat",
+        permission: "main.multi-chat",
       },
     ],
   },
   {
     label: "Theo dõi hoạt động",
     icon: <FolderCog size={sizeIcon} />,
-    permission: "main.user",
     children: [
       {
         label: "Lịch sử thao tác quảng cáo",
         href: "/ad-action-logs",
         icon: <History size={sizeIcon} />,
-        permission: "main.user",
+        permission: "admin.ad-action-logs",
       },
       {
         label: "Lịch sử tạo quảng cáo",
         href: "/ads-creator-batch",
         icon: <History size={sizeIcon} />,
-        permission: "main.user",
+        permission: "admin.ads-creator-batch",
       },
       {
         label: "Lịch sử xử lý",
         href: "/workflow-logs",
         icon: <Workflow size={sizeIcon} />,
-        permission: "main.user",
+        permission: "admin.workflow-logs",
       },
     ],
   },
-]
+];
+
 
 /* === UTILS === */
 const styles = {
@@ -212,13 +208,18 @@ function isTreeActive(pathname: string, node: MenuItem): boolean {
   if (node.href && isPathActive(pathname, node.href)) return true
   return node.children?.some((c) => isTreeActive(pathname, c)) ?? false
 }
+
 function filterByPermissions(items: MenuItem[], permissions: string[]): MenuItem[] {
   return items
     .map((item) => {
-      const allowed = permissions.includes(item.permission)
       const filteredChildren = item.children
         ? filterByPermissions(item.children, permissions)
         : undefined
+
+      const allowed =
+        (item.permission && item.href && permissions.includes(item.permission)) ||
+        (!item.href && filteredChildren && filteredChildren.length > 0)
+
       if (allowed || (filteredChildren && filteredChildren.length > 0)) {
         return { ...item, children: filteredChildren }
       }
@@ -226,6 +227,7 @@ function filterByPermissions(items: MenuItem[], permissions: string[]): MenuItem
     })
     .filter(Boolean) as MenuItem[]
 }
+
 
 /* === PARTS === */
 const Bullet = ({ active }: { active: boolean }) => (

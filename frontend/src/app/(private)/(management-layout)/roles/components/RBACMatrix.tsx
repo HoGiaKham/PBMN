@@ -245,7 +245,7 @@ export default function RBACMatrix({
   return (
     <div className="w-full relative">
       <TableLoadingOverlay show={visibleLoading} />
-      <div className="overflow-scroll border border-line bg-white w-full max-w-full max-h-[700px] rounded-md relative custom-scrollbar">
+      <div className="overflow-scroll border border-line bg-white w-full max-w-full max-h-[82vh] rounded-md relative custom-scrollbar">
         <table className="min-w-full border-separate border-spacing-0 table-striped">
           <thead>
             <tr className="min-h-[74px] max-h-[74px]">
@@ -304,7 +304,7 @@ export default function RBACMatrix({
           <tbody>
             {filteredGroupedPermissions.map((group, index) => (
               <React.Fragment key={group.item.action}>
-                <tr className="!bg-primary-bg">
+                <tr className="!bg-slate-200">
                   <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-2.5 font-bold tracking-tight text-primary text-[0.85rem]">
                     <span className="inline-block mr-2">{index + 1}.</span>
                     {group.item.description || group.item.action}
@@ -320,7 +320,7 @@ export default function RBACMatrix({
                             onChange={(e) =>
                               togglePermissionRecursive(role, group, e.target.checked)
                             }
-                            className="w-[18px] h-[18px] rounded-df !outline-none"
+                            className="w-[18px] h-[18px] rounded-df !outline-none accent-primary"
                             tabIndex={-1}
                           />
                         </div>
@@ -346,7 +346,7 @@ export default function RBACMatrix({
                               type="checkbox"
                               checked={checked}
                               onChange={(e) => togglePermission(role, child.item, e)}
-                              className="w-[18px] h-[18px] rounded-df !outline-none"
+                              className="w-[18px] h-[18px] rounded-df !outline-none accent-primary"
                               tabIndex={-1}
                             />
                           </div>

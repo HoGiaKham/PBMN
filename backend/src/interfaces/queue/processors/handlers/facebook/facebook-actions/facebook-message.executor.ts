@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { randomUUID } from "crypto";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
@@ -51,9 +50,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           return { success: false, message: "Channel not found" };
         }
 
-        console.log(channel);
-
-
         const text = msg.message?.text;
         const mid = msg.message?.mid;
         const timestamp = msg.timestamp;
@@ -67,7 +63,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         }
 
         const message = await this.facebookMessageService.createMessage({
-          messageId: `${mid}-${randomUUID()}`,
+          messageId: mid,
           conversationId: conversation.id,
           channelId: channel.id,
           senderPsid: senderId,

@@ -50,7 +50,7 @@ export default function WorkflowRunsPage() {
               size="sm"
               variant="outline"
               href={`/workflow-logs/accounts?runId=${row.id}`}
-              className="min-w-max"
+              className="min-w-max !font-semibold"
             >
               Xem lịch sử tài khoản
             </LinkButton>

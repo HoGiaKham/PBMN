@@ -34,7 +34,7 @@ export default function WorkflowBatchesPage() {
               size="sm"
               variant="outline"
               href={`/workflow-logs/runs?batchId=${row.id}`}
-              className="min-w-max"
+              className="min-w-max !font-semibold"
             >
               Xem chi tiết
             </LinkButton>

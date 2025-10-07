@@ -22,7 +22,7 @@ export default function Navigation() {
   const longest = matched.reduce((len, i) => Math.max(len, i.href.length), 0)
 
   return (
-    <div className="px-content pt-content bg-slate-50 border-b border-line">
+    <div className="px-content pt-2.5 bg-slate-50 border-b border-line">
       <div className="flex items-center gap-1">
         {NAV_ITEMS.map(({ href, label }) => {
           const isMatch = pathname === href || pathname.startsWith(href + "/")
