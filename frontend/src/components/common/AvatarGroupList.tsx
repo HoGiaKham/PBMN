@@ -1,0 +1,76 @@
+"use client"
+
+import { Channel } from "@/features/channel/types"
+import Image from "next/image"
+
+interface AvatarGroupChannelChatProps {
+	items: Channel[]
+}
+
+export default function AvatarGroupChannelChat({ items }: AvatarGroupChannelChatProps) {
+	const maxDisplay = 3
+	const displayItems = items.slice(0, maxDisplay)
+	const extraCount = items.length - maxDisplay
+
+	return (
+		<div className="flex items-center">
+			{displayItems.map((item, index) => (
+				<div
+					key={item.providerId}
+					className={`w-10 h-10 rounded-full overflow-hidden border-2 border-white bg-gray-200 ${index !== 0 ? "-ml-3" : ""
+						}`}
+				>
+					<Image
+						src={`https://graph.facebook.com/v23.0/${item.providerId}/picture?type=large`}
+						alt={`${item.accountId} avatar`}
+						width={40}
+						height={40}
+						className="object-cover w-full h-full rounded-full"
+					/>
+				</div>
+			))}
+
+			{extraCount > 0 && (
+				<div
+					className={`w-10 h-10 flex items-center justify-center rounded-full bg-gray-300 text-sm font-semibold text-gray-700 border-2 border-white -ml-3`}
+				>
+					+{extraCount}
+				</div>
+			)}
+		</div>
+	)
+}
+
+export function AvatarGroupChannelChatCompact({ items }: AvatarGroupChannelChatProps) {
+	const maxDisplay = 2
+	const displayItems = items.slice(0, maxDisplay)
+	const extraCount = items.length - maxDisplay
+
+	return (
+		<div className="flex items-center">
+			{displayItems.map((item, index) => (
+				<div
+					key={item.providerId}
+					className={`w-10 h-10 rounded-full overflow-hidden border-2 border-white bg-gray-200 ${index !== 0 ? "-ml-5" : ""
+						}`}
+				>
+					<Image
+						src={`https://graph.facebook.com/v23.0/${item.providerId}/picture?type=large`}
+						alt={`${item.accountId} avatar`}
+						width={40}
+						height={40}
+						className="object-cover w-full h-full rounded-full"
+					/>
+				</div>
+			))}
+
+			{extraCount > 0 && (
+				<div
+					className={`w-10 h-10 flex items-center justify-center rounded-full bg-gray-300 text-sm font-semibold text-gray-700 border-2 border-white -ml-5`}
+				>
+					+{extraCount}
+				</div>
+			)}
+		</div>
+	)
+}

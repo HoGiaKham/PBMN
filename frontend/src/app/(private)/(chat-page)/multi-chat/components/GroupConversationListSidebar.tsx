@@ -8,6 +8,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import GroupChannelChatDropdown from "./GroupChannelChatDropdown"
+import AvatarGroupChannelChat, { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 
 interface Props {
   groupChannelChat: GroupChannelChat
@@ -69,13 +70,11 @@ export default function GroupConversationListSidebar({
           onClick={() => setOpenDropdown((prev) => !prev)}
           className="w-full p-2 border border-line bg-white rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative z-[1001]"
         >
+          <AvatarGroupChannelChatCompact items={groupChannelChat.channels} />
           <div className="text-left flex-1 overflow-hidden">
-            <h4 className="font-bold text-[0.9rem] leading-none mb-1.5 mt-1 line-clamp-1">
+            <h4 className="font-bold text-[0.9rem] leading-none line-clamp-1">
               {groupChannelChat.name}
             </h4>
-            <p className="font-medium text-[0.775rem] line-clamp-1 text-slate-700">
-              ID: {groupChannelChat.id}
-            </p>
           </div>
           <span
             className={`text-gray-400 text-sm transition-transform ${openDropdown ? "rotate-180" : "rotate-0"

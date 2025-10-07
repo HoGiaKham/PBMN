@@ -1,42 +1,41 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
-  Post,
-  Delete,
   ParseIntPipe,
-  UseGuards,
+  Post,
+  Put,
+  UseGuards
 } from '@nestjs/common';
-import { GroupChannelChatService } from './group-channel-chat.service';
-import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { CurrentUserId } from 'src/common/decorators/current-user-id.decorator';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { GroupChannelChatService } from './group-channel-chat.service';
 
 @UseGuards(JwtAuthGuard)
 @Controller('group-channel-chat/channels')
 export class GroupChannelChatController {
-  constructor(private readonly groupChannelChatService: GroupChannelChatService) { }
+  constructor(private readonly groupChannelChatService: GroupChannelChatService) {}
 
   /**
-   * ✅ Tạo group mới
+   * ✅ Tạo group mới (có thể kèm danh sách channel ban đầu)
+   * @route POST /group-channel-chat/channels
+   * @body name: string — tên group
+   * @body channelIds?: number[] — danh sách ID channel để gán ngay khi tạo (optional)
    */
   @Post()
   async createGroup(
     @CurrentUserId() userId: number,
     @Body('name') name: string,
-    @Body('description') description?: string,
     @Body('channelIds') channelIds?: number[],
   ) {
-    return this.groupChannelChatService.createGroup(
-      userId,
-      name,
-      description,
-      channelIds,
-    );
+    return this.groupChannelChatService.createGroup(userId, name, channelIds);
   }
 
   /**
-   * ✅ Lấy danh sách tất cả group của user hiện tại
+   * ✅ Lấy toàn bộ danh sách group của user hiện tại
+   * @route GET /group-channel-chat/channels
    */
   @Get()
   async getGroups(@CurrentUserId() userId: number) {
@@ -44,7 +43,8 @@ export class GroupChannelChatController {
   }
 
   /**
-   * ✅ Lấy chi tiết 1 group (thuộc user hiện tại)
+   * ✅ Lấy chi tiết 1 group theo ID (phải thuộc user hiện tại)
+   * @route GET /group-channel-chat/channels/:id
    */
   @Get(':id')
   async getGroupDetail(
@@ -55,43 +55,58 @@ export class GroupChannelChatController {
   }
 
   /**
-   * ✅ Thêm 1 channel vào group (có kiểm tra user)
+   * ✅ Thêm nhiều channel vào 1 group (có kiểm tra quyền & tránh trùng)
+   * @route POST /group-channel-chat/channels/:groupId/add-channels
+   * @body channelIds: number[] — danh sách channel cần thêm
    */
-  @Post(':groupId/add-channel/:channelId')
-  async addChannelToGroup(
+  @Post(':groupId/add-channels')
+  async addChannelsToGroup(
     @CurrentUserId() userId: number,
     @Param('groupId', ParseIntPipe) groupId: number,
-    @Param('channelId', ParseIntPipe) channelId: number,
+    @Body('channelIds') channelIds: number[],
   ) {
-    return this.groupChannelChatService.addChannelToGroup(userId, groupId, channelId);
-  }
-
-
-  /**
-   * ✅ Xóa 1 channel khỏi group (có kiểm tra user)
-   */
-  @Delete(':groupId/remove-channel/:channelId')
-  async removeChannelFromGroup(
-    @CurrentUserId() userId: number,
-    @Param('groupId', ParseIntPipe) groupId: number,
-    @Param('channelId', ParseIntPipe) channelId: number,
-  ) {
-    return this.groupChannelChatService.removeChannelFromGroup(userId, groupId, channelId);
+    return this.groupChannelChatService.addChannelsToGroup(
+      userId,
+      groupId,
+      channelIds,
+    );
   }
 
   /**
-   * ✅ Xóa toàn bộ channel trong group (có kiểm tra user)
+   * ✅ Xoá nhiều channel ra khỏi group (có kiểm tra quyền)
+   * @route DELETE /group-channel-chat/channels/:groupId/remove-channels
+   * @body channelIds: number[] — danh sách channel cần xoá
    */
-  @Delete(':groupId/clear-channels')
-  async clearChannelsInGroup(
+  @Delete(':groupId/remove-channels')
+  async removeChannelsFromGroup(
     @CurrentUserId() userId: number,
     @Param('groupId', ParseIntPipe) groupId: number,
+    @Body('channelIds') channelIds: number[],
   ) {
-    return this.groupChannelChatService.clearChannelsInGroup(userId, groupId);
+    return this.groupChannelChatService.removeChannelsFromGroup(
+      userId,
+      groupId,
+      channelIds,
+    );
   }
 
   /**
-   * ✅ Xóa toàn bộ group (có kiểm tra user)
+   * ✅ Cập nhật thông tin group (hiện tại chỉ hỗ trợ đổi tên)
+   * @route PATCH /group-channel-chat/channels/:groupId
+   * @body name: string — tên mới của group
+   */
+  @Put(':groupId')
+  async updateGroup(
+    @CurrentUserId() userId: number,
+    @Param('groupId', ParseIntPipe) groupId: number,
+    @Body('name') name: string,
+  ) {
+    return this.groupChannelChatService.updateGroup(userId, groupId, name);
+  }
+
+  /**
+   * ✅ Xoá toàn bộ group (có kiểm tra quyền)
+   * @route DELETE /group-channel-chat/channels/:groupId
    */
   @Delete(':groupId')
   async deleteGroup(

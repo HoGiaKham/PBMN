@@ -6,6 +6,7 @@ import SearchInput from "@/components/common/form/SearchInput"
 import { useMemo, useState } from "react"
 import Image from "next/image"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
+import AvatarGroupChannelChat from "@/components/common/AvatarGroupList"
 
 interface ChannelDropdownProps {
   open: boolean
@@ -67,16 +68,9 @@ export default function GroupChannelChatDropdown({
                     className={`px-4 py-3 cursor-pointer flex items-center gap-3 hover:bg-gray-100 transition ${ch.id === currentChannelId ? "bg-gray-100 font-semibold" : ""
                       }`}
                   >
-                    {/* <Image
-                      src={`https://graph.facebook.com/v23.0/${ch.providerId}/picture?type=large`}
-                      alt={`${ch.id} avatar`}
-                      width={34}
-                      height={34}
-                      className="min-w-[34px] max-h-[34px] rounded"
-                    /> */}
+                    <AvatarGroupChannelChat items={ch.channels} />
                     <div className="flex-1">
                       <div className="text-[0.825rem] font-medium">{ch.name}</div>
-                      <div className="text-[0.7rem] text-gray-500 font-medium">ID: {ch.id}</div>
                     </div>
                   </div>
                 ))

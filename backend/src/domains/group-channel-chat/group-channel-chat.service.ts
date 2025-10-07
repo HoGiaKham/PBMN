@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Channel } from 'src/domains/channels/entities/channel.entity';
+import { HttpResult } from 'src/shared/dtos/http-result.dto';
 import { GroupChannelChat } from './entities/group-channel-chat.entity';
 
 @Injectable()
@@ -12,28 +13,40 @@ export class GroupChannelChatService {
 
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
-  ) {}
+  ) { }
 
   /**
-   * ✅ Tạo group, có thể truyền sẵn danh sách channel IDs nếu muốn
+   * ✅ Tạo group mới (có thể kèm theo danh sách channel ban đầu)
+   * @param userId ID người dùng tạo nhóm
+   * @param name Tên nhóm
+   * @param channelIds (optional) danh sách channel ID cần gán vào nhóm ngay khi tạo
+   * @returns GroupChannelChat đã được lưu
    */
   async createGroup(
     userId: number,
     name: string,
-    description?: string,
     channelIds?: number[],
   ): Promise<GroupChannelChat> {
     let channels: Channel[] = [];
+
+    // Nếu có channelIds → lấy danh sách channel tương ứng
     if (channelIds?.length) {
-      channels = await this.channelRepo.find({ where: { id: In(channelIds) } });
+      channels = await this.channelRepo.find({
+        where: { id: In(channelIds) },
+      });
     }
 
-    const group = this.groupRepo.create({ userId, name, description, channels });
+    // Tạo entity mới
+    const group = this.groupRepo.create({ userId, name, channels });
+
+    // Lưu group vào DB
     return await this.groupRepo.save(group);
   }
 
   /**
    * ✅ Lấy danh sách tất cả group theo userId
+   * @param userId ID của user
+   * @returns danh sách group kèm theo quan hệ channels
    */
   async getGroups(userId: number): Promise<GroupChannelChat[]> {
     return this.groupRepo.find({
@@ -44,6 +57,10 @@ export class GroupChannelChatService {
 
   /**
    * ✅ Lấy chi tiết 1 group theo ID + userId
+   * → Dùng cho các thao tác update, add/remove channel để kiểm tra quyền
+   * @param userId ID user
+   * @param id ID group
+   * @returns GroupChannelChat hoặc throw NotFoundException nếu không tồn tại
    */
   async getGroupDetail(userId: number, id: number): Promise<GroupChannelChat> {
     const group = await this.groupRepo.findOne({
@@ -55,20 +72,32 @@ export class GroupChannelChatService {
   }
 
   /**
-   * ✅ Thêm 1 channel vào group (có kiểm tra user)
+   * ✅ Thêm nhiều channel vào group (có kiểm tra user và tránh trùng)
+   * @param userId ID user
+   * @param groupId ID group
+   * @param channelIds danh sách channel cần thêm
+   * @returns group đã cập nhật
    */
-  async addChannelToGroup(
+  async addChannelsToGroup(
     userId: number,
     groupId: number,
-    channelId: number,
+    channelIds: number[],
   ): Promise<GroupChannelChat> {
     const group = await this.getGroupDetail(userId, groupId);
-    const channel = await this.channelRepo.findOne({ where: { id: channelId } });
-    if (!channel) throw new NotFoundException(`Channel ${channelId} not found`);
 
-    const exists = group.channels.some((c) => c.id === channel.id);
-    if (!exists) {
-      group.channels.push(channel);
+    // Tìm toàn bộ channel theo ID
+    const channels = await this.channelRepo.findBy({ id: In(channelIds) });
+    if (channels.length === 0) {
+      throw new NotFoundException(`No channels found for ids: ${channelIds.join(', ')}`);
+    }
+
+    // Lọc ra các channel chưa có trong group
+    const existingIds = new Set(group.channels.map((c) => c.id));
+    const newChannels = channels.filter((c) => !existingIds.has(c.id));
+
+    // Chỉ thêm nếu có channel mới
+    if (newChannels.length > 0) {
+      group.channels.push(...newChannels);
       await this.groupRepo.save(group);
     }
 
@@ -76,38 +105,68 @@ export class GroupChannelChatService {
   }
 
   /**
-   * ✅ Xóa 1 channel khỏi group (có kiểm tra user)
+   * ✅ Xóa nhiều channel ra khỏi group (có kiểm tra user)
+   * @param userId ID user
+   * @param groupId ID group
+   * @param channelIds danh sách channel cần xoá khỏi group
+   * @returns group sau khi xoá, + danh sách removedIds / notFoundIds để log/UI
    */
-  async removeChannelFromGroup(
+  async removeChannelsFromGroup(
     userId: number,
     groupId: number,
-    channelId: number,
-  ): Promise<GroupChannelChat> {
+    channelIds: number[],
+  ): Promise<{ group: GroupChannelChat; removedIds: number[]; notFoundIds: number[] }> {
     const group = await this.getGroupDetail(userId, groupId);
-    group.channels = group.channels.filter((c) => c.id !== channelId);
-    return await this.groupRepo.save(group);
+
+    // Nếu group không có channel nào thì trả về sớm
+    if (!group.channels || group.channels.length === 0) {
+      return { group, removedIds: [], notFoundIds: channelIds };
+    }
+
+    const currentIds = new Set(group.channels.map(c => c.id));
+    const removedIds = channelIds.filter(id => currentIds.has(id));
+    const notFoundIds = channelIds.filter(id => !currentIds.has(id));
+
+    // Xóa những channel có trong group
+    if (removedIds.length > 0) {
+      group.channels = group.channels.filter(c => !removedIds.includes(c.id));
+      await this.groupRepo.save(group);
+    }
+
+    return { group, removedIds, notFoundIds };
   }
 
   /**
-   * ✅ Xóa toàn bộ channel trong group (có kiểm tra user)
+   * ✅ Cập nhật thông tin group (hiện tại chỉ hỗ trợ đổi tên)
+   * @param userId ID user
+   * @param groupId ID group
+   * @param name tên mới của group
+   * @returns group đã cập nhật
    */
-  async clearChannelsInGroup(
+  async updateGroup(
     userId: number,
     groupId: number,
+    name: string,
   ): Promise<GroupChannelChat> {
     const group = await this.getGroupDetail(userId, groupId);
-    group.channels = [];
+
+    group.name = name;
     return await this.groupRepo.save(group);
   }
 
   /**
    * ✅ Xóa toàn bộ group (có kiểm tra user)
+   * @param userId ID user
+   * @param groupId ID group cần xóa
+   * @returns HttpResult success
    */
-  async deleteGroup(userId: number, groupId: number) {
+  async deleteGroup(userId: number, groupId: number): Promise<HttpResult> {
     const group = await this.groupRepo.findOne({
       where: { id: groupId, userId },
     });
     if (!group) throw new NotFoundException(`Group ${groupId} not found`);
-    return await this.groupRepo.remove(group);
+
+    await this.groupRepo.remove(group);
+    return { success: true, message: "Delete successfully" };
   }
 }
