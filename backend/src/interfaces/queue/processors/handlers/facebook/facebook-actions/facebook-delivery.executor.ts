@@ -125,9 +125,13 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       return;
     }
 
-    // 3. Xác định PSID và pageId dựa vào direction
-    const psid = direction === "inbound" ? senderId : recipientId;
-    const pageId = direction === "inbound" ? recipientId : senderId;
+    // 3. Xác định PSID và pageId
+    // Với delivery webhook (ngược với message webhook):
+    //   - recipient = page → outbound (message đã delivery, ban đầu user gửi đến page nhưng delivery xác nhận là outbound)
+    //   - sender = page → inbound (message đã delivery, page gửi đến user)
+    // PSID luôn là user (không phải page)
+    const psid = direction === "outbound" ? senderId : recipientId;
+    const pageId = direction === "outbound" ? recipientId : senderId;
 
     // 4. Tính snippet từ message
     const text = fbMessage.message || "";
