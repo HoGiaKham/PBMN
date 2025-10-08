@@ -17,9 +17,9 @@ export default function WebhookLogsTab() {
     refetch,
   } = useInfiniteQuery({
     ...queryClientParams,
-    queryKey: [WEBHOOK_LOGS_KEY, { limit: 300 }],
+    queryKey: [WEBHOOK_LOGS_KEY, { limit: 200 }],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 50 }),
+    queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 200 }),
     getNextPageParam: (lastPage) => {
       return lastPage.page < lastPage.total ? lastPage.page + 1 : undefined
     },
@@ -99,8 +99,8 @@ export default function WebhookLogsTab() {
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
                     className={`cursor-pointer transition-colors ${selectedLog?.id === log.id
-                        ? "bg-[#007acc33]"
-                        : "hover:bg-[#2a2d2e]"
+                      ? "bg-[#007acc33]"
+                      : "hover:bg-[#2a2d2e]"
                       }`}
                   >
                     <td className="px-3 py-1.5 font-medium">
