@@ -34,29 +34,30 @@ export default function AppHeader() {
   }, [socket])
 
   return (
-    <header className={clsx(
-      "fixed h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[101] transition-all duration-300",
-      sidebarCollapsed ? "left-[var(--sidebar-width-collapsed)]" : "left-[var(--sidebar-width)]"
-    )}>
-      <div className="flex items-center gap-2">
-        <button onClick={toggleSidebar} className="border border-line rounded-full p-2">
-          <Menu size={18} className="text-gray-600" />
-        </button>
-        <div className="flex items-center">
-          <SearchInput className="w-[400px]" />
+    <>
+      <header className={clsx(
+        "fixed h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[101] transition-all duration-300",
+        sidebarCollapsed ? "left-[var(--sidebar-width-collapsed)]" : "left-[var(--sidebar-width)]"
+      )}>
+        <div className="flex items-center gap-2">
+          <button onClick={toggleSidebar} className="border border-line rounded-full p-2">
+            <Menu size={18} className="text-gray-600" />
+          </button>
+          <div className="flex items-center">
+            <SearchInput className="w-[400px]" />
+          </div>
         </div>
-      </div>
 
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className="rounded-sm border border-line w-[36px] h-[36px] flex items-center justify-center"
-        >
-          <Mail size={18} className="text-gray-600" />
-        </button>
-
-        <AppNotification showAlert={showNotificationAlert} />
-      </div>
-    </header>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="rounded-sm border border-line w-[36px] h-[36px] flex items-center justify-center"
+          >
+            <Mail size={18} className="text-gray-600" />
+          </button>
+          <AppNotification showAlert={showNotificationAlert} />
+        </div>
+      </header>
+    </>
   )
 }

@@ -18,8 +18,8 @@ export default function AppSidebar() {
   return (
     <aside
       className={clsx(
-        "sidebar fixed z-[102] group left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between transition-all duration-300",
-        sidebarCollapsed ? "w-[var(--sidebar-width-collapsed)] hover:w-[var(--sidebar-width)]" : "w-[var(--sidebar-width)] "
+        "sidebar fixed group left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between transition-all duration-300",
+        sidebarCollapsed ? "z-[102] w-[var(--sidebar-width-collapsed)] hover:w-[var(--sidebar-width)]" : "z-[101] w-[var(--sidebar-width)] "
       )}
     >
       {/* Header + Logo */}
