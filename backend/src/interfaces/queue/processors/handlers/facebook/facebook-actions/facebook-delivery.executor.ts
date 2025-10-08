@@ -49,12 +49,12 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
         try {
           // Thử recipient trước (trường hợp user gửi đến page)
           channel = await this.channelsService.getByProviderId(recipientId, ChannelProviderEnum.FACEBOOK);
-          direction = "inbound";
+          direction = "outbound";
         } catch {
           // Nếu không tìm thấy, thử sender (trường hợp page gửi đến user)
           try {
             channel = await this.channelsService.getByProviderId(senderId, ChannelProviderEnum.FACEBOOK);
-            direction = "outbound";
+            direction = "inbound";
           } catch {
             this.logger.warn(`Channel not found for senderId=${senderId} or recipientId=${recipientId}`);
             processedCount.skipped += mids.length;
