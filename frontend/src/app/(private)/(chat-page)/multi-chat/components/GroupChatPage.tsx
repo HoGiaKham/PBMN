@@ -23,7 +23,7 @@ interface ChatPageProps {
 }
 
 export default function GroupChatPage({ groupChannelChat }: ChatPageProps) {
-  const groupIds = useMemo(() => groupChannelChat.channels.map((channel) => channel.id), [groupChannelChat.id])
+  const groupIds = useMemo(() => groupChannelChat.channels.map((channel) => channel.id), [groupChannelChat.channels])
 
   const {
     data: conversationsData,
@@ -45,10 +45,37 @@ export default function GroupChatPage({ groupChannelChat }: ChatPageProps) {
   const searchParams = useSearchParams()
   const selectedId = Number(searchParams.get("conversationId"))
 
-  const [conversations, setConversations] = useState(conversationsData?.pages.flatMap(page => page.data) ?? [])
+  const [conversations, setConversations] = useState<FacebookConversation[]>([])
 
+  // 🔥 Smart merge: Combine paginated data + avoid duplicates from socket updates
   useEffect(() => {
-    setConversations(conversationsData?.pages.flatMap(page => page.data) ?? [])
+    const paginatedConversations = conversationsData?.pages.flatMap(page => page.data) ?? []
+    
+    setConversations(prev => {
+      // Use Map for O(1) lookup and deduplication
+      const conversationMap = new Map<number, FacebookConversation>()
+      
+      // 1. Keep all existing conversations (includes socket updates)
+      prev.forEach(conv => {
+        conversationMap.set(conv.id, conv)
+      })
+      
+      // 2. Merge new paginated data (only add if not exists)
+      paginatedConversations.forEach(conv => {
+        if (!conversationMap.has(conv.id)) {
+          conversationMap.set(conv.id, conv)
+        }
+        // If exists, we keep the existing one (which might have fresher data from socket)
+      })
+      
+      // 3. Convert to array and sort by last message time
+      const merged = Array.from(conversationMap.values())
+      return merged.sort((a, b) => {
+        const timeA = new Date(a.lastMessageAt || a.createdAt || 0).getTime()
+        const timeB = new Date(b.lastMessageAt || b.createdAt || 0).getTime()
+        return timeB - timeA // Newest first
+      })
+    })
   }, [conversationsData?.pages])
 
   const selectedConversation = useMemo(() =>
@@ -95,13 +122,30 @@ export default function GroupChatPage({ groupChannelChat }: ChatPageProps) {
       [selectedId]
     )
   )
+  // 🔥 Handle real-time conversation updates from socket/webhook
   useConversationUpdate(
     useCallback(
       (updatedConversation: FacebookConversation) => {
-
         setConversations(prev => {
-          const list = prev.filter(conv => updatedConversation.id !== conv.id);
-          return [updatedConversation, ...list]
+          const conversationMap = new Map<number, FacebookConversation>()
+          
+          // 1. Add/Update the conversation from socket (has priority - fresher data)
+          conversationMap.set(updatedConversation.id, updatedConversation)
+          
+          // 2. Keep all other existing conversations
+          prev.forEach(conv => {
+            if (conv.id !== updatedConversation.id) {
+              conversationMap.set(conv.id, conv)
+            }
+          })
+          
+          // 3. Convert to array and sort by last message time
+          const merged = Array.from(conversationMap.values())
+          return merged.sort((a, b) => {
+            const timeA = new Date(a.lastMessageAt || a.createdAt || 0).getTime()
+            const timeB = new Date(b.lastMessageAt || b.createdAt || 0).getTime()
+            return timeB - timeA // Newest first
+          })
         })
       },
       []
