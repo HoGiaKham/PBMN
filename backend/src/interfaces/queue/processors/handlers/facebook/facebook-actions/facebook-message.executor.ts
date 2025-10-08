@@ -1,5 +1,4 @@
 import { Injectable } from "@nestjs/common";
-import { randomUUID } from "crypto";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
@@ -59,8 +58,14 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         const psid = direction === "inbound" ? senderId : recipientId;
         const pageId = direction === "inbound" ? recipientId : senderId;
 
+        // Tính snippet từ message hiện tại
+        let snippet = text || "";
+        if (!snippet && msg.message?.attachments?.length > 0) snippet = "[Attachment]";
+        if (snippet.length > 200) snippet = snippet.substring(0, 200) + "...";
+
         // ✅ 1. Kiểm tra conversation trong DB trước
         let conversation = await this.facebookConversationService.getByPsid(psid);
+        let isNewConversation = false;
 
         // ✅ 2. Nếu chưa có → gọi FB API để lấy conversation rồi upsert
         if (!conversation) {
@@ -84,16 +89,18 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
                            senders.find((s: any) => s.id === psid)?.name || 
                            null;
 
+            // 🔹 Dùng luôn snippet từ message hiện tại thay vì từ FB để tránh update 2 lần
             await this.facebookConversationService.upsertConversation({
               conversationId: fbConv.id,
               psid: psid,
               userName: userName,
-              snippet: fbConv.snippet ?? "",
-              unreadCount: fbConv.unread_count ?? 0,
-              lastMessageAt: fbConv.updated_time ? new Date(fbConv.updated_time) : date,
+              snippet: snippet,
+              unreadCount: direction === "inbound" ? 1 : 0,
+              lastMessageAt: date,
               channelId: channel.id,
             });
 
+            isNewConversation = true;
             // 🔁 Lấy lại conversation từ DB
             conversation = await this.facebookConversationService.getByPsid(psid);
           } else {
@@ -127,7 +134,8 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
         // ✅ 4. Lưu message vào DB
         const newMessage = await this.facebookMessageService.createMessage({
-          messageId: `${mid}-${randomUUID()}`,
+          messageId: `${mid}`,
+          // messageId: `${mid}-${randomUUID()}`,
           conversationId: conversation.id,
           channelId: channel.id,
           senderPsid: senderId,
@@ -138,22 +146,21 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           direction: direction,
         });
 
-        // ✅ 5. Update snippet + unread cho conversation
-        let snippet = text || "";
-        if (!snippet && msg.message?.attachments?.length > 0) snippet = "[Attachment]";
-        if (snippet.length > 200) snippet = snippet.substring(0, 200) + "...";
-
-        const updatedConversation = await this.facebookConversationService.updateConversationOnNewMessage({
-          conversationId: conversation.id,
-          snippet,
-          lastMessageAt: date,
-          direction,
-        });
+        // ✅ 5. Update conversation (chỉ khi conversation đã tồn tại sẵn, nếu mới tạo thì đã đúng rồi)
+        let updatedConversation: any = conversation;
+        if (!isNewConversation) {
+          updatedConversation = await this.facebookConversationService.updateConversationOnNewMessage({
+            conversationId: conversation.id,
+            snippet,
+            lastMessageAt: date,
+            direction,
+          });
+        }
 
         // ✅ 6. Phát socket ra group
         const roomId = `channel:${channel.id}`;
         this.notificationGateway.sendToGroup(roomId, newMessage as any, `channel:${channel.id}:new_message`);
-        this.notificationGateway.sendToGroup(roomId, updatedConversation as any, `channel:${channel.id}:conversation_update`);
+        this.notificationGateway.sendToGroup(roomId, updatedConversation, `channel:${channel.id}:conversation_update`);
       });
     });
 
