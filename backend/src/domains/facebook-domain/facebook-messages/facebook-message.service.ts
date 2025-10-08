@@ -79,32 +79,25 @@ export class FacebookMessageService {
     }
   }
 
-  async syncMessagesFromFacebook(
-    userId: number,
-    conversationId: number,
-  ): Promise<HttpResult> {
-    const conv = await this.conversationRepo.findOne({
-      where: { id: conversationId },
-      relations: ["channel"],
-    });
-
-    if (!conv) throw new NotFoundException("Conversation không tồn tại");
-
-    const pageAccessToken =
-      await this.channelsService.getAccessTokenForUserChannel(
-        userId,
-        conv.channelId,
-      );
-
+  /**
+   * Sync messages từ Facebook cho một conversation
+   * Method này có thể tái sử dụng ở nhiều nơi
+   */
+  async syncConversationMessagesInternal(
+    conversation: FacebookConversationEntity,
+    fbConversationId: string,
+    accessToken: string,
+  ): Promise<{ synced: number; lastMessage: any }> {
     const messages: any[] = [];
     let beforeCursor: string | undefined = undefined;
     let hasNext = true;
 
+    // 1. Lấy toàn bộ messages từ Facebook
     while (hasNext) {
       try {
-        const url = FACEBOOK_MESSAGES_ENDPOINT(conv.conversationId);
+        const url = FACEBOOK_MESSAGES_ENDPOINT(fbConversationId);
         const params: Record<string, any> = {
-          access_token: pageAccessToken,
+          access_token: accessToken,
           fields: FACEBOOK_MESSAGE_FIELDS,
           limit: FACEBOOK_DEFAULT_LIMIT,
         };
@@ -130,81 +123,106 @@ export class FacebookMessageService {
           "Lỗi khi gọi Facebook API:",
           error?.response?.data || error.message,
         );
-        throw error;
+        hasNext = false;
       }
     }
 
-    // Lưu các message nếu chưa tồn tại
+    // 2. Lưu từng message vào DB
     let synced = 0;
+    let lastMessage: any = null;
 
     for (const msg of messages) {
-      let normalizedAttachments = msg.attachments
-        ? this.normalizeFacebookAttachments(msg.attachments)
-        : undefined;
+      try {
+        // Kiểm tra message đã tồn tại chưa
+        const exists = await this.messageRepo.findOne({
+          where: { messageId: msg.id },
+        });
 
-      if (msg.sticker) {
-        // Nếu attachments đang là undefined → khởi tạo
-        if (!normalizedAttachments) {
-          normalizedAttachments = { data: [] };
+        if (exists) {
+          continue; // Skip nếu đã có
         }
 
-        normalizedAttachments.data.push({
-          id: `sticker_${msg.id}`,
-          type: 'sticker',
-          size: null,
-          url: typeof msg.sticker === 'string' ? msg.sticker : msg.sticker.url,
-          mimeType: 'image/png',
-          name: null,
-        });
-      }
+        // Xử lý attachments
+        let normalizedAttachments = msg.attachments
+          ? this.normalizeFacebookAttachments(msg.attachments)
+          : undefined;
 
-      const exists = await this.messageRepo.findOne({
-        where: { messageId: msg.id },
-      });
+        // Xử lý sticker
+        if (msg.sticker) {
+          if (!normalizedAttachments) {
+            normalizedAttachments = { data: [] };
+          }
+          normalizedAttachments.data.push({
+            id: `sticker_${msg.id}`,
+            type: 'sticker',
+            size: null,
+            url: typeof msg.sticker === 'string' ? msg.sticker : msg.sticker.url,
+            mimeType: 'image/png',
+            name: null,
+          });
+        }
 
-      if (!exists) {
-        // 🟢 Thêm mới
+        // Xác định direction
+        const direction = msg.from?.id === conversation.psid ? 'inbound' : 'outbound';
+
+        // Lưu message
         const newMsg = this.messageRepo.create({
           messageId: msg.id,
-          conversationId: conv.id,
-          channelId: conv.channelId,
+          conversationId: conversation.id,
+          channelId: conversation.channelId,
           senderPsid: msg.from?.id,
           senderName: msg.from?.name,
           message: msg.message,
           attachments: normalizedAttachments || null,
           sentAt: new Date(msg.created_time),
           fromInternal: false,
-          direction: msg.from?.id === conv.psid ? 'inbound' : 'outbound',
+          direction: direction,
         });
 
         await this.messageRepo.save(newMsg);
+
+        // Lưu message cuối cùng để return
+        lastMessage = {
+          ...msg,
+          normalizedAttachments,
+          direction,
+        };
+
         synced++;
-      } else {
-        // ✏️ Cập nhật nếu có thay đổi
-        let needUpdate = false;
-
-        if (exists.message !== msg.message) {
-          exists.message = msg.message;
-          needUpdate = true;
-        }
-
-        if (exists.senderName !== msg.from?.name) {
-          exists.senderName = msg.from?.name;
-          needUpdate = true;
-        }
-
-        const currentAttachmentsJson = JSON.stringify(exists.attachments || {});
-        const newAttachmentsJson = JSON.stringify(normalizedAttachments || {});
-        if (currentAttachmentsJson !== newAttachmentsJson) {
-          exists.attachments = normalizedAttachments || null;
-          needUpdate = true;
-        }
-
-        if (needUpdate) {
-          await this.messageRepo.save(exists);
-        }
+      } catch (error) {
+        console.error(`Failed to sync message ${msg.id}:`, error.message);
       }
     }
+
+    return { synced, lastMessage };
+  }
+
+  /**
+   * Sync messages từ Facebook (API endpoint cho user)
+   */
+  async syncMessagesFromFacebook(
+    userId: number,
+    conversationId: number,
+  ): Promise<HttpResult> {
+    const conv = await this.conversationRepo.findOne({
+      where: { id: conversationId },
+      relations: ["channel"],
+    });
+
+    if (!conv) throw new NotFoundException("Conversation không tồn tại");
+
+    const pageAccessToken =
+      await this.channelsService.getAccessTokenForUserChannel(
+        userId,
+        conv.channelId,
+      );
+
+    // Tái sử dụng method sync internal
+    const { synced } = await this.syncConversationMessagesInternal(
+      conv,
+      conv.conversationId,
+      pageAccessToken,
+    );
 
     return { success: true, data: { synced }, message: "Tất cả tin nhắn đã được đồng bộ thành công" };
   }

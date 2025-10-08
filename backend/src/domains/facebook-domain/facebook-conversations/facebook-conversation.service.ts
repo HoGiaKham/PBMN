@@ -159,6 +159,8 @@ export class FacebookConversationService {
 
   /**
    * Cập nhật conversation khi nhận được tin nhắn mới
+   * - Inbound: tăng unreadCount, đánh dấu chưa đọc
+   * - Outbound: không tăng unreadCount, đánh dấu đã đọc
    */
   async updateConversationOnNewMessage(data: {
     conversationId: number;
@@ -189,6 +191,24 @@ export class FacebookConversationService {
     }
 
     return this.conversationRepo.save(conversation);
+  }
+
+  /**
+   * Cập nhật snippet và lastMessageAt của conversation
+   * KHÔNG tác động đến unreadCount (dùng cho delivery webhook)
+   */
+  async updateConversationSnippetOnly(data: {
+    conversationId: number;
+    snippet: string;
+    lastMessageAt: Date;
+  }): Promise<void> {
+    await this.conversationRepo.update(
+      { id: data.conversationId },
+      {
+        snippet: data.snippet,
+        lastMessageAt: data.lastMessageAt,
+      }
+    );
   }
 
   async getConversationsFromFacebookByPageId(

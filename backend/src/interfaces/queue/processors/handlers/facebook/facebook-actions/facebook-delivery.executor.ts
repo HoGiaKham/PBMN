@@ -11,6 +11,7 @@ import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { HttpService } from "@nestjs/axios";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 
 @Injectable()
 export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
@@ -111,82 +112,43 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     senderId: string,
     recipientId: string,
   ): Promise<void> {
-    // 1. Kiểm tra xem message đã tồn tại trong DB chưa
+    // 1. ✅ Kiểm tra xem message đã tồn tại trong DB chưa (tránh duplicate)
     const existingMessage = await this.facebookMessageService.getByMessageId(mid);
     if (existingMessage) {
-      this.logger.debug(`Message ${mid} already exists in DB, skipping`);
+      this.logger.debug(`Message ${mid} already exists in DB (conversationId=${existingMessage.conversationId}), skipping`);
       return;
     }
 
     // 2. Lấy chi tiết message từ Facebook API
     const fbMessage = await this.getMessageDetailsFromFacebook(mid, accessToken);
     if (!fbMessage) {
-      this.logger.warn(`Cannot fetch message ${mid} from Facebook API`);
+      this.logger.warn(`Cannot fetch message ${mid} from Facebook API - message may be deleted or access denied`);
       return;
     }
 
-    // 3. Xác định PSID và pageId
+    // 3. Xác định PSID
     // Với delivery webhook (ngược với message webhook):
     //   - recipient = page → outbound (message đã delivery, ban đầu user gửi đến page nhưng delivery xác nhận là outbound)
     //   - sender = page → inbound (message đã delivery, page gửi đến user)
     // PSID luôn là user (không phải page)
     const psid = direction === "outbound" ? senderId : recipientId;
-    const pageId = direction === "outbound" ? recipientId : senderId;
 
-    // 4. Tính snippet từ message
-    const text = fbMessage.message || "";
-    let snippet = text;
-    if (!snippet && fbMessage.attachments?.data?.length > 0) snippet = "[Attachment]";
-    if (snippet.length > 200) snippet = snippet.substring(0, 200) + "...";
+    // 4. Kiểm tra conversation trong DB
+    const conversation = await this.facebookConversationService.getByPsid(psid);
+    let userName: string | undefined = undefined;
 
-    // 5. Kiểm tra conversation trong DB
-    let conversation = await this.facebookConversationService.getByPsid(psid);
-    let isNewConversation = false;
-
-    // 6. Nếu chưa có conversation → lấy từ Facebook và upsert
+    // 5. Nếu chưa có conversation → SKIP (không sync trong delivery vì cần xử lý nhanh)
+    // ⚠️ Message webhook sẽ lo việc sync khi tạo conversation mới
     if (!conversation) {
-      const fbConv = await this.facebookConversationService.getConversationsFromFacebookByPageId(
-        pageId,
-        accessToken,
-        psid
-      );
-
-      if (fbConv) {
-        // Lấy userName từ participants hoặc senders
-        const participants = fbConv.participants?.data || [];
-        const senders = fbConv.senders?.data || [];
-
-        const userParticipant = participants.find((p: any) => p.id === psid) ||
-          participants.find((p: any) => p.id !== pageId);
-
-        const userName = userParticipant?.name ||
-          senders.find((s: any) => s.id === psid)?.name ||
-          null;
-
-        await this.facebookConversationService.upsertConversation({
-          conversationId: fbConv.id,
-          psid: psid,
-          userName: userName,
-          snippet: snippet,
-          unreadCount: direction === "inbound" ? 1 : 0,
-          lastMessageAt: new Date(fbMessage.created_time),
-          channelId: channel.id,
-        });
-
-        isNewConversation = true;
-        conversation = await this.facebookConversationService.getByPsid(psid);
-      } else {
-        this.logger.warn(`Cannot find conversation for PSID ${psid}`);
-        return;
-      }
-    }
-
-    if (!conversation) {
-      this.logger.warn(`Conversation not found for PSID ${psid}`);
+      this.logger.warn(`Conversation not found for PSID ${psid} - skipping delivery webhook (will be handled by message webhook)`);
       return;
     }
 
-    // 7. Xử lý attachments nếu có
+    // Lấy userName từ conversation đã tồn tại
+    userName = conversation.userName || undefined;
+
+    // 6. Xử lý attachments nếu có
+    const text = fbMessage.message || "";
     let normalizedAttachments: any = undefined;
     if (fbMessage.attachments) {
       normalizedAttachments = this.facebookMessageService.normalizeFacebookAttachments(fbMessage.attachments);
@@ -205,7 +167,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       });
     }
 
-    // 8. Lưu message vào DB
+    // 7. Lưu message vào DB
     const newMessage = await this.facebookMessageService.createMessage({
       messageId: mid,
       conversationId: conversation.id,
@@ -218,21 +180,23 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       direction: direction,
     });
 
-    // 9. Update conversation (chỉ khi đã tồn tại sẵn)
-    let updatedConversation: any = conversation;
-    if (!isNewConversation) {
-      updatedConversation = await this.facebookConversationService.updateConversationOnNewMessage({
-        conversationId: conversation.id,
-        snippet,
-        lastMessageAt: new Date(fbMessage.created_time),
-        direction,
-      });
-    }
+    // 8. Tính snippet sau khi đã có đầy đủ thông tin (text + attachments)
+    const snippet = generateConversationSnippet(text, normalizedAttachments, direction, userName);
+
+    // 9. Update conversation với snippet (KHÔNG tác động unreadCount trong delivery)
+    await this.facebookConversationService.updateConversationSnippetOnly({
+      conversationId: conversation.id,
+      snippet,
+      lastMessageAt: new Date(fbMessage.created_time),
+    });
+
+    // Lấy lại conversation đã update để gửi socket
+    const updatedConversation = await this.facebookConversationService.getByPsid(psid);
 
     // 10. Phát socket ra group
     const roomId = `channel:${channel.id}`;
     this.notificationGateway.sendToGroup(roomId, newMessage as any, `channel:${channel.id}:new_message`);
-    this.notificationGateway.sendToGroup(roomId, updatedConversation, `channel:${channel.id}:conversation_update`);
+    this.notificationGateway.sendToGroup(roomId, updatedConversation as any, `channel:${channel.id}:conversation_update`);
 
     this.logger.debug(`Successfully processed delivery message ${mid} for conversation ${conversation.id}`);
   }
