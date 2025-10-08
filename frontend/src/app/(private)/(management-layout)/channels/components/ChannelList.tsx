@@ -8,6 +8,7 @@ import { FolderCog } from "lucide-react"
 import { createGroupChannelChat } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { toast } from "sonner"
 import ChannelItem from "./ChannelItem"
+import Button from "@/components/common/button/Button"
 
 export interface ChannelListProps {
   onGroupCreated?: () => void
@@ -31,6 +32,10 @@ export default function ChannelList({
         ? prev.filter(id => id !== channelId)
         : [...prev, channelId]
     )
+  }
+
+  const handleSelectAll = () => {
+    setSelectedIds(channels?.map(channel => channel.id) ?? [])
   }
 
   const handleGroupPages = async () => {
@@ -82,7 +87,10 @@ export default function ChannelList({
               : `Tổng: ${channels?.length ?? 0} trang đã kết nối`}
           </p>
         </div>
-        <div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={handleSelectAll}>
+            Chọn tất cả
+          </Button>
           <IconButton
             type="button"
             tabIndex={-1}
