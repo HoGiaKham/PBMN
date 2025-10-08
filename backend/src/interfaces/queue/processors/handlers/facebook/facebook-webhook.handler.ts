@@ -59,19 +59,50 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
     // 1️⃣ Messenger webhook (tin nhắn Page)
     if (objectType === "page" && entry?.messaging?.length) {
-      const executor = this.executorRegistry.get("facebook_message");
       const msg = entry.messaging[0];
       const senderId = msg.sender?.id;
       const recipientId = msg.recipient?.id;
-      const text = msg.message?.text;
-      const mid = msg.message?.mid;
-      
+
+      // 1️⃣ User gửi tin nhắn đến Page
+      if (msg.message) {
+        const executor = this.executorRegistry.get("facebook_message");
+        const text = msg.message?.text;
+        const mid = msg.message?.mid;
+
+        return {
+          event: "messenger_message",
+          description: `Tin nhắn mới từ PSID ${senderId} đến Page ${recipientId}: "${text || "(không có text)"}" (mid=${mid})`,
+          executor,
+        };
+      }
+
+      // 2️⃣ Delivery webhook
+      if (msg.delivery) {
+        const mids = msg.delivery.mids || [];
+        const watermark = msg.delivery.watermark;
+        return {
+          event: "messenger_delivery",
+          description: `Xác nhận đã gửi thành công ${mids.length} tin nhắn tới PSID ${senderId} (watermark=${watermark})`,
+        };
+      }
+
+      // 3️⃣ Read webhook
+      if (msg.read) {
+        const watermark = msg.read.watermark;
+        const seq = msg.read.seq;
+        return {
+          event: "messenger_read",
+          description: `PSID ${senderId} đã đọc tin nhắn đến watermark=${watermark}, seq=${seq}`,
+        };
+      }
+
+      // 4️⃣ Trường hợp khác (optional)
       return {
-        event: "messenger_message",
-        description: `Tin nhắn mới từ PSID ${senderId} đến Page ${recipientId}: "${text || "(không có text)"}" (mid=${mid})`,
-        executor,
+        event: "messenger_unknown",
+        description: `Webhook Messenger không xác định: ${JSON.stringify(msg)}`,
       };
     }
+
 
     // 2️⃣ Trường hợp không có changes → unknown
     if (!entry?.changes?.length) {

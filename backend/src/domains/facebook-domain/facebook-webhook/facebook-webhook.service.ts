@@ -25,6 +25,8 @@ import {
   WebhookSubscriptionResponse,
   WebhookUnsubscriptionDto,
 } from "./dto/webhook-subscription.dto";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FACEBOOK_PAGES_QUERY } from "src/shared/value-objects/cache.constants";
 
 @Injectable()
 export class FacebookWebhookService {
@@ -40,6 +42,7 @@ export class FacebookWebhookService {
     private readonly accountChannelRepo: Repository<AccountChannel>,
     @InjectRepository(AdChannel)
     private readonly adChannelRepo: Repository<AdChannel>,
+    private readonly cacheService: CacheService,
   ) { }
 
   /**
@@ -166,6 +169,8 @@ export class FacebookWebhookService {
         subscribedFields: fields,
         webhookStatus: ChannelWebhookStatusEnum.ERROR,
       };
+    } finally {
+      this.cacheService.deleteKeysByTag(`${FACEBOOK_PAGES_QUERY}:${userId}`)
     }
   }
 
@@ -244,6 +249,8 @@ export class FacebookWebhookService {
         pageId,
         webhookStatus: ChannelWebhookStatusEnum.ERROR,
       };
+    } finally {
+      this.cacheService.deleteKeysByTag(`${FACEBOOK_PAGES_QUERY}:${userId}`)
     }
   }
 
