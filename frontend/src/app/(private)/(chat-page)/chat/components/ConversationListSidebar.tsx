@@ -111,7 +111,10 @@ export default function ConversationListSidebar({
         {conversations.map((conv) => (
           <div
             key={conv.id}
-            onClick={() => onSelect(conv.id)}
+            onClick={() => {
+              if (conv.id === selectedId) return
+              onSelect(conv.id)
+            }}
             className={`p-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-r border-line flex items-center gap-2.5 ${conv.id === selectedId ? "bg-slate-100 font-semibold" : ""
               }`}
           >
