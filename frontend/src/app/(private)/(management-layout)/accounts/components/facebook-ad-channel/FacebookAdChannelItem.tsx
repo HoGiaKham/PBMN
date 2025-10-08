@@ -7,6 +7,8 @@ import { CircleCheckBig, CircleX, MonitorCog } from "lucide-react"
 import Image from "next/image"
 import React, { memo, useMemo, useState, useEffect, useCallback, SyntheticEvent } from "react"
 import { AD_ACCOUNT_TASK_INFO } from "./FacebookAdChannelList"
+import StatusBadge from "@/components/common/StatusBadge"
+import { ChannelWebhookStatusEnum, ChannelWebhookStatusLabel } from "@/features/channel/types/enums/channel-webhook-status.enum"
 
 type Props = {
   acc: FacebookAdAccountWithStatus
@@ -123,7 +125,23 @@ const FacebookAdChannelItem = memo(
             <p className="mt-1 font-medium text-xs text-slate-700">ID: {acc.id}</p>
           </div>
         </td>
-
+        <td className="px-3 py-2 border-r border-b border-line align-middle">
+          <div className="flex items-center gap-2">
+            
+            {acc.adChannel?.webhookStatus && (
+              <StatusBadge
+                variant={
+                  acc.adChannel?.webhookStatus === ChannelWebhookStatusEnum.ACTIVE
+                    ? "active"
+                    : acc.adChannel?.webhookStatus === ChannelWebhookStatusEnum.INACTIVE
+                      ? "inactive"
+                      : "failed"
+                }
+                label={ChannelWebhookStatusLabel[acc.adChannel?.webhookStatus]}
+              />
+            )}
+          </div>
+        </td>
         {/* Status */}
         <td className="px-3 py-2 border-r border-b border-line">
           {getAccountStatusLabel(acc.account_status)}

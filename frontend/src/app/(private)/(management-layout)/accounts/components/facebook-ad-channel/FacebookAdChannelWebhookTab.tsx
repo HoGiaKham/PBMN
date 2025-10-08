@@ -8,7 +8,7 @@ import {
 import StatusBadge from "@/components/common/StatusBadge"
 import Button from "@/components/common/button/Button"
 import { toast } from "sonner"
-import { Loader2, Play } from "lucide-react"
+import { CheckCheck, Loader2, Play } from "lucide-react"
 import { useCallback, useState } from "react"
 import {
   subscribeAdAccountsWebhookWithDefaults,
@@ -100,7 +100,7 @@ export default function FacebookAdChannelWebhookTab({
       <div className="grid grid-cols-2 gap-3">
         {/* Ad Channel Info */}
         <div className="border border-line rounded-df p-3">
-          <h3 className="font-medium text-sm mb-2">Thông tin Ad Account</h3>
+          <h3 className="font-medium text-sm mb-2">Thông tin tài khoản quảng cáo</h3>
           <div className="space-y-1 text-sm text-slate-700">
             <p>
               <span className="font-medium">ID:</span> {adChannel.adProviderId}
@@ -126,21 +126,26 @@ export default function FacebookAdChannelWebhookTab({
                 size="sm"
                 onClick={handleWebhookSubscribe}
                 disabled={webhookActionLoading || !accessToken}
-                className="flex items-center gap-1"
+                className="flex items-center gap-1.5"
               >
-                <Play className="h-4 w-4" />
                 {webhookActionLoading ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 size={16} className="animate-spin" />
                     Đang xử lý...
                   </>
                 ) : (
-                  "Đăng ký Webhook"
+                  <>
+                    <Play size={15} />
+                    Đăng ký Webhook
+                  </>
                 )}
               </Button>
             )}
             {isWebhookActive && (
-              <div className="text-sm text-green-600 font-medium">✓ Webhook đã được đăng ký</div>
+              <div className="text-sm text-green-600 font-medium flex items-center gap-1.5">
+                <CheckCheck size={16} />
+                Webhook đã được đăng ký
+              </div>
             )}
           </div>
         </div>

@@ -27,6 +27,7 @@ import { FacebookRequestDto } from "../facebook/dto";
 import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
+import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
 
 @Injectable()
 export class FacebookAdAccountsService {
@@ -42,7 +43,7 @@ export class FacebookAdAccountsService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách tài khoản quảng cáo (ad-accounts) từ Facebook Graph API.
@@ -113,14 +114,16 @@ export class FacebookAdAccountsService {
         .andWhere("aac.userId = :userId", { userId })
         .andWhere("ch.adProviderId IN (:...accountIds)", { accountIds })
         .select([
-          "ch.id AS id",
           "aac.id AS accountAdChannelId",
           "aac.isActive AS isActive",
+          "ch.id AS id",
+          "ch.webhookStatus AS webhookStatus",
           "ch.id AS channelId",
           "ch.adProviderId AS adProviderId",
         ]);
 
       const rows = await qb.getRawMany<{
+        webhookStatus: ChannelWebhookStatusEnum;
         isActive: number;
         adProviderId: string;
       }>();
