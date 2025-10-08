@@ -3,7 +3,7 @@ import { Job } from "bullmq";
 import { WebhookService } from "src/domains/webhook/webhook.service";
 import { FacebookWebhookJob } from "src/interfaces/queue/interfaces/facebook-webhook";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
-import { JOBS } from "src/shared/value-objects/queue.constants";
+import { FACEBOOK_ACTIONS, JOBS } from "src/shared/value-objects/queue.constants";
 import { FacebookActionExecutorRegistry } from "./facebook-actions/facebook-action-executor.registry";
 import { IFacebookActionExecutor } from "./facebook-actions/facebook-action-executor.interface";
 
@@ -65,7 +65,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
       // 1️⃣ User gửi tin nhắn đến Page
       if (msg.message) {
-        const executor = this.executorRegistry.get("facebook_message");
+        const executor = this.executorRegistry.get(FACEBOOK_ACTIONS.FACEBOOK_MESSAGE);
         const text = msg.message?.text;
         const mid = msg.message?.mid;
 

@@ -4,12 +4,16 @@ import { Repository } from "typeorm";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
+import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
+import { HttpService } from "@nestjs/axios";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 
 @Injectable()
 export class FacebookConversationService {
   constructor(
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
+    private readonly httpService: HttpService,
   ) { }
 
   async getByChannelId(
@@ -33,8 +37,6 @@ export class FacebookConversationService {
       limit,
     };
   }
-
-
 
   async getByGroupIds(
     groupIds: number[],
@@ -188,4 +190,41 @@ export class FacebookConversationService {
 
     return this.conversationRepo.save(conversation);
   }
+
+  async getConversationsFromFacebookByPageId(
+    pageId: string,
+    accessToken: string,
+    psid: string
+  ) {
+    try {
+      const fields = "id,snippet,unread_count,updated_time,participants,senders";
+      const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/conversations`;
+
+      const { data } = await this.httpService.axiosRef.get(url, {
+        params: {
+          access_token: accessToken,
+          fields: fields,
+        },
+      });
+
+      if (!data?.data) return null;
+
+      // ✅ Lọc conversation có chứa psid trong participants hoặc senders
+      const matched = data.data.find((conversation: any) => {
+        const participants = conversation.participants?.data || [];
+        const senders = conversation.senders?.data || [];
+
+        const inParticipants = participants.some((p: any) => p.id === psid);
+        const inSenders = senders.some((s: any) => s.id === psid);
+
+        return inParticipants || inSenders;
+      });
+
+      return matched || null;
+    } catch (error) {
+      handleFacebookApiError(error);
+      return null;
+    }
+  }
+
 }
