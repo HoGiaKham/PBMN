@@ -202,6 +202,7 @@ export class FacebookPagesService {
           existingAccountChannel.tasks = page.tasks;
           existingAccountChannel.businessId = page.business?.id;
           existingAccountChannel.businessName = page.business?.name;
+          existingAccountChannel.expiresAt = accountUser.expiresAt;
           await this.accountChannelRepo.save(existingAccountChannel);
         } else {
           await this.accountChannelRepo.insert({
@@ -213,6 +214,7 @@ export class FacebookPagesService {
             tasks: page.tasks,
             businessId: page.business?.id,
             businessName: page.business?.name,
+            expiresAt: accountUser.expiresAt,
           });
         }
 

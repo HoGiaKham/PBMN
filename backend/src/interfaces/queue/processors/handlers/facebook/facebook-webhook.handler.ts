@@ -78,11 +78,13 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
       // 2️⃣ Delivery webhook
       if (msg.delivery) {
+        const executor = this.executorRegistry.get(FACEBOOK_ACTIONS.FACEBOOK_DELIVERY);
         const mids = msg.delivery.mids || [];
         const watermark = msg.delivery.watermark;
         return {
           event: "messenger_delivery",
           description: `Xác nhận đã gửi thành công ${mids.length} tin nhắn tới PSID ${senderId} (watermark=${watermark})`,
+          executor,
         };
       }
 

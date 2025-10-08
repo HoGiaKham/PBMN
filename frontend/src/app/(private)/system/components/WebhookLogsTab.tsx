@@ -7,9 +7,17 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import { useMemo, useRef, useState } from "react"
 
 export default function WebhookLogsTab() {
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+  const {
+    data,
+    isLoading,
+    isFetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+  } = useInfiniteQuery({
     ...queryClientParams,
-    queryKey: [WEBHOOK_LOGS_KEY, { limit: 50 }],
+    queryKey: [WEBHOOK_LOGS_KEY, { limit: 300 }],
     initialPageParam: 1,
     queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 50 }),
     getNextPageParam: (lastPage) => {
@@ -36,64 +44,86 @@ export default function WebhookLogsTab() {
   return (
     <div className="flex">
       {/* 🧭 Cột trái */}
-      <div
-        ref={scrollContainerRef}
-        onScroll={handleScroll}
-        className="w-2/3 bg-[#0e141b] text-[#d4d4d4] border border-[#2b3240] rounded-l-md max-h-[85vh] overflow-y-auto overflow-x-hidden custom-scrollbar"
-      >
-        {isLoading ? (
-          <div className="text-center text-gray-400 py-10">Đang tải dữ liệu...</div>
-        ) : logs.length === 0 ? (
-          <div className="text-center text-gray-400 py-10">Không có log nào</div>
-        ) : (
-          <table className="min-w-full text-[0.8rem]">
-            <thead className="bg-[#1c222b] sticky top-0 z-10">
-              <tr>
-                <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[100px]">
-                  Severity
-                </th>
-                <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[140px] min-w-[140px]">
-                  Thời gian
-                </th>
-                <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[220px] min-w-[220px]">
-                  Source
-                </th>
-                <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4]">
-                  Event
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.map((log) => (
-                <tr
-                  key={log.id}
-                  onClick={() => setSelectedLog(log)}
-                  className={`cursor-pointer transition-colors ${
-                    selectedLog?.id === log.id
-                      ? "bg-[#007acc33]" // dòng được chọn
-                      : "hover:bg-[#2a2d2e]"
-                  }`}
-                >
-                  <td className="px-3 py-1.5 font-medium">
-                    <StatusBadge />
-                  </td>
-                  <td className="px-3 py-1.5 text-[#cccccc]">{formatDate(log.createdAt)}</td>
-                  <td className="px-3 py-1.5 truncate">
-                    <span className="inline-block mr-2 text-[#569cd6]">{log.source}</span>
-                    <span className="text-[#4fd1c5] font-medium">{log.event}</span>
-                  </td>
-                  <td className="px-3 py-1.5 text-[#e5e7eb] truncate">
-                    {log.payload?.description ?? "-"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
+      <div className="w-2/3 flex flex-col bg-[#0e141b] text-[#d4d4d4] border border-[#2b3240] rounded-l-md max-h-[85vh]">
+        {/* 🔁 Thanh refetch */}
+        <div className="flex items-center justify-between bg-[#141a22] border-b border-[#2b3240] px-3 py-2 sticky top-0 z-20">
+          <p className="text-sm font-semibold text-[#e5e7eb]">Webhook Logs</p>
+          <button
+            onClick={() => {
+              scrollContainerRef.current?.scrollTo({ top: 0 })
+              refetch()
+            }}
+            disabled={isFetching}
+            className="text-xs px-3 py-1 rounded-sm 
+      bg-[#007acc] hover:bg-[#005fa3] 
+      text-white font-medium 
+      transition-colors 
+      disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isFetching ? "Đang tải..." : "Refetch"}
+          </button>
+        </div>
 
-        {isFetchingNextPage && (
-          <div className="text-center text-gray-400 py-3">Đang tải thêm...</div>
-        )}
+
+        {/* Bảng log */}
+        <div
+          ref={scrollContainerRef}
+          onScroll={handleScroll}
+          className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar"
+        >
+          {isLoading ? (
+            <div className="text-center text-gray-400 py-10">Đang tải dữ liệu...</div>
+          ) : logs.length === 0 ? (
+            <div className="text-center text-gray-400 py-10">Không có log nào</div>
+          ) : (
+            <table className="min-w-full text-[0.8rem]">
+              <thead className="bg-[#1c222b] sticky top-0 z-10">
+                <tr>
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[100px]">
+                    Severity
+                  </th>
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[140px] min-w-[140px]">
+                    Thời gian
+                  </th>
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[220px] min-w-[220px]">
+                    Source
+                  </th>
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4]">
+                    Event
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((log) => (
+                  <tr
+                    key={log.id}
+                    onClick={() => setSelectedLog(log)}
+                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id
+                        ? "bg-[#007acc33]"
+                        : "hover:bg-[#2a2d2e]"
+                      }`}
+                  >
+                    <td className="px-3 py-1.5 font-medium">
+                      <StatusBadge />
+                    </td>
+                    <td className="px-3 py-1.5 text-[#cccccc]">{formatDate(log.createdAt)}</td>
+                    <td className="px-3 py-1.5 truncate">
+                      <span className="inline-block mr-2 text-[#569cd6]">{log.source}</span>
+                      <span className="text-[#4fd1c5] font-medium">{log.event}</span>
+                    </td>
+                    <td className="px-3 py-1.5 text-[#e5e7eb] truncate">
+                      {log.payload?.description ?? "-"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+
+          {isFetchingNextPage && (
+            <div className="text-center text-gray-400 py-3">Đang tải thêm...</div>
+          )}
+        </div>
       </div>
 
       {/* 📜 Cột phải */}

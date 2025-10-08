@@ -33,6 +33,7 @@ export const WORKFLOW_ACTIONS = {
 
 export const FACEBOOK_ACTIONS = {
   FACEBOOK_MESSAGE: "facebook_message",
+  FACEBOOK_DELIVERY: "facebook_delivery",
 } as const;
 
 export type JobName = (typeof JOBS)[keyof typeof JOBS];
