@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { randomUUID } from "crypto";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
@@ -49,6 +50,10 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         if (!channel) {
           return { success: false, message: "Channel not found" };
         }
+        const accessToken =
+          channel.accountChannels
+            ?.find((u: any) => u.expiresAt && new Date(u.expiresAt) > new Date())
+            ?.accessToken
 
         const text = msg.message?.text;
         const mid = msg.message?.mid;
@@ -61,15 +66,39 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           // return { success: false, message: "Conversation not found" };
           return
         }
+        let normalizedAttachments: any = undefined;
+        if (msg.message?.attachments && accessToken) {
+          const message = await this.facebookMessageService.getMessageFromFacebook(mid, accessToken);
+
+          normalizedAttachments = message.attachments
+            ? this.facebookMessageService.normalizeFacebookAttachments(message.attachments)
+            : undefined;
+
+          if (message.sticker) {
+            // Nếu attachments đang là undefined → khởi tạo
+            if (!normalizedAttachments) {
+              normalizedAttachments = { data: [] };
+            }
+
+            normalizedAttachments.data.push({
+              id: `sticker_${message.id}`,
+              type: 'sticker',
+              size: null,
+              url: typeof message.sticker === 'string' ? message.sticker : message.sticker.url,
+              mimeType: 'image/png',
+              name: null,
+            });
+          }
+        }
 
         const message = await this.facebookMessageService.createMessage({
-          messageId: mid,
+          messageId: `${mid}-${randomUUID()}`,
           conversationId: conversation.id,
           channelId: channel.id,
           senderPsid: senderId,
           senderName: msg.sender?.name,
           message: text,
-          attachments: msg.message?.attachments,
+          attachments: normalizedAttachments,
           sentAt: date,
           direction: direction,
         });

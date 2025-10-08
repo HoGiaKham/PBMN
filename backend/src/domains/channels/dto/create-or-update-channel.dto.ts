@@ -1,4 +1,5 @@
 import {
+  IsDate,
   IsEnum,
   IsNotEmpty,
   IsNumber,
@@ -38,4 +39,8 @@ export class CreateOrUpdateChannelDto {
   @IsNotEmpty()
   @IsString()
   accountId: number;
+
+  @IsNotEmpty()
+  @IsDate()
+  expiresAt: Date;
 }

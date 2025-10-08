@@ -16,7 +16,7 @@ export class ChannelsService {
 
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-  ) {}
+  ) { }
 
   async getAll(
     userId: number,
@@ -159,7 +159,10 @@ export class ChannelsService {
       if (existingAccountChannel) {
         await this.accountChannelRepo.update(
           { id: existingAccountChannel.id },
-          { accessToken: dto.accessToken },
+          {
+            accessToken: dto.accessToken,
+            expiresAt: dto.expiresAt
+          },
         );
       } else {
         await this.accountChannelRepo.insert({
@@ -167,6 +170,7 @@ export class ChannelsService {
           channelId: savedChannel.id,
           userId: dto.userId,
           accessToken: dto.accessToken,
+          expiresAt: dto.expiresAt,
         });
       }
     }

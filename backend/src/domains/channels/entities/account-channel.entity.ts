@@ -54,6 +54,9 @@ export class AccountChannel {
   @Column({ type: "varchar", length: 1000, nullable: true })
   accessToken?: string;
 
+  @Column({ nullable: true })
+  expiresAt?: Date;
+
   @CreateDateColumn()
   createdAt: Date;
 

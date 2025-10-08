@@ -17,7 +17,7 @@ export class FacebookService {
     private readonly accountService: AccountsService,
     private readonly notificationService: NotificationService,
     private readonly facebookSyncProducer: FacebookSyncProducer,
-  ) {}
+  ) { }
 
   async connectAccount(userId: number, code: string): Promise<HttpResult> {
     try {
@@ -64,9 +64,10 @@ export class FacebookService {
       });
 
       await this.facebookSyncProducer.enqueueConnectAccount({
-        accessToken,
         userId,
         accountId: account.id,
+        accessToken,
+        expiresAt,
       });
 
       this.notificationService.notifyUser(userId, {

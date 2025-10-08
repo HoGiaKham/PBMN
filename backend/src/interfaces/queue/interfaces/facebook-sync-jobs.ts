@@ -5,6 +5,7 @@ export interface SyncAccountJob {
   userId: number;
   accountId: number;
   accessToken: string;
+  expiresAt: Date;
 }
 
 export interface SyncAdAccountJob {

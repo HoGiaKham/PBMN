@@ -6,8 +6,13 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { firstValueFrom } from "rxjs";
+import { ChannelsService } from "src/domains/channels/channels.service";
+import { Channel } from "src/domains/channels/entities/channel.entity";
+import { User } from "src/domains/users/entities/user.entity";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import {
   FACEBOOK_DEFAULT_LIMIT,
+  FACEBOOK_GRAPH_API_URL,
   FACEBOOK_MESSAGE_FIELDS,
   FACEBOOK_MESSAGES_ENDPOINT,
   FACEBOOK_SEND_MESSAGE_ENDPOINT,
@@ -16,11 +21,8 @@ import { Repository } from "typeorm";
 import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
-import { ChannelsService } from "src/domains/channels/channels.service";
-import { User } from "src/domains/users/entities/user.entity";
-import { Channel } from "src/domains/channels/entities/channel.entity";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 
 @Injectable()
 export class FacebookMessageService {
@@ -55,6 +57,26 @@ export class FacebookMessageService {
 
   async deleteMessage(id: number) {
     return this.messageRepo.delete(id);
+  }
+
+  async getMessageFromFacebook(messageId: string, accessToken: string) {
+    try {
+      const params: Record<string, string | number | string[] | undefined> = {
+        access_token: accessToken,
+        fields: "sticker,attachments",
+      };
+
+
+      const { data } = await this.httpService.axiosRef.get<any>(`${FACEBOOK_GRAPH_API_URL}/${messageId}`, {
+        params,
+        headers: { "Cache-Control": "no-store" },
+      });
+
+      return data;
+    } catch (error) {
+      console.log("lỗi");
+      handleFacebookApiError(error)
+    }
   }
 
   async syncMessagesFromFacebook(

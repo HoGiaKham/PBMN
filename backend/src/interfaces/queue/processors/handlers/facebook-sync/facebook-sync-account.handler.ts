@@ -23,13 +23,13 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     private readonly http: HttpService,
     private readonly channelService: ChannelsService,
     private readonly adChannelService: AdChannelsService,
-  ) {}
+  ) { }
 
   async handle(job: Job<SyncAccountJob>) {
-    const { accountId, accessToken, userId } = job.data;
+    const { accountId, accessToken, userId, expiresAt } = job.data;
 
     await Promise.allSettled([
-      this.syncChannels(userId, accountId, accessToken),
+      this.syncChannels(userId, accountId, accessToken, expiresAt),
       this.syncAdChannels(userId, accountId, accessToken),
     ]);
 
@@ -40,6 +40,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     userId: number,
     accountId: number,
     accessToken: string,
+    expiresAt: Date,
   ) {
     const existingChannels = await this.channelService.getAll(
       userId,
@@ -52,9 +53,11 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     const channels = this.mapFacebookPagesToChannels(
       userId,
       accountId,
+      expiresAt,
       pagesData,
     );
-
+    console.log(channels);
+    
     if (channels.length > 0) {
       await this.channelService.createOrUpdateMany(channels);
     }
@@ -104,6 +107,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
   private mapFacebookPagesToChannels(
     userId: number,
     accountId: number,
+    expiresAt: Date,
     pages: FacebookPage[],
   ): CreateOrUpdateChannelDto[] {
     return pages.map((page) => ({
@@ -114,6 +118,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
       providerCategory: page.category,
       accessToken: page.access_token,
       provider: ChannelProviderEnum.FACEBOOK,
+      expiresAt,
     }));
   }
 
