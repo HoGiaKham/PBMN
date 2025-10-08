@@ -70,6 +70,7 @@ export const FACEBOOK_MESSAGE_FIELDS = [
   "from", // Người gửi
   "to", // Người nhận
   "attachments", // File đính kèm
+  "sticker", // Sticker
   "created_time", // Thời gian tạo
   "tags", // Tag của tin nhắn (ví dụ: SENT, DELIVERED)
 ].join(",");

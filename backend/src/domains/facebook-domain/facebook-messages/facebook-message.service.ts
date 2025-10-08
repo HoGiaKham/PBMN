@@ -19,6 +19,8 @@ import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { User } from "src/domains/users/entities/user.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { NormalizedAttachment } from "./types/normalized-attachment.type";
 
 @Injectable()
 export class FacebookMessageService {
@@ -32,7 +34,7 @@ export class FacebookMessageService {
 
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
-  ) {}
+  ) { }
 
   async getMessagesByConversation(conversationId: number) {
     return this.messageRepo.find({
@@ -58,7 +60,7 @@ export class FacebookMessageService {
   async syncMessagesFromFacebook(
     userId: number,
     conversationId: number,
-  ): Promise<number> {
+  ): Promise<HttpResult> {
     const conv = await this.conversationRepo.findOne({
       where: { id: conversationId },
       relations: ["channel"],
@@ -114,11 +116,32 @@ export class FacebookMessageService {
     let synced = 0;
 
     for (const msg of messages) {
+      let normalizedAttachments = msg.attachments
+        ? this.normalizeFacebookAttachments(msg.attachments)
+        : undefined;
+
+      if (msg.sticker) {
+        // Nếu attachments đang là undefined → khởi tạo
+        if (!normalizedAttachments) {
+          normalizedAttachments = { data: [] };
+        }
+
+        normalizedAttachments.data.push({
+          id: `sticker_${msg.id}`,
+          type: 'sticker',
+          size: null,
+          url: typeof msg.sticker === 'string' ? msg.sticker : msg.sticker.url,
+          mimeType: 'image/png',
+          name: null,
+        });
+      }
+
       const exists = await this.messageRepo.findOne({
         where: { messageId: msg.id },
       });
 
       if (!exists) {
+        // 🟢 Thêm mới
         const newMsg = this.messageRepo.create({
           messageId: msg.id,
           conversationId: conv.id,
@@ -126,18 +149,42 @@ export class FacebookMessageService {
           senderPsid: msg.from?.id,
           senderName: msg.from?.name,
           message: msg.message,
-          attachments: msg.attachments || null,
+          attachments: normalizedAttachments || null,
           sentAt: new Date(msg.created_time),
           fromInternal: false,
-          direction: msg.from?.id === conv.psid ? "inbound" : "outbound",
+          direction: msg.from?.id === conv.psid ? 'inbound' : 'outbound',
         });
 
         await this.messageRepo.save(newMsg);
         synced++;
+      } else {
+        // ✏️ Cập nhật nếu có thay đổi
+        let needUpdate = false;
+
+        if (exists.message !== msg.message) {
+          exists.message = msg.message;
+          needUpdate = true;
+        }
+
+        if (exists.senderName !== msg.from?.name) {
+          exists.senderName = msg.from?.name;
+          needUpdate = true;
+        }
+
+        const currentAttachmentsJson = JSON.stringify(exists.attachments || {});
+        const newAttachmentsJson = JSON.stringify(normalizedAttachments || {});
+        if (currentAttachmentsJson !== newAttachmentsJson) {
+          exists.attachments = normalizedAttachments || null;
+          needUpdate = true;
+        }
+
+        if (needUpdate) {
+          await this.messageRepo.save(exists);
+        }
       }
     }
 
-    return synced;
+    return { success: true, data: { synced }, message: "Tất cả tin nhắn đã được đồng bộ thành công" };
   }
 
   async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
@@ -211,5 +258,69 @@ export class FacebookMessageService {
     }
   }
 
-  
+  normalizeFacebookAttachments(raw: any): { data: NormalizedAttachment[] } | undefined {
+    if (!raw) return undefined;
+
+    if (!Array.isArray(raw.data)) {
+      return { data: [] };
+    }
+
+    const normalized = raw.data.map((att: any): NormalizedAttachment => {
+      const id = att.id;
+      const size = att.size ?? null;
+      const mimeType = att.mime_type ?? null;
+      const name = att.name ?? null;
+
+      // 🖼 Image
+      if (att.image_data) {
+        return {
+          id,
+          type: 'image',
+          size,
+          url: att.image_data.url || null,
+          previewUrl: att.image_data.preview_url || null,
+          mimeType,
+          name,
+        };
+      }
+
+      // 🎥 Video
+      if (att.video_data) {
+        return {
+          id,
+          type: 'video',
+          size,
+          url: att.video_data.url || null,
+          previewUrl: att.video_data.preview_url || null,
+          mimeType,
+          name,
+        };
+      }
+
+      // 📄 File / 🎧 Audio
+      if (att.file_url) {
+        const isAudio = mimeType?.startsWith('audio/');
+        return {
+          id,
+          type: isAudio ? 'audio' : 'file',
+          size,
+          url: att.file_url,
+          mimeType,
+          name,
+        };
+      }
+
+      // fallback
+      return {
+        id,
+        type: 'file',
+        size,
+        url: null,
+        mimeType,
+        name,
+      };
+    });
+
+    return { data: normalized };
+  }
 }

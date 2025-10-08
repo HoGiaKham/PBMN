@@ -27,7 +27,7 @@ export default function ChatMessageItem({ message }: ChatMessageItemProps) {
             className={clsx(
               "px-4 py-3 rounded-lg font-medium max-w-[70%]",
               message.direction === "outbound"
-                ? "bg-blue-500 text-white rounded-br-none"
+                ? "bg-blue-600 text-white rounded-br-none"
                 : "bg-gray-200 text-gray-900 rounded-bl-none",
             )}
           >
@@ -44,7 +44,7 @@ export default function ChatMessageItem({ message }: ChatMessageItemProps) {
             message.direction === "outbound" ? "justify-end" : "justify-start",
           )}
         >
-          <MessageAttachments attachments={message.attachments!.data} />
+          <MessageAttachments attachments={message.attachments} direction={message.direction} />
         </div>
       )}
 
