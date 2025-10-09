@@ -6,16 +6,40 @@ import { FacebookMessage } from "@/features/facebook/types"
 import MessageAttachments from "./MessageAttachments"
 import { Loader2, AlertCircle } from "lucide-react"
 
+// ⚡️ Regex pattern cho message hệ thống (Facebook template)
+const SYSTEM_MESSAGE_PATTERNS: RegExp[] = [
+  /^.+ đã (trả lời|nhấp vào) một quảng cáo\.$/i,
+]
+
 interface ChatMessageItemProps {
   message: FacebookMessage
   status?: 'sending' | 'sent' | 'failed'
 }
 
+// ✅ Hàm check tin nhắn hệ thống — local cho component, không ảnh hưởng toàn cục
+function isSystemMessage(msg: FacebookMessage): boolean {
+  if (!msg.message || msg.direction !== "outbound") return false
+  return SYSTEM_MESSAGE_PATTERNS.some((pattern) => pattern.test(msg.message.trim()))
+}
+
 export default function ChatMessageItem({ message, status }: ChatMessageItemProps) {
   const hasText = Boolean(message.message?.trim())
   const hasAttachments = Boolean(message.attachments?.data?.length)
-  
-  if (!hasText && !hasAttachments) return null;
+  const systemMessage = isSystemMessage(message)
+
+  // ✅ Nếu là system message → render dạng thông báo giữa màn hình
+  if (systemMessage) {
+    return (
+      <div className="w-full flex justify-center mt-2 mb-4">
+        <div className="text-slate-500 text-[0.8rem] font-semibold italic bg-gray-100 px-3 py-1 rounded-full">
+          {message.message}
+        </div>
+      </div>
+    )
+  }
+
+  // ❌ Không có nội dung, bỏ qua
+  if (!hasText && !hasAttachments) return null
 
   return (
     <div className="w-full">
@@ -33,8 +57,8 @@ export default function ChatMessageItem({ message, status }: ChatMessageItemProp
               message.direction === "outbound"
                 ? "bg-blue-600 text-white rounded-br-none"
                 : "bg-gray-200 text-gray-900 rounded-bl-none",
-              status === 'sending' && "opacity-60", // Dim while sending
-              status === 'failed' && "opacity-50", // More dim if failed
+              status === 'sending' && "opacity-60",
+              status === 'failed' && "opacity-50",
             )}
           >
             {message.message}
@@ -42,7 +66,7 @@ export default function ChatMessageItem({ message, status }: ChatMessageItemProp
         </div>
       )}
 
-      {/* Attachments — nằm ngoài bubble */}
+      {/* Attachments */}
       {hasAttachments && (
         <div
           className={clsx(
@@ -54,7 +78,7 @@ export default function ChatMessageItem({ message, status }: ChatMessageItemProp
         </div>
       )}
 
-      {/* Timestamp with status indicator */}
+      {/* Timestamp + status */}
       <div
         className={clsx(
           "text-[12px] mt-1 font-medium flex items-center gap-1",
