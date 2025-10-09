@@ -2,7 +2,9 @@
 
 import { sendFacebookMessage } from "@/features/facebook/services/facebook-message-service"
 import { FacebookMessage } from "@/features/facebook/types"
+import { AttachmentDto } from "@/features/facebook/dto/send-facebook-message.dto"
 import { useCallback, useState } from "react"
+import { prepareUpload } from "@/lib/server/uploadFile"
 
 type MessageWithStatus = FacebookMessage & {
   status?: "sending" | "sent" | "failed"
@@ -30,8 +32,17 @@ export function useSendMessage({
   const [sending, setSending] = useState(false)
 
   const handleSend = useCallback(
-    async (messageText: string) => {
-      if (!messageText.trim() || sending || !psid || !conversationId || !channelId) return
+    async (messageText?: string, files?: File[]) => {
+      // Validate: phải có message hoặc files
+      if (
+        (!messageText || !messageText.trim()) &&
+        (!files || files.length === 0) ||
+        sending ||
+        !psid ||
+        !conversationId ||
+        !channelId
+      )
+        return
 
       const tempId = `temp-${Date.now()}`
 
@@ -40,7 +51,7 @@ export function useSendMessage({
         id: -1,
         tempId,
         conversationId,
-        message: messageText,
+        message: messageText || "",
         senderPsid: psid,
         direction: "outbound",
         sentAt: new Date().toISOString(),
@@ -51,11 +62,42 @@ export function useSendMessage({
       setSending(true)
 
       try {
+        let attachments: AttachmentDto[] | undefined = undefined
+
+        // Upload files nếu có
+        if (files && files.length > 0) {
+          const uploadResults = await Promise.all(
+            files.map(async (file) => {
+              try {
+                const result = await prepareUpload(file, {
+                  destination: "facebook-messages",
+                })
+                return {
+                  type: file.type.startsWith("image/")
+                    ? ("image" as const)
+                    : file.type.startsWith("video/")
+                      ? ("video" as const)
+                      : file.type.startsWith("audio/")
+                        ? ("audio" as const)
+                        : ("file" as const),
+                  url: result.url,
+                }
+              } catch (error) {
+                console.error("Upload file thất bại:", error)
+                throw error
+              }
+            }),
+          )
+
+          attachments = uploadResults
+        }
+
         const success = await sendFacebookMessage({
           psid,
           conversationId,
           channelId,
           message: messageText,
+          attachments,
         })
 
         if (success) {
@@ -70,6 +112,7 @@ export function useSendMessage({
       } catch (error) {
         console.error(error)
         onOptimisticUpdate(tempId, "failed")
+        alert("❌ Lỗi khi gửi tin nhắn: " + (error as Error).message)
       } finally {
         setSending(false)
       }

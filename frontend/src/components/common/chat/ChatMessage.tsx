@@ -117,13 +117,14 @@ export default function ChatMessage({
 
   // Handle send
   const handleSendClick = useCallback(async () => {
-    if (input.trim()) {
-      setShouldAutoScroll(true) // Đảm bảo sẽ scroll khi message được add
-      await sendMessage(input.trim())
-      setInput("")
-    }
+    // Phải có message hoặc files
+    if (!input.trim() && selectedFiles.length === 0) return
+
+    setShouldAutoScroll(true) // Đảm bảo sẽ scroll khi message được add
+    await sendMessage(input.trim() || undefined, selectedFiles)
+    setInput("")
     setSelectedFiles([])
-  }, [input, sendMessage, setShouldAutoScroll])
+  }, [input, selectedFiles, sendMessage, setShouldAutoScroll])
 
   return (
     <div className="h-[calc(100%-60px)] flex flex-col bg-slate-100 relative">

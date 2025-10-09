@@ -241,7 +241,7 @@ export class FacebookMessageService {
 
   async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
     const { id: userId, username } = user;
-    const { psid, message, conversationId, channelId } = dto;
+    const { psid, message, conversationId, channelId, attachments } = dto;
 
     // Lấy channel + accessToken xác thực user có quyền
     const channel: Channel = await this.channelsService.getById(
@@ -259,9 +259,28 @@ export class FacebookMessageService {
     }
 
     // Gửi message tới Facebook
-    const fbResponse = await this.sendToFacebook(psid, message, accessToken);
+    const fbResponse = await this.sendToFacebook(
+      psid,
+      message,
+      accessToken,
+      attachments,
+    );
 
     const sentAt = new Date();
+
+    // Chuẩn bị attachments để lưu vào DB (nếu có)
+    const normalizedAttachments = attachments
+      ? {
+          data: attachments.map((att) => ({
+            id: `sent_${Date.now()}`,
+            type: att.type,
+            url: att.url,
+            size: null,
+            mimeType: null,
+            name: null,
+          })),
+        }
+      : null;
 
     // Lưu vào DB nếu gửi thành công
     const newMsg = this.messageRepo.create({
@@ -270,8 +289,8 @@ export class FacebookMessageService {
       channelId,
       senderPsid: psid,
       senderName: username,
-      message,
-      attachments: null,
+      message: message || undefined,
+      attachments: normalizedAttachments,
       sentAt: sentAt,
       fromInternal: true,
       internalUserId: userId,
@@ -288,8 +307,8 @@ export class FacebookMessageService {
     if (conversation) {
       // Tạo snippet với prefix "Bạn: " cho outbound message
       const snippet = generateConversationSnippet(
-        message,
-        null, // không có attachments trong trường hợp này
+        message || null,
+        normalizedAttachments,
         "outbound",
         conversation.userName,
       );
@@ -321,30 +340,119 @@ export class FacebookMessageService {
 
   private async sendToFacebook(
     psid: string,
-    message: string,
+    message: string | undefined,
     accessToken: string,
+    attachments?: { type: string; url: string }[],
   ) {
-    const payload = {
-      recipient: { id: psid },
-      message: { text: message },
-    };
-
     const params = { access_token: accessToken };
 
-    try {
-      const response = await firstValueFrom(
-        this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
-          params,
-        }),
-      );
+    // Nếu có attachments, gửi từng attachment riêng lẻ
+    // Facebook yêu cầu mỗi request chỉ gửi 1 attachment hoặc 1 text message
+    if (attachments && attachments.length > 0) {
+      // Gửi attachment đầu tiên với message (nếu có)
+      const firstAttachment = attachments[0];
+      const firstPayload: any = {
+        recipient: { id: psid },
+        message: {
+          attachment: {
+            type: this.mapAttachmentType(firstAttachment.type),
+            payload: {
+              url: firstAttachment.url,
+              is_reusable: true,
+            },
+          },
+        },
+      };
 
-      return response.data;
-    } catch (error) {
-      console.error(
-        "Gửi Facebook thất bại:",
-        error?.response?.data || error.message,
-      );
-      throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+      // Thêm text message nếu có
+      if (message) {
+        firstPayload.message.text = message;
+      }
+
+      try {
+        const firstResponse = await firstValueFrom(
+          this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, firstPayload, {
+            params,
+          }),
+        );
+
+        // Gửi các attachments còn lại (nếu có)
+        for (let i = 1; i < attachments.length; i++) {
+          const att = attachments[i];
+          const attPayload = {
+            recipient: { id: psid },
+            message: {
+              attachment: {
+                type: this.mapAttachmentType(att.type),
+                payload: {
+                  url: att.url,
+                  is_reusable: true,
+                },
+              },
+            },
+          };
+
+          await firstValueFrom(
+            this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, attPayload, {
+              params,
+            }),
+          );
+        }
+
+        return firstResponse.data;
+      } catch (error) {
+        console.error(
+          "Gửi Facebook thất bại:",
+          error?.response?.data || error.message,
+        );
+        throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+      }
+    } else {
+      // Gửi text message thông thường
+      if (!message) {
+        throw new BadRequestException(
+          "Phải có message hoặc attachments để gửi",
+        );
+      }
+
+      const payload = {
+        recipient: { id: psid },
+        message: { text: message },
+      };
+
+      try {
+        const response = await firstValueFrom(
+          this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
+            params,
+          }),
+        );
+
+        return response.data;
+      } catch (error) {
+        console.error(
+          "Gửi Facebook thất bại:",
+          error?.response?.data || error.message,
+        );
+        throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+      }
+    }
+  }
+
+  /**
+   * Map attachment type từ app sang Facebook API
+   */
+  private mapAttachmentType(type: string): string {
+    switch (type) {
+      case "image":
+        return "image";
+      case "video":
+        return "video";
+      case "audio":
+        return "audio";
+      case "file":
+        return "file";
+      default:
+        return "file";
     }
   }
 
