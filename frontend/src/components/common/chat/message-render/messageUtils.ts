@@ -41,13 +41,32 @@ export function isSystemMessage(msg: FacebookMessage): boolean {
 // ============================================================================
 
 /**
- * Format time for chat messages (Facebook-style: just show HH:mm)
+ * Format time for chat messages
+ * - Hôm nay: chỉ hiển thị HH:mm
+ * - Hôm qua/trước đó: hiển thị DD/MM/YYYY HH:mm
  */
 export function formatChatMessageTime(sentAt: string | number | Date): string {
   const date = new Date(sentAt)
+  const today = new Date()
   const pad = (n: number) => n.toString().padStart(2, "0")
-
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+  
+  // Check nếu là hôm nay
+  const messageDateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate())
+  
+  const timeStr = `${pad(date.getHours())}:${pad(date.getMinutes())}`
+  
+  // Nếu là hôm nay → chỉ show giờ
+  if (messageDateOnly.getTime() === todayOnly.getTime()) {
+    return timeStr
+  }
+  
+  // Nếu không phải hôm nay → show ngày + giờ
+  const day = pad(date.getDate())
+  const month = pad(date.getMonth() + 1)
+  const year = date.getFullYear()
+  
+  return `${day}/${month}/${year} ${timeStr}`
 }
 
 // ============================================================================

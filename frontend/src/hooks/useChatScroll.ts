@@ -16,7 +16,7 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
   const checkIfAtBottom = useCallback(() => {
     const container = messagesContainerRef.current
     if (!container) return true
-    const threshold = 50 // Giảm threshold để sensitive hơn
+    const threshold = 150 // Tăng threshold để tránh false negative khi có message mới
     return container.scrollHeight - container.scrollTop - container.clientHeight < threshold
   }, [])
 
@@ -53,14 +53,19 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
     setNewMessageCount(0)
   }, [])
 
-  // Track new messages khi user không ở bottom
+  // Track new messages
   useEffect(() => {
     const newLength = messagesLength
     const prevLength = prevMessagesLengthRef.current
 
-    if (newLength > prevLength && !shouldAutoScroll) {
+    // Có message mới
+    if (newLength > prevLength) {
       const diff = newLength - prevLength
-      setNewMessageCount((prev) => prev + diff)
+      
+      // Nếu không ở bottom → tăng counter
+      if (!shouldAutoScroll) {
+        setNewMessageCount((prev) => prev + diff)
+      }
     }
 
     prevMessagesLengthRef.current = newLength
@@ -78,29 +83,29 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
     })
   }, [])
 
-  // Auto-scroll smooth CHỈ khi có message mới realtime (không dùng cho load đầu)
+  // Auto-scroll khi có message mới (realtime hoặc optimistic)
   useEffect(() => {
-    if (loading || !shouldAutoScroll || isScrollingRef.current) return
+    if (loading || isScrollingRef.current) return
 
     const prevLength = prevMessagesLengthRef.current
     const hasNewMessages = prevLength > 0 && messagesLength > prevLength
 
-    // CHỈ scroll khi có message mới (realtime), không scroll khi load đầu tiên
+    // Không scroll nếu không có message mới
     if (!hasNewMessages) return
 
     const container = messagesContainerRef.current
     if (!container) return
 
-    // Smooth scroll cho message mới từ socket
-    requestAnimationFrame(() => {
-      if (checkIfAtBottom() || shouldAutoScroll) {
+    // Nếu shouldAutoScroll = true (user gửi message HOẶC đang ở bottom) → scroll
+    if (shouldAutoScroll) {
+      requestAnimationFrame(() => {
         container.scrollTo({
           top: container.scrollHeight,
           behavior: "smooth",
         })
-      }
-    })
-  }, [messagesLength, loading, shouldAutoScroll, checkIfAtBottom])
+      })
+    }
+  }, [messagesLength, loading, shouldAutoScroll])
 
   // Cleanup timeout
   useEffect(() => {

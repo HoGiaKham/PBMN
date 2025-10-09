@@ -121,12 +121,16 @@ export default function ChatMessage({
   // Handle send
   const handleSendClick = useCallback(async () => {
     if (input.trim()) {
+      setShouldAutoScroll(true) // Set trước khi send để đảm bảo scroll
       await sendMessage(input.trim())
       setInput("")
+      // Scroll ngay sau khi add optimistic message
+      requestAnimationFrame(() => {
+        scrollToBottom()
+      })
     }
     setSelectedFiles([])
-    setShouldAutoScroll(true)
-  }, [input, sendMessage, setShouldAutoScroll])
+  }, [input, sendMessage, setShouldAutoScroll, scrollToBottom])
 
   return (
     <div className="h-[calc(100%-60px)] flex flex-col bg-slate-100 relative">
