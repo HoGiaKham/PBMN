@@ -44,11 +44,20 @@ export class FacebookMessageService {
   ) {}
 
   async getMessagesByConversation(conversationId: number) {
-    return this.messageRepo.find({
-      where: { conversationId },
-      order: { sentAt: "ASC" },
-      relations: ["internalUser"],
-    });
+    return this.messageRepo
+      .createQueryBuilder("message")
+      .leftJoinAndSelect("message.internalUser", "user")
+      .select([
+        "message",
+        "user.id",
+        "user.username",
+        "user.email",
+        "user.fullName",
+        "user.avatar",
+      ])
+      .where("message.conversationId = :conversationId", { conversationId })
+      .orderBy("message.sentAt", "ASC")
+      .getMany();
   }
 
   async getByMessageId(messageId: string) {
