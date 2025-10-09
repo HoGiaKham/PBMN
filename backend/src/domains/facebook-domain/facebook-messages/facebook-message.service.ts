@@ -6,6 +6,7 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { firstValueFrom } from "rxjs";
+import FormData from "form-data";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
@@ -241,7 +242,7 @@ export class FacebookMessageService {
 
   async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
     const { id: userId, username } = user;
-    const { psid, message, conversationId, channelId, attachments } = dto;
+    const { psid, message, conversationId, channelId, attachmentIds } = dto;
 
     // Lấy channel + accessToken xác thực user có quyền
     const channel: Channel = await this.channelsService.getById(
@@ -263,18 +264,18 @@ export class FacebookMessageService {
       psid,
       message,
       accessToken,
-      attachments,
+      attachmentIds,
     );
 
     const sentAt = new Date();
 
     // Chuẩn bị attachments để lưu vào DB (nếu có)
-    const normalizedAttachments = attachments
+    const normalizedAttachments = attachmentIds
       ? {
-          data: attachments.map((att) => ({
-            id: `sent_${Date.now()}`,
-            type: att.type,
-            url: att.url,
+          data: attachmentIds.map((id) => ({
+            id,
+            type: "attachment", // Facebook attachment ID, type không rõ tại đây
+            url: null,
             size: null,
             mimeType: null,
             name: null,
@@ -338,74 +339,153 @@ export class FacebookMessageService {
     return { success: true, messageId: fbResponse.message_id };
   }
 
+  /**
+   * Upload attachment trực tiếp lên Facebook, nhận attachment_id
+   * Sử dụng Attachment Upload API
+   */
+  async uploadAttachmentToFacebook(
+    file: Express.Multer.File,
+    pageId: string,
+    accessToken: string,
+  ): Promise<string> {
+    const form = new FormData();
+
+    // Xác định type dựa vào mime type
+    let attachmentType = "file";
+    if (file.mimetype.startsWith("image/")) {
+      attachmentType = "image";
+    } else if (file.mimetype.startsWith("video/")) {
+      attachmentType = "video";
+    } else if (file.mimetype.startsWith("audio/")) {
+      attachmentType = "audio";
+    }
+
+    form.append("message", JSON.stringify({
+      attachment: {
+        type: attachmentType,
+        payload: {
+          is_reusable: true,
+        },
+      },
+    }));
+    form.append("filedata", file.buffer, {
+      filename: file.originalname,
+      contentType: file.mimetype,
+    });
+
+    const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/message_attachments`;
+
+    try {
+      const response = await firstValueFrom(
+        this.httpService.post(url, form, {
+          params: { access_token: accessToken },
+          headers: form.getHeaders(),
+        }),
+      );
+
+      return response.data.attachment_id;
+    } catch (error) {
+      console.error(
+        "Upload attachment lên Facebook thất bại:",
+        error?.response?.data || error.message,
+      );
+      throw new BadRequestException("Không thể upload attachment lên Facebook");
+    }
+  }
+
+  /**
+   * Gửi tin nhắn với attachment IDs (đã upload trước)
+   */
   private async sendToFacebook(
     psid: string,
     message: string | undefined,
     accessToken: string,
-    attachments?: { type: string; url: string }[],
+    attachmentIds?: string[],
   ) {
     const params = { access_token: accessToken };
 
-    // Nếu có attachments, gửi từng attachment riêng lẻ
-    // Facebook yêu cầu mỗi request chỉ gửi 1 attachment hoặc 1 text message
-    if (attachments && attachments.length > 0) {
-      // Gửi attachment đầu tiên với message (nếu có)
-      const firstAttachment = attachments[0];
-      const firstPayload: any = {
-        recipient: { id: psid },
-        message: {
-          attachment: {
-            type: this.mapAttachmentType(firstAttachment.type),
-            payload: {
-              url: firstAttachment.url,
-              is_reusable: true,
-            },
-          },
-        },
-      };
-
-      // Thêm text message nếu có
-      if (message) {
-        firstPayload.message.text = message;
-      }
-
-      try {
-        const firstResponse = await firstValueFrom(
-          this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, firstPayload, {
-            params,
-          }),
-        );
-
-        // Gửi các attachments còn lại (nếu có)
-        for (let i = 1; i < attachments.length; i++) {
-          const att = attachments[i];
-          const attPayload = {
-            recipient: { id: psid },
-            message: {
-              attachment: {
-                type: this.mapAttachmentType(att.type),
-                payload: {
-                  url: att.url,
-                  is_reusable: true,
-                },
+    // Nếu có attachments, gửi với attachment IDs
+    if (attachmentIds && attachmentIds.length > 0) {
+      // Nếu có nhiều attachments, dùng Generic Template
+      if (attachmentIds.length > 1) {
+        const payload = {
+          recipient: { id: psid },
+          message: {
+            attachment: {
+              type: "template",
+              payload: {
+                template_type: "generic",
+                elements: attachmentIds.map((id) => ({
+                  attachment_id: id,
+                })),
               },
             },
-          };
+          },
+        };
 
-          await firstValueFrom(
-            this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, attPayload, {
+        try {
+          const response = await firstValueFrom(
+            this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
               params,
             }),
           );
+
+          // Gửi text message riêng nếu có
+          if (message) {
+            await firstValueFrom(
+              this.httpService.post(
+                FACEBOOK_SEND_MESSAGE_ENDPOINT,
+                {
+                  recipient: { id: psid },
+                  message: { text: message },
+                },
+                { params },
+              ),
+            );
+          }
+
+          return response.data;
+        } catch (error) {
+          console.error(
+            "Gửi Facebook thất bại:",
+            error?.response?.data || error.message,
+          );
+          throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+        }
+      } else {
+        // 1 attachment - gửi thông thường
+        const payload: any = {
+          recipient: { id: psid },
+          message: {
+            attachment: {
+              type: "image", // Facebook sẽ tự detect type từ attachment_id
+              payload: {
+                attachment_id: attachmentIds[0],
+              },
+            },
+          },
+        };
+
+        // Thêm text nếu có
+        if (message) {
+          payload.message.text = message;
         }
 
-        return firstResponse.data;
-      } catch (error) {
-        console.error(
-          "Gửi Facebook thất bại:",
-          error?.response?.data || error.message,
-        );
-        throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+        try {
+          const response = await firstValueFrom(
+            this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
+              params,
+            }),
+          );
+
+          return response.data;
+        } catch (error) {
+          console.error(
+            "Gửi Facebook thất bại:",
+            error?.response?.data || error.message,
+          );
+          throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+        }
       }
     } else {
       // Gửi text message thông thường
@@ -435,24 +515,6 @@ export class FacebookMessageService {
         );
         throw new BadRequestException("Không thể gửi tin nhắn Facebook");
       }
-    }
-  }
-
-  /**
-   * Map attachment type từ app sang Facebook API
-   */
-  private mapAttachmentType(type: string): string {
-    switch (type) {
-      case "image":
-        return "image";
-      case "video":
-        return "video";
-      case "audio":
-        return "audio";
-      case "file":
-        return "file";
-      default:
-        return "file";
     }
   }
 

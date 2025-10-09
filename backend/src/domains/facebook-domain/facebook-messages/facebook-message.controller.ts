@@ -7,8 +7,11 @@ import {
   HttpStatus,
   Param,
   Post,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
+import { FilesInterceptor } from "@nestjs/platform-express";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookMessageService } from "./facebook-message.service";
@@ -16,12 +19,14 @@ import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorat
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { User } from "src/domains/users/entities/user.entity";
+import { ChannelsService } from "src/domains/channels/channels.service";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/messages")
 export class FacebookMessageController {
   constructor(
     private readonly facebookMessageService: FacebookMessageService,
+    private readonly channelsService: ChannelsService,
   ) {}
 
   // GET /facebook/messages/conversation/:conversationId
@@ -54,6 +59,43 @@ export class FacebookMessageController {
   @Delete(":id")
   async remove(@Param("id") id: number) {
     return this.facebookMessageService.deleteMessage(id);
+  }
+
+  // POST /facebook/messages/upload-attachments
+  // Upload files lên Facebook, nhận attachment IDs
+  @Post("upload-attachments/:channelId")
+  @UseInterceptors(FilesInterceptor("files", 10))
+  async uploadAttachments(
+    @CurrentUserId() userId: number,
+    @Param("channelId") channelId: number,
+    @UploadedFiles() files: Express.Multer.File[],
+  ) {
+    // Lấy channel và access token
+    const channel = await this.channelsService.getById(userId, channelId);
+    const accessToken = channel.accountChannels?.find(
+      (ac) => ac.userId === userId,
+    )?.accessToken;
+
+    if (!accessToken) {
+      throw new HttpException(
+        "Không tìm thấy pageAccessToken",
+        HttpStatus.NOT_FOUND,
+      );
+    }
+
+    // Upload từng file lên Facebook
+    const attachmentIds: string[] = [];
+    for (const file of files) {
+      const attachmentId =
+        await this.facebookMessageService.uploadAttachmentToFacebook(
+          file,
+          channel.providerId, // pageId
+          accessToken,
+        );
+      attachmentIds.push(attachmentId);
+    }
+
+    return { success: true, attachmentIds };
   }
 
   // POST /facebook/messages/send

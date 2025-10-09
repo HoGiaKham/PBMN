@@ -1,4 +1,5 @@
 import { httpRequest } from "@/lib/server"
+import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
 import { FacebookMessage } from "../types"
 import { SendFacebookMessageDto } from "../dto"
 
@@ -16,6 +17,39 @@ export async function syncFacebookMessages(conversationId: number): Promise<bool
  */
 export async function getFacebookMessages(conversationId: number): Promise<FacebookMessage[]> {
   return await httpRequest(`/facebook/messages/conversation/${conversationId}`, { method: "GET" })
+}
+
+/**
+ * Upload attachments lên Facebook qua backend
+ * Returns array of Facebook attachment IDs
+ */
+export async function uploadFacebookAttachments(
+  files: File[],
+  channelId: number,
+): Promise<string[]> {
+  const { API_BASE_URL } = getRuntimeConfig<{ API_BASE_URL: string | null }>()
+  if (!API_BASE_URL) throw new Error("API_BASE_URL is not configured")
+
+  const formData = new FormData()
+  files.forEach((file) => {
+    formData.append("files", file)
+  })
+
+  const url = `${API_BASE_URL.replace(/\/+$/, "")}/facebook/messages/upload-attachments/${channelId}`
+
+  const res = await fetch(url, {
+    method: "POST",
+    credentials: "include",
+    body: formData,
+  })
+
+  if (!res.ok) {
+    const errorData = await res.json().catch(() => ({}))
+    throw new Error(errorData.message || "Upload attachments thất bại")
+  }
+
+  const data = await res.json()
+  return data.attachmentIds
 }
 
 /**

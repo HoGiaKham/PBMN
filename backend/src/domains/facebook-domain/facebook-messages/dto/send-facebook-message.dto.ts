@@ -1,15 +1,4 @@
-import { IsNotEmpty, IsString, IsNumber, IsOptional, IsArray, ValidateNested } from "class-validator";
-import { Type } from "class-transformer";
-
-export class AttachmentDto {
-  @IsString()
-  @IsNotEmpty()
-  type: "image" | "video" | "file" | "audio";
-
-  @IsString()
-  @IsNotEmpty()
-  url: string;
-}
+import { IsNotEmpty, IsString, IsNumber, IsOptional, IsArray } from "class-validator";
 
 export class SendFacebookMessageDto {
   @IsString()
@@ -28,7 +17,6 @@ export class SendFacebookMessageDto {
 
   @IsArray()
   @IsOptional()
-  @ValidateNested({ each: true })
-  @Type(() => AttachmentDto)
-  attachments?: AttachmentDto[];
+  @IsString({ each: true })
+  attachmentIds?: string[]; // Facebook attachment IDs đã upload trước
 }
