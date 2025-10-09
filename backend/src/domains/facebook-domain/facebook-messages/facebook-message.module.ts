@@ -6,6 +6,7 @@ import { FacebookMessageController } from "./facebook-message.controller";
 import { FacebookMessageService } from "./facebook-message.service";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { ChannelsModule } from "src/domains/channels/channels.module";
+import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ChannelsModule } from "src/domains/channels/channels.module";
     ]),
     HttpModule,
     ChannelsModule,
+    WebsocketModule,
   ],
   controllers: [FacebookMessageController],
   providers: [FacebookMessageService],

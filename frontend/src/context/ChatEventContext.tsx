@@ -41,15 +41,18 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
 
   // Use Map + Set for efficient event management
   const listenersRef = useRef<Map<ChatEventType, Set<EventCallback<any>>>>(new Map())
+  
+  // Memoize channelIds as string to avoid unnecessary re-subscriptions
+  const channelIdsStr = JSON.stringify([...channelIds].sort())
 
   // Subscribe to socket events from backend
   useEffect(() => {
-    if (!socket || !channelIds) return
+    if (!socket || !channelIds || channelIds.length === 0) return
+
+    console.log('[ChatEventProvider] Subscribing to channels:', channelIds)
 
     const handleNewMessage = (message: FacebookMessage) => {
       const listeners = listenersRef.current.get("message:new")
-      // console.log('[ChatEventProvider] New message received:', message)
-
       if (listeners) {
         listeners.forEach(callback => callback(message))
       }
@@ -57,14 +60,12 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
 
     const handleConversationUpdate = (conversation: FacebookConversation) => {
       const listeners = listenersRef.current.get("conversation:update")
-      // console.log('[ChatEventProvider] Conversation updated:', conversation)
-
       if (listeners) {
         listeners.forEach(callback => callback(conversation))
       }
     }
 
-    // ✅ Join channel-specific room để nhận events
+    // Join channel-specific room để nhận events
     channelIds.forEach(channelId => {
       const roomId = `channel:${channelId}`
       joinGroup(roomId)
@@ -76,17 +77,18 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
 
     // Cleanup socket listeners when channelId changes or unmount
     return () => {
+      console.log('[ChatEventProvider] Unsubscribing from channels:', channelIds)
       channelIds.forEach(channelId => {
         const roomId = `channel:${channelId}`
         
         socket.off(`channel:${channelId}:new_message`, handleNewMessage)
         socket.off(`channel:${channelId}:conversation_update`, handleConversationUpdate)
 
-        // ✅ Leave room khi unmount hoặc channelId change
         leaveGroup(roomId)
       })
     }
-  }, [socket, channelIds, joinGroup, leaveGroup])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [socket, channelIdsStr, joinGroup, leaveGroup])
 
   // Subscribe method for child components
   const subscribe = useCallback(<T extends ChatEventType>(

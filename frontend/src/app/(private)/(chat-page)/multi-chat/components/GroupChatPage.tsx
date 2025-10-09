@@ -24,6 +24,19 @@ interface ChatPageProps {
 
 export default function GroupChatPage({ groupChannelChat }: ChatPageProps) {
   const groupIds = useMemo(() => groupChannelChat.channels.map((channel) => channel.id), [groupChannelChat.channels])
+  
+  // Create channel data map for quick lookup
+  const channelDataMap = useMemo(() => {
+    const map = new Map<number, { id: number; name: string; picture?: string }>()
+    groupChannelChat.channels.forEach(channel => {
+      map.set(channel.id, {
+        id: channel.id,
+        name: channel.name || channel.providerName,
+        picture: channel.picture
+      })
+    })
+    return map
+  }, [groupChannelChat.channels])
 
   const {
     data: conversationsData,
@@ -232,7 +245,7 @@ export default function GroupChatPage({ groupChannelChat }: ChatPageProps) {
           channelId={selectedConversation?.channelId}
           messages={messages}
           loading={loadingMessages}
-          reloadMessages={handleReload}
+          channelData={selectedConversation?.channelId ? channelDataMap.get(selectedConversation.channelId) : undefined}
         />
       </main>
 

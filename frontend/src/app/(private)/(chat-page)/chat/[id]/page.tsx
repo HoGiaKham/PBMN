@@ -2,7 +2,7 @@
 
 import { getChannelById } from "@/features/channel/services/channel-service"
 import { Channel } from "@/features/channel/types"
-import { use, useEffect, useState } from "react"
+import { use, useEffect, useMemo, useState } from "react"
 import ChatPage from "../components/ChatPage"
 import { ChatEventProvider } from "@/context/ChatEventContext"
 
@@ -23,10 +23,16 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
     fetchData()
   }, [id])
 
+  // Memoize channelIds để tránh re-render Provider
+  const channelIds = useMemo(() => 
+    channel ? [channel.id] : [], 
+    [channel]
+  )
+
   if (!channel) return null
 
   return (
-    <ChatEventProvider channelIds={[channel.id]}>
+    <ChatEventProvider channelIds={channelIds}>
       <ChatPage channel={channel} />
     </ChatEventProvider>
   )

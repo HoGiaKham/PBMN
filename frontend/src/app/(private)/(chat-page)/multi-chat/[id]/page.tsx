@@ -4,7 +4,7 @@ import { ChatEventProvider } from "@/context/ChatEventContext"
 import { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
-import { use, useEffect, useState } from "react"
+import { use, useEffect, useMemo, useState } from "react"
 import GroupChatPage from "../components/GroupChatPage"
 
 export default function MultiChatIdPage({ params }: { params: Promise<{ id: string }> }) {
@@ -32,10 +32,16 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
     fetchData()
   }, [id])
 
+  // Memoize channelIds để tránh re-render Provider
+  const channelIds = useMemo(() => 
+    groupChannelChat?.channels?.map(item => item.id) || [], 
+    [groupChannelChat?.channels]
+  )
+
   if (!groupChannelChat) return null
 
   return (
-    <ChatEventProvider channelIds={[...groupChannelChat.channels?.map(item => item.id)]}>
+    <ChatEventProvider channelIds={channelIds}>
       <GroupChatPage groupChannelChat={groupChannelChat} />
     </ChatEventProvider>
   )

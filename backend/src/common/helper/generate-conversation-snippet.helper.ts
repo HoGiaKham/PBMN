@@ -9,7 +9,9 @@ export function generateConversationSnippet(
 ): string {
 	// Nếu có text, dùng text làm snippet
 	if (text && text.trim()) {
-		return text.length > 200 ? text.substring(0, 200) + "..." : text;
+		const prefix = direction === "outbound" ? "Bạn: " : "";
+		const truncatedText = text.length > 200 ? text.substring(0, 200) + "..." : text;
+		return prefix + truncatedText;
 	}
 
 	// Nếu không có text nhưng có attachments

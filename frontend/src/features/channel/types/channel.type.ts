@@ -14,6 +14,8 @@ export interface Channel {
   provider: ChannelProviderEnum
   accountChannels?: AccountChannel[]
   webhookStatus?: ChannelWebhookStatusEnum
+  name?: string
+  picture?: string
   createdAt: Date
   updatedAt: Date
 }

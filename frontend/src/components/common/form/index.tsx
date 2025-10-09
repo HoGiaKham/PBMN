@@ -1,6 +1,7 @@
 export * from "./inputStyles"
 export * from "./BaseTextInput"
 export * from "./BaseTextarea"
+export * from "./ChatTextarea"
 export * from "./NumberInput"
 export * from "./SearchInput"
 export * from "./dropdown/SelectDropdown"

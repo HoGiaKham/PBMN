@@ -23,6 +23,8 @@ import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 
 @Injectable()
 export class FacebookMessageService {
@@ -30,6 +32,8 @@ export class FacebookMessageService {
     private readonly httpService: HttpService,
 
     private readonly channelsService: ChannelsService,
+
+    private readonly notificationGateway: NotificationGateway,
 
     @InjectRepository(FacebookMessageEntity)
     private readonly messageRepo: Repository<FacebookMessageEntity>,
@@ -249,6 +253,8 @@ export class FacebookMessageService {
     // Gửi message tới Facebook
     const fbResponse = await this.sendToFacebook(psid, message, accessToken);
 
+    const sentAt = new Date();
+
     // Lưu vào DB nếu gửi thành công
     const newMsg = this.messageRepo.create({
       messageId: fbResponse.message_id,
@@ -258,13 +264,40 @@ export class FacebookMessageService {
       senderName: username,
       message,
       attachments: null,
-      sentAt: new Date(),
+      sentAt: sentAt,
       fromInternal: true,
       internalUserId: userId,
       direction: "outbound",
     });
 
     await this.messageRepo.save(newMsg);
+
+    // 🔄 Cập nhật snippet của conversation sau khi gửi tin
+    const conversation = await this.conversationRepo.findOne({
+      where: { id: conversationId },
+    });
+
+    if (conversation) {
+      // Tạo snippet với prefix "Bạn: " cho outbound message
+      const snippet = generateConversationSnippet(
+        message,
+        null, // không có attachments trong trường hợp này
+        "outbound",
+        conversation.userName,
+      );
+
+      // Cập nhật conversation
+      conversation.snippet = snippet;
+      conversation.lastMessageAt = sentAt;
+      conversation.isRead = true; // Đánh dấu đã đọc khi gửi tin đi
+
+      const updatedConversation = await this.conversationRepo.save(conversation);
+
+      // 📡 Phát socket ra group (giống như webhook handlers)
+      const roomId = `channel:${channelId}`;
+      this.notificationGateway.sendToGroup(roomId, newMsg as any, `channel:${channelId}:new_message`);
+      this.notificationGateway.sendToGroup(roomId, updatedConversation as any, `channel:${channelId}:conversation_update`);
+    }
 
     return { success: true, messageId: fbResponse.message_id };
   }

@@ -1,6 +1,6 @@
 "use client"
 
-import AvatarGroupChannelChat, { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
+import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 import SearchInput from "@/components/common/form/SearchInput"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { AnimatePresence, motion } from "framer-motion"
