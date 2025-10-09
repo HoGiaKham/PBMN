@@ -395,6 +395,7 @@ export class FacebookMessageService {
 
   /**
    * Gửi tin nhắn với attachment IDs (đã upload trước)
+   * Facebook chỉ cho phép 1 attachment per message, nên phải gửi từng attachment riêng lẻ
    */
   private async sendToFacebook(
     psid: string,
@@ -404,88 +405,57 @@ export class FacebookMessageService {
   ) {
     const params = { access_token: accessToken };
 
-    // Nếu có attachments, gửi với attachment IDs
+    // Nếu có attachments, gửi từng attachment riêng lẻ
     if (attachmentIds && attachmentIds.length > 0) {
-      // Nếu có nhiều attachments, dùng Generic Template
-      if (attachmentIds.length > 1) {
-        const payload = {
-          recipient: { id: psid },
-          message: {
-            attachment: {
-              type: "template",
-              payload: {
-                template_type: "generic",
-                elements: attachmentIds.map((id) => ({
-                  attachment_id: id,
-                })),
-              },
-            },
-          },
-        };
-
-        try {
-          const response = await firstValueFrom(
-            this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
-              params,
-            }),
-          );
-
-          // Gửi text message riêng nếu có
-          if (message) {
-            await firstValueFrom(
-              this.httpService.post(
-                FACEBOOK_SEND_MESSAGE_ENDPOINT,
-                {
-                  recipient: { id: psid },
-                  message: { text: message },
-                },
-                { params },
-              ),
-            );
-          }
-
-          return response.data;
-        } catch (error) {
-          console.error(
-            "Gửi Facebook thất bại:",
-            error?.response?.data || error.message,
-          );
-          throw new BadRequestException("Không thể gửi tin nhắn Facebook");
-        }
-      } else {
-        // 1 attachment - gửi thông thường
-        const payload: any = {
-          recipient: { id: psid },
-          message: {
-            attachment: {
-              type: "image", // Facebook sẽ tự detect type từ attachment_id
-              payload: {
-                attachment_id: attachmentIds[0],
-              },
-            },
-          },
-        };
-
-        // Thêm text nếu có
+      try {
+        // Gửi text message trước (nếu có)
         if (message) {
-          payload.message.text = message;
+          await firstValueFrom(
+            this.httpService.post(
+              FACEBOOK_SEND_MESSAGE_ENDPOINT,
+              {
+                recipient: { id: psid },
+                message: { text: message },
+              },
+              { params },
+            ),
+          );
         }
 
-        try {
+        // Gửi từng attachment
+        let firstResponse: any;
+        for (let i = 0; i < attachmentIds.length; i++) {
+          const payload = {
+            recipient: { id: psid },
+            message: {
+              attachment: {
+                type: "image", // Facebook auto-detect type từ attachment_id
+                payload: {
+                  attachment_id: attachmentIds[i],
+                },
+              },
+            },
+          };
+
           const response = await firstValueFrom(
             this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
               params,
             }),
           );
 
-          return response.data;
-        } catch (error) {
-          console.error(
-            "Gửi Facebook thất bại:",
-            error?.response?.data || error.message,
-          );
-          throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+          // Lưu response đầu tiên để return
+          if (i === 0) {
+            firstResponse = response.data;
+          }
         }
+
+        return firstResponse;
+      } catch (error) {
+        console.error(
+          "Gửi Facebook thất bại:",
+          error?.response?.data || error.message,
+        );
+        throw new BadRequestException("Không thể gửi tin nhắn Facebook");
       }
     } else {
       // Gửi text message thông thường
