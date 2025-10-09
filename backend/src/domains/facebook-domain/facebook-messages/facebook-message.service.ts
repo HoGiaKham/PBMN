@@ -51,9 +51,7 @@ export class FacebookMessageService {
         "message",
         "user.id",
         "user.username",
-        "user.email",
         "user.fullName",
-        "user.avatar",
       ])
       .where("message.conversationId = :conversationId", { conversationId })
       .orderBy("message.sentAt", "ASC")
