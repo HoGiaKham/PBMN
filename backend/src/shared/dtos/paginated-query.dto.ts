@@ -12,6 +12,6 @@ export class PaginatedQuery {
   @Type(() => Number)
   @IsInt()
   @Min(10)
-  @Max(100)
+  @Max(300)
   limit: number = 20;
 }
