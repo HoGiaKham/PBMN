@@ -6,6 +6,12 @@ import { Send } from "lucide-react"
 import React, { useEffect, useRef, useState } from "react"
 import ChatMessageItem from "./message-render/ChatMessageItem"
 
+// Extended message type with optimistic update status
+type MessageWithStatus = FacebookMessage & {
+  status?: 'sending' | 'sent' | 'failed'
+  tempId?: string // Temporary ID for optimistic updates
+}
+
 interface ChatMessagesProps {
   conversationId?: number
   channelId?: number
@@ -26,34 +32,77 @@ export default function ChatMessage({
   const [input, setInput] = useState("")
   const [sending, setSending] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  
+  // Track optimistic messages (messages being sent)
+  const [optimisticMessages, setOptimisticMessages] = useState<MessageWithStatus[]>([])
+
+  // Merge real messages with optimistic messages
+  const displayMessages: MessageWithStatus[] = [...messages, ...optimisticMessages]
+
+  // Clear optimistic messages when conversation changes
+  useEffect(() => {
+    setOptimisticMessages([])
+  }, [conversationId])
 
   useEffect(() => {
     if (!loading) {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
     }
-  }, [messages, loading])
+  }, [displayMessages.length, loading])
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!input.trim() || sending || !psid || !conversationId || !channelId) return
 
+    const messageText = input.trim()
+    const tempId = `temp-${Date.now()}` // Temporary ID for optimistic message
+    
+    // 🚀 Create optimistic message immediately
+    const optimisticMessage: MessageWithStatus = {
+      id: -1, // Temporary ID (will be replaced by real ID)
+      tempId,
+      conversationId,
+      message: messageText,
+      senderPsid: psid,
+      direction: 'outbound',
+      sentAt: new Date().toISOString(),
+      status: 'sending', // Mark as sending
+    }
+
+    // Add optimistic message to display immediately
+    setOptimisticMessages(prev => [...prev, optimisticMessage])
+    setInput("") // Clear input immediately for better UX
     setSending(true)
+
     try {
       const success = await sendFacebookMessage({
         psid,
         conversationId,
         channelId,
-        message: input,
+        message: messageText,
       })
 
       if (success) {
-        setInput("")
-        await reloadMessages()
+        // ✅ Success: Remove optimistic message (real message will come from socket/reload)
+        setOptimisticMessages(prev => prev.filter(msg => msg.tempId !== tempId))
+        await reloadMessages() // This will fetch the real message from server
       } else {
+        // ❌ Failed: Mark optimistic message as failed
+        setOptimisticMessages(prev =>
+          prev.map(msg =>
+            msg.tempId === tempId ? { ...msg, status: 'failed' as const } : msg
+          )
+        )
         alert("❌ Gửi tin nhắn thất bại")
       }
     } catch (error) {
       console.error(error)
+      // ❌ Error: Mark optimistic message as failed
+      setOptimisticMessages(prev =>
+        prev.map(msg =>
+          msg.tempId === tempId ? { ...msg, status: 'failed' as const } : msg
+        )
+      )
     } finally {
       setSending(false)
     }
@@ -66,12 +115,18 @@ export default function ChatMessage({
           <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
             Đang tải tin nhắn...
           </div>
-        ) : messages.length === 0 ? (
+        ) : displayMessages.length === 0 ? (
           <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
             Không tìm thấy tin nhắn
           </div>
         ) : (
-          messages.map((msg) => <ChatMessageItem key={msg.id} message={msg} />)
+          displayMessages.map((msg) => (
+            <ChatMessageItem 
+              key={msg.tempId || msg.id} 
+              message={msg} 
+              status={msg.status}
+            />
+          ))
         )}
         <div ref={messagesEndRef} />
       </div>

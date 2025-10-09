@@ -71,7 +71,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
         return {
           event: "messenger_message",
-          description: `Tin nhắn mới từ PSID ${senderId} đến Page ${recipientId}: "${text || "(không có text)"}" (mid=${mid})`,
+          description: `Tin nhắn mới từ PSID ${senderId} đến ${recipientId}: "${text || "(không có text)"}" (mid=${mid})`,
           executor,
         };
       }
