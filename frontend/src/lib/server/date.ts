@@ -52,3 +52,11 @@ export function formatMessageTime(sentAt: string | number | Date): string {
     year: "numeric",
   })
 }
+
+// Format time for chat messages (Facebook-style: just show HH:mm)
+export function formatChatMessageTime(sentAt: string | number | Date): string {
+  const date = new Date(sentAt)
+  const pad = (n: number) => n.toString().padStart(2, "0")
+  
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+}

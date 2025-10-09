@@ -3,8 +3,19 @@
 import { getChannelById } from "@/features/channel/services/channel-service"
 import { Channel } from "@/features/channel/types"
 import { use, useEffect, useMemo, useState } from "react"
-import ChatPage from "../components/ChatPage"
 import { ChatEventProvider } from "@/context/ChatEventContext"
+import { useRouter, useSearchParams } from "next/navigation"
+import Image from "next/image"
+import { useChannels } from "@/context/ChannelContext"
+import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
+import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
+import { useChatData } from "@/hooks/useChatData"
+import { useConversationList } from "@/hooks/useConversationList"
+import ChatMessage from "@/components/common/chat/ChatMessage"
+import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
+import ConversationInfoSidebar from "@/components/common/chat/ConversationInfoSidebar"
+import { ConversationListSidebar } from "@/components/common/chat/ConversationListSidebar"
+import ChannelDropdown from "@/components/common/chat/ChannelDropdown"
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -23,7 +34,6 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
     fetchData()
   }, [id])
 
-  // Memoize channelIds để tránh re-render Provider
   const channelIds = useMemo(() => 
     channel ? [channel.id] : [], 
     [channel]
@@ -33,7 +43,130 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <ChatEventProvider channelIds={channelIds}>
-      <ChatPage channel={channel} />
+      <ChatPageContent channel={channel} />
     </ChatEventProvider>
+  )
+}
+
+function ChatPageContent({ channel }: { channel: Channel }) {
+  const searchParams = useSearchParams()
+  const selectedId = Number(searchParams.get("conversationId")) || undefined
+
+  return (
+    <ChatPageProvider selectedId={selectedId}>
+      <ChatPageMain channel={channel} />
+    </ChatPageProvider>
+  )
+}
+
+function ChatPageMain({ channel }: { channel: Channel }) {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const selectedId = Number(searchParams.get("conversationId")) || undefined
+  const channels = useChannels()
+
+  const {
+    conversations,
+    selectedConversation,
+    messages,
+    loadingMessages,
+    loading,
+    setConversations,
+    updateConversation,
+    setMessages,
+    addMessage,
+    setLoadingMessages,
+    setLoading,
+  } = useChatPageContext()
+
+  const {
+    data: conversationsData,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  } = useConversationInfiniteQuery({
+    channelId: channel.id,
+    limit: 50,
+    page: 1,
+  })
+
+  const { handleLoadMore } = useConversationList({
+    conversationsData,
+    setConversations,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  })
+
+  const { handleSync, handleReload } = useChatData({
+    selectedId,
+    setMessages,
+    addMessage,
+    updateConversation,
+    setLoadingMessages,
+    setLoading,
+  })
+
+  const handleSelectConversation = useMemo(
+    () => (id: number) => router.replace(`?conversationId=${id}`),
+    [router]
+  )
+
+  const handleChannelChange = useMemo(
+    () => (channelId: number) => router.push(`/chat/${channelId}`),
+    [router]
+  )
+
+  return (
+    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[340px_1fr_340px] text-sm">
+      <ConversationListSidebar
+        headerAvatar={
+          <Image
+            src={`https://graph.facebook.com/v23.0/${channel.providerId}/picture?type=large`}
+            alt="Provider"
+            width={40}
+            height={40}
+            className="rounded-df"
+          />
+        }
+        headerTitle={channel.providerName}
+        headerSubtitle={`ID: ${channel.providerId}`}
+        dropdownContent={
+          <ChannelDropdown
+            open={true}
+            channels={channels}
+            currentChannelId={channel.id}
+            onClose={() => {}}
+            onSelect={handleChannelChange}
+          />
+        }
+        conversations={conversations}
+        selectedId={selectedId}
+        onSelect={handleSelectConversation}
+        isFetchingNextPage={isFetchingNextPage}
+        hasNextPage={hasNextPage}
+        onLoadMore={handleLoadMore}
+      />
+
+      <main className="flex flex-col h-full min-h-full overflow-hidden">
+        <ChatMessageHeader
+          conversation={selectedConversation}
+          loading={loading}
+          onSync={handleSync}
+          onReload={handleReload}
+        />
+        <ChatMessage
+          conversationId={selectedId}
+          psid={selectedConversation?.psid}
+          channelId={channel.id}
+          messages={messages}
+          loading={loadingMessages}
+          pageId={channel.providerId}
+          pageName={channel.providerName}
+        />
+      </main>
+
+      <ConversationInfoSidebar conversation={selectedConversation} />
+    </div>
   )
 }

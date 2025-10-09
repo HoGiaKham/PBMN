@@ -5,7 +5,18 @@ import { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { use, useEffect, useMemo, useState } from "react"
-import GroupChatPage from "../components/GroupChatPage"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useGroupChannelChats } from "@/context/GroupChannelChatContext"
+import { useGroupConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
+import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
+import { useChatData } from "@/hooks/useChatData"
+import { useConversationList } from "@/hooks/useConversationList"
+import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
+import ChatMessage from "@/components/common/chat/ChatMessage"
+import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
+import ConversationInfoSidebar from "@/components/common/chat/ConversationInfoSidebar"
+import { ConversationListSidebar } from "@/components/common/chat/ConversationListSidebar"
+import GroupChannelChatDropdown from "@/components/common/chat/GroupChannelChatDropdown"
 
 export default function MultiChatIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -23,7 +34,6 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
         }, {} as Record<number, Channel>)
 
         response.channelMetadata = channelRecord
-
         setGroupChannelChat(response)
       } catch (error) {
         console.log(error)
@@ -32,7 +42,6 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
     fetchData()
   }, [id])
 
-  // Memoize channelIds để tránh re-render Provider
   const channelIds = useMemo(() => 
     groupChannelChat?.channels?.map(item => item.id) || [], 
     [groupChannelChat?.channels]
@@ -42,7 +51,129 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
 
   return (
     <ChatEventProvider channelIds={channelIds}>
-      <GroupChatPage groupChannelChat={groupChannelChat} />
+      <GroupChatPageContent groupChannelChat={groupChannelChat} />
     </ChatEventProvider>
+  )
+}
+
+function GroupChatPageContent({ groupChannelChat }: { groupChannelChat: GroupChannelChat }) {
+  const searchParams = useSearchParams()
+  const selectedId = Number(searchParams.get("conversationId")) || undefined
+
+  return (
+    <ChatPageProvider selectedId={selectedId}>
+      <GroupChatPageMain groupChannelChat={groupChannelChat} />
+    </ChatPageProvider>
+  )
+}
+
+function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChannelChat }) {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const selectedId = Number(searchParams.get("conversationId")) || undefined
+  const groupChannelChats = useGroupChannelChats()
+
+  const {
+    conversations,
+    selectedConversation,
+    messages,
+    loadingMessages,
+    loading,
+    setConversations,
+    updateConversation,
+    setMessages,
+    addMessage,
+    setLoadingMessages,
+    setLoading,
+  } = useChatPageContext()
+
+  // Channel maps
+  const groupIds = useMemo(() => groupChannelChat.channels.map(c => c.id), [groupChannelChat.channels])
+  const channelDataMap = useMemo(() => {
+    const map = new Map<number, Channel>()
+    groupChannelChat.channels.forEach(c => map.set(c.id, c))
+    return map
+  }, [groupChannelChat.channels])
+
+  const {
+    data: conversationsData,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+  } = useGroupConversationInfiniteQuery({
+    groupIds: groupIds,
+    limit: 50,
+    page: 1,
+  })
+
+  const { handleLoadMore } = useConversationList({
+    conversationsData,
+    setConversations,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  })
+
+  const { handleSync, handleReload } = useChatData({
+    selectedId,
+    setMessages,
+    addMessage,
+    updateConversation,
+    setLoadingMessages,
+    setLoading,
+  })
+
+  const handleSelectConversation = useMemo(
+    () => (id: number) => router.replace(`?conversationId=${id}`),
+    [router]
+  )
+
+  const handleChannelChange = useMemo(
+    () => (channelId: number) => router.push(`/multi-chat/${channelId}`),
+    [router]
+  )
+
+  return (
+    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[340px_1fr_340px] text-sm">
+      <ConversationListSidebar
+        headerAvatar={<AvatarGroupChannelChatCompact items={groupChannelChat.channels} />}
+        headerTitle={groupChannelChat.name}
+        dropdownContent={
+          <GroupChannelChatDropdown
+            open={true}
+            groupChannelChats={groupChannelChats}
+            currentChannelId={groupChannelChat.id}
+            onClose={() => {}}
+            onSelect={handleChannelChange}
+          />
+        }
+        conversations={conversations}
+        selectedId={selectedId}
+        onSelect={handleSelectConversation}
+        isFetchingNextPage={isFetchingNextPage}
+        hasNextPage={hasNextPage}
+        onLoadMore={handleLoadMore}
+      />
+
+      <main className="flex flex-col h-full min-h-full overflow-hidden">
+        <ChatMessageHeader
+          conversation={selectedConversation}
+          loading={loading}
+          onSync={handleSync}
+          onReload={handleReload}
+        />
+        <ChatMessage
+          conversationId={selectedId}
+          psid={selectedConversation?.psid}
+          channelId={selectedConversation?.channelId}
+          messages={messages}
+          loading={loadingMessages}
+          pageId={selectedConversation?.channelId ? channelDataMap.get(selectedConversation.channelId)?.providerId : undefined}
+          pageName={selectedConversation?.channelId ? channelDataMap.get(selectedConversation.channelId)?.providerName : undefined}
+        />
+      </main>
+
+      <ConversationInfoSidebar conversation={selectedConversation} />
+    </div>
   )
 }
