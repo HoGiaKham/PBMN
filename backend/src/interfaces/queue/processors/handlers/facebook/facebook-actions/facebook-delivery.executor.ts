@@ -24,11 +24,12 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
-  ) { }
+  ) {}
 
   async execute(payload: any): Promise<HttpResult> {
     const objectType = payload?.object;
-    if (objectType !== "page") return { success: false, message: "Invalid object type" };
+    if (objectType !== "page")
+      return { success: false, message: "Invalid object type" };
 
     const processedCount = { success: 0, skipped: 0, failed: 0 };
 
@@ -49,15 +50,23 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
 
         try {
           // Thử recipient trước (trường hợp user gửi đến page)
-          channel = await this.channelsService.getByProviderId(recipientId, ChannelProviderEnum.FACEBOOK);
+          channel = await this.channelsService.getByProviderId(
+            recipientId,
+            ChannelProviderEnum.FACEBOOK,
+          );
           direction = "outbound";
         } catch {
           // Nếu không tìm thấy, thử sender (trường hợp page gửi đến user)
           try {
-            channel = await this.channelsService.getByProviderId(senderId, ChannelProviderEnum.FACEBOOK);
+            channel = await this.channelsService.getByProviderId(
+              senderId,
+              ChannelProviderEnum.FACEBOOK,
+            );
             direction = "inbound";
           } catch {
-            this.logger.warn(`Channel not found for senderId=${senderId} or recipientId=${recipientId}`);
+            this.logger.warn(
+              `Channel not found for senderId=${senderId} or recipientId=${recipientId}`,
+            );
             processedCount.skipped += mids.length;
             continue;
           }
@@ -68,9 +77,9 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
           continue;
         }
 
-        const accessToken = channel.accountChannels
-          ?.find((u: any) => u.expiresAt && new Date(u.expiresAt) > new Date())
-          ?.accessToken;
+        const accessToken = channel.accountChannels?.find(
+          (u: any) => u.expiresAt && new Date(u.expiresAt) > new Date(),
+        )?.accessToken;
 
         if (!accessToken) {
           this.logger.warn(`No valid access token for channel ${channel.id}`);
@@ -81,10 +90,19 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
         // 🔹 Xử lý từng message ID
         for (const mid of mids) {
           try {
-            await this.processMessageByMid(mid, channel, accessToken, direction, senderId, recipientId);
+            await this.processMessageByMid(
+              mid,
+              channel,
+              accessToken,
+              direction,
+              senderId,
+              recipientId,
+            );
             processedCount.success++;
           } catch (error) {
-            this.logger.error(`Failed to process message ${mid}: ${error.message}`);
+            this.logger.error(
+              `Failed to process message ${mid}: ${error.message}`,
+            );
             processedCount.failed++;
           }
         }
@@ -92,7 +110,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     }
 
     this.logger.log(
-      `Delivery processed: ${processedCount.success} success, ${processedCount.skipped} skipped, ${processedCount.failed} failed`
+      `Delivery processed: ${processedCount.success} success, ${processedCount.skipped} skipped, ${processedCount.failed} failed`,
     );
 
     return {
@@ -113,16 +131,24 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     recipientId: string,
   ): Promise<void> {
     // 1. ✅ Kiểm tra xem message đã tồn tại trong DB chưa (tránh duplicate)
-    const existingMessage = await this.facebookMessageService.getByMessageId(mid);
+    const existingMessage =
+      await this.facebookMessageService.getByMessageId(mid);
     if (existingMessage) {
-      this.logger.debug(`Message ${mid} already exists in DB (conversationId=${existingMessage.conversationId}), skipping`);
+      this.logger.debug(
+        `Message ${mid} already exists in DB (conversationId=${existingMessage.conversationId}), skipping`,
+      );
       return;
     }
 
     // 2. Lấy chi tiết message từ Facebook API
-    const fbMessage = await this.getMessageDetailsFromFacebook(mid, accessToken);
+    const fbMessage = await this.getMessageDetailsFromFacebook(
+      mid,
+      accessToken,
+    );
     if (!fbMessage) {
-      this.logger.warn(`Cannot fetch message ${mid} from Facebook API - message may be deleted or access denied`);
+      this.logger.warn(
+        `Cannot fetch message ${mid} from Facebook API - message may be deleted or access denied`,
+      );
       return;
     }
 
@@ -140,7 +166,9 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     // 5. Nếu chưa có conversation → SKIP (không sync trong delivery vì cần xử lý nhanh)
     // ⚠️ Message webhook sẽ lo việc sync khi tạo conversation mới
     if (!conversation) {
-      this.logger.warn(`Conversation not found for PSID ${psid} - skipping delivery webhook (will be handled by message webhook)`);
+      this.logger.warn(
+        `Conversation not found for PSID ${psid} - skipping delivery webhook (will be handled by message webhook)`,
+      );
       return;
     }
 
@@ -151,7 +179,10 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     const text = fbMessage.message || "";
     let normalizedAttachments: any = undefined;
     if (fbMessage.attachments) {
-      normalizedAttachments = this.facebookMessageService.normalizeFacebookAttachments(fbMessage.attachments);
+      normalizedAttachments =
+        this.facebookMessageService.normalizeFacebookAttachments(
+          fbMessage.attachments,
+        );
     }
 
     // Xử lý sticker
@@ -161,7 +192,10 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
         id: `sticker_${fbMessage.id}`,
         type: "sticker",
         size: null,
-        url: typeof fbMessage.sticker === "string" ? fbMessage.sticker : fbMessage.sticker.url,
+        url:
+          typeof fbMessage.sticker === "string"
+            ? fbMessage.sticker
+            : fbMessage.sticker.url,
         mimeType: "image/png",
         name: null,
       });
@@ -181,7 +215,12 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     });
 
     // 8. Tính snippet sau khi đã có đầy đủ thông tin (text + attachments)
-    const snippet = generateConversationSnippet(text, normalizedAttachments, direction, userName);
+    const snippet = generateConversationSnippet(
+      text,
+      normalizedAttachments,
+      direction,
+      userName,
+    );
 
     // 9. Update conversation với snippet (KHÔNG tác động unreadCount trong delivery)
     await this.facebookConversationService.updateConversationSnippetOnly({
@@ -191,20 +230,34 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     });
 
     // Lấy lại conversation đã update để gửi socket
-    const updatedConversation = await this.facebookConversationService.getByPsid(psid);
+    const updatedConversation =
+      await this.facebookConversationService.getByPsid(psid);
 
     // 10. Phát socket ra group
     const roomId = `channel:${channel.id}`;
-    this.notificationGateway.sendToGroup(roomId, newMessage as any, `channel:${channel.id}:new_message`);
-    this.notificationGateway.sendToGroup(roomId, updatedConversation as any, `channel:${channel.id}:conversation_update`);
+    this.notificationGateway.sendToGroup(
+      roomId,
+      newMessage as any,
+      `channel:${channel.id}:new_message`,
+    );
+    this.notificationGateway.sendToGroup(
+      roomId,
+      updatedConversation as any,
+      `channel:${channel.id}:conversation_update`,
+    );
 
-    this.logger.debug(`Successfully processed delivery message ${mid} for conversation ${conversation.id}`);
+    this.logger.debug(
+      `Successfully processed delivery message ${mid} for conversation ${conversation.id}`,
+    );
   }
 
   /**
    * Lấy chi tiết message từ Facebook Graph API
    */
-  private async getMessageDetailsFromFacebook(mid: string, accessToken: string): Promise<any> {
+  private async getMessageDetailsFromFacebook(
+    mid: string,
+    accessToken: string,
+  ): Promise<any> {
     try {
       const url = `${FACEBOOK_GRAPH_API_URL}/${mid}`;
       const { data } = await this.httpService.axiosRef.get(url, {
@@ -221,4 +274,3 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     }
   }
 }
-

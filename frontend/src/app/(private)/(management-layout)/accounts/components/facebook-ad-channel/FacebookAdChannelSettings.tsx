@@ -151,8 +151,10 @@ export default function FacebookAdChannelSettings({
             </div>
           ) : (
             <>
-              {(activeTab === "workflows" && !loading) && <FacebookAdChannelWorkflowTab adChannel={adChannel} />}
-              {(activeTab === "webhook" && !loading) && (
+              {activeTab === "workflows" && !loading && (
+                <FacebookAdChannelWorkflowTab adChannel={adChannel} />
+              )}
+              {activeTab === "webhook" && !loading && (
                 <FacebookAdChannelWebhookTab
                   adChannel={adChannel}
                   accessToken={accessToken}

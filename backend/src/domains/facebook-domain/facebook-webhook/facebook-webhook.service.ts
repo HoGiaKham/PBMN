@@ -43,7 +43,7 @@ export class FacebookWebhookService {
     @InjectRepository(AdChannel)
     private readonly adChannelRepo: Repository<AdChannel>,
     private readonly cacheService: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Subscribe to Facebook page webhooks
@@ -170,7 +170,7 @@ export class FacebookWebhookService {
         webhookStatus: ChannelWebhookStatusEnum.ERROR,
       };
     } finally {
-      this.cacheService.deleteKeysByTag(`${FACEBOOK_PAGES_QUERY}:${userId}`)
+      this.cacheService.deleteKeysByTag(`${FACEBOOK_PAGES_QUERY}:${userId}`);
     }
   }
 
@@ -250,7 +250,7 @@ export class FacebookWebhookService {
         webhookStatus: ChannelWebhookStatusEnum.ERROR,
       };
     } finally {
-      this.cacheService.deleteKeysByTag(`${FACEBOOK_PAGES_QUERY}:${userId}`)
+      this.cacheService.deleteKeysByTag(`${FACEBOOK_PAGES_QUERY}:${userId}`);
     }
   }
 
@@ -385,7 +385,7 @@ export class FacebookWebhookService {
       // Filter apps with subscribed fields
 
       if (subscribedApps.length > 0) {
-        // Webhook is active 
+        // Webhook is active
 
         // Update channel webhook status to ACTIVE
         const channel = await this.adChannelRepo.findOne({
@@ -406,7 +406,11 @@ export class FacebookWebhookService {
           success: true,
           message: `Webhook is active with ${subscribedApps.length} subscribed applications`,
           pageId,
-          webhookStatus: subscribedApps.find((app) => app.app_id === process.env.FACEBOOK_CLIENT_ID) ? ChannelWebhookStatusEnum.ACTIVE : ChannelWebhookStatusEnum.INACTIVE,
+          webhookStatus: subscribedApps.find(
+            (app) => app.app_id === process.env.FACEBOOK_CLIENT_ID,
+          )
+            ? ChannelWebhookStatusEnum.ACTIVE
+            : ChannelWebhookStatusEnum.INACTIVE,
           subscribedApps: subscribedApps,
         };
       } else {

@@ -28,10 +28,13 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
         if (!id) return
         const response = await getGroupDetail(Number(id))
 
-        const channelRecord: Record<number, Channel> = response.channels.reduce((acc, channel) => {
-          acc[channel.id] = channel
-          return acc
-        }, {} as Record<number, Channel>)
+        const channelRecord: Record<number, Channel> = response.channels.reduce(
+          (acc, channel) => {
+            acc[channel.id] = channel
+            return acc
+          },
+          {} as Record<number, Channel>,
+        )
 
         response.channelMetadata = channelRecord
         setGroupChannelChat(response)
@@ -42,9 +45,9 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
     fetchData()
   }, [id])
 
-  const channelIds = useMemo(() => 
-    groupChannelChat?.channels?.map(item => item.id) || [], 
-    [groupChannelChat?.channels]
+  const channelIds = useMemo(
+    () => groupChannelChat?.channels?.map((item) => item.id) || [],
+    [groupChannelChat?.channels],
   )
 
   if (!groupChannelChat) return null
@@ -88,10 +91,13 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   } = useChatPageContext()
 
   // Channel maps
-  const groupIds = useMemo(() => groupChannelChat.channels.map(c => c.id), [groupChannelChat.channels])
+  const groupIds = useMemo(
+    () => groupChannelChat.channels.map((c) => c.id),
+    [groupChannelChat.channels],
+  )
   const channelDataMap = useMemo(() => {
     const map = new Map<number, Channel>()
-    groupChannelChat.channels.forEach(c => map.set(c.id, c))
+    groupChannelChat.channels.forEach((c) => map.set(c.id, c))
     return map
   }, [groupChannelChat.channels])
 
@@ -125,12 +131,12 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
 
   const handleSelectConversation = useMemo(
     () => (id: number) => router.replace(`?conversationId=${id}`),
-    [router]
+    [router],
   )
 
   const handleChannelChange = useMemo(
     () => (channelId: number) => router.push(`/multi-chat/${channelId}`),
-    [router]
+    [router],
   )
 
   return (
@@ -168,8 +174,16 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
           channelId={selectedConversation?.channelId}
           messages={messages}
           loading={loadingMessages}
-          pageId={selectedConversation?.channelId ? channelDataMap.get(selectedConversation.channelId)?.providerId : undefined}
-          pageName={selectedConversation?.channelId ? channelDataMap.get(selectedConversation.channelId)?.providerName : undefined}
+          pageId={
+            selectedConversation?.channelId
+              ? channelDataMap.get(selectedConversation.channelId)?.providerId
+              : undefined
+          }
+          pageName={
+            selectedConversation?.channelId
+              ? channelDataMap.get(selectedConversation.channelId)?.providerName
+              : undefined
+          }
         />
       </main>
 

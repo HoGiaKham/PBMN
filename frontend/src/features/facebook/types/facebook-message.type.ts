@@ -1,24 +1,24 @@
 export interface FacebookMessage {
-  id: number;
-  conversationId: number;
-  message: string;
-  senderPsid: string;
-  senderName?: string;
-  direction: 'inbound' | 'outbound';
-  sentAt: string;
-  attachments?: NormalizedAttachmentContainer;
+  id: number
+  conversationId: number
+  message: string
+  senderPsid: string
+  senderName?: string
+  direction: "inbound" | "outbound"
+  sentAt: string
+  attachments?: NormalizedAttachmentContainer
 }
 
 export interface NormalizedAttachment {
-  id: string;
-  type: 'image' | 'video' | 'file' | 'audio' | "sticker";
-  size: number | null;
-  url: string | null;
-  previewUrl?: string | null;
-  mimeType?: string | null;
-  name?: string | null;
+  id: string
+  type: "image" | "video" | "file" | "audio" | "sticker"
+  size: number | null
+  url: string | null
+  previewUrl?: string | null
+  mimeType?: string | null
+  name?: string | null
 }
 
 export interface NormalizedAttachmentContainer {
-  data: NormalizedAttachment[];
+  data: NormalizedAttachment[]
 }

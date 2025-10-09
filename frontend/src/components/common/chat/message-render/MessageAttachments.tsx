@@ -6,7 +6,7 @@ import clsx from "clsx"
 import Image from "next/image"
 
 interface MessageAttachmentsProps {
-  direction: "inbound" | "outbound",
+  direction: "inbound" | "outbound"
   attachments?: NormalizedAttachmentContainer
 }
 
@@ -76,23 +76,16 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                     "px-3 py-2 rounded-full w-[300px]",
                     isOutbound
                       ? "bg-blue-600 text-white ml-auto justify-end"
-                      : "bg-gray-200 text-gray-900 mr-auto justify-start"
+                      : "bg-gray-200 text-gray-900 mr-auto justify-start",
                   )}
                   playButtonClassName={clsx(
-                    isOutbound
-                      ? "bg-blue-500 text-white"
-                      : "bg-gray-300 text-gray-800"
+                    isOutbound ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-800",
                   )}
                   waveformClassName={clsx(
                     "h-[30px]",
-                    isOutbound
-                      ? "[&>wave]:text-blue-500"
-                      : "[&>wave]:text-gray-400"
+                    isOutbound ? "[&>wave]:text-blue-500" : "[&>wave]:text-gray-400",
                   )}
-                  timeClassName={clsx(
-                    "text-sm",
-                    isOutbound ? "text-white" : "text-gray-600"
-                  )}
+                  timeClassName={clsx("text-sm", isOutbound ? "text-white" : "text-gray-600")}
                 />
               </div>
             )

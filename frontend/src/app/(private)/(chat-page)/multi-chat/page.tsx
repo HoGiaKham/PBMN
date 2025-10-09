@@ -4,7 +4,6 @@ import { useGroupChannelChats } from "@/context/GroupChannelChatContext"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
 
-
 export default function MultiChatPage() {
   const channels = useGroupChannelChats()
   const router = useRouter()

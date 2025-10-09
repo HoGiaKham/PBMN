@@ -5,5 +5,4 @@ dist
 .next
 coverage
 
-jest.config.ts
-src/ 
+jest.config.ts 

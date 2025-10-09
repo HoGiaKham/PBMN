@@ -46,9 +46,9 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
     // Dùng smooth scroll native
     container.scrollTo({
       top: container.scrollHeight,
-      behavior: "smooth"
+      behavior: "smooth",
     })
-    
+
     setShouldAutoScroll(true)
     setNewMessageCount(0)
   }, [])
@@ -60,7 +60,7 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
 
     if (newLength > prevLength && !shouldAutoScroll) {
       const diff = newLength - prevLength
-      setNewMessageCount(prev => prev + diff)
+      setNewMessageCount((prev) => prev + diff)
     }
 
     prevMessagesLengthRef.current = newLength
@@ -70,21 +70,21 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
   const scrollToBottomInstant = useCallback(() => {
     const container = messagesContainerRef.current
     if (!container) return
-    
+
     // Scroll instant không animation
     container.scrollTo({
       top: container.scrollHeight,
-      behavior: "instant"
+      behavior: "instant",
     })
   }, [])
 
   // Auto-scroll smooth CHỈ khi có message mới realtime (không dùng cho load đầu)
   useEffect(() => {
     if (loading || !shouldAutoScroll || isScrollingRef.current) return
-    
+
     const prevLength = prevMessagesLengthRef.current
     const hasNewMessages = prevLength > 0 && messagesLength > prevLength
-    
+
     // CHỈ scroll khi có message mới (realtime), không scroll khi load đầu tiên
     if (!hasNewMessages) return
 
@@ -96,7 +96,7 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
       if (checkIfAtBottom() || shouldAutoScroll) {
         container.scrollTo({
           top: container.scrollHeight,
-          behavior: "smooth"
+          behavior: "smooth",
         })
       }
     })
@@ -122,4 +122,3 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
     setNewMessageCount,
   }
 }
-

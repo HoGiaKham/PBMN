@@ -5,7 +5,7 @@ import { FacebookMessage } from "@/features/facebook/types"
 import { useCallback, useState } from "react"
 
 type MessageWithStatus = FacebookMessage & {
-  status?: 'sending' | 'sent' | 'failed'
+  status?: "sending" | "sent" | "failed"
   tempId?: string
 }
 
@@ -14,7 +14,7 @@ interface UseSendMessageProps {
   channelId?: number
   psid?: string
   onOptimisticAdd: (msg: MessageWithStatus) => void
-  onOptimisticUpdate: (tempId: string, status: 'sending' | 'sent' | 'failed') => void
+  onOptimisticUpdate: (tempId: string, status: "sending" | "sent" | "failed") => void
   onOptimisticRemove: (tempId: string) => void
 }
 
@@ -29,54 +29,64 @@ export function useSendMessage({
 }: UseSendMessageProps) {
   const [sending, setSending] = useState(false)
 
-  const handleSend = useCallback(async (messageText: string) => {
-    if (!messageText.trim() || sending || !psid || !conversationId || !channelId) return
+  const handleSend = useCallback(
+    async (messageText: string) => {
+      if (!messageText.trim() || sending || !psid || !conversationId || !channelId) return
 
-    const tempId = `temp-${Date.now()}`
+      const tempId = `temp-${Date.now()}`
 
-    // Create optimistic message
-    const optimisticMessage: MessageWithStatus = {
-      id: -1,
-      tempId,
-      conversationId,
-      message: messageText,
-      senderPsid: psid,
-      direction: 'outbound',
-      sentAt: new Date().toISOString(),
-      status: 'sending',
-    }
-
-    onOptimisticAdd(optimisticMessage)
-    setSending(true)
-
-    try {
-      const success = await sendFacebookMessage({
-        psid,
+      // Create optimistic message
+      const optimisticMessage: MessageWithStatus = {
+        id: -1,
+        tempId,
         conversationId,
-        channelId,
         message: messageText,
-      })
-
-      if (success) {
-        // Auto-remove khi real message arrive từ socket (fallback: 5s)
-        setTimeout(() => {
-          onOptimisticRemove(tempId)
-        }, 5000)
-      } else {
-        onOptimisticUpdate(tempId, 'failed')
-        alert("❌ Gửi tin nhắn thất bại")
+        senderPsid: psid,
+        direction: "outbound",
+        sentAt: new Date().toISOString(),
+        status: "sending",
       }
-    } catch (error) {
-      console.error(error)
-      onOptimisticUpdate(tempId, 'failed')
-    } finally {
-      setSending(false)
-    }
-  }, [sending, psid, conversationId, channelId, onOptimisticAdd, onOptimisticUpdate, onOptimisticRemove])
+
+      onOptimisticAdd(optimisticMessage)
+      setSending(true)
+
+      try {
+        const success = await sendFacebookMessage({
+          psid,
+          conversationId,
+          channelId,
+          message: messageText,
+        })
+
+        if (success) {
+          // Auto-remove khi real message arrive từ socket (fallback: 5s)
+          setTimeout(() => {
+            onOptimisticRemove(tempId)
+          }, 5000)
+        } else {
+          onOptimisticUpdate(tempId, "failed")
+          alert("❌ Gửi tin nhắn thất bại")
+        }
+      } catch (error) {
+        console.error(error)
+        onOptimisticUpdate(tempId, "failed")
+      } finally {
+        setSending(false)
+      }
+    },
+    [
+      sending,
+      psid,
+      conversationId,
+      channelId,
+      onOptimisticAdd,
+      onOptimisticUpdate,
+      onOptimisticRemove,
+    ],
+  )
 
   return {
     sending,
     handleSend,
   }
 }
-

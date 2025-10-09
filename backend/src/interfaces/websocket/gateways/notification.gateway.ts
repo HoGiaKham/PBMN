@@ -4,7 +4,7 @@ import {
   WebSocketServer,
   OnGatewayInit,
   OnGatewayConnection,
-  SubscribeMessage,  // ← Thêm import này
+  SubscribeMessage, // ← Thêm import này
   MessageBody,
   ConnectedSocket,
 } from "@nestjs/websockets";
@@ -37,23 +37,27 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
     this.logger.debug("[NotificationGateway] Initialized");
   }
 
-  @SubscribeMessage('join')
+  @SubscribeMessage("join")
   handleJoinGroup(
     @ConnectedSocket() client: Socket,
     @MessageBody() groupId: string,
   ) {
     client.join(groupId);
-    this.logger.debug(`[NotificationGateway] Client ${client.id} joined group: ${groupId}`);
+    this.logger.debug(
+      `[NotificationGateway] Client ${client.id} joined group: ${groupId}`,
+    );
     return { success: true, groupId };
   }
 
-  @SubscribeMessage('leave')
+  @SubscribeMessage("leave")
   handleLeaveGroup(
     @ConnectedSocket() client: Socket,
     @MessageBody() groupId: string,
   ) {
     client.leave(groupId);
-    this.logger.debug(`[NotificationGateway] Client ${client.id} left group: ${groupId}`);
+    this.logger.debug(
+      `[NotificationGateway] Client ${client.id} left group: ${groupId}`,
+    );
     return { success: true, groupId };
   }
 
@@ -66,7 +70,11 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
     this.logger.debug(`[NotificationGateway] sendToUser ${userId}`);
   }
 
-  sendToGroup(groupId: string, data: NotificationPayload, emitter: string = "notify") {
+  sendToGroup(
+    groupId: string,
+    data: NotificationPayload,
+    emitter: string = "notify",
+  ) {
     this.server.to(groupId).emit(emitter, data);
     this.logger.debug(`[NotificationGateway] sendToGroup ${groupId}`);
   }

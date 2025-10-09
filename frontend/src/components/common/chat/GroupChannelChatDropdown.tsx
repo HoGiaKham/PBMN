@@ -27,9 +27,7 @@ export default function GroupChannelChatDropdown({
     const q = query.trim().toLowerCase()
     if (!q) return groupChannelChats
     return groupChannelChats.filter(
-      (ch) =>
-        ch.name.toLowerCase().includes(q) ||
-        String(ch.id).toLowerCase().includes(q),
+      (ch) => ch.name.toLowerCase().includes(q) || String(ch.id).toLowerCase().includes(q),
     )
   }, [query, groupChannelChats])
 
@@ -64,7 +62,9 @@ export default function GroupChannelChatDropdown({
                   <AvatarGroupChannelChatCompact items={ch.channels} />
                   <div className="flex-1">
                     <div className="text-[0.85rem] font-medium">{ch.name}</div>
-                    <div className="text-[0.85rem] font-medium text-slate-500">{ch.channels.length} trang</div>
+                    <div className="text-[0.85rem] font-medium text-slate-500">
+                      {ch.channels.length} trang
+                    </div>
                   </div>
                 </div>
               ))
@@ -75,4 +75,3 @@ export default function GroupChannelChatDropdown({
     </AnimatePresence>
   )
 }
-

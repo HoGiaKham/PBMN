@@ -12,7 +12,7 @@ import { useSendMessage } from "@/hooks/useSendMessage"
 import { useState } from "react"
 
 type MessageWithStatus = FacebookMessage & {
-  status?: 'sending' | 'sent' | 'failed'
+  status?: "sending" | "sent" | "failed"
   tempId?: string
 }
 
@@ -44,14 +44,11 @@ export default function ChatMessage({
   // Merge messages - memo để tránh recompute
   const displayMessages = useMemo<MessageWithStatus[]>(
     () => [...messages, ...optimisticMessages],
-    [messages, optimisticMessages]
+    [messages, optimisticMessages],
   )
 
   // Group messages - memo
-  const groupedMessages = useMemo(
-    () => groupMessagesByTime(displayMessages),
-    [displayMessages]
-  )
+  const groupedMessages = useMemo(() => groupMessagesByTime(displayMessages), [displayMessages])
 
   // Hook: Scroll behavior
   const {
@@ -70,17 +67,26 @@ export default function ChatMessage({
     conversationId,
     channelId,
     psid,
-    onOptimisticAdd: useCallback((msg: MessageWithStatus) => {
-      setOptimisticMessages(prev => [...prev, msg])
-    }, [setOptimisticMessages]),
-    onOptimisticUpdate: useCallback((tempId: string, status: 'sending' | 'sent' | 'failed') => {
-      setOptimisticMessages(prev =>
-        prev.map(msg => msg.tempId === tempId ? { ...msg, status } : msg)
-      )
-    }, [setOptimisticMessages]),
-    onOptimisticRemove: useCallback((tempId: string) => {
-      setOptimisticMessages(prev => prev.filter(msg => msg.tempId !== tempId))
-    }, [setOptimisticMessages]),
+    onOptimisticAdd: useCallback(
+      (msg: MessageWithStatus) => {
+        setOptimisticMessages((prev) => [...prev, msg])
+      },
+      [setOptimisticMessages],
+    ),
+    onOptimisticUpdate: useCallback(
+      (tempId: string, status: "sending" | "sent" | "failed") => {
+        setOptimisticMessages((prev) =>
+          prev.map((msg) => (msg.tempId === tempId ? { ...msg, status } : msg)),
+        )
+      },
+      [setOptimisticMessages],
+    ),
+    onOptimisticRemove: useCallback(
+      (tempId: string) => {
+        setOptimisticMessages((prev) => prev.filter((msg) => msg.tempId !== tempId))
+      },
+      [setOptimisticMessages],
+    ),
   })
 
   // Clear state NGAY LẬP TỨC khi đổi conversation
@@ -105,11 +111,11 @@ export default function ChatMessage({
   // Handle file selection
   const handleFileSelect = useCallback((files: FileList | null) => {
     if (!files || files.length === 0) return
-    setSelectedFiles(prev => [...prev, ...Array.from(files)])
+    setSelectedFiles((prev) => [...prev, ...Array.from(files)])
   }, [])
 
   const handleRemoveFile = useCallback((index: number) => {
-    setSelectedFiles(prev => prev.filter((_, i) => i !== index))
+    setSelectedFiles((prev) => prev.filter((_, i) => i !== index))
   }, [])
 
   // Handle send

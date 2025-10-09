@@ -228,7 +228,9 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       {/* Webhook Details Modal */}
       <WebhookDetailsModal
         isOpen={webhookModal.isOpen}
-        onClose={() => setWebhookModal({ isOpen: false, channelId: null, pageId: null, accessToken: null })}
+        onClose={() =>
+          setWebhookModal({ isOpen: false, channelId: null, pageId: null, accessToken: null })
+        }
         channelId={webhookModal.channelId}
         accessToken={webhookModal.accessToken}
         pageId={webhookModal.pageId}

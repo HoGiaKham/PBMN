@@ -30,7 +30,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     private readonly notificationService: NotificationService,
     private readonly cacheService: CacheService,
     private readonly channelService: ChannelsService,
-  ) { }
+  ) {}
 
   async handle(job: Job<SyncPageJob>) {
     const { userId, channelId, page, accessToken } = job.data;
@@ -109,7 +109,9 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         const mapped = conversations
           .map((conv: any) => {
             const participants = conv.participants?.data ?? [];
-            const userParticipant = participants.find((p: any) => p.id !== pageId);
+            const userParticipant = participants.find(
+              (p: any) => p.id !== pageId,
+            );
 
             if (!userParticipant?.id) return null;
 

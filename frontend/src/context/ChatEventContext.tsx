@@ -19,10 +19,7 @@ interface ChatEventMap {
 type EventCallback<T extends ChatEventType> = (payload: ChatEventMap[T]) => void
 
 interface ChatEventContextValue {
-  subscribe: <T extends ChatEventType>(
-    event: T,
-    callback: EventCallback<T>
-  ) => () => void
+  subscribe: <T extends ChatEventType>(event: T, callback: EventCallback<T>) => () => void
 }
 
 // ===========================
@@ -41,7 +38,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
 
   // Use Map + Set for efficient event management
   const listenersRef = useRef<Map<ChatEventType, Set<EventCallback<any>>>>(new Map())
-  
+
   // Memoize channelIds as string to avoid unnecessary re-subscriptions
   const channelIdsStr = JSON.stringify([...channelIds].sort())
 
@@ -49,24 +46,24 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
   useEffect(() => {
     if (!socket || !channelIds || channelIds.length === 0) return
 
-    console.log('[ChatEventProvider] Subscribing to channels:', channelIds)
+    console.log("[ChatEventProvider] Subscribing to channels:", channelIds)
 
     const handleNewMessage = (message: FacebookMessage) => {
       const listeners = listenersRef.current.get("message:new")
       if (listeners) {
-        listeners.forEach(callback => callback(message))
+        listeners.forEach((callback) => callback(message))
       }
     }
 
     const handleConversationUpdate = (conversation: FacebookConversation) => {
       const listeners = listenersRef.current.get("conversation:update")
       if (listeners) {
-        listeners.forEach(callback => callback(conversation))
+        listeners.forEach((callback) => callback(conversation))
       }
     }
 
     // Join channel-specific room để nhận events
-    channelIds.forEach(channelId => {
+    channelIds.forEach((channelId) => {
       const roomId = `channel:${channelId}`
       joinGroup(roomId)
 
@@ -77,35 +74,35 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
 
     // Cleanup socket listeners when channelId changes or unmount
     return () => {
-      console.log('[ChatEventProvider] Unsubscribing from channels:', channelIds)
-      channelIds.forEach(channelId => {
+      console.log("[ChatEventProvider] Unsubscribing from channels:", channelIds)
+      channelIds.forEach((channelId) => {
         const roomId = `channel:${channelId}`
-        
+
         socket.off(`channel:${channelId}:new_message`, handleNewMessage)
         socket.off(`channel:${channelId}:conversation_update`, handleConversationUpdate)
 
         leaveGroup(roomId)
       })
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [socket, channelIdsStr, joinGroup, leaveGroup])
 
   // Subscribe method for child components
-  const subscribe = useCallback(<T extends ChatEventType>(
-    event: T,
-    callback: EventCallback<T>
-  ): (() => void) => {
-    // Add callback to listeners
-    if (!listenersRef.current.has(event)) {
-      listenersRef.current.set(event, new Set())
-    }
-    listenersRef.current.get(event)!.add(callback)
+  const subscribe = useCallback(
+    <T extends ChatEventType>(event: T, callback: EventCallback<T>): (() => void) => {
+      // Add callback to listeners
+      if (!listenersRef.current.has(event)) {
+        listenersRef.current.set(event, new Set())
+      }
+      listenersRef.current.get(event)!.add(callback)
 
-    // Return unsubscribe function
-    return () => {
-      listenersRef.current.get(event)?.delete(callback)
-    }
-  }, [])
+      // Return unsubscribe function
+      return () => {
+        listenersRef.current.get(event)?.delete(callback)
+      }
+    },
+    [],
+  )
 
   // Cleanup all listeners on unmount
   useEffect(() => {
@@ -119,11 +116,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
     subscribe,
   }
 
-  return (
-    <ChatEventContext.Provider value={value}>
-      {children}
-    </ChatEventContext.Provider>
-  )
+  return <ChatEventContext.Provider value={value}>{children}</ChatEventContext.Provider>
 }
 
 // ===========================
@@ -145,7 +138,7 @@ function useChatEventContext() {
 /**
  * Hook để lắng nghe tin nhắn mới
  * Auto cleanup khi component unmount
- * 
+ *
  * @example
  * useChatMessage((message) => {
  *   console.log("New message:", message)
@@ -164,7 +157,7 @@ export function useChatMessage(callback: EventCallback<"message:new">) {
 /**
  * Hook để lắng nghe cập nhật conversation
  * Auto cleanup khi component unmount
- * 
+ *
  * @example
  * useConversationUpdate((conversation) => {
  *   console.log("Conversation updated:", conversation)
@@ -182,7 +175,7 @@ export function useConversationUpdate(callback: EventCallback<"conversation:upda
 
 /**
  * Hook tổng hợp để lắng nghe cả message và conversation update
- * 
+ *
  * @example
  * useChatEvents({
  *   onNewMessage: (message) => {...},
@@ -207,8 +200,7 @@ export function useChatEvents(handlers: {
     }
 
     return () => {
-      unsubscribes.forEach(unsubscribe => unsubscribe())
+      unsubscribes.forEach((unsubscribe) => unsubscribe())
     }
   }, [handlers.onNewMessage, handlers.onConversationUpdate, subscribe])
 }
-

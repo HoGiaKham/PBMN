@@ -45,4 +45,3 @@ export const InfiniteScrollList = memo(function InfiniteScrollList({
     </div>
   )
 })
-

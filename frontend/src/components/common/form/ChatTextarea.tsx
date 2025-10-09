@@ -15,7 +15,10 @@ interface ChatTextareaProps {
 }
 
 export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
-  ({ value = "", onChange, onSubmit, placeholder, disabled, maxHeight = 120, className = "" }, ref) => {
+  (
+    { value = "", onChange, onSubmit, placeholder, disabled, maxHeight = 120, className = "" },
+    ref,
+  ) => {
     const [showEmoji, setShowEmoji] = useState(false)
     const textareaRef = useRef<HTMLTextAreaElement | null>(null)
     const pickerRef = useRef<HTMLDivElement | null>(null)
@@ -44,7 +47,7 @@ export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
       el.style.height = "auto"
       const newHeight = Math.min(el.scrollHeight, maxHeight)
       el.style.height = newHeight + "px"
-      
+
       // Hide scrollbar when content fits in maxHeight
       if (el.scrollHeight <= maxHeight) {
         el.style.overflow = "hidden"
@@ -164,8 +167,7 @@ export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
         </div>
       </div>
     )
-  }
+  },
 )
 
 ChatTextarea.displayName = "ChatTextarea"
-

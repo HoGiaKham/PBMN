@@ -185,8 +185,7 @@ export const menuItems: MenuItem[] = [
       },
     ],
   },
-];
-
+]
 
 /* === UTILS === */
 const styles = {
@@ -194,7 +193,8 @@ const styles = {
     "font-semibold text-[0.85rem] tracking-[-0.01em] flex items-center gap-3 p-1.5 rounded-sm transition-all",
   activeLink: "bg-primary-bg text-primary hover:bg-primary-bg hover:text-primary",
   inactiveLink: "text-gray-700 hover:text-primary hover:bg-slate-50",
-  iconBase: "w-[28px] h-[28px] min-w-[28px] min-h-[28px] rounded-sm flex items-center justify-center transition-all",
+  iconBase:
+    "w-[28px] h-[28px] min-w-[28px] min-h-[28px] rounded-sm flex items-center justify-center transition-all",
   iconActive: "bg-primary text-white",
   iconInactive: "bg-slate-100 text-slate-800",
 }
@@ -227,7 +227,6 @@ function filterByPermissions(items: MenuItem[], permissions: string[]): MenuItem
     })
     .filter(Boolean) as MenuItem[]
 }
-
 
 /* === PARTS === */
 const Bullet = ({ active }: { active: boolean }) => (
@@ -317,31 +316,43 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
           return (
             <div key={itemKey(it)}>
               {it.href ? (
-                <Link href={it.href} className={clsx(
-                  linkClass,
-                  sidebarCollapsed && "w-[40px] h-[40px] max-w-[40px] max-h-[40px] group-hover:max-w-full group-hover:max-h-full group-hover:w-full group-hover:h-full")
-                }>
-                  {(isChild && !sidebarCollapsed) ? (
+                <Link
+                  href={it.href}
+                  className={clsx(
+                    linkClass,
+                    sidebarCollapsed &&
+                      "w-[40px] h-[40px] max-w-[40px] max-h-[40px] group-hover:max-w-full group-hover:max-h-full group-hover:w-full group-hover:h-full",
+                  )}
+                >
+                  {isChild && !sidebarCollapsed ? (
                     <Bullet active={isActive} />
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span className={clsx(
-                    "leading-none truncate",
-                    sidebarCollapsed && "hidden group-hover:inline"
-                  )}>{it.label}</span>
+                  <span
+                    className={clsx(
+                      "leading-none truncate",
+                      sidebarCollapsed && "hidden group-hover:inline",
+                    )}
+                  >
+                    {it.label}
+                  </span>
                 </Link>
               ) : (
                 <div className={clsx(linkClass, "cursor-default")}>
-                  {(isChild && !sidebarCollapsed) ? (
+                  {isChild && !sidebarCollapsed ? (
                     <Bullet active={isActive} />
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span className={clsx(
-                    "leading-none truncate",
-                    sidebarCollapsed && "hidden group-hover:inline"
-                  )}>{it.label}</span>
+                  <span
+                    className={clsx(
+                      "leading-none truncate",
+                      sidebarCollapsed && "hidden group-hover:inline",
+                    )}
+                  >
+                    {it.label}
+                  </span>
                 </div>
               )}
             </div>
@@ -354,17 +365,15 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
         const panelId = `panel-${k}`
 
         return (
-          <div key={k} className={clsx(
-            "space-y-0.5",
-            sidebarCollapsed && ""
-          )}>
+          <div key={k} className={clsx("space-y-0.5", sidebarCollapsed && "")}>
             <button
               type="button"
               className={clsx(
                 linkClass,
                 open && !isActive && "bg-slate-100",
                 "justify-between w-full text-left",
-                sidebarCollapsed && "w-[40px] h-[40px] max-w-[40px] max-h-[40px] group-hover:max-w-full group-hover:max-h-full"
+                sidebarCollapsed &&
+                  "w-[40px] h-[40px] max-w-[40px] max-h-[40px] group-hover:max-w-full group-hover:max-h-full",
               )}
               aria-expanded={open}
               aria-controls={panelId}
@@ -376,16 +385,20 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                 ) : (
                   <span className={iconClass}>{it.icon}</span>
                 )}
-                <span className={clsx(
-                  "leading-none truncate",
-                  sidebarCollapsed && "hidden group-hover:inline"
-                )}>{it.label}</span>
+                <span
+                  className={clsx(
+                    "leading-none truncate",
+                    sidebarCollapsed && "hidden group-hover:inline",
+                  )}
+                >
+                  {it.label}
+                </span>
               </span>
               <span
                 className={clsx(
                   "w-7 flex items-center justify-center rounded-sm transition-transform duration-300",
                   open ? "rotate-180" : "rotate-0",
-                  sidebarCollapsed && "hidden group-hover:flex"
+                  sidebarCollapsed && "hidden group-hover:flex",
                 )}
               >
                 <ChevronDown size={15} />

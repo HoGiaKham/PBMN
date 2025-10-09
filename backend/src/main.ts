@@ -47,7 +47,7 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api-docs", app, document);
-  
+
   // Handle tạm để xử lý vấn đề trong trường hợp Facebook webhook gửi không đúng định dạng
   // app.use('/webhook/facebook', bodyParser.raw({ type: 'application/json' }));
 

@@ -61,7 +61,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
       <div className="h-[85px] max-h-[85px] relative p-3 border-b border-line">
         <button
           type="button"
-          onClick={() => setOpenDropdown(prev => !prev)}
+          onClick={() => setOpenDropdown((prev) => !prev)}
           className="w-full p-2 border border-line bg-white rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative"
         >
           {headerAvatar}
@@ -75,7 +75,9 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
               </p>
             )}
           </div>
-          <span className={`text-gray-400 text-sm transition-transform ${openDropdown ? "rotate-180" : "rotate-0"}`}>
+          <span
+            className={`text-gray-400 text-sm transition-transform ${openDropdown ? "rotate-180" : "rotate-0"}`}
+          >
             <ChevronsUpDown size={19} />
           </span>
         </button>
@@ -89,7 +91,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         ref={listRef}
         className="custom-scrollbar max-h-[calc(100vh-85px-62px)] flex-1 overflow-y-scroll"
       >
-        {conversations.map(conv => (
+        {conversations.map((conv) => (
           <ConversationListItem
             key={conv.id}
             conversation={conv}
@@ -99,12 +101,9 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         ))}
 
         {isFetchingNextPage && (
-          <div className="py-3 text-center text-slate-500 text-sm">
-            Đang tải thêm...
-          </div>
+          <div className="py-3 text-center text-slate-500 text-sm">Đang tải thêm...</div>
         )}
       </div>
     </div>
   )
 })
-

@@ -68,7 +68,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
 
     refetchingRef.current = true
     Promise.resolve(refetch())
-      .catch(() => { })
+      .catch(() => {})
       .finally(() => {
         refetchingRef.current = false
         setShouldRefetch(false)
@@ -142,8 +142,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
           </span>
         )}
       </button>
-      {
-        typeof document !== "undefined" &&
+      {typeof document !== "undefined" &&
         createPortal(
           <>
             {/* Backdrop */}
@@ -178,7 +177,9 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
                     >
                       <span className="font-semibold text-lg leading-none">Thông báo</span>
                     </Link>
-                    {isFetching && <span className="text-xs text-gray-500 font-medium">Đang tải...</span>}
+                    {isFetching && (
+                      <span className="text-xs text-gray-500 font-medium">Đang tải...</span>
+                    )}
                   </div>
                   <button
                     ref={firstFocusableRef}
@@ -310,9 +311,8 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
               </ul>
             </aside>
           </>,
-          document.body
-        )
-      }
+          document.body,
+        )}
     </div>
   )
 }

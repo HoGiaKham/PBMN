@@ -40,7 +40,7 @@ export class FacebookMessageService {
 
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
-  ) { }
+  ) {}
 
   async getMessagesByConversation(conversationId: number) {
     return this.messageRepo.find({
@@ -70,16 +70,18 @@ export class FacebookMessageService {
         fields: "sticker,attachments",
       };
 
-
-      const { data } = await this.httpService.axiosRef.get<any>(`${FACEBOOK_GRAPH_API_URL}/${messageId}`, {
-        params,
-        headers: { "Cache-Control": "no-store" },
-      });
+      const { data } = await this.httpService.axiosRef.get<any>(
+        `${FACEBOOK_GRAPH_API_URL}/${messageId}`,
+        {
+          params,
+          headers: { "Cache-Control": "no-store" },
+        },
+      );
 
       return data;
     } catch (error) {
       console.log("lỗi");
-      handleFacebookApiError(error)
+      handleFacebookApiError(error);
     }
   }
 
@@ -158,16 +160,18 @@ export class FacebookMessageService {
           }
           normalizedAttachments.data.push({
             id: `sticker_${msg.id}`,
-            type: 'sticker',
+            type: "sticker",
             size: null,
-            url: typeof msg.sticker === 'string' ? msg.sticker : msg.sticker.url,
-            mimeType: 'image/png',
+            url:
+              typeof msg.sticker === "string" ? msg.sticker : msg.sticker.url,
+            mimeType: "image/png",
             name: null,
           });
         }
 
         // Xác định direction
-        const direction = msg.from?.id === conversation.psid ? 'inbound' : 'outbound';
+        const direction =
+          msg.from?.id === conversation.psid ? "inbound" : "outbound";
 
         // Lưu message
         const newMsg = this.messageRepo.create({
@@ -228,7 +232,11 @@ export class FacebookMessageService {
       pageAccessToken,
     );
 
-    return { success: true, data: { synced }, message: "Tất cả tin nhắn đã được đồng bộ thành công" };
+    return {
+      success: true,
+      data: { synced },
+      message: "Tất cả tin nhắn đã được đồng bộ thành công",
+    };
   }
 
   async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
@@ -291,12 +299,21 @@ export class FacebookMessageService {
       conversation.lastMessageAt = sentAt;
       conversation.isRead = true; // Đánh dấu đã đọc khi gửi tin đi
 
-      const updatedConversation = await this.conversationRepo.save(conversation);
+      const updatedConversation =
+        await this.conversationRepo.save(conversation);
 
       // 📡 Phát socket ra group (giống như webhook handlers)
       const roomId = `channel:${channelId}`;
-      this.notificationGateway.sendToGroup(roomId, newMsg as any, `channel:${channelId}:new_message`);
-      this.notificationGateway.sendToGroup(roomId, updatedConversation as any, `channel:${channelId}:conversation_update`);
+      this.notificationGateway.sendToGroup(
+        roomId,
+        newMsg as any,
+        `channel:${channelId}:new_message`,
+      );
+      this.notificationGateway.sendToGroup(
+        roomId,
+        updatedConversation as any,
+        `channel:${channelId}:conversation_update`,
+      );
     }
 
     return { success: true, messageId: fbResponse.message_id };
@@ -331,7 +348,9 @@ export class FacebookMessageService {
     }
   }
 
-  normalizeFacebookAttachments(raw: any): { data: NormalizedAttachment[] } | undefined {
+  normalizeFacebookAttachments(
+    raw: any,
+  ): { data: NormalizedAttachment[] } | undefined {
     if (!raw) return undefined;
 
     if (!Array.isArray(raw.data)) {
@@ -348,7 +367,7 @@ export class FacebookMessageService {
       if (att.image_data) {
         return {
           id,
-          type: 'image',
+          type: "image",
           size,
           url: att.image_data.url || null,
           previewUrl: att.image_data.preview_url || null,
@@ -361,7 +380,7 @@ export class FacebookMessageService {
       if (att.video_data) {
         return {
           id,
-          type: 'video',
+          type: "video",
           size,
           url: att.video_data.url || null,
           previewUrl: att.video_data.preview_url || null,
@@ -372,10 +391,10 @@ export class FacebookMessageService {
 
       // 📄 File / 🎧 Audio
       if (att.file_url) {
-        const isAudio = mimeType?.startsWith('audio/');
+        const isAudio = mimeType?.startsWith("audio/");
         return {
           id,
-          type: isAudio ? 'audio' : 'file',
+          type: isAudio ? "audio" : "file",
           size,
           url: att.file_url,
           mimeType,
@@ -386,7 +405,7 @@ export class FacebookMessageService {
       // fallback
       return {
         id,
-        type: 'file',
+        type: "file",
         size,
         url: null,
         mimeType,

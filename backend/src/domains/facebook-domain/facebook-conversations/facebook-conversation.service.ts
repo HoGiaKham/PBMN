@@ -14,7 +14,7 @@ export class FacebookConversationService {
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
     private readonly httpService: HttpService,
-  ) { }
+  ) {}
 
   async getByChannelId(
     channelId: number,
@@ -207,17 +207,18 @@ export class FacebookConversationService {
       {
         snippet: data.snippet,
         lastMessageAt: data.lastMessageAt,
-      }
+      },
     );
   }
 
   async getConversationsFromFacebookByPageId(
     pageId: string,
     accessToken: string,
-    psid: string
+    psid: string,
   ) {
     try {
-      const fields = "id,snippet,unread_count,updated_time,participants,senders";
+      const fields =
+        "id,snippet,unread_count,updated_time,participants,senders";
       const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/conversations`;
 
       const { data } = await this.httpService.axiosRef.get(url, {
@@ -246,5 +247,4 @@ export class FacebookConversationService {
       return null;
     }
   }
-
 }

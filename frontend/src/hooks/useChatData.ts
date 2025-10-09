@@ -1,7 +1,10 @@
 "use client"
 
 import { useCallback, useEffect } from "react"
-import { getFacebookMessages, syncFacebookMessages } from "@/features/facebook/services/facebook-message-service"
+import {
+  getFacebookMessages,
+  syncFacebookMessages,
+} from "@/features/facebook/services/facebook-message-service"
 import { FacebookConversation, FacebookMessage } from "@/features/facebook/types"
 import { showToast } from "@/components/common/ToastMessage"
 import { useChatMessage, useConversationUpdate } from "@/context/ChatEventContext"
@@ -24,7 +27,6 @@ export function useChatData({
   setLoadingMessages,
   setLoading,
 }: UseChatDataProps) {
-  
   // Fetch messages khi chọn conversation
   useEffect(() => {
     if (!selectedId) {
@@ -57,8 +59,8 @@ export function useChatData({
       (msg: FacebookMessage) => {
         if (msg.conversationId === selectedId) addMessage(msg)
       },
-      [selectedId, addMessage]
-    )
+      [selectedId, addMessage],
+    ),
   )
 
   // Socket: conversation update
@@ -103,4 +105,3 @@ export function useChatData({
 
   return { handleSync, handleReload }
 }
-

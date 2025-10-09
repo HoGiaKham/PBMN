@@ -13,7 +13,7 @@ export class FacebookProducer {
   constructor(
     @InjectQueue(QUEUES.FACEBOOK) private readonly queue: Queue,
     private readonly flowProducer: FlowProducer,
-  ) { }
+  ) {}
 
   /**
    * Enqueue một batch gồm nhiều job con
@@ -51,7 +51,7 @@ export class FacebookProducer {
 
   async enqueueWebhook(payload: FacebookWebhookJob) {
     this.logger.debug(`[Producer] enqueueWebhook: source=${payload.source}`);
-    const timestamp = formatTimestampKeyForQueue()
+    const timestamp = formatTimestampKeyForQueue();
 
     return this.queue.add(JOBS.WEBHOOK_EVENT, payload, {
       jobId: `${JOBS.WEBHOOK_EVENT}:${payload.source}:${timestamp}`,

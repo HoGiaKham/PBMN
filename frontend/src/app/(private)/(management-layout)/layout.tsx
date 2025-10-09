@@ -23,10 +23,12 @@ function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div className={clsx(
-        "border-b border-b-line fixed z-[50] left-[var(--sidebar-width)] right-0",
-        sidebarCollapsed && "left-[var(--sidebar-width-collapsed)]"
-      )}>
+      <div
+        className={clsx(
+          "border-b border-b-line fixed z-[50] left-[var(--sidebar-width)] right-0",
+          sidebarCollapsed && "left-[var(--sidebar-width-collapsed)]",
+        )}
+      >
         <HeaderSectionPage {...headerSectionPage} />
       </div>
       <div className="lg:pt-[70px] pt-[70px] w-full">

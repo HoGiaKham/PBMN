@@ -16,7 +16,7 @@ export class ChannelsService {
 
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-  ) { }
+  ) {}
 
   async getAll(
     userId: number,
@@ -161,7 +161,7 @@ export class ChannelsService {
           { id: existingAccountChannel.id },
           {
             accessToken: dto.accessToken,
-            expiresAt: dto.expiresAt
+            expiresAt: dto.expiresAt,
           },
         );
       } else {

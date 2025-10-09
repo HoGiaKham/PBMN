@@ -7,23 +7,16 @@ import { useInfiniteQuery } from "@tanstack/react-query"
 import { useMemo, useRef, useState } from "react"
 
 export default function WebhookLogsTab() {
-  const {
-    data,
-    isLoading,
-    isFetching,
-    fetchNextPage,
-    hasNextPage,
-    isFetchingNextPage,
-    refetch,
-  } = useInfiniteQuery({
-    ...queryClientParams,
-    queryKey: [WEBHOOK_LOGS_KEY, { limit: 200 }],
-    initialPageParam: 1,
-    queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 200 }),
-    getNextPageParam: (lastPage) => {
-      return lastPage.page < lastPage.total ? lastPage.page + 1 : undefined
-    },
-  })
+  const { data, isLoading, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
+    useInfiniteQuery({
+      ...queryClientParams,
+      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200 }],
+      initialPageParam: 1,
+      queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 200 }),
+      getNextPageParam: (lastPage) => {
+        return lastPage.page < lastPage.total ? lastPage.page + 1 : undefined
+      },
+    })
 
   const logs = useMemo(() => {
     return data?.pages.flatMap((p) => p.data) ?? []
@@ -64,7 +57,6 @@ export default function WebhookLogsTab() {
           </button>
         </div>
 
-
         {/* Bảng log */}
         <div
           ref={scrollContainerRef}
@@ -98,10 +90,9 @@ export default function WebhookLogsTab() {
                   <tr
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
-                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id
-                      ? "bg-[#007acc33]"
-                      : "hover:bg-[#2a2d2e]"
-                      }`}
+                    className={`cursor-pointer transition-colors ${
+                      selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
+                    }`}
                   >
                     <td className="px-3 py-1.5 font-medium">
                       <StatusBadge />

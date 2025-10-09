@@ -10,8 +10,19 @@ import { NotificationsModule } from "src/domains/notifications/notifications.mod
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
 
 @Module({
-  imports: [HttpModule, FacebookConversationModule, FacebookMessageModule, ChannelsModule, NotificationsModule, WebsocketModule],
-  providers: [FacebookMessageExecutor, FacebookDeliveryExecutor, FacebookActionExecutorRegistry],
+  imports: [
+    HttpModule,
+    FacebookConversationModule,
+    FacebookMessageModule,
+    ChannelsModule,
+    NotificationsModule,
+    WebsocketModule,
+  ],
+  providers: [
+    FacebookMessageExecutor,
+    FacebookDeliveryExecutor,
+    FacebookActionExecutorRegistry,
+  ],
   exports: [FacebookActionExecutorRegistry],
 })
-export class FacebookActionsModule { }
+export class FacebookActionsModule {}

@@ -70,7 +70,9 @@ export default function ChannelDropdown({
                   />
                   <div className="flex-1">
                     <div className="text-[0.825rem] font-medium">{ch.providerName}</div>
-                    <div className="text-[0.7rem] text-gray-500 font-medium">ID: {ch.providerId}</div>
+                    <div className="text-[0.7rem] text-gray-500 font-medium">
+                      ID: {ch.providerId}
+                    </div>
                   </div>
                 </div>
               ))
@@ -81,4 +83,3 @@ export default function ChannelDropdown({
     </AnimatePresence>
   )
 }
-

@@ -1,15 +1,15 @@
 "use client"
 
-import { ReactNode } from 'react'
+import { ReactNode } from "react"
 
 export default function Layout({ children }: { children: ReactNode }) {
-	// const { sidebarCollapsed, toggleSidebar } = useTheme()
+  // const { sidebarCollapsed, toggleSidebar } = useTheme()
 
-	// useEffect(() => {
-	// 	if (!sidebarCollapsed)
-	// 		toggleSidebar()
-	// 	// eslint-disable-next-line react-hooks/exhaustive-deps
-	// }, [])
+  // useEffect(() => {
+  // 	if (!sidebarCollapsed)
+  // 		toggleSidebar()
+  // 	// eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, [])
 
-	return children
+  return children
 }

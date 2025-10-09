@@ -23,7 +23,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     private readonly http: HttpService,
     private readonly channelService: ChannelsService,
     private readonly adChannelService: AdChannelsService,
-  ) { }
+  ) {}
 
   async handle(job: Job<SyncAccountJob>) {
     const { accountId, accessToken, userId, expiresAt } = job.data;
@@ -57,7 +57,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
       pagesData,
     );
     console.log(channels);
-    
+
     if (channels.length > 0) {
       await this.channelService.createOrUpdateMany(channels);
     }

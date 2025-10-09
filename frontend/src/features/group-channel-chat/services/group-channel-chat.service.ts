@@ -26,7 +26,7 @@ export async function getGroupDetail(id: number): Promise<GroupChannelChat> {
  * @returns GroupChannelChat đã tạo
  */
 export async function createGroupChannelChat(
-  data: CreateGroupChannelChatDto
+  data: CreateGroupChannelChatDto,
 ): Promise<GroupChannelChat> {
   return await httpRequest("/group-channel-chat/channels", {
     method: "POST",
@@ -42,7 +42,7 @@ export async function createGroupChannelChat(
  */
 export async function addChannelsToGroup(
   groupId: number,
-  channelIds: number[]
+  channelIds: number[],
 ): Promise<GroupChannelChat> {
   return await httpRequest(`/group-channel-chat/channels/${groupId}/add-channels`, {
     method: "POST",
@@ -58,7 +58,7 @@ export async function addChannelsToGroup(
  */
 export async function removeChannelsFromGroup(
   groupId: number,
-  channelIds: number[]
+  channelIds: number[],
 ): Promise<{
   group: GroupChannelChat
   removedIds: number[]
@@ -78,7 +78,7 @@ export async function removeChannelsFromGroup(
  */
 export async function updateGroupChannelChat(
   groupId: number,
-  name: string
+  name: string,
 ): Promise<GroupChannelChat> {
   return await httpRequest(`/group-channel-chat/channels/${groupId}`, {
     method: "PUT",

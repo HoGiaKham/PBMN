@@ -11,14 +11,17 @@ import { FacebookConversationEntity } from "./entities/facebook-conversation.ent
 export class FacebookConversationController {
   constructor(
     private readonly facebookConversationService: FacebookConversationService,
-  ) { }
+  ) {}
 
   @Get("groups")
   async getConversationsByIds(
     @Query()
     query: GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    return this.facebookConversationService.getByGroupIds(query.groupIds, query);
+    return this.facebookConversationService.getByGroupIds(
+      query.groupIds,
+      query,
+    );
   }
 
   @Get(":channelId")

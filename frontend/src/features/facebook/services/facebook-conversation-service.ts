@@ -1,16 +1,16 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { FacebookConversation } from "../types"
 import { PaginatedResult } from "@/lib/shared/types"
-import { 
-  GetFacebookConversationsDto, 
-  GetFacebookConversationsByGroupIdsDto 
+import {
+  GetFacebookConversationsDto,
+  GetFacebookConversationsByGroupIdsDto,
 } from "../dto/get-facebook-conversations.dto"
 
 /**
  * Lấy danh sách hội thoại theo channelId
  */
 export async function getFacebookConversations(
-  params: GetFacebookConversationsDto
+  params: GetFacebookConversationsDto,
 ): Promise<PaginatedResult<FacebookConversation>> {
   const { channelId, ...queryParams } = params
   const query = buildQueryParams(queryParams)
@@ -24,7 +24,7 @@ export async function getFacebookConversations(
  * Lấy danh sách hội thoại theo groupIds
  */
 export async function getFacebookConversationsByGroupIds(
-  params: GetFacebookConversationsByGroupIdsDto
+  params: GetFacebookConversationsByGroupIdsDto,
 ): Promise<PaginatedResult<FacebookConversation>> {
   const query = buildQueryParams(params)
   return await httpRequest(`/facebook/conversations/groups`, {

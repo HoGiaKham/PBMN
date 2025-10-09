@@ -25,7 +25,7 @@ export function formatTimestampKeyForQueue(prefix = ""): string {
   const ss = pad(now.getSeconds());
 
   const timestamp = `${yy}${mm}${dd}${hh}${mi}${ss}`;
-  const micro = Math.floor(performance.now() * 1000) % 1000000; 
+  const micro = Math.floor(performance.now() * 1000) % 1000000;
 
   return `${prefix}${timestamp}${micro}`;
 }

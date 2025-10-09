@@ -20,7 +20,7 @@ export class GroupChannelChat {
   userId: number;
 
   @Column()
-  name: string; 
+  name: string;
 
   @ManyToMany(() => Channel, { cascade: true })
   @JoinTable({

@@ -19,7 +19,9 @@ export default function AppSidebar() {
     <aside
       className={clsx(
         "sidebar fixed group left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between transition-all duration-300",
-        sidebarCollapsed ? "z-[102] w-[var(--sidebar-width-collapsed)] hover:w-[var(--sidebar-width)]" : "z-[101] w-[var(--sidebar-width)] "
+        sidebarCollapsed
+          ? "z-[102] w-[var(--sidebar-width-collapsed)] hover:w-[var(--sidebar-width)]"
+          : "z-[101] w-[var(--sidebar-width)] ",
       )}
     >
       {/* Header + Logo */}
@@ -43,7 +45,7 @@ export default function AppSidebar() {
             href="/"
             className={clsx(
               "relative font-poppins font-semibold text-primary text-[18px] tracking-tight leading-none whitespace-nowrap",
-              sidebarCollapsed && "hidden group-hover:block"
+              sidebarCollapsed && "hidden group-hover:block",
             )}
           >
             SocialFlow
@@ -69,10 +71,7 @@ export default function AppSidebar() {
         )}
 
         {/* Menu */}
-        <div className={clsx(
-          "py-3 px-3",
-          sidebarCollapsed && ""
-        )}>
+        <div className={clsx("py-3 px-3", sidebarCollapsed && "")}>
           <SidebarMenu />
         </div>
       </div>
@@ -111,13 +110,15 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
     <div
       className={clsx(
         "relative w-full transition-all duration-300",
-        collapsed ? "p-0 border-line group-hover:bg-slate-50 group-hover:p-2 group-hover:border group-hover:border-line group-hover:rounded-md" : "bg-slate-50 p-2 border border-line rounded-md"
+        collapsed
+          ? "p-0 border-line group-hover:bg-slate-50 group-hover:p-2 group-hover:border group-hover:border-line group-hover:rounded-md"
+          : "bg-slate-50 p-2 border border-line rounded-md",
       )}
       ref={dropdownRef}
     >
       <button
         type="button"
-        onClick={() => setOpen(v => !v)}
+        onClick={() => setOpen((v) => !v)}
         className="flex items-center text-left w-full justify-between gap-2.5"
       >
         <div className="flex-1 flex items-center gap-2.5">
@@ -126,7 +127,12 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
           </p>
 
           {/* Ẩn thông tin khi collapsed */}
-          <div className={clsx("max-h-[40px] flex flex-col justify-between gap-1.5", collapsed && "hidden group-hover:flex")}>
+          <div
+            className={clsx(
+              "max-h-[40px] flex flex-col justify-between gap-1.5",
+              collapsed && "hidden group-hover:flex",
+            )}
+          >
             <p
               className="text-[14px] font-bold text-gray-900 leading-none truncate max-w-[140px] pt-0.5"
               title={currentUser?.fullName}
@@ -138,7 +144,10 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
             </p>
           </div>
         </div>
-        <ChevronsUpDown size={19} className={clsx("text-gray-400", collapsed && "hidden group-hover:block")} />
+        <ChevronsUpDown
+          size={19}
+          className={clsx("text-gray-400", collapsed && "hidden group-hover:block")}
+        />
       </button>
 
       {open && (

@@ -40,12 +40,12 @@ export const ChatInputSection = memo(function ChatInputSection({
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement
-      if (showAttachMenu && !target.closest('.attach-menu-container')) {
+      if (showAttachMenu && !target.closest(".attach-menu-container")) {
         setShowAttachMenu(false)
       }
     }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
   }, [showAttachMenu])
 
   return (
@@ -59,17 +59,17 @@ export const ChatInputSection = memo(function ChatInputSection({
                 key={index}
                 className="relative group bg-white border border-slate-200 rounded-lg p-2.5 pr-9 flex items-center gap-2.5 text-sm shadow-sm hover:shadow-md transition-all duration-200"
               >
-                {file.type.startsWith('image/') && (
+                {file.type.startsWith("image/") && (
                   <div className="p-1.5 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200">
                     <ImageIcon className="w-4 h-4 text-blue-600" />
                   </div>
                 )}
-                {file.type.startsWith('video/') && (
+                {file.type.startsWith("video/") && (
                   <div className="p-1.5 rounded-lg bg-gradient-to-br from-purple-100 to-purple-200">
                     <VideoIcon className="w-4 h-4 text-purple-600" />
                   </div>
                 )}
-                {!file.type.startsWith('image/') && !file.type.startsWith('video/') && (
+                {!file.type.startsWith("image/") && !file.type.startsWith("video/") && (
                   <div className="p-1.5 rounded-lg bg-gradient-to-br from-slate-100 to-slate-200">
                     <Paperclip className="w-4 h-4 text-slate-600" />
                   </div>
@@ -106,7 +106,7 @@ export const ChatInputSection = memo(function ChatInputSection({
             </div>
           ) : (
             <div className="w-[36px] h-[36px] rounded-full bg-gradient-to-br from-green-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-              {pageName?.charAt(0)?.toUpperCase() || (channelId ? `C${channelId}`.slice(-2) : 'CH')}
+              {pageName?.charAt(0)?.toUpperCase() || (channelId ? `C${channelId}`.slice(-2) : "CH")}
             </div>
           )}
           {/* {pageName} */}
@@ -142,7 +142,9 @@ export const ChatInputSection = memo(function ChatInputSection({
                   <div className="p-2 rounded-full bg-gradient-to-br from-blue-100 to-blue-200 group-hover:from-blue-500 group-hover:to-blue-600 transition-all duration-200">
                     <ImageIcon className="w-4 h-4 text-blue-600 group-hover:text-white transition-colors duration-200" />
                   </div>
-                  <span className="font-medium text-slate-700 group-hover:text-blue-700">Hình ảnh</span>
+                  <span className="font-medium text-slate-700 group-hover:text-blue-700">
+                    Hình ảnh
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -152,7 +154,9 @@ export const ChatInputSection = memo(function ChatInputSection({
                   <div className="p-2 rounded-full bg-gradient-to-br from-purple-100 to-purple-200 group-hover:from-purple-500 group-hover:to-purple-600 transition-all duration-200">
                     <VideoIcon className="w-4 h-4 text-purple-600 group-hover:text-white transition-colors duration-200" />
                   </div>
-                  <span className="font-medium text-slate-700 group-hover:text-purple-700">Video</span>
+                  <span className="font-medium text-slate-700 group-hover:text-purple-700">
+                    Video
+                  </span>
                 </button>
                 <button
                   type="button"
@@ -162,7 +166,9 @@ export const ChatInputSection = memo(function ChatInputSection({
                   <div className="p-2 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 group-hover:from-slate-500 group-hover:to-slate-600 transition-all duration-200">
                     <Paperclip className="w-4 h-4 text-slate-600 group-hover:text-white transition-colors duration-200" />
                   </div>
-                  <span className="font-medium text-slate-700 group-hover:text-slate-700">Tệp tin</span>
+                  <span className="font-medium text-slate-700 group-hover:text-slate-700">
+                    Tệp tin
+                  </span>
                 </button>
               </div>
             )}
@@ -207,4 +213,3 @@ export const ChatInputSection = memo(function ChatInputSection({
     </>
   )
 })
-

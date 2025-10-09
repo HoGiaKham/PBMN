@@ -19,7 +19,7 @@ export interface ChannelListProps {
 export default function ChannelList({
   onGroupCreated,
   selectedIds,
-  setSelectedIds
+  setSelectedIds,
 }: ChannelListProps) {
   const { data: channels } = useChannelsQuery({ isActive: true })
 
@@ -27,15 +27,13 @@ export default function ChannelList({
   const [searchTerm, setSearchTerm] = useState("")
 
   const toggleSelect = (channelId: number) => {
-    setSelectedIds(prev =>
-      prev.includes(channelId)
-        ? prev.filter(id => id !== channelId)
-        : [...prev, channelId]
+    setSelectedIds((prev) =>
+      prev.includes(channelId) ? prev.filter((id) => id !== channelId) : [...prev, channelId],
     )
   }
 
   const handleSelectAll = () => {
-    setSelectedIds(channels?.map(channel => channel.id) ?? [])
+    setSelectedIds(channels?.map((channel) => channel.id) ?? [])
   }
 
   const handleGroupPages = async () => {
@@ -65,9 +63,10 @@ export default function ChannelList({
     if (!searchTerm.trim()) return channels
 
     const lower = searchTerm.toLowerCase()
-    return channels.filter(ch =>
-      ch.providerName.toLowerCase().includes(lower) ||
-      ch.providerId.toString().toLowerCase().includes(lower)
+    return channels.filter(
+      (ch) =>
+        ch.providerName.toLowerCase().includes(lower) ||
+        ch.providerId.toString().toLowerCase().includes(lower),
     )
   }, [channels, searchTerm])
 

@@ -14,7 +14,10 @@ import { User } from "src/domains/users/entities/user.entity";
 
 @Entity("facebook_conversation")
 @Unique(["conversationId", "channelId"])
-@Index("IDX_fb_conversation_channel_lastMessageAt", ["channelId", "lastMessageAt"])
+@Index("IDX_fb_conversation_channel_lastMessageAt", [
+  "channelId",
+  "lastMessageAt",
+])
 export class FacebookConversationEntity {
   @PrimaryGeneratedColumn()
   id: number;

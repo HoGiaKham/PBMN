@@ -51,9 +51,7 @@ export default function GroupList({
     if (editingName.trim() === "") return
     try {
       const updated = await updateGroupChannelChat(id, editingName)
-      setGroups(prev =>
-        prev.map(group => (group.id === id ? { ...group, ...updated } : group))
-      )
+      setGroups((prev) => prev.map((group) => (group.id === id ? { ...group, ...updated } : group)))
       if (selectedGroup?.id === id) setSelectedGroup(updated)
       setEditingId(null)
       setEditingName("")
@@ -85,7 +83,7 @@ export default function GroupList({
             content: "Nhóm đã được xóa",
             type: "SYSTEM",
           })
-          setGroups(prev => prev.filter(group => group.id !== id))
+          setGroups((prev) => prev.filter((group) => group.id !== id))
           if (selectedGroup?.id === id) setSelectedGroup(null)
         }
       } catch {
@@ -102,15 +100,13 @@ export default function GroupList({
   // ✅ Click vào card → xem/ẩn chi tiết group
   const handleCardClick = (group: GroupChannelChat) => {
     if (editingId) return // khi đang edit không mở/đóng
-    setSelectedGroup(prev => (prev?.id === group.id ? null : group))
+    setSelectedGroup((prev) => (prev?.id === group.id ? null : group))
     setSelectedChannelIds([])
   }
 
   const toggleSelectChannel = (channelId: number) => {
-    setSelectedChannelIds(prev =>
-      prev.includes(channelId)
-        ? prev.filter(id => id !== channelId)
-        : [...prev, channelId]
+    setSelectedChannelIds((prev) =>
+      prev.includes(channelId) ? prev.filter((id) => id !== channelId) : [...prev, channelId],
     )
   }
 
@@ -119,9 +115,7 @@ export default function GroupList({
     try {
       const updatedGroup = await addChannelsToGroup(groupId, selectedIds)
 
-      setGroups(prev =>
-        prev.map(group => (group.id === groupId ? updatedGroup : group))
-      )
+      setGroups((prev) => prev.map((group) => (group.id === groupId ? updatedGroup : group)))
 
       if (selectedGroup?.id === groupId) {
         setSelectedGroup(updatedGroup)
@@ -158,10 +152,8 @@ export default function GroupList({
         type: "SYSTEM",
       })
 
-      setGroups(prev =>
-        prev.map(group =>
-          group.id === selectedGroup.id ? { ...res.group } : group
-        )
+      setGroups((prev) =>
+        prev.map((group) => (group.id === selectedGroup.id ? { ...res.group } : group)),
       )
       setSelectedGroup(res.group)
       setSelectedChannelIds([])
@@ -179,7 +171,7 @@ export default function GroupList({
 
   return (
     <div>
-      {(!groups || groups.length === 0) ? (
+      {!groups || groups.length === 0 ? (
         <p className="text-sm text-gray-500">Chưa có nhóm nào được tạo</p>
       ) : (
         <>
@@ -187,8 +179,9 @@ export default function GroupList({
             {groups.map((group) => (
               <div
                 key={group.id}
-                className={`bg-white p-2 rounded border cursor-pointer transition hover:border-primary ${selectedGroup?.id === group.id ? "border-primary" : "border-line"
-                  }`}
+                className={`bg-white p-2 rounded border cursor-pointer transition hover:border-primary ${
+                  selectedGroup?.id === group.id ? "border-primary" : "border-line"
+                }`}
                 onClick={() => handleCardClick(group)}
               >
                 <div className="mb-2 flex items-center justify-between">
@@ -206,9 +199,7 @@ export default function GroupList({
                       autoFocus
                     />
                   ) : (
-                    <p className="font-semibold">
-                      {group.name}
-                    </p>
+                    <p className="font-semibold">{group.name}</p>
                   )}
                   <p className="text-sm text-gray-600">{group.channels.length} trang</p>
                 </div>
@@ -297,9 +288,7 @@ export default function GroupList({
                   ))}
                 </ul>
               ) : (
-                <p className="text-sm text-gray-500 italic">
-                  Nhóm này không có channel nào
-                </p>
+                <p className="text-sm text-gray-500 italic">Nhóm này không có channel nào</p>
               )}
             </div>
           )}

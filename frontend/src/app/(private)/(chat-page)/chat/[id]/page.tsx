@@ -34,10 +34,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
     fetchData()
   }, [id])
 
-  const channelIds = useMemo(() => 
-    channel ? [channel.id] : [], 
-    [channel]
-  )
+  const channelIds = useMemo(() => (channel ? [channel.id] : []), [channel])
 
   if (!channel) return null
 
@@ -109,12 +106,12 @@ function ChatPageMain({ channel }: { channel: Channel }) {
 
   const handleSelectConversation = useMemo(
     () => (id: number) => router.replace(`?conversationId=${id}`),
-    [router]
+    [router],
   )
 
   const handleChannelChange = useMemo(
     () => (channelId: number) => router.push(`/chat/${channelId}`),
-    [router]
+    [router],
   )
 
   return (

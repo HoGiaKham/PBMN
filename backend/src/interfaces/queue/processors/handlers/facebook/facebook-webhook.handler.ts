@@ -3,7 +3,10 @@ import { Job } from "bullmq";
 import { WebhookService } from "src/domains/webhook/webhook.service";
 import { FacebookWebhookJob } from "src/interfaces/queue/interfaces/facebook-webhook";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
-import { FACEBOOK_ACTIONS, JOBS } from "src/shared/value-objects/queue.constants";
+import {
+  FACEBOOK_ACTIONS,
+  JOBS,
+} from "src/shared/value-objects/queue.constants";
 import { FacebookActionExecutorRegistry } from "./facebook-actions/facebook-action-executor.registry";
 import { IFacebookActionExecutor } from "./facebook-actions/facebook-action-executor.interface";
 
@@ -16,7 +19,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
   constructor(
     private readonly executorRegistry: FacebookActionExecutorRegistry,
     private readonly webhookService: WebhookService,
-  ) { }
+  ) {}
 
   /**
    * Job handler
@@ -53,7 +56,11 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
    * - Nếu là Messenger (object=page + messaging) → xử lý riêng
    * - Nếu có changes (ad_account, permissions...) → xử lý theo field
    */
-  parseFacebookWebhook(payload: any): { event: string; description: string, executor?: IFacebookActionExecutor } {
+  parseFacebookWebhook(payload: any): {
+    event: string;
+    description: string;
+    executor?: IFacebookActionExecutor;
+  } {
     const objectType = payload?.object;
     const entry = payload?.entry?.[0];
 
@@ -65,7 +72,9 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
       // 1️⃣ User gửi tin nhắn đến Page
       if (msg.message) {
-        const executor = this.executorRegistry.get(FACEBOOK_ACTIONS.FACEBOOK_MESSAGE);
+        const executor = this.executorRegistry.get(
+          FACEBOOK_ACTIONS.FACEBOOK_MESSAGE,
+        );
         const text = msg.message?.text;
         const mid = msg.message?.mid;
 
@@ -78,7 +87,9 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
       // 2️⃣ Delivery webhook
       if (msg.delivery) {
-        const executor = this.executorRegistry.get(FACEBOOK_ACTIONS.FACEBOOK_DELIVERY);
+        const executor = this.executorRegistry.get(
+          FACEBOOK_ACTIONS.FACEBOOK_DELIVERY,
+        );
         const mids = msg.delivery.mids || [];
         const watermark = msg.delivery.watermark;
         return {
@@ -104,7 +115,6 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
         description: `Webhook Messenger không xác định: ${JSON.stringify(msg)}`,
       };
     }
-
 
     // 2️⃣ Trường hợp không có changes → unknown
     if (!entry?.changes?.length) {

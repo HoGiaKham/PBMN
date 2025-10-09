@@ -5,7 +5,7 @@ import { FacebookMessage } from "@/features/facebook/types"
 // ============================================================================
 
 export interface GroupedMessage extends FacebookMessage {
-  status?: 'sending' | 'sent' | 'failed'
+  status?: "sending" | "sent" | "failed"
   tempId?: string
   showTimestamp?: boolean
   showDateSeparator?: boolean
@@ -26,9 +26,7 @@ export interface MessageGroup {
 // ============================================================================
 
 // Regex patterns cho message hệ thống (Facebook template)
-const SYSTEM_MESSAGE_PATTERNS: RegExp[] = [
-  /^.+ đã (trả lời|nhấp vào) một quảng cáo\.$/i,
-]
+const SYSTEM_MESSAGE_PATTERNS: RegExp[] = [/^.+ đã (trả lời|nhấp vào) một quảng cáo\.$/i]
 
 /**
  * Check if a message is a system message
@@ -48,7 +46,7 @@ export function isSystemMessage(msg: FacebookMessage): boolean {
 export function formatChatMessageTime(sentAt: string | number | Date): string {
   const date = new Date(sentAt)
   const pad = (n: number) => n.toString().padStart(2, "0")
-  
+
   return `${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
@@ -70,10 +68,10 @@ export function groupMessagesByTime(messages: GroupedMessage[]): GroupedMessage[
 
     // Check if we need a date separator (first message or different day)
     const needsDateSeparator = shouldShowDateSeparator(current, previous)
-    
+
     // Check if we should show timestamp (check NEXT message to show on LAST in group)
     const shouldShowTimestamp = shouldShowTimestampForMessage(current, next, TIME_THRESHOLD)
-    
+
     // Check if this is the first message in a group (for avatar/name display)
     const isFirstInGroup = isFirstMessageInGroup(current, previous, TIME_THRESHOLD)
 
@@ -117,7 +115,11 @@ function getDateSeparatorText(sentAt: string | number | Date): string {
   yesterday.setDate(yesterday.getDate() - 1)
 
   // Reset time for comparison
-  const messageDateOnly = new Date(messageDate.getFullYear(), messageDate.getMonth(), messageDate.getDate())
+  const messageDateOnly = new Date(
+    messageDate.getFullYear(),
+    messageDate.getMonth(),
+    messageDate.getDate(),
+  )
   const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate())
   const yesterdayOnly = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate())
 
@@ -138,16 +140,16 @@ function getDateSeparatorText(sentAt: string | number | Date): string {
  * Now checks the NEXT message to show timestamp on the LAST message in group
  */
 function shouldShowTimestampForMessage(
-  current: GroupedMessage, 
-  next: GroupedMessage | undefined, 
-  threshold: number
+  current: GroupedMessage,
+  next: GroupedMessage | undefined,
+  threshold: number,
 ): boolean {
   // Last message always shows timestamp
   if (!next) return true
 
   const currentDate = new Date(current.sentAt)
   const nextDate = new Date(next.sentAt)
-  
+
   // Show timestamp if next message is on different day
   if (currentDate.toDateString() !== nextDate.toDateString()) {
     return true
@@ -159,9 +161,9 @@ function shouldShowTimestampForMessage(
   // Check time gap (30 minutes for same-day messages)
   const currentTime = currentDate.getTime()
   const nextTime = nextDate.getTime()
-  
+
   // Show timestamp if gap between current and next > threshold
-  return (nextTime - currentTime) > threshold
+  return nextTime - currentTime > threshold
 }
 
 /**
@@ -170,7 +172,7 @@ function shouldShowTimestampForMessage(
 function isFirstMessageInGroup(
   current: GroupedMessage,
   previous: GroupedMessage | undefined,
-  threshold: number
+  threshold: number,
 ): boolean {
   // First message always shows avatar/name
   if (!previous) return true
@@ -190,5 +192,5 @@ function isFirstMessageInGroup(
   const currentTime = currentDate.getTime()
   const previousTime = previousDate.getTime()
 
-  return (currentTime - previousTime) > threshold
+  return currentTime - previousTime > threshold
 }

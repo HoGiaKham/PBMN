@@ -29,9 +29,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
 
   return (
     <Providers>
-      <PrivateLayoutInner >
-        {children}
-      </PrivateLayoutInner>
+      <PrivateLayoutInner>{children}</PrivateLayoutInner>
     </Providers>
   )
 }
@@ -48,10 +46,12 @@ function PrivateLayoutInner({ children }: { children: React.ReactNode }) {
       <AppHeader />
 
       {/* Content */}
-      <main className={clsx(
-        "flex-1 w-full max-w-full pt-[var(--header-height)] bg-white transition-all duration-300",
-        sidebarCollapsed ? "pl-[var(--sidebar-width-collapsed)]" : "pl-[var(--sidebar-width)]"
-      )}>
+      <main
+        className={clsx(
+          "flex-1 w-full max-w-full pt-[var(--header-height)] bg-white transition-all duration-300",
+          sidebarCollapsed ? "pl-[var(--sidebar-width-collapsed)]" : "pl-[var(--sidebar-width)]",
+        )}
+      >
         {children}
       </main>
     </div>

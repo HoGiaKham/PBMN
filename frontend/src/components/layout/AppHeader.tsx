@@ -35,10 +35,14 @@ export default function AppHeader() {
 
   return (
     <>
-      <header className={clsx(
-        "fixed h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[101] transition-all duration-300",
-        sidebarCollapsed ? "left-[var(--sidebar-width-collapsed)]" : "left-[var(--sidebar-width)]"
-      )}>
+      <header
+        className={clsx(
+          "fixed h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[101] transition-all duration-300",
+          sidebarCollapsed
+            ? "left-[var(--sidebar-width-collapsed)]"
+            : "left-[var(--sidebar-width)]",
+        )}
+      >
         <div className="flex items-center gap-2">
           <button onClick={toggleSidebar} className="border border-line rounded-full p-2">
             <Menu size={18} className="text-gray-600" />

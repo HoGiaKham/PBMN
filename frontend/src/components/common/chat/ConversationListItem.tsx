@@ -23,7 +23,7 @@ export const ConversationListItem = memo(function ConversationListItem({
       onClick={() => !isSelected && onSelect(conversation.id)}
       className={clsx(
         "p-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-center gap-2.5 transition-colors",
-        isSelected && "bg-slate-100 font-semibold"
+        isSelected && "bg-slate-100 font-semibold",
       )}
     >
       <Image
@@ -51,4 +51,3 @@ export const ConversationListItem = memo(function ConversationListItem({
     </div>
   )
 })
-

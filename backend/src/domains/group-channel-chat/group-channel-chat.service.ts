@@ -1,9 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
-import { Channel } from 'src/domains/channels/entities/channel.entity';
-import { HttpResult } from 'src/shared/dtos/http-result.dto';
-import { GroupChannelChat } from './entities/group-channel-chat.entity';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { In, Repository } from "typeorm";
+import { Channel } from "src/domains/channels/entities/channel.entity";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { GroupChannelChat } from "./entities/group-channel-chat.entity";
 
 @Injectable()
 export class GroupChannelChatService {
@@ -13,7 +13,7 @@ export class GroupChannelChatService {
 
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
-  ) { }
+  ) {}
 
   /**
    * ✅ Tạo group mới (có thể kèm theo danh sách channel ban đầu)
@@ -51,7 +51,7 @@ export class GroupChannelChatService {
   async getGroups(userId: number): Promise<GroupChannelChat[]> {
     return this.groupRepo.find({
       where: { userId },
-      relations: ['channels'],
+      relations: ["channels"],
     });
   }
 
@@ -65,7 +65,7 @@ export class GroupChannelChatService {
   async getGroupDetail(userId: number, id: number): Promise<GroupChannelChat> {
     const group = await this.groupRepo.findOne({
       where: { id, userId },
-      relations: ['channels'],
+      relations: ["channels"],
     });
     if (!group) throw new NotFoundException(`Group ${id} not found`);
     return group;
@@ -88,7 +88,9 @@ export class GroupChannelChatService {
     // Tìm toàn bộ channel theo ID
     const channels = await this.channelRepo.findBy({ id: In(channelIds) });
     if (channels.length === 0) {
-      throw new NotFoundException(`No channels found for ids: ${channelIds.join(', ')}`);
+      throw new NotFoundException(
+        `No channels found for ids: ${channelIds.join(", ")}`,
+      );
     }
 
     // Lọc ra các channel chưa có trong group
@@ -115,7 +117,11 @@ export class GroupChannelChatService {
     userId: number,
     groupId: number,
     channelIds: number[],
-  ): Promise<{ group: GroupChannelChat; removedIds: number[]; notFoundIds: number[] }> {
+  ): Promise<{
+    group: GroupChannelChat;
+    removedIds: number[];
+    notFoundIds: number[];
+  }> {
     const group = await this.getGroupDetail(userId, groupId);
 
     // Nếu group không có channel nào thì trả về sớm
@@ -123,13 +129,13 @@ export class GroupChannelChatService {
       return { group, removedIds: [], notFoundIds: channelIds };
     }
 
-    const currentIds = new Set(group.channels.map(c => c.id));
-    const removedIds = channelIds.filter(id => currentIds.has(id));
-    const notFoundIds = channelIds.filter(id => !currentIds.has(id));
+    const currentIds = new Set(group.channels.map((c) => c.id));
+    const removedIds = channelIds.filter((id) => currentIds.has(id));
+    const notFoundIds = channelIds.filter((id) => !currentIds.has(id));
 
     // Xóa những channel có trong group
     if (removedIds.length > 0) {
-      group.channels = group.channels.filter(c => !removedIds.includes(c.id));
+      group.channels = group.channels.filter((c) => !removedIds.includes(c.id));
       await this.groupRepo.save(group);
     }
 

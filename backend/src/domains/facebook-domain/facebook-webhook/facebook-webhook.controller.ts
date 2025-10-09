@@ -24,7 +24,7 @@ import {
 export class FacebookWebhookController {
   constructor(
     private readonly facebookWebhookService: FacebookWebhookService,
-  ) { }
+  ) {}
 
   /**
    * [POST] /facebook/webhook/subscribe
