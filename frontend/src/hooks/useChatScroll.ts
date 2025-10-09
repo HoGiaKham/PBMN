@@ -16,18 +16,16 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
   const checkIfAtBottom = useCallback(() => {
     const container = messagesContainerRef.current
     if (!container) return true
-    const threshold = 150 // Tăng threshold để tránh false negative khi có message mới
+    const threshold = 100
     return container.scrollHeight - container.scrollTop - container.clientHeight < threshold
   }, [])
 
   // Handle scroll event với debounce
   const handleScroll = useCallback(() => {
-    // Clear timeout cũ
     if (scrollTimeoutRef.current) {
       clearTimeout(scrollTimeoutRef.current)
     }
 
-    // Debounce để tránh update state quá nhiều
     scrollTimeoutRef.current = setTimeout(() => {
       const isAtBottom = checkIfAtBottom()
       setShouldAutoScroll(isAtBottom)
@@ -38,12 +36,11 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
     isScrollingRef.current = true
   }, [checkIfAtBottom])
 
-  // Scroll to bottom - dùng scrollTop thay vì scrollIntoView để mượt hơn
+  // Scroll smooth
   const scrollToBottom = useCallback(() => {
     const container = messagesContainerRef.current
     if (!container) return
 
-    // Dùng smooth scroll native
     container.scrollTo({
       top: container.scrollHeight,
       behavior: "smooth",
@@ -53,61 +50,51 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
     setNewMessageCount(0)
   }, [])
 
-  // Track new messages
+  // Scroll instant (dùng khi load đầu tiên)
+  const scrollToBottomInstant = useCallback(() => {
+    const container = messagesContainerRef.current
+    if (!container) return
+
+    container.scrollTo({
+      top: container.scrollHeight,
+      behavior: "instant",
+    })
+    
+    setShouldAutoScroll(true)
+    setNewMessageCount(0)
+  }, [])
+
+  // Track new messages và auto-scroll
   useEffect(() => {
     const newLength = messagesLength
     const prevLength = prevMessagesLengthRef.current
+    const hasNewMessages = newLength > prevLength
 
-    // Có message mới
-    if (newLength > prevLength) {
+    if (hasNewMessages && prevLength > 0) {
       const diff = newLength - prevLength
       
-      // Nếu không ở bottom → tăng counter
-      if (!shouldAutoScroll) {
+      // Nếu shouldAutoScroll = true (đang ở bottom HOẶC user vừa gửi) → scroll
+      if (shouldAutoScroll) {
+        const container = messagesContainerRef.current
+        if (container && !loading) {
+          // KHÔNG check isScrollingRef - cho phép scroll ngay cả khi đang scroll
+          requestAnimationFrame(() => {
+            container.scrollTo({
+              top: container.scrollHeight,
+              behavior: "smooth",
+            })
+          })
+        }
+      } else {
+        // Không ở bottom → show badge
         setNewMessageCount((prev) => prev + diff)
       }
     }
 
     prevMessagesLengthRef.current = newLength
-  }, [messagesLength, shouldAutoScroll])
+  }, [messagesLength, shouldAutoScroll, loading])
 
-  // Scroll instant khi load messages đầu tiên
-  const scrollToBottomInstant = useCallback(() => {
-    const container = messagesContainerRef.current
-    if (!container) return
-
-    // Scroll instant không animation
-    container.scrollTo({
-      top: container.scrollHeight,
-      behavior: "instant",
-    })
-  }, [])
-
-  // Auto-scroll khi có message mới (realtime hoặc optimistic)
-  useEffect(() => {
-    if (loading || isScrollingRef.current) return
-
-    const prevLength = prevMessagesLengthRef.current
-    const hasNewMessages = prevLength > 0 && messagesLength > prevLength
-
-    // Không scroll nếu không có message mới
-    if (!hasNewMessages) return
-
-    const container = messagesContainerRef.current
-    if (!container) return
-
-    // Nếu shouldAutoScroll = true (user gửi message HOẶC đang ở bottom) → scroll
-    if (shouldAutoScroll) {
-      requestAnimationFrame(() => {
-        container.scrollTo({
-          top: container.scrollHeight,
-          behavior: "smooth",
-        })
-      })
-    }
-  }, [messagesLength, loading, shouldAutoScroll])
-
-  // Cleanup timeout
+  // Cleanup
   useEffect(() => {
     return () => {
       if (scrollTimeoutRef.current) {

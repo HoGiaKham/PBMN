@@ -98,15 +98,12 @@ export default function ChatMessage({
     setInput("")
   }, [conversationId, setOptimisticMessages, setNewMessageCount, setShouldAutoScroll])
 
-  // Khi load xong messages → scroll instant xuống bottom (chỉ trigger 1 lần khi loading -> false)
+  // Scroll instant khi load xong conversation đầu tiên
   useEffect(() => {
-    if (!loading && displayMessages.length > 0) {
-      requestAnimationFrame(() => {
-        scrollToBottomInstant()
-      })
+    if (!loading && messages.length > 0) {
+      scrollToBottomInstant()
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, scrollToBottomInstant])
+  }, [loading, messages.length, scrollToBottomInstant])
 
   // Handle file selection
   const handleFileSelect = useCallback((files: FileList | null) => {
@@ -121,16 +118,12 @@ export default function ChatMessage({
   // Handle send
   const handleSendClick = useCallback(async () => {
     if (input.trim()) {
-      setShouldAutoScroll(true) // Set trước khi send để đảm bảo scroll
+      setShouldAutoScroll(true) // Đảm bảo sẽ scroll khi message được add
       await sendMessage(input.trim())
       setInput("")
-      // Scroll ngay sau khi add optimistic message
-      requestAnimationFrame(() => {
-        scrollToBottom()
-      })
     }
     setSelectedFiles([])
-  }, [input, sendMessage, setShouldAutoScroll, scrollToBottom])
+  }, [input, sendMessage, setShouldAutoScroll])
 
   return (
     <div className="h-[calc(100%-60px)] flex flex-col bg-slate-100 relative">

@@ -56,12 +56,10 @@ const ChatMessageItem = memo(function ChatMessageItem({
     <div className="w-full">
       {/* Date Separator */}
       {showDateSeparator && dateSeparatorText && (
-        <div className="flex items-center my-4">
-          <div className="flex-1 h-px bg-gray-300"></div>
-          <div className="px-3 py-1 mx-4 bg-white text-gray-500 text-xs font-medium rounded-full border">
+        <div className="flex items-center justify-center my-8"> 
+          <div className="text-slate-700 text-[0.825rem] font-semibold">
             {dateSeparatorText}
-          </div>
-          <div className="flex-1 h-px bg-gray-300"></div>
+          </div> 
         </div>
       )}
 
@@ -90,22 +88,39 @@ const ChatMessageItem = memo(function ChatMessageItem({
         >
           {/* Sender name cho inbound - chỉ hiển thị khi là message đầu tiên trong nhóm */}
           {message.direction === "inbound" && message.senderName && isFirstInGroup && (
-            <div className="text-xs text-gray-600 mb-1 px-1">{message.senderName}</div>
+            <div className="text-[0.775rem] text-slate-600 mb-1 px-1">{message.senderName}</div>
           )}
 
-          {/* Bubble text */}
+          {/* Bubble text với status indicator */}
           {hasText && (
-            <div
-              className={clsx(
-                "px-4 py-3 rounded-lg font-medium transition-opacity break-words",
-                message.direction === "outbound"
-                  ? "bg-blue-600 text-white rounded-br-none"
-                  : "bg-gray-200 text-gray-900 rounded-tl-none",
-                status === "sending" && "opacity-60",
-                status === "failed" && "opacity-50",
+            <div className="relative">
+              {/* Status indicator - absolute bên trái bubble */}
+              {status === "sending" && (
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap">
+                  <Loader2 className="w-3 h-3 animate-spin text-blue-700" />
+                  <span className="text-blue-700">Đang gửi</span>
+                </div>
               )}
-            >
-              {message.message}
+              {status === "failed" && (
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap">
+                  <AlertCircle className="w-3 h-3 text-red-700" />
+                  <span className="text-red-700">Thất bại</span>
+                </div>
+              )}
+
+              {/* Bubble */}
+              <div
+                className={clsx(
+                  "px-4 py-3 rounded-[24px] font-medium transition-opacity break-words",
+                  message.direction === "outbound"
+                    ? "bg-blue-600 text-white rounded-br-none"
+                    : "bg-gray-200 text-gray-900 rounded-tl-none",
+                  status === "sending" && "opacity-70",
+                  status === "failed" && "opacity-50",
+                )}
+              >
+                {message.message}
+              </div>
             </div>
           )}
 
@@ -116,24 +131,10 @@ const ChatMessageItem = memo(function ChatMessageItem({
             </div>
           )}
 
-          {/* Timestamp + status */}
+          {/* Timestamp - luôn hiển thị thời gian */}
           {showTimestamp && (
-            <div className="text-[12px] mt-2 font-medium flex items-center gap-1">
-              {status === "sending" && (
-                <>
-                  <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
-                  <span className="text-blue-500">Đang gửi...</span>
-                </>
-              )}
-              {status === "failed" && (
-                <>
-                  <AlertCircle className="w-3 h-3 text-red-500" />
-                  <span className="text-red-500">Gửi thất bại</span>
-                </>
-              )}
-              {!status && (
-                <span className="text-gray-600">{formatChatMessageTime(message.sentAt)}</span>
-              )}
+            <div className="text-[12px] mt-2 font-medium text-gray-600">
+              {formatChatMessageTime(message.sentAt)}
             </div>
           )}
         </div>

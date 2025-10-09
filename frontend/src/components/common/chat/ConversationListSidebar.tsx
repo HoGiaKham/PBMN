@@ -91,18 +91,20 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         ref={listRef}
         className="custom-scrollbar max-h-[calc(100vh-85px-62px)] flex-1 overflow-y-scroll"
       >
-        {conversations.map((conv) => (
-          <ConversationListItem
-            key={conv.id}
-            conversation={conv}
-            isSelected={conv.id === selectedId}
-            onSelect={onSelect}
-          />
-        ))}
+        <div className="border-r border-line min-h-max h-full">
+          {conversations.map((conv) => (
+            <ConversationListItem
+              key={conv.id}
+              conversation={conv}
+              isSelected={conv.id === selectedId}
+              onSelect={onSelect}
+            />
+          ))}
 
-        {isFetchingNextPage && (
-          <div className="py-3 text-center text-slate-500 text-sm">Đang tải thêm...</div>
-        )}
+          {isFetchingNextPage && (
+            <div className="py-3 text-center text-slate-500 text-sm">Đang tải thêm...</div>
+          )}
+        </div>
       </div>
     </div>
   )
