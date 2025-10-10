@@ -190,11 +190,11 @@ export const menuItems: MenuItem[] = [
 /* === UTILS === */
 const styles = {
   baseLink:
-    "font-semibold text-[0.85rem] tracking-[-0.01em] flex items-center gap-3 p-1.5 rounded-sm transition-all",
+    "font-semibold text-[0.85rem] tracking-[-0.01em] flex items-center gap-3 p-1.5 rounded-sm transition-all duration-300",
   activeLink: "bg-primary-bg text-primary hover:bg-primary-bg hover:text-primary",
   inactiveLink: "text-gray-700 hover:text-primary hover:bg-slate-50",
   iconBase:
-    "w-[28px] h-[28px] min-w-[28px] min-h-[28px] rounded-sm flex items-center justify-center transition-all",
+    "w-[28px] h-[28px] min-w-[28px] min-h-[28px] rounded-sm flex items-center justify-center transition-all duration-300",
   iconActive: "bg-primary text-white",
   iconInactive: "bg-slate-100 text-slate-800",
 }
@@ -228,6 +228,23 @@ function filterByPermissions(items: MenuItem[], permissions: string[]): MenuItem
     .filter(Boolean) as MenuItem[]
 }
 
+// Flatten menu items for collapsed sidebar - show only child items
+function flattenMenuItems(items: MenuItem[]): MenuItem[] {
+  const result: MenuItem[] = []
+  
+  for (const item of items) {
+    if (item.children && item.children.length > 0) {
+      // Add all children items
+      result.push(...item.children)
+    } else if (item.href) {
+      // Add standalone items (like Trang chủ, Trung tâm thông báo)
+      result.push(item)
+    }
+  }
+  
+  return result
+}
+
 /* === PARTS === */
 const Bullet = ({ active }: { active: boolean }) => (
   <span className="relative w-[28px] h-[28px] rounded-sm flex items-center justify-center">
@@ -245,6 +262,49 @@ const Bullet = ({ active }: { active: boolean }) => (
     />
   </span>
 )
+
+// Tooltip component for collapsed icons
+const Tooltip = ({ children, label }: { children: ReactNode; label: string }) => {
+  const [show, setShow] = useState(false)
+  const [position, setPosition] = useState({ top: 0, left: 0 })
+  const ref = useRef<HTMLDivElement>(null)
+  
+  const handleMouseEnter = () => {
+    if (ref.current) {
+      const rect = ref.current.getBoundingClientRect()
+      setPosition({
+        top: rect.top + rect.height / 2,
+        left: rect.right + 8
+      })
+    }
+    setShow(true)
+  }
+  
+  return (
+    <div 
+      ref={ref}
+      className="relative"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={() => setShow(false)}
+    >
+      {children}
+      {show && (
+        <div 
+          className="fixed z-[9999] pointer-events-none"
+          style={{ 
+            top: `${position.top}px`,
+            left: `${position.left}px`,
+            transform: 'translateY(-50%)'
+          }}
+        >
+          <div className="bg-gray-900 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
+            {label}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 
 /** Panel có animation height */
 function AccordionPanel({
@@ -277,7 +337,7 @@ function AccordionPanel({
       style={{
         overflow: "hidden",
         height: open ? contentHeight : 0,
-        transition: "height 360ms cubic-bezier(0.22,1,0.36,1)",
+        transition: "height 300ms cubic-bezier(0.22,1,0.36,1)",
         willChange: "height",
       }}
       aria-hidden={!open}
@@ -303,6 +363,45 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
     }
   }, [pathname, items])
 
+  // If collapsed, show flattened items with tooltips
+  if (sidebarCollapsed) {
+    const flattenedItems = flattenMenuItems(items)
+    
+    return (
+      <div className="space-y-1">
+        {flattenedItems.map((it) => {
+          const isActive = isPathActive(pathname, it.href || '')
+          
+          return (
+            <Tooltip key={itemKey(it)} label={it.label}>
+              {it.href ? (
+                <Link
+                  href={it.href}
+                  className={clsx(
+                    "w-[40px] h-[40px] rounded-md flex items-center justify-center transition-all duration-300",
+                    isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                  )}
+                >
+                  {it.icon}
+                </Link>
+              ) : (
+                <div
+                  className={clsx(
+                    "w-[40px] h-[40px] rounded-md flex items-center justify-center transition-all duration-300 cursor-default",
+                    isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-700"
+                  )}
+                >
+                  {it.icon}
+                </div>
+              )}
+            </Tooltip>
+          )
+        })}
+      </div>
+    )
+  }
+
+  // Normal expanded mode
   return (
     <div className="space-y-0.5">
       {items.map((it) => {
@@ -316,41 +415,24 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
           return (
             <div key={itemKey(it)}>
               {it.href ? (
-                <Link
-                  href={it.href}
-                  className={clsx(
-                    linkClass,
-                    sidebarCollapsed &&
-                      "w-[40px] h-[40px] max-w-[40px] max-h-[40px] group-hover:max-w-full group-hover:max-h-full group-hover:w-full group-hover:h-full",
-                  )}
-                >
-                  {isChild && !sidebarCollapsed ? (
+                <Link href={it.href} className={linkClass}>
+                  {isChild ? (
                     <Bullet active={isActive} />
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span
-                    className={clsx(
-                      "leading-none truncate",
-                      sidebarCollapsed && "hidden group-hover:inline",
-                    )}
-                  >
+                  <span className="leading-none truncate">
                     {it.label}
                   </span>
                 </Link>
               ) : (
                 <div className={clsx(linkClass, "cursor-default")}>
-                  {isChild && !sidebarCollapsed ? (
+                  {isChild ? (
                     <Bullet active={isActive} />
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span
-                    className={clsx(
-                      "leading-none truncate",
-                      sidebarCollapsed && "hidden group-hover:inline",
-                    )}
-                  >
+                  <span className="leading-none truncate">
                     {it.label}
                   </span>
                 </div>
@@ -365,15 +447,13 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
         const panelId = `panel-${k}`
 
         return (
-          <div key={k} className={clsx("space-y-0.5", sidebarCollapsed && "")}>
+          <div key={k} className="space-y-0.5">
             <button
               type="button"
               className={clsx(
                 linkClass,
                 open && !isActive && "bg-slate-100",
                 "justify-between w-full text-left",
-                sidebarCollapsed &&
-                  "w-[40px] h-[40px] max-w-[40px] max-h-[40px] group-hover:max-w-full group-hover:max-h-full",
               )}
               aria-expanded={open}
               aria-controls={panelId}
@@ -385,12 +465,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                 ) : (
                   <span className={iconClass}>{it.icon}</span>
                 )}
-                <span
-                  className={clsx(
-                    "leading-none truncate",
-                    sidebarCollapsed && "hidden group-hover:inline",
-                  )}
-                >
+                <span className="leading-none truncate">
                   {it.label}
                 </span>
               </span>
@@ -398,7 +473,6 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                 className={clsx(
                   "w-7 flex items-center justify-center rounded-sm transition-transform duration-300",
                   open ? "rotate-180" : "rotate-0",
-                  sidebarCollapsed && "hidden group-hover:flex",
                 )}
               >
                 <ChevronDown size={15} />
