@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookMessage } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/facebook/dto"
 import { ArrowDown } from "lucide-react"
 import { useEffect, useMemo, useCallback } from "react"
 import ChatMessageItem from "@/components/common/chat/message-render/ChatMessageItem"
@@ -132,7 +132,7 @@ export default function ChatMessage({
       <div
         ref={messagesContainerRef}
         onScroll={handleScroll}
-        className="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-4"
+        className="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-2"
       >
         {loading ? (
           <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
@@ -148,7 +148,6 @@ export default function ChatMessage({
               key={msg.tempId || msg.id}
               message={msg}
               status={msg.status}
-              showTimestamp={msg.showTimestamp}
               showDateSeparator={msg.showDateSeparator}
               dateSeparatorText={msg.dateSeparatorText}
               isFirstInGroup={msg.isFirstInGroup}

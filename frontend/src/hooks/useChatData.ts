@@ -5,7 +5,8 @@ import {
   getFacebookMessages,
   syncFacebookMessages,
 } from "@/features/facebook/services/facebook-message-service"
-import { FacebookConversation, FacebookMessage } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/facebook/dto"
+import { FacebookConversation } from "@/features/facebook/types"
 import { showToast } from "@/components/common/ToastMessage"
 import { useChatMessage, useConversationUpdate } from "@/context/ChatEventContext"
 

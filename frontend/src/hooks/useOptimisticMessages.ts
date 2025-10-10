@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookMessage } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/facebook/dto"
 import { useEffect, useState } from "react"
 
 type MessageWithStatus = FacebookMessage & {

@@ -1,7 +1,6 @@
 import { httpRequest } from "@/lib/server"
 import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
-import { FacebookMessage } from "../types"
-import { SendFacebookMessageDto } from "../dto"
+import { FacebookMessage, SendFacebookMessageDto } from "../dto"
 
 /**
  * Đồng bộ tin nhắn trong 1 cuộc hội thoại

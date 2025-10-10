@@ -1,4 +1,4 @@
-import { FacebookMessage } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/facebook/dto"
 
 // ============================================================================
 // TYPES & INTERFACES
@@ -73,12 +73,12 @@ export function formatChatMessageTime(sentAt: string | number | Date): string {
 // MESSAGE GROUPING
 // ============================================================================
 
-// Group messages by time proximity and date changes (Facebook-style)
+// Group messages by time proximity (30 minutes max)
 export function groupMessagesByTime(messages: GroupedMessage[]): GroupedMessage[] {
   if (messages.length === 0) return []
 
   const result: GroupedMessage[] = []
-  const TIME_THRESHOLD = 30 * 60 * 1000 // 30 minutes for same-day messages
+  const TIME_THRESHOLD = 30 * 60 * 1000 // 30 minutes for grouping messages
 
   for (let i = 0; i < messages.length; i++) {
     const current = messages[i]
@@ -111,46 +111,58 @@ export function groupMessagesByTime(messages: GroupedMessage[]): GroupedMessage[
 // ============================================================================
 
 /**
- * Check if should show date separator between two messages
+ * Check if should show time separator between two messages
+ * Show separator if time gap > 1 hour
  */
 function shouldShowDateSeparator(current: GroupedMessage, previous?: GroupedMessage): boolean {
-  // Always show date separator for first message
+  // Always show separator for first message
   if (!previous) return true
 
   const currentDate = new Date(current.sentAt)
   const previousDate = new Date(previous.sentAt)
 
-  // Show separator if different day
-  return currentDate.toDateString() !== previousDate.toDateString()
+  const TIME_GAP_THRESHOLD = 60 * 60 * 1000 // 1 hour
+
+  // Show separator if time gap > 1 hour
+  return currentDate.getTime() - previousDate.getTime() > TIME_GAP_THRESHOLD
 }
 
 /**
- * Get text for date separator (e.g., "Hôm nay", "Hôm qua", "DD/MM/YYYY")
+ * Get text for time separator - show detailed time
  */
 function getDateSeparatorText(sentAt: string | number | Date): string {
   const messageDate = new Date(sentAt)
   const today = new Date()
-  const yesterday = new Date(today)
-  yesterday.setDate(yesterday.getDate() - 1)
-
-  // Reset time for comparison
+  
+  const pad = (n: number) => n.toString().padStart(2, "0")
+  
+  // Reset time for day comparison
   const messageDateOnly = new Date(
     messageDate.getFullYear(),
     messageDate.getMonth(),
     messageDate.getDate(),
   )
   const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  const yesterdayOnly = new Date(yesterday.getFullYear(), yesterday.getMonth(), yesterday.getDate())
-
+  
+  const timeStr = `${pad(messageDate.getHours())}:${pad(messageDate.getMinutes())}`
+  
+  // If today, show "Hôm nay" with time
   if (messageDateOnly.getTime() === todayOnly.getTime()) {
-    return "Hôm nay"
-  } else if (messageDateOnly.getTime() === yesterdayOnly.getTime()) {
-    return "Hôm qua"
+    return `Hôm nay ${timeStr}`
+  }
+  
+  // If not today, show full date and time
+  const day = pad(messageDate.getDate())
+  const month = pad(messageDate.getMonth() + 1)
+  const year = messageDate.getFullYear()
+  
+  // Check if same year
+  const isSameYear = messageDate.getFullYear() === today.getFullYear()
+  
+  if (isSameYear) {
+    return `${day}/${month} ${timeStr}`
   } else {
-    const day = messageDate.getDate().toString().padStart(2, "0")
-    const month = (messageDate.getMonth() + 1).toString().padStart(2, "0")
-    const year = messageDate.getFullYear()
-    return `${day}/${month}/${year}`
+    return `${day}/${month}/${year} ${timeStr}`
   }
 }
 
@@ -169,19 +181,13 @@ function shouldShowTimestampForMessage(
   const currentDate = new Date(current.sentAt)
   const nextDate = new Date(next.sentAt)
 
-  // Show timestamp if next message is on different day
-  if (currentDate.toDateString() !== nextDate.toDateString()) {
-    return true
-  }
-
   // Show timestamp if next message is from different sender
   if (current.direction !== next.direction) return true
 
-  // Check time gap (30 minutes for same-day messages)
+  // Check time gap - show timestamp if gap > threshold (30 minutes)
   const currentTime = currentDate.getTime()
   const nextTime = nextDate.getTime()
 
-  // Show timestamp if gap between current and next > threshold
   return nextTime - currentTime > threshold
 }
 
@@ -199,15 +205,10 @@ function isFirstMessageInGroup(
   const currentDate = new Date(current.sentAt)
   const previousDate = new Date(previous.sentAt)
 
-  // Show avatar/name if different day
-  if (currentDate.toDateString() !== previousDate.toDateString()) {
-    return true
-  }
-
   // Show avatar/name if different sender
   if (current.direction !== previous.direction) return true
 
-  // Show avatar/name if time gap > threshold
+  // Show avatar/name if time gap > threshold (30 minutes)
   const currentTime = currentDate.getTime()
   const previousTime = previousDate.getTime()
 

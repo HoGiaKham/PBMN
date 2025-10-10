@@ -2,7 +2,7 @@
 
 import { useWavesurfer } from "@wavesurfer/react"
 import { Pause, Play } from "lucide-react"
-import { useCallback, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import clsx from "clsx"
 
 const formatTime = (seconds: number) => {
@@ -48,6 +48,23 @@ export default function VoicePlayer({
     interact: true,
   })
 
+  useEffect(() => {
+    if (!wavesurfer) return
+
+    const handleError = (e: any) => {
+      if (e?.name !== "AbortError") {
+        console.error("WaveSurfer error:", e)
+      }
+    }
+
+    wavesurfer.on("error", handleError)
+
+    return () => {
+      wavesurfer.un("error", handleError)
+      wavesurfer.destroy()
+    }
+  }, [wavesurfer])
+  
   const onPlayPause = useCallback(() => {
     wavesurfer?.playPause()
   }, [wavesurfer])

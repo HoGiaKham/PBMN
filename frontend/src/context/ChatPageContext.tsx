@@ -1,6 +1,7 @@
 "use client"
 
-import { FacebookConversation, FacebookMessage } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/facebook/dto"
+import { FacebookConversation } from "@/features/facebook/types"
 import { createContext, useContext, ReactNode, useCallback, useState, useMemo } from "react"
 
 interface ChatPageContextValue {

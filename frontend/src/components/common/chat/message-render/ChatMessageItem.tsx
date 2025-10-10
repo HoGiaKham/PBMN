@@ -1,8 +1,8 @@
 "use client"
 
 import clsx from "clsx"
-import { formatChatMessageTime } from "@/lib/server/date"
-import { FacebookMessage } from "@/features/facebook/types"
+import { formatChatMessageTime } from "./messageUtils"
+import { FacebookMessage } from "@/features/facebook/dto"
 import MessageAttachments from "@/components/common/chat/message-render/MessageAttachments"
 import { Loader2, AlertCircle } from "lucide-react"
 import { memo } from "react"
@@ -13,7 +13,6 @@ const SYSTEM_MESSAGE_PATTERNS: RegExp[] = [/^.+ đã (trả lời|nhấp vào) m
 interface ChatMessageItemProps {
   message: FacebookMessage
   status?: "sending" | "sent" | "failed"
-  showTimestamp?: boolean
   showDateSeparator?: boolean
   dateSeparatorText?: string
   isFirstInGroup?: boolean
@@ -29,7 +28,6 @@ function isSystemMessage(msg: FacebookMessage): boolean {
 const ChatMessageItem = memo(function ChatMessageItem({
   message,
   status,
-  showTimestamp = true,
   showDateSeparator = false,
   dateSeparatorText,
   isFirstInGroup = true,
@@ -56,40 +54,45 @@ const ChatMessageItem = memo(function ChatMessageItem({
     <div className="w-full">
       {/* Date Separator */}
       {showDateSeparator && dateSeparatorText && (
-        <div className="flex items-center justify-center my-8"> 
-          <div className="text-slate-700 text-[0.825rem] font-semibold">
+        <div className="flex items-center justify-center my-8 gap-4">
+          <div className="h-[1px] w-full bg-slate-300" />
+          <div className="min-w-max text-slate-500 text-[0.75rem] font-semibold">
             {dateSeparatorText}
-          </div> 
+          </div>
+          <div className="h-[1px] w-full bg-slate-300" />
         </div>
       )}
 
       {/* Message Container */}
       <div
         className={clsx(
-          "flex gap-2",
-          message.direction === "outbound" ? "justify-end" : "justify-start",
+          "group/message",
+          message.direction === "outbound" ? "flex gap-2 justify-end" : "flex flex-col",
         )}
       >
-        {/* Avatar chỉ cho tin nhắn inbound và chỉ khi là message đầu tiên trong nhóm */}
-        {message.direction === "inbound" && isFirstInGroup ? (
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-sm font-bold flex-shrink-0 mt-1">
-            {message.senderName?.charAt(0)?.toUpperCase() || "U"}
+        {/* Inbound: Header với avatar, tên và time */}
+        {message.direction === "inbound" && isFirstInGroup && (
+          <div className="flex items-center gap-2 mb-1 mt-4">
+            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+              {message.senderName?.charAt(0)?.toUpperCase() || "U"}
+            </div>
+            <div className="text-[0.725rem] text-slate-700 font-semibold">
+              {message.senderName}
+            </div>
+            <div className="text-[0.7rem] font-medium text-slate-400">
+              {formatChatMessageTime(message.sentAt)}
+            </div>
           </div>
-        ) : message.direction === "inbound" ? (
-          <div className="w-8 h-8 flex-shrink-0" />
-        ) : null}
+        )}
 
-        {/* Message Content */}
+        {/* Message Content Container */}
         <div
           className={clsx(
-            "flex flex-col max-w-[70%]",
-            message.direction === "outbound" ? "items-end" : "items-start",
+            "flex",
+            message.direction === "outbound" ? "flex-col items-end max-w-[70%]" : "flex-col items-start max-w-[70%]",
+            message.direction === "inbound" && "ml-8", // Căn dọc với tên (6 + 2 = 8)
           )}
         >
-          {/* Sender name cho inbound - chỉ hiển thị khi là message đầu tiên trong nhóm */}
-          {message.direction === "inbound" && message.senderName && isFirstInGroup && (
-            <div className="text-[0.775rem] text-slate-600 mb-1 px-1">{message.senderName}</div>
-          )}
 
           {/* Bubble text với status indicator */}
           {hasText && (
@@ -108,13 +111,38 @@ const ChatMessageItem = memo(function ChatMessageItem({
                 </div>
               )}
 
+              {/* Timestamp cho outbound - hiển thị absolute bên trái khi hover */}
+              {message.direction === "outbound" && (
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-2 whitespace-nowrap">
+                    {message.internalUser && (
+                      <div className="text-[0.7rem] text-blue-600 font-semibold">
+                        {message.internalUser.fullName}
+                      </div>
+                    )}
+                    <div className="text-[0.7rem] font-semibold text-slate-500">
+                      {formatChatMessageTime(message.sentAt)}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Timestamp cho inbound - hiển thị absolute bên phải khi hover */}
+              {message.direction === "inbound" && (
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                  <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
+                    {formatChatMessageTime(message.sentAt)}
+                  </div>
+                </div>
+              )}
+
               {/* Bubble */}
               <div
                 className={clsx(
-                  "px-4 py-3 rounded-[24px] font-medium transition-opacity break-words whitespace-pre-wrap",
+                  "px-4 py-2.5 rounded-md font-medium transition-opacity break-words whitespace-pre-wrap",
                   message.direction === "outbound"
-                    ? "bg-blue-600 text-white rounded-br-none"
-                    : "bg-gray-200 text-gray-900 rounded-tl-none",
+                    ? "bg-blue-600 text-white rounded-br-sm"
+                    : "bg-gray-200 text-gray-900 rounded-tl-sm",
                   status === "sending" && "opacity-70",
                   status === "failed" && "opacity-50",
                 )}
@@ -126,17 +154,37 @@ const ChatMessageItem = memo(function ChatMessageItem({
 
           {/* Attachments */}
           {hasAttachments && (
-            <div className="mt-2 mb-1">
+            <div className={clsx(hasText ? "mt-1" : "", "relative")}>
+              {/* Timestamp cho attachments khi không có text */}
+              {!hasText && (
+                <>
+                  {message.direction === "outbound" && (
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-2 whitespace-nowrap">
+                        {message.internalUser && (
+                          <div className="text-[0.7rem] text-blue-600 font-semibold">
+                            {message.internalUser.fullName}
+                          </div>
+                        )}
+                        <div className="text-[0.7rem] font-semibold text-slate-500">
+                          {formatChatMessageTime(message.sentAt)}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {message.direction === "inbound" && (
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                      <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
+                        {formatChatMessageTime(message.sentAt)}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
               <MessageAttachments attachments={message.attachments} direction={message.direction} />
             </div>
           )}
 
-          {/* Timestamp - luôn hiển thị thời gian */}
-          {showTimestamp && (
-            <div className="text-[12px] mt-2 font-medium text-gray-600">
-              {formatChatMessageTime(message.sentAt)}
-            </div>
-          )}
         </div>
       </div>
     </div>

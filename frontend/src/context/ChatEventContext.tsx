@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookMessage } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react"
 import { useSocket } from "./SocketContext"

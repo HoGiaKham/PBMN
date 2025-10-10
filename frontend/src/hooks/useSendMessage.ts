@@ -4,7 +4,7 @@ import {
   sendFacebookMessage,
   uploadFacebookAttachments,
 } from "@/features/facebook/services/facebook-message-service"
-import { FacebookMessage } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/facebook/dto"
 import { useCallback, useState } from "react"
 
 type MessageWithStatus = FacebookMessage & {

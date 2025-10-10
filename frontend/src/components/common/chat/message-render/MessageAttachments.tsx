@@ -1,9 +1,11 @@
 "use client"
 
 import VoicePlayer from "@/components/common/VoicePlayer"
-import { NormalizedAttachmentContainer, NormalizedAttachment } from "@/features/facebook/types"
+import { NormalizedAttachmentContainer, NormalizedAttachment } from "@/features/facebook/dto"
+import { formatFileSize } from "@/lib/server"
 import clsx from "clsx"
 import Image from "next/image"
+import { FileText, Download } from "lucide-react"
 import GenericTemplate from "./GenericTemplate"
 
 interface MessageAttachmentsProps {
@@ -14,18 +16,32 @@ interface MessageAttachmentsProps {
 export default function MessageAttachments({ attachments, direction }: MessageAttachmentsProps) {
   if (!attachments || !attachments.data || attachments.data.length === 0) return null
 
-  return (
-    <div className="mt-2 space-y-2">
-      {attachments.data.map((att: NormalizedAttachment) => {
-        const url = att.url || ""
-        const previewUrl = att.previewUrl || ""
+  // Helper function to generate unique key from multiple fields
+  const generateKey = (att: NormalizedAttachment, index: number) => {
+    return `${att.type}-${att.id}-${att.name || att.url || index}`
+  }
 
-        switch (att.type) {
-          case "image":
+  // Group attachments by type
+  const images = attachments.data.filter(att => att.type === "image")
+  const others = attachments.data.filter(att => att.type !== "image")
+
+  return (
+    <div className="space-y-1">
+      {/* Images - hiển thị ngang */}
+      {images.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {images.map((att, index) => {
+            const url = att.url || ""
+            const previewUrl = att.previewUrl || ""
+            const uniqueKey = generateKey(att, index)
+
             return (
               <div
-                key={att.id}
-                className="relative w-48 h-48 rounded-md overflow-hidden border border-line"
+                key={uniqueKey}
+                className={clsx(
+                  "relative rounded-md overflow-hidden border border-line",
+                  images.length === 1 ? "w-48 h-48" : "w-32 h-32"
+                )}
               >
                 <Image
                   src={previewUrl || url}
@@ -36,11 +52,24 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                 />
               </div>
             )
+          })}
+        </div>
+      )}
+
+      {/* Other attachments - hiển thị dọc */}
+      {others.map((att: NormalizedAttachment, index: number) => {
+        const url = att.url || ""
+        const uniqueKey = generateKey(att, index)
+
+        switch (att.type) {
+          case "image":
+            // Already handled above
+            return null
 
           case "video":
             return (
               <div
-                key={att.id}
+                key={uniqueKey}
                 className="w-64 max-w-full rounded-md overflow-hidden border border-line"
               >
                 <video
@@ -55,7 +84,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
 
           case "sticker":
             return (
-              <div key={att.id} className="w-14 h-14 relative">
+              <div key={uniqueKey} className="w-14 h-14 relative my-1">
                 <Image
                   src={url}
                   alt={att.name || "Sticker"}
@@ -70,7 +99,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
             const isOutbound = direction === "outbound"
 
             return (
-              <div key={att.id}>
+              <div key={uniqueKey}>
                 <VoicePlayer
                   url={`/api/proxy?url=${encodeURIComponent(url)}`}
                   className={clsx(
@@ -93,7 +122,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
 
           case "template":
             return (
-              <div key={att.id}>
+              <div key={uniqueKey}>
                 <GenericTemplate
                   templateData={att.templateData}
                   direction={direction}
@@ -103,60 +132,72 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
 
           case "file":
             return (
-              <div key={att.id} className="max-w-xs">
+              <div key={uniqueKey} className="min-w-[280px] max-w-xs">
                 <a
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={clsx(
-                    "flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-200 hover:shadow-md group",
+                    "flex items-center gap-2.5 px-3 pl-2 py-2 rounded-md border transition-colors",
                     direction === "outbound"
-                      ? "border-blue-400/30 bg-blue-500/10 hover:bg-blue-500/20"
-                      : "border-slate-300 bg-white hover:bg-slate-50"
+                      ? "border-blue-300 bg-blue-50 hover:border-blue-400"
+                      : "border-slate-300 bg-white hover:border-slate-400"
                   )}
                 >
                   <div className={clsx(
-                    "p-2.5 rounded-lg",
+                    "p-2.5 rounded-sm flex-shrink-0",
                     direction === "outbound" 
-                      ? "bg-blue-500 group-hover:bg-blue-600"
-                      : "bg-slate-200 group-hover:bg-slate-300"
+                      ? "bg-blue-500"
+                      : "bg-slate-500"
                   )}>
-                    <svg className={clsx(
-                      "w-5 h-5",
-                      direction === "outbound" ? "text-white" : "text-slate-600"
-                    )} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
+                    <FileText className="w-4 h-4 text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className={clsx(
-                      "font-medium text-sm truncate",
-                      direction === "outbound" ? "text-blue-700" : "text-slate-700"
+                      "font-semibold text-xs truncate",
+                      direction === "outbound" ? "text-blue-800" : "text-slate-800"
                     )}>
                       {att.name || "Tệp đính kèm"}
                     </div>
-                    {att.mimeType && (
-                      <div className={clsx(
-                        "text-xs mt-0.5",
-                        direction === "outbound" ? "text-blue-600/80" : "text-slate-500"
-                      )}>
-                        {att.mimeType}
-                      </div>
-                    )}
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      {att.mimeType && (
+                        <span className={clsx(
+                          "text-[10px] font-semibold px-1.5 py-0.5 rounded",
+                          direction === "outbound" 
+                            ? "bg-blue-200 text-blue-800" 
+                            : "bg-slate-200 text-slate-600"
+                        )}>
+                          {att.mimeType.split('/')[1]?.toUpperCase() || att.mimeType}
+                        </span>
+                      )}
+                      {att.size && (
+                        <span className="text-[10px] text-slate-500">
+                          {formatFileSize(att.size)}
+                        </span>
+                      )}
+                    </div>
                   </div>
-                  <svg className={clsx(
-                    "w-5 h-5 flex-shrink-0",
-                    direction === "outbound" ? "text-blue-600" : "text-slate-400"
-                  )} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                  </svg>
+                  <div className="flex-shrink-0">
+                    <Download className={clsx(
+                      "w-4 h-4",
+                      direction === "outbound" ? "text-blue-800" : "text-slate-600"
+                    )} />
+                  </div>
                 </a>
               </div>
             )
 
           default:
             return (
-              <div key={att.id} className="text-gray-500 text-xs">
+              <div 
+                key={uniqueKey} 
+                className={clsx(
+                  "px-4 py-2.5 rounded-md text-xs font-semibold border",
+                  direction === "outbound"
+                    ? "bg-orange-50 text-orange-700 border-orange-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200"
+                )}
+              >
                 [Không hỗ trợ hiển thị loại file này]
               </div>
             )

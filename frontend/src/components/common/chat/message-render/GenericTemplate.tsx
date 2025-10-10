@@ -1,6 +1,7 @@
 "use client"
 
 import clsx from "clsx"
+import Image from "next/image"
 
 interface GenericTemplateProps {
   templateData: {
@@ -41,11 +42,13 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
     >
       {/* Image (nếu có) */}
       {templateData.image_url && (
-        <div className="w-full h-40 bg-slate-100">
-          <img
+        <div className="relative w-full h-40 bg-slate-100">
+          <Image
             src={templateData.image_url}
             alt={templateData.title || "Template image"}
-            className="w-full h-full object-cover"
+            fill
+            className="object-cover"
+            unoptimized
           />
         </div>
       )}
