@@ -62,7 +62,7 @@ export function useSendMessage({
       setSending(true)
 
       try {
-        let attachments: Array<{ id: string; type: string }> | undefined = undefined
+        let attachments: Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }> | undefined = undefined
 
         // Upload files nếu có - trực tiếp lên Facebook qua backend
         if (files && files.length > 0) {

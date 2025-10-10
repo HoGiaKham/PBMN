@@ -26,7 +26,7 @@ export async function getFacebookMessages(conversationId: number): Promise<Faceb
 export async function uploadFacebookAttachments(
   files: File[],
   channelId: number,
-): Promise<Array<{ id: string; type: string }>> {
+): Promise<Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }>> {
   const { API_BASE_URL } = getRuntimeConfig<{ API_BASE_URL: string | null }>()
   if (!API_BASE_URL) throw new Error("API_BASE_URL is not configured")
 
@@ -49,7 +49,7 @@ export async function uploadFacebookAttachments(
   }
 
   const data = await res.json()
-  return data.attachments
+  return data.attachments as Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }>
 }
 
 /**
