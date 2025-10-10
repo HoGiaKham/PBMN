@@ -32,3 +32,15 @@ export async function getFacebookConversationsByGroupIds(
     query,
   })
 }
+
+/**
+ * Đánh dấu conversation đã đọc - reset unreadCount về 0
+ * Được gọi khi user mở hộp thoại
+ */
+export async function markConversationAsRead(
+  conversationId: number,
+): Promise<FacebookConversation> {
+  return await httpRequest(`/facebook/conversations/${conversationId}/mark-as-read`, {
+    method: "POST",
+  })
+}

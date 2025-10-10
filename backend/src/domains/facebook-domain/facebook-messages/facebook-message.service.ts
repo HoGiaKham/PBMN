@@ -27,13 +27,15 @@ import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-er
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 
+/**
+ * Service xử lý tin nhắn Facebook Messenger
+ * Quản lý: gửi/nhận tin nhắn, đồng bộ, upload attachments
+ */
 @Injectable()
 export class FacebookMessageService {
   constructor(
     private readonly httpService: HttpService,
-
     private readonly channelsService: ChannelsService,
-
     private readonly notificationGateway: NotificationGateway,
 
     @InjectRepository(FacebookMessageEntity)
@@ -43,6 +45,10 @@ export class FacebookMessageService {
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
   ) {}
 
+  /**
+   * Lấy danh sách tin nhắn theo conversation ID
+   * Sắp xếp theo thời gian gửi (cũ → mới)
+   */
   async getMessagesByConversation(conversationId: number) {
     return this.messageRepo
       .createQueryBuilder("message")
@@ -58,19 +64,32 @@ export class FacebookMessageService {
       .getMany();
   }
 
+  /**
+   * Tìm tin nhắn theo Facebook message ID
+   */
   async getByMessageId(messageId: string) {
     return this.messageRepo.findOne({ where: { messageId } });
   }
 
+  /**
+   * Tạo tin nhắn mới trong database
+   */
   async createMessage(data: Partial<FacebookMessageEntity>) {
     const msg = this.messageRepo.create(data);
     return this.messageRepo.save(msg);
   }
 
+  /**
+   * Xóa tin nhắn theo ID
+   */
   async deleteMessage(id: number) {
     return this.messageRepo.delete(id);
   }
 
+  /**
+   * Lấy thông tin đầy đủ của message từ Facebook API
+   * Sử dụng để lấy attachment details sau khi gửi
+   */
   async getMessageFromFacebook(messageId: string, accessToken: string) {
     try {
       const params: Record<string, string | number | string[] | undefined> = {
@@ -88,7 +107,7 @@ export class FacebookMessageService {
 
       return data;
     } catch (error) {
-      console.log("lỗi");
+      console.error("Lỗi khi lấy message từ Facebook:", error);
       handleFacebookApiError(error);
     }
   }
@@ -247,11 +266,15 @@ export class FacebookMessageService {
     };
   }
 
+  /**
+   * Gửi tin nhắn Facebook từ hệ thống
+   * Flow: Upload attachments → Gửi qua Facebook API → Lấy attachment details → Lưu DB → Emit socket
+   */
   async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
     const { id: userId, username } = user;
     const { psid, message, conversationId, channelId, attachments } = dto;
 
-    // Lấy channel + accessToken xác thực user có quyền
+    // 1. Xác thực user có quyền truy cập channel
     const channel: Channel = await this.channelsService.getById(
       userId,
       channelId,
@@ -266,7 +289,7 @@ export class FacebookMessageService {
       );
     }
 
-    // Gửi message tới Facebook
+    // 2. Gửi tin nhắn (và attachments) tới Facebook
     const fbResponse = await this.sendToFacebook(
       psid,
       message,
@@ -276,13 +299,13 @@ export class FacebookMessageService {
 
     const sentAt = new Date();
 
-    // 🔥 Lấy thông tin đầy đủ của attachments từ Facebook
+    // 3. Lấy thông tin đầy đủ của attachments từ Facebook (url, type, size...)
     let normalizedAttachments: { data: NormalizedAttachment[] } | null = null;
     if (attachments && attachments.length > 0 && fbResponse.attachment_message_ids) {
       try {
         const allAttachments: NormalizedAttachment[] = [];
 
-        // Lấy attachments từ TẤT CẢ message_ids của attachments
+        // Mỗi attachment tạo 1 message riêng → lấy từng message để có attachment details
         for (const msgId of fbResponse.attachment_message_ids) {
           const messageData = await this.getMessageFromFacebook(
             msgId,
@@ -321,7 +344,7 @@ export class FacebookMessageService {
       }
     }
 
-    // Lưu vào DB nếu gửi thành công
+    // 4. Lưu tin nhắn vào database
     const newMsg = this.messageRepo.create({
       messageId: fbResponse.message_id,
       conversationId,
@@ -338,13 +361,12 @@ export class FacebookMessageService {
 
     await this.messageRepo.save(newMsg);
 
-    // 🔄 Cập nhật snippet của conversation sau khi gửi tin
+    // 5. Cập nhật conversation (snippet, lastMessageAt)
     const conversation = await this.conversationRepo.findOne({
       where: { id: conversationId },
     });
 
     if (conversation) {
-      // Tạo snippet với prefix "Bạn: " cho outbound message
       const snippet = generateConversationSnippet(
         message || null,
         normalizedAttachments,
@@ -352,7 +374,6 @@ export class FacebookMessageService {
         conversation.userName,
       );
 
-      // Cập nhật conversation
       conversation.snippet = snippet;
       conversation.lastMessageAt = sentAt;
       conversation.isRead = true; // Đánh dấu đã đọc khi gửi tin đi
@@ -360,7 +381,7 @@ export class FacebookMessageService {
       const updatedConversation =
         await this.conversationRepo.save(conversation);
 
-      // 📡 Phát socket ra group (giống như webhook handlers)
+      // 6. Phát socket events để clients nhận real-time update
       const roomId = `channel:${channelId}`;
       this.notificationGateway.sendToGroup(
         roomId,
@@ -385,11 +406,11 @@ export class FacebookMessageService {
     file: Express.Multer.File,
     pageId: string,
     accessToken: string,
-  ): Promise<{ id: string; type: "image" | "video" | "audio" | "file" }> {
+  ): Promise<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }> {
     const form = new FormData();
 
     // Xác định type dựa vào mime type
-    let attachmentType: "image" | "video" | "audio" | "file" = "file";
+    let attachmentType: "image" | "video" | "audio" | "file" | "template" = "file";
     if (file.mimetype.startsWith("image/")) {
       attachmentType = "image";
     } else if (file.mimetype.startsWith("video/")) {
@@ -543,6 +564,15 @@ export class FacebookMessageService {
     }
   }
 
+  /**
+   * Chuẩn hóa attachments từ Facebook API format → Internal format
+   * Facebook trả về attachments với structure khác nhau tùy loại:
+   * - Image: image_data
+   * - Video: video_data  
+   * - File/Audio: file_url
+   * - Template: generic_template, button_template, etc
+   * → Chuẩn hóa về 1 format thống nhất
+   */
   normalizeFacebookAttachments(
     raw: any,
   ): { data: NormalizedAttachment[] } | undefined {
@@ -558,7 +588,39 @@ export class FacebookMessageService {
       const mimeType = att.mime_type ?? null;
       const name = att.name ?? null;
 
-      // 🖼 Image
+      // 📋 Template: có generic_template hoặc các loại template khác
+      if (att.generic_template) {
+        return {
+          id,
+          type: "template",
+          size: null,
+          url: null,
+          mimeType: null,
+          name: "Generic Template",
+          templateData: {
+            type: "generic",
+            ...att.generic_template,
+          },
+        };
+      }
+
+      // 📋 Button template
+      if (att.button_template) {
+        return {
+          id,
+          type: "template",
+          size: null,
+          url: null,
+          mimeType: null,
+          name: "Button Template",
+          templateData: {
+            type: "button",
+            ...att.button_template,
+          },
+        };
+      }
+
+      // 🖼 Image: có image_data
       if (att.image_data) {
         return {
           id,
@@ -571,7 +633,7 @@ export class FacebookMessageService {
         };
       }
 
-      // 🎥 Video
+      // 🎥 Video: có video_data
       if (att.video_data) {
         return {
           id,
@@ -584,7 +646,7 @@ export class FacebookMessageService {
         };
       }
 
-      // 📄 File / 🎧 Audio
+      // 📄 File / 🎧 Audio: có file_url
       if (att.file_url) {
         const isAudio = mimeType?.startsWith("audio/");
         return {
@@ -597,7 +659,7 @@ export class FacebookMessageService {
         };
       }
 
-      // fallback
+      // Fallback: không có data cụ thể
       return {
         id,
         type: "file",

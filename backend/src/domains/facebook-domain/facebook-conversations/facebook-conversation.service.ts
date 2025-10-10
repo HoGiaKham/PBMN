@@ -211,6 +211,26 @@ export class FacebookConversationService {
     );
   }
 
+  /**
+   * Đánh dấu conversation đã đọc - reset unreadCount về 0
+   * Được gọi khi user mở hộp thoại
+   */
+  async markAsRead(conversationId: number): Promise<FacebookConversationEntity> {
+    const conversation = await this.conversationRepo.findOne({
+      where: { id: conversationId },
+    });
+
+    if (!conversation) {
+      throw new Error("Conversation not found");
+    }
+
+    // Reset unreadCount và đánh dấu đã đọc
+    conversation.unreadCount = 0;
+    conversation.isRead = true;
+
+    return this.conversationRepo.save(conversation);
+  }
+
   async getConversationsFromFacebookByPageId(
     pageId: string,
     accessToken: string,

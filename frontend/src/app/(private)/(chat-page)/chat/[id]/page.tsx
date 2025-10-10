@@ -2,7 +2,7 @@
 
 import { getChannelById } from "@/features/channel/services/channel-service"
 import { Channel } from "@/features/channel/types"
-import { use, useEffect, useMemo, useState } from "react"
+import { use, useCallback, useEffect, useMemo, useState } from "react"
 import { ChatEventProvider } from "@/context/ChatEventContext"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
@@ -16,6 +16,7 @@ import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
 import ConversationInfoSidebar from "@/components/common/chat/ConversationInfoSidebar"
 import { ConversationListSidebar } from "@/components/common/chat/ConversationListSidebar"
 import ChannelDropdown from "@/components/common/chat/ChannelDropdown"
+import { markConversationAsRead } from "@/features/facebook/services/facebook-conversation-service"
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -104,9 +105,20 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     setLoading,
   })
 
-  const handleSelectConversation = useMemo(
-    () => (id: number) => router.replace(`?conversationId=${id}`),
-    [router],
+  const handleSelectConversation = useCallback(
+    async (id: number) => {
+      router.replace(`?conversationId=${id}`)
+      
+      // Đánh dấu conversation đã đọc khi user mở hộp thoại
+      try {
+        const updatedConv = await markConversationAsRead(id)
+        // Cập nhật local state để UI reflect ngay
+        updateConversation(updatedConv)
+      } catch (error) {
+        console.error("Failed to mark conversation as read:", error)
+      }
+    },
+    [router, updateConversation],
   )
 
   const handleChannelChange = useMemo(

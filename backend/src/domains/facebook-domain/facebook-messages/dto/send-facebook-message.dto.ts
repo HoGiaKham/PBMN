@@ -6,7 +6,7 @@ export class AttachmentInfo {
   id: string;
 
   @IsString()
-  type: "image" | "video" | "audio" | "file";
+  type: "image" | "video" | "audio" | "file" | "template";
 }
 
 export class SendFacebookMessageDto {

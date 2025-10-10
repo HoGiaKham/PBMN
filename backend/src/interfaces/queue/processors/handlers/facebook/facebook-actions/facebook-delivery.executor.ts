@@ -131,14 +131,14 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     recipientId: string,
   ): Promise<void> {
     // 1. ✅ Kiểm tra xem message đã tồn tại trong DB chưa (tránh duplicate)
-    const existingMessage =
-      await this.facebookMessageService.getByMessageId(mid);
-    if (existingMessage) {
-      this.logger.debug(
-        `Message ${mid} already exists in DB (conversationId=${existingMessage.conversationId}), skipping`,
-      );
-      return;
-    }
+    // const existingMessage =
+    //   await this.facebookMessageService.getByMessageId(mid);
+    // if (existingMessage) {
+    //   this.logger.debug(
+    //     `Message ${mid} already exists in DB (conversationId=${existingMessage.conversationId}), skipping`,
+    //   );
+    //   return;
+    // }
 
     // 2. Lấy chi tiết message từ Facebook API
     const fbMessage = await this.getMessageDetailsFromFacebook(

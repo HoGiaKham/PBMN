@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common";
+import { Controller, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { GetConversationsByIdsDto } from "./dto/get-conversation.dto";
 import { FacebookConversationService } from "./facebook-conversation.service";
@@ -30,5 +30,16 @@ export class FacebookConversationController {
     @Query() query: PaginatedQuery,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
     return this.facebookConversationService.getByChannelId(channelId, query);
+  }
+
+  /**
+   * Đánh dấu conversation đã đọc - reset unreadCount về 0
+   * POST /facebook/conversations/:conversationId/mark-as-read
+   */
+  @Post(":conversationId/mark-as-read")
+  async markAsRead(
+    @Param("conversationId") conversationId: number,
+  ): Promise<FacebookConversationEntity> {
+    return this.facebookConversationService.markAsRead(conversationId);
   }
 }
