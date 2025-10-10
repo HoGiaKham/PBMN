@@ -249,7 +249,7 @@ export class FacebookMessageService {
 
   async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
     const { id: userId, username } = user;
-    const { psid, message, conversationId, channelId, attachmentIds } = dto;
+    const { psid, message, conversationId, channelId, attachments } = dto;
 
     // Lấy channel + accessToken xác thực user có quyền
     const channel: Channel = await this.channelsService.getById(
@@ -271,24 +271,55 @@ export class FacebookMessageService {
       psid,
       message,
       accessToken,
-      attachmentIds,
+      attachments,
     );
 
     const sentAt = new Date();
 
-    // Chuẩn bị attachments để lưu vào DB (nếu có)
-    const normalizedAttachments = attachmentIds
-      ? {
-          data: attachmentIds.map((id) => ({
-            id,
-            type: "attachment", // Facebook attachment ID, type không rõ tại đây
+    // 🔥 Lấy thông tin đầy đủ của attachments từ Facebook
+    let normalizedAttachments: { data: NormalizedAttachment[] } | null = null;
+    if (attachments && attachments.length > 0 && fbResponse.attachment_message_ids) {
+      try {
+        const allAttachments: NormalizedAttachment[] = [];
+
+        // Lấy attachments từ TẤT CẢ message_ids của attachments
+        for (const msgId of fbResponse.attachment_message_ids) {
+          const messageData = await this.getMessageFromFacebook(
+            msgId,
+            accessToken,
+          );
+          
+          if (messageData?.attachments) {
+            const normalized = this.normalizeFacebookAttachments(
+              messageData.attachments,
+            );
+            if (normalized?.data) {
+              allAttachments.push(...normalized.data);
+            }
+          }
+        }
+
+        if (allAttachments.length > 0) {
+          normalizedAttachments = { data: allAttachments };
+        }
+      } catch (error) {
+        console.error(
+          "Không thể lấy thông tin attachment từ Facebook:",
+          error.message,
+        );
+        // Fallback: lưu với thông tin tối thiểu
+        normalizedAttachments = {
+          data: attachments.map((att) => ({
+            id: att.id,
+            type: att.type,
             url: null,
             size: null,
             mimeType: null,
             name: null,
           })),
-        }
-      : null;
+        };
+      }
+    }
 
     // Lưu vào DB nếu gửi thành công
     const newMsg = this.messageRepo.create({
@@ -347,18 +378,18 @@ export class FacebookMessageService {
   }
 
   /**
-   * Upload attachment trực tiếp lên Facebook, nhận attachment_id
+   * Upload attachment trực tiếp lên Facebook, nhận attachment_id và type
    * Sử dụng Attachment Upload API
    */
   async uploadAttachmentToFacebook(
     file: Express.Multer.File,
     pageId: string,
     accessToken: string,
-  ): Promise<string> {
+  ): Promise<{ id: string; type: "image" | "video" | "audio" | "file" }> {
     const form = new FormData();
 
     // Xác định type dựa vào mime type
-    let attachmentType = "file";
+    let attachmentType: "image" | "video" | "audio" | "file" = "file";
     if (file.mimetype.startsWith("image/")) {
       attachmentType = "image";
     } else if (file.mimetype.startsWith("video/")) {
@@ -390,7 +421,10 @@ export class FacebookMessageService {
         }),
       );
 
-      return response.data.attachment_id;
+      return {
+        id: response.data.attachment_id,
+        type: attachmentType,
+      };
     } catch (error) {
       console.error(
         "Upload attachment lên Facebook thất bại:",
@@ -401,23 +435,26 @@ export class FacebookMessageService {
   }
 
   /**
-   * Gửi tin nhắn với attachment IDs (đã upload trước)
+   * Gửi tin nhắn với attachments (đã upload trước)
    * Facebook chỉ cho phép 1 attachment per message, nên phải gửi từng attachment riêng lẻ
    */
   private async sendToFacebook(
     psid: string,
     message: string | undefined,
     accessToken: string,
-    attachmentIds?: string[],
+    attachments?: Array<{ id: string; type: string }>,
   ) {
     const params = { access_token: accessToken };
 
     // Nếu có attachments, gửi từng attachment riêng lẻ
-    if (attachmentIds && attachmentIds.length > 0) {
+    if (attachments && attachments.length > 0) {
       try {
+        let mainMessageId: string | undefined;
+        const attachmentMessageIds: string[] = [];
+
         // Gửi text message trước (nếu có)
         if (message) {
-          await firstValueFrom(
+          const textResponse = await firstValueFrom(
             this.httpService.post(
               FACEBOOK_SEND_MESSAGE_ENDPOINT,
               {
@@ -427,18 +464,18 @@ export class FacebookMessageService {
               { params },
             ),
           );
+          mainMessageId = textResponse.data.message_id;
         }
 
-        // Gửi từng attachment
-        let firstResponse: any;
-        for (let i = 0; i < attachmentIds.length; i++) {
+        // Gửi từng attachment với ĐÚNG TYPE
+        for (let i = 0; i < attachments.length; i++) {
           const payload = {
             recipient: { id: psid },
             message: {
               attachment: {
-                type: "image", // Facebook auto-detect type từ attachment_id
+                type: attachments[i].type, // Dùng đúng type đã xác định khi upload
                 payload: {
-                  attachment_id: attachmentIds[i],
+                  attachment_id: attachments[i].id,
                 },
               },
             },
@@ -450,13 +487,24 @@ export class FacebookMessageService {
             }),
           );
 
-          // Lưu response đầu tiên để return
-          if (i === 0) {
-            firstResponse = response.data;
+          const attachmentMsgId = response.data.message_id;
+          attachmentMessageIds.push(attachmentMsgId);
+
+          // Nếu không có text message, dùng message_id của attachment đầu tiên
+          if (!mainMessageId && i === 0) {
+            mainMessageId = attachmentMsgId;
           }
         }
 
-        return firstResponse;
+        if (!mainMessageId) {
+          throw new BadRequestException("Không nhận được message_id từ Facebook");
+        }
+
+        // Return cả mainMessageId và attachmentMessageIds để lấy attachments
+        return { 
+          message_id: mainMessageId,
+          attachment_message_ids: attachmentMessageIds 
+        };
       } catch (error) {
         console.error(
           "Gửi Facebook thất bại:",
@@ -563,3 +611,4 @@ export class FacebookMessageService {
     return { data: normalized };
   }
 }
+

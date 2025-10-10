@@ -42,7 +42,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
   if (systemMessage) {
     return (
       <div className="w-full flex justify-center mt-2 mb-4">
-        <div className="text-slate-500 text-[0.8rem] font-semibold italic bg-gray-100 px-3 py-1 rounded-full">
+        <div className="text-slate-500 text-[0.8rem] font-semibold italic bg-gray-100 px-3 py-1 rounded-full whitespace-pre-wrap">
           {message.message}
         </div>
       </div>
@@ -111,7 +111,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
               {/* Bubble */}
               <div
                 className={clsx(
-                  "px-4 py-3 rounded-[24px] font-medium transition-opacity break-words",
+                  "px-4 py-3 rounded-[24px] font-medium transition-opacity break-words whitespace-pre-wrap",
                   message.direction === "outbound"
                     ? "bg-blue-600 text-white rounded-br-none"
                     : "bg-gray-200 text-gray-900 rounded-tl-none",

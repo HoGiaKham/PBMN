@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useRef, useEffect, forwardRef } from "react"
-import { Smile } from "lucide-react"
+import { Smile, Paperclip } from "lucide-react"
 import { EmojiPicker } from "frimousse"
 
 interface ChatTextareaProps {
@@ -12,11 +12,12 @@ interface ChatTextareaProps {
   disabled?: boolean
   maxHeight?: number
   className?: string
+  onFileAttach?: () => void
 }
 
 export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
   (
-    { value = "", onChange, onSubmit, placeholder, disabled, maxHeight = 120, className = "" },
+    { value = "", onChange, onSubmit, placeholder, disabled, maxHeight = 120, className = "", onFileAttach },
     ref,
   ) => {
     const [showEmoji, setShowEmoji] = useState(false)
@@ -48,11 +49,11 @@ export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
       const newHeight = Math.min(el.scrollHeight, maxHeight)
       el.style.height = newHeight + "px"
 
-      // Hide scrollbar when content fits in maxHeight
+      // Enable scroll when content exceeds maxHeight
       if (el.scrollHeight <= maxHeight) {
-        el.style.overflow = "hidden"
+        el.style.overflowY = "hidden"
       } else {
-        el.style.overflow = "auto"
+        el.style.overflowY = "auto"
       }
     }, [value, maxHeight])
 
@@ -95,24 +96,37 @@ export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
           placeholder={placeholder}
           disabled={disabled}
           rows={1}
-          className="w-full px-4 py-2.5 pr-12 border border-line rounded-full font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none custom-scrollbar bg-white"
+          className="outline-none w-full pl-1 py-2.5 pr-24 font-medium resize-none bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           style={{
             minHeight: "40px",
             maxHeight: `${maxHeight}px`,
           }}
         />
 
-        {/* Emoji button */}
-        <div ref={pickerRef} className="absolute right-3 top-1/2 -translate-y-1/2">
+        {/* Action buttons (File & Emoji) */}
+        <div ref={pickerRef} className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          {/* File attach button */}
+          {onFileAttach && (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={onFileAttach}
+              className="!outline-none p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95"
+            >
+              <Paperclip size={20} />
+            </button>
+          )}
+          
+          {/* Emoji button */}
           <button
             type="button"
             tabIndex={-1}
             onClick={() => setShowEmoji((prev) => !prev)}
-            className="!outline-none text-slate-500 hover:text-slate-700 p-1 rounded-full hover:bg-slate-100 transition-colors"
+            className="!outline-none p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95"
           >
-            <Smile size={18} />
+            <Smile size={20} />
           </button>
-
+          
           {showEmoji && (
             <div className="absolute bottom-full right-0 mb-2 z-50">
               <EmojiPicker.Root

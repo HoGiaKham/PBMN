@@ -3,5 +3,5 @@ export interface SendFacebookMessageDto {
   message?: string
   conversationId: number
   channelId: number
-  attachmentIds?: string[] // Facebook attachment IDs
+  attachments?: Array<{ id: string; type: string }> // Facebook attachments with ID and type
 }

@@ -83,19 +83,19 @@ export class FacebookMessageController {
       );
     }
 
-    // Upload từng file lên Facebook
-    const attachmentIds: string[] = [];
+    // Upload từng file lên Facebook và lưu cả type
+    const attachments: Array<{ id: string; type: string }> = [];
     for (const file of files) {
-      const attachmentId =
+      const attachment =
         await this.facebookMessageService.uploadAttachmentToFacebook(
           file,
           channel.providerId, // pageId
           accessToken,
         );
-      attachmentIds.push(attachmentId);
+      attachments.push(attachment);
     }
 
-    return { success: true, attachmentIds };
+    return { success: true, attachments };
   }
 
   // POST /facebook/messages/send

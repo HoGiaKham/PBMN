@@ -146,7 +146,7 @@ export default function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               disabled={isSubmitting}
-              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-900 pr-4 tracking-[-0.25px] leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-700"
+              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-900 pr-4 tracking-[-0.25px] leading-[1.25rem] placeholder:leading-[1.5rem] placeholder:tracking-tight placeholder-slate-700"
               required
             />
           </div>

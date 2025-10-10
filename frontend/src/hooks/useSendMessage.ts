@@ -62,12 +62,12 @@ export function useSendMessage({
       setSending(true)
 
       try {
-        let attachmentIds: string[] | undefined = undefined
+        let attachments: Array<{ id: string; type: string }> | undefined = undefined
 
         // Upload files nếu có - trực tiếp lên Facebook qua backend
         if (files && files.length > 0) {
           try {
-            attachmentIds = await uploadFacebookAttachments(files, channelId)
+            attachments = await uploadFacebookAttachments(files, channelId)
           } catch (error) {
             console.error("Upload attachments thất bại:", error)
             throw new Error("Upload attachments thất bại: " + (error as Error).message)
@@ -79,7 +79,7 @@ export function useSendMessage({
           conversationId,
           channelId,
           message: messageText,
-          attachmentIds,
+          attachments,
         })
 
         if (success) {

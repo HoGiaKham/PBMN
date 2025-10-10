@@ -46,6 +46,11 @@ export const ConversationListItem = memo(function ConversationListItem({
               {formatMessageTime(conversation.lastMessageAt)}
             </div>
           )}
+          {conversation.unreadCount > 0 && (
+            <div className="text-[0.7rem] leading-none font-medium text-slate-500 line-clamp-1 flex-shrink-0">
+              {conversation.unreadCount}
+            </div>
+          )}
         </div>
       </div>
     </div>
