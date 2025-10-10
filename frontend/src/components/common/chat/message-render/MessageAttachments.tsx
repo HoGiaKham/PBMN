@@ -1,11 +1,11 @@
 "use client"
 
-import VoicePlayer from "@/components/common/VoicePlayer"
-import { NormalizedAttachmentContainer, NormalizedAttachment } from "@/features/facebook/dto"
+import VoiceMessage from "@/components/common/chat/message-render/VoiceMessage"
+import { NormalizedAttachment, NormalizedAttachmentContainer } from "@/features/facebook/dto"
 import { formatFileSize } from "@/lib/server"
 import clsx from "clsx"
+import { Download, FileText } from "lucide-react"
 import Image from "next/image"
-import { FileText, Download } from "lucide-react"
 import GenericTemplate from "./GenericTemplate"
 
 interface MessageAttachmentsProps {
@@ -100,22 +100,26 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
 
             return (
               <div key={uniqueKey}>
-                <VoicePlayer
+                <VoiceMessage
                   url={`/api/proxy?url=${encodeURIComponent(url)}`}
                   className={clsx(
                     "px-3 py-2 rounded-full w-[300px]",
                     isOutbound
-                      ? "bg-blue-600 text-white ml-auto justify-end"
-                      : "bg-gray-200 text-gray-900 mr-auto justify-start",
+                      ? "bg-blue-50 border border-blue-200 text-blue-900 ml-auto justify-end"
+                      : "bg-slate-50 border border-slate-200 text-slate-900 mr-auto justify-start",
                   )}
                   playButtonClassName={clsx(
-                    isOutbound ? "bg-blue-500 text-white" : "bg-gray-300 text-gray-800",
+                    "transition-colors",
+                    isOutbound ? "bg-blue-500 hover:bg-blue-600 text-white" : "bg-slate-500 hover:bg-slate-600 text-white",
                   )}
-                  waveformClassName={clsx(
-                    "h-[30px]",
-                    isOutbound ? "[&>wave]:text-blue-500" : "[&>wave]:text-gray-400",
+                  playButtonPlayingClassName={clsx(
+                    "transition-colors",
+                    isOutbound ? "bg-red-500 hover:bg-red-600 text-white" : "bg-red-500 hover:bg-red-600 text-white",
                   )}
-                  timeClassName={clsx("text-sm", isOutbound ? "text-white" : "text-gray-600")}
+                  waveformClassName="h-[30px]"
+                  timeClassName={clsx("text-sm font-medium", isOutbound ? "text-blue-600" : "text-slate-600")}
+                  waveColor={isOutbound ? "#e0f2fe" : "#f1f5f9"}
+                  progressColor={isOutbound ? "#0ea5e9" : "#475569"}
                 />
               </div>
             )

@@ -11,6 +11,7 @@ import { useGroupConversationInfiniteQuery } from "@/hooks/queries/useConversati
 import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
 import { useChatData } from "@/hooks/useChatData"
 import { useConversationList } from "@/hooks/useConversationList"
+import { useConversationSearch } from "@/hooks/useConversationSearch"
 import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 import ChatMessage from "@/components/common/chat/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
@@ -77,6 +78,9 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const selectedId = Number(searchParams.get("conversationId")) || undefined
   const groupChannelChats = useGroupChannelChats()
 
+  // Search functionality
+  const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
+
   const {
     conversations,
     selectedConversation,
@@ -111,6 +115,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     groupIds: groupIds,
     limit: 50,
     page: 1,
+    search: debouncedSearch, // Thêm search parameter
   })
 
   const { handleLoadMore } = useConversationList({
@@ -119,6 +124,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    searchValue: debouncedSearch,
   })
 
   const { handleSync, handleReload } = useChatData({
@@ -171,6 +177,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         isFetchingNextPage={isFetchingNextPage}
         hasNextPage={hasNextPage}
         onLoadMore={handleLoadMore}
+        searchValue={search}
+        onSearchChange={handleSearchChange}
       />
 
       <main className="flex flex-col h-full min-h-full overflow-hidden">

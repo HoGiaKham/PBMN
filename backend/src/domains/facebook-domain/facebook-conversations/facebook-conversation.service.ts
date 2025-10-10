@@ -2,33 +2,53 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
-import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
+import { GetConversationsByChannelDto, GetConversationsByIdsDto } from "./dto/get-conversation.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { HttpService } from "@nestjs/axios";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 
+/**
+ * Service quản lý conversations Facebook Messenger
+ * Chức năng: CRUD conversations, search, đồng bộ từ Facebook, quản lý unread count
+ */
 @Injectable()
 export class FacebookConversationService {
   constructor(
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
     private readonly httpService: HttpService,
-  ) {}
+  ) { }
 
+  /**
+   * Lấy danh sách conversations theo channel ID
+   * Hỗ trợ search theo: tên user, tên channel, ID channel
+   */
   async getByChannelId(
     channelId: number,
-    query: PaginatedQuery,
+    query: GetConversationsByChannelDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    const { page = 1, limit = 50 } = query;
+    const { page = 1, limit = 50, search } = query;
 
-    const [data, total] = await this.conversationRepo.findAndCount({
-      where: { channelId },
-      order: { lastMessageAt: "DESC" },
-      relations: ["assignee"],
-      skip: (page - 1) * limit,
-      take: limit,
-    });
+    const qb = this.conversationRepo
+      .createQueryBuilder("c")
+      .leftJoinAndSelect("c.assignee", "assignee")
+      .leftJoinAndSelect("c.channel", "channel")
+      .where("c.channelId = :channelId", { channelId })
+      .orderBy("c.lastMessageAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    // Xử lý search nếu có
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim()}%`;
+      qb.andWhere(
+        "(c.userName LIKE :search OR channel.providerName LIKE :search OR CAST(c.channelId AS CHAR) LIKE :search)",
+        { search: searchTerm },
+      );
+    }
+
+    const [data, total] = await qb.getManyAndCount();
 
     return {
       data,
@@ -38,9 +58,13 @@ export class FacebookConversationService {
     };
   }
 
+  /**
+   * Lấy danh sách conversations theo nhiều channel IDs (multi-chat)
+   * Hỗ trợ search theo: tên user, tên channel, ID channel
+   */
   async getByGroupIds(
     groupIds: number[],
-    query: PaginatedQuery,
+    query: GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
     if (!Array.isArray(groupIds) || groupIds.length === 0) {
       return {
@@ -51,15 +75,25 @@ export class FacebookConversationService {
       };
     }
 
-    const { page = 1, limit = 50 } = query;
+    const { page = 1, limit = 50, search } = query;
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
       .leftJoinAndSelect("c.assignee", "assignee")
+      .leftJoinAndSelect("c.channel", "channel")
       .where("c.channelId IN (:...ids)", { ids: groupIds })
       .orderBy("c.lastMessageAt", "DESC")
       .skip((page - 1) * limit)
       .take(limit);
+
+    // Xử lý search nếu có
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim()}%`;
+      qb.andWhere(
+        "(c.userName LIKE :search OR channel.providerName LIKE :search OR CAST(c.channelId AS CHAR) LIKE :search)",
+        { search: searchTerm },
+      );
+    }
 
     const [data, total] = await qb.getManyAndCount();
 
@@ -80,7 +114,9 @@ export class FacebookConversationService {
     });
   }
   /**
-   * Tạo hoặc cập nhật conversation dựa vào conversationId + channelId
+   * Tạo hoặc cập nhật conversation
+   * Dùng conversationId + channelId làm unique key
+   * Nếu đã tồn tại → update, chưa tồn tại → insert
    */
   async upsertConversation(data: {
     conversationId: string;
@@ -122,7 +158,8 @@ export class FacebookConversationService {
   }
 
   /**
-   * Upsert nhiều conversations một lượt (dùng Promise.all)
+   * Upsert nhiều conversations một lượt
+   * Sử dụng Promise.all để xử lý song song, tăng tốc độ
    */
   async upsertMany(
     conversations: {
@@ -158,9 +195,10 @@ export class FacebookConversationService {
   }
 
   /**
-   * Cập nhật conversation khi nhận được tin nhắn mới
-   * - Inbound: tăng unreadCount, đánh dấu chưa đọc
-   * - Outbound: không tăng unreadCount, đánh dấu đã đọc
+   * Cập nhật conversation khi nhận được tin nhắn mới (từ webhook)
+   * Logic khác nhau theo direction:
+   * - Inbound (khách gửi): tăng unreadCount, đánh dấu chưa đọc (isRead = false)
+   * - Outbound (page gửi): giữ nguyên unreadCount, đánh dấu đã đọc (isRead = true)
    */
   async updateConversationOnNewMessage(data: {
     conversationId: number;
@@ -231,6 +269,10 @@ export class FacebookConversationService {
     return this.conversationRepo.save(conversation);
   }
 
+  /**
+   * Lấy conversation từ Facebook API theo pageId và psid
+   * Dùng để tìm Facebook conversation ID khi tạo conversation mới
+   */
   async getConversationsFromFacebookByPageId(
     pageId: string,
     accessToken: string,

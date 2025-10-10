@@ -1,0 +1,58 @@
+"use client"
+
+import { Search, X } from "lucide-react"
+import { useState, useEffect } from "react"
+import clsx from "clsx"
+
+interface ConversationSearchProps {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
+  className?: string
+}
+
+export default function ConversationSearch({
+  value,
+  onChange,
+  placeholder = "Tìm kiếm cuộc hội thoại...",
+  className,
+}: ConversationSearchProps) {
+  const [isFocused, setIsFocused] = useState(false)
+
+  const handleClear = () => {
+    onChange("")
+  }
+
+  return (
+    <div className={clsx("relative", className)}>
+      <div
+        className={clsx(
+          "flex items-center gap-2 px-3 py-2 border rounded-df transition-colors",
+          isFocused
+            ? "border-blue-700 bg-white shadow-sm"
+            : "border-gray-300 bg-gray-50 hover:bg-white"
+        )}
+      >
+        <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          placeholder={placeholder}
+          className="flex-1 bg-transparent text-[0.8rem] placeholder:text-gray-500 focus:outline-none"
+        />
+        {value && (
+          <button
+            onClick={handleClear}
+            className="p-1 hover:bg-gray-200 rounded-full transition-colors"
+            type="button"
+          >
+            <X className="w-3.5 h-3.5 text-gray-400" />
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

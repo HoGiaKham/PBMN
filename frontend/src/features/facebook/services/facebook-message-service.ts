@@ -3,7 +3,8 @@ import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
 import { FacebookMessage, SendFacebookMessageDto } from "../dto"
 
 /**
- * Đồng bộ tin nhắn trong 1 cuộc hội thoại
+ * Đồng bộ tin nhắn từ Facebook cho một conversation
+ * Lấy toàn bộ messages từ Facebook API và lưu vào database
  */
 export async function syncFacebookMessages(conversationId: number): Promise<boolean> {
   return await httpRequest(`/facebook/messages/sync/${conversationId}`, {
@@ -12,7 +13,8 @@ export async function syncFacebookMessages(conversationId: number): Promise<bool
 }
 
 /**
- * Đồng bộ tin nhắn trong 1 cuộc hội thoại
+ * Lấy danh sách tin nhắn của một conversation từ database
+ * Sắp xếp theo thời gian (cũ → mới)
  */
 export async function getFacebookMessages(conversationId: number): Promise<FacebookMessage[]> {
   return await httpRequest(`/facebook/messages/conversation/${conversationId}`, { method: "GET" })
@@ -20,7 +22,15 @@ export async function getFacebookMessages(conversationId: number): Promise<Faceb
 
 /**
  * Upload attachments lên Facebook qua backend
- * Returns array of Facebook attachments with ID and type
+ * 
+ * Flow:
+ * 1. Upload files qua multipart/form-data
+ * 2. Backend upload lên Facebook Attachment Upload API
+ * 3. Return array of {id, type} để dùng khi gửi message
+ * 
+ * @param files - Array of File objects từ input
+ * @param channelId - Channel ID để lấy pageId và accessToken
+ * @returns Array of attachment info với ID và type
  */
 export async function uploadFacebookAttachments(
   files: File[],
@@ -52,7 +62,17 @@ export async function uploadFacebookAttachments(
 }
 
 /**
- * Gửi tin nhắn Facebook
+ * Gửi tin nhắn Facebook Messenger
+ * 
+ * Flow:
+ * 1. Gửi text message (nếu có)
+ * 2. Gửi attachments (nếu có) - mỗi attachment = 1 message riêng
+ * 3. Backend lấy lại attachment details từ Facebook
+ * 4. Lưu vào DB với đầy đủ thông tin
+ * 5. Emit socket cho real-time update
+ * 
+ * @param payload - { psid, message?, conversationId, channelId, attachments? }
+ * @returns true nếu gửi thành công
  */
 export async function sendFacebookMessage(payload: SendFacebookMessageDto): Promise<boolean> {
   return await httpRequest("/facebook/messages/send", {

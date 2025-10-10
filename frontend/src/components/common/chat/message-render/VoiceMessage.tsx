@@ -22,15 +22,25 @@ interface VoicePlayerProps {
   playButtonClassName?: string
   waveformClassName?: string
   timeClassName?: string
+
+  // Màu sắc cho waveform
+  waveColor?: string
+  progressColor?: string
+
+  // Màu sắc cho nút theo trạng thái
+  playButtonPlayingClassName?: string
 }
 
-export default function VoicePlayer({
+export default function VoiceMessage({
   url,
   style,
   className,
   playButtonClassName,
   waveformClassName,
   timeClassName,
+  waveColor = "#ffffff",
+  progressColor = "#15803d",
+  playButtonPlayingClassName,
 }: VoicePlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -41,8 +51,8 @@ export default function VoicePlayer({
     barWidth: 2,
     barGap: 2,
     barRadius: 50,
-    waveColor: "#d1d5db", // mặc định — có thể override bằng CSS bên ngoài
-    progressColor: "#0A84FF",
+    waveColor,
+    progressColor,
     cursorWidth: 0,
     dragToSeek: true,
     interact: true,
@@ -64,7 +74,7 @@ export default function VoicePlayer({
       wavesurfer.destroy()
     }
   }, [wavesurfer])
-  
+
   const onPlayPause = useCallback(() => {
     wavesurfer?.playPause()
   }, [wavesurfer])
@@ -78,8 +88,8 @@ export default function VoicePlayer({
       <button
         onClick={onPlayPause}
         className={clsx(
-          "flex items-center justify-center w-[30px] h-[30px] rounded-full",
-          playButtonClassName,
+          "flex items-center justify-center w-[30px] h-[30px] rounded-full transition-colors",
+          isPlaying ? playButtonPlayingClassName : playButtonClassName,
         )}
       >
         {isPlaying ? <Pause size={15} /> : <Play size={15} />}

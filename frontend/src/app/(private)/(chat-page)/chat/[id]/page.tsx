@@ -11,6 +11,7 @@ import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQue
 import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
 import { useChatData } from "@/hooks/useChatData"
 import { useConversationList } from "@/hooks/useConversationList"
+import { useConversationSearch } from "@/hooks/useConversationSearch"
 import ChatMessage from "@/components/common/chat/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
 import ConversationInfoSidebar from "@/components/common/chat/ConversationInfoSidebar"
@@ -63,6 +64,9 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const selectedId = Number(searchParams.get("conversationId")) || undefined
   const channels = useChannels()
 
+  // Search functionality
+  const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
+
   const {
     conversations,
     selectedConversation,
@@ -86,6 +90,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     channelId: channel.id,
     limit: 50,
     page: 1,
+    search: debouncedSearch, // Thêm search parameter
   })
 
   const { handleLoadMore } = useConversationList({
@@ -94,6 +99,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
+    searchValue: debouncedSearch,
   })
 
   const { handleSync, handleReload } = useChatData({
@@ -155,6 +161,8 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         isFetchingNextPage={isFetchingNextPage}
         hasNextPage={hasNextPage}
         onLoadMore={handleLoadMore}
+        searchValue={search}
+        onSearchChange={handleSearchChange}
       />
 
       <main className="flex flex-col h-full min-h-full overflow-hidden">

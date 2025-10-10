@@ -113,8 +113,16 @@ export class FacebookMessageService {
   }
 
   /**
-   * Sync messages từ Facebook cho một conversation
-   * Method này có thể tái sử dụng ở nhiều nơi
+   * Đồng bộ messages từ Facebook cho một conversation
+   * Flow:
+   * 1. Lấy toàn bộ messages từ Facebook API (pagination với cursor)
+   * 2. Lọc bỏ messages đã tồn tại trong DB
+   * 3. Normalize attachments (image_data, video_data, file_url, template...)
+   * 4. Xử lý sticker riêng (nếu có)
+   * 5. Xác định direction (inbound/outbound)
+   * 6. Lưu vào DB
+   * 
+   * Method này có thể tái sử dụng ở nhiều nơi (sync manual, webhook, background job...)
    */
   async syncConversationMessagesInternal(
     conversation: FacebookConversationEntity,
@@ -125,7 +133,7 @@ export class FacebookMessageService {
     let beforeCursor: string | undefined = undefined;
     let hasNext = true;
 
-    // 1. Lấy toàn bộ messages từ Facebook
+    // 1. Lấy toàn bộ messages từ Facebook với pagination
     while (hasNext) {
       try {
         const url = FACEBOOK_MESSAGES_ENDPOINT(fbConversationId);
@@ -233,7 +241,8 @@ export class FacebookMessageService {
   }
 
   /**
-   * Sync messages từ Facebook (API endpoint cho user)
+   * Đồng bộ messages từ Facebook (API endpoint public cho user)
+   * Wrapper cho syncConversationMessagesInternal với auth check
    */
   async syncMessagesFromFacebook(
     userId: number,
@@ -399,8 +408,16 @@ export class FacebookMessageService {
   }
 
   /**
-   * Upload attachment trực tiếp lên Facebook, nhận attachment_id và type
-   * Sử dụng Attachment Upload API
+   * Upload attachment lên Facebook, nhận attachment_id và type
+   * 
+   * Sử dụng Facebook Attachment Upload API
+   * Flow:
+   * 1. Xác định type từ mimetype (image/video/audio/file)
+   * 2. Upload với FormData (multipart/form-data)
+   * 3. Set is_reusable=true để có thể gửi lại attachment này nhiều lần
+   * 4. Return attachment_id + type để dùng khi gửi message
+   * 
+   * Endpoint: POST /{pageId}/message_attachments
    */
   async uploadAttachmentToFacebook(
     file: Express.Multer.File,
@@ -456,8 +473,17 @@ export class FacebookMessageService {
   }
 
   /**
-   * Gửi tin nhắn với attachments (đã upload trước)
-   * Facebook chỉ cho phép 1 attachment per message, nên phải gửi từng attachment riêng lẻ
+   * Gửi tin nhắn qua Facebook Send API
+   * 
+   * Facebook giới hạn: 1 attachment per message
+   * → Nếu có nhiều attachments, gửi riêng lẻ từng attachment
+   * 
+   * Flow:
+   * 1. Gửi text message (nếu có)
+   * 2. Gửi từng attachment riêng với ĐÚNG TYPE (image/video/audio/file)
+   * 3. Return mainMessageId (của text hoặc attachment đầu tiên) + tất cả attachment message IDs
+   * 
+   * @returns { message_id: string, attachment_message_ids?: string[] }
    */
   private async sendToFacebook(
     psid: string,

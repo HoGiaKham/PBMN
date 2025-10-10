@@ -4,6 +4,7 @@ import { FacebookConversation } from "@/features/facebook/types"
 import { ChevronsUpDown } from "lucide-react"
 import { useEffect, useRef, useState, ReactNode, memo } from "react"
 import { ConversationListItem } from "@/components/common/chat/ConversationListItem"
+import ConversationSearch from "@/components/common/chat/ConversationSearch"
 
 interface ConversationListSidebarProps {
   // Header props
@@ -19,6 +20,9 @@ interface ConversationListSidebarProps {
   isFetchingNextPage?: boolean
   hasNextPage?: boolean
   onLoadMore?: () => void
+  // Search props
+  searchValue: string
+  onSearchChange: (value: string) => void
 }
 
 // Universal sidebar component - dùng cho cả single chat và multi-chat
@@ -33,6 +37,8 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   isFetchingNextPage,
   hasNextPage,
   onLoadMore,
+  searchValue,
+  onSearchChange,
 }: ConversationListSidebarProps) {
   const [openDropdown, setOpenDropdown] = useState(false)
   const listRef = useRef<HTMLDivElement | null>(null)
@@ -56,7 +62,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   }, [hasNextPage, isFetchingNextPage, onLoadMore])
 
   return (
-    <div className="max-h-full border-r border-line flex flex-col bg-white relative">
+    <div className="h-screen-minus-header border-r border-line flex flex-col bg-white relative">
       {/* Header */}
       <div className="h-[85px] max-h-[85px] relative p-3 border-b border-line">
         <button
@@ -86,10 +92,19 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         {openDropdown && dropdownContent}
       </div>
 
+      {/* Search */}
+      <div className="p-3 border-b border-line">
+        <ConversationSearch
+          value={searchValue}
+          onChange={onSearchChange}
+          placeholder="Tìm kiếm cuộc hội thoại..."
+        />
+      </div>
+
       {/* Conversation List */}
       <div
         ref={listRef}
-        className="custom-scrollbar max-h-[calc(100vh-85px-62px)] flex-1 overflow-y-scroll"
+        className="custom-scrollbar flex-1 overflow-y-scroll"
       >
         <div className="border-r border-line min-h-max h-full">
           {conversations.map((conv) => (
