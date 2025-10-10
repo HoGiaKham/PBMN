@@ -1,14 +1,11 @@
 "use client"
 
 import clsx from "clsx"
-import { formatChatMessageTime } from "./messageUtils"
+import { formatChatMessageTime, isSystemMessage, extractSystemMessageLink } from "./messageUtils"
 import { FacebookMessage } from "@/features/facebook/dto"
 import MessageAttachments from "@/components/common/chat/message-render/MessageAttachments"
 import { Loader2, AlertCircle } from "lucide-react"
 import { memo } from "react"
-
-// ⚡️ Regex pattern cho message hệ thống (Facebook template)
-const SYSTEM_MESSAGE_PATTERNS: RegExp[] = [/^.+ đã (trả lời|nhấp vào) một quảng cáo\.$/i]
 
 interface ChatMessageItemProps {
   message: FacebookMessage
@@ -16,12 +13,6 @@ interface ChatMessageItemProps {
   showDateSeparator?: boolean
   dateSeparatorText?: string
   isFirstInGroup?: boolean
-}
-
-// ✅ Hàm check tin nhắn hệ thống — local cho component, không ảnh hưởng toàn cục
-function isSystemMessage(msg: FacebookMessage): boolean {
-  if (!msg.message || msg.direction !== "outbound") return false
-  return SYSTEM_MESSAGE_PATTERNS.some((pattern) => pattern.test(msg.message.trim()))
 }
 
 // Memo component để chỉ rerender khi props thay đổi
@@ -37,11 +28,23 @@ const ChatMessageItem = memo(function ChatMessageItem({
   const systemMessage = isSystemMessage(message)
 
   // ✅ Nếu là system message → render dạng thông báo giữa màn hình
-  if (systemMessage) {
+  if (systemMessage && message.message) {
+    const { text, link, linkText } = extractSystemMessageLink(message.message)
+    
     return (
       <div className="w-full flex justify-center mt-2 mb-4">
         <div className="text-slate-500 text-[0.8rem] font-semibold italic bg-gray-100 px-3 py-1 rounded-full whitespace-pre-wrap">
-          {message.message}
+          {text}{" "}
+          {link && linkText && (
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 hover:text-blue-800 hover:underline cursor-pointer font-bold"
+            >
+              {linkText}
+            </a>
+          )}
         </div>
       </div>
     )

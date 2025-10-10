@@ -26,7 +26,10 @@ export interface MessageGroup {
 // ============================================================================
 
 // Regex patterns cho message hệ thống (Facebook template)
-const SYSTEM_MESSAGE_PATTERNS: RegExp[] = [/^.+ đã (trả lời|nhấp vào) một quảng cáo\.$/i]
+const SYSTEM_MESSAGE_PATTERNS: RegExp[] = [
+  /^.+ đã (trả lời|nhấp vào) một quảng cáo\.$/i,
+  /^Bạn đang phản hồi bình luận của người dùng về bài viết trên Trang của mình\. Xem bình luận\.\(https?:\/\/.+\)$/i,
+]
 
 /**
  * Check if a message is a system message
@@ -213,4 +216,44 @@ function isFirstMessageInGroup(
   const previousTime = previousDate.getTime()
 
   return currentTime - previousTime > threshold
+}
+
+// ============================================================================
+// SYSTEM MESSAGE LINK EXTRACTION
+// ============================================================================
+
+export interface SystemMessageWithLink {
+  text: string
+  link: string | null
+  linkText: string | null
+}
+
+/**
+ * Extract link from system message
+ * Example: "Bạn đang phản hồi bình luận của người dùng về bài viết trên Trang của mình. Xem bình luận.(https://facebook.com/...)"
+ * Returns: { text: "Bạn đang phản hồi bình luận của người dùng về bài viết trên Trang của mình.", link: "https://...", linkText: "Xem bình luận" }
+ */
+export function extractSystemMessageLink(message: string): SystemMessageWithLink {
+  // Pattern: "Text before link. Link text.(url)"
+  const pattern = /^(.+)\s+(.*?)\.\((https?:\/\/.+)\)$/i
+  const match = message.match(pattern)
+
+  if (match) {
+    const textBeforeLinkText = match[1].trim()
+    const linkText = match[2].trim()
+    const link = match[3].trim()
+
+    return {
+      text: `${textBeforeLinkText}.`,
+      link: link,
+      linkText: linkText,
+    }
+  }
+
+  // No link found, return original message
+  return {
+    text: message,
+    link: null,
+    linkText: null,
+  }
 }
