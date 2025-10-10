@@ -1,8 +1,8 @@
 "use client"
 
-import { Search, X } from "lucide-react"
-import { useState, useEffect } from "react"
 import clsx from "clsx"
+import { Search, X } from "lucide-react"
+import { useState } from "react"
 
 interface ConversationSearchProps {
   value: string

@@ -51,7 +51,7 @@ export class FacebookMessageController {
   @Post()
   async create(
     @Body() body: Partial<FacebookMessageEntity>,
-  ): Promise<FacebookMessageEntity> {
+  ): Promise<FacebookMessageEntity | null> {
     return this.facebookMessageService.createMessage(body);
   }
 

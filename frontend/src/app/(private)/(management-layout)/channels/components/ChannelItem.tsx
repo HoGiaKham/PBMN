@@ -56,8 +56,11 @@ export default function ChannelItem({
           <div className="flex flex-col">
             <Link
               href={`chat/${channel.id}`}
-              onClick={(e) => e.stopPropagation()} // ✅ chặn click lan lên div
-              className="font-semibold text-[0.85rem] text-slate-900 leading-normal mb-1 line-clamp-1 hover:text-primary hover:underline"
+              onClick={(e) => {
+                e.stopPropagation()
+                e.nativeEvent.stopImmediatePropagation()
+              }} // ✅ chặn hoàn toàn event bubbling
+              className="font-semibold text-[0.85rem] text-slate-900 leading-normal mb-1 line-clamp-1 hover:text-primary hover:underline relative z-[1]"
             >
               {channel.providerName}
             </Link>

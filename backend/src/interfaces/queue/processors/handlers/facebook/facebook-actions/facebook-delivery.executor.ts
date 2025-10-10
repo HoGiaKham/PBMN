@@ -121,6 +121,10 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
 
   /**
    * Xử lý message dựa vào message ID (mid)
+   * 
+   * Sử dụng upsert để tránh race condition khi Facebook gửi duplicate webhooks
+   * - Không cần check existingMessage trước
+   * - Upsert sẽ tự động handle duplicate
    */
   private async processMessageByMid(
     mid: string,
@@ -130,17 +134,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     senderId: string,
     recipientId: string,
   ): Promise<void> {
-    // 1. ✅ Kiểm tra xem message đã tồn tại trong DB chưa (tránh duplicate)
-    // const existingMessage =
-    //   await this.facebookMessageService.getByMessageId(mid);
-    // if (existingMessage) {
-    //   this.logger.debug(
-    //     `Message ${mid} already exists in DB (conversationId=${existingMessage.conversationId}), skipping`,
-    //   );
-    //   return;
-    // }
-
-    // 2. Lấy chi tiết message từ Facebook API
+    // 1. Lấy chi tiết message từ Facebook API
     const fbMessage = await this.getMessageDetailsFromFacebook(
       mid,
       accessToken,
@@ -152,18 +146,18 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       return;
     }
 
-    // 3. Xác định PSID
+    // 2. Xác định PSID
     // Với delivery webhook (ngược với message webhook):
     //   - recipient = page → outbound (message đã delivery, ban đầu user gửi đến page nhưng delivery xác nhận là outbound)
     //   - sender = page → inbound (message đã delivery, page gửi đến user)
     // PSID luôn là user (không phải page)
     const psid = direction === "outbound" ? senderId : recipientId;
 
-    // 4. Kiểm tra conversation trong DB
+    // 3. Kiểm tra conversation trong DB
     const conversation = await this.facebookConversationService.getByPsid(psid);
     let userName: string | undefined = undefined;
 
-    // 5. Nếu chưa có conversation → SKIP (không sync trong delivery vì cần xử lý nhanh)
+    // 4. Nếu chưa có conversation → SKIP (không sync trong delivery vì cần xử lý nhanh)
     // ⚠️ Message webhook sẽ lo việc sync khi tạo conversation mới
     if (!conversation) {
       this.logger.warn(
@@ -175,7 +169,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     // Lấy userName từ conversation đã tồn tại
     userName = conversation.userName || undefined;
 
-    // 6. Xử lý attachments nếu có
+    // 5. Xử lý attachments nếu có
     const text = fbMessage.message || "";
     let normalizedAttachments: any = undefined;
     if (fbMessage.attachments) {
@@ -201,7 +195,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       });
     }
 
-    // 7. Lưu message vào DB
+    // 6. Lưu/Update message vào DB (upsert - tự động handle duplicate)
     const newMessage = await this.facebookMessageService.createMessage({
       messageId: mid,
       conversationId: conversation.id,
@@ -214,7 +208,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       direction: direction,
     });
 
-    // 8. Tính snippet sau khi đã có đầy đủ thông tin (text + attachments)
+    // 7. Tính snippet sau khi đã có đầy đủ thông tin (text + attachments)
     const snippet = generateConversationSnippet(
       text,
       normalizedAttachments,
@@ -222,7 +216,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       userName,
     );
 
-    // 9. Update conversation với snippet (KHÔNG tác động unreadCount trong delivery)
+    // 8. Update conversation với snippet (KHÔNG tác động unreadCount trong delivery)
     await this.facebookConversationService.updateConversationSnippetOnly({
       conversationId: conversation.id,
       snippet,
@@ -233,7 +227,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     const updatedConversation =
       await this.facebookConversationService.getByPsid(psid);
 
-    // 10. Phát socket ra group
+    // 9. Phát socket ra group
     const roomId = `channel:${channel.id}`;
     this.notificationGateway.sendToGroup(
       roomId,

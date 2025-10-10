@@ -72,11 +72,26 @@ export class FacebookMessageService {
   }
 
   /**
-   * Tạo tin nhắn mới trong database
+   * Tạo hoặc cập nhật tin nhắn (upsert)
+   * 
+   * Sử dụng upsert để tránh race condition khi Facebook gửi duplicate webhooks
+   * - Nếu messageId đã tồn tại → skip update (message không thay đổi)
+   * - Nếu messageId chưa tồn tại → insert mới
+   * 
+   * @param data - Thông tin message cần lưu
+   * @returns Message entity đã lưu
    */
   async createMessage(data: Partial<FacebookMessageEntity>) {
-    const msg = this.messageRepo.create(data);
-    return this.messageRepo.save(msg);
+    // Sử dụng upsert để handle race condition
+    await this.messageRepo.upsert(data, {
+      conflictPaths: ['messageId'], // Unique constraint trên messageId
+      skipUpdateIfNoValuesChanged: true, // Skip nếu data không thay đổi
+    });
+
+    // Lấy lại message đã lưu để return
+    return this.messageRepo.findOne({
+      where: { messageId: data.messageId },
+    });
   }
 
   /**
@@ -168,21 +183,12 @@ export class FacebookMessageService {
       }
     }
 
-    // 2. Lưu từng message vào DB
+    // 2. Lưu từng message vào DB (sử dụng upsert để tránh duplicate)
     let synced = 0;
     let lastMessage: any = null;
 
     for (const msg of messages) {
       try {
-        // Kiểm tra message đã tồn tại chưa
-        const exists = await this.messageRepo.findOne({
-          where: { messageId: msg.id },
-        });
-
-        if (exists) {
-          continue; // Skip nếu đã có
-        }
-
         // Xử lý attachments
         let normalizedAttachments = msg.attachments
           ? this.normalizeFacebookAttachments(msg.attachments)
@@ -208,8 +214,8 @@ export class FacebookMessageService {
         const direction =
           msg.from?.id === conversation.psid ? "inbound" : "outbound";
 
-        // Lưu message
-        const newMsg = this.messageRepo.create({
+        // Lưu message (upsert - tự động handle duplicate)
+        await this.createMessage({
           messageId: msg.id,
           conversationId: conversation.id,
           channelId: conversation.channelId,
@@ -221,8 +227,6 @@ export class FacebookMessageService {
           fromInternal: false,
           direction: direction,
         });
-
-        await this.messageRepo.save(newMsg);
 
         // Lưu message cuối cùng để return
         lastMessage = {
@@ -353,8 +357,8 @@ export class FacebookMessageService {
       }
     }
 
-    // 4. Lưu tin nhắn vào database
-    const newMsg = this.messageRepo.create({
+    // 4. Lưu tin nhắn vào database (upsert - tự động handle duplicate nếu có)
+    const newMsg = await this.createMessage({
       messageId: fbResponse.message_id,
       conversationId,
       channelId,
@@ -367,8 +371,6 @@ export class FacebookMessageService {
       internalUserId: userId,
       direction: "outbound",
     });
-
-    await this.messageRepo.save(newMsg);
 
     // 5. Cập nhật conversation (snippet, lastMessageAt)
     const conversation = await this.conversationRepo.findOne({

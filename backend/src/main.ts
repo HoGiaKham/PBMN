@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
 import { LoggingInterceptor } from "./common/interceptors";
+import { TransformResponseInterceptor } from "./common/interceptors/transform-response.interceptor";
 
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'
@@ -30,7 +31,10 @@ async function bootstrap() {
   });
 
   app.use(cookieParser());
-  app.useGlobalInterceptors(new LoggingInterceptor());
+  app.useGlobalInterceptors(
+    new LoggingInterceptor(),
+    new TransformResponseInterceptor(), // ⚠️ SECURITY: Loại bỏ sensitive fields (@Exclude)
+  );
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true, // để @Type hoạt động

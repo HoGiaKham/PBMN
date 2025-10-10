@@ -9,7 +9,14 @@ import {
   ManyToMany,
   JoinTable,
 } from "typeorm";
+import { Exclude } from "class-transformer";
 
+/**
+ * User Entity
+ * 
+ * ⚠️ SECURITY: Các fields nhạy cảm được đánh dấu @Exclude()
+ * → Tự động loại bỏ khỏi API responses (qua TransformResponseInterceptor)
+ */
 @Entity("user")
 export class User {
   @PrimaryGeneratedColumn()
@@ -18,6 +25,7 @@ export class User {
   @Column({ unique: true })
   username: string;
 
+  @Exclude() // ⚠️ KHÔNG BAO GIỜ trả về password trong response
   @Column()
   password: string;
 
@@ -33,6 +41,7 @@ export class User {
   @UpdateDateColumn()
   updatedAt: Date;
 
+  @Exclude() // Không cần thiết cho client
   @DeleteDateColumn({ nullable: true })
   deletedAt?: Date;
 

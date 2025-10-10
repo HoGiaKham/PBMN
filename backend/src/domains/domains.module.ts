@@ -15,6 +15,8 @@ import { WorkflowLogsModule } from "./workflow-logs/workflow-logs.module";
 import { WorkflowModule } from "./workflow/workflow.module";
 import { FileUploadModule } from "./upload/file-upload.module";
 import { GroupChannelChatModule } from "./group-channel-chat/group-channel-chat.module";
+import { ConversationTagsModule } from "./conversation-tags/conversation-tags.module";
+import { ConversationCommentsModule } from "./conversation-comments/conversation-comments.module";
 
 @Module({
   imports: [
@@ -34,6 +36,8 @@ import { GroupChannelChatModule } from "./group-channel-chat/group-channel-chat.
     WorkflowModule,
     WorkflowLogsModule,
     GroupChannelChatModule,
+    ConversationTagsModule,
+    ConversationCommentsModule,
   ],
 })
 export class DomainsModule {}
