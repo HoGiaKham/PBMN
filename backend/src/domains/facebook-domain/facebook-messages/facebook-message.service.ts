@@ -43,7 +43,7 @@ export class FacebookMessageService {
 
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách tin nhắn theo conversation ID
@@ -82,25 +82,38 @@ export class FacebookMessageService {
    * @returns Message entity đã lưu
    */
   async createMessage(data: Partial<FacebookMessageEntity>) {
-    // Sử dụng INSERT ... ON CONFLICT để handle race condition atomically
-    // Database sẽ tự xác định record cần update dựa vào messageId (unique key)
-    await this.messageRepo
-      .createQueryBuilder()
-      .insert()
-      .into(FacebookMessageEntity)
-      .values(data)
-      .orUpdate(
-        [
-          'message',
-          'attachments',
-          'sentAt',
-          'direction',
-          'senderPsid',
-          'senderName',
-        ],
-        ['messageId'], // Conflict target: unique key
-      )
-      .execute();
+    // MySQL: INSERT ... ON DUPLICATE KEY UPDATE
+    // Atomic operation - 1 query duy nhất, fastest, no race condition
+    // Trade-off: Cần update query khi entity thay đổi
+    const query = `
+      INSERT INTO facebook_message (
+        messageId, conversationId, channelId, senderPsid, senderName,
+        message, attachments, sentAt, direction, fromInternal, internalUserId, createdAt
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+      ON DUPLICATE KEY UPDATE
+        message = VALUES(message),
+        attachments = VALUES(attachments),
+        sentAt = VALUES(sentAt),
+        direction = VALUES(direction),
+        senderPsid = VALUES(senderPsid),
+        senderName = VALUES(senderName)
+    `;
+
+    const params = [
+      data.messageId,
+      data.conversationId,
+      data.channelId,
+      data.senderPsid,
+      data.senderName || null,
+      data.message || null,
+      data.attachments ? JSON.stringify(data.attachments) : null,
+      data.sentAt,
+      data.direction,
+      data.fromInternal || false,
+      data.internalUserId || null,
+    ];
+
+    await this.messageRepo.query(query, params);
 
     // Lấy lại message đã lưu để return
     return this.messageRepo.findOne({
@@ -338,7 +351,7 @@ export class FacebookMessageService {
             msgId,
             accessToken,
           );
-          
+
           if (messageData?.attachments) {
             const normalized = this.normalizeFacebookAttachments(
               messageData.attachments,
@@ -564,9 +577,9 @@ export class FacebookMessageService {
         }
 
         // Return cả mainMessageId và attachmentMessageIds để lấy attachments
-        return { 
+        return {
           message_id: mainMessageId,
-          attachment_message_ids: attachmentMessageIds 
+          attachment_message_ids: attachmentMessageIds
         };
       } catch (error) {
         console.error(
