@@ -116,9 +116,17 @@ export class FacebookMessageService {
     await this.messageRepo.query(query, params);
 
     // Lấy lại message đã lưu để return
-    return this.messageRepo.findOne({
-      where: { messageId: data.messageId },
-    });
+    return this.messageRepo
+      .createQueryBuilder("message")
+      .leftJoinAndSelect("message.internalUser", "user")
+      .select([
+        "message",
+        "user.id",
+        "user.username",
+        "user.fullName",
+      ])
+      .where("message.messageId = :messageId", { messageId: data.messageId })
+      .getOne();
   }
 
   /**
@@ -417,7 +425,7 @@ export class FacebookMessageService {
       conversation.isRead = true; // Đánh dấu đã đọc khi gửi tin đi
 
       const updatedConversation =
-        await this.conversationRepo.save(conversation);
+        await this.conversationRepo.save(conversation); 
 
       // 6. Phát socket events để clients nhận real-time update
       const roomId = `channel:${channelId}`;

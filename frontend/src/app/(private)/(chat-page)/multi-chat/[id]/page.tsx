@@ -139,7 +139,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const handleSelectConversation = useCallback(
     async (id: number) => {
       router.replace(`?conversationId=${id}`)
-      
+
       // Đánh dấu conversation đã đọc khi user mở hộp thoại
       try {
         const updatedConv = await markConversationAsRead(id)
@@ -158,7 +158,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   )
 
   return (
-    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[340px_1fr_380px] text-sm">
+    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[350px_1fr_380px] text-sm">
       <ConversationListSidebar
         headerAvatar={<AvatarGroupChannelChatCompact items={groupChannelChat.channels} />}
         headerTitle={groupChannelChat.name}
@@ -167,7 +167,6 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
             open={true}
             groupChannelChats={groupChannelChats}
             currentChannelId={groupChannelChat.id}
-            onClose={() => {}}
             onSelect={handleChannelChange}
           />
         }

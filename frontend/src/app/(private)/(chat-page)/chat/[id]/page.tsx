@@ -114,7 +114,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const handleSelectConversation = useCallback(
     async (id: number) => {
       router.replace(`?conversationId=${id}`)
-      
+
       // Đánh dấu conversation đã đọc khi user mở hộp thoại
       try {
         const updatedConv = await markConversationAsRead(id)
@@ -133,7 +133,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   )
 
   return (
-    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[340px_1fr_380px] text-sm">
+    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[350px_1fr_380px] text-sm">
       <ConversationListSidebar
         headerAvatar={
           <Image
@@ -151,7 +151,6 @@ function ChatPageMain({ channel }: { channel: Channel }) {
             open={true}
             channels={channels}
             currentChannelId={channel.id}
-            onClose={() => {}}
             onSelect={handleChannelChange}
           />
         }

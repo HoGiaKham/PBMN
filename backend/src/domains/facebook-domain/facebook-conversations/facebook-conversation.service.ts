@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Inject } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
@@ -7,6 +7,10 @@ import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { HttpService } from "@nestjs/axios";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { 
+  IConversationTagPivotRepository, 
+  ConversationTagPivotRepositoryToken 
+} from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
 
 /**
  * Service quản lý conversations Facebook Messenger
@@ -18,7 +22,28 @@ export class FacebookConversationService {
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
     private readonly httpService: HttpService,
+    @Inject(ConversationTagPivotRepositoryToken)
+    private readonly tagPivotRepository: IConversationTagPivotRepository,
   ) { }
+
+  /**
+   * Enrich conversations với tags
+   * Giữ entity instance, chỉ gán thêm property tags
+   * Dùng repository trực tiếp thay vì gọi service để tránh dependency phức tạp
+   */
+  private async enrichWithTags(
+    conversations: FacebookConversationEntity[],
+  ): Promise<FacebookConversationEntity[]> {
+    return Promise.all(
+      conversations.map(async (conv) => {
+        const pivots = await this.tagPivotRepository.findByConversationId(conv.id);
+        const tags = pivots.map((pivot) => pivot.tag);
+        // Gán trực tiếp vào entity instance thay vì spread để tránh mất entity metadata
+        (conv as any).tags = tags;
+        return conv;
+      }),
+    );
+  }
 
   /**
    * Lấy danh sách conversations theo channel ID
@@ -50,8 +75,11 @@ export class FacebookConversationService {
 
     const [data, total] = await qb.getManyAndCount();
 
+    // Enrich với tags
+    const enrichedData = await this.enrichWithTags(data);
+
     return {
-      data,
+      data: enrichedData,
       total,
       page,
       limit,
@@ -97,8 +125,11 @@ export class FacebookConversationService {
 
     const [data, total] = await qb.getManyAndCount();
 
+    // Enrich với tags
+    const enrichedData = await this.enrichWithTags(data);
+
     return {
-      data,
+      data: enrichedData,
       total,
       page,
       limit,
@@ -266,7 +297,14 @@ export class FacebookConversationService {
     conversation.unreadCount = 0;
     conversation.isRead = true;
 
-    return this.conversationRepo.save(conversation);
+    const updatedConversation = await this.conversationRepo.save(conversation);
+
+    // Populate tags - dùng repository trực tiếp
+    const pivots = await this.tagPivotRepository.findByConversationId(conversationId);
+    const tags = pivots.map((pivot) => pivot.tag);
+    (updatedConversation as any).tags = tags;
+
+    return updatedConversation;
   }
 
   /**

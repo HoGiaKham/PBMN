@@ -1,0 +1,70 @@
+import { httpRequest } from "@/lib/server"
+import { Tag, CreateTagDto, UpdateTagDto, AssignTagDto } from "../types/tag.types"
+
+/**
+ * Lấy tất cả tags
+ */
+export async function getAllTags(): Promise<Tag[]> {
+  return httpRequest("/conversation-tags/tags", { method: "GET" })
+}
+
+/**
+ * Tạo tag mới
+ */
+export async function createTag(dto: CreateTagDto): Promise<Tag> {
+  return httpRequest("/conversation-tags/tags", {
+    method: "POST",
+    body: dto,
+  })
+}
+
+/**
+ * Cập nhật tag
+ */
+export async function updateTag(id: number, dto: UpdateTagDto): Promise<Tag> {
+  return httpRequest(`/conversation-tags/tags/${id}`, {
+    method: "PUT",
+    body: dto,
+  })
+}
+
+/**
+ * Xóa tag
+ */
+export async function deleteTag(id: number): Promise<{ success: boolean }> {
+  return httpRequest(`/conversation-tags/tags/${id}`, {
+    method: "DELETE",
+  })
+}
+
+/**
+ * Lấy tags của một conversation
+ */
+export async function getConversationTags(conversationId: number): Promise<Tag[]> {
+  return httpRequest(`/conversation-tags/${conversationId}`, {
+    method: "GET",
+  })
+}
+
+/**
+ * Gắn tag vào conversation
+ */
+export async function assignTag(dto: AssignTagDto): Promise<Tag> {
+  return httpRequest("/conversation-tags/assign", {
+    method: "POST",
+    body: dto,
+  })
+}
+
+/**
+ * Gỡ tag khỏi conversation
+ */
+export async function unassignTag(
+  conversationId: number,
+  tagId: number,
+): Promise<{ success: boolean }> {
+  return httpRequest(`/conversation-tags/${conversationId}/tags/${tagId}`, {
+    method: "DELETE",
+  })
+}
+

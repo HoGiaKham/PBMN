@@ -17,6 +17,7 @@ interface ChatPageContextValue {
     c: FacebookConversation[] | ((prev: FacebookConversation[]) => FacebookConversation[]),
   ) => void
   updateConversation: (c: FacebookConversation) => void
+  updateConversationWithTags: (c: FacebookConversation) => void
   setMessages: (m: FacebookMessage[] | ((prev: FacebookMessage[]) => FacebookMessage[])) => void
   addMessage: (m: FacebookMessage) => void
   setLoadingMessages: (l: boolean) => void
@@ -43,12 +44,47 @@ export function ChatPageProvider({
     [conversations, selectedId],
   )
 
-  // Update 1 conversation từ socket
+  // Update 1 conversation từ socket - merge data, không ảnh hưởng tags
   const updateConversation = useCallback((updated: FacebookConversation) => {
     setConversations((prev) => {
       const map = new Map<number, FacebookConversation>()
-      map.set(updated.id, updated) // Ưu tiên data mới
-      prev.forEach((c) => c.id !== updated.id && map.set(c.id, c))
+      prev.forEach((c) => {
+        if (c.id === updated.id) {
+          // Merge data, giữ lại tags từ conversation cũ
+          map.set(c.id, { ...c, ...updated, tags: c.tags })
+        } else {
+          map.set(c.id, c)
+        }
+      })
+      // Nếu conversation chưa tồn tại, thêm mới
+      if (!map.has(updated.id)) {
+        map.set(updated.id, updated)
+      }
+      // Sort theo thời gian
+      return Array.from(map.values()).sort(
+        (a, b) =>
+          new Date(b.lastMessageAt || b.createdAt || 0).getTime() -
+          new Date(a.lastMessageAt || a.createdAt || 0).getTime(),
+      )
+    })
+  }, [])
+
+  // Update conversation bao gồm cả tags - dùng khi assign/unassign tags
+  const updateConversationWithTags = useCallback((updated: FacebookConversation) => {
+    setConversations((prev) => {
+      const map = new Map<number, FacebookConversation>()
+      prev.forEach((c) => {
+        if (c.id === updated.id) {
+          // Merge data, update cả tags
+          map.set(c.id, { ...c, ...updated })
+        } else {
+          map.set(c.id, c)
+        }
+      })
+      // Nếu conversation chưa tồn tại, thêm mới
+      if (!map.has(updated.id)) {
+        map.set(updated.id, updated)
+      }
       // Sort theo thời gian
       return Array.from(map.values()).sort(
         (a, b) =>
@@ -73,6 +109,7 @@ export function ChatPageProvider({
       loading,
       setConversations,
       updateConversation,
+      updateConversationWithTags,
       setMessages,
       addMessage,
       setLoadingMessages,
@@ -86,6 +123,7 @@ export function ChatPageProvider({
       loadingMessages,
       loading,
       updateConversation,
+      updateConversationWithTags,
       addMessage,
     ],
   )

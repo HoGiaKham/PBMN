@@ -7,6 +7,7 @@ import { FacebookConversationController } from "./facebook-conversation.controll
 import { FacebookConversationService } from "./facebook-conversation.service";
 import { AccountsModule } from "src/domains/accounts/accounts.module";
 import { ChannelsModule } from "src/domains/channels/channels.module";
+import { ConversationTagsModule } from "src/domains/conversation-tags/conversation-tags.module";
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { ChannelsModule } from "src/domains/channels/channels.module";
     WebsocketModule,
     AccountsModule,
     ChannelsModule,
+    ConversationTagsModule,
   ],
   controllers: [FacebookConversationController],
   providers: [FacebookConversationService],

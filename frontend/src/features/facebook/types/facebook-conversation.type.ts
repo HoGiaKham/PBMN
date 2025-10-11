@@ -1,3 +1,5 @@
+import { Tag } from "@/features/conversation-tags"
+
 export interface FacebookConversation {
   id: number
   conversationId: string
@@ -11,4 +13,5 @@ export interface FacebookConversation {
   isArchived: boolean
   createdAt: string
   updatedAt: string
+  tags?: Tag[] // Tags gắn với conversation
 }

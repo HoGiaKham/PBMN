@@ -67,8 +67,9 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
       <div className="h-[85px] max-h-[85px] relative p-3 border-b border-line">
         <button
           type="button"
+          tabIndex={-1}
           onClick={() => setOpenDropdown((prev) => !prev)}
-          className="w-full p-2 border border-line bg-white rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative"
+          className="outline-none w-full p-2 border border-line bg-white rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative"
         >
           {headerAvatar}
           <div className="text-left flex-1 overflow-hidden">
@@ -104,7 +105,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
       {/* Conversation List */}
       <div
         ref={listRef}
-        className="custom-scrollbar flex-1 overflow-y-scroll"
+        className="custom-scrollbar flex-1 overflow-y-scroll overflow-x-visible"
       >
         <div className="border-r border-line min-h-max h-full">
           {conversations.map((conv) => (

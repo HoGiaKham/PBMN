@@ -4,7 +4,6 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
 import { LoggingInterceptor } from "./common/interceptors";
-import { TransformResponseInterceptor } from "./common/interceptors/transform-response.interceptor";
 
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'

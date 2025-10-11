@@ -1,0 +1,17 @@
+import { IsOptional, IsString, MaxLength, Matches } from "class-validator";
+
+/**
+ * DTO cập nhật tag
+ */
+export class UpdateTagDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(50)
+  name?: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^#[0-9A-Fa-f]{6}$/, { message: "Color must be valid hex color (e.g. #3B82F6)" })
+  color?: string;
+}
+

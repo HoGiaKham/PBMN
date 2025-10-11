@@ -2,75 +2,103 @@ import { Body, Controller, Delete, Get, Param, Put, Post, UseGuards } from "@nes
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { ConversationTagsService } from "./conversation-tags.service";
-import { CreateConversationTagDto } from "./dto/create-conversation-tag.dto";
-import { UpdateConversationTagDto } from "./dto/update-conversation-tag.dto";
-import { ConversationTagEntity } from "./entities/conversation-tag.entity";
+import { CreateTagDto } from "./dto/create-tag.dto";
+import { UpdateTagDto } from "./dto/update-tag.dto";
+import { AssignTagDto } from "./dto/assign-tag.dto";
+import { TagEntity } from "./entities/tag.entity";
 
 /**
- * Controller quản lý tags cho conversations
- * Endpoints: CRUD operations cho tags
+ * Controller quản lý Tags và Tag Assignment
+ * Gộp tất cả endpoints vào 1 controller để đơn giản
  */
 @UseGuards(JwtAuthGuard)
 @Controller("conversation-tags")
 export class ConversationTagsController {
-  constructor(private readonly tagsService: ConversationTagsService) {}
+  constructor(private readonly service: ConversationTagsService) {}
+
+  // ========================================================================
+  // TAG MANAGEMENT
+  // ========================================================================
 
   /**
-   * Lấy tất cả tags của một conversation
-   * GET /conversation-tags/conversation/:conversationId
+   * Lấy tất cả tags
+   * GET /conversation-tags/tags
    */
-  @Get("conversation/:conversationId")
-  async getTagsByConversation(
-    @Param("conversationId") conversationId: number,
-  ): Promise<ConversationTagEntity[]> {
-    return this.tagsService.getTagsByConversationId(conversationId);
+  @Get("tags")
+  async getAllTags(): Promise<TagEntity[]> {
+    return this.service.getAllTags();
   }
 
   /**
-   * Tạo tag mới cho conversation
-   * POST /conversation-tags
+   * Tạo tag mới
+   * POST /conversation-tags/tags
    */
-  @Post()
+  @Post("tags")
   async createTag(
     @CurrentUserId() userId: number,
-    @Body() dto: CreateConversationTagDto,
-  ): Promise<ConversationTagEntity> {
-    return this.tagsService.createTag(userId, dto);
+    @Body() dto: CreateTagDto,
+  ): Promise<TagEntity> {
+    return this.service.createTag(userId, dto);
   }
 
   /**
    * Cập nhật tag
-   * PUT /conversation-tags/:id
+   * PUT /conversation-tags/tags/:id
    */
-  @Put(":id")
+  @Put("tags/:id")
   async updateTag(
     @CurrentUserId() userId: number,
     @Param("id") id: number,
-    @Body() dto: UpdateConversationTagDto,
-  ): Promise<ConversationTagEntity> {
-    return this.tagsService.updateTag(userId, id, dto);
+    @Body() dto: UpdateTagDto,
+  ): Promise<TagEntity> {
+    return this.service.updateTag(userId, id, dto);
   }
 
   /**
    * Xóa tag
-   * DELETE /conversation-tags/:id
+   * DELETE /conversation-tags/tags/:id
    */
-  @Delete(":id")
+  @Delete("tags/:id")
   async deleteTag(@Param("id") id: number): Promise<{ success: boolean }> {
-    await this.tagsService.deleteTag(id);
+    await this.service.deleteTag(id);
     return { success: true };
+  }
+
+  // ========================================================================
+  // TAG ASSIGNMENT
+  // ========================================================================
+
+  /**
+   * Lấy tags của một conversation
+   * GET /conversation-tags/:conversationId
+   */
+  @Get(":conversationId")
+  async getConversationTags(@Param("conversationId") conversationId: number): Promise<TagEntity[]> {
+    return this.service.getConversationTags(conversationId);
   }
 
   /**
-   * Xóa tất cả tags của một conversation
-   * DELETE /conversation-tags/conversation/:conversationId
+   * Gắn tag vào conversation
+   * POST /conversation-tags/assign
    */
-  @Delete("conversation/:conversationId")
-  async deleteAllTags(
+  @Post("assign")
+  async assignTag(
+    @CurrentUserId() userId: number,
+    @Body() dto: AssignTagDto,
+  ): Promise<TagEntity> {
+    return this.service.assignTag(userId, dto);
+  }
+
+  /**
+   * Gỡ tag khỏi conversation
+   * DELETE /conversation-tags/:conversationId/tags/:tagId
+   */
+  @Delete(":conversationId/tags/:tagId")
+  async unassignTag(
     @Param("conversationId") conversationId: number,
+    @Param("tagId") tagId: number,
   ): Promise<{ success: boolean }> {
-    await this.tagsService.deleteTagsByConversationId(conversationId);
+    await this.service.unassignTag(conversationId, tagId);
     return { success: true };
   }
 }
-

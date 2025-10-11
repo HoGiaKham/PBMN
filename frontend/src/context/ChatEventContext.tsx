@@ -46,7 +46,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
   useEffect(() => {
     if (!socket || !channelIds || channelIds.length === 0) return
 
-    console.log("[ChatEventProvider] Subscribing to channels:", channelIds)
+    // console.log("[ChatEventProvider] Subscribing to channels:", channelIds)
 
     const handleNewMessage = (message: FacebookMessage) => {
       const listeners = listenersRef.current.get("message:new")
@@ -74,7 +74,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
 
     // Cleanup socket listeners when channelId changes or unmount
     return () => {
-      console.log("[ChatEventProvider] Unsubscribing from channels:", channelIds)
+      // console.log("[ChatEventProvider] Unsubscribing from channels:", channelIds)
       channelIds.forEach((channelId) => {
         const roomId = `channel:${channelId}`
 

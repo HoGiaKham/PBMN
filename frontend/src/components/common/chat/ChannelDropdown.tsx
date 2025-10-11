@@ -10,7 +10,6 @@ interface ChannelDropdownProps {
   open: boolean
   channels: Channel[]
   currentChannelId: number
-  onClose: () => void
   onSelect: (id: number) => void
 }
 
@@ -18,7 +17,6 @@ export default function ChannelDropdown({
   open,
   channels,
   currentChannelId,
-  onClose,
   onSelect,
 }: ChannelDropdownProps) {
   const [query, setQuery] = useState("")

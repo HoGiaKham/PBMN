@@ -1,22 +1,40 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ConversationTagEntity } from "./entities/conversation-tag.entity";
+
+// Entities
+import { TagEntity } from "./entities/tag.entity";
+import { ConversationTagPivotEntity } from "./entities/conversation-tag-pivot.entity";
+
+// Service
 import { ConversationTagsService } from "./conversation-tags.service";
+
+// Controller
 import { ConversationTagsController } from "./conversation-tags.controller";
-import { ConversationTagRepository } from "./repositories/conversation-tag.repository";
-import { ConversationTagRepositoryToken } from "./repositories/conversation-tag.repository.interface";
+
+// Repositories
+import { TagRepository } from "./repositories/tag.repository";
+import { TagRepositoryToken } from "./repositories/tag.repository.interface";
+import { ConversationTagPivotRepository } from "./repositories/conversation-tag-pivot.repository";
+import { ConversationTagPivotRepositoryToken } from "./repositories/conversation-tag-pivot.repository.interface";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ConversationTagEntity])],
+  imports: [TypeOrmModule.forFeature([TagEntity, ConversationTagPivotEntity])],
   controllers: [ConversationTagsController],
   providers: [
     ConversationTagsService,
     {
-      provide: ConversationTagRepositoryToken,
-      useClass: ConversationTagRepository,
+      provide: TagRepositoryToken,
+      useClass: TagRepository,
+    },
+    {
+      provide: ConversationTagPivotRepositoryToken,
+      useClass: ConversationTagPivotRepository,
     },
   ],
-  exports: [ConversationTagsService],
+  exports: [
+    ConversationTagsService,
+    ConversationTagPivotRepositoryToken, // Export để modules khác có thể inject repository
+  ],
 })
 export class ConversationTagsModule {}
 

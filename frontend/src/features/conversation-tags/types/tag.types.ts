@@ -1,0 +1,29 @@
+export interface Tag {
+  id: number
+  name: string
+  color: string
+  createdBy?: number
+  creator?: {
+    id: number
+    username: string
+    fullName?: string
+  }
+  createdAt: string
+  updatedAt: string
+}
+
+export interface CreateTagDto {
+  name: string
+  color?: string
+}
+
+export interface UpdateTagDto {
+  name?: string
+  color?: string
+}
+
+export interface AssignTagDto {
+  conversationId: number
+  tagId: number
+}
+

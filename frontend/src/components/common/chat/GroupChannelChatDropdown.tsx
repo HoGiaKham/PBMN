@@ -10,7 +10,6 @@ interface ChannelDropdownProps {
   open: boolean
   groupChannelChats: GroupChannelChat[]
   currentChannelId: number
-  onClose: () => void
   onSelect: (id: number) => void
 }
 
@@ -18,7 +17,6 @@ export default function GroupChannelChatDropdown({
   open,
   groupChannelChats,
   currentChannelId,
-  onClose,
   onSelect,
 }: ChannelDropdownProps) {
   const [query, setQuery] = useState("")
