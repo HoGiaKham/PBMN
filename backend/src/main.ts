@@ -33,7 +33,7 @@ async function bootstrap() {
   app.use(cookieParser());
   app.useGlobalInterceptors(
     new LoggingInterceptor(),
-    new TransformResponseInterceptor(), // ⚠️ SECURITY: Loại bỏ sensitive fields (@Exclude)
+    // new TransformResponseInterceptor(), // ⚠️ SECURITY: Loại bỏ sensitive fields (@Exclude)
   );
   app.useGlobalPipes(
     new ValidationPipe({
