@@ -82,11 +82,25 @@ export class FacebookMessageService {
    * @returns Message entity đã lưu
    */
   async createMessage(data: Partial<FacebookMessageEntity>) {
-    // Sử dụng upsert để handle race condition
-    await this.messageRepo.upsert(data, {
-      conflictPaths: ['messageId'], // Unique constraint trên messageId
-      skipUpdateIfNoValuesChanged: true, // Skip nếu data không thay đổi
-    });
+    // Sử dụng INSERT ... ON CONFLICT để handle race condition atomically
+    // Database sẽ tự xác định record cần update dựa vào messageId (unique key)
+    await this.messageRepo
+      .createQueryBuilder()
+      .insert()
+      .into(FacebookMessageEntity)
+      .values(data)
+      .orUpdate(
+        [
+          'message',
+          'attachments',
+          'sentAt',
+          'direction',
+          'senderPsid',
+          'senderName',
+        ],
+        ['messageId'], // Conflict target: unique key
+      )
+      .execute();
 
     // Lấy lại message đã lưu để return
     return this.messageRepo.findOne({
