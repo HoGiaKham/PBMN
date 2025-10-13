@@ -2,6 +2,7 @@
 
 import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
+import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { createContext, useContext, ReactNode, useCallback, useState, useMemo } from "react"
 
 interface ChatPageContextValue {
@@ -18,6 +19,8 @@ interface ChatPageContextValue {
   ) => void
   updateConversation: (c: FacebookConversation) => void
   updateConversationWithTags: (c: FacebookConversation) => void
+  assignTagToConversation: (conversationId: number, tag: Tag) => void
+  unassignTagFromConversation: (conversationId: number, tagId: number) => void
   setMessages: (m: FacebookMessage[] | ((prev: FacebookMessage[]) => FacebookMessage[])) => void
   addMessage: (m: FacebookMessage) => void
   setLoadingMessages: (l: boolean) => void
@@ -94,6 +97,36 @@ export function ChatPageProvider({
     })
   }, [])
 
+  // Gắn tag vào conversation (realtime update từ socket)
+  const assignTagToConversation = useCallback((conversationId: number, tag: Tag) => {
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id === conversationId) {
+          const existingTags = c.tags || []
+          // Tránh duplicate tag
+          if (existingTags.some((t) => t.id === tag.id)) {
+            return c
+          }
+          return { ...c, tags: [...existingTags, tag] }
+        }
+        return c
+      }),
+    )
+  }, [])
+
+  // Gỡ tag khỏi conversation (realtime update từ socket)
+  const unassignTagFromConversation = useCallback((conversationId: number, tagId: number) => {
+    setConversations((prev) =>
+      prev.map((c) => {
+        if (c.id === conversationId) {
+          const existingTags = c.tags || []
+          return { ...c, tags: existingTags.filter((t) => t.id !== tagId) }
+        }
+        return c
+      }),
+    )
+  }, [])
+
   // Thêm message - tránh duplicate
   const addMessage = useCallback((msg: FacebookMessage) => {
     setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]))
@@ -110,6 +143,8 @@ export function ChatPageProvider({
       setConversations,
       updateConversation,
       updateConversationWithTags,
+      assignTagToConversation,
+      unassignTagFromConversation,
       setMessages,
       addMessage,
       setLoadingMessages,
@@ -124,6 +159,8 @@ export function ChatPageProvider({
       loading,
       updateConversation,
       updateConversationWithTags,
+      assignTagToConversation,
+      unassignTagFromConversation,
       addMessage,
     ],
   )

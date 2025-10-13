@@ -4,6 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 // Entities
 import { TagEntity } from "./entities/tag.entity";
 import { ConversationTagPivotEntity } from "./entities/conversation-tag-pivot.entity";
+import { FacebookConversationEntity } from "src/domains/facebook-domain/facebook-conversations/entities/facebook-conversation.entity";
 
 // Service
 import { ConversationTagsService } from "./conversation-tags.service";
@@ -17,8 +18,14 @@ import { TagRepositoryToken } from "./repositories/tag.repository.interface";
 import { ConversationTagPivotRepository } from "./repositories/conversation-tag-pivot.repository";
 import { ConversationTagPivotRepositoryToken } from "./repositories/conversation-tag-pivot.repository.interface";
 
+// WebSocket
+import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
+
 @Module({
-  imports: [TypeOrmModule.forFeature([TagEntity, ConversationTagPivotEntity])],
+  imports: [
+    TypeOrmModule.forFeature([TagEntity, ConversationTagPivotEntity, FacebookConversationEntity]),
+    WebsocketModule,
+  ],
   controllers: [ConversationTagsController],
   providers: [
     ConversationTagsService,

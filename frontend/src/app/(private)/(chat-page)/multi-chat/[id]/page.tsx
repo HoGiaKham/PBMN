@@ -93,6 +93,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     addMessage,
     setLoadingMessages,
     setLoading,
+    assignTagToConversation,
+    unassignTagFromConversation,
   } = useChatPageContext()
 
   // Channel maps
@@ -134,6 +136,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     updateConversation,
     setLoadingMessages,
     setLoading,
+    assignTagToConversation,
+    unassignTagFromConversation,
   })
 
   const handleSelectConversation = useCallback(

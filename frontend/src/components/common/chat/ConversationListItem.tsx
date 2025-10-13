@@ -56,8 +56,18 @@ export const ConversationListItem = memo(function ConversationListItem({
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <div className={clsx("pb-0.5 line-clamp-1", hasUnread ? "font-bold" : "font-medium")}>
-          {conversation.userName || "Người dùng ẩn danh"}
+        <div className="flex items-center justify-between gap-3 pb-0.5">
+          <div className={clsx("line-clamp-1", hasUnread ? "font-bold" : "font-medium")}>
+            {conversation.userName || "Người dùng ẩn danh"}
+          </div>
+          {conversation.lastMessageAt && (
+            <div className={clsx(
+              "text-[0.7rem] leading-none font-medium flex-shrink-0 select-none",
+              hasUnread ? "text-blue-600" : "text-slate-500"
+            )}>
+              {formatMessageTime(conversation.lastMessageAt)}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between w-full gap-3 mt-1">
@@ -67,21 +77,11 @@ export const ConversationListItem = memo(function ConversationListItem({
           )}>
             {conversation.snippet || "..."}
           </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
-            {conversation.lastMessageAt && (
-              <div className={clsx(
-                "text-[0.7rem] leading-none font-medium line-clamp-1 select-none",
-                hasUnread ? "text-blue-600" : "text-slate-500"
-              )}>
-                {formatMessageTime(conversation.lastMessageAt)}
-              </div>
-            )}
-            {hasUnread && (
-              <div className="min-w-[18px] h-[18px] px-1.5 bg-blue-700 text-white rounded-full flex items-center justify-center text-[0.65rem] font-bold">
-                {conversation.unreadCount}
-              </div>
-            )}
-          </div>
+          {hasUnread && (
+            <div className="min-w-[18px] h-[18px] px-1.5 bg-blue-700 text-white rounded-full flex items-center justify-center text-[0.65rem] font-bold flex-shrink-0">
+              {conversation.unreadCount}
+            </div>
+          )}
         </div>
 
         {/* Tags */}
@@ -90,7 +90,7 @@ export const ConversationListItem = memo(function ConversationListItem({
             {conversation.tags.slice(0, 2).map((tag) => (
               <div
                 key={tag.id}
-                className="text-nowrap max-w-[100px] px-2 py-1 text-[0.65rem] truncate font-medium text-white leading-none rounded-full"
+                className="text-nowrap max-w-[100px] px-2 py-1 text-[0.65rem] truncate font-medium text-white leading-none rounded-df"
                 style={{ backgroundColor: tag.color }}
               >
                 {tag.name}
@@ -121,7 +121,7 @@ export const ConversationListItem = memo(function ConversationListItem({
                         {conversation.tags.slice(2).map((tag) => (
                           <span
                             key={tag.id}
-                            className="px-2 py-0.5 rounded-full text-[0.65rem] font-medium text-white"
+                            className="px-2 py-0.5 rounded-df text-[0.65rem] font-medium text-white"
                             style={{ backgroundColor: tag.color }}
                           >
                             {tag.name}

@@ -79,6 +79,8 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     addMessage,
     setLoadingMessages,
     setLoading,
+    assignTagToConversation,
+    unassignTagFromConversation,
   } = useChatPageContext()
 
   const {
@@ -109,6 +111,8 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     updateConversation,
     setLoadingMessages,
     setLoading,
+    assignTagToConversation,
+    unassignTagFromConversation,
   })
 
   const handleSelectConversation = useCallback(

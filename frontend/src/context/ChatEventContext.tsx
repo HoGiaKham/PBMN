@@ -2,6 +2,7 @@
 
 import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
+import { Tag } from "@/features/conversation-tags/types/tag.types"
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react"
 import { useSocket } from "./SocketContext"
 
@@ -9,11 +10,27 @@ import { useSocket } from "./SocketContext"
 // Type Definitions
 // ===========================
 
-type ChatEventType = "message:new" | "conversation:update"
+type ChatEventType = 
+  | "message:new" 
+  | "conversation:update" 
+  | "tag:assigned" 
+  | "tag:unassigned"
+
+interface TagAssignedPayload {
+  conversationId: number
+  tag: Tag
+}
+
+interface TagUnassignedPayload {
+  conversationId: number
+  tagId: number
+}
 
 interface ChatEventMap {
   "message:new": FacebookMessage
   "conversation:update": FacebookConversation
+  "tag:assigned": TagAssignedPayload
+  "tag:unassigned": TagUnassignedPayload
 }
 
 type EventCallback<T extends ChatEventType> = (payload: ChatEventMap[T]) => void
@@ -48,6 +65,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
 
     // console.log("[ChatEventProvider] Subscribing to channels:", channelIds)
 
+    // Handler cho tin nhắn mới
     const handleNewMessage = (message: FacebookMessage) => {
       const listeners = listenersRef.current.get("message:new")
       if (listeners) {
@@ -55,6 +73,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
       }
     }
 
+    // Handler cho conversation update
     const handleConversationUpdate = (conversation: FacebookConversation) => {
       const listeners = listenersRef.current.get("conversation:update")
       if (listeners) {
@@ -62,7 +81,24 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
       }
     }
 
+    // Handler cho tag assigned
+    const handleTagAssigned = (payload: TagAssignedPayload) => {      
+      const listeners = listenersRef.current.get("tag:assigned")
+      if (listeners) {
+        listeners.forEach((callback) => callback(payload))
+      }
+    }
+
+    // Handler cho tag unassigned
+    const handleTagUnassigned = (payload: TagUnassignedPayload) => {
+      const listeners = listenersRef.current.get("tag:unassigned")
+      if (listeners) {
+        listeners.forEach((callback) => callback(payload))
+      }
+    }
+
     // Join channel-specific room để nhận events
+    // Tất cả events (message, conversation, tags) đều đi qua cùng channel group
     channelIds.forEach((channelId) => {
       const roomId = `channel:${channelId}`
       joinGroup(roomId)
@@ -70,6 +106,8 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
       // Subscribe to socket events
       socket.on(`channel:${channelId}:new_message`, handleNewMessage)
       socket.on(`channel:${channelId}:conversation_update`, handleConversationUpdate)
+      socket.on(`channel:${channelId}:tag_assigned`, handleTagAssigned)
+      socket.on(`channel:${channelId}:tag_unassigned`, handleTagUnassigned)
     })
 
     // Cleanup socket listeners when channelId changes or unmount
@@ -80,6 +118,8 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
 
         socket.off(`channel:${channelId}:new_message`, handleNewMessage)
         socket.off(`channel:${channelId}:conversation_update`, handleConversationUpdate)
+        socket.off(`channel:${channelId}:tag_assigned`, handleTagAssigned)
+        socket.off(`channel:${channelId}:tag_unassigned`, handleTagUnassigned)
 
         leaveGroup(roomId)
       })
@@ -174,17 +214,59 @@ export function useConversationUpdate(callback: EventCallback<"conversation:upda
 }
 
 /**
- * Hook tổng hợp để lắng nghe cả message và conversation update
+ * Hook để lắng nghe tag assigned
+ * Auto cleanup khi component unmount
+ *
+ * @example
+ * useTagAssigned((payload) => {
+ *   console.log("Tag assigned:", payload.tag)
+ *   // Update conversation với tag mới
+ * })
+ */
+export function useTagAssigned(callback: EventCallback<"tag:assigned">) {
+  const { subscribe } = useChatEventContext()
+
+  useEffect(() => {
+    const unsubscribe = subscribe("tag:assigned", callback)
+    return unsubscribe
+  }, [callback, subscribe])
+}
+
+/**
+ * Hook để lắng nghe tag unassigned
+ * Auto cleanup khi component unmount
+ *
+ * @example
+ * useTagUnassigned((payload) => {
+ *   console.log("Tag unassigned:", payload.tagId)
+ *   // Xóa tag khỏi conversation
+ * })
+ */
+export function useTagUnassigned(callback: EventCallback<"tag:unassigned">) {
+  const { subscribe } = useChatEventContext()
+
+  useEffect(() => {
+    const unsubscribe = subscribe("tag:unassigned", callback)
+    return unsubscribe
+  }, [callback, subscribe])
+}
+
+/**
+ * Hook tổng hợp để lắng nghe tất cả chat events
  *
  * @example
  * useChatEvents({
  *   onNewMessage: (message) => {...},
- *   onConversationUpdate: (conversation) => {...}
+ *   onConversationUpdate: (conversation) => {...},
+ *   onTagAssigned: (payload) => {...},
+ *   onTagUnassigned: (payload) => {...}
  * })
  */
 export function useChatEvents(handlers: {
   onNewMessage?: EventCallback<"message:new">
   onConversationUpdate?: EventCallback<"conversation:update">
+  onTagAssigned?: EventCallback<"tag:assigned">
+  onTagUnassigned?: EventCallback<"tag:unassigned">
 }) {
   const { subscribe } = useChatEventContext()
 
@@ -199,8 +281,22 @@ export function useChatEvents(handlers: {
       unsubscribes.push(subscribe("conversation:update", handlers.onConversationUpdate))
     }
 
+    if (handlers.onTagAssigned) {
+      unsubscribes.push(subscribe("tag:assigned", handlers.onTagAssigned))
+    }
+
+    if (handlers.onTagUnassigned) {
+      unsubscribes.push(subscribe("tag:unassigned", handlers.onTagUnassigned))
+    }
+
     return () => {
       unsubscribes.forEach((unsubscribe) => unsubscribe())
     }
-  }, [handlers.onNewMessage, handlers.onConversationUpdate, subscribe])
+  }, [
+    handlers.onNewMessage,
+    handlers.onConversationUpdate,
+    handlers.onTagAssigned,
+    handlers.onTagUnassigned,
+    subscribe,
+  ])
 }
