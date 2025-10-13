@@ -144,7 +144,14 @@ export class FacebookMessageService {
     try {
       const params: Record<string, string | number | string[] | undefined> = {
         access_token: accessToken,
-        fields: "sticker,attachments",
+        // Lấy đầy đủ thông tin message từ Facebook
+        // - from: thông tin người gửi (id, name) - QUAN TRỌNG cho senderName
+        // - to: thông tin người nhận
+        // - message: nội dung text
+        // - created_time: timestamp tạo message
+        // - sticker: sticker nếu có
+        // - attachments: files, images, videos, audio
+        fields: "id,from,to,message,created_time,sticker,attachments",
       };
 
       const { data } = await this.httpService.axiosRef.get<any>(
