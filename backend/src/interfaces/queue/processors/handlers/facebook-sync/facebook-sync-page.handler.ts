@@ -3,7 +3,9 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-sync-status.enum";
 import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
+import { FacebookPagesService } from "src/domains/facebook-domain/facebook-pages/facebook-pages.service";
 import { FacebookWebhookService } from "src/domains/facebook-domain/facebook-webhook/facebook-webhook.service";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
@@ -16,7 +18,6 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncPageJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { CacheService } from "src/infrastructure/cache/cache.service";
-import { FACEBOOK_PAGES_QUERY } from "src/shared/value-objects/cache.constants";
 
 @Injectable()
 export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
@@ -27,22 +28,45 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     private readonly http: HttpService,
     private readonly facebookConversationService: FacebookConversationService,
     private readonly facebookWebhookService: FacebookWebhookService,
+    private readonly facebookPagesService: FacebookPagesService,
     private readonly notificationService: NotificationService,
     private readonly cacheService: CacheService,
     private readonly channelService: ChannelsService,
   ) {}
 
   async handle(job: Job<SyncPageJob>) {
-    const { userId, channelId, page, accessToken } = job.data;
+    const { userId, accountId, channelId, page, accessToken } = job.data;
     const pageId = page.id;
     this.logger.log(`Start syncing page conversations: pageId=${pageId}`);
-    await this.cacheService.deleteKeysByTag(
-      `${FACEBOOK_PAGES_QUERY}:${userId}`,
-    );
-    await this.subscribePageWebhook(userId, channelId, pageId, accessToken);
-    await this.syncPageConversations(userId, pageId, accessToken);
-    this.logger.log(`Done syncing conversations for page ${pageId}`);
-    return { ok: true, pageId };
+    
+    try {
+      await this.subscribePageWebhook(userId, channelId, pageId, accessToken);
+      await this.syncPageConversations(userId, channelId, accountId, pageId, accessToken);
+      
+      // ✅ Update syncStatus thành SUCCESS khi đồng bộ thành công
+      await this.updateSyncStatus(
+        userId,
+        accountId,
+        channelId,
+        ChannelSyncStatusEnum.SUCCESS,
+        "Đồng bộ thành công",
+      );
+      
+      this.logger.log(`Done syncing conversations for page ${pageId}`);
+      return { ok: true, pageId };
+    } catch (error) {
+      // ❌ Update syncStatus thành FAILED khi có lỗi
+      await this.updateSyncStatus(
+        userId,
+        accountId,
+        channelId,
+        ChannelSyncStatusEnum.FAILED,
+        `Đồng bộ thất bại: ${error.message}`,
+      );
+      
+      this.logger.error(`Failed to sync page ${pageId}: ${error.message}`);
+      throw error; // Re-throw để BullMQ biết job failed
+    }
   }
 
   private async subscribePageWebhook(
@@ -77,8 +101,32 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     }
   }
 
+  private async updateSyncStatus(
+    userId: number,
+    accountId: number,
+    channelId: number,
+    status: ChannelSyncStatusEnum,
+    message: string,
+  ) {
+    try {
+      await this.facebookPagesService.updateSyncStatus(
+        userId,
+        accountId,
+        channelId,
+        status,
+        message,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to update sync status for channelId=${channelId}: ${error.message}`,
+      );
+    }
+  }
+
   private async syncPageConversations(
     userId: number,
+    channelId: number,
+    accountId: number,
     pageId: string,
     accessToken: string,
   ) {

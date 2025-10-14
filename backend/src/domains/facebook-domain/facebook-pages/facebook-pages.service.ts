@@ -8,6 +8,8 @@ import { AccountChannel } from "src/domains/channels/entities/account-channel.en
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
+import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-sync-status.enum";
+import { GroupChannelChatService } from "src/domains/group-channel-chat/group-channel-chat.service";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
@@ -35,6 +37,7 @@ export class FacebookPagesService {
     private readonly producer: FacebookSyncProducer,
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
+    private readonly groupChannelChatService: GroupChannelChatService,
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
@@ -99,6 +102,9 @@ export class FacebookPagesService {
         .select([
           "ac.id AS accountChannelId",
           "ac.isActive AS isActive",
+          "ac.syncStatus AS syncStatus",
+          "ac.syncMessage AS syncMessage",
+          "ac.lastSyncedAt AS lastSyncedAt",
           "ch.webhookStatus AS webhookStatus",
           "ch.id AS channelId",
           "ch.providerId AS providerId",
@@ -109,6 +115,9 @@ export class FacebookPagesService {
         isActive: number;
         providerId: string;
         webhookStatus: ChannelWebhookStatusEnum;
+        syncStatus: ChannelSyncStatusEnum;
+        syncMessage: string | null;
+        lastSyncedAt: Date | null;
       }>();
 
       const byProviderId = new Map(rows.map((r) => [r.providerId, r]));
@@ -119,6 +128,9 @@ export class FacebookPagesService {
           ...p,
           channelId: hit?.channelId,
           webhookStatus: hit?.webhookStatus,
+          syncStatus: hit?.syncStatus,
+          syncMessage: hit?.syncMessage,
+          lastSyncedAt: hit?.lastSyncedAt,
           isConnected: hit?.isActive === 1 ? true : false,
           initialConnected: hit?.isActive === 1 ? true : false,
         };
@@ -203,6 +215,8 @@ export class FacebookPagesService {
           existingAccountChannel.businessId = page.business?.id;
           existingAccountChannel.businessName = page.business?.name;
           existingAccountChannel.expiresAt = accountUser.expiresAt;
+          existingAccountChannel.syncStatus = ChannelSyncStatusEnum.SYNCING;
+          existingAccountChannel.syncMessage = "Đang đồng bộ dữ liệu...";
           await this.accountChannelRepo.save(existingAccountChannel);
         } else {
           await this.accountChannelRepo.insert({
@@ -215,6 +229,8 @@ export class FacebookPagesService {
             businessId: page.business?.id,
             businessName: page.business?.name,
             expiresAt: accountUser.expiresAt,
+            syncStatus: ChannelSyncStatusEnum.SYNCING,
+            syncMessage: "Đang đồng bộ dữ liệu...",
           });
         }
 
@@ -244,6 +260,36 @@ export class FacebookPagesService {
         channelIds: results,
       },
     };
+  }
+
+  /**
+   * Update sync status cho account channel
+   */
+  async updateSyncStatus(
+    userId: number,
+    accountId: number,
+    channelId: number,
+    status: ChannelSyncStatusEnum,
+    message?: string,
+  ): Promise<void> {
+    try {
+      await this.accountChannelRepo.update(
+        { userId, accountId, channelId },
+        {
+          syncStatus: status,
+          syncMessage: message,
+          lastSyncedAt: new Date(),
+        },
+      );
+      this.logger.log(
+        `Updated sync status for channelId=${channelId} to ${status}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to update sync status for channelId=${channelId}: ${error.message}`,
+      );
+      throw error;
+    }
   }
 
   async disconnectPages(
@@ -313,16 +359,31 @@ export class FacebookPagesService {
       }),
     );
 
-    // 3️⃣ Xóa mapping giữa account và channel (nếu bạn có logic này)
+    // 3️⃣ Xóa mapping giữa account và channel
     const channelIds = channels.map((c) => c.id);
     const result = await this.accountChannelRepo
       .createQueryBuilder()
       .update(AccountChannel)
-      .set({ isActive: false })
+      .set({
+        isActive: false,
+        syncStatus: ChannelSyncStatusEnum.PENDING,
+        syncMessage: undefined,
+      })
       .where("userId = :userId", { userId })
       .andWhere("accountId = :accountId", { accountId })
       .andWhere("channelId IN (:...channelIds)", { channelIds })
       .execute();
+
+    // 4️⃣ Xóa channels khỏi tất cả groups của user
+    const groupCleanup =
+      await this.groupChannelChatService.removeChannelsFromAllGroups(
+        userId,
+        channelIds,
+      );
+
+    this.logger.log(
+      `Removed ${groupCleanup.removedChannels} channels from ${groupCleanup.affectedGroups} groups for user ${userId}`,
+    );
 
     return {
       success: true,
@@ -331,6 +392,7 @@ export class FacebookPagesService {
         requestedProviderIds: providerIds,
         channelIds,
         affected: result.affected ?? 0,
+        groupsCleanup: groupCleanup,
       },
     };
   }

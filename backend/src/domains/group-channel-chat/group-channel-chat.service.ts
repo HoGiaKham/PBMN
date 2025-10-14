@@ -175,4 +175,51 @@ export class GroupChannelChatService {
     await this.groupRepo.remove(group);
     return { success: true, message: "Delete successfully" };
   }
+
+  /**
+   * ✅ Xóa channel khỏi tất cả groups của user
+   * → Được gọi khi disconnect page/channel để tự động cleanup
+   * @param userId ID user
+   * @param channelIds danh sách channel IDs cần xóa khỏi tất cả groups
+   * @returns số lượng groups đã được cập nhật
+   */
+  async removeChannelsFromAllGroups(
+    userId: number,
+    channelIds: number[],
+  ): Promise<{ affectedGroups: number; removedChannels: number }> {
+    if (!channelIds?.length) {
+      return { affectedGroups: 0, removedChannels: 0 };
+    }
+
+    // Lấy tất cả groups của user có chứa các channels cần xóa
+    const groups = await this.groupRepo
+      .createQueryBuilder("group")
+      .leftJoinAndSelect("group.channels", "channel")
+      .where("group.userId = :userId", { userId })
+      .andWhere("channel.id IN (:...channelIds)", { channelIds })
+      .getMany();
+
+    if (groups.length === 0) {
+      return { affectedGroups: 0, removedChannels: 0 };
+    }
+
+    let totalRemoved = 0;
+
+    // Xóa channels khỏi từng group
+    for (const group of groups) {
+      const channelIdsSet = new Set(channelIds);
+      const originalLength = group.channels.length;
+      
+      group.channels = group.channels.filter((c) => !channelIdsSet.has(c.id));
+      
+      totalRemoved += originalLength - group.channels.length;
+      
+      await this.groupRepo.save(group);
+    }
+
+    return {
+      affectedGroups: groups.length,
+      removedChannels: totalRemoved,
+    };
+  }
 }
