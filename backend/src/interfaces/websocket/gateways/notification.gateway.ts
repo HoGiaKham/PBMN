@@ -16,7 +16,7 @@ const isProd = process.env.NODE_ENV === "production";
 
 @WebSocketGateway({
   cors: true,
-  namespace: isProd ? "/api/api/notification" : "/notification",
+  namespace: isProd ? "/notification" : "/notification",
 })
 export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
   private readonly logger = new Logger(NotificationGateway.name);
