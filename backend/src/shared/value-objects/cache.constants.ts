@@ -1,6 +1,7 @@
 export const TTL_ONE_DAY = 86400;
 export const TTL_DEFAULT = 600;
 export const TTL_SHORT = 300;
+export const TTL_ONE_MINUTE = 60;
 export const TTL_UPLOAD_SESSION = 3600;
 
 // Hằng số để lưu cache key value trong redis

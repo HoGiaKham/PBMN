@@ -152,22 +152,120 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     //   - sender = page → inbound (message đã delivery, page gửi đến user)
     // PSID luôn là user (không phải page)
     const psid = direction === "outbound" ? senderId : recipientId;
+    const pageId = direction === "outbound" ? recipientId : senderId;
 
     // 3. Kiểm tra conversation trong DB
-    const conversation = await this.facebookConversationService.getByPsid(psid);
+    let conversation = await this.facebookConversationService.getByPsid(psid);
     let userName: string | undefined = undefined;
 
-    // 4. Nếu chưa có conversation → SKIP (không sync trong delivery vì cần xử lý nhanh)
-    // ⚠️ Message webhook sẽ lo việc sync khi tạo conversation mới
+    // 4. Nếu chưa có conversation → Tạo mới và sync
+    if (!conversation) {
+      this.logger.log(
+        `Conversation not found for PSID ${psid} - creating and syncing...`,
+      );
+
+      // Lấy thông tin conversation từ Facebook Graph API
+      const fbConv =
+        await this.facebookConversationService.getConversationsFromFacebookByPageId(
+          pageId,
+          accessToken,
+          psid,
+        );
+
+      if (fbConv) {
+        // Extract userName từ participants hoặc senders
+        const participants = fbConv.participants?.data || [];
+        const senders = fbConv.senders?.data || [];
+
+        const userParticipant =
+          participants.find((p: any) => p.id === psid) ||
+          participants.find((p: any) => p.id !== pageId);
+
+        userName =
+          userParticipant?.name ||
+          senders.find((s: any) => s.id === psid)?.name ||
+          undefined;
+
+        // Tạo conversation mới trong DB
+        await this.facebookConversationService.upsertConversation({
+          conversationId: fbConv.id,
+          psid: psid,
+          userName: userName,
+          snippet: "",
+          unreadCount: 0,
+          lastMessageAt: new Date(fbMessage.created_time),
+          channelId: channel.id,
+        });
+
+        // Lấy lại conversation vừa tạo từ DB
+        conversation = await this.facebookConversationService.getByPsid(psid);
+
+        if (conversation) {
+          // SYNC toàn bộ lịch sử messages cho conversation mới
+          const { synced, lastMessage } =
+            await this.facebookMessageService.syncConversationMessagesInternal(
+              conversation,
+              fbConv.id,
+              accessToken,
+            );
+
+          // Update conversation với thông tin từ lastMessage đã sync
+          if (lastMessage) {
+            const snippet = generateConversationSnippet(
+              lastMessage.message,
+              lastMessage.normalizedAttachments,
+              lastMessage.direction,
+              userName,
+            );
+
+            const inboundCount = synced > 0 ? 1 : 0;
+
+            await this.facebookConversationService.upsertConversation({
+              conversationId: fbConv.id,
+              psid: psid,
+              userName: userName,
+              snippet: snippet,
+              unreadCount:
+                lastMessage.direction === "inbound" ? inboundCount : 0,
+              lastMessageAt: new Date(lastMessage.created_time),
+              channelId: channel.id,
+            });
+          }
+
+          // Gửi socket notification về conversation đã sync xong
+          const roomId = `channel:${channel.id}`;
+          this.notificationGateway.sendToGroup(
+            roomId,
+            { conversationId: conversation.id, syncedCount: synced } as any,
+            `channel:${channel.id}:conversation_synced`,
+          );
+
+          this.logger.log(
+            `Synced ${synced} messages for new conversation PSID ${psid}`,
+          );
+
+          // Return vì đã sync toàn bộ messages rồi
+          return;
+        }
+      } else {
+        // Facebook chưa sync kịp conversation -> skip
+        this.logger.warn(
+          `Facebook conversation not found for PSID ${psid} - skipping`,
+        );
+        return;
+      }
+    } else {
+      // Conversation đã tồn tại -> lấy userName từ DB
+      userName = conversation.userName || undefined;
+    }
+
+    // Nếu vẫn không có conversation (lỗi bất thường) -> skip
     if (!conversation) {
       this.logger.warn(
-        `Conversation not found for PSID ${psid} - skipping delivery webhook (will be handled by message webhook)`,
+        `Conversation still not found after sync for PSID ${psid}`,
       );
       return;
     }
-
-    // Lấy userName từ conversation đã tồn tại
-    userName = conversation.userName || undefined;
 
     // 5. Xử lý attachments nếu có
     const text = fbMessage.message || "";
