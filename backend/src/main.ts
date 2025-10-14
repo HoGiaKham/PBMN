@@ -29,6 +29,8 @@ async function bootstrap() {
     },
   });
 
+  // app.useWebSocketAdapter(new IoAdapter(app));
+
   app.use(cookieParser());
   app.useGlobalInterceptors(
     new LoggingInterceptor(),
