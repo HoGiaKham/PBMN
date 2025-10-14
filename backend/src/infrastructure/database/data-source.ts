@@ -7,7 +7,7 @@ const dataSource = new DataSource({
   port: 3306,
   username: "root",
   password: "admin",
-  database: "demo",
+  database: "socialflow",
   entities: [join(__dirname, "../**/*.entity.{ts,js}")],
   migrations: [join(__dirname, "./migrations/*.{ts,js}")],
   synchronize: false,
