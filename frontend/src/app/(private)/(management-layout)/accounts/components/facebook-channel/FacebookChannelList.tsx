@@ -1,13 +1,12 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
-import { ToastMessage } from "@/components/common/ToastMessage"
+import { showToast } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
 import { FacebookPageWithStatus } from "@/features/facebook/types"
 import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { toast } from "sonner"
 import FacebookChannelItem from "./FacebookChannelItem"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
 import WebhookDetailsModal from "./WebhookDetailsModal"
@@ -70,10 +69,54 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
   const ACCESS_KEYS = useMemo(() => Object.keys(TASK_INFO), [])
 
+  const handleConnectAll = useCallback(() => {
+    const map = overridesRef.current
+    pages.forEach((page) => {
+      const baseline = page.isConnected ?? false
+      const next = true // Kết nối tất cả
+      
+      if (next === baseline) {
+        map.delete(page.id)
+      } else {
+        map.set(page.id, { next, baseline })
+      }
+    })
+    setChangeCount(map.size)
+    showToast({
+      status: "success",
+      title: "Đánh dấu kết nối tất cả",
+      content: `Đã đánh dấu kết nối ${pages.length} trang. Nhấn "Áp dụng thay đổi" để xác nhận.`,
+    })
+  }, [pages])
+
+  const handleDisconnectAll = useCallback(() => {
+    const map = overridesRef.current
+    pages.forEach((page) => {
+      const baseline = page.isConnected ?? false
+      const next = false // Ngắt kết nối tất cả
+      
+      if (next === baseline) {
+        map.delete(page.id)
+      } else {
+        map.set(page.id, { next, baseline })
+      }
+    })
+    setChangeCount(map.size)
+    showToast({
+      status: "success",
+      title: "Đánh dấu ngắt kết nối tất cả",
+      content: `Đã đánh dấu ngắt kết nối ${pages.length} trang. Nhấn "Áp dụng thay đổi" để xác nhận.`,
+    })
+  }, [pages])
+
   const handleApplyChanges = async () => {
     if (!accountId) return
     if (overridesRef.current.size === 0) {
-      toast.message("Không có thay đổi nào cần áp dụng.")
+      showToast({
+        status: "failed",
+        title: "Không có thay đổi",
+        content: "Không có thay đổi nào cần áp dụng.",
+      })
       return
     }
 
@@ -94,27 +137,21 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       const res = await connectFacebookPages(accountId, payload)
       if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
 
-      toast.custom(() => (
-        <ToastMessage
-          type="SYSTEM"
-          status="success"
-          title="Cập nhật kết nối trang"
-          content={`Đã đồng bộ thay đổi: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`}
-        />
-      ))
+      showToast({
+        status: "success",
+        title: "Cập nhật kết nối trang",
+        content: `Đã đồng bộ thay đổi: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`,
+      })
 
       overridesRef.current.clear()
       setChangeCount(0)
       setBaselineTick((t) => t + 1) // phát tín hiệu cho từng item commit baseline = current
     } catch (error: any) {
-      toast.custom(() => (
-        <ToastMessage
-          type="SYSTEM"
-          status="failed"
-          title="Cập nhật kết nối trang"
-          content={`Có lỗi khi áp dụng thay đổi. ${error?.message || ""}`}
-        />
-      ))
+      showToast({
+        status: "failed",
+        title: "Cập nhật kết nối trang",
+        content: `Có lỗi khi áp dụng thay đổi. ${error?.message || ""}`,
+      })
     } finally {
       setLoading(false)
     }
@@ -149,6 +186,22 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       <div className="mb-3 flex gap-3 justify-between items-center">
         <h3 className="font-semibold text-lg">Danh sách trang Facebook</h3>
         <div className="flex items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleConnectAll}
+            disabled={loading || !accountId || pages.length === 0}
+          >
+            Kết nối tất cả
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleDisconnectAll}
+            disabled={loading || !accountId || pages.length === 0}
+          >
+            Ngắt kết nối tất cả
+          </Button>
           <Button
             type="button"
             onClick={handleApplyChanges}

@@ -7,7 +7,7 @@ import {
 } from "@/features/channel/types/enums/channel-webhook-status.enum"
 import StatusBadge from "@/components/common/StatusBadge"
 import Button from "@/components/common/button/Button"
-import { toast } from "sonner"
+import { showToast } from "@/components/common/ToastMessage"
 import { CheckCheck, Loader2, Play } from "lucide-react"
 import { useCallback, useState } from "react"
 import {
@@ -61,7 +61,11 @@ export default function FacebookAdChannelWebhookTab({
   // Webhook subscribe handler
   const handleWebhookSubscribe = useCallback(async () => {
     if (!accessToken) {
-      toast.error("Không có access token")
+      showToast({
+        status: "failed",
+        title: "Thiếu access token",
+        content: "Không thể đăng ký webhook do thiếu access token.",
+      })
       return
     }
 
@@ -74,14 +78,26 @@ export default function FacebookAdChannelWebhookTab({
       )
 
       if (result.success) {
-        toast.success("Đăng ký webhook thành công!")
+        showToast({
+          status: "success",
+          title: "Đăng ký webhook thành công",
+          content: "Webhook đã được kích hoạt cho tài khoản quảng cáo.",
+        })
         onClose?.() // Close modal and trigger parent refresh
       } else {
-        toast.error(result.message || "Đăng ký webhook thất bại")
+        showToast({
+          status: "failed",
+          title: "Đăng ký webhook thất bại",
+          content: result.message || "Không thể đăng ký webhook.",
+        })
       }
     } catch (error: any) {
       console.error("Lỗi khi đăng ký webhook:", error)
-      toast.error("Lỗi khi đăng ký webhook")
+      showToast({
+        status: "failed",
+        title: "Lỗi đăng ký webhook",
+        content: "Có lỗi xảy ra khi đăng ký webhook.",
+      })
     } finally {
       setWebhookActionLoading(false)
     }

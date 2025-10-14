@@ -20,9 +20,7 @@ export default function ChannelPage() {
 
   return (
     <div className="p-content">
-      <div>
-        <FacebookPageMenu />
-      </div>
+      <FacebookPageMenu />
     </div>
   )
 }

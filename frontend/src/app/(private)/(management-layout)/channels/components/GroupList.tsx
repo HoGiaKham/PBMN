@@ -179,9 +179,8 @@ export default function GroupList({
             {groups.map((group) => (
               <div
                 key={group.id}
-                className={`bg-white p-2 rounded border cursor-pointer transition hover:border-primary ${
-                  selectedGroup?.id === group.id ? "border-primary" : "border-line"
-                }`}
+                className={`bg-white p-2 rounded border cursor-pointer transition hover:border-primary ${selectedGroup?.id === group.id ? "border-primary" : "border-line"
+                  }`}
                 onClick={() => handleCardClick(group)}
               >
                 <div className="mb-2 flex items-center justify-between">
@@ -204,7 +203,9 @@ export default function GroupList({
                   <p className="text-sm text-gray-600">{group.channels.length} trang</p>
                 </div>
                 <div className="flex items-center gap-1">
-                  <LinkButton href={`/multi-chat/${group.id}`} variant="primary" size="sm">
+                  <LinkButton onClick={(e) => {
+                    e.stopPropagation()
+                  }} href={`/multi-chat/${group.id}`} variant="primary" size="sm">
                     <MessageCircleMore size={16} />
                   </LinkButton>
                   {/* Nút thêm nằm cuối card */}
