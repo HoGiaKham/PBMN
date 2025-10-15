@@ -1,16 +1,16 @@
 "use client"
 
+import { useTheme } from "@/context/ThemeContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { useLogout } from "@/hooks/useLogout"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronsUpDown, KeyRound, LogOut, Menu, UserRound } from "lucide-react"
+import { ArrowRight, ChevronsUpDown, HelpCircle, KeyRound, LogOut, ShieldCheck, UserRound } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import SidebarMenu from "./AppSidebarMenu"
-import { useTheme } from "@/context/ThemeContext"
 
 export default function AppSidebar() {
   const { sidebarCollapsed } = useTheme()
@@ -82,7 +82,38 @@ export default function AppSidebar() {
       </div>
 
       {/* Toggle Button - Bottom */}
-      <div className="p-3 border-t border-line">
+      <div className={clsx(
+        "p-3 py-5 border-t border-line relative",
+        !sidebarCollapsed && "pr-7"
+      )}>
+        <Link
+          href="https://docs.phanbonmiennam.net"
+          target="_blank"
+          className={clsx(
+            "hidden w-full rounded-md border border-line transition-all duration-300 flex items-center group",
+            sidebarCollapsed
+              ? "p-2 justify-center hover:bg-slate-100"
+              : "p-1.5 py-2.5 gap-3  text-slate-700 justify-start hover:bg-slate-50 hover:text-primary hover:border-primary"
+          )}
+        >
+          <span className={clsx(
+            "flex items-center justify-center transition-all duration-300 text-slate-600",
+            sidebarCollapsed && "group-hover:text-primary"
+          )}>
+            <HelpCircle size={20} />
+          </span>
+          {!sidebarCollapsed && (
+            <span className="text-[0.85rem] font-semibold tracking-[-0.01em] leading-none truncate">
+              Trung tâm hỗ trợ
+            </span>
+          )}
+        </Link>
+        {!sidebarCollapsed && (
+          <div className="text-[0.75rem] font-semibold text-center flex gap-2 items-center justify-center text-slate-500 truncate text-nowrap">
+            <ShieldCheck size={15} /> 
+            <span className="leading-none">2025 SocialFlow · All rights reserved</span>
+          </div>
+        )}
         <ToggleSidebarButton />
       </div>
     </aside>
@@ -120,8 +151,8 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
     <div
       className={clsx(
         "relative w-full rounded-md transition-all duration-300",
-        collapsed 
-          ? "bg-black border border-black" 
+        collapsed
+          ? "bg-black border border-black"
           : "bg-slate-50 p-2 border border-line"
       )}
       ref={dropdownRef}
@@ -177,12 +208,12 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
             transition={{ duration: 0.3 }}
             className={clsx(
               "absolute mt-4 bg-white border border-line rounded-md shadow-lg z-50",
-              collapsed 
-                ? "left-full ml-2 w-[280px]" 
+              collapsed
+                ? "left-full ml-2 w-[280px]"
                 : "left-0 right-0"
             )}
           >
-            <div className="px-4 border-b border-line py-4">
+            <div className="px-2 py-2 border-b border-line">
               <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
                 {currentUser?.roles?.map((role) => (
                   <p
@@ -198,18 +229,18 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
               <li>
                 <button
                   onClick={handleChangePassword}
-                  className="flex items-center w-full px-4 py-3 text-[15px] font-medium text-gray-900 hover:bg-gray-100 transition-colors duration-300"
+                  className="flex items-center w-full px-3 py-2 text-[0.8rem] font-semibold text-slate-700 hover:bg-gray-100 transition-colors duration-300"
                 >
-                  <KeyRound size={18} className="mr-3" />
+                  <KeyRound size={15} className="mr-3" />
                   Đổi mật khẩu
                 </button>
               </li>
               <li>
                 <button
                   onClick={handleLogoutClick}
-                  className="flex items-center w-full px-4 py-3 text-[15px] font-medium text-gray-900 hover:bg-gray-100 transition-colors duration-300"
+                  className="flex items-center w-full px-3 py-2 text-[0.8rem] font-semibold text-slate-700 hover:bg-gray-100 hover:text-danger transition-colors duration-300"
                 >
-                  <LogOut size={18} className="mr-3" />
+                  <LogOut size={15} className="mr-3" />
                   Đăng xuất
                 </button>
               </li>
@@ -226,21 +257,14 @@ function ToggleSidebarButton() {
   const { sidebarCollapsed, toggleSidebar } = useTheme()
 
   return (
-    <button 
-      onClick={toggleSidebar} 
+    <button
+      onClick={toggleSidebar}
       className={clsx(
-        "w-full rounded-md p-2 transition-all duration-300 hover:bg-gray-100 flex items-center justify-center gap-2",
-        sidebarCollapsed 
-          ? "bg-primary text-white hover:bg-primary/90" 
-          : "bg-gray-50 text-gray-600 border border-line hover:bg-gray-100"
+        "rounded-full absolute top-1/2 right-0 bg-black text-white transition-all duration-300 w-[32px] h-[32px] translate-x-1/2 -translate-y-1/2 flex items-center justify-center gap-2",
+
       )}
     >
-      <Menu size={18} />
-      {!sidebarCollapsed && (
-        <span className="text-sm font-medium">
-          {sidebarCollapsed ? "Mở rộng" : "Thu gọn"}
-        </span>
-      )}
+      <ArrowRight size={20} className={clsx(sidebarCollapsed ? "" : "rotate-180")} />
     </button>
   )
 }
