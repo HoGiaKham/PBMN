@@ -1,7 +1,6 @@
-import IconButton from "@/components/common/button/IconButton"
 import { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
-import { Clock, Mail, SquarePen } from "lucide-react"
+import { Clock, Mail, Settings } from "lucide-react"
 import Image from "next/image"
 import { memo } from "react"
 
@@ -13,73 +12,58 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
   return (
     <div
       key={account.id}
-      className="relative overflow-hidden bg-white rounded-lg border border-line hover:border-primary transition-all h-full"
+      className="h-[156px] relative bg-white rounded-md border border-line"
     >
-      {/* Teal Glow Right */}
-      {/* Cool Blue Glow Top */}
-      <div
-        className="absolute inset-0 z-0"
-        style={{
-          background: "#ffffff",
-          backgroundImage: `radial-gradient(circle at top center,rgba(70, 130, 180, 0.5),transparent 70%)`,
-          filter: "blur(80px)",
-          backgroundRepeat: "no-repeat",
-        }}
-      />
-
-      <div className="relative z-1 flex-1 p-4">
-        <div className="flex items-start justify-between">
-          <div className="flex gap-3">
+      <div className="relative z-1 flex-1 p-2.5">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex gap-2.5 flex-1 min-w-0">
             <div className="flex-shrink-0">
               <Image
                 src={`https://graph.facebook.com/v23.0/${account.providerAccountId}/picture?type=large&access_token=${account.accountUsers[0].accessToken}`}
                 alt="User avatar"
-                width={50}
-                height={50}
-                className="rounded-md border border-line"
+                width={44}
+                height={44}
+                className="rounded border border-line"
               />
             </div>
-            <div className="flex-1">
-              <h3 className="mt-1 mb-2 leading-none text-lg font-semibold text-gray-800">
+            <div className="flex-1 min-w-0">
+              <h3 className="mt-0.5 mb-1.5 leading-none text-[0.95rem] font-semibold text-slate-800 truncate">
                 {account.providerAccountName}
               </h3>
-              <p className="text-sm font-medium text-gray-500 truncate max-w-[180px]">
+              <p className="text-[0.75rem] font-medium text-gray-500 truncate">
                 ID: {account.providerAccountId}
               </p>
             </div>
           </div>
-          <span className="text-sm px-2.5 py-0.5 flex items-center justify-center bg-primary-bg text-primary rounded-full font-semibold capitalize">
-            {account.provider}
-          </span>
+          <button
+            type="button"
+            onClick={() => onView?.(account)}
+            className="outline-none flex-shrink-0 w-8 h-8 text-gray-600 bg-transparent border border-gray-300 hover:border-gray-600 hover:text-gray-800 rounded-md transition-all flex items-center justify-center"
+          >
+            <Settings size={18} />
+          </button>
         </div>
 
         {account.providerAccountEmail && (
-          <p className="mt-4 mb-3.5 text-sm font-medium leading-none text-gray-500 flex items-center gap-2">
-            <Mail size={16} />
-            {account.providerAccountEmail}
+          <p className="mt-3 mb-3 text-[0.775rem] font-medium leading-none text-gray-500 flex items-center gap-1.5 truncate">
+            <Mail size={14} className="flex-shrink-0" />
+            <span className="truncate">{account.providerAccountEmail}</span>
           </p>
         )}
 
         {account.updatedAt && (
-          <p className="mb-3.5 text-sm font-medium leading-none text-gray-500 flex items-center gap-2">
-            <Clock size={16} />
+          <p className="mb-3 text-[0.775rem] font-medium leading-none text-gray-500 flex items-center gap-1.5">
+            <Clock size={14} className="flex-shrink-0" />
             Cập nhật lần cuối {formatDate(account.updatedAt)}
           </p>
         )}
 
         {account.accountUsers[0]?.expiresAt && (
-          <p className="italic mb-1 text-sm font-medium leading-none text-red-800 flex items-center gap-2">
-            <Clock size={16} />
+          <p className="text-[0.775rem] font-medium leading-none text-red-700 flex items-center gap-1.5">
+            <Clock size={14} className="flex-shrink-0" />
             Hết hạn lúc {formatDate(account.accountUsers[0]?.expiresAt)}
           </p>
         )}
-      </div>
-
-      <div className="relative z-1 flex items-center gap-2 border-t border-line px-2 py-2.5 bg-white/15 backdrop-blur-md rounded-b-md">
-        <IconButton type="button" size="sm" onClick={() => onView?.(account)}>
-          <SquarePen size={17} />
-          Xem chi tiết
-        </IconButton>
       </div>
     </div>
   )

@@ -2,6 +2,7 @@
 
 import { useOverlayStack } from "@/hooks/useOverlayStack"
 import clsx from "clsx"
+import { CircleX, PanelRightClose } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react"
 
 type RenderFn = () => React.ReactNode
@@ -174,7 +175,7 @@ export default function SidePanel({
         aria-modal="true"
       >
         {/* Sidebar actions */}
-        <div className="p-2 bg-[#1C2B33] border-r border-line flex flex-col gap-2">
+        <div className="p-2 bg-[#031018] border-r border-line flex flex-col gap-2">
           {actions.map((action) => {
             const isActive = action.id === activeActionId
             if (action.id === "close") {
@@ -190,7 +191,7 @@ export default function SidePanel({
                     "bg-[#D10000] text-white hover:bg-[#B30000]",
                   )}
                 >
-                  {action.icon}
+                  <PanelRightClose size={21} />
                 </button>
               )
             }

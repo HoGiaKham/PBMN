@@ -41,32 +41,34 @@ export function AccountTabSwitcher({
   }
 
   return (
-    <div className="flex gap-4 border-b border-line pt-content px-content">
-      <button
-        className={clsx(
-          "pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold",
-          activeTab === ChannelProviderEnum.FACEBOOK
-            ? "border-primary text-primary font-bold"
-            : "border-transparent text-gray-500 hover:text-primary",
-        )}
-        onClick={() => handleTabClick(ChannelProviderEnum.FACEBOOK)}
-      >
-        <Image src="/images/facebook.png" alt="Facebook" width={20} height={20} />
-        Facebook
-      </button>
+    <div className="border-b border-line px-content pt-content pb-2">
+      <div className="flex gap-2">
+        <button
+          className={clsx(
+            "pl-2.5 pr-3.5 py-2 text-[0.85rem] flex items-center gap-2.5 rounded-df transition font-semibold",
+            activeTab === ChannelProviderEnum.FACEBOOK
+              ? "bg-primary-bg text-primary"
+              : "text-gray-700 hover:bg-slate-50 hover:text-primary",
+          )}
+          onClick={() => handleTabClick(ChannelProviderEnum.FACEBOOK)}
+        >
+          <Image src="/images/facebook.png" alt="Facebook" width={18} height={18} />
+          Tài khoản Facebook
+        </button>
 
-      <button
-        className={clsx(
-          "pl-4 pr-6 py-2 text-base flex items-center gap-3.5 border-b-2 transition font-semibold",
-          activeTab === ChannelProviderEnum.GOOGLE
-            ? "border-primary text-primary font-bold"
-            : "border-transparent text-gray-500 hover:text-primary",
-        )}
-        onClick={() => handleTabClick(ChannelProviderEnum.GOOGLE)}
-      >
-        <Image src="/images/google.png" alt="Google" width={20} height={20} />
-        Google
-      </button>
+        <button
+          className={clsx(
+            "pl-2.5 pr-3.5 py-2 text-[0.85rem] flex items-center gap-2.5 rounded-df transition font-semibold",
+            activeTab === ChannelProviderEnum.GOOGLE
+              ? "bg-primary-bg text-primary"
+              : "text-gray-700 hover:bg-slate-50 hover:text-primary",
+          )}
+          onClick={() => handleTabClick(ChannelProviderEnum.GOOGLE)}
+        >
+          <Image src="/images/google.png" alt="Google" width={18} height={18} />
+          Tài khoản Google
+        </button>
+      </div>
     </div>
   )
 }
