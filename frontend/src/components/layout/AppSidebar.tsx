@@ -260,7 +260,7 @@ function ToggleSidebarButton() {
     <button
       onClick={toggleSidebar}
       className={clsx(
-        "rounded-full absolute top-1/2 right-0 bg-black text-white transition-all duration-300 w-[32px] h-[32px] translate-x-1/2 -translate-y-1/2 flex items-center justify-center gap-2",
+        "rounded-full absolute top-0 right-0 bg-black text-white transition-all duration-300 w-[32px] h-[32px] translate-x-1/2 -translate-y-1/2 flex items-center justify-center gap-2",
 
       )}
     >
