@@ -57,7 +57,7 @@ export default function AppSidebar() {
 
       {/* Body */}
       <div className={clsx(
-        "flex-1 h-full overflow-y-auto",
+        "flex-1 h-full overflow-y-auto overflow-x-hidden",
         sidebarCollapsed ? "scrollbar-hide" : "custom-scrollbar"
       )}
       >
@@ -84,36 +84,14 @@ export default function AppSidebar() {
       {/* Toggle Button - Bottom */}
       <div className={clsx(
         "p-3 py-5 border-t border-line relative",
-        !sidebarCollapsed && "pr-7"
       )}>
-        <Link
-          href="https://docs.phanbonmiennam.net"
-          target="_blank"
-          className={clsx(
-            "hidden w-full rounded-md border border-line transition-all duration-300 flex items-center group",
-            sidebarCollapsed
-              ? "p-2 justify-center hover:bg-slate-100"
-              : "p-1.5 py-2.5 gap-3  text-slate-700 justify-start hover:bg-slate-50 hover:text-primary hover:border-primary"
-          )}
-        >
-          <span className={clsx(
-            "flex items-center justify-center transition-all duration-300 text-slate-600",
-            sidebarCollapsed && "group-hover:text-primary"
-          )}>
-            <HelpCircle size={20} />
-          </span>
-          {!sidebarCollapsed && (
-            <span className="text-[0.85rem] font-semibold tracking-[-0.01em] leading-none truncate">
-              Trung tâm hỗ trợ
-            </span>
-          )}
-        </Link>
-        {!sidebarCollapsed && (
-          <div className="text-[0.75rem] font-semibold text-center flex gap-2 items-center justify-center text-slate-500 truncate text-nowrap">
-            <ShieldCheck size={15} /> 
-            <span className="leading-none">2025 SocialFlow · All rights reserved</span>
-          </div>
-        )}
+        <div className={clsx(
+          "text-[0.75rem] font-semibold text-center flex gap-2 items-center justify-center text-slate-500 truncate text-nowrap",
+          sidebarCollapsed && "hidden"
+        )}>
+          <ShieldCheck size={15} />
+          <span className="leading-none">2025 SocialFlow · All rights reserved</span>
+        </div>
         <ToggleSidebarButton />
       </div>
     </aside>

@@ -392,8 +392,10 @@ export class FacebookPagesService {
       }),
     );
 
+    
     // 3️⃣ Xóa mapping giữa account và channel
     const channelIds = channels.map((c) => c.id);
+    console.log(channelIds);
     const result = await this.accountChannelRepo
       .createQueryBuilder()
       .update(AccountChannel)
@@ -413,10 +415,6 @@ export class FacebookPagesService {
         userId,
         channelIds,
       );
-
-    this.logger.log(
-      `Removed ${groupCleanup.removedChannels} channels from ${groupCleanup.affectedGroups} groups for user ${userId}`,
-    );
 
     return {
       success: true,

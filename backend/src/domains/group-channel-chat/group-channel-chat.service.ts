@@ -13,7 +13,7 @@ export class GroupChannelChatService {
 
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
-  ) {}
+  ) { }
 
   /**
    * ✅ Tạo group mới (có thể kèm theo danh sách channel ban đầu)
@@ -186,40 +186,22 @@ export class GroupChannelChatService {
   async removeChannelsFromAllGroups(
     userId: number,
     channelIds: number[],
-  ): Promise<{ affectedGroups: number; removedChannels: number }> {
+  ): Promise<{ affected: number }> {
     if (!channelIds?.length) {
-      return { affectedGroups: 0, removedChannels: 0 };
+      return { affected: 0 };
     }
 
-    // Lấy tất cả groups của user có chứa các channels cần xóa
-    const groups = await this.groupRepo
-      .createQueryBuilder("group")
-      .leftJoinAndSelect("group.channels", "channel")
-      .where("group.userId = :userId", { userId })
-      .andWhere("channel.id IN (:...channelIds)", { channelIds })
-      .getMany();
-
-    if (groups.length === 0) {
-      return { affectedGroups: 0, removedChannels: 0 };
-    }
-
-    let totalRemoved = 0;
-
-    // Xóa channels khỏi từng group
-    for (const group of groups) {
-      const channelIdsSet = new Set(channelIds);
-      const originalLength = group.channels.length;
-      
-      group.channels = group.channels.filter((c) => !channelIdsSet.has(c.id));
-      
-      totalRemoved += originalLength - group.channels.length;
-      
-      await this.groupRepo.save(group);
-    }
+    // Xóa trực tiếp từ bảng join table
+    const result = await this.groupRepo
+      .createQueryBuilder()
+      .delete()
+      .from("group_channel_channels")
+      .where("group_id IN (SELECT id FROM group_channel_chat WHERE userId = :userId)", { userId })
+      .andWhere("channel_id IN (:...channelIds)", { channelIds })
+      .execute();
 
     return {
-      affectedGroups: groups.length,
-      removedChannels: totalRemoved,
+      affected: result.affected || 0,
     };
   }
 }
