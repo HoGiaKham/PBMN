@@ -38,7 +38,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
           <button
             type="button"
             onClick={() => onView?.(account)}
-            className="outline-none flex-shrink-0 w-8 h-8 text-gray-600 bg-transparent border border-gray-300 hover:bg-slate-100 hover:text-slate-800 rounded-md transition-all flex items-center justify-center"
+            className="outline-none flex-shrink-0 w-8 h-8 text-gray-600 bg-transparent rounded-full hover:bg-slate-100 hover:text-slate-800 transition-all flex items-center justify-center"
           >
             <Settings size={18} />
           </button>

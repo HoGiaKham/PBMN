@@ -47,24 +47,22 @@ export class FacebookConversationService {
 
   /**
    * Lấy danh sách conversations theo channel ID
-   * Hỗ trợ search theo: tên user, tên channel, ID channel
+   * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
+   * Search logic: AND giữa search text và tagIds
    */
   async getByChannelId(
     channelId: number,
     query: GetConversationsByChannelDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    const { page = 1, limit = 50, search } = query;
+    const { page = 1, limit = 50, search, tagIds } = query;
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
       .leftJoinAndSelect("c.assignee", "assignee")
       .leftJoinAndSelect("c.channel", "channel")
-      .where("c.channelId = :channelId", { channelId })
-      .orderBy("c.lastMessageAt", "DESC")
-      .skip((page - 1) * limit)
-      .take(limit);
+      .where("c.channelId = :channelId", { channelId });
 
-    // Xử lý search nếu có
+    // Xử lý search text nếu có
     if (search && search.trim()) {
       const searchTerm = `%${search.trim()}%`;
       qb.andWhere(
@@ -72,6 +70,29 @@ export class FacebookConversationService {
         { search: searchTerm },
       );
     }
+
+    // Xử lý filter theo tags nếu có (AND logic - conversation phải có TẤT CẢ các tags)
+    if (tagIds && tagIds.length > 0) {
+      qb.andWhere((qb) => {
+        const subQuery = qb
+          .subQuery()
+          .select("ct.conversationId")
+          .from("conversation_tags", "ct")
+          .where("ct.conversationId = c.id")
+          .andWhere("ct.tagId IN (:...tagIds)", { tagIds })
+          .groupBy("ct.conversationId")
+          .having("COUNT(DISTINCT ct.tagId) = :tagCount", {
+            tagCount: tagIds.length,
+          })
+          .getQuery();
+        return `c.id IN ${subQuery}`;
+      });
+    }
+
+    // Pagination và sorting
+    qb.orderBy("c.lastMessageAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
 
     const [data, total] = await qb.getManyAndCount();
 
@@ -88,7 +109,8 @@ export class FacebookConversationService {
 
   /**
    * Lấy danh sách conversations theo nhiều channel IDs (multi-chat)
-   * Hỗ trợ search theo: tên user, tên channel, ID channel
+   * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
+   * Search logic: AND giữa search text và tagIds
    */
   async getByGroupIds(
     groupIds: number[],
@@ -103,18 +125,15 @@ export class FacebookConversationService {
       };
     }
 
-    const { page = 1, limit = 50, search } = query;
+    const { page = 1, limit = 50, search, tagIds } = query;
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
       .leftJoinAndSelect("c.assignee", "assignee")
       .leftJoinAndSelect("c.channel", "channel")
-      .where("c.channelId IN (:...ids)", { ids: groupIds })
-      .orderBy("c.lastMessageAt", "DESC")
-      .skip((page - 1) * limit)
-      .take(limit);
+      .where("c.channelId IN (:...ids)", { ids: groupIds });
 
-    // Xử lý search nếu có
+    // Xử lý search text nếu có
     if (search && search.trim()) {
       const searchTerm = `%${search.trim()}%`;
       qb.andWhere(
@@ -122,6 +141,29 @@ export class FacebookConversationService {
         { search: searchTerm },
       );
     }
+
+    // Xử lý filter theo tags nếu có (AND logic - conversation phải có TẤT CẢ các tags)
+    if (tagIds && tagIds.length > 0) {
+      qb.andWhere((qb) => {
+        const subQuery = qb
+          .subQuery()
+          .select("ct.conversationId")
+          .from("conversation_tags", "ct")
+          .where("ct.conversationId = c.id")
+          .andWhere("ct.tagId IN (:...tagIds)", { tagIds })
+          .groupBy("ct.conversationId")
+          .having("COUNT(DISTINCT ct.tagId) = :tagCount", {
+            tagCount: tagIds.length,
+          })
+          .getQuery();
+        return `c.id IN ${subQuery}`;
+      });
+    }
+
+    // Pagination và sorting
+    qb.orderBy("c.lastMessageAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
 
     const [data, total] = await qb.getManyAndCount();
 

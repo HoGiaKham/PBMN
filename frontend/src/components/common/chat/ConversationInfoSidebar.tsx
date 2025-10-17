@@ -3,7 +3,6 @@
 import { FacebookConversation } from "@/features/facebook/types"
 import { useState, useEffect } from "react"
 import {
-  getAllTags,
   getConversationTags,
   assignTag,
   unassignTag,
@@ -17,6 +16,7 @@ import {
   type ConversationComment,
 } from "@/features/conversation-comments"
 import { useChatPageContext } from "@/context/ChatPageContext"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import TagManagementModal from "./TagManagementModal"
 import ConversationTagsSelector from "./ConversationTagsSelector"
 import ConversationComments from "./ConversationComments"
@@ -26,17 +26,12 @@ interface Props {
 }
 
 export default function ConversationInfoSidebar({ conversation }: Props) {
-  const { updateConversationWithTags } = useChatPageContext()
+  const { updateConversationWithTags, allTags, refreshTags } = useChatPageContext()
+  const { currentUser } = useAuthStore()
   const [assignedTags, setAssignedTags] = useState<Tag[]>(conversation?.tags || [])
-  const [allTags, setAllTags] = useState<Tag[]>([])
   const [comments, setComments] = useState<ConversationComment[]>([])
   const [loadingComments, setLoadingComments] = useState(false)
   const [showTagManagementModal, setShowTagManagementModal] = useState(false)
-
-  // Load all tags
-  useEffect(() => {
-    loadAllTags()
-  }, [])
 
   // Load conversation data khi conversation thay đổi
   useEffect(() => {
@@ -51,16 +46,8 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
 
     // Load comments
     loadComments()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation?.id, conversation?.tags])
-
-  const loadAllTags = async () => {
-    try {
-      const tags = await getAllTags()
-      setAllTags(tags)
-    } catch (error) {
-      console.error("Failed to load all tags:", error)
-    }
-  }
 
   const loadConversationTags = async () => {
     if (!conversation?.id) return
@@ -97,7 +84,7 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
       // Cập nhật state local ngay lập tức
       const newTags = [...assignedTags, assignedTag]
       setAssignedTags(newTags)
-      
+
       // Update conversation trong context
       updateConversationWithTags({ ...conversation, tags: newTags })
     } catch (error: any) {
@@ -113,7 +100,7 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
       await unassignTag(conversation.id, tagId)
       const newTags = assignedTags.filter((t) => t.id !== tagId)
       setAssignedTags(newTags)
-      
+
       // Update conversation trong context
       updateConversationWithTags({ ...conversation, tags: newTags })
     } catch (error) {
@@ -123,7 +110,7 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
   }
 
   const handleTagsChanged = () => {
-    loadAllTags()
+    refreshTags()
     loadConversationTags()
   }
 
@@ -173,7 +160,7 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
   return (
     <aside className="border-l border-line bg-white flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b border-line">
+      <div className="p-4 border-b border-line hidden">
         <h3 className="font-bold text-base">Thông tin hội thoại</h3>
         <p className="text-xs text-slate-500 mt-1">{conversation.userName}</p>
       </div>
@@ -190,6 +177,7 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
         <ConversationComments
           comments={comments}
           loading={loadingComments}
+          currentUserId={currentUser?.id || 0}
           onCreateComment={handleCreateComment}
           onUpdateComment={handleUpdateComment}
           onDeleteComment={handleDeleteComment}

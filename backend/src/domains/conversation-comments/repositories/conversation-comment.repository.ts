@@ -22,15 +22,45 @@ export class ConversationCommentRepository
   }
 
   async findByConversationId(conversationId: number): Promise<ConversationCommentEntity[]> {
-    return this.repository.find({
-      where: { conversationId },
-      relations: ["creator"],
-      order: { createdAt: "ASC" },
-    });
+    return this.repository
+      .createQueryBuilder("comment")
+      .leftJoinAndSelect("comment.creator", "creator")
+      .select([
+        "comment",
+        "creator.id",
+        "creator.username",
+        "creator.fullName",
+      ])
+      .where("comment.conversationId = :conversationId", { conversationId })
+      .orderBy("comment.createdAt", "ASC")
+      .getMany();
   }
 
   async deleteByConversationId(conversationId: number): Promise<number> {
     return this.deleteMany({ conversationId });
+  }
+
+  async createWithCreator(data: Partial<ConversationCommentEntity>): Promise<ConversationCommentEntity> {
+    const comment = this.repository.create(data);
+    const saved = await this.repository.save(comment);
+    
+    const result = await this.repository
+      .createQueryBuilder("comment")
+      .leftJoinAndSelect("comment.creator", "creator")
+      .select([
+        "comment",
+        "creator.id",
+        "creator.username",
+        "creator.fullName",
+      ])
+      .where("comment.id = :id", { id: saved.id })
+      .getOne();
+
+    if (!result) {
+      throw new Error("Failed to create comment with creator");
+    }
+
+    return result;
   }
 }
 

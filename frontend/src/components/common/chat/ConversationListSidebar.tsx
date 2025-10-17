@@ -1,17 +1,19 @@
 "use client"
 
 import { FacebookConversation } from "@/features/facebook/types"
+import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { ChevronsUpDown } from "lucide-react"
 import { useEffect, useRef, useState, ReactNode, memo } from "react"
 import { ConversationListItem } from "@/components/common/chat/ConversationListItem"
 import ConversationSearch from "@/components/common/chat/ConversationSearch"
+import ConversationTagsFilter from "@/components/common/chat/ConversationTagsFilter"
 
 interface ConversationListSidebarProps {
   // Header props
   headerAvatar: ReactNode
   headerTitle: string
   headerSubtitle?: string
-  dropdownContent: ReactNode
+  dropdownContent: (open: boolean, onClose: () => void) => ReactNode
   // List props
   conversations: FacebookConversation[]
   selectedId?: number
@@ -23,6 +25,10 @@ interface ConversationListSidebarProps {
   // Search props
   searchValue: string
   onSearchChange: (value: string) => void
+  // Tags filter props
+  allTags: Tag[]
+  selectedTagIds: number[]
+  onTagsChange: (tagIds: number[]) => void
 }
 
 // Universal sidebar component - dùng cho cả single chat và multi-chat
@@ -39,6 +45,9 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   onLoadMore,
   searchValue,
   onSearchChange,
+  allTags,
+  selectedTagIds,
+  onTagsChange,
 }: ConversationListSidebarProps) {
   const [openDropdown, setOpenDropdown] = useState(false)
   const listRef = useRef<HTMLDivElement | null>(null)
@@ -64,16 +73,16 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   return (
     <div className="h-screen-minus-header border-r border-line flex flex-col bg-white relative">
       {/* Header */}
-      <div className="h-[85px] max-h-[85px] relative p-3 border-b border-line">
+      <div className="relative p-3 border-b border-line">
         <button
           type="button"
           tabIndex={-1}
           onClick={() => setOpenDropdown((prev) => !prev)}
-          className="outline-none w-full p-2 border border-line bg-white rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative"
+          className="bg-slate-50 outline-none w-full p-1 border border-line rounded-df flex items-center gap-2.5 transition hover:bg-gray-50 relative"
         >
           {headerAvatar}
           <div className="text-left flex-1 overflow-hidden">
-            <h4 className="font-bold text-[0.9rem] leading-none mb-1.5 mt-1 line-clamp-1">
+            <h4 className="font-bold text-[0.875rem] leading-none line-clamp-1">
               {headerTitle}
             </h4>
             {headerSubtitle && (
@@ -85,21 +94,30 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
           <span
             className={`text-gray-400 text-sm transition-transform ${openDropdown ? "rotate-180" : "rotate-0"}`}
           >
-            <ChevronsUpDown size={19} />
+            <ChevronsUpDown size={18} />
           </span>
         </button>
 
         {/* Dropdown - render từ parent */}
-        {openDropdown && dropdownContent}
+        {dropdownContent(openDropdown, () => setOpenDropdown(false))}
       </div>
 
-      {/* Search */}
+      {/* Search & Tags Filter */}
       <div className="p-3 border-b border-line">
-        <ConversationSearch
-          value={searchValue}
-          onChange={onSearchChange}
-          placeholder="Tìm kiếm cuộc hội thoại..."
-        />
+        <div className="flex items-center gap-2">
+          <div className="flex-1">
+            <ConversationSearch
+              value={searchValue}
+              onChange={onSearchChange}
+              placeholder="Tìm kiếm cuộc hội thoại..."
+            />
+          </div>
+          <ConversationTagsFilter
+            allTags={allTags}
+            selectedTagIds={selectedTagIds}
+            onTagsChange={onTagsChange}
+          />
+        </div>
       </div>
 
       {/* Conversation List */}

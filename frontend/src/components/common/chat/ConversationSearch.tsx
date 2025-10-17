@@ -27,10 +27,10 @@ export default function ConversationSearch({
     <div className={clsx("relative", className)}>
       <div
         className={clsx(
-          "flex items-center gap-2 px-3 py-2 border rounded-df transition-colors",
+          "flex items-center gap-2 px-3 h-[38px] border rounded transition-colors",
           isFocused
             ? "border-blue-700 bg-white shadow-sm"
-            : "border-gray-300 bg-gray-50 hover:bg-white"
+            : "border-gray-300 hover:bg-gray-50"
         )}
       >
         <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
@@ -41,12 +41,12 @@ export default function ConversationSearch({
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           placeholder={placeholder}
-          className="flex-1 bg-transparent text-[0.8rem] placeholder:text-gray-500 focus:outline-none"
+          className="flex-1 bg-transparent text-[0.8rem] leading-none placeholder:text-gray-500 focus:outline-none"
         />
         {value && (
           <button
             onClick={handleClear}
-            className="p-1 hover:bg-gray-200 rounded-full transition-colors"
+            className="p-1 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0"
             type="button"
           >
             <X className="w-3.5 h-3.5 text-gray-400" />

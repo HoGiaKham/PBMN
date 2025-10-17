@@ -3,7 +3,8 @@
 import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
-import { createContext, useContext, ReactNode, useCallback, useState, useMemo } from "react"
+import { getAllTags } from "@/features/conversation-tags"
+import { createContext, useContext, ReactNode, useCallback, useState, useMemo, useEffect } from "react"
 
 interface ChatPageContextValue {
   // State
@@ -13,6 +14,8 @@ interface ChatPageContextValue {
   messages: FacebookMessage[]
   loadingMessages: boolean
   loading: boolean
+  allTags: Tag[]
+  loadingTags: boolean
   // Actions
   setConversations: (
     c: FacebookConversation[] | ((prev: FacebookConversation[]) => FacebookConversation[]),
@@ -25,6 +28,7 @@ interface ChatPageContextValue {
   addMessage: (m: FacebookMessage) => void
   setLoadingMessages: (l: boolean) => void
   setLoading: (l: boolean) => void
+  refreshTags: () => Promise<void>
 }
 
 const ChatPageContext = createContext<ChatPageContextValue | null>(null)
@@ -40,6 +44,29 @@ export function ChatPageProvider({
   const [messages, setMessages] = useState<FacebookMessage[]>([])
   const [loadingMessages, setLoadingMessages] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [allTags, setAllTags] = useState<Tag[]>([])
+  const [loadingTags, setLoadingTags] = useState(false)
+
+  // Load all tags khi mount
+  useEffect(() => {
+    loadTags()
+  }, [])
+
+  const loadTags = async () => {
+    setLoadingTags(true)
+    try {
+      const tags = await getAllTags()
+      setAllTags(tags)
+    } catch (error) {
+      console.error("Failed to load tags:", error)
+    } finally {
+      setLoadingTags(false)
+    }
+  }
+
+  const refreshTags = useCallback(async () => {
+    await loadTags()
+  }, [])
 
   // Tìm conversation đã chọn - memo để tránh recompute
   const selectedConversation = useMemo(
@@ -140,6 +167,8 @@ export function ChatPageProvider({
       messages,
       loadingMessages,
       loading,
+      allTags,
+      loadingTags,
       setConversations,
       updateConversation,
       updateConversationWithTags,
@@ -149,6 +178,7 @@ export function ChatPageProvider({
       addMessage,
       setLoadingMessages,
       setLoading,
+      refreshTags,
     }),
     [
       conversations,
@@ -157,11 +187,14 @@ export function ChatPageProvider({
       messages,
       loadingMessages,
       loading,
+      allTags,
+      loadingTags,
       updateConversation,
       updateConversationWithTags,
       assignTagToConversation,
       unassignTagFromConversation,
       addMessage,
+      refreshTags,
     ],
   )
 

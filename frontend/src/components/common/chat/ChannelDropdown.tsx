@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { Channel } from "@/features/channel/types"
 import SearchInput from "@/components/common/form/SearchInput"
-import { useMemo, useState } from "react"
+import { useMemo, useState, useRef, useEffect } from "react"
 import Image from "next/image"
 
 interface ChannelDropdownProps {
@@ -11,6 +11,7 @@ interface ChannelDropdownProps {
   channels: Channel[]
   currentChannelId: number
   onSelect: (id: number) => void
+  onClose: () => void
 }
 
 export default function ChannelDropdown({
@@ -18,8 +19,27 @@ export default function ChannelDropdown({
   channels,
   currentChannelId,
   onSelect,
+  onClose,
 }: ChannelDropdownProps) {
   const [query, setQuery] = useState("")
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        onClose()
+      }
+    }
+
+    if (open) {
+      document.addEventListener("mousedown", handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [open, onClose])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -35,6 +55,7 @@ export default function ChannelDropdown({
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dropdownRef}
           className="absolute left-0 mt-2 ml-3 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line"
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}

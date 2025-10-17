@@ -15,6 +15,11 @@ export interface IConversationCommentRepository extends IBaseRepository<Conversa
    * Xóa tất cả comments của một conversation
    */
   deleteByConversationId(conversationId: number): Promise<number>;
+
+  /**
+   * Tạo comment mới và trả về với creator info
+   */
+  createWithCreator(data: Partial<ConversationCommentEntity>): Promise<ConversationCommentEntity>;
 }
 
 export const ConversationCommentRepositoryToken = Symbol("IConversationCommentRepository");
