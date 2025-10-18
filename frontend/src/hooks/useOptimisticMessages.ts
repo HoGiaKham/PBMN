@@ -2,11 +2,7 @@
 
 import { FacebookMessage } from "@/features/facebook/dto"
 import { useEffect, useState } from "react"
-
-type MessageWithStatus = FacebookMessage & {
-  status?: "sending" | "sent" | "failed"
-  tempId?: string
-}
+import { MessageWithStatus } from "./useSendMessage"
 
 // Hook quản lý optimistic message updates
 export function useOptimisticMessages(messages: FacebookMessage[]) {

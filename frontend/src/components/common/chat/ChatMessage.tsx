@@ -1,20 +1,15 @@
 "use client"
 
 import { FacebookMessage } from "@/features/facebook/dto"
-import { ArrowDown } from "lucide-react"
+import { ArrowDown, AlertCircle, X } from "lucide-react"
 import { useEffect, useMemo, useCallback } from "react"
 import ChatMessageItem from "@/components/common/chat/message-render/ChatMessageItem"
 import { groupMessagesByTime } from "@/components/common/chat/message-render/messageUtils"
 import { ChatInputSection } from "@/components/common/chat/ChatInputSection"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { useOptimisticMessages } from "@/hooks/useOptimisticMessages"
-import { useSendMessage } from "@/hooks/useSendMessage"
+import { useSendMessage, MessageWithStatus } from "@/hooks/useSendMessage"
 import { useState } from "react"
-
-type MessageWithStatus = FacebookMessage & {
-  status?: "sending" | "sent" | "failed"
-  tempId?: string
-}
 
 interface ChatMessagesProps {
   conversationId?: number
@@ -37,6 +32,7 @@ export default function ChatMessage({
 }: ChatMessagesProps) {
   const [input, setInput] = useState("")
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+  const [showErrorNotification, setShowErrorNotification] = useState(true)
 
   // Hook: Optimistic messages
   const { optimisticMessages, setOptimisticMessages } = useOptimisticMessages(messages)
@@ -49,6 +45,12 @@ export default function ChatMessage({
 
   // Group messages - memo
   const groupedMessages = useMemo(() => groupMessagesByTime(displayMessages), [displayMessages])
+
+  // Check if có message failed
+  const failedMessages = useMemo(
+    () => optimisticMessages.filter((msg): msg is MessageWithStatus => msg.status === "failed"),
+    [optimisticMessages],
+  )
 
   // Hook: Scroll behavior
   const {
@@ -74,9 +76,9 @@ export default function ChatMessage({
       [setOptimisticMessages],
     ),
     onOptimisticUpdate: useCallback(
-      (tempId: string, status: "sending" | "sent" | "failed") => {
+      (tempId: string, status: "sending" | "sent" | "failed", errorMessage?: string) => {
         setOptimisticMessages((prev) =>
-          prev.map((msg) => (msg.tempId === tempId ? { ...msg, status } : msg)),
+          prev.map((msg) => (msg.tempId === tempId ? { ...msg, status, errorMessage } : msg)),
         )
       },
       [setOptimisticMessages],
@@ -96,7 +98,15 @@ export default function ChatMessage({
     setShouldAutoScroll(true)
     setSelectedFiles([])
     setInput("")
+    setShowErrorNotification(true)
   }, [conversationId, setOptimisticMessages, setNewMessageCount, setShouldAutoScroll])
+
+  // Show error notification khi có message failed
+  useEffect(() => {
+    if (failedMessages.length > 0) {
+      setShowErrorNotification(true)
+    }
+  }, [failedMessages.length])
 
   // Scroll instant khi load xong conversation đầu tiên
   useEffect(() => {
@@ -148,6 +158,7 @@ export default function ChatMessage({
               key={msg.tempId || msg.id}
               message={msg}
               status={msg.status}
+              errorMessage={msg.errorMessage}
               showDateSeparator={msg.showDateSeparator}
               dateSeparatorText={msg.dateSeparatorText}
               isFirstInGroup={msg.isFirstInGroup}
@@ -156,6 +167,35 @@ export default function ChatMessage({
         )}
         <div ref={messagesEndRef} />
       </div>
+
+      {/* Error notification */}
+      {failedMessages.length > 0 && showErrorNotification && (
+        <div className="absolute top-4 left-4 right-4 mx-auto transform z-10 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="bg-danger-bg text-danger px-2.5 py-2 rounded-df border">
+            <div className="flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <span className="text-xs font-semibold">
+                  {failedMessages.length === 1
+                    ? "Gửi tin nhắn thất bại:"
+                    : `${failedMessages.length} tin nhắn gửi thất bại:`}
+                </span>
+                {` `}
+                <span className="text-xs text-danger font-semibold">
+                  {failedMessages[0]?.errorMessage || "Lỗi không xác định"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowErrorNotification(false)}
+                className="outline-none rounded p-0.5 transition flex-shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Floating scroll to bottom button */}
       {newMessageCount > 0 && (

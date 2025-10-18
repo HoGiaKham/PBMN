@@ -154,13 +154,14 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         }
         headerTitle={channel.providerName}
         headerSubtitle={`ID: ${channel.providerId}`}
-        dropdownContent={(open, onClose) => (
+        dropdownContent={(open, onClose, triggerRef) => (
           <ChannelDropdown
             open={open}
             channels={channels}
             currentChannelId={channel.id}
             onSelect={handleChannelChange}
             onClose={onClose}
+            triggerRef={triggerRef}
           />
         )}
         conversations={conversations}

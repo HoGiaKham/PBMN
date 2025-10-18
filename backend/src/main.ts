@@ -3,6 +3,7 @@ import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
+import { HttpExceptionFilter } from "./common/exceptions";
 import { LoggingInterceptor } from "./common/interceptors";
 
 async function bootstrap() {
@@ -32,14 +33,18 @@ async function bootstrap() {
   // app.useWebSocketAdapter(new IoAdapter(app));
 
   app.use(cookieParser());
+
+  // Global Exception Filter - xử lý tất cả exceptions
+  app.useGlobalFilters(new HttpExceptionFilter());
+
   app.useGlobalInterceptors(
     new LoggingInterceptor(),
-    // new TransformResponseInterceptor(), // ⚠️ SECURITY: Loại bỏ sensitive fields (@Exclude)
-  );
+   );
   app.useGlobalPipes(
     new ValidationPipe({
-      transform: true, // để @Type hoạt động
-      // whitelist: true, // loại bỏ field thừa
+      transform: true,
+      whitelist: true, // Loại bỏ các field không được định nghĩa trong DTO
+      forbidNonWhitelisted: false, // Không throw error cho field thừa
     }),
   );
 

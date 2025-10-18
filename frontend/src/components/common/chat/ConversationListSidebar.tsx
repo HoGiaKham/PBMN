@@ -13,7 +13,7 @@ interface ConversationListSidebarProps {
   headerAvatar: ReactNode
   headerTitle: string
   headerSubtitle?: string
-  dropdownContent: (open: boolean, onClose: () => void) => ReactNode
+  dropdownContent: (open: boolean, onClose: () => void, triggerRef: React.RefObject<HTMLButtonElement>) => ReactNode
   // List props
   conversations: FacebookConversation[]
   selectedId?: number
@@ -51,6 +51,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
 }: ConversationListSidebarProps) {
   const [openDropdown, setOpenDropdown] = useState(false)
   const listRef = useRef<HTMLDivElement | null>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   // Infinite scroll logic
   useEffect(() => {
@@ -75,6 +76,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
       {/* Header */}
       <div className="relative p-3 border-b border-line">
         <button
+          ref={buttonRef}
           type="button"
           tabIndex={-1}
           onClick={() => setOpenDropdown((prev) => !prev)}
@@ -99,7 +101,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         </button>
 
         {/* Dropdown - render từ parent */}
-        {dropdownContent(openDropdown, () => setOpenDropdown(false))}
+        {dropdownContent(openDropdown, () => setOpenDropdown(false), buttonRef)}
       </div>
 
       {/* Search & Tags Filter */}

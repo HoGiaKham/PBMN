@@ -53,7 +53,7 @@ export default function StatCard({ title, value, icon: Icon, trend, color = "blu
   return (
     <div
       className={clsx(
-        "rounded-lg border p-5 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5",
+        "rounded-lg border p-5 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5",
         colors.bg,
         colors.border
       )}

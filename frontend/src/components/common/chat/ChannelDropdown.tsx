@@ -12,6 +12,7 @@ interface ChannelDropdownProps {
   currentChannelId: number
   onSelect: (id: number) => void
   onClose: () => void
+  triggerRef?: React.RefObject<HTMLElement>
 }
 
 export default function ChannelDropdown({
@@ -20,6 +21,7 @@ export default function ChannelDropdown({
   currentChannelId,
   onSelect,
   onClose,
+  triggerRef,
 }: ChannelDropdownProps) {
   const [query, setQuery] = useState("")
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -27,19 +29,24 @@ export default function ChannelDropdown({
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      const target = event.target as Node
+      
+      // Không đóng nếu click vào dropdown hoặc trigger button
+      const isClickInsideDropdown = dropdownRef.current?.contains(target)
+      const isClickOnTrigger = triggerRef?.current?.contains(target)
+      
+      if (!isClickInsideDropdown && !isClickOnTrigger) {
         onClose()
       }
     }
 
     if (open) {
       document.addEventListener("mousedown", handleClickOutside)
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside)
+      }
     }
-
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-    }
-  }, [open, onClose])
+  }, [open, onClose, triggerRef])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()

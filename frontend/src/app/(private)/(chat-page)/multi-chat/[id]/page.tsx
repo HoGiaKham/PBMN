@@ -170,13 +170,14 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
       <ConversationListSidebar
         headerAvatar={<AvatarGroupChannelChatCompact items={groupChannelChat.channels} />}
         headerTitle={groupChannelChat.name}
-        dropdownContent={(open, onClose) => (
+        dropdownContent={(open, onClose, triggerRef) => (
           <GroupChannelChatDropdown
             open={open}
             groupChannelChats={groupChannelChats}
             currentChannelId={groupChannelChat.id}
             onSelect={handleChannelChange}
             onClose={onClose}
+            triggerRef={triggerRef}
           />
         )}
         conversations={conversations}

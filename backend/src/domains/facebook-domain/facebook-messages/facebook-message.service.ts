@@ -1,15 +1,20 @@
 import { HttpService } from "@nestjs/axios";
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { firstValueFrom } from "rxjs";
 import FormData from "form-data";
+import { firstValueFrom } from "rxjs";
+import {
+  FacebookAttachmentUploadFailedException,
+  FacebookMessageSendFailedException,
+  ResourceNotFoundException,
+  throwFacebookException,
+  ValidationException
+} from "src/common/exceptions";
+import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import {
   FACEBOOK_DEFAULT_LIMIT,
@@ -23,9 +28,6 @@ import { FacebookConversationEntity } from "../facebook-conversations/entities/f
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
-import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
-import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 
 /**
  * Service xử lý tin nhắn Facebook Messenger
@@ -33,6 +35,8 @@ import { NotificationGateway } from "src/interfaces/websocket/gateways/notificat
  */
 @Injectable()
 export class FacebookMessageService {
+  private readonly logger = new Logger(FacebookMessageService.name);
+
   constructor(
     private readonly httpService: HttpService,
     private readonly channelsService: ChannelsService,
@@ -164,8 +168,8 @@ export class FacebookMessageService {
 
       return data;
     } catch (error) {
-      console.error("Lỗi khi lấy message từ Facebook:", error);
-      handleFacebookApiError(error);
+      this.logger.error(`Failed to get message ${messageId} from Facebook`, error.stack);
+      throwFacebookException(error, "Không thể lấy thông tin tin nhắn từ Facebook");
     }
   }
 
@@ -217,10 +221,7 @@ export class FacebookMessageService {
           hasNext = false;
         }
       } catch (error) {
-        console.error(
-          "Lỗi khi gọi Facebook API:",
-          error?.response?.data || error.message,
-        );
+        this.logger.warn(`Failed to fetch messages page: ${error.message}`);
         hasNext = false;
       }
     }
@@ -279,7 +280,7 @@ export class FacebookMessageService {
 
         synced++;
       } catch (error) {
-        console.error(`Failed to sync message ${msg.id}:`, error.message);
+        this.logger.warn(`Failed to sync message ${msg.id}: ${error.message}`);
       }
     }
 
@@ -299,7 +300,9 @@ export class FacebookMessageService {
       relations: ["channel"],
     });
 
-    if (!conv) throw new NotFoundException("Conversation không tồn tại");
+    if (!conv) {
+      throw new ResourceNotFoundException("Conversation", conversationId);
+    }
 
     const pageAccessToken =
       await this.channelsService.getAccessTokenForUserChannel(
@@ -322,133 +325,153 @@ export class FacebookMessageService {
   }
 
   /**
-   * Gửi tin nhắn Facebook từ hệ thống
-   * Flow: Upload attachments → Gửi qua Facebook API → Lấy attachment details → Lưu DB → Emit socket
-   */
-  async handleSendMessage(user: User, dto: SendFacebookMessageDto) {
-    const { id: userId, username } = user;
-    const { psid, message, conversationId, channelId, attachments } = dto;
+  * Gửi tin nhắn Facebook từ hệ thống
+  * Flow: Upload attachments → Gửi qua Facebook API → Lấy attachment details → Lưu DB → Emit socket
+  */
+  async handleSendMessage(user: User, dto: SendFacebookMessageDto): Promise<HttpResult> {
+    try {
+      const { id: userId, username } = user;
+      const { psid, message, conversationId, channelId, attachments } = dto;
 
-    // 1. Xác thực user có quyền truy cập channel
-    const channel: Channel = await this.channelsService.getById(
-      userId,
-      channelId,
-    );
-    const accessToken = channel.accountChannels?.find(
-      (ac) => ac.userId === userId,
-    )?.accessToken;
-
-    if (!accessToken) {
-      throw new NotFoundException(
-        "Không tìm thấy pageAccessToken cho user/channel",
+      // 1. Xác thực user có quyền truy cập channel
+      const channel: Channel = await this.channelsService.getById(
+        userId,
+        channelId,
       );
-    }
+      const accessToken = channel.accountChannels?.find(
+        (ac) => ac.userId === userId,
+      )?.accessToken;
 
-    // 2. Gửi tin nhắn (và attachments) tới Facebook
-    const fbResponse = await this.sendToFacebook(
-      psid,
-      message,
-      accessToken,
-      attachments,
-    );
-
-    const sentAt = new Date();
-
-    // 3. Lấy thông tin đầy đủ của attachments từ Facebook (url, type, size...)
-    let normalizedAttachments: { data: NormalizedAttachment[] } | null = null;
-    if (attachments && attachments.length > 0 && fbResponse.attachment_message_ids) {
-      try {
-        const allAttachments: NormalizedAttachment[] = [];
-
-        // Mỗi attachment tạo 1 message riêng → lấy từng message để có attachment details
-        for (const msgId of fbResponse.attachment_message_ids) {
-          const messageData = await this.getMessageFromFacebook(
-            msgId,
-            accessToken,
-          );
-
-          if (messageData?.attachments) {
-            const normalized = this.normalizeFacebookAttachments(
-              messageData.attachments,
-            );
-            if (normalized?.data) {
-              allAttachments.push(...normalized.data);
-            }
-          }
-        }
-
-        if (allAttachments.length > 0) {
-          normalizedAttachments = { data: allAttachments };
-        }
-      } catch (error) {
-        console.error(
-          "Không thể lấy thông tin attachment từ Facebook:",
-          error.message,
-        );
-        // Fallback: lưu với thông tin tối thiểu
-        normalizedAttachments = {
-          data: attachments.map((att) => ({
-            id: att.id,
-            type: att.type,
-            url: null,
-            size: null,
-            mimeType: null,
-            name: null,
-          })),
+      if (!accessToken) {
+        return {
+          success: false,
+          message: "Không tìm thấy quyền truy cập cho channel này",
+          errorCode: "UNAUTHORIZED",
+          statusCode: 401,
+          details: { channelId },
+          timestamp: new Date().toISOString(),
         };
       }
+
+      // 2. Gửi tin nhắn (và attachments) tới Facebook
+      const fbResponse = await this.sendToFacebook(
+        psid,
+        message,
+        accessToken,
+        attachments,
+      );
+
+      const sentAt = new Date();
+
+      // 3. Lấy thông tin đầy đủ của attachments từ Facebook (url, type, size...)
+      let normalizedAttachments: { data: NormalizedAttachment[] } | null = null;
+      if (attachments && attachments.length > 0 && fbResponse.attachment_message_ids) {
+        try {
+          const allAttachments: NormalizedAttachment[] = [];
+
+          // Mỗi attachment tạo 1 message riêng → lấy từng message để có attachment details
+          for (const msgId of fbResponse.attachment_message_ids) {
+            const messageData = await this.getMessageFromFacebook(
+              msgId,
+              accessToken,
+            );
+
+            if (messageData?.attachments) {
+              const normalized = this.normalizeFacebookAttachments(
+                messageData.attachments,
+              );
+              if (normalized?.data) {
+                allAttachments.push(...normalized.data);
+              }
+            }
+          }
+
+          if (allAttachments.length > 0) {
+            normalizedAttachments = { data: allAttachments };
+          }
+        } catch (error) {
+          this.logger.warn(
+            `Failed to fetch attachment details from Facebook: ${error.message}`,
+          );
+          // Fallback: lưu với thông tin tối thiểu
+          normalizedAttachments = {
+            data: attachments.map((att) => ({
+              id: att.id,
+              type: att.type,
+              url: null,
+              size: null,
+              mimeType: null,
+              name: null,
+            })),
+          };
+        }
+      }
+
+      // 4. Lưu tin nhắn vào database (upsert - tự động handle duplicate nếu có)
+      const newMsg = await this.createMessage({
+        messageId: fbResponse.message_id,
+        conversationId,
+        channelId,
+        senderPsid: psid,
+        senderName: username,
+        message: message || undefined,
+        attachments: normalizedAttachments,
+        sentAt: sentAt,
+        fromInternal: true,
+        internalUserId: userId,
+        direction: "outbound",
+      });
+
+      // 5. Cập nhật conversation (snippet, lastMessageAt)
+      const conversation = await this.conversationRepo.findOne({
+        where: { id: conversationId },
+      });
+
+      if (conversation) {
+        const snippet = generateConversationSnippet(
+          message || null,
+          normalizedAttachments,
+          "outbound",
+          conversation.userName,
+        );
+
+        conversation.snippet = snippet;
+        conversation.lastMessageAt = sentAt;
+        conversation.isRead = true; // Đánh dấu đã đọc khi gửi tin đi
+
+        const updatedConversation =
+          await this.conversationRepo.save(conversation);
+
+        // 6. Phát socket events để clients nhận real-time update
+        const roomId = `channel:${channelId}`;
+        this.notificationGateway.sendToGroup(
+          roomId,
+          newMsg as any,
+          `channel:${channelId}:new_message`,
+        );
+        this.notificationGateway.sendToGroup(
+          roomId,
+          updatedConversation as any,
+          `channel:${channelId}:conversation_update`,
+        );
+      }
+
+      return {
+        success: true,
+        message: "Gửi tin nhắn thành công",
+        data: { messageId: fbResponse.message_id },
+      };
+    } catch (error) {
+      // Trả về error format giống exception
+      return {
+        success: false,
+        message: error.message || "Không thể gửi tin nhắn",
+        errorCode: error.code || "SEND_MESSAGE_FAILED",
+        statusCode: error.status || 500,
+        details: error.response?.error || undefined,
+        timestamp: new Date().toISOString(),
+      };
     }
-
-    // 4. Lưu tin nhắn vào database (upsert - tự động handle duplicate nếu có)
-    const newMsg = await this.createMessage({
-      messageId: fbResponse.message_id,
-      conversationId,
-      channelId,
-      senderPsid: psid,
-      senderName: username,
-      message: message || undefined,
-      attachments: normalizedAttachments,
-      sentAt: sentAt,
-      fromInternal: true,
-      internalUserId: userId,
-      direction: "outbound",
-    });
-
-    // 5. Cập nhật conversation (snippet, lastMessageAt)
-    const conversation = await this.conversationRepo.findOne({
-      where: { id: conversationId },
-    });
-
-    if (conversation) {
-      const snippet = generateConversationSnippet(
-        message || null,
-        normalizedAttachments,
-        "outbound",
-        conversation.userName,
-      );
-
-      conversation.snippet = snippet;
-      conversation.lastMessageAt = sentAt;
-      conversation.isRead = true; // Đánh dấu đã đọc khi gửi tin đi
-
-      const updatedConversation =
-        await this.conversationRepo.save(conversation); 
-
-      // 6. Phát socket events để clients nhận real-time update
-      const roomId = `channel:${channelId}`;
-      this.notificationGateway.sendToGroup(
-        roomId,
-        newMsg as any,
-        `channel:${channelId}:new_message`,
-      );
-      this.notificationGateway.sendToGroup(
-        roomId,
-        updatedConversation as any,
-        `channel:${channelId}:conversation_update`,
-      );
-    }
-
-    return { success: true, messageId: fbResponse.message_id };
   }
 
   /**
@@ -508,11 +531,17 @@ export class FacebookMessageService {
         type: attachmentType,
       };
     } catch (error) {
-      console.error(
-        "Upload attachment lên Facebook thất bại:",
-        error?.response?.data || error.message,
+      this.logger.error(
+        `Failed to upload attachment: ${file.originalname}`,
+        error.stack,
       );
-      throw new BadRequestException("Không thể upload attachment lên Facebook");
+
+      const fbError = error?.response?.data?.error;
+      throw new FacebookAttachmentUploadFailedException(
+        fbError?.message || error.message || "Unknown error",
+        file.originalname,
+        fbError,
+      );
     }
   }
 
@@ -588,7 +617,10 @@ export class FacebookMessageService {
         }
 
         if (!mainMessageId) {
-          throw new BadRequestException("Không nhận được message_id từ Facebook");
+          throw new FacebookMessageSendFailedException(
+            "Không nhận được message_id từ Facebook",
+            psid,
+          );
         }
 
         // Return cả mainMessageId và attachmentMessageIds để lấy attachments
@@ -597,16 +629,13 @@ export class FacebookMessageService {
           attachment_message_ids: attachmentMessageIds
         };
       } catch (error) {
-        console.error(
-          "Gửi Facebook thất bại:",
-          error?.response?.data || error.message,
-        );
-        throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+        this.logger.error(`Failed to send message to ${psid}`, error.stack);
+        throwFacebookException(error, "Không thể gửi tin nhắn");
       }
     } else {
       // Gửi text message thông thường
       if (!message) {
-        throw new BadRequestException(
+        throw new ValidationException(
           "Phải có message hoặc attachments để gửi",
         );
       }
@@ -625,11 +654,7 @@ export class FacebookMessageService {
 
         return response.data;
       } catch (error) {
-        console.error(
-          "Gửi Facebook thất bại:",
-          error?.response?.data || error.message,
-        );
-        throw new BadRequestException("Không thể gửi tin nhắn Facebook");
+        throwFacebookException(error, "Không thể gửi tin nhắn");
       }
     }
   }

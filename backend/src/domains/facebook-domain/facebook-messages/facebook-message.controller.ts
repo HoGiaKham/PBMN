@@ -70,32 +70,51 @@ export class FacebookMessageController {
     @Param("channelId") channelId: number,
     @UploadedFiles() files: Express.Multer.File[],
   ) {
-    // Lấy channel và access token
-    const channel = await this.channelsService.getById(userId, channelId);
-    const accessToken = channel.accountChannels?.find(
-      (ac) => ac.userId === userId,
-    )?.accessToken;
+    try {
+      // Lấy channel và access token
+      const channel = await this.channelsService.getById(userId, channelId);
+      const accessToken = channel.accountChannels?.find(
+        (ac) => ac.userId === userId,
+      )?.accessToken;
 
-    if (!accessToken) {
-      throw new HttpException(
-        "Không tìm thấy pageAccessToken",
-        HttpStatus.NOT_FOUND,
-      );
+      if (!accessToken) {
+        return {
+          success: false,
+          message: "Không tìm thấy quyền truy cập cho channel này",
+          errorCode: "UNAUTHORIZED",
+          statusCode: 401,
+          details: { channelId },
+          timestamp: new Date().toISOString(),
+        };
+      }
+
+      // Upload từng file lên Facebook và lưu cả type
+      const attachments: Array<{ id: string; type: string }> = [];
+      for (const file of files) {
+        const attachment =
+          await this.facebookMessageService.uploadAttachmentToFacebook(
+            file,
+            channel.providerId, // pageId
+            accessToken,
+          );
+        attachments.push(attachment);
+      }
+
+      return { 
+        success: true, 
+        message: "Upload attachments thành công",
+        attachments 
+      };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error.message || "Upload attachments thất bại",
+        errorCode: error.code || "UPLOAD_ATTACHMENTS_FAILED",
+        statusCode: error.status || 500,
+        details: error.response?.error || undefined,
+        timestamp: new Date().toISOString(),
+      };
     }
-
-    // Upload từng file lên Facebook và lưu cả type
-    const attachments: Array<{ id: string; type: string }> = [];
-    for (const file of files) {
-      const attachment =
-        await this.facebookMessageService.uploadAttachmentToFacebook(
-          file,
-          channel.providerId, // pageId
-          accessToken,
-        );
-      attachments.push(attachment);
-    }
-
-    return { success: true, attachments };
   }
 
   // POST /facebook/messages/send

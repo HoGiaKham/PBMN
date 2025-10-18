@@ -13,9 +13,9 @@ import StatCard from "./components/StatCard"
 
 export default function HomePage() {
   return (
-    <div className="p-content space-y-6">
+    <div className="p-content space-y-3">
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         <StatCard
           title="Tổng doanh thu"
           value="₫125M"
@@ -61,26 +61,26 @@ export default function HomePage() {
       </div>
 
       {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <LineChart />
         <BarChart />
       </div>
 
       {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <AreaChart />
         <MixedChart />
       </div>
 
       {/* Charts Row 3 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <PieChart />
         <DoughnutChart />
         <RadarChart />
       </div>
 
       {/* Charts Row 4 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <PolarAreaChart />
         <div className="bg-gradient-to-br from-white to-slate-50/30 rounded-lg border border-slate-100 shadow-sm p-6 h-[400px] flex items-center justify-center">
           <div className="text-center">
