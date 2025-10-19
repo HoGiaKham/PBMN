@@ -2,7 +2,7 @@
 
 import { useOverlayStack } from "@/hooks/useOverlayStack"
 import clsx from "clsx"
-import { CircleX, PanelRightClose } from "lucide-react"
+import { PanelRightClose } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react"
 
 type RenderFn = () => React.ReactNode

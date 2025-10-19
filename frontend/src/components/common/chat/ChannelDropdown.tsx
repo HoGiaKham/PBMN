@@ -13,7 +13,7 @@ interface ChannelDropdownProps {
   currentChannelId: number
   onSelect: (id: number) => void
   onClose: () => void
-  triggerRef?: React.RefObject<HTMLElement>
+  triggerRef?: React.RefObject<HTMLElement | null>
 }
 
 export default function ChannelDropdown({

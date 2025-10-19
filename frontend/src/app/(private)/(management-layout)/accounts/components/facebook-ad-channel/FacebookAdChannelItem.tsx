@@ -5,7 +5,7 @@ import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import clsx from "clsx"
 import { CircleCheckBig, CircleX, MonitorCog } from "lucide-react"
 import Image from "next/image"
-import { getFacebookPictureUrl } from "@/lib/utils/facebook"
+import { getFacebookPictureUrl, getFacebookPictureUrlWithToken } from "@/lib/utils/facebook"
 import React, { memo, useMemo, useState, useEffect, useCallback, SyntheticEvent } from "react"
 import { AD_ACCOUNT_TASK_INFO } from "./FacebookAdChannelList"
 import StatusBadge from "@/components/common/StatusBadge"
@@ -33,7 +33,9 @@ const FacebookAdChannelItem = memo(
     // avatar url: fallback owner -> id
     const avatarUrl = useMemo(() => {
       const idForAvatar = acc.owner ?? acc.id
-      return getFacebookPictureUrlWithToken(idForAvatar, accountAccessToken)
+      return accountAccessToken
+        ? getFacebookPictureUrlWithToken(idForAvatar, accountAccessToken)
+        : getFacebookPictureUrl(idForAvatar)
     }, [acc.owner, acc.id, accountAccessToken])
 
     // local baseline state

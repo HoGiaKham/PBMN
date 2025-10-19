@@ -13,8 +13,7 @@ import {
   addChannelsToGroup,
 } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
-import { PencilLine, Trash2, Save, Plus, ExternalLink, MessageCircleMore } from "lucide-react"
-import Link from "next/link"
+import { PencilLine, Trash2, Save, MessageCircleMore } from "lucide-react"
 import { useEffect, useState } from "react"
 import ChannelItem from "./ChannelItem"
 import IconButton from "@/components/common/button/IconButton"
@@ -128,7 +127,7 @@ export default function GroupList({
         type: "SYSTEM",
       })
       clearSelected()
-    } catch (error) {
+    } catch {
       showToast({
         status: "failed",
         title: "Thêm channel thất bại",

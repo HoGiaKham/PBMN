@@ -1,6 +1,6 @@
 "use client"
 
-import { Tag as TagIcon, Plus, Settings, Search } from "lucide-react"
+import { Settings, Search } from "lucide-react"
 import { Tag } from "@/features/conversation-tags"
 import clsx from "clsx"
 import { useState } from "react"

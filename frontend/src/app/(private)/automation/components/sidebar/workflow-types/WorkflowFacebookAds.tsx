@@ -4,7 +4,6 @@ import { FacebookGenderRadios } from "@/components/common/facebook-components/fa
 import FacebookGeoLocationComponent from "@/components/common/facebook-components/facebook-geo-location"
 import { BASE_LABEL_CLASS, CurrencyInputVi, QuantityInputVi } from "@/components/common/form"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import TimePicker from "@/components/common/form/TimePicker"
 import { DEVICE_PLATFORM_OPTIONS } from "@/features/facebook/types"
 import { FacebookAdsConfig, Workflow } from "@/features/workflow/types"

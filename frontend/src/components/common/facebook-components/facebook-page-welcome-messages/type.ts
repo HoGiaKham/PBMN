@@ -106,7 +106,6 @@ export function buildPageWelcomeMessage(args: BuildArgs): PageWelcomeMessagePayl
     // TEXT
     textIceBreakers = [],
     textQuickReplies = [],
-    textButtons = [],
 
     // IMAGE
     imageHash,
@@ -114,7 +113,6 @@ export function buildPageWelcomeMessage(args: BuildArgs): PageWelcomeMessagePayl
     imageCaption,
     imageIceBreakers = [],
     imageQuickReplies = [],
-    imageButtons = [],
 
     // VIDEO
     videoAttachmentId,
