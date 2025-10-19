@@ -10,6 +10,7 @@ import { memo } from "react"
 interface ChatMessageItemProps {
   message: FacebookMessage
   status?: "sending" | "sent" | "failed"
+  errorMessage?: string
   showDateSeparator?: boolean
   dateSeparatorText?: string
   isFirstInGroup?: boolean
@@ -19,6 +20,7 @@ interface ChatMessageItemProps {
 const ChatMessageItem = memo(function ChatMessageItem({
   message,
   status,
+  errorMessage,
   showDateSeparator = false,
   dateSeparatorText,
   isFirstInGroup = true,
@@ -108,9 +110,17 @@ const ChatMessageItem = memo(function ChatMessageItem({
                 </div>
               )}
               {status === "failed" && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap">
+                <div 
+                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap group/error cursor-help"
+                  title={errorMessage || "Gửi tin nhắn thất bại"}
+                >
                   <AlertCircle className="w-3 h-3 text-red-700" />
                   <span className="text-red-700">Thất bại</span>
+                  {errorMessage && (
+                    <div className="hidden group-hover/error:block absolute left-0 top-full mt-1 bg-red-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-normal max-w-[200px] z-10">
+                      {errorMessage}
+                    </div>
+                  )}
                 </div>
               )}
 

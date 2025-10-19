@@ -1,33 +1,43 @@
 /**
- * Centralized exports cho exception handling
+ * Centralized exports for exception handling
  */
 
-// Base exception
+// Base
 export { BaseException } from "./base.exception";
 
-// Business exceptions
+// Resource exceptions
 export {
-  BusinessException,
   ResourceNotFoundException,
   DuplicateResourceException,
-  InvalidInputException,
-  PermissionDeniedException,
-  ExternalApiException,
-} from "./business.exception";
+} from "./resource.exception";
 
-// Facebook exceptions
+// Authorization exceptions
 export {
-  FacebookApiException,
-  FacebookInvalidTokenException,
-  FacebookMessageSendFailedException,
-  FacebookAttachmentUploadFailedException,
-} from "./facebook.exception";
+  UnauthorizedException,
+  PermissionDeniedException,
+  InvalidCredentialsException,
+  TokenExpiredException,
+} from "./auth.exception";
 
 // Validation exceptions
 export {
   ValidationException,
   RequiredFieldMissingException,
+  InvalidInputException,
 } from "./validation.exception";
+
+// Facebook exceptions
+export {
+  FacebookApiException,
+  FacebookInvalidTokenException,
+  FacebookPermissionDeniedException,
+  FacebookRateLimitException,
+  FacebookMessageSendFailedException,
+  FacebookAttachmentUploadFailedException,
+  FacebookConversationNotFoundException,
+  FacebookInvalidRecipientException,
+  throwFacebookException,
+} from "./facebook.exception";
 
 // Error codes
 export { ErrorCodes, type ErrorCode } from "./error-codes";

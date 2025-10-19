@@ -7,6 +7,7 @@ import { FacebookMessage } from "@/features/facebook/dto"
 export interface GroupedMessage extends FacebookMessage {
   status?: "sending" | "sent" | "failed"
   tempId?: string
+  errorMessage?: string
   showTimestamp?: boolean
   showDateSeparator?: boolean
   dateSeparatorText?: string

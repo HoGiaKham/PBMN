@@ -7,7 +7,7 @@ export interface ConversationComment {
   conversationId: number
   content: string
   createdBy: number
-  creator: {
+  creator?: {
     id: number
     username: string
     fullName?: string

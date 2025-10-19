@@ -2,6 +2,7 @@
 
 import { Channel } from "@/features/channel/types"
 import Image from "next/image"
+import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import Link from "next/link"
 
 interface ChannelItemProps {
@@ -46,7 +47,7 @@ export default function ChannelItem({
 
         <div className="flex gap-3 flex-1 items-start">
           <Image
-            src={`https://graph.facebook.com/v23.0/${channel.providerId}/picture?type=large`}
+            src={getFacebookPictureUrl(channel.providerId)}
             alt={`${channel.accountId} avatar`}
             width={50}
             height={50}

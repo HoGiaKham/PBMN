@@ -1,14 +1,14 @@
 import { HttpException, HttpStatus } from "@nestjs/common";
 
 /**
- * Base custom exception
- * Cung cấp structure chuẩn cho error response
+ * Base Exception cho tất cả custom exceptions
+ * Đảm bảo response format nhất quán
  */
-export class BaseException extends HttpException {
+export abstract class BaseException extends HttpException {
   constructor(
     message: string,
     statusCode: HttpStatus = HttpStatus.BAD_REQUEST,
-    public readonly errorCode?: string,
+    public readonly errorCode: string,
     public readonly details?: any,
   ) {
     super(

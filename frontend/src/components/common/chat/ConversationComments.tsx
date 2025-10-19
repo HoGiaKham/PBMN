@@ -1,6 +1,6 @@
 "use client"
 
-import { MessageSquare, Plus, Edit2, Check, X } from "lucide-react"
+import { MessageSquare, Edit2, Check, X } from "lucide-react"
 import { ConversationComment } from "@/features/conversation-comments"
 import { formatMessageTime } from "@/lib/server"
 import { useState } from "react"
@@ -8,6 +8,7 @@ import { useState } from "react"
 interface ConversationCommentsProps {
   comments: ConversationComment[]
   loading: boolean
+  currentUserId: number
   onCreateComment: (content: string) => Promise<void>
   onUpdateComment: (commentId: number, content: string) => Promise<void>
   onDeleteComment: (commentId: number) => Promise<void>
@@ -16,11 +17,11 @@ interface ConversationCommentsProps {
 export default function ConversationComments({
   comments,
   loading,
+  currentUserId,
   onCreateComment,
   onUpdateComment,
   onDeleteComment,
 }: ConversationCommentsProps) {
-  const [showCommentForm, setShowCommentForm] = useState(false)
   const [newComment, setNewComment] = useState("")
   const [editingCommentId, setEditingCommentId] = useState<number | null>(null)
   const [editingCommentText, setEditingCommentText] = useState("")
@@ -29,7 +30,6 @@ export default function ConversationComments({
     if (!newComment.trim()) return
     await onCreateComment(newComment.trim())
     setNewComment("")
-    setShowCommentForm(false)
   }
 
   const handleUpdate = async (commentId: number) => {
@@ -41,48 +41,28 @@ export default function ConversationComments({
 
   return (
     <div className="p-4">
-      <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2">
-          <MessageSquare className="w-4 h-4 text-slate-600" />
-          <h4 className="font-semibold text-sm">Ghi chú</h4>
-        </div>
-        <button
-          onClick={() => setShowCommentForm((prev) => !prev)}
-          className="p-1 hover:bg-slate-100 rounded transition-colors"
-        >
-          <Plus className="w-4 h-4 text-slate-600" />
-        </button>
+      <div className="flex items-center gap-2 mb-3">
+        <MessageSquare className="w-4 h-4 text-slate-600" />
+        <h4 className="font-semibold text-sm">Ghi chú</h4>
       </div>
 
-      {/* Comment form */}
-      {showCommentForm && (
-        <div className="mb-3 p-3 bg-slate-50 rounded-lg space-y-2">
-          <textarea
-            value={newComment}
-            onChange={(e) => setNewComment(e.target.value)}
-            placeholder="Nhập ghi chú..."
-            className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-            rows={3}
-          />
-          <div className="flex gap-2">
-            <button
-              onClick={handleCreate}
-              className="flex-1 px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition-colors"
-            >
-              Thêm
-            </button>
-            <button
-              onClick={() => {
-                setShowCommentForm(false)
-                setNewComment("")
-              }}
-              className="px-3 py-1.5 bg-slate-200 text-slate-700 text-xs font-medium rounded hover:bg-slate-300 transition-colors"
-            >
-              Hủy
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Comment form - always visible */}
+      <div className="mb-3 p-3 bg-slate-50 rounded-lg space-y-2">
+        <textarea
+          value={newComment}
+          onChange={(e) => setNewComment(e.target.value)}
+          placeholder="Nhập ghi chú..."
+          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+          rows={3}
+        />
+        <button
+          onClick={handleCreate}
+          disabled={!newComment.trim()}
+          className="w-full px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Thêm
+        </button>
+      </div>
 
       {/* Comments list */}
       <div className="space-y-3">
@@ -125,27 +105,29 @@ export default function ConversationComments({
                   </p>
                   <div className="flex items-center justify-between">
                     <div className="text-[10px] text-slate-500">
-                      <span className="font-medium">{comment.creator.fullName || comment.creator.username}</span>
+                      <span className="font-medium">{comment.creator?.fullName || comment.creator?.username}</span>
                       {" • "}
                       <span>{formatMessageTime(comment.createdAt)}</span>
                     </div>
-                    <div className="flex gap-1">
-                      <button
-                        onClick={() => {
-                          setEditingCommentId(comment.id)
-                          setEditingCommentText(comment.content)
-                        }}
-                        className="p-1 hover:bg-slate-200 rounded transition-colors"
-                      >
-                        <Edit2 className="w-3 h-3 text-slate-500" />
-                      </button>
-                      <button
-                        onClick={() => onDeleteComment(comment.id)}
-                        className="p-1 hover:bg-red-100 rounded transition-colors"
-                      >
-                        <X className="w-3 h-3 text-red-500" />
-                      </button>
-                    </div>
+                    {comment.createdBy === currentUserId && (
+                      <div className="flex gap-1">
+                        <button
+                          onClick={() => {
+                            setEditingCommentId(comment.id)
+                            setEditingCommentText(comment.content)
+                          }}
+                          className="p-1 hover:bg-slate-200 rounded transition-colors"
+                        >
+                          <Edit2 className="w-3 h-3 text-slate-500" />
+                        </button>
+                        <button
+                          onClick={() => onDeleteComment(comment.id)}
+                          className="p-1 hover:bg-red-100 rounded transition-colors"
+                        >
+                          <X className="w-3 h-3 text-red-500" />
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </>
               )}

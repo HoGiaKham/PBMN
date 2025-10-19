@@ -7,21 +7,11 @@ import {
   Logger,
 } from "@nestjs/common";
 import { Request, Response } from "express";
+import { BaseException } from "./base.exception";
 
 /**
  * Global Exception Filter
- * Xử lý tất cả exceptions và format response thống nhất
- * 
- * Response format:
- * {
- *   success: false,
- *   statusCode: number,
- *   message: string,
- *   errorCode?: string,
- *   details?: any,
- *   timestamp: string,
- *   path: string,
- * }
+ * Catch tất cả exceptions và convert thành HttpResult format
  */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -32,65 +22,71 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
 
-    // Xác định status code và response body
     let statusCode: number;
     let errorResponse: any;
 
-    if (exception instanceof HttpException) {
-      // HttpException (bao gồm custom exceptions)
+    if (exception instanceof BaseException) {
+      // Custom exceptions - đã có format chuẩn
+      statusCode = exception.getStatus();
+      errorResponse = exception.getResponse();
+      
+    } else if (exception instanceof HttpException) {
+      // HttpException khác (NestJS built-in)
       statusCode = exception.getStatus();
       const exceptionResponse = exception.getResponse();
 
       if (typeof exceptionResponse === "object") {
-        errorResponse = exceptionResponse;
+        errorResponse = {
+          success: false,
+          ...exceptionResponse,
+        };
       } else {
         errorResponse = {
           success: false,
-          statusCode,
           message: exceptionResponse,
-          timestamp: new Date().toISOString(),
+          statusCode,
         };
       }
+      
     } else if (exception instanceof Error) {
-      // Unhandled errors
+      // Unexpected errors
       statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
       errorResponse = {
         success: false,
-        statusCode,
         message: "Internal server error",
         errorCode: "INTERNAL_SERVER_ERROR",
-        timestamp: new Date().toISOString(),
+        statusCode,
       };
 
-      // Log chi tiết error để debug
       this.logger.error(
         `Unhandled error: ${exception.message}`,
         exception.stack,
       );
+      
     } else {
-      // Unknown error type
+      // Unknown errors
       statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
       errorResponse = {
         success: false,
-        statusCode,
         message: "An unexpected error occurred",
         errorCode: "UNKNOWN_ERROR",
-        timestamp: new Date().toISOString(),
+        statusCode,
       };
 
       this.logger.error("Unknown error type", exception);
     }
 
-    // Thêm path vào response
-    errorResponse.path = request.url;
-
-    // Đảm bảo có field success
-    if (!("success" in errorResponse)) {
-      errorResponse.success = false;
+    // Đảm bảo có timestamp
+    if (!errorResponse.timestamp) {
+      errorResponse.timestamp = new Date().toISOString();
     }
 
-    // Log lỗi (trừ 404 và validation errors để tránh spam log)
-    if (statusCode >= 500 || (statusCode >= 400 && statusCode !== 404)) {
+    // Log errors
+    if (statusCode >= 500) {
+      this.logger.error(
+        `${request.method} ${request.url} - ${statusCode} - ${errorResponse.message}`,
+      );
+    } else if (statusCode >= 400 && statusCode !== 404) {
       this.logger.warn(
         `${request.method} ${request.url} - ${statusCode} - ${errorResponse.message}`,
       );

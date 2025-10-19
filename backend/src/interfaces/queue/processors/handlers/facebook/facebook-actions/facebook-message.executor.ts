@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
@@ -12,6 +12,7 @@ import { generateConversationSnippet } from "src/common/helper/generate-conversa
 
 @Injectable()
 export class FacebookMessageExecutor implements IFacebookActionExecutor {
+  private readonly logger = new Logger(FacebookMessageExecutor.name);
   readonly type = FACEBOOK_ACTIONS.FACEBOOK_MESSAGE;
 
   constructor(
@@ -22,15 +23,16 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
   ) { }
 
   async execute(payload: any): Promise<HttpResult> {
-    try {
-      // Validate payload object type từ Facebook Webhook
-      const objectType = payload?.object;
-      if (objectType !== "page")
-        return { success: false, message: "Invalid object type" };
+    const objectType = payload?.object;
+    if (objectType !== "page")
+      return { success: false, message: "Invalid object type" };
 
-      // Duyệt qua tất cả entry và messaging events
-      payload?.entry?.forEach(async (entry: any) => {
-        entry?.messaging?.forEach(async (msg: any) => {
+    const processedCount = { success: 0, skipped: 0, failed: 0 };
+
+    // Duyệt qua tất cả entry và messaging events
+    for (const entry of payload?.entry || []) {
+      for (const msg of entry?.messaging || []) {
+        try {
           const senderId = msg.sender?.id;
           const recipientId = msg.recipient?.id;
 
@@ -42,31 +44,44 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
           // Thử tìm channel bằng recipientId (giả định inbound)
           try {
-            console.log(recipientId);
             channel = await this.channelsService.getByProviderId(
               recipientId,
               ChannelProviderEnum.FACEBOOK,
             );
-
           } catch {
             // Nếu không tìm thấy, thử tìm bằng senderId (outbound)
-            if (!channel) { 
+            try {
               direction = "outbound";
               channel = await this.channelsService.getByProviderId(
                 senderId,
                 ChannelProviderEnum.FACEBOOK,
               );
+            } catch {
+              // Nếu không tìm thấy, skip message này
+              this.logger.warn(
+                `Channel not found for senderId=${senderId} or recipientId=${recipientId}`,
+              );
+              processedCount.skipped++;
+              continue;
             }
           }
 
           // Channel không tồn tại -> skip message này
-          if (!channel) return { success: false, message: "Channel not found" };
+          if (!channel) {
+            this.logger.warn("Channel is undefined after lookup");
+            processedCount.skipped++;
+            continue;
+          }
 
           // Lấy accessToken còn hạn từ accountChannels
           const accessToken = channel.accountChannels?.find(
             (u: any) => u.expiresAt && new Date(u.expiresAt) > new Date(),
           )?.accessToken;
-          if (!accessToken) return;
+          if (!accessToken) {
+            this.logger.warn(`No valid access token for channel ${channel.id}`);
+            processedCount.skipped++;
+            continue;
+          }
 
           // Extract message data từ webhook payload
           const text = msg.message?.text;
@@ -165,13 +180,18 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
                   `channel:${channel.id}:conversation_synced`,
                 );
 
-                // Return ngay vì đã sync toàn bộ messages rồi
+                // Continue ngay vì đã sync toàn bộ messages rồi
                 // Không cần xử lý tin nhắn hiện tại nữa (đã có trong sync)
-                return;
+                processedCount.success++;
+                continue;
               }
             } else {
               // Facebook chưa sync kịp conversation -> skip
-              return;
+              this.logger.warn(
+                `Facebook conversation not found for PSID ${psid}`,
+              );
+              processedCount.skipped++;
+              continue;
             }
           } else {
             // Conversation đã tồn tại -> lấy userName từ DB
@@ -179,7 +199,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           }
 
           // Conversation không tồn tại (lỗi bất thường) -> skip
-          if (!conversation) return;
+          if (!conversation) {
+            this.logger.warn(`Conversation still not found after sync for PSID ${psid}`);
+            processedCount.skipped++;
+            continue;
+          }
 
           // STEP 4: Fetch message từ Facebook API để có đầy đủ thông tin
           // Luôn call API để lấy senderName chính xác (không dựa vào webhook)
@@ -224,7 +248,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
                 });
               }
             } catch (error) {
-              console.error('Failed to fetch message from Facebook:', error);
+              this.logger.error('Failed to fetch message from Facebook:', error);
               // Fallback sang webhook data nếu API call thất bại
               senderName = msg.sender?.name;
             }
@@ -270,26 +294,38 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           // STEP 8: Broadcast socket events cho clients đang lắng nghe
           // Gửi đến tất cả clients đã join room của channel này
           const roomId = `channel:${channel.id}`;
-          
+
           // Event 1: new_message - Tin nhắn mới để hiển thị trong chat
           this.notificationGateway.sendToGroup(
             roomId,
             newMessage as any,
             `channel:${channel.id}:new_message`,
           );
-          
+
           // Event 2: conversation_update - Cập nhật conversation list
           this.notificationGateway.sendToGroup(
             roomId,
             updatedConversation as any,
             `channel:${channel.id}:conversation_update`,
           );
-        });
-      });
 
-      return { success: true, message: "Facebook message executed successfully" };
-    } catch (error) {
-      return { success: false, message: "Facebook message executed failed", data: error.message };
+          processedCount.success++;
+        } catch (error) {
+          this.logger.error(
+            `Failed to process message: ${error.message}`,
+          );
+          processedCount.failed++;
+        }
+      }
     }
+
+    this.logger.log(
+      `Message processed: ${processedCount.success} success, ${processedCount.skipped} skipped, ${processedCount.failed} failed`,
+    );
+
+    return {
+      success: true,
+      message: `Processed ${processedCount.success}/${processedCount.success + processedCount.failed + processedCount.skipped} messages`,
+    };
   }
 }

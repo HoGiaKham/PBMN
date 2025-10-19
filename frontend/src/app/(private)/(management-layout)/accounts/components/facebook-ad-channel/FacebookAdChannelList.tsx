@@ -3,14 +3,13 @@
 import Button from "@/components/common/button/Button"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { ToastMessage } from "@/components/common/ToastMessage"
+import { showToast } from "@/components/common/ToastMessage"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
 import { connectFacebookAdAccounts } from "@/features/facebook/services/facebook-service"
 import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import { useFacebookAdAccountsInfiniteQuery } from "@/hooks/queries/infinite/useFacebookAdAccountQuery"
 import { useCallback, useEffect, useRef, useState } from "react"
-import { toast } from "sonner"
 import FacebookAdChannelItem from "./FacebookAdChannelItem"
 import FacebookAdChannelSettings from "./FacebookAdChannelSettings"
 
@@ -70,7 +69,11 @@ export default function FacebookAdChannelList({ account }: Props) {
 
   const handleApplyChanges = async () => {
     if (!accountId || overridesRef.current.size === 0) {
-      toast.message("Không có thay đổi nào cần áp dụng.")
+      showToast({
+        status: "failed",
+        title: "Không có thay đổi",
+        content: "Không có thay đổi nào cần áp dụng.",
+      })
       return
     }
 
@@ -92,28 +95,22 @@ export default function FacebookAdChannelList({ account }: Props) {
       const res = await connectFacebookAdAccounts(accountId, payload)
       if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
 
-      toast.custom(() => (
-        <ToastMessage
-          type="SYSTEM"
-          status="success"
-          title="Cập nhật kết nối tài khoản quảng cáo"
-          content={`Đã đồng bộ: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`}
-        />
-      ))
+      showToast({
+        status: "success",
+        title: "Cập nhật kết nối tài khoản quảng cáo",
+        content: `Đã đồng bộ: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`,
+      })
 
       overridesRef.current.clear()
       setChangeCount(0)
       setBaselineTick((t) => t + 1)
       refetch()
     } catch (error: any) {
-      toast.custom(() => (
-        <ToastMessage
-          type="SYSTEM"
-          status="failed"
-          title="Cập nhật kết nối tài khoản quảng cáo"
-          content={`Có lỗi khi áp dụng: ${error?.message || ""}`}
-        />
-      ))
+      showToast({
+        status: "failed",
+        title: "Cập nhật kết nối tài khoản quảng cáo",
+        content: `Có lỗi khi áp dụng: ${error?.message || ""}`,
+      })
     } finally {
       setSaving(false)
     }

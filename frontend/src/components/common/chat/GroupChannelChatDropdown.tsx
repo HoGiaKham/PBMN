@@ -4,13 +4,15 @@ import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupLi
 import SearchInput from "@/components/common/form/SearchInput"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { AnimatePresence, motion } from "framer-motion"
-import { useMemo, useState } from "react"
+import { useMemo, useState, useRef, useEffect } from "react"
 
 interface ChannelDropdownProps {
   open: boolean
   groupChannelChats: GroupChannelChat[]
   currentChannelId: number
   onSelect: (id: number) => void
+  onClose: () => void
+  triggerRef?: React.RefObject<HTMLElement>
 }
 
 export default function GroupChannelChatDropdown({
@@ -18,8 +20,33 @@ export default function GroupChannelChatDropdown({
   groupChannelChats,
   currentChannelId,
   onSelect,
+  onClose,
+  triggerRef,
 }: ChannelDropdownProps) {
   const [query, setQuery] = useState("")
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node
+      
+      // Không đóng nếu click vào dropdown hoặc trigger button
+      const isClickInsideDropdown = dropdownRef.current?.contains(target)
+      const isClickOnTrigger = triggerRef?.current?.contains(target)
+      
+      if (!isClickInsideDropdown && !isClickOnTrigger) {
+        onClose()
+      }
+    }
+
+    if (open) {
+      document.addEventListener("mousedown", handleClickOutside)
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside)
+      }
+    }
+  }, [open, onClose, triggerRef])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -33,6 +60,7 @@ export default function GroupChannelChatDropdown({
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dropdownRef}
           className="absolute left-0 mt-2 ml-3 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line"
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -60,7 +88,7 @@ export default function GroupChannelChatDropdown({
                   <AvatarGroupChannelChatCompact items={ch.channels} />
                   <div className="flex-1">
                     <div className="text-[0.85rem] font-medium">{ch.name}</div>
-                    <div className="text-[0.85rem] font-medium text-slate-500">
+                    <div className="text-[0.775rem] font-medium text-slate-500">
                       {ch.channels.length} trang
                     </div>
                   </div>

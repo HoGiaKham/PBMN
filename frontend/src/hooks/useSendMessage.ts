@@ -7,9 +7,10 @@ import {
 import { FacebookMessage } from "@/features/facebook/dto"
 import { useCallback, useState } from "react"
 
-type MessageWithStatus = FacebookMessage & {
+export type MessageWithStatus = FacebookMessage & {
   status?: "sending" | "sent" | "failed"
   tempId?: string
+  errorMessage?: string
 }
 
 interface UseSendMessageProps {
@@ -17,7 +18,7 @@ interface UseSendMessageProps {
   channelId?: number
   psid?: string
   onOptimisticAdd: (msg: MessageWithStatus) => void
-  onOptimisticUpdate: (tempId: string, status: "sending" | "sent" | "failed") => void
+  onOptimisticUpdate: (tempId: string, status: "sending" | "sent" | "failed", errorMessage?: string) => void
   onOptimisticRemove: (tempId: string) => void
 }
 
@@ -69,8 +70,12 @@ export function useSendMessage({
           try {
             attachments = await uploadFacebookAttachments(files, channelId)
           } catch (error) {
-            console.error("Upload attachments thất bại:", error)
-            throw new Error("Upload attachments thất bại: " + (error as Error).message)
+            const uploadError = error as any
+            const errorMsg = uploadError.message || "Upload attachments thất bại"
+            console.error("Upload attachments failed:", uploadError)
+            onOptimisticUpdate(tempId, "failed", errorMsg)
+            setSending(false)
+            return
           }
         }
 
@@ -88,13 +93,11 @@ export function useSendMessage({
             onOptimisticRemove(tempId)
           }, 5000)
         } else {
-          onOptimisticUpdate(tempId, "failed")
-          alert("❌ Gửi tin nhắn thất bại")
+          onOptimisticUpdate(tempId, "failed", "Gửi tin nhắn thất bại")
         }
-      } catch (error) {
-        console.error(error)
-        onOptimisticUpdate(tempId, "failed")
-        alert("❌ Lỗi khi gửi tin nhắn: " + (error as Error).message)
+      } catch (error: any) {
+        const errorMsg = error.message || "Lỗi không xác định"
+        onOptimisticUpdate(tempId, "failed", errorMsg)
       } finally {
         setSending(false)
       }

@@ -3,14 +3,10 @@ import { BaseException } from "./base.exception";
 import { ErrorCodes } from "./error-codes";
 
 /**
- * Validation Exception
- * Sử dụng cho lỗi validation phức tạp
+ * Validation Exception - Lỗi validation dữ liệu
  */
 export class ValidationException extends BaseException {
-  constructor(
-    message: string,
-    errors?: Record<string, string[]>,
-  ) {
+  constructor(message: string, errors?: Record<string, string[]>) {
     super(
       message,
       HttpStatus.BAD_REQUEST,
@@ -26,10 +22,24 @@ export class ValidationException extends BaseException {
 export class RequiredFieldMissingException extends BaseException {
   constructor(fieldName: string) {
     super(
-      `Required field "${fieldName}" is missing`,
+      `Thiếu trường bắt buộc: ${fieldName}`,
       HttpStatus.BAD_REQUEST,
       ErrorCodes.REQUIRED_FIELD_MISSING,
       { field: fieldName },
+    );
+  }
+}
+
+/**
+ * Invalid Input Exception
+ */
+export class InvalidInputException extends BaseException {
+  constructor(message: string, field?: string, value?: any) {
+    super(
+      message,
+      HttpStatus.BAD_REQUEST,
+      ErrorCodes.INVALID_INPUT,
+      { field, value },
     );
   }
 }

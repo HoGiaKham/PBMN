@@ -127,10 +127,6 @@ export class UploadService {
         key,
         TTL_UPLOAD_SESSION,
       );
-      uploadUrl = uploadUrl.replace(
-        `http://${process.env.MINIO_ENDPOINT}:${process.env.MINIO_PORT}`,
-        this.publicUrl,
-      );
     } catch (err: any) {
       throw new InternalServerErrorException(
         `Failed to create presigned URL: ${err.message}`,

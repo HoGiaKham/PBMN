@@ -12,6 +12,7 @@ import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
 import { useChatData } from "@/hooks/useChatData"
 import { useConversationList } from "@/hooks/useConversationList"
 import { useConversationSearch } from "@/hooks/useConversationSearch"
+import { useConversationTagsFilter } from "@/hooks/useConversationTagsFilter"
 import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 import ChatMessage from "@/components/common/chat/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
@@ -78,15 +79,13 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const selectedId = Number(searchParams.get("conversationId")) || undefined
   const groupChannelChats = useGroupChannelChats()
 
-  // Search functionality
-  const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
-
   const {
     conversations,
     selectedConversation,
     messages,
     loadingMessages,
     loading,
+    allTags,
     setConversations,
     updateConversation,
     setMessages,
@@ -96,6 +95,10 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     assignTagToConversation,
     unassignTagFromConversation,
   } = useChatPageContext()
+
+  // Search & Tags filter functionality
+  const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
+  const { selectedTagIds, handleTagsChange } = useConversationTagsFilter({ allTags })
 
   // Channel maps
   const groupIds = useMemo(
@@ -117,7 +120,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     groupIds: groupIds,
     limit: 50,
     page: 1,
-    search: debouncedSearch, // Thêm search parameter
+    search: debouncedSearch,
+    tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
   })
 
   const { handleLoadMore } = useConversationList({
@@ -126,7 +130,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-    searchValue: debouncedSearch,
+    searchValue: debouncedSearch + selectedTagIds.join(","), // Include tagIds in dependency
   })
 
   const { handleSync, handleReload } = useChatData({
@@ -166,14 +170,16 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
       <ConversationListSidebar
         headerAvatar={<AvatarGroupChannelChatCompact items={groupChannelChat.channels} />}
         headerTitle={groupChannelChat.name}
-        dropdownContent={
+        dropdownContent={(open, onClose, triggerRef) => (
           <GroupChannelChatDropdown
-            open={true}
+            open={open}
             groupChannelChats={groupChannelChats}
             currentChannelId={groupChannelChat.id}
             onSelect={handleChannelChange}
+            onClose={onClose}
+            triggerRef={triggerRef}
           />
-        }
+        )}
         conversations={conversations}
         selectedId={selectedId}
         onSelect={handleSelectConversation}
@@ -182,6 +188,9 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         onLoadMore={handleLoadMore}
         searchValue={search}
         onSearchChange={handleSearchChange}
+        allTags={allTags}
+        selectedTagIds={selectedTagIds}
+        onTagsChange={handleTagsChange}
       />
 
       <main className="flex flex-col h-full min-h-full overflow-hidden">

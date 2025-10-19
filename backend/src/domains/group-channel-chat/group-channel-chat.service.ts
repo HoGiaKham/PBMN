@@ -13,7 +13,7 @@ export class GroupChannelChatService {
 
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
-  ) {}
+  ) { }
 
   /**
    * ✅ Tạo group mới (có thể kèm theo danh sách channel ban đầu)
@@ -174,5 +174,34 @@ export class GroupChannelChatService {
 
     await this.groupRepo.remove(group);
     return { success: true, message: "Delete successfully" };
+  }
+
+  /**
+   * ✅ Xóa channel khỏi tất cả groups của user
+   * → Được gọi khi disconnect page/channel để tự động cleanup
+   * @param userId ID user
+   * @param channelIds danh sách channel IDs cần xóa khỏi tất cả groups
+   * @returns số lượng groups đã được cập nhật
+   */
+  async removeChannelsFromAllGroups(
+    userId: number,
+    channelIds: number[],
+  ): Promise<{ affected: number }> {
+    if (!channelIds?.length) {
+      return { affected: 0 };
+    }
+
+    // Xóa trực tiếp từ bảng join table
+    const result = await this.groupRepo
+      .createQueryBuilder()
+      .delete()
+      .from("group_channel_channels")
+      .where("group_id IN (SELECT id FROM group_channel_chat WHERE userId = :userId)", { userId })
+      .andWhere("channel_id IN (:...channelIds)", { channelIds })
+      .execute();
+
+    return {
+      affected: result.affected || 0,
+    };
   }
 }

@@ -11,7 +11,7 @@ import Modal from "@/components/common/modal/Modal"
 import { CheckCircle, XCircle, Loader2, Play, Square } from "lucide-react"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
-import { toast } from "sonner"
+import { showToast } from "@/components/common/ToastMessage"
 import Button from "@/components/common/button/Button"
 
 interface WebhookDetailsModalProps {
@@ -61,7 +61,11 @@ export default function WebhookDetailsModal({
       setWebhookData(transformedResult)
     } catch (error) {
       console.error("Lỗi khi kiểm tra webhook:", error)
-      toast.error("Lỗi khi kiểm tra webhook")
+      showToast({
+        status: "failed",
+        title: "Lỗi kiểm tra webhook",
+        content: "Không thể tải thông tin webhook từ Facebook.",
+      })
     } finally {
       setLoading(false)
     }
@@ -109,14 +113,26 @@ export default function WebhookDetailsModal({
       ])
 
       if (result.success) {
-        toast.success("Đăng ký webhook thành công!")
+        showToast({
+          status: "success",
+          title: "Đăng ký webhook thành công",
+          content: "Webhook đã được kích hoạt cho trang này.",
+        })
         await loadWebhookData() // Refresh data
       } else {
-        toast.error(result.message || "Đăng ký webhook thất bại")
+        showToast({
+          status: "failed",
+          title: "Đăng ký webhook thất bại",
+          content: result.message || "Không thể đăng ký webhook.",
+        })
       }
     } catch (error: any) {
       console.error("Lỗi khi đăng ký webhook:", error)
-      toast.error("Lỗi khi đăng ký webhook")
+      showToast({
+        status: "failed",
+        title: "Lỗi đăng ký webhook",
+        content: "Có lỗi xảy ra khi đăng ký webhook.",
+      })
     } finally {
       setActionLoading(false)
     }
@@ -130,14 +146,26 @@ export default function WebhookDetailsModal({
       const result = await unsubscribePageWebhook({ pageId, accessToken })
 
       if (result.success) {
-        toast.success("Hủy đăng ký webhook thành công!")
+        showToast({
+          status: "success",
+          title: "Hủy đăng ký webhook thành công",
+          content: "Webhook đã được vô hiệu hóa cho trang này.",
+        })
         await loadWebhookData() // Refresh data
       } else {
-        toast.error(result.message || "Hủy đăng ký webhook thất bại")
+        showToast({
+          status: "failed",
+          title: "Hủy đăng ký webhook thất bại",
+          content: result.message || "Không thể hủy đăng ký webhook.",
+        })
       }
     } catch (error: any) {
       console.error("Lỗi khi hủy đăng ký webhook:", error)
-      toast.error("Lỗi khi hủy đăng ký webhook")
+      showToast({
+        status: "failed",
+        title: "Lỗi hủy đăng ký webhook",
+        content: "Có lỗi xảy ra khi hủy đăng ký webhook.",
+      })
     } finally {
       setActionLoading(false)
     }

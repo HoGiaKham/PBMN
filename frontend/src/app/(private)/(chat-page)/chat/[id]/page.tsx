@@ -7,11 +7,13 @@ import { ChatEventProvider } from "@/context/ChatEventContext"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 import { useChannels } from "@/context/ChannelContext"
+import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
 import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
 import { useChatData } from "@/hooks/useChatData"
 import { useConversationList } from "@/hooks/useConversationList"
 import { useConversationSearch } from "@/hooks/useConversationSearch"
+import { useConversationTagsFilter } from "@/hooks/useConversationTagsFilter"
 import ChatMessage from "@/components/common/chat/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
 import ConversationInfoSidebar from "@/components/common/chat/ConversationInfoSidebar"
@@ -64,15 +66,13 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const selectedId = Number(searchParams.get("conversationId")) || undefined
   const channels = useChannels()
 
-  // Search functionality
-  const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
-
   const {
     conversations,
     selectedConversation,
     messages,
     loadingMessages,
     loading,
+    allTags,
     setConversations,
     updateConversation,
     setMessages,
@@ -83,6 +83,10 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     unassignTagFromConversation,
   } = useChatPageContext()
 
+  // Search & Tags filter functionality
+  const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
+  const { selectedTagIds, handleTagsChange } = useConversationTagsFilter({ allTags })
+
   const {
     data: conversationsData,
     isFetchingNextPage,
@@ -92,7 +96,8 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     channelId: channel.id,
     limit: 50,
     page: 1,
-    search: debouncedSearch, // Thêm search parameter
+    search: debouncedSearch,
+    tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
   })
 
   const { handleLoadMore } = useConversationList({
@@ -101,7 +106,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-    searchValue: debouncedSearch,
+    searchValue: debouncedSearch + selectedTagIds.join(","), // Include tagIds in dependency
   })
 
   const { handleSync, handleReload } = useChatData({
@@ -141,7 +146,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
       <ConversationListSidebar
         headerAvatar={
           <Image
-            src={`https://graph.facebook.com/v23.0/${channel.providerId}/picture?type=large`}
+            src={getFacebookPictureUrl(channel.providerId)}
             alt="Provider"
             width={40}
             height={40}
@@ -150,14 +155,16 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         }
         headerTitle={channel.providerName}
         headerSubtitle={`ID: ${channel.providerId}`}
-        dropdownContent={
+        dropdownContent={(open, onClose, triggerRef) => (
           <ChannelDropdown
-            open={true}
+            open={open}
             channels={channels}
             currentChannelId={channel.id}
             onSelect={handleChannelChange}
+            onClose={onClose}
+            triggerRef={triggerRef}
           />
-        }
+        )}
         conversations={conversations}
         selectedId={selectedId}
         onSelect={handleSelectConversation}
@@ -166,6 +173,9 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         onLoadMore={handleLoadMore}
         searchValue={search}
         onSearchChange={handleSearchChange}
+        allTags={allTags}
+        selectedTagIds={selectedTagIds}
+        onTagsChange={handleTagsChange}
       />
 
       <main className="flex flex-col h-full min-h-full overflow-hidden">

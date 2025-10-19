@@ -11,6 +11,7 @@ import { FacebookAdsCreatorModule } from "src/domains/facebook-domain/facebook-a
 import { FacebookAdsModule } from "src/domains/facebook-domain/facebook-ads/facebook-ads.module";
 import { FacebookAdsetsModule } from "src/domains/facebook-domain/facebook-adsets/facebook-adsets.module";
 import { FacebookAutomationModule } from "src/domains/facebook-domain/facebook-automation/facebook-automation.module";
+import { FacebookPagesModule } from "src/domains/facebook-domain/facebook-pages/facebook-pages.module";
 import { AdCampaignInsightDaily } from "src/domains/facebook-domain/facebook-campaigns/entities/ad-campaign-insight-daily.entity";
 import { AdCampaign } from "src/domains/facebook-domain/facebook-campaigns/entities/ad-campaigns.entity";
 import { FacebookCampaignsModule } from "src/domains/facebook-domain/facebook-campaigns/facebook-campaigns.module";
@@ -81,6 +82,7 @@ import { JobRegistry } from "./registry/job-registry.service";
     FacebookAdsModule,
     FacebookAdsCreatorModule, // Module tạo quảng cáo (ghi batch logs)
     FacebookConversationModule,
+    FacebookPagesModule, // Module quản lý Facebook pages
     FacebookWebhookModule, // Module quản lý webhook Facebook
     WebsocketModule,
     WebhookModule,

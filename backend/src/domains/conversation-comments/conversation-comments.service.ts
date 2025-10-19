@@ -50,7 +50,7 @@ export class ConversationCommentsService {
     userId: number,
     dto: CreateConversationCommentDto,
   ): Promise<ConversationCommentEntity> {
-    return this.commentRepository.create({
+    return this.commentRepository.createWithCreator({
       conversationId: dto.conversationId,
       content: dto.content,
       createdBy: userId,

@@ -39,7 +39,7 @@ export const ConversationListItem = memo(function ConversationListItem({
       onClick={() => !isSelected && onSelect(conversation.id)}
       className={clsx(
         "p-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-2.5 transition-colors",
-        isSelected && "bg-slate-100",
+        isSelected && "bg-blue-100",
         hasUnread && !isSelected && "bg-blue-50/50",
       )}
     >
@@ -52,7 +52,9 @@ export const ConversationListItem = memo(function ConversationListItem({
           className="max-h-[40px] rounded-full border border-line"
         />
         {hasUnread && (
-          <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-blue-700 rounded-full border-2 border-white" />
+          <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-blue-700 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.65rem] font-bold">
+            {conversation.unreadCount}
+          </div>
         )}
       </div>
       <div className="flex-1 min-w-0">
@@ -77,11 +79,6 @@ export const ConversationListItem = memo(function ConversationListItem({
           )}>
             {conversation.snippet || "..."}
           </div>
-          {hasUnread && (
-            <div className="min-w-[18px] h-[18px] px-1.5 bg-blue-700 text-white rounded-full flex items-center justify-center text-[0.65rem] font-bold flex-shrink-0">
-              {conversation.unreadCount}
-            </div>
-          )}
         </div>
 
         {/* Tags */}

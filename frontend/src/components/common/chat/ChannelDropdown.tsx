@@ -3,14 +3,17 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { Channel } from "@/features/channel/types"
 import SearchInput from "@/components/common/form/SearchInput"
-import { useMemo, useState } from "react"
+import { useMemo, useState, useRef, useEffect } from "react"
 import Image from "next/image"
+import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 
 interface ChannelDropdownProps {
   open: boolean
   channels: Channel[]
   currentChannelId: number
   onSelect: (id: number) => void
+  onClose: () => void
+  triggerRef?: React.RefObject<HTMLElement>
 }
 
 export default function ChannelDropdown({
@@ -18,8 +21,33 @@ export default function ChannelDropdown({
   channels,
   currentChannelId,
   onSelect,
+  onClose,
+  triggerRef,
 }: ChannelDropdownProps) {
   const [query, setQuery] = useState("")
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node
+      
+      // Không đóng nếu click vào dropdown hoặc trigger button
+      const isClickInsideDropdown = dropdownRef.current?.contains(target)
+      const isClickOnTrigger = triggerRef?.current?.contains(target)
+      
+      if (!isClickInsideDropdown && !isClickOnTrigger) {
+        onClose()
+      }
+    }
+
+    if (open) {
+      document.addEventListener("mousedown", handleClickOutside)
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside)
+      }
+    }
+  }, [open, onClose, triggerRef])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -35,6 +63,7 @@ export default function ChannelDropdown({
     <AnimatePresence>
       {open && (
         <motion.div
+          ref={dropdownRef}
           className="absolute left-0 mt-2 ml-3 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line"
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -60,7 +89,7 @@ export default function ChannelDropdown({
                   className={`px-4 py-3 cursor-pointer flex items-center gap-3 hover:bg-gray-100 transition ${ch.id === currentChannelId ? "bg-gray-100 font-semibold" : ""}`}
                 >
                   <Image
-                    src={`https://graph.facebook.com/v23.0/${ch.providerId}/picture?type=large`}
+                    src={getFacebookPictureUrl(ch.providerId)}
                     alt={`${ch.providerId} avatar`}
                     width={34}
                     height={34}

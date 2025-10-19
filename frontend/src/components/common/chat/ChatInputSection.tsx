@@ -1,9 +1,10 @@
 "use client"
 
 import { ChatTextarea } from "@/components/common/chat/ChatTextarea"
-import { ImageIcon, Paperclip, SendHorizontal, VideoIcon, X } from "lucide-react"
+import { ImageIcon, Paperclip, SendHorizontal, VideoIcon, X, Loader2 } from "lucide-react"
 import Image from "next/image"
 import { memo, useRef } from "react"
+import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 
 interface ChatInputSectionProps {
   input: string
@@ -44,8 +45,8 @@ export const ChatInputSection = memo(function ChatInputSection({
               value={input}
               onChange={setInput}
               onSubmit={onSend}
-              placeholder="Nhập tin nhắn..."
-              disabled={sending}
+              placeholder={sending ? "Đang gửi tin nhắn..." : "Nhập tin nhắn..."}
+              disabled={false}
               maxHeight={120}
               className="flex items-center"
               onFileAttach={() => fileInputRef.current?.click()}
@@ -67,7 +68,11 @@ export const ChatInputSection = memo(function ChatInputSection({
               disabled={sending || (!input.trim() && selectedFiles.length === 0)}
               className="h-fit p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:text-slate-600 disabled:hover:bg-transparent flex-shrink-0"
             >
-              <SendHorizontal size={20} />
+              {sending ? (
+                <Loader2 size={20} className="animate-spin text-blue-600" />
+              ) : (
+                <SendHorizontal size={20} />
+              )}
             </button>
           </div>
 
@@ -80,6 +85,13 @@ export const ChatInputSection = memo(function ChatInputSection({
                     key={index}
                     className="relative group bg-slate-50 border border-slate-200 rounded-md p-2.5 pr-9 flex items-center gap-2.5 text-sm hover:bg-slate-100 transition-all duration-200"
                   >
+                    {/* Loading overlay */}
+                    {sending && (
+                      <div className="absolute inset-0 bg-white/80 rounded-md flex items-center justify-center">
+                        <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                      </div>
+                    )}
+                    
                     {file.type.startsWith("image/") && (
                       <div className="p-1.5 rounded-md bg-gradient-to-br from-blue-100 to-blue-200">
                         <ImageIcon className="w-4 h-4 text-blue-600" />
@@ -98,13 +110,15 @@ export const ChatInputSection = memo(function ChatInputSection({
                     <span className="text-slate-700 font-medium max-w-[150px] truncate text-[0.8rem]">
                       {file.name}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveFile(index)}
-                      className="absolute -right-1 -top-1 p-1 rounded-full bg-red-500 hover:bg-red-600 text-white opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-md hover:scale-110 active:scale-95"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
+                    {!sending && (
+                      <button
+                        type="button"
+                        onClick={() => onRemoveFile(index)}
+                        className="absolute -right-1 -top-1 p-1 rounded-full bg-red-500 hover:bg-red-600 text-white opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-md hover:scale-110 active:scale-95"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -116,7 +130,7 @@ export const ChatInputSection = memo(function ChatInputSection({
             {pageId ? (
               <div className="w-[36px] rounded-full flex-shrink-0 overflow-hidden border border-line">
                 <Image
-                  src={`https://graph.facebook.com/v23.0/${pageId}/picture?type=large`}
+                  src={getFacebookPictureUrl(pageId)}
                   alt={pageId}
                   width={34}
                   height={34}

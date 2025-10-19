@@ -58,6 +58,12 @@ export async function uploadFacebookAttachments(
   }
 
   const data = await res.json()
+  
+  // Check success: false format
+  if (data.success === false) {
+    throw new Error(data.message || "Upload attachments thất bại")
+  }
+  
   return data.attachments as Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }>
 }
 
@@ -75,8 +81,9 @@ export async function uploadFacebookAttachments(
  * @returns true nếu gửi thành công
  */
 export async function sendFacebookMessage(payload: SendFacebookMessageDto): Promise<boolean> {
-  return await httpRequest("/facebook/messages/send", {
+  const response = await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send", {
     method: "POST",
     body: payload,
   })
+  return response.success
 }

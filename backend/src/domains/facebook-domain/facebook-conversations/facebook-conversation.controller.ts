@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Param, Post, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { GetConversationsByChannelDto, GetConversationsByIdsDto } from "./dto/get-conversation.dto";
 import { FacebookConversationService } from "./facebook-conversation.service";
@@ -12,23 +12,23 @@ export class FacebookConversationController {
     private readonly facebookConversationService: FacebookConversationService,
   ) {}
 
-  @Get("groups")
+  @Post("groups/search")
   async getConversationsByIds(
-    @Query()
-    query: GetConversationsByIdsDto,
+    @Body()
+    body: GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
     return this.facebookConversationService.getByGroupIds(
-      query.groupIds,
-      query,
+      body.groupIds,
+      body,
     );
   }
 
-  @Get(":channelId")
+  @Post(":channelId/search")
   async getConversationsByChannel(
     @Param("channelId") channelId: number,
-    @Query() query: GetConversationsByChannelDto,
+    @Body() body: GetConversationsByChannelDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    return this.facebookConversationService.getByChannelId(channelId, query);
+    return this.facebookConversationService.getByChannelId(channelId, body);
   }
 
   /**

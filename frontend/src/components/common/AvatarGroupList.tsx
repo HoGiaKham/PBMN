@@ -22,7 +22,7 @@ export default function AvatarGroupChannelChat({ items }: AvatarGroupChannelChat
           }`}
         >
           <Image
-            src={`https://graph.facebook.com/v23.0/${item.providerId}/picture?type=large`}
+            src={getFacebookPictureUrl(item.providerId)}
             alt={`${item.accountId} avatar`}
             width={40}
             height={40}
@@ -57,7 +57,7 @@ export function AvatarGroupChannelChatCompact({ items }: AvatarGroupChannelChatP
           }`}
         >
           <Image
-            src={`https://graph.facebook.com/v23.0/${item.providerId}/picture?type=large`}
+            src={getFacebookPictureUrl(item.providerId)}
             alt={`${item.accountId} avatar`}
             width={40}
             height={40}

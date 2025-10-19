@@ -8,13 +8,12 @@ import { AccountChannel } from "src/domains/channels/entities/account-channel.en
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
+import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-sync-status.enum";
+import { GroupChannelChatService } from "src/domains/group-channel-chat/group-channel-chat.service";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
-import {
-  FACEBOOK_PAGES_QUERY,
-  TTL_DEFAULT,
-} from "src/shared/value-objects/cache.constants";
+import { FACEBOOK_PAGES_QUERY, TTL_DEFAULT, TTL_ONE_MINUTE } from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
@@ -35,6 +34,7 @@ export class FacebookPagesService {
     private readonly producer: FacebookSyncProducer,
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
+    private readonly groupChannelChatService: GroupChannelChatService,
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
@@ -50,67 +50,116 @@ export class FacebookPagesService {
     try {
       if (!dto.accessToken) throw new NotFoundException("Missing");
 
-      const cacheKey = buildCacheKey(`${FACEBOOK_PAGES_QUERY}:${userId}`, {
-        accessToken: dto.accessToken,
-        after: dto.after,
-      });
+      // 🔹 Cache Layer 1: Facebook API Response (TTL dài - 15 phút)
+      // Data từ Facebook ít thay đổi (pages list, metadata)
+      const fbCacheKey = buildCacheKey(
+        `${FACEBOOK_PAGES_QUERY}:fb-api`,
+        {
+          accessToken: dto.accessToken,
+          after: dto.after,
+        },
+      );
 
-      const cached =
-        await this.cacheService.get<FacebookResponse<FacebookPageWithStatus>>(
-          cacheKey,
-        );
+      let fbResponse = await this.cacheService.get<FacebookResponse<FacebookPage>>(
+        fbCacheKey,
+      );
 
-      if (cached) return cached;
+      // Nếu chưa có cache, gọi Facebook API
+      if (!fbResponse) {
+        const params: Record<string, string | number | string[] | undefined> = {
+          access_token: dto.accessToken,
+          fields: dto.fields ?? FACEBOOK_PAGES_FIELDS,
+          limit: dto.limit ?? FACEBOOK_DEFAULT_LIMIT,
+        };
 
-      const params: Record<string, string | number | string[] | undefined> = {
-        access_token: dto.accessToken,
-        fields: dto.fields ?? FACEBOOK_PAGES_FIELDS,
-        limit: dto.limit ?? FACEBOOK_DEFAULT_LIMIT,
-      };
+        if (dto.after) params.after = dto.after;
+        if (dto.before) params.before = dto.before;
 
-      if (dto.after) params.after = dto.after;
-      if (dto.before) params.before = dto.before;
+        const { data } = await this.http.axiosRef.get<
+          FacebookResponse<FacebookPage>
+        >(FACEBOOK_PAGES_ENDPOINT, {
+          params,
+          headers: { "Cache-Control": "no-store" },
+        });
 
-      const { data } = await this.http.axiosRef.get<
-        FacebookResponse<FacebookPage>
-      >(FACEBOOK_PAGES_ENDPOINT, {
-        params,
-        headers: { "Cache-Control": "no-store" },
-      });
+        fbResponse = data;
 
-      const pages = data?.data ?? [];
+        // Cache Facebook API response với TTL dài (15 phút = 900s)
+        await this.cacheService.set(fbCacheKey, fbResponse, {
+          ttlSeconds: TTL_DEFAULT,
+          tags: [`${FACEBOOK_PAGES_QUERY}:fb-api`],
+        });
+      }
+
+      const pages = fbResponse?.data ?? [];
       if (pages.length === 0) {
-        return { data: [], paging: data?.paging };
+        return { data: [], paging: fbResponse?.paging };
       }
 
       const pageIds = pages.map((p) => p.id);
 
-      const qb = this.accountChannelRepo
-        .createQueryBuilder("ac")
-        .innerJoin(Channel, "ch", "ch.id = ac.channelId")
-        .where("ac.accountId = :accountId", {
+      // 🔹 Cache Layer 2: Database Query (TTL ngắn - 30 giây)
+      // Status data thay đổi thường xuyên (connect/disconnect, sync status, webhook)
+      const dbCacheKey = buildCacheKey(
+        `${FACEBOOK_PAGES_QUERY}:db-status:${userId}`,
+        {
           accountId: dto.internalAccountId,
-        })
-        .andWhere("ch.provider = :provider", {
-          provider: ChannelProviderEnum.FACEBOOK,
-        })
-        .andWhere("ac.userId = :userId", { userId })
-        .andWhere("ch.providerId IN (:...pageIds)", { pageIds })
-        .select([
-          "ac.id AS accountChannelId",
-          "ac.isActive AS isActive",
-          "ch.webhookStatus AS webhookStatus",
-          "ch.id AS channelId",
-          "ch.providerId AS providerId",
-        ]);
+          pageIds: pageIds.sort().join(","), // Sort để cache key nhất quán
+        },
+      );
 
-      const rows = await qb.getRawMany<{
+      let rows = await this.cacheService.get<Array<{
         channelId: number;
         isActive: number;
         providerId: string;
         webhookStatus: ChannelWebhookStatusEnum;
-      }>();
+        syncStatus: ChannelSyncStatusEnum;
+        syncMessage: string | null;
+        lastSyncedAt: Date | null;
+      }>>(dbCacheKey);
 
+      // Nếu chưa có cache, query database
+      if (!rows) {
+        const qb = this.accountChannelRepo
+          .createQueryBuilder("ac")
+          .innerJoin(Channel, "ch", "ch.id = ac.channelId")
+          .where("ac.accountId = :accountId", {
+            accountId: dto.internalAccountId,
+          })
+          .andWhere("ch.provider = :provider", {
+            provider: ChannelProviderEnum.FACEBOOK,
+          })
+          .andWhere("ac.userId = :userId", { userId })
+          .andWhere("ch.providerId IN (:...pageIds)", { pageIds })
+          .select([
+            "ac.id AS accountChannelId",
+            "ac.isActive AS isActive",
+            "ac.syncStatus AS syncStatus",
+            "ac.syncMessage AS syncMessage",
+            "ac.lastSyncedAt AS lastSyncedAt",
+            "ch.webhookStatus AS webhookStatus",
+            "ch.id AS channelId",
+            "ch.providerId AS providerId",
+          ]);
+
+        rows = await qb.getRawMany<{
+          channelId: number;
+          isActive: number;
+          providerId: string;
+          webhookStatus: ChannelWebhookStatusEnum;
+          syncStatus: ChannelSyncStatusEnum;
+          syncMessage: string | null;
+          lastSyncedAt: Date | null;
+        }>();
+
+        // Cache DB query với TTL ngắn (30 giây)
+        await this.cacheService.set(dbCacheKey, rows, {
+          ttlSeconds: TTL_ONE_MINUTE,
+          tags: [`${FACEBOOK_PAGES_QUERY}`, `${FACEBOOK_PAGES_QUERY}:${userId}`],
+        });
+      }
+
+      // 🔹 Merge 2 cache layers thành result cuối cùng (không cache)
       const byProviderId = new Map(rows.map((r) => [r.providerId, r]));
 
       const annotated: FacebookPageWithStatus[] = pages.map((p) => {
@@ -119,19 +168,15 @@ export class FacebookPagesService {
           ...p,
           channelId: hit?.channelId,
           webhookStatus: hit?.webhookStatus,
+          syncStatus: hit?.syncStatus,
+          syncMessage: hit?.syncMessage,
+          lastSyncedAt: hit?.lastSyncedAt,
           isConnected: hit?.isActive === 1 ? true : false,
           initialConnected: hit?.isActive === 1 ? true : false,
         };
       });
 
-      const result = { data: annotated, paging: data?.paging };
-
-      await this.cacheService.set(cacheKey, result, {
-        ttlSeconds: TTL_DEFAULT,
-        tags: [`${FACEBOOK_PAGES_QUERY}`, `${FACEBOOK_PAGES_QUERY}:${userId}`],
-      });
-
-      return result;
+      return { data: annotated, paging: fbResponse?.paging };
     } catch (error) {
       handleFacebookApiError(error);
     }
@@ -203,6 +248,8 @@ export class FacebookPagesService {
           existingAccountChannel.businessId = page.business?.id;
           existingAccountChannel.businessName = page.business?.name;
           existingAccountChannel.expiresAt = accountUser.expiresAt;
+          existingAccountChannel.syncStatus = ChannelSyncStatusEnum.SYNCING;
+          existingAccountChannel.syncMessage = "Đang đồng bộ dữ liệu...";
           await this.accountChannelRepo.save(existingAccountChannel);
         } else {
           await this.accountChannelRepo.insert({
@@ -215,6 +262,8 @@ export class FacebookPagesService {
             businessId: page.business?.id,
             businessName: page.business?.name,
             expiresAt: accountUser.expiresAt,
+            syncStatus: ChannelSyncStatusEnum.SYNCING,
+            syncMessage: "Đang đồng bộ dữ liệu...",
           });
         }
 
@@ -244,6 +293,36 @@ export class FacebookPagesService {
         channelIds: results,
       },
     };
+  }
+
+  /**
+   * Update sync status cho account channel
+   */
+  async updateSyncStatus(
+    userId: number,
+    accountId: number,
+    channelId: number,
+    status: ChannelSyncStatusEnum,
+    message?: string,
+  ): Promise<void> {
+    try {
+      await this.accountChannelRepo.update(
+        { userId, accountId, channelId },
+        {
+          syncStatus: status,
+          syncMessage: message,
+          lastSyncedAt: new Date(),
+        },
+      );
+      this.logger.log(
+        `Updated sync status for channelId=${channelId} to ${status}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to update sync status for channelId=${channelId}: ${error.message}`,
+      );
+      throw error;
+    }
   }
 
   async disconnectPages(
@@ -313,16 +392,29 @@ export class FacebookPagesService {
       }),
     );
 
-    // 3️⃣ Xóa mapping giữa account và channel (nếu bạn có logic này)
+    
+    // 3️⃣ Xóa mapping giữa account và channel
     const channelIds = channels.map((c) => c.id);
+    console.log(channelIds);
     const result = await this.accountChannelRepo
       .createQueryBuilder()
       .update(AccountChannel)
-      .set({ isActive: false })
+      .set({
+        isActive: false,
+        syncStatus: ChannelSyncStatusEnum.PENDING,
+        syncMessage: undefined,
+      })
       .where("userId = :userId", { userId })
       .andWhere("accountId = :accountId", { accountId })
       .andWhere("channelId IN (:...channelIds)", { channelIds })
       .execute();
+
+    // 4️⃣ Xóa channels khỏi tất cả groups của user
+    const groupCleanup =
+      await this.groupChannelChatService.removeChannelsFromAllGroups(
+        userId,
+        channelIds,
+      );
 
     return {
       success: true,
@@ -331,6 +423,7 @@ export class FacebookPagesService {
         requestedProviderIds: providerIds,
         channelIds,
         affected: result.affected ?? 0,
+        groupsCleanup: groupCleanup,
       },
     };
   }
