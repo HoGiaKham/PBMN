@@ -8,7 +8,7 @@ import { LoggingInterceptor } from "./common/interceptors";
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'
   const origins = (process.env.CORS_ORIGINS ?? "http://localhost:3000")
-    .split(",")
+    .split(",") 
     .map((s) => s.trim())
     .filter(Boolean);
 
