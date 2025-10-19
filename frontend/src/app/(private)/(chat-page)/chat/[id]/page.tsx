@@ -7,6 +7,7 @@ import { ChatEventProvider } from "@/context/ChatEventContext"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 import { useChannels } from "@/context/ChannelContext"
+import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
 import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
 import { useChatData } from "@/hooks/useChatData"
@@ -145,7 +146,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
       <ConversationListSidebar
         headerAvatar={
           <Image
-            src={`https://graph.facebook.com/v23.0/${channel.providerId}/picture?type=large`}
+            src={getFacebookPictureUrl(channel.providerId)}
             alt="Provider"
             width={40}
             height={40}

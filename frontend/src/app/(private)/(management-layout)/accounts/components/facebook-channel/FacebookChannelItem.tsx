@@ -10,6 +10,7 @@ import type { FacebookPageWithStatus } from "@/features/facebook/types"
 import clsx from "clsx"
 import { BellRing, CircleCheckBig, CircleX } from "lucide-react"
 import Image from "next/image"
+import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import { memo, SyntheticEvent, useCallback, useEffect, useMemo, useState } from "react"
 
 type Props = {
@@ -90,7 +91,7 @@ const FacebookChannelItem = memo(
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           <div className="flex items-center gap-3">
             <Image
-              src={`https://graph.facebook.com/v23.0/${item.id}/picture?type=large`}
+              src={getFacebookPictureUrl(item.id)}
               alt={`${item.id} avatar`}
               width={32}
               height={32}

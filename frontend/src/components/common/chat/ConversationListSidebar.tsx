@@ -13,7 +13,7 @@ interface ConversationListSidebarProps {
   headerAvatar: ReactNode
   headerTitle: string
   headerSubtitle?: string
-  dropdownContent: (open: boolean, onClose: () => void, triggerRef: React.RefObject<HTMLButtonElement>) => ReactNode
+  dropdownContent: (open: boolean, onClose: () => void, triggerRef: React.RefObject<HTMLButtonElement | null>) => ReactNode
   // List props
   conversations: FacebookConversation[]
   selectedId?: number

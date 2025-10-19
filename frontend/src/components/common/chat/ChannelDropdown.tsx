@@ -5,6 +5,7 @@ import { Channel } from "@/features/channel/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import { useMemo, useState, useRef, useEffect } from "react"
 import Image from "next/image"
+import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 
 interface ChannelDropdownProps {
   open: boolean
@@ -88,7 +89,7 @@ export default function ChannelDropdown({
                   className={`px-4 py-3 cursor-pointer flex items-center gap-3 hover:bg-gray-100 transition ${ch.id === currentChannelId ? "bg-gray-100 font-semibold" : ""}`}
                 >
                   <Image
-                    src={`https://graph.facebook.com/v23.0/${ch.providerId}/picture?type=large`}
+                    src={getFacebookPictureUrl(ch.providerId)}
                     alt={`${ch.providerId} avatar`}
                     width={34}
                     height={34}

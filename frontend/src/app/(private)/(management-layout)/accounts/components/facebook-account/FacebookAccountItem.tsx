@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/server"
 import { Clock, Mail, Settings } from "lucide-react"
 import Image from "next/image"
 import { memo } from "react"
+import { getFacebookPictureUrlWithToken } from "@/lib/utils/facebook"
 
 type FacebookAccountItemProps = {
   account: Account
@@ -19,7 +20,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
           <div className="flex gap-2.5 flex-1 min-w-0">
             <div className="flex-shrink-0">
               <Image
-                src={`https://graph.facebook.com/v23.0/${account.providerAccountId}/picture?type=large&access_token=${account.accountUsers[0].accessToken}`}
+                src={getFacebookPictureUrlWithToken(account.providerAccountId, account.accountUsers[0].accessToken)}
                 alt="User avatar"
                 width={44}
                 height={44}
