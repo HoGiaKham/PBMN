@@ -17,6 +17,7 @@ import { FileUploadModule } from "./upload/file-upload.module";
 import { GroupChannelChatModule } from "./group-channel-chat/group-channel-chat.module";
 import { ConversationTagsModule } from "./conversation-tags/conversation-tags.module";
 import { ConversationCommentsModule } from "./conversation-comments/conversation-comments.module";
+import { ConversationOrdersModule } from "./conversation-orders/conversation-orders.module";
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { ConversationCommentsModule } from "./conversation-comments/conversation
     GroupChannelChatModule,
     ConversationTagsModule,
     ConversationCommentsModule,
+    ConversationOrdersModule,
   ],
 })
 export class DomainsModule {}

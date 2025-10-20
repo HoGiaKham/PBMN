@@ -4,6 +4,8 @@ import { MessageSquare, Edit2, Check, X } from "lucide-react"
 import { ConversationComment } from "@/features/conversation-comments"
 import { formatMessageTime } from "@/lib/server"
 import { useState } from "react"
+import { BaseTextarea } from "../form"
+import Button from "../button/Button"
 
 interface ConversationCommentsProps {
   comments: ConversationComment[]
@@ -40,32 +42,32 @@ export default function ConversationComments({
   }
 
   return (
-    <div className="p-4">
+    <div className="p-3">
       <div className="flex items-center gap-2 mb-3">
-        <MessageSquare className="w-4 h-4 text-slate-600" />
         <h4 className="font-semibold text-sm">Ghi chú</h4>
       </div>
 
       {/* Comment form - always visible */}
-      <div className="mb-3 p-3 bg-slate-50 rounded-lg space-y-2">
-        <textarea
+      <div className="mb-3 space-y-2">
+        <BaseTextarea
           value={newComment}
-          onChange={(e) => setNewComment(e.target.value)}
+          onChange={(e) => setNewComment(e)}
           placeholder="Nhập ghi chú..."
-          className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
           rows={3}
         />
-        <button
+        <Button
+          variant="primary"
+          size="sm"
           onClick={handleCreate}
           disabled={!newComment.trim()}
-          className="w-full px-3 py-1.5 bg-blue-600 text-white text-xs font-medium rounded hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full flex items-center justify-center"
         >
           Thêm
-        </button>
+        </Button>
       </div>
 
       {/* Comments list */}
-      <div className="space-y-3">
+      <div className="space-y-3 max-h-[300px] overflow-auto custom-scrollbar">
         {loading ? (
           <p className="text-xs text-slate-400">Đang tải...</p>
         ) : comments.length > 0 ? (
@@ -81,6 +83,7 @@ export default function ConversationComments({
                   />
                   <div className="flex gap-2">
                     <button
+                      type="button"
                       onClick={() => handleUpdate(comment.id)}
                       className="flex items-center gap-1 px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
                     >
@@ -88,6 +91,7 @@ export default function ConversationComments({
                       Lưu
                     </button>
                     <button
+                      type="button"
                       onClick={() => {
                         setEditingCommentId(null)
                         setEditingCommentText("")
@@ -112,6 +116,7 @@ export default function ConversationComments({
                     {comment.createdBy === currentUserId && (
                       <div className="flex gap-1">
                         <button
+                          type="button"
                           onClick={() => {
                             setEditingCommentId(comment.id)
                             setEditingCommentText(comment.content)
@@ -134,7 +139,7 @@ export default function ConversationComments({
             </div>
           ))
         ) : (
-          <p className="text-xs text-slate-400">Chưa có ghi chú</p>
+          <p className="text-xs text-slate-400 text-center">Chưa có ghi chú</p>
         )}
       </div>
     </div>

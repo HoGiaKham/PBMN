@@ -15,11 +15,19 @@ import {
   deleteConversationComment,
   type ConversationComment,
 } from "@/features/conversation-comments"
+import {
+  getConversationOrders,
+  createConversationOrder,
+  updateConversationOrder,
+  deleteConversationOrder,
+  type ConversationOrder,
+} from "@/features/conversation-orders"
 import { useChatPageContext } from "@/context/ChatPageContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import TagManagementModal from "./TagManagementModal"
 import ConversationTagsSelector from "./ConversationTagsSelector"
 import ConversationComments from "./ConversationComments"
+import ConversationOrders from "./ConversationOrders"
 
 interface Props {
   conversation?: FacebookConversation
@@ -30,7 +38,9 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
   const { currentUser } = useAuthStore()
   const [assignedTags, setAssignedTags] = useState<Tag[]>(conversation?.tags || [])
   const [comments, setComments] = useState<ConversationComment[]>([])
+  const [orders, setOrders] = useState<ConversationOrder[]>([])
   const [loadingComments, setLoadingComments] = useState(false)
+  const [loadingOrders, setLoadingOrders] = useState(false)
   const [showTagManagementModal, setShowTagManagementModal] = useState(false)
 
   // Load conversation data khi conversation thay đổi
@@ -38,14 +48,16 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
     if (!conversation?.id) {
       setAssignedTags([])
       setComments([])
+      setOrders([])
       return
     }
 
     // Set tags từ conversation prop (đã được populate từ backend)
     setAssignedTags(conversation.tags || [])
 
-    // Load comments
+    // Load comments và orders
     loadComments()
+    loadOrders()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation?.id, conversation?.tags])
 
@@ -69,6 +81,19 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
       console.error("Failed to load comments:", error)
     } finally {
       setLoadingComments(false)
+    }
+  }
+
+  const loadOrders = async () => {
+    if (!conversation?.id) return
+    setLoadingOrders(true)
+    try {
+      const ordersData = await getConversationOrders(conversation.id.toString())
+      setOrders(ordersData)
+    } catch (error) {
+      console.error("Failed to load orders:", error)
+    } finally {
+      setLoadingOrders(false)
     }
   }
 
@@ -149,6 +174,51 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
     }
   }
 
+  // Handlers cho Orders
+  const handleCreateOrder = async (data: Partial<ConversationOrder>) => {
+    if (!conversation?.id) return
+    try {
+      const order = await createConversationOrder({
+        conversationId: conversation.id.toString(),
+        psid: conversation.psid,
+        customerName: data.customerName || "",
+        customerId: data.customerId || conversation.psid,
+        phone: data.phone || "",
+        address: data.address || "",
+        totalAmount: data.totalAmount || 0,
+        discount: data.discount,
+        shippingFee: data.shippingFee,
+        notes: data.notes,
+        customerNote: data.customerNote,
+      })
+      setOrders((prev) => [...prev, order])
+    } catch (error) {
+      console.error("Failed to create order:", error)
+      alert("Không thể tạo đơn hàng")
+    }
+  }
+
+  const handleUpdateOrder = async (orderId: number, data: Partial<ConversationOrder>) => {
+    try {
+      const updated = await updateConversationOrder(orderId, data)
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)))
+    } catch (error) {
+      console.error("Failed to update order:", error)
+      alert("Không thể cập nhật đơn hàng")
+    }
+  }
+
+  const handleDeleteOrder = async (orderId: number) => {
+    if (!confirm("Xóa đơn hàng này?")) return
+    try {
+      await deleteConversationOrder(orderId)
+      setOrders((prev) => prev.filter((o) => o.id !== orderId))
+    } catch (error) {
+      console.error("Failed to delete order:", error)
+      alert("Không thể xóa đơn hàng")
+    }
+  }
+
   if (!conversation) {
     return (
       <aside className="border-l border-line p-4 bg-white">
@@ -181,6 +251,17 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
           onCreateComment={handleCreateComment}
           onUpdateComment={handleUpdateComment}
           onDeleteComment={handleDeleteComment}
+        />
+
+        <ConversationOrders
+          orders={orders}
+          loading={loadingOrders}
+          currentUserId={currentUser?.id || 0}
+          conversationId={conversation.id.toString()}
+          psid={conversation.psid}
+          onCreateOrder={handleCreateOrder}
+          onUpdateOrder={handleUpdateOrder}
+          onDeleteOrder={handleDeleteOrder}
         />
       </div>
 
