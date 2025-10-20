@@ -18,6 +18,7 @@ import { GroupChannelChatModule } from "./group-channel-chat/group-channel-chat.
 import { ConversationTagsModule } from "./conversation-tags/conversation-tags.module";
 import { ConversationCommentsModule } from "./conversation-comments/conversation-comments.module";
 import { ConversationOrdersModule } from "./conversation-orders/conversation-orders.module";
+import { ConversationQuickReplyTemplateModule } from "./conversation-quick-reply-template/conversation-quick-reply-template.module";
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { ConversationOrdersModule } from "./conversation-orders/conversation-ord
     ConversationTagsModule,
     ConversationCommentsModule,
     ConversationOrdersModule,
+    ConversationQuickReplyTemplateModule,
   ],
 })
 export class DomainsModule {}
