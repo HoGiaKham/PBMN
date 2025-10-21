@@ -94,9 +94,10 @@ export class GroupChannelChatService {
     channelIds: number[],
   ): Promise<GroupChannelChat> {
     const group = await this.getGroupDetail(userId, groupId);
-
+     
     // Tìm toàn bộ channel theo ID
     const channels = await this.channelRepo.findBy({ id: In(channelIds) });
+     
     if (channels.length === 0) {
       throw new NotFoundException(
         `No channels found for ids: ${channelIds.join(", ")}`,
@@ -105,15 +106,28 @@ export class GroupChannelChatService {
 
     // Lọc ra các channel chưa có trong group
     const existingIds = new Set(group.channels.map((c) => c.id));
-    const newChannels = channels.filter((c) => !existingIds.has(c.id));
-
+    const newChannelIds = channels
+      .filter((c) => !existingIds.has(c.id))
+      .map((c) => c.id);
+    
     // Chỉ thêm nếu có channel mới
-    if (newChannels.length > 0) {
-      group.channels.push(...newChannels);
-      await this.groupRepo.save(group);
+    if (newChannelIds.length > 0) {
+      // Insert trực tiếp vào bảng join table để tránh cascade issues
+      const values = newChannelIds.map((channelId) => ({
+        group_id: groupId,
+        channel_id: channelId,
+      }));
+
+      await this.groupRepo
+        .createQueryBuilder()
+        .insert()
+        .into("group_channel_channels")
+        .values(values)
+        .execute();
     }
 
-    return group;
+    // Reload group để có dữ liệu mới nhất
+    return this.getGroupDetail(userId, groupId);
   }
 
   /**
