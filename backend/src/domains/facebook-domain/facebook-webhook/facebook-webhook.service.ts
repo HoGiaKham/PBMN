@@ -27,6 +27,7 @@ import {
 } from "./dto/webhook-subscription.dto";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FACEBOOK_PAGES_QUERY } from "src/shared/value-objects/cache.constants";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 
 @Injectable()
 export class FacebookWebhookService {
@@ -36,6 +37,7 @@ export class FacebookWebhookService {
     private readonly http: HttpService,
     private readonly channelService: ChannelsService,
     private readonly adChannelService: AdChannelsService,
+    private readonly notificationGateway: NotificationGateway,
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
@@ -188,15 +190,9 @@ export class FacebookWebhookService {
     const url = FACEBOOK_WEBHOOK_UNSUBSCRIBE_ENDPOINT(pageId);
 
     try {
-      this.logger.log(`Unsubscribing from webhook for page ${pageId}`);
+      this.logger.log(`[UnsubscribeWebhook] Checking for active connections for page ${pageId}`);
 
-      await this.http.axiosRef.delete(url, {
-        params: {
-          access_token: accessToken,
-        },
-      });
-
-      // Update channel webhook status to INACTIVE
+      // 1. Find channel by pageId
       const channel = await this.channelRepo.findOne({
         where: {
           providerId: pageId,
@@ -204,26 +200,66 @@ export class FacebookWebhookService {
         },
       });
 
-      if (channel) {
-        await this.channelService.updateWebhookStatus(
-          channel.id,
-          ChannelWebhookStatusEnum.INACTIVE,
-        );
+      if (!channel) {
+        this.logger.warn(`[UnsubscribeWebhook] Channel not found for pageId=${pageId}`);
+        return {
+          success: false,
+          message: `Channel not found for page ${pageId}`,
+          pageId,
+          webhookStatus: ChannelWebhookStatusEnum.ERROR,
+        };
       }
 
+      // 2. Check if any account_channel is still active for this channel
+      const activeConnections = await this.accountChannelRepo.count({
+        where: {
+          channelId: channel.id,
+          isActive: true,
+        },
+      });
+
+      if (activeConnections > 0) {
+        this.logger.warn(
+          `[UnsubscribeWebhook] Cannot unsubscribe - ${activeConnections} active connection(s) exist for channelId=${channel.id}, pageId=${pageId}`,
+        );
+        return {
+          success: false,
+          message: `Không thể hủy đăng ký webhook. Còn ${activeConnections} tài khoản đang kết nối đến trang này. Vui lòng ngắt kết nối tất cả tài khoản trước.`,
+          pageId,
+          webhookStatus: channel.webhookStatus,
+          activeConnections,
+        };
+      }
+
+      // 3. No active connections, proceed with unsubscribe
+      this.logger.log(`[UnsubscribeWebhook] No active connections found. Proceeding to unsubscribe webhook for page ${pageId}`);
+
+      await this.http.axiosRef.delete(url, {
+        params: {
+          access_token: accessToken,
+        },
+      });
+
+      // 4. Update channel webhook status to INACTIVE
+      await this.channelService.updateWebhookStatus(
+        channel.id,
+        ChannelWebhookStatusEnum.INACTIVE,
+      );
+
       this.logger.log(
-        `Successfully unsubscribed from webhook for page ${pageId}`,
+        `[UnsubscribeWebhook] Successfully unsubscribed from webhook for page ${pageId}`,
       );
 
       return {
         success: true,
-        message: `Successfully unsubscribed from webhook for page ${pageId}`,
+        message: `Đã hủy đăng ký webhook thành công cho trang ${pageId}`,
         pageId,
         webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
       };
     } catch (error) {
       this.logger.error(
-        `Failed to unsubscribe webhook for page ${pageId}: ${error.message}`,
+        `[UnsubscribeWebhook] Failed to unsubscribe webhook for page ${pageId}: ${error.message}`,
+        error.stack,
       );
 
       // Update channel webhook status to ERROR
@@ -245,7 +281,7 @@ export class FacebookWebhookService {
 
       return {
         success: false,
-        message: `Failed to unsubscribe webhook for page ${pageId}: ${error.message}`,
+        message: `Lỗi khi hủy đăng ký webhook: ${error.message}`,
         pageId,
         webhookStatus: ChannelWebhookStatusEnum.ERROR,
       };
@@ -629,6 +665,564 @@ export class FacebookWebhookService {
       this.logger.error(
         `Failed to update ad channels webhook status: ${error.message}`,
       );
+    }
+  }
+
+  /**
+   * Emit webhook status update via WebSocket for real-time UI updates
+   * Catches any errors to prevent operation failure
+   */
+  private emitWebhookStatusUpdate(
+    userId: number,
+    channelId: number,
+    pageId: string,
+    webhookStatus: ChannelWebhookStatusEnum,
+  ) {
+    try {
+      this.notificationGateway.sendToUser(userId, "facebook:webhook-status", {
+        channelId,
+        pageId,
+        webhookStatus,
+      });
+    } catch (error) {
+      this.logger.error(
+        `[FacebookWebhook] Failed to emit webhook status update: ${error.message}`,
+      );
+    }
+  }
+
+  /**
+   * Subscribe to webhooks for multiple Facebook Pages using batch API
+   * @param userId - User ID
+   * @param pages - Array of page objects with id and access_token
+   * @param subscribedFields - Optional array of fields to subscribe to
+   * @returns Batch response with success/error details for each page
+   */
+  async batchSubscribePagesWebhook(
+    userId: number,
+    pages: Array<{ id: string; access_token: string; channelId?: number }>,
+    subscribedFields?: string[],
+  ): Promise<{
+    success: boolean;
+    message: string;
+    results: Array<{
+      pageId: string;
+      channelId?: number;
+      success: boolean;
+      webhookStatus: ChannelWebhookStatusEnum;
+      error?: string;
+    }>;
+  }> {
+    // Use default fields if not provided
+    const fields =
+      subscribedFields && subscribedFields.length > 0
+        ? subscribedFields
+        : FACEBOOK_WEBHOOK_DEFAULT_FIELDS;
+
+    const fieldsParam = fields.join(",");
+
+    try {
+      this.logger.log(
+        `[BatchSubscribe] Starting batch subscription for ${pages.length} pages with fields: ${fieldsParam}`,
+      );
+
+      const chunkSize = 50; // Facebook batch API limit
+      const results: Array<{
+        pageId: string;
+        channelId?: number;
+        success: boolean;
+        webhookStatus: ChannelWebhookStatusEnum;
+        error?: string;
+      }> = [];
+
+      // Process pages in chunks of 50
+      for (let i = 0; i < pages.length; i += chunkSize) {
+        const chunk = pages.slice(i, i + chunkSize);
+
+        // Build batch requests
+        const batchPayload = chunk.map((page) => ({
+          method: "POST",
+          relative_url: `${page.id}/subscribed_apps?subscribed_fields=${fieldsParam}&access_token=${page.access_token}`,
+        }));
+
+        try {
+          this.logger.log(
+            `[BatchSubscribe] Processing batch ${Math.floor(i / chunkSize) + 1}, size=${chunk.length}`,
+          );
+
+          // Use app access token for batch request
+          const appAccessToken = `${process.env.FACEBOOK_CLIENT_ID}|${process.env.FACEBOOK_CLIENT_SECRET}`;
+
+          const { data: batchResponse } = await this.http.axiosRef.post(
+            FACEBOOK_GRAPH_API_URL,
+            { batch: JSON.stringify(batchPayload) },
+            { params: { access_token: appAccessToken } },
+          );
+
+          // Process each response in the batch
+          for (let j = 0; j < chunk.length; j++) {
+            const page = chunk[j];
+            const response = batchResponse[j];
+
+            try {
+              // Parse response body
+              const responseBody =
+                typeof response.body === "string"
+                  ? JSON.parse(response.body)
+                  : response.body;
+
+              if (response.code === 200 && responseBody?.success === true) {
+                // Success - update channel webhook status to ACTIVE
+                if (page.channelId) {
+                  await this.channelService.updateWebhookStatus(
+                    page.channelId,
+                    ChannelWebhookStatusEnum.ACTIVE,
+                  );
+
+                  // Emit WebSocket event for real-time UI update
+                  this.emitWebhookStatusUpdate(
+                    userId,
+                    page.channelId,
+                    page.id,
+                    ChannelWebhookStatusEnum.ACTIVE,
+                  );
+                }
+
+                results.push({
+                  pageId: page.id,
+                  channelId: page.channelId,
+                  success: true,
+                  webhookStatus: ChannelWebhookStatusEnum.ACTIVE,
+                });
+
+                this.logger.log(
+                  `[BatchSubscribe] Page ${page.id} subscribed successfully`,
+                );
+              } else {
+                // Failed - update channel webhook status to ERROR
+                const errorMsg =
+                  responseBody?.error?.message || "Unknown error";
+
+                if (page.channelId) {
+                  await this.channelService.updateWebhookStatus(
+                    page.channelId,
+                    ChannelWebhookStatusEnum.ERROR,
+                  );
+
+                  // Emit WebSocket event for real-time UI update
+                  this.emitWebhookStatusUpdate(
+                    userId,
+                    page.channelId,
+                    page.id,
+                    ChannelWebhookStatusEnum.ERROR,
+                  );
+                }
+
+                results.push({
+                  pageId: page.id,
+                  channelId: page.channelId,
+                  success: false,
+                  webhookStatus: ChannelWebhookStatusEnum.ERROR,
+                  error: errorMsg,
+                });
+
+                this.logger.warn(
+                  `[BatchSubscribe] Page ${page.id} failed: ${errorMsg}`,
+                );
+              }
+            } catch (parseError) {
+              // Error parsing response
+              if (page.channelId) {
+                await this.channelService.updateWebhookStatus(
+                  page.channelId,
+                  ChannelWebhookStatusEnum.ERROR,
+                );
+
+                // Emit WebSocket event for real-time UI update
+                this.emitWebhookStatusUpdate(
+                  userId,
+                  page.channelId,
+                  page.id,
+                  ChannelWebhookStatusEnum.ERROR,
+                );
+              }
+
+              results.push({
+                pageId: page.id,
+                channelId: page.channelId,
+                success: false,
+                webhookStatus: ChannelWebhookStatusEnum.ERROR,
+                error: `Parse error: ${parseError.message}`,
+              });
+
+              this.logger.error(
+                `[BatchSubscribe] Failed to parse response for page ${page.id}: ${parseError.message}`,
+              );
+            }
+          }
+        } catch (batchError) {
+          // Batch request failed - mark all pages in this chunk as failed
+          this.logger.error(
+            `[BatchSubscribe] Batch request failed for chunk ${Math.floor(i / chunkSize) + 1}: ${batchError.message}`,
+          );
+
+          for (const page of chunk) {
+            if (page.channelId) {
+              try {
+                await this.channelService.updateWebhookStatus(
+                  page.channelId,
+                  ChannelWebhookStatusEnum.ERROR,
+                );
+
+                // Emit WebSocket event for real-time UI update
+                this.emitWebhookStatusUpdate(
+                  userId,
+                  page.channelId,
+                  page.id,
+                  ChannelWebhookStatusEnum.ERROR,
+                );
+              } catch (updateError) {
+                this.logger.error(
+                  `[BatchSubscribe] Failed to update status for page ${page.id}: ${updateError.message}`,
+                );
+              }
+            }
+
+            results.push({
+              pageId: page.id,
+              channelId: page.channelId,
+              success: false,
+              webhookStatus: ChannelWebhookStatusEnum.ERROR,
+              error: `Batch request failed: ${batchError.message}`,
+            });
+          }
+        }
+      }
+
+      // Calculate success/error counts
+      const successCount = results.filter((r) => r.success).length;
+      const errorCount = results.length - successCount;
+
+      if (errorCount === 0) {
+        this.logger.log(
+          `[BatchSubscribe] All ${pages.length} pages subscribed successfully`,
+        );
+        return {
+          success: true,
+          message: `Successfully subscribed ${successCount} pages to webhooks`,
+          results,
+        };
+      } else if (successCount > 0) {
+        this.logger.warn(
+          `[BatchSubscribe] Partial success: ${successCount} success, ${errorCount} errors`,
+        );
+        return {
+          success: false,
+          message: `Partially subscribed: ${successCount} success, ${errorCount} errors`,
+          results,
+        };
+      } else {
+        this.logger.error(
+          `[BatchSubscribe] All ${pages.length} pages failed to subscribe`,
+        );
+        return {
+          success: false,
+          message: `Failed to subscribe all ${pages.length} pages`,
+          results,
+        };
+      }
+    } catch (error) {
+      this.logger.error(
+        `[BatchSubscribe] Critical error: ${error.message}`,
+        error.stack,
+      );
+
+      return {
+        success: false,
+        message: `Critical error during batch subscription: ${error.message}`,
+        results: pages.map((page) => ({
+          pageId: page.id,
+          channelId: page.channelId,
+          success: false,
+          webhookStatus: ChannelWebhookStatusEnum.ERROR,
+          error: error.message,
+        })),
+      };
+    } finally {
+      // Invalidate cache for this user
+      try {
+        await this.cacheService.deleteKeysByTag(
+          `${FACEBOOK_PAGES_QUERY}:${userId}`,
+        );
+      } catch (cacheError) {
+        this.logger.error(
+          `[BatchSubscribe] Failed to clear cache: ${cacheError.message}`,
+        );
+      }
+    }
+  }
+
+  /**
+   * Unsubscribe from webhooks for multiple Facebook Pages using batch API
+   * @param userId - User ID
+   * @param pages - Array of page objects with id and access_token
+   * @returns Batch response with success/error details for each page
+   */
+  async batchUnsubscribePagesWebhook(
+    userId: number,
+    pages: Array<{ id: string; access_token: string; channelId?: number }>,
+  ): Promise<{
+    success: boolean;
+    message: string;
+    results: Array<{
+      pageId: string;
+      channelId?: number;
+      success: boolean;
+      webhookStatus: ChannelWebhookStatusEnum;
+      error?: string;
+    }>;
+  }> {
+    try {
+      this.logger.log(
+        `[BatchUnsubscribe] Starting batch unsubscription for ${pages.length} pages`,
+      );
+
+      const chunkSize = 50; // Facebook batch API limit
+      const results: Array<{
+        pageId: string;
+        channelId?: number;
+        success: boolean;
+        webhookStatus: ChannelWebhookStatusEnum;
+        error?: string;
+      }> = [];
+
+      // Process pages in chunks of 50
+      for (let i = 0; i < pages.length; i += chunkSize) {
+        const chunk = pages.slice(i, i + chunkSize);
+
+        // Build batch requests
+        const batchPayload = chunk.map((page) => ({
+          method: "DELETE",
+          relative_url: `${page.id}/subscribed_apps?access_token=${page.access_token}`,
+        }));
+
+        try {
+          this.logger.log(
+            `[BatchUnsubscribe] Processing batch ${Math.floor(i / chunkSize) + 1}, size=${chunk.length}`,
+          );
+
+          // Use app access token for batch request
+          const appAccessToken = `${process.env.FACEBOOK_CLIENT_ID}|${process.env.FACEBOOK_CLIENT_SECRET}`;
+
+          const { data: batchResponse } = await this.http.axiosRef.post(
+            FACEBOOK_GRAPH_API_URL,
+            { batch: JSON.stringify(batchPayload) },
+            { params: { access_token: appAccessToken } },
+          );
+
+          // Process each response in the batch
+          for (let j = 0; j < chunk.length; j++) {
+            const page = chunk[j];
+            const response = batchResponse[j];
+
+            try {
+              // Parse response body
+              const responseBody =
+                typeof response.body === "string"
+                  ? JSON.parse(response.body)
+                  : response.body;
+
+              if (
+                response.code === 200 ||
+                (responseBody?.success === true)
+              ) {
+                // Success - update channel webhook status to INACTIVE
+                if (page.channelId) {
+                  await this.channelService.updateWebhookStatus(
+                    page.channelId,
+                    ChannelWebhookStatusEnum.INACTIVE,
+                  );
+
+                  // Emit WebSocket event for real-time UI update
+                  this.emitWebhookStatusUpdate(
+                    userId,
+                    page.channelId,
+                    page.id,
+                    ChannelWebhookStatusEnum.INACTIVE,
+                  );
+                }
+
+                results.push({
+                  pageId: page.id,
+                  channelId: page.channelId,
+                  success: true,
+                  webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
+                });
+
+                this.logger.log(
+                  `[BatchUnsubscribe] Page ${page.id} unsubscribed successfully`,
+                );
+              } else {
+                // Failed - update channel webhook status to ERROR
+                const errorMsg =
+                  responseBody?.error?.message || "Unknown error";
+
+                if (page.channelId) {
+                  await this.channelService.updateWebhookStatus(
+                    page.channelId,
+                    ChannelWebhookStatusEnum.ERROR,
+                  );
+
+                  // Emit WebSocket event for real-time UI update
+                  this.emitWebhookStatusUpdate(
+                    userId,
+                    page.channelId,
+                    page.id,
+                    ChannelWebhookStatusEnum.ERROR,
+                  );
+                }
+
+                results.push({
+                  pageId: page.id,
+                  channelId: page.channelId,
+                  success: false,
+                  webhookStatus: ChannelWebhookStatusEnum.ERROR,
+                  error: errorMsg,
+                });
+
+                this.logger.warn(
+                  `[BatchUnsubscribe] Page ${page.id} failed: ${errorMsg}`,
+                );
+              }
+            } catch (parseError) {
+              // Error parsing response
+              if (page.channelId) {
+                await this.channelService.updateWebhookStatus(
+                  page.channelId,
+                  ChannelWebhookStatusEnum.ERROR,
+                );
+
+                // Emit WebSocket event for real-time UI update
+                this.emitWebhookStatusUpdate(
+                  userId,
+                  page.channelId,
+                  page.id,
+                  ChannelWebhookStatusEnum.ERROR,
+                );
+              }
+
+              results.push({
+                pageId: page.id,
+                channelId: page.channelId,
+                success: false,
+                webhookStatus: ChannelWebhookStatusEnum.ERROR,
+                error: `Parse error: ${parseError.message}`,
+              });
+
+              this.logger.error(
+                `[BatchUnsubscribe] Failed to parse response for page ${page.id}: ${parseError.message}`,
+              );
+            }
+          }
+        } catch (batchError) {
+          // Batch request failed - mark all pages in this chunk as failed
+          this.logger.error(
+            `[BatchUnsubscribe] Batch request failed for chunk ${Math.floor(i / chunkSize) + 1}: ${batchError.message}`,
+          );
+
+          for (const page of chunk) {
+            if (page.channelId) {
+              try {
+                await this.channelService.updateWebhookStatus(
+                  page.channelId,
+                  ChannelWebhookStatusEnum.ERROR,
+                );
+
+                // Emit WebSocket event for real-time UI update
+                this.emitWebhookStatusUpdate(
+                  userId,
+                  page.channelId,
+                  page.id,
+                  ChannelWebhookStatusEnum.ERROR,
+                );
+              } catch (updateError) {
+                this.logger.error(
+                  `[BatchUnsubscribe] Failed to update status for page ${page.id}: ${updateError.message}`,
+                );
+              }
+            }
+
+            results.push({
+              pageId: page.id,
+              channelId: page.channelId,
+              success: false,
+              webhookStatus: ChannelWebhookStatusEnum.ERROR,
+              error: `Batch request failed: ${batchError.message}`,
+            });
+          }
+        }
+      }
+
+      // Calculate success/error counts
+      const successCount = results.filter((r) => r.success).length;
+      const errorCount = results.length - successCount;
+
+      if (errorCount === 0) {
+        this.logger.log(
+          `[BatchUnsubscribe] All ${pages.length} pages unsubscribed successfully`,
+        );
+        return {
+          success: true,
+          message: `Successfully unsubscribed ${successCount} pages from webhooks`,
+          results,
+        };
+      } else if (successCount > 0) {
+        this.logger.warn(
+          `[BatchUnsubscribe] Partial success: ${successCount} success, ${errorCount} errors`,
+        );
+        return {
+          success: false,
+          message: `Partially unsubscribed: ${successCount} success, ${errorCount} errors`,
+          results,
+        };
+      } else {
+        this.logger.error(
+          `[BatchUnsubscribe] All ${pages.length} pages failed to unsubscribe`,
+        );
+        return {
+          success: false,
+          message: `Failed to unsubscribe all ${pages.length} pages`,
+          results,
+        };
+      }
+    } catch (error) {
+      this.logger.error(
+        `[BatchUnsubscribe] Critical error: ${error.message}`,
+        error.stack,
+      );
+
+      return {
+        success: false,
+        message: `Critical error during batch unsubscription: ${error.message}`,
+        results: pages.map((page) => ({
+          pageId: page.id,
+          channelId: page.channelId,
+          success: false,
+          webhookStatus: ChannelWebhookStatusEnum.ERROR,
+          error: error.message,
+        })),
+      };
+    } finally {
+      // Invalidate cache for this user
+      try {
+        await this.cacheService.deleteKeysByTag(
+          `${FACEBOOK_PAGES_QUERY}:${userId}`,
+        );
+      } catch (cacheError) {
+        this.logger.error(
+          `[BatchUnsubscribe] Failed to clear cache: ${cacheError.message}`,
+        );
+      }
     }
   }
 }

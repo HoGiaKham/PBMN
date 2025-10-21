@@ -11,7 +11,6 @@ import {
 import { Account } from "../../accounts/entities/account.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { ChannelSyncStatusEnum } from "../types/enums/channel-sync-status.enum";
 
 @Entity("account_channel")
 @Unique(["userId", "accountId", "channelId"])
@@ -57,19 +56,6 @@ export class AccountChannel {
 
   @Column({ nullable: true })
   expiresAt?: Date;
-
-  @Column({
-    type: "varchar",
-    length: 50,
-    default: ChannelSyncStatusEnum.PENDING,
-  })
-  syncStatus: ChannelSyncStatusEnum;
-
-  @Column({ type: "text", nullable: true })
-  syncMessage?: string;
-
-  @Column({ nullable: true })
-  lastSyncedAt?: Date;
 
   @CreateDateColumn()
   createdAt: Date;

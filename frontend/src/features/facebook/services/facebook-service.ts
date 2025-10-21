@@ -81,3 +81,9 @@ export {
   type AdAccountWebhookSubscriptionDto,
   type AdAccountWebhookBatchResponse,
 } from "./facebook-webhook.service"
+
+// Export webhook status enum and labels for consistent usage
+export {
+  ChannelWebhookStatusEnum,
+  ChannelWebhookStatusLabel,
+} from "@/features/channel/types/enums/channel-webhook-status.enum"

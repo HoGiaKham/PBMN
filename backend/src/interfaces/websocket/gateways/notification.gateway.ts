@@ -61,26 +61,47 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
     return { success: true, groupId };
   }
 
-  sendToUser(
-    userId: string | number,
-    data: NotificationPayload,
-    emitter: string = "notify",
-  ) {
+  /**
+   * Send data to specific user
+   * @param userId - User ID
+   * @param emitter - Event name
+   * @param data - Payload to send
+   */
+  sendToUser<T = any>(userId: string | number, emitter: string, data: T) {
     this.server.to(String(userId)).emit(emitter, data);
-    this.logger.debug(`[NotificationGateway] sendToUser ${userId}`);
+    this.logger.debug(
+      `[NotificationGateway] sendToUser userId=${userId}, event=${emitter}`,
+    );
   }
 
-  sendToGroup(
-    groupId: string,
-    data: NotificationPayload,
-    emitter: string = "notify",
-  ) {
+  /**
+   * Send data to specific group
+   * @param groupId - Group ID
+   * @param emitter - Event name
+   * @param data - Payload to send
+   */
+  sendToGroup<T = any>(groupId: string, emitter: string, data: T) {
     this.server.to(groupId).emit(emitter, data);
-    this.logger.debug(`[NotificationGateway] sendToGroup ${groupId}`);
+    this.logger.debug(
+      `[NotificationGateway] sendToGroup groupId=${groupId}, event=${emitter}`,
+    );
   }
 
-  sendToAll(data: NotificationPayload) {
-    this.server.emit("notify", data);
-    this.logger.debug(`[NotificationGateway] sendToAll`);
+  /**
+   * Send data to all connected clients
+   * @param emitter - Event name
+   * @param data - Payload to send
+   */
+  sendToAll<T = any>(emitter: string, data: T) {
+    this.server.emit(emitter, data);
+    this.logger.debug(`[NotificationGateway] sendToAll event=${emitter}`);
+  }
+
+  /**
+   * Legacy method for backward compatibility
+   * Send notification to specific user
+   */
+  notifyUser(userId: string | number, data: NotificationPayload) {
+    this.sendToUser(userId, "notify", data);
   }
 }

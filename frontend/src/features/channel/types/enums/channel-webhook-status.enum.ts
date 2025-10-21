@@ -1,3 +1,22 @@
+/**
+ * Channel webhook status enum
+ * 
+ * @example
+ * ```ts
+ * import { ChannelWebhookStatusEnum } from "@/features/facebook/services/facebook-service"
+ * 
+ * // Use in switch case
+ * switch (status) {
+ *   case ChannelWebhookStatusEnum.ACTIVE:
+ *     return "Hoạt động"
+ *   case ChannelWebhookStatusEnum.INACTIVE:
+ *     return "Không hoạt động"
+ * }
+ * 
+ * // Use in comparison
+ * const isActive = webhookStatus === ChannelWebhookStatusEnum.ACTIVE
+ * ```
+ */
 export enum ChannelWebhookStatusEnum {
   ACTIVE = "active",
   INACTIVE = "inactive",

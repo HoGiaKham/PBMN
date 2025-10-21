@@ -122,7 +122,7 @@ export class NotificationService {
     const saved = await this.notificationRepo.save(entity);
 
     // 2. Emit socket với id/createdAt kèm theo
-    this.notificationGateway.sendToUser(userId, {
+    this.notificationGateway.notifyUser(userId, {
       ...payload,
       id: String(saved.id),
       timestamp: saved.createdAt?.toISOString?.() ?? new Date().toISOString(),
@@ -151,7 +151,7 @@ export class NotificationService {
     const saved = await this.notificationRepo.save(systemEntity);
 
     // 2) Emit socket tới tất cả
-    this.notificationGateway.sendToAll({
+    this.notificationGateway.sendToAll("notify", {
       ...payload,
       id: String(saved.id),
       timestamp: saved.createdAt?.toISOString?.() ?? new Date().toISOString(),

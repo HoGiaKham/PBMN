@@ -8,6 +8,7 @@ import { GroupChannelChatModule } from "src/domains/group-channel-chat/group-cha
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
+import { FacebookWebhookModule } from "../facebook-webhook/facebook-webhook.module";
 import { FacebookPagesController } from "./facebook-pages.controller";
 import { FacebookPagesService } from "./facebook-pages.service";
 
@@ -23,6 +24,7 @@ import { FacebookPagesService } from "./facebook-pages.service";
     HttpModule,
     ProducersModule,
     GroupChannelChatModule,
+    FacebookWebhookModule,
   ],
   controllers: [FacebookPagesController],
   providers: [FacebookPagesService],

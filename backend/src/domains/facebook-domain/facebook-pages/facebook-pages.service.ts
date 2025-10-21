@@ -16,15 +16,16 @@ import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { FACEBOOK_PAGES_QUERY, TTL_DEFAULT, TTL_ONE_MINUTE } from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_DEFAULT_LIMIT,
-  FACEBOOK_GRAPH_API_URL,
   FACEBOOK_PAGES_ENDPOINT,
   FACEBOOK_PAGES_FIELDS,
+  FACEBOOK_WEBHOOK_DEFAULT_FIELDS,
 } from "src/shared/value-objects/facebook.constants";
 import { In, Repository } from "typeorm";
 import { FacebookRequestDto } from "../facebook/dto";
 import { FacebookPage } from "../facebook/types/facebook-page.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
+import { FacebookWebhookService } from "../facebook-webhook/facebook-webhook.service";
 
 @Injectable()
 export class FacebookPagesService {
@@ -35,13 +36,14 @@ export class FacebookPagesService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly groupChannelChatService: GroupChannelChatService,
+    private readonly facebookWebhookService: FacebookWebhookService,
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-  ) {}
+  ) { }
 
   async getPages(
     userId: number,
@@ -134,9 +136,9 @@ export class FacebookPagesService {
           .select([
             "ac.id AS accountChannelId",
             "ac.isActive AS isActive",
-            "ac.syncStatus AS syncStatus",
-            "ac.syncMessage AS syncMessage",
-            "ac.lastSyncedAt AS lastSyncedAt",
+            "ch.syncStatus AS syncStatus",
+            "ch.syncMessage AS syncMessage",
+            "ch.lastSyncedAt AS lastSyncedAt",
             "ch.webhookStatus AS webhookStatus",
             "ch.id AS channelId",
             "ch.providerId AS providerId",
@@ -187,116 +189,420 @@ export class FacebookPagesService {
     accountId: number,
     pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
-    // 1. Xóa cache pages theo user để đảm bảo dữ liệu sau khi connect được cập nhật
-    await this.cacheService.deleteKeysByTag(
-      `${FACEBOOK_PAGES_QUERY}:${userId}`,
-    );
+    try {
+      // 1. Xóa cache pages theo user để đảm bảo dữ liệu sau khi connect được cập nhật
+      await this.cacheService.deleteKeysByTag(
+        `${FACEBOOK_PAGES_QUERY}:${userId}`,
+      );
 
-    // 2. Kiểm tra đầu vào
-    if (!pages?.length) {
-      return { success: false, message: "No pages provided" };
-    }
+      // 2. Kiểm tra đầu vào
+      if (!pages?.length) {
+        return { success: false, message: "No pages provided" };
+      }
 
-    // 3. Lấy accessToken từ bảng account_user
-    const accountUser = await this.accountUserRepo.findOne({
-      where: { userId, accountId },
-    });
+      // 3. Lấy accessToken từ bảng account_user
+      const accountUser = await this.accountUserRepo.findOne({
+        where: { userId, accountId },
+      });
 
-    if (!accountUser?.accessToken) {
+      if (!accountUser?.accessToken) {
+        return {
+          success: false,
+          message: "No account access token provided",
+        };
+      }
+
+      // 4. Xử lý song song từng page - tạo/cập nhật channel và account_channel
+      const results = await Promise.all(
+        pages.map(async (page) => {
+          try {
+            // Tìm channel theo providerId
+            let channel = await this.channelRepo.findOne({
+              where: {
+                providerId: page.id,
+                provider: ChannelProviderEnum.FACEBOOK,
+              },
+            });
+
+            // Nếu chưa có → tạo mới channel
+            if (!channel) {
+              const newEntity = this.channelRepo.create({
+                accountId,
+                providerId: page.id,
+                providerName: page.name,
+                providerCategory: page.category,
+                provider: ChannelProviderEnum.FACEBOOK,
+                webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
+                syncStatus: ChannelSyncStatusEnum.SYNCING,
+                syncMessage: "Đang đồng bộ dữ liệu...",
+              });
+              channel = await this.channelRepo.save(newEntity);
+              this.logger.log(`[ConnectPages] Created new channel for page ${page.id}, channelId=${channel.id}`);
+            } else {
+              // Update existing channel sync status
+              channel.syncStatus = ChannelSyncStatusEnum.SYNCING;
+              channel.syncMessage = "Đang đồng bộ dữ liệu...";
+              await this.channelRepo.save(channel);
+              this.logger.log(`[ConnectPages] Updated channel sync status for page ${page.id}, channelId=${channel.id}`);
+            }
+
+            // Kiểm tra accountChannel mapping
+            const existingAccountChannel = await this.accountChannelRepo.findOne({
+              where: {
+                userId,
+                accountId,
+                channelId: channel.id,
+              },
+            });
+
+            if (existingAccountChannel) {
+              existingAccountChannel.isActive = true;
+              existingAccountChannel.accessToken = page.access_token;
+              existingAccountChannel.tasks = page.tasks;
+              existingAccountChannel.businessId = page.business?.id;
+              existingAccountChannel.businessName = page.business?.name;
+              existingAccountChannel.expiresAt = accountUser.expiresAt;
+              await this.accountChannelRepo.save(existingAccountChannel);
+              this.logger.log(`[ConnectPages] Updated account_channel for page ${page.id}, channelId=${channel.id}`);
+            } else {
+              await this.accountChannelRepo.insert({
+                userId,
+                accountId,
+                channelId: channel.id,
+                accessToken: page.access_token,
+                isActive: true,
+                tasks: page.tasks,
+                businessId: page.business?.id,
+                businessName: page.business?.name,
+                expiresAt: accountUser.expiresAt,
+              });
+              this.logger.log(`[ConnectPages] Created new account_channel for page ${page.id}, channelId=${channel.id}`);
+            }
+
+            // Trả về thông tin để subscribe webhook và enqueue job
+            return {
+              pageId: page.id,
+              channelId: channel.id,
+              accessToken: page.access_token,
+              success: true,
+            };
+          } catch (error) {
+            this.logger.error(
+              `[ConnectPages] Failed to process page ${page.id}: ${error.message}`,
+              error.stack,
+            );
+            return {
+              pageId: page.id,
+              channelId: undefined,
+              accessToken: page.access_token,
+              success: false,
+              error: error.message,
+            };
+          }
+        }),
+      );
+
+      // Lọc ra các pages xử lý thành công
+      const successfulPages = results.filter((r) => r.success && r.channelId);
+      const failedPages = results.filter((r) => !r.success);
+
+      if (failedPages.length > 0) {
+        this.logger.warn(
+          `[ConnectPages] ${failedPages.length} pages failed to connect: ${failedPages.map((p) => p.pageId).join(", ")}`,
+        );
+      }
+
+      if (successfulPages.length === 0) {
+        return {
+          success: false,
+          message: "Failed to connect all pages",
+          data: {
+            count: 0,
+            errors: failedPages.map((p) => ({ pageId: p.pageId, error: p.error })),
+          },
+        };
+      }
+
+      // 5. Batch subscribe webhooks cho tất cả pages thành công
+      this.logger.log(`[ConnectPages] Starting batch webhook subscription for ${successfulPages.length} pages`);
+      
+      const webhookResults = await this.facebookWebhookService.batchSubscribePagesWebhook(
+        userId,
+        successfulPages.map((p) => ({
+          id: p.pageId,
+          access_token: p.accessToken,
+          channelId: p.channelId,
+        })),
+        FACEBOOK_WEBHOOK_DEFAULT_FIELDS,
+      );
+
+      this.logger.log(
+        `[ConnectPages] Batch webhook subscription completed: ${webhookResults.message}`,
+      );
+
+      // 6. Enqueue jobs để đồng bộ conversations cho từng page
+      const enqueuedJobs = await Promise.allSettled(
+        successfulPages.map((result) => {
+          const page = pages.find((p) => p.id === result.pageId);
+          if (!page) {
+            this.logger.warn(`[ConnectPages] Page ${result.pageId} not found for enqueue job`);
+            return Promise.resolve(null);
+          }
+
+          return this.producer.enqueueConnectPage({
+            userId,
+            accountId,
+            page,
+            channelId: result.channelId!,
+            accessToken: result.accessToken,
+          });
+        }),
+      );
+
+      const enqueuedCount = enqueuedJobs.filter((j) => j.status === "fulfilled").length;
+      const enqueueFailedCount = enqueuedJobs.filter((j) => j.status === "rejected").length;
+
+      if (enqueueFailedCount > 0) {
+        this.logger.warn(`[ConnectPages] ${enqueueFailedCount} jobs failed to enqueue`);
+      }
+
+      // 7. Cập nhật sync status cho các pages có webhook error
+      const webhookFailedPages = webhookResults.results.filter(
+        (r) => !r.success && r.channelId,
+      );
+
+      for (const failedWebhook of webhookFailedPages) {
+        // Skip if channelId is undefined (additional type guard)
+        if (!failedWebhook.channelId) continue;
+
+        try {
+          await this.updateSyncStatus(
+            userId,
+            accountId,
+            failedWebhook.channelId,
+            ChannelSyncStatusEnum.FAILED,
+            `Webhook subscription failed: ${failedWebhook.error || "Unknown error"}`,
+          );
+        } catch (error) {
+          this.logger.error(
+            `[ConnectPages] Failed to update sync status for channelId=${failedWebhook.channelId}: ${error.message}`,
+          );
+        }
+      }
+
+      return {
+        success: true,
+        message: `Connected ${successfulPages.length} pages successfully`,
+        data: {
+          count: successfulPages.length,
+          channelIds: successfulPages.map((r) => r.channelId),
+          webhookStatus: {
+            success: webhookResults.results.filter((r) => r.success).length,
+            failed: webhookResults.results.filter((r) => !r.success).length,
+          },
+          jobsEnqueued: enqueuedCount,
+          failed: failedPages.length,
+        },
+      };
+    } catch (error) {
+      this.logger.error(
+        `[ConnectPages] Critical error in connectPages: ${error.message}`,
+        error.stack,
+      );
+
       return {
         success: false,
-        message: "No account access token provided",
+        message: `Failed to connect pages: ${error.message}`,
       };
     }
+  }
 
-    // 4. Xử lý song song từng page
-    const results = await Promise.all(
-      pages.map(async (page) => {
-        // Tìm channel theo providerId
-        let channel = await this.channelRepo.findOne({
-          where: {
-            providerId: page.id,
-            provider: ChannelProviderEnum.FACEBOOK,
-          },
-        });
+  async disconnectPages(
+    userId: number,
+    accountId: number,
+    pages: FacebookPageWithStatus[],
+  ): Promise<HttpResult> {
+    try {
+      // 1. Validate input
+      if (!pages?.length) {
+        return { success: false, message: "No pages provided" };
+      }
 
-        // Nếu chưa có → tạo mới channel
-        if (!channel) {
-          const newEntity = this.channelRepo.create({
-            accountId,
-            providerId: page.id,
-            providerName: page.name,
-            providerCategory: page.category,
-            provider: ChannelProviderEnum.FACEBOOK,
-          });
-          channel = await this.channelRepo.save(newEntity);
-        }
+      // 2. Clear cache for user's pages
+      await this.cacheService.deleteKeysByTag(
+        `${FACEBOOK_PAGES_QUERY}:${userId}`,
+      );
 
-        // Kiểm tra accountChannel mapping
-        const existingAccountChannel = await this.accountChannelRepo.findOne({
-          where: {
-            userId,
-            accountId,
-            channelId: channel.id,
-          },
-        });
+      // 3. Get channels by providerId (Facebook Page ID)
+      const providerIds = pages.map((p) => String(p.id));
+      const channels = await this.channelRepo.find({
+        select: ["id", "providerId"],
+        where: {
+          provider: ChannelProviderEnum.FACEBOOK,
+          providerId: In(providerIds),
+        },
+      });
 
-        if (existingAccountChannel) {
-          existingAccountChannel.isActive = true;
-          existingAccountChannel.accessToken = page.access_token;
-          existingAccountChannel.tasks = page.tasks;
-          existingAccountChannel.businessId = page.business?.id;
-          existingAccountChannel.businessName = page.business?.name;
-          existingAccountChannel.expiresAt = accountUser.expiresAt;
-          existingAccountChannel.syncStatus = ChannelSyncStatusEnum.SYNCING;
-          existingAccountChannel.syncMessage = "Đang đồng bộ dữ liệu...";
-          await this.accountChannelRepo.save(existingAccountChannel);
-        } else {
-          await this.accountChannelRepo.insert({
-            userId,
-            accountId,
-            channelId: channel.id,
-            accessToken: page.access_token,
-            isActive: true,
-            tasks: page.tasks,
-            businessId: page.business?.id,
-            businessName: page.business?.name,
-            expiresAt: accountUser.expiresAt,
-            syncStatus: ChannelSyncStatusEnum.SYNCING,
-            syncMessage: "Đang đồng bộ dữ liệu...",
-          });
-        }
+      if (channels.length === 0) {
+        this.logger.warn(
+          `[DisconnectPages] No matching channels found for providerIds: ${providerIds.join(", ")}`,
+        );
+        return {
+          success: true,
+          message: "No matching channels to disconnect",
+          data: { affected: 0 },
+        };
+      }
 
-        // Trả về channel.id để thống kê
-        return channel.id;
-      }),
-    );
-
-    // 5. Enqueue job xử lý background cho từng page (đồng bộ conversation, webhook...)
-    await Promise.all(
-      pages.map((page, i) =>
-        this.producer.enqueueConnectPage({
+      // 4. Get account channels to retrieve access tokens
+      const channelIds = channels.map((c) => c.id);
+      const accountChannels = await this.accountChannelRepo.find({
+        where: {
           userId,
           accountId,
-          page,
-          channelId: results[i],
-          accessToken: page.access_token,
-        }),
-      ),
-    );
+          channelId: In(channelIds),
+          isActive: true,
+        },
+        select: ["channelId", "accessToken"],
+      });
 
-    return {
-      success: true,
-      message: "Connected pages successfully",
-      data: {
-        count: results.length,
-        channelIds: results,
-      },
-    };
+      // Create map of channelId to accessToken
+      const accessTokenMap = new Map(
+        accountChannels.map((ac) => [ac.channelId, ac.accessToken]),
+      );
+
+      // 5. Check if channels have other active connections
+      // Only unsubscribe if no other account is using the channel
+      const otherActiveConnections = await this.accountChannelRepo
+        .createQueryBuilder("ac")
+        .select("ac.channelId")
+        .where("ac.channelId IN (:...channelIds)", { channelIds })
+        .andWhere("ac.isActive = :isActive", { isActive: true })
+        .andWhere(
+          "NOT (ac.userId = :userId AND ac.accountId = :accountId)",
+          { userId, accountId },
+        )
+        .groupBy("ac.channelId")
+        .getRawMany();
+
+      const channelsWithOtherConnections = new Set(
+        otherActiveConnections.map((row) => row.ac_channelId),
+      );
+
+      this.logger.log(
+        `[DisconnectPages] Channels with other active connections: ${Array.from(channelsWithOtherConnections).join(", ") || "none"}`,
+      );
+
+      // 6. Prepare pages for batch webhook unsubscription
+      // Only include channels that have NO other active connections
+      const pagesForUnsubscribe = channels
+        .map((channel) => {
+          // Skip if other accounts are still using this channel
+          if (channelsWithOtherConnections.has(channel.id)) {
+            this.logger.log(
+              `[DisconnectPages] Skipping webhook unsubscribe for channelId=${channel.id}, pageId=${channel.providerId} - other active connections exist`,
+            );
+            return null;
+          }
+
+          const accessToken = accessTokenMap.get(channel.id);
+          if (!accessToken) {
+            this.logger.warn(
+              `[DisconnectPages] No access token found for channelId=${channel.id}, pageId=${channel.providerId}`,
+            );
+            return null;
+          }
+          return {
+            id: channel.providerId,
+            access_token: accessToken,
+            channelId: channel.id,
+          };
+        })
+        .filter((p) => p !== null) as Array<{
+        id: string;
+        access_token: string;
+        channelId: number;
+      }>;
+
+      // 7. Batch unsubscribe webhooks (only for channels without other connections)
+      if (pagesForUnsubscribe.length > 0) {
+        this.logger.log(
+          `[DisconnectPages] Starting batch webhook unsubscription for ${pagesForUnsubscribe.length} pages`,
+        );
+
+        const webhookResults = await this.facebookWebhookService.batchUnsubscribePagesWebhook(
+          userId,
+          pagesForUnsubscribe,
+        );
+
+        this.logger.log(
+          `[DisconnectPages] Batch webhook unsubscription completed: ${webhookResults.message}`,
+        );
+      } else {
+        this.logger.warn(
+          `[DisconnectPages] No pages to unsubscribe (either no valid tokens or all have other active connections)`,
+        );
+      }
+
+      // 8. Update account_channel mapping (set inactive)
+      const updateResult = await this.accountChannelRepo
+        .createQueryBuilder()
+        .update(AccountChannel)
+        .set({
+          isActive: false,
+        })
+        .where("userId = :userId", { userId })
+        .andWhere("accountId = :accountId", { accountId })
+        .andWhere("channelId IN (:...channelIds)", { channelIds })
+        .execute();
+
+      this.logger.log(
+        `[DisconnectPages] Updated ${updateResult.affected ?? 0} account_channel records`,
+      );
+
+      // 9. Remove channels from all user's groups
+      let groupCleanup;
+      try {
+        groupCleanup =
+          await this.groupChannelChatService.removeChannelsFromAllGroups(
+            userId,
+            channelIds,
+          );
+        this.logger.log(
+          `[DisconnectPages] Removed channels from groups: ${JSON.stringify(groupCleanup)}`,
+        );
+      } catch (error) {
+        this.logger.error(
+          `[DisconnectPages] Failed to remove channels from groups: ${error.message}`,
+        );
+        groupCleanup = { error: error.message };
+      }
+
+      return {
+        success: true,
+        message: `Disconnected ${channels.length} pages successfully`,
+        data: {
+          requestedProviderIds: providerIds,
+          channelIds,
+          affected: updateResult.affected ?? 0,
+          groupsCleanup: groupCleanup,
+        },
+      };
+    } catch (error) {
+      this.logger.error(
+        `[DisconnectPages] Critical error in disconnectPages: ${error.message}`,
+        error.stack,
+      );
+
+      return {
+        success: false,
+        message: `Failed to disconnect pages: ${error.message}`,
+      };
+    }
   }
 
   /**
-   * Update sync status cho account channel
+   * Update sync status for channel
    */
   async updateSyncStatus(
     userId: number,
@@ -306,8 +612,8 @@ export class FacebookPagesService {
     message?: string,
   ): Promise<void> {
     try {
-      await this.accountChannelRepo.update(
-        { userId, accountId, channelId },
+      await this.channelRepo.update(
+        { id: channelId },
         {
           syncStatus: status,
           syncMessage: message,
@@ -315,116 +621,13 @@ export class FacebookPagesService {
         },
       );
       this.logger.log(
-        `Updated sync status for channelId=${channelId} to ${status}`,
+        `[UpdateSyncStatus] Updated sync status for channelId=${channelId} to ${status}`,
       );
     } catch (error) {
       this.logger.error(
-        `Failed to update sync status for channelId=${channelId}: ${error.message}`,
+        `[UpdateSyncStatus] Failed to update sync status for channelId=${channelId}: ${error.message}`,
       );
       throw error;
     }
-  }
-
-  async disconnectPages(
-    userId: number,
-    accountId: number,
-    pages: FacebookPageWithStatus[],
-  ): Promise<HttpResult> {
-    if (!pages?.length) {
-      return { success: false, message: "No pages provided" };
-    }
-
-    // Xóa cache pages
-    await this.cacheService.deleteKeysByTag(
-      `${FACEBOOK_PAGES_QUERY}:${userId}`,
-    );
-
-    // 1️⃣ Lấy danh sách channel theo providerId (id của Facebook Page)
-    const providerIds = pages.map((p) => String(p.id));
-    const channels = await this.channelRepo.find({
-      select: ["id", "providerId"],
-      where: {
-        provider: ChannelProviderEnum.FACEBOOK,
-        providerId: In(providerIds),
-      },
-    });
-
-    if (channels.length === 0) {
-      return {
-        success: true,
-        message: "No matching channels to disconnect",
-        data: { affected: 0 },
-      };
-    }
-
-    // 2️⃣ Gỡ webhook cho từng page song song
-    await Promise.all(
-      pages.map(async (page) => {
-        const channel = channels.find((c) => c.providerId === String(page.id));
-        if (!channel) return;
-
-        try {
-          const url = `${FACEBOOK_GRAPH_API_URL}/${page.id}/subscribed_apps`;
-          await this.http.axiosRef.delete(url, {
-            params: {
-              access_token: `${process.env.FACEBOOK_CLIENT_ID}|${process.env.FACEBOOK_CLIENT_SECRET}`, // access_token của page
-            },
-          });
-
-          // ✅ Cập nhật trạng thái webhook thành INACTIVE sau khi gỡ thành công
-          await this.channelRepo.update(channel.id, {
-            webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
-          });
-
-          this.logger.log(
-            `Unsubscribed webhook for page ${page.id} successfully`,
-          );
-        } catch (error) {
-          this.logger.error(
-            `Failed to unsubscribe webhook for page ${page.id}: ${error.message}`,
-          );
-
-          // ❌ Đánh dấu lỗi nếu gỡ thất bại
-          await this.channelRepo.update(channel.id, {
-            webhookStatus: ChannelWebhookStatusEnum.ERROR,
-          });
-        }
-      }),
-    );
-
-    
-    // 3️⃣ Xóa mapping giữa account và channel
-    const channelIds = channels.map((c) => c.id);
-    console.log(channelIds);
-    const result = await this.accountChannelRepo
-      .createQueryBuilder()
-      .update(AccountChannel)
-      .set({
-        isActive: false,
-        syncStatus: ChannelSyncStatusEnum.PENDING,
-        syncMessage: undefined,
-      })
-      .where("userId = :userId", { userId })
-      .andWhere("accountId = :accountId", { accountId })
-      .andWhere("channelId IN (:...channelIds)", { channelIds })
-      .execute();
-
-    // 4️⃣ Xóa channels khỏi tất cả groups của user
-    const groupCleanup =
-      await this.groupChannelChatService.removeChannelsFromAllGroups(
-        userId,
-        channelIds,
-      );
-
-    return {
-      success: true,
-      message: "Disconnected pages successfully",
-      data: {
-        requestedProviderIds: providerIds,
-        channelIds,
-        affected: result.affected ?? 0,
-        groupsCleanup: groupCleanup,
-      },
-    };
   }
 }

@@ -13,6 +13,7 @@ import {
   ChannelProviderEnum,
 } from "../types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
+import { ChannelSyncStatusEnum } from "../types/enums/channel-sync-status.enum";
 
 @Entity("channel")
 @Unique(["providerId"])
@@ -41,6 +42,19 @@ export class Channel {
     default: ChannelWebhookStatusEnum.INACTIVE,
   })
   webhookStatus: ChannelWebhookStatusEnum;
+
+  @Column({
+    type: "varchar",
+    length: 50,
+    default: ChannelSyncStatusEnum.PENDING,
+  })
+  syncStatus: ChannelSyncStatusEnum;
+
+  @Column({ type: "text", nullable: true })
+  syncMessage?: string;
+
+  @Column({ nullable: true })
+  lastSyncedAt?: Date;
 
   @OneToMany(() => AccountChannel, (ac) => ac.channel)
   accountChannels: AccountChannel[];

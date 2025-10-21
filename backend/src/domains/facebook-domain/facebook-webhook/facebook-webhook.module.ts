@@ -5,6 +5,7 @@ import { Channel } from "src/domains/channels/entities/channel.entity";
 import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { ChannelsModule } from "src/domains/channels/channels.module";
+import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
 import { FacebookWebhookController } from "./facebook-webhook.controller";
 import { FacebookWebhookService } from "./facebook-webhook.service";
 
@@ -13,6 +14,7 @@ import { FacebookWebhookService } from "./facebook-webhook.service";
     TypeOrmModule.forFeature([Channel, AccountChannel, AdChannel]),
     HttpModule,
     ChannelsModule,
+    WebsocketModule,
   ],
   controllers: [FacebookWebhookController],
   providers: [FacebookWebhookService],

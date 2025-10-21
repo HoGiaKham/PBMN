@@ -6,10 +6,17 @@ import { Account } from "@/features/account/types"
 import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
 import { FacebookPageWithStatus } from "@/features/facebook/types"
 import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
+import {
+  useFacebookSyncStatus,
+  FacebookSyncStatusUpdate,
+  FacebookWebhookStatusUpdate,
+} from "@/hooks/useFacebookSyncStatus"
+import { useSocket } from "@/context/SocketContext"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FacebookChannelItem from "./FacebookChannelItem"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
-import WebhookDetailsModal from "./WebhookDetailsModal"
+import PageSettingsModal from "./PageSettingsModal"
+import SearchInput from "@/components/common/form/SearchInput"
 
 export const TASK_INFO: Record<string, { label: string }> = {
   MANAGE: { label: "Quản lý trang" },
@@ -25,6 +32,7 @@ type FacebookChannelListProps = { account?: Account }
 export default function FacebookChannelList({ account }: FacebookChannelListProps) {
   const accountId = account?.id
   const accessToken = account?.accountUsers?.[0]?.accessToken ?? undefined
+  const { socket } = useSocket()
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useFacebookPagesInfiniteQuery({
     internalAccountId: accountId,
@@ -38,19 +46,101 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     isOpen: boolean
     channelId: number | null
     pageId: string | null
+    pageName: string | null
     accessToken: string | null
-  }>({ isOpen: false, channelId: null, pageId: null, accessToken: null })
+  }>({ isOpen: false, channelId: null, pageId: null, pageName: null, accessToken: null })
 
   // Map<id, { next: boolean, baseline: boolean }>
   const overridesRef = useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
   const [changeCount, setChangeCount] = useState(0)
   const [baselineTick, setBaselineTick] = useState(0) // tăng sau khi apply
+  const [bulkChangeTick, setBulkChangeTick] = useState(0) // trigger khi bulk connect/disconnect
+
+  // Track search query
+  const [searchQuery, setSearchQuery] = useState("")
+
+  // Filter pages based on search query
+  const filteredPages = useMemo(() => {
+    if (!searchQuery.trim()) return pages
+
+    const query = searchQuery.toLowerCase()
+    return pages.filter(
+      (page) =>
+        page.name?.toLowerCase().includes(query) ||
+        page.id?.toLowerCase().includes(query) ||
+        page.category?.toLowerCase().includes(query),
+    )
+  }, [pages, searchQuery])
 
   // Merge dữ liệu fetch vào state (KHÔNG dùng state để toggle nữa)
   useEffect(() => {
     const flat: FacebookPageWithStatus[] = data?.pages?.flatMap((p) => p.data ?? []) ?? []
     setPages(flat)
   }, [data?.pages])
+
+  // Listen for real-time sync and webhook status updates via WebSocket
+  useFacebookSyncStatus({
+    socket,
+    onSyncStatusUpdate: useCallback((update: FacebookSyncStatusUpdate) => {
+      setPages((prevPages) => {
+        return prevPages.map((page) => {
+          // Update the matching page with new sync status
+          if (page.channelId === update.channelId || page.id === update.pageId) {
+            return {
+              ...page,
+              syncStatus: update.syncStatus as any,
+              syncMessage: update.syncMessage,
+              lastSyncedAt: update.lastSyncedAt ? new Date(update.lastSyncedAt) : undefined,
+            }
+          }
+          return page
+        })
+      })
+    }, []),
+    onWebhookStatusUpdate: useCallback((update: FacebookWebhookStatusUpdate) => {
+      setPages((prevPages) => {
+        return prevPages.map((page) => {
+          // Update the matching page with new webhook status
+          if (page.channelId === update.channelId || page.id === update.pageId) {
+            return {
+              ...page,
+              webhookStatus: update.webhookStatus as any,
+            }
+          }
+          return page
+        })
+      })
+    }, []),
+  })
+
+  // Track pages with long-running sync for warnings (no auto-fail)
+  const [longRunningSyncPages, setLongRunningSyncPages] = useState<Set<string>>(new Set())
+
+  useEffect(() => {
+    const SYNC_WARNING_TIMEOUT = 2 * 60 * 1000 // 2 minutes warning threshold
+
+    const interval = setInterval(() => {
+      const now = Date.now()
+      const longRunning = new Set<string>()
+
+      pages.forEach((page) => {
+        // Check if page is syncing for too long
+        if (page.syncStatus === "SYNCING" && page.lastSyncedAt) {
+          const lastSyncTime = new Date(page.lastSyncedAt).getTime()
+          const elapsed = now - lastSyncTime
+
+          // Mark as long-running if syncing for more than 2 minutes
+          if (elapsed > SYNC_WARNING_TIMEOUT) {
+            longRunning.add(page.id)
+          }
+        }
+      })
+
+      setLongRunningSyncPages(longRunning)
+    }, 10000) // Check every 10 seconds
+
+    return () => clearInterval(interval)
+  }, [pages])
 
   // Callback ổn định để item báo về mong muốn mới
   const handleDesiredChange = useCallback((id: string, next: boolean, baseline: boolean) => {
@@ -71,43 +161,59 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
   const handleConnectAll = useCallback(() => {
     const map = overridesRef.current
-    pages.forEach((page) => {
+    const MAX_CHANGES = 50
+
+    // Use filtered pages for connect all
+    const disconnectedPages = filteredPages
+      .filter((page) => !(page.isConnected ?? false))
+      .slice(0, MAX_CHANGES)
+
+    disconnectedPages.forEach((page) => {
       const baseline = page.isConnected ?? false
-      const next = true // Kết nối tất cả
-      
-      if (next === baseline) {
-        map.delete(page.id)
-      } else {
-        map.set(page.id, { next, baseline })
-      }
+      const next = true // Kết nối
+      map.set(page.id, { next, baseline })
     })
+
     setChangeCount(map.size)
+    setBulkChangeTick((t) => t + 1) // Trigger items to update their toggle
+
+    const totalDisconnected = filteredPages.filter((page) => !(page.isConnected ?? false)).length
+    const selected = disconnectedPages.length
+
     showToast({
       status: "success",
-      title: "Đánh dấu kết nối tất cả",
-      content: `Đã đánh dấu kết nối ${pages.length} trang. Nhấn "Áp dụng thay đổi" để xác nhận.`,
+      title: "Đánh dấu kết nối",
+      content: `Đã đánh dấu kết nối ${selected} trang${totalDisconnected > MAX_CHANGES ? ` (giới hạn ${MAX_CHANGES}/${totalDisconnected} trang chưa kết nối)` : ""}. Nhấn "Áp dụng thay đổi" để xác nhận.`,
     })
-  }, [pages])
+  }, [filteredPages])
 
   const handleDisconnectAll = useCallback(() => {
     const map = overridesRef.current
-    pages.forEach((page) => {
+    const MAX_CHANGES = 50
+
+    // Use filtered pages for disconnect all
+    const connectedPages = filteredPages
+      .filter((page) => (page.isConnected ?? false))
+      .slice(0, MAX_CHANGES)
+
+    connectedPages.forEach((page) => {
       const baseline = page.isConnected ?? false
-      const next = false // Ngắt kết nối tất cả
-      
-      if (next === baseline) {
-        map.delete(page.id)
-      } else {
-        map.set(page.id, { next, baseline })
-      }
+      const next = false // Ngắt kết nối
+      map.set(page.id, { next, baseline })
     })
+
     setChangeCount(map.size)
+    setBulkChangeTick((t) => t + 1) // Trigger items to update their toggle
+
+    const totalConnected = filteredPages.filter((page) => (page.isConnected ?? false)).length
+    const selected = connectedPages.length
+
     showToast({
       status: "success",
-      title: "Đánh dấu ngắt kết nối tất cả",
-      content: `Đã đánh dấu ngắt kết nối ${pages.length} trang. Nhấn "Áp dụng thay đổi" để xác nhận.`,
+      title: "Đánh dấu ngắt kết nối",
+      content: `Đã đánh dấu ngắt kết nối ${selected} trang${totalConnected > MAX_CHANGES ? ` (giới hạn ${MAX_CHANGES}/${totalConnected} trang đã kết nối)` : ""}. Nhấn "Áp dụng thay đổi" để xác nhận.`,
     })
-  }, [pages])
+  }, [filteredPages])
 
   const handleApplyChanges = async () => {
     if (!accountId) return
@@ -120,7 +226,20 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       return
     }
 
-    const entries = Array.from(overridesRef.current.entries())
+    const MAX_CHANGES = 50
+    const allEntries = Array.from(overridesRef.current.entries())
+
+    // Limit tối đa 50 changes
+    if (allEntries.length > MAX_CHANGES) {
+      showToast({
+        status: "failed",
+        title: "Vượt quá giới hạn",
+        content: `Chỉ có thể áp dụng tối đa ${MAX_CHANGES} thay đổi cùng lúc. Hiện tại có ${allEntries.length} thay đổi. Vui lòng giảm số lượng.`,
+      })
+      return
+    }
+
+    const entries = allEntries.slice(0, MAX_CHANGES)
     const payload: FacebookPageWithStatus[] = entries.map(([id, v]) => {
       const original = pages.find((p) => p.id === id)
       return {
@@ -137,15 +256,31 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       const res = await connectFacebookPages(accountId, payload)
       if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
 
-      showToast({
-        status: "success",
-        title: "Cập nhật kết nối trang",
-        content: `Đã đồng bộ thay đổi: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`,
-      })
+      // Update pages state optimistically with new isConnected values
+      setPages((prevPages) =>
+        prevPages.map((page) => {
+          const override = overridesRef.current.get(page.id)
+          if (override) {
+            return {
+              ...page,
+              isConnected: override.next,
+              initialConnected: override.next,
+            }
+          }
+          return page
+        })
+      )
 
+      // Clear all changes and reset state
       overridesRef.current.clear()
       setChangeCount(0)
       setBaselineTick((t) => t + 1) // phát tín hiệu cho từng item commit baseline = current
+
+      showToast({
+        status: "success",
+        title: "Cập nhật kết nối trang",
+        content: `Đã đồng bộ ${entries.length} thay đổi: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`,
+      })
     } catch (error: any) {
       showToast({
         status: "failed",
@@ -157,9 +292,32 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     }
   }
 
-  function handleCheckWebhook(channelId: number, pageId: string, accessToken: string) {
-    setWebhookModal({ isOpen: true, channelId, pageId, accessToken })
+  function handleCheckWebhook(
+    channelId: number,
+    pageId: string,
+    pageName: string,
+    accessToken: string,
+  ) {
+    setWebhookModal({ isOpen: true, channelId, pageId, pageName, accessToken })
   }
+
+  // Callback to update webhook status from modal
+  const handleWebhookStatusUpdate = useCallback(
+    (pageId: string, webhookStatus: string) => {
+      setPages((prevPages) => {
+        return prevPages.map((page) => {
+          if (page.id === pageId) {
+            return {
+              ...page,
+              webhookStatus: webhookStatus as any,
+            }
+          }
+          return page
+        })
+      })
+    },
+    [],
+  )
 
   // infinite scroll
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -183,33 +341,39 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
   return (
     <div className="w-full">
-      <div className="mb-3 flex gap-3 justify-between items-center">
-        <h3 className="font-semibold text-lg">Danh sách trang Facebook</h3>
+      <div className="mb-2 flex gap-3 justify-between items-end">
+        <div className="flex-1 max-w-md">
+          <SearchInput
+            placeholder="Tìm kiếm theo tên hoặc ID..."
+            onChange={(value: string) => setSearchQuery(value)}
+          />
+        </div>
         <div className="flex items-center gap-3">
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={handleConnectAll}
-            disabled={loading || !accountId || pages.length === 0}
+            disabled={loading || !accountId || filteredPages.length === 0}
           >
             Kết nối tất cả
           </Button>
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={handleDisconnectAll}
-            disabled={loading || !accountId || pages.length === 0}
+            disabled={loading || !accountId || filteredPages.length === 0}
           >
             Ngắt kết nối tất cả
           </Button>
           <Button
             type="button"
+            size="sm"
             onClick={handleApplyChanges}
             disabled={loading || !accountId || changeCount === 0}
           >
-            {loading
-              ? "Đang áp dụng..."
-              : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ""}`}
+            {loading ? "Đang áp dụng..." : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ""}`}
           </Button>
         </div>
       </div>
@@ -217,7 +381,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       <div className="overflow-hidden border border-line rounded">
         <div ref={containerRef} className="custom-scrollbar overflow-scroll max-h-[85vh]">
           <table
-            className="w-full text-[0.85rem] border-separate border-spacing-0"
+            className="w-full text-[0.825rem] border-separate border-spacing-0"
             style={{ minWidth: 1000 }}
           >
             <thead className="bg-slate-100 text-left sticky top-0 z-10">
@@ -226,11 +390,14 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                   rowSpan={2}
                   className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]}"
                 />
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[500px]">
+                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[480px]">
                   Tài khoản
                 </th>
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[180px]">
-                  Trạng thái webhook
+                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[100px] text-center">
+                  Webhook
+                </th>
+                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[100px] text-center">
+                  Đồng bộ
                 </th>
                 <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[220px]">
                   Doanh nghiệp <br /> (Business Manager)
@@ -255,13 +422,16 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             </thead>
 
             <tbody>
-              {pages.map((p) => (
+              {filteredPages.map((p) => (
                 <FacebookChannelItem
                   key={p.id}
                   item={p}
                   accessKeys={ACCESS_KEYS}
                   onDesiredChange={handleDesiredChange}
                   baselineTick={baselineTick}
+                  bulkChangeTick={bulkChangeTick}
+                  pendingChanges={overridesRef.current}
+                  hasLongRunningSyncWarning={longRunningSyncPages.has(p.id)}
                   onCheckWebhook={handleCheckWebhook}
                 />
               ))}
@@ -274,20 +444,29 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           hasNextPage={hasNextPage}
           isFetchingNextPage={isFetchingNextPage}
           canFetchNextPage={!!fetchNextPage}
-          total={pages.length}
+          total={filteredPages.length}
         />
       </div>
 
-      {/* Webhook Details Modal */}
-      <WebhookDetailsModal
+      {/* Page Settings Modal */}
+      <PageSettingsModal
         isOpen={webhookModal.isOpen}
         onClose={() =>
-          setWebhookModal({ isOpen: false, channelId: null, pageId: null, accessToken: null })
+          setWebhookModal({
+            isOpen: false,
+            channelId: null,
+            pageId: null,
+            pageName: null,
+            accessToken: null,
+          })
         }
         channelId={webhookModal.channelId}
-        accessToken={webhookModal.accessToken}
         pageId={webhookModal.pageId}
+        pageName={webhookModal.pageName}
+        accessToken={webhookModal.accessToken}
+        onWebhookStatusUpdate={handleWebhookStatusUpdate}
       />
     </div>
   )
 }
+

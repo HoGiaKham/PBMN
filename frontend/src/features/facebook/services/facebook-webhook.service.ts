@@ -1,3 +1,4 @@
+import { ChannelWebhookStatusEnum } from "@/features/channel/types/enums/channel-webhook-status.enum"
 import { buildQueryParams, httpRequest } from "@/lib/server"
 
 // ==========================================
@@ -21,12 +22,13 @@ export interface WebhookSubscriptionResponse {
   message: string
   pageId: string
   subscribedFields?: string[]
-  webhookStatus?: string
+  webhookStatus?: ChannelWebhookStatusEnum
   subscribedApps?: Array<{
     id: string
     name: string
     subscribedFields: string[]
   }>
+  activeConnections?: number
 }
 
 // ==========================================

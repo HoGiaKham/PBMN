@@ -8,4 +8,5 @@ export interface FacebookWebhookStatus {
   status: string
   message: string
   subscribedApps: FacebookWebhookApp[]
+  activeConnections?: number
 }

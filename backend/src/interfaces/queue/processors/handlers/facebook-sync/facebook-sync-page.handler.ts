@@ -6,18 +6,11 @@ import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider
 import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-sync-status.enum";
 import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
 import { FacebookPagesService } from "src/domains/facebook-domain/facebook-pages/facebook-pages.service";
-import { FacebookWebhookService } from "src/domains/facebook-domain/facebook-webhook/facebook-webhook.service";
-import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { NotificationService } from "src/domains/notifications/notifications.service";
-import {
-  FACEBOOK_GRAPH_API_URL,
-  FACEBOOK_WEBHOOK_DEFAULT_FIELDS,
-} from "src/shared/value-objects/facebook.constants";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
+import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncPageJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
-import { CacheService } from "src/infrastructure/cache/cache.service";
 
 @Injectable()
 export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
@@ -27,23 +20,51 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
   constructor(
     private readonly http: HttpService,
     private readonly facebookConversationService: FacebookConversationService,
-    private readonly facebookWebhookService: FacebookWebhookService,
     private readonly facebookPagesService: FacebookPagesService,
-    private readonly notificationService: NotificationService,
-    private readonly cacheService: CacheService,
+    private readonly notificationGateway: NotificationGateway,
     private readonly channelService: ChannelsService,
   ) {}
 
+  /**
+   * Handle page synchronization job
+   * This job is triggered after connecting a Facebook page to sync conversations
+   */
   async handle(job: Job<SyncPageJob>) {
     const { userId, accountId, channelId, page, accessToken } = job.data;
     const pageId = page.id;
-    this.logger.log(`Start syncing page conversations: pageId=${pageId}`);
-    
+    this.logger.log(
+      `[SyncPageHandler] Starting conversation sync for pageId=${pageId}, channelId=${channelId}`,
+    );
+
     try {
-      await this.subscribePageWebhook(userId, channelId, pageId, accessToken);
-      await this.syncPageConversations(userId, channelId, accountId, pageId, accessToken);
-      
-      // ✅ Update syncStatus thành SUCCESS khi đồng bộ thành công
+      // Emit SYNCING status immediately to update UI
+      this.emitSyncStatusUpdate(
+        userId,
+        channelId,
+        pageId,
+        ChannelSyncStatusEnum.SYNCING,
+        "Đang đồng bộ dữ liệu...",
+      );
+
+      // Update database sync status to SYNCING
+      await this.updateSyncStatus(
+        userId,
+        accountId,
+        channelId,
+        ChannelSyncStatusEnum.SYNCING,
+        "Đang đồng bộ dữ liệu...",
+      );
+
+      // Sync conversations from Facebook API
+      await this.syncPageConversations(
+        userId,
+        channelId,
+        accountId,
+        pageId,
+        accessToken,
+      );
+
+      // Update sync status to SUCCESS when synchronization completes successfully
       await this.updateSyncStatus(
         userId,
         accountId,
@@ -51,11 +72,22 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         ChannelSyncStatusEnum.SUCCESS,
         "Đồng bộ thành công",
       );
-      
-      this.logger.log(`Done syncing conversations for page ${pageId}`);
+
+      // Emit WebSocket event for real-time UI update
+      this.emitSyncStatusUpdate(
+        userId,
+        channelId,
+        pageId,
+        ChannelSyncStatusEnum.SUCCESS,
+        "Đồng bộ thành công",
+      );
+
+      this.logger.log(
+        `[SyncPageHandler] Successfully synced conversations for pageId=${pageId}`,
+      );
       return { ok: true, pageId };
     } catch (error) {
-      // ❌ Update syncStatus thành FAILED khi có lỗi
+      // Update sync status to FAILED when error occurs
       await this.updateSyncStatus(
         userId,
         accountId,
@@ -63,44 +95,29 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         ChannelSyncStatusEnum.FAILED,
         `Đồng bộ thất bại: ${error.message}`,
       );
-      
-      this.logger.error(`Failed to sync page ${pageId}: ${error.message}`);
-      throw error; // Re-throw để BullMQ biết job failed
-    }
-  }
 
-  private async subscribePageWebhook(
-    userId: number,
-    channelId: number,
-    pageId: string,
-    accessToken: string,
-  ) {
-    try {
-      const result = await this.facebookWebhookService.subscribeToWebhook(
+      // Emit WebSocket event for real-time UI update
+      this.emitSyncStatusUpdate(
         userId,
-        {
-          pageId,
-          accessToken,
-          subscribedFields: FACEBOOK_WEBHOOK_DEFAULT_FIELDS,
-        },
+        channelId,
+        pageId,
+        ChannelSyncStatusEnum.FAILED,
+        `Đồng bộ thất bại: ${error.message}`,
       );
 
-      if (result.success) {
-        this.logger.log(
-          `Subscribed webhook for page ${pageId} successfully with fields: ${result.subscribedFields?.join(", ")}`,
-        );
-      } else {
-        this.logger.warn(
-          `Failed to subscribe webhook for page ${pageId}: ${result.message}`,
-        );
-      }
-    } catch (error) {
       this.logger.error(
-        `Failed to subscribe webhook for page ${pageId}: ${error.message}`,
+        `[SyncPageHandler] Failed to sync page ${pageId}: ${error.message}`,
+        error.stack,
       );
+      // Re-throw error so BullMQ knows the job failed
+      throw error;
     }
   }
 
+  /**
+   * Update sync status for account channel
+   * Catches any errors during update to prevent job failure
+   */
   private async updateSyncStatus(
     userId: number,
     accountId: number,
@@ -116,13 +133,47 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         status,
         message,
       );
+      this.logger.log(
+        `[SyncPageHandler] Updated sync status for channelId=${channelId} to ${status}`,
+      );
     } catch (error) {
       this.logger.error(
-        `Failed to update sync status for channelId=${channelId}: ${error.message}`,
+        `[SyncPageHandler] Failed to update sync status for channelId=${channelId}: ${error.message}`,
       );
     }
   }
 
+  /**
+   * Emit sync status update via WebSocket for real-time UI updates
+   * Catches any errors to prevent job failure
+   */
+  private emitSyncStatusUpdate(
+    userId: number,
+    channelId: number,
+    pageId: string,
+    syncStatus: ChannelSyncStatusEnum,
+    syncMessage: string,
+  ) {
+    try {
+      this.notificationGateway.sendToUser(userId, "facebook:sync-status", {
+        channelId,
+        pageId,
+        syncStatus,
+        syncMessage,
+        lastSyncedAt: new Date(),
+      });
+    } catch (error) {
+      this.logger.error(
+        `[SyncPageHandler] Failed to emit sync status update: ${error.message}`,
+      );
+    }
+  }
+
+  /**
+   * Sync conversations from Facebook Page with incremental sync
+   * Only fetches conversations newer than lastSyncedAt
+   * Stops when reaching conversations older than lastSyncedAt
+   */
   private async syncPageConversations(
     userId: number,
     channelId: number,
@@ -137,64 +188,139 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       let nextUrl: string | null =
         `${url}?fields=${fields}&limit=50&access_token=${accessToken}`;
 
-      // Lấy channel trước để tránh gọi nhiều lần
+      // Get channel information and lastSyncedAt before processing
       const channel = await this.channelService.getByProviderId(
         pageId,
         ChannelProviderEnum.FACEBOOK,
       );
+      
       if (!channel) {
-        this.logger.warn(`No channel found for page ${pageId}`);
-        return;
+        const errorMsg = `No channel found for pageId=${pageId}`;
+        this.logger.warn(`[SyncPageHandler] ${errorMsg}`);
+        throw new Error(errorMsg);
       }
-      let size = 0;
-      while (nextUrl) {
+
+      const lastSyncedAt = channel.lastSyncedAt;
+      const isInitialSync = !lastSyncedAt;
+
+      this.logger.log(
+        `[SyncPageHandler] Starting ${isInitialSync ? "initial" : "incremental"} sync for pageId=${pageId}` +
+        (lastSyncedAt ? `, lastSyncedAt=${lastSyncedAt.toISOString()}` : ""),
+      );
+
+      let totalSynced = 0;
+      let shouldContinue = true;
+
+      // Paginate through conversations
+      while (nextUrl && shouldContinue) {
         const { data } = await this.http.axiosRef.get(nextUrl);
         const conversations = data?.data ?? [];
-        if (conversations.length === 0) break;
-        size += conversations.length;
+        
+        if (conversations.length === 0) {
+          this.logger.log(
+            `[SyncPageHandler] No more conversations to sync for pageId=${pageId}`,
+          );
+          break;
+        }
 
-        // Mapping dữ liệu → gọi service upsertMany
-        const mapped = conversations
-          .map((conv: any) => {
-            const participants = conv.participants?.data ?? [];
-            const userParticipant = participants.find(
-              (p: any) => p.id !== pageId,
+        // Check if we should stop based on lastSyncedAt (incremental sync)
+        if (!isInitialSync && conversations.length > 0) {
+          const lastConvInBatch = conversations[conversations.length - 1];
+          const lastConvTime = lastConvInBatch.updated_time 
+            ? new Date(lastConvInBatch.updated_time)
+            : null;
+
+          // If the last conversation in batch is older than lastSyncedAt, stop
+          if (lastConvTime && lastConvTime <= lastSyncedAt) {
+            this.logger.log(
+              `[SyncPageHandler] Reached conversations older than lastSyncedAt (${lastConvTime.toISOString()} <= ${lastSyncedAt.toISOString()}). Stopping sync.`,
             );
+            
+            // Filter to only include conversations newer than lastSyncedAt
+            const newConversations = conversations.filter((conv: any) => {
+              const convTime = conv.updated_time ? new Date(conv.updated_time) : null;
+              return convTime && convTime > lastSyncedAt;
+            });
 
-            if (!userParticipant?.id) return null;
+            // Process filtered conversations and stop
+            if (newConversations.length > 0) {
+              await this.processAndUpsertConversations(
+                newConversations,
+                pageId,
+                channel.id,
+              );
+              totalSynced += newConversations.length;
+            }
 
-            return {
-              conversationId: conv.id,
-              psid: userParticipant.id,
-              userName: userParticipant.name,
-              snippet: conv.snippet,
-              unreadCount: conv.unread_count || 0,
-              lastMessageAt: conv.updated_time
-                ? new Date(conv.updated_time)
-                : undefined,
-              channelId: channel.id,
-            };
-          })
-          .filter(Boolean) as any[];
+            shouldContinue = false;
+            break;
+          }
+        }
 
-        await this.facebookConversationService.upsertMany(mapped);
+        // Process all conversations in this batch
+        await this.processAndUpsertConversations(
+          conversations,
+          pageId,
+          channel.id,
+        );
+        totalSynced += conversations.length;
+
         nextUrl = data.paging?.next ?? null;
       }
-      await this.notificationService.notifyUser(userId, {
-        status: NotificationStatus.SUCCESS,
-        type: NotificationType.SUCCESS,
-        title: `Đồng bộ cuộc hội thoại ${channel.providerName}`,
-        content: `Tài khoản đã đồng bộ ${size} cuộc hội thoại`,
-      });
+
+      this.logger.log(
+        `[SyncPageHandler] Successfully synced ${totalSynced} conversations for pageId=${pageId}`,
+      );
     } catch (error) {
-      await this.notificationService.notifyUser(userId, {
-        status: NotificationStatus.FAILED,
-        type: NotificationType.ERROR,
-        title: `Đồng bộ cuộc hội thoại ${pageId}`,
-        content: `Đồng bộ cuộc hội thoại thất bại. Vui lòng kiểm tra lại kết nối hoặc thử lại sau.`,
-      });
       this.logger.error(
-        `Failed to sync conversations for page ${pageId}: ${error.message}`,
+        `[SyncPageHandler] Failed to sync conversations for pageId=${pageId}: ${error.message}`,
+        error.stack,
+      );
+      
+      // Re-throw error to be handled by main handler
+      throw error;
+    }
+  }
+
+  /**
+   * Process and upsert conversations into database
+   * Maps Facebook conversation data to our schema and batch upserts
+   */
+  private async processAndUpsertConversations(
+    conversations: any[],
+    pageId: string,
+    channelId: number,
+  ) {
+    // Map Facebook conversation data to our database schema
+    const mapped = conversations
+      .map((conv: any) => {
+        const participants = conv.participants?.data ?? [];
+        const userParticipant = participants.find(
+          (p: any) => p.id !== pageId,
+        );
+
+        // Skip conversations without valid user participant
+        if (!userParticipant?.id) return null;
+
+        return {
+          conversationId: conv.id,
+          psid: userParticipant.id,
+          userName: userParticipant.name,
+          snippet: conv.snippet,
+          unreadCount: conv.unread_count || 0,
+          lastMessageAt: conv.updated_time
+            ? new Date(conv.updated_time)
+            : undefined,
+          channelId: channelId,
+        };
+      })
+      .filter(Boolean) as any[];
+
+    // Batch upsert conversations
+    if (mapped.length > 0) {
+      await this.facebookConversationService.upsertMany(mapped);
+      this.logger.log(
+        `[SyncPageHandler] Upserted ${mapped.length} conversations for pageId=${pageId}`,
       );
     }
   }
