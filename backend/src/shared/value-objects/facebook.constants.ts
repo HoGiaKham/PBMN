@@ -251,6 +251,7 @@ export const FACEBOOK_WEBHOOK_DEFAULT_FIELDS = [
   "message_deliveries",
   "message_reads",
   "messaging_handovers",
+  "feed",
 ];
 
 /** Default fields for Ad Account webhook subscription */

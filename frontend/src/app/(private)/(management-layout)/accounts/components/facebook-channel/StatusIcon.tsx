@@ -1,13 +1,18 @@
 import clsx from "clsx"
-import { CheckCircle, XCircle, Clock, AlertCircle } from "lucide-react"
-import { useState } from "react"
+import { CheckCircle, XCircle, Clock, AlertCircle, RefreshCw } from "lucide-react"
+import { memo, useState } from "react"
 
 type StatusIconProps = {
-  variant?: "active" | "inactive" | "pending" | "failed"
+  variant?: "active" | "inactive" | "pending" | "failed" | "syncing"
+  isWarning?: boolean
   label: string
 }
 
-export default function StatusIcon({ variant = "inactive", label }: StatusIconProps) {
+const StatusIcon = memo(function StatusIcon({ 
+  variant = "inactive", 
+  isWarning = false, 
+  label 
+}: StatusIconProps) {
   const [showTooltip, setShowTooltip] = useState(false)
 
   const getIconAndColor = () => {
@@ -32,6 +37,11 @@ export default function StatusIcon({ variant = "inactive", label }: StatusIconPr
           icon: <AlertCircle className="h-[18px] w-[18px]" />,
           color: "text-red-600",
         }
+      case "syncing":
+        return {
+          icon: <RefreshCw className="h-[18px] w-[18px] animate-spin" />,
+          color: isWarning ? "text-orange-600" : "text-blue-600",
+        }
       default:
         return {
           icon: <XCircle className="h-[18px] w-[18px]" />,
@@ -53,7 +63,7 @@ export default function StatusIcon({ variant = "inactive", label }: StatusIconPr
       {/* Tooltip */}
       {showTooltip && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 pointer-events-none">
-          <div className="bg-gray-900 text-white text-xs font-medium px-2.5 py-1.5 rounded shadow-lg whitespace-nowrap">
+          <div className="bg-gray-900 text-white text-xs font-medium px-2.5 py-1.5 rounded shadow-lg whitespace-nowrap max-w-[200px]">
             {label}
           </div>
           {/* Arrow */}
@@ -64,5 +74,6 @@ export default function StatusIcon({ variant = "inactive", label }: StatusIconPr
       )}
     </div>
   )
-}
+})
 
+export default StatusIcon

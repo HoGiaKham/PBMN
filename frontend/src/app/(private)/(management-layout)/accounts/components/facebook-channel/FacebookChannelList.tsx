@@ -1,22 +1,23 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
+import SearchInput from "@/components/common/form/SearchInput"
+import InfiniteFooter from "@/components/common/InfiniteFooter"
 import { showToast } from "@/components/common/ToastMessage"
+import { useSocket } from "@/context/SocketContext"
 import { Account } from "@/features/account/types"
 import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
 import { FacebookPageWithStatus } from "@/features/facebook/types"
 import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
 import {
-  useFacebookSyncStatus,
   FacebookSyncStatusUpdate,
   FacebookWebhookStatusUpdate,
+  useFacebookSyncStatus,
 } from "@/hooks/useFacebookSyncStatus"
-import { useSocket } from "@/context/SocketContext"
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FacebookChannelItem from "./FacebookChannelItem"
-import InfiniteFooter from "@/components/common/InfiniteFooter"
 import PageSettingsModal from "./PageSettingsModal"
-import SearchInput from "@/components/common/form/SearchInput"
 
 export const TASK_INFO: Record<string, { label: string }> = {
   MANAGE: { label: "Quản lý trang" },
@@ -33,6 +34,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const accountId = account?.id
   const accessToken = account?.accountUsers?.[0]?.accessToken ?? undefined
   const { socket } = useSocket()
+  const queryClient = useQueryClient()
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useFacebookPagesInfiniteQuery({
     internalAccountId: accountId,
@@ -256,10 +258,13 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       const res = await connectFacebookPages(accountId, payload)
       if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
 
+      // Clone overrides before clearing
+      const overridesClone = new Map(overridesRef.current)
+
       // Update pages state optimistically with new isConnected values
       setPages((prevPages) =>
         prevPages.map((page) => {
-          const override = overridesRef.current.get(page.id)
+          const override = overridesClone.get(page.id)
           if (override) {
             return {
               ...page,
@@ -271,7 +276,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         })
       )
 
-      // Clear all changes and reset state
+      // Clear all changes and reset state AFTER updating
       overridesRef.current.clear()
       setChangeCount(0)
       setBaselineTick((t) => t + 1) // phát tín hiệu cho từng item commit baseline = current

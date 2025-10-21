@@ -1,9 +1,9 @@
 "use client"
 
 import StatusIcon from "@/app/(private)/(management-layout)/accounts/components/facebook-channel/StatusIcon"
-import SyncStatusIcon from "@/app/(private)/(management-layout)/accounts/components/facebook-channel/SyncStatusIcon"
 import { ChannelWebhookStatusEnum } from "@/features/channel/types/enums/channel-webhook-status.enum"
 import type { ChannelSyncStatusEnum, FacebookPageWithStatus } from "@/features/facebook/types"
+import { formatDate } from "@/lib/server"
 import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import clsx from "clsx"
 import { CircleCheckBig, CircleX } from "lucide-react"
@@ -114,16 +114,11 @@ const FacebookChannelItem = memo(
                   "w-9 h-5 bg-gray-300 rounded-full peer",
                   "peer-checked:bg-primary transition-colors duration-300",
                   "peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50",
-                  hasChanges && "peer-checked:bg-orange-500 ring-2 ring-orange-300",
+                  hasChanges && "ring-2 ring-orange-300",
                 )}
               />
               <div className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-all duration-300 peer-checked:translate-x-4 shadow" />
             </label>
-            {hasChanges && (
-              <span className="text-[0.65rem] font-medium text-orange-600 whitespace-nowrap">
-                Chưa lưu
-              </span>
-            )}
           </div>
         </td>
 
@@ -171,8 +166,8 @@ const FacebookChannelItem = memo(
                   item.webhookStatus === ChannelWebhookStatusEnum.ACTIVE
                     ? "active"
                     : item.webhookStatus === ChannelWebhookStatusEnum.INACTIVE
-                    ? "inactive"
-                    : "failed"
+                      ? "inactive"
+                      : "failed"
                 }
                 label={TableWebhookStatusLabel[item.webhookStatus]}
               />
@@ -190,12 +185,15 @@ const FacebookChannelItem = memo(
             <div className="flex justify-center">
               {item.syncStatus === "SYNCING" ? (
                 // SYNCING: Show RefreshCw with color based on warning
-                <SyncStatusIcon
+                <StatusIcon
+                  variant="syncing"
                   isWarning={hasLongRunningSyncWarning}
                   label={
-                    hasLongRunningSyncWarning
-                      ? `${TableSyncStatusLabel[item.syncStatus]} - Đang mất nhiều thời gian hơn bình thường`
-                      : TableSyncStatusLabel[item.syncStatus]
+                    item.lastSyncedAt 
+                      ? `Đồng bộ lần cuối: ${formatDate(item.lastSyncedAt)}`
+                      : hasLongRunningSyncWarning
+                        ? `${TableSyncStatusLabel[item.syncStatus]} - Đang mất nhiều thời gian hơn bình thường`
+                        : TableSyncStatusLabel[item.syncStatus]
                   }
                 />
               ) : (
@@ -203,9 +201,11 @@ const FacebookChannelItem = memo(
                 <StatusIcon
                   variant={item.syncStatus === "SUCCESS" ? "active" : "failed"}
                   label={
-                    item.syncStatus === "FAILED" && item.syncMessage
-                      ? `${TableSyncStatusLabel[item.syncStatus]}: ${item.syncMessage}`
-                      : TableSyncStatusLabel[item.syncStatus]
+                    item.lastSyncedAt 
+                      ? `Đồng bộ lần cuối: ${formatDate(item.lastSyncedAt)}`
+                      : item.syncStatus === "FAILED" && item.syncMessage
+                        ? `${TableSyncStatusLabel[item.syncStatus]}: ${item.syncMessage}`
+                        : TableSyncStatusLabel[item.syncStatus]
                   }
                 />
               )}

@@ -22,7 +22,41 @@ interface UseChatDataProps {
   unassignTagFromConversation: (conversationId: number, tagId: number) => void
 }
 
-// Hook quản lý fetch messages và realtime updates
+/**
+ * useChatData
+ * 
+ * Hook quản lý toàn bộ logic liên quan đến messages và realtime updates cho một conversation.
+ * 
+ * Chức năng:
+ * 1. Fetch messages khi chọn conversation mới (auto clear messages cũ)
+ * 2. Subscribe các socket events: new message, conversation update, tag assigned/unassigned
+ * 3. Cung cấp methods: handleSync (đồng bộ từ Facebook), handleReload (tải lại messages)
+ * 
+ * Cách dùng:
+ * ```tsx
+ * const { handleSync, handleReload } = useChatData({
+ *   selectedId,
+ *   setMessages,
+ *   addMessage,
+ *   updateConversation,
+ *   setLoadingMessages,
+ *   setLoading,
+ *   assignTagToConversation,
+ *   unassignTagFromConversation,
+ * })
+ * ```
+ * 
+ * @param selectedId - ID của conversation đang được chọn
+ * @param setMessages - Hàm set toàn bộ messages
+ * @param addMessage - Hàm thêm 1 message mới (từ socket)
+ * @param updateConversation - Hàm cập nhật conversation trong list
+ * @param setLoadingMessages - Hàm set trạng thái loading messages
+ * @param setLoading - Hàm set trạng thái loading chung
+ * @param assignTagToConversation - Hàm gán tag vào conversation
+ * @param unassignTagFromConversation - Hàm gỡ tag khỏi conversation
+ * 
+ * @returns { handleSync, handleReload } - Methods để sync/reload data
+ */
 export function useChatData({
   selectedId,
   setMessages,

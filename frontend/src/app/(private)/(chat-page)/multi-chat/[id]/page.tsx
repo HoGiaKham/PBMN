@@ -79,6 +79,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const selectedId = Number(searchParams.get("conversationId")) || undefined
   const groupChannelChats = useGroupChannelChats()
 
+  // 🎯 ChatPageContext: Quản lý state cho conversations, messages, tags
+  // Cung cấp: conversations list, selected conversation, messages, loading states, và các methods update
   const {
     conversations,
     selectedConversation,
@@ -96,11 +98,15 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     unassignTagFromConversation,
   } = useChatPageContext()
 
-  // Search & Tags filter functionality
+  // 🔍 useConversationSearch: Quản lý search với debounce và localStorage
+  // Returns: search (input value), debouncedSearch (cho API), handleSearchChange
   const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
+
+  // 🏷️ useConversationTagsFilter: Quản lý filter theo tags với localStorage
+  // Returns: selectedTagIds (cho API filter), handleTagsChange
   const { selectedTagIds, handleTagsChange } = useConversationTagsFilter({ allTags })
 
-  // Channel maps
+  // 📋 Channel data - stable để tránh re-render không cần thiết
   const groupIds = useMemo(
     () => groupChannelChat.channels.map((c) => c.id),
     [groupChannelChat.channels],
@@ -111,6 +117,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     return map
   }, [groupChannelChat.channels])
 
+  // 📡 useGroupConversationInfiniteQuery: Fetch conversations với infinite scroll
+  // Tự động refetch khi search hoặc tagIds thay đổi
   const {
     data: conversationsData,
     isFetchingNextPage,
@@ -124,15 +132,20 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
   })
 
+  // 📜 useConversationList: Merge data từ React Query vào state + infinite scroll handler
+  // Logic: Replace data khi search, Merge data khi load more
   const { handleLoadMore } = useConversationList({
     conversationsData,
     setConversations,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-    searchValue: debouncedSearch + selectedTagIds.join(","), // Include tagIds in dependency
+    searchValue: debouncedSearch + selectedTagIds.join(","), // Dependency để detect search/filter change
   })
 
+  // 💬 useChatData: Fetch messages + Subscribe socket events + Sync/Reload methods
+  // Subscribe: new message, conversation update, tag assigned/unassigned
+  // Returns: handleSync (sync từ Facebook), handleReload (reload messages)
   const { handleSync, handleReload } = useChatData({
     selectedId,
     setMessages,
@@ -144,6 +157,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     unassignTagFromConversation,
   })
 
+  // Handler: Chọn conversation + đánh dấu đã đọc
   const handleSelectConversation = useCallback(
     async (id: number) => {
       router.replace(`?conversationId=${id}`)
@@ -160,6 +174,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     [router, updateConversation],
   )
 
+  // Handler: Chuyển sang group khác
   const handleChannelChange = useMemo(
     () => (channelId: number) => router.push(`/multi-chat/${channelId}`),
     [router],

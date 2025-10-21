@@ -1,5 +1,38 @@
 "use client"
 
+/**
+ * ChatEventContext
+ * 
+ * Context quản lý việc subscribe và dispatch các chat events từ WebSocket.
+ * 
+ * Kiến trúc:
+ * 1. ChatEventProvider: Subscribe vào socket rooms theo channelIds
+ * 2. Khi có event từ server → dispatch đến các listeners đã đăng ký
+ * 3. Components dùng hooks (useChatMessage, useConversationUpdate, v.v.) để subscribe events
+ * 
+ * Flow:
+ * Server emit event → Socket listener → Dispatch to registered callbacks → Component handlers
+ * 
+ * ⚠️ QUAN TRỌNG: ChatEventProvider phải wrap bởi SocketProvider
+ * 
+ * Cách dùng:
+ * ```tsx
+ * // 1. Wrap component tree
+ * <ChatEventProvider channelIds={[1, 2, 3]}>
+ *   <YourComponent />
+ * </ChatEventProvider>
+ * 
+ * // 2. Subscribe events trong component
+ * useChatMessage((message) => {
+ *   console.log('New message:', message)
+ * })
+ * 
+ * useConversationUpdate((conversation) => {
+ *   console.log('Conversation updated:', conversation)
+ * })
+ * ```
+ */
+
 import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
@@ -10,10 +43,10 @@ import { useSocket } from "./SocketContext"
 // Type Definitions
 // ===========================
 
-type ChatEventType = 
-  | "message:new" 
-  | "conversation:update" 
-  | "tag:assigned" 
+type ChatEventType =
+  | "message:new"
+  | "conversation:update"
+  | "tag:assigned"
   | "tag:unassigned"
 
 interface TagAssignedPayload {
@@ -47,23 +80,43 @@ const ChatEventContext = createContext<ChatEventContextValue | null>(null)
 
 interface ChatEventProviderProps {
   children: React.ReactNode
-  channelIds: number[]
+  channelIds: number[] // ⚠️ PHẢI STABLE - dùng useMemo/useRef ở parent để tránh re-subscribe
 }
 
+/**
+ * ChatEventProvider
+ * 
+ * Provider quản lý việc join/leave socket rooms và dispatch events.
+ * 
+ * Hoạt động:
+ * 1. Khi mount: Join vào các channel rooms (channel:${id})
+ * 2. Subscribe các socket events: new_message, conversation_update, tag_assigned, tag_unassigned
+ * 3. Khi có event → dispatch đến tất cả listeners đã đăng ký
+ * 4. Khi unmount hoặc channelIds thay đổi: Cleanup (off events, leave rooms)
+ * 
+ * ⚠️ VẤN ĐỀ QUAN TRỌNG:
+ * - channelIds PHẢI STABLE để tránh re-subscribe liên tục
+ * - Nếu channelIds thay đổi reference mỗi render → useEffect chạy lại → leave/join lại
+ * - Giải pháp: Dùng useMemo + ref ở parent component để stable hóa channelIds
+ * 
+ * @param channelIds - Danh sách channel IDs cần subscribe (MUST BE STABLE!)
+ */
 export function ChatEventProvider({ children, channelIds }: ChatEventProviderProps) {
   const { socket, joinGroup, leaveGroup } = useSocket()
 
-  // Use Map + Set for efficient event management
+  // Map lưu trữ các listeners theo event type
+  // Structure: Map<eventType, Set<callback>>
   const listenersRef = useRef<Map<ChatEventType, Set<EventCallback<any>>>>(new Map())
 
-  // Memoize channelIds as string to avoid unnecessary re-subscriptions
+  // Serialize channelIds để so sánh (sort để tránh thứ tự khác nhau)
   const channelIdsStr = JSON.stringify([...channelIds].sort())
 
   // Subscribe to socket events from backend
+  // ⚠️ Chỉ chạy lại khi channelIdsStr thực sự thay đổi
   useEffect(() => {
     if (!socket || !channelIds || channelIds.length === 0) return
 
-    // console.log("[ChatEventProvider] Subscribing to channels:", channelIds)
+    console.log("[ChatEventProvider] 🔌 Subscribing to channels:", channelIds)
 
     // Handler cho tin nhắn mới
     const handleNewMessage = (message: FacebookMessage) => {
@@ -82,7 +135,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
     }
 
     // Handler cho tag assigned
-    const handleTagAssigned = (payload: TagAssignedPayload) => {      
+    const handleTagAssigned = (payload: TagAssignedPayload) => {
       const listeners = listenersRef.current.get("tag:assigned")
       if (listeners) {
         listeners.forEach((callback) => callback(payload))
@@ -110,22 +163,24 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
       socket.on(`channel:${channelId}:tag_unassigned`, handleTagUnassigned)
     })
 
-    // Cleanup socket listeners when channelId changes or unmount
+    // Cleanup: Unsubscribe và leave rooms khi component unmount hoặc channelIds thay đổi
     return () => {
-      // console.log("[ChatEventProvider] Unsubscribing from channels:", channelIds)
+      console.log("[ChatEventProvider] 🔌 Unsubscribing from channels:", channelIds)
       channelIds.forEach((channelId) => {
         const roomId = `channel:${channelId}`
 
+        // Remove socket event listeners
         socket.off(`channel:${channelId}:new_message`, handleNewMessage)
         socket.off(`channel:${channelId}:conversation_update`, handleConversationUpdate)
         socket.off(`channel:${channelId}:tag_assigned`, handleTagAssigned)
         socket.off(`channel:${channelId}:tag_unassigned`, handleTagUnassigned)
 
+        // Leave socket room
         leaveGroup(roomId)
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, channelIdsStr, joinGroup, leaveGroup])
+  }, [socket, channelIdsStr]) // Chỉ depend vào channelIdsStr, không depend vào channelIds
 
   // Subscribe method for child components
   const subscribe = useCallback(

@@ -1,7 +1,7 @@
 // src/contexts/SocketContext.tsx
 "use client"
 
-import { createContext, useContext, useEffect, useRef, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { io, Socket } from "socket.io-client"
 import { AuthenticatedUser } from "@/features/auth/types"
 import { useSocketNotification } from "@/hooks/useSocketNotification"
@@ -49,13 +49,13 @@ export function SocketProvider({
     }
   }, [user])
 
-  const joinGroup = (groupId: string) => {
+  const joinGroup = useCallback((groupId: string) => {
     socketRef.current?.emit("join", groupId)
-  }
+  }, [])
 
-  const leaveGroup = (groupId: string) => {
+  const leaveGroup = useCallback((groupId: string) => {
     socketRef.current?.emit("leave", groupId)
-  }
+  }, [])
 
   return (
     <SocketContext.Provider
