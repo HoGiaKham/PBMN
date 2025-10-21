@@ -28,18 +28,10 @@ export const ConversationListItem = memo(function ConversationListItem({
   const buttonRef = useRef<HTMLDivElement>(null)
 
   // Fetch profile picture from Facebook
-  const { data: profilePicUrl, isLoading, isError } = useFacebookProfilePicture(
+  const { data: profilePicUrl, isLoading } = useFacebookProfilePicture(
     conversation.psid,
     accessToken,
   )
-
-  // Fallback logic:
-  // - Loading or Error → Use placeholder
-  // - Success with URL → Use real avatar
-  const avatarSrc =
-    !isLoading && !isError && profilePicUrl
-      ? profilePicUrl
-      : "/images/avatar-placeholder.png"
 
   useEffect(() => {
     if (showTagsTooltip && buttonRef.current) {
@@ -61,21 +53,22 @@ export const ConversationListItem = memo(function ConversationListItem({
       )}
     >
       <div className="relative">
-        <Image
-          src={avatarSrc}
-          alt={conversation.userName || "User"}
-          width={40}
-          height={40}
-          className={clsx(
-            "max-h-[40px] rounded-full border border-line object-cover",
-            isLoading && "opacity-60 animate-pulse",
-          )}
-          onError={(e) => {
-            // Fallback to placeholder on error
-            const img = e.target as HTMLImageElement
-            img.src = "/images/avatar-placeholder.png"
-          }}
-        />
+        {isLoading ? (
+          <div className="min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px] rounded-full bg-gray-300 animate-pulse" />
+        ) : (
+          <Image
+            src={profilePicUrl || "/images/avatar-placeholder.png"}
+            alt={conversation.userName || "User"}
+            width={40}
+            height={40}
+            className="min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px] rounded-full border border-line object-cover"
+            onError={(e) => {
+              // Fallback to placeholder on error
+              const img = e.target as HTMLImageElement
+              img.src = "/images/avatar-placeholder.png"
+            }}
+          />
+        )}
         {hasUnread && (
           <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-blue-700 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.65rem] font-bold">
             {conversation.unreadCount}
