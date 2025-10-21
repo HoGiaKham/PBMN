@@ -24,6 +24,18 @@ export class ConversationOrderRepository
     return this.repository.find({
       where: { conversationId },
       relations: ["creator", "updater"],
+      select: {
+        creator: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+        updater: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+      },
       order: { createdAt: "DESC" },
     });
   }
@@ -31,6 +43,18 @@ export class ConversationOrderRepository
   async findAllOrders(): Promise<ConversationOrderEntity[]> {
     return this.repository.find({
       relations: ["creator", "updater"],
+      select: {
+        creator: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+        updater: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+      },
       order: { createdAt: "DESC" },
     });
   }

@@ -2,8 +2,10 @@
 
 import { FacebookConversation } from "@/features/facebook/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
+import { Channel } from "@/features/channel/types"
 import { ChevronsUpDown } from "lucide-react"
 import { useEffect, useRef, useState, ReactNode, memo } from "react"
+import { useVirtualizer } from "@tanstack/react-virtual"
 import { ConversationListItem } from "@/components/common/chat/ConversationListItem"
 import ConversationSearch from "@/components/common/chat/ConversationSearch"
 import ConversationTagsFilter from "@/components/common/chat/ConversationTagsFilter"
@@ -29,6 +31,8 @@ interface ConversationListSidebarProps {
   allTags: Tag[]
   selectedTagIds: number[]
   onTagsChange: (tagIds: number[]) => void
+  // Channel metadata for accessing tokens per conversation
+  channelMetadata?: Record<number, Channel>
 }
 
 // Universal sidebar component - dùng cho cả single chat và multi-chat
@@ -48,28 +52,39 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   allTags,
   selectedTagIds,
   onTagsChange,
+  channelMetadata,
 }: ConversationListSidebarProps) {
   const [openDropdown, setOpenDropdown] = useState(false)
   const listRef = useRef<HTMLDivElement | null>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
-  // Infinite scroll logic
-  useEffect(() => {
-    const el = listRef.current
-    if (!el || !onLoadMore) return
+  // Virtual scrolling with TanStack Virtual
+  const virtualizer = useVirtualizer({
+    count: conversations.length,
+    getScrollElement: () => listRef.current,
+    estimateSize: () => 95, // Estimated height per conversation item
+    overscan: 5, // Render 5 extra items above/below viewport
+  })
 
-    const handleScroll = () => {
-      const { scrollTop, scrollHeight, clientHeight } = el
-      if (scrollTop + clientHeight >= scrollHeight - 200) {
-        if (hasNextPage && !isFetchingNextPage) {
-          onLoadMore()
-        }
+  // Infinite scroll logic - trigger when scrolling near bottom
+  const virtualItems = virtualizer.getVirtualItems()
+  
+  useEffect(() => {
+    if (!virtualItems.length || !onLoadMore) return
+
+    const lastItem = virtualItems[virtualItems.length - 1]
+    if (lastItem && lastItem.index >= conversations.length - 10) {
+      if (hasNextPage && !isFetchingNextPage) {
+        onLoadMore()
       }
     }
-
-    el.addEventListener("scroll", handleScroll)
-    return () => el.removeEventListener("scroll", handleScroll)
-  }, [hasNextPage, isFetchingNextPage, onLoadMore])
+  }, [
+    virtualItems,
+    conversations.length,
+    hasNextPage,
+    isFetchingNextPage,
+    onLoadMore,
+  ])
 
   return (
     <div className="h-screen-minus-header border-r border-line flex flex-col bg-white relative">
@@ -122,23 +137,52 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         </div>
       </div>
 
-      {/* Conversation List */}
+      {/* Conversation List - Virtual Scrolling */}
       <div
         ref={listRef}
-        className="custom-scrollbar flex-1 overflow-y-scroll overflow-x-visible"
+        className="custom-scrollbar flex-1 overflow-y-auto overflow-x-visible"
       >
-        <div className="border-r border-line min-h-max h-full">
-          {conversations.map((conv) => (
-            <ConversationListItem
-              key={conv.id}
-              conversation={conv}
-              isSelected={conv.id === selectedId}
-              onSelect={onSelect}
-            />
-          ))}
+        <div
+          className="border-r border-line relative"
+          style={{ height: `${virtualizer.getTotalSize()}px` }}
+        >
+          {virtualItems.map((virtualItem) => {
+            const conv = conversations[virtualItem.index]
+            if (!conv) return null
+
+            // Get accessToken from channel's accountChannels
+            const channel = conv.channelId ? channelMetadata?.[conv.channelId] : undefined
+            const accessToken = channel?.accountChannels?.[0]?.accessToken
+
+            return (
+              <div
+                key={virtualItem.key}
+                data-index={virtualItem.index}
+                ref={virtualizer.measureElement}
+                className="absolute top-0 left-0 w-full"
+                style={{
+                  transform: `translateY(${virtualItem.start}px)`,
+                }}
+              >
+                <ConversationListItem
+                  conversation={conv}
+                  isSelected={conv.id === selectedId}
+                  onSelect={onSelect}
+                  accessToken={accessToken}
+                />
+              </div>
+            )
+          })}
 
           {isFetchingNextPage && (
-            <div className="py-3 text-center text-slate-500 text-sm">Đang tải thêm...</div>
+            <div
+              className="absolute left-0 w-full py-3 text-center text-slate-500 text-sm"
+              style={{
+                top: `${virtualizer.getTotalSize()}px`,
+              }}
+            >
+              Đang tải thêm...
+            </div>
           )}
         </div>
       </div>

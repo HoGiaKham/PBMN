@@ -24,6 +24,23 @@ export class ConversationTagPivotRepository
     return this.repository.find({
       where: { conversationId },
       relations: ["tag", "tag.creator", "assignedByUser"],
+      select: {
+        tag: {
+          id: true,
+          name: true,
+          color: true,
+          creator: {
+            id: true,
+            username: true,
+            fullName: true,
+          },
+        },
+        assignedByUser: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+      },
       order: { createdAt: "ASC" },
     });
   }
@@ -35,6 +52,18 @@ export class ConversationTagPivotRepository
     return this.repository.findOne({
       where: { conversationId, tagId },
       relations: ["tag", "assignedByUser"],
+      select: {
+        tag: {
+          id: true,
+          name: true,
+          color: true,
+        },
+        assignedByUser: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+      },
     });
   }
 

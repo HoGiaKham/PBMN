@@ -45,7 +45,7 @@ export class User {
   @DeleteDateColumn({ nullable: true })
   deletedAt?: Date;
 
-  @ManyToMany(() => Role, (role) => role.users, { eager: true })
+  @ManyToMany(() => Role, (role) => role.users)
   @JoinTable({
     name: "user_roles",
     joinColumn: { name: "user_id" },

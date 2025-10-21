@@ -21,12 +21,26 @@ export class TagRepository extends BaseRepository<TagEntity> implements ITagRepo
     return this.repository.findOne({
       where: { name },
       relations: ["creator"],
+      select: {
+        creator: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+      },
     });
   }
 
   async findAllTags(): Promise<TagEntity[]> {
     return this.repository.find({
       relations: ["creator"],
+      select: {
+        creator: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+      },
       order: { createdAt: "DESC" },
     });
   }

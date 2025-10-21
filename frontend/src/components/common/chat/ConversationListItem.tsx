@@ -6,11 +6,13 @@ import clsx from "clsx"
 import Image from "next/image"
 import { memo, useState, useRef, useEffect } from "react"
 import { createPortal } from "react-dom"
+import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
   isSelected: boolean
   onSelect: (id: number) => void
+  accessToken?: string // Optional access token for fetching profile picture
 }
 
 // Memo để tránh rerender không cần thiết
@@ -18,11 +20,26 @@ export const ConversationListItem = memo(function ConversationListItem({
   conversation,
   isSelected,
   onSelect,
+  accessToken,
 }: ConversationListItemProps) {
   const hasUnread = conversation.unreadCount > 0
   const [showTagsTooltip, setShowTagsTooltip] = useState(false)
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)
+
+  // Fetch profile picture from Facebook
+  const { data: profilePicUrl, isLoading, isError } = useFacebookProfilePicture(
+    conversation.psid,
+    accessToken,
+  )
+
+  // Fallback logic:
+  // - Loading or Error → Use placeholder
+  // - Success with URL → Use real avatar
+  const avatarSrc =
+    !isLoading && !isError && profilePicUrl
+      ? profilePicUrl
+      : "/images/avatar-placeholder.png"
 
   useEffect(() => {
     if (showTagsTooltip && buttonRef.current) {
@@ -45,11 +62,19 @@ export const ConversationListItem = memo(function ConversationListItem({
     >
       <div className="relative">
         <Image
-          src="/images/avatar-placeholder.png"
+          src={avatarSrc}
           alt={conversation.userName || "User"}
           width={40}
           height={40}
-          className="max-h-[40px] rounded-full border border-line"
+          className={clsx(
+            "max-h-[40px] rounded-full border border-line object-cover",
+            isLoading && "opacity-60 animate-pulse",
+          )}
+          onError={(e) => {
+            // Fallback to placeholder on error
+            const img = e.target as HTMLImageElement
+            img.src = "/images/avatar-placeholder.png"
+          }}
         />
         {hasUnread && (
           <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-blue-700 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.65rem] font-bold">
@@ -95,7 +120,7 @@ export const ConversationListItem = memo(function ConversationListItem({
             ))}
             {conversation.tags.length > 2 && (
               <>
-                <div 
+                <div
                   ref={buttonRef}
                   onMouseEnter={() => setShowTagsTooltip(true)}
                   onMouseLeave={() => setShowTagsTooltip(false)}
@@ -103,9 +128,9 @@ export const ConversationListItem = memo(function ConversationListItem({
                 >
                   +{conversation.tags.length - 2}
                 </div>
-                
+
                 {showTagsTooltip && typeof window !== "undefined" && createPortal(
-                  <div 
+                  <div
                     className="fixed z-[9999] pointer-events-none"
                     style={{
                       top: `${tooltipPosition.top}px`,

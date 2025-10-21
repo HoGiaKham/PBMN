@@ -191,6 +191,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         allTags={allTags}
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}
+        channelMetadata={groupChannelChat.channelMetadata}
       />
 
       <main className="flex flex-col h-full min-h-full overflow-hidden">

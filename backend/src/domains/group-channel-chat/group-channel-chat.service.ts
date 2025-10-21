@@ -58,15 +58,25 @@ export class GroupChannelChatService {
   /**
    * ✅ Lấy chi tiết 1 group theo ID + userId
    * → Dùng cho các thao tác update, add/remove channel để kiểm tra quyền
+   * → Load channels kèm account_channel (filtered by userId + isActive)
    * @param userId ID user
    * @param id ID group
    * @returns GroupChannelChat hoặc throw NotFoundException nếu không tồn tại
    */
   async getGroupDetail(userId: number, id: number): Promise<GroupChannelChat> {
-    const group = await this.groupRepo.findOne({
-      where: { id, userId },
-      relations: ["channels"],
-    });
+    const group = await this.groupRepo
+      .createQueryBuilder("group")
+      .leftJoinAndSelect("group.channels", "channel")
+      .leftJoinAndSelect(
+        "channel.accountChannels",
+        "accountChannel",
+        "accountChannel.userId = :userId AND accountChannel.isActive = :isActive",
+        { userId, isActive: true },
+      )
+      .where("group.id = :id", { id })
+      .andWhere("group.userId = :userId", { userId })
+      .getOne();
+
     if (!group) throw new NotFoundException(`Group ${id} not found`);
     return group;
   }

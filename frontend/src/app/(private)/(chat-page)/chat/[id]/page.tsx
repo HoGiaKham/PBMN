@@ -66,6 +66,11 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const selectedId = Number(searchParams.get("conversationId")) || undefined
   const channels = useChannels()
 
+  // Create channelMetadata for accessing token per conversation
+  const channelMetadata = useMemo(() => {
+    return { [channel.id]: channel }
+  }, [channel])
+
   const {
     conversations,
     selectedConversation,
@@ -176,6 +181,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         allTags={allTags}
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}
+        channelMetadata={channelMetadata}
       />
 
       <main className="flex flex-col h-full min-h-full overflow-hidden">
