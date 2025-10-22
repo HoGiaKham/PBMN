@@ -446,13 +446,13 @@ export class FacebookMessageService {
         const roomId = `channel:${channelId}`;
         this.notificationGateway.sendToGroup(
           roomId,
-          newMsg as any,
           `channel:${channelId}:new_message`,
+          newMsg as any,
         );
         this.notificationGateway.sendToGroup(
           roomId,
-          updatedConversation as any,
           `channel:${channelId}:conversation_update`,
+          updatedConversation as any,
         );
       }
 

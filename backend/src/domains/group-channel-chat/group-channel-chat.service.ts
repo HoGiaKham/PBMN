@@ -157,13 +157,20 @@ export class GroupChannelChatService {
     const removedIds = channelIds.filter((id) => currentIds.has(id));
     const notFoundIds = channelIds.filter((id) => !currentIds.has(id));
 
-    // Xóa những channel có trong group
+    // Xóa những channel có trong group - Delete trực tiếp từ join table
     if (removedIds.length > 0) {
-      group.channels = group.channels.filter((c) => !removedIds.includes(c.id));
-      await this.groupRepo.save(group);
+      await this.groupRepo
+        .createQueryBuilder()
+        .delete()
+        .from("group_channel_channels")
+        .where("group_id = :groupId", { groupId })
+        .andWhere("channel_id IN (:...channelIds)", { channelIds: removedIds })
+        .execute();
     }
 
-    return { group, removedIds, notFoundIds };
+    // Reload group để có dữ liệu mới nhất
+    const updatedGroup = await this.getGroupDetail(userId, groupId);
+    return { group: updatedGroup, removedIds, notFoundIds };
   }
 
   /**

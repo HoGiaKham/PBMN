@@ -69,9 +69,9 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
    */
   sendToUser<T = any>(userId: string | number, emitter: string, data: T) {
     this.server.to(String(userId)).emit(emitter, data);
-    this.logger.debug(
-      `[NotificationGateway] sendToUser userId=${userId}, event=${emitter}`,
-    );
+    // this.logger.debug(
+    //   `[NotificationGateway] sendToUser userId=${userId}, event=${emitter}`,
+    // );
   }
 
   /**
@@ -82,9 +82,9 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
    */
   sendToGroup<T = any>(groupId: string, emitter: string, data: T) {
     this.server.to(groupId).emit(emitter, data);
-    this.logger.debug(
-      `[NotificationGateway] sendToGroup groupId=${groupId}, event=${emitter}`,
-    );
+    // this.logger.debug(
+    //   `[NotificationGateway] sendToGroup groupId=${groupId}, event=${emitter}`,
+    // );
   }
 
   /**
@@ -94,7 +94,7 @@ export class NotificationGateway implements OnGatewayInit, OnGatewayConnection {
    */
   sendToAll<T = any>(emitter: string, data: T) {
     this.server.emit(emitter, data);
-    this.logger.debug(`[NotificationGateway] sendToAll event=${emitter}`);
+    // this.logger.debug(`[NotificationGateway] sendToAll event=${emitter}`);
   }
 
   /**

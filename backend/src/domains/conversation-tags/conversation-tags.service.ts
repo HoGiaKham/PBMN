@@ -29,7 +29,7 @@ export class ConversationTagsService {
     private readonly notificationGateway: NotificationGateway,
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
-  ) {}
+  ) { }
 
   // ========================================================================
   // TAG MANAGEMENT (CRUD)
@@ -158,11 +158,11 @@ export class ConversationTagsService {
     const roomId = `channel:${conversation.channelId}`;
     this.notificationGateway.sendToGroup(
       roomId,
+      `channel:${conversation.channelId}:tag_assigned`,
       {
         conversationId: dto.conversationId,
         tag: tag,
       } as any,
-      `channel:${conversation.channelId}:tag_assigned`,
     );
 
     return tag;
@@ -193,11 +193,11 @@ export class ConversationTagsService {
     const roomId = `channel:${conversation.channelId}`;
     this.notificationGateway.sendToGroup(
       roomId,
+      `channel:${conversation.channelId}:tag_unassigned`,
       {
         conversationId: conversationId,
         tagId: tagId,
       } as any,
-      `channel:${conversation.channelId}:tag_unassigned`,
     );
   }
 }

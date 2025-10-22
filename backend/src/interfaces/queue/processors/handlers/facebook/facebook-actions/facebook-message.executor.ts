@@ -176,8 +176,8 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
                 const roomId = `channel:${channel.id}`;
                 this.notificationGateway.sendToGroup(
                   roomId,
-                  { conversationId: conversation.id, syncedCount: synced } as any,
                   `channel:${channel.id}:conversation_synced`,
+                  { conversationId: conversation.id, syncedCount: synced } as any,
                 );
 
                 // Continue ngay vì đã sync toàn bộ messages rồi
@@ -298,15 +298,15 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           // Event 1: new_message - Tin nhắn mới để hiển thị trong chat
           this.notificationGateway.sendToGroup(
             roomId,
-            newMessage as any,
             `channel:${channel.id}:new_message`,
+            newMessage as any,
           );
 
           // Event 2: conversation_update - Cập nhật conversation list
           this.notificationGateway.sendToGroup(
             roomId,
-            updatedConversation as any,
             `channel:${channel.id}:conversation_update`,
+            updatedConversation as any,
           );
 
           processedCount.success++;

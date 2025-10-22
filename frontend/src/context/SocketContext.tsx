@@ -30,6 +30,7 @@ export function SocketProvider({
   useEffect(() => {
     if (!user) return
     const { API_BASE_URL } = getRuntimeConfig()
+    
     const socket = io(`${API_BASE_URL}/notification`, {
       query: { userId: user.id },
       transports: ["websocket"],
@@ -41,7 +42,13 @@ export function SocketProvider({
       setIsConnected(true)
     })
 
-    socket.on("disconnect", () => setIsConnected(false))
+    socket.on("disconnect", () => {
+      setIsConnected(false)
+    })
+
+    socket.on("reconnect", () => {
+      setIsConnected(true)
+    })
 
     return () => {
       socket.disconnect()

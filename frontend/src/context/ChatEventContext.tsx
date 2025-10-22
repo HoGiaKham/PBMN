@@ -102,21 +102,18 @@ interface ChatEventProviderProps {
  * @param channelIds - Danh sách channel IDs cần subscribe (MUST BE STABLE!)
  */
 export function ChatEventProvider({ children, channelIds }: ChatEventProviderProps) {
-  const { socket, joinGroup, leaveGroup } = useSocket()
+  const { socket, isConnected, joinGroup, leaveGroup } = useSocket()
 
   // Map lưu trữ các listeners theo event type
   // Structure: Map<eventType, Set<callback>>
   const listenersRef = useRef<Map<ChatEventType, Set<EventCallback<any>>>>(new Map())
-
-  // Serialize channelIds để so sánh (sort để tránh thứ tự khác nhau)
-  const channelIdsStr = JSON.stringify([...channelIds].sort())
-
+ 
   // Subscribe to socket events from backend
-  // ⚠️ Chỉ chạy lại khi channelIdsStr thực sự thay đổi
+  // ⚠️ Chạy lại khi:
+  // 1. channelIds thay đổi
+  // 2. isConnected thay đổi (socket reconnect) -> Tự động re-join rooms và re-subscribe events
   useEffect(() => {
-    if (!socket || !channelIds || channelIds.length === 0) return
-
-    console.log("[ChatEventProvider] 🔌 Subscribing to channels:", channelIds)
+    if (!socket || !isConnected || !channelIds || channelIds.length === 0) return
 
     // Handler cho tin nhắn mới
     const handleNewMessage = (message: FacebookMessage) => {
@@ -163,9 +160,8 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
       socket.on(`channel:${channelId}:tag_unassigned`, handleTagUnassigned)
     })
 
-    // Cleanup: Unsubscribe và leave rooms khi component unmount hoặc channelIds thay đổi
+    // Cleanup: Unsubscribe và leave rooms khi component unmount, channelIds thay đổi, hoặc socket disconnect
     return () => {
-      console.log("[ChatEventProvider] 🔌 Unsubscribing from channels:", channelIds)
       channelIds.forEach((channelId) => {
         const roomId = `channel:${channelId}`
 
@@ -180,7 +176,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
       })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [socket, channelIdsStr]) // Chỉ depend vào channelIdsStr, không depend vào channelIds
+  }, [socket, isConnected, channelIds]) // Depend vào isConnected để re-subscribe khi socket reconnect
 
   // Subscribe method for child components
   const subscribe = useCallback(
