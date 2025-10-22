@@ -9,6 +9,8 @@ import { createGroupChannelChat } from "@/features/group-channel-chat/services/g
 import { toast } from "sonner"
 import ChannelItem from "./ChannelItem"
 import Button from "@/components/common/button/Button"
+import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 
 export interface ChannelListProps {
   onGroupCreated?: () => void
@@ -22,9 +24,36 @@ export default function ChannelList({
   setSelectedIds,
 }: ChannelListProps) {
   const { data: channels } = useChannelsQuery({ isActive: true })
+  const { data: accounts } = useAccountsQuery()
 
   // ✅ State cho ô tìm kiếm
   const [searchTerm, setSearchTerm] = useState("")
+  // ✅ State cho filter theo account (null = tất cả)
+  const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null)
+
+  // ✅ Lọc channels theo searchTerm và selectedAccountId
+  const filteredChannels = useMemo(() => {
+    if (!channels) return []
+
+    let result = channels
+
+    // Filter theo account nếu có chọn
+    if (selectedAccountId !== null) {
+      result = result.filter((ch) => ch.accountChannels?.some(ac => ac.accountId === selectedAccountId))
+    }
+
+    // Filter theo search term
+    if (searchTerm.trim()) {
+      const lower = searchTerm.toLowerCase()
+      result = result.filter(
+        (ch) =>
+          ch.providerName.toLowerCase().includes(lower) ||
+          ch.providerId.toString().toLowerCase().includes(lower),
+      )
+    }
+
+    return result
+  }, [channels, searchTerm, selectedAccountId])
 
   const toggleSelect = (channelId: number) => {
     setSelectedIds((prev) =>
@@ -32,8 +61,25 @@ export default function ChannelList({
     )
   }
 
+  // ✅ Kiểm tra xem có đang chọn tất cả (các channel đã filter) hay không
+  const isAllSelected = useMemo(() => {
+    if (!filteredChannels || filteredChannels.length === 0) return false
+    return filteredChannels.every((channel) => selectedIds.includes(channel.id))
+  }, [filteredChannels, selectedIds])
+
   const handleSelectAll = () => {
-    setSelectedIds(channels?.map((channel) => channel.id) ?? [])
+    if (isAllSelected) {
+      // Nếu đã chọn tất cả → Bỏ chọn tất cả (chỉ bỏ các channel đã filter)
+      const filteredIds = new Set(filteredChannels.map((ch) => ch.id))
+      setSelectedIds((prev) => prev.filter((id) => !filteredIds.has(id)))
+    } else {
+      // Nếu chưa chọn tất cả → Chọn tất cả (chỉ các channel đã filter)
+      const newIds = filteredChannels.map((ch) => ch.id)
+      setSelectedIds((prev) => {
+        const uniqueIds = new Set([...prev, ...newIds])
+        return Array.from(uniqueIds)
+      })
+    }
   }
 
   const handleGroupPages = async () => {
@@ -57,38 +103,43 @@ export default function ChannelList({
     }
   }
 
-  // ✅ Lọc channels theo searchTerm (theo tên hoặc ID)
-  const filteredChannels = useMemo(() => {
-    if (!channels) return []
-    if (!searchTerm.trim()) return channels
-
-    const lower = searchTerm.toLowerCase()
-    return channels.filter(
-      (ch) =>
-        ch.providerName.toLowerCase().includes(lower) ||
-        ch.providerId.toString().toLowerCase().includes(lower),
-    )
-  }, [channels, searchTerm])
-
   return (
-    <div>
+    <div className="bg-slate-50 p-4 rounded-md border border-line">
       <div className="mb-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          {/* Dropdown filter theo Account */}
+          <DefaultSelectDropdown
+            options={accounts ?? []}
+            getLabel={(account) => account.providerAccountName || account.providerAccountEmail || `Account #${account.id}`}
+            getValue={(account) => account.id}
+            placeholder="Chọn tài khoản"
+            value={selectedAccountId}
+            label="Tài khoản"
+            onChange={(account) => setSelectedAccountId(account?.id ?? null)}
+            allowClear={true}
+            clearLabel="Tất cả"
+            className="max-w-[250px] min-w-[250px] font-semibold"
+          />
+
           <SearchInput
-            className="w-[400px]"
+            className="max-w-[400px] min-w-[400px]"
             placeholder="Tìm kiếm theo tên hoặc ID..."
             defaultValue={searchTerm}
             onChange={(e) => setSearchTerm(e)}
           />
-          <p className="text-[0.8rem] font-bold py-1 px-2.5 bg-success-bg text-success rounded">
-            {searchTerm.trim()
+          <p className="text-[0.8rem] font-bold py-1 px-2.5 bg-success-bg text-success rounded min-w-max">
+            {searchTerm.trim() || selectedAccountId !== null
               ? `Đang hiển thị ${filteredChannels.length} / ${channels?.length ?? 0} trang`
               : `Tổng: ${channels?.length ?? 0} trang đã kết nối`}
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleSelectAll}>
-            Chọn tất cả
+          <Button
+            variant={isAllSelected ? "primary" : "outline"}
+            size="sm"
+            onClick={handleSelectAll}
+          >
+            {isAllSelected ? "Bỏ chọn tất cả" : "Chọn tất cả"}
           </Button>
           <IconButton
             type="button"

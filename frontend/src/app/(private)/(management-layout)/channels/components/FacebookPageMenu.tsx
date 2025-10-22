@@ -16,23 +16,19 @@ export default function FacebookPageMenu() {
   return (
     <div className="space-y-4">
       {/* Danh sách nhóm đã gộp */}
-      <div>
-        <GroupList
-          groups={groups}
-          isLoading={isLoading}
-          selectedIds={selectedIds}
-          clearSelected={() => setSelectedIds([])}
-        />
-      </div>
+      <GroupList
+        groups={groups}
+        isLoading={isLoading}
+        selectedIds={selectedIds}
+        clearSelected={() => setSelectedIds([])}
+      />
 
       {/* Danh sách trang để chọn và gộp */}
-      <div className="bg-slate-50 p-4 rounded-md border border-line">
-        <ChannelList
-          selectedIds={selectedIds}
-          setSelectedIds={setSelectedIds}
-          onGroupCreated={refreshGroups}
-        />
-      </div>
+      <ChannelList
+        selectedIds={selectedIds}
+        setSelectedIds={setSelectedIds}
+        onGroupCreated={refreshGroups}
+      />
     </div>
   )
 }
