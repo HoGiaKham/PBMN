@@ -187,9 +187,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
       <main className="flex flex-col h-full min-h-full overflow-hidden">
         <ChatMessageHeader
           conversation={selectedConversation}
-          loading={loading}
-          onSync={handleSync}
-          onReload={handleReload}
+          channelMetadata={channelMetadata}
         />
         <ChatMessage
           conversationId={selectedId}
@@ -202,7 +200,12 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         />
       </main>
 
-      <ConversationInfoSidebar conversation={selectedConversation} />
+      <ConversationInfoSidebar
+        conversation={selectedConversation}
+        loading={loading}
+        onSync={handleSync}
+        onReload={handleReload}
+      />
     </div>
   )
 }

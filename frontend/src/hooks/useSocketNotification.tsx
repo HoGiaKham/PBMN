@@ -13,7 +13,6 @@ export function useSocketNotification(socket: any) {
           <ToastMessage
             id={id}
             status={data.status}
-            type={data.type}
             title={data.title}
             content={data.content}
           />
