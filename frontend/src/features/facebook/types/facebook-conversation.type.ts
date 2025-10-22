@@ -1,5 +1,13 @@
 import { Tag } from "@/features/conversation-tags"
 
+export interface SeenByUser {
+  userId: number
+  userName: string
+  fullName: string
+  seenAt: string
+}
+
+
 export interface FacebookConversation {
   id: number
   conversationId: string
@@ -10,7 +18,11 @@ export interface FacebookConversation {
   channelId: number
   unreadCount: number
   isRead: boolean
-  isArchived: boolean
+  seenBy?: SeenByUser[]
+  direction: "inbound" | "outbound"
+  conversationType: "inbox" | "comment"
+  lastInboundMessageAt?: string
+  phoneNumbers?: string[]
   createdAt: string
   updatedAt: string
   tags?: Tag[] // Tags gắn với conversation

@@ -53,7 +53,7 @@ export default function ConversationTagsFilter({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-df transition-colors"
+        className="relative w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
         title="Lọc theo tags"
       >
         <Filter size={18} />

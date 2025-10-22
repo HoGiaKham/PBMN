@@ -25,6 +25,7 @@ import {
 } from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
 import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
+import { FacebookConversationService } from "../facebook-conversations/facebook-conversation.service";
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
@@ -41,6 +42,7 @@ export class FacebookMessageService {
     private readonly httpService: HttpService,
     private readonly channelsService: ChannelsService,
     private readonly notificationGateway: NotificationGateway,
+    private readonly conversationService: FacebookConversationService,
 
     @InjectRepository(FacebookMessageEntity)
     private readonly messageRepo: Repository<FacebookMessageEntity>,
@@ -767,5 +769,6 @@ export class FacebookMessageService {
 
     return { data: normalized };
   }
+
 }
 

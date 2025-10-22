@@ -18,7 +18,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
 
   // Helper function to generate unique key from multiple fields
   const generateKey = (att: NormalizedAttachment, index: number) => {
-    return `${att.type}-${att.id}-${att.name || att.url || index}`
+    return `${att.type}-${att.id}-${att.name}-${index}`
   }
 
   // Group attachments by type
@@ -29,7 +29,10 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
     <div className="space-y-1">
       {/* Images - hiển thị ngang */}
       {images.length > 0 && (
-        <div className="flex flex-wrap gap-1">
+        <div className={clsx(
+          "flex flex-wrap gap-1",
+          direction === "outbound" ? "justify-end" : "justify-start"
+        )}>
           {images.map((att, index) => {
             const url = att.url || ""
             const previewUrl = att.previewUrl || ""
@@ -40,7 +43,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                 key={uniqueKey}
                 className={clsx(
                   "relative rounded-md overflow-hidden border border-line",
-                  images.length === 1 ? "w-48 h-48" : "w-32 h-32"
+                  images.length === 1 ? "w-80 h-80" : "w-36 h-36"
                 )}
               >
                 <Image
@@ -150,7 +153,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                 >
                   <div className={clsx(
                     "p-2.5 rounded-sm flex-shrink-0",
-                    direction === "outbound" 
+                    direction === "outbound"
                       ? "bg-blue-500"
                       : "bg-slate-500"
                   )}>
@@ -167,8 +170,8 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                       {att.mimeType && (
                         <span className={clsx(
                           "text-[10px] font-semibold px-1.5 py-0.5 rounded",
-                          direction === "outbound" 
-                            ? "bg-blue-200 text-blue-800" 
+                          direction === "outbound"
+                            ? "bg-blue-200 text-blue-800"
                             : "bg-slate-200 text-slate-600"
                         )}>
                           {att.mimeType.split('/')[1]?.toUpperCase() || att.mimeType}
@@ -193,8 +196,8 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
 
           default:
             return (
-              <div 
-                key={uniqueKey} 
+              <div
+                key={uniqueKey}
                 className={clsx(
                   "px-4 py-2.5 rounded-md text-xs font-semibold border",
                   direction === "outbound"

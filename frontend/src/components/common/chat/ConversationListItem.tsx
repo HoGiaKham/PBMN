@@ -1,12 +1,13 @@
 "use client"
 
 import { FacebookConversation } from "@/features/facebook/types"
+import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
+import { Mail, MessageCircle, PhoneCall } from "lucide-react"
 import Image from "next/image"
-import { memo, useState, useRef, useEffect } from "react"
+import { memo, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
@@ -47,21 +48,21 @@ export const ConversationListItem = memo(function ConversationListItem({
     <div
       onClick={() => !isSelected && onSelect(conversation.id)}
       className={clsx(
-        "p-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-2.5 transition-colors",
-        isSelected && "bg-blue-100",
+        "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-3 transition-colors",
+        isSelected && "!bg-blue-100",
         hasUnread && !isSelected && "bg-blue-50/50",
       )}
     >
       <div className="relative">
         {isLoading ? (
-          <div className="min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px] rounded-full bg-gray-300 animate-pulse" />
+          <div className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full bg-gray-300 animate-pulse" />
         ) : (
           <Image
             src={profilePicUrl || "/images/avatar-placeholder.png"}
             alt={conversation.userName || "User"}
-            width={40}
-            height={40}
-            className="min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px] rounded-full border border-line object-cover"
+            width={44}
+            height={44}
+            className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line object-cover"
             onError={(e) => {
               // Fallback to placeholder on error
               const img = e.target as HTMLImageElement
@@ -70,14 +71,14 @@ export const ConversationListItem = memo(function ConversationListItem({
           />
         )}
         {hasUnread && (
-          <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-blue-700 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.65rem] font-bold">
+          <div className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 bg-blue-800 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.675rem] font-bold leading-none">
             {conversation.unreadCount}
           </div>
         )}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-3 pb-0.5">
-          <div className={clsx("line-clamp-1", hasUnread ? "font-bold" : "font-medium")}>
+          <div className={clsx("text-[0.825rem] line-clamp-1", hasUnread ? "font-bold" : "font-medium")}>
             {conversation.userName || "Người dùng ẩn danh"}
           </div>
           {conversation.lastMessageAt && (
@@ -90,70 +91,101 @@ export const ConversationListItem = memo(function ConversationListItem({
           )}
         </div>
 
-        <div className="flex items-center justify-between w-full gap-3 mt-1">
+        <div className="flex items-center w-full gap-1 mt-1">
           <div className={clsx(
-            "flex-1 text-[0.725rem] leading-none line-clamp-1 select-none",
+            "flex-1 text-[0.725rem] line-clamp-1 select-none",
             hasUnread ? "font-semibold text-slate-700" : "font-medium text-slate-500"
-          )}>
-            {conversation.snippet || "..."}
+          )}> {conversation.snippet || "..."}
           </div>
         </div>
 
-        {/* Tags */}
-        {conversation.tags && conversation.tags.length > 0 && (
-          <div className="flex gap-1.5 mt-2.5">
-            {conversation.tags.slice(0, 2).map((tag) => (
-              <div
-                key={tag.id}
-                className="text-nowrap max-w-[100px] px-2 py-1 text-[0.65rem] truncate font-medium text-white leading-none rounded-df"
-                style={{ backgroundColor: tag.color }}
-              >
-                {tag.name}
-              </div>
-            ))}
-            {conversation.tags.length > 2 && (
+        <div className="flex items-center justify-between mt-2">
+          {/* Tags */}
+          <div className="flex flex-1 gap-1.5">
+            {conversation.tags && conversation.tags.length > 0 && (
               <>
-                <div
-                  ref={buttonRef}
-                  onMouseEnter={() => setShowTagsTooltip(true)}
-                  onMouseLeave={() => setShowTagsTooltip(false)}
-                  className="px-2 py-1 text-[0.65rem] font-medium bg-slate-400 text-white leading-none rounded-full cursor-default"
-                >
-                  +{conversation.tags.length - 2}
-                </div>
-
-                {showTagsTooltip && typeof window !== "undefined" && createPortal(
+                {conversation.tags.slice(0, 2).map((tag) => (
                   <div
-                    className="fixed z-[9999] pointer-events-none"
-                    style={{
-                      top: `${tooltipPosition.top}px`,
-                      left: `${tooltipPosition.left}px`,
-                      transform: 'translateX(-50%)',
-                    }}
+                    key={tag.id}
+                    className="text-nowrap max-w-[100px] px-2 py-1 text-[0.65rem] truncate font-medium text-white leading-none rounded-df"
+                    style={{ backgroundColor: tag.color }}
                   >
-                    <div className="bg-white border border-line text-white text-[0.7rem] px-3 py-2 rounded-df shadow-xl max-w-[240px]">
-                      <div className="flex flex-wrap gap-1.5">
-                        {conversation.tags.slice(2).map((tag) => (
-                          <span
-                            key={tag.id}
-                            className="px-2 py-0.5 rounded-df text-[0.65rem] font-medium text-white"
-                            style={{ backgroundColor: tag.color }}
-                          >
-                            {tag.name}
-                          </span>
-                        ))}
-                      </div>
+                    {tag.name}
+                  </div>
+                ))}
+                {conversation.tags.length > 2 && (
+                  <>
+                    <div
+                      ref={buttonRef}
+                      onMouseEnter={() => setShowTagsTooltip(true)}
+                      onMouseLeave={() => setShowTagsTooltip(false)}
+                      className="px-2 py-1 text-[0.65rem] font-medium bg-slate-400 text-white leading-none rounded-full cursor-default"
+                    >
+                      +{conversation.tags.length - 2}
                     </div>
-                    {/* Arrow */}
-                    <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-white rotate-45"></div>
-                  </div>,
-                  document.body
+
+                    {showTagsTooltip && typeof window !== "undefined" && createPortal(
+                      <div
+                        className="fixed z-[9999] pointer-events-none"
+                        style={{
+                          top: `${tooltipPosition.top}px`,
+                          left: `${tooltipPosition.left}px`,
+                          transform: 'translateX(-50%)',
+                        }}
+                      >
+                        <div className="bg-white border border-line text-white text-[0.7rem] px-3 py-2 rounded-df shadow-xl max-w-[240px]">
+                          <div className="flex flex-wrap gap-1.5">
+                            {conversation.tags.slice(2).map((tag) => (
+                              <span
+                                key={tag.id}
+                                className="px-2 py-0.5 rounded-df text-[0.65rem] font-medium text-white"
+                                style={{ backgroundColor: tag.color }}
+                              >
+                                {tag.name}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                        {/* Arrow */}
+                        <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-white rotate-44"></div>
+                      </div>,
+                      document.body
+                    )}
+                  </>
                 )}
               </>
             )}
           </div>
-        )}
+          <ConversationTypeBadge
+            phoneNumbers={conversation.phoneNumbers || []}
+            conversationType={conversation.conversationType}
+            direction={conversation.direction}
+          />
+        </div>
       </div>
     </div>
   )
 })
+
+
+const ConversationTypeBadge = ({
+  conversationType,
+  phoneNumbers,
+  direction
+}: { conversationType: "inbox" | "comment", phoneNumbers: string[], direction: "inbound" | "outbound" }) => {
+  return (
+    <div className="flex items-center justify-center gap-2">
+      {phoneNumbers.length > 0 && (
+        <div className="text-green-700">
+          <PhoneCall className="w-4 h-4" />
+        </div>
+      )}
+      <div className={clsx(
+        "", 
+        direction === "inbound" ? "text-red-700" : "text-slate-500"
+      )}>
+        {conversationType === "inbox" ? <Mail className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
+      </div>
+    </div>
+  )
+}

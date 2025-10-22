@@ -1,10 +1,10 @@
 "use client"
 
+import { getAllTags } from "@/features/conversation-tags"
+import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
-import { Tag } from "@/features/conversation-tags/types/tag.types"
-import { getAllTags } from "@/features/conversation-tags"
-import { createContext, useContext, ReactNode, useCallback, useState, useMemo, useEffect } from "react"
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 interface ChatPageContextValue {
   // State
@@ -90,12 +90,21 @@ export function ChatPageProvider({
       if (!map.has(updated.id)) {
         map.set(updated.id, updated)
       }
-      // Sort theo thời gian
-      return Array.from(map.values()).sort(
-        (a, b) =>
-          new Date(b.lastMessageAt || b.createdAt || 0).getTime() -
-          new Date(a.lastMessageAt || a.createdAt || 0).getTime(),
-      )
+      // Sort theo thời gian - ưu tiên lastInboundMessageAt như backend
+      return Array.from(map.values()).sort((a, b) => {
+        // Sort theo lastInboundMessageAt trước (DESC)
+        const aInboundTime = new Date(a.lastInboundMessageAt || 0).getTime()
+        const bInboundTime = new Date(b.lastInboundMessageAt || 0).getTime()
+
+        if (aInboundTime !== bInboundTime) {
+          return bInboundTime - aInboundTime
+        }
+
+        // Nếu lastInboundMessageAt bằng nhau, sort theo lastMessageAt (DESC)
+        const aLastTime = new Date(a.lastMessageAt || a.createdAt || 0).getTime()
+        const bLastTime = new Date(b.lastMessageAt || b.createdAt || 0).getTime()
+        return bLastTime - aLastTime
+      })
     })
   }, [])
 
@@ -115,12 +124,21 @@ export function ChatPageProvider({
       if (!map.has(updated.id)) {
         map.set(updated.id, updated)
       }
-      // Sort theo thời gian
-      return Array.from(map.values()).sort(
-        (a, b) =>
-          new Date(b.lastMessageAt || b.createdAt || 0).getTime() -
-          new Date(a.lastMessageAt || a.createdAt || 0).getTime(),
-      )
+      // Sort theo thời gian - ưu tiên lastInboundMessageAt như backend
+      return Array.from(map.values()).sort((a, b) => {
+        // Sort theo lastInboundMessageAt trước (DESC)
+        const aInboundTime = new Date(a.lastInboundMessageAt || 0).getTime()
+        const bInboundTime = new Date(b.lastInboundMessageAt || 0).getTime()
+
+        if (aInboundTime !== bInboundTime) {
+          return bInboundTime - aInboundTime
+        }
+
+        // Nếu lastInboundMessageAt bằng nhau, sort theo lastMessageAt (DESC)
+        const aLastTime = new Date(a.lastMessageAt || a.createdAt || 0).getTime()
+        const bLastTime = new Date(b.lastMessageAt || b.createdAt || 0).getTime()
+        return bLastTime - aLastTime
+      })
     })
   }, [])
 

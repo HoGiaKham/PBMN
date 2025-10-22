@@ -97,6 +97,13 @@ export function useChatData({
   useChatMessage(
     useCallback(
       (msg: FacebookMessage) => {
+        if (msg.direction === "inbound") {
+          showToast({
+            status: "new_message",
+            title: msg.senderName || "Tin nhắn mới",
+            content: msg.message,
+          })
+        }
         if (msg.conversationId === selectedId) addMessage(msg)
       },
       [selectedId, addMessage],

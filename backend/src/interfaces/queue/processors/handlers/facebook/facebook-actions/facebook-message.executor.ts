@@ -22,6 +22,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly facebookConversationService: FacebookConversationService,
   ) { }
 
+
   async execute(payload: any): Promise<HttpResult> {
     const objectType = payload?.object;
     if (objectType !== "page")
@@ -33,287 +34,14 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     for (const entry of payload?.entry || []) {
       for (const msg of entry?.messaging || []) {
         try {
-          const senderId = msg.sender?.id;
-          const recipientId = msg.recipient?.id;
-
-          // STEP 1: Xác định direction và tìm channel
-          // - Nếu recipientId match với channel -> inbound (user gửi đến page)
-          // - Nếu senderId match với channel -> outbound (page gửi đến user)
-          let direction: "inbound" | "outbound" = "inbound";
-          let channel: Channel | undefined;
-
-          // Thử tìm channel bằng recipientId (giả định inbound)
-          try {
-            channel = await this.channelsService.getByProviderId(
-              recipientId,
-              ChannelProviderEnum.FACEBOOK,
-            );
-          } catch {
-            // Nếu không tìm thấy, thử tìm bằng senderId (outbound)
-            try {
-              direction = "outbound";
-              channel = await this.channelsService.getByProviderId(
-                senderId,
-                ChannelProviderEnum.FACEBOOK,
-              );
-            } catch {
-              // Nếu không tìm thấy, skip message này
-              this.logger.warn(
-                `Channel not found for senderId=${senderId} or recipientId=${recipientId}`,
-              );
-              processedCount.skipped++;
-              continue;
-            }
-          }
-
-          // Channel không tồn tại -> skip message này
-          if (!channel) {
-            this.logger.warn("Channel is undefined after lookup");
-            processedCount.skipped++;
-            continue;
-          }
-
-          // Lấy accessToken còn hạn từ accountChannels
-          const accessToken = channel.accountChannels?.find(
-            (u: any) => u.expiresAt && new Date(u.expiresAt) > new Date(),
-          )?.accessToken;
-          if (!accessToken) {
-            this.logger.warn(`No valid access token for channel ${channel.id}`);
-            processedCount.skipped++;
-            continue;
-          }
-
-          // Extract message data từ webhook payload
-          const text = msg.message?.text;
-          const mid = msg.message?.mid;
-          const timestamp = msg.timestamp;
-          const date = new Date(timestamp);
-
-          // Xác định PSID (user) và PageID dựa trên direction
-          const psid = direction === "inbound" ? senderId : recipientId;
-          const pageId = direction === "inbound" ? recipientId : senderId;
-
-          // STEP 2: Kiểm tra conversation có tồn tại trong DB chưa
-          let conversation =
-            await this.facebookConversationService.getByPsid(psid);
-          let userName: string | undefined = undefined;
-
-          // STEP 3: Xử lý conversation chưa tồn tại (tin nhắn đầu tiên)
-          if (!conversation) {
-            // Lấy thông tin conversation từ Facebook Graph API
-            const fbConv =
-              await this.facebookConversationService.getConversationsFromFacebookByPageId(
-                pageId,
-                accessToken,
-                psid,
-              );
-
-            if (fbConv) {
-              // Extract userName từ participants hoặc senders
-              // userName là tên user (khách hàng) trong conversation
-              const participants = fbConv.participants?.data || [];
-              const senders = fbConv.senders?.data || [];
-
-              const userParticipant =
-                participants.find((p: any) => p.id === psid) ||
-                participants.find((p: any) => p.id !== pageId);
-
-              userName =
-                userParticipant?.name ||
-                senders.find((s: any) => s.id === psid)?.name ||
-                undefined;
-
-              // Tạo conversation mới trong DB
-              await this.facebookConversationService.upsertConversation({
-                conversationId: fbConv.id,
-                psid: psid,
-                userName: userName,
-                snippet: "",
-                unreadCount: 0,
-                lastMessageAt: date,
-                channelId: channel.id,
-              });
-
-              // Lấy lại conversation vừa tạo từ DB
-              conversation =
-                await this.facebookConversationService.getByPsid(psid);
-
-              if (conversation) {
-                // SYNC toàn bộ lịch sử messages cho conversation mới
-                // Đảm bảo các tin nhắn cũ được đồng bộ vào DB
-                const { synced, lastMessage } =
-                  await this.facebookMessageService.syncConversationMessagesInternal(
-                    conversation,
-                    fbConv.id,
-                    accessToken,
-                  );
-
-                // Update conversation với thông tin từ lastMessage đã sync
-                if (lastMessage) {
-                  const snippet = generateConversationSnippet(
-                    lastMessage.message,
-                    lastMessage.normalizedAttachments,
-                    lastMessage.direction,
-                    userName,
-                  );
-
-                  // Count unreadCount từ các message inbound đã sync
-                  const inboundCount = synced > 0 ? 1 : 0;
-
-                  await this.facebookConversationService.upsertConversation({
-                    conversationId: fbConv.id,
-                    psid: psid,
-                    userName: userName,
-                    snippet: snippet,
-                    unreadCount:
-                      lastMessage.direction === "inbound" ? inboundCount : 0,
-                    lastMessageAt: new Date(lastMessage.created_time),
-                    channelId: channel.id,
-                  });
-                }
-
-                // Gửi socket notification về conversation đã sync xong
-                const roomId = `channel:${channel.id}`;
-                this.notificationGateway.sendToGroup(
-                  roomId,
-                  `channel:${channel.id}:conversation_synced`,
-                  { conversationId: conversation.id, syncedCount: synced } as any,
-                );
-
-                // Continue ngay vì đã sync toàn bộ messages rồi
-                // Không cần xử lý tin nhắn hiện tại nữa (đã có trong sync)
-                processedCount.success++;
-                continue;
-              }
-            } else {
-              // Facebook chưa sync kịp conversation -> skip
-              this.logger.warn(
-                `Facebook conversation not found for PSID ${psid}`,
-              );
-              processedCount.skipped++;
-              continue;
-            }
+          const result = await this.processMessage(msg);
+          if (result.success) {
+            processedCount.success++;
           } else {
-            // Conversation đã tồn tại -> lấy userName từ DB
-            userName = conversation.userName || undefined;
-          }
-
-          // Conversation không tồn tại (lỗi bất thường) -> skip
-          if (!conversation) {
-            this.logger.warn(`Conversation still not found after sync for PSID ${psid}`);
             processedCount.skipped++;
-            continue;
           }
-
-          // STEP 4: Fetch message từ Facebook API để có đầy đủ thông tin
-          // Luôn call API để lấy senderName chính xác (không dựa vào webhook)
-          // senderName từ fbMessage.from.name là người thực sự gửi tin (user hoặc page admin)
-          let senderName: string | undefined = undefined;
-          let normalizedAttachments: any = undefined;
-
-          if (accessToken) {
-            try {
-              // Call Facebook Graph API lấy chi tiết message
-              const fbMessage =
-                await this.facebookMessageService.getMessageFromFacebook(
-                  mid,
-                  accessToken,
-                );
-
-              // Extract senderName từ Facebook message
-              // Đây là tên người thực sự gửi tin nhắn (chính xác hơn webhook)
-              senderName = fbMessage.from?.name || undefined;
-
-              // Normalize attachments (images, files, videos, audio)
-              if (fbMessage.attachments) {
-                normalizedAttachments =
-                  this.facebookMessageService.normalizeFacebookAttachments(
-                    fbMessage.attachments,
-                  );
-              }
-
-              // Xử lý sticker riêng (Facebook trả về ở field riêng)
-              if (fbMessage.sticker) {
-                if (!normalizedAttachments) normalizedAttachments = { data: [] };
-                normalizedAttachments.data.push({
-                  id: `sticker_${fbMessage.id}`,
-                  type: "sticker",
-                  size: null,
-                  url:
-                    typeof fbMessage.sticker === "string"
-                      ? fbMessage.sticker
-                      : fbMessage.sticker.url,
-                  mimeType: "image/png",
-                  name: null,
-                });
-              }
-            } catch (error) {
-              this.logger.error('Failed to fetch message from Facebook:', error);
-              // Fallback sang webhook data nếu API call thất bại
-              senderName = msg.sender?.name;
-            }
-          } else {
-            // Fallback nếu không có accessToken (trường hợp bất thường)
-            senderName = msg.sender?.name;
-          }
-
-          // STEP 5: Lưu message mới vào DB
-          const newMessage = await this.facebookMessageService.createMessage({
-            messageId: `${mid}`,
-            conversationId: conversation.id,
-            channelId: channel.id,
-            senderPsid: senderId,
-            senderName: senderName, // Tên người gửi từ Facebook API
-            message: text,
-            attachments: normalizedAttachments,
-            sentAt: date,
-            direction: direction,
-          });
-
-          // STEP 6: Tính snippet mới cho conversation
-          // Snippet hiển thị preview tin nhắn cuối cùng trong danh sách conversation
-          const snippet = generateConversationSnippet(
-            text,
-            normalizedAttachments,
-            direction,
-            userName,
-          );
-
-          // STEP 7: Update conversation với tin nhắn mới
-          // Cập nhật snippet, lastMessageAt, và tăng unreadCount nếu là inbound
-          const updatedConversation =
-            await this.facebookConversationService.updateConversationOnNewMessage(
-              {
-                conversationId: conversation.id,
-                snippet,
-                lastMessageAt: date,
-                direction,
-              },
-            );
-
-          // STEP 8: Broadcast socket events cho clients đang lắng nghe
-          // Gửi đến tất cả clients đã join room của channel này
-          const roomId = `channel:${channel.id}`;
-
-          // Event 1: new_message - Tin nhắn mới để hiển thị trong chat
-          this.notificationGateway.sendToGroup(
-            roomId,
-            `channel:${channel.id}:new_message`,
-            newMessage as any,
-          );
-
-          // Event 2: conversation_update - Cập nhật conversation list
-          this.notificationGateway.sendToGroup(
-            roomId,
-            `channel:${channel.id}:conversation_update`,
-            updatedConversation as any,
-          );
-
-          processedCount.success++;
         } catch (error) {
-          this.logger.error(
-            `Failed to process message: ${error.message}`,
-          );
+          this.logger.error(`Failed to process message: ${error.message}`);
           processedCount.failed++;
         }
       }
@@ -327,5 +55,469 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       success: true,
       message: `Processed ${processedCount.success}/${processedCount.success + processedCount.failed + processedCount.skipped} messages`,
     };
+  }
+
+  /**
+   * Process a single message from webhook payload
+   */
+  private async processMessage(msg: any): Promise<{ success: boolean }> {
+    const senderId = msg.sender?.id;
+    const recipientId = msg.recipient?.id;
+
+    // STEP 1: Determine direction and find channel
+    const { direction, channel } = await this.determineDirectionAndChannel(senderId, recipientId);
+    if (!channel) {
+      this.logger.warn(`Channel not found for senderId=${senderId} or recipientId=${recipientId}`);
+      return { success: false };
+    }
+
+    // STEP 2: Get valid access token
+    const accessToken = this.getValidAccessToken(channel);
+    if (!accessToken) {
+      this.logger.warn(`No valid access token for channel ${channel.id}`);
+      return { success: false };
+    }
+
+    // STEP 3: Extract message data from webhook
+    const messageData = this.extractMessageData(msg, direction);
+    const { text, mid, date, psid, pageId } = messageData;
+
+    // STEP 4: Get or create conversation
+    const { conversation, userName } = await this.getOrCreateConversation(
+      psid,
+      pageId,
+      accessToken,
+      channel,
+      direction,
+      date,
+    );
+
+    if (!conversation) {
+      this.logger.warn(`Conversation not found for PSID ${psid}`);
+      return { success: false };
+    }
+
+    // STEP 5: Format message data for database
+    const formattedMessage = await this.formatMessageForDatabase(
+      mid,
+      text,
+      accessToken,
+    );
+
+    // STEP 6: Create message in database
+    const newMessage = await this.facebookMessageService.createMessage({
+      messageId: `${mid}`,
+      conversationId: conversation.id,
+      channelId: channel.id,
+      senderPsid: senderId,
+      senderName: formattedMessage.senderName,
+      message: text,
+      attachments: formattedMessage.normalizedAttachments,
+      sentAt: date,
+      direction: direction,
+    });
+
+    // STEP 7: Prepare conversation update data
+    const conversationUpdateData = this.prepareConversationUpdateData(
+      text,
+      formattedMessage.normalizedAttachments,
+      direction,
+      userName,
+      conversation,
+      date,
+    );
+
+    // STEP 8: Update conversation with all data
+    const updatedConversation = await this.facebookConversationService.updateConversationBatch(
+      conversation.id,
+      conversationUpdateData,
+    );
+
+    // STEP 9: Send socket notifications
+    this.sendSocketNotifications(channel.id, newMessage, updatedConversation);
+
+    return { success: true };
+  }
+
+  /**
+   * Determine message direction and find corresponding channel
+   */
+  private async determineDirectionAndChannel(
+    senderId: string,
+    recipientId: string,
+  ): Promise<{ direction: "inbound" | "outbound"; channel: Channel | undefined }> {
+    let direction: "inbound" | "outbound" = "inbound";
+    let channel: Channel | undefined;
+
+    // Try to find channel by recipientId (assume inbound)
+    try {
+      channel = await this.channelsService.getByProviderId(
+        recipientId,
+        ChannelProviderEnum.FACEBOOK,
+      );
+    } catch {
+      // If not found, try senderId (outbound)
+      try {
+        direction = "outbound";
+        channel = await this.channelsService.getByProviderId(
+          senderId,
+          ChannelProviderEnum.FACEBOOK,
+        );
+      } catch {
+        // Channel not found
+        return { direction: "inbound", channel: undefined };
+      }
+    }
+
+    return { direction, channel };
+  }
+
+  /**
+   * Get valid access token from channel
+   */
+  private getValidAccessToken(channel: Channel): string | undefined {
+    return channel.accountChannels?.find(
+      (u: any) => u.expiresAt && new Date(u.expiresAt) > new Date(),
+    )?.accessToken;
+  }
+
+  /**
+   * Extract message data from webhook payload
+   */
+  private extractMessageData(
+    msg: any,
+    direction: "inbound" | "outbound",
+  ): {
+    text: string;
+    mid: string;
+    date: Date;
+    psid: string;
+    pageId: string;
+  } {
+    const senderId = msg.sender?.id;
+    const recipientId = msg.recipient?.id;
+    const text = msg.message?.text;
+    const mid = msg.message?.mid;
+    const timestamp = msg.timestamp;
+    const date = new Date(timestamp);
+
+    // Determine PSID (user) and PageID based on direction
+    const psid = direction === "inbound" ? senderId : recipientId;
+    const pageId = direction === "inbound" ? recipientId : senderId;
+
+    return { text, mid, date, psid, pageId };
+  }
+
+  /**
+   * Get existing conversation or create new one with sync
+   */
+  private async getOrCreateConversation(
+    psid: string,
+    pageId: string,
+    accessToken: string,
+    channel: Channel,
+    direction: "inbound" | "outbound",
+    date: Date,
+  ): Promise<{ conversation: any; userName: string | undefined }> {
+    // Check if conversation exists
+    let conversation = await this.facebookConversationService.getByPsid(psid);
+    let userName: string | undefined = undefined;
+
+    if (!conversation) {
+      // Create new conversation with sync
+      const result = await this.createNewConversationWithSync(
+        psid,
+        pageId,
+        accessToken,
+        channel,
+        direction,
+        date,
+      );
+      conversation = result.conversation;
+      userName = result.userName;
+
+      // If new conversation was created and synced, return early
+      if (result.synced) {
+        return { conversation, userName };
+      }
+    } else {
+      // Existing conversation - get userName from DB
+      userName = conversation.userName || undefined;
+    }
+
+    return { conversation, userName };
+  }
+
+  /**
+   * Create new conversation and sync all messages
+   */
+  private async createNewConversationWithSync(
+    psid: string,
+    pageId: string,
+    accessToken: string,
+    channel: Channel,
+    direction: "inbound" | "outbound",
+    date: Date,
+  ): Promise<{ conversation: any; userName: string | undefined; synced: boolean }> {
+    // Get conversation info from Facebook Graph API
+    const fbConv = await this.facebookConversationService.getConversationsFromFacebookByPageId(
+      pageId,
+      accessToken,
+      psid,
+    );
+
+    if (!fbConv) {
+      this.logger.warn(`Facebook conversation not found for PSID ${psid}`);
+      return { conversation: null, userName: undefined, synced: false };
+    }
+
+    // Extract userName from participants or senders
+    const userName = this.extractUserNameFromFacebookConversation(fbConv, psid, pageId);
+
+    // Create new conversation in DB
+    const conversation = await this.facebookConversationService.createOrUpdateConversation({
+      conversationId: fbConv.id,
+      psid: psid,
+      userName: userName,
+      snippet: "",
+      unreadCount: 0,
+      lastMessageAt: date,
+      channelId: channel.id,
+      conversationType: "inbox",
+      direction: direction,
+    });
+
+    if (conversation) {
+      // Sync all message history for new conversation
+      const { synced, lastMessage } = await this.facebookMessageService.syncConversationMessagesInternal(
+        conversation,
+        fbConv.id,
+        accessToken,
+      );
+
+      // Update conversation with info from last synced message
+      if (lastMessage) {
+        await this.updateConversationAfterSync(
+          conversation,
+          fbConv,
+          lastMessage,
+          userName,
+          synced,
+        );
+      }
+
+      // Send socket notification about synced conversation
+      this.sendConversationSyncedNotification(channel.id, conversation.id, synced);
+
+      return { conversation, userName, synced: true };
+    }
+
+    return { conversation: null, userName, synced: false };
+  }
+
+  /**
+   * Extract user name from Facebook conversation data
+   */
+  private extractUserNameFromFacebookConversation(
+    fbConv: any,
+    psid: string,
+    pageId: string,
+  ): string | undefined {
+    const participants = fbConv.participants?.data || [];
+    const senders = fbConv.senders?.data || [];
+
+    const userParticipant =
+      participants.find((p: any) => p.id === psid) ||
+      participants.find((p: any) => p.id !== pageId);
+
+    return (
+      userParticipant?.name ||
+      senders.find((s: any) => s.id === psid)?.name ||
+      undefined
+    );
+  }
+
+  /**
+   * Update conversation after message sync
+   */
+  private async updateConversationAfterSync(
+    conversation: any,
+    fbConv: any,
+    lastMessage: any,
+    userName: string | undefined,
+    synced: number,
+  ): Promise<void> {
+    const snippet = generateConversationSnippet(
+      lastMessage.message,
+      lastMessage.normalizedAttachments,
+      lastMessage.direction,
+      userName,
+    );
+
+    const inboundCount = synced > 0 ? 1 : 0;
+
+    await this.facebookConversationService.upsertConversation({
+      conversationId: fbConv.id,
+      psid: conversation.psid,
+      userName: userName,
+      snippet: snippet,
+      unreadCount: lastMessage.direction === "inbound" ? inboundCount : 0,
+      lastMessageAt: new Date(lastMessage.created_time),
+      channelId: conversation.channelId,
+    });
+  }
+
+  /**
+   * Format message data for database storage
+   */
+  private async formatMessageForDatabase(
+    mid: string,
+    text: string,
+    accessToken: string,
+  ): Promise<{ senderName: string | undefined; normalizedAttachments: any }> {
+    let senderName: string | undefined = undefined;
+    let normalizedAttachments: any = undefined;
+
+    try {
+      // Get message details from Facebook API
+      const fbMessage = await this.facebookMessageService.getMessageFromFacebook(
+        mid,
+        accessToken,
+      );
+
+      // Extract sender name from Facebook message
+      senderName = fbMessage.from?.name || undefined;
+
+      // Normalize attachments
+      if (fbMessage.attachments) {
+        normalizedAttachments = this.facebookMessageService.normalizeFacebookAttachments(
+          fbMessage.attachments,
+        );
+      }
+
+      // Handle sticker separately
+      if (fbMessage.sticker) {
+        normalizedAttachments = this.normalizeStickerAttachment(
+          fbMessage.sticker,
+          fbMessage.id,
+          normalizedAttachments,
+        );
+      }
+    } catch (error) {
+      this.logger.error('Failed to fetch message from Facebook:', error);
+      // Fallback to webhook data
+      senderName = undefined; // Will be handled by caller
+    }
+
+    return { senderName, normalizedAttachments };
+  }
+
+  /**
+   * Normalize sticker attachment
+   */
+  private normalizeStickerAttachment(
+    sticker: any,
+    messageId: string,
+    existingAttachments: any,
+  ): any {
+    if (!existingAttachments) {
+      existingAttachments = { data: [] };
+    }
+
+    existingAttachments.data.push({
+      id: `sticker_${messageId}`,
+      type: "sticker",
+      size: null,
+      url: typeof sticker === "string" ? sticker : sticker.url,
+      mimeType: "image/png",
+      name: null,
+    });
+
+    return existingAttachments;
+  }
+
+  /**
+   * Prepare conversation update data
+   */
+  private prepareConversationUpdateData(
+    text: string,
+    normalizedAttachments: any,
+    direction: "inbound" | "outbound",
+    userName: string | undefined,
+    conversation: any,
+    date: Date,
+  ): any {
+    // Calculate snippet
+    const snippet = generateConversationSnippet(
+      text,
+      normalizedAttachments,
+      direction,
+      userName,
+    );
+
+    // Extract phone numbers
+    const phoneNumbers = this.facebookConversationService.extractPhoneNumbers(text);
+
+    // Prepare update data
+    const updateData: any = {
+      snippet,
+      lastMessageAt: date,
+      direction,
+    };
+
+    // Add phone numbers if found
+    if (phoneNumbers.length > 0) {
+      const existingPhoneNumbers = conversation.phoneNumbers || [];
+      const mergedPhoneNumbers = [...new Set([...existingPhoneNumbers, ...phoneNumbers])];
+      updateData.phoneNumbers = mergedPhoneNumbers;
+    }
+
+    // Update lastInboundMessageAt if message is inbound
+    if (direction === "inbound") {
+      updateData.lastInboundMessageAt = date;
+    }
+
+    return updateData;
+  }
+
+  /**
+   * Send socket notifications
+   */
+  private sendSocketNotifications(
+    channelId: number,
+    newMessage: any,
+    updatedConversation: any,
+  ): void {
+    const roomId = `channel:${channelId}`;
+
+    // Event 1: new_message
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${channelId}:new_message`,
+      newMessage,
+    );
+
+    // Event 2: conversation_update
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${channelId}:conversation_update`,
+      updatedConversation,
+    );
+  }
+
+  /**
+   * Send conversation synced notification
+   */
+  private sendConversationSyncedNotification(
+    channelId: number,
+    conversationId: number,
+    syncedCount: number,
+  ): void {
+    const roomId = `channel:${channelId}`;
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${channelId}:conversation_synced`,
+      { conversationId, syncedCount },
+    );
   }
 }

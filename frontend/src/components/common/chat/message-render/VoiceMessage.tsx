@@ -99,7 +99,9 @@ export default function VoiceMessage({
       <div ref={containerRef} className={clsx("flex-1", waveformClassName)} />
 
       {/* Thời lượng */}
-      <div className={clsx("text-sm text-right", timeClassName)}>{formatTime(currentTime)}</div>
+      <div className={clsx("text-[0.8rem] font-semibold text-right", timeClassName)}>
+        {formatTime(currentTime)}
+      </div>
     </div>
   )
 }

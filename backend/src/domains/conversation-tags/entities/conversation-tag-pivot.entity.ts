@@ -26,7 +26,7 @@ export class ConversationTagPivotEntity {
   @Column()
   tagId: number;
 
-  @ManyToOne(() => TagEntity, { eager: true, onDelete: "CASCADE" })
+  @ManyToOne(() => TagEntity, { onDelete: "CASCADE" })
   @JoinColumn({ name: "tagId" })
   tag: TagEntity;
 

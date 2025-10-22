@@ -10,7 +10,6 @@ import {
   Index,
 } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
-import { User } from "src/domains/users/entities/user.entity";
 
 @Entity("facebook_conversation")
 @Unique(["conversationId", "channelId"])
@@ -18,6 +17,15 @@ import { User } from "src/domains/users/entities/user.entity";
   "channelId",
   "lastMessageAt",
 ])
+@Index("IDX_fb_conversation_direction", ["direction"])
+@Index("IDX_fb_conversation_lastInboundMessageAt", ["lastInboundMessageAt"])
+@Index("IDX_fb_conversation_channel_direction", ["channelId", "direction"])
+@Index("IDX_fb_conversation_channel_lastInboundMessageAt", [
+  "channelId",
+  "lastInboundMessageAt",
+])
+@Index("IDX_fb_conversation_conversationType", ["conversationType"])
+@Index("IDX_fb_conversation_channel_conversationType", ["channelId", "conversationType"])
 export class FacebookConversationEntity {
   @PrimaryGeneratedColumn()
   id: number;
@@ -43,9 +51,6 @@ export class FacebookConversationEntity {
   @Column({ default: false })
   isRead: boolean;
 
-  @Column({ default: false })
-  isArchived: boolean;
-
   @Column()
   channelId: number;
 
@@ -53,12 +58,20 @@ export class FacebookConversationEntity {
   @JoinColumn({ name: "channelId" })
   channel: Channel;
 
-  @Column({ nullable: true })
-  assigneeId?: number;
+  @Column({ type: "json", nullable: true })
+  seenBy?: { userId: number; userName: string; fullName: string; seenAt: Date }[];
 
-  @ManyToOne(() => User, { nullable: true })
-  @JoinColumn({ name: "assigneeId" })
-  assignee?: User;
+  @Column({ type: "enum", enum: ["inbound", "outbound"], default: "outbound" })
+  direction: "inbound" | "outbound";
+
+  @Column({ type: "enum", enum: ["inbox", "comment"], default: "inbox" })
+  conversationType: "inbox" | "comment";
+
+  @Column({ type: "timestamp", nullable: true })
+  lastInboundMessageAt?: Date;
+
+  @Column({ type: "json", nullable: true })
+  phoneNumbers?: string[];
 
   @CreateDateColumn()
   createdAt: Date;

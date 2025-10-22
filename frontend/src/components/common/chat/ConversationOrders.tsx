@@ -48,7 +48,6 @@ const PAYMENT_STATUS_CONFIG = {
 export default function ConversationOrders({
   orders,
   loading,
-  currentUserId,
   conversationId,
   psid,
   onCreateOrder,
@@ -119,7 +118,7 @@ export default function ConversationOrders({
         <div className="flex items-center gap-2">
           <ShoppingCart className="w-4 h-4 text-slate-600" />
           <h4 className="font-semibold text-sm">Đơn hàng ({orders.length})</h4>
-      </div>
+        </div>
         <button
           onClick={() => setShowCreateForm(!showCreateForm)}
           className="flex items-center gap-1 px-2 py-1 text-xs bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
@@ -228,7 +227,7 @@ export default function ConversationOrders({
             return (
               <div key={order.id} className="p-3 bg-white border border-slate-200 rounded-lg">
                 {editingOrderId === order.id ? (
-                <div className="space-y-2">
+                  <div className="space-y-2">
                     <select
                       value={editData.orderStatus || order.orderStatus}
                       onChange={(e) =>
@@ -270,35 +269,35 @@ export default function ConversationOrders({
                       className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
 
-                  <textarea
+                    <textarea
                       value={editData.notes || order.notes || ""}
                       onChange={(e) => setEditData({ ...editData, notes: e.target.value })}
                       placeholder="Ghi chú"
-                    className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                      className="w-full px-2 py-1.5 text-xs border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
                       rows={2}
-                  />
+                    />
 
-                  <div className="flex gap-2">
-                    <button
+                    <div className="flex gap-2">
+                      <button
                         onClick={() => handleUpdate(order.id)}
-                      className="flex items-center gap-1 px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
-                    >
-                      <Check className="w-3 h-3" />
-                      Lưu
-                    </button>
-                    <button
-                      onClick={() => {
-                        setEditingOrderId(null)
+                        className="flex items-center gap-1 px-2 py-1 bg-blue-600 text-white text-xs rounded hover:bg-blue-700"
+                      >
+                        <Check className="w-3 h-3" />
+                        Lưu
+                      </button>
+                      <button
+                        onClick={() => {
+                          setEditingOrderId(null)
                           setEditData({})
-                      }}
-                      className="px-2 py-1 bg-slate-200 text-slate-700 text-xs rounded hover:bg-slate-300"
-                    >
-                      Hủy
-                    </button>
+                        }}
+                        className="px-2 py-1 bg-slate-200 text-slate-700 text-xs rounded hover:bg-slate-300"
+                      >
+                        Hủy
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <>
+                ) : (
+                  <>
                     {/* Order Header */}
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
@@ -308,7 +307,7 @@ export default function ConversationOrders({
                         >
                           {statusConfig.icon} {statusConfig.label}
                         </span>
-                    </div>
+                      </div>
                       <div className="flex gap-1">
                         <button
                           onClick={() => {
@@ -414,10 +413,10 @@ export default function ConversationOrders({
                       </span>
                       {" • "}
                       <span>{formatMessageTime(order.createdAt)}</span>
-                  </div>
-                </>
-              )}
-            </div>
+                    </div>
+                  </>
+                )}
+              </div>
             )
           })
         ) : (

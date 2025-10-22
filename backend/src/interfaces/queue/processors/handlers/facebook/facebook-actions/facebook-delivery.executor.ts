@@ -185,7 +185,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
         undefined;
 
       // Tạo conversation mới trong DB (chưa có message nên snippet rỗng)
-      await this.facebookConversationService.upsertConversation({
+      conversation = await this.facebookConversationService.createOrUpdateConversation({
         conversationId: fbConv.id,
         psid: psid,
         userName: userName,
@@ -193,10 +193,8 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
         unreadCount: 0,
         lastMessageAt: new Date(fbMessage.created_time),
         channelId: channel.id,
+        conversationType: "inbox",
       });
-
-      // Lấy lại conversation vừa tạo
-      conversation = await this.facebookConversationService.getByPsid(psid);
 
       this.logger.log(`Created new conversation for PSID ${psid}, conversationId=${conversation?.id}`);
     } else {
@@ -236,7 +234,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       });
     }
 
-    // 6. Insert message vào DB
+    // 6. Insert message vào DB (chỉ tạo message, không xử lý conversation updates)
     const newMessage = await this.facebookMessageService.createMessage({
       messageId: mid,
       conversationId: conversation.id,
@@ -249,7 +247,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       direction: direction,
     });
 
-    // 7. Tính snippet
+    // 7. Chuẩn bị dữ liệu để update conversation một lần
     const snippet = generateConversationSnippet(
       text,
       normalizedAttachments,
@@ -257,16 +255,33 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       userName,
     );
 
-    // 8. Update conversation với snippet (KHÔNG tác động unreadCount trong delivery)
-    await this.facebookConversationService.updateConversationSnippetOnly({
-      conversationId: conversation.id,
+    // Extract phone numbers từ message text
+    const phoneNumbers = this.facebookConversationService.extractPhoneNumbers(text);
+
+    // Chuẩn bị dữ liệu update conversation
+    const conversationUpdateData: any = {
       snippet,
       lastMessageAt: new Date(fbMessage.created_time),
-    });
+      direction,
+    };
 
-    // 9. Lấy lại conversation đã update để gửi socket
-    const updatedConversation =
-      await this.facebookConversationService.getByPsid(psid);
+    // Thêm phone numbers nếu có
+    if (phoneNumbers.length > 0) {
+      const existingPhoneNumbers = conversation.phoneNumbers || [];
+      const mergedPhoneNumbers = [...new Set([...existingPhoneNumbers, ...phoneNumbers])];
+      conversationUpdateData.phoneNumbers = mergedPhoneNumbers;
+    }
+
+    // Update lastInboundMessageAt nếu message là inbound
+    if (direction === "inbound") {
+      conversationUpdateData.lastInboundMessageAt = new Date(fbMessage.created_time);
+    }
+
+    // 8. Update conversation một lần với tất cả dữ liệu
+    const updatedConversation = await this.facebookConversationService.updateConversationBatch(
+      conversation.id,
+      conversationUpdateData,
+    );
 
     // 10. Gửi socket notifications
     const roomId = `channel:${channel.id}`;

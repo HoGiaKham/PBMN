@@ -7,9 +7,9 @@ import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { HttpService } from "@nestjs/axios";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { 
-  IConversationTagPivotRepository, 
-  ConversationTagPivotRepositoryToken 
+import {
+  IConversationTagPivotRepository,
+  ConversationTagPivotRepositoryToken
 } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
 
 /**
@@ -46,21 +46,28 @@ export class FacebookConversationService {
   }
 
   /**
-   * Lấy danh sách conversations theo channel ID
-   * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
-   * Search logic: AND giữa search text và tagIds
+   * Core method to get conversations with optimized query building
+   * Reusable logic for both single channel and multi-channel queries
    */
-  async getByChannelId(
-    channelId: number,
-    query: GetConversationsByChannelDto,
+  private async getConversationsCore(
+    channelIds: number[],
+    query: GetConversationsByChannelDto | GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
+    if (!Array.isArray(channelIds) || channelIds.length === 0) {
+      return {
+        data: [],
+        total: 0,
+        page: query.page ?? 1,
+        limit: query.limit ?? 50,
+      };
+    }
+
     const { page = 1, limit = 50, search, tagIds } = query;
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
-      .leftJoinAndSelect("c.assignee", "assignee")
       .leftJoinAndSelect("c.channel", "channel")
-      .where("c.channelId = :channelId", { channelId });
+      .where("c.channelId IN (:...channelIds)", { channelIds });
 
     // Xử lý search text nếu có
     if (search && search.trim()) {
@@ -89,8 +96,10 @@ export class FacebookConversationService {
       });
     }
 
-    // Pagination và sorting
-    qb.orderBy("c.lastMessageAt", "DESC")
+    // Optimized sorting: inbound messages first, then by last message time
+    // Uses the new indexes for better performance
+    qb.orderBy("c.lastInboundMessageAt", "DESC")
+      .addOrderBy("c.lastMessageAt", "DESC")
       .skip((page - 1) * limit)
       .take(limit);
 
@@ -108,6 +117,18 @@ export class FacebookConversationService {
   }
 
   /**
+   * Lấy danh sách conversations theo channel ID
+   * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
+   * Search logic: AND giữa search text và tagIds
+   */
+  async getByChannelId(
+    channelId: number,
+    query: GetConversationsByChannelDto,
+  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+    return this.getConversationsCore([channelId], query);
+  }
+
+  /**
    * Lấy danh sách conversations theo nhiều channel IDs (multi-chat)
    * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
    * Search logic: AND giữa search text và tagIds
@@ -116,7 +137,17 @@ export class FacebookConversationService {
     groupIds: number[],
     query: GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    if (!Array.isArray(groupIds) || groupIds.length === 0) {
+    return this.getConversationsCore(groupIds, query);
+  }
+
+  /**
+   * Get conversations with phone numbers (optimized with indexes)
+   */
+  async getConversationsWithPhoneNumbers(
+    channelIds: number[],
+    query: GetConversationsByChannelDto | GetConversationsByIdsDto,
+  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+    if (!Array.isArray(channelIds) || channelIds.length === 0) {
       return {
         data: [],
         total: 0,
@@ -129,11 +160,11 @@ export class FacebookConversationService {
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
-      .leftJoinAndSelect("c.assignee", "assignee")
       .leftJoinAndSelect("c.channel", "channel")
-      .where("c.channelId IN (:...ids)", { ids: groupIds });
+      .where("c.channelId IN (:...channelIds)", { channelIds })
+      .andWhere("JSON_LENGTH(c.phoneNumbers) > 0"); // Has phone numbers
 
-    // Xử lý search text nếu có
+    // Apply same search and tag filters as core method
     if (search && search.trim()) {
       const searchTerm = `%${search.trim()}%`;
       qb.andWhere(
@@ -142,7 +173,6 @@ export class FacebookConversationService {
       );
     }
 
-    // Xử lý filter theo tags nếu có (AND logic - conversation phải có TẤT CẢ các tags)
     if (tagIds && tagIds.length > 0) {
       qb.andWhere((qb) => {
         const subQuery = qb
@@ -160,14 +190,148 @@ export class FacebookConversationService {
       });
     }
 
-    // Pagination và sorting
-    qb.orderBy("c.lastMessageAt", "DESC")
+    // Optimized sorting using indexes
+    qb.orderBy("c.lastInboundMessageAt", "DESC", "NULLS LAST")
+      .addOrderBy("c.lastMessageAt", "DESC")
       .skip((page - 1) * limit)
       .take(limit);
 
     const [data, total] = await qb.getManyAndCount();
+    const enrichedData = await this.enrichWithTags(data);
 
-    // Enrich với tags
+    return {
+      data: enrichedData,
+      total,
+      page,
+      limit,
+    };
+  }
+
+  /**
+   * Get conversations without phone numbers (optimized with indexes)
+   */
+  async getConversationsWithoutPhoneNumbers(
+    channelIds: number[],
+    query: GetConversationsByChannelDto | GetConversationsByIdsDto,
+  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+    if (!Array.isArray(channelIds) || channelIds.length === 0) {
+      return {
+        data: [],
+        total: 0,
+        page: query.page ?? 1,
+        limit: query.limit ?? 50,
+      };
+    }
+
+    const { page = 1, limit = 50, search, tagIds } = query;
+
+    const qb = this.conversationRepo
+      .createQueryBuilder("c")
+      .leftJoinAndSelect("c.channel", "channel")
+      .where("c.channelId IN (:...channelIds)", { channelIds })
+      .andWhere("(c.phoneNumbers IS NULL OR JSON_LENGTH(c.phoneNumbers) = 0)"); // No phone numbers
+
+    // Apply same search and tag filters as core method
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim()}%`;
+      qb.andWhere(
+        "(c.userName LIKE :search OR channel.providerName LIKE :search OR CAST(c.channelId AS CHAR) LIKE :search)",
+        { search: searchTerm },
+      );
+    }
+
+    if (tagIds && tagIds.length > 0) {
+      qb.andWhere((qb) => {
+        const subQuery = qb
+          .subQuery()
+          .select("ct.conversationId")
+          .from("conversation_tags", "ct")
+          .where("ct.conversationId = c.id")
+          .andWhere("ct.tagId IN (:...tagIds)", { tagIds })
+          .groupBy("ct.conversationId")
+          .having("COUNT(DISTINCT ct.tagId) = :tagCount", {
+            tagCount: tagIds.length,
+          })
+          .getQuery();
+        return `c.id IN ${subQuery}`;
+      });
+    }
+
+    // Optimized sorting using indexes
+    qb.orderBy("c.lastInboundMessageAt", "DESC", "NULLS LAST")
+      .addOrderBy("c.lastMessageAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const [data, total] = await qb.getManyAndCount();
+    const enrichedData = await this.enrichWithTags(data);
+
+    return {
+      data: enrichedData,
+      total,
+      page,
+      limit,
+    };
+  }
+
+  /**
+   * Get conversations by direction (inbound/outbound) - optimized with indexes
+   */
+  async getConversationsByDirection(
+    channelIds: number[],
+    direction: "inbound" | "outbound",
+    query: GetConversationsByChannelDto | GetConversationsByIdsDto,
+  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+    if (!Array.isArray(channelIds) || channelIds.length === 0) {
+      return {
+        data: [],
+        total: 0,
+        page: query.page ?? 1,
+        limit: query.limit ?? 50,
+      };
+    }
+
+    const { page = 1, limit = 50, search, tagIds } = query;
+
+    const qb = this.conversationRepo
+      .createQueryBuilder("c")
+      .leftJoinAndSelect("c.channel", "channel")
+      .where("c.channelId IN (:...channelIds)", { channelIds })
+      .andWhere("c.direction = :direction", { direction }); // Uses direction index
+
+    // Apply same search and tag filters as core method
+    if (search && search.trim()) {
+      const searchTerm = `%${search.trim()}%`;
+      qb.andWhere(
+        "(c.userName LIKE :search OR channel.providerName LIKE :search OR CAST(c.channelId AS CHAR) LIKE :search)",
+        { search: searchTerm },
+      );
+    }
+
+    if (tagIds && tagIds.length > 0) {
+      qb.andWhere((qb) => {
+        const subQuery = qb
+          .subQuery()
+          .select("ct.conversationId")
+          .from("conversation_tags", "ct")
+          .where("ct.conversationId = c.id")
+          .andWhere("ct.tagId IN (:...tagIds)", { tagIds })
+          .groupBy("ct.conversationId")
+          .having("COUNT(DISTINCT ct.tagId) = :tagCount", {
+            tagCount: tagIds.length,
+          })
+          .getQuery();
+        return `c.id IN ${subQuery}`;
+      });
+    }
+
+    // Optimized sorting using indexes
+    qb.orderBy("c.lastInboundMessageAt", "DESC", "NULLS LAST")
+      .addOrderBy("c.lastMessageAt", "DESC")
+      .skip((page - 1) * limit)
+      .take(limit);
+
+    const [data, total] = await qb.getManyAndCount();
     const enrichedData = await this.enrichWithTags(data);
 
     return {
@@ -199,6 +363,8 @@ export class FacebookConversationService {
     unreadCount?: number;
     lastMessageAt?: Date;
     channelId: number;
+    conversationType?: "inbox" | "comment";
+    direction?: "inbound" | "outbound";
   }): Promise<void> {
     const existing = await this.conversationRepo.findOne({
       where: {
@@ -215,6 +381,7 @@ export class FacebookConversationService {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt: data.lastMessageAt,
           userName: data.userName,
+          direction: data.direction,
         },
       );
     } else {
@@ -226,6 +393,8 @@ export class FacebookConversationService {
         unreadCount: data.unreadCount ?? 0,
         lastMessageAt: data.lastMessageAt,
         channelId: data.channelId,
+        conversationType: data.conversationType || "inbox",
+        direction: data.direction || "inbound",
       });
     }
   }
@@ -388,5 +557,197 @@ export class FacebookConversationService {
       handleFacebookApiError(error);
       return null;
     }
+  }
+
+  /**
+   * Update conversation phone numbers
+   */
+  async updateConversationPhoneNumbers(
+    conversationId: number,
+    phoneNumbers: string[],
+  ): Promise<void> {
+    await this.conversationRepo.update(conversationId, {
+      phoneNumbers: phoneNumbers,
+    });
+  }
+
+  /**
+   * Update last inbound message timestamp
+   */
+  async updateLastInboundMessageAt(
+    conversationId: number,
+    lastInboundMessageAt: Date,
+  ): Promise<void> {
+    await this.conversationRepo.update(conversationId, {
+      lastInboundMessageAt: lastInboundMessageAt,
+    });
+  }
+
+  /**
+   * Get conversation by ID
+   */
+  async getById(id: number): Promise<FacebookConversationEntity | null> {
+    return this.conversationRepo.findOne({ where: { id } });
+  }
+
+  /**
+   * Extract phone numbers from message text
+   * Supports Vietnamese phone number formats
+   */
+  extractPhoneNumbers(text: string): string[] {
+    if (!text) return [];
+
+    const phonePatterns = [
+      /(\+84|84)[0-9]{9,10}/g,        // +84xxxxxxxxx or 84xxxxxxxxx
+      /0[0-9]{9,10}/g,                // 0xxxxxxxxx
+      /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // +84 xxx xxx xxx
+      /0[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // 0xxx xxx xxx
+    ];
+
+    const phoneNumbers = new Set<string>();
+
+    phonePatterns.forEach(pattern => {
+      const matches = text.match(pattern);
+      if (matches) {
+        matches.forEach(phone => {
+          // Normalize phone number (remove spaces, ensure +84 format)
+          const normalized = phone.replace(/\s/g, '');
+          if (normalized.startsWith('84') && !normalized.startsWith('+84')) {
+            phoneNumbers.add('+' + normalized);
+          } else if (normalized.startsWith('0')) {
+            phoneNumbers.add('+84' + normalized.substring(1));
+          } else {
+            phoneNumbers.add(normalized);
+          }
+        });
+      }
+    });
+
+    return Array.from(phoneNumbers);
+  }
+
+  /**
+   * Process new message and update conversation accordingly
+   * Handles phone number extraction, inbound message tracking, and conversation updates
+   */
+  async processNewMessage(
+    conversationId: number,
+    messageText: string,
+    direction: "inbound" | "outbound",
+    messageDate: Date,
+  ): Promise<void> {
+    try {
+      // Extract phone numbers from message text
+      const phoneNumbers = this.extractPhoneNumbers(messageText);
+
+      if (phoneNumbers.length > 0) {
+        // Get current conversation to merge phone numbers
+        const currentConversation = await this.getById(conversationId);
+        if (currentConversation) {
+          const existingPhoneNumbers = currentConversation.phoneNumbers || [];
+          const mergedPhoneNumbers = [...new Set([...existingPhoneNumbers, ...phoneNumbers])];
+
+          // Update conversation with new phone numbers
+          await this.updateConversationPhoneNumbers(conversationId, mergedPhoneNumbers);
+        }
+      }
+
+      // Update lastInboundMessageAt if message is inbound
+      if (direction === "inbound") {
+        await this.updateLastInboundMessageAt(conversationId, messageDate);
+      }
+    } catch (error) {
+      throw new Error(`Failed to process new message: ${error.message}`);
+    }
+  }
+
+  /**
+   * Create or update conversation with proper type and direction
+   */
+  async createOrUpdateConversation(data: {
+    conversationId: string;
+    psid: string;
+    userName?: string;
+    snippet?: string;
+    unreadCount?: number;
+    lastMessageAt?: Date;
+    channelId: number;
+    conversationType?: "inbox" | "comment";
+    direction?: "inbound" | "outbound";
+  }): Promise<FacebookConversationEntity> {
+    const existing = await this.conversationRepo.findOne({
+      where: {
+        conversationId: data.conversationId,
+        channelId: data.channelId,
+      },
+    });
+
+    if (existing) {
+      await this.conversationRepo.update(
+        { id: existing.id },
+        {
+          snippet: data.snippet,
+          unreadCount: data.unreadCount ?? 0,
+          lastMessageAt: data.lastMessageAt,
+          userName: data.userName,
+          direction: data.direction,
+        },
+      );
+      const result = await this.getById(existing.id);
+      if (!result) throw new Error('Failed to retrieve updated conversation');
+      return result;
+    } else {
+      const insertResult = await this.conversationRepo.insert({
+        conversationId: data.conversationId,
+        psid: data.psid,
+        userName: data.userName,
+        snippet: data.snippet,
+        unreadCount: data.unreadCount ?? 0,
+        lastMessageAt: data.lastMessageAt,
+        channelId: data.channelId,
+        conversationType: data.conversationType || "inbox",
+        direction: data.direction || "inbound",
+      });
+
+      const result = await this.getById(insertResult.identifiers[0].id);
+      if (!result) throw new Error('Failed to retrieve created conversation');
+      return result;
+    }
+  }
+
+  /**
+   * Batch update conversation with multiple fields in a single query
+   * Optimized for performance - updates all fields at once
+   */
+  async updateConversationBatch(
+    conversationId: number,
+    updateData: {
+      snippet?: string;
+      lastMessageAt?: Date;
+      direction?: "inbound" | "outbound";
+      phoneNumbers?: string[];
+      lastInboundMessageAt?: Date;
+      unreadCount?: number;
+      isRead?: boolean;
+    },
+  ): Promise<FacebookConversationEntity> {
+    // Prepare update object with only provided fields
+    const updateFields: any = {};
+
+    if (updateData.snippet !== undefined) updateFields.snippet = updateData.snippet;
+    if (updateData.lastMessageAt !== undefined) updateFields.lastMessageAt = updateData.lastMessageAt;
+    if (updateData.direction !== undefined) updateFields.direction = updateData.direction;
+    if (updateData.phoneNumbers !== undefined) updateFields.phoneNumbers = updateData.phoneNumbers;
+    if (updateData.lastInboundMessageAt !== undefined) updateFields.lastInboundMessageAt = updateData.lastInboundMessageAt;
+    if (updateData.unreadCount !== undefined) updateFields.unreadCount = updateData.unreadCount;
+    if (updateData.isRead !== undefined) updateFields.isRead = updateData.isRead;
+
+    // Single update query
+    await this.conversationRepo.update(conversationId, updateFields);
+
+    // Return updated conversation
+    const result = await this.getById(conversationId);
+    if (!result) throw new Error('Failed to retrieve updated conversation');
+    return result;
   }
 }

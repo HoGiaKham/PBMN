@@ -2,13 +2,12 @@
 
 import { NotificationStatus, NotificationType } from "@/features/notification/types"
 import clsx from "clsx"
-import { Ban, CircleCheckBig, Info, Loader, X } from "lucide-react"
+import { Ban, CircleCheckBig, Info, Loader, MessageCircle, X } from "lucide-react"
 import { toast } from "sonner"
 
 interface ToastMessageProps {
   id?: string | number
   status: NotificationStatus
-  type: NotificationType
   title?: string
   content?: string
 }
@@ -28,7 +27,7 @@ export function showToast({
   type = "SYSTEM",
   duration = 4000,
 }: ShowToastParams) {
-  toast.custom(() => <ToastMessage type={type} status={status} title={title} content={content} />, {
+  toast.custom(() => <ToastMessage status={status} title={title} content={content} />, {
     duration,
   })
 }
@@ -41,6 +40,8 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
       case "failed":
         return "border-red-900 bg-red-50 text-red-900"
       case "processing":
+        return "border-blue-900 bg-blue-50 text-blue-900"
+      case "new_message":
         return "border-blue-900 bg-blue-50 text-blue-900"
       default:
         return "border-blue-900 bg-blue-50 text-blue-900"
@@ -75,8 +76,9 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
           status === "success" && "text-green-900 hover:bg-green-100",
           status === "failed" && "text-red-900 hover:bg-red-100",
           status === "processing" && "text-blue-900 hover:bg-blue-100",
-          !["success", "failed", "processing"].includes(status) &&
-            "text-blue-900 hover:bg-blue-100",
+          status === "new_message" && "text-purple-900 hover:bg-purple-100",
+          !["success", "failed", "processing", "new_message"].includes(status) &&
+          "text-blue-900 hover:bg-blue-100",
         )}
       >
         <X size={18} />
@@ -111,6 +113,12 @@ const NotificationIcon = ({ status }: NotificationIconProps) => {
             className="text-white animate-spin"
             style={{ animationDuration: "4s" }}
           />
+        </div>
+      )
+    case "new_message":
+      return (
+        <div className={clsx(baseWrapper, "bg-blue-900")}>
+          <MessageCircle size={19} className="text-white" />
         </div>
       )
     default:

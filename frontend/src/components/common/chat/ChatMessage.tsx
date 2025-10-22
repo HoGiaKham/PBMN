@@ -137,7 +137,7 @@ export default function ChatMessage({
   }, [input, selectedFiles, sendMessage, setShouldAutoScroll])
 
   return (
-    <div className="h-[calc(100%-60px)] flex flex-col bg-slate-100 relative">
+    <div className="h-[calc(100%-68px)] flex flex-col bg-slate-100 relative">
       {/* Messages list */}
       <div
         ref={messagesContainerRef}

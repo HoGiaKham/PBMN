@@ -143,6 +143,32 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     searchValue: debouncedSearch + selectedTagIds.join(","), // Dependency để detect search/filter change
   })
 
+  // Filter handlers
+  const handleFilterUnread = useCallback(() => {
+    // TODO: Implement filter for unread conversations
+    console.log('Filter: Unread conversations')
+  }, [])
+
+  const handleFilterReadByMe = useCallback(() => {
+    // TODO: Implement filter for conversations read by current user
+    console.log('Filter: Conversations read by me')
+  }, [])
+
+  const handleFilterByTime = useCallback((from: Date | null, to: Date | null) => {
+    // TODO: Implement time range filter
+    console.log('Filter: Time range', { from, to })
+  }, [])
+
+  const handleFilterHasPhone = useCallback(() => {
+    // TODO: Implement filter for conversations with phone numbers
+    console.log('Filter: Conversations with phone numbers')
+  }, [])
+
+  const handleFilterNoPhone = useCallback(() => {
+    // TODO: Implement filter for conversations without phone numbers
+    console.log('Filter: Conversations without phone numbers')
+  }, [])
+
   // 💬 useChatData: Fetch messages + Subscribe socket events + Sync/Reload methods
   // Subscribe: new message, conversation update, tag assigned/unassigned
   // Returns: handleSync (sync từ Facebook), handleReload (reload messages)
@@ -181,7 +207,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   )
 
   return (
-    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[350px_1fr_380px] text-sm">
+    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[400px_1fr_380px] text-sm">
       <ConversationListSidebar
         headerAvatar={<AvatarGroupChannelChatCompact items={groupChannelChat.channels} />}
         headerTitle={groupChannelChat.name}
@@ -207,14 +233,17 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}
         channelMetadata={groupChannelChat.channelMetadata}
+        onFilterUnread={handleFilterUnread}
+        onFilterReadByMe={handleFilterReadByMe}
+        onFilterByTime={handleFilterByTime}
+        onFilterHasPhone={handleFilterHasPhone}
+        onFilterNoPhone={handleFilterNoPhone}
       />
 
       <main className="flex flex-col h-full min-h-full overflow-hidden">
         <ChatMessageHeader
           conversation={selectedConversation}
-          loading={loading}
-          onSync={handleSync}
-          onReload={handleReload}
+          channelMetadata={groupChannelChat.channelMetadata}
         />
         <ChatMessage
           conversationId={selectedId}
@@ -235,7 +264,12 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         />
       </main>
 
-      <ConversationInfoSidebar conversation={selectedConversation} />
+      <ConversationInfoSidebar 
+        conversation={selectedConversation} 
+        loading={loading}
+        onSync={handleSync}
+        onReload={handleReload}
+      />
     </div>
   )
 }

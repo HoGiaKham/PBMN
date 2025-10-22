@@ -24,6 +24,8 @@ import {
 } from "@/features/conversation-orders"
 import { useChatPageContext } from "@/context/ChatPageContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import IconButton from "@/components/common/button/IconButton"
+import { RefreshCcw } from "lucide-react"
 import TagManagementModal from "./TagManagementModal"
 import ConversationTagsSelector from "./ConversationTagsSelector"
 import ConversationComments from "./ConversationComments"
@@ -31,9 +33,17 @@ import ConversationOrders from "./ConversationOrders"
 
 interface Props {
   conversation?: FacebookConversation
+  loading?: boolean
+  onSync?: () => void
+  onReload?: () => void
 }
 
-export default function ConversationInfoSidebar({ conversation }: Props) {
+export default function ConversationInfoSidebar({ 
+  conversation, 
+  loading = false, 
+  onSync, 
+  onReload 
+}: Props) {
   const { updateConversationWithTags, allTags, refreshTags } = useChatPageContext()
   const { currentUser } = useAuthStore()
   const [assignedTags, setAssignedTags] = useState<Tag[]>(conversation?.tags || [])
@@ -42,6 +52,7 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
   const [loadingComments, setLoadingComments] = useState(false)
   const [loadingOrders, setLoadingOrders] = useState(false)
   const [showTagManagementModal, setShowTagManagementModal] = useState(false)
+
 
   // Load conversation data khi conversation thay đổi
   useEffect(() => {
@@ -229,10 +240,23 @@ export default function ConversationInfoSidebar({ conversation }: Props) {
 
   return (
     <aside className="border-l border-line bg-white flex flex-col h-full overflow-hidden">
-      {/* Header */}
-      <div className="p-4 border-b border-line hidden">
-        <h3 className="font-bold text-base">Thông tin hội thoại</h3>
-        <p className="text-xs text-slate-500 mt-1">{conversation.userName}</p>
+      {/* Header with Buttons */}
+      <div className="p-4 border-b border-line">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="font-bold text-base">Thông tin hội thoại</h3>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex items-center gap-2">
+          <IconButton onClick={onReload} disabled={loading} variant="outline" size="sm">
+            <RefreshCcw size={15} />
+            Tải lại dữ liệu
+          </IconButton>
+          <IconButton onClick={onSync} disabled={loading} variant="primary" size="sm">
+            <RefreshCcw size={15} />
+            {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn Facebook"}
+          </IconButton>
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar">
