@@ -6,6 +6,7 @@ import { FacebookMessage } from "@/features/facebook/dto"
 import MessageAttachments from "@/components/common/chat/message-render/MessageAttachments"
 import { Loader2, AlertCircle } from "lucide-react"
 import { memo } from "react"
+import Image from "next/image"
 
 interface ChatMessageItemProps {
   message: FacebookMessage
@@ -14,6 +15,7 @@ interface ChatMessageItemProps {
   showDateSeparator?: boolean
   dateSeparatorText?: string
   isFirstInGroup?: boolean
+  profilePicUrl?: string
 }
 
 // Memo component để chỉ rerender khi props thay đổi
@@ -24,6 +26,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
   showDateSeparator = false,
   dateSeparatorText,
   isFirstInGroup = true,
+  profilePicUrl,
 }: ChatMessageItemProps) {
   const hasText = Boolean(message.message?.trim())
   const hasAttachments = Boolean(message.attachments?.data?.length)
@@ -32,7 +35,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
   // ✅ Nếu là system message → render dạng thông báo giữa màn hình
   if (systemMessage && message.message) {
     const { text, link, linkText } = extractSystemMessageLink(message.message)
-    
+
     return (
       <div className="w-full flex justify-center mt-2 mb-4">
         <div className="text-slate-500 text-[0.8rem] font-semibold italic bg-gray-100 px-3 py-1 rounded-full whitespace-pre-wrap">
@@ -78,9 +81,18 @@ const ChatMessageItem = memo(function ChatMessageItem({
         {/* Inbound: Header với avatar, tên và time */}
         {message.direction === "inbound" && isFirstInGroup && (
           <div className="flex items-center gap-2 mb-1 mt-4">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-              {message.senderName?.charAt(0)?.toUpperCase() || "U"}
-            </div>
+            {profilePicUrl ? (
+              <Image
+                src={profilePicUrl}
+                alt={message.senderName || "User"}
+                width={24}
+                height={24}
+                className="w-6 h-6 rounded-full object-cover" />
+            ) : (
+              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                {message.senderName?.charAt(0)?.toUpperCase() || "U"}
+              </div>
+            )}
             <div className="text-[0.725rem] text-slate-700 font-semibold">
               {message.senderName}
             </div>
@@ -110,7 +122,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
                 </div>
               )}
               {status === "failed" && (
-                <div 
+                <div
                   className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap group/error cursor-help"
                   title={errorMessage || "Gửi tin nhắn thất bại"}
                 >

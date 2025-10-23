@@ -1,15 +1,15 @@
 "use client"
 
-import { FacebookMessage } from "@/features/facebook/dto"
-import { ArrowDown, AlertCircle, X } from "lucide-react"
-import { useEffect, useMemo, useCallback } from "react"
+import { ChatInputSection } from "@/components/common/chat/ChatInputSection"
 import ChatMessageItem from "@/components/common/chat/message-render/ChatMessageItem"
 import { groupMessagesByTime } from "@/components/common/chat/message-render/messageUtils"
-import { ChatInputSection } from "@/components/common/chat/ChatInputSection"
+import { useSelectedConversation } from "@/context/ChatPageContext"
+import { FacebookMessage } from "@/features/facebook/dto"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { useOptimisticMessages } from "@/hooks/useOptimisticMessages"
-import { useSendMessage, MessageWithStatus } from "@/hooks/useSendMessage"
-import { useState } from "react"
+import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
+import { AlertCircle, ArrowDown, X } from "lucide-react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 
 interface ChatMessagesProps {
   conversationId?: number
@@ -51,6 +51,8 @@ export default function ChatMessage({
     () => optimisticMessages.filter((msg): msg is MessageWithStatus => msg.status === "failed"),
     [optimisticMessages],
   )
+
+  const { conversation } = useSelectedConversation()
 
   // Hook: Scroll behavior
   const {
@@ -162,6 +164,7 @@ export default function ChatMessage({
               showDateSeparator={msg.showDateSeparator}
               dateSeparatorText={msg.dateSeparatorText}
               isFirstInGroup={msg.isFirstInGroup}
+              profilePicUrl={conversation?.profilePicUrl}
             />
           ))
         )}
