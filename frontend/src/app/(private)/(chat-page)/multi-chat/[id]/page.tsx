@@ -243,7 +243,6 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
       <main className="flex flex-col h-full min-h-full overflow-hidden">
         <ChatMessageHeader
           conversation={selectedConversation}
-          channelMetadata={groupChannelChat.channelMetadata}
         />
         <ChatMessage
           conversationId={selectedId}
@@ -264,8 +263,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         />
       </main>
 
-      <ConversationInfoSidebar 
-        conversation={selectedConversation} 
+      <ConversationInfoSidebar
+        conversation={selectedConversation}
         loading={loading}
         onSync={handleSync}
         onReload={handleReload}

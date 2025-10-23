@@ -88,7 +88,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   }, [hasNextPage, isFetchingNextPage, onLoadMore])
 
   return (
-    <div className="flex">
+    <div className="flex min-w-[400px] max-w-[400px]">
       <div className="p-2 flex flex-col gap-2 items-center justify-start bg-slate-50">
          {/* Nút lọc theo thời gian */}
          <button 

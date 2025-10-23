@@ -1,22 +1,30 @@
 "use client"
 
 import { getWebhookLogs } from "@/features/webhook/services/webhook.service"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { WEBHOOK_LOGS_KEY } from "@/lib/constants"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { useInfiniteQuery } from "@tanstack/react-query"
+import clsx from "clsx"
 import { useMemo, useRef, useState } from "react"
+import { TbReload } from "react-icons/tb"
 
 export default function WebhookLogsTab() {
+  const [search, setSearch] = useState("")
+  const [event, setEvent] = useState("")
+
   const { data, isLoading, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useInfiniteQuery({
       ...queryClientParams,
-      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200 }],
+      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event }],
       initialPageParam: 1,
-      queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 200 }),
+      queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 200, search, event }),
       getNextPageParam: (lastPage) => {
         return lastPage.page < lastPage.total ? lastPage.page + 1 : undefined
       },
     })
+
+  const loading = useDelayedLoading(isFetching)
 
   const logs = useMemo(() => {
     return data?.pages.flatMap((p) => p.data) ?? []
@@ -39,22 +47,54 @@ export default function WebhookLogsTab() {
       {/* 🧭 Cột trái */}
       <div className="w-2/3 flex flex-col bg-[#0e141b] text-[#d4d4d4] border border-[#2b3240] rounded-l-md max-h-[85vh]">
         {/* 🔁 Thanh refetch */}
-        <div className="flex items-center justify-between bg-[#141a22] border-b border-[#2b3240] px-3 py-2 sticky top-0 z-20">
-          <p className="text-sm font-semibold text-[#e5e7eb]">Webhook Logs</p>
-          <button
-            onClick={() => {
-              scrollContainerRef.current?.scrollTo({ top: 0 })
-              refetch()
-            }}
-            disabled={isFetching}
-            className="text-xs px-3 py-1 rounded-sm 
-      bg-[#007acc] hover:bg-[#005fa3] 
-      text-white font-medium 
-      transition-colors 
-      disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isFetching ? "Đang tải..." : "Refetch"}
-          </button>
+        <div className="bg-[#141a22] border-b border-[#2b3240] px-3 py-2 sticky top-0 z-20">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-[0.9rem] font-semibold text-[#e5e7eb]">Webhook Logs</p>
+
+          </div>
+
+          {/* Search inputs */}
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <input
+                type="text"
+                placeholder="Tìm kiếm theo nội dung..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
+                text-[#d4d4d4] placeholder-[#6b7280] 
+                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
+                transition-colors"
+              />
+            </div>
+            <div className="flex-1">
+              <input
+                type="text"
+                placeholder="Lọc theo event..."
+                value={event}
+                onChange={(e) => setEvent(e.target.value)}
+                className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
+                text-[#d4d4d4] placeholder-[#6b7280] 
+                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
+                transition-colors"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                scrollContainerRef.current?.scrollTo({ top: 0 })
+                refetch()
+              }}
+              disabled={loading}
+              className={clsx(
+                "h-[32px] w-[36px] rounded-sm relative",
+                loading ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
+                "text-slate-700 font-semibold flex items-center justify-center gap-2",
+                "transition-colors",
+              )}>
+              <TbReload size={20} className={clsx(loading ? "animate-spin" : "")} />
+            </button>
+          </div>
         </div>
 
         {/* Bảng log */}
@@ -90,9 +130,8 @@ export default function WebhookLogsTab() {
                   <tr
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
-                    className={`cursor-pointer transition-colors ${
-                      selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
-                    }`}
+                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
+                      }`}
                   >
                     <td className="px-3 py-1.5 font-medium">
                       <StatusBadge />

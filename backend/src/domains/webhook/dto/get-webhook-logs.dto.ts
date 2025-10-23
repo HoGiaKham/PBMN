@@ -8,4 +8,8 @@ export class GetWebhookLogsDto extends PaginatedQuery {
   @IsOptional()
   @IsString()
   event?: string;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
 }

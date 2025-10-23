@@ -11,7 +11,7 @@ export class WebhookService {
     @InjectRepository(WebhookLog)
     private readonly repo: Repository<WebhookLog>,
     private readonly producer: FacebookProducer,
-  ) {}
+  ) { }
 
   async handleWebhook(source: string, payload: any) {
     return await this.producer.enqueueWebhook({ source, payload });
@@ -30,7 +30,7 @@ export class WebhookService {
   async getWebhookLogs(
     page = 1,
     limit = 20,
-    filters?: { source?: string; event?: string },
+    filters?: { source?: string; event?: string; search?: string },
   ): Promise<PaginatedResult<WebhookLog>> {
     const qb = this.repo
       .createQueryBuilder("log")
@@ -39,11 +39,21 @@ export class WebhookService {
       .take(limit);
 
     if (filters?.source) {
-      qb.andWhere("log.source = :source", { source: filters.source });
+      qb.andWhere("log.source = :source", { source: filters.source.trim() });
     }
 
     if (filters?.event) {
-      qb.andWhere("log.event = :event", { event: filters.event });
+      qb.andWhere("log.event LIKE :event", { event: `%${filters.event.trim()}%` });
+    }
+
+    if (filters?.search) {
+      // Decode the search parameter to handle escaped characters from frontend
+      const decodedSearch = decodeURIComponent(filters.search.trim()); 
+      
+      // Use JSON_EXTRACT with LIKE for more reliable JSON searching
+      qb.andWhere("JSON_EXTRACT(log.payload, '$') LIKE :search", {
+        search: `%${decodedSearch}%`
+      });
     }
 
     const [items, total] = await qb.getManyAndCount();

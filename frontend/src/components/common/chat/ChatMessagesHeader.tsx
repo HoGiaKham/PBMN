@@ -1,20 +1,19 @@
 "use client"
 
-import { Channel } from "@/features/channel/types"
 import { FacebookConversation } from "@/features/facebook/types"
 import { formatDate } from "@/lib/server"
 import clsx from "clsx"
-import { Mail, MessageCircle, PhoneCall } from "lucide-react"
+import { MessageCircle } from "lucide-react"
 import Image from "next/image"
+import { FaSquarePhone } from "react-icons/fa6"
+import { IoMdMail } from "react-icons/io"
 
 interface ChatHeaderProps {
   conversation?: FacebookConversation
-  channelMetadata?: Record<number, Channel>
 }
 
 export default function ChatMessageHeader({
   conversation,
-  channelMetadata,
 }: ChatHeaderProps) {
 
   return (
@@ -72,14 +71,14 @@ const ConversationTypeBadge = ({
     <div className="flex items-center gap-2">
       {phoneNumbers.length > 0 && (
         <div className="text-green-700">
-          <PhoneCall className="w-4 h-4" />
+          <FaSquarePhone className="w-4.5 h-4.5" />
         </div>
       )}
       <div className={clsx(
         "",
         direction === "inbound" ? "text-red-700" : "text-slate-500"
       )}>
-        {conversationType === "inbox" ? <Mail className="w-3.5 h-3.5" /> : <MessageCircle className="w-3.5 h-3.5" />}
+        {conversationType === "inbox" ? <IoMdMail className="w-4.5 h-4.5" /> : <MessageCircle className="w-4.5 h-4.5" />}
       </div>
     </div>
   )
