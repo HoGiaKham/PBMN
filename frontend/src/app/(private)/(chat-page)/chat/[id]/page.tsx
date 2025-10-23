@@ -184,7 +184,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         channelMetadata={channelMetadata}
       />
 
-      <main className="flex flex-col h-full min-h-full overflow-hidden">
+      <main className="flex-1 flex flex-col h-full min-h-full overflow-hidden">
         <ChatMessageHeader
           conversation={selectedConversation}
         />

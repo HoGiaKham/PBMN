@@ -232,7 +232,7 @@ export default function ConversationInfoSidebar({
 
   if (!conversation) {
     return (
-      <aside className="border-l border-line p-4 bg-white">
+      <aside className="min-w-[400px] max-w-[400px] border-l border-line p-4 bg-white">
         <p className="text-slate-500 text-sm">Chưa chọn hội thoại</p>
       </aside>
     )
