@@ -9,9 +9,10 @@ import { AdChannel } from "@/features/channel/types"
 import { connectFacebookAdAccounts } from "@/features/facebook/services/facebook-service"
 import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import { useFacebookAdAccountsInfiniteQuery } from "@/hooks/queries/infinite/useFacebookAdAccountQuery"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FacebookAdChannelItem from "./FacebookAdChannelItem"
 import FacebookAdChannelSettings from "./FacebookAdChannelSettings"
+import SearchInput from "@/components/common/form/SearchInput"
 
 export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
   MANAGE: { label: "Quản lý tài khoản quảng cáo", color: "bg-blue-100 text-blue-800" },
@@ -39,6 +40,22 @@ export default function FacebookAdChannelList({ account }: Props) {
   const [saving, setSaving] = useState(false)
   const [baselineTick, setBaselineTick] = useState(0)
 
+  // Track search query
+  const [searchQuery, setSearchQuery] = useState("")
+  
+  // Filter ad accounts based on search query
+  const filteredAdAccounts = useMemo(() => {
+    if (!searchQuery.trim()) return adAccounts
+
+    const query = searchQuery.toLowerCase()
+    return adAccounts.filter(
+      (account) =>
+        account.name?.toLowerCase().includes(query) ||
+        account.id?.toLowerCase().includes(query) ||
+        account.business?.name?.toLowerCase().includes(query),
+    )
+  }, [adAccounts, searchQuery])
+  
   const overridesRef = useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
   const [changeCount, setChangeCount] = useState(0)
 
@@ -79,7 +96,7 @@ export default function FacebookAdChannelList({ account }: Props) {
 
     const entries = Array.from(overridesRef.current.entries())
     const payload: FacebookAdAccountWithStatus[] = entries.map(([id, v]) => {
-      const original = adAccounts.find((a) => a.id === id)
+      const original = filteredAdAccounts.find((a) => a.id === id)
       return {
         ...(original ?? ({ id } as FacebookAdAccountWithStatus)),
         isConnected: v.next,
@@ -139,10 +156,17 @@ export default function FacebookAdChannelList({ account }: Props) {
   return (
     <div className="w-full pb-20">
       {/* Header */}
-      <div className="mb-3 flex gap-3 justify-between items-center">
-        <h3 className="font-semibold text-md">Tài khoản quảng cáo Facebook</h3>
+      <div className="mb-2 flex gap-3 justify-between items-end">
+
+        <div className="flex-1 max-w-md">
+          <SearchInput
+            placeholder="Tìm kiếm theo tên hoặc ID..."
+            onChange={(value: string) => setSearchQuery(value)}
+          />
+        </div>
         <Button
           type="button"
+          size="sm"
           onClick={handleApplyChanges}
           disabled={saving || !accountId || changeCount === 0}
         >
@@ -210,7 +234,7 @@ export default function FacebookAdChannelList({ account }: Props) {
               </tr>
             </thead>
             <tbody>
-              {adAccounts.map((acc) => (
+              {filteredAdAccounts.map((acc) => (
                 <FacebookAdChannelItem
                   key={acc.id}
                   acc={acc}
@@ -229,7 +253,7 @@ export default function FacebookAdChannelList({ account }: Props) {
           hasNextPage={hasNextPage}
           isFetchingNextPage={isFetchingNextPage}
           canFetchNextPage={!!fetchNextPage}
-          total={adAccounts.length}
+          total={filteredAdAccounts.length}
         />
       </div>
 

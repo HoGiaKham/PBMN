@@ -14,7 +14,6 @@ import {
   FacebookWebhookStatusUpdate,
   useFacebookSyncStatus,
 } from "@/hooks/useFacebookSyncStatus"
-import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FacebookChannelItem from "./FacebookChannelItem"
 import PageSettingsModal from "./PageSettingsModal"
@@ -34,7 +33,6 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const accountId = account?.id
   const accessToken = account?.accountUsers?.[0]?.accessToken ?? undefined
   const { socket } = useSocket()
-  const queryClient = useQueryClient()
 
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useFacebookPagesInfiniteQuery({
     internalAccountId: accountId,
@@ -353,7 +351,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             onChange={(value: string) => setSearchQuery(value)}
           />
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="outline"
