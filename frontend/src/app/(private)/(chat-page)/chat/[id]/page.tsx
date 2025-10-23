@@ -147,7 +147,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   )
 
   return (
-    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[350px_1fr_380px] text-sm">
+    <div className="h-[calc(100vh-var(--header-height))] w-full flex text-sm">
       <ConversationListSidebar
         headerAvatar={
           <Image

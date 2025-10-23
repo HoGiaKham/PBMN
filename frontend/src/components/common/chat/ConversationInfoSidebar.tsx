@@ -239,7 +239,7 @@ export default function ConversationInfoSidebar({
   }
 
   return (
-    <aside className="border-l border-line bg-white flex flex-col h-full overflow-hidden">
+    <aside className="min-w-[400px] max-w-[400px] border-l border-line bg-white flex flex-col h-full overflow-hidden">
       {/* Header with Buttons */}
       <div className="p-4 border-b border-line">
         <div className="flex items-center justify-between mb-3">

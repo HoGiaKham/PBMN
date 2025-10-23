@@ -207,7 +207,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   )
 
   return (
-    <div className="h-[calc(100vh-var(--header-height))] w-full grid grid-cols-[400px_1fr_380px] text-sm">
+    <div className="h-[calc(100vh-var(--header-height))] w-full flex text-sm">
       <ConversationListSidebar
         headerAvatar={<AvatarGroupChannelChatCompact items={groupChannelChat.channels} />}
         headerTitle={groupChannelChat.name}
