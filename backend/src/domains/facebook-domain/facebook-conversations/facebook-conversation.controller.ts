@@ -1,16 +1,17 @@
 import { Body, Controller, Param, Post, UseGuards } from "@nestjs/common";
+import { CurrentUserId } from "src/common/decorators";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { GetConversationsByChannelDto, GetConversationsByIdsDto } from "./dto/get-conversation.dto";
-import { FacebookConversationService } from "./facebook-conversation.service";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
+import { GetConversationsByChannelDto, GetConversationsByIdsDto } from "./dto/get-conversation.dto";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
+import { FacebookConversationService } from "./facebook-conversation.service";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/conversations")
 export class FacebookConversationController {
   constructor(
     private readonly facebookConversationService: FacebookConversationService,
-  ) {}
+  ) { }
 
   @Post("groups/search")
   async getConversationsByIds(
@@ -37,8 +38,9 @@ export class FacebookConversationController {
    */
   @Post(":conversationId/mark-as-read")
   async markAsRead(
+    @CurrentUserId() userId: number,
     @Param("conversationId") conversationId: number,
   ): Promise<FacebookConversationEntity> {
-    return this.facebookConversationService.markAsRead(conversationId);
+    return this.facebookConversationService.markAsRead(userId, conversationId);
   }
 }

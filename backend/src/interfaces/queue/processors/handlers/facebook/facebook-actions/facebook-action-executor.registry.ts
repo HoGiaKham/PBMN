@@ -3,6 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookMessageExecutor } from "./facebook-message.executor";
 import { FacebookDeliveryExecutor } from "./facebook-delivery.executor";
+import { FacebookCommentExecutor } from "./facebook-comment.executor";
 
 @Injectable()
 export class FacebookActionExecutorRegistry {
@@ -11,9 +12,11 @@ export class FacebookActionExecutorRegistry {
   constructor(
     private readonly facebookMessageExecutor: FacebookMessageExecutor,
     private readonly facebookDeliveryExecutor: FacebookDeliveryExecutor,
+    private readonly facebookCommentExecutor: FacebookCommentExecutor,
   ) {
     this.register(facebookMessageExecutor);
     this.register(facebookDeliveryExecutor);
+    this.register(facebookCommentExecutor);
   }
 
   register(executor: IFacebookActionExecutor) {

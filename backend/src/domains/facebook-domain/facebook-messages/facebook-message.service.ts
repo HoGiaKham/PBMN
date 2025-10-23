@@ -29,6 +29,7 @@ import { FacebookConversationService } from "../facebook-conversations/facebook-
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
+import { normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
 
 /**
  * Service xử lý tin nhắn Facebook Messenger
@@ -235,24 +236,11 @@ export class FacebookMessageService {
     for (const msg of messages) {
       try {
         // Xử lý attachments
-        let normalizedAttachments = msg.attachments
-          ? this.normalizeFacebookAttachments(msg.attachments)
-          : undefined;
+        let normalizedAttachments = normalizeFacebookAttachments(msg.attachments) || undefined;
 
         // Xử lý sticker
         if (msg.sticker) {
-          if (!normalizedAttachments) {
-            normalizedAttachments = { data: [] };
-          }
-          normalizedAttachments.data.push({
-            id: `sticker_${msg.id}`,
-            type: "sticker",
-            size: null,
-            url:
-              typeof msg.sticker === "string" ? msg.sticker : msg.sticker.url,
-            mimeType: "image/png",
-            name: null,
-          });
+          normalizedAttachments = normalizeStickerAttachment(msg.sticker, msg.id, normalizedAttachments);
         }
 
         // Xác định direction
@@ -379,8 +367,8 @@ export class FacebookMessageService {
             );
 
             if (messageData?.attachments) {
-              const normalized = this.normalizeFacebookAttachments(
-                messageData.attachments,
+              const normalized = normalizeFacebookAttachments(
+                messageData.attachments
               );
               if (normalized?.data) {
                 allAttachments.push(...normalized.data);
@@ -662,113 +650,51 @@ export class FacebookMessageService {
   }
 
   /**
-   * Chuẩn hóa attachments từ Facebook API format → Internal format
-   * Facebook trả về attachments với structure khác nhau tùy loại:
-   * - Image: image_data
-   * - Video: video_data  
-   * - File/Audio: file_url
-   * - Template: generic_template, button_template, etc
-   * → Chuẩn hóa về 1 format thống nhất
+   * Format dữ liệu message cho database:
+   * 1. Lấy thông tin chi tiết message từ Facebook API
+   * 2. Trích xuất sender name từ Facebook message
+   * 3. Normalize attachments (hình ảnh, file, etc.)
+   * 4. Xử lý sticker riêng biệt
+   * 5. Trả về senderName và normalizedAttachments
    */
-  normalizeFacebookAttachments(
-    raw: any,
-  ): { data: NormalizedAttachment[] } | undefined {
-    if (!raw) return undefined;
+  async formatMessageForDatabase(
+    mid: string,
+    accessToken: string,
+  ): Promise<{ senderName: string | undefined; normalizedAttachments: any }> {
+    let senderName: string | undefined = undefined;
+    let normalizedAttachments: any = undefined;
 
-    if (!Array.isArray(raw.data)) {
-      return { data: [] };
+    try {
+      // Lấy thông tin chi tiết message từ Facebook API bằng message ID
+      const fbMessage = await this.getMessageFromFacebook(
+        mid,
+        accessToken,
+      );
+
+      // Trích xuất sender name từ Facebook message data
+      senderName = fbMessage.from?.name || undefined;
+
+      // Normalize attachments (hình ảnh, file, video, etc.) từ Facebook format sang format chuẩn
+      if (fbMessage.attachments) {
+        normalizedAttachments = normalizeFacebookAttachments(fbMessage.attachments);
+      }
+
+      // Xử lý sticker riêng biệt vì sticker có cấu trúc khác với attachments thông thường
+      if (fbMessage.sticker) {
+        normalizedAttachments = normalizeStickerAttachment(
+          fbMessage.sticker,
+          fbMessage.id,
+          normalizedAttachments,
+        );
+      }
+    } catch (error) {
+      // Nếu không lấy được thông tin từ Facebook API, log lỗi và sử dụng fallback
+      this.logger.error('Failed to fetch message from Facebook:', error);
+      // Fallback to webhook data - senderName sẽ được xử lý bởi caller
+      senderName = undefined;
     }
 
-    const normalized = raw.data.map((att: any): NormalizedAttachment => {
-      const id = att.id;
-      const size = att.size ?? null;
-      const mimeType = att.mime_type ?? null;
-      const name = att.name ?? null;
-
-      // 📋 Template: có generic_template hoặc các loại template khác
-      if (att.generic_template) {
-        return {
-          id,
-          type: "template",
-          size: null,
-          url: null,
-          mimeType: null,
-          name: "Generic Template",
-          templateData: {
-            type: "generic",
-            ...att.generic_template,
-          },
-        };
-      }
-
-      // 📋 Button template
-      if (att.button_template) {
-        return {
-          id,
-          type: "template",
-          size: null,
-          url: null,
-          mimeType: null,
-          name: "Button Template",
-          templateData: {
-            type: "button",
-            ...att.button_template,
-          },
-        };
-      }
-
-      // 🖼 Image: có image_data
-      if (att.image_data) {
-        return {
-          id,
-          type: "image",
-          size,
-          url: att.image_data.url || null,
-          previewUrl: att.image_data.preview_url || null,
-          mimeType,
-          name,
-        };
-      }
-
-      // 🎥 Video: có video_data
-      if (att.video_data) {
-        return {
-          id,
-          type: "video",
-          size,
-          url: att.video_data.url || null,
-          previewUrl: att.video_data.preview_url || null,
-          mimeType,
-          name,
-        };
-      }
-
-      // 📄 File / 🎧 Audio: có file_url
-      if (att.file_url) {
-        const isAudio = mimeType?.startsWith("audio/");
-        return {
-          id,
-          type: isAudio ? "audio" : "file",
-          size,
-          url: att.file_url,
-          mimeType,
-          name,
-        };
-      }
-
-      // Fallback: không có data cụ thể
-      return {
-        id,
-        type: "file",
-        size,
-        url: null,
-        mimeType,
-        name,
-      };
-    });
-
-    return { data: normalized };
+    return { senderName, normalizedAttachments };
   }
-
 }
 

@@ -8,6 +8,7 @@ import { FacebookDeliveryExecutor } from "./facebook-delivery.executor";
 import { ChannelsModule } from "src/domains/channels/channels.module";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
+import { FacebookCommentExecutor } from "./facebook-comment.executor";
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
   providers: [
     FacebookMessageExecutor,
     FacebookDeliveryExecutor,
+    FacebookCommentExecutor,
     FacebookActionExecutorRegistry,
   ],
   exports: [FacebookActionExecutorRegistry],

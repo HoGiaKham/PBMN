@@ -1,5 +1,6 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
+import { extractPhoneNumbers, normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
@@ -212,26 +213,12 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     const text = fbMessage.message || "";
     let normalizedAttachments: any = undefined;
     if (fbMessage.attachments) {
-      normalizedAttachments =
-        this.facebookMessageService.normalizeFacebookAttachments(
-          fbMessage.attachments,
-        );
+      normalizedAttachments = normalizeFacebookAttachments(fbMessage.attachments);
     }
 
     // Xử lý sticker
     if (fbMessage.sticker) {
-      if (!normalizedAttachments) normalizedAttachments = { data: [] };
-      normalizedAttachments.data.push({
-        id: `sticker_${fbMessage.id}`,
-        type: "sticker",
-        size: null,
-        url:
-          typeof fbMessage.sticker === "string"
-            ? fbMessage.sticker
-            : fbMessage.sticker.url,
-        mimeType: "image/png",
-        name: null,
-      });
+      normalizedAttachments = normalizeStickerAttachment(fbMessage.sticker, fbMessage.id, normalizedAttachments);
     }
 
     // 6. Insert message vào DB (chỉ tạo message, không xử lý conversation updates)
@@ -256,7 +243,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     );
 
     // Extract phone numbers từ message text
-    const phoneNumbers = this.facebookConversationService.extractPhoneNumbers(text);
+    const phoneNumbers = extractPhoneNumbers(text);
 
     // Chuẩn bị dữ liệu update conversation
     const conversationUpdateData: any = {

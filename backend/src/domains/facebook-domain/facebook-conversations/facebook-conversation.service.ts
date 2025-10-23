@@ -1,16 +1,18 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { HttpService } from "@nestjs/axios";
+import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
-import { GetConversationsByChannelDto, GetConversationsByIdsDto } from "./dto/get-conversation.dto";
+import { extractPhoneNumbers } from "src/common/helper/extract-message-webhook.helper";
+import {
+  ConversationTagPivotRepositoryToken,
+  IConversationTagPivotRepository
+} from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
-import { HttpService } from "@nestjs/axios";
-import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import {
-  IConversationTagPivotRepository,
-  ConversationTagPivotRepositoryToken
-} from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
+import { Repository } from "typeorm";
+import { GetConversationsByChannelDto, GetConversationsByIdsDto } from "./dto/get-conversation.dto";
+import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
+import { UsersService } from "src/domains/users/users.service";
+import { ResourceNotFoundException } from "src/common/exceptions";
 
 /**
  * Service quản lý conversations Facebook Messenger
@@ -24,6 +26,7 @@ export class FacebookConversationService {
     private readonly httpService: HttpService,
     @Inject(ConversationTagPivotRepositoryToken)
     private readonly tagPivotRepository: IConversationTagPivotRepository,
+    private readonly userService: UsersService,
   ) { }
 
   /**
@@ -138,208 +141,6 @@ export class FacebookConversationService {
     query: GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
     return this.getConversationsCore(groupIds, query);
-  }
-
-  /**
-   * Get conversations with phone numbers (optimized with indexes)
-   */
-  async getConversationsWithPhoneNumbers(
-    channelIds: number[],
-    query: GetConversationsByChannelDto | GetConversationsByIdsDto,
-  ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    if (!Array.isArray(channelIds) || channelIds.length === 0) {
-      return {
-        data: [],
-        total: 0,
-        page: query.page ?? 1,
-        limit: query.limit ?? 50,
-      };
-    }
-
-    const { page = 1, limit = 50, search, tagIds } = query;
-
-    const qb = this.conversationRepo
-      .createQueryBuilder("c")
-      .leftJoinAndSelect("c.channel", "channel")
-      .where("c.channelId IN (:...channelIds)", { channelIds })
-      .andWhere("JSON_LENGTH(c.phoneNumbers) > 0"); // Has phone numbers
-
-    // Apply same search and tag filters as core method
-    if (search && search.trim()) {
-      const searchTerm = `%${search.trim()}%`;
-      qb.andWhere(
-        "(c.userName LIKE :search OR channel.providerName LIKE :search OR CAST(c.channelId AS CHAR) LIKE :search)",
-        { search: searchTerm },
-      );
-    }
-
-    if (tagIds && tagIds.length > 0) {
-      qb.andWhere((qb) => {
-        const subQuery = qb
-          .subQuery()
-          .select("ct.conversationId")
-          .from("conversation_tags", "ct")
-          .where("ct.conversationId = c.id")
-          .andWhere("ct.tagId IN (:...tagIds)", { tagIds })
-          .groupBy("ct.conversationId")
-          .having("COUNT(DISTINCT ct.tagId) = :tagCount", {
-            tagCount: tagIds.length,
-          })
-          .getQuery();
-        return `c.id IN ${subQuery}`;
-      });
-    }
-
-    // Optimized sorting using indexes
-    qb.orderBy("c.lastInboundMessageAt", "DESC", "NULLS LAST")
-      .addOrderBy("c.lastMessageAt", "DESC")
-      .skip((page - 1) * limit)
-      .take(limit);
-
-    const [data, total] = await qb.getManyAndCount();
-    const enrichedData = await this.enrichWithTags(data);
-
-    return {
-      data: enrichedData,
-      total,
-      page,
-      limit,
-    };
-  }
-
-  /**
-   * Get conversations without phone numbers (optimized with indexes)
-   */
-  async getConversationsWithoutPhoneNumbers(
-    channelIds: number[],
-    query: GetConversationsByChannelDto | GetConversationsByIdsDto,
-  ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    if (!Array.isArray(channelIds) || channelIds.length === 0) {
-      return {
-        data: [],
-        total: 0,
-        page: query.page ?? 1,
-        limit: query.limit ?? 50,
-      };
-    }
-
-    const { page = 1, limit = 50, search, tagIds } = query;
-
-    const qb = this.conversationRepo
-      .createQueryBuilder("c")
-      .leftJoinAndSelect("c.channel", "channel")
-      .where("c.channelId IN (:...channelIds)", { channelIds })
-      .andWhere("(c.phoneNumbers IS NULL OR JSON_LENGTH(c.phoneNumbers) = 0)"); // No phone numbers
-
-    // Apply same search and tag filters as core method
-    if (search && search.trim()) {
-      const searchTerm = `%${search.trim()}%`;
-      qb.andWhere(
-        "(c.userName LIKE :search OR channel.providerName LIKE :search OR CAST(c.channelId AS CHAR) LIKE :search)",
-        { search: searchTerm },
-      );
-    }
-
-    if (tagIds && tagIds.length > 0) {
-      qb.andWhere((qb) => {
-        const subQuery = qb
-          .subQuery()
-          .select("ct.conversationId")
-          .from("conversation_tags", "ct")
-          .where("ct.conversationId = c.id")
-          .andWhere("ct.tagId IN (:...tagIds)", { tagIds })
-          .groupBy("ct.conversationId")
-          .having("COUNT(DISTINCT ct.tagId) = :tagCount", {
-            tagCount: tagIds.length,
-          })
-          .getQuery();
-        return `c.id IN ${subQuery}`;
-      });
-    }
-
-    // Optimized sorting using indexes
-    qb.orderBy("c.lastInboundMessageAt", "DESC", "NULLS LAST")
-      .addOrderBy("c.lastMessageAt", "DESC")
-      .skip((page - 1) * limit)
-      .take(limit);
-
-    const [data, total] = await qb.getManyAndCount();
-    const enrichedData = await this.enrichWithTags(data);
-
-    return {
-      data: enrichedData,
-      total,
-      page,
-      limit,
-    };
-  }
-
-  /**
-   * Get conversations by direction (inbound/outbound) - optimized with indexes
-   */
-  async getConversationsByDirection(
-    channelIds: number[],
-    direction: "inbound" | "outbound",
-    query: GetConversationsByChannelDto | GetConversationsByIdsDto,
-  ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    if (!Array.isArray(channelIds) || channelIds.length === 0) {
-      return {
-        data: [],
-        total: 0,
-        page: query.page ?? 1,
-        limit: query.limit ?? 50,
-      };
-    }
-
-    const { page = 1, limit = 50, search, tagIds } = query;
-
-    const qb = this.conversationRepo
-      .createQueryBuilder("c")
-      .leftJoinAndSelect("c.channel", "channel")
-      .where("c.channelId IN (:...channelIds)", { channelIds })
-      .andWhere("c.direction = :direction", { direction }); // Uses direction index
-
-    // Apply same search and tag filters as core method
-    if (search && search.trim()) {
-      const searchTerm = `%${search.trim()}%`;
-      qb.andWhere(
-        "(c.userName LIKE :search OR channel.providerName LIKE :search OR CAST(c.channelId AS CHAR) LIKE :search)",
-        { search: searchTerm },
-      );
-    }
-
-    if (tagIds && tagIds.length > 0) {
-      qb.andWhere((qb) => {
-        const subQuery = qb
-          .subQuery()
-          .select("ct.conversationId")
-          .from("conversation_tags", "ct")
-          .where("ct.conversationId = c.id")
-          .andWhere("ct.tagId IN (:...tagIds)", { tagIds })
-          .groupBy("ct.conversationId")
-          .having("COUNT(DISTINCT ct.tagId) = :tagCount", {
-            tagCount: tagIds.length,
-          })
-          .getQuery();
-        return `c.id IN ${subQuery}`;
-      });
-    }
-
-    // Optimized sorting using indexes
-    qb.orderBy("c.lastInboundMessageAt", "DESC", "NULLS LAST")
-      .addOrderBy("c.lastMessageAt", "DESC")
-      .skip((page - 1) * limit)
-      .take(limit);
-
-    const [data, total] = await qb.getManyAndCount();
-    const enrichedData = await this.enrichWithTags(data);
-
-    return {
-      data: enrichedData,
-      total,
-      page,
-      limit,
-    };
   }
 
   /**
@@ -495,19 +296,43 @@ export class FacebookConversationService {
    * Đánh dấu conversation đã đọc - reset unreadCount về 0
    * Được gọi khi user mở hộp thoại
    */
-  async markAsRead(conversationId: number): Promise<FacebookConversationEntity> {
+  async markAsRead(userId: number, conversationId: number): Promise<FacebookConversationEntity> {
+    const user = await this.userService.findOne(userId);
+
+    if (!user) {
+      throw new ResourceNotFoundException("User not found");
+    }
+
     const conversation = await this.conversationRepo.findOne({
       where: { id: conversationId },
     });
 
     if (!conversation) {
-      throw new Error("Conversation not found");
+      throw new ResourceNotFoundException("Conversation not found");
     }
 
     // Reset unreadCount và đánh dấu đã đọc
     conversation.unreadCount = 0;
     conversation.isRead = true;
 
+    // Cập nhật seenBy - nếu user đã có thì update seenAt, chưa có thì thêm mới
+    const existingSeenBy = conversation.seenBy || [];
+    const existingUserIndex = existingSeenBy.findIndex(item => item.userId === user.id);
+    
+    if (existingUserIndex >= 0) {
+      // User đã có trong list, chỉ cập nhật seenAt
+      existingSeenBy[existingUserIndex].seenAt = new Date();
+    } else {
+      // User chưa có trong list, thêm mới
+      existingSeenBy.push({ 
+        userId: user.id, 
+        userName: user.username, 
+        fullName: user.fullName, 
+        seenAt: new Date() 
+      });
+    }
+    
+    conversation.seenBy = existingSeenBy;
     const updatedConversation = await this.conversationRepo.save(conversation);
 
     // Populate tags - dùng repository trực tiếp
@@ -536,6 +361,7 @@ export class FacebookConversationService {
         params: {
           access_token: accessToken,
           fields: fields,
+          limit: 50,
         },
       });
 
@@ -553,8 +379,7 @@ export class FacebookConversationService {
       });
 
       return matched || null;
-    } catch (error) {
-      handleFacebookApiError(error);
+    } catch {
       return null;
     }
   }
@@ -591,42 +416,6 @@ export class FacebookConversationService {
   }
 
   /**
-   * Extract phone numbers from message text
-   * Supports Vietnamese phone number formats
-   */
-  extractPhoneNumbers(text: string): string[] {
-    if (!text) return [];
-
-    const phonePatterns = [
-      /(\+84|84)[0-9]{9,10}/g,        // +84xxxxxxxxx or 84xxxxxxxxx
-      /0[0-9]{9,10}/g,                // 0xxxxxxxxx
-      /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // +84 xxx xxx xxx
-      /0[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // 0xxx xxx xxx
-    ];
-
-    const phoneNumbers = new Set<string>();
-
-    phonePatterns.forEach(pattern => {
-      const matches = text.match(pattern);
-      if (matches) {
-        matches.forEach(phone => {
-          // Normalize phone number (remove spaces, ensure +84 format)
-          const normalized = phone.replace(/\s/g, '');
-          if (normalized.startsWith('84') && !normalized.startsWith('+84')) {
-            phoneNumbers.add('+' + normalized);
-          } else if (normalized.startsWith('0')) {
-            phoneNumbers.add('+84' + normalized.substring(1));
-          } else {
-            phoneNumbers.add(normalized);
-          }
-        });
-      }
-    });
-
-    return Array.from(phoneNumbers);
-  }
-
-  /**
    * Process new message and update conversation accordingly
    * Handles phone number extraction, inbound message tracking, and conversation updates
    */
@@ -638,7 +427,7 @@ export class FacebookConversationService {
   ): Promise<void> {
     try {
       // Extract phone numbers from message text
-      const phoneNumbers = this.extractPhoneNumbers(messageText);
+      const phoneNumbers = extractPhoneNumbers(messageText);
 
       if (phoneNumbers.length > 0) {
         // Get current conversation to merge phone numbers

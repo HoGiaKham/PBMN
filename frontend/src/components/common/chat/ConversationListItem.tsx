@@ -8,6 +8,8 @@ import { Mail, MessageCircle, PhoneCall } from "lucide-react"
 import Image from "next/image"
 import { memo, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
+import { IoMdMail } from "react-icons/io";
+import { FaSquarePhone } from "react-icons/fa6";
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
@@ -174,17 +176,17 @@ const ConversationTypeBadge = ({
   direction
 }: { conversationType: "inbox" | "comment", phoneNumbers: string[], direction: "inbound" | "outbound" }) => {
   return (
-    <div className="flex items-center justify-center gap-2">
+    <div className="flex items-center justify-center gap-1.5">
       {phoneNumbers.length > 0 && (
         <div className="text-green-700">
-          <PhoneCall className="w-4 h-4" />
+          <FaSquarePhone className="w-4.5 h-4.5" />
         </div>
       )}
       <div className={clsx(
-        "", 
+        "",
         direction === "inbound" ? "text-red-700" : "text-slate-500"
       )}>
-        {conversationType === "inbox" ? <Mail className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
+        {conversationType === "inbox" ? <IoMdMail className="w-4.5 h-4.5" /> : <MessageCircle className="w-4.5 h-4.5" />}
       </div>
     </div>
   )
