@@ -19,28 +19,28 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
   constructor(
     private readonly executorRegistry: FacebookActionExecutorRegistry,
     private readonly webhookService: WebhookService,
-  ) {}
+  ) { }
 
   /**
    * Job handler
    */
   async handle(job: Job<FacebookWebhookJob>) {
-    const { source, payload } = job.data;
-
-    const { event, description, executor } = this.parseFacebookWebhook(payload);
-
-    await this.webhookService.handleWebhookLog(
-      source,
-      { ...payload, description },
-      event,
-    );
-
-    if (!executor) {
-      this.logger.error(`No executor found for event=${event}`);
-      return { ok: false, reason: "NO_EXECUTOR" };
-    }
-
     try {
+      const { source, payload } = job.data;
+
+      const { event, description, executor } = this.parseFacebookWebhook(payload);
+
+      await this.webhookService.handleWebhookLog(
+        source,
+        { ...payload, description },
+        event,
+      );
+
+      if (!executor) {
+        this.logger.error(`No executor found for event=${event}`);
+        return { ok: false, reason: "NO_EXECUTOR" };
+      }
+
       await executor.execute(payload);
 
       // this.logger.log(`[Webhook][${source}] ${event} -> ${description}`);
