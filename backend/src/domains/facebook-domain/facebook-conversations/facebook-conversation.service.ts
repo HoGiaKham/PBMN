@@ -318,20 +318,20 @@ export class FacebookConversationService {
     // Cập nhật seenBy - nếu user đã có thì update seenAt, chưa có thì thêm mới
     const existingSeenBy = conversation.seenBy || [];
     const existingUserIndex = existingSeenBy.findIndex(item => item.userId === user.id);
-    
+
     if (existingUserIndex >= 0) {
       // User đã có trong list, chỉ cập nhật seenAt
       existingSeenBy[existingUserIndex].seenAt = new Date();
     } else {
       // User chưa có trong list, thêm mới
-      existingSeenBy.push({ 
-        userId: user.id, 
-        userName: user.username, 
-        fullName: user.fullName, 
-        seenAt: new Date() 
+      existingSeenBy.push({
+        userId: user.id,
+        userName: user.username,
+        fullName: user.fullName,
+        seenAt: new Date()
       });
     }
-    
+
     conversation.seenBy = existingSeenBy;
     const updatedConversation = await this.conversationRepo.save(conversation);
 
@@ -477,7 +477,7 @@ export class FacebookConversationService {
         {
           snippet: data.snippet,
           unreadCount: data.unreadCount ?? 0,
-          lastMessageAt: data.lastMessageAt,
+          lastMessageAt: data.lastMessageAt && existing.lastMessageAt && existing.lastMessageAt < data.lastMessageAt ? data.lastMessageAt : existing.lastMessageAt,
           userName: data.userName,
           direction: data.direction,
         },

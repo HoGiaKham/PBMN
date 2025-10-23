@@ -18,7 +18,7 @@ interface ConversationListSidebarProps {
   // List props
   conversations: FacebookConversation[]
   selectedId?: number
-  onSelect: (id: number) => void
+  onSelect: (id: number, metadata: any) => void
   // Infinite scroll props
   isFetchingNextPage?: boolean
   hasNextPage?: boolean

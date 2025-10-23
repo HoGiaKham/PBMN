@@ -1,6 +1,6 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
-import { extractPhoneNumbers, normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
+import { normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
@@ -221,6 +221,9 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       normalizedAttachments = normalizeStickerAttachment(fbMessage.sticker, fbMessage.id, normalizedAttachments);
     }
 
+    console.log(new Date(fbMessage.created_time));
+    
+
     // 6. Insert message vào DB (chỉ tạo message, không xử lý conversation updates)
     const newMessage = await this.facebookMessageService.createMessage({
       messageId: mid,
@@ -242,22 +245,12 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       userName,
     );
 
-    // Extract phone numbers từ message text
-    const phoneNumbers = extractPhoneNumbers(text);
-
     // Chuẩn bị dữ liệu update conversation
     const conversationUpdateData: any = {
       snippet,
       lastMessageAt: new Date(fbMessage.created_time),
       direction,
     };
-
-    // Thêm phone numbers nếu có
-    if (phoneNumbers.length > 0) {
-      const existingPhoneNumbers = conversation.phoneNumbers || [];
-      const mergedPhoneNumbers = [...new Set([...existingPhoneNumbers, ...phoneNumbers])];
-      conversationUpdateData.phoneNumbers = mergedPhoneNumbers;
-    }
 
     // Update lastInboundMessageAt nếu message là inbound
     if (direction === "inbound") {

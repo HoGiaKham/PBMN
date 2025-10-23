@@ -4,17 +4,17 @@ import { FacebookConversation } from "@/features/facebook/types"
 import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
-import { Mail, MessageCircle, PhoneCall } from "lucide-react"
+import { MessageCircle } from "lucide-react"
 import Image from "next/image"
 import { memo, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { IoMdMail } from "react-icons/io";
-import { FaSquarePhone } from "react-icons/fa6";
+import { FaSquarePhone } from "react-icons/fa6"
+import { IoMdMail } from "react-icons/io"
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
   isSelected: boolean
-  onSelect: (id: number) => void
+  onSelect: (id: number, metadata: any) => void
   accessToken?: string // Optional access token for fetching profile picture
 }
 
@@ -48,7 +48,7 @@ export const ConversationListItem = memo(function ConversationListItem({
 
   return (
     <div
-      onClick={() => !isSelected && onSelect(conversation.id)}
+      onClick={() => !isSelected && onSelect(conversation.id, { profilePicUrl })}
       className={clsx(
         "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-3 transition-colors",
         isSelected && "!bg-blue-100",

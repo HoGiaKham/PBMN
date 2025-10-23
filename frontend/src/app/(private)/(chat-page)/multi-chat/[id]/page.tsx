@@ -185,14 +185,14 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
 
   // Handler: Chọn conversation + đánh dấu đã đọc
   const handleSelectConversation = useCallback(
-    async (id: number) => {
+    async (id: number, metadata: any) => {
       router.replace(`?conversationId=${id}`)
 
       // Đánh dấu conversation đã đọc khi user mở hộp thoại
       try {
         const updatedConv = await markConversationAsRead(id)
         // Cập nhật local state để UI reflect ngay
-        updateConversation(updatedConv)
+        updateConversation({ ...updatedConv, profilePicUrl: metadata.profilePicUrl })
       } catch (error) {
         console.error("Failed to mark conversation as read:", error)
       }

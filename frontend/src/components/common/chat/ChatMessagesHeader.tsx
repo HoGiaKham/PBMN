@@ -1,16 +1,14 @@
 "use client"
 
-import { FacebookConversation } from "@/features/facebook/types"
 import { Channel } from "@/features/channel/types"
-import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
-import Image from "next/image"
-import { Mail, MessageCircle, PhoneCall } from "lucide-react"
+import { FacebookConversation } from "@/features/facebook/types"
+import { formatDate } from "@/lib/server"
 import clsx from "clsx"
-import { formatDate, formatMessageTime } from "@/lib/server"
+import { Mail, MessageCircle, PhoneCall } from "lucide-react"
+import Image from "next/image"
 
 interface ChatHeaderProps {
   conversation?: FacebookConversation
-  profilePicUrl?: string
   channelMetadata?: Record<number, Channel>
 }
 
@@ -18,26 +16,17 @@ export default function ChatMessageHeader({
   conversation,
   channelMetadata,
 }: ChatHeaderProps) {
-  // Get access token for profile picture
-  const channel = conversation?.channelId ? channelMetadata?.[conversation.channelId] : undefined
-  const accessToken = channel?.accountChannels?.[0]?.accessToken
-
-  // Fetch profile picture
-  const { data: profilePicUrl, isLoading: isLoadingProfilePic } = useFacebookProfilePicture(
-    conversation?.psid,
-    accessToken,
-  )
 
   return (
     <div className="min-h-[68px] max-h-[68px] p-2 border-b border-line flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         {/* Avatar */}
         <div className="relative">
-          {isLoadingProfilePic ? (
+          {conversation?.profilePicUrl ? (
             <div className="w-[44px] h-[44px] rounded-full bg-gray-300 animate-pulse" />
           ) : (
             <Image
-              src={profilePicUrl || "/images/avatar-placeholder.png"}
+              src={conversation?.profilePicUrl || "/images/avatar-placeholder.png"}
               alt={conversation?.userName || "User"}
               width={44}
               height={44}
