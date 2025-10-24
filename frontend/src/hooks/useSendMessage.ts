@@ -5,7 +5,8 @@ import {
   uploadFacebookAttachments,
 } from "@/features/facebook/services/facebook-message-service"
 import { FacebookMessage } from "@/features/facebook/dto"
-import { useCallback, useState } from "react"
+import { useCallback } from "react"
+import { useMessageContext } from "@/context/MessageContext"
 
 export type MessageWithStatus = FacebookMessage & {
   status?: "sending" | "sent" | "failed"
@@ -17,9 +18,6 @@ interface UseSendMessageProps {
   conversationId?: number
   channelId?: number
   psid?: string
-  onOptimisticAdd: (msg: MessageWithStatus) => void
-  onOptimisticUpdate: (tempId: string, status: "sending" | "sent" | "failed", errorMessage?: string) => void
-  onOptimisticRemove: (tempId: string) => void
 }
 
 // Hook quản lý gửi tin nhắn và optimistic updates
@@ -27,11 +25,8 @@ export function useSendMessage({
   conversationId,
   channelId,
   psid,
-  onOptimisticAdd,
-  onOptimisticUpdate,
-  onOptimisticRemove,
 }: UseSendMessageProps) {
-  const [sending, setSending] = useState(false)
+  const { sending, setSending, onOptimisticAdd, onOptimisticUpdate } = useMessageContext()
 
   const handleSend = useCallback(
     async (messageText?: string, files?: File[]) => {
@@ -73,7 +68,7 @@ export function useSendMessage({
             const uploadError = error as any
             const errorMsg = uploadError.message || "Upload attachments thất bại"
             console.error("Upload attachments failed:", uploadError)
-            onOptimisticUpdate(tempId, "failed", errorMsg)
+            onOptimisticUpdate(tempId, { status: "failed", errorMessage: errorMsg })
             setSending(false)
             return
           }
@@ -88,16 +83,14 @@ export function useSendMessage({
         })
 
         if (success) {
-          // Auto-remove khi real message arrive từ socket (fallback: 5s)
-          setTimeout(() => {
-            onOptimisticRemove(tempId)
-          }, 5000)
+          // Đánh dấu sent - real message sẽ arrive từ socket
+          onOptimisticUpdate(tempId, { status: "sent" })
         } else {
-          onOptimisticUpdate(tempId, "failed", "Gửi tin nhắn thất bại")
+          onOptimisticUpdate(tempId, { status: "failed", errorMessage: "Gửi tin nhắn thất bại" })
         }
       } catch (error: any) {
         const errorMsg = error.message || "Lỗi không xác định"
-        onOptimisticUpdate(tempId, "failed", errorMsg)
+        onOptimisticUpdate(tempId, { status: "failed", errorMessage: errorMsg })
       } finally {
         setSending(false)
       }
@@ -109,7 +102,7 @@ export function useSendMessage({
       channelId,
       onOptimisticAdd,
       onOptimisticUpdate,
-      onOptimisticRemove,
+      setSending,
     ],
   )
 

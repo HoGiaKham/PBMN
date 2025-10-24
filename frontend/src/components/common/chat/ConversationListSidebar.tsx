@@ -2,7 +2,7 @@
 
 import { ConversationListItem } from "@/components/common/chat/ConversationListItem"
 import ConversationSearch from "@/components/common/chat/ConversationSearch"
-import ConversationTagsFilter from "@/components/common/chat/ConversationTagsFilter"
+import ConversationTagsFilter from "@/components/common/conversation-tag/ConversationTagsFilter"
 import { Channel } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookConversation } from "@/features/facebook/types"
@@ -142,9 +142,9 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
           onTagsChange={onTagsChange}
         />
       </div>
-      <div className="h-screen-minus-header border-r border-l border-line flex flex-col bg-white relative">
+      <div className="h-screen-minus-header flex-1 border-r border-l border-line flex flex-col bg-white relative">
         {/* Header */}
-        <div className="relative p-2 border-b border-line">
+        <div className="relative p-2 border-b border-line w-full">
           <button
             ref={buttonRef}
             type="button"
@@ -175,7 +175,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         </div>
 
         {/* Search & Tags Filter */}
-        <div className="p-2 border-b border-line">
+        <div className="p-2 border-b border-line w-full">
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <ConversationSearch
@@ -190,7 +190,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         {/* Conversation List */}
         <div
           ref={listRef}
-          className="custom-scrollbar flex-1 overflow-y-auto overflow-x-visible"
+          className="custom-scrollbar flex-1 overflow-y-auto overflow-x-visible w-full"
         >
           <div className="border-r border-line">
             {conversations.map((conv) => {

@@ -225,6 +225,7 @@
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: theme('colors.slate.200') transparent;
+    scrollbar-gutter: stable; /* Reserve space for scrollbar to prevent layout shift */
   }
 
   .custom-scrollbar::-webkit-scrollbar {
@@ -277,7 +278,7 @@
   }
 
   .btn-outline {
-    @apply border border-line text-slate-900 bg-white hover:bg-gray-50 !font-medium;
+    @apply border border-line text-slate-900 bg-white hover:bg-gray-50 font-medium;
   }
 
   .btn-primary:disabled {
@@ -309,6 +310,48 @@
     border-color: theme('colors.slate.300');
     color: theme('colors.slate.500');
     cursor: not-allowed;
+  }
+
+  /* Input styles - Clone từ BaseTextInput */
+  .input-normal {
+    @apply w-full rounded-sm border border-zinc-300 px-3 py-2 outline-none transition;
+    @apply text-[0.85rem] font-medium text-slate-700;
+    @apply focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200;
+    @apply disabled:cursor-not-allowed disabled:opacity-80;
+  }
+
+  .input-normal::placeholder {
+    font-size: 0.8rem;
+  }
+
+  .input-error {
+    @apply w-full rounded-sm border border-red-500 px-3 py-2 outline-none transition;
+    @apply text-[0.85rem] font-medium text-slate-700;
+    @apply focus:ring-2 focus:ring-red-200;
+    @apply disabled:cursor-not-allowed disabled:opacity-80;
+  }
+
+  .input-error::placeholder {
+    font-size: 0.8rem;
+  }
+
+  .input-sm {
+    @apply w-full rounded-sm border border-slate-300 px-2 py-1.5 outline-none transition;
+    @apply text-xs font-medium text-slate-700;
+    @apply focus:border-slate-500 focus:ring-2 focus:ring-blue-500;
+    @apply disabled:cursor-not-allowed disabled:opacity-80;
+  }
+
+  .input-sm::placeholder {
+    font-size: 0.7rem;
+  }
+
+  .label-base {
+    @apply text-[0.825rem] text-slate-800 font-medium leading-normal;
+  }
+
+  .label-sm {
+    @apply text-xs text-slate-700 font-semibold;
   }
 }
 

@@ -124,12 +124,11 @@ const ChatMessageItem = memo(function ChatMessageItem({
               {status === "failed" && (
                 <div
                   className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap group/error cursor-help"
-                  title={errorMessage || "Gửi tin nhắn thất bại"}
                 >
                   <AlertCircle className="w-3 h-3 text-red-700" />
                   <span className="text-red-700">Thất bại</span>
                   {errorMessage && (
-                    <div className="hidden group-hover/error:block absolute left-0 top-full mt-1 bg-red-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-normal max-w-[200px] z-10">
+                    <div className="hidden group-hover/error:block absolute right-2.5 top-full mt-1 bg-red-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-normal min-w-[250px] max-w-[250px] z-10">
                       {errorMessage}
                     </div>
                   )}
@@ -137,7 +136,8 @@ const ChatMessageItem = memo(function ChatMessageItem({
               )}
 
               {/* Timestamp cho outbound - hiển thị absolute bên trái khi hover */}
-              {message.direction === "outbound" && (
+              {/* Chỉ hiển thị khi KHÔNG có status sending/failed để tránh đè lên nhau */}
+              {message.direction === "outbound" && status !== "sending" && status !== "failed" && (
                 <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
                   <div className="flex items-center gap-2 whitespace-nowrap">
                     {message.internalUser && (

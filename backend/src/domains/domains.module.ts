@@ -17,8 +17,9 @@ import { FileUploadModule } from "./upload/file-upload.module";
 import { GroupChannelChatModule } from "./group-channel-chat/group-channel-chat.module";
 import { ConversationTagsModule } from "./conversation-tags/conversation-tags.module";
 import { ConversationCommentsModule } from "./conversation-comments/conversation-comments.module";
-import { ConversationOrdersModule } from "./conversation-orders/conversation-orders.module";
 import { ConversationQuickReplyTemplateModule } from "./conversation-quick-reply-template/conversation-quick-reply-template.module";
+import { CustomersModule } from "./customers/customers.module";
+import { OrdersModule } from "./orders/orders.module";
 
 @Module({
   imports: [
@@ -40,8 +41,9 @@ import { ConversationQuickReplyTemplateModule } from "./conversation-quick-reply
     GroupChannelChatModule,
     ConversationTagsModule,
     ConversationCommentsModule,
-    ConversationOrdersModule,
     ConversationQuickReplyTemplateModule,
+    CustomersModule,
+    OrdersModule,
   ],
 })
 export class DomainsModule {}

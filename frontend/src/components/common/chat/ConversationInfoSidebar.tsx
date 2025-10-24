@@ -1,35 +1,23 @@
 "use client"
 
-import { FacebookConversation } from "@/features/facebook/types"
-import { useState, useEffect } from "react"
+import { OrderForm, OrderList } from "@/components/common/conversation-order"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import {
-  getConversationTags,
-  assignTag,
-  unassignTag,
-  type Tag,
-} from "@/features/conversation-tags"
-import {
-  getConversationComments,
   createConversationComment,
-  updateConversationComment,
   deleteConversationComment,
+  getConversationComments,
+  updateConversationComment,
   type ConversationComment,
 } from "@/features/conversation-comments"
-import {
-  getConversationOrders,
-  createConversationOrder,
-  updateConversationOrder,
-  deleteConversationOrder,
-  type ConversationOrder,
-} from "@/features/conversation-orders"
-import { useChatPageContext } from "@/context/ChatPageContext"
-import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import IconButton from "@/components/common/button/IconButton"
-import { RefreshCcw } from "lucide-react"
-import TagManagementModal from "./TagManagementModal"
-import ConversationTagsSelector from "./ConversationTagsSelector"
-import ConversationComments from "./ConversationComments"
-import ConversationOrders from "./ConversationOrders"
+import { FacebookConversation } from "@/features/facebook/types"
+import { deleteOrder, getOrdersByConversationId, Order, OrderStatus, updateOrder } from "@/features/orders"
+import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
+import clsx from "clsx"
+import { useCallback, useEffect, useState } from "react"
+import Button from "../button/Button"
+import { ConversationComments } from "../conversation-comment"
+
+type TabType = "info" | "orders"
 
 interface Props {
   conversation?: FacebookConversation
@@ -38,49 +26,41 @@ interface Props {
   onReload?: () => void
 }
 
-export default function ConversationInfoSidebar({ 
-  conversation, 
-  loading = false, 
-  onSync, 
-  onReload 
+export default function ConversationInfoSidebar({
+  conversation,
+  loading = false,
+  onSync,
+  onReload
 }: Props) {
-  const { updateConversationWithTags, allTags, refreshTags } = useChatPageContext()
   const { currentUser } = useAuthStore()
-  const [assignedTags, setAssignedTags] = useState<Tag[]>(conversation?.tags || [])
+  const [activeTab, setActiveTab] = useState<TabType>("info")
   const [comments, setComments] = useState<ConversationComment[]>([])
-  const [orders, setOrders] = useState<ConversationOrder[]>([])
+  const [orders, setOrders] = useState<Order[]>([])
   const [loadingComments, setLoadingComments] = useState(false)
   const [loadingOrders, setLoadingOrders] = useState(false)
-  const [showTagManagementModal, setShowTagManagementModal] = useState(false)
+  const [editingOrder, setEditingOrder] = useState<Order | null>(null)
+
+  // Send receipt template hook
+  const { handleSendReceipt } = useSendReceiptTemplate({
+    conversationId: conversation?.id || 0,
+    channelId: conversation?.channelId,
+    psid: conversation?.psid || "",
+  })
 
 
   // Load conversation data khi conversation thay đổi
   useEffect(() => {
     if (!conversation?.id) {
-      setAssignedTags([])
       setComments([])
       setOrders([])
       return
     }
 
-    // Set tags từ conversation prop (đã được populate từ backend)
-    setAssignedTags(conversation.tags || [])
-
     // Load comments và orders
     loadComments()
     loadOrders()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversation?.id, conversation?.tags])
-
-  const loadConversationTags = async () => {
-    if (!conversation?.id) return
-    try {
-      const tags = await getConversationTags(conversation.id)
-      setAssignedTags(tags)
-    } catch (error) {
-      console.error("Failed to load conversation tags:", error)
-    }
-  }
+  }, [conversation?.id])
 
   const loadComments = async () => {
     if (!conversation?.id) return
@@ -95,60 +75,18 @@ export default function ConversationInfoSidebar({
     }
   }
 
-  const loadOrders = async () => {
+  const loadOrders = useCallback(async () => {
     if (!conversation?.id) return
     setLoadingOrders(true)
     try {
-      const ordersData = await getConversationOrders(conversation.id.toString())
+      const ordersData = await getOrdersByConversationId(conversation.id.toString())
       setOrders(ordersData)
     } catch (error) {
       console.error("Failed to load orders:", error)
     } finally {
       setLoadingOrders(false)
     }
-  }
-
-  // Handlers cho Tags
-  const handleAssignTag = async (tagId: number) => {
-    if (!conversation?.id) return
-
-    try {
-      const assignedTag = await assignTag({
-        conversationId: conversation.id,
-        tagId,
-      })
-      // Cập nhật state local ngay lập tức
-      const newTags = [...assignedTags, assignedTag]
-      setAssignedTags(newTags)
-
-      // Update conversation trong context
-      updateConversationWithTags({ ...conversation, tags: newTags })
-    } catch (error: any) {
-      console.error("Failed to assign tag:", error)
-      alert(error.message || "Không thể gắn tag")
-    }
-  }
-
-  const handleUnassignTag = async (tagId: number) => {
-    if (!conversation?.id) return
-
-    try {
-      await unassignTag(conversation.id, tagId)
-      const newTags = assignedTags.filter((t) => t.id !== tagId)
-      setAssignedTags(newTags)
-
-      // Update conversation trong context
-      updateConversationWithTags({ ...conversation, tags: newTags })
-    } catch (error) {
-      console.error("Failed to unassign tag:", error)
-      alert("Không thể gỡ tag")
-    }
-  }
-
-  const handleTagsChanged = () => {
-    refreshTags()
-    loadConversationTags()
-  }
+  }, [conversation?.id])
 
   const handleCreateComment = async (content: string) => {
     if (!conversation?.id) return
@@ -186,114 +124,165 @@ export default function ConversationInfoSidebar({
   }
 
   // Handlers cho Orders
-  const handleCreateOrder = async (data: Partial<ConversationOrder>) => {
-    if (!conversation?.id) return
-    try {
-      const order = await createConversationOrder({
-        conversationId: conversation.id.toString(),
-        psid: conversation.psid,
-        customerName: data.customerName || "",
-        customerId: data.customerId || conversation.psid,
-        phone: data.phone || "",
-        address: data.address || "",
-        totalAmount: data.totalAmount || 0,
-        discount: data.discount,
-        shippingFee: data.shippingFee,
-        notes: data.notes,
-        customerNote: data.customerNote,
-      })
-      setOrders((prev) => [...prev, order])
-    } catch (error) {
-      console.error("Failed to create order:", error)
-      alert("Không thể tạo đơn hàng")
-    }
-  }
+  const handleOrderSuccess = useCallback(() => {
+    loadOrders();
+    setEditingOrder(null);
+    setActiveTab("info");
+  }, [loadOrders]);
 
-  const handleUpdateOrder = async (orderId: number, data: Partial<ConversationOrder>) => {
-    try {
-      const updated = await updateConversationOrder(orderId, data)
-      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)))
-    } catch (error) {
-      console.error("Failed to update order:", error)
-      alert("Không thể cập nhật đơn hàng")
-    }
-  }
+  const handleEditOrder = useCallback((order: Order) => {
+    setEditingOrder(order);
+    setActiveTab("orders");
+  }, []);
 
-  const handleDeleteOrder = async (orderId: number) => {
-    if (!confirm("Xóa đơn hàng này?")) return
+  const handleCancelEdit = useCallback(() => {
+    setEditingOrder(null);
+    setActiveTab("info");
+  }, []);
+
+  const handleUpdateOrderStatus = useCallback(async (orderId: string, status: OrderStatus) => {
     try {
-      await deleteConversationOrder(orderId)
-      setOrders((prev) => prev.filter((o) => o.id !== orderId))
-    } catch (error) {
-      console.error("Failed to delete order:", error)
-      alert("Không thể xóa đơn hàng")
+      const updated = await updateOrder(orderId, { orderStatus: status });
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+    } catch (error: any) {
+      console.error("Failed to update order status:", error);
+      alert(error.message || "Không thể cập nhật trạng thái đơn hàng");
     }
-  }
+  }, []);
+
+  const handleDeleteOrder = useCallback(async (orderId: string) => {
+    if (!confirm("Xóa đơn hàng này?")) return;
+    try {
+      await deleteOrder(orderId);
+      setOrders((prev) => prev.filter((o) => o.id !== orderId));
+    } catch (error: any) {
+      console.error("Failed to delete order:", error);
+      alert(error.message || "Không thể xóa đơn hàng");
+    }
+  }, []);
+
+  const handleSendReceiptTemplate = useCallback(async (order: Order) => {
+    try {
+      await handleSendReceipt({
+        recipient_name: order.customer?.name || "",
+        order_number: order.orderNumber.toString(),
+        currency: "VND",
+        payment_method: "COD",
+        summary: {
+          total_cost: Number(order.totalAmount),
+          subtotal: Number(order.subtotal),
+          shipping_cost: Number(order.shippingFee),
+          total_tax: Number(order.tax),
+        },
+        elements: order.items.map(item => ({
+          title: item.title,
+          quantity: item.quantity,
+          price: Number(item.price),
+          subtitle: item.subtitle,
+        })),
+        address: order.shippingAddress ? {
+          street_1: order.shippingAddress.street1,
+          street_2: order.shippingAddress.street2,
+          city: order.shippingAddress.city,
+          state: order.shippingAddress.state,
+          postal_code: order.shippingAddress.postalCode,
+          country: order.shippingAddress.country,
+        } : undefined,
+      });
+    } catch (error) {
+      console.error("Failed to send receipt template:", error);
+      alert("Không thể gửi receipt template");
+    }
+  }, [handleSendReceipt]);
 
   if (!conversation) {
     return (
-      <aside className="min-w-[400px] max-w-[400px] border-l border-line p-4 bg-white">
+      <aside className="min-w-[500px] max-w-[500px] border-l border-line p-4 bg-white text-center">
         <p className="text-slate-500 text-sm">Chưa chọn hội thoại</p>
       </aside>
     )
   }
 
   return (
-    <aside className="min-w-[400px] max-w-[400px] border-l border-line bg-white flex flex-col h-full overflow-hidden">
-      {/* Header with Buttons */}
-      <div className="p-4 border-b border-line">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="font-bold text-base">Thông tin hội thoại</h3>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2">
-          <IconButton onClick={onReload} disabled={loading} variant="outline" size="sm">
-            <RefreshCcw size={15} />
-            Tải lại dữ liệu
-          </IconButton>
-          <IconButton onClick={onSync} disabled={loading} variant="primary" size="sm">
-            <RefreshCcw size={15} />
-            {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn Facebook"}
-          </IconButton>
-        </div>
+    <aside className="min-w-[500px] max-w-[500px] border-l border-line bg-white flex flex-col h-full overflow-hidden">
+      {/* Tabs */}
+      <div className="flex border-b border-line">
+        <button
+          onClick={() => setActiveTab("info")}
+          className={clsx(
+            "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
+            activeTab === "info"
+              ? "text-primary border-b-2 border-primary bg-primary/5"
+              : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+          )}
+        >
+          Thông tin
+        </button>
+        <button
+          onClick={() => {
+            setActiveTab("orders");
+            if (!editingOrder) setEditingOrder(null);
+          }}
+          className={clsx(
+            "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
+            activeTab === "orders"
+              ? "text-primary border-b-2 border-primary bg-primary/5"
+              : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+          )}
+        >
+          {editingOrder ? `Sửa đơn #${editingOrder.orderNumber}` : "Tạo đơn hàng"}
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar">
-        <ConversationTagsSelector
-          allTags={allTags}
-          assignedTags={assignedTags}
-          onAssignTag={handleAssignTag}
-          onUnassignTag={handleUnassignTag}
-          onOpenManagement={() => setShowTagManagementModal(true)}
-        />
+        {activeTab === "info" && (
+          <>
+            <div className="p-3 border-b border-line">
+              {/* Action Buttons */}
+              <div className="flex items-center gap-2">
+                <Button onClick={onReload} disabled={loading} variant="outline" size="sm"
+                  className="flex-1 flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
+                >
+                  Tải lại tin nhắn
+                </Button>
+                <Button onClick={onSync} disabled={loading} variant="outline" size="sm"
+                  className="flex-1 flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
+                >
+                  {loading ? 'Đang đồng bộ...' : 'Đồng bộ tin nhắn'}
+                </Button>
+              </div>
+            </div>
 
-        <ConversationComments
-          comments={comments}
-          loading={loadingComments}
-          currentUserId={currentUser?.id || 0}
-          onCreateComment={handleCreateComment}
-          onUpdateComment={handleUpdateComment}
-          onDeleteComment={handleDeleteComment}
-        />
+            <div className="border-b border-line">
+              <OrderList
+                orders={orders}
+                loading={loadingOrders}
+                onSendReceipt={handleSendReceiptTemplate}
+                onUpdateStatus={handleUpdateOrderStatus}
+                onDelete={handleDeleteOrder}
+                onEdit={handleEditOrder}
+              />
+            </div>
 
-        <ConversationOrders
-          orders={orders}
-          loading={loadingOrders}
-          currentUserId={currentUser?.id || 0}
-          conversationId={conversation.id.toString()}
-          psid={conversation.psid}
-          onCreateOrder={handleCreateOrder}
-          onUpdateOrder={handleUpdateOrder}
-          onDeleteOrder={handleDeleteOrder}
-        />
+            <ConversationComments
+              comments={comments}
+              loading={loadingComments}
+              currentUserId={currentUser?.id || 0}
+              onCreateComment={handleCreateComment}
+              onUpdateComment={handleUpdateComment}
+              onDeleteComment={handleDeleteComment}
+            />
+          </>
+        )}
+
+        {activeTab === "orders" && (
+          <OrderForm 
+            onSuccess={handleOrderSuccess} 
+            editingOrder={editingOrder}
+            onCancelEdit={handleCancelEdit}
+          />
+        )}
       </div>
-
-      <TagManagementModal
-        isOpen={showTagManagementModal}
-        onClose={() => setShowTagManagementModal(false)}
-        onTagsChanged={handleTagsChanged}
-      />
     </aside>
   )
 }

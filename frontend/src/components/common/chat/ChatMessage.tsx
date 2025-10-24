@@ -3,13 +3,19 @@
 import { ChatInputSection } from "@/components/common/chat/ChatInputSection"
 import ChatMessageItem from "@/components/common/chat/message-render/ChatMessageItem"
 import { groupMessagesByTime } from "@/components/common/chat/message-render/messageUtils"
-import { useSelectedConversation } from "@/context/ChatPageContext"
+import { useChatPageContext, useSelectedConversation } from "@/context/ChatPageContext"
+import { useMessageContext } from "@/context/MessageContext"
 import { FacebookMessage } from "@/features/facebook/dto"
 import { useChatScroll } from "@/hooks/useChatScroll"
-import { useOptimisticMessages } from "@/hooks/useOptimisticMessages"
 import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
 import { AlertCircle, ArrowDown, X } from "lucide-react"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import ConversationTagsSelector from "../conversation-tag/ConversationTagsSelector"
+import {
+  assignTag,
+  unassignTag,
+  type Tag,
+} from "@/features/conversation-tags"
 
 interface ChatMessagesProps {
   conversationId?: number
@@ -33,15 +39,33 @@ export default function ChatMessage({
   const [input, setInput] = useState("")
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const [showErrorNotification, setShowErrorNotification] = useState(true)
+  const [assignedTags, setAssignedTags] = useState<Tag[]>([])
 
-  // Hook: Optimistic messages
-  const { optimisticMessages, setOptimisticMessages } = useOptimisticMessages(messages)
+  // Use shared message context
+  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove } = useMessageContext()
 
-  // Merge messages - memo để tránh recompute
-  const displayMessages = useMemo<MessageWithStatus[]>(
-    () => [...messages, ...optimisticMessages],
-    [messages, optimisticMessages],
-  )
+  // Chat page context for tags
+  const { updateConversationWithTags, allTags } = useChatPageContext()
+
+  // Merge messages - loại bỏ optimistic messages đã có trong real messages
+  const displayMessages = useMemo<MessageWithStatus[]>(() => {
+    // Chỉ giữ optimistic messages chưa match với real messages
+    const pendingOptimistic = optimisticMessages.filter(opt => {
+      // Check xem có real message nào match không (trong window 10s)
+      for (const msg of messages) {
+        if (
+          msg.message === opt.message &&
+          msg.direction === opt.direction &&
+          Math.abs(new Date(msg.sentAt).getTime() - new Date(opt.sentAt).getTime()) < 10000
+        ) {
+          return false // Đã có real message, bỏ optimistic
+        }
+      }
+      return true // Chưa có real message, giữ optimistic
+    })
+    
+    return [...messages, ...pendingOptimistic]
+  }, [messages, optimisticMessages])
 
   // Group messages - memo
   const groupedMessages = useMemo(() => groupMessagesByTime(displayMessages), [displayMessages])
@@ -53,6 +77,15 @@ export default function ChatMessage({
   )
 
   const { conversation } = useSelectedConversation()
+
+  // Load tags khi conversation thay đổi
+  useEffect(() => {
+    if (conversation?.tags) {
+      setAssignedTags(conversation.tags)
+    } else {
+      setAssignedTags([])
+    }
+  }, [conversation?.id, conversation?.tags])
 
   // Hook: Scroll behavior
   const {
@@ -71,37 +104,17 @@ export default function ChatMessage({
     conversationId,
     channelId,
     psid,
-    onOptimisticAdd: useCallback(
-      (msg: MessageWithStatus) => {
-        setOptimisticMessages((prev) => [...prev, msg])
-      },
-      [setOptimisticMessages],
-    ),
-    onOptimisticUpdate: useCallback(
-      (tempId: string, status: "sending" | "sent" | "failed", errorMessage?: string) => {
-        setOptimisticMessages((prev) =>
-          prev.map((msg) => (msg.tempId === tempId ? { ...msg, status, errorMessage } : msg)),
-        )
-      },
-      [setOptimisticMessages],
-    ),
-    onOptimisticRemove: useCallback(
-      (tempId: string) => {
-        setOptimisticMessages((prev) => prev.filter((msg) => msg.tempId !== tempId))
-      },
-      [setOptimisticMessages],
-    ),
   })
 
   // Clear state NGAY LẬP TỨC khi đổi conversation
   useEffect(() => {
-    setOptimisticMessages([])
+    clearOptimisticMessages()
     setNewMessageCount(0)
     setShouldAutoScroll(true)
     setSelectedFiles([])
     setInput("")
     setShowErrorNotification(true)
-  }, [conversationId, setOptimisticMessages, setNewMessageCount, setShouldAutoScroll])
+  }, [conversationId, clearOptimisticMessages, setNewMessageCount, setShouldAutoScroll])
 
   // Show error notification khi có message failed
   useEffect(() => {
@@ -116,6 +129,26 @@ export default function ChatMessage({
       scrollToBottomInstant()
     }
   }, [loading, messages.length, scrollToBottomInstant])
+
+  // Auto-cleanup optimistic messages khi real message arrive
+  useEffect(() => {
+    if (messages.length === 0 || optimisticMessages.length === 0) return
+
+    // Remove optimistic messages đã match với real messages
+    optimisticMessages.forEach((opt) => {
+      const hasRealMatch = messages.some(
+        msg =>
+          msg.message === opt.message &&
+          msg.direction === opt.direction &&
+          Math.abs(new Date(msg.sentAt).getTime() - new Date(opt.sentAt).getTime()) < 10000
+      )
+      
+      if (hasRealMatch && opt.status === "sent") {
+        // Chỉ remove sau khi đã sent (tránh remove khi đang sending)
+        onOptimisticRemove(opt.tempId!)
+      }
+    })
+  }, [messages, optimisticMessages, onOptimisticRemove])
 
   // Handle file selection
   const handleFileSelect = useCallback((files: FileList | null) => {
@@ -138,6 +171,43 @@ export default function ChatMessage({
     setSelectedFiles([])
   }, [input, selectedFiles, sendMessage, setShouldAutoScroll])
 
+  // Handlers cho Tags
+  const handleAssignTag = useCallback(async (tagId: number) => {
+    if (!conversation?.id) return
+
+    try {
+      const assignedTag = await assignTag({
+        conversationId: conversation.id,
+        tagId,
+      })
+      // Cập nhật state local ngay lập tức
+      const newTags = [...assignedTags, assignedTag]
+      setAssignedTags(newTags)
+
+      // Update conversation trong context
+      updateConversationWithTags({ ...conversation, tags: newTags })
+    } catch (error: any) {
+      console.error("Failed to assign tag:", error)
+      alert(error.message || "Không thể gắn tag")
+    }
+  }, [conversation, assignedTags, updateConversationWithTags])
+
+  const handleUnassignTag = useCallback(async (tagId: number) => {
+    if (!conversation?.id) return
+
+    try {
+      await unassignTag(conversation.id, tagId)
+      const newTags = assignedTags.filter((t: Tag) => t.id !== tagId)
+      setAssignedTags(newTags)
+
+      // Update conversation trong context
+      updateConversationWithTags({ ...conversation, tags: newTags })
+    } catch (error) {
+      console.error("Failed to unassign tag:", error)
+      alert("Không thể gỡ tag")
+    }
+  }, [conversation, assignedTags, updateConversationWithTags])
+
   return (
     <div className="h-[calc(100%-68px)] flex flex-col bg-slate-100 relative">
       {/* Messages list */}
@@ -157,7 +227,7 @@ export default function ChatMessage({
         ) : (
           groupedMessages.map((msg) => (
             <ChatMessageItem
-              key={msg.tempId || msg.id}
+              key={msg.tempId || `msg-${msg.id}`}
               message={msg}
               status={msg.status}
               errorMessage={msg.errorMessage}
@@ -174,9 +244,9 @@ export default function ChatMessage({
       {/* Error notification */}
       {failedMessages.length > 0 && showErrorNotification && (
         <div className="absolute top-4 left-4 right-4 mx-auto transform z-10 animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="bg-danger-bg text-danger px-3 py-2 rounded-df border">
-            <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+          <div className="bg-danger-bg text-danger px-2 py-2 rounded-df border">
+            <div className="flex items-center gap-2">
+              <AlertCircle size={15} />
               <div className="flex-1 min-w-0 flex gap-1">
                 <span className="text-[0.775rem] font-semibold min-w-max">
                   {failedMessages.length === 1
@@ -213,19 +283,29 @@ export default function ChatMessage({
         </div>
       )}
 
-      {/* Input section */}
-      <ChatInputSection
-        input={input}
-        setInput={setInput}
-        sending={sending}
-        onSend={handleSendClick}
-        onFileSelect={handleFileSelect}
-        selectedFiles={selectedFiles}
-        onRemoveFile={handleRemoveFile}
-        pageId={pageId}
-        pageName={pageName}
-        channelId={channelId}
-      />
+      <div className="relative p-4 pt-0 mt-8">
+        <ConversationTagsSelector
+          allTags={allTags}
+          assignedTags={assignedTags}
+          onAssignTag={handleAssignTag}
+          onUnassignTag={handleUnassignTag}
+        />
+
+
+        {/* Input section */}
+        <ChatInputSection
+          input={input}
+          setInput={setInput}
+          sending={sending}
+          onSend={handleSendClick}
+          onFileSelect={handleFileSelect}
+          selectedFiles={selectedFiles}
+          onRemoveFile={handleRemoveFile}
+          pageId={pageId}
+          pageName={pageName}
+          channelId={channelId}
+        />
+      </div>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 "use client"
 
 import { ChatEventProvider } from "@/context/ChatEventContext"
+import { MessageProvider } from "@/context/MessageContext"
 import { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
@@ -57,7 +58,9 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
 
   return (
     <ChatEventProvider channelIds={channelIds}>
-      <GroupChatPageContent groupChannelChat={groupChannelChat} />
+      <MessageProvider>
+        <GroupChatPageContent groupChannelChat={groupChannelChat} />
+      </MessageProvider>
     </ChatEventProvider>
   )
 }

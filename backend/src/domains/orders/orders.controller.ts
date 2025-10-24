@@ -1,0 +1,66 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from "@nestjs/common";
+import { OrdersService } from "./orders.service";
+import { CreateOrderDto } from "./dto/create-order.dto";
+import { UpdateOrderDto } from "./dto/update-order.dto";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
+import { User } from "../users/entities/user.entity";
+
+@Controller("orders")
+@UseGuards(JwtAuthGuard)
+export class OrdersController {
+  constructor(private readonly ordersService: OrdersService) {}
+
+  @Post()
+  async create(
+    @CurrentUserInfo() user: User,
+    @Body() dto: CreateOrderDto,
+  ) {
+    return this.ordersService.create(user.id, dto);
+  }
+
+  @Get()
+  async findAll() {
+    return this.ordersService.findAll();
+  }
+
+  @Get(":id")
+  async findById(@Param("id") id: string) {
+    return this.ordersService.findById(id);
+  }
+
+  @Get("conversation/:conversationId")
+  async findByConversationId(@Param("conversationId") conversationId: string) {
+    return this.ordersService.findByConversationId(conversationId);
+  }
+
+  @Get("customer/:customerId")
+  async findByCustomerId(@Param("customerId") customerId: string) {
+    return this.ordersService.findByCustomerId(customerId);
+  }
+
+  @Put(":id")
+  async update(
+    @Param("id") id: string,
+    @CurrentUserInfo() user: User,
+    @Body() dto: UpdateOrderDto,
+  ) {
+    return this.ordersService.update(id, user.id, dto);
+  }
+
+  @Delete(":id")
+  async delete(@Param("id") id: string) {
+    await this.ordersService.delete(id);
+    return { success: true };
+  }
+}
+

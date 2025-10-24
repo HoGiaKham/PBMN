@@ -1,0 +1,263 @@
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { OrderEntity } from "./entities/order.entity";
+import { OrderItemEntity } from "./entities/order-item.entity";
+import { CreateOrderDto } from "./dto/create-order.dto";
+import { UpdateOrderDto } from "./dto/update-order.dto";
+import { CustomersService } from "../customers/customers.service";
+import { OrderStatus, OrderType } from "src/shared/enums/order.enums";
+
+@Injectable()
+export class OrdersService {
+  constructor(
+    @InjectRepository(OrderEntity)
+    private readonly orderRepository: Repository<OrderEntity>,
+
+    @InjectRepository(OrderItemEntity)
+    private readonly orderItemRepository: Repository<OrderItemEntity>,
+
+    private readonly customersService: CustomersService,
+  ) { }
+
+  /**
+   * Tạo đơn hàng mới
+   */
+  async create(userId: number, dto: CreateOrderDto): Promise<OrderEntity> {
+    // 1. Handle customer
+    let customerId = dto.customerId;
+
+    if (!customerId && dto.sourcePlatformId) {
+      // Tìm hoặc tạo customer từ PSID
+      const customer = await this.customersService.findOrCreateByPsid(
+        dto.sourcePlatformId,
+        dto.customerName,
+      );
+      customerId = customer.id;
+
+      // Update customer info if provided
+      if (dto.customerPhone || dto.customerEmail) {
+        const phones = dto.customerPhone ? [dto.customerPhone] : undefined;
+        await this.customersService.update(customer.id, {
+          phones,
+          email: dto.customerEmail,
+        });
+      }
+    }
+
+    // 2. Calculate totals
+    const subtotal = dto.items.reduce((sum, item) => {
+      return sum + (item.quantity * item.price);
+    }, 0);
+
+    const discount = dto.discount || 0;
+    const shippingFee = dto.freeShipping ? 0 : (dto.shippingFee || 0);
+    const tax = dto.tax || 0;
+    const totalAmount = subtotal - discount + shippingFee + tax;
+
+    // 3. Create order
+    const order = await this.orderRepository.save(this.orderRepository.create({
+      orderType: dto.orderType || OrderType.INBOX,
+      conversationId: dto.conversationId,
+      sourcePlatformId: dto.sourcePlatformId,
+      customerId,
+      orderStatus: OrderStatus.PENDING,
+      subtotal,
+      discount,
+      shippingFee,
+      tax,
+      totalAmount,
+      paymentStatus: dto.paymentStatus,
+      paymentMethod: dto.paymentMethod,
+      shippingAddress: dto.shippingAddress,
+      shippingMethod: dto.shippingMethod,
+      shippingProvider: dto.shippingProvider,
+      notes: dto.notes,
+      customerNote: dto.customerNote,
+      createdBy: userId,
+    }));
+
+    // 4. Create order items
+    const itemsToCreate = dto.items.map(item => {
+      return this.orderItemRepository.create({
+        orderId: order.id,
+        title: item.title,
+        subtitle: item.subtitle,
+        quantity: item.quantity,
+        price: item.price,
+        total: item.quantity * item.price,
+        imageUrl: item.imageUrl,
+        sku: item.sku,
+        productId: item.productId,
+      });
+    });
+
+    await this.orderItemRepository.save(itemsToCreate);
+
+    // 5. Return order with items and relations
+    const createdOrder = await this.findById(order.id);
+    
+    if (!createdOrder) {
+      throw new Error(`Order with id ${order.id} not found after creation`);
+    }
+    
+    return createdOrder;
+  }
+
+  /**
+   * Lấy tất cả đơn hàng
+   */
+  async findAll(): Promise<OrderEntity[]> {
+    return this.orderRepository.find({
+      relations: ['customer', 'items', 'creator'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  /**
+   * Lấy đơn hàng theo ID
+   */
+  async findById(id: string): Promise<OrderEntity | null> {
+    return this.orderRepository.findOne({
+      where: { id },
+      relations: ['customer', 'items', 'creator', 'updater'],
+    });
+  }
+
+  /**
+   * Lấy đơn hàng theo conversation ID
+   */
+  async findByConversationId(conversationId: string): Promise<OrderEntity[]> {
+    return this.orderRepository.find({
+      where: { conversationId },
+      relations: ['customer', 'items', 'creator'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  /**
+   * Lấy đơn hàng theo customer ID
+   */
+  async findByCustomerId(customerId: string): Promise<OrderEntity[]> {
+    return this.orderRepository.find({
+      where: { customerId },
+      relations: ['customer', 'items', 'creator'],
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  /**
+   * Cập nhật đơn hàng - Logic đơn giản giống create
+   */
+  async update(id: string, userId: number, dto: UpdateOrderDto): Promise<OrderEntity> {
+    const order = await this.findById(id);
+
+    if (!order) {
+      throw new Error(`Order with id ${id} not found`);
+    }
+
+    // 1. Update customer nếu có customerId
+    if (dto.customerId) {
+      if (dto.customerName || dto.customerPhone || dto.customerEmail) {
+        await this.customersService.update(dto.customerId, {
+          name: dto.customerName,
+          phones: dto.customerPhone ? [dto.customerPhone] : undefined,
+          email: dto.customerEmail,
+        });
+      }
+    }
+
+    // 2. Calculate totals
+    const subtotal = dto.items && dto.items.length > 0
+      ? dto.items.reduce((sum, item) => sum + (item.quantity * item.price), 0)
+      : order.subtotal;
+
+    const discount = dto.discount !== undefined ? dto.discount : order.discount;
+    const shippingFee = dto.freeShipping ? 0 : (dto.shippingFee !== undefined ? dto.shippingFee : order.shippingFee);
+    const tax = dto.tax !== undefined ? dto.tax : order.tax;
+    const totalAmount = subtotal - discount + shippingFee + tax;
+
+    // 3. Update order entity
+    const orderUpdates: Partial<OrderEntity> = {
+      subtotal,
+      discount,
+      shippingFee,
+      tax,
+      totalAmount,
+      updatedBy: userId,
+    };
+
+    // Update các field khác nếu có
+    if (dto.orderStatus !== undefined) orderUpdates.orderStatus = dto.orderStatus;
+    if (dto.trackingNumber !== undefined) orderUpdates.trackingNumber = dto.trackingNumber;
+    if (dto.cancelReason !== undefined) orderUpdates.cancelReason = dto.cancelReason;
+    orderUpdates.paymentStatus = dto.paymentStatus;
+    orderUpdates.paymentMethod = dto.paymentMethod;
+    orderUpdates.shippingAddress = dto.shippingAddress;
+    orderUpdates.shippingMethod = dto.shippingMethod;
+    orderUpdates.shippingProvider = dto.shippingProvider;
+    orderUpdates.notes = dto.notes;
+    orderUpdates.customerNote = dto.customerNote;
+
+    // Auto-update timestamps based on status change
+    if (dto.orderStatus && dto.orderStatus !== order.orderStatus) {
+      switch (dto.orderStatus) {
+        case OrderStatus.CONFIRMED:
+          orderUpdates.confirmedAt = new Date();
+          break;
+        case OrderStatus.SHIPPING:
+          orderUpdates.shippedAt = new Date();
+          break;
+        case OrderStatus.DELIVERED:
+          orderUpdates.deliveredAt = new Date();
+          orderUpdates.actualDeliveryDate = new Date();
+          break;
+        case OrderStatus.CANCELLED:
+          orderUpdates.cancelledAt = new Date();
+          break;
+      }
+    }
+
+    await this.orderRepository.update(id, orderUpdates);
+
+    // 4. Update items nếu có
+    if (dto.items && dto.items.length > 0) {
+      // Delete old items
+      await this.orderItemRepository.delete({ orderId: id });
+
+      // Create new items
+      const itemsToCreate = dto.items.map(item => {
+        return this.orderItemRepository.create({
+          orderId: id,
+          title: item.title,
+          subtitle: item.subtitle,
+          quantity: item.quantity,
+          price: item.price,
+          total: item.quantity * item.price,
+          imageUrl: item.imageUrl,
+          sku: item.sku,
+          productId: item.productId,
+        });
+      });
+
+      await this.orderItemRepository.save(itemsToCreate);
+    }
+
+    // 5. Return updated order with full relations
+    const updatedOrder = await this.findById(id);
+
+    if (!updatedOrder) {
+      throw new Error(`Order with id ${id} not found after update`);
+    }
+
+    return updatedOrder;
+  }
+
+  /**
+   * Xóa đơn hàng
+   */
+  async delete(id: string): Promise<void> {
+    await this.orderRepository.delete(id);
+  }
+}
+

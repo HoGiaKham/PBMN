@@ -2,6 +2,37 @@ import { httpRequest } from "@/lib/server"
 import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
 import { FacebookMessage, SendFacebookMessageDto } from "../dto"
 
+export interface SendReceiptTemplateDto {
+  psid: string
+  conversationId: number
+  channelId: number
+  recipient_name: string
+  order_number: string
+  currency: string
+  payment_method?: string
+  summary: {
+    total_cost: number
+    subtotal?: number
+    shipping_cost?: number
+    total_tax?: number
+  }
+  elements: Array<{
+    title: string
+    quantity: number
+    price: number
+    subtitle?: string
+    image_url?: string
+  }>
+  address?: {
+    street_1?: string
+    street_2?: string
+    city?: string
+    postal_code?: string
+    state?: string
+    country?: string
+  }
+}
+
 /**
  * Đồng bộ tin nhắn từ Facebook cho một conversation
  * Lấy toàn bộ messages từ Facebook API và lưu vào database
@@ -82,6 +113,26 @@ export async function uploadFacebookAttachments(
  */
 export async function sendFacebookMessage(payload: SendFacebookMessageDto): Promise<boolean> {
   const response = await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send", {
+    method: "POST",
+    body: payload,
+  })
+  return response.success
+}
+
+/**
+ * Gửi receipt template tới Facebook Messenger
+ * 
+ * Flow:
+ * 1. Gửi receipt template với đầy đủ thông tin đơn hàng
+ * 2. Backend tạo receipt template payload và gửi tới Facebook
+ * 3. Lưu message vào DB
+ * 4. Emit socket cho real-time update
+ * 
+ * @param payload - Receipt template data
+ * @returns true nếu gửi thành công
+ */
+export async function sendReceiptTemplate(payload: SendReceiptTemplateDto): Promise<boolean> {
+  const response = await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send-receipt", {
     method: "POST",
     body: payload,
   })

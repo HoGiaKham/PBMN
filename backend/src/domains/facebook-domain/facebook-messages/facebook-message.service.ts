@@ -27,9 +27,12 @@ import { Repository } from "typeorm";
 import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
 import { FacebookConversationService } from "../facebook-conversations/facebook-conversation.service";
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
+import { SendReceiptTemplateDto } from "./dto/send-receipt-template.dto";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
 import { normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
+import { MessageType } from "src/shared/enums/message.enums";
 
 /**
  * Service xử lý tin nhắn Facebook Messenger
@@ -95,15 +98,16 @@ export class FacebookMessageService {
     const query = `
       INSERT INTO facebook_message (
         messageId, conversationId, channelId, senderPsid, senderName,
-        message, attachments, sentAt, direction, fromInternal, internalUserId, createdAt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+        message, attachments, sentAt, direction, fromInternal, internalUserId, messageType, createdAt
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
       ON DUPLICATE KEY UPDATE
         message = VALUES(message),
         attachments = VALUES(attachments),
         sentAt = VALUES(sentAt),
         direction = VALUES(direction),
         senderPsid = VALUES(senderPsid),
-        senderName = VALUES(senderName)
+        senderName = VALUES(senderName),
+        messageType = VALUES(messageType)
     `;
 
     const params = [
@@ -118,6 +122,7 @@ export class FacebookMessageService {
       data.direction,
       data.fromInternal || false,
       data.internalUserId || null,
+      data.messageType || MessageType.MESSAGE,
     ];
 
     await this.messageRepo.query(query, params);
@@ -462,6 +467,156 @@ export class FacebookMessageService {
         timestamp: new Date().toISOString(),
       };
     }
+  }
+
+  /**
+   * Gửi receipt template tới Facebook
+   */
+  async handleSendReceiptTemplate(user: User, dto: SendReceiptTemplateDto): Promise<HttpResult> {
+    try {
+      const { id: userId, username } = user;
+      const { psid, conversationId, channelId, recipient_name, order_number, currency, payment_method, summary, elements, address } = dto;
+
+      // 1. Xác thực user có quyền truy cập channel
+      const channel: Channel = await this.channelsService.getById(
+        userId,
+        channelId,
+      );
+      const accessToken = channel.accountChannels?.find(
+        (ac) => ac.userId === userId,
+      )?.accessToken;
+
+      if (!accessToken) {
+        return {
+          success: false,
+          message: "Không tìm thấy quyền truy cập cho channel này",
+          errorCode: "UNAUTHORIZED",
+          statusCode: 401,
+          details: { channelId },
+          timestamp: new Date().toISOString(),
+        };
+      }
+
+      // 2. Tạo receipt template payload từ DTO
+      const attachment = {
+        type: "template",
+        payload: {
+          template_type: "receipt",
+          recipient_name,
+          order_number,
+          currency,
+          payment_method: payment_method || "COD",
+          ...(dto.order_url && { order_url: dto.order_url }),
+          ...(dto.timestamp && { timestamp: dto.timestamp }),
+          summary: {
+            total_cost: summary.total_cost,
+            total_tax: summary.total_tax,
+            shipping_cost: summary.shipping_cost,
+            subtotal: summary.subtotal,
+          },
+          elements,
+          ...(address && { address }),
+        },
+      }
+
+      const receiptPayload = {
+        recipient: { id: psid },
+        message: {
+          attachment
+        },
+      };
+
+      // 3. Gửi receipt template tới Facebook
+      const fbResponse = await this.sendReceiptTemplateToFacebook(
+        receiptPayload,
+        accessToken,
+      );
+
+      const sentAt = new Date();
+
+      // 4. Lưu tin nhắn vào database
+      const newMsg = await this.createMessage({
+        messageId: fbResponse.message_id,
+        conversationId,
+        channelId,
+        senderPsid: psid,
+        senderName: username,
+        attachments: [attachment],
+        sentAt: sentAt,
+        fromInternal: true,
+        internalUserId: userId,
+        direction: "outbound",
+        messageType: MessageType.RECEIPT_TEMPLATE,
+      });
+
+      // 5. Cập nhật conversation (snippet, lastMessageAt)
+      const conversation = await this.conversationRepo.findOne({
+        where: { id: conversationId },
+      });
+
+      if (conversation) {
+        const snippet = `Bạn đã gửi đơn hàng #${order_number}`;
+
+        conversation.snippet = snippet;
+        conversation.lastMessageAt = sentAt;
+        conversation.isRead = true;
+
+        const updatedConversation =
+          await this.conversationRepo.save(conversation);
+
+        // 6. Phát socket events để clients nhận real-time update
+        const roomId = `channel:${channelId}`;
+        this.notificationGateway.sendToGroup(
+          roomId,
+          `channel:${channelId}:new_message`,
+          newMsg as any,
+        );
+        this.notificationGateway.sendToGroup(
+          roomId,
+          `channel:${channelId}:conversation_update`,
+          updatedConversation as any,
+        );
+      }
+
+      return {
+        success: true,
+        message: "Gửi receipt template thành công",
+        data: { messageId: fbResponse.message_id },
+      };
+    } catch (error) {
+      handleFacebookApiError(error)
+      return {
+        success: false,
+        message: error.message || "Không thể gửi receipt template",
+        errorCode: error.code || "SEND_RECEIPT_TEMPLATE_FAILED",
+        statusCode: error.status || 500,
+        details: error.response?.error || undefined,
+        timestamp: new Date().toISOString(),
+      };
+    }
+  }
+
+  /**
+   * Gửi receipt template tới Facebook
+   */
+  private async sendReceiptTemplateToFacebook(
+    payload: any,
+    accessToken: string,
+  ): Promise<{ message_id: string }> {
+    const response = await this.httpService.axiosRef.post(
+      FACEBOOK_SEND_MESSAGE_ENDPOINT,
+      payload,
+      {
+        params: { access_token: accessToken },
+        headers: { "Content-Type": "application/json" },
+      },
+    );
+
+    if (!response.data.message_id) {
+      throw new Error("Facebook không trả về message_id");
+    }
+
+    return { message_id: response.data.message_id };
   }
 
   /**

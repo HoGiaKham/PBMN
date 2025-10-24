@@ -4,6 +4,7 @@ import { getChannelById } from "@/features/channel/services/channel-service"
 import { Channel } from "@/features/channel/types"
 import { use, useCallback, useEffect, useMemo, useState } from "react"
 import { ChatEventProvider } from "@/context/ChatEventContext"
+import { MessageProvider } from "@/context/MessageContext"
 import { useRouter, useSearchParams } from "next/navigation"
 import Image from "next/image"
 import { useChannels } from "@/context/ChannelContext"
@@ -44,7 +45,9 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <ChatEventProvider channelIds={channelIds}>
-      <ChatPageContent channel={channel} />
+      <MessageProvider>
+        <ChatPageContent channel={channel} />
+      </MessageProvider>
     </ChatEventProvider>
   )
 }

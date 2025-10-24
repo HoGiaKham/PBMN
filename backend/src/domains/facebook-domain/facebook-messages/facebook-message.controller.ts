@@ -18,6 +18,7 @@ import { FacebookMessageService } from "./facebook-message.service";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
+import { SendReceiptTemplateDto } from "./dto/send-receipt-template.dto";
 import { User } from "src/domains/users/entities/user.entity";
 import { ChannelsService } from "src/domains/channels/channels.service";
 
@@ -124,6 +125,15 @@ export class FacebookMessageController {
     @Body() dto: SendFacebookMessageDto,
   ) {
     return this.facebookMessageService.handleSendMessage(user, dto);
+  }
+
+  // POST /facebook/messages/send-receipt
+  @Post("send-receipt")
+  async sendReceiptTemplate(
+    @CurrentUserInfo() user: User,
+    @Body() dto: SendReceiptTemplateDto,
+  ) {
+    return this.facebookMessageService.handleSendReceiptTemplate(user, dto);
   }
 
   // POST /facebook/messages/sync/:conversationId

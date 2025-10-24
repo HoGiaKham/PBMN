@@ -10,6 +10,7 @@ import {
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { FacebookConversationEntity } from "src/domains/facebook-domain/facebook-conversations/entities/facebook-conversation.entity";
+import { MessageType } from "src/shared/enums/message.enums";
 
 @Entity("facebook_message")
 @Index(["messageId"], { unique: true })
@@ -61,6 +62,13 @@ export class FacebookMessageEntity {
 
   @Column({ type: "enum", enum: ["inbound", "outbound"] })
   direction: "inbound" | "outbound";
+
+  @Column({ 
+    type: "enum", 
+    enum: MessageType, 
+    default: MessageType.MESSAGE 
+  })
+  messageType: MessageType;
 
   @CreateDateColumn()
   createdAt: Date;

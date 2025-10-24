@@ -1,3 +1,5 @@
+import { MessageType } from "@/lib/shared/enums/message.enums"
+
 /**
  * Internal User - Người dùng hệ thống gửi tin nhắn
  */
@@ -43,5 +45,6 @@ export interface FacebookMessage {
   sentAt: string
   attachments?: NormalizedAttachmentContainer
   internalUser?: InternalUser | null // Người gửi từ hệ thống (nếu là outbound)
+  messageType?: MessageType // Loại tin nhắn (message, receipt, template, etc)
 }
 
