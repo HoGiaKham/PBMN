@@ -74,7 +74,7 @@ export function useSendMessage({
           }
         }
 
-        const success = await sendFacebookMessage({
+        const response = await sendFacebookMessage({
           psid,
           conversationId,
           channelId,
@@ -82,9 +82,9 @@ export function useSendMessage({
           attachments,
         })
 
-        if (success) {
+        if (response.success && response.data?.attachment) {
           // Đánh dấu sent - real message sẽ arrive từ socket
-          onOptimisticUpdate(tempId, { status: "sent" })
+          onOptimisticUpdate(tempId, { status: "sent" , attachments: { data: [(response.data?.attachment as any)] } })
         } else {
           onOptimisticUpdate(tempId, { status: "failed", errorMessage: "Gửi tin nhắn thất bại" })
         }

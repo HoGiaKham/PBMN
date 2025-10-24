@@ -541,7 +541,7 @@ export class FacebookMessageService {
         channelId,
         senderPsid: psid,
         senderName: username,
-        attachments: [attachment],
+        attachments: { data: [attachment] },
         sentAt: sentAt,
         fromInternal: true,
         internalUserId: userId,
@@ -581,7 +581,7 @@ export class FacebookMessageService {
       return {
         success: true,
         message: "Gửi receipt template thành công",
-        data: { messageId: fbResponse.message_id },
+        data: { messageId: fbResponse.message_id, attachment },
       };
     } catch (error) {
       handleFacebookApiError(error)

@@ -225,7 +225,7 @@
   .custom-scrollbar {
     scrollbar-width: thin;
     scrollbar-color: theme('colors.slate.200') transparent;
-    scrollbar-gutter: stable; /* Reserve space for scrollbar to prevent layout shift */
+    /* scrollbar-gutter: stable; Reserve space for scrollbar to prevent layout shift */
   }
 
   .custom-scrollbar::-webkit-scrollbar {

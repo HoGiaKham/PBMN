@@ -1,6 +1,7 @@
 import { httpRequest } from "@/lib/server"
 import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
 import { FacebookMessage, SendFacebookMessageDto } from "../dto"
+import { HttpResult } from "@/lib/shared/types"
 
 export interface SendReceiptTemplateDto {
   psid: string
@@ -89,12 +90,12 @@ export async function uploadFacebookAttachments(
   }
 
   const data = await res.json()
-  
+
   // Check success: false format
   if (data.success === false) {
     throw new Error(data.message || "Upload attachments thất bại")
   }
-  
+
   return data.attachments as Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }>
 }
 
@@ -111,12 +112,11 @@ export async function uploadFacebookAttachments(
  * @param payload - { psid, message?, conversationId, channelId, attachments? }
  * @returns true nếu gửi thành công
  */
-export async function sendFacebookMessage(payload: SendFacebookMessageDto): Promise<boolean> {
-  const response = await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send", {
+export async function sendFacebookMessage(payload: SendFacebookMessageDto): Promise<HttpResult> {
+  return await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send", {
     method: "POST",
     body: payload,
   })
-  return response.success
 }
 
 /**
@@ -129,12 +129,11 @@ export async function sendFacebookMessage(payload: SendFacebookMessageDto): Prom
  * 4. Emit socket cho real-time update
  * 
  * @param payload - Receipt template data
- * @returns true nếu gửi thành công
+ * @returns HttpResult với success, message, data
  */
-export async function sendReceiptTemplate(payload: SendReceiptTemplateDto): Promise<boolean> {
-  const response = await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send-receipt", {
+export async function sendReceiptTemplate(payload: SendReceiptTemplateDto): Promise<HttpResult> {
+  return await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send-receipt", {
     method: "POST",
     body: payload,
   })
-  return response.success
 }

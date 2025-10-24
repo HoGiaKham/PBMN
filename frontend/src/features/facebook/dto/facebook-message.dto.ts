@@ -22,7 +22,8 @@ export interface NormalizedAttachment {
   previewUrl?: string | null
   mimeType?: string | null
   name?: string | null
-  templateData?: any // Dữ liệu template (generic_template, button_template, etc)
+  templateData?: any // Dữ liệu template (generic_template, button_template, etc) - old format
+  payload?: any // Dữ liệu template payload (receipt, generic, etc) - new format
 }
 
 /**

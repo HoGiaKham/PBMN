@@ -2,8 +2,9 @@
 
 import clsx from "clsx"
 import { formatChatMessageTime, isSystemMessage, extractSystemMessageLink } from "./messageUtils"
-import { FacebookMessage } from "@/features/facebook/dto"
+import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import MessageAttachments from "@/components/common/chat/message-render/MessageAttachments"
+import ReceiptTemplate from "@/components/common/chat/message-render/ReceiptTemplate"
 import { Loader2, AlertCircle } from "lucide-react"
 import { memo } from "react"
 import Image from "next/image"
@@ -31,6 +32,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
   const hasText = Boolean(message.message?.trim())
   const hasAttachments = Boolean(message.attachments?.data?.length)
   const systemMessage = isSystemMessage(message)
+  const isReceiptTemplate = message.messageType === MessageType.RECEIPT_TEMPLATE
 
   // ✅ Nếu là system message → render dạng thông báo giữa màn hình
   if (systemMessage && message.message) {
@@ -177,13 +179,49 @@ const ChatMessageItem = memo(function ChatMessageItem({
             </div>
           )}
 
-          {/* Attachments */}
-          {hasAttachments && (
+          {/* Receipt Template */}
+          {isReceiptTemplate && hasAttachments && message.attachments?.data?.[0]?.payload && (
+            <div className={clsx(hasText ? "mt-1" : "", "relative")}>
+              {/* Timestamp cho receipt khi không có text */}
+              {!hasText && (
+                <>
+                  {message.direction === "outbound" && status !== "sending" && status !== "failed" && (
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-2 whitespace-nowrap">
+                        {message.internalUser && (
+                          <div className="text-[0.7rem] text-blue-600 font-semibold">
+                            {message.internalUser.fullName}
+                          </div>
+                        )}
+                        <div className="text-[0.7rem] font-semibold text-slate-500">
+                          {formatChatMessageTime(message.sentAt)}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  {message.direction === "inbound" && (
+                    <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                      <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
+                        {formatChatMessageTime(message.sentAt)}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+              <ReceiptTemplate 
+                attachment={message.attachments.data[0] as any}
+                direction={message.direction}
+              />
+            </div>
+          )}
+
+          {/* Other Attachments */}
+          {!isReceiptTemplate && hasAttachments && (
             <div className={clsx(hasText ? "mt-1" : "", "relative")}>
               {/* Timestamp cho attachments khi không có text */}
               {!hasText && (
                 <>
-                  {message.direction === "outbound" && (
+                  {message.direction === "outbound" && status !== "sending" && status !== "failed" && (
                     <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
                       <div className="flex items-center gap-2 whitespace-nowrap">
                         {message.internalUser && (
