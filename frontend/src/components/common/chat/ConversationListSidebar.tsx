@@ -90,50 +90,50 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   return (
     <div className="flex min-w-[400px] max-w-[400px]">
       <div className="p-2 flex flex-col gap-2 items-center justify-start bg-slate-50">
-         {/* Nút lọc theo thời gian */}
-         <button 
-           onClick={onFilterByTime ? () => onFilterByTime(null, null) : undefined}
-           className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-           title="Lọc theo thời gian"
-         >
-           <Clock size={16} />
-         </button>
+        {/* Nút lọc theo thời gian */}
+        <button
+          onClick={onFilterByTime ? () => onFilterByTime(null, null) : undefined}
+          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
+          title="Lọc theo thời gian"
+        >
+          <Clock size={16} />
+        </button>
 
-         {/* Nút hội thoại có phone */}
-         <button 
-           onClick={onFilterHasPhone}
-           className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-           title="Cuộc hội thoại có số điện thoại"
-         >
-           <Phone size={16} />
-         </button>
+        {/* Nút hội thoại có phone */}
+        <button
+          onClick={onFilterHasPhone}
+          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
+          title="Cuộc hội thoại có số điện thoại"
+        >
+          <Phone size={16} />
+        </button>
 
-         {/* Nút không có phone */}
-         <button 
-           onClick={onFilterNoPhone}
-           className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-           title="Cuộc hội thoại không có số điện thoại"
-         >
-           <PhoneOff size={16} />
-         </button>
+        {/* Nút không có phone */}
+        <button
+          onClick={onFilterNoPhone}
+          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
+          title="Cuộc hội thoại không có số điện thoại"
+        >
+          <PhoneOff size={16} />
+        </button>
 
-         {/* Nút tin nhắn chưa đọc */}
-         <button 
-           onClick={onFilterUnread}
-           className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-           title="Tin nhắn chưa ai xem"
-         >
-           <User size={16} />
-         </button>
+        {/* Nút tin nhắn chưa đọc */}
+        <button
+          onClick={onFilterUnread}
+          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
+          title="Tin nhắn chưa ai xem"
+        >
+          <User size={16} />
+        </button>
 
-         {/* Nút tin nhắn đã đọc */}
-         <button 
-           onClick={onFilterReadByMe}
-           className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-           title="Tin nhắn tôi đã xem"
-         >
-           <Settings size={16} />
-         </button>
+        {/* Nút tin nhắn đã đọc */}
+        <button
+          onClick={onFilterReadByMe}
+          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
+          title="Tin nhắn tôi đã xem"
+        >
+          <Settings size={16} />
+        </button>
 
         {/* Bộ lọc theo tag */}
         <ConversationTagsFilter
@@ -189,6 +189,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
 
         {/* Conversation List */}
         <div
+          ref={listRef}
           className="custom-scrollbar flex-1 overflow-y-auto overflow-x-visible"
         >
           <div className="border-r border-line">
