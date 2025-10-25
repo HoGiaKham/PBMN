@@ -8,7 +8,7 @@ import { useFacebookPostsInfiniteQuery } from "@/hooks/queries/infinite/usePosts
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import FacebookPostRow from "./FacebookPostRow"
 import IconButton from "@/components/common/button/IconButton"
-import { Save } from "lucide-react"
+import { LuSave as Save } from "react-icons/lu"
 import Button from "@/components/common/button/Button"
 import SearchInput from "@/components/common/form/SearchInput"
 

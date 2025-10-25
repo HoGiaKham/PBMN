@@ -1,6 +1,6 @@
 "use client"
 
-import { Video } from "lucide-react"
+import { LuVideo as Video } from "react-icons/lu"
 import Image from "next/image"
 import { useState } from "react"
 import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"

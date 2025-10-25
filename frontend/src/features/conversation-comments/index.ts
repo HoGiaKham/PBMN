@@ -6,7 +6,10 @@
 export type { ConversationComment } from "./types/conversation-comment.type"
 
 // DTOs
-export type { CreateConversationCommentDto, UpdateConversationCommentDto } from "./dto/conversation-comment.dto"
+export type {
+  CreateConversationCommentDto,
+  UpdateConversationCommentDto,
+} from "./dto/conversation-comment.dto"
 
 // Services
 export {
@@ -16,4 +19,3 @@ export {
   deleteConversationComment,
   deleteAllConversationComments,
 } from "./services/conversation-comment-service"
-

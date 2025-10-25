@@ -8,7 +8,7 @@ import {
 import StatusBadge from "@/components/common/StatusBadge"
 import Button from "@/components/common/button/Button"
 import { showToast } from "@/components/common/ToastMessage"
-import { CheckCheck, Loader2, Play } from "lucide-react"
+import { LuCheckCheck as CheckCheck, LuLoader as Loader2, LuPlay as Play } from "react-icons/lu"
 import { useCallback, useState } from "react"
 import {
   subscribeAdAccountsWebhookWithDefaults,

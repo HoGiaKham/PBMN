@@ -1,4 +1,9 @@
-import { GitMerge, MonitorCog, Settings, SkipForward } from "lucide-react"
+import {
+  LuGitMerge as GitMerge,
+  LuMonitorCog as MonitorCog,
+  LuSettings as Settings,
+  LuSkipForward as SkipForward,
+} from "react-icons/lu"
 import { ActionWorkflowEnum } from "./action-type"
 import { Condition, ConditionGroup } from "./condition-type"
 

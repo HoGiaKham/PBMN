@@ -1,7 +1,7 @@
 "use client"
 
 import clsx from "clsx"
-import { Clock3 } from "lucide-react"
+import { LuClock3 as Clock3 } from "react-icons/lu"
 import ToggleSwitch from "../../form/ToggleSwitch"
 
 type Props = {

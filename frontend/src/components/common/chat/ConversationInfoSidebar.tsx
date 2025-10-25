@@ -10,7 +10,13 @@ import {
   type ConversationComment,
 } from "@/features/conversation-comments"
 import { FacebookConversation } from "@/features/facebook/types"
-import { deleteOrder, getOrdersByConversationId, Order, OrderStatus, updateOrder } from "@/features/orders"
+import {
+  deleteOrder,
+  getOrdersByConversationId,
+  Order,
+  OrderStatus,
+  updateOrder,
+} from "@/features/orders"
 import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
 import clsx from "clsx"
 import { useCallback, useEffect, useState } from "react"
@@ -30,7 +36,7 @@ export default function ConversationInfoSidebar({
   conversation,
   loading = false,
   onSync,
-  onReload
+  onReload,
 }: Props) {
   const { currentUser } = useAuthStore()
   const [activeTab, setActiveTab] = useState<TabType>("info")
@@ -46,7 +52,6 @@ export default function ConversationInfoSidebar({
     channelId: conversation?.channelId,
     psid: conversation?.psid || "",
   })
-
 
   // Load conversation data khi conversation thay đổi
   useEffect(() => {
@@ -125,75 +130,80 @@ export default function ConversationInfoSidebar({
 
   // Handlers cho Orders
   const handleOrderSuccess = useCallback(() => {
-    loadOrders();
-    setEditingOrder(null);
-    setActiveTab("info");
-  }, [loadOrders]);
+    loadOrders()
+    setEditingOrder(null)
+    setActiveTab("info")
+  }, [loadOrders])
 
   const handleEditOrder = useCallback((order: Order) => {
-    setEditingOrder(order);
-    setActiveTab("orders");
-  }, []);
+    setEditingOrder(order)
+    setActiveTab("orders")
+  }, [])
 
   const handleCancelEdit = useCallback(() => {
-    setEditingOrder(null);
-    setActiveTab("info");
-  }, []);
+    setEditingOrder(null)
+    setActiveTab("info")
+  }, [])
 
   const handleUpdateOrderStatus = useCallback(async (orderId: string, status: OrderStatus) => {
     try {
-      const updated = await updateOrder(orderId, { orderStatus: status });
-      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)));
+      const updated = await updateOrder(orderId, { orderStatus: status })
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)))
     } catch (error: any) {
-      console.error("Failed to update order status:", error);
-      alert(error.message || "Không thể cập nhật trạng thái đơn hàng");
+      console.error("Failed to update order status:", error)
+      alert(error.message || "Không thể cập nhật trạng thái đơn hàng")
     }
-  }, []);
+  }, [])
 
   const handleDeleteOrder = useCallback(async (orderId: string) => {
-    if (!confirm("Xóa đơn hàng này?")) return;
+    if (!confirm("Xóa đơn hàng này?")) return
     try {
-      await deleteOrder(orderId);
-      setOrders((prev) => prev.filter((o) => o.id !== orderId));
+      await deleteOrder(orderId)
+      setOrders((prev) => prev.filter((o) => o.id !== orderId))
     } catch (error: any) {
-      console.error("Failed to delete order:", error);
-      alert(error.message || "Không thể xóa đơn hàng");
+      console.error("Failed to delete order:", error)
+      alert(error.message || "Không thể xóa đơn hàng")
     }
-  }, []);
+  }, [])
 
-  const handleSendReceiptTemplate = useCallback(async (order: Order) => {
-    try {
-      await handleSendReceipt({
-        recipient_name: order.customer?.name || "",
-        order_number: order.orderNumber.toString(),
-        currency: "VND",
-        payment_method: "COD",
-        summary: {
-          total_cost: Number(order.totalAmount),
-          subtotal: Number(order.subtotal),
-          shipping_cost: Number(order.shippingFee),
-          total_tax: Number(order.tax),
-        },
-        elements: order.items.map(item => ({
-          title: item.title,
-          quantity: item.quantity,
-          price: Number(item.price),
-          subtitle: item.subtitle,
-        })),
-        address: order.shippingAddress ? {
-          street_1: order.shippingAddress.street1,
-          street_2: order.shippingAddress.street2,
-          city: order.shippingAddress.city,
-          state: order.shippingAddress.state,
-          postal_code: order.shippingAddress.postalCode,
-          country: order.shippingAddress.country,
-        } : undefined,
-      });
-    } catch (error) {
-      console.error("Failed to send receipt template:", error);
-      alert("Không thể gửi receipt template");
-    }
-  }, [handleSendReceipt]);
+  const handleSendReceiptTemplate = useCallback(
+    async (order: Order) => {
+      try {
+        await handleSendReceipt({
+          recipient_name: order.customer?.name || "",
+          order_number: order.orderNumber.toString(),
+          currency: "VND",
+          payment_method: "COD",
+          summary: {
+            total_cost: Number(order.totalAmount),
+            subtotal: Number(order.subtotal),
+            shipping_cost: Number(order.shippingFee),
+            total_tax: Number(order.tax),
+          },
+          elements: order.items.map((item) => ({
+            title: item.title,
+            quantity: item.quantity,
+            price: Number(item.price),
+            subtitle: item.subtitle,
+          })),
+          address: order.shippingAddress
+            ? {
+                street_1: order.shippingAddress.street1,
+                street_2: order.shippingAddress.street2,
+                city: order.shippingAddress.city,
+                state: order.shippingAddress.state,
+                postal_code: order.shippingAddress.postalCode,
+                country: order.shippingAddress.country,
+              }
+            : undefined,
+        })
+      } catch (error) {
+        console.error("Failed to send receipt template:", error)
+        alert("Không thể gửi receipt template")
+      }
+    },
+    [handleSendReceipt],
+  )
 
   if (!conversation) {
     return (
@@ -213,21 +223,21 @@ export default function ConversationInfoSidebar({
             "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
             activeTab === "info"
               ? "text-primary border-b-2 border-primary bg-primary/5"
-              : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+              : "text-slate-500 hover:text-slate-900 hover:bg-slate-50",
           )}
         >
           Thông tin
         </button>
         <button
           onClick={() => {
-            setActiveTab("orders");
-            if (!editingOrder) setEditingOrder(null);
+            setActiveTab("orders")
+            if (!editingOrder) setEditingOrder(null)
           }}
           className={clsx(
             "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
             activeTab === "orders"
               ? "text-primary border-b-2 border-primary bg-primary/5"
-              : "text-slate-500 hover:text-slate-900 hover:bg-slate-50"
+              : "text-slate-500 hover:text-slate-900 hover:bg-slate-50",
           )}
         >
           {editingOrder ? `Sửa đơn #${editingOrder.orderNumber}` : "Tạo đơn hàng"}
@@ -240,15 +250,23 @@ export default function ConversationInfoSidebar({
             <div className="p-3 border-b border-line">
               {/* Action Buttons */}
               <div className="flex items-center gap-2">
-                <Button onClick={onReload} disabled={loading} variant="outline" size="sm"
+                <Button
+                  onClick={onReload}
+                  disabled={loading}
+                  variant="outline"
+                  size="sm"
                   className="flex-1 flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
                 >
                   Tải lại tin nhắn
                 </Button>
-                <Button onClick={onSync} disabled={loading} variant="outline" size="sm"
+                <Button
+                  onClick={onSync}
+                  disabled={loading}
+                  variant="outline"
+                  size="sm"
                   className="flex-1 flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
                 >
-                  {loading ? 'Đang đồng bộ...' : 'Đồng bộ tin nhắn'}
+                  {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn"}
                 </Button>
               </div>
             </div>
@@ -276,8 +294,8 @@ export default function ConversationInfoSidebar({
         )}
 
         {activeTab === "orders" && (
-          <OrderForm 
-            onSuccess={handleOrderSuccess} 
+          <OrderForm
+            onSuccess={handleOrderSuccess}
             editingOrder={editingOrder}
             onCancelEdit={handleCancelEdit}
           />

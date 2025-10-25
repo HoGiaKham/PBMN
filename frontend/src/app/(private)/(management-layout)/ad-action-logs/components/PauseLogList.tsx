@@ -1,7 +1,7 @@
 "use client"
 
 import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
-import { CheckCircle, XCircle, FileText } from "lucide-react"
+import { LuCircleCheck, LuCircleX, LuFileText } from "react-icons/lu"
 
 type Props = {
   log: AdActionLog
@@ -12,17 +12,17 @@ function AdRow({ ad }: { ad: any }) {
   return (
     <li className="flex items-center justify-between border-b border-line py-2 px-3 text-sm last:border-b-0">
       <div className="flex items-center">
-        <FileText size={14} className="mr-2 text-slate-500" />
+        <LuFileText size={14} className="mr-2 text-slate-500" />
         <span className="font-mono">{ad.id}</span>
       </div>
 
       {ad.status === "SUCCESS" ? (
         <span className="inline-flex items-center text-green-600 text-xs">
-          <CheckCircle size={14} className="mr-1" /> Thành công
+          <LuCircleCheck size={14} className="mr-1" /> Thành công
         </span>
       ) : (
         <span className="inline-flex items-center text-red-600 text-xs">
-          <XCircle size={14} className="mr-1" />
+          <LuCircleX size={14} className="mr-1" />
           {ad.error || "Thất bại"}
         </span>
       )}

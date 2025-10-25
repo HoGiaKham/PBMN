@@ -21,11 +21,7 @@ interface UseSendMessageProps {
 }
 
 // Hook quản lý gửi tin nhắn và optimistic updates
-export function useSendMessage({
-  conversationId,
-  channelId,
-  psid,
-}: UseSendMessageProps) {
+export function useSendMessage({ conversationId, channelId, psid }: UseSendMessageProps) {
   const { sending, setSending, onOptimisticAdd, onOptimisticUpdate } = useMessageContext()
 
   const handleSend = useCallback(
@@ -59,7 +55,9 @@ export function useSendMessage({
       setSending(true)
 
       try {
-        let attachments: Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }> | undefined = undefined
+        let attachments:
+          | Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }>
+          | undefined = undefined
 
         // Upload files nếu có - trực tiếp lên Facebook qua backend
         if (files && files.length > 0) {
@@ -85,7 +83,10 @@ export function useSendMessage({
 
         if (response.success && response.data?.attachment) {
           // Đánh dấu sent - real message sẽ arrive từ socket
-          onOptimisticUpdate(tempId, { status: "sent" , attachments: { data: [(response.data?.attachment as any)] } })
+          onOptimisticUpdate(tempId, {
+            status: "sent",
+            attachments: { data: [response.data?.attachment as any] },
+          })
         } else {
           onOptimisticUpdate(tempId, { status: "failed", errorMessage: "Gửi tin nhắn thất bại" })
         }
@@ -96,15 +97,7 @@ export function useSendMessage({
         setSending(false)
       }
     },
-    [
-      sending,
-      psid,
-      conversationId,
-      channelId,
-      onOptimisticAdd,
-      onOptimisticUpdate,
-      setSending,
-    ],
+    [sending, psid, conversationId, channelId, onOptimisticAdd, onOptimisticUpdate, setSending],
   )
 
   return {

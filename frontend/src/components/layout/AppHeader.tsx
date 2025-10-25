@@ -1,7 +1,7 @@
 "use client"
 import { useSocket } from "@/context/SocketContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { Mail, Search } from "lucide-react"
+import { LuMail as Mail, LuSearch as Search } from "react-icons/lu"
 import { useEffect, useMemo, useState } from "react"
 import AppNotification from "./AppNotification"
 import { useTheme } from "@/context/ThemeContext"
@@ -38,9 +38,11 @@ export default function AppHeader() {
   // Flatten menu items để search
   const searchablePages = useMemo(() => {
     const permissions = currentUser?.permissions || []
-    const flattenItems = (items: MenuItem[]): Array<{ label: string; href: string; permission?: string }> => {
+    const flattenItems = (
+      items: MenuItem[],
+    ): Array<{ label: string; href: string; permission?: string }> => {
       const result: Array<{ label: string; href: string; permission?: string }> = []
-      
+
       for (const item of items) {
         if (item.children) {
           result.push(...flattenItems(item.children))
@@ -48,13 +50,13 @@ export default function AppHeader() {
           result.push({ label: item.label, href: item.href, permission: item.permission })
         }
       }
-      
+
       return result
     }
 
     const allPages = flattenItems(menuItems)
     // Filter theo permission
-    return allPages.filter(page => !page.permission || permissions.includes(page.permission))
+    return allPages.filter((page) => !page.permission || permissions.includes(page.permission))
   }, [currentUser?.permissions])
 
   const [searchQuery, setSearchQuery] = useState("")
@@ -65,10 +67,10 @@ export default function AppHeader() {
   useEffect(() => {
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase()
-      const filtered = searchablePages.filter(page => 
-        page.label.toLowerCase().includes(query)
-      ).slice(0, 5) // Chỉ hiển thị 5 gợi ý
-      
+      const filtered = searchablePages
+        .filter((page) => page.label.toLowerCase().includes(query))
+        .slice(0, 5) // Chỉ hiển thị 5 gợi ý
+
       setSuggestions(filtered)
       setShowSuggestions(filtered.length > 0)
     } else {
@@ -91,10 +93,10 @@ export default function AppHeader() {
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      setSelectedIndex(prev => (prev < suggestions.length - 1 ? prev + 1 : prev))
+      setSelectedIndex((prev) => (prev < suggestions.length - 1 ? prev + 1 : prev))
     } else if (e.key === "ArrowUp") {
       e.preventDefault()
-      setSelectedIndex(prev => (prev > 0 ? prev - 1 : -1))
+      setSelectedIndex((prev) => (prev > 0 ? prev - 1 : -1))
     } else if (e.key === "Enter") {
       e.preventDefault()
       if (selectedIndex >= 0 && suggestions[selectedIndex]) {
@@ -131,7 +133,7 @@ export default function AppHeader() {
               placeholder="Tìm kiếm trang..."
               className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.85rem]"
             />
-            
+
             {/* Suggestions Dropdown */}
             {showSuggestions && (
               <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-line rounded-df shadow-lg max-h-[300px] overflow-y-auto z-50">
@@ -144,7 +146,7 @@ export default function AppHeader() {
                       "w-full text-left px-3 py-2.5 text-[0.85rem] font-medium transition-colors",
                       index === selectedIndex
                         ? "bg-primary-bg text-primary"
-                        : "text-gray-700 hover:bg-slate-50"
+                        : "text-gray-700 hover:bg-slate-50",
                     )}
                   >
                     {suggestion.label}

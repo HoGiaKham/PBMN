@@ -1,12 +1,12 @@
 "use client"
 
-import { LucideIcon } from "lucide-react"
+import { IconType } from "react-icons"
 import clsx from "clsx"
 
 interface StatCardProps {
   title: string
   value: string | number
-  icon: LucideIcon
+  icon: IconType
   trend?: {
     value: number
     isPositive: boolean
@@ -47,7 +47,13 @@ const colorVariants = {
   },
 }
 
-export default function StatCard({ title, value, icon: Icon, trend, color = "blue" }: StatCardProps) {
+export default function StatCard({
+  title,
+  value,
+  icon: Icon,
+  trend,
+  color = "blue",
+}: StatCardProps) {
   const colors = colorVariants[color]
 
   return (
@@ -55,18 +61,23 @@ export default function StatCard({ title, value, icon: Icon, trend, color = "blu
       className={clsx(
         "rounded-lg border p-5 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5",
         colors.bg,
-        colors.border
+        colors.border,
       )}
     >
       <div className="flex items-start justify-between mb-4">
-        <div className={clsx("w-12 h-12 rounded-lg shadow-md flex items-center justify-center", colors.icon)}>
+        <div
+          className={clsx(
+            "w-12 h-12 rounded-lg shadow-md flex items-center justify-center",
+            colors.icon,
+          )}
+        >
           <Icon size={24} />
         </div>
         {trend && (
           <div
             className={clsx(
               "px-2.5 py-1 rounded-full text-[0.7rem] font-bold",
-              trend.isPositive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"
+              trend.isPositive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700",
             )}
           >
             {trend.isPositive ? "↑" : "↓"} {Math.abs(trend.value)}%
@@ -78,4 +89,3 @@ export default function StatCard({ title, value, icon: Icon, trend, color = "blu
     </div>
   )
 }
-

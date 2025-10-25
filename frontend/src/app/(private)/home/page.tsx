@@ -1,6 +1,13 @@
 "use client"
 
-import { Activity, DollarSign, Eye, ShoppingCart, TrendingUp, Users } from "lucide-react"
+import {
+  LuActivity,
+  LuDollarSign,
+  LuEye,
+  LuShoppingCart,
+  LuTrendingUp,
+  LuUsers,
+} from "react-icons/lu"
 import AreaChart from "./components/AreaChart"
 import BarChart from "./components/BarChart"
 import DoughnutChart from "./components/DoughnutChart"
@@ -19,42 +26,42 @@ export default function HomePage() {
         <StatCard
           title="Tổng doanh thu"
           value="₫125M"
-          icon={DollarSign}
+          icon={LuDollarSign}
           trend={{ value: 12.5, isPositive: true }}
           color="green"
         />
         <StatCard
           title="Đơn hàng"
           value="1,234"
-          icon={ShoppingCart}
+          icon={LuShoppingCart}
           trend={{ value: 8.3, isPositive: true }}
           color="blue"
         />
         <StatCard
           title="Người dùng"
           value="8,456"
-          icon={Users}
+          icon={LuUsers}
           trend={{ value: 3.2, isPositive: false }}
           color="purple"
         />
         <StatCard
           title="Chuyển đổi"
           value="3.24%"
-          icon={TrendingUp}
+          icon={LuTrendingUp}
           trend={{ value: 1.5, isPositive: true }}
           color="orange"
         />
         <StatCard
           title="Lượt xem"
           value="45.2K"
-          icon={Eye}
+          icon={LuEye}
           trend={{ value: 7.8, isPositive: true }}
           color="indigo"
         />
         <StatCard
           title="Hoạt động"
           value="892"
-          icon={Activity}
+          icon={LuActivity}
           trend={{ value: 2.4, isPositive: true }}
           color="red"
         />

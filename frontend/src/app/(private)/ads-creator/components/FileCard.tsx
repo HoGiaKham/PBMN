@@ -5,7 +5,7 @@ import DateTimePicker from "@/components/common/form/DateTimePicker"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import clsx from "clsx"
-import { CircleX } from "lucide-react"
+import { LuCircleX as CircleX } from "react-icons/lu"
 import { memo, useMemo } from "react"
 import LazyPreview from "./LazyPreview"
 

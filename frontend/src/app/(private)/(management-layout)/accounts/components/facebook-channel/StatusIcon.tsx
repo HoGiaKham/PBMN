@@ -1,5 +1,11 @@
 import clsx from "clsx"
-import { CheckCircle, XCircle, Clock, AlertCircle, RefreshCw } from "lucide-react"
+import {
+  LuCircleCheck as CheckCircle,
+  LuCircleX as XCircle,
+  LuClock as Clock,
+  LuTriangleAlert as AlertCircle,
+  LuRefreshCw as RefreshCw,
+} from "react-icons/lu"
 import { memo, useState } from "react"
 
 type StatusIconProps = {
@@ -8,10 +14,10 @@ type StatusIconProps = {
   label: string
 }
 
-const StatusIcon = memo(function StatusIcon({ 
-  variant = "inactive", 
-  isWarning = false, 
-  label 
+const StatusIcon = memo(function StatusIcon({
+  variant = "inactive",
+  isWarning = false,
+  label,
 }: StatusIconProps) {
   const [showTooltip, setShowTooltip] = useState(false)
 

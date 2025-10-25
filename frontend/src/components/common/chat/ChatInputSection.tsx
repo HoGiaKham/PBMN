@@ -2,9 +2,16 @@
 
 import { ChatTextarea } from "@/components/common/chat/ChatTextarea"
 import { getFacebookPictureUrl } from "@/lib/utils/facebook"
-import { ImageIcon, Loader2, Paperclip, SendHorizontal, VideoIcon, X } from "lucide-react"
 import Image from "next/image"
 import { memo, useRef } from "react"
+import {
+  LuLoader as Loader2,
+  LuImage,
+  LuVideo,
+  LuPaperclip as Paperclip,
+  LuSendHorizontal as SendHorizontal,
+  LuX as X,
+} from "react-icons/lu"
 
 interface ChatInputSectionProps {
   input: string
@@ -35,7 +42,7 @@ export const ChatInputSection = memo(function ChatInputSection({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   return (
-    <div className="rounded-b-lg border border-line bg-white" >
+    <div className="rounded-b-lg border border-line bg-white">
       <div className="flex flex-col">
         <div className="flex items-center px-3 py-3">
           {/* Textarea */}
@@ -92,12 +99,12 @@ export const ChatInputSection = memo(function ChatInputSection({
 
                   {file.type.startsWith("image/") && (
                     <div className="p-1.5 rounded-md bg-gradient-to-br from-blue-100 to-blue-200">
-                      <ImageIcon className="w-4 h-4 text-blue-600" />
+                      <LuImage className="w-4 h-4 text-blue-600" />
                     </div>
                   )}
                   {file.type.startsWith("video/") && (
                     <div className="p-1.5 rounded-md bg-gradient-to-br from-purple-100 to-purple-200">
-                      <VideoIcon className="w-4 h-4 text-purple-600" />
+                      <LuVideo className="w-4 h-4 text-purple-600" />
                     </div>
                   )}
                   {!file.type.startsWith("image/") && !file.type.startsWith("video/") && (
@@ -141,12 +148,10 @@ export const ChatInputSection = memo(function ChatInputSection({
             </div>
           )}
           {pageName && (
-            <span className="text-[0.8rem] font-semibold text-slate-700 truncate">
-              {pageName}
-            </span>
+            <span className="text-[0.8rem] font-semibold text-slate-700 truncate">{pageName}</span>
           )}
         </div>
       </div>
-    </div >
+    </div>
   )
 })

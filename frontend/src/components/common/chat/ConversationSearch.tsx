@@ -1,7 +1,7 @@
 "use client"
 
 import clsx from "clsx"
-import { Search, X } from "lucide-react"
+import { LuSearch as Search, LuX as X } from "react-icons/lu"
 import { useState } from "react"
 
 interface ConversationSearchProps {
@@ -28,9 +28,7 @@ export default function ConversationSearch({
       <div
         className={clsx(
           "flex items-center gap-2 px-3 h-[38px] border rounded transition-colors",
-          isFocused
-            ? "border-blue-700 bg-white shadow-sm"
-            : "border-gray-300 hover:bg-gray-50"
+          isFocused ? "border-blue-700 bg-white shadow-sm" : "border-gray-300 hover:bg-gray-50",
         )}
       >
         <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />

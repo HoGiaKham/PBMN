@@ -1,7 +1,11 @@
 "use client"
 
 import clsx from "clsx"
-import { ArrowBigLeftDash, ArrowBigRightDash, ArrowLeft } from "lucide-react"
+import {
+  LuArrowBigLeftDash as ArrowBigLeftDash,
+  LuArrowBigRightDash as ArrowBigRightDash,
+  LuArrowLeft as ArrowLeft,
+} from "react-icons/lu"
 import { useCallback, useMemo } from "react"
 import { useWorkflow } from "../../WorkflowProvider"
 import { MyNodeDataTypeEnum } from "@/features/workflow/types"

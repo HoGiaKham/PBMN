@@ -19,7 +19,7 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import { createOrUpdatePageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
 import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import clsx from "clsx"
-import { Save } from "lucide-react"
+import { LuSave as Save } from "react-icons/lu"
 import { useEffect, useState } from "react"
 
 type InnerProps = {

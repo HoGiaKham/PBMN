@@ -29,7 +29,13 @@ import {
 } from "@dnd-kit/core"
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import clsx from "clsx"
-import { PenLine, Save, Settings2, Trash2, X } from "lucide-react"
+import {
+  LuPenLine as PenLine,
+  LuSave as Save,
+  LuSettings2 as Settings2,
+  LuTrash2 as Trash2,
+  LuX as X,
+} from "react-icons/lu"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"
 import SortableRow from "./SortableRow"

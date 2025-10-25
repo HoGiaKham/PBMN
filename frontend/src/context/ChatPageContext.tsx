@@ -4,11 +4,21 @@ import { getAllTags } from "@/features/conversation-tags"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 
 interface ChatPageContextValue {
   // State
-  conversations: FacebookConversation[]
+  conversations: FacebookConversation[] // Raw conversations (all)
+  filteredConversations: FacebookConversation[] // Filtered for render
   selectedConversation: FacebookConversation | undefined
   selectedId: number | undefined
   messages: FacebookMessage[]
@@ -20,6 +30,7 @@ interface ChatPageContextValue {
   setConversations: (
     c: FacebookConversation[] | ((prev: FacebookConversation[]) => FacebookConversation[]),
   ) => void
+  setSearchTerm: (term: string) => void
   updateConversation: (c: FacebookConversation) => void
   updateConversationWithTags: (c: FacebookConversation) => void
   assignTagToConversation: (conversationId: number, tag: Tag) => void
@@ -46,6 +57,8 @@ export function ChatPageProvider({
   const [loading, setLoading] = useState(false)
   const [allTags, setAllTags] = useState<Tag[]>([])
   const [loadingTags, setLoadingTags] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
+  const prevSelectedIdRef = useRef<number | undefined>(selectedId)
 
   // Load all tags khi mount
   useEffect(() => {
@@ -68,6 +81,89 @@ export function ChatPageProvider({
     await loadTags()
   }, [])
 
+  // Helper: Tính priority score cho conversation (cao hơn = ưu tiên hơn)
+  // Logic marketing: Customer messages > Unread > Recent activity
+  const getConversationPriority = useCallback((conv: FacebookConversation) => {
+    const hasInbound = !!conv.lastInboundMessageAt
+    const isUnread = !conv.isRead || (conv.unreadCount && conv.unreadCount > 0)
+    const lastInboundTime = new Date(conv.lastInboundMessageAt || 0).getTime()
+    const lastMessageTime = new Date(conv.lastMessageAt || conv.createdAt || 0).getTime()
+
+    // Priority levels (4 tiers):
+    // 1. Has inbound + unread (customer vừa nhắn chưa xem) - URGENT
+    // 2. Has inbound + read (customer đã nhắn, đã xem)
+    // 3. No inbound + unread (chỉ gửi đi, có unread từ system)
+    // 4. No inbound + read (chỉ gửi đi, đã xem)
+
+    let priorityTier = 0
+    if (hasInbound && isUnread)
+      priorityTier = 4 // Highest
+    else if (hasInbound && !isUnread) priorityTier = 3
+    else if (!hasInbound && isUnread) priorityTier = 2
+    else priorityTier = 1 // Lowest
+
+    return {
+      tier: priorityTier,
+      lastInboundTime,
+      lastMessageTime,
+    }
+  }, [])
+
+  // Helper: So sánh 2 conversations để xác định thứ tự
+  // Return true nếu conv1 nên đứng TRƯỚC conv2
+  const shouldPlaceBefore = useCallback(
+    (conv1: FacebookConversation, conv2: FacebookConversation) => {
+      const p1 = getConversationPriority(conv1)
+      const p2 = getConversationPriority(conv2)
+
+      // So sánh tier trước
+      if (p1.tier !== p2.tier) return p1.tier > p2.tier
+
+      // Cùng tier -> so sánh inbound time (nếu có)
+      if (p1.lastInboundTime !== p2.lastInboundTime) {
+        return p1.lastInboundTime > p2.lastInboundTime
+      }
+
+      // Cuối cùng so sánh last message time
+      return p1.lastMessageTime > p2.lastMessageTime
+    },
+    [getConversationPriority],
+  )
+
+  // Reusable: Tìm vị trí đúng và chèn conversation
+  const insertConversationSorted = useCallback(
+    (list: FacebookConversation[], conversation: FacebookConversation): FacebookConversation[] => {
+      // Tìm vị trí: conversation đầu tiên mà conv hiện tại nên đứng trước
+      const insertIndex = list.findIndex((c) => shouldPlaceBefore(conversation, c))
+
+      if (insertIndex === -1) {
+        // Không tìm thấy -> chèn vào cuối
+        return [...list, conversation]
+      } else {
+        // Chèn vào giữa
+        return [...list.slice(0, insertIndex), conversation, ...list.slice(insertIndex)]
+      }
+    },
+    [shouldPlaceBefore],
+  )
+
+  // Filter conversations theo search term - đơn giản
+  const filteredConversations = useMemo(() => {
+    if (!searchTerm || !searchTerm.trim()) return conversations
+
+    const term = searchTerm.toLowerCase().trim()
+
+    return conversations.filter((conv) => {
+      // Search theo ID, PSID, userName, snippet
+      return (
+        conv.id.toString().includes(term) ||
+        conv.psid?.toLowerCase().includes(term) ||
+        conv.userName?.toLowerCase().includes(term) ||
+        conv.snippet?.toLowerCase().includes(term)
+      )
+    })
+  }, [conversations, searchTerm])
+
   // Tìm conversation đã chọn - memo để tránh recompute
   const selectedConversation = useMemo(
     () => conversations.find((c) => c.id === selectedId),
@@ -75,83 +171,68 @@ export function ChatPageProvider({
   )
 
   // Update 1 conversation từ socket - merge data, không ảnh hưởng tags
-  const updateConversation = useCallback((updated: FacebookConversation) => {
-    setConversations((prev) => {
-      const map = new Map<number, FacebookConversation>()
-      prev.forEach((c) => {
-        if (c.id === updated.id) {
-          // Merge data, giữ lại tags từ conversation cũ
-          map.set(c.id, { ...c, ...updated, tags: c.tags })
-        } else {
-          map.set(c.id, c)
-        }
-      })
-      // Nếu conversation chưa tồn tại, thêm mới
-      if (!map.has(updated.id)) {
-        map.set(updated.id, updated)
-      }
-      // Sort theo thời gian - ưu tiên lastInboundMessageAt như backend
-      return Array.from(map.values()).sort((a, b) => {
-        // Sort theo lastInboundMessageAt trước (DESC)
-        const aInboundTime = new Date(a.lastInboundMessageAt || 0).getTime()
-        const bInboundTime = new Date(b.lastInboundMessageAt || 0).getTime()
+  const updateConversation = useCallback(
+    (updated: FacebookConversation) => {
+      setConversations((prev) => {
+        const existingIndex = prev.findIndex((c) => c.id === updated.id)
 
-        if (aInboundTime !== bInboundTime) {
-          return bInboundTime - aInboundTime
+        // Merge data, giữ tags từ conversation cũ
+        const merged =
+          existingIndex !== -1
+            ? { ...prev[existingIndex], ...updated, tags: prev[existingIndex].tags }
+            : updated
+
+        // ⚠️ IMPORTANT: Nếu đang select conversation này, chỉ update data, KHÔNG re-sort
+        // Re-sort sẽ làm conversation trôi xuống khi user đang xem
+        if (merged.id === selectedId) {
+          // Update in-place, giữ nguyên vị trí
+          return prev.map((c, i) => (i === existingIndex ? merged : c))
         }
 
-        // Nếu lastInboundMessageAt bằng nhau, sort theo lastMessageAt (DESC)
-        const aLastTime = new Date(a.lastMessageAt || a.createdAt || 0).getTime()
-        const bLastTime = new Date(b.lastMessageAt || b.createdAt || 0).getTime()
-        return bLastTime - aLastTime
+        // Conversation khác hoặc mới -> remove và insert lại đúng vị trí
+        const listWithoutItem =
+          existingIndex !== -1 ? prev.filter((_, i) => i !== existingIndex) : prev
+
+        return insertConversationSorted(listWithoutItem, merged)
       })
-    })
-  }, [])
+    },
+    [insertConversationSorted, selectedId],
+  )
 
   // Update conversation bao gồm cả tags - dùng khi assign/unassign tags
-  const updateConversationWithTags = useCallback((updated: FacebookConversation) => {
-    setConversations((prev) => {
-      const map = new Map<number, FacebookConversation>()
-      prev.forEach((c) => {
-        if (c.id === updated.id) {
-          // Merge data, update cả tags
-          map.set(c.id, { ...c, ...updated })
-        } else {
-          map.set(c.id, c)
-        }
-      })
-      // Nếu conversation chưa tồn tại, thêm mới
-      if (!map.has(updated.id)) {
-        map.set(updated.id, updated)
-      }
-      // Sort theo thời gian - ưu tiên lastInboundMessageAt như backend
-      return Array.from(map.values()).sort((a, b) => {
-        // Sort theo lastInboundMessageAt trước (DESC)
-        const aInboundTime = new Date(a.lastInboundMessageAt || 0).getTime()
-        const bInboundTime = new Date(b.lastInboundMessageAt || 0).getTime()
+  // Chỉ update tags, vị trí có thể thay đổi nếu update ảnh hưởng đến sort criteria
+  const updateConversationWithTags = useCallback(
+    (updated: FacebookConversation) => {
+      setConversations((prev) => {
+        const existingIndex = prev.findIndex((c) => c.id === updated.id)
 
-        if (aInboundTime !== bInboundTime) {
-          return bInboundTime - aInboundTime
+        if (existingIndex === -1) {
+          // Conversation chưa tồn tại -> thêm mới với tags
+          return insertConversationSorted(prev, updated)
         }
 
-        // Nếu lastInboundMessageAt bằng nhau, sort theo lastMessageAt (DESC)
-        const aLastTime = new Date(a.lastMessageAt || a.createdAt || 0).getTime()
-        const bLastTime = new Date(b.lastMessageAt || b.createdAt || 0).getTime()
-        return bLastTime - aLastTime
-      })
-    })
-  }, [])
+        // Merge data với tags mới
+        const merged = { ...prev[existingIndex], ...updated }
 
-  // Gắn tag vào conversation (realtime update từ socket)
+        // ⚠️ IMPORTANT: Nếu đang select conversation này, update in-place
+        if (merged.id === selectedId) {
+          return prev.map((c, i) => (i === existingIndex ? merged : c))
+        }
+
+        // Conversation khác -> remove và insert lại đúng vị trí
+        const listWithoutItem = prev.filter((_, i) => i !== existingIndex)
+        return insertConversationSorted(listWithoutItem, merged)
+      })
+    },
+    [insertConversationSorted, selectedId],
+  )
+
+  // Assign tag cho conversation
   const assignTagToConversation = useCallback((conversationId: number, tag: Tag) => {
     setConversations((prev) =>
       prev.map((c) => {
         if (c.id === conversationId) {
           const existingTags = c.tags || []
-          // Tránh duplicate tag
-          if (existingTags.some((t) => t.id === tag.id)) {
-            return c
-          }
           return { ...c, tags: [...existingTags, tag] }
         }
         return c
@@ -159,7 +240,7 @@ export function ChatPageProvider({
     )
   }, [])
 
-  // Gỡ tag khỏi conversation (realtime update từ socket)
+  // Unassign tag khỏi conversation
   const unassignTagFromConversation = useCallback((conversationId: number, tagId: number) => {
     setConversations((prev) =>
       prev.map((c) => {
@@ -177,9 +258,48 @@ export function ChatPageProvider({
     setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]))
   }, [])
 
+  // Re-sort conversation cũ khi user chuyển sang conversation khác
+  useEffect(() => {
+    const prevId = prevSelectedIdRef.current
+
+    // Khi selectedId thay đổi và có prevId
+    if (prevId && prevId !== selectedId) {
+      setConversations((prev) => {
+        const conv = prev.find((c) => c.id === prevId)
+        if (!conv) return prev
+
+        // Remove conversation cũ
+        const listWithout = prev.filter((c) => c.id !== prevId)
+
+        // Tìm vị trí đúng theo priority
+        const convPriority = getConversationPriority(conv)
+        const insertIndex = listWithout.findIndex((c) => {
+          const cPriority = getConversationPriority(c)
+
+          if (convPriority.tier !== cPriority.tier) return convPriority.tier > cPriority.tier
+          if (convPriority.lastInboundTime !== cPriority.lastInboundTime) {
+            return convPriority.lastInboundTime > cPriority.lastInboundTime
+          }
+          return convPriority.lastMessageTime > cPriority.lastMessageTime
+        })
+
+        // Insert vào vị trí đúng
+        if (insertIndex === -1) {
+          return [...listWithout, conv]
+        } else {
+          return [...listWithout.slice(0, insertIndex), conv, ...listWithout.slice(insertIndex)]
+        }
+      })
+    }
+
+    // Update ref
+    prevSelectedIdRef.current = selectedId
+  }, [selectedId, getConversationPriority])
+
   const value = useMemo<ChatPageContextValue>(
     () => ({
       conversations,
+      filteredConversations,
       selectedConversation,
       selectedId,
       messages,
@@ -188,6 +308,7 @@ export function ChatPageProvider({
       allTags,
       loadingTags,
       setConversations,
+      setSearchTerm,
       updateConversation,
       updateConversationWithTags,
       assignTagToConversation,
@@ -200,6 +321,7 @@ export function ChatPageProvider({
     }),
     [
       conversations,
+      filteredConversations,
       selectedConversation,
       selectedId,
       messages,

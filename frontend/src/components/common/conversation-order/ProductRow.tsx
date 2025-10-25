@@ -1,37 +1,33 @@
 "use client"
 
-import { formatCurrency } from "@/lib/server";
-import { X } from "lucide-react";
-import { memo, useCallback } from "react";
-import CurrencyInput from "./CurrencyInput";
+import { formatCurrency } from "@/lib/server"
+import { LuX as X } from "react-icons/lu"
+import { memo, useCallback } from "react"
+import CurrencyInput from "./CurrencyInput"
 
 interface ProductRowProps {
-  index: number;
+  index: number
   product: {
-    id: string;
-    title: string;
-    subtitle: string;
-    quantity: number;
-    price: number;
-  };
-  canRemove: boolean;
-  onUpdate: (id: string, field: 'title' | 'subtitle' | 'quantity' | 'price', value: any) => void;
-  onRemove: (id: string) => void;
+    id: string
+    title: string
+    subtitle: string
+    quantity: number
+    price: number
+  }
+  canRemove: boolean
+  onUpdate: (id: string, field: "title" | "subtitle" | "quantity" | "price", value: any) => void
+  onRemove: (id: string) => void
 }
 
-const ProductRow = memo(({
-  index,
-  product,
-  canRemove,
-  onUpdate,
-  onRemove,
-}: ProductRowProps) => {
+const ProductRow = memo(({ index, product, canRemove, onUpdate, onRemove }: ProductRowProps) => {
+  const handleFieldUpdate = useCallback(
+    (field: "title" | "subtitle" | "quantity" | "price", value: any) => {
+      onUpdate(product.id, field, value)
+    },
+    [product.id, onUpdate],
+  )
 
-  const handleFieldUpdate = useCallback((field: 'title' | 'subtitle' | 'quantity' | 'price', value: any) => {
-    onUpdate(product.id, field, value);
-  }, [product.id, onUpdate]);
-
-  const total = product.quantity * product.price;
+  const total = product.quantity * product.price
 
   return (
     <div className="bg-white border border-slate-200 rounded-sm overflow-hidden">
@@ -58,7 +54,7 @@ const ProductRow = memo(({
           <input
             type="text"
             value={product.title}
-            onChange={(e) => handleFieldUpdate('title', e.target.value)}
+            onChange={(e) => handleFieldUpdate("title", e.target.value)}
             placeholder="Nhập tên sản phẩm *"
             className="col-span-9 input-sm"
           />
@@ -70,7 +66,7 @@ const ProductRow = memo(({
           <input
             type="text"
             value={product.subtitle}
-            onChange={(e) => handleFieldUpdate('subtitle', e.target.value)}
+            onChange={(e) => handleFieldUpdate("subtitle", e.target.value)}
             placeholder="Mô tả (tùy chọn)"
             className="col-span-9 input-sm"
           />
@@ -83,14 +79,14 @@ const ProductRow = memo(({
             <input
               type="number"
               value={product.quantity}
-              onChange={(e) => handleFieldUpdate('quantity', Number(e.target.value))}
+              onChange={(e) => handleFieldUpdate("quantity", Number(e.target.value))}
               placeholder="SL"
               min="1"
               className="input-sm text-center"
             />
             <CurrencyInput
               value={product.price}
-              onChange={(val) => handleFieldUpdate('price', val)}
+              onChange={(val) => handleFieldUpdate("price", val)}
               placeholder="Đơn giá"
               className="input-sm"
             />
@@ -101,10 +97,9 @@ const ProductRow = memo(({
         </div>
       </div>
     </div>
-  );
-});
+  )
+})
 
-ProductRow.displayName = "ProductRow";
+ProductRow.displayName = "ProductRow"
 
-export default ProductRow;
-
+export default ProductRow

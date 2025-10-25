@@ -2,7 +2,14 @@
 
 import { NotificationStatus, NotificationType } from "@/features/notification/types"
 import clsx from "clsx"
-import { Ban, CircleCheckBig, Info, Loader, MessageCircle, X } from "lucide-react"
+import {
+  LuBan as Ban,
+  LuCircleCheckBig as CircleCheckBig,
+  LuInfo as Info,
+  LuLoader as Loader,
+  LuMessageCircle as MessageCircle,
+  LuX as X,
+} from "react-icons/lu"
 import { toast } from "sonner"
 
 interface ToastMessageProps {
@@ -78,7 +85,7 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
           status === "processing" && "text-blue-900 hover:bg-blue-100",
           status === "new_message" && "text-purple-900 hover:bg-purple-100",
           !["success", "failed", "processing", "new_message"].includes(status) &&
-          "text-blue-900 hover:bg-blue-100",
+            "text-blue-900 hover:bg-blue-100",
         )}
       >
         <X size={18} />

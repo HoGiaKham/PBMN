@@ -42,7 +42,7 @@ export default function FacebookAdChannelList({ account }: Props) {
 
   // Track search query
   const [searchQuery, setSearchQuery] = useState("")
-  
+
   // Filter ad accounts based on search query
   const filteredAdAccounts = useMemo(() => {
     if (!searchQuery.trim()) return adAccounts
@@ -55,7 +55,7 @@ export default function FacebookAdChannelList({ account }: Props) {
         account.business?.name?.toLowerCase().includes(query),
     )
   }, [adAccounts, searchQuery])
-  
+
   const overridesRef = useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
   const [changeCount, setChangeCount] = useState(0)
 
@@ -157,7 +157,6 @@ export default function FacebookAdChannelList({ account }: Props) {
     <div className="w-full pb-20">
       {/* Header */}
       <div className="mb-2 flex gap-3 justify-between items-end">
-
         <div className="flex-1 max-w-md">
           <SearchInput
             placeholder="Tìm kiếm theo tên hoặc ID..."

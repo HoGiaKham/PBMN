@@ -25,12 +25,12 @@ export interface UseFacebookSyncStatusOptions {
 
 /**
  * Hook to listen for real-time Facebook page sync and webhook status updates via WebSocket
- * 
+ *
  * @param options - Configuration options
  * @param options.socket - Socket.IO client instance from SocketContext
  * @param options.onSyncStatusUpdate - Callback when sync status update is received
  * @param options.onWebhookStatusUpdate - Callback when webhook status update is received
- * 
+ *
  * @example
  * const { socket } = useSocket()
  * useFacebookSyncStatus({
@@ -81,4 +81,3 @@ export function useFacebookSyncStatus({
     }
   }, [socket, handleSyncStatusUpdate, handleWebhookStatusUpdate])
 }
-

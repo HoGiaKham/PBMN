@@ -5,7 +5,7 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import { ColumnDef } from "@/features/table-config/types"
 import { Condition, ConditionOperator, operatorOptions } from "@/features/workflow/types"
-import { Trash2 } from "lucide-react"
+import { LuTrash2 as Trash2 } from "react-icons/lu"
 import { useMemo } from "react"
 import { useWorkflow } from "../../../WorkflowProvider"
 

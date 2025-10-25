@@ -1,7 +1,12 @@
 "use client"
 
 import { showToast } from "@/components/common/ToastMessage"
-import { useChatMessage, useConversationUpdate, useTagAssigned, useTagUnassigned } from "@/context/ChatEventContext"
+import {
+  useChatMessage,
+  useConversationUpdate,
+  useTagAssigned,
+  useTagUnassigned,
+} from "@/context/ChatEventContext"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookMessage } from "@/features/facebook/dto"
 import {
@@ -24,14 +29,14 @@ interface UseChatDataProps {
 
 /**
  * useChatData
- * 
+ *
  * Hook quản lý toàn bộ logic liên quan đến messages và realtime updates cho một conversation.
- * 
+ *
  * Chức năng:
  * 1. Fetch messages khi chọn conversation mới (auto clear messages cũ)
  * 2. Subscribe các socket events: new message, conversation update, tag assigned/unassigned
  * 3. Cung cấp methods: handleSync (đồng bộ từ Facebook), handleReload (tải lại messages)
- * 
+ *
  * Cách dùng:
  * ```tsx
  * const { handleSync, handleReload } = useChatData({
@@ -45,7 +50,7 @@ interface UseChatDataProps {
  *   unassignTagFromConversation,
  * })
  * ```
- * 
+ *
  * @param selectedId - ID của conversation đang được chọn
  * @param setMessages - Hàm set toàn bộ messages
  * @param addMessage - Hàm thêm 1 message mới (từ socket)
@@ -54,7 +59,7 @@ interface UseChatDataProps {
  * @param setLoading - Hàm set trạng thái loading chung
  * @param assignTagToConversation - Hàm gán tag vào conversation
  * @param unassignTagFromConversation - Hàm gỡ tag khỏi conversation
- * 
+ *
  * @returns { handleSync, handleReload } - Methods để sync/reload data
  */
 export function useChatData({

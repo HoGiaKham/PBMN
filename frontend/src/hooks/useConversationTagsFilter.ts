@@ -11,29 +11,29 @@ interface UseConversationTagsFilterProps {
 
 /**
  * useConversationTagsFilter
- * 
+ *
  * Hook quản lý filter conversations theo tags với localStorage persistence.
- * 
+ *
  * Chức năng:
  * 1. Quản lý danh sách tag IDs được chọn để filter
  * 2. Lưu/Load filter từ localStorage (persist khi reload page)
  * 3. Auto validate và clean up tag IDs không còn tồn tại
  * 4. Cung cấp method clear filter
- * 
+ *
  * Cách dùng:
  * ```tsx
  * const { selectedTagIds, handleTagsChange, clearTagsFilter } = useConversationTagsFilter({
  *   allTags,  // Danh sách tất cả tags có trong system
  *   onTagsChange: (tagIds) => console.log('Tags changed:', tagIds)  // Optional callback
  * })
- * 
+ *
  * // selectedTagIds dùng để pass vào API filter
  * // handleTagsChange để update khi user chọn/bỏ chọn tags
  * ```
- * 
+ *
  * @param allTags - Danh sách tất cả tags (để validate)
  * @param onTagsChange - Optional callback khi tags filter thay đổi
- * 
+ *
  * @returns { selectedTagIds, handleTagsChange, clearTagsFilter }
  */
 
@@ -64,7 +64,7 @@ export function useConversationTagsFilter({
 
       if (filteredTagIds.length !== selectedTagIds.length) {
         setSelectedTagIds(filteredTagIds)
-        
+
         // Update localStorage
         if (filteredTagIds.length > 0) {
           localStorage.setItem(CONVERSATION_TAGS_FILTER_KEY, JSON.stringify(filteredTagIds))
@@ -90,7 +90,7 @@ export function useConversationTagsFilter({
 
       onTagsChange?.(tagIds)
     },
-    [onTagsChange]
+    [onTagsChange],
   )
 
   const clearTagsFilter = useCallback(() => {
@@ -105,4 +105,3 @@ export function useConversationTagsFilter({
     clearTagsFilter,
   }
 }
-

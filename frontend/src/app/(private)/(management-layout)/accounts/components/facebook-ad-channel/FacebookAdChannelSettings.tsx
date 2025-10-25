@@ -6,7 +6,11 @@ import {
   ChannelWebhookStatusLabel,
 } from "@/features/channel/types/enums/channel-webhook-status.enum"
 import clsx from "clsx"
-import { BellRing, FolderGit2, Loader2 } from "lucide-react"
+import {
+  LuBellRing as BellRing,
+  LuFolderGit2 as FolderGit2,
+  LuLoader as Loader2,
+} from "react-icons/lu"
 import { useEffect, useState } from "react"
 import StatusBadge from "@/components/common/StatusBadge"
 import Modal from "@/components/common/modal/Modal"

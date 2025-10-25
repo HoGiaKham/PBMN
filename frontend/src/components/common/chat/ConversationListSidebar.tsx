@@ -6,15 +6,25 @@ import ConversationTagsFilter from "@/components/common/conversation-tag/Convers
 import { Channel } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookConversation } from "@/features/facebook/types"
-import { ChevronsUpDown, Clock, Phone, PhoneOff, Settings, User } from "lucide-react"
 import { ReactNode, memo, useEffect, useRef, useState } from "react"
+import { FiPhone, FiPhoneMissed } from "react-icons/fi"
+import { GoUnread } from "react-icons/go"
+import {
+  LuChevronsUpDown as ChevronsUpDown,
+  LuClock as Clock,
+  LuSettings as Settings,
+} from "react-icons/lu"
 
 interface ConversationListSidebarProps {
   // Header props
   headerAvatar: ReactNode
   headerTitle: string
   headerSubtitle?: string
-  dropdownContent: (open: boolean, onClose: () => void, triggerRef: React.RefObject<HTMLButtonElement | null>) => ReactNode
+  dropdownContent: (
+    open: boolean,
+    onClose: () => void,
+    triggerRef: React.RefObject<HTMLButtonElement | null>,
+  ) => ReactNode
   // List props
   conversations: FacebookConversation[]
   selectedId?: number
@@ -32,7 +42,10 @@ interface ConversationListSidebarProps {
   onTagsChange: (tagIds: number[]) => void
   // Channel metadata for accessing tokens per conversation
   channelMetadata?: Record<number, Channel>
-  // Filter callbacks
+  // Filter states & callbacks
+  isFilterUnread?: boolean
+  filterHasPhone?: boolean
+  isFilterReadByMe?: boolean
   onFilterUnread?: () => void
   onFilterReadByMe?: () => void
   onFilterByTime?: (from: Date | null, to: Date | null) => void
@@ -58,6 +71,9 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   selectedTagIds,
   onTagsChange,
   channelMetadata,
+  isFilterUnread,
+  filterHasPhone,
+  isFilterReadByMe,
   onFilterUnread,
   onFilterReadByMe,
   onFilterByTime,
@@ -83,57 +99,93 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
       }
     }
 
-    listElement.addEventListener('scroll', handleScroll)
-    return () => listElement.removeEventListener('scroll', handleScroll)
+    listElement.addEventListener("scroll", handleScroll)
+    return () => listElement.removeEventListener("scroll", handleScroll)
   }, [hasNextPage, isFetchingNextPage, onLoadMore])
 
   return (
     <div className="flex min-w-[400px] max-w-[400px]">
-      <div className="p-2 flex flex-col gap-2 items-center justify-start bg-slate-50">
-        {/* Nút lọc theo thời gian */}
-        <button
-          onClick={onFilterByTime ? () => onFilterByTime(null, null) : undefined}
-          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-          title="Lọc theo thời gian"
-        >
-          <Clock size={16} />
-        </button>
+      <div className="p-2 flex flex-col gap-2 items-center justify-start bg-white">
+        {/* Nút tin nhắn chưa đọc */}
+        <div className="relative group">
+          <button
+            onClick={onFilterUnread}
+            className={`w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
+              isFilterUnread
+                ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
+                : "bg-transparent text-slate-900 border-gray-200 hover:bg-blue-100"
+            }`}
+          >
+            <GoUnread className="w-[18px] h-[18px]" />
+          </button>
+          <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+            {isFilterUnread ? "Hiển thị tất cả" : "Chỉ hiện chưa đọc"}
+          </div>
+        </div>
 
         {/* Nút hội thoại có phone */}
-        <button
-          onClick={onFilterHasPhone}
-          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-          title="Cuộc hội thoại có số điện thoại"
-        >
-          <Phone size={16} />
-        </button>
+        <div className="relative group">
+          <button
+            onClick={onFilterHasPhone}
+            className={`w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
+              filterHasPhone === true
+                ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
+                : "bg-transparent text-slate-900 border-gray-200 hover:bg-blue-100"
+            }`}
+          >
+            <FiPhone className="w-[18px] h-[18px]" />
+          </button>
+          <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+            {filterHasPhone === true ? "Hiển thị tất cả" : "Chỉ có số điện thoại"}
+          </div>
+        </div>
 
         {/* Nút không có phone */}
-        <button
-          onClick={onFilterNoPhone}
-          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-          title="Cuộc hội thoại không có số điện thoại"
-        >
-          <PhoneOff size={16} />
-        </button>
+        <div className="relative group">
+          <button
+            onClick={onFilterNoPhone}
+            className={`w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
+              filterHasPhone === false
+                ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
+                : "bg-transparent text-slate-900 border-gray-200 hover:bg-blue-100"
+            }`}
+          >
+            <FiPhoneMissed className="w-[18px] h-[18px]" />
+          </button>
+          <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+            {filterHasPhone === false ? "Hiển thị tất cả" : "Không có số điện thoại"}
+          </div>
+        </div>
 
-        {/* Nút tin nhắn chưa đọc */}
-        <button
-          onClick={onFilterUnread}
-          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-          title="Tin nhắn chưa ai xem"
-        >
-          <User size={16} />
-        </button>
+        {/* Nút tin nhắn tôi đã xem */}
+        <div className="relative group">
+          <button
+            onClick={onFilterReadByMe}
+            className={`w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
+              isFilterReadByMe
+                ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
+                : "bg-transparent text-slate-900 border-gray-200 hover:bg-blue-100"
+            }`}
+          >
+            <Settings size={16} />
+          </button>
+          <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+            {isFilterReadByMe ? "Hiển thị tất cả" : "Tin nhắn tôi đã xem"}
+          </div>
+        </div>
 
-        {/* Nút tin nhắn đã đọc */}
-        <button
-          onClick={onFilterReadByMe}
-          className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-          title="Tin nhắn tôi đã xem"
-        >
-          <Settings size={16} />
-        </button>
+        {/* Nút lọc theo thời gian */}
+        <div className="relative group">
+          <button
+            onClick={onFilterByTime ? () => onFilterByTime(null, null) : undefined}
+            className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
+          >
+            <Clock size={16} />
+          </button>
+          <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
+            Lọc theo thời gian
+          </div>
+        </div>
 
         {/* Bộ lọc theo tag */}
         <ConversationTagsFilter
@@ -154,9 +206,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
           >
             {headerAvatar}
             <div className="text-left flex-1 overflow-hidden">
-              <h4 className="font-bold text-[0.875rem] leading-none line-clamp-1">
-                {headerTitle}
-              </h4>
+              <h4 className="font-bold text-[0.875rem] leading-none line-clamp-1">{headerTitle}</h4>
               {headerSubtitle && (
                 <p className="font-medium text-[0.775rem] line-clamp-1 text-slate-700">
                   {headerSubtitle}
@@ -210,9 +260,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
             })}
 
             {isFetchingNextPage && (
-              <div className="py-3 text-center text-slate-500 text-sm">
-                Đang tải thêm...
-              </div>
+              <div className="py-3 text-center text-slate-500 text-sm">Đang tải thêm...</div>
             )}
           </div>
         </div>

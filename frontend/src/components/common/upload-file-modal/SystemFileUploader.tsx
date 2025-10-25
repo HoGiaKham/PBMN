@@ -2,7 +2,7 @@
 
 import { usePresignedUpload } from "@/hooks/usePresignedUpload"
 import clsx from "clsx"
-import { HardDriveUpload } from "lucide-react"
+import { LuHardDriveUpload as HardDriveUpload } from "react-icons/lu"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import IconButton from "../button/IconButton"

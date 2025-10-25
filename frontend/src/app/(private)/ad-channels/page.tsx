@@ -1,6 +1,6 @@
 "use client"
 
-import { RefreshCw } from "lucide-react"
+import { LuRefreshCw as RefreshCw } from "react-icons/lu"
 import AdAccountDropdown from "../../../components/common/AdAccountDropdown"
 import FacebookAdChannelTab from "./components/FacebookAdChannelTab"
 import { useAdChannels } from "./provider.ad-channels"

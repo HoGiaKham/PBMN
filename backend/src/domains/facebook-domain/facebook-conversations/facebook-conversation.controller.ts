@@ -15,10 +15,11 @@ export class FacebookConversationController {
 
   @Post("groups/search")
   async getConversationsByIds(
-    @Body()
-    body: GetConversationsByIdsDto,
+    @CurrentUserId() userId: number,
+    @Body() body: GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
     return this.facebookConversationService.getByGroupIds(
+      userId,
       body.groupIds,
       body,
     );
@@ -26,10 +27,11 @@ export class FacebookConversationController {
 
   @Post(":channelId/search")
   async getConversationsByChannel(
+    @CurrentUserId() userId: number,
     @Param("channelId") channelId: number,
     @Body() body: GetConversationsByChannelDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    return this.facebookConversationService.getByChannelId(channelId, body);
+    return this.facebookConversationService.getByChannelId(userId, channelId, body);
   }
 
   /**

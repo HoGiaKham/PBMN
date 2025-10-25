@@ -50,7 +50,6 @@ export default function WebhookLogsTab() {
         <div className="bg-[#141a22] border-b border-[#2b3240] px-3 py-2 sticky top-0 z-20">
           <div className="flex items-center justify-between mb-3">
             <p className="text-[0.9rem] font-semibold text-[#e5e7eb]">Webhook Logs</p>
-
           </div>
 
           {/* Search inputs */}
@@ -91,7 +90,8 @@ export default function WebhookLogsTab() {
                 loading ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
                 "text-slate-700 font-semibold flex items-center justify-center gap-2",
                 "transition-colors",
-              )}>
+              )}
+            >
               <TbReload size={20} className={clsx(loading ? "animate-spin" : "")} />
             </button>
           </div>
@@ -130,8 +130,9 @@ export default function WebhookLogsTab() {
                   <tr
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
-                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
-                      }`}
+                    className={`cursor-pointer transition-colors ${
+                      selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
+                    }`}
                   >
                     <td className="px-3 py-1.5 font-medium">
                       <StatusBadge />

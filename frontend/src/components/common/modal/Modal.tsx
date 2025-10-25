@@ -2,7 +2,7 @@
 
 import { useOverlayStack } from "@/hooks/useOverlayStack"
 import { AnimatePresence, motion } from "framer-motion"
-import { X } from "lucide-react"
+import { LuX as X } from "react-icons/lu"
 import { ReactNode, useEffect, useId, useRef } from "react"
 import Portal from "./Portal"
 

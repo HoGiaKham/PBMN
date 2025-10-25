@@ -2,15 +2,15 @@
 
 import { CampaignObjective, OBJECTIVE_OPTIONS } from "@/features/facebook/types"
 import clsx from "clsx"
-import { Briefcase, Funnel, Megaphone, MousePointer, Smartphone, ThumbsUp } from "lucide-react"
+import { LuBriefcase, LuFilter, LuMegaphone, LuMousePointer, LuSmartphone, LuThumbsUp } from "react-icons/lu"
 
 const OUTCOME_ICONS = {
-  OUTCOME_TRAFFIC: <MousePointer size={16} />,
-  OUTCOME_ENGAGEMENT: <ThumbsUp size={16} />,
-  OUTCOME_AWARENESS: <Megaphone size={16} />,
-  OUTCOME_LEADS: <Funnel size={16} />,
-  OUTCOME_APP_PROMOTION: <Smartphone size={16} />,
-  OUTCOME_SALES: <Briefcase size={16} />,
+  OUTCOME_TRAFFIC: <LuMousePointer size={16} />,
+  OUTCOME_ENGAGEMENT: <LuThumbsUp size={16} />,
+  OUTCOME_AWARENESS: <LuMegaphone size={16} />,
+  OUTCOME_LEADS: <LuFilter size={16} />,
+  OUTCOME_APP_PROMOTION: <LuSmartphone size={16} />,
+  OUTCOME_SALES: <LuBriefcase size={16} />,
 } satisfies Record<CampaignObjective, React.ReactElement>
 
 interface FacebookObjectiveSectionProps {

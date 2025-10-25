@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Send, Smile } from "lucide-react"
+import { LuSend as Send, LuSmile as Smile } from "react-icons/lu"
 import Image from "next/image"
 
 interface Conversation {

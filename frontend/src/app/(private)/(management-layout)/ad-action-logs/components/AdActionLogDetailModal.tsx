@@ -2,7 +2,7 @@
 
 import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
 import CreateLogTree from "./CreateLogTree"
-import { FileText } from "lucide-react"
+import { LuFileText as FileText } from "react-icons/lu"
 import { AdActionType } from "@/features/marketing/facebook-ad-action/types/enums/ad-action-log.enum"
 import PauseLogList from "./PauseLogList"
 import clsx from "clsx"

@@ -13,7 +13,12 @@ import {
   addChannelsToGroup,
 } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
-import { PencilLine, Trash2, Save, MessageCircleMore } from "lucide-react"
+import {
+  LuPencilLine as PencilLine,
+  LuTrash2 as Trash2,
+  LuSave as Save,
+  LuMessageCircleMore as MessageCircleMore,
+} from "react-icons/lu"
 import { useEffect, useState } from "react"
 import ChannelItem from "./ChannelItem"
 import IconButton from "@/components/common/button/IconButton"
@@ -169,9 +174,7 @@ export default function GroupList({
   if (isLoading) return <p>Đang tải nhóm...</p>
 
   if (!groups || groups.length === 0) {
-    return (
-      <p className="text-sm text-slate-500 text-center py-5">Chưa có nhóm nào được tạo</p>
-    )
+    return <p className="text-sm text-slate-500 text-center py-5">Chưa có nhóm nào được tạo</p>
   }
 
   return (
@@ -180,8 +183,9 @@ export default function GroupList({
         {groups.map((group) => (
           <div
             key={group.id}
-            className={`bg-white p-2 rounded border cursor-pointer transition hover:border-primary ${selectedGroup?.id === group.id ? "border-primary" : "border-line"
-              }`}
+            className={`bg-white p-2 rounded border cursor-pointer transition hover:border-primary ${
+              selectedGroup?.id === group.id ? "border-primary" : "border-line"
+            }`}
             onClick={() => handleCardClick(group)}
           >
             <div className="mb-2 flex items-center justify-between">
@@ -204,9 +208,14 @@ export default function GroupList({
               <p className="text-sm text-gray-600">{group.channels.length} trang</p>
             </div>
             <div className="flex items-center gap-1">
-              <LinkButton onClick={(e) => {
-                e.stopPropagation()
-              }} href={`/multi-chat/${group.id}`} variant="primary" size="sm">
+              <LinkButton
+                onClick={(e) => {
+                  e.stopPropagation()
+                }}
+                href={`/multi-chat/${group.id}`}
+                variant="primary"
+                size="sm"
+              >
                 <MessageCircleMore size={16} />
               </LinkButton>
               {/* Nút thêm nằm cuối card */}
@@ -280,17 +289,17 @@ export default function GroupList({
           {selectedGroup.channels.length > 0 ? (
             <div className="max-h-[400px] overflow-y-scroll pr-2 custom-scrollbar">
               <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {selectedGroup.channels.map((ch) => (
-                <li key={ch.id}>
-                  <ChannelItem
-                    channel={ch}
-                    isSelected={selectedChannelIds.includes(ch.id)}
-                    onToggleSelect={toggleSelectChannel}
-                    showCheckbox
-                  />
-                </li>
-              ))}
-            </ul>
+                {selectedGroup.channels.map((ch) => (
+                  <li key={ch.id}>
+                    <ChannelItem
+                      channel={ch}
+                      isSelected={selectedChannelIds.includes(ch.id)}
+                      onToggleSelect={toggleSelectChannel}
+                      showCheckbox
+                    />
+                  </li>
+                ))}
+              </ul>
             </div>
           ) : (
             <p className="text-sm text-gray-500 italic">Nhóm này không có channel nào</p>

@@ -13,18 +13,18 @@ import { formatDate } from "@/lib/server"
 import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
 import clsx from "clsx"
 import {
-  Briefcase,
-  CircleCheckBig,
-  Clock,
-  Copy,
-  ImageIcon,
-  Info,
-  Layers,
-  Loader2,
-  Megaphone,
-  Upload,
-  XCircle,
-} from "lucide-react"
+  LuBriefcase,
+  LuCircleCheckBig,
+  LuClock,
+  LuCopy,
+  LuImage,
+  LuInfo,
+  LuLayers,
+  LuLoader,
+  LuMegaphone,
+  LuUpload,
+  LuCircleX,
+} from "react-icons/lu"
 import React, { useState } from "react"
 
 interface BatchDetailProps {
@@ -179,7 +179,7 @@ function JobLogs({ batch, logs }: { batch: AdBatch; logs: AdJobLog[] }) {
                   )}
                   title="Kết thúc xử lý"
                 >
-                  <CircleCheckBig size={16} />
+                  <LuCircleCheckBig size={16} />
                 </div>
               </div>
               {/* không có đường thẳng nối xuống */}
@@ -219,25 +219,25 @@ const jobStatusConfig: Record<
   pending: {
     label: "Đang chờ",
     badgeClass: "bg-yellow-100 text-yellow-800",
-    icon: <Clock size={17} />,
+    icon: <LuClock size={17} />,
     iconClass: "bg-yellow-50 border-yellow-200 text-yellow-600",
   },
   running: {
     label: "Đang chạy",
     badgeClass: "bg-blue-100 text-blue-800",
-    icon: <Loader2 size={17} className="animate-spin" />,
+    icon: <LuLoader size={17} className="animate-spin" />,
     iconClass: "bg-blue-50 border-blue-200 text-blue-600",
   },
   failed: {
     label: "Thất bại",
     badgeClass: "bg-red-100 text-red-800",
-    icon: <XCircle size={19} />,
+    icon: <LuCircleX size={19} />,
     iconClass: "bg-red-50 border-red-200 text-red-600",
   },
   succeeded: {
     label: "Thành công",
     badgeClass: "bg-green-100 text-green-800",
-    icon: <CircleCheckBig size={18} />,
+    icon: <LuCircleCheckBig size={18} />,
     iconClass: "bg-green-50 border-green-200 text-green-600",
   },
 }
@@ -299,7 +299,7 @@ function CopyableId({ id }: { id: string | number }) {
         className="ml-1 text-gray-500 hover:text-gray-700"
         title="Copy ID"
       >
-        <Copy size={12} />
+        <LuCopy size={12} />
       </button>
       {copied && <span className="ml-1 text-green-600 text-[10px]">Copied!</span>}
     </span>
@@ -323,15 +323,15 @@ const logStatusConfig: Record<LogStatus, { iconWrapper: string; text: string }> 
 
 // Định nghĩa icon cho từng step
 const logStepConfig: Record<string, React.ReactElement> = {
-  UPLOAD_VIDEO: <Upload size={16} />,
-  UPLOAD_IMAGE: <ImageIcon size={16} />,
-  CREATE_CAMPAIGN: <Briefcase size={16} />,
-  CREATE_ADSET: <Layers size={16} />,
-  CREATE_AD: <Megaphone size={16} />,
+  UPLOAD_VIDEO: <LuUpload size={16} />,
+  UPLOAD_IMAGE: <LuImage size={16} />,
+  CREATE_CAMPAIGN: <LuBriefcase size={16} />,
+  CREATE_ADSET: <LuLayers size={16} />,
+  CREATE_AD: <LuMegaphone size={16} />,
 }
 
 // Nếu cần fallback cho step chưa biết
-const fallbackIcon = <Info size={16} />
+const fallbackIcon = <LuInfo size={16} />
 
 function LogStatusIndicator({ step, status }: { step: string; status: LogStatus }) {
   const s = logStatusConfig[status]

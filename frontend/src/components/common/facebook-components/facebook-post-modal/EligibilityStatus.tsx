@@ -1,8 +1,8 @@
 "use client"
 
 import clsx from "clsx"
-import { AlertTriangle } from "lucide-react"
 import React from "react"
+import { LuBadgeAlert } from "react-icons/lu"
 
 type Props = {
   fbEligible: boolean
@@ -24,7 +24,7 @@ function EligibilityStatusInner({ fbEligible, igEligible }: Props) {
           )}
           title="Không thể chạy quảng cáo"
         >
-          <AlertTriangle className="h-[12px] w-[12px]" />
+          <LuBadgeAlert className="h-[12px] w-[12px]" />
           Facebook
         </span>
       )}
@@ -38,7 +38,7 @@ function EligibilityStatusInner({ fbEligible, igEligible }: Props) {
           )}
           title="Không thể dùng bài viết này cho quảng cáo trên Instagram"
         >
-          <AlertTriangle className="h-[12px] w-[12px]" />
+          <LuBadgeAlert className="h-[12px] w-[12px]" />
           Instagram
         </span>
       )}

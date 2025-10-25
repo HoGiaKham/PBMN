@@ -1,4 +1,4 @@
-import { RefreshCcw } from "lucide-react"
+import { LuRefreshCcw as RefreshCcw } from "react-icons/lu"
 import React from "react"
 
 type LoadingButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {

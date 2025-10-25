@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useRef, useEffect, forwardRef } from "react"
-import { Smile, Paperclip } from "lucide-react"
+import { LuSmile as Smile, LuPaperclip as Paperclip } from "react-icons/lu"
 import { EmojiPicker } from "frimousse"
 
 interface ChatTextareaProps {
@@ -17,7 +17,16 @@ interface ChatTextareaProps {
 
 export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
   (
-    { value = "", onChange, onSubmit, placeholder, disabled, maxHeight = 120, className = "", onFileAttach },
+    {
+      value = "",
+      onChange,
+      onSubmit,
+      placeholder,
+      disabled,
+      maxHeight = 120,
+      className = "",
+      onFileAttach,
+    },
     ref,
   ) => {
     const [showEmoji, setShowEmoji] = useState(false)
@@ -104,7 +113,10 @@ export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
         />
 
         {/* Action buttons (File & Emoji) */}
-        <div ref={pickerRef} className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+        <div
+          ref={pickerRef}
+          className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1"
+        >
           {/* File attach button */}
           {onFileAttach && (
             <button
@@ -116,7 +128,7 @@ export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
               <Paperclip size={20} />
             </button>
           )}
-          
+
           {/* Emoji button */}
           <button
             type="button"
@@ -126,7 +138,7 @@ export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
           >
             <Smile size={20} />
           </button>
-          
+
           {showEmoji && (
             <div className="absolute bottom-full right-0 mb-2 z-50">
               <EmojiPicker.Root

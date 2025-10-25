@@ -1,7 +1,7 @@
 "use client"
 
 import { Tag } from "@/features/conversation-tags/types/tag.types"
-import { Filter } from "lucide-react"
+import { LuFilter as Filter } from "react-icons/lu"
 import { useState, useRef, useEffect } from "react"
 
 interface ConversationTagsFilterProps {
@@ -101,17 +101,15 @@ export default function ConversationTagsFilter({
                         onChange={() => handleToggleTag(tag.id)}
                         className="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
                       />
-                      
+
                       {/* Tag Color */}
                       <div
                         className="w-3 h-3 rounded-full flex-shrink-0"
                         style={{ backgroundColor: tag.color }}
                       />
-                      
+
                       {/* Tag Name */}
-                      <span className="flex-1 text-xs font-medium text-slate-700">
-                        {tag.name}
-                      </span>
+                      <span className="flex-1 text-xs font-medium text-slate-700">{tag.name}</span>
                     </label>
                   )
                 })}
@@ -123,4 +121,3 @@ export default function ConversationTagsFilter({
     </div>
   )
 }
-

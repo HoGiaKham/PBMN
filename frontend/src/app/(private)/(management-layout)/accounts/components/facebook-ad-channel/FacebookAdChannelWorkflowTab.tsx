@@ -11,7 +11,12 @@ import { ScheduleConfig, Workflow } from "@/features/workflow/types"
 import { ADCHANNEL_WORKFLOWS_KEY } from "@/lib/constants"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
-import { Pause, PlayIcon, Zap, ZapOff } from "lucide-react"
+import {
+  LuPause as Pause,
+  LuPlay as PlayIcon,
+  LuZap as Zap,
+  LuZapOff as ZapOff,
+} from "react-icons/lu"
 import { useCallback, useMemo } from "react"
 
 type FacebookAdChannelWorkflowTabProps = {

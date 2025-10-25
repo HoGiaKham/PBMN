@@ -7,16 +7,18 @@ interface MessageContextType {
   // Shared state
   sending: boolean
   optimisticMessages: MessageWithStatus[]
-  
+
   // Shared actions
-  setOptimisticMessages: (messages: MessageWithStatus[] | ((prev: MessageWithStatus[]) => MessageWithStatus[])) => void
+  setOptimisticMessages: (
+    messages: MessageWithStatus[] | ((prev: MessageWithStatus[]) => MessageWithStatus[]),
+  ) => void
   setSending: (sending: boolean) => void
-  
+
   // Message handlers
   onOptimisticAdd: (msg: MessageWithStatus) => void
   onOptimisticUpdate: (tempId: string, updates: Partial<MessageWithStatus>) => void
   onOptimisticRemove: (tempId: string) => void
-  
+
   // Clear state
   clearOptimisticMessages: () => void
 }
@@ -35,16 +37,9 @@ export function MessageProvider({ children }: MessageProviderProps) {
     setOptimisticMessages((prev) => [...prev, msg])
   }, [])
 
-  const onOptimisticUpdate = useCallback((
-    tempId: string, 
-    updates: Partial<MessageWithStatus>
-  ) => {
+  const onOptimisticUpdate = useCallback((tempId: string, updates: Partial<MessageWithStatus>) => {
     setOptimisticMessages((prev) =>
-      prev.map((msg) => 
-        msg.tempId === tempId 
-          ? { ...msg, ...updates } 
-          : msg
-      )
+      prev.map((msg) => (msg.tempId === tempId ? { ...msg, ...updates } : msg)),
     )
   }, [])
 
@@ -67,17 +62,13 @@ export function MessageProvider({ children }: MessageProviderProps) {
     clearOptimisticMessages,
   }
 
-  return (
-    <MessageContext.Provider value={value}>
-      {children}
-    </MessageContext.Provider>
-  )
+  return <MessageContext.Provider value={value}>{children}</MessageContext.Provider>
 }
 
 export function useMessageContext() {
   const context = useContext(MessageContext)
   if (context === undefined) {
-    throw new Error('useMessageContext must be used within a MessageProvider')
+    throw new Error("useMessageContext must be used within a MessageProvider")
   }
   return context
 }

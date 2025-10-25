@@ -2,7 +2,7 @@
 
 import MediaLightbox, { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { ClipboardList } from "lucide-react"
+import { LuClipboardList as ClipboardList } from "react-icons/lu"
 import { useEffect, useState } from "react"
 import FacebookAccounts from "./components/FacebookAccounts"
 import FacebookPages from "./components/FacebookPages"

@@ -6,7 +6,7 @@ import type { ChannelSyncStatusEnum, FacebookPageWithStatus } from "@/features/f
 import { formatDate } from "@/lib/server"
 import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import clsx from "clsx"
-import { CircleCheckBig, CircleX } from "lucide-react"
+import { LuCircleCheckBig as CircleCheckBig, LuCircleX as CircleX } from "react-icons/lu"
 import Image from "next/image"
 import { memo, SyntheticEvent, useCallback, useEffect, useMemo, useState } from "react"
 
@@ -33,7 +33,12 @@ type Props = {
   bulkChangeTick: number
   pendingChanges: Map<string, { next: boolean; baseline: boolean }>
   hasLongRunningSyncWarning?: boolean
-  onCheckWebhook?: (channelId: number, pageId: string, pageName: string, accessToken: string) => void
+  onCheckWebhook?: (
+    channelId: number,
+    pageId: string,
+    pageName: string,
+    accessToken: string,
+  ) => void
 }
 
 const FacebookChannelItem = memo(
@@ -189,7 +194,7 @@ const FacebookChannelItem = memo(
                   variant="syncing"
                   isWarning={hasLongRunningSyncWarning}
                   label={
-                    item.lastSyncedAt 
+                    item.lastSyncedAt
                       ? `Đồng bộ lần cuối: ${formatDate(item.lastSyncedAt)}`
                       : hasLongRunningSyncWarning
                         ? `${TableSyncStatusLabel[item.syncStatus]} - Đang mất nhiều thời gian hơn bình thường`
@@ -201,7 +206,7 @@ const FacebookChannelItem = memo(
                 <StatusIcon
                   variant={item.syncStatus === "SUCCESS" ? "active" : "failed"}
                   label={
-                    item.lastSyncedAt 
+                    item.lastSyncedAt
                       ? `Đồng bộ lần cuối: ${formatDate(item.lastSyncedAt)}`
                       : item.syncStatus === "FAILED" && item.syncMessage
                         ? `${TableSyncStatusLabel[item.syncStatus]}: ${item.syncMessage}`
@@ -223,7 +228,9 @@ const FacebookChannelItem = memo(
               <p className="font-semibold text-[0.825rem] tracking-tight -mt-px line-clamp-1">
                 {item.business.name}
               </p>
-              <p className="mt-1 font-medium text-[0.725rem] text-slate-700">ID: {item.business.id}</p>
+              <p className="mt-1 font-medium text-[0.725rem] text-slate-700">
+                ID: {item.business.id}
+              </p>
             </div>
           ) : (
             <span className="text-sm">-</span>

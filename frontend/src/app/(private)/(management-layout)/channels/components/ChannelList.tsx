@@ -1,17 +1,16 @@
 "use client"
 
-import { Dispatch, SetStateAction, useMemo, useState } from "react"
-import IconButton from "@/components/common/button/IconButton"
-import SearchInput from "@/components/common/form/SearchInput"
-import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
-import { FolderCog } from "lucide-react"
-import { createGroupChannelChat } from "@/features/group-channel-chat/services/group-channel-chat.service"
-import { toast } from "sonner"
-import ChannelItem from "./ChannelItem"
 import Button from "@/components/common/button/Button"
-import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery"
+import IconButton from "@/components/common/button/IconButton"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
+import { createGroupChannelChat } from "@/features/group-channel-chat/services/group-channel-chat.service"
+import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery"
+import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
+import { Dispatch, SetStateAction, useMemo, useState } from "react"
+import { LuFolderCog as FolderCog } from "react-icons/lu"
+import ChannelItem from "./ChannelItem"
 
 export interface ChannelListProps {
   onGroupCreated?: () => void
@@ -40,7 +39,9 @@ export default function ChannelList({
 
     // Filter theo account nếu có chọn
     if (selectedAccountId !== null) {
-      result = result.filter((ch) => ch.accountChannels?.some(ac => ac.accountId === selectedAccountId))
+      result = result.filter((ch) =>
+        ch.accountChannels?.some((ac) => ac.accountId === selectedAccountId),
+      )
     }
 
     // Filter theo search term
@@ -122,7 +123,11 @@ export default function ChannelList({
           {/* Dropdown filter theo Account */}
           <DefaultSelectDropdown
             options={accounts ?? []}
-            getLabel={(account) => account.providerAccountName || account.providerAccountEmail || `Account #${account.id}`}
+            getLabel={(account) =>
+              account.providerAccountName ||
+              account.providerAccountEmail ||
+              `Account #${account.id}`
+            }
             getValue={(account) => account.id}
             placeholder="Chọn tài khoản"
             value={selectedAccountId}

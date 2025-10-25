@@ -20,7 +20,13 @@ import {
 } from "@/features/table-config/types"
 import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
 import { formatDate } from "@/lib/server"
-import { CirclePlus, Columns3, PencilLine, RotateCcw, Trash2 } from "lucide-react"
+import {
+  LuCirclePlus as CirclePlus,
+  LuColumns3 as Columns3,
+  LuPencilLine as PencilLine,
+  LuRotateCcw as RotateCcw,
+  LuTrash2 as Trash2,
+} from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import ColumnModalForm from "./components/ColumnModalForm"
 import SingleIconButton from "@/components/common/button/SingleIconButton"

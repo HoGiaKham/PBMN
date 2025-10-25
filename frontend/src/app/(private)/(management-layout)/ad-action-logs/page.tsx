@@ -8,7 +8,11 @@ import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-ac
 import { useAdActionLogsQuery } from "@/hooks/queries/useAdActionLogsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { ClipboardClock, ClipboardList, RotateCcw } from "lucide-react"
+import {
+  LuClock as ClipboardClock,
+  LuClipboardList as ClipboardList,
+  LuRotateCcw as RotateCcw,
+} from "react-icons/lu"
 import React, { useEffect, useMemo, useState } from "react"
 import { AdActionLogDetailModal } from "./components/AdActionLogDetailModal"
 import StatusBadge from "@/components/common/StatusBadge"

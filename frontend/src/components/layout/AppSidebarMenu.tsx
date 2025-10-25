@@ -4,28 +4,28 @@ import { useTheme } from "@/context/ThemeContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import clsx from "clsx"
 import {
-  Bell,
-  Bot,
-  BriefcaseBusiness,
-  ChevronDown,
-  FileStack,
-  FolderCog,
-  History,
-  House,
-  ListChecks,
-  Mail,
-  Megaphone,
-  MessageCircle,
-  MonitorCog,
-  Network,
-  Send,
-  Settings,
-  ShieldCheck,
-  Table,
-  UserCog,
-  Users,
-  Workflow,
-} from "lucide-react"
+  LuBell as Bell,
+  LuBot as Bot,
+  LuBriefcaseBusiness as BriefcaseBusiness,
+  LuChevronDown as ChevronDown,
+  LuFileStack as FileStack,
+  LuFolderCog as FolderCog,
+  LuHistory as History,
+  LuHouse as House,
+  LuListChecks as ListChecks,
+  LuMail as Mail,
+  LuMegaphone as Megaphone,
+  LuMessageCircle as MessageCircle,
+  LuMonitorCog as MonitorCog,
+  LuNetwork as Network,
+  LuSend as Send,
+  LuSettings as Settings,
+  LuShieldCheck as ShieldCheck,
+  LuTable as Table,
+  LuUserCog as UserCog,
+  LuUsers as Users,
+  LuWorkflow as Workflow,
+} from "react-icons/lu"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
@@ -237,7 +237,7 @@ function filterByPermissions(items: MenuItem[], permissions: string[]): MenuItem
 // Flatten menu items for collapsed sidebar - show only child items
 function flattenMenuItems(items: MenuItem[]): MenuItem[] {
   const result: MenuItem[] = []
-  
+
   for (const item of items) {
     if (item.children && item.children.length > 0) {
       // Add all children items
@@ -247,7 +247,7 @@ function flattenMenuItems(items: MenuItem[]): MenuItem[] {
       result.push(item)
     }
   }
-  
+
   return result
 }
 
@@ -274,20 +274,20 @@ const Tooltip = ({ children, label }: { children: ReactNode; label: string }) =>
   const [show, setShow] = useState(false)
   const [position, setPosition] = useState({ top: 0, left: 0 })
   const ref = useRef<HTMLDivElement>(null)
-  
+
   const handleMouseEnter = () => {
     if (ref.current) {
       const rect = ref.current.getBoundingClientRect()
       setPosition({
         top: rect.top + rect.height / 2,
-        left: rect.right + 8
+        left: rect.right + 8,
       })
     }
     setShow(true)
   }
-  
+
   return (
-    <div 
+    <div
       ref={ref}
       className="relative"
       onMouseEnter={handleMouseEnter}
@@ -295,12 +295,12 @@ const Tooltip = ({ children, label }: { children: ReactNode; label: string }) =>
     >
       {children}
       {show && (
-        <div 
+        <div
           className="fixed z-[9999] pointer-events-none"
-          style={{ 
+          style={{
             top: `${position.top}px`,
             left: `${position.left}px`,
-            transform: 'translateY(-50%)'
+            transform: "translateY(-50%)",
           }}
         >
           <div className="bg-gray-900 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-nowrap">
@@ -372,12 +372,12 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
   // If collapsed, show flattened items with tooltips
   if (sidebarCollapsed) {
     const flattenedItems = flattenMenuItems(items)
-    
+
     return (
       <div className="space-y-1">
         {flattenedItems.map((it) => {
-          const isActive = isPathActive(pathname, it.href || '')
-          
+          const isActive = isPathActive(pathname, it.href || "")
+
           return (
             <Tooltip key={itemKey(it)} label={it.label}>
               {it.href ? (
@@ -385,7 +385,9 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                   href={it.href}
                   className={clsx(
                     "w-[40px] h-[40px] rounded-md flex items-center justify-center transition-all duration-300",
-                    isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                    isActive
+                      ? "bg-primary text-white"
+                      : "bg-gray-100 text-gray-700 hover:bg-gray-200",
                   )}
                 >
                   {it.icon}
@@ -394,7 +396,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                 <div
                   className={clsx(
                     "w-[40px] h-[40px] rounded-md flex items-center justify-center transition-all duration-300 cursor-default",
-                    isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-700"
+                    isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-700",
                   )}
                 >
                   {it.icon}
@@ -427,9 +429,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span className="leading-none truncate">
-                    {it.label}
-                  </span>
+                  <span className="leading-none truncate">{it.label}</span>
                 </Link>
               ) : (
                 <div className={clsx(linkClass, "cursor-default")}>
@@ -438,9 +438,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span className="leading-none truncate">
-                    {it.label}
-                  </span>
+                  <span className="leading-none truncate">{it.label}</span>
                 </div>
               )}
             </div>
@@ -471,9 +469,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                 ) : (
                   <span className={iconClass}>{it.icon}</span>
                 )}
-                <span className="leading-none truncate">
-                  {it.label}
-                </span>
+                <span className="leading-none truncate">{it.label}</span>
               </span>
               <span
                 className={clsx(

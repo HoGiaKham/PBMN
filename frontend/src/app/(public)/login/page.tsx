@@ -2,7 +2,7 @@
 
 import { getProfile, login } from "@/features/auth/services/auth-service"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { Lock, User } from "lucide-react"
+import { LuLock as Lock, LuUser as User } from "react-icons/lu"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"

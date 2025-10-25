@@ -2,14 +2,20 @@
 
 import { useState } from "react"
 import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
-import { CheckCircle, XCircle, ChevronRight, ChevronDown, RefreshCcw } from "lucide-react"
+import {
+  LuBadgeAlert as CheckCircle,
+  LuChevronRight as ChevronRight,
+  LuChevronDown as ChevronDown,
+  LuRefreshCcw as RefreshCcw,
+  LuBadgeAlert,
+} from "react-icons/lu"
 
 type ResultStatus = "SUCCESS" | "FAILED" | undefined
 
 /** Icon trạng thái */
 function StatusIcon({ status }: { status?: ResultStatus }) {
   if (status === "SUCCESS") return <CheckCircle size={16} className="text-green-600" />
-  if (status === "FAILED") return <XCircle size={16} className="text-red-600" />
+  if (status === "FAILED") return <LuBadgeAlert size={16} className="text-red-600" />
   return <div className="w-4" />
 }
 

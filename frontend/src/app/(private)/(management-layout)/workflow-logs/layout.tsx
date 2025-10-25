@@ -1,7 +1,7 @@
 "use client"
 
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { History } from "lucide-react"
+import { LuHistory as History } from "react-icons/lu"
 import { useEffect } from "react"
 import Navigation from "./components/Navigation"
 

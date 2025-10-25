@@ -12,7 +12,7 @@ const publicPaths = [
   "/favicon",
   "/api/env",
   "/static",
-  "/assets", 
+  "/assets",
 ]
 const isPublic = (p: string) => publicPaths.some((x) => p.startsWith(x))
 

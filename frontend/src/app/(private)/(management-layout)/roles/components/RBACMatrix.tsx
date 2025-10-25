@@ -5,7 +5,11 @@ import SearchInput from "@/components/common/form/SearchInput"
 import { Permission } from "@/features/permission/types"
 import { Role } from "@/features/role/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
-import { EllipsisVertical, Pencil, Trash } from "lucide-react"
+import {
+  LuEllipsisVertical as EllipsisVertical,
+  LuPencil as Pencil,
+  LuTrash as Trash,
+} from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ChangePermission } from "../page"
 

@@ -3,7 +3,11 @@
 import { showToast } from "@/components/common/ToastMessage"
 import { createQuickAds } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 import clsx from "clsx"
-import { FolderKanban, LayoutDashboard, SquareKanban } from "lucide-react"
+import {
+  LuFolderKanban as FolderKanban,
+  LuLayoutDashboard as LayoutDashboard,
+  LuSquareKanban as SquareKanban,
+} from "react-icons/lu"
 import { useMemo, useState } from "react"
 import FacebookQuickCreateAd from "./facebook-quick-steps/FacebookQuickCreateAd"
 import FacebookQuickCreateAdset from "./facebook-quick-steps/FacebookQuickCreateAdset"

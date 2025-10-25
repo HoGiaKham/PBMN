@@ -10,7 +10,12 @@ import { createOrUpdateTemplateCampaign } from "@/features/marketing/template-ca
 import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import clsx from "clsx"
 import { JsonEditor } from "json-edit-react"
-import { Bug, FolderKanban, LayoutDashboard, SquareKanban } from "lucide-react"
+import {
+  LuBug as Bug,
+  LuFolderKanban as FolderKanban,
+  LuLayoutDashboard as LayoutDashboard,
+  LuSquareKanban as SquareKanban,
+} from "react-icons/lu"
 import { useEffect, useMemo, useState } from "react"
 import FacebookTemplateAd from "./facebook-templates/FacebookTemplateAd"
 import FacebookTemplateAdset from "./facebook-templates/FacebookTemplateAdset"

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion"
 import { createPortal } from "react-dom"
-import { Loader2 } from "lucide-react"
+import { LuLoader as Loader2 } from "react-icons/lu"
 import React, { useEffect, useState } from "react"
 
 export default function PageLoadingOverlay({ show }: { show: boolean }) {

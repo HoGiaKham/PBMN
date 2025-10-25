@@ -3,7 +3,7 @@
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import { Workflow, SchedulerJobInfo } from "@/features/workflow/types"
 import clsx from "clsx"
-import { Trash2 } from "lucide-react"
+import { LuTrash2 as Trash2 } from "react-icons/lu"
 
 interface JobCardProps {
   job: SchedulerJobInfo

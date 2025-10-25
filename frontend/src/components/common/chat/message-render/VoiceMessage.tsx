@@ -1,7 +1,7 @@
 "use client"
 
 import { useWavesurfer } from "@wavesurfer/react"
-import { Pause, Play } from "lucide-react"
+import { LuPause as Pause, LuPlay as Play } from "react-icons/lu"
 import { useCallback, useEffect, useRef } from "react"
 import clsx from "clsx"
 

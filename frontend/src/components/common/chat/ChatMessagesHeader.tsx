@@ -3,19 +3,17 @@
 import { FacebookConversation } from "@/features/facebook/types"
 import { formatDate } from "@/lib/server"
 import clsx from "clsx"
-import { MessageCircle } from "lucide-react"
+import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import Image from "next/image"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
+import { FaEye } from "react-icons/fa"
 
 interface ChatHeaderProps {
   conversation?: FacebookConversation
 }
 
-export default function ChatMessageHeader({
-  conversation,
-}: ChatHeaderProps) {
-
+export default function ChatMessageHeader({ conversation }: ChatHeaderProps) {
   return (
     <div className="min-h-[68px] max-h-[68px] p-2 border-b border-line flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
@@ -36,23 +34,30 @@ export default function ChatMessageHeader({
 
         <div className="flex flex-col gap-0.5">
           {/* User Name */}
-          <div className="text-[0.95rem] font-semibold">
+          <div className="text-[0.95rem] font-semibold flex items-center gap-3">
             {conversation?.userName || "Chưa chọn hội thoại"}
+            {conversation?.seenBy && conversation.seenBy.length > 0 && (
+              <div className="text-[0.75rem] font-medium text-slate-500 leading-none flex items-center gap-1">
+                {conversation.seenBy.length} <FaEye />
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-2 mt-1">
             <ConversationTypeBadge
               phoneNumbers={conversation?.phoneNumbers || []}
               conversationType={conversation?.conversationType || "inbox"}
-              direction={conversation?.direction || "inbound"}
             />
-            {conversation?.lastMessageAt && (
+            {conversation?.lastInboundMessageAt && (
               <div className="text-[0.75rem] font-medium text-slate-500 leading-none">
-                {formatDate(conversation.lastMessageAt)}
+                {formatDate(conversation.lastInboundMessageAt)}
               </div>
             )}
             {conversation?.seenBy && conversation.seenBy.length > 0 && (
-              <div className="text-[0.75rem] font-medium text-slate-500 leading-none">
-                {conversation.seenBy.length} người đã xem
+              <div className="flex items-center gap-4">
+                <div className="text-[0.75rem] font-medium text-slate-500 leading-none">
+                  {conversation.seenBy[conversation.seenBy.length - 1].fullName} xem lúc{" "}
+                  {formatDate(conversation.seenBy[conversation.seenBy.length - 1].seenAt)}
+                </div>
               </div>
             )}
           </div>
@@ -65,8 +70,10 @@ export default function ChatMessageHeader({
 const ConversationTypeBadge = ({
   conversationType,
   phoneNumbers,
-  direction
-}: { conversationType: "inbox" | "comment", phoneNumbers: string[], direction: "inbound" | "outbound" }) => {
+}: {
+  conversationType: "inbox" | "comment"
+  phoneNumbers: string[]
+}) => {
   return (
     <div className="flex items-center gap-2">
       {phoneNumbers.length > 0 && (
@@ -74,11 +81,12 @@ const ConversationTypeBadge = ({
           <FaSquarePhone className="w-4.5 h-4.5" />
         </div>
       )}
-      <div className={clsx(
-        "",
-        direction === "inbound" ? "text-red-700" : "text-slate-500"
-      )}>
-        {conversationType === "inbox" ? <IoMdMail className="w-4.5 h-4.5" /> : <MessageCircle className="w-4.5 h-4.5" />}
+      <div className={clsx("text-slate-400")}>
+        {conversationType === "inbox" ? (
+          <IoMdMail className="h-4.5" />
+        ) : (
+          <MessageCircle className="h-4.5" />
+        )}
       </div>
     </div>
   )

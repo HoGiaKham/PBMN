@@ -7,7 +7,12 @@ import { Account } from "@/features/account/types"
 import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { formatDate } from "@/lib/server"
-import { CircleFadingPlus, HandCoins, History, X } from "lucide-react"
+import {
+  LuCircleFadingPlus as CircleFadingPlus,
+  LuHandCoins as HandCoins,
+  LuHistory as History,
+  LuX as X,
+} from "react-icons/lu"
 import Image from "next/image"
 import { useCallback, useMemo, useRef, useState } from "react"
 import FacebookAdChannelList from "../facebook-ad-channel/FacebookAdChannelList"
@@ -116,7 +121,7 @@ export default function FacebookAccountContainer() {
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-4 gap-3">
           {/* Login Card */}
           <FacebookLoginCard />
-          
+
           {/* Account Items */}
           {filteredData?.map((item) => (
             <FacebookAccountItem key={item.id} account={item} onView={handleOpen} />
@@ -157,9 +162,7 @@ function AdAccountsPanel({ account }: { account?: Account }) {
 
         <div className="flex items-center leading-none">
           <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">ID Tài khoản</p>
-          <p className="font-semibold text-slate-700 text-[0.9rem]">
-            {account?.providerAccountId}
-          </p>
+          <p className="font-semibold text-slate-700 text-[0.9rem]">{account?.providerAccountId}</p>
         </div>
 
         <div className="flex items-center leading-none">
@@ -177,7 +180,9 @@ function AdAccountsPanel({ account }: { account?: Account }) {
         </div>
 
         <div className="flex items-center leading-none">
-          <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">Cập nhật lần cuối</p>
+          <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">
+            Cập nhật lần cuối
+          </p>
           <p className="font-semibold text-slate-700 text-[0.9rem]">
             {formatDate(account?.updatedAt || "")}
           </p>
@@ -228,7 +233,7 @@ function FacebookLoginCard() {
           Kết nối tài khoản Facebook để quản lý quảng cáo
         </p>
       </div>
-      
+
       {/* Decorative background */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-0 right-0 w-32 h-32 bg-white rounded-full -translate-y-1/2 translate-x-1/2"></div>

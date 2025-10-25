@@ -75,13 +75,14 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   }, [channel])
 
   const {
-    conversations,
+    filteredConversations,
     selectedConversation,
     messages,
     loadingMessages,
     loading,
     allTags,
     setConversations,
+    setSearchTerm,
     updateConversation,
     setMessages,
     addMessage,
@@ -95,6 +96,16 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
   const { selectedTagIds, handleTagsChange } = useConversationTagsFilter({ allTags })
 
+  // Sync search term với context để filter UI
+  useEffect(() => {
+    setSearchTerm(debouncedSearch)
+  }, [debouncedSearch, setSearchTerm])
+
+  // Filter states
+  const [filterUnread, setFilterUnread] = useState(false)
+  const [filterHasPhone, setFilterHasPhone] = useState<boolean | undefined>(undefined)
+  const [filterReadByMe, setFilterReadByMe] = useState(false)
+
   const {
     data: conversationsData,
     isFetchingNextPage,
@@ -106,6 +117,9 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     page: 1,
     search: debouncedSearch,
     tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
+    unread: filterUnread || undefined,
+    hasPhone: filterHasPhone,
+    readByMe: filterReadByMe || undefined,
   })
 
   const { handleLoadMore } = useConversationList({
@@ -114,7 +128,12 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-    searchValue: debouncedSearch + selectedTagIds.join(","), // Include tagIds in dependency
+    searchValue:
+      debouncedSearch +
+      selectedTagIds.join(",") +
+      String(filterUnread) +
+      String(filterHasPhone) +
+      String(filterReadByMe), // Include all filters
   })
 
   const { handleSync, handleReload } = useChatData({
@@ -149,6 +168,22 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     [router],
   )
 
+  const handleFilterUnread = useCallback(() => {
+    setFilterUnread((prev) => !prev)
+  }, [])
+
+  const handleFilterHasPhone = useCallback(() => {
+    setFilterHasPhone((prev) => (prev === true ? undefined : true))
+  }, [])
+
+  const handleFilterNoPhone = useCallback(() => {
+    setFilterHasPhone((prev) => (prev === false ? undefined : false))
+  }, [])
+
+  const handleFilterReadByMe = useCallback(() => {
+    setFilterReadByMe((prev) => !prev)
+  }, [])
+
   return (
     <div className="h-[calc(100vh-var(--header-height))] w-full flex text-sm">
       <ConversationListSidebar
@@ -173,7 +208,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
             triggerRef={triggerRef}
           />
         )}
-        conversations={conversations}
+        conversations={filteredConversations}
         selectedId={selectedId}
         onSelect={handleSelectConversation}
         isFetchingNextPage={isFetchingNextPage}
@@ -185,12 +220,17 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}
         channelMetadata={channelMetadata}
+        isFilterUnread={filterUnread}
+        filterHasPhone={filterHasPhone}
+        isFilterReadByMe={filterReadByMe}
+        onFilterUnread={handleFilterUnread}
+        onFilterReadByMe={handleFilterReadByMe}
+        onFilterHasPhone={handleFilterHasPhone}
+        onFilterNoPhone={handleFilterNoPhone}
       />
 
       <main className="flex-1 flex flex-col h-full min-h-full overflow-hidden">
-        <ChatMessageHeader
-          conversation={selectedConversation}
-        />
+        <ChatMessageHeader conversation={selectedConversation} />
         <ChatMessage
           conversationId={selectedId}
           psid={selectedConversation?.psid}

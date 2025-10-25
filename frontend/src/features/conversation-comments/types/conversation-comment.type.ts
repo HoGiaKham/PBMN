@@ -15,4 +15,3 @@ export interface ConversationComment {
   createdAt: string
   updatedAt: string
 }
-

@@ -5,9 +5,10 @@ import { formatChatMessageTime, isSystemMessage, extractSystemMessageLink } from
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import MessageAttachments from "@/components/common/chat/message-render/MessageAttachments"
 import ReceiptTemplate from "@/components/common/chat/message-render/ReceiptTemplate"
-import { Loader2, AlertCircle } from "lucide-react"
+import { LuLoader as Loader2 } from "react-icons/lu"
 import { memo } from "react"
 import Image from "next/image"
+import { FiAlertCircle } from "react-icons/fi"
 
 interface ChatMessageItemProps {
   message: FacebookMessage
@@ -89,15 +90,14 @@ const ChatMessageItem = memo(function ChatMessageItem({
                 alt={message.senderName || "User"}
                 width={24}
                 height={24}
-                className="w-6 h-6 rounded-full object-cover" />
+                className="w-6 h-6 rounded-full object-cover"
+              />
             ) : (
               <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
                 {message.senderName?.charAt(0)?.toUpperCase() || "U"}
               </div>
             )}
-            <div className="text-[0.725rem] text-slate-700 font-semibold">
-              {message.senderName}
-            </div>
+            <div className="text-[0.725rem] text-slate-700 font-semibold">{message.senderName}</div>
             <div className="text-[0.7rem] font-medium text-slate-400">
               {formatChatMessageTime(message.sentAt)}
             </div>
@@ -108,11 +108,12 @@ const ChatMessageItem = memo(function ChatMessageItem({
         <div
           className={clsx(
             "flex",
-            message.direction === "outbound" ? "flex-col items-end max-w-[70%]" : "flex-col items-start max-w-[70%]",
+            message.direction === "outbound"
+              ? "flex-col items-end max-w-[70%]"
+              : "flex-col items-start max-w-[70%]",
             message.direction === "inbound" && "ml-8", // Căn dọc với tên (6 + 2 = 8)
           )}
         >
-
           {/* Bubble text với status indicator */}
           {hasText && (
             <div className="relative">
@@ -124,10 +125,8 @@ const ChatMessageItem = memo(function ChatMessageItem({
                 </div>
               )}
               {status === "failed" && (
-                <div
-                  className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap group/error cursor-help"
-                >
-                  <AlertCircle className="w-3 h-3 text-red-700" />
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap group/error cursor-help">
+                  <FiAlertCircle className="w-3 h-3 text-red-700" />
                   <span className="text-red-700">Thất bại</span>
                   {errorMessage && (
                     <div className="hidden group-hover/error:block absolute right-2.5 top-full mt-1 bg-red-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-normal min-w-[250px] max-w-[250px] z-10">
@@ -185,20 +184,22 @@ const ChatMessageItem = memo(function ChatMessageItem({
               {/* Timestamp cho receipt khi không có text */}
               {!hasText && (
                 <>
-                  {message.direction === "outbound" && status !== "sending" && status !== "failed" && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
-                      <div className="flex items-center gap-2 whitespace-nowrap">
-                        {message.internalUser && (
-                          <div className="text-[0.7rem] text-blue-600 font-semibold">
-                            {message.internalUser.fullName}
+                  {message.direction === "outbound" &&
+                    status !== "sending" &&
+                    status !== "failed" && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          {message.internalUser && (
+                            <div className="text-[0.7rem] text-blue-600 font-semibold">
+                              {message.internalUser.fullName}
+                            </div>
+                          )}
+                          <div className="text-[0.7rem] font-semibold text-slate-500">
+                            {formatChatMessageTime(message.sentAt)}
                           </div>
-                        )}
-                        <div className="text-[0.7rem] font-semibold text-slate-500">
-                          {formatChatMessageTime(message.sentAt)}
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
                   {message.direction === "inbound" && (
                     <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
                       <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
@@ -208,7 +209,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
                   )}
                 </>
               )}
-              <ReceiptTemplate 
+              <ReceiptTemplate
                 attachment={message.attachments.data[0] as any}
                 direction={message.direction}
               />
@@ -221,20 +222,22 @@ const ChatMessageItem = memo(function ChatMessageItem({
               {/* Timestamp cho attachments khi không có text */}
               {!hasText && (
                 <>
-                  {message.direction === "outbound" && status !== "sending" && status !== "failed" && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
-                      <div className="flex items-center gap-2 whitespace-nowrap">
-                        {message.internalUser && (
-                          <div className="text-[0.7rem] text-blue-600 font-semibold">
-                            {message.internalUser.fullName}
+                  {message.direction === "outbound" &&
+                    status !== "sending" &&
+                    status !== "failed" && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-2 whitespace-nowrap">
+                          {message.internalUser && (
+                            <div className="text-[0.7rem] text-blue-600 font-semibold">
+                              {message.internalUser.fullName}
+                            </div>
+                          )}
+                          <div className="text-[0.7rem] font-semibold text-slate-500">
+                            {formatChatMessageTime(message.sentAt)}
                           </div>
-                        )}
-                        <div className="text-[0.7rem] font-semibold text-slate-500">
-                          {formatChatMessageTime(message.sentAt)}
                         </div>
                       </div>
-                    </div>
-                  )}
+                    )}
                   {message.direction === "inbound" && (
                     <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
                       <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
@@ -247,7 +250,6 @@ const ChatMessageItem = memo(function ChatMessageItem({
               <MessageAttachments attachments={message.attachments} direction={message.direction} />
             </div>
           )}
-
         </div>
       </div>
     </div>

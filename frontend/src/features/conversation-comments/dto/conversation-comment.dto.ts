@@ -12,4 +12,3 @@ export interface CreateConversationCommentDto {
 export interface UpdateConversationCommentDto {
   content: string
 }
-

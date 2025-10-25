@@ -10,12 +10,7 @@ export function useSocketNotification(socket: any) {
     const handleMessage = (data: NotificationPayload) => {
       toast.custom(
         (id) => (
-          <ToastMessage
-            id={id}
-            status={data.status}
-            title={data.title}
-            content={data.content}
-          />
+          <ToastMessage id={id} status={data.status} title={data.title} content={data.content} />
         ),
         { id: data.id },
       )

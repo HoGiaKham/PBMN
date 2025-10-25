@@ -5,17 +5,14 @@ import ChatMessageItem from "@/components/common/chat/message-render/ChatMessage
 import { groupMessagesByTime } from "@/components/common/chat/message-render/messageUtils"
 import { useChatPageContext, useSelectedConversation } from "@/context/ChatPageContext"
 import { useMessageContext } from "@/context/MessageContext"
-import {
-  assignTag,
-  unassignTag,
-  type Tag,
-} from "@/features/conversation-tags"
+import { assignTag, unassignTag, type Tag } from "@/features/conversation-tags"
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
-import { AlertCircle, ArrowDown, X } from "lucide-react"
+import { LuArrowDown as ArrowDown, LuX as X } from "react-icons/lu"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import ConversationTagsSelector from "../conversation-tag/ConversationTagsSelector"
+import { FiAlertCircle } from "react-icons/fi"
 
 interface ChatMessagesProps {
   conversationId?: number
@@ -50,28 +47,32 @@ export default function ChatMessage({
   // Merge messages - loại bỏ optimistic messages đã có trong real messages
   const displayMessages = useMemo<MessageWithStatus[]>(() => {
     // Chỉ giữ optimistic messages chưa match với real messages
-    const pendingOptimistic = optimisticMessages.filter(opt => {
+    const pendingOptimistic = optimisticMessages.filter((opt) => {
       // Check xem có real message nào match không (trong window 10s)
       for (const msg of messages) {
         const timeDiff = Math.abs(new Date(msg.sentAt).getTime() - new Date(opt.sentAt).getTime())
         const isSameDirection = msg.direction === opt.direction
         const isWithinTimeWindow = timeDiff < 10000
-        
+
         if (!isSameDirection || !isWithinTimeWindow) continue
-        
+
         // Match text messages
         if (opt.message && msg.message === opt.message) {
           return false // Đã có real message, bỏ optimistic
         }
-        
+
         // Match template messages (receipt, button templates, etc.)
-        if (opt.messageType && opt.messageType === msg.messageType && opt.messageType !== MessageType.MESSAGE) {
+        if (
+          opt.messageType &&
+          opt.messageType === msg.messageType &&
+          opt.messageType !== MessageType.MESSAGE
+        ) {
           return false // Đã có real message với cùng messageType, bỏ optimistic
         }
       }
       return true // Chưa có real message, giữ optimistic
     })
-    
+
     return [...messages, ...pendingOptimistic]
   }, [messages, optimisticMessages])
 
@@ -144,22 +145,27 @@ export default function ChatMessage({
 
     // Remove optimistic messages đã match với real messages
     optimisticMessages.forEach((opt) => {
-      const hasRealMatch = messages.some(msg => {
+      const hasRealMatch = messages.some((msg) => {
         const timeDiff = Math.abs(new Date(msg.sentAt).getTime() - new Date(opt.sentAt).getTime())
         const isSameDirection = msg.direction === opt.direction
         const isWithinTimeWindow = timeDiff < 10000
-        
+
         if (!isSameDirection || !isWithinTimeWindow) return false
-        
+
         // Match text messages
         if (opt.message && msg.message === opt.message) return true
-        
+
         // Match template messages (receipt, button templates, etc.)
-        if (opt.messageType && opt.messageType === msg.messageType && opt.messageType !== MessageType.MESSAGE) return true
-        
+        if (
+          opt.messageType &&
+          opt.messageType === msg.messageType &&
+          opt.messageType !== MessageType.MESSAGE
+        )
+          return true
+
         return false
       })
-      
+
       if (hasRealMatch && opt.status === "sent") {
         // Chỉ remove sau khi đã sent (tránh remove khi đang sending)
         onOptimisticRemove(opt.tempId!)
@@ -189,41 +195,47 @@ export default function ChatMessage({
   }, [input, selectedFiles, sendMessage, setShouldAutoScroll])
 
   // Handlers cho Tags
-  const handleAssignTag = useCallback(async (tagId: number) => {
-    if (!conversation?.id) return
+  const handleAssignTag = useCallback(
+    async (tagId: number) => {
+      if (!conversation?.id) return
 
-    try {
-      const assignedTag = await assignTag({
-        conversationId: conversation.id,
-        tagId,
-      })
-      // Cập nhật state local ngay lập tức
-      const newTags = [...assignedTags, assignedTag]
-      setAssignedTags(newTags)
+      try {
+        const assignedTag = await assignTag({
+          conversationId: conversation.id,
+          tagId,
+        })
+        // Cập nhật state local ngay lập tức
+        const newTags = [...assignedTags, assignedTag]
+        setAssignedTags(newTags)
 
-      // Update conversation trong context
-      updateConversationWithTags({ ...conversation, tags: newTags })
-    } catch (error: any) {
-      console.error("Failed to assign tag:", error)
-      alert(error.message || "Không thể gắn tag")
-    }
-  }, [conversation, assignedTags, updateConversationWithTags])
+        // Update conversation trong context
+        updateConversationWithTags({ ...conversation, tags: newTags })
+      } catch (error: any) {
+        console.error("Failed to assign tag:", error)
+        alert(error.message || "Không thể gắn tag")
+      }
+    },
+    [conversation, assignedTags, updateConversationWithTags],
+  )
 
-  const handleUnassignTag = useCallback(async (tagId: number) => {
-    if (!conversation?.id) return
+  const handleUnassignTag = useCallback(
+    async (tagId: number) => {
+      if (!conversation?.id) return
 
-    try {
-      await unassignTag(conversation.id, tagId)
-      const newTags = assignedTags.filter((t: Tag) => t.id !== tagId)
-      setAssignedTags(newTags)
+      try {
+        await unassignTag(conversation.id, tagId)
+        const newTags = assignedTags.filter((t: Tag) => t.id !== tagId)
+        setAssignedTags(newTags)
 
-      // Update conversation trong context
-      updateConversationWithTags({ ...conversation, tags: newTags })
-    } catch (error) {
-      console.error("Failed to unassign tag:", error)
-      alert("Không thể gỡ tag")
-    }
-  }, [conversation, assignedTags, updateConversationWithTags])
+        // Update conversation trong context
+        updateConversationWithTags({ ...conversation, tags: newTags })
+      } catch (error) {
+        console.error("Failed to unassign tag:", error)
+        alert("Không thể gỡ tag")
+      }
+    },
+    [conversation, assignedTags, updateConversationWithTags],
+  )
 
   return (
     <div className="h-[calc(100%-68px)] flex flex-col bg-slate-100 relative">
@@ -263,7 +275,7 @@ export default function ChatMessage({
         <div className="absolute top-4 left-4 right-4 mx-auto transform z-10 animate-in fade-in slide-in-from-top-2 duration-300">
           <div className="bg-danger-bg text-danger px-2 py-2 rounded-df border">
             <div className="flex items-center gap-2">
-              <AlertCircle size={15} />
+              <FiAlertCircle size={15} />
               <div className="flex-1 min-w-0 flex gap-1">
                 <span className="text-[0.775rem] font-semibold min-w-max">
                   {failedMessages.length === 1
@@ -307,7 +319,6 @@ export default function ChatMessage({
           onAssignTag={handleAssignTag}
           onUnassignTag={handleUnassignTag}
         />
-
 
         {/* Input section */}
         <ChatInputSection

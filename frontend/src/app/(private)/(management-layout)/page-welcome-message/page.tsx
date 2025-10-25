@@ -10,7 +10,13 @@ import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-m
 import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CircleFadingPlus, ClipboardList, PencilLine, RotateCcw, Trash2 } from "lucide-react"
+import {
+  LuCircleFadingPlus as CircleFadingPlus,
+  LuClipboardList as ClipboardList,
+  LuPencilLine as PencilLine,
+  LuRotateCcw as RotateCcw,
+  LuTrash2 as Trash2,
+} from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { FacebookPageWelcomeMessagesModal } from "./components/PageWelcomeMessageModal"
 

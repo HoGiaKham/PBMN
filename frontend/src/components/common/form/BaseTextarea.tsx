@@ -1,7 +1,7 @@
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback"
 import React, { forwardRef, useId, useRef, useEffect } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
-import { X } from "lucide-react"
+import { LuX as X } from "react-icons/lu"
 
 export type BaseTextareaProps = Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,

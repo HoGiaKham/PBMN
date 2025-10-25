@@ -1,7 +1,7 @@
 "use client"
 
 import clsx from "clsx"
-import { Package, MapPin } from "lucide-react"
+import { LuPackage as Package, LuMapPin as MapPin } from "react-icons/lu"
 
 interface ReceiptTemplateProps {
   attachment: {
@@ -55,21 +55,19 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
     <div
       className={clsx(
         "max-w-sm rounded-lg border overflow-hidden shadow-sm",
-        isOutbound
-          ? "bg-blue-50 border-blue-200"
-          : "bg-white border-slate-200"
+        isOutbound ? "bg-blue-50 border-blue-200" : "bg-white border-slate-200",
       )}
     >
       {/* Header */}
-      <div className={clsx(
-        "px-4 py-3 border-b",
-        isOutbound ? "bg-blue-100 border-blue-200" : "bg-slate-50 border-slate-200"
-      )}>
+      <div
+        className={clsx(
+          "px-4 py-3 border-b",
+          isOutbound ? "bg-blue-100 border-blue-200" : "bg-slate-50 border-slate-200",
+        )}
+      >
         <div className="flex items-center gap-2 mb-1">
           <Package className="w-4 h-4 text-blue-600" />
-          <span className="text-xs font-bold text-slate-700">
-            Đơn hàng #{payload.order_number}
-          </span>
+          <span className="text-xs font-bold text-slate-700">Đơn hàng #{payload.order_number}</span>
         </div>
         {payload.recipient_name && (
           <div className="text-xs text-slate-600">
@@ -159,7 +157,8 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
       {payload.payment_method && (
         <div className="px-4 py-2 bg-slate-100">
           <div className="text-[10px] text-slate-500">
-            Thanh toán: <span className="font-semibold text-slate-700">{payload.payment_method}</span>
+            Thanh toán:{" "}
+            <span className="font-semibold text-slate-700">{payload.payment_method}</span>
           </div>
         </div>
       )}

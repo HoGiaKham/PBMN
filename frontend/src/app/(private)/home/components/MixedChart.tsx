@@ -13,7 +13,16 @@ import {
 } from "chart.js"
 import { Chart } from "react-chartjs-2"
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend)
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend,
+)
 
 export default function MixedChart() {
   const data = {
@@ -133,4 +142,3 @@ export default function MixedChart() {
     </div>
   )
 }
-

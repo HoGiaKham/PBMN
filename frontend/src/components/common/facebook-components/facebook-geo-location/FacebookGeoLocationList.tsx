@@ -2,7 +2,10 @@
 
 import { FacebookLocation } from "@/features/facebook/types"
 import clsx from "clsx"
-import { MapPinCheckInside, MapPinXInside } from "lucide-react"
+import {
+  LuMapPinCheckInside as MapPinCheckInside,
+  LuMapPinXInside as MapPinXInside,
+} from "react-icons/lu"
 import { locationTypeMap } from "./FacebookLocationResultList"
 
 type Props = {

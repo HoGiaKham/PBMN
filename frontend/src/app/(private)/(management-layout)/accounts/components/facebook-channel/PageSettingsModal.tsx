@@ -5,7 +5,7 @@ import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import Image from "next/image"
 import { useState } from "react"
 import clsx from "clsx"
-import { Webhook, Info, Megaphone } from "lucide-react"
+import { LuWebhook as Webhook, LuInfo as Info, LuMegaphone as Megaphone } from "react-icons/lu"
 import WebhookSettings from "./WebhookSettings"
 
 interface PageSettingsModalProps {
@@ -56,7 +56,9 @@ export default function PageSettingsModal({
               className="rounded-full"
             />
             <div className="flex flex-col flex-1">
-              <h3 className="font-semibold text-[0.9rem] tracking-tight text-slate-700">{pageName || "Unknown Page"}</h3>
+              <h3 className="font-semibold text-[0.9rem] tracking-tight text-slate-700">
+                {pageName || "Unknown Page"}
+              </h3>
               <p className="mt-1 text-[0.775rem] tracking-tight text-slate-500">ID: {pageId}</p>
             </div>
           </div>
@@ -139,4 +141,3 @@ export default function PageSettingsModal({
     </Modal>
   )
 }
-

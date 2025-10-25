@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import { ChevronRight } from "lucide-react"
+import { LuChevronRight as ChevronRight } from "react-icons/lu"
 import { useRouter } from "next/navigation"
 import { JSX, memo, ReactNode } from "react"
 import Button from "./button/Button"

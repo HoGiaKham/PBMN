@@ -9,7 +9,13 @@ import {
   ChannelWebhookStatusEnum,
   ChannelWebhookStatusLabel,
 } from "@/features/facebook/services/facebook-service"
-import { CheckCircle, XCircle, Loader2, BellRing, BellOff } from "lucide-react"
+import {
+  LuCircleCheck as CheckCircle,
+  LuCircleX as XCircle,
+  LuLoader as Loader2,
+  LuBell as BellRing,
+  LuBellOff as BellOff,
+} from "react-icons/lu"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
 import { showToast } from "@/components/common/ToastMessage"
@@ -177,7 +183,10 @@ export default function WebhookSettings({
           content: result.message || "Không thể hủy đăng ký webhook.",
         })
 
-        if (onWebhookStatusUpdate && (!result.activeConnections || result.activeConnections === 0)) {
+        if (
+          onWebhookStatusUpdate &&
+          (!result.activeConnections || result.activeConnections === 0)
+        ) {
           onWebhookStatusUpdate(pageId, ChannelWebhookStatusEnum.ERROR)
         }
       }
@@ -245,9 +254,7 @@ export default function WebhookSettings({
             disabled={isDisabled}
             className={clsx(
               "relative inline-flex h-9 w-16 items-center rounded-full transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
-              isActive
-                ? "bg-green-500 hover:bg-green-600"
-                : "bg-gray-300 hover:bg-gray-400",
+              isActive ? "bg-green-500 hover:bg-green-600" : "bg-gray-300 hover:bg-gray-400",
               isDisabled && "opacity-50 cursor-not-allowed",
               actionLoading && "cursor-wait",
             )}
@@ -305,12 +312,13 @@ export default function WebhookSettings({
               />
             </svg>
             <div className="flex-1">
-               <p className="text-sm font-semibold text-amber-900 mb-1">
+              <p className="text-sm font-semibold text-amber-900 mb-1">
                 Không thể hủy đăng ký webhook
               </p>
               <p className="text-sm text-amber-800 leading-relaxed">
-                Còn <span className="font-semibold">{activeConnections}</span> tài khoản đang kết nối
-                đến trang này. Vui lòng ngắt kết nối tất cả tài khoản trước khi hủy đăng ký webhook.
+                Còn <span className="font-semibold">{activeConnections}</span> tài khoản đang kết
+                nối đến trang này. Vui lòng ngắt kết nối tất cả tài khoản trước khi hủy đăng ký
+                webhook.
               </p>
             </div>
           </div>
@@ -377,4 +385,3 @@ export default function WebhookSettings({
     </div>
   )
 }
-

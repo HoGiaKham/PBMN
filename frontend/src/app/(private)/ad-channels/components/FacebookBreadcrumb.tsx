@@ -2,7 +2,7 @@
 
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
-import { CircleFadingPlus } from "lucide-react"
+import { LuCircleFadingPlus as CircleFadingPlus } from "react-icons/lu"
 import { useAdChannels } from "../provider.ad-channels"
 import IconButton from "@/components/common/button/IconButton"
 

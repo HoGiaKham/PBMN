@@ -1,7 +1,7 @@
 "use client"
 
 import SidePanel from "@/components/common/modal/SidePanel"
-import { HandCoins, X } from "lucide-react"
+import { LuHandCoins as HandCoins, LuX as X } from "react-icons/lu"
 import { useCallback, useMemo } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"
 import FacebookInsightContent from "./FacebookInsightPanel"

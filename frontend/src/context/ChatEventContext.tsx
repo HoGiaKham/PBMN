@@ -2,31 +2,31 @@
 
 /**
  * ChatEventContext
- * 
+ *
  * Context quản lý việc subscribe và dispatch các chat events từ WebSocket.
- * 
+ *
  * Kiến trúc:
  * 1. ChatEventProvider: Subscribe vào socket rooms theo channelIds
  * 2. Khi có event từ server → dispatch đến các listeners đã đăng ký
  * 3. Components dùng hooks (useChatMessage, useConversationUpdate, v.v.) để subscribe events
- * 
+ *
  * Flow:
  * Server emit event → Socket listener → Dispatch to registered callbacks → Component handlers
- * 
+ *
  * ⚠️ QUAN TRỌNG: ChatEventProvider phải wrap bởi SocketProvider
- * 
+ *
  * Cách dùng:
  * ```tsx
  * // 1. Wrap component tree
  * <ChatEventProvider channelIds={[1, 2, 3]}>
  *   <YourComponent />
  * </ChatEventProvider>
- * 
+ *
  * // 2. Subscribe events trong component
  * useChatMessage((message) => {
  *   console.log('New message:', message)
  * })
- * 
+ *
  * useConversationUpdate((conversation) => {
  *   console.log('Conversation updated:', conversation)
  * })
@@ -43,11 +43,7 @@ import { useSocket } from "./SocketContext"
 // Type Definitions
 // ===========================
 
-type ChatEventType =
-  | "message:new"
-  | "conversation:update"
-  | "tag:assigned"
-  | "tag:unassigned"
+type ChatEventType = "message:new" | "conversation:update" | "tag:assigned" | "tag:unassigned"
 
 interface TagAssignedPayload {
   conversationId: number
@@ -85,20 +81,20 @@ interface ChatEventProviderProps {
 
 /**
  * ChatEventProvider
- * 
+ *
  * Provider quản lý việc join/leave socket rooms và dispatch events.
- * 
+ *
  * Hoạt động:
  * 1. Khi mount: Join vào các channel rooms (channel:${id})
  * 2. Subscribe các socket events: new_message, conversation_update, tag_assigned, tag_unassigned
  * 3. Khi có event → dispatch đến tất cả listeners đã đăng ký
  * 4. Khi unmount hoặc channelIds thay đổi: Cleanup (off events, leave rooms)
- * 
+ *
  * ⚠️ VẤN ĐỀ QUAN TRỌNG:
  * - channelIds PHẢI STABLE để tránh re-subscribe liên tục
  * - Nếu channelIds thay đổi reference mỗi render → useEffect chạy lại → leave/join lại
  * - Giải pháp: Dùng useMemo + ref ở parent component để stable hóa channelIds
- * 
+ *
  * @param channelIds - Danh sách channel IDs cần subscribe (MUST BE STABLE!)
  */
 export function ChatEventProvider({ children, channelIds }: ChatEventProviderProps) {
@@ -107,7 +103,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
   // Map lưu trữ các listeners theo event type
   // Structure: Map<eventType, Set<callback>>
   const listenersRef = useRef<Map<ChatEventType, Set<EventCallback<any>>>>(new Map())
- 
+
   // Subscribe to socket events from backend
   // ⚠️ Chạy lại khi:
   // 1. channelIds thay đổi

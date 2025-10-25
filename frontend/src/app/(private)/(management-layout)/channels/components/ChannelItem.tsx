@@ -30,8 +30,9 @@ export default function ChannelItem({
   return (
     <div
       onClick={handleToggle}
-      className={`relative group cursor-pointer block bg-white rounded-df p-2 pr-4 border ${isSelected ? "border-primary" : "border-line hover:border-primary"
-        }`}
+      className={`relative group cursor-pointer block bg-white rounded-df p-2 pr-4 border ${
+        isSelected ? "border-primary" : "border-line hover:border-primary"
+      }`}
     >
       <div className="flex gap-3 pl-1 items-center">
         {showCheckbox && (

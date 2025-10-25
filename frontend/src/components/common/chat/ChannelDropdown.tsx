@@ -31,11 +31,11 @@ export default function ChannelDropdown({
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node
-      
+
       // Không đóng nếu click vào dropdown hoặc trigger button
       const isClickInsideDropdown = dropdownRef.current?.contains(target)
       const isClickOnTrigger = triggerRef?.current?.contains(target)
-      
+
       if (!isClickInsideDropdown && !isClickOnTrigger) {
         onClose()
       }

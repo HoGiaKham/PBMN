@@ -85,13 +85,14 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   // 🎯 ChatPageContext: Quản lý state cho conversations, messages, tags
   // Cung cấp: conversations list, selected conversation, messages, loading states, và các methods update
   const {
-    conversations,
+    filteredConversations,
     selectedConversation,
     messages,
     loadingMessages,
     loading,
     allTags,
     setConversations,
+    setSearchTerm,
     updateConversation,
     setMessages,
     addMessage,
@@ -105,9 +106,19 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   // Returns: search (input value), debouncedSearch (cho API), handleSearchChange
   const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
 
+  // Sync search term với context để filter UI
+  useEffect(() => {
+    setSearchTerm(debouncedSearch)
+  }, [debouncedSearch, setSearchTerm])
+
   // 🏷️ useConversationTagsFilter: Quản lý filter theo tags với localStorage
   // Returns: selectedTagIds (cho API filter), handleTagsChange
   const { selectedTagIds, handleTagsChange } = useConversationTagsFilter({ allTags })
+
+  // 📧 Filter states
+  const [filterUnread, setFilterUnread] = useState(false)
+  const [filterHasPhone, setFilterHasPhone] = useState<boolean | undefined>(undefined)
+  const [filterReadByMe, setFilterReadByMe] = useState(false)
 
   // 📋 Channel data - stable để tránh re-render không cần thiết
   const groupIds = useMemo(
@@ -121,7 +132,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   }, [groupChannelChat.channels])
 
   // 📡 useGroupConversationInfiniteQuery: Fetch conversations với infinite scroll
-  // Tự động refetch khi search hoặc tagIds thay đổi
+  // Tự động refetch khi search hoặc tagIds hoặc filters thay đổi
   const {
     data: conversationsData,
     isFetchingNextPage,
@@ -133,6 +144,9 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     page: 1,
     search: debouncedSearch,
     tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
+    unread: filterUnread || undefined,
+    hasPhone: filterHasPhone,
+    readByMe: filterReadByMe || undefined,
   })
 
   // 📜 useConversationList: Merge data từ React Query vào state + infinite scroll handler
@@ -143,33 +157,34 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
-    searchValue: debouncedSearch + selectedTagIds.join(","), // Dependency để detect search/filter change
+    searchValue:
+      debouncedSearch +
+      selectedTagIds.join(",") +
+      String(filterUnread) +
+      String(filterHasPhone) +
+      String(filterReadByMe), // Dependency
   })
 
   // Filter handlers
   const handleFilterUnread = useCallback(() => {
-    // TODO: Implement filter for unread conversations
-    console.log('Filter: Unread conversations')
+    setFilterUnread((prev) => !prev)
+  }, [])
+
+  const handleFilterHasPhone = useCallback(() => {
+    setFilterHasPhone((prev) => (prev === true ? undefined : true))
+  }, [])
+
+  const handleFilterNoPhone = useCallback(() => {
+    setFilterHasPhone((prev) => (prev === false ? undefined : false))
   }, [])
 
   const handleFilterReadByMe = useCallback(() => {
-    // TODO: Implement filter for conversations read by current user
-    console.log('Filter: Conversations read by me')
+    setFilterReadByMe((prev) => !prev)
   }, [])
 
   const handleFilterByTime = useCallback((from: Date | null, to: Date | null) => {
     // TODO: Implement time range filter
-    console.log('Filter: Time range', { from, to })
-  }, [])
-
-  const handleFilterHasPhone = useCallback(() => {
-    // TODO: Implement filter for conversations with phone numbers
-    console.log('Filter: Conversations with phone numbers')
-  }, [])
-
-  const handleFilterNoPhone = useCallback(() => {
-    // TODO: Implement filter for conversations without phone numbers
-    console.log('Filter: Conversations without phone numbers')
+    console.log("Filter: Time range", { from, to })
   }, [])
 
   // 💬 useChatData: Fetch messages + Subscribe socket events + Sync/Reload methods
@@ -224,7 +239,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
             triggerRef={triggerRef}
           />
         )}
-        conversations={conversations}
+        conversations={filteredConversations}
         selectedId={selectedId}
         onSelect={handleSelectConversation}
         isFetchingNextPage={isFetchingNextPage}
@@ -236,6 +251,9 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}
         channelMetadata={groupChannelChat.channelMetadata}
+        isFilterUnread={filterUnread}
+        filterHasPhone={filterHasPhone}
+        isFilterReadByMe={filterReadByMe}
         onFilterUnread={handleFilterUnread}
         onFilterReadByMe={handleFilterReadByMe}
         onFilterByTime={handleFilterByTime}
@@ -244,9 +262,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
       />
 
       <main className="flex-1 flex flex-col h-full min-h-full overflow-hidden">
-        <ChatMessageHeader
-          conversation={selectedConversation}
-        />
+        <ChatMessageHeader conversation={selectedConversation} />
         <ChatMessage
           conversationId={selectedId}
           psid={selectedConversation?.psid}

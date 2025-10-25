@@ -48,4 +48,3 @@ export interface FacebookMessage {
   internalUser?: InternalUser | null // Người gửi từ hệ thống (nếu là outbound)
   messageType?: MessageType // Loại tin nhắn (message, receipt, template, etc)
 }
-

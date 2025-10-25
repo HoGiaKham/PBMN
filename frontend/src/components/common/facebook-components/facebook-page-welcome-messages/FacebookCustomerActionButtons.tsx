@@ -1,7 +1,7 @@
 "use client"
 
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
-import { CircleX } from "lucide-react"
+import { LuCircleX as CircleX } from "react-icons/lu"
 import { ButtonItem, CustomerActionValue } from "./type"
 
 type Props = {

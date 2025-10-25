@@ -54,12 +54,12 @@ export async function getFacebookMessages(conversationId: number): Promise<Faceb
 
 /**
  * Upload attachments lên Facebook qua backend
- * 
+ *
  * Flow:
  * 1. Upload files qua multipart/form-data
  * 2. Backend upload lên Facebook Attachment Upload API
  * 3. Return array of {id, type} để dùng khi gửi message
- * 
+ *
  * @param files - Array of File objects từ input
  * @param channelId - Channel ID để lấy pageId và accessToken
  * @returns Array of attachment info với ID và type
@@ -96,44 +96,53 @@ export async function uploadFacebookAttachments(
     throw new Error(data.message || "Upload attachments thất bại")
   }
 
-  return data.attachments as Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }>
+  return data.attachments as Array<{
+    id: string
+    type: "image" | "video" | "audio" | "file" | "template"
+  }>
 }
 
 /**
  * Gửi tin nhắn Facebook Messenger
- * 
+ *
  * Flow:
  * 1. Gửi text message (nếu có)
  * 2. Gửi attachments (nếu có) - mỗi attachment = 1 message riêng
  * 3. Backend lấy lại attachment details từ Facebook
  * 4. Lưu vào DB với đầy đủ thông tin
  * 5. Emit socket cho real-time update
- * 
+ *
  * @param payload - { psid, message?, conversationId, channelId, attachments? }
  * @returns true nếu gửi thành công
  */
 export async function sendFacebookMessage(payload: SendFacebookMessageDto): Promise<HttpResult> {
-  return await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send", {
-    method: "POST",
-    body: payload,
-  })
+  return await httpRequest<{ success: boolean; message: string; data?: any }>(
+    "/facebook/messages/send",
+    {
+      method: "POST",
+      body: payload,
+    },
+  )
 }
 
 /**
  * Gửi receipt template tới Facebook Messenger
- * 
+ *
  * Flow:
  * 1. Gửi receipt template với đầy đủ thông tin đơn hàng
  * 2. Backend tạo receipt template payload và gửi tới Facebook
  * 3. Lưu message vào DB
  * 4. Emit socket cho real-time update
- * 
+ *
  * @param payload - Receipt template data
  * @returns HttpResult với success, message, data
  */
 export async function sendReceiptTemplate(payload: SendReceiptTemplateDto): Promise<HttpResult> {
-  return await httpRequest<{ success: boolean; message: string; data?: any }>("/facebook/messages/send-receipt", {
-    method: "POST",
-    body: payload,
-  })
+  return await httpRequest<{ success: boolean; message: string; data?: any }>(
+    "/facebook/messages/send-receipt",
+    {
+      method: "POST",
+      body: payload,
+    },
+  )
 }

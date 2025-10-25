@@ -35,9 +35,7 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
     <div
       className={clsx(
         "max-w-sm rounded-xl border overflow-hidden shadow-sm",
-        isOutbound
-          ? "bg-blue-50 border-blue-200"
-          : "bg-white border-slate-200"
+        isOutbound ? "bg-blue-50 border-blue-200" : "bg-white border-slate-200",
       )}
     >
       {/* Image (nếu có) */}
@@ -60,7 +58,7 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
           <div
             className={clsx(
               "font-semibold text-sm mb-2 whitespace-pre-wrap",
-              isOutbound ? "text-blue-900" : "text-slate-800"
+              isOutbound ? "text-blue-900" : "text-slate-800",
             )}
           >
             {templateData.title}
@@ -72,7 +70,7 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
           <div
             className={clsx(
               "text-xs mb-3 whitespace-pre-wrap",
-              isOutbound ? "text-blue-700" : "text-slate-600"
+              isOutbound ? "text-blue-700" : "text-slate-600",
             )}
           >
             {templateData.subtitle}
@@ -94,7 +92,7 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
                     "w-full px-4 py-2.5 rounded-lg text-center font-medium text-sm transition-colors",
                     isOutbound
                       ? "bg-blue-600 text-white hover:bg-blue-700"
-                      : "bg-slate-700 text-white hover:bg-slate-800"
+                      : "bg-slate-700 text-white hover:bg-slate-800",
                   )}
                 >
                   {isPhoneButton ? (
@@ -122,4 +120,3 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
     </div>
   )
 }
-

@@ -53,6 +53,7 @@ export class FacebookConversationService {
    * Reusable logic for both single channel and multi-channel queries
    */
   private async getConversationsCore(
+    userId: number,
     channelIds: number[],
     query: GetConversationsByChannelDto | GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
@@ -65,7 +66,7 @@ export class FacebookConversationService {
       };
     }
 
-    const { page = 1, limit = 50, search, tagIds } = query;
+    const { page = 1, limit = 50, search, tagIds, unread, hasPhone, readByMe } = query;
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
@@ -99,9 +100,32 @@ export class FacebookConversationService {
       });
     }
 
-    // Optimized sorting: inbound messages first, then by last message time
-    // Uses the new indexes for better performance
-    qb.orderBy("c.lastInboundMessageAt", "DESC")
+    // Xử lý filter unread nếu có
+    if (unread === true) {
+      qb.andWhere("c.isRead = :isRead", { isRead: false });
+    }
+
+    // Xử lý filter phone number
+    if (hasPhone === true) {
+      qb.andWhere("JSON_LENGTH(c.phoneNumbers) > 0");
+    } else if (hasPhone === false) {
+      qb.andWhere("(c.phoneNumbers IS NULL OR JSON_LENGTH(c.phoneNumbers) = 0)");
+    }
+
+    // Xử lý filter readByMe - conversations mà current user đã xem
+    if (readByMe === true) {
+      qb.andWhere(
+        "JSON_CONTAINS(c.seenBy, JSON_OBJECT('userId', :userId), '$')",
+        { userId }
+      );
+    }
+
+    // Optimized sorting for marketing: 
+    // 1. Customer messages first (lastInboundMessageAt DESC, NULLS LAST)
+    // 2. Unread conversations (isRead = false)  
+    // 3. Recent activity (lastMessageAt DESC)
+    qb.orderBy("c.isRead", "ASC")
+      .addOrderBy("c.lastInboundMessageAt", "DESC")  // false (0) lên trước true (1)
       .addOrderBy("c.lastMessageAt", "DESC")
       .skip((page - 1) * limit)
       .take(limit);
@@ -125,10 +149,11 @@ export class FacebookConversationService {
    * Search logic: AND giữa search text và tagIds
    */
   async getByChannelId(
+    userId: number,
     channelId: number,
     query: GetConversationsByChannelDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    return this.getConversationsCore([channelId], query);
+    return this.getConversationsCore(userId, [channelId], query);
   }
 
   /**
@@ -137,10 +162,11 @@ export class FacebookConversationService {
    * Search logic: AND giữa search text và tagIds
    */
   async getByGroupIds(
+    userId: number,
     groupIds: number[],
     query: GetConversationsByIdsDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    return this.getConversationsCore(groupIds, query);
+    return this.getConversationsCore(userId, groupIds, query);
   }
 
   /**
@@ -321,6 +347,7 @@ export class FacebookConversationService {
 
     if (existingUserIndex >= 0) {
       // User đã có trong list, chỉ cập nhật seenAt
+      existingSeenBy[existingUserIndex].fullName = user.fullName;
       existingSeenBy[existingUserIndex].seenAt = new Date();
     } else {
       // User chưa có trong list, thêm mới

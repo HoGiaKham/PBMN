@@ -1,6 +1,9 @@
 "use client"
 
-import { sendReceiptTemplate, SendReceiptTemplateDto } from "@/features/facebook/services/facebook-message-service"
+import {
+  sendReceiptTemplate,
+  SendReceiptTemplateDto,
+} from "@/features/facebook/services/facebook-message-service"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
 import { MessageType } from "@/features/facebook/dto"
@@ -19,7 +22,7 @@ export function useSendReceiptTemplate({
   const { setSending, onOptimisticAdd, onOptimisticUpdate } = useMessageContext()
 
   const handleSendReceipt = useCallback(
-    async (receiptData: Omit<SendReceiptTemplateDto, 'psid' | 'conversationId' | 'channelId'>) => {
+    async (receiptData: Omit<SendReceiptTemplateDto, "psid" | "conversationId" | "channelId">) => {
       if (!psid || !conversationId || !channelId) {
         throw new Error("Missing required parameters")
       }
@@ -38,23 +41,25 @@ export function useSendReceiptTemplate({
         status: "sending" as const,
         messageType: MessageType.RECEIPT_TEMPLATE,
         attachments: {
-          data: [{
-            id: tempId,
-            type: "template",
-            size: null,
-            url: null,
-            payload: {
-              template_type: "receipt",
-              recipient_name: receiptData.recipient_name,
-              order_number: receiptData.order_number,
-              currency: receiptData.currency,
-              payment_method: receiptData.payment_method,
-              summary: receiptData.summary,
-              elements: receiptData.elements,
-              address: receiptData.address,
-            }
-          }]
-        }
+          data: [
+            {
+              id: tempId,
+              type: "template",
+              size: null,
+              url: null,
+              payload: {
+                template_type: "receipt",
+                recipient_name: receiptData.recipient_name,
+                order_number: receiptData.order_number,
+                currency: receiptData.currency,
+                payment_method: receiptData.payment_method,
+                summary: receiptData.summary,
+                elements: receiptData.elements,
+                address: receiptData.address,
+              },
+            },
+          ],
+        },
       } as any
 
       onOptimisticAdd(optimisticMessage)
@@ -75,7 +80,7 @@ export function useSendReceiptTemplate({
         } else {
           onOptimisticUpdate(tempId, {
             status: "failed",
-            errorMessage: "Gửi receipt template thất bại"
+            errorMessage: "Gửi receipt template thất bại",
           })
         }
       } catch (error: any) {
@@ -88,7 +93,7 @@ export function useSendReceiptTemplate({
         setSending(false)
       }
     },
-    [psid, conversationId, channelId, onOptimisticAdd, onOptimisticUpdate, setSending]
+    [psid, conversationId, channelId, onOptimisticAdd, onOptimisticUpdate, setSending],
   )
 
   return {

@@ -3,7 +3,12 @@
 import Modal from "@/components/common/modal/Modal"
 import { createTag, deleteTag, getAllTags, updateTag, type Tag } from "@/features/conversation-tags"
 import clsx from "clsx"
-import { Plus, Save, Search, Trash2 } from "lucide-react"
+import {
+  LuPlus as Plus,
+  LuSave as Save,
+  LuSearch as Search,
+  LuTrash2 as Trash2,
+} from "react-icons/lu"
 import { useEffect, useRef, useState } from "react"
 import Button from "../button/Button"
 import SingleIconButton from "../button/SingleIconButton"
@@ -15,17 +20,17 @@ interface Props {
 }
 
 const TAG_COLORS = [
-  { name: "Blue", hex: "#1E40AF" },    // Xanh dương đậm - chuyên nghiệp
-  { name: "Red", hex: "#B91C1C" },     // Đỏ mạnh - cảnh báo, spam
-  { name: "Green", hex: "#15803D" },   // Xanh lá đậm - trạng thái thành công
-  { name: "Yellow", hex: "#A16207" },  // Vàng tối - cảnh báo nhẹ
-  { name: "Purple", hex: "#6D28D9" },  // Tím đậm - VIP, ưu tiên cao
-  { name: "Pink", hex: "#BE185D" },    // Hồng đậm - nổi bật
-  { name: "Indigo", hex: "#4338CA" },  // Xanh chàm đậm - hành động mạnh
-  { name: "Orange", hex: "#C2410C" },  // Cam đậm - cần follow up
-  { name: "Teal", hex: "#0F766E" },    // Xanh ngọc đậm - chăm sóc
-  { name: "Cyan", hex: "#0E7490" },    // Xanh cyan đậm - trung tính sáng sủa
-];
+  { name: "Blue", hex: "#1E40AF" }, // Xanh dương đậm - chuyên nghiệp
+  { name: "Red", hex: "#B91C1C" }, // Đỏ mạnh - cảnh báo, spam
+  { name: "Green", hex: "#15803D" }, // Xanh lá đậm - trạng thái thành công
+  { name: "Yellow", hex: "#A16207" }, // Vàng tối - cảnh báo nhẹ
+  { name: "Purple", hex: "#6D28D9" }, // Tím đậm - VIP, ưu tiên cao
+  { name: "Pink", hex: "#BE185D" }, // Hồng đậm - nổi bật
+  { name: "Indigo", hex: "#4338CA" }, // Xanh chàm đậm - hành động mạnh
+  { name: "Orange", hex: "#C2410C" }, // Cam đậm - cần follow up
+  { name: "Teal", hex: "#0F766E" }, // Xanh ngọc đậm - chăm sóc
+  { name: "Cyan", hex: "#0E7490" }, // Xanh cyan đậm - trung tính sáng sủa
+]
 
 type TagRow = Tag & { isNew?: boolean }
 
@@ -62,13 +67,13 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
   }
 
   // Filtered tags based on search
-  const filteredTags = tags.filter(tag =>
-    tag.name.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredTags = tags.filter((tag) =>
+    tag.name.toLowerCase().includes(searchQuery.toLowerCase()),
   )
 
   // Toggle checkbox
   const toggleSelect = (id: number) => {
-    setSelectedIds(prev => {
+    setSelectedIds((prev) => {
       const next = new Set(prev)
       if (next.has(id)) {
         next.delete(id)
@@ -84,7 +89,7 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
     if (selectedIds.size === filteredTags.length && filteredTags.length > 0) {
       setSelectedIds(new Set())
     } else {
-      setSelectedIds(new Set(filteredTags.filter(t => !t.isNew).map(t => t.id)))
+      setSelectedIds(new Set(filteredTags.filter((t) => !t.isNew).map((t) => t.id)))
     }
   }
 
@@ -99,7 +104,7 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
       updatedAt: new Date().toISOString(),
       isNew: true,
     }
-    setTags(prev => [newTag, ...prev])
+    setTags((prev) => [newTag, ...prev])
     setEditingId(tempId)
     setEditingName("")
     setTimeout(() => editInputRef.current?.focus(), 0)
@@ -119,14 +124,14 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
           name: editingName.trim(),
           color: tag.color,
         })
-        setTags(prev => prev.map(t => t.id === tag.id ? created : t))
+        setTags((prev) => prev.map((t) => (t.id === tag.id ? created : t)))
       } else {
         // Update existing tag
         const updated = await updateTag(tag.id, {
           name: editingName.trim(),
           color: tag.color,
         })
-        setTags(prev => prev.map(t => t.id === tag.id ? updated : t))
+        setTags((prev) => prev.map((t) => (t.id === tag.id ? updated : t)))
       }
       setEditingId(null)
       setEditingName("")
@@ -140,7 +145,7 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
   // Delete single tag
   const handleDelete = async (tag: TagRow) => {
     if (tag.isNew) {
-      setTags(prev => prev.filter(t => t.id !== tag.id))
+      setTags((prev) => prev.filter((t) => t.id !== tag.id))
       if (editingId === tag.id) {
         setEditingId(null)
         setEditingName("")
@@ -152,7 +157,7 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
 
     try {
       await deleteTag(tag.id)
-      setTags(prev => prev.filter(t => t.id !== tag.id))
+      setTags((prev) => prev.filter((t) => t.id !== tag.id))
       selectedIds.delete(tag.id)
       setSelectedIds(new Set(selectedIds))
       onTagsChanged?.()
@@ -168,9 +173,9 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
     if (!confirm(`Xóa ${selectedIds.size} tag đã chọn?`)) return
 
     try {
-      const idsToDelete = Array.from(selectedIds).filter(id => id > 0) // Chỉ delete tag có ID thật
-      await Promise.all(idsToDelete.map(id => deleteTag(id)))
-      setTags(prev => prev.filter(t => !selectedIds.has(t.id)))
+      const idsToDelete = Array.from(selectedIds).filter((id) => id > 0) // Chỉ delete tag có ID thật
+      await Promise.all(idsToDelete.map((id) => deleteTag(id)))
+      setTags((prev) => prev.filter((t) => !selectedIds.has(t.id)))
       setSelectedIds(new Set())
       onTagsChanged?.()
     } catch (error) {
@@ -190,13 +195,13 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
   const handleColorChange = async (tag: TagRow, newColor: string) => {
     try {
       if (tag.isNew) {
-        setTags(prev => prev.map(t => t.id === tag.id ? { ...t, color: newColor } : t))
+        setTags((prev) => prev.map((t) => (t.id === tag.id ? { ...t, color: newColor } : t)))
       } else {
         const updated = await updateTag(tag.id, {
           name: tag.name,
           color: newColor,
         })
-        setTags(prev => prev.map(t => t.id === tag.id ? updated : t))
+        setTags((prev) => prev.map((t) => (t.id === tag.id ? updated : t)))
         onTagsChanged?.()
       }
       setColorDropdownId(null)
@@ -234,18 +239,14 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
               <Trash2 className="w-4 h-4" />
               Xóa {selectedIds.size} thẻ
             </Button>
-            <Button
-              onClick={handleAddRow}
-              variant="primary"
-              size="sm"
-            >
+            <Button onClick={handleAddRow} variant="primary" size="sm">
               Thêm thẻ hội thoại
             </Button>
           </div>
         </div>
 
         {/* Table */}
-        <div className="overflow-auto custom-scrollbar h-[60vh] border border-line rounded-md" >
+        <div className="overflow-auto custom-scrollbar h-[60vh] border border-line rounded-md">
           {loading ? (
             <div className="text-center py-12">
               <div className="inline-block w-8 h-8 border-4 border-slate-200 border-t-blue-600 rounded-full animate-spin mb-3"></div>
@@ -275,10 +276,18 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
                       className="w-4 h-4 accent-blue-600 cursor-pointer"
                     />
                   </th>
-                  <th className="w-16 px-4 py-3 text-left text-xs font-semibold text-slate-600">STT</th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">Tên thẻ</th>
-                  <th className="w-32 px-4 py-3 text-left text-xs font-semibold text-slate-600">Màu sắc</th>
-                  <th className="w-24 px-4 py-3 text-right text-xs font-semibold text-slate-600">Thao tác</th>
+                  <th className="w-16 px-4 py-3 text-left text-xs font-semibold text-slate-600">
+                    STT
+                  </th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">
+                    Tên thẻ
+                  </th>
+                  <th className="w-32 px-4 py-3 text-left text-xs font-semibold text-slate-600">
+                    Màu sắc
+                  </th>
+                  <th className="w-24 px-4 py-3 text-right text-xs font-semibold text-slate-600">
+                    Thao tác
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -287,7 +296,7 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
                     key={tag.id}
                     className={clsx(
                       "hover:bg-slate-50 transition-colors",
-                      tag.isNew && "bg-blue-50"
+                      tag.isNew && "bg-blue-50",
                     )}
                   >
                     {/* Checkbox */}
@@ -340,7 +349,9 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
                     {/* Color */}
                     <td className="px-4 py-3 relative">
                       <button
-                        onClick={() => setColorDropdownId(colorDropdownId === tag.id ? null : tag.id)}
+                        onClick={() =>
+                          setColorDropdownId(colorDropdownId === tag.id ? null : tag.id)
+                        }
                         className="flex items-center gap-2 w-full hover:bg-slate-50 transition-colors"
                       >
                         <div
@@ -395,16 +406,10 @@ export default function TagManagementModal({ isOpen, onClose, onTagsChanged }: P
         </div>
       </div>
       <div className="p-4 border-t border-line flex justify-end">
-        <Button
-          tabIndex={-1}
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={onClose}
-        >
+        <Button tabIndex={-1} type="button" variant="outline" size="sm" onClick={onClose}>
           Đóng
         </Button>
       </div>
-    </Modal >
+    </Modal>
   )
 }

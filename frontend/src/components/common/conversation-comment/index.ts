@@ -1,2 +1,1 @@
-export { default as ConversationComments } from "./ConversationComments";
-
+export { default as ConversationComments } from "./ConversationComments"

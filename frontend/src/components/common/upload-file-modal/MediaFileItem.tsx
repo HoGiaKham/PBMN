@@ -2,7 +2,7 @@
 
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import clsx from "clsx"
-import { Play } from "lucide-react"
+import { LuPlay as Play } from "react-icons/lu"
 import Image from "next/image"
 import { UnifiedMediaFile } from "./UploadFileModal"
 

@@ -2,7 +2,7 @@
 
 import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/infinite/useFacebookVideosInfiniteQuery"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { Play } from "lucide-react"
+import { LuPlay as Play } from "react-icons/lu"
 import Image from "next/image"
 import { FacebookVideo } from "@/features/facebook/types"
 import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"

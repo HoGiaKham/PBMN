@@ -27,9 +27,9 @@ export default async function httpRequest<T = any, B = any>(
   try {
     const res = await axios(config)
     const data = res.data
-    
+
     // Check nếu response có success: false (business logic error)
-    if (data && typeof data === 'object' && data.success === false) {
+    if (data && typeof data === "object" && data.success === false) {
       const error: any = new Error(data.message || "Request failed")
       error.errorCode = data.errorCode
       error.statusCode = data.statusCode
@@ -37,19 +37,19 @@ export default async function httpRequest<T = any, B = any>(
       error.timestamp = data.timestamp
       throw error
     }
-    
+
     return data
   } catch (error: any) {
     if (error?.response?.status === 401) {
       await handleLogout("/login")
       return Promise.reject(new Error("Phiên đăng nhập đã hết hạn."))
     }
-    
+
     // Nếu error đã có đầy đủ info (từ success: false check), throw luôn
     if (error.errorCode || error.statusCode) {
       throw error
     }
-    
+
     // Nếu là axios error, extract message từ response
     const message = error?.response?.data?.message || error?.message || "Unknown error"
     throw new Error(message)

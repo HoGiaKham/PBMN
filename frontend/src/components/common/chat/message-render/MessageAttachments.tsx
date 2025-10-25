@@ -4,7 +4,7 @@ import VoiceMessage from "@/components/common/chat/message-render/VoiceMessage"
 import { NormalizedAttachment, NormalizedAttachmentContainer } from "@/features/facebook/dto"
 import { formatFileSize } from "@/lib/server"
 import clsx from "clsx"
-import { Download, FileText } from "lucide-react"
+import { LuDownload as Download, LuFileText as FileText } from "react-icons/lu"
 import Image from "next/image"
 import GenericTemplate from "./GenericTemplate"
 
@@ -22,17 +22,19 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
   }
 
   // Group attachments by type
-  const images = attachments.data.filter(att => att.type === "image")
-  const others = attachments.data.filter(att => att.type !== "image")
+  const images = attachments.data.filter((att) => att.type === "image")
+  const others = attachments.data.filter((att) => att.type !== "image")
 
   return (
     <div className="space-y-1">
       {/* Images - hiển thị ngang */}
       {images.length > 0 && (
-        <div className={clsx(
-          "flex flex-wrap gap-1",
-          direction === "outbound" ? "justify-end" : "justify-start"
-        )}>
+        <div
+          className={clsx(
+            "flex flex-wrap gap-1",
+            direction === "outbound" ? "justify-end" : "justify-start",
+          )}
+        >
           {images.map((att, index) => {
             const url = att.url || ""
             const previewUrl = att.previewUrl || ""
@@ -43,7 +45,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                 key={uniqueKey}
                 className={clsx(
                   "relative rounded-md overflow-hidden border border-line",
-                  images.length === 1 ? "w-80 h-80" : "w-36 h-36"
+                  images.length === 1 ? "w-80 h-80" : "w-36 h-36",
                 )}
               >
                 <Image
@@ -113,14 +115,21 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                   )}
                   playButtonClassName={clsx(
                     "transition-colors",
-                    isOutbound ? "bg-blue-500 hover:bg-blue-600 text-white" : "bg-slate-500 hover:bg-slate-600 text-white",
+                    isOutbound
+                      ? "bg-blue-500 hover:bg-blue-600 text-white"
+                      : "bg-slate-500 hover:bg-slate-600 text-white",
                   )}
                   playButtonPlayingClassName={clsx(
                     "transition-colors",
-                    isOutbound ? "bg-red-500 hover:bg-red-600 text-white" : "bg-red-500 hover:bg-red-600 text-white",
+                    isOutbound
+                      ? "bg-red-500 hover:bg-red-600 text-white"
+                      : "bg-red-500 hover:bg-red-600 text-white",
                   )}
                   waveformClassName="h-[30px]"
-                  timeClassName={clsx("text-sm font-medium", isOutbound ? "text-blue-600" : "text-slate-600")}
+                  timeClassName={clsx(
+                    "text-sm font-medium",
+                    isOutbound ? "text-blue-600" : "text-slate-600",
+                  )}
                   waveColor={isOutbound ? "#e0f2fe" : "#f1f5f9"}
                   progressColor={isOutbound ? "#0ea5e9" : "#475569"}
                 />
@@ -130,10 +139,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
           case "template":
             return (
               <div key={uniqueKey}>
-                <GenericTemplate
-                  templateData={att.templateData}
-                  direction={direction}
-                />
+                <GenericTemplate templateData={att.templateData} direction={direction} />
               </div>
             )
 
@@ -148,33 +154,37 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                     "flex items-center gap-2.5 px-3 pl-2 py-2 rounded-md border transition-colors",
                     direction === "outbound"
                       ? "border-blue-300 bg-blue-50 hover:border-blue-400"
-                      : "border-slate-300 bg-white hover:border-slate-400"
+                      : "border-slate-300 bg-white hover:border-slate-400",
                   )}
                 >
-                  <div className={clsx(
-                    "p-2.5 rounded-sm flex-shrink-0",
-                    direction === "outbound"
-                      ? "bg-blue-500"
-                      : "bg-slate-500"
-                  )}>
+                  <div
+                    className={clsx(
+                      "p-2.5 rounded-sm flex-shrink-0",
+                      direction === "outbound" ? "bg-blue-500" : "bg-slate-500",
+                    )}
+                  >
                     <FileText className="w-4 h-4 text-white" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className={clsx(
-                      "font-semibold text-xs truncate",
-                      direction === "outbound" ? "text-blue-800" : "text-slate-800"
-                    )}>
+                    <div
+                      className={clsx(
+                        "font-semibold text-xs truncate",
+                        direction === "outbound" ? "text-blue-800" : "text-slate-800",
+                      )}
+                    >
                       {att.name || "Tệp đính kèm"}
                     </div>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       {att.mimeType && (
-                        <span className={clsx(
-                          "text-[10px] font-semibold px-1.5 py-0.5 rounded",
-                          direction === "outbound"
-                            ? "bg-blue-200 text-blue-800"
-                            : "bg-slate-200 text-slate-600"
-                        )}>
-                          {att.mimeType.split('/')[1]?.toUpperCase() || att.mimeType}
+                        <span
+                          className={clsx(
+                            "text-[10px] font-semibold px-1.5 py-0.5 rounded",
+                            direction === "outbound"
+                              ? "bg-blue-200 text-blue-800"
+                              : "bg-slate-200 text-slate-600",
+                          )}
+                        >
+                          {att.mimeType.split("/")[1]?.toUpperCase() || att.mimeType}
                         </span>
                       )}
                       {att.size && (
@@ -185,10 +195,12 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                     </div>
                   </div>
                   <div className="flex-shrink-0">
-                    <Download className={clsx(
-                      "w-4 h-4",
-                      direction === "outbound" ? "text-blue-800" : "text-slate-600"
-                    )} />
+                    <Download
+                      className={clsx(
+                        "w-4 h-4",
+                        direction === "outbound" ? "text-blue-800" : "text-slate-600",
+                      )}
+                    />
                   </div>
                 </a>
               </div>
@@ -202,7 +214,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                   "px-4 py-2.5 rounded-md text-xs font-semibold border",
                   direction === "outbound"
                     ? "bg-orange-50 text-orange-700 border-orange-200"
-                    : "bg-amber-50 text-amber-700 border-amber-200"
+                    : "bg-amber-50 text-amber-700 border-amber-200",
                 )}
               >
                 [Không hỗ trợ hiển thị loại file này]

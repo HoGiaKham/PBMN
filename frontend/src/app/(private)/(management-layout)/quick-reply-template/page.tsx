@@ -6,11 +6,20 @@ import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { QuickReplyTemplate, deleteQuickReplyTemplate } from "@/features/conversation-quick-reply-template"
+import {
+  QuickReplyTemplate,
+  deleteQuickReplyTemplate,
+} from "@/features/conversation-quick-reply-template"
 import { useQuickReplyTemplatesQuery } from "@/hooks/queries/useQuickReplyTemplatesQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CirclePlus, PencilLine, RotateCcw, Trash2, MessageSquare } from "lucide-react"
+import {
+  LuCirclePlus as CirclePlus,
+  LuPencilLine as PencilLine,
+  LuRotateCcw as RotateCcw,
+  LuTrash2 as Trash2,
+  LuMessageSquare as MessageSquare,
+} from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import QuickReplyTemplateModalForm from "./components/QuickReplyTemplateModalForm"
 
@@ -57,7 +66,9 @@ export default function QuickReplyTemplatePage() {
   }, [])
 
   const { setHeaderSectionPage } = useManagementLayoutState()
-  const [selectedTemplate, setSelectedTemplate] = useState<QuickReplyTemplate | undefined>(undefined)
+  const [selectedTemplate, setSelectedTemplate] = useState<QuickReplyTemplate | undefined>(
+    undefined,
+  )
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination(1, 20)
   const { data, isLoading, refetch, isRefetching } = useQuickReplyTemplatesQuery(page, limit)
@@ -120,7 +131,11 @@ export default function QuickReplyTemplatePage() {
         onClose={handleClose}
         title={selectedTemplate ? "Cập nhật template" : "Thêm template mới"}
       >
-        <QuickReplyTemplateModalForm template={selectedTemplate} onClose={handleClose} onSuccess={() => refetch()} />
+        <QuickReplyTemplateModalForm
+          template={selectedTemplate}
+          onClose={handleClose}
+          onSuccess={() => refetch()}
+        />
       </Modal>
     </section>
   )
@@ -183,9 +198,9 @@ const QuickReplyTemplateTable = React.memo(function QuickReplyTemplateTable({
         ),
       },
       { key: "name", field: "name", label: "Tên template" },
-      { 
-        key: "description", 
-        field: "description", 
+      {
+        key: "description",
+        field: "description",
         label: "Mô tả",
         render: (value: string) => (
           <div className="max-w-xs truncate" title={value}>
@@ -213,22 +228,24 @@ const QuickReplyTemplateTable = React.memo(function QuickReplyTemplateTable({
         field: "order",
         label: "Thứ tự",
         render: (value: number) => (
-          <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">
-            {value}
-          </span>
+          <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">{value}</span>
         ),
       },
       {
         key: "createdAt",
         field: "createdAt",
         label: "Ngày tạo",
-        render: (_: any, row: QuickReplyTemplate) => <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: QuickReplyTemplate) => (
+          <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
+        ),
       },
       {
         key: "updatedAt",
         field: "updatedAt",
         label: "Cập nhật lần cuối",
-        render: (_: any, row: QuickReplyTemplate) => <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: QuickReplyTemplate) => (
+          <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
+        ),
       },
     ],
     [onUpdate, onDelete],

@@ -1,7 +1,7 @@
 "use client"
 
 import flatpickr from "flatpickr"
-import { X } from "lucide-react"
+import { LuX as X } from "react-icons/lu"
 import { useEffect, useId, useRef } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 

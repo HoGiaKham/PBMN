@@ -5,7 +5,13 @@ import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import { FacebookCallToAction } from "@/features/facebook/types"
 import clsx from "clsx"
-import { CirclePlus, CircleX, Image as ImageIcon, Video, X } from "lucide-react"
+import {
+  LuCirclePlus as CirclePlus,
+  LuCircleX as CircleX,
+  LuImage as ImageIcon,
+  LuVideo as Video,
+  LuX as X,
+} from "react-icons/lu"
 import Image from "next/image"
 import { useEffect, useState } from "react"
 import { EmojiTextarea } from "../../form/EmojiTextarea"

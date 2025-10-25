@@ -3,7 +3,11 @@
 import { AdChannel } from "@/features/channel/types"
 import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import clsx from "clsx"
-import { CircleCheckBig, CircleX, MonitorCog } from "lucide-react"
+import {
+  LuCircleCheckBig as CircleCheckBig,
+  LuCircleX as CircleX,
+  LuMonitorCog as MonitorCog,
+} from "react-icons/lu"
 import Image from "next/image"
 import { getFacebookPictureUrl, getFacebookPictureUrlWithToken } from "@/lib/utils/facebook"
 import React, { memo, useMemo, useState, useEffect, useCallback, SyntheticEvent } from "react"

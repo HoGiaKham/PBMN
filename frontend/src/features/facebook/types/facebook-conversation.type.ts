@@ -7,7 +7,6 @@ export interface SeenByUser {
   seenAt: string
 }
 
-
 export interface FacebookConversation {
   id: number
   conversationId: string

@@ -1,5 +1,5 @@
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { X } from "lucide-react"
+import { LuX as X } from "react-icons/lu"
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
 

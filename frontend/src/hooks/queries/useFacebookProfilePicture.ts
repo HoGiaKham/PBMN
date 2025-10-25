@@ -54,4 +54,3 @@ export function useFacebookProfilePicture(psid?: string, accessToken?: string) {
     refetchOnMount: false,
   })
 }
-

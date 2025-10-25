@@ -1,6 +1,6 @@
 import flatpickr from "flatpickr"
 import "flatpickr/dist/flatpickr.min.css"
-import { X } from "lucide-react"
+import { LuX as X } from "react-icons/lu"
 import { useEffect, useId, useRef, useState } from "react"
 import { BASE_LABEL_CLASS, containerClass, inputClass } from "./inputStyles"
 

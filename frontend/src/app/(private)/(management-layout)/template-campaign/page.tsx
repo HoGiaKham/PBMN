@@ -9,7 +9,13 @@ import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CirclePlus, MonitorCog, PencilLine, RotateCcw, Trash2 } from "lucide-react"
+import {
+  LuCirclePlus as CirclePlus,
+  LuMonitorCog as MonitorCog,
+  LuPencilLine as PencilLine,
+  LuRotateCcw as RotateCcw,
+  LuTrash2 as Trash2,
+} from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 

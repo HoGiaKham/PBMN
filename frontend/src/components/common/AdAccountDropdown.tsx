@@ -2,7 +2,7 @@
 import { AccountWithAdChannels } from "@/features/account/types"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronRight, FolderKanban } from "lucide-react"
+import { LuChevronRight as ChevronRight, LuFolderKanban as FolderKanban } from "react-icons/lu"
 import Image from "next/image"
 import { useEffect, useMemo, useRef, useState } from "react"
 

@@ -2,7 +2,7 @@
 
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { ChannelProviderEnum } from "@/features/channel/types"
-import { History, Wallet } from "lucide-react"
+import { LuHistory as History, LuWallet as Wallet } from "react-icons/lu"
 import { useEffect, useState } from "react"
 import { AccountTabSwitcher } from "./components/AccountTabSwitcher"
 import FacebookAccountContainer from "./components/facebook-account/FacebookAccountContainer"

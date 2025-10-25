@@ -2,10 +2,11 @@
 
 import { ConversationComment } from "@/features/conversation-comments"
 import { formatMessageTime } from "@/lib/server"
-import { Check, Edit2, X } from "lucide-react"
+import { LuCheck as Check, LuX as X } from "react-icons/lu"
 import { useState } from "react"
 import Button from "../button/Button"
 import { BaseTextarea } from "../form"
+import { FaEdit } from "react-icons/fa"
 
 interface ConversationCommentsProps {
   comments: ConversationComment[]
@@ -109,7 +110,9 @@ export default function ConversationComments({
                   </p>
                   <div className="flex items-center justify-between">
                     <div className="text-[10px] text-slate-500">
-                      <span className="font-medium">{comment.creator?.fullName || comment.creator?.username}</span>
+                      <span className="font-medium">
+                        {comment.creator?.fullName || comment.creator?.username}
+                      </span>
                       {" • "}
                       <span>{formatMessageTime(comment.createdAt)}</span>
                     </div>
@@ -123,7 +126,7 @@ export default function ConversationComments({
                           }}
                           className="p-1 hover:bg-slate-200 rounded transition-colors"
                         >
-                          <Edit2 className="w-3 h-3 text-slate-500" />
+                          <FaEdit className="w-3 h-3 text-slate-500" />
                         </button>
                         <button
                           onClick={() => onDeleteComment(comment.id)}
@@ -145,4 +148,3 @@ export default function ConversationComments({
     </div>
   )
 }
-

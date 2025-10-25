@@ -4,7 +4,7 @@ import { FacebookConversation } from "@/features/facebook/types"
 import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
-import { MessageCircle } from "lucide-react"
+import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import Image from "next/image"
 import { memo, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
@@ -25,7 +25,7 @@ export const ConversationListItem = memo(function ConversationListItem({
   onSelect,
   accessToken,
 }: ConversationListItemProps) {
-  const hasUnread = conversation.unreadCount > 0
+  const hasUnread = conversation.isRead === false
   const [showTagsTooltip, setShowTagsTooltip] = useState(false)
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)
@@ -80,24 +80,35 @@ export const ConversationListItem = memo(function ConversationListItem({
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-3 pb-0.5">
-          <div className={clsx("text-[0.825rem] line-clamp-1", hasUnread ? "font-bold" : "font-medium")}>
+          <div
+            className={clsx(
+              "text-[0.825rem] line-clamp-1",
+              hasUnread ? "font-bold" : "font-medium",
+            )}
+          >
             {conversation.userName || "Người dùng ẩn danh"}
           </div>
           {conversation.lastMessageAt && (
-            <div className={clsx(
-              "text-[0.7rem] leading-none font-medium flex-shrink-0 select-none",
-              hasUnread ? "text-blue-600" : "text-slate-500"
-            )}>
+            <div
+              className={clsx(
+                "text-[0.7rem] leading-none font-medium flex-shrink-0 select-none",
+                hasUnread ? "text-blue-600" : "text-slate-500",
+              )}
+            >
               {formatMessageTime(conversation.lastMessageAt)}
             </div>
           )}
         </div>
 
         <div className="flex items-center w-full gap-1 mt-1">
-          <div className={clsx(
-            "flex-1 text-[0.725rem] line-clamp-1 select-none",
-            hasUnread ? "font-semibold text-slate-700" : "font-medium text-slate-500"
-          )}> {conversation.snippet || "..."}
+          <div
+            className={clsx(
+              "flex-1 text-[0.725rem] line-clamp-1 select-none",
+              hasUnread ? "font-semibold text-slate-700" : "font-medium text-slate-500",
+            )}
+          >
+            {" "}
+            {conversation.snippet || "..."}
           </div>
         </div>
 
@@ -126,33 +137,35 @@ export const ConversationListItem = memo(function ConversationListItem({
                       +{conversation.tags.length - 2}
                     </div>
 
-                    {showTagsTooltip && typeof window !== "undefined" && createPortal(
-                      <div
-                        className="fixed z-[9999] pointer-events-none"
-                        style={{
-                          top: `${tooltipPosition.top}px`,
-                          left: `${tooltipPosition.left}px`,
-                          transform: 'translateX(-50%)',
-                        }}
-                      >
-                        <div className="bg-white border border-line text-white text-[0.7rem] px-3 py-2 rounded-df shadow-xl max-w-[240px]">
-                          <div className="flex flex-wrap gap-1.5">
-                            {conversation.tags.slice(2).map((tag) => (
-                              <span
-                                key={tag.id}
-                                className="px-2 py-0.5 rounded-df text-[0.65rem] font-medium text-white"
-                                style={{ backgroundColor: tag.color }}
-                              >
-                                {tag.name}
-                              </span>
-                            ))}
+                    {showTagsTooltip &&
+                      typeof window !== "undefined" &&
+                      createPortal(
+                        <div
+                          className="fixed z-[9999] pointer-events-none"
+                          style={{
+                            top: `${tooltipPosition.top}px`,
+                            left: `${tooltipPosition.left}px`,
+                            transform: "translateX(-50%)",
+                          }}
+                        >
+                          <div className="bg-white border border-line text-white text-[0.7rem] px-3 py-2 rounded-df shadow-xl max-w-[240px]">
+                            <div className="flex flex-wrap gap-1.5">
+                              {conversation.tags.slice(2).map((tag) => (
+                                <span
+                                  key={tag.id}
+                                  className="px-2 py-0.5 rounded-df text-[0.65rem] font-medium text-white"
+                                  style={{ backgroundColor: tag.color }}
+                                >
+                                  {tag.name}
+                                </span>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                        {/* Arrow */}
-                        <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-white rotate-44"></div>
-                      </div>,
-                      document.body
-                    )}
+                          {/* Arrow */}
+                          <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-white rotate-44"></div>
+                        </div>,
+                        document.body,
+                      )}
                   </>
                 )}
               </>
@@ -161,7 +174,7 @@ export const ConversationListItem = memo(function ConversationListItem({
           <ConversationTypeBadge
             phoneNumbers={conversation.phoneNumbers || []}
             conversationType={conversation.conversationType}
-            direction={conversation.direction}
+            hasUnread={hasUnread}
           />
         </div>
       </div>
@@ -169,24 +182,28 @@ export const ConversationListItem = memo(function ConversationListItem({
   )
 })
 
-
 const ConversationTypeBadge = ({
   conversationType,
   phoneNumbers,
-  direction
-}: { conversationType: "inbox" | "comment", phoneNumbers: string[], direction: "inbound" | "outbound" }) => {
+  hasUnread,
+}: {
+  conversationType: "inbox" | "comment"
+  phoneNumbers: string[]
+  hasUnread: boolean
+}) => {
   return (
     <div className="flex items-center justify-center gap-1.5">
       {phoneNumbers.length > 0 && (
         <div className="text-green-700">
-          <FaSquarePhone className="w-4.5 h-4.5" />
+          <FaSquarePhone className="w-[18px] h-[17px]" />
         </div>
       )}
-      <div className={clsx(
-        "",
-        direction === "inbound" ? "text-red-700" : "text-slate-500"
-      )}>
-        {conversationType === "inbox" ? <IoMdMail className="w-4.5 h-4.5" /> : <MessageCircle className="w-4.5 h-4.5" />}
+      <div className={clsx("", hasUnread ? "text-red-700" : "text-slate-500")}>
+        {conversationType === "inbox" ? (
+          <IoMdMail className="w-[18px] h-[18px]" />
+        ) : (
+          <MessageCircle className="h-4.5" />
+        )}
       </div>
     </div>
   )

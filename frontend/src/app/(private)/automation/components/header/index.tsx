@@ -11,7 +11,12 @@ import {
   runWorkflow,
 } from "@/features/workflow/services/workflow.service"
 import { MyEdgeData, Workflow } from "@/features/workflow/types"
-import { AlarmClockPlus, Rocket, Save, Trash2 } from "lucide-react"
+import {
+  LuAlarmClockPlus as AlarmClockPlus,
+  LuRocket as Rocket,
+  LuSave as Save,
+  LuTrash2 as Trash2,
+} from "react-icons/lu"
 import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useState } from "react"
 import { useReactFlow } from "reactflow"

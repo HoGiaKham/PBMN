@@ -1,7 +1,7 @@
 "use client"
 
 import clsx from "clsx"
-import { Plus } from "lucide-react"
+import { LuPlus as Plus } from "react-icons/lu"
 import { memo } from "react"
 import { Handle, Node, Position } from "reactflow"
 import { useWorkflow } from "../../WorkflowProvider"

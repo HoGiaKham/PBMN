@@ -193,7 +193,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
     // Use filtered pages for disconnect all
     const connectedPages = filteredPages
-      .filter((page) => (page.isConnected ?? false))
+      .filter((page) => page.isConnected ?? false)
       .slice(0, MAX_CHANGES)
 
     connectedPages.forEach((page) => {
@@ -205,7 +205,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     setChangeCount(map.size)
     setBulkChangeTick((t) => t + 1) // Trigger items to update their toggle
 
-    const totalConnected = filteredPages.filter((page) => (page.isConnected ?? false)).length
+    const totalConnected = filteredPages.filter((page) => page.isConnected ?? false).length
     const selected = connectedPages.length
 
     showToast({
@@ -271,7 +271,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             }
           }
           return page
-        })
+        }),
       )
 
       // Clear all changes and reset state AFTER updating
@@ -305,22 +305,19 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   }
 
   // Callback to update webhook status from modal
-  const handleWebhookStatusUpdate = useCallback(
-    (pageId: string, webhookStatus: string) => {
-      setPages((prevPages) => {
-        return prevPages.map((page) => {
-          if (page.id === pageId) {
-            return {
-              ...page,
-              webhookStatus: webhookStatus as any,
-            }
+  const handleWebhookStatusUpdate = useCallback((pageId: string, webhookStatus: string) => {
+    setPages((prevPages) => {
+      return prevPages.map((page) => {
+        if (page.id === pageId) {
+          return {
+            ...page,
+            webhookStatus: webhookStatus as any,
           }
-          return page
-        })
+        }
+        return page
       })
-    },
-    [],
-  )
+    })
+  }, [])
 
   // infinite scroll
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -376,7 +373,9 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             onClick={handleApplyChanges}
             disabled={loading || !accountId || changeCount === 0}
           >
-            {loading ? "Đang áp dụng..." : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ""}`}
+            {loading
+              ? "Đang áp dụng..."
+              : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ""}`}
           </Button>
         </div>
       </div>
@@ -396,10 +395,16 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[480px]">
                   Tài khoản
                 </th>
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[100px] text-center">
+                <th
+                  rowSpan={2}
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[100px] text-center"
+                >
                   Webhook
                 </th>
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[100px] text-center">
+                <th
+                  rowSpan={2}
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[100px] text-center"
+                >
                   Đồng bộ
                 </th>
                 <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[220px]">
@@ -472,4 +477,3 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     </div>
   )
 }
-

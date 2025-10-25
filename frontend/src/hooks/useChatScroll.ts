@@ -59,7 +59,7 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
       top: container.scrollHeight,
       behavior: "instant",
     })
-    
+
     setShouldAutoScroll(true)
     setNewMessageCount(0)
   }, [])
@@ -72,7 +72,7 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
 
     if (hasNewMessages && prevLength > 0) {
       const diff = newLength - prevLength
-      
+
       // Nếu shouldAutoScroll = true (đang ở bottom HOẶC user vừa gửi) → scroll
       if (shouldAutoScroll) {
         const container = messagesContainerRef.current

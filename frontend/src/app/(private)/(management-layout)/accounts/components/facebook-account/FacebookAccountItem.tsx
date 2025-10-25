@@ -1,6 +1,6 @@
 import { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
-import { Clock, Mail, Settings } from "lucide-react"
+import { LuClock as Clock, LuMail as Mail, LuSettings as Settings } from "react-icons/lu"
 import Image from "next/image"
 import { memo } from "react"
 import { getFacebookPictureUrl, getFacebookPictureUrlWithToken } from "@/lib/utils/facebook"
@@ -11,10 +11,7 @@ type FacebookAccountItemProps = {
 }
 const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps) => {
   return (
-    <div
-      key={account.id}
-      className="h-[156px] relative bg-white rounded-md border border-line"
-    >
+    <div key={account.id} className="h-[156px] relative bg-white rounded-md border border-line">
       <div className="relative z-1 flex-1 p-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex gap-2.5 flex-1 min-w-0">
@@ -22,7 +19,10 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
               <Image
                 src={
                   account.accountUsers[0]?.accessToken
-                    ? getFacebookPictureUrlWithToken(account.providerAccountId, account.accountUsers[0].accessToken)
+                    ? getFacebookPictureUrlWithToken(
+                        account.providerAccountId,
+                        account.accountUsers[0].accessToken,
+                      )
                     : getFacebookPictureUrl(account.providerAccountId)
                 }
                 alt="User avatar"

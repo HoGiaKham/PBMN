@@ -4,7 +4,11 @@ import { FacebookPagePost } from "@/features/facebook/types"
 import { formatDate } from "@/lib/server"
 import React from "react"
 import { EligibilityStatus } from "./EligibilityStatus"
-import { Link, MessageCircle, ThumbsUp } from "lucide-react"
+import {
+  LuLink as Link,
+  LuMessageCircle as MessageCircle,
+  LuThumbsUp as ThumbsUp,
+} from "react-icons/lu"
 
 export default function FacebookPostRow({
   post,

@@ -1,7 +1,7 @@
 "use client"
 
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { Folder } from "lucide-react"
+import { LuFolder as Folder } from "react-icons/lu"
 import { useEffect } from "react"
 import FacebookPageMenu from "./components/FacebookPageMenu"
 

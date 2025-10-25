@@ -8,7 +8,15 @@ import { Notification } from "@/features/notification/types/notification.type"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
-import { Ban, Bell, CheckCheck, CircleCheckBig, Info, Loader, X } from "lucide-react"
+import {
+  LuBan as Ban,
+  LuBell as Bell,
+  LuCheckCheck as CheckCheck,
+  LuCircleCheckBig as CircleCheckBig,
+  LuInfo as Info,
+  LuLoader as Loader,
+  LuX as X,
+} from "react-icons/lu"
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import SearchInput from "../common/form/SearchInput"

@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useRef, useEffect } from "react"
-import { Smile } from "lucide-react"
+import { LuSmile as Smile } from "react-icons/lu"
 import { EmojiPicker } from "frimousse"
 import { BaseTextInput, BaseTextInputProps } from "./BaseTextInput"
 

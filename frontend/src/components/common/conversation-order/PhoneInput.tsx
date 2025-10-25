@@ -1,32 +1,37 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react";
-import { ChevronDown } from "lucide-react";
+import { useState, useRef, useEffect } from "react"
+import { LuChevronDown as ChevronDown } from "react-icons/lu"
 
 interface PhoneInputProps {
-  value: string;
-  onChange: (value: string) => void;
-  phoneNumbers?: string[];
-  placeholder?: string;
+  value: string
+  onChange: (value: string) => void
+  phoneNumbers?: string[]
+  placeholder?: string
 }
 
-export default function PhoneInput({ value, onChange, phoneNumbers = [], placeholder }: PhoneInputProps) {
-  const [showDropdown, setShowDropdown] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+export default function PhoneInput({
+  value,
+  onChange,
+  phoneNumbers = [],
+  placeholder,
+}: PhoneInputProps) {
+  const [showDropdown, setShowDropdown] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
 
   // Close dropdown khi click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setShowDropdown(false);
+        setShowDropdown(false)
       }
-    };
+    }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
 
-  const hasPhoneNumbers = phoneNumbers && phoneNumbers.length > 0;
+  const hasPhoneNumbers = phoneNumbers && phoneNumbers.length > 0
 
   return (
     <div ref={containerRef} className="relative">
@@ -57,8 +62,8 @@ export default function PhoneInput({ value, onChange, phoneNumbers = [], placeho
               key={index}
               type="button"
               onClick={() => {
-                onChange(phone);
-                setShowDropdown(false);
+                onChange(phone)
+                setShowDropdown(false)
               }}
               className="w-full px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 transition-colors"
             >
@@ -68,6 +73,5 @@ export default function PhoneInput({ value, onChange, phoneNumbers = [], placeho
         </div>
       )}
     </div>
-  );
+  )
 }
-

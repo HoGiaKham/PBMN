@@ -1,14 +1,19 @@
 import { httpRequest } from "@/lib/server"
 import { ConversationComment } from "../types/conversation-comment.type"
-import { CreateConversationCommentDto, UpdateConversationCommentDto } from "../dto/conversation-comment.dto"
+import {
+  CreateConversationCommentDto,
+  UpdateConversationCommentDto,
+} from "../dto/conversation-comment.dto"
 
 /**
  * Lấy tất cả comments của một conversation
- * 
+ *
  * @param conversationId - ID của conversation
  * @returns Array of comments (sorted by createdAt ASC)
  */
-export async function getConversationComments(conversationId: number): Promise<ConversationComment[]> {
+export async function getConversationComments(
+  conversationId: number,
+): Promise<ConversationComment[]> {
   return await httpRequest(`/conversation-comments/conversation/${conversationId}`, {
     method: "GET",
   })
@@ -16,7 +21,7 @@ export async function getConversationComments(conversationId: number): Promise<C
 
 /**
  * Tạo comment mới
- * 
+ *
  * @param dto - { conversationId, content }
  * @returns Created comment
  */
@@ -31,7 +36,7 @@ export async function createConversationComment(
 
 /**
  * Cập nhật comment (chỉ người tạo)
- * 
+ *
  * @param id - Comment ID
  * @param dto - { content }
  * @returns Updated comment
@@ -48,7 +53,7 @@ export async function updateConversationComment(
 
 /**
  * Xóa comment (chỉ người tạo)
- * 
+ *
  * @param id - Comment ID
  * @returns Success status
  */
@@ -60,13 +65,14 @@ export async function deleteConversationComment(id: number): Promise<{ success: 
 
 /**
  * Xóa tất cả comments của một conversation
- * 
+ *
  * @param conversationId - ID của conversation
  * @returns Success status
  */
-export async function deleteAllConversationComments(conversationId: number): Promise<{ success: boolean }> {
+export async function deleteAllConversationComments(
+  conversationId: number,
+): Promise<{ success: boolean }> {
   return await httpRequest(`/conversation-comments/conversation/${conversationId}`, {
     method: "DELETE",
   })
 }
-

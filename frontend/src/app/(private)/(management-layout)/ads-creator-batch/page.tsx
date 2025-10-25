@@ -9,7 +9,7 @@ import { AdBatch, AdBatchStatus } from "@/features/marketing/ads-creator/types"
 import { useAdBatchesQuery, useAdBatchQuery } from "@/hooks/queries/useAdsCreatorQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CircleFadingPlus, ClipboardClock, RotateCcw } from "lucide-react"
+import { LuCircleFadingPlus, LuClock, LuRotateCcw } from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import BatchDetail from "./components/BatchDetail"
 
@@ -41,10 +41,10 @@ export default function AdsCreatorPage() {
     setHeaderSectionPage({
       title: "Lịch sử tạo quảng cáo",
       subTitle: "Theo dõi các lần tạo quảng cáo thông qua ứng dụng",
-      icon: <ClipboardClock size={20} className="text-primary" />,
+      icon: <LuClock size={20} className="text-primary" />,
       actions: [
         {
-          icon: <RotateCcw size={16} />,
+          icon: <LuRotateCcw size={16} />,
           variant: "outline",
           type: "reset",
           onClick: () => {
@@ -54,7 +54,7 @@ export default function AdsCreatorPage() {
         {
           label: "Tạo quảng cáo",
           href: "/ads-creator",
-          icon: <CircleFadingPlus size={17} />,
+          icon: <LuCircleFadingPlus size={17} />,
         },
       ],
     })
@@ -137,7 +137,7 @@ const AdBatchTable = React.memo(function AdBatchTable({
             tabIndex={-1}
             onClick={() => onDetail(row)}
             title="Chi tiết"
-            icon={<ClipboardClock size={17} className="text-primary" />}
+            icon={<LuClock size={17} className="text-primary" />}
           />
         ),
       },

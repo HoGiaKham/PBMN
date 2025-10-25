@@ -1,7 +1,7 @@
 "use client"
 
 import clsx from "clsx"
-import { Search, Loader } from "lucide-react"
+import { LuSearch as Search, LuLoader as Loader } from "react-icons/lu"
 import { useState, ChangeEvent, KeyboardEvent, FocusEvent } from "react"
 import { useDebouncedCallback } from "use-debounce"
 import { BASE_INPUT_CLASS } from "./inputStyles"

@@ -1,7 +1,10 @@
 "use client"
 
 import { Condition, ConditionGroup } from "@/features/workflow/types"
-import { GitMerge, GitPullRequestCreateArrow } from "lucide-react"
+import {
+  LuGitMerge as GitMerge,
+  LuGitPullRequestCreateArrow as GitPullRequestCreateArrow,
+} from "react-icons/lu"
 import { createCondition, createGroup } from "./condition-utils"
 import ConditionGroupComponent from "./ConditionGroup"
 import ConditionRow from "./ConditionRow"

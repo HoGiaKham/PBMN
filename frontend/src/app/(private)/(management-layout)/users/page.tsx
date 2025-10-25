@@ -12,7 +12,13 @@ import { User } from "@/features/user/types/user.type"
 import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
-import { CirclePlus, PencilLine, RotateCcw, Trash2, UsersRound } from "lucide-react"
+import {
+  LuCirclePlus as CirclePlus,
+  LuPencilLine as PencilLine,
+  LuRotateCcw as RotateCcw,
+  LuTrash2 as Trash2,
+  LuUsersRound as UsersRound,
+} from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 import UserModalForm from "./components/UserModalForm"
 

@@ -5,7 +5,14 @@ import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { useLogout } from "@/hooks/useLogout"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
-import { ArrowRight, ChevronsUpDown, KeyRound, LogOut, ShieldCheck, UserRound } from "lucide-react"
+import {
+  LuArrowRight as ArrowRight,
+  LuChevronsUpDown as ChevronsUpDown,
+  LuKeyRound as KeyRound,
+  LuLogOut as LogOut,
+  LuShieldCheck as ShieldCheck,
+  LuUserRound as UserRound,
+} from "react-icons/lu"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -56,10 +63,11 @@ export default function AppSidebar() {
       </div>
 
       {/* Body */}
-      <div className={clsx(
-        "flex-1 h-full overflow-y-auto overflow-x-hidden",
-        sidebarCollapsed ? "scrollbar-hide" : "custom-scrollbar"
-      )}
+      <div
+        className={clsx(
+          "flex-1 h-full overflow-y-auto overflow-x-hidden",
+          sidebarCollapsed ? "scrollbar-hide" : "custom-scrollbar",
+        )}
       >
         <div className="pt-3 flex items-center px-3">
           <UserDropdown collapsed={sidebarCollapsed} />
@@ -82,13 +90,13 @@ export default function AppSidebar() {
       </div>
 
       {/* Toggle Button - Bottom */}
-      <div className={clsx(
-        "p-3 py-5 border-t border-line relative",
-      )}>
-        <div className={clsx(
-          "text-[0.75rem] font-semibold text-center flex gap-2 items-center justify-center text-slate-500 truncate text-nowrap",
-          sidebarCollapsed && "hidden"
-        )}>
+      <div className={clsx("p-3 py-5 border-t border-line relative")}>
+        <div
+          className={clsx(
+            "text-[0.75rem] font-semibold text-center flex gap-2 items-center justify-center text-slate-500 truncate text-nowrap",
+            sidebarCollapsed && "hidden",
+          )}
+        >
           <ShieldCheck size={15} />
           <span className="leading-none">2025 SocialFlow · All rights reserved</span>
         </div>
@@ -129,9 +137,7 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
     <div
       className={clsx(
         "relative w-full rounded-md transition-all duration-300",
-        collapsed
-          ? "bg-black border border-black"
-          : "bg-slate-50 p-2 border border-line"
+        collapsed ? "bg-black border border-black" : "bg-slate-50 p-2 border border-line",
       )}
       ref={dropdownRef}
     >
@@ -140,22 +146,26 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
         onClick={() => setOpen((v) => !v)}
         className={clsx(
           "flex items-center text-left w-full transition-all duration-300 overflow-hidden",
-          collapsed ? "justify-center p-0" : "justify-between gap-2.5 p-0"
+          collapsed ? "justify-center p-0" : "justify-between gap-2.5 p-0",
         )}
       >
         {/* Avatar - luôn đứng yên ở vị trí */}
-        <p className={clsx(
-          "rounded-md overflow-hidden flex items-center justify-center bg-black text-white transition-all duration-300 flex-shrink-0",
-          collapsed ? "w-[40px] h-[40px]" : "w-[38px] h-[38px]"
-        )}>
+        <p
+          className={clsx(
+            "rounded-md overflow-hidden flex items-center justify-center bg-black text-white transition-all duration-300 flex-shrink-0",
+            collapsed ? "w-[40px] h-[40px]" : "w-[38px] h-[38px]",
+          )}
+        >
           <UserRound size={collapsed ? 20 : 24} />
         </p>
 
         {/* Text info - bị cắt dần theo width */}
-        <div className={clsx(
-          "flex-1 flex flex-col justify-between gap-1.5 transition-all duration-300 overflow-hidden",
-          collapsed ? "w-0" : "w-auto"
-        )}>
+        <div
+          className={clsx(
+            "flex-1 flex flex-col justify-between gap-1.5 transition-all duration-300 overflow-hidden",
+            collapsed ? "w-0" : "w-auto",
+          )}
+        >
           <p
             className="text-[14px] font-bold text-gray-900 leading-none truncate pt-0.5"
             title={currentUser?.fullName}
@@ -168,10 +178,12 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
         </div>
 
         {/* Chevron - bị cắt dần theo width */}
-        <div className={clsx(
-          "transition-all duration-300 overflow-hidden",
-          collapsed ? "w-0" : "w-auto"
-        )}>
+        <div
+          className={clsx(
+            "transition-all duration-300 overflow-hidden",
+            collapsed ? "w-0" : "w-auto",
+          )}
+        >
           <ChevronsUpDown size={19} className="text-gray-400" />
         </div>
       </button>
@@ -186,9 +198,7 @@ function UserDropdown({ collapsed }: { collapsed: boolean }) {
             transition={{ duration: 0.3 }}
             className={clsx(
               "absolute mt-4 bg-white border border-line rounded-md shadow-lg z-50",
-              collapsed
-                ? "left-full ml-2 w-[280px]"
-                : "left-0 right-0"
+              collapsed ? "left-full ml-2 w-[280px]" : "left-0 right-0",
             )}
           >
             <div className="px-2 py-2 border-b border-line">
@@ -239,7 +249,6 @@ function ToggleSidebarButton() {
       onClick={toggleSidebar}
       className={clsx(
         "rounded-full absolute top-0 right-0 bg-black text-white transition-all duration-300 w-[32px] h-[32px] translate-x-1/2 -translate-y-1/2 flex items-center justify-center gap-2",
-
       )}
     >
       <ArrowRight size={20} className={clsx(sidebarCollapsed ? "" : "rotate-180")} />

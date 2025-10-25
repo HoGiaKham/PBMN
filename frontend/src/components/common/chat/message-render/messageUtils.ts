@@ -53,23 +53,23 @@ export function formatChatMessageTime(sentAt: string | number | Date): string {
   const date = new Date(sentAt)
   const today = new Date()
   const pad = (n: number) => n.toString().padStart(2, "0")
-  
+
   // Check nếu là hôm nay
   const messageDateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate())
   const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  
+
   const timeStr = `${pad(date.getHours())}:${pad(date.getMinutes())}`
-  
+
   // Nếu là hôm nay → chỉ show giờ
   if (messageDateOnly.getTime() === todayOnly.getTime()) {
     return timeStr
   }
-  
+
   // Nếu không phải hôm nay → show ngày + giờ
   const day = pad(date.getDate())
   const month = pad(date.getMonth() + 1)
   const year = date.getFullYear()
-  
+
   return `${day}/${month}/${year} ${timeStr}`
 }
 
@@ -137,9 +137,9 @@ function shouldShowDateSeparator(current: GroupedMessage, previous?: GroupedMess
 function getDateSeparatorText(sentAt: string | number | Date): string {
   const messageDate = new Date(sentAt)
   const today = new Date()
-  
+
   const pad = (n: number) => n.toString().padStart(2, "0")
-  
+
   // Reset time for day comparison
   const messageDateOnly = new Date(
     messageDate.getFullYear(),
@@ -147,22 +147,22 @@ function getDateSeparatorText(sentAt: string | number | Date): string {
     messageDate.getDate(),
   )
   const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  
+
   const timeStr = `${pad(messageDate.getHours())}:${pad(messageDate.getMinutes())}`
-  
+
   // If today, show "Hôm nay" with time
   if (messageDateOnly.getTime() === todayOnly.getTime()) {
     return `Hôm nay ${timeStr}`
   }
-  
+
   // If not today, show full date and time
   const day = pad(messageDate.getDate())
   const month = pad(messageDate.getMonth() + 1)
   const year = messageDate.getFullYear()
-  
+
   // Check if same year
   const isSameYear = messageDate.getFullYear() === today.getFullYear()
-  
+
   if (isSameYear) {
     return `${day}/${month} ${timeStr}`
   } else {
