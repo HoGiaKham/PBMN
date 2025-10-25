@@ -42,8 +42,7 @@ export function useMessagesInfiniteQuery(
       return new Date(lastPage.messages[0].sentAt)
     },
     initialPageParam: undefined,
-    enabled: !!conversationId,
-    refetchOnWindowFocus: false, // Không refetch khi focus window
+    enabled: !!conversationId, 
     refetchOnMount: false, // Không refetch khi mount lại
     staleTime: 30000, // Cache 30 giây
     ...queryClientParams,
