@@ -10,6 +10,8 @@ export interface GetFacebookConversationsDto extends PaginatedQuery {
   unread?: boolean // Filter chỉ lấy conversations chưa đọc
   hasPhone?: boolean // Filter theo có/không có số điện thoại
   readByMe?: boolean // Filter chỉ lấy conversations tôi đã xem
+  fromDate?: Date // Filter theo thời gian bắt đầu (lastSendAt >= fromDate)
+  toDate?: Date // Filter theo thời gian kết thúc (lastSendAt <= toDate)
 }
 
 /**
@@ -22,4 +24,6 @@ export interface GetFacebookConversationsByGroupIdsDto extends PaginatedQuery {
   unread?: boolean // Filter chỉ lấy conversations chưa đọc
   hasPhone?: boolean // Filter theo có/không có số điện thoại
   readByMe?: boolean // Filter chỉ lấy conversations tôi đã xem
+  fromDate?: Date // Filter theo thời gian bắt đầu (lastSendAt >= fromDate)
+  toDate?: Date // Filter theo thời gian kết thúc (lastSendAt <= toDate)
 }

@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
 // Hook quản lý scroll behavior trong chat
-export function useChatScroll(messagesLength: number, loading: boolean) {
+export function useChatScroll(
+  messagesLength: number,
+  loading: boolean,
+  isFetchingNextPage?: boolean,
+  justLoadedMore?: boolean,
+) {
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
   const [shouldAutoScroll, setShouldAutoScroll] = useState(true)
@@ -65,6 +70,7 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
   }, [])
 
   // Track new messages và auto-scroll
+  // KHÔNG tự động scroll khi đang load more messages cũ
   useEffect(() => {
     const newLength = messagesLength
     const prevLength = prevMessagesLengthRef.current
@@ -72,6 +78,12 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
 
     if (hasNewMessages && prevLength > 0) {
       const diff = newLength - prevLength
+
+      // SKIP scroll nếu đang load more hoặc vừa mới load more xong
+      if (isFetchingNextPage || justLoadedMore) {
+        prevMessagesLengthRef.current = newLength
+        return
+      }
 
       // Nếu shouldAutoScroll = true (đang ở bottom HOẶC user vừa gửi) → scroll
       if (shouldAutoScroll) {
@@ -92,7 +104,7 @@ export function useChatScroll(messagesLength: number, loading: boolean) {
     }
 
     prevMessagesLengthRef.current = newLength
-  }, [messagesLength, shouldAutoScroll, loading])
+  }, [messagesLength, shouldAutoScroll, loading, isFetchingNextPage, justLoadedMore])
 
   // Cleanup
   useEffect(() => {

@@ -374,3 +374,160 @@ video {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ------------------------------
+   Date Range Picker Styles
+------------------------------ */
+.conversation-time-filter-calendar .rdrCalendarWrapper {
+  font-size: 12px;
+}
+
+.conversation-time-filter-calendar .rdrMonth {
+  width: 300px;
+  padding: 0 1em;
+}
+
+/* Format tháng/năm bằng tiếng Việt */
+.conversation-time-filter-calendar .rdrMonthName {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1e293b;
+  padding: 0.833em 0;
+  text-transform: none;
+}
+
+.conversation-time-filter-calendar .rdrWeekDay {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.conversation-time-filter-calendar .rdrDay {
+  font-size: 0.75rem;
+}
+
+.conversation-time-filter-calendar .rdrDayNumber span {
+  color: #475569;
+}
+
+/* Ngày hôm nay */
+.conversation-time-filter-calendar .rdrDayToday .rdrDayNumber span:after {
+  background: #ef4444;
+}
+
+/* Ngày ngoài tháng hiện tại */
+.conversation-time-filter-calendar .rdrDayPassive .rdrDayNumber span {
+  color: #cbd5e1;
+}
+
+/* Preview khi hover */
+.conversation-time-filter-calendar .rdrDayStartPreview,
+.conversation-time-filter-calendar .rdrDayInPreview,
+.conversation-time-filter-calendar .rdrDayEndPreview {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+/* Selected range - màu đỏ */
+.conversation-time-filter-calendar .rdrStartEdge,
+.conversation-time-filter-calendar .rdrEndEdge,
+.conversation-time-filter-calendar .rdrInRange {
+  color: white !important;
+}
+
+.conversation-time-filter-calendar .rdrStartEdge ~ .rdrDayNumber span,
+.conversation-time-filter-calendar .rdrEndEdge ~ .rdrDayNumber span {
+  color: white;
+}
+
+.conversation-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrInRange ~ .rdrDayNumber span {
+  color: #dc2626;
+}
+
+/* Hover effect */
+.conversation-time-filter-calendar .rdrDay:hover:not(.rdrDayPassive) .rdrDayNumber span {
+  color: #ef4444;
+}
+
+/* Border radius cho range */
+.conversation-time-filter-calendar .rdrDayStartOfMonth .rdrInRange,
+.conversation-time-filter-calendar .rdrDayStartOfWeek .rdrInRange {
+  border-top-left-radius: 1.042em;
+  border-bottom-left-radius: 1.042em;
+}
+
+.conversation-time-filter-calendar .rdrDayEndOfMonth .rdrInRange,
+.conversation-time-filter-calendar .rdrDayEndOfWeek .rdrInRange {
+  border-top-right-radius: 1.042em;
+  border-bottom-right-radius: 1.042em;
+}
+
+/* Month/Year selector wrapper */
+.conversation-time-filter-calendar .rdrMonthAndYearWrapper {
+  padding-bottom: 0.5em;
+}
+
+/* Nút prev/next - Icons chuẩn hơn */
+.conversation-time-filter-calendar .rdrNextPrevButton {
+  background: transparent;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 4px;
+}
+
+.conversation-time-filter-calendar .rdrNextPrevButton:hover {
+  background: #f1f5f9;
+}
+
+.conversation-time-filter-calendar .rdrNextPrevButton i {
+  border-style: solid;
+  border-width: 2px 2px 0 0;
+  display: inline-block;
+  height: 8px;
+  width: 8px;
+  vertical-align: middle;
+  border-color: #64748b;
+  padding: 0;
+  margin: 0;
+}
+
+.conversation-time-filter-calendar .rdrPrevButton i {
+  transform: rotate(-135deg);
+}
+
+.conversation-time-filter-calendar .rdrNextButton i {
+  transform: rotate(45deg);
+}
+
+/* Gap giữa 2 tháng */
+.conversation-time-filter-calendar .rdrMonths {
+  gap: 1.5rem;
+}
+
+/* Ẩn date input fields mặc định */
+.conversation-time-filter-calendar .rdrDateDisplayWrapper,
+.conversation-time-filter-calendar .rdrDefinedRangesWrapper {
+  display: none;
+}
+
+/* Month picker dropdown */
+.conversation-time-filter-calendar .rdrMonthPicker select,
+.conversation-time-filter-calendar .rdrYearPicker select {
+  font-weight: 600;
+  color: #1e293b;
+  font-size: 0.875rem;
+  padding: 2px 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.conversation-time-filter-calendar .rdrMonthPicker select:hover,
+.conversation-time-filter-calendar .rdrYearPicker select:hover {
+  background: #f1f5f9;
+  border-radius: 4px;
+}

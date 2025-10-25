@@ -19,6 +19,7 @@ import ChatMessage from "@/components/common/chat/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
 import ConversationInfoSidebar from "@/components/common/chat/ConversationInfoSidebar"
 import { ConversationListSidebar } from "@/components/common/chat/ConversationListSidebar"
+import { TimePreset } from "@/components/common/conversation-time-filter/types"
 import GroupChannelChatDropdown from "@/components/common/chat/GroupChannelChatDropdown"
 import { markConversationAsRead } from "@/features/facebook/services/facebook-conversation-service"
 
@@ -87,8 +88,6 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const {
     filteredConversations,
     selectedConversation,
-    messages,
-    loadingMessages,
     loading,
     allTags,
     setConversations,
@@ -119,6 +118,11 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const [filterUnread, setFilterUnread] = useState(false)
   const [filterHasPhone, setFilterHasPhone] = useState<boolean | undefined>(undefined)
   const [filterReadByMe, setFilterReadByMe] = useState(false)
+  
+  // 📅 Time filter states
+  const [timePreset, setTimePreset] = useState<TimePreset>(null)
+  const [timeFrom, setTimeFrom] = useState<Date | null>(null)
+  const [timeTo, setTimeTo] = useState<Date | null>(null)
 
   // 📋 Channel data - stable để tránh re-render không cần thiết
   const groupIds = useMemo(
@@ -147,6 +151,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     unread: filterUnread || undefined,
     hasPhone: filterHasPhone,
     readByMe: filterReadByMe || undefined,
+    fromDate: timeFrom || undefined,
+    toDate: timeTo || undefined,
   })
 
   // 📜 useConversationList: Merge data từ React Query vào state + infinite scroll handler
@@ -162,7 +168,10 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
       selectedTagIds.join(",") +
       String(filterUnread) +
       String(filterHasPhone) +
-      String(filterReadByMe), // Dependency
+      String(filterReadByMe) +
+      String(timePreset) +
+      (timeFrom?.getTime() || "") +
+      (timeTo?.getTime() || ""), // Dependency
   })
 
   // Filter handlers
@@ -182,10 +191,14 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     setFilterReadByMe((prev) => !prev)
   }, [])
 
-  const handleFilterByTime = useCallback((from: Date | null, to: Date | null) => {
-    // TODO: Implement time range filter
-    console.log("Filter: Time range", { from, to })
-  }, [])
+  const handleTimeRangeChange = useCallback(
+    (preset: TimePreset, from: Date | null, to: Date | null) => {
+      setTimePreset(preset)
+      setTimeFrom(from)
+      setTimeTo(to)
+    },
+    [],
+  )
 
   // 💬 useChatData: Fetch messages + Subscribe socket events + Sync/Reload methods
   // Subscribe: new message, conversation update, tag assigned/unassigned
@@ -250,13 +263,16 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         allTags={allTags}
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}
+        selectedTimePreset={timePreset}
+        selectedTimeFrom={timeFrom}
+        selectedTimeTo={timeTo}
+        onTimeRangeChange={handleTimeRangeChange}
         channelMetadata={groupChannelChat.channelMetadata}
         isFilterUnread={filterUnread}
         filterHasPhone={filterHasPhone}
         isFilterReadByMe={filterReadByMe}
         onFilterUnread={handleFilterUnread}
         onFilterReadByMe={handleFilterReadByMe}
-        onFilterByTime={handleFilterByTime}
         onFilterHasPhone={handleFilterHasPhone}
         onFilterNoPhone={handleFilterNoPhone}
       />
@@ -267,8 +283,6 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
           conversationId={selectedId}
           psid={selectedConversation?.psid}
           channelId={selectedConversation?.channelId}
-          messages={messages}
-          loading={loadingMessages}
           pageId={
             selectedConversation?.channelId
               ? channelDataMap.get(selectedConversation.channelId)?.providerId

@@ -2,6 +2,7 @@
 
 import { ChatInputSection } from "@/components/common/chat/ChatInputSection"
 import ChatMessageItem from "@/components/common/chat/message-render/ChatMessageItem"
+import MessageSkeleton from "@/components/common/chat/MessageSkeleton"
 import { groupMessagesByTime } from "@/components/common/chat/message-render/messageUtils"
 import { useChatPageContext, useSelectedConversation } from "@/context/ChatPageContext"
 import { useMessageContext } from "@/context/MessageContext"
@@ -9,8 +10,9 @@ import { assignTag, unassignTag, type Tag } from "@/features/conversation-tags"
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
-import { LuArrowDown as ArrowDown, LuX as X } from "react-icons/lu"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
+import { LuArrowDown as ArrowDown, LuX as X, LuLoader as Loader } from "react-icons/lu"
+import { useCallback, useEffect, useMemo, useState, useRef } from "react"
 import ConversationTagsSelector from "../conversation-tag/ConversationTagsSelector"
 import { FiAlertCircle } from "react-icons/fi"
 
@@ -20,16 +22,12 @@ interface ChatMessagesProps {
   pageId?: string
   pageName?: string
   psid?: string
-  messages: FacebookMessage[]
-  loading: boolean
 }
 
 export default function ChatMessage({
   conversationId,
   psid,
   channelId,
-  messages,
-  loading,
   pageId,
   pageName,
 }: ChatMessagesProps) {
@@ -37,9 +35,60 @@ export default function ChatMessage({
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const [showErrorNotification, setShowErrorNotification] = useState(true)
   const [assignedTags, setAssignedTags] = useState<Tag[]>([])
+  const loadMoreTriggerRef = useRef<HTMLDivElement>(null)
+  const lastMessageIdRef = useRef<number | undefined>(undefined)
+  const isFirstLoadRef = useRef<boolean>(true)
+  const isFetchingRef = useRef<boolean>(false)
+  const hasNextPageRef = useRef<boolean>(false)
+  const scrollHeightBeforeLoadRef = useRef<number>(0)
+  const scrollTopBeforeLoadRef = useRef<number>(0)
+  const observerRef = useRef<IntersectionObserver | null>(null)
+  const justLoadedMoreRef = useRef<boolean>(false)
+
+  // Fetch messages với infinite scroll
+  const {
+    data: messagesData,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading: loading,
+  } = useMessagesInfiniteQuery(conversationId)
+
+  // Merge all pages của messages
+  // Pages order: [newest page, older page, oldest page]
+  // Mỗi page có messages theo thứ tự: cũ → mới (backend đã reverse)
+  // Cần reverse pages để có: [oldest page, older page, newest page]
+  // Sau đó flatten để có messages theo đúng thứ tự: cũ nhất → mới nhất
+  const messages = useMemo(() => {
+    if (!messagesData?.pages) return []
+    
+    // Reverse pages: oldest first, newest last
+    const reversedPages = [...messagesData.pages].reverse()
+    
+    // Flatten - giờ messages sẽ theo thứ tự cũ → mới
+    const allMessages = reversedPages.flatMap((page) => page.messages)
+    
+    // Deduplicate by ID
+    const seenIds = new Set<number>()
+    const uniqueMessages: FacebookMessage[] = []
+    
+    for (const msg of allMessages) {
+      if (!msg.id) {
+        console.warn('Message without ID detected:', msg)
+        continue
+      }
+      
+      if (!seenIds.has(msg.id)) {
+        seenIds.add(msg.id)
+        uniqueMessages.push(msg)
+      }
+    }
+    
+    return uniqueMessages
+  }, [messagesData])
 
   // Use shared message context
-  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove } = useMessageContext()
+  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove} = useMessageContext()
 
   // Chat page context for tags
   const { updateConversationWithTags, allTags } = useChatPageContext()
@@ -106,7 +155,7 @@ export default function ChatMessage({
     scrollToBottomInstant,
     setShouldAutoScroll,
     setNewMessageCount,
-  } = useChatScroll(displayMessages.length, loading)
+  } = useChatScroll(displayMessages.length, loading, isFetchingNextPage, justLoadedMoreRef.current)
 
   // Hook: Send message
   const { sending, handleSend: sendMessage } = useSendMessage({
@@ -123,6 +172,19 @@ export default function ChatMessage({
     setSelectedFiles([])
     setInput("")
     setShowErrorNotification(true)
+    isFirstLoadRef.current = true
+    lastMessageIdRef.current = undefined
+    isFetchingRef.current = false
+    hasNextPageRef.current = false
+    scrollHeightBeforeLoadRef.current = 0
+    scrollTopBeforeLoadRef.current = 0
+    justLoadedMoreRef.current = false
+    
+    // Cleanup observer
+    if (observerRef.current) {
+      observerRef.current.disconnect()
+      observerRef.current = null
+    }
   }, [conversationId, clearOptimisticMessages, setNewMessageCount, setShouldAutoScroll])
 
   // Show error notification khi có message failed
@@ -132,12 +194,32 @@ export default function ChatMessage({
     }
   }, [failedMessages.length])
 
-  // Scroll instant khi load xong conversation đầu tiên
+  // Scroll xuống bottom CHỈ khi:
+  // 1. Lần đầu load conversation (isFirstLoadRef = true)
+  // 2. Có tin nhắn mới VÀ user đang ở gần cuối (shouldAutoScroll = true)
   useEffect(() => {
-    if (!loading && messages.length > 0) {
+    if (loading || messages.length === 0) return
+
+    const lastMessage = messages[messages.length - 1]
+    const currentLastMessageId = lastMessage?.id
+    const previousLastMessageId = lastMessageIdRef.current
+
+    // Lần đầu load conversation - LUÔN scroll xuống bottom
+    if (isFirstLoadRef.current) {
       scrollToBottomInstant()
+      isFirstLoadRef.current = false
+      lastMessageIdRef.current = currentLastMessageId
+      return
     }
-  }, [loading, messages.length, scrollToBottomInstant])
+
+    // Có tin nhắn mới (ID message cuối cùng thay đổi)
+    // NHƯNG chỉ scroll nếu đang load more hoặc đang scroll gần cuối
+    if (currentLastMessageId !== previousLastMessageId) {
+      lastMessageIdRef.current = currentLastMessageId
+      // NOTE: Logic scroll cho tin nhắn mới được handle bởi useChatScroll
+      // Hook đó sẽ check shouldAutoScroll và chỉ scroll khi user ở gần cuối
+    }
+  }, [loading, messages, scrollToBottomInstant])
 
   // Auto-cleanup optimistic messages khi real message arrive
   useEffect(() => {
@@ -172,6 +254,97 @@ export default function ChatMessage({
       }
     })
   }, [messages, optimisticMessages, onOptimisticRemove])
+
+  // Restore scroll position SAU KHI load xong và render
+  useEffect(() => {
+    // Chỉ restore nếu vừa fetch xong (isFetchingNextPage chuyển từ true → false)
+    if (!isFetchingNextPage && isFetchingRef.current && scrollHeightBeforeLoadRef.current > 0) {
+      const container = messagesContainerRef.current
+      if (container) {
+        // Set flag để block auto-scroll từ useChatScroll
+        justLoadedMoreRef.current = true
+        
+        // Tính scroll position mới để giữ nguyên vị trí user đang xem
+        const heightDiff = container.scrollHeight - scrollHeightBeforeLoadRef.current
+        const newScrollTop = scrollTopBeforeLoadRef.current + heightDiff
+
+        // Restore scroll position (instant, no animation)
+        setTimeout(() => {
+          container.scrollTop = newScrollTop
+          
+          // Reset justLoadedMore sau 200ms để cho phép auto-scroll cho tin nhắn mới
+          setTimeout(() => {
+            justLoadedMoreRef.current = false
+          }, 200)
+        }, 0)
+        
+        // Reset refs
+        scrollHeightBeforeLoadRef.current = 0
+        scrollTopBeforeLoadRef.current = 0
+      }
+    }
+    
+    // Update fetching ref
+    isFetchingRef.current = isFetchingNextPage
+    hasNextPageRef.current = hasNextPage || false
+  }, [isFetchingNextPage, hasNextPage])
+
+  // Intersection Observer để detect scroll lên đầu và load more
+  useEffect(() => {
+    const element = loadMoreTriggerRef.current
+    const container = messagesContainerRef.current
+    
+    // Cleanup observer cũ nếu có
+    if (observerRef.current) {
+      observerRef.current.disconnect()
+      observerRef.current = null
+    }
+    
+    // Chỉ setup khi có element (hasNextPage = true)
+    if (!element || !container) {
+      return
+    }
+
+    observerRef.current = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        
+        // Triple check với refs để tránh race conditions
+        if (
+          entry.isIntersecting &&
+          !isFetchingRef.current &&
+          hasNextPageRef.current
+        ) {
+          const containerElement = messagesContainerRef.current
+          if (!containerElement) return
+          
+          // Lưu scroll position TRƯỚC KHI fetch
+          scrollHeightBeforeLoadRef.current = containerElement.scrollHeight
+          scrollTopBeforeLoadRef.current = containerElement.scrollTop
+          
+          // Set flag để block duplicate calls
+          isFetchingRef.current = true
+          
+          // Trigger fetch
+          fetchNextPage()
+        }
+      },
+      { 
+        root: container,
+        threshold: 0,
+        rootMargin: '150px',
+      },
+    )
+
+    observerRef.current.observe(element)
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect()
+        observerRef.current = null
+      }
+    }
+  }, [fetchNextPage, hasNextPage]) // Re-setup khi hasNextPage thay đổi (element mount/unmount)
 
   // Handle file selection
   const handleFileSelect = useCallback((files: FileList | null) => {
@@ -246,28 +419,57 @@ export default function ChatMessage({
         className="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-2"
       >
         {loading ? (
-          <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
-            Đang tải tin nhắn...
-          </div>
+          <MessageSkeleton />
         ) : displayMessages.length === 0 ? (
           <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
             Không tìm thấy tin nhắn
           </div>
         ) : (
-          groupedMessages.map((msg) => (
-            <ChatMessageItem
-              key={msg.tempId || `msg-${msg.id}`}
-              message={msg}
-              status={msg.status}
-              errorMessage={msg.errorMessage}
-              showDateSeparator={msg.showDateSeparator}
-              dateSeparatorText={msg.dateSeparatorText}
-              isFirstInGroup={msg.isFirstInGroup}
-              profilePicUrl={conversation?.profilePicUrl}
-            />
-          ))
+          <>
+            {/* Load more trigger - đặt ở đầu để trigger khi scroll lên */}
+            {hasNextPage && (
+              <div 
+                ref={loadMoreTriggerRef} 
+                className="flex items-center justify-center py-3"
+              >
+                {isFetchingNextPage ? (
+                  <div className="flex items-center">
+                    <Loader className="w-4 h-4 animate-spin text-slate-500" />
+                    <span className="ml-2 text-xs text-slate-500">Đang tải thêm tin nhắn...</span>
+                  </div>
+                ) : (
+                  <div className="text-xs text-slate-400">Scroll lên để tải tin nhắn cũ hơn</div>
+                )}
+              </div>
+            )}
+
+            {groupedMessages.map((msg, index) => {
+              // Unique key strategy:
+              // 1. Optimistic messages: use tempId
+              // 2. Real messages: use ID
+              // 3. Fallback: use index (không nên xảy ra)
+              const uniqueKey = msg.tempId 
+                ? `temp-${msg.tempId}` 
+                : msg.id 
+                  ? `msg-${msg.id}` 
+                  : `fallback-${index}`
+              
+              return (
+                <ChatMessageItem
+                  key={uniqueKey}
+                  message={msg}
+                  status={msg.status}
+                  errorMessage={msg.errorMessage}
+                  showDateSeparator={msg.showDateSeparator}
+                  dateSeparatorText={msg.dateSeparatorText}
+                  isFirstInGroup={msg.isFirstInGroup}
+                  profilePicUrl={conversation?.profilePicUrl}
+                />
+              )
+            })}
+            <div ref={messagesEndRef} />
+          </>
         )}
-        <div ref={messagesEndRef} />
       </div>
 
       {/* Error notification */}

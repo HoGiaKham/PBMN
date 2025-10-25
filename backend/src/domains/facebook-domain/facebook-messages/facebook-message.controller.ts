@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
   UploadedFiles,
   UseGuards,
   UseInterceptors,
@@ -19,6 +20,7 @@ import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorat
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { SendReceiptTemplateDto } from "./dto/send-receipt-template.dto";
+import { GetMessagesDto } from "./dto/get-messages.dto";
 import { User } from "src/domains/users/entities/user.entity";
 import { ChannelsService } from "src/domains/channels/channels.service";
 
@@ -34,9 +36,12 @@ export class FacebookMessageController {
   @Get("conversation/:conversationId")
   async getByConversation(
     @Param("conversationId") conversationId: number,
-  ): Promise<FacebookMessageEntity[]> {
-    return this.facebookMessageService.getMessagesByConversation(
+    @Query() query: GetMessagesDto,
+  ): Promise<{ messages: FacebookMessageEntity[]; hasMore: boolean }> {
+    return this.facebookMessageService.getMessagesByConversationPaginated(
       conversationId,
+      query.limit,
+      query.cursor,
     );
   }
 

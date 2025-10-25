@@ -56,8 +56,61 @@ export class FacebookMessageService {
   ) { }
 
   /**
-   * Lấy danh sách tin nhắn theo conversation ID
+   * Lấy danh sách tin nhắn theo conversation ID với pagination
+   * Sắp xếp theo thời gian gửi (mới nhất → cũ nhất) để load messages gần đây trước
+   * Sử dụng cursor-based pagination (sentAt) để tránh duplicate khi có tin nhắn mới
+   * 
+   * @param conversationId - ID của conversation
+   * @param limit - Số lượng messages tối đa (mặc định 50)
+   * @param cursor - sentAt timestamp để bắt đầu load (exclusive) - messages cũ hơn cursor này
+   * @returns Array messages và hasMore flag
+   */
+  async getMessagesByConversationPaginated(
+    conversationId: number,
+    limit: number = 50,
+    cursor?: Date,
+  ): Promise<{ messages: FacebookMessageEntity[]; hasMore: boolean }> {
+    const qb = this.messageRepo
+      .createQueryBuilder("message")
+      .leftJoinAndSelect("message.internalUser", "user")
+      .select([
+        "message",
+        "user.id",
+        "user.username",
+        "user.fullName",
+      ])
+      .where("message.conversationId = :conversationId", { conversationId });
+
+    // Nếu có cursor, chỉ lấy messages cũ hơn cursor (sentAt < cursor)
+    if (cursor) {
+      qb.andWhere("message.sentAt < :cursor", { cursor });
+    }
+
+    // Lấy thêm 1 record để check hasMore
+    // Sort theo sentAt - thời gian thực tế của tin nhắn
+    const messages = await qb
+      .orderBy("message.sentAt", "DESC") // Mới nhất → cũ nhất
+      .limit(limit + 1)
+      .getMany();
+
+    const hasMore = messages.length > limit;
+    
+    // Nếu có nhiều hơn limit, bỏ record cuối
+    if (hasMore) {
+      messages.pop();
+    }
+
+    // Đảo ngược array để trả về theo thứ tự cũ → mới (cho UI hiển thị đúng)
+    return {
+      messages: messages.reverse(),
+      hasMore,
+    };
+  }
+
+  /**
+   * Lấy danh sách tin nhắn theo conversation ID (legacy - không phân trang)
    * Sắp xếp theo thời gian gửi (cũ → mới)
+   * @deprecated Sử dụng getMessagesByConversationPaginated thay thế
    */
   async getMessagesByConversation(conversationId: number) {
     return this.messageRepo

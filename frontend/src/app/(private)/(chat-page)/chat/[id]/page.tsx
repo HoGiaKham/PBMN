@@ -19,6 +19,7 @@ import ChatMessage from "@/components/common/chat/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/ChatMessagesHeader"
 import ConversationInfoSidebar from "@/components/common/chat/ConversationInfoSidebar"
 import { ConversationListSidebar } from "@/components/common/chat/ConversationListSidebar"
+import { TimePreset } from "@/components/common/conversation-time-filter/types"
 import ChannelDropdown from "@/components/common/chat/ChannelDropdown"
 import { markConversationAsRead } from "@/features/facebook/services/facebook-conversation-service"
 
@@ -77,8 +78,6 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const {
     filteredConversations,
     selectedConversation,
-    messages,
-    loadingMessages,
     loading,
     allTags,
     setConversations,
@@ -105,6 +104,11 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const [filterUnread, setFilterUnread] = useState(false)
   const [filterHasPhone, setFilterHasPhone] = useState<boolean | undefined>(undefined)
   const [filterReadByMe, setFilterReadByMe] = useState(false)
+  
+  // Time filter states
+  const [timePreset, setTimePreset] = useState<TimePreset>(null)
+  const [timeFrom, setTimeFrom] = useState<Date | null>(null)
+  const [timeTo, setTimeTo] = useState<Date | null>(null)
 
   const {
     data: conversationsData,
@@ -120,6 +124,8 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     unread: filterUnread || undefined,
     hasPhone: filterHasPhone,
     readByMe: filterReadByMe || undefined,
+    fromDate: timeFrom || undefined,
+    toDate: timeTo || undefined,
   })
 
   const { handleLoadMore } = useConversationList({
@@ -133,7 +139,10 @@ function ChatPageMain({ channel }: { channel: Channel }) {
       selectedTagIds.join(",") +
       String(filterUnread) +
       String(filterHasPhone) +
-      String(filterReadByMe), // Include all filters
+      String(filterReadByMe) +
+      String(timePreset) +
+      (timeFrom?.getTime() || "") +
+      (timeTo?.getTime() || ""), // Include all filters
   })
 
   const { handleSync, handleReload } = useChatData({
@@ -184,6 +193,15 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     setFilterReadByMe((prev) => !prev)
   }, [])
 
+  const handleTimeRangeChange = useCallback(
+    (preset: TimePreset, from: Date | null, to: Date | null) => {
+      setTimePreset(preset)
+      setTimeFrom(from)
+      setTimeTo(to)
+    },
+    [],
+  )
+
   return (
     <div className="h-[calc(100vh-var(--header-height))] w-full flex text-sm">
       <ConversationListSidebar
@@ -219,6 +237,10 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         allTags={allTags}
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}
+        selectedTimePreset={timePreset}
+        selectedTimeFrom={timeFrom}
+        selectedTimeTo={timeTo}
+        onTimeRangeChange={handleTimeRangeChange}
         channelMetadata={channelMetadata}
         isFilterUnread={filterUnread}
         filterHasPhone={filterHasPhone}
@@ -235,8 +257,6 @@ function ChatPageMain({ channel }: { channel: Channel }) {
           conversationId={selectedId}
           psid={selectedConversation?.psid}
           channelId={channel.id}
-          messages={messages}
-          loading={loadingMessages}
           pageId={channel.providerId}
           pageName={channel.providerName}
         />

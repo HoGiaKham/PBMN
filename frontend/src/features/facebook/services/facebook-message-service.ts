@@ -45,8 +45,34 @@ export async function syncFacebookMessages(conversationId: number): Promise<bool
 }
 
 /**
- * Lấy danh sách tin nhắn của một conversation từ database
- * Sắp xếp theo thời gian (cũ → mới)
+ * Lấy danh sách tin nhắn của một conversation từ database với pagination
+ * Sắp xếp theo thời gian (mới → cũ trong API, reverse ở frontend để hiển thị cũ → mới)
+ * 
+ * @param conversationId - ID của conversation
+ * @param limit - Số lượng messages tối đa (mặc định 50)
+ * @param cursor - sentAt timestamp để load messages cũ hơn
+ * @returns { messages: FacebookMessage[], hasMore: boolean }
+ */
+export async function getFacebookMessagesPaginated(
+  conversationId: number,
+  limit: number = 50,
+  cursor?: Date,
+): Promise<{ messages: FacebookMessage[]; hasMore: boolean }> {
+  const params = new URLSearchParams()
+  params.append("limit", limit.toString())
+  if (cursor) {
+    params.append("cursor", cursor.toISOString())
+  }
+
+  return await httpRequest(
+    `/facebook/messages/conversation/${conversationId}?${params.toString()}`,
+    { method: "GET" },
+  )
+}
+
+/**
+ * Lấy danh sách tin nhắn của một conversation từ database (legacy - không phân trang)
+ * @deprecated Sử dụng getFacebookMessagesPaginated thay thế
  */
 export async function getFacebookMessages(conversationId: number): Promise<FacebookMessage[]> {
   return await httpRequest(`/facebook/messages/conversation/${conversationId}`, { method: "GET" })

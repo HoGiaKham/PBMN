@@ -66,7 +66,7 @@ export class FacebookConversationService {
       };
     }
 
-    const { page = 1, limit = 50, search, tagIds, unread, hasPhone, readByMe } = query;
+    const { page = 1, limit = 50, search, tagIds, unread, hasPhone, readByMe, fromDate, toDate } = query;
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
@@ -118,6 +118,14 @@ export class FacebookConversationService {
         "JSON_CONTAINS(c.seenBy, JSON_OBJECT('userId', :userId), '$')",
         { userId }
       );
+    }
+
+    // Xử lý filter theo khoảng thời gian (lastMessageAt)
+    if (fromDate) {
+      qb.andWhere("c.lastMessageAt >= :fromDate", { fromDate });
+    }
+    if (toDate) {
+      qb.andWhere("c.lastMessageAt <= :toDate", { toDate });
     }
 
     // Optimized sorting for marketing: 

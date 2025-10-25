@@ -3,6 +3,8 @@
 import { ConversationListItem } from "@/components/common/chat/ConversationListItem"
 import ConversationSearch from "@/components/common/chat/ConversationSearch"
 import ConversationTagsFilter from "@/components/common/conversation-tag/ConversationTagsFilter"
+import ConversationTimeFilter from "@/components/common/conversation-time-filter/ConversationTimeFilter"
+import { TimePreset } from "@/components/common/conversation-time-filter/types"
 import { Channel } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookConversation } from "@/features/facebook/types"
@@ -11,7 +13,6 @@ import { FiPhone, FiPhoneMissed } from "react-icons/fi"
 import { GoUnread } from "react-icons/go"
 import {
   LuChevronsUpDown as ChevronsUpDown,
-  LuClock as Clock,
   LuSettings as Settings,
 } from "react-icons/lu"
 
@@ -40,6 +41,11 @@ interface ConversationListSidebarProps {
   allTags: Tag[]
   selectedTagIds: number[]
   onTagsChange: (tagIds: number[]) => void
+  // Time filter props
+  selectedTimePreset: TimePreset
+  selectedTimeFrom: Date | null
+  selectedTimeTo: Date | null
+  onTimeRangeChange: (preset: TimePreset, from: Date | null, to: Date | null) => void
   // Channel metadata for accessing tokens per conversation
   channelMetadata?: Record<number, Channel>
   // Filter states & callbacks
@@ -48,7 +54,6 @@ interface ConversationListSidebarProps {
   isFilterReadByMe?: boolean
   onFilterUnread?: () => void
   onFilterReadByMe?: () => void
-  onFilterByTime?: (from: Date | null, to: Date | null) => void
   onFilterHasPhone?: () => void
   onFilterNoPhone?: () => void
 }
@@ -70,13 +75,16 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   allTags,
   selectedTagIds,
   onTagsChange,
+  selectedTimePreset,
+  selectedTimeFrom,
+  selectedTimeTo,
+  onTimeRangeChange,
   channelMetadata,
   isFilterUnread,
   filterHasPhone,
   isFilterReadByMe,
   onFilterUnread,
   onFilterReadByMe,
-  onFilterByTime,
   onFilterHasPhone,
   onFilterNoPhone,
 }: ConversationListSidebarProps) {
@@ -174,18 +182,13 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
           </div>
         </div>
 
-        {/* Nút lọc theo thời gian */}
-        <div className="relative group">
-          <button
-            onClick={onFilterByTime ? () => onFilterByTime(null, null) : undefined}
-            className="w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-          >
-            <Clock size={16} />
-          </button>
-          <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-            Lọc theo thời gian
-          </div>
-        </div>
+        {/* Bộ lọc theo thời gian */}
+        <ConversationTimeFilter
+          selectedPreset={selectedTimePreset}
+          selectedFromDate={selectedTimeFrom}
+          selectedToDate={selectedTimeTo}
+          onTimeRangeChange={onTimeRangeChange}
+        />
 
         {/* Bộ lọc theo tag */}
         <ConversationTagsFilter
