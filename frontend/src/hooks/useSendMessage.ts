@@ -4,7 +4,7 @@ import {
   sendFacebookMessage,
   uploadFacebookAttachments,
 } from "@/features/facebook/services/facebook-message-service"
-import { FacebookMessage } from "@/features/facebook/dto"
+import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
 
@@ -52,6 +52,7 @@ export function useSendMessage({
         direction: "outbound",
         sentAt: new Date().toISOString(),
         status: "sending",
+        messageType: MessageType.MESSAGE,
       }
 
       onOptimisticAdd(optimisticMessage)

@@ -221,9 +221,6 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       normalizedAttachments = normalizeStickerAttachment(fbMessage.sticker, fbMessage.id, normalizedAttachments);
     }
 
-    console.log(new Date(fbMessage.created_time));
-    
-
     // 6. Insert message vào DB (chỉ tạo message, không xử lý conversation updates)
     const newMessage = await this.facebookMessageService.createMessage({
       messageId: mid,

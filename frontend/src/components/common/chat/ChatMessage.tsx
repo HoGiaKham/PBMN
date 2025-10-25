@@ -5,17 +5,17 @@ import ChatMessageItem from "@/components/common/chat/message-render/ChatMessage
 import { groupMessagesByTime } from "@/components/common/chat/message-render/messageUtils"
 import { useChatPageContext, useSelectedConversation } from "@/context/ChatPageContext"
 import { useMessageContext } from "@/context/MessageContext"
-import { FacebookMessage } from "@/features/facebook/dto"
-import { useChatScroll } from "@/hooks/useChatScroll"
-import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
-import { AlertCircle, ArrowDown, X } from "lucide-react"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import ConversationTagsSelector from "../conversation-tag/ConversationTagsSelector"
 import {
   assignTag,
   unassignTag,
   type Tag,
 } from "@/features/conversation-tags"
+import { FacebookMessage, MessageType } from "@/features/facebook/dto"
+import { useChatScroll } from "@/hooks/useChatScroll"
+import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
+import { AlertCircle, ArrowDown, X } from "lucide-react"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import ConversationTagsSelector from "../conversation-tag/ConversationTagsSelector"
 
 interface ChatMessagesProps {
   conversationId?: number
@@ -53,12 +53,20 @@ export default function ChatMessage({
     const pendingOptimistic = optimisticMessages.filter(opt => {
       // Check xem có real message nào match không (trong window 10s)
       for (const msg of messages) {
-        if (
-          msg.message === opt.message &&
-          msg.direction === opt.direction &&
-          Math.abs(new Date(msg.sentAt).getTime() - new Date(opt.sentAt).getTime()) < 10000
-        ) {
+        const timeDiff = Math.abs(new Date(msg.sentAt).getTime() - new Date(opt.sentAt).getTime())
+        const isSameDirection = msg.direction === opt.direction
+        const isWithinTimeWindow = timeDiff < 10000
+        
+        if (!isSameDirection || !isWithinTimeWindow) continue
+        
+        // Match text messages
+        if (opt.message && msg.message === opt.message) {
           return false // Đã có real message, bỏ optimistic
+        }
+        
+        // Match template messages (receipt, button templates, etc.)
+        if (opt.messageType && opt.messageType === msg.messageType && opt.messageType !== MessageType.MESSAGE) {
+          return false // Đã có real message với cùng messageType, bỏ optimistic
         }
       }
       return true // Chưa có real message, giữ optimistic
@@ -136,12 +144,21 @@ export default function ChatMessage({
 
     // Remove optimistic messages đã match với real messages
     optimisticMessages.forEach((opt) => {
-      const hasRealMatch = messages.some(
-        msg =>
-          msg.message === opt.message &&
-          msg.direction === opt.direction &&
-          Math.abs(new Date(msg.sentAt).getTime() - new Date(opt.sentAt).getTime()) < 10000
-      )
+      const hasRealMatch = messages.some(msg => {
+        const timeDiff = Math.abs(new Date(msg.sentAt).getTime() - new Date(opt.sentAt).getTime())
+        const isSameDirection = msg.direction === opt.direction
+        const isWithinTimeWindow = timeDiff < 10000
+        
+        if (!isSameDirection || !isWithinTimeWindow) return false
+        
+        // Match text messages
+        if (opt.message && msg.message === opt.message) return true
+        
+        // Match template messages (receipt, button templates, etc.)
+        if (opt.messageType && opt.messageType === msg.messageType && opt.messageType !== MessageType.MESSAGE) return true
+        
+        return false
+      })
       
       if (hasRealMatch && opt.status === "sent") {
         // Chỉ remove sau khi đã sent (tránh remove khi đang sending)

@@ -85,13 +85,36 @@ export class FacebookMessageService {
    * Tạo hoặc cập nhật tin nhắn (upsert)
    * 
    * Sử dụng upsert để tránh race condition khi Facebook gửi duplicate webhooks
-   * - Nếu messageId đã tồn tại → skip update (message không thay đổi)
+   * - Nếu messageId đã tồn tại VÀ là template (RECEIPT, GENERIC, BUTTON, MEDIA) → SKIP update (bảo vệ template data)
+   * - Nếu messageId đã tồn tại VÀ là MESSAGE thường → update data
    * - Nếu messageId chưa tồn tại → insert mới
+   * 
+   * ⚠️ Template messages không được update để tránh mất data từ internal
    * 
    * @param data - Thông tin message cần lưu
    * @returns Message entity đã lưu
    */
   async createMessage(data: Partial<FacebookMessageEntity>) {
+    // ⚠️ PROTECTION: Kiểm tra xem message đã tồn tại với template type chưa
+    // Nếu đã tồn tại và là template (RECEIPT, GENERIC, BUTTON, MEDIA), thì BỎ QUA update
+    // Lý do: Template messages được tạo từ internal, không nên bị overwrite bởi webhook/sync
+    const existingMessage = await this.messageRepo
+      .createQueryBuilder("message")
+      .leftJoinAndSelect("message.internalUser", "user")
+      .select([
+        "message",
+        "user.id",
+        "user.username",
+        "user.fullName",
+      ])
+      .where("message.messageId = :messageId", { messageId: data.messageId })
+      .getOne();
+
+    // Nếu message đã tồn tại và là template type, return luôn không update
+    if (existingMessage && existingMessage.messageType !== MessageType.MESSAGE) {
+      return existingMessage;
+    }
+
     // MySQL: INSERT ... ON DUPLICATE KEY UPDATE
     // Atomic operation - 1 query duy nhất, fastest, no race condition
     // Trade-off: Cần update query khi entity thay đổi

@@ -11,6 +11,7 @@ import ChannelItem from "./ChannelItem"
 import Button from "@/components/common/button/Button"
 import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { showToast } from "@/components/common/ToastMessage"
 
 export interface ChannelListProps {
   onGroupCreated?: () => void
@@ -84,7 +85,11 @@ export default function ChannelList({
 
   const handleGroupPages = async () => {
     if (selectedIds.length === 0) {
-      toast.error("Vui lòng chọn ít nhất một trang để gộp")
+      showToast({
+        status: "failed",
+        title: "Tạo nhóm thất bại",
+        content: "Vui lòng chọn ít nhất một trang để gộp",
+      })
       return
     }
 
@@ -94,12 +99,19 @@ export default function ChannelList({
         name,
         channelIds: selectedIds,
       })
-      toast.success("Tạo nhóm trang thành công")
+      showToast({
+        status: "success",
+        title: "Tạo nhóm thành công",
+        content: `Nhóm ${name} đã được tạo thành công`,
+      })
       setSelectedIds([])
       onGroupCreated?.()
     } catch (err) {
-      console.error(err)
-      toast.error("Có lỗi khi tạo nhóm")
+      showToast({
+        status: "failed",
+        title: "Có lỗi khi tạo nhóm",
+        content: "Vui lòng thử lại sau",
+      })
     }
   }
 
