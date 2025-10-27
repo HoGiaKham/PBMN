@@ -6,7 +6,7 @@ import { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { use, useCallback, useEffect, useMemo, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { useGroupChannelChats } from "@/context/GroupChannelChatContext"
 import { useGroupConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
 import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
@@ -67,11 +67,8 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
 }
 
 function GroupChatPageContent({ groupChannelChat }: { groupChannelChat: GroupChannelChat }) {
-  const searchParams = useSearchParams()
-  const selectedId = Number(searchParams.get("conversationId")) || undefined
-
   return (
-    <ChatPageProvider selectedId={selectedId}>
+    <ChatPageProvider>
       <GroupChatPageMain groupChannelChat={groupChannelChat} />
     </ChatPageProvider>
   )
@@ -79,8 +76,6 @@ function GroupChatPageContent({ groupChannelChat }: { groupChannelChat: GroupCha
 
 function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChannelChat }) {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const selectedId = Number(searchParams.get("conversationId")) || undefined
   const groupChannelChats = useGroupChannelChats()
 
   // 🎯 ChatPageContext: Quản lý state cho conversations, messages, tags
@@ -88,9 +83,11 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const {
     filteredConversations,
     selectedConversation,
+    selectedId,
     loading,
     allTags,
     setConversations,
+    setSelectedId,
     setSearchTerm,
     updateConversation,
     setMessages,
@@ -217,18 +214,19 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   // Handler: Chọn conversation + đánh dấu đã đọc
   const handleSelectConversation = useCallback(
     async (id: number, metadata: any) => {
-      router.replace(`?conversationId=${id}`)
+      setSelectedId(id)
 
       // Đánh dấu conversation đã đọc khi user mở hộp thoại
       try {
         const updatedConv = await markConversationAsRead(id)
-        // Cập nhật local state để UI reflect ngay
-        updateConversation({ ...updatedConv, profilePicUrl: metadata.profilePicUrl })
+        // Cập nhật local state để UI reflect ngay, KHÔNG sort lại vì user đang xem conversation này
+        // Sort sẽ được thực hiện tự động khi user chuyển sang conversation khác (useEffect trong ChatPageContext)
+        updateConversation({ ...updatedConv, profilePicUrl: metadata.profilePicUrl }, { skipSort: true })
       } catch (error) {
         console.error("Failed to mark conversation as read:", error)
       }
     },
-    [router, updateConversation],
+    [setSelectedId, updateConversation],
   )
 
   // Handler: Chuyển sang group khác

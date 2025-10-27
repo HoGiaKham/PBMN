@@ -54,11 +54,8 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 }
 
 function ChatPageContent({ channel }: { channel: Channel }) {
-  const searchParams = useSearchParams()
-  const selectedId = Number(searchParams.get("conversationId")) || undefined
-
   return (
-    <ChatPageProvider selectedId={selectedId}>
+    <ChatPageProvider>
       <ChatPageMain channel={channel} />
     </ChatPageProvider>
   )
@@ -66,8 +63,6 @@ function ChatPageContent({ channel }: { channel: Channel }) {
 
 function ChatPageMain({ channel }: { channel: Channel }) {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  const selectedId = Number(searchParams.get("conversationId")) || undefined
   const channels = useChannels()
 
   // Create channelMetadata for accessing token per conversation
@@ -78,9 +73,11 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const {
     filteredConversations,
     selectedConversation,
+    selectedId,
     loading,
     allTags,
     setConversations,
+    setSelectedId,
     setSearchTerm,
     updateConversation,
     setMessages,
@@ -158,18 +155,19 @@ function ChatPageMain({ channel }: { channel: Channel }) {
 
   const handleSelectConversation = useCallback(
     async (id: number, metadata: any) => {
-      router.replace(`?conversationId=${id}`)
+      setSelectedId(id)
 
       // Đánh dấu conversation đã đọc khi user mở hộp thoại
       try {
         const updatedConv = await markConversationAsRead(id)
-        // Cập nhật local state để UI reflect ngay
-        updateConversation({ ...updatedConv, profilePicUrl: metadata.profilePicUrl })
+        // Cập nhật local state để UI reflect ngay, KHÔNG sort lại vì user đang xem conversation này
+        // Sort sẽ được thực hiện tự động khi user chuyển sang conversation khác (useEffect trong ChatPageContext)
+        updateConversation({ ...updatedConv, profilePicUrl: metadata.profilePicUrl }, { skipSort: true })
       } catch (error) {
         console.error("Failed to mark conversation as read:", error)
       }
     },
-    [router, updateConversation],
+    [setSelectedId, updateConversation],
   )
 
   const handleChannelChange = useMemo(

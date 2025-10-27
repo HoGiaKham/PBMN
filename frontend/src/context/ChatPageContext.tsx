@@ -30,8 +30,9 @@ interface ChatPageContextValue {
   setConversations: (
     c: FacebookConversation[] | ((prev: FacebookConversation[]) => FacebookConversation[]),
   ) => void
+  setSelectedId: (id: number | undefined) => void
   setSearchTerm: (term: string) => void
-  updateConversation: (c: FacebookConversation) => void
+  updateConversation: (c: FacebookConversation, options?: { skipSort?: boolean }) => void
   updateConversationWithTags: (c: FacebookConversation) => void
   assignTagToConversation: (conversationId: number, tag: Tag) => void
   unassignTagFromConversation: (conversationId: number, tagId: number) => void
@@ -44,14 +45,9 @@ interface ChatPageContextValue {
 
 const ChatPageContext = createContext<ChatPageContextValue | null>(null)
 
-export function ChatPageProvider({
-  children,
-  selectedId,
-}: {
-  children: ReactNode
-  selectedId?: number
-}) {
+export function ChatPageProvider({ children }: { children: ReactNode }) {
   const [conversations, setConversations] = useState<FacebookConversation[]>([])
+  const [selectedId, setSelectedId] = useState<number | undefined>(undefined)
   const [messages, setMessages] = useState<FacebookMessage[]>([])
   const [loadingMessages, setLoadingMessages] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -172,7 +168,7 @@ export function ChatPageProvider({
 
   // Update 1 conversation từ socket - merge data, không ảnh hưởng tags
   const updateConversation = useCallback(
-    (updated: FacebookConversation) => {
+    (updated: FacebookConversation, options?: { skipSort?: boolean }) => {
       setConversations((prev) => {
         const existingIndex = prev.findIndex((c) => c.id === updated.id)
 
@@ -182,11 +178,15 @@ export function ChatPageProvider({
             ? { ...prev[existingIndex], ...updated, tags: prev[existingIndex].tags }
             : updated
 
-        // ⚠️ IMPORTANT: Nếu đang select conversation này, chỉ update data, KHÔNG re-sort
+        // ⚠️ IMPORTANT: Nếu skipSort=true hoặc đang select conversation này, chỉ update data, KHÔNG re-sort
         // Re-sort sẽ làm conversation trôi xuống khi user đang xem
-        if (merged.id === selectedId) {
+        if (options?.skipSort || merged.id === selectedId) {
           // Update in-place, giữ nguyên vị trí
-          return prev.map((c, i) => (i === existingIndex ? merged : c))
+          if (existingIndex !== -1) {
+            return prev.map((c, i) => (i === existingIndex ? merged : c))
+          }
+          // Nếu conversation chưa tồn tại, thêm vào đầu
+          return [merged, ...prev]
         }
 
         // Conversation khác hoặc mới -> remove và insert lại đúng vị trí
@@ -308,6 +308,7 @@ export function ChatPageProvider({
       allTags,
       loadingTags,
       setConversations,
+      setSelectedId,
       setSearchTerm,
       updateConversation,
       updateConversationWithTags,
