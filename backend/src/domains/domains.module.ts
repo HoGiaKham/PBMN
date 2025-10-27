@@ -17,7 +17,7 @@ import { FileUploadModule } from "./upload/file-upload.module";
 import { GroupChannelChatModule } from "./group-channel-chat/group-channel-chat.module";
 import { ConversationTagsModule } from "./conversation-tags/conversation-tags.module";
 import { ConversationCommentsModule } from "./conversation-comments/conversation-comments.module";
-import { ConversationQuickReplyTemplateModule } from "./conversation-quick-reply-template/conversation-quick-reply-template.module";
+import { QuickReplyTemplateModule } from "./quick-reply-template/quick-reply-template.module";
 import { CustomersModule } from "./customers/customers.module";
 import { OrdersModule } from "./orders/orders.module";
 
@@ -41,7 +41,7 @@ import { OrdersModule } from "./orders/orders.module";
     GroupChannelChatModule,
     ConversationTagsModule,
     ConversationCommentsModule,
-    ConversationQuickReplyTemplateModule,
+    QuickReplyTemplateModule,
     CustomersModule,
     OrdersModule,
   ],

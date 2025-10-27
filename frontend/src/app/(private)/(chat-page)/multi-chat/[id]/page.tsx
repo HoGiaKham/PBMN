@@ -67,8 +67,10 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
 }
 
 function GroupChatPageContent({ groupChannelChat }: { groupChannelChat: GroupChannelChat }) {
+  const channelIds = groupChannelChat.channels?.map((c) => c.id) || []
+  
   return (
-    <ChatPageProvider>
+    <ChatPageProvider channelIds={channelIds}>
       <GroupChatPageMain groupChannelChat={groupChannelChat} />
     </ChatPageProvider>
   )

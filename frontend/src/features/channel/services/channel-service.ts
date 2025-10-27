@@ -1,6 +1,7 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { Channel, GetChannelsParams } from "../types"
 import { AllowedChannelDto } from "../dto/allowed-channel.dto"
+import { ChannelSettingsDto } from "../types/channel-settings.type"
 
 /**
  * Lấy danh sách kênh theo tài khoản hiện tại
@@ -26,4 +27,53 @@ export async function getAllowedChannels(
 ): Promise<AllowedChannelDto[]> {
   const query = buildQueryParams({ accountId, adChannelId })
   return await httpRequest(`/channels/allowed`, { method: "GET", query })
+}
+
+/**
+ * Lấy settings cho nhiều channels
+ * Response: Record<channelId, settings> để access O(1)
+ * 
+ * Notes:
+ * - Có cache 5 phút cho mỗi channel
+ * - Nên gọi với batch tối đa 20 channelIds mỗi lần
+ */
+export async function getChannelSettings(
+  channelIds: number[]
+): Promise<Record<number, ChannelSettingsDto>> {
+  const response = await httpRequest<{ settings: Record<number, ChannelSettingsDto> }>(
+    "/channels/settings",
+    {
+      method: "POST",
+      body: { channelIds },
+    }
+  )
+  return response.settings
+}
+
+/**
+ * Lấy settings cho nhiều channels với batch loading
+ * Tự động chia nhỏ thành các batch 20 ids để tối ưu performance
+ */
+export async function getChannelSettingsBatch(
+  channelIds: number[]
+): Promise<Record<number, ChannelSettingsDto>> {
+  if (channelIds.length === 0) {
+    return {}
+  }
+
+  const BATCH_SIZE = 20
+  const batches: number[][] = []
+
+  // Chia thành các batch
+  for (let i = 0; i < channelIds.length; i += BATCH_SIZE) {
+    batches.push(channelIds.slice(i, i + BATCH_SIZE))
+  }
+
+  // Gọi parallel cho tất cả batches
+  const results = await Promise.all(
+    batches.map((batch) => getChannelSettings(batch))
+  )
+
+  // Merge tất cả results
+  return results.reduce((acc, result) => ({ ...acc, ...result }), {})
 }

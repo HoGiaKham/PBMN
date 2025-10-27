@@ -18,6 +18,11 @@ import { ITagRepository, TagRepositoryToken } from "./repositories/tag.repositor
  * Service quản lý Tags và assignment vào conversations
  * Gộp tất cả logic vào 1 service duy nhất để đơn giản
  * Emit socket events khi có thay đổi để client cập nhật realtime
+ * 
+ * Global Key Strategy:
+ * - Tags có tên giống nhau ở các channel khác nhau sẽ có cùng global_key
+ * - Global key được generate từ slug của tag name
+ * - Dùng để filter conversations theo semantic meaning thay vì tag IDs
  */
 @Injectable()
 export class ConversationTagsService {
@@ -32,41 +37,95 @@ export class ConversationTagsService {
   ) { }
 
   // ========================================================================
+  // GLOBAL KEY GENERATION
+  // ========================================================================
+
+  /**
+   * Generate slug từ tag name
+   * VD: "VIP" -> "vip", "Quan trọng" -> "quan-trong"
+   */
+  private generateSlug(name: string): string {
+    return name
+      .toLowerCase()
+      .normalize("NFD") // Normalize unicode
+      .replace(/[\u0300-\u036f]/g, "") // Remove diacritics
+      .replace(/đ/g, "d") // Replace đ
+      .replace(/[^a-z0-9\s-]/g, "") // Remove special chars
+      .trim()
+      .replace(/\s+/g, "-") // Replace spaces with -
+      .replace(/-+/g, "-"); // Remove duplicate -
+  }
+
+  /**
+   * Tìm hoặc tạo global_key cho tag name
+   * Nếu đã có tag với name giống nhau -> dùng chung global_key
+   * Nếu chưa có -> tạo global_key mới từ slug
+   */
+  private async findOrCreateGlobalKey(name: string): Promise<string> {
+    const slug = this.generateSlug(name);
+    
+    // Tìm tag có name giống nhau (case-insensitive) để lấy global_key
+    // const existingTag = await this.tagRepository.findByGlobalKey(slug);
+    
+    // if (existingTag) {
+    //   // Đã có tag với tên tương tự -> dùng chung global_key
+    //   return existingTag.globalKey;
+    // }
+    
+    // Chưa có -> tạo global_key mới từ slug
+    return slug;
+  }
+
+  // ========================================================================
   // TAG MANAGEMENT (CRUD)
   // ========================================================================
 
   /**
-   * Lấy tất cả tags
+   * Lấy tất cả tags của một channel
    */
-  async getAllTags(): Promise<TagEntity[]> {
-    return this.tagRepository.findAllTags();
+  async getTagsByChannelId(channelId: number): Promise<TagEntity[]> {
+    return this.tagRepository.findByChannelId(channelId);
   }
 
   /**
-   * Tạo tag mới
-   * Emit socket event để client cập nhật danh sách tags
+   * Lấy tất cả tags của nhiều channels (cho group chat)
+   */
+  async getTagsByChannelIds(channelIds: number[]): Promise<TagEntity[]> {
+    return this.tagRepository.findByChannelIds(channelIds);
+  }
+
+  /**
+   * Tạo tag mới cho một channel
+   * Emit socket event đến room của channel để client cập nhật
    */
   async createTag(userId: number, dto: CreateTagDto): Promise<TagEntity> {
-    const existingTag = await this.tagRepository.findByName(dto.name);
+    // Check trùng tên trong scope của channel
+    const existingTag = await this.tagRepository.findByNameAndChannelId(dto.name, dto.channelId);
     if (existingTag) {
-      throw new ConflictException(`Tag "${dto.name}" đã tồn tại`);
+      throw new ConflictException(`Tag "${dto.name}" đã tồn tại trong channel này`);
     }
 
     const newTag = await this.tagRepository.create({
       name: dto.name,
       color: dto.color || "#3B82F6",
+      channelId: dto.channelId,
       createdBy: userId,
     });
 
-    // Broadcast tag mới đến tất cả clients
-    this.notificationGateway.server.emit("tag:created", newTag);
+    // Emit socket event đến room của channel
+    const roomId = `channel:${dto.channelId}`;
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${dto.channelId}:tag_created`,
+      newTag as any,
+    );
 
     return newTag;
   }
 
   /**
    * Cập nhật tag
-   * Emit socket event để client cập nhật tag đã thay đổi
+   * Emit socket event đến room của channel để client cập nhật
    */
   async updateTag(userId: number, id: number, dto: UpdateTagDto): Promise<TagEntity> {
     const tag = await this.tagRepository.findById(id);
@@ -74,10 +133,11 @@ export class ConversationTagsService {
       throw new ResourceNotFoundException("Tag", id);
     }
 
+    // Check trùng tên trong scope của channel (nếu đổi tên)
     if (dto.name && dto.name !== tag.name) {
-      const existingTag = await this.tagRepository.findByName(dto.name);
+      const existingTag = await this.tagRepository.findByNameAndChannelId(dto.name, tag.channelId);
       if (existingTag) {
-        throw new ConflictException(`Tag "${dto.name}" đã tồn tại`);
+        throw new ConflictException(`Tag "${dto.name}" đã tồn tại trong channel này`);
       }
     }
 
@@ -87,24 +147,40 @@ export class ConversationTagsService {
       throw new ResourceNotFoundException("Tag", id);
     }
 
-    // Broadcast tag đã cập nhật đến tất cả clients
-    this.notificationGateway.server.emit("tag:updated", updated);
+    // Emit socket event đến room của channel
+    const roomId = `channel:${updated.channelId}`;
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${updated.channelId}:tag_updated`,
+      updated as any,
+    );
 
     return updated;
   }
 
   /**
    * Xóa tag (cascade xóa tất cả assignments)
-   * Emit socket event để client xóa tag khỏi UI
+   * Emit socket event đến room của channel để client xóa tag khỏi UI
    */
   async deleteTag(id: number): Promise<void> {
+    const tag = await this.tagRepository.findById(id);
+    if (!tag) {
+      throw new ResourceNotFoundException("Tag", id);
+    }
+
+    const channelId = tag.channelId;
     const deleted = await this.tagRepository.delete(id);
     if (!deleted) {
       throw new ResourceNotFoundException("Tag", id);
     }
 
-    // Broadcast tag đã xóa đến tất cả clients
-    this.notificationGateway.server.emit("tag:deleted", { id });
+    // Emit socket event đến room của channel
+    const roomId = `channel:${channelId}`;
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${channelId}:tag_deleted`,
+      { id } as any,
+    );
   }
 
   // ========================================================================

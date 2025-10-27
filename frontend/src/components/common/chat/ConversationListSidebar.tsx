@@ -243,9 +243,9 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         {/* Conversation List */}
         <div
           ref={listRef}
-          className="custom-scrollbar flex-1 overflow-y-auto overflow-x-visible w-full"
+          className="custom-scrollbar flex-1 overflow-y-scroll overflow-x-visible w-full"
         >
-          <div className="border-r border-line">
+          <div className="h-full border-r border-line">
             {conversations.map((conv) => {
               // Get accessToken from channel's accountChannels
               const channel = conv.channelId ? channelMetadata?.[conv.channelId] : undefined

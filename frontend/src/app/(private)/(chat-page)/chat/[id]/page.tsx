@@ -5,7 +5,7 @@ import { Channel } from "@/features/channel/types"
 import { use, useCallback, useEffect, useMemo, useState } from "react"
 import { ChatEventProvider } from "@/context/ChatEventContext"
 import { MessageProvider } from "@/context/MessageContext"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { useChannels } from "@/context/ChannelContext"
 import { getFacebookPictureUrl } from "@/lib/utils/facebook"
@@ -55,7 +55,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
 function ChatPageContent({ channel }: { channel: Channel }) {
   return (
-    <ChatPageProvider>
+    <ChatPageProvider channelIds={[channel.id]}>
       <ChatPageMain channel={channel} />
     </ChatPageProvider>
   )
@@ -101,7 +101,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const [filterUnread, setFilterUnread] = useState(false)
   const [filterHasPhone, setFilterHasPhone] = useState<boolean | undefined>(undefined)
   const [filterReadByMe, setFilterReadByMe] = useState(false)
-  
+
   // Time filter states
   const [timePreset, setTimePreset] = useState<TimePreset>(null)
   const [timeFrom, setTimeFrom] = useState<Date | null>(null)

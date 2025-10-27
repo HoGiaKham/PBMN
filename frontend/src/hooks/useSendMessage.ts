@@ -7,6 +7,7 @@ import {
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 
 export type MessageWithStatus = FacebookMessage & {
   status?: "sending" | "sent" | "failed"
@@ -23,6 +24,7 @@ interface UseSendMessageProps {
 // Hook quản lý gửi tin nhắn và optimistic updates
 export function useSendMessage({ conversationId, channelId, psid }: UseSendMessageProps) {
   const { sending, setSending, onOptimisticAdd, onOptimisticUpdate } = useMessageContext()
+  const { currentUser } = useAuthStore()
 
   const handleSend = useCallback(
     async (messageText?: string, files?: File[]) => {
@@ -32,7 +34,8 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
         sending ||
         !psid ||
         !conversationId ||
-        !channelId
+        !channelId ||
+        !currentUser
       )
         return
 
@@ -49,6 +52,11 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
         sentAt: new Date().toISOString(),
         status: "sending",
         messageType: MessageType.MESSAGE,
+        internalUser: {
+          id: currentUser?.id,
+          username: currentUser?.username,
+          fullName: currentUser?.fullName,
+        }
       }
 
       onOptimisticAdd(optimisticMessage)
@@ -85,7 +93,6 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
           // Đánh dấu sent - real message sẽ arrive từ socket
           onOptimisticUpdate(tempId, {
             status: "sent",
-            attachments: { data: [response.data?.attachment as any] },
           })
         } else {
           onOptimisticUpdate(tempId, { status: "failed", errorMessage: "Gửi tin nhắn thất bại" })
@@ -97,7 +104,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
         setSending(false)
       }
     },
-    [sending, psid, conversationId, channelId, onOptimisticAdd, onOptimisticUpdate, setSending],
+    [currentUser, sending, psid, conversationId, channelId, onOptimisticAdd, onOptimisticUpdate, setSending],
   )
 
   return {

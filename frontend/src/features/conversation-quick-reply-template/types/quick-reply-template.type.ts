@@ -11,10 +11,26 @@ export interface TemplateMessage {
   updatedAt?: Date
 }
 
-export interface QuickReplyTemplate {
+export interface QuickReplyTemplateTopic {
   id: string
   name: string
-  description?: string
+  color: string
+  channelId: number
+  createdBy?: number
+  creator?: {
+    id: number
+    username: string
+    fullName?: string
+  }
+  createdAt: string
+  updatedAt: string
+}
+
+export interface QuickReplyTemplate {
+  id: string
+  channelId: number
+  topicId?: string
+  topic?: QuickReplyTemplateTopic
   isActive: boolean
   order: number
   createdBy?: number

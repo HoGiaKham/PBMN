@@ -5,23 +5,30 @@ import {
 } from "../dto/quick-reply-template.dto"
 import { QuickReplyTemplate } from "../types/quick-reply-template.type"
 
-export const getQuickReplyTemplates = async (
-  page: number = 1,
-  limit: number = 20,
-): Promise<{ data: QuickReplyTemplate[]; total: number }> => {
-  return httpRequest(`/conversation-quick-reply-templates?page=${page}&limit=${limit}`, {
+/**
+ * Lấy templates theo channelId
+ */
+export const getQuickReplyTemplatesByChannelId = async (
+  channelId: number,
+): Promise<QuickReplyTemplate[]> => {
+  return httpRequest(`/quick-reply-templates?channelId=${channelId}`, {
+    method: "GET",
+  })
+}
+
+/**
+ * Lấy templates theo nhiều channelIds (cho group chat)
+ */
+export const getQuickReplyTemplatesByChannelIds = async (
+  channelIds: number[],
+): Promise<QuickReplyTemplate[]> => {
+  return httpRequest(`/quick-reply-templates?channelIds=${channelIds.join(",")}`, {
     method: "GET",
   })
 }
 
 export const getQuickReplyTemplateById = async (id: string): Promise<QuickReplyTemplate> => {
-  return httpRequest(`/conversation-quick-reply-templates/${id}`, {
-    method: "GET",
-  })
-}
-
-export const getMyQuickReplyTemplates = async (): Promise<QuickReplyTemplate[]> => {
-  return httpRequest("/conversation-quick-reply-templates/my", {
+  return httpRequest(`/quick-reply-templates/${id}`, {
     method: "GET",
   })
 }
@@ -29,7 +36,7 @@ export const getMyQuickReplyTemplates = async (): Promise<QuickReplyTemplate[]> 
 export const createQuickReplyTemplate = async (
   dto: CreateQuickReplyTemplateDto,
 ): Promise<QuickReplyTemplate> => {
-  return httpRequest("/conversation-quick-reply-templates", {
+  return httpRequest("/quick-reply-templates", {
     method: "POST",
     body: dto,
   })
@@ -39,14 +46,14 @@ export const updateQuickReplyTemplate = async (
   id: string,
   dto: UpdateQuickReplyTemplateDto,
 ): Promise<QuickReplyTemplate> => {
-  return httpRequest(`/conversation-quick-reply-templates/${id}`, {
+  return httpRequest(`/quick-reply-templates/${id}`, {
     method: "PUT",
     body: dto,
   })
 }
 
 export const deleteQuickReplyTemplate = async (id: string): Promise<{ success: boolean }> => {
-  return httpRequest(`/conversation-quick-reply-templates/${id}`, {
+  return httpRequest(`/quick-reply-templates/${id}`, {
     method: "DELETE",
   })
 }

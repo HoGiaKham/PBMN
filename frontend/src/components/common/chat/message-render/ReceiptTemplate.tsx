@@ -1,7 +1,8 @@
 "use client"
 
+import { PaymentMethod, PaymentMethodMap } from "@/features/orders"
 import clsx from "clsx"
-import { LuPackage as Package, LuMapPin as MapPin } from "react-icons/lu"
+import { LuPackage as Package } from "react-icons/lu"
 
 interface ReceiptTemplateProps {
   attachment: {
@@ -54,43 +55,35 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
   return (
     <div
       className={clsx(
-        "max-w-sm rounded-lg border overflow-hidden shadow-sm",
+        "max-w-[380px] min-w-[380px] rounded-md border overflow-hidden",
         isOutbound ? "bg-blue-50 border-blue-200" : "bg-white border-slate-200",
       )}
     >
       {/* Header */}
       <div
         className={clsx(
-          "px-4 py-3 border-b",
+          "px-4 py-2.5 border-b",
           isOutbound ? "bg-blue-100 border-blue-200" : "bg-slate-50 border-slate-200",
         )}
       >
-        <div className="flex items-center gap-2 mb-1">
-          <Package className="w-4 h-4 text-blue-600" />
-          <span className="text-xs font-bold text-slate-700">Đơn hàng #{payload.order_number}</span>
+        <div className="flex items-center gap-2.5">
+          <Package className="w-4.5 h-4.5 text-blue-600" />
+          <span className="text-[0.95rem] font-bold text-slate-700">Đơn hàng #{payload.order_number}</span>
         </div>
-        {payload.recipient_name && (
-          <div className="text-xs text-slate-600">
-            Khách hàng: <span className="font-semibold">{payload.recipient_name}</span>
-          </div>
-        )}
       </div>
 
       {/* Items */}
       {payload.elements && payload.elements.length > 0 && (
         <div className="px-4 py-3 border-b border-slate-200">
-          <div className="text-xs font-semibold text-slate-700 mb-2">Sản phẩm:</div>
+          <div className="text-[0.9rem] font-semibold text-slate-700 mb-2">Sản phẩm:</div>
           <div className="space-y-2">
             {payload.elements.map((item, index) => (
-              <div key={index} className="flex justify-between text-xs">
+              <div key={index} className="flex justify-between items-start text-[0.0.85rem]">
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium text-slate-700 truncate">{item.title}</div>
-                  {item.subtitle && (
-                    <div className="text-slate-500 text-[10px]">{item.subtitle}</div>
-                  )}
+                  <div className="font-medium text-slate-700 truncate leading-6">{item.title}</div>
                 </div>
                 <div className="text-right ml-2 flex-shrink-0">
-                  <div className="text-slate-600">x{item.quantity}</div>
+                  <div className="text-slate-600 leading-6">x{item.quantity}</div>
                   <div className="font-semibold text-slate-700">
                     {formatCurrency(item.price * item.quantity)}
                   </div>
@@ -104,62 +97,57 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
       {/* Summary */}
       {payload.summary && (
         <div className="px-4 py-3 border-b border-slate-200">
-          <div className="space-y-1 text-xs">
+          <div className="space-y-3 text-[0.85rem]">
             {payload.summary.subtotal !== undefined && (
-              <div className="flex justify-between">
+              <div className="flex justify-between items-center">
                 <span className="text-slate-600">Tạm tính:</span>
-                <span className="font-medium">{formatCurrency(payload.summary.subtotal)}</span>
+                <span className="font-medium">
+                  {formatCurrency(payload.summary.subtotal)}
+                </span>
               </div>
             )}
             {payload.summary.shipping_cost !== undefined && payload.summary.shipping_cost > 0 && (
-              <div className="flex justify-between">
-                <span className="text-slate-600">Phí ship:</span>
-                <span className="font-medium">{formatCurrency(payload.summary.shipping_cost)}</span>
+              <div className="flex justify-between items-center">
+                <span className="text-slate-600">Phí vận chuyển:</span>
+                <span className="font-medium">
+                  {formatCurrency(payload.summary.shipping_cost)}
+                </span>
               </div>
             )}
-            {payload.summary.total_tax !== undefined && payload.summary.total_tax > 0 && (
-              <div className="flex justify-between">
-                <span className="text-slate-600">Thuế:</span>
-                <span className="font-medium">{formatCurrency(payload.summary.total_tax)}</span>
-              </div>
-            )}
-            <div className="flex justify-between pt-2 border-t border-slate-200">
+            <div className="flex justify-between items-center">
               <span className="font-semibold text-slate-700">Tổng cộng:</span>
-              <span className="font-bold text-green-600 text-sm">
+              <span className="font-bold text-green-800 text-[1rem]">
                 {formatCurrency(payload.summary.total_cost)}
               </span>
             </div>
           </div>
         </div>
       )}
+      {payload.recipient_name && (
+        <div className="px-4 py-3 bg-slate-50 text-[0.85rem] tracking-tight text-slate-700">
+          <div className="flex items-start justify-between gap-2">
+            <p className="min-w-[80px] leading-6">Khách hàng:</p>
+            <p className="text-right font-semibold text-slate-700 leading-6">{payload.recipient_name}</p>
+          </div>
 
-      {/* Address */}
-      {payload.address && (
-        <div className="px-4 py-3 bg-slate-50">
-          <div className="flex items-start gap-2">
-            <MapPin className="w-3 h-3 text-slate-500 mt-0.5 flex-shrink-0" />
-            <div className="text-xs text-slate-600 leading-relaxed">
-              {[
-                payload.address.street_1,
-                payload.address.street_2,
-                payload.address.city,
-                payload.address.state,
-                payload.address.country,
-              ]
-                .filter(Boolean)
-                .join(", ")}
+          {payload.address && (
+            <div className="mt-2 flex items-start justify-between gap-2">
+              <p className="min-w-[80px] leading-6">Địa chỉ:</p>
+              <p className="text-right font-semibold text-slate-700 leading-6">
+                {payload.address.street_1}, {payload.address.street_2}, {payload.address.city}, {payload.address.state}, {payload.address.country}
+              </p>
             </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {/* Payment Method */}
-      {payload.payment_method && (
-        <div className="px-4 py-2 bg-slate-100">
-          <div className="text-[10px] text-slate-500">
-            Thanh toán:{" "}
-            <span className="font-semibold text-slate-700">{payload.payment_method}</span>
-          </div>
+          {/* Payment Method */}
+          {payload.payment_method && (
+            <div className="mt-2 flex items-start justify-between gap-2">
+              <p className="min-w-[80px] leading-6">Thanh toán:</p>
+              <p className="text-right font-semibold text-slate-700 leading-6">
+                {PaymentMethodMap[payload.payment_method as PaymentMethod]?.label || payload.payment_method}
+              </p>
+            </div>
+          )}
         </div>
       )}
     </div>

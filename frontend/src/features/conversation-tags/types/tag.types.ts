@@ -2,6 +2,7 @@ export interface Tag {
   id: number
   name: string
   color: string
+  channelId: number
   createdBy?: number
   creator?: {
     id: number
@@ -15,6 +16,7 @@ export interface Tag {
 export interface CreateTagDto {
   name: string
   color?: string
+  channelId: number
 }
 
 export interface UpdateTagDto {

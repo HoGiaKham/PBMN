@@ -4,6 +4,7 @@ import { Channel } from "@/features/channel/types"
 import Image from "next/image"
 import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import Link from "next/link"
+import { LuSettings as Settings } from "react-icons/lu"
 
 interface ChannelItemProps {
   channel: Channel
@@ -40,8 +41,8 @@ export default function ChannelItem({
             type="checkbox"
             checked={isSelected}
             onChange={() => handleToggle()}
-            onClick={(e) => e.stopPropagation()} // ✅ tránh double toggle khi click trực tiếp checkbox
-            className="accent-primary cursor-pointer w-3.5 h-3.5" // ✅ tăng kích thước
+            onClick={(e) => e.stopPropagation()}
+            className="accent-primary cursor-pointer w-3.5 h-3.5"
           />
         )}
 
@@ -59,10 +60,10 @@ export default function ChannelItem({
             </div>
           </div>
 
-          <div className="flex flex-col">
+          <div className="flex flex-col flex-1">
             <div className="mb-1">
               <Link
-                href={`chat/${channel.id}`}
+                href={`/chat/${channel.id}`}
                 onClick={(e) => {
                   e.stopPropagation()
                   e.nativeEvent.stopImmediatePropagation()
@@ -76,14 +77,26 @@ export default function ChannelItem({
               ID: {channel.providerId}
             </div>
           </div>
+
+          {/* Settings Button */}
+          <Link
+            href={`/channels/${channel.id}/settings?tab=templates`}
+            onClick={(e) => {
+              e.stopPropagation()
+              e.nativeEvent.stopImmediatePropagation()
+            }}
+            className="p-2 rounded-full hover:bg-slate-100 transition-colors relative z-[1]"
+            title="Cài đặt"
+          >
+            <Settings className="w-5 h-5 text-slate-600 hover:text-primary" />
+          </Link>
         </div>
       </div>
 
-      {/* Tooltip - hiển thị khi hover, căn giữa phía trên toàn bộ card */}
+      {/* Tooltip */}
       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-50 pointer-events-none">
         <div className="bg-gray-900 text-white px-3 py-2 rounded-md shadow-xl text-[0.8rem] max-w-[300px] w-max break-words whitespace-normal">
           {channel.providerName}
-          {/* Arrow pointing down - căn giữa */}
           <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[6px] border-t-gray-900"></div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Put, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Put, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { ConversationTagsService } from "./conversation-tags.service";
@@ -21,12 +21,28 @@ export class ConversationTagsController {
   // ========================================================================
 
   /**
-   * Lấy tất cả tags
-   * GET /conversation-tags/tags
+   * Lấy tất cả tags của một hoặc nhiều channels
+   * GET /conversation-tags/tags?channelId=1 (single channel)
+   * GET /conversation-tags/tags?channelIds=1,2,3 (multiple channels, cho group chat)
    */
   @Get("tags")
-  async getAllTags(): Promise<TagEntity[]> {
-    return this.service.getAllTags();
+  async getTags(
+    @Query("channelId") channelId?: string,
+    @Query("channelIds") channelIds?: string,
+  ): Promise<TagEntity[]> {
+    // Nếu có channelIds (group chat)
+    if (channelIds) {
+      const ids = channelIds.split(",").map((id) => parseInt(id, 10));
+      return this.service.getTagsByChannelIds(ids);
+    }
+
+    // Nếu có channelId (single channel)
+    if (channelId) {
+      return this.service.getTagsByChannelId(parseInt(channelId, 10));
+    }
+
+    // Không có channelId nào -> return empty
+    return [];
   }
 
   /**

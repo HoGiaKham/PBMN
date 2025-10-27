@@ -3,18 +3,23 @@ import { TagEntity } from "../entities/tag.entity";
 
 /**
  * Interface cho Tag Repository
- * Quản lý các tag chung trong hệ thống
+ * Quản lý các tag theo channel
  */
 export interface ITagRepository extends IBaseRepository<TagEntity> {
   /**
-   * Tìm tag theo tên
+   * Tìm tag theo tên và channelId
    */
-  findByName(name: string): Promise<TagEntity | null>;
+  findByNameAndChannelId(name: string, channelId: number): Promise<TagEntity | null>;
 
   /**
-   * Lấy tất cả tags (có thể có filter, pagination sau)
+   * Lấy tất cả tags của một channel
    */
-  findAllTags(): Promise<TagEntity[]>;
+  findByChannelId(channelId: number): Promise<TagEntity[]>;
+
+  /**
+   * Lấy tất cả tags của nhiều channels
+   */
+  findByChannelIds(channelIds: number[]): Promise<TagEntity[]>;
 }
 
 export const TagRepositoryToken = Symbol("ITagRepository");

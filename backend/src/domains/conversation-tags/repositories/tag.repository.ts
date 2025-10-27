@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { BaseRepository } from "src/common/base/base.repository";
 import { TagEntity } from "../entities/tag.entity";
 import { ITagRepository } from "./tag.repository.interface";
@@ -17,9 +17,9 @@ export class TagRepository extends BaseRepository<TagEntity> implements ITagRepo
     super(repository);
   }
 
-  async findByName(name: string): Promise<TagEntity | null> {
+  async findByNameAndChannelId(name: string, channelId: number): Promise<TagEntity | null> {
     return this.repository.findOne({
-      where: { name },
+      where: { name, channelId },
       relations: ["creator"],
       select: {
         creator: {
@@ -31,8 +31,28 @@ export class TagRepository extends BaseRepository<TagEntity> implements ITagRepo
     });
   }
 
-  async findAllTags(): Promise<TagEntity[]> {
+  async findByChannelId(channelId: number): Promise<TagEntity[]> {
     return this.repository.find({
+      where: { channelId },
+      relations: ["creator"],
+      select: {
+        creator: {
+          id: true,
+          username: true,
+          fullName: true,
+        },
+      },
+      order: { createdAt: "DESC" },
+    });
+  }
+
+  async findByChannelIds(channelIds: number[]): Promise<TagEntity[]> {
+    if (channelIds.length === 0) {
+      return [];
+    }
+
+    return this.repository.find({
+      where: { channelId: In(channelIds) },
       relations: ["creator"],
       select: {
         creator: {

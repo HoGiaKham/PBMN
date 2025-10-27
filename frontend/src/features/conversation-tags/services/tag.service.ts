@@ -2,7 +2,22 @@ import { httpRequest } from "@/lib/server"
 import { Tag, CreateTagDto, UpdateTagDto, AssignTagDto } from "../types/tag.types"
 
 /**
- * Lấy tất cả tags
+ * Lấy tags theo channelId
+ */
+export async function getTagsByChannelId(channelId: number): Promise<Tag[]> {
+  return httpRequest(`/conversation-tags/tags?channelId=${channelId}`, { method: "GET" })
+}
+
+/**
+ * Lấy tags theo nhiều channelIds (cho group chat)
+ */
+export async function getTagsByChannelIds(channelIds: number[]): Promise<Tag[]> {
+  return httpRequest(`/conversation-tags/tags?channelIds=${channelIds.join(",")}`, { method: "GET" })
+}
+
+/**
+ * Lấy tất cả tags (deprecated - use getTagsByChannelId)
+ * @deprecated Use getTagsByChannelId instead
  */
 export async function getAllTags(): Promise<Tag[]> {
   return httpRequest("/conversation-tags/tags", { method: "GET" })

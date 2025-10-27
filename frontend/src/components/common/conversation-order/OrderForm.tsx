@@ -1,22 +1,23 @@
 "use client"
 
-import { useState, useMemo, useCallback, memo, useEffect } from "react"
-import { LuPlus as Plus } from "react-icons/lu"
+import { useSelectedConversation } from "@/context/ChatPageContext"
 import {
   createOrder,
-  updateOrder,
-  Order,
-  PaymentMethod,
   formatCreateOrderDto,
   formatUpdateOrderDto,
+  Order,
+  PaymentMethod,
+  PaymentMethodOptions,
+  updateOrder,
 } from "@/features/orders"
-import { useSelectedConversation } from "@/context/ChatPageContext"
-import PhoneInput from "./PhoneInput"
-import CurrencyInput from "./CurrencyInput"
-import ProductRow from "./ProductRow"
-import DefaultSelectDropdown from "../form/dropdown/DefaultSelectDropdown"
 import { formatCurrency } from "@/lib/server"
+import { memo, useCallback, useEffect, useMemo, useState } from "react"
+import { LuPlus as Plus } from "react-icons/lu"
+import DefaultSelectDropdown from "../form/dropdown/DefaultSelectDropdown"
 import { showToast } from "../ToastMessage"
+import CurrencyInput from "./CurrencyInput"
+import PhoneInput from "./PhoneInput"
+import ProductRow from "./ProductRow"
 
 interface OrderFormProps {
   onSuccess?: () => void
@@ -136,7 +137,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
   // Calculate totals
   const subtotal = useMemo(() => {
     return products.reduce((sum, product) => {
-      return sum + product.quantity * product.price
+      return sum + Number(product.quantity) * Number(product.price)
     }, 0)
   }, [products])
 
@@ -145,7 +146,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
   }, [freeShipping, shippingFee])
 
   const totalAmount = useMemo(() => {
-    return subtotal - discount + finalShippingFee
+    return Number(subtotal) - Number(discount) + Number(finalShippingFee)
   }, [subtotal, discount, finalShippingFee])
 
   // Product handlers
@@ -395,13 +396,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
                 getLabel={(opt) => opt.label}
                 onChange={(opt) => setPaymentMethod(opt.value)}
                 placeholder="Chọn phương thức"
-                options={[
-                  { label: "COD - Thanh toán khi nhận hàng", value: PaymentMethod.COD },
-                  { label: "Chuyển khoản", value: PaymentMethod.BANK_TRANSFER },
-                  { label: "Ví MoMo", value: PaymentMethod.MOMO },
-                  { label: "Ví ZaloPay", value: PaymentMethod.ZALOPAY },
-                  { label: "VNPay", value: PaymentMethod.VNPAY },
-                ]}
+                options={PaymentMethodOptions}
               />
             </div>
           </div>

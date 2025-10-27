@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { Workflow } from "../workflow/entities/workflow.entity";
+import { ConversationTagsModule } from "../conversation-tags/conversation-tags.module";
+import { QuickReplyTemplateModule } from "../quick-reply-template/quick-reply-template.module";
 import { AdChannelWorkflowsController } from "./ad-channel-workflows.controller";
 import { AdChannelWorkflowsService } from "./ad-channel-workflows.service";
 import { AdChannelsController } from "./ad-channels.controller";
@@ -23,6 +25,8 @@ import { Channel } from "./entities/channel.entity";
       AdChannelWorkflow,
       Workflow,
     ]),
+    ConversationTagsModule,
+    QuickReplyTemplateModule,
   ],
   providers: [ChannelsService, AdChannelsService, AdChannelWorkflowsService],
   controllers: [

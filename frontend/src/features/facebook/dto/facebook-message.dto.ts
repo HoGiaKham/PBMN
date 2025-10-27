@@ -7,8 +7,6 @@ export interface InternalUser {
   id: number
   username: string
   fullName: string
-  email: string
-  avatar?: string | null
 }
 
 /**

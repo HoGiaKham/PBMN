@@ -142,3 +142,21 @@ export interface UpdateOrderDto extends Partial<CreateOrderDto> {
   trackingNumber?: string
   cancelReason?: string
 }
+
+export const PaymentMethodOptions = [
+  { label: "COD - Thanh toán khi nhận hàng", value: PaymentMethod.COD },
+  { label: "Chuyển khoản", value: PaymentMethod.BANK_TRANSFER },
+  { label: "Ví MoMo", value: PaymentMethod.MOMO },
+  { label: "Ví ZaloPay", value: PaymentMethod.ZALOPAY },
+  { label: "VNPay", value: PaymentMethod.VNPAY },
+]
+
+export const PaymentMethodMap: Record<PaymentMethod, { label: string; value: PaymentMethod }> = {
+  [PaymentMethod.COD]: { label: "COD - Thanh toán khi nhận hàng", value: PaymentMethod.COD },
+  [PaymentMethod.BANK_TRANSFER]: { label: "Chuyển khoản", value: PaymentMethod.BANK_TRANSFER },
+  [PaymentMethod.MOMO]: { label: "Ví MoMo", value: PaymentMethod.MOMO },
+  [PaymentMethod.ZALOPAY]: { label: "Ví ZaloPay", value: PaymentMethod.ZALOPAY },
+  [PaymentMethod.VNPAY]: { label: "VNPay", value: PaymentMethod.VNPAY },
+  [PaymentMethod.CREDIT_CARD]: { label: "Thẻ tín dụng", value: PaymentMethod.CREDIT_CARD },
+  [PaymentMethod.OTHER]: { label: "Khác", value: PaymentMethod.OTHER },
+} as const

@@ -1,6 +1,7 @@
 "use client"
 
-import { getAllTags } from "@/features/conversation-tags"
+import { getChannelSettingsBatch } from "@/features/channel/services/channel-service"
+import { ChannelSettingsDto } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
@@ -24,8 +25,8 @@ interface ChatPageContextValue {
   messages: FacebookMessage[]
   loadingMessages: boolean
   loading: boolean
+  loadingSettings: boolean
   allTags: Tag[]
-  loadingTags: boolean
   // Actions
   setConversations: (
     c: FacebookConversation[] | ((prev: FacebookConversation[]) => FacebookConversation[]),
@@ -40,42 +41,75 @@ interface ChatPageContextValue {
   addMessage: (m: FacebookMessage) => void
   setLoadingMessages: (l: boolean) => void
   setLoading: (l: boolean) => void
-  refreshTags: () => Promise<void>
+  refreshSettings: () => Promise<void>
+  // Getters
+  getSettings: (channelId: number) => ChannelSettingsDto | undefined
 }
 
 const ChatPageContext = createContext<ChatPageContextValue | null>(null)
 
-export function ChatPageProvider({ children }: { children: ReactNode }) {
+export function ChatPageProvider({
+  children,
+  channelIds
+}: {
+  children: ReactNode
+  channelIds?: number[]
+}) {
   const [conversations, setConversations] = useState<FacebookConversation[]>([])
   const [selectedId, setSelectedId] = useState<number | undefined>(undefined)
   const [messages, setMessages] = useState<FacebookMessage[]>([])
   const [loadingMessages, setLoadingMessages] = useState(false)
   const [loading, setLoading] = useState(false)
-  const [allTags, setAllTags] = useState<Tag[]>([])
-  const [loadingTags, setLoadingTags] = useState(false)
+  const [settings, setSettings] = useState<Record<number, ChannelSettingsDto>>({})
+  const [loadingSettings, setLoadingSettings] = useState(false)
   const [searchTerm, setSearchTerm] = useState("")
   const prevSelectedIdRef = useRef<number | undefined>(selectedId)
 
-  // Load all tags khi mount
-  useEffect(() => {
-    loadTags()
-  }, [])
+  const allTags = useMemo(() => {
+    return conversations.flatMap((conversation) => conversation.tags || [])
+  }, [conversations])
 
-  const loadTags = async () => {
-    setLoadingTags(true)
+  // Getter: Lấy settings của 1 channel - O(1)
+  const getSettings = useCallback((channelId: number): ChannelSettingsDto | undefined => {
+    return settings[channelId]
+  }, [settings])
+
+  // Load settings khi channelIds thay đổi
+  useEffect(() => {
+    if (channelIds && channelIds.length > 0) {
+      loadSettings()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [channelIds])
+
+  const loadSettings = async () => {
+    if (!channelIds || channelIds.length === 0) return
+
+    setLoadingSettings(true)
     try {
-      const tags = await getAllTags()
-      setAllTags(tags)
+      // Gọi API với batch loading (tự động chia 20 ids/batch)
+      const settingsData = await getChannelSettingsBatch(channelIds)
+      setSettings(settingsData)
     } catch (error) {
-      console.error("Failed to load tags:", error)
+      console.error("Failed to load settings:", error)
     } finally {
-      setLoadingTags(false)
+      setLoadingSettings(false)
     }
   }
 
-  const refreshTags = useCallback(async () => {
-    await loadTags()
-  }, [])
+  const refreshSettings = useCallback(async () => {
+    if (!channelIds || channelIds.length === 0) return
+
+    setLoadingSettings(true)
+    try {
+      const settingsData = await getChannelSettingsBatch(channelIds)
+      setSettings(settingsData)
+    } catch (error) {
+      console.error("Failed to load settings:", error)
+    } finally {
+      setLoadingSettings(false)
+    }
+  }, [channelIds])
 
   // Helper: Tính priority score cho conversation (cao hơn = ưu tiên hơn)
   // Logic marketing: Customer messages > Unread > Recent activity
@@ -305,8 +339,7 @@ export function ChatPageProvider({ children }: { children: ReactNode }) {
       messages,
       loadingMessages,
       loading,
-      allTags,
-      loadingTags,
+      loadingSettings,
       setConversations,
       setSelectedId,
       setSearchTerm,
@@ -318,7 +351,9 @@ export function ChatPageProvider({ children }: { children: ReactNode }) {
       addMessage,
       setLoadingMessages,
       setLoading,
-      refreshTags,
+      refreshSettings,
+      getSettings,
+      allTags,
     }),
     [
       conversations,
@@ -328,14 +363,15 @@ export function ChatPageProvider({ children }: { children: ReactNode }) {
       messages,
       loadingMessages,
       loading,
-      allTags,
-      loadingTags,
+      loadingSettings,
       updateConversation,
       updateConversationWithTags,
       assignTagToConversation,
       unassignTagFromConversation,
       addMessage,
-      refreshTags,
+      refreshSettings,
+      getSettings,
+      allTags,
     ],
   )
 

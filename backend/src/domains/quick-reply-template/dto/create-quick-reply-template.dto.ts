@@ -45,17 +45,16 @@ export class CreateTemplateMessageDto {
 }
 
 /**
- * DTO tạo template tin nhắn nhanh mới
+ * DTO tạo template tin nhắn nhanh mới cho một channel cụ thể
  */
-export class CreateConversationQuickReplyTemplateDto {
-  @IsString()
+export class CreateQuickReplyTemplateDto {
+  @IsNumber()
   @IsNotEmpty()
-  @MaxLength(255)
-  name: string;
+  channelId: number; // Template thuộc channel nào
 
   @IsOptional()
   @IsString()
-  description?: string;
+  topicId?: string; // Template thuộc topic nào (UUID, có thể null)
 
   @IsOptional()
   @IsBoolean()
@@ -70,3 +69,4 @@ export class CreateConversationQuickReplyTemplateDto {
   @Type(() => CreateTemplateMessageDto)
   messages: CreateTemplateMessageDto[];
 }
+

@@ -173,7 +173,7 @@ export default function ConversationInfoSidebar({
           recipient_name: order.customer?.name || "",
           order_number: order.orderNumber.toString(),
           currency: "VND",
-          payment_method: "COD",
+          payment_method: order.paymentMethod,
           summary: {
             total_cost: Number(order.totalAmount),
             subtotal: Number(order.subtotal),

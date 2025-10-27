@@ -7,14 +7,14 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { ConversationQuickReplyTemplateEntity } from "./conversation-quick-reply-template.entity";
+import { QuickReplyTemplateEntity } from "./quick-reply-template.entity";
 
 /**
  * Entity cho từng message trong template
  * Mỗi template có thể có nhiều message, mỗi message có thể là text, attachment hoặc cả hai
  */
-@Entity("conversation_quick_reply_template_message")
-export class TemplateMessageEntity {
+@Entity("quick_reply_template_message")
+export class QuickReplyTemplateMessageEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
@@ -45,9 +45,9 @@ export class TemplateMessageEntity {
   @Column('uuid')
   templateId: string;
 
-  @ManyToOne(() => ConversationQuickReplyTemplateEntity, { onDelete: "CASCADE" })
+  @ManyToOne(() => QuickReplyTemplateEntity, { onDelete: "CASCADE" })
   @JoinColumn({ name: "templateId" })
-  template: ConversationQuickReplyTemplateEntity;
+  template: QuickReplyTemplateEntity;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -55,3 +55,4 @@ export class TemplateMessageEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
+

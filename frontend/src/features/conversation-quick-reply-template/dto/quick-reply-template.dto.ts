@@ -19,16 +19,15 @@ export interface UpdateTemplateMessageDto {
 }
 
 export interface CreateQuickReplyTemplateDto {
-  name: string
-  description?: string
+  channelId: number
+  topicId?: string
   isActive?: boolean
   order?: number
   messages: CreateTemplateMessageDto[]
 }
 
 export interface UpdateQuickReplyTemplateDto {
-  name?: string
-  description?: string
+  topicId?: string | null
   isActive?: boolean
   order?: number
   messages?: UpdateTemplateMessageDto[]

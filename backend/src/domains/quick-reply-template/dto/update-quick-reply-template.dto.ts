@@ -10,7 +10,7 @@ import {
 import { Type } from "class-transformer";
 
 /**
- * DTO cập nhật message trong template
+ * DTO cho message trong template (update)
  */
 export class UpdateTemplateMessageDto {
   @IsOptional()
@@ -39,23 +39,17 @@ export class UpdateTemplateMessageDto {
   @IsNumber()
   attachmentSize?: number;
 
-  @IsOptional()
   @IsNumber()
-  order?: number;
+  order: number;
 }
 
 /**
  * DTO cập nhật template tin nhắn nhanh
  */
-export class UpdateConversationQuickReplyTemplateDto {
+export class UpdateQuickReplyTemplateDto {
   @IsOptional()
   @IsString()
-  @MaxLength(255)
-  name?: string;
-
-  @IsOptional()
-  @IsString()
-  description?: string;
+  topicId?: string; // Template thuộc topic nào (UUID, có thể null để unassign)
 
   @IsOptional()
   @IsBoolean()
@@ -71,3 +65,4 @@ export class UpdateConversationQuickReplyTemplateDto {
   @Type(() => UpdateTemplateMessageDto)
   messages?: UpdateTemplateMessageDto[];
 }
+

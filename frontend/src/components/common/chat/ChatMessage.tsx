@@ -61,37 +61,37 @@ export default function ChatMessage({
   // Sau đó flatten để có messages theo đúng thứ tự: cũ nhất → mới nhất
   const messages = useMemo(() => {
     if (!messagesData?.pages) return []
-    
+
     // Reverse pages: oldest first, newest last
     const reversedPages = [...messagesData.pages].reverse()
-    
+
     // Flatten - giờ messages sẽ theo thứ tự cũ → mới
     const allMessages = reversedPages.flatMap((page) => page.messages)
-    
+
     // Deduplicate by ID
     const seenIds = new Set<number>()
     const uniqueMessages: FacebookMessage[] = []
-    
+
     for (const msg of allMessages) {
       if (!msg.id) {
         console.warn('Message without ID detected:', msg)
         continue
       }
-      
+
       if (!seenIds.has(msg.id)) {
         seenIds.add(msg.id)
         uniqueMessages.push(msg)
       }
     }
-    
+
     return uniqueMessages
   }, [messagesData])
 
   // Use shared message context
-  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove} = useMessageContext()
+  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove } = useMessageContext()
 
   // Chat page context for tags
-  const { updateConversationWithTags, allTags } = useChatPageContext()
+  const { updateConversationWithTags, getSettings } = useChatPageContext()
 
   // Merge messages - loại bỏ optimistic messages đã có trong real messages
   const displayMessages = useMemo<MessageWithStatus[]>(() => {
@@ -127,6 +127,11 @@ export default function ChatMessage({
 
   // Group messages - memo
   const groupedMessages = useMemo(() => groupMessagesByTime(displayMessages), [displayMessages])
+
+  const allTags = useMemo(() => {
+    if (!channelId) return []
+    return getSettings(channelId)?.tags || []
+  }, [getSettings, channelId])
 
   // Check if có message failed
   const failedMessages = useMemo(
@@ -179,7 +184,7 @@ export default function ChatMessage({
     scrollHeightBeforeLoadRef.current = 0
     scrollTopBeforeLoadRef.current = 0
     justLoadedMoreRef.current = false
-    
+
     // Cleanup observer
     if (observerRef.current) {
       observerRef.current.disconnect()
@@ -263,7 +268,7 @@ export default function ChatMessage({
       if (container) {
         // Set flag để block auto-scroll từ useChatScroll
         justLoadedMoreRef.current = true
-        
+
         // Tính scroll position mới để giữ nguyên vị trí user đang xem
         const heightDiff = container.scrollHeight - scrollHeightBeforeLoadRef.current
         const newScrollTop = scrollTopBeforeLoadRef.current + heightDiff
@@ -271,35 +276,36 @@ export default function ChatMessage({
         // Restore scroll position (instant, no animation)
         setTimeout(() => {
           container.scrollTop = newScrollTop
-          
+
           // Reset justLoadedMore sau 200ms để cho phép auto-scroll cho tin nhắn mới
           setTimeout(() => {
             justLoadedMoreRef.current = false
           }, 200)
         }, 0)
-        
+
         // Reset refs
         scrollHeightBeforeLoadRef.current = 0
         scrollTopBeforeLoadRef.current = 0
       }
     }
-    
+
     // Update fetching ref
     isFetchingRef.current = isFetchingNextPage
     hasNextPageRef.current = hasNextPage || false
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isFetchingNextPage, hasNextPage])
 
   // Intersection Observer để detect scroll lên đầu và load more
   useEffect(() => {
     const element = loadMoreTriggerRef.current
     const container = messagesContainerRef.current
-    
+
     // Cleanup observer cũ nếu có
     if (observerRef.current) {
       observerRef.current.disconnect()
       observerRef.current = null
     }
-    
+
     // Chỉ setup khi có element (hasNextPage = true)
     if (!element || !container) {
       return
@@ -308,7 +314,7 @@ export default function ChatMessage({
     observerRef.current = new IntersectionObserver(
       (entries) => {
         const entry = entries[0]
-        
+
         // Triple check với refs để tránh race conditions
         if (
           entry.isIntersecting &&
@@ -317,19 +323,19 @@ export default function ChatMessage({
         ) {
           const containerElement = messagesContainerRef.current
           if (!containerElement) return
-          
+
           // Lưu scroll position TRƯỚC KHI fetch
           scrollHeightBeforeLoadRef.current = containerElement.scrollHeight
           scrollTopBeforeLoadRef.current = containerElement.scrollTop
-          
+
           // Set flag để block duplicate calls
           isFetchingRef.current = true
-          
+
           // Trigger fetch
           fetchNextPage()
         }
       },
-      { 
+      {
         root: container,
         threshold: 0,
         rootMargin: '150px',
@@ -344,6 +350,7 @@ export default function ChatMessage({
         observerRef.current = null
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchNextPage, hasNextPage]) // Re-setup khi hasNextPage thay đổi (element mount/unmount)
 
   // Handle file selection
@@ -428,8 +435,8 @@ export default function ChatMessage({
           <>
             {/* Load more trigger - đặt ở đầu để trigger khi scroll lên */}
             {hasNextPage && (
-              <div 
-                ref={loadMoreTriggerRef} 
+              <div
+                ref={loadMoreTriggerRef}
                 className="flex items-center justify-center py-3"
               >
                 {isFetchingNextPage ? (
@@ -448,12 +455,12 @@ export default function ChatMessage({
               // 1. Optimistic messages: use tempId
               // 2. Real messages: use ID
               // 3. Fallback: use index (không nên xảy ra)
-              const uniqueKey = msg.tempId 
-                ? `temp-${msg.tempId}` 
-                : msg.id 
-                  ? `msg-${msg.id}` 
+              const uniqueKey = msg.tempId
+                ? `temp-${msg.tempId}`
+                : msg.id
+                  ? `msg-${msg.id}`
                   : `fallback-${index}`
-              
+
               return (
                 <ChatMessageItem
                   key={uniqueKey}

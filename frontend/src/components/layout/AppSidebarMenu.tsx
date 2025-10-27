@@ -94,12 +94,6 @@ export const menuItems: MenuItem[] = [
         permission: "main.ads-metric",
       },
       {
-        label: "Cài đặt tin nhắn nhanh",
-        href: "/quick-reply-template",
-        icon: <Table size={sizeIcon} />,
-        permission: "main.ads-metric",
-      },
-      {
         label: "Cài đặt tin nhắn mẫu",
         href: "/page-welcome-message",
         icon: <MessageCircle size={sizeIcon} />,
