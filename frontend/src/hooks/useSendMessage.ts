@@ -81,7 +81,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
           attachments,
         })
 
-        if (response.success && response.data?.attachment) {
+        if (response.success) {
           // Đánh dấu sent - real message sẽ arrive từ socket
           onOptimisticUpdate(tempId, {
             status: "sent",
