@@ -1,37 +1,36 @@
 "use client"
 
+import Button from "@/components/common/button/Button"
+import IconButton from "@/components/common/button/IconButton"
+import SingleIconButton from "@/components/common/button/SingleIconButton"
+import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import SearchInput from "@/components/common/form/SearchInput"
+import Modal from "@/components/common/modal/Modal"
+import StatusBadge from "@/components/common/StatusBadge"
+import { showToast } from "@/components/common/ToastMessage"
 import { Channel } from "@/features/channel/types"
 import {
   QuickReplyTemplate,
   QuickReplyTemplateTopic,
+  createTopic,
   deleteQuickReplyTemplate,
+  deleteTopic,
   getQuickReplyTemplatesByChannelId,
   getTopicsByChannelId,
-  createTopic,
   updateTopic,
-  deleteTopic,
 } from "@/features/conversation-quick-reply-template"
 import { formatDate } from "@/lib/server"
-import { showToast } from "@/components/common/ToastMessage"
-import { useState, useCallback, useMemo, useRef } from "react"
+import { useQuery } from "@tanstack/react-query"
+import clsx from "clsx"
+import { useCallback, useMemo, useRef, useState } from "react"
 import {
   LuCirclePlus as CirclePlus,
   LuPencilLine as PencilLine,
-  LuTrash2 as Trash2,
+  LuPlus as Plus,
   LuRotateCcw as RotateCcw,
   LuSave as Save,
-  LuPlus as Plus,
+  LuTrash2 as Trash2,
 } from "react-icons/lu"
-import Modal from "@/components/common/modal/Modal"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import StatusBadge from "@/components/common/StatusBadge"
-import SearchInput from "@/components/common/form/SearchInput"
-import { useQuery } from "@tanstack/react-query"
-import QuickReplyTemplateModalForm from "./QuickReplyTemplateModalForm"
-import IconButton from "@/components/common/button/IconButton"
-import Button from "@/components/common/button/Button"
-import SingleIconButton from "@/components/common/button/SingleIconButton"
-import clsx from "clsx"
 
 interface Props {
   channel: Channel
@@ -60,7 +59,6 @@ export default function QuickReplyTab({ channel }: Props) {
   const [limit, setLimit] = useState(20)
 
   // Topic management states
-  const [topics, setTopics] = useState<TopicRow[]>([])
   const [editingTopicId, setEditingTopicId] = useState<string | null>(null)
   const [editingTopicName, setEditingTopicName] = useState("")
   const [colorDropdownId, setColorDropdownId] = useState<string | null>(null)
@@ -71,30 +69,10 @@ export default function QuickReplyTab({ channel }: Props) {
     queryFn: () => getQuickReplyTemplatesByChannelId(channel.id),
   })
 
-  const { data: topicsData = [], refetch: refetchTopics } = useQuery({
+  const { data: topics = [], refetch: refetchTopics } = useQuery({
     queryKey: ["quick-reply-template-topics", channel.id],
     queryFn: () => getTopicsByChannelId(channel.id),
   })
-
-  // Sync topics from query
-  useMemo(() => {
-    setTopics(topicsData)
-  }, [topicsData])
-
-  // Filter templates based on search
-  const filteredTemplates = useMemo(() => {
-    if (!searchName) return templates
-    return templates.filter((t) =>
-      t.topic?.name.toLowerCase().includes(searchName.toLowerCase()),
-    )
-  }, [templates, searchName])
-
-  // Pagination
-  const paginatedTemplates = useMemo(() => {
-    const start = (page - 1) * limit
-    const end = start + limit
-    return filteredTemplates.slice(start, end)
-  }, [filteredTemplates, page, limit])
 
   // Template handlers
   const handleCreate = useCallback(() => {
@@ -150,7 +128,6 @@ export default function QuickReplyTab({ channel }: Props) {
       updatedAt: new Date().toISOString(),
       isNew: true,
     }
-    setTopics((prev) => [newTopic, ...prev])
     setEditingTopicId(tempId)
     setEditingTopicName("")
     setTimeout(() => editInputRef.current?.focus(), 0)
@@ -173,7 +150,6 @@ export default function QuickReplyTab({ channel }: Props) {
           color: topic.color,
           channelId: channel.id,
         })
-        setTopics((prev) => prev.map((t) => (t.id === topic.id ? created : t)))
         showToast({
           status: "success",
           title: "Thành công",
@@ -185,7 +161,6 @@ export default function QuickReplyTab({ channel }: Props) {
           name: editingTopicName.trim(),
           color: topic.color,
         })
-        setTopics((prev) => prev.map((t) => (t.id === topic.id ? updated : t)))
         showToast({
           status: "success",
           title: "Thành công",
@@ -207,7 +182,6 @@ export default function QuickReplyTab({ channel }: Props) {
 
   const handleDeleteTopic = async (topic: TopicRow) => {
     if (topic.isNew) {
-      setTopics((prev) => prev.filter((t) => t.id !== topic.id))
       if (editingTopicId === topic.id) {
         setEditingTopicId(null)
         setEditingTopicName("")
@@ -220,7 +194,6 @@ export default function QuickReplyTab({ channel }: Props) {
 
     try {
       await deleteTopic(topic.id)
-      setTopics((prev) => prev.filter((t) => t.id !== topic.id))
       showToast({
         status: "success",
         title: "Thành công",
@@ -247,13 +220,11 @@ export default function QuickReplyTab({ channel }: Props) {
   const handleTopicColorChange = async (topic: TopicRow, newColor: string) => {
     try {
       if (topic.isNew) {
-        setTopics((prev) => prev.map((t) => (t.id === topic.id ? { ...t, color: newColor } : t)))
       } else {
         const updated = await updateTopic(topic.id, {
           name: topic.name,
           color: newColor,
         })
-        setTopics((prev) => prev.map((t) => (t.id === topic.id ? updated : t)))
         showToast({
           status: "success",
           title: "Thành công",
@@ -392,7 +363,6 @@ export default function QuickReplyTab({ channel }: Props) {
                   key={topic.id}
                   className={clsx(
                     "flex items-center gap-3 p-2 rounded-lg border",
-                    topic.isNew ? "border-blue-300 bg-blue-50" : "border-line hover:bg-slate-50",
                   )}
                 >
                   {/* Color */}
@@ -440,12 +410,7 @@ export default function QuickReplyTab({ channel }: Props) {
                         onKeyDown={(e) => {
                           if (e.key === "Enter") handleSaveTopic(topic)
                           if (e.key === "Escape") {
-                            if (topic.isNew) {
-                              handleDeleteTopic(topic)
-                            } else {
-                              setEditingTopicId(null)
-                              setEditingTopicName("")
-                            }
+
                           }
                         }}
                       />
@@ -507,12 +472,12 @@ export default function QuickReplyTab({ channel }: Props) {
 
       {/* Table */}
       <DataTable
-        data={paginatedTemplates}
+        data={templates}
         columns={columns}
         loading={isLoading || isRefetching}
         page={page}
         limit={limit}
-        totalItems={filteredTemplates.length}
+        totalItems={templates.length}
         onPageChange={setPage}
         setLimit={setLimit}
       />
@@ -523,7 +488,8 @@ export default function QuickReplyTab({ channel }: Props) {
         onClose={handleClose}
         title={selectedTemplate ? "Cập nhật template" : "Thêm template mới"}
       >
-        <QuickReplyTemplateModalForm
+        modal
+        {/* <QuickReplyTemplateModalForm
           template={selectedTemplate}
           onClose={handleClose}
           onSuccess={() => {
@@ -532,7 +498,7 @@ export default function QuickReplyTab({ channel }: Props) {
           }}
           channelId={channel.id}
           topics={topics.filter((t) => !t.isNew)}
-        />
+        /> */}
       </Modal>
     </div>
   )

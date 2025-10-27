@@ -2,7 +2,7 @@
 
 import Button from "@/components/common/button/Button"
 import { BaseTextarea } from "@/components/common/form"
-import DefaultDropdown from "@/components/common/dropdown/DefaultDropdown"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showToast } from "@/components/common/ToastMessage"
 import {
   createQuickReplyTemplate,
@@ -138,22 +138,13 @@ export default function QuickReplyTemplateModalForm({
         {/* Topic Selector */}
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">Topic</label>
-          <DefaultDropdown
+          <DefaultSelectDropdown
             options={topicOptions}
-            value={formData.topicId || ""}
-            onChange={(value) => setFormData((prev) => ({ ...prev, topicId: value || undefined }))}
+            value={formData.topicId as string | undefined}
+            onChange={(value) => setFormData((prev) => ({ ...prev, topicId: value.value || undefined }))}
             placeholder="Chọn topic..."
-            renderOption={(option) => (
-              <div className="flex items-center gap-2">
-                {option.color && (
-                  <div
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: option.color }}
-                  />
-                )}
-                <span>{option.label}</span>
-              </div>
-            )}
+            getLabel={(option) => (option.label)}
+            getValue={(option) => (option.value)}
           />
         </div>
 
