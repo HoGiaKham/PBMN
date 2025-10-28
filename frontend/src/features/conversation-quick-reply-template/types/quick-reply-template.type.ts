@@ -1,11 +1,19 @@
+/**
+ * Attachment structure - phù hợp với Facebook Send API
+ */
+export interface MessageAttachment {
+  id: string // Facebook attachment ID (sau khi upload)
+  type: "image" | "video" | "audio" | "file" // Loại attachment
+  url?: string // URL để preview (optional)
+  name?: string // Tên file (optional)
+  mimeType?: string // MIME type (optional)
+  size?: number // Kích thước bytes (optional)
+}
+
 export interface TemplateMessage {
   id?: string
   text?: string
-  attachmentUrl?: string
-  attachmentType?: string
-  attachmentName?: string
-  attachmentMimeType?: string
-  attachmentSize?: number
+  attachments?: MessageAttachment[] // Mảng attachments phù hợp với API sendToFacebook
   order: number
   createdAt?: Date
   updatedAt?: Date

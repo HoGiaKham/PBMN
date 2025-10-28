@@ -68,7 +68,9 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
       >
         <div className="flex items-center gap-2.5">
           <Package className="w-4.5 h-4.5 text-blue-600" />
-          <span className="text-[0.95rem] font-bold text-slate-700">Đơn hàng #{payload.order_number}</span>
+          <span className="text-[0.95rem] font-bold text-slate-700">
+            Đơn hàng #{payload.order_number}
+          </span>
         </div>
       </div>
 
@@ -101,17 +103,13 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
             {payload.summary.subtotal !== undefined && (
               <div className="flex justify-between items-center">
                 <span className="text-slate-600">Tạm tính:</span>
-                <span className="font-medium">
-                  {formatCurrency(payload.summary.subtotal)}
-                </span>
+                <span className="font-medium">{formatCurrency(payload.summary.subtotal)}</span>
               </div>
             )}
             {payload.summary.shipping_cost !== undefined && payload.summary.shipping_cost > 0 && (
               <div className="flex justify-between items-center">
                 <span className="text-slate-600">Phí vận chuyển:</span>
-                <span className="font-medium">
-                  {formatCurrency(payload.summary.shipping_cost)}
-                </span>
+                <span className="font-medium">{formatCurrency(payload.summary.shipping_cost)}</span>
               </div>
             )}
             <div className="flex justify-between items-center">
@@ -127,14 +125,17 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
         <div className="px-4 py-3 bg-slate-50 text-[0.85rem] tracking-tight text-slate-700">
           <div className="flex items-start justify-between gap-2">
             <p className="min-w-[80px] leading-6">Khách hàng:</p>
-            <p className="text-right font-semibold text-slate-700 leading-6">{payload.recipient_name}</p>
+            <p className="text-right font-semibold text-slate-700 leading-6">
+              {payload.recipient_name}
+            </p>
           </div>
 
           {payload.address && (
             <div className="mt-2 flex items-start justify-between gap-2">
               <p className="min-w-[80px] leading-6">Địa chỉ:</p>
               <p className="text-right font-semibold text-slate-700 leading-6">
-                {payload.address.street_1}, {payload.address.street_2}, {payload.address.city}, {payload.address.state}, {payload.address.country}
+                {payload.address.street_1}, {payload.address.street_2}, {payload.address.city},{" "}
+                {payload.address.state}, {payload.address.country}
               </p>
             </div>
           )}
@@ -144,7 +145,8 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
             <div className="mt-2 flex items-start justify-between gap-2">
               <p className="min-w-[80px] leading-6">Thanh toán:</p>
               <p className="text-right font-semibold text-slate-700 leading-6">
-                {PaymentMethodMap[payload.payment_method as PaymentMethod]?.label || payload.payment_method}
+                {PaymentMethodMap[payload.payment_method as PaymentMethod]?.label ||
+                  payload.payment_method}
               </p>
             </div>
           )}

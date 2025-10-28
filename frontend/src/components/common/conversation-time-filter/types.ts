@@ -5,4 +5,3 @@ export interface TimeFilterState {
   fromDate: Date | null
   toDate: Date | null
 }
-

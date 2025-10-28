@@ -31,11 +31,7 @@ interface Props {
   onSync?: () => void
 }
 
-export default function ConversationInfoSidebar({
-  conversation,
-  loading = false,
-  onSync,
-}: Props) {
+export default function ConversationInfoSidebar({ conversation, loading = false, onSync }: Props) {
   const { currentUser } = useAuthStore()
   const [activeTab, setActiveTab] = useState<TabType>("info")
   const [comments, setComments] = useState<ConversationComment[]>([])

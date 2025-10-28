@@ -25,11 +25,7 @@ export default function ChannelSettingsSidebar({
     <div className="w-ful h-full bg-white border-r border-line flex flex-col">
       {/* Channel Info with Dropdown */}
       <div className="p-3 border-b border-line flex-shrink-0">
-        <ChannelDropdown
-          channels={channels}
-          selectedChannel={channel}
-          onSelect={onChannelChange}
-        />
+        <ChannelDropdown channels={channels} selectedChannel={channel} onSelect={onChannelChange} />
       </div>
 
       {/* Settings Title */}
@@ -68,9 +64,7 @@ export default function ChannelSettingsSidebar({
           onClick={() => onTabChange("tags")}
           className={clsx(
             "w-full flex items-center gap-4 px-4 py-2 rounded-df transition-colors text-left",
-            activeTab === "tags"
-              ? "bg-primary text-white"
-              : "text-slate-700 hover:bg-slate-100",
+            activeTab === "tags" ? "bg-primary text-white" : "text-slate-700 hover:bg-slate-100",
           )}
         >
           <BsTags className="w-4.5 h-4.5 flex-shrink-0" />
@@ -90,4 +84,3 @@ export default function ChannelSettingsSidebar({
     </div>
   )
 }
-

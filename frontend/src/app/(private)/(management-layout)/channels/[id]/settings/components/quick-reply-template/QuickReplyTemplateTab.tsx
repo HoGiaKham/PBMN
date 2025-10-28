@@ -14,6 +14,7 @@ import TemplateList from "./QuickReplyTemplateList"
 import QuickReplyTemplateModalForm from "./QuickReplyTemplateModalForm"
 import QuickReplyTopicList from "./QuickReplyTopicList"
 import QuickReplyTopicModalForm from "./QuickReplyTopicModalForm"
+import { queryClientParams } from "@/lib/server"
 
 interface Props {
   channel: Channel
@@ -25,14 +26,21 @@ export default function QuickReplyTab({ channel }: Props) {
   const [selectedTopic, setSelectedTopic] = useState<QuickReplyTemplateTopic | undefined>()
   const [isTopicModalOpen, setIsTopicModalOpen] = useState(false)
 
-  const { data: templates = [], isLoading, refetch, isRefetching } = useQuery({
+  const {
+    data: templates = [],
+    isLoading,
+    refetch,
+    isRefetching,
+  } = useQuery({
     queryKey: ["quick-reply-templates", channel.id],
     queryFn: () => getQuickReplyTemplatesByChannelId(channel.id),
+    ...queryClientParams,
   })
 
   const { data: topics = [], refetch: refetchTopics } = useQuery({
     queryKey: ["quick-reply-template-topics", channel.id],
     queryFn: () => getTopicsByChannelId(channel.id),
+    ...queryClientParams,
   })
 
   // Template handlers

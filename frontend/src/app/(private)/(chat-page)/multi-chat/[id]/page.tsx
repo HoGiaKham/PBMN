@@ -68,7 +68,7 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
 
 function GroupChatPageContent({ groupChannelChat }: { groupChannelChat: GroupChannelChat }) {
   const channelIds = groupChannelChat.channels?.map((c) => c.id) || []
-  
+
   return (
     <ChatPageProvider channelIds={channelIds}>
       <GroupChatPageMain groupChannelChat={groupChannelChat} />
@@ -114,7 +114,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const [filterUnread, setFilterUnread] = useState(false)
   const [filterHasPhone, setFilterHasPhone] = useState<boolean | undefined>(undefined)
   const [filterReadByMe, setFilterReadByMe] = useState(false)
-  
+
   // 📅 Time filter states
   const [timePreset, setTimePreset] = useState<TimePreset>(null)
   const [timeFrom, setTimeFrom] = useState<Date | null>(null)
@@ -217,7 +217,10 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         const updatedConv = await markConversationAsRead(id)
         // Cập nhật local state để UI reflect ngay, KHÔNG sort lại vì user đang xem conversation này
         // Sort sẽ được thực hiện tự động khi user chuyển sang conversation khác (useEffect trong ChatPageContext)
-        updateConversation({ ...updatedConv, profilePicUrl: metadata.profilePicUrl }, { skipSort: true })
+        updateConversation(
+          { ...updatedConv, profilePicUrl: metadata.profilePicUrl },
+          { skipSort: true },
+        )
       } catch (error) {
         console.error("Failed to mark conversation as read:", error)
       }

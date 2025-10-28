@@ -2,7 +2,7 @@
 
 import Button from "@/components/common/button/Button"
 import { BaseTextInput } from "@/components/common/form"
- import { showToast } from "@/components/common/ToastMessage"
+import { showToast } from "@/components/common/ToastMessage"
 import {
   createTopic,
   QuickReplyTemplateTopic,
@@ -113,9 +113,7 @@ export default function QuickReplyTopicModalForm({
 
         {/* Color Picker */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
-            Màu sắc
-          </label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">Màu sắc</label>
           <div className="grid grid-cols-5 gap-3">
             {TOPIC_COLORS.map((colorOption) => (
               <button
@@ -135,9 +133,7 @@ export default function QuickReplyTopicModalForm({
 
         {/* Preview */}
         <div>
-          <label className="block text-sm font-medium text-slate-700 mb-2">
-            Xem trước
-          </label>
+          <label className="block text-sm font-medium text-slate-700 mb-2">Xem trước</label>
           <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-line">
             <div
               className="w-8 h-8 rounded-full flex-shrink-0"
@@ -161,4 +157,3 @@ export default function QuickReplyTopicModalForm({
     </form>
   )
 }
-

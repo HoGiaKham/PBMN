@@ -44,7 +44,7 @@ const ChatPageContext = createContext<ChatPageContextValue | null>(null)
 
 export function ChatPageProvider({
   children,
-  channelIds
+  channelIds,
 }: {
   children: ReactNode
   channelIds?: number[]
@@ -62,9 +62,12 @@ export function ChatPageProvider({
   }, [settings])
 
   // Getter: Lấy settings của 1 channel - O(1)
-  const getSettings = useCallback((channelId: number): ChannelSettingsDto | undefined => {
-    return settings[channelId]
-  }, [settings])
+  const getSettings = useCallback(
+    (channelId: number): ChannelSettingsDto | undefined => {
+      return settings[channelId]
+    },
+    [settings],
+  )
 
   // Load settings khi channelIds thay đổi
   useEffect(() => {
@@ -279,7 +282,6 @@ export function ChatPageProvider({
     )
   }, [])
 
-
   // Re-sort conversation cũ khi user chuyển sang conversation khác
   useEffect(() => {
     const prevId = prevSelectedIdRef.current
@@ -380,7 +382,6 @@ export function useSelectedConversation() {
     [selectedConversation, selectedId],
   )
 }
-
 
 export function useChatSyncState() {
   const { loading, setLoading } = useChatPageContext()

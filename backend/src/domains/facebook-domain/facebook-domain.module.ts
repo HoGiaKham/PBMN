@@ -15,6 +15,7 @@ import { FacebookAdAccountsModule } from "./facebook-ad-accounts/facebook-ad-acc
 import { FacebookConversationModule } from "./facebook-conversations/facebook-conversation.module";
 import { FacebookMessageModule } from "./facebook-messages/facebook-message.module";
 import { FacebookWebhookModule } from "./facebook-webhook/facebook-webhook.module";
+import { FacebookAttachmentsModule } from "./facebook-attachments/facebook-attachments.module";
 
 /**
  * MarketingModule
@@ -37,6 +38,7 @@ import { FacebookWebhookModule } from "./facebook-webhook/facebook-webhook.modul
     FacebookGeoLocationModule, // Module liên quan đến địa điểm do Facebook cung cấp
     FacebookConversationModule, // Module quản lý cuộc hội thoại
     FacebookMessageModule, // Module quản lý tin nhắn
+    FacebookAttachmentsModule, // Module quản lý Facebook attachments
     FacebookAdsCreatorModule, // Module tạo hàng loạt quảng cáo
     FacebookWebhookModule, // Module quản lý webhook Facebook
   ],

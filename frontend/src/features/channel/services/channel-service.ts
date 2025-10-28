@@ -32,20 +32,20 @@ export async function getAllowedChannels(
 /**
  * Lấy settings cho nhiều channels
  * Response: Record<channelId, settings> để access O(1)
- * 
+ *
  * Notes:
  * - Có cache 5 phút cho mỗi channel
  * - Nên gọi với batch tối đa 20 channelIds mỗi lần
  */
 export async function getChannelSettings(
-  channelIds: number[]
+  channelIds: number[],
 ): Promise<Record<number, ChannelSettingsDto>> {
   const response = await httpRequest<{ settings: Record<number, ChannelSettingsDto> }>(
     "/channels/settings",
     {
       method: "POST",
       body: { channelIds },
-    }
+    },
   )
   return response.settings
 }
@@ -55,7 +55,7 @@ export async function getChannelSettings(
  * Tự động chia nhỏ thành các batch 20 ids để tối ưu performance
  */
 export async function getChannelSettingsBatch(
-  channelIds: number[]
+  channelIds: number[],
 ): Promise<Record<number, ChannelSettingsDto>> {
   if (channelIds.length === 0) {
     return {}
@@ -70,9 +70,7 @@ export async function getChannelSettingsBatch(
   }
 
   // Gọi parallel cho tất cả batches
-  const results = await Promise.all(
-    batches.map((batch) => getChannelSettings(batch))
-  )
+  const results = await Promise.all(batches.map((batch) => getChannelSettings(batch)))
 
   // Merge tất cả results
   return results.reduce((acc, result) => ({ ...acc, ...result }), {})

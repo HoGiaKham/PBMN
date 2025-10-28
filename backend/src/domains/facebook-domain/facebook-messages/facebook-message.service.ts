@@ -1,10 +1,8 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import FormData from "form-data";
 import { firstValueFrom } from "rxjs";
 import {
-  FacebookAttachmentUploadFailedException,
   FacebookMessageSendFailedException,
   ResourceNotFoundException,
   throwFacebookException,
@@ -33,6 +31,7 @@ import { NormalizedAttachment } from "./types/normalized-attachment.type";
 import { normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { MessageType } from "src/shared/enums/message.enums";
+import { FacebookAttachmentsService } from "../facebook-attachments/facebook-attachments.service";
 
 /**
  * Service xử lý tin nhắn Facebook Messenger
@@ -47,6 +46,7 @@ export class FacebookMessageService {
     private readonly channelsService: ChannelsService,
     private readonly notificationGateway: NotificationGateway,
     private readonly conversationService: FacebookConversationService,
+    private readonly facebookAttachmentsService: FacebookAttachmentsService,
 
     @InjectRepository(FacebookMessageEntity)
     private readonly messageRepo: Repository<FacebookMessageEntity>,
@@ -697,73 +697,23 @@ export class FacebookMessageService {
 
   /**
    * Upload attachment lên Facebook, nhận attachment_id và type
+   * Delegate to FacebookAttachmentsService for upload and DB persistence
    * 
-   * Sử dụng Facebook Attachment Upload API
-   * Flow:
-   * 1. Xác định type từ mimetype (image/video/audio/file)
-   * 2. Upload với FormData (multipart/form-data)
-   * 3. Set is_reusable=true để có thể gửi lại attachment này nhiều lần
-   * 4. Return attachment_id + type để dùng khi gửi message
-   * 
-   * Endpoint: POST /{pageId}/message_attachments
+   * @deprecated Use FacebookAttachmentsService.uploadAttachmentToFacebook directly
+   * This method is kept for backward compatibility
    */
   async uploadAttachmentToFacebook(
     file: Express.Multer.File,
     pageId: string,
     accessToken: string,
+    userId?: number,
   ): Promise<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }> {
-    const form = new FormData();
-
-    // Xác định type dựa vào mime type
-    let attachmentType: "image" | "video" | "audio" | "file" | "template" = "file";
-    if (file.mimetype.startsWith("image/")) {
-      attachmentType = "image";
-    } else if (file.mimetype.startsWith("video/")) {
-      attachmentType = "video";
-    } else if (file.mimetype.startsWith("audio/")) {
-      attachmentType = "audio";
-    }
-
-    form.append("message", JSON.stringify({
-      attachment: {
-        type: attachmentType,
-        payload: {
-          is_reusable: true,
-        },
-      },
-    }));
-    form.append("filedata", file.buffer, {
-      filename: file.originalname,
-      contentType: file.mimetype,
-    });
-
-    const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/message_attachments`;
-
-    try {
-      const response = await firstValueFrom(
-        this.httpService.post(url, form, {
-          params: { access_token: accessToken },
-          headers: form.getHeaders(),
-        }),
-      );
-
-      return {
-        id: response.data.attachment_id,
-        type: attachmentType,
-      };
-    } catch (error) {
-      this.logger.error(
-        `Failed to upload attachment: ${file.originalname}`,
-        error.stack,
-      );
-
-      const fbError = error?.response?.data?.error;
-      throw new FacebookAttachmentUploadFailedException(
-        fbError?.message || error.message || "Unknown error",
-        file.originalname,
-        fbError,
-      );
-    }
+    return this.facebookAttachmentsService.uploadAttachmentToFacebook(
+      file,
+      pageId,
+      accessToken,
+      userId,
+    );
   }
 
   /**

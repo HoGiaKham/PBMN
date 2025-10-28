@@ -31,27 +31,30 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(20)
 
-  const handleDelete = useCallback(async (template: QuickReplyTemplate) => {
-    if (!confirm(`Xóa template?`)) return
+  const handleDelete = useCallback(
+    async (template: QuickReplyTemplate) => {
+      if (!confirm(`Xóa template?`)) return
 
-    try {
-      const res = await deleteQuickReplyTemplate(template.id)
-      if (res.success) {
-        onRefresh()
+      try {
+        const res = await deleteQuickReplyTemplate(template.id)
+        if (res.success) {
+          onRefresh()
+          showToast({
+            status: "success",
+            title: "Xóa template",
+            content: "Template đã được xóa thành công.",
+          })
+        }
+      } catch {
         showToast({
-          status: "success",
-          title: "Xóa template",
-          content: "Template đã được xóa thành công.",
+          status: "failed",
+          title: "Lỗi",
+          content: "Không thể xóa template.",
         })
       }
-    } catch {
-      showToast({
-        status: "failed",
-        title: "Lỗi",
-        content: "Không thể xóa template.",
-      })
-    }
-  }, [onRefresh])
+    },
+    [onRefresh],
+  )
 
   const columns: DataColumn<QuickReplyTemplate>[] = useMemo(
     () => [
@@ -147,9 +150,7 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
     if (!searchName.trim()) return templates
 
     const searchLower = searchName.toLowerCase().trim()
-    return templates.filter((template) =>
-      template.topic?.name.toLowerCase().includes(searchLower)
-    )
+    return templates.filter((template) => template.topic?.name.toLowerCase().includes(searchLower))
   }, [templates, searchName])
 
   return (
@@ -189,4 +190,3 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
     </div>
   )
 }
-

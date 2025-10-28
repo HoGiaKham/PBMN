@@ -22,8 +22,12 @@ export async function getTopicsByChannelId(channelId: number): Promise<QuickRepl
 /**
  * Lấy topics theo nhiều channelIds
  */
-export async function getTopicsByChannelIds(channelIds: number[]): Promise<QuickReplyTemplateTopic[]> {
-  return httpRequest(`/quick-reply-templates/topics?channelIds=${channelIds.join(",")}`, { method: "GET" })
+export async function getTopicsByChannelIds(
+  channelIds: number[],
+): Promise<QuickReplyTemplateTopic[]> {
+  return httpRequest(`/quick-reply-templates/topics?channelIds=${channelIds.join(",")}`, {
+    method: "GET",
+  })
 }
 
 /**
@@ -39,7 +43,10 @@ export async function createTopic(dto: CreateTopicDto): Promise<QuickReplyTempla
 /**
  * Cập nhật topic
  */
-export async function updateTopic(id: string, dto: UpdateTopicDto): Promise<QuickReplyTemplateTopic> {
+export async function updateTopic(
+  id: string,
+  dto: UpdateTopicDto,
+): Promise<QuickReplyTemplateTopic> {
   return httpRequest(`/quick-reply-templates/topics/${id}`, {
     method: "PUT",
     body: dto,
@@ -54,4 +61,3 @@ export async function deleteTopic(id: string): Promise<{ success: boolean }> {
     method: "DELETE",
   })
 }
-

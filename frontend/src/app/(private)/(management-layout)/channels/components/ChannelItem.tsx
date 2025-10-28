@@ -31,7 +31,7 @@ export default function ChannelItem({
   return (
     <div
       onClick={handleToggle}
-      className={`relative group cursor-pointer block bg-white rounded-df p-2 pr-4 border ${
+      className={`relative group cursor-pointer block bg-white rounded-df p-2 border ${
         isSelected ? "border-primary" : "border-line hover:border-primary"
       }`}
     >
@@ -46,35 +46,37 @@ export default function ChannelItem({
           />
         )}
 
-        <div className="flex gap-3 flex-1 items-start">
-          <div className="relative">
-            <Image
-              src={getFacebookPictureUrl(channel.providerId)}
-              alt={`${channel.accountId} avatar`}
-              width={50}
-              height={50}
-              className="min-w-[50px] max-h-[50px] rounded-sm"
-            />
-            <div className="absolute -bottom-1 -right-1 text-[0.7rem] text-white font-bold bg-green-700 rounded-full min-w-[20px] h-[20px] flex items-center justify-center px-1">
-              {channel.accountChannels?.length}
+        <div className="flex-1 flex items-center gap-3">
+          <div className="flex gap-3 flex-1 items-start">
+            <div className="relative">
+              <Image
+                src={getFacebookPictureUrl(channel.providerId)}
+                alt={`${channel.accountId} avatar`}
+                width={50}
+                height={50}
+                className="min-w-[50px] max-h-[50px] rounded-sm"
+              />
+              <div className="absolute -bottom-1 -right-1 text-[0.7rem] text-white font-bold bg-green-700 rounded-full min-w-[20px] h-[20px] flex items-center justify-center px-1">
+                {channel.accountChannels?.length}
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-col flex-1">
-            <div className="mb-1">
-              <Link
-                href={`/chat/${channel.id}`}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  e.nativeEvent.stopImmediatePropagation()
-                }}
-                className="font-semibold text-[0.85rem] text-slate-700 leading-normal line-clamp-1 hover:text-primary hover:underline relative z-[1]"
-              >
-                {channel.providerName}
-              </Link>
-            </div>
-            <div className="text-[0.775rem] text-slate-500 font-semibold">
-              ID: {channel.providerId}
+            <div className="flex flex-col flex-1">
+              <div className="mb-1">
+                <Link
+                  href={`/chat/${channel.id}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    e.nativeEvent.stopImmediatePropagation()
+                  }}
+                  className="font-semibold text-[0.85rem] text-slate-700 leading-normal line-clamp-1 hover:text-primary hover:underline relative z-[1]"
+                >
+                  {channel.providerName}
+                </Link>
+              </div>
+              <div className="text-[0.775rem] text-slate-500 font-semibold">
+                ID: {channel.providerId}
+              </div>
             </div>
           </div>
 
@@ -88,7 +90,7 @@ export default function ChannelItem({
             className="p-2 rounded-full hover:bg-slate-100 transition-colors relative z-[1]"
             title="Cài đặt"
           >
-            <Settings className="w-5 h-5 text-slate-600 hover:text-primary" />
+            <Settings className="w-4 h-4 text-slate-600 hover:text-primary" />
           </Link>
         </div>
       </div>

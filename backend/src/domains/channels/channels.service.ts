@@ -10,7 +10,6 @@ import { ChannelProviderEnum } from "./types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "./types/channel-webhook-status.enum";
 import { ConversationTagsService } from "../conversation-tags/conversation-tags.service";
 import { QuickReplyTemplateService } from "../quick-reply-template/quick-reply-template.service";
-import { CacheService } from "src/infrastructure/cache/cache.service";
 
 @Injectable()
 export class ChannelsService {
@@ -23,7 +22,6 @@ export class ChannelsService {
 
     private readonly tagsService: ConversationTagsService,
     private readonly templatesService: QuickReplyTemplateService,
-    private readonly cacheService: CacheService,
   ) {}
 
   async getAll(
@@ -223,14 +221,9 @@ export class ChannelsService {
   }
 
   /**
-   * Lấy settings cho nhiều channels với cache
+   * Lấy settings cho nhiều channels
    * Chỉ gồm: tags và quick reply templates
    * Response: Record<channelId, settings> để frontend access O(1)
-   * 
-   * Cache strategy:
-   * - TTL: 5 phút
-   * - Cache key: channel_settings:{channelId}
-   * - Invalidate khi có CRUD tags/templates
    */
   async getChannelSettings(
     userId: number,
@@ -240,79 +233,40 @@ export class ChannelsService {
       return { settings: {} };
     }
 
-    // Lấy settings từ cache hoặc DB
+    // Fetch tags và templates song song với IN clause (2 queries)
+    const [tags, templates] = await Promise.all([
+      this.tagsService.getTagsByChannelIds(channelIds),
+      this.templatesService.findByChannelIds(channelIds),
+    ]);
+
+    // Group tags theo channelId
+    const tagsByChannelId = tags.reduce((acc, tag) => {
+      if (!acc[tag.channelId]) {
+        acc[tag.channelId] = [];
+      }
+      acc[tag.channelId].push(tag);
+      return acc;
+    }, {} as Record<number, typeof tags>);
+
+    // Group templates theo channelId
+    const templatesByChannelId = templates.reduce((acc, template) => {
+      if (!acc[template.channelId]) {
+        acc[template.channelId] = [];
+      }
+      acc[template.channelId].push(template);
+      return acc;
+    }, {} as Record<number, typeof templates>);
+
+    // Tạo settings map cho từng channel
     const settingsMap: Record<number, ChannelSettingsDto> = {};
-    const channelIdsToFetch: number[] = [];
-
-    // 1. Thử lấy từ cache trước
-    await Promise.all(
-      channelIds.map(async (channelId) => {
-        const cacheKey = `channel_settings:${channelId}`;
-        const cached = await this.cacheService.get<ChannelSettingsDto>(cacheKey);
-        
-        if (cached) {
-          settingsMap[channelId] = cached;
-        } else {
-          channelIdsToFetch.push(channelId);
-        }
-      })
-    );
-
-    // 2. Nếu có channels chưa có trong cache, fetch từ DB
-    if (channelIdsToFetch.length > 0) {
-      // Query 1: Lấy tất cả tags của các channels (1 query với IN)
-      const tags = await this.tagsService.getTagsByChannelIds(channelIdsToFetch);
-
-      // Query 2: Lấy tất cả quick reply templates của các channels (1 query với IN)
-      const templates = await this.templatesService.findByChannelIds(channelIdsToFetch);
-
-      // 3. Group tags theo channelId
-      const tagsByChannelId = tags.reduce((acc, tag) => {
-        if (!acc[tag.channelId]) {
-          acc[tag.channelId] = [];
-        }
-        acc[tag.channelId].push(tag);
-        return acc;
-      }, {} as Record<number, typeof tags>);
-
-      // 4. Group templates theo channelId
-      const templatesByChannelId = templates.reduce((acc, template) => {
-        if (!acc[template.channelId]) {
-          acc[template.channelId] = [];
-        }
-        acc[template.channelId].push(template);
-        return acc;
-      }, {} as Record<number, typeof templates>);
-
-      // 5. Tạo settings cho từng channel và cache
-      await Promise.all(
-        channelIdsToFetch.map(async (channelId) => {
-          const channelSettings: ChannelSettingsDto = {
-            channelId,
-            tags: tagsByChannelId[channelId] || [],
-            quickTemplateMessages: templatesByChannelId[channelId] || [],
-          };
-
-          settingsMap[channelId] = channelSettings;
-
-          // Cache với TTL 5 phút và tag để có thể invalidate
-          const cacheKey = `channel_settings:${channelId}`;
-          await this.cacheService.set(cacheKey, channelSettings, {
-            ttlSeconds: 300, // 5 phút
-            tags: [`channel:${channelId}:settings`],
-          });
-        })
-      );
-    }
+    channelIds.forEach((channelId) => {
+      settingsMap[channelId] = {
+        channelId,
+        tags: tagsByChannelId[channelId] || [],
+        quickTemplateMessages: templatesByChannelId[channelId] || [],
+      };
+    });
 
     return { settings: settingsMap };
-  }
-
-  /**
-   * Invalidate cache settings của một channel
-   * Gọi khi có CRUD tags hoặc templates
-   */
-  async invalidateChannelSettings(channelId: number): Promise<void> {
-    await this.cacheService.deleteKeysByTag(`channel:${channelId}:settings`);
   }
 }

@@ -2,7 +2,14 @@
 
 import { CampaignObjective, OBJECTIVE_OPTIONS } from "@/features/facebook/types"
 import clsx from "clsx"
-import { LuBriefcase, LuFilter, LuMegaphone, LuMousePointer, LuSmartphone, LuThumbsUp } from "react-icons/lu"
+import {
+  LuBriefcase,
+  LuFilter,
+  LuMegaphone,
+  LuMousePointer,
+  LuSmartphone,
+  LuThumbsUp,
+} from "react-icons/lu"
 
 const OUTCOME_ICONS = {
   OUTCOME_TRAFFIC: <LuMousePointer size={16} />,

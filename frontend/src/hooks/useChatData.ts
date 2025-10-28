@@ -9,9 +9,7 @@ import {
 } from "@/context/ChatEventContext"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookMessage } from "@/features/facebook/dto"
-import {
-  syncFacebookMessages,
-} from "@/features/facebook/services/facebook-message-service"
+import { syncFacebookMessages } from "@/features/facebook/services/facebook-message-service"
 import { FacebookConversation } from "@/features/facebook/types"
 import { useCallback } from "react"
 import { useQueryClient } from "@tanstack/react-query"
@@ -74,34 +72,31 @@ export function useChatData({
             content: msg.message,
           })
         }
-        
+
         // Cập nhật React Query cache - React Query sẽ tự động trigger re-render
-        queryClient.setQueryData(
-          ["facebook-messages", msg.conversationId, 50],
-          (old: any) => {
-            if (!old) return old
-            
-            // IMPORTANT: Pages có thứ tự [newest page, older page, oldest page]
-            // Message mới cần được thêm vào page ĐẦU TIÊN (index 0), không phải cuối cùng
-            const newPages = [...old.pages]
-            if (newPages.length > 0) {
-              const newestPage = { ...newPages[0] }
-              
-              // Check xem message đã tồn tại chưa
-              const exists = newestPage.messages.some((m: FacebookMessage) => m.id === msg.id)
-              if (!exists) {
-                // Thêm message vào cuối array của page (message mới nhất)
-                newestPage.messages = [...newestPage.messages, msg]
-                newPages[0] = newestPage
-              }
-            }
-            
-            return {
-              ...old,
-              pages: newPages,
+        queryClient.setQueryData(["facebook-messages", msg.conversationId, 50], (old: any) => {
+          if (!old) return old
+
+          // IMPORTANT: Pages có thứ tự [newest page, older page, oldest page]
+          // Message mới cần được thêm vào page ĐẦU TIÊN (index 0), không phải cuối cùng
+          const newPages = [...old.pages]
+          if (newPages.length > 0) {
+            const newestPage = { ...newPages[0] }
+
+            // Check xem message đã tồn tại chưa
+            const exists = newestPage.messages.some((m: FacebookMessage) => m.id === msg.id)
+            if (!exists) {
+              // Thêm message vào cuối array của page (message mới nhất)
+              newestPage.messages = [...newestPage.messages, msg]
+              newPages[0] = newestPage
             }
           }
-        )
+
+          return {
+            ...old,
+            pages: newPages,
+          }
+        })
       },
       [queryClient],
     ),
@@ -138,8 +133,8 @@ export function useChatData({
       const result = await syncFacebookMessages(selectedId)
       if (result) {
         // Invalidate messages query để refetch
-        await queryClient.invalidateQueries({ 
-          queryKey: ["facebook-messages", selectedId] 
+        await queryClient.invalidateQueries({
+          queryKey: ["facebook-messages", selectedId],
         })
         showToast({
           status: "success",

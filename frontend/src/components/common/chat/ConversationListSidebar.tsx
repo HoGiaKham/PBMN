@@ -11,10 +11,7 @@ import { FacebookConversation } from "@/features/facebook/types"
 import { ReactNode, memo, useEffect, useRef, useState } from "react"
 import { FiPhone, FiPhoneMissed } from "react-icons/fi"
 import { GoUnread } from "react-icons/go"
-import {
-  LuChevronsUpDown as ChevronsUpDown,
-  LuSettings as Settings,
-} from "react-icons/lu"
+import { LuChevronsUpDown as ChevronsUpDown, LuSettings as Settings } from "react-icons/lu"
 
 interface ConversationListSidebarProps {
   // Header props

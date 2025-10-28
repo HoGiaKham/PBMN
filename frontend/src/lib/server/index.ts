@@ -1,4 +1,4 @@
-export { default as httpRequest } from "./httpRequest"
+export { default as httpRequest, httpUploadRequest } from "./httpRequest"
 export { default as buildQueryParams } from "./buildQueryParams"
 export * from "./uploadFile"
 export * from "./date"

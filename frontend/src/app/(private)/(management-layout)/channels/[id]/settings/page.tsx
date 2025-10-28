@@ -105,4 +105,3 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
     </div>
   )
 }
-

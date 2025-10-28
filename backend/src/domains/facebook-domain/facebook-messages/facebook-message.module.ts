@@ -8,6 +8,7 @@ import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { ChannelsModule } from "src/domains/channels/channels.module";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
 import { FacebookConversationModule } from "../facebook-conversations/facebook-conversation.module";
+import { FacebookAttachmentsModule } from "../facebook-attachments/facebook-attachments.module";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { FacebookConversationModule } from "../facebook-conversations/facebook-c
     ChannelsModule,
     WebsocketModule,
     FacebookConversationModule,
+    FacebookAttachmentsModule,
   ],
   controllers: [FacebookMessageController],
   providers: [FacebookMessageService],

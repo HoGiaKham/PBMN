@@ -27,10 +27,16 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
   const { currentUser } = useAuthStore()
 
   const handleSend = useCallback(
-    async (messageText?: string, files?: File[]) => {
-      // Validate: phải có message hoặc files
+    async (
+      messageText?: string,
+      files?: File[],
+      preUploadedAttachments?: Array<{ id: string; type: "image" | "video" | "audio" | "file" }>,
+    ) => {
+      // Validate: phải có message, files, hoặc preUploadedAttachments
       if (
-        ((!messageText || !messageText.trim()) && (!files || files.length === 0)) ||
+        ((!messageText || !messageText.trim()) &&
+          (!files || files.length === 0) &&
+          (!preUploadedAttachments || preUploadedAttachments.length === 0)) ||
         sending ||
         !psid ||
         !conversationId ||
@@ -56,7 +62,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
           id: currentUser?.id,
           username: currentUser?.username,
           fullName: currentUser?.fullName,
-        }
+        },
       }
 
       onOptimisticAdd(optimisticMessage)
@@ -67,8 +73,12 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
           | Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }>
           | undefined = undefined
 
-        // Upload files nếu có - trực tiếp lên Facebook qua backend
-        if (files && files.length > 0) {
+        // Nếu có preUploadedAttachments (từ template), dùng luôn
+        if (preUploadedAttachments && preUploadedAttachments.length > 0) {
+          attachments = preUploadedAttachments
+        }
+        // Nếu không, upload files mới - trực tiếp lên Facebook qua backend
+        else if (files && files.length > 0) {
           try {
             attachments = await uploadFacebookAttachments(files, channelId)
           } catch (error) {
@@ -104,7 +114,16 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
         setSending(false)
       }
     },
-    [currentUser, sending, psid, conversationId, channelId, onOptimisticAdd, onOptimisticUpdate, setSending],
+    [
+      currentUser,
+      sending,
+      psid,
+      conversationId,
+      channelId,
+      onOptimisticAdd,
+      onOptimisticUpdate,
+      setSending,
+    ],
   )
 
   return {

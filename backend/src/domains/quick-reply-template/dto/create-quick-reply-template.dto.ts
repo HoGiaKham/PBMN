@@ -1,6 +1,7 @@
 import {
   IsArray,
   IsBoolean,
+  IsEnum,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -11,6 +12,36 @@ import {
 import { Type } from "class-transformer";
 
 /**
+ * DTO cho attachment trong message
+ * Phù hợp với Facebook Send API
+ */
+export class MessageAttachmentDto {
+  @IsString()
+  @IsNotEmpty()
+  id: string; // Facebook attachment ID
+
+  @IsEnum(['image', 'video', 'audio', 'file'])
+  type: 'image' | 'video' | 'audio' | 'file';
+
+  @IsOptional()
+  @IsString()
+  url?: string; // URL để preview (optional)
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  name?: string; // Tên file (optional)
+
+  @IsOptional()
+  @IsString()
+  mimeType?: string; // MIME type (optional)
+
+  @IsOptional()
+  @IsNumber()
+  size?: number; // Kích thước bytes (optional)
+}
+
+/**
  * DTO cho message trong template
  */
 export class CreateTemplateMessageDto {
@@ -19,26 +50,10 @@ export class CreateTemplateMessageDto {
   text?: string;
 
   @IsOptional()
-  @IsString()
-  attachmentUrl?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  attachmentType?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(255)
-  attachmentName?: string;
-
-  @IsOptional()
-  @IsString()
-  attachmentMimeType?: string;
-
-  @IsOptional()
-  @IsNumber()
-  attachmentSize?: number;
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => MessageAttachmentDto)
+  attachments?: MessageAttachmentDto[];
 
   @IsNumber()
   order: number;

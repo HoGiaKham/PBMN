@@ -1,20 +1,24 @@
+/**
+ * Attachment structure - phù hợp với Facebook Send API
+ */
+export interface MessageAttachmentDto {
+  id: string // Facebook attachment ID
+  type: "image" | "video" | "audio" | "file"
+  url?: string // URL để preview (optional)
+  name?: string // Tên file (optional)
+  mimeType?: string // MIME type (optional)
+  size?: number // Kích thước bytes (optional)
+}
+
 export interface CreateTemplateMessageDto {
   text?: string
-  attachmentUrl?: string
-  attachmentType?: string
-  attachmentName?: string
-  attachmentMimeType?: string
-  attachmentSize?: number
+  attachments?: MessageAttachmentDto[]
   order: number
 }
 
 export interface UpdateTemplateMessageDto {
   text?: string
-  attachmentUrl?: string
-  attachmentType?: string
-  attachmentName?: string
-  attachmentMimeType?: string
-  attachmentSize?: number
+  attachments?: MessageAttachmentDto[]
   order?: number
 }
 

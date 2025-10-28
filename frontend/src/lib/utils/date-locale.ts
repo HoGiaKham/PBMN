@@ -24,4 +24,3 @@ export const viCustom: Locale = {
     month: (monthIndex: number) => monthNames[monthIndex],
   } as any,
 }
-

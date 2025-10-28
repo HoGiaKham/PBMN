@@ -47,7 +47,7 @@ export async function syncFacebookMessages(conversationId: number): Promise<bool
 /**
  * Lấy danh sách tin nhắn của một conversation từ database với pagination
  * Sắp xếp theo thời gian (mới → cũ trong API, reverse ở frontend để hiển thị cũ → mới)
- * 
+ *
  * @param conversationId - ID của conversation
  * @param limit - Số lượng messages tối đa (mặc định 50)
  * @param cursor - sentAt timestamp để load messages cũ hơn

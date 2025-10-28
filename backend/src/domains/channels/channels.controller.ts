@@ -46,10 +46,6 @@ export class ChannelsController {
    *     ...
    *   }
    * }
-   * 
-   * Notes:
-   * - Có cache 5 phút cho mỗi channel
-   * - Nên gọi với batch tối đa 20 channelIds mỗi lần
    */
   @Post("/settings")
   async getChannelSettings(

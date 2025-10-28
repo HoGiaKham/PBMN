@@ -12,7 +12,9 @@ export async function getTagsByChannelId(channelId: number): Promise<Tag[]> {
  * Lấy tags theo nhiều channelIds (cho group chat)
  */
 export async function getTagsByChannelIds(channelIds: number[]): Promise<Tag[]> {
-  return httpRequest(`/conversation-tags/tags?channelIds=${channelIds.join(",")}`, { method: "GET" })
+  return httpRequest(`/conversation-tags/tags?channelIds=${channelIds.join(",")}`, {
+    method: "GET",
+  })
 }
 
 /**

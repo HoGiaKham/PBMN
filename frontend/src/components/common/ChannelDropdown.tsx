@@ -52,7 +52,6 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
     )
   }, [channels, searchQuery])
 
-
   useEffect(() => {
     if (!open) setSearchQuery("")
   }, [open])
@@ -67,7 +66,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
   }
 
   return (
-    <div className="relative">
+    <div className="relative max-w-full">
       {/* Trigger Button */}
       <button
         type="button"
@@ -85,7 +84,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
             className="rounded-lg"
           />
           <div className="flex-1 min-w-0">
-            <h2 className="select-none cursor-pointer text-[0.85rem] font-semibold text-slate-800 truncate">
+            <h2 className="select-none cursor-pointer text-[0.85rem] font-semibold text-slate-800 line-clamp-1">
               {selectedChannel.providerName}
             </h2>
             <p className="select-none cursor-pointer text-[0.725rem] mt-1 text-slate-500">
@@ -94,10 +93,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
           </div>
         </div>
         <ChevronDown
-          className={clsx(
-            "w-4.5 h-4.5 text-slate-400 transition-transform",
-            open && "rotate-180",
-          )}
+          className={clsx("w-4.5 h-4.5 text-slate-400 transition-transform", open && "rotate-180")}
         />
       </button>
 
@@ -150,9 +146,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
                         <p className="font-medium text-[0.8rem] text-slate-800 line-clamp-1">
                           {ch.providerName}
                         </p>
-                        <p className="text-[0.725rem] mt-1 text-slate-500">
-                          ID: {ch.providerId}
-                        </p>
+                        <p className="text-[0.725rem] mt-1 text-slate-500">ID: {ch.providerId}</p>
                       </div>
                       {ch.id === selectedChannel.id && (
                         <div className="w-2 h-2 rounded-full bg-primary" />
@@ -168,4 +162,3 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
     </div>
   )
 }
-

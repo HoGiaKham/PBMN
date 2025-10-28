@@ -200,7 +200,9 @@ export default function ConversationTimeFilter({
           {/* Right Panel - Calendar */}
           <div className="bg-white">
             <div className="flex items-center justify-between px-4 py-3 border-b border-line">
-              <span className="text-xs font-semibold text-slate-700">Tùy chỉnh khoảng thời gian</span>
+              <span className="text-xs font-semibold text-slate-700">
+                Tùy chỉnh khoảng thời gian
+              </span>
               {selectedPreset === "custom" && (
                 <button
                   type="button"

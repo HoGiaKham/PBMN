@@ -4,17 +4,29 @@ import Button from "@/components/common/button/Button"
 import { BaseTextarea } from "@/components/common/form"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showToast } from "@/components/common/ToastMessage"
+import PageAttachmentModal from "@/components/common/upload-file-modal/PageAttachmentModal"
+import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
 import {
   createQuickReplyTemplate,
   CreateQuickReplyTemplateDto,
+  MessageAttachmentDto,
   QuickReplyTemplate,
   QuickReplyTemplateTopic,
   TemplateMessage,
   updateQuickReplyTemplate,
   UpdateQuickReplyTemplateDto,
 } from "@/features/conversation-quick-reply-template"
+import { getChannelById } from "@/features/channel/services/channel-service"
+import { useQuery } from "@tanstack/react-query"
 import React, { useCallback, useEffect, useState } from "react"
-import { LuGripVertical as GripVertical, LuPlus as Plus, LuTrash2 as Trash2 } from "react-icons/lu"
+import {
+  LuGripVertical as GripVertical,
+  LuImage as ImageIcon,
+  LuPlus as Plus,
+  LuTrash2 as Trash2,
+  LuUpload as Upload,
+  LuX as X,
+} from "react-icons/lu"
 
 interface QuickReplyTemplateModalFormProps {
   template?: QuickReplyTemplate
@@ -38,6 +50,15 @@ export default function QuickReplyTemplateModalForm({
   })
   const [messages, setMessages] = useState<TemplateMessage[]>([])
   const [loading, setLoading] = useState(false)
+  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false)
+  const [currentMessageIndex, setCurrentMessageIndex] = useState<number | null>(null)
+
+  // Query channel data để lấy pageId và accessToken
+  const { data: channel } = useQuery({
+    queryKey: ["channel", channelId],
+    queryFn: () => getChannelById(channelId),
+    enabled: !!channelId,
+  })
 
   useEffect(() => {
     if (template) {
@@ -123,6 +144,80 @@ export default function QuickReplyTemplateModalForm({
     setMessages((prev) => prev.map((msg, i) => (i === index ? { ...msg, [field]: value } : msg)))
   }, [])
 
+  const openUploadModal = useCallback((messageIndex: number) => {
+    setCurrentMessageIndex(messageIndex)
+    setIsUploadModalOpen(true)
+  }, [])
+
+  const handleFilesSelected = useCallback(
+    (selectedFiles: UnifiedMediaFile[]) => {
+      if (currentMessageIndex === null) return
+
+      // Convert UnifiedMediaFile to MessageAttachmentDto
+      const newAttachments: MessageAttachmentDto[] = selectedFiles.map((file) => {
+        // Determine type from sourceType or mimeType
+        let type: "image" | "video" | "audio" | "file" = "file"
+
+        if (file.sourceType === "facebook-image") {
+          type = "image"
+        } else if (file.sourceType === "facebook-video") {
+          type = "video"
+        } else if (file.mimeType) {
+          if (file.mimeType.startsWith("image/")) type = "image"
+          else if (file.mimeType.startsWith("video/")) type = "video"
+          else if (file.mimeType.startsWith("audio/")) type = "audio"
+        }
+
+        return {
+          id: String(file.id), // Convert to string if needed
+          type,
+          url: file.url,
+          name: file.name,
+          mimeType: file.mimeType,
+          size: file.size,
+        }
+      })
+
+      // Add to message
+      setMessages((prev) =>
+        prev.map((msg, i) => {
+          if (i === currentMessageIndex) {
+            const currentAttachments = msg.attachments || []
+            return {
+              ...msg,
+              attachments: [...currentAttachments, ...newAttachments],
+            }
+          }
+          return msg
+        }),
+      )
+
+      showToast({
+        status: "success",
+        title: "Đã thêm attachments",
+        content: `Đã thêm ${selectedFiles.length} file vào tin nhắn`,
+      })
+
+      setIsUploadModalOpen(false)
+      setCurrentMessageIndex(null)
+    },
+    [currentMessageIndex],
+  )
+
+  const removeAttachment = useCallback((messageIndex: number, attachmentIndex: number) => {
+    setMessages((prev) =>
+      prev.map((msg, i) => {
+        if (i === messageIndex && msg.attachments) {
+          return {
+            ...msg,
+            attachments: msg.attachments.filter((_, j) => j !== attachmentIndex),
+          }
+        }
+        return msg
+      }),
+    )
+  }, [])
+
   const topicOptions = [
     { value: "", label: "Không có topic" },
     ...topics.map((topic) => ({
@@ -141,10 +236,12 @@ export default function QuickReplyTemplateModalForm({
           <DefaultSelectDropdown
             options={topicOptions}
             value={formData.topicId as string | undefined}
-            onChange={(value) => setFormData((prev) => ({ ...prev, topicId: value.value || undefined }))}
+            onChange={(value) =>
+              setFormData((prev) => ({ ...prev, topicId: value.value || undefined }))
+            }
             placeholder="Chọn topic..."
-            getLabel={(option) => (option.label)}
-            getValue={(option) => (option.value)}
+            getLabel={(option) => option.label}
+            getValue={(option) => option.value}
           />
         </div>
 
@@ -188,6 +285,83 @@ export default function QuickReplyTemplateModalForm({
                     rows={3}
                     className="bg-white"
                   />
+
+                  {/* Attachments Section */}
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="text-xs font-medium text-slate-700">Attachments</label>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => openUploadModal(index)}
+                      >
+                        <Upload size={14} />
+                        Thêm file
+                      </Button>
+                    </div>
+
+                    {/* Attachments List */}
+                    {message.attachments && message.attachments.length > 0 && (
+                      <div className="space-y-2">
+                        {message.attachments.map((att: MessageAttachmentDto, attIdx: number) => (
+                          <div
+                            key={attIdx}
+                            className="flex items-center justify-between p-2 bg-white border border-line rounded hover:border-blue-200 transition"
+                          >
+                            <div className="flex items-center gap-2 flex-1 min-w-0">
+                              {/* Thumbnail for images */}
+                              {att.type === "image" && att.url && (
+                                <div className="w-10 h-10 rounded overflow-hidden bg-slate-100 flex-shrink-0">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={att.url}
+                                    alt={att.name || "Attachment"}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                              )}
+
+                              {/* Type badge */}
+                              <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded font-medium uppercase">
+                                {att.type}
+                              </span>
+
+                              {/* File info */}
+                              <div className="flex-1 min-w-0">
+                                <div className="text-xs text-slate-700 truncate font-medium">
+                                  {att.name || "Untitled"}
+                                </div>
+                                {att.size && (
+                                  <div className="text-xs text-slate-400">
+                                    {Math.round(att.size / 1024)}KB
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Remove button */}
+                            <button
+                              type="button"
+                              onClick={() => removeAttachment(index, attIdx)}
+                              className="p-1.5 hover:bg-red-50 rounded transition group"
+                              title="Xóa attachment"
+                            >
+                              <X size={14} className="text-slate-400 group-hover:text-red-500" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Empty state */}
+                    {(!message.attachments || message.attachments.length === 0) && (
+                      <div className="text-center py-4 border border-dashed border-line rounded bg-slate-50">
+                        <ImageIcon size={24} className="mx-auto text-slate-300 mb-1" />
+                        <p className="text-xs text-slate-400">Chưa có attachment nào</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
@@ -209,6 +383,19 @@ export default function QuickReplyTemplateModalForm({
           {template ? "Cập nhật" : "Tạo mới"}
         </Button>
       </div>
+
+      {/* Page Attachment Modal */}
+      <PageAttachmentModal
+        isOpen={isUploadModalOpen}
+        onClose={() => {
+          setIsUploadModalOpen(false)
+          setCurrentMessageIndex(null)
+        }}
+        onChange={handleFilesSelected}
+        multiple={true}
+        pageId={channel?.providerId}
+        accessToken={channel?.accountChannels?.[0]?.accessToken}
+      />
     </form>
   )
 }

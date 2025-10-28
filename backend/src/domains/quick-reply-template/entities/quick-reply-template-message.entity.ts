@@ -10,32 +10,34 @@ import {
 import { QuickReplyTemplateEntity } from "./quick-reply-template.entity";
 
 /**
+ * Attachment structure - phù hợp với Facebook Send API
+ */
+export interface MessageAttachment {
+  id: string; // Facebook attachment ID (sau khi upload)
+  type: 'image' | 'video' | 'audio' | 'file'; // Loại attachment
+  url?: string; // URL để preview (optional)
+  name?: string; // Tên file (optional)
+  mimeType?: string; // MIME type (optional)
+  size?: number; // Kích thước bytes (optional)
+}
+
+/**
  * Entity cho từng message trong template
- * Mỗi template có thể có nhiều message, mỗi message có thể là text, attachment hoặc cả hai
+ * Mỗi template có thể có nhiều message, mỗi message có thể có text và/hoặc attachments
  */
 @Entity("quick_reply_template_message")
 export class QuickReplyTemplateMessageEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  // Thông tin message
+  // Nội dung tin nhắn
   @Column({ type: 'text', nullable: true })
-  text?: string; // Nội dung tin nhắn (có thể null nếu chỉ là attachment)
+  text?: string; // Nội dung text (có thể null nếu chỉ có attachments)
 
-  @Column({ type: 'text', nullable: true })
-  attachmentUrl?: string; // URL của attachment (có thể null nếu chỉ là text)
-
-  @Column({ length: 100, nullable: true })
-  attachmentType?: string; // Loại attachment: image, file, video, audio, document
-
-  @Column({ length: 255, nullable: true })
-  attachmentName?: string; // Tên file attachment
-
-  @Column({ type: 'text', nullable: true })
-  attachmentMimeType?: string; // MIME type của attachment
-
-  @Column({ type: 'bigint', nullable: true })
-  attachmentSize?: number; // Kích thước file (bytes)
+  // Attachments - lưu dưới dạng JSON array
+  // Phù hợp với API sendToFacebook: Array<{ id: string; type: string }>
+  @Column({ type: 'json', nullable: true })
+  attachments?: MessageAttachment[]; // Mảng attachments (có thể null nếu chỉ có text)
 
   // Thứ tự
   @Column({ default: 0 })

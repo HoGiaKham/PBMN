@@ -1,21 +1,25 @@
 "use client"
 
-import { Channel } from "@/features/channel/types"
-import { createTag, deleteTag, getTagsByChannelId, updateTag, type Tag } from "@/features/conversation-tags"
-import { showToast } from "@/components/common/ToastMessage"
-import clsx from "clsx"
-import {
-  LuPlus as Plus,
-  LuSave as Save,
-  LuSearch as Search,
-  LuTrash2 as Trash2,
-  LuRotateCcw as RotateCcw,
-} from "react-icons/lu"
-import { useEffect, useRef, useState } from "react"
-import Button from "@/components/common/button/Button"
 import IconButton from "@/components/common/button/IconButton"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import SearchInput from "@/components/common/form/SearchInput"
+import { showToast } from "@/components/common/ToastMessage"
+import { Channel } from "@/features/channel/types"
+import {
+  createTag,
+  deleteTag,
+  getTagsByChannelId,
+  updateTag,
+  type Tag,
+} from "@/features/conversation-tags"
+import clsx from "clsx"
+import { useEffect, useRef, useState } from "react"
+import {
+  LuPlus as Plus,
+  LuRotateCcw as RotateCcw,
+  LuSave as Save,
+  LuTrash2 as Trash2,
+} from "react-icons/lu"
 
 interface Props {
   channel: Channel
@@ -107,6 +111,7 @@ export default function TagsTab({ channel }: Props) {
       channelId: channel.id,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
+      globalKey: "",
       isNew: true,
     }
     setTags((prev) => [newTag, ...prev])
@@ -279,28 +284,16 @@ export default function TagsTab({ channel }: Props) {
         {/* Actions */}
         <div className="flex items-center gap-2">
           {selectedIds.size > 0 && (
-            <IconButton
-              variant="danger"
-              size="sm"
-              onClick={handleDeleteSelected}
-            >
+            <IconButton variant="danger" size="sm" onClick={handleDeleteSelected}>
               <Trash2 size={14} />
               <span className="text-white font-semibold">Xóa {selectedIds.size} thẻ</span>
             </IconButton>
           )}
-          <IconButton
-            onClick={loadTags}
-            variant="outline"
-            size="sm"
-          >
+          <IconButton onClick={loadTags} variant="outline" size="sm">
             <RotateCcw size={14} />
             <span className="text-slate-700 font-semibold">Làm mới</span>
           </IconButton>
-          <IconButton
-            onClick={handleAddRow}
-            variant="primary"
-            size="sm"
-          >
+          <IconButton onClick={handleAddRow} variant="primary" size="sm">
             <Plus size={14} />
             <span className="text-white font-semibold">Thêm thẻ</span>
           </IconButton>
@@ -309,7 +302,10 @@ export default function TagsTab({ channel }: Props) {
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-line overflow-hidden">
-        <div className="overflow-auto custom-scrollbar" style={{ maxHeight: "calc(100vh - 320px)" }}>
+        <div
+          className="overflow-auto custom-scrollbar"
+          style={{ maxHeight: "calc(100vh - 320px)" }}
+        >
           {loading ? (
             <div className="text-center py-8">
               <div className="inline-block w-6 h-6 border-4 border-slate-200 border-t-primary rounded-full animate-spin mb-2"></div>
@@ -334,7 +330,10 @@ export default function TagsTab({ channel }: Props) {
                   <th className="w-10 px-3 py-2.5 text-left">
                     <input
                       type="checkbox"
-                      checked={selectedIds.size === filteredTags.filter(t => !t.isNew).length && filteredTags.length > 0}
+                      checked={
+                        selectedIds.size === filteredTags.filter((t) => !t.isNew).length &&
+                        filteredTags.length > 0
+                      }
                       onChange={toggleSelectAll}
                       className="w-4 h-4 accent-primary cursor-pointer"
                     />
@@ -438,7 +437,7 @@ export default function TagsTab({ channel }: Props) {
                                   onClick={() => handleColorChange(tag, color.hex)}
                                   className={clsx(
                                     "w-6 h-6 rounded-full transition-all hover:scale-110 outline-none",
-                                    tag.color === color.hex && "ring-2 ring-offset-2 ring-primary"
+                                    tag.color === color.hex && "ring-2 ring-offset-2 ring-primary",
                                   )}
                                   style={{ backgroundColor: color.hex }}
                                   title={color.name}
@@ -478,4 +477,3 @@ export default function TagsTab({ channel }: Props) {
     </div>
   )
 }
-

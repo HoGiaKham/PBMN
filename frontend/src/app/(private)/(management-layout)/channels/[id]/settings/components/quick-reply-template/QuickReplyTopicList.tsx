@@ -2,10 +2,7 @@
 
 import IconButton from "@/components/common/button/IconButton"
 import { showToast } from "@/components/common/ToastMessage"
-import {
-  QuickReplyTemplateTopic,
-  deleteTopic,
-} from "@/features/conversation-quick-reply-template"
+import { QuickReplyTemplateTopic, deleteTopic } from "@/features/conversation-quick-reply-template"
 import { LuPencilLine as PencilLine, LuPlus as Plus, LuTrash2 as Trash2 } from "react-icons/lu"
 
 interface Props {
@@ -17,7 +14,11 @@ interface Props {
 
 export default function QuickReplyTopicList({ topics, onTopicsChange, onCreate, onEdit }: Props) {
   const handleDeleteTopic = async (topic: QuickReplyTemplateTopic) => {
-    if (!confirm(`Xóa topic "${topic.name}"? Các template thuộc topic này sẽ được chuyển về "Không có topic".`))
+    if (
+      !confirm(
+        `Xóa topic "${topic.name}"? Các template thuộc topic này sẽ được chuyển về "Không có topic".`,
+      )
+    )
       return
 
     try {
@@ -99,4 +100,3 @@ export default function QuickReplyTopicList({ topics, onTopicsChange, onCreate, 
     </div>
   )
 }
-
