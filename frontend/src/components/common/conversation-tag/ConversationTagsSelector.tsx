@@ -41,7 +41,7 @@ export default function ConversationTagsSelector({
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={clsx(
-          "absolute right-4 bottom-full min-w-max flex items-center justify-between px-3 py-2 rounded-t-lg transition-all",
+          "absolute z-[1] right-4 bottom-full translate-y-[1px] min-w-max flex items-center justify-between px-3 py-2 rounded-t-lg transition-all",
           "bg-white border border-line border-b-0 text-slate-700 hover:bg-slate-100",
         )}
       >

@@ -85,37 +85,3 @@ export const getUserUploadedAttachments = async (): Promise<UploadFileMetadata[]
     method: "GET",
   })
 }
-
-/**
- * Lấy Facebook profile picture URL
- * 
- * Backend sẽ cache kết quả trong 1 giờ
- *
- * @param psid - Page-Scoped ID của user
- * @param accessToken - Page Access Token
- * @returns Profile picture URL hoặc null
- */
-export const getProfilePicture = async (
-  psid: string,
-  accessToken: string,
-): Promise<string | null> => {
-  try {
-    const query = new URLSearchParams({
-      psid,
-      accessToken,
-    })
-
-    const data = await httpRequest<{
-      success: boolean
-      psid: string
-      profilePicUrl: string
-    }>("/facebook/attachments/profile-picture", {
-      method: "GET",
-      query,
-    })
-
-    return data.profilePicUrl || null
-  } catch {
-    return null
-  }
-}

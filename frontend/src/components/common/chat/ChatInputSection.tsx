@@ -1,7 +1,11 @@
 "use client"
 
 import { ChatTextarea } from "@/components/common/chat/ChatTextarea"
-import { getFacebookPictureUrl } from "@/lib/utils/facebook"
+import { EmojiPickerButton } from "@/components/common/chat/EmojiPickerButton"
+import { ConversationQuickReplyMessageSelector } from "@/components/common/conversation-quick-reply-message"
+import ConversationTagsSelector from "@/components/common/conversation-tag/ConversationTagsSelector"
+import { Tag } from "@/features/conversation-tags"
+import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import Image from "next/image"
 import { memo, useRef } from "react"
 import {
@@ -12,21 +16,43 @@ import {
   LuSendHorizontal as SendHorizontal,
   LuX as X,
 } from "react-icons/lu"
+import { IoIosArrowRoundBack, IoIosArrowRoundForward } from "react-icons/io";
 
 interface ChatInputSectionProps {
+  // Basic input props
   input: string
   setInput: (value: string) => void
   sending: boolean
   onSend: () => void
+
+  // File handling
   onFileSelect: (files: FileList | null) => void
   selectedFiles: File[]
   onRemoveFile: (index: number) => void
+
+  // Template attachments handling
+  templateAttachments?: any[]
+  onRemoveTemplateAttachment?: (index: number) => void
+
+  // Tags
+  allTags: Tag[]
+  assignedTags: Tag[]
+  onAssignTag: (tagId: number) => void
+  onUnassignTag: (tagId: number) => void
+
+  // Template messages
+  templateMessages: any[]
+  currentMessageIndex: number
+  onTemplateSelect: (messages: any[]) => void
+  onTemplateClear: () => void
+  onTemplateNext: () => void
+  onTemplatePrev: () => void
+
+  // Page info
   pageId?: string
   pageName?: string
-  channelId?: number
 }
 
-// Memo component - chỉ rerender khi props thay đổi
 export const ChatInputSection = memo(function ChatInputSection({
   input,
   setInput,
@@ -35,43 +61,255 @@ export const ChatInputSection = memo(function ChatInputSection({
   onFileSelect,
   selectedFiles,
   onRemoveFile,
+  templateAttachments = [],
+  onRemoveTemplateAttachment,
+  allTags,
+  assignedTags,
+  onAssignTag,
+  onUnassignTag,
+  templateMessages,
+  currentMessageIndex,
+  onTemplateSelect,
+  onTemplateClear,
+  onTemplateNext,
+  onTemplatePrev,
   pageId,
   pageName,
-  channelId,
 }: ChatInputSectionProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+
+  const insertEmoji = (emoji: string) => {
+    const el = textareaRef.current
+    if (!el) return
+
+    const start = el.selectionStart
+    const end = el.selectionEnd
+    const newValue = input.substring(0, start) + emoji + input.substring(end)
+
+    setInput(newValue)
+
+    requestAnimationFrame(() => {
+      el.selectionStart = el.selectionEnd = start + emoji.length
+      el.focus()
+    })
+  }
 
   return (
-    <div className="rounded-b-lg border border-line bg-white">
-      <div className="flex flex-col">
-        <div className="flex items-center px-3 py-3">
+    <div className="relative p-4 pt-0 mt-8">
+      {/* Conversation Tags Selector */}
+      <ConversationTagsSelector
+        allTags={allTags}
+        assignedTags={assignedTags}
+        onAssignTag={onAssignTag}
+        onUnassignTag={onUnassignTag}
+      />
+
+      {/* Textarea và File Preview */}
+      <div className="relative border border-b-0 border-line bg-white rounded-tl-lg">
+        {/* Template Messages Navigation - Absolute positioned */}
+        {templateMessages.length > 0 && (
+          <div className="absolute -top-10 left-0 flex items-center gap-2 z-10">
+            {templateMessages.length > 1 && (
+              <>
+                <button
+                  onClick={onTemplatePrev}
+                  disabled={currentMessageIndex === 0}
+                  className="px-3 py-1.5 text-xs font-medium flex items-center justify-center bg-white border border-slate-200 rounded-df hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+                >
+                  <IoIosArrowRoundBack className="w-4 h-4" /> Trước
+                </button>
+                <div className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-blue-50 border border-blue-200 rounded-df">
+                  {currentMessageIndex + 1}/{templateMessages.length}
+                </div>
+                <button
+                  onClick={onTemplateNext}
+                  disabled={currentMessageIndex === templateMessages.length - 1}
+                  className="px-3 py-1.5 text-xs font-medium flex items-center justify-center bg-white border border-slate-200 rounded-df hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+                >
+                  Tiếp <IoIosArrowRoundForward className="w-4 h-4" />
+                </button>
+              </>
+            )}
+            {templateMessages.length === 1 && (
+              <div className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-blue-50 border border-blue-200 rounded-df">
+                1 tin nhắn
+              </div>
+            )}
+            <button
+              onClick={onTemplateClear}
+              className="p-1.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-all shadow-sm bg-white border border-slate-200"
+              title="Hủy mẫu tin nhắn"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+        <div className="flex flex-col">
           {/* Textarea */}
-          <ChatTextarea
-            value={input}
-            onChange={setInput}
-            onSubmit={onSend}
-            placeholder={sending ? "Đang gửi tin nhắn..." : "Nhập tin nhắn..."}
-            disabled={false}
-            maxHeight={120}
-            className="flex items-center"
-            onFileAttach={() => fileInputRef.current?.click()}
-          />
+          <div className="px-3 pt-3">
+            <ChatTextarea
+              ref={textareaRef}
+              value={input}
+              onChange={setInput}
+              onSubmit={onSend}
+              placeholder={sending ? "Đang gửi tin nhắn..." : "Nhập tin nhắn..."}
+              disabled={false}
+              maxHeight={120}
+            />
+          </div>
 
-          {/* Hidden file input */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            onChange={(e) => onFileSelect(e.target.files)}
-            className="hidden"
-          />
+          {/* File preview */}
+          {(selectedFiles.length > 0 || templateAttachments.length > 0) && (
+            <div className="px-3 pb-3">
+              <div className="flex flex-wrap gap-2">
+                {/* Selected Files from computer */}
+                {selectedFiles.map((file, index) => (
+                  <div
+                    key={`file-${index}`}
+                    className="relative group bg-slate-50 border border-slate-200 rounded-md p-2.5 pr-9 flex items-center gap-2.5 text-sm hover:bg-slate-100 transition-all duration-200"
+                  >
+                    {/* Loading overlay */}
+                    {sending && (
+                      <div className="absolute inset-0 bg-white/80 rounded-md flex items-center justify-center">
+                        <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                      </div>
+                    )}
 
-          {/* Send button */}
+                    {file.type.startsWith("image/") && (
+                      <div className="p-1.5 rounded-md bg-gradient-to-br from-blue-100 to-blue-200">
+                        <LuImage className="w-4 h-4 text-blue-600" />
+                      </div>
+                    )}
+                    {file.type.startsWith("video/") && (
+                      <div className="p-1.5 rounded-md bg-gradient-to-br from-purple-100 to-purple-200">
+                        <LuVideo className="w-4 h-4 text-purple-600" />
+                      </div>
+                    )}
+                    {!file.type.startsWith("image/") && !file.type.startsWith("video/") && (
+                      <div className="p-1.5 rounded-md bg-gradient-to-br from-slate-100 to-slate-200">
+                        <Paperclip className="w-4 h-4 text-slate-600" />
+                      </div>
+                    )}
+                    <span className="text-slate-700 font-medium max-w-[150px] truncate text-[0.8rem]">
+                      {file.name}
+                    </span>
+                    {!sending && (
+                      <button
+                        type="button"
+                        onClick={() => onRemoveFile(index)}
+                        className="absolute -right-1 -top-1 p-1 rounded-full bg-red-500 hover:bg-red-600 text-white opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-md hover:scale-110 active:scale-95"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+
+                {/* Template Attachments - now editable */}
+                {templateAttachments.map((att: MessageAttachment, idx: number) => (
+                  <div
+                    key={`att-${idx}`}
+                    className="relative group bg-blue-50 border border-blue-200 rounded-md p-2.5 pr-9 flex items-center gap-2.5 text-sm hover:bg-blue-100 transition-all duration-200"
+                  >
+                    {att.type === "image" && (
+                      <div className="p-1.5 rounded-md bg-gradient-to-br from-blue-100 to-blue-200">
+                        <LuImage className="w-4 h-4 text-blue-600" />
+                      </div>
+                    )}
+                    {att.type === "video" && (
+                      <div className="p-1.5 rounded-md bg-gradient-to-br from-purple-100 to-purple-200">
+                        <LuVideo className="w-4 h-4 text-purple-600" />
+                      </div>
+                    )}
+                    {att.type === "audio" && (
+                      <div className="p-1.5 rounded-md bg-gradient-to-br from-green-100 to-green-200">
+                        <LuVideo className="w-4 h-4 text-green-600" />
+                      </div>
+                    )}
+                    {att.type === "file" && (
+                      <div className="p-1.5 rounded-md bg-gradient-to-br from-slate-100 to-slate-200">
+                        <Paperclip className="w-4 h-4 text-slate-600" />
+                      </div>
+                    )}
+                    <div className="flex flex-col">
+                      <span className="text-blue-700 font-medium text-[0.8rem] max-w-[120px] truncate">
+                        {att.name || `${att.type} từ mẫu`}
+                      </span>
+                      <span className="text-blue-500 text-[0.7rem]">Template</span>
+                    </div>
+                    {!sending && onRemoveTemplateAttachment && (
+                      <button
+                        type="button"
+                        onClick={() => onRemoveTemplateAttachment(idx)}
+                        className="absolute -right-1 -top-1 p-1 rounded-full bg-red-500 hover:bg-red-600 text-white opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-md hover:scale-110 active:scale-95"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        onChange={(e) => onFileSelect(e.target.files)}
+        className="hidden"
+      />
+
+      {/* Bottom Bar */}
+      <div className="flex items-center justify-between gap-3 bg-white rounded-b-lg p-3 border border-line">
+        {/* Left: Avatar and Page Name */}
+        <div className="flex-1 flex items-center gap-3">
+          {pageId && (
+            <div className="min-w-[30px] min-h-[30px] max-w-[30px] max-h-[30px] rounded-full flex-shrink-0 overflow-hidden border border-line">
+              <Image
+                src={`https://graph.facebook.com/${pageId}/picture?type=normal`}
+                alt={pageId}
+                width={30}
+                height={30}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+          {pageName && (
+            <span className="text-[0.8rem] font-semibold text-slate-700 truncate">{pageName}</span>
+          )}
+        </div>
+
+        {/* Right: Action Buttons */}
+        <div className="flex items-center gap-2">
+          {/* File Button */}
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95"
+          >
+            <Paperclip size={20} />
+          </button>
+
+          {/* Emoji Button */}
+          <EmojiPickerButton onEmojiSelect={insertEmoji} />
+
+          {/* Quick Reply Selector */}
+          <ConversationQuickReplyMessageSelector onSelect={onTemplateSelect} />
+
+          {/* Send Button */}
           <button
             type="button"
             onClick={onSend}
-            disabled={sending || (!input.trim() && selectedFiles.length === 0)}
-            className="h-fit p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:text-slate-600 disabled:hover:bg-transparent flex-shrink-0"
+            disabled={
+              sending ||
+              (templateMessages.length === 0 && !input.trim() && selectedFiles.length === 0)
+            }
+            className="p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:text-slate-600 disabled:hover:bg-transparent"
           >
             {sending ? (
               <Loader2 size={20} className="animate-spin text-blue-600" />
@@ -79,77 +317,7 @@ export const ChatInputSection = memo(function ChatInputSection({
               <SendHorizontal size={20} />
             )}
           </button>
-        </div>
 
-        {/* File preview */}
-        {selectedFiles.length > 0 && (
-          <div className="px-3 pb-3">
-            <div className="flex flex-wrap gap-2">
-              {selectedFiles.map((file, index) => (
-                <div
-                  key={index}
-                  className="relative group bg-slate-50 border border-slate-200 rounded-md p-2.5 pr-9 flex items-center gap-2.5 text-sm hover:bg-slate-100 transition-all duration-200"
-                >
-                  {/* Loading overlay */}
-                  {sending && (
-                    <div className="absolute inset-0 bg-white/80 rounded-md flex items-center justify-center">
-                      <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                    </div>
-                  )}
-
-                  {file.type.startsWith("image/") && (
-                    <div className="p-1.5 rounded-md bg-gradient-to-br from-blue-100 to-blue-200">
-                      <LuImage className="w-4 h-4 text-blue-600" />
-                    </div>
-                  )}
-                  {file.type.startsWith("video/") && (
-                    <div className="p-1.5 rounded-md bg-gradient-to-br from-purple-100 to-purple-200">
-                      <LuVideo className="w-4 h-4 text-purple-600" />
-                    </div>
-                  )}
-                  {!file.type.startsWith("image/") && !file.type.startsWith("video/") && (
-                    <div className="p-1.5 rounded-md bg-gradient-to-br from-slate-100 to-slate-200">
-                      <Paperclip className="w-4 h-4 text-slate-600" />
-                    </div>
-                  )}
-                  <span className="text-slate-700 font-medium max-w-[150px] truncate text-[0.8rem]">
-                    {file.name}
-                  </span>
-                  {!sending && (
-                    <button
-                      type="button"
-                      onClick={() => onRemoveFile(index)}
-                      className="absolute -right-1 -top-1 p-1 rounded-full bg-red-500 hover:bg-red-600 text-white opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-md hover:scale-110 active:scale-95"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Avatar and Page Name */}
-        <div className="flex items-center gap-3 px-3 pb-3 pt-2 border-t border-line">
-          {pageId ? (
-            <div className="min-w-[36px] min-h-[36px] max-w-[36px] max-h-[36px] rounded-full flex-shrink-0 overflow-hidden border border-line">
-              <Image
-                src={getFacebookPictureUrl(pageId)}
-                alt={pageId}
-                width={34}
-                height={34}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          ) : (
-            <div className="w-[34px] h-[34px] rounded-full bg-gradient-to-br from-green-500 to-blue-600 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-              {pageName?.charAt(0)?.toUpperCase() || (channelId ? `C${channelId}`.slice(-2) : "CH")}
-            </div>
-          )}
-          {pageName && (
-            <span className="text-[0.8rem] font-semibold text-slate-700 truncate">{pageName}</span>
-          )}
         </div>
       </div>
     </div>

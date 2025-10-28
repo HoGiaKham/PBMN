@@ -5,6 +5,7 @@ import Image from "next/image"
 import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import Link from "next/link"
 import { LuSettings as Settings } from "react-icons/lu"
+import { IoWarning } from "react-icons/io5";
 
 interface ChannelItemProps {
   channel: Channel
@@ -31,9 +32,8 @@ export default function ChannelItem({
   return (
     <div
       onClick={handleToggle}
-      className={`relative group cursor-pointer block bg-white rounded-df p-2 border ${
-        isSelected ? "border-primary" : "border-line hover:border-primary"
-      }`}
+      className={`relative group cursor-pointer block bg-white rounded-df p-2 border ${isSelected ? "border-primary" : "border-line hover:border-primary"
+        }`}
     >
       <div className="flex gap-3 pl-1 items-center">
         {showCheckbox && (
@@ -46,6 +46,12 @@ export default function ChannelItem({
           />
         )}
 
+        {channel.accountChannels?.length && channel.accountChannels?.length > 1 &&
+          <div className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 text-yellow-700 ">
+            <IoWarning className="w-6 h-6" />
+          </div>
+        }
+
         <div className="flex-1 flex items-center gap-3">
           <div className="flex gap-3 flex-1 items-start">
             <div className="relative">
@@ -54,11 +60,8 @@ export default function ChannelItem({
                 alt={`${channel.accountId} avatar`}
                 width={50}
                 height={50}
-                className="min-w-[50px] max-h-[50px] rounded-sm"
+                className="min-w-[50px] max-w-[50px] min-h-[50px] max-h-[50px] rounded-sm border border-line"
               />
-              <div className="absolute -bottom-1 -right-1 text-[0.7rem] text-white font-bold bg-green-700 rounded-full min-w-[20px] h-[20px] flex items-center justify-center px-1">
-                {channel.accountChannels?.length}
-              </div>
             </div>
 
             <div className="flex flex-col flex-1">
@@ -74,7 +77,7 @@ export default function ChannelItem({
                   {channel.providerName}
                 </Link>
               </div>
-              <div className="text-[0.775rem] text-slate-500 font-semibold">
+              <div className="text-[0.775rem] text-slate-500 font-semibold tracking-tight">
                 ID: {channel.providerId}
               </div>
             </div>

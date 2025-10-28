@@ -15,7 +15,7 @@ interface ConversationListItemProps {
   conversation: FacebookConversation
   isSelected: boolean
   onSelect: (id: number, metadata: any) => void
-  accessToken?: string // Optional access token for fetching profile picture
+  accessToken?: string
 }
 
 // Memo để tránh rerender không cần thiết
@@ -30,8 +30,8 @@ export const ConversationListItem = memo(function ConversationListItem({
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)
 
-  // Fetch profile picture from Facebook
-  const { data: profilePicUrl, isLoading } = useFacebookProfilePicture(
+  // Fetch profile picture từ Facebook API trực tiếp
+  const { data: profilePictureUrl, isLoading } = useFacebookProfilePicture(
     conversation.psid,
     accessToken,
   )
@@ -48,7 +48,7 @@ export const ConversationListItem = memo(function ConversationListItem({
 
   return (
     <div
-      onClick={() => !isSelected && onSelect(conversation.id, { profilePicUrl })}
+      onClick={() => !isSelected && onSelect(conversation.id, { profilePictureUrl })}
       className={clsx(
         "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-3 transition-colors",
         isSelected && "!bg-blue-100",
@@ -60,13 +60,12 @@ export const ConversationListItem = memo(function ConversationListItem({
           <div className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full bg-gray-300 animate-pulse" />
         ) : (
           <Image
-            src={profilePicUrl || "/images/avatar-placeholder.png"}
+            src={profilePictureUrl || "/images/avatar-placeholder.png"}
             alt={conversation.userName || "User"}
             width={44}
             height={44}
             className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line object-cover"
             onError={(e) => {
-              // Fallback to placeholder on error
               const img = e.target as HTMLImageElement
               img.src = "/images/avatar-placeholder.png"
             }}

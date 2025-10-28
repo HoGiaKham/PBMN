@@ -238,7 +238,7 @@ export default function ConversationInfoSidebar({ conversation, loading = false,
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto custom-scrollbar">
+      <div className="flex-1 overflow-y-auto custom-scrollbar-stable">
         {activeTab === "info" && (
           <>
             <div className="p-3 border-b border-line">

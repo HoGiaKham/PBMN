@@ -245,7 +245,7 @@ export class FacebookConversationService {
 
   /**
    * Upsert nhiều conversations một lượt
-   * Sử dụng bulk insert/update để tăng hiệu suất
+   * Sử dụng raw SQL với INSERT ... ON DUPLICATE KEY UPDATE
    */
   async upsertMany(
     conversations: {
@@ -260,24 +260,52 @@ export class FacebookConversationService {
     }[],
   ): Promise<void> {
     if (conversations.length === 0) return;
-    
-    await this.conversationRepo
-      .createQueryBuilder()
-      .insert()
-      .into(FacebookConversationEntity)
-      .values(conversations)
-      .orUpdate(
-        [
-          "userName",
-          "profilePictureUrl",
-          "snippet",
-          "unreadCount",
-          "lastMessageAt",
-          "psid",
-        ],
-        ["conversationId", "channelId"], // cột để xác định trùng
-      )
-      .execute();
+
+    // Build values cho bulk insert
+    const values = conversations.map((conv) => {
+      const userName = conv.userName ? `'${this.escapeString(conv.userName)}'` : 'NULL';
+      const profilePictureUrl = conv.profilePictureUrl ? `'${this.escapeString(conv.profilePictureUrl)}'` : 'NULL';
+      const snippet = conv.snippet ? `'${this.escapeString(conv.snippet)}'` : 'NULL';
+      const unreadCount = conv.unreadCount ?? 0;
+      const lastMessageAt = conv.lastMessageAt ? `'${conv.lastMessageAt.toISOString().slice(0, 19).replace('T', ' ')}'` : 'NULL';
+      
+      return `('${conv.conversationId}', '${conv.psid}', ${userName}, ${profilePictureUrl}, ${snippet}, ${unreadCount}, ${lastMessageAt}, ${conv.channelId}, NOW(), NOW())`;
+    }).join(',\n');
+
+    const sql = `
+      INSERT INTO facebook_conversation 
+        (conversationId, psid, userName, profilePictureUrl, snippet, unreadCount, lastMessageAt, channelId, createdAt, updatedAt)
+      VALUES ${values}
+      ON DUPLICATE KEY UPDATE
+        userName = VALUES(userName),
+        profilePictureUrl = VALUES(profilePictureUrl),
+        snippet = VALUES(snippet),
+        unreadCount = VALUES(unreadCount),
+        lastMessageAt = VALUES(lastMessageAt),
+        psid = VALUES(psid),
+        updatedAt = NOW()
+    `;
+
+    await this.conversationRepo.query(sql);
+  }
+
+  /**
+   * Helper method to escape special characters in SQL strings
+   */
+  private escapeString(str: string): string {
+    if (!str) return '';
+    let result = str;
+    result = result.replace(/\\/g, '\\\\');
+    result = result.replace(/'/g, "\\'");
+    result = result.replace(/"/g, '\\"');
+    result = result.replace(/\n/g, '\\n');
+    result = result.replace(/\r/g, '\\r');
+    result = result.replace(/\0/g, '\\0');
+    // Replace \x1a (SUB character)
+    result = result.split('').map(char => 
+      char.charCodeAt(0) === 0x1a ? '\\Z' : char
+    ).join('');
+    return result;
   }
 
   /**

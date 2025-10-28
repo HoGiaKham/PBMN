@@ -28,11 +28,11 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
                 alt="User avatar"
                 width={44}
                 height={44}
-                className="rounded border border-line"
+                className="min-w-[44px] max-w-[44px] min-h-[44px] max-h-[44px] rounded border border-line"
               />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="mt-0.5 mb-1.5 leading-none text-[0.95rem] font-semibold text-slate-800 truncate">
+              <h3 className="mb-0.5 text-[0.95rem] font-semibold text-slate-800 truncate">
                 {account.providerAccountName}
               </h3>
               <p className="text-[0.75rem] font-medium text-gray-500 truncate">

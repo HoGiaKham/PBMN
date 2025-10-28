@@ -107,7 +107,7 @@ export default function ChannelList({
       })
       setSelectedIds([])
       onGroupCreated?.()
-    } catch (err) {
+    } catch {
       showToast({
         status: "failed",
         title: "Có lỗi khi tạo nhóm",

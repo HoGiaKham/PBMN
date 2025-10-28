@@ -7,7 +7,6 @@ import MessageSkeleton from "@/components/common/chat/MessageSkeleton"
 import { useChatPageContext, useSelectedConversation } from "@/context/ChatPageContext"
 import { useMessageContext } from "@/context/MessageContext"
 import { assignTag, unassignTag, type Tag } from "@/features/conversation-tags"
-import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
 import { useChatScroll } from "@/hooks/useChatScroll"
@@ -15,8 +14,6 @@ import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FiAlertCircle } from "react-icons/fi"
 import { LuArrowDown as ArrowDown, LuLoader as Loader, LuX as X } from "react-icons/lu"
-import { ConversationQuickReplyMessageSelector } from "../conversation-quick-reply-message"
-import ConversationTagsSelector from "../conversation-tag/ConversationTagsSelector"
 
 interface ChatMessagesProps {
   conversationId?: number
@@ -38,7 +35,7 @@ export default function ChatMessage({
   const [showErrorNotification, setShowErrorNotification] = useState(true)
   const [assignedTags, setAssignedTags] = useState<Tag[]>([])
 
-  // Template messages state
+  // Template messages state - lưu tất cả messages, mỗi message có thể edit được
   const [templateMessages, setTemplateMessages] = useState<any[]>([])
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0)
 
@@ -368,27 +365,57 @@ export default function ChatMessage({
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index))
   }, [])
 
+  // Update text của template message hiện tại
+  const handleTemplateTextChange = useCallback((newText: string) => {
+    setTemplateMessages((prev) => {
+      const updated = [...prev]
+      if (updated[currentMessageIndex]) {
+        updated[currentMessageIndex] = {
+          ...updated[currentMessageIndex],
+          text: newText,
+        }
+      }
+      return updated
+    })
+  }, [currentMessageIndex])
+
+  // Remove attachment từ template message hiện tại
+  const handleRemoveTemplateAttachment = useCallback((attachmentIndex: number) => {
+    setTemplateMessages((prev) => {
+      const updated = [...prev]
+      if (updated[currentMessageIndex]?.attachments) {
+        updated[currentMessageIndex] = {
+          ...updated[currentMessageIndex],
+          attachments: updated[currentMessageIndex].attachments.filter(
+            (_: any, i: number) => i !== attachmentIndex
+          ),
+        }
+      }
+      return updated
+    })
+  }, [currentMessageIndex])
+
   // Handle send
   const handleSendClick = useCallback(async () => {
     setShouldAutoScroll(true) // Đảm bảo sẽ scroll khi message được add
 
-    // Nếu có template messages, gửi từng message riêng biệt
+    // Nếu có template messages, gửi TẤT CẢ messages trong template (đã edit)
     if (templateMessages.length > 0) {
       for (const msg of templateMessages) {
-        // Chỉ gửi nếu có text hoặc attachments
+        // Chỉ gửi nếu message có text hoặc attachments
         if ((msg.text && msg.text.trim()) || (msg.attachments && msg.attachments.length > 0)) {
-          // Gửi message với text và/hoặc pre-uploaded attachments
+          // Gửi message với text và attachments đã edit
           await sendMessage(
             msg.text?.trim() || undefined,
-            undefined, // không có files mới
-            msg.attachments, // attachments đã có sẵn từ template
+            undefined, // template không có files mới từ máy tính
+            msg.attachments, // attachments từ template (đã có thể bị xóa khi edit)
           )
 
           // Delay để đảm bảo thứ tự và tránh rate limit
           await new Promise((resolve) => setTimeout(resolve, 500))
         }
       }
-      // Clear template messages sau khi gửi
+      // Clear template messages sau khi gửi tất cả
       setTemplateMessages([])
       setCurrentMessageIndex(0)
       return
@@ -494,7 +521,7 @@ export default function ChatMessage({
                   showDateSeparator={msg.showDateSeparator}
                   dateSeparatorText={msg.dateSeparatorText}
                   isFirstInGroup={msg.isFirstInGroup}
-                  profilePicUrl={conversation?.profilePicUrl}
+                  profilePictureUrl={conversation?.profilePictureUrl}
                 />
               )
             })}
@@ -545,123 +572,40 @@ export default function ChatMessage({
         </div>
       )}
 
-      <div className="relative p-4 pt-0 mt-8">
-        <ConversationTagsSelector
-          allTags={allTags}
-          assignedTags={assignedTags}
-          onAssignTag={handleAssignTag}
-          onUnassignTag={handleUnassignTag}
-        />
-
-        <ConversationQuickReplyMessageSelector
-          onSelect={(messages) => {
-            // Set template messages để hiển thị trong input
-            setTemplateMessages(messages)
-            setCurrentMessageIndex(0)
-            // Clear input text và files
-            setInput("")
-            setSelectedFiles([])
-          }}
-        />
-
-        {/* Template Messages Preview & Navigation */}
-        {templateMessages.length > 0 && (
-          <div className="mb-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-blue-900">
-                  Mẫu tin nhắn ({templateMessages.length} tin)
-                </span>
-                <span className="text-xs text-blue-600">
-                  {currentMessageIndex + 1} / {templateMessages.length}
-                </span>
-              </div>
-              <button
-                onClick={() => {
-                  setTemplateMessages([])
-                  setCurrentMessageIndex(0)
-                }}
-                className="text-xs text-slate-500 hover:text-slate-700 transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Current Message Preview */}
-            <div className="bg-white rounded p-2 mb-2 border border-blue-100">
-              {templateMessages[currentMessageIndex]?.text && (
-                <div className="text-sm text-slate-700 whitespace-pre-wrap mb-2">
-                  {templateMessages[currentMessageIndex].text}
-                </div>
-              )}
-
-              {/* Attachments preview */}
-              {templateMessages[currentMessageIndex]?.attachments &&
-                templateMessages[currentMessageIndex].attachments!.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {templateMessages[currentMessageIndex].attachments!.map(
-                      (att: MessageAttachment, idx: number) => (
-                        <div
-                          key={idx}
-                          className="px-2 py-1 bg-blue-50 border border-blue-200 rounded text-xs text-blue-700 flex items-center gap-1"
-                        >
-                          <span className="font-medium">{att.type}</span>
-                          {att.name && <span>• {att.name}</span>}
-                        </div>
-                      ),
-                    )}
-                  </div>
-                )}
-
-              {!templateMessages[currentMessageIndex]?.text &&
-                (!templateMessages[currentMessageIndex]?.attachments ||
-                  templateMessages[currentMessageIndex].attachments!.length === 0) && (
-                  <div className="text-sm text-slate-400">(Không có nội dung)</div>
-                )}
-            </div>
-
-            {/* Navigation Buttons */}
-            {templateMessages.length > 1 && (
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setCurrentMessageIndex((prev) => Math.max(0, prev - 1))}
-                  disabled={currentMessageIndex === 0}
-                  className="flex-1 px-3 py-1.5 text-xs font-medium bg-white border border-blue-200 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                >
-                  ← Trước
-                </button>
-                <button
-                  onClick={() =>
-                    setCurrentMessageIndex((prev) =>
-                      Math.min(templateMessages.length - 1, prev + 1),
-                    )
-                  }
-                  disabled={currentMessageIndex === templateMessages.length - 1}
-                  className="flex-1 px-3 py-1.5 text-xs font-medium bg-white border border-blue-200 rounded hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                >
-                  Tiếp →
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Input section */}
-        <ChatInputSection
-          input={
-            templateMessages.length > 0 ? templateMessages[currentMessageIndex]?.text || "" : input
-          }
-          setInput={templateMessages.length > 0 ? () => {} : setInput}
-          sending={sending}
-          onSend={handleSendClick}
-          onFileSelect={handleFileSelect}
-          selectedFiles={selectedFiles}
-          onRemoveFile={handleRemoveFile}
-          pageId={pageId}
-          pageName={pageName}
-          channelId={channelId}
-        />
-      </div>
+      <ChatInputSection
+        input={templateMessages.length > 0 ? templateMessages[currentMessageIndex]?.text || "" : input}
+        setInput={templateMessages.length > 0 ? handleTemplateTextChange : setInput}
+        sending={sending}
+        onSend={handleSendClick}
+        onFileSelect={handleFileSelect}
+        selectedFiles={selectedFiles}
+        onRemoveFile={handleRemoveFile}
+        templateAttachments={templateMessages.length > 0 ? templateMessages[currentMessageIndex]?.attachments || [] : []}
+        onRemoveTemplateAttachment={handleRemoveTemplateAttachment}
+        allTags={allTags}
+        assignedTags={assignedTags}
+        onAssignTag={handleAssignTag}
+        onUnassignTag={handleUnassignTag}
+        templateMessages={templateMessages}
+        currentMessageIndex={currentMessageIndex}
+        onTemplateSelect={(messages) => {
+          setTemplateMessages(messages)
+          setCurrentMessageIndex(0)
+          setInput("")
+          setSelectedFiles([])
+        }}
+        onTemplateClear={() => {
+          setTemplateMessages([])
+          setCurrentMessageIndex(0)
+          setInput("")
+        }}
+        onTemplateNext={() =>
+          setCurrentMessageIndex((prev) => Math.min(templateMessages.length - 1, prev + 1))
+        }
+        onTemplatePrev={() => setCurrentMessageIndex((prev) => Math.max(0, prev - 1))}
+        pageId={pageId}
+        pageName={pageName}
+      />
     </div>
   )
 }

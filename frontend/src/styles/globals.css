@@ -224,8 +224,33 @@
 
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: theme('colors.slate.200') transparent;
+    scrollbar-color: theme('colors.slate.200') transparent; 
     /* scrollbar-gutter: stable; Reserve space for scrollbar to prevent layout shift */
+  }
+
+  /* Custom scrollbar không bị thụt vào - dành sẵn không gian cho scrollbar */
+  .custom-scrollbar-stable {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.slate.300') transparent;
+    scrollbar-gutter: stable;
+  }
+
+  /* Webkit browsers (Chrome, Safari, Edge) */
+  .custom-scrollbar-stable::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .custom-scrollbar-stable::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar-stable::-webkit-scrollbar-thumb {
+    background-color: theme('colors.slate.300');
+    border-radius: 4px;
+  }
+
+  .custom-scrollbar-stable::-webkit-scrollbar-thumb:hover {
+    background-color: theme('colors.slate.400');
   }
 
   .custom-scrollbar::-webkit-scrollbar {

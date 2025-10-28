@@ -17,7 +17,7 @@ interface ChatMessageItemProps {
   showDateSeparator?: boolean
   dateSeparatorText?: string
   isFirstInGroup?: boolean
-  profilePicUrl?: string
+  profilePictureUrl?: string
 }
 
 // Memo component để chỉ rerender khi props thay đổi
@@ -28,7 +28,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
   showDateSeparator = false,
   dateSeparatorText,
   isFirstInGroup = true,
-  profilePicUrl,
+  profilePictureUrl,
 }: ChatMessageItemProps) {
   const hasText = Boolean(message.message?.trim())
   const hasAttachments = Boolean(message.attachments?.data?.length)
@@ -84,9 +84,9 @@ const ChatMessageItem = memo(function ChatMessageItem({
         {/* Inbound: Header với avatar, tên và time */}
         {message.direction === "inbound" && isFirstInGroup && (
           <div className="flex items-center gap-2 mb-1 mt-4">
-            {profilePicUrl ? (
+            {profilePictureUrl ? (
               <Image
-                src={profilePicUrl}
+                src={profilePictureUrl}
                 alt={message.senderName || "User"}
                 width={24}
                 height={24}

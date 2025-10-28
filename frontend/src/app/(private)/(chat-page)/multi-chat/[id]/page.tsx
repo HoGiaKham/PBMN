@@ -218,7 +218,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         // Cập nhật local state để UI reflect ngay, KHÔNG sort lại vì user đang xem conversation này
         // Sort sẽ được thực hiện tự động khi user chuyển sang conversation khác (useEffect trong ChatPageContext)
         updateConversation(
-          { ...updatedConv, profilePicUrl: metadata.profilePicUrl },
+          { ...updatedConv, profilePictureUrl: metadata.profilePictureUrl },
           { skipSort: true },
         )
       } catch (error) {

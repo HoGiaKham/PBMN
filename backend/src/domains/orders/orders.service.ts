@@ -108,42 +108,66 @@ export class OrdersService {
    * Lấy tất cả đơn hàng
    */
   async findAll(): Promise<OrderEntity[]> {
-    return this.orderRepository.find({
-      relations: ['customer', 'items', 'creator'],
-      order: { createdAt: 'DESC' },
-    });
+    return this.orderRepository
+      .createQueryBuilder('order')
+      .leftJoinAndSelect('order.customer', 'customer')
+      .leftJoinAndSelect('order.items', 'items')
+      .leftJoin('order.creator', 'creator')
+      .addSelect(['creator.id', 'creator.fullName'])
+      .leftJoin('order.updater', 'updater')
+      .addSelect(['updater.id', 'updater.fullName'])
+      .orderBy('order.createdAt', 'DESC')
+      .getMany();
   }
 
   /**
    * Lấy đơn hàng theo ID
    */
   async findById(id: string): Promise<OrderEntity | null> {
-    return this.orderRepository.findOne({
-      where: { id },
-      relations: ['customer', 'items', 'creator', 'updater'],
-    });
+    return this.orderRepository
+      .createQueryBuilder('order')
+      .leftJoinAndSelect('order.customer', 'customer')
+      .leftJoinAndSelect('order.items', 'items')
+      .leftJoin('order.creator', 'creator')
+      .addSelect(['creator.id', 'creator.fullName'])
+      .leftJoin('order.updater', 'updater')
+      .addSelect(['updater.id', 'updater.fullName'])
+      .where('order.id = :id', { id })
+      .getOne();
   }
 
   /**
    * Lấy đơn hàng theo conversation ID
    */
   async findByConversationId(conversationId: string): Promise<OrderEntity[]> {
-    return this.orderRepository.find({
-      where: { conversationId },
-      relations: ['customer', 'items', 'creator'],
-      order: { createdAt: 'DESC' },
-    });
+    return this.orderRepository
+      .createQueryBuilder('order')
+      .leftJoinAndSelect('order.customer', 'customer')
+      .leftJoinAndSelect('order.items', 'items')
+      .leftJoin('order.creator', 'creator')
+      .addSelect(['creator.id', 'creator.fullName'])
+      .leftJoin('order.updater', 'updater')
+      .addSelect(['updater.id', 'updater.fullName'])
+      .where('order.conversationId = :conversationId', { conversationId })
+      .orderBy('order.createdAt', 'DESC')
+      .getMany();
   }
 
   /**
    * Lấy đơn hàng theo customer ID
    */
   async findByCustomerId(customerId: string): Promise<OrderEntity[]> {
-    return this.orderRepository.find({
-      where: { customerId },
-      relations: ['customer', 'items', 'creator'],
-      order: { createdAt: 'DESC' },
-    });
+    return this.orderRepository
+      .createQueryBuilder('order')
+      .leftJoinAndSelect('order.customer', 'customer')
+      .leftJoinAndSelect('order.items', 'items')
+      .leftJoin('order.creator', 'creator')
+      .addSelect(['creator.id', 'creator.fullName'])
+      .leftJoin('order.updater', 'updater')
+      .addSelect(['updater.id', 'updater.fullName'])
+      .where('order.customerId = :customerId', { customerId })
+      .orderBy('order.createdAt', 'DESC')
+      .getMany();
   }
 
   /**

@@ -19,11 +19,11 @@ export default function ChatMessageHeader({ conversation }: ChatHeaderProps) {
       <div className="flex items-center gap-3">
         {/* Avatar */}
         <div className="relative">
-          {!conversation?.profilePicUrl ? (
+          {!conversation?.profilePictureUrl ? (
             <div className="w-[44px] h-[44px] rounded-full bg-gray-300 animate-pulse" />
           ) : (
             <Image
-              src={conversation?.profilePicUrl}
+              src={conversation?.profilePictureUrl}
               alt={conversation?.userName || "User"}
               width={44}
               height={44}

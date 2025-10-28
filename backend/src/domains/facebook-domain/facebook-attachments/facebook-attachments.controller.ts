@@ -27,7 +27,7 @@ import { FacebookAttachmentsService } from "./facebook-attachments.service";
 export class FacebookAttachmentsController {
   constructor(
     private readonly facebookAttachmentsService: FacebookAttachmentsService,
-  ) {}
+  ) { }
 
   /**
    * Upload multiple files lên Facebook Message Attachments
@@ -154,50 +154,6 @@ export class FacebookAttachmentsController {
     return {
       count: attachments.length,
       attachments,
-    };
-  }
-
-  /**
-   * Get Facebook profile picture
-   * 
-   * GET /facebook/attachments/profile-picture?psid={psid}&accessToken={token}
-   * 
-   * Query:
-   * - psid: string (Page-Scoped ID của user)
-   * - accessToken: string (Page Access Token)
-   * 
-   * Response:
-   * {
-   *   success: true,
-   *   psid: "123456",
-   *   profilePicUrl: "https://..."
-   * }
-   * 
-   * Note: Kết quả được cache trong 1 giờ
-   */
-  @Get("profile-picture")
-  async getProfilePicture(
-    @Query("psid") psid: string,
-    @Query("accessToken") accessToken: string,
-  ) {
-    if (!psid || !accessToken) {
-      throw new BadRequestException("psid and accessToken are required");
-    }
-
-    const profilePicUrl =
-      await this.facebookAttachmentsService.getProfilePicture(
-        psid,
-        accessToken,
-      );
-
-    if (!profilePicUrl) {
-      throw new NotFoundException(`Profile picture not found for PSID: ${psid}`);
-    }
-
-    return {
-      success: true,
-      psid,
-      profilePicUrl,
     };
   }
 }

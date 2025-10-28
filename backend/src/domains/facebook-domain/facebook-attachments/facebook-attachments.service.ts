@@ -282,56 +282,5 @@ export class FacebookAttachmentsService {
 
     return results;
   }
-
-  /**
-   * Get Facebook profile picture
-   * 
-   * Flow:
-   * 1. Check cache first (key: `fb-profile-pic:${psid}`)
-   * 2. If cached → return cached URL
-   * 3. If not cached → call Facebook API
-   * 4. Cache result for 1 hour (3600 seconds)
-   * 5. Return profile picture URL
-   * 
-   * @param psid - Page-Scoped ID (PSID) của user
-   * @param accessToken - Page Access Token
-   * @returns Profile picture URL hoặc null
-   */
-  async getProfilePicture(
-    psid: string,
-    accessToken: string,
-  ): Promise<string | null> {
-    const cacheKey = `facebook:profile-pic:${psid}`;
-
-    // Check cache first
-    const cachedUrl = await this.cacheManager.get<string>(cacheKey);
-    if (cachedUrl) {
-      return cachedUrl;
-    }
-
-    // Call Facebook API
-    try {
-      const url = `${FACEBOOK_GRAPH_API_URL}/${psid}`;
-      const response = await firstValueFrom(
-        this.httpService.get(url, {
-          params: {
-            fields: "profile_pic",
-            access_token: accessToken,
-          },
-        }),
-      );
-
-      const profilePicUrl = response.data?.profile_pic || null;
-
-      if (profilePicUrl) {
-        // Cache for 1 hour (3600 seconds)
-        await this.cacheManager.set(cacheKey, profilePicUrl, 3600000);
-      }
-
-      return profilePicUrl;
-    } catch {
-      return null;
-    }
-  }
 }
 

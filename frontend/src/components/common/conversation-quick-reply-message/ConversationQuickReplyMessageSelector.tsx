@@ -3,8 +3,10 @@
 import { useChatPageContext } from "@/context/ChatPageContext"
 import { TemplateMessage } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import clsx from "clsx"
+import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { LuMessageSquare as MessageIcon, LuChevronDown } from "react-icons/lu"
+import { TbMessage2Code } from "react-icons/tb"
+import { BiEditAlt } from "react-icons/bi"
 
 interface ConversationQuickReplyMessageSelectorProps {
   onSelect: (messages: TemplateMessage[]) => void
@@ -45,67 +47,84 @@ export default function ConversationQuickReplyMessageSelector({
     setIsOpen(false)
   }
 
-  if (templates.length === 0) return null
-
   return (
     <div className="relative" ref={dropdownRef}>
       {/* Dropdown Button */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={clsx(
-          "flex items-center gap-2 px-3 py-2 rounded-lg transition-all border",
-          "text-slate-700 hover:bg-slate-50",
-          isOpen ? "bg-slate-50 border-slate-300" : "bg-white border-slate-200",
-        )}
+        className="p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95"
+        title="Mẫu tin nhắn nhanh"
       >
-        <MessageIcon className="w-4 h-4" />
-        <span className="text-xs font-semibold">Mẫu nhanh</span>
-        <LuChevronDown
-          className={clsx("w-3.5 h-3.5 transition-transform", isOpen && "rotate-180")}
-        />
+        <TbMessage2Code size={20} />
       </button>
 
       {/* Dropdown Panel */}
       {isOpen && (
-        <div className="absolute bottom-full left-0 mb-2 w-[500px] max-w-[90vw] bg-white border border-line rounded-lg shadow-lg z-50">
-          <div className="p-3">
-            <div className="text-xs font-semibold text-slate-700 mb-2">Chọn mẫu tin nhắn nhanh</div>
+        <div className="absolute bottom-full right-0 mb-2 w-[500px] max-w-[90vw] bg-white border border-line rounded-md shadow-lg z-50">
+          <div className="p-3 border-b border-line flex items-center justify-between">
+            <div className="text-[0.85rem] font-semibold text-slate-700">
+              Chọn mẫu tin nhắn nhanh
+            </div>
+            <Link
+              href={`/channels/${selectedConversation?.channelId}/settings?tab=templates`}
+              className="text-slate-700 transition-colors hover:text-primary"
+            >
+              <BiEditAlt className="w-4.5 h-4.5" />
+            </Link>
+          </div>
+          <div className="py-2">
             <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
-              <div className="space-y-1">
-                {templates.map((template) => {
-                  const messageText = template.messages
-                    .map((message: any) => message.text)
-                    .filter(Boolean)
-                    .join(" ")
-                  const displayTitle =
-                    template.topic?.name ||
-                    messageText.slice(0, 50) + (messageText.length > 50 ? "..." : "")
+              {templates.length === 0 ? (
+                <div className="text-slate-500 text-center py-2">
+                  Không có mẫu tin nhắn nhanh
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {templates.map((template, index) => {
+                    const messageText = template.messages
+                      .map((message: any) => message.text)
+                      .filter(Boolean)
+                      .join(" ")
 
-                  return (
-                    <button
-                      key={template.id}
-                      onClick={() => handleTemplateClick(template)}
-                      className={clsx(
-                        "w-full text-left px-3 py-2 rounded-md transition-all",
-                        "hover:bg-slate-50 border border-transparent hover:border-slate-200",
-                      )}
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        {template.topic && (
-                          <div
-                            className="w-2 h-2 rounded-full flex-shrink-0"
-                            style={{ backgroundColor: template.topic.color }}
-                          />
+                    return (
+                      <button
+                        key={template.id}
+                        onClick={() => handleTemplateClick(template)}
+                        className={clsx(
+                          "w-full text-left flex items-center gap-3 px-3 py-1 transition-all",
+                          "hover:bg-slate-50 border border-transparent hover:border-slate-200",
                         )}
-                        <div className="text-xs font-medium text-slate-800 line-clamp-1">
-                          {displayTitle}
+                      >
+                        <div className="">
+                          {index + 1}.
                         </div>
-                      </div>
-                      <div className="text-xs text-slate-500 line-clamp-2">{messageText}</div>
-                    </button>
-                  )
-                })}
-              </div>
+                        {template.topic ? (
+                          <div
+                            className="w-[100px] min-w-[100px] px-3 h-[25px] flex items-center justify-center text-white text-[0.7rem] font-semibold rounded-sm truncate"
+                            style={{ backgroundColor: template.topic.color }}
+                          >
+                            <p className="truncate w-full text-center">
+                              {template.topic.name}
+                            </p>
+                          </div>
+                        ) : (
+                          <div
+                            className="w-[100px] min-w-[100px] px-3 h-[25px] flex items-center justify-center text-white text-xs font-semibold rounded-sm truncate"
+                            style={{ backgroundColor: "#fff" }}
+                          >
+
+                          </div>
+                        )}
+
+                        <div className="text-[0.8rem] text-slate-700 line-clamp-1">
+                          {messageText}
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           </div>
         </div>
