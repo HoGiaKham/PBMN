@@ -209,10 +209,12 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       );
 
       let totalSynced = 0;
-      let shouldContinue = true;
+      // let shouldContinue = true;
 
       // Paginate through conversations
-      while (nextUrl && shouldContinue) {
+      while (nextUrl 
+        // && shouldContinue
+      ) {
         const { data } = await this.http.axiosRef.get(nextUrl);
         const conversations = data?.data ?? [];
         
@@ -224,39 +226,39 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         }
 
         // Check if we should stop based on lastSyncedAt (incremental sync)
-        if (!isInitialSync && conversations.length > 0) {
-          const lastConvInBatch = conversations[conversations.length - 1];
-          const lastConvTime = lastConvInBatch.updated_time 
-            ? new Date(lastConvInBatch.updated_time)
-            : null;
+        // if (!isInitialSync && conversations.length > 0) {
+        //   const lastConvInBatch = conversations[conversations.length - 1];
+        //   const lastConvTime = lastConvInBatch.updated_time 
+        //     ? new Date(lastConvInBatch.updated_time)
+        //     : null;
 
-          // If the last conversation in batch is older than lastSyncedAt, stop
-          if (lastConvTime && lastConvTime <= lastSyncedAt) {
-            this.logger.log(
-              `[SyncPageHandler] Reached conversations older than lastSyncedAt (${lastConvTime.toISOString()} <= ${lastSyncedAt.toISOString()}). Stopping sync.`,
-            );
+        //   // If the last conversation in batch is older than lastSyncedAt, stop
+        //   if (lastConvTime && lastConvTime <= lastSyncedAt) {
+        //     this.logger.log(
+        //       `[SyncPageHandler] Reached conversations older than lastSyncedAt (${lastConvTime.toISOString()} <= ${lastSyncedAt.toISOString()}). Stopping sync.`,
+        //     );
             
-            // Filter to only include conversations newer than lastSyncedAt
-            const newConversations = conversations.filter((conv: any) => {
-              const convTime = conv.updated_time ? new Date(conv.updated_time) : null;
-              return convTime && convTime > lastSyncedAt;
-            });
+        //     // Filter to only include conversations newer than lastSyncedAt
+        //     const newConversations = conversations.filter((conv: any) => {
+        //       const convTime = conv.updated_time ? new Date(conv.updated_time) : null;
+        //       return convTime && convTime > lastSyncedAt;
+        //     });
 
-            // Process filtered conversations and stop
-            if (newConversations.length > 0) {
-              await this.processAndUpsertConversations(
-                newConversations,
-                pageId,
-                channel.id,
-                accessToken,
-              );
-              totalSynced += newConversations.length;
-            }
+        //     // Process filtered conversations and stop
+        //     if (newConversations.length > 0) {
+        //       await this.processAndUpsertConversations(
+        //         newConversations,
+        //         pageId,
+        //         channel.id,
+        //         accessToken,
+        //       );
+        //       totalSynced += newConversations.length;
+        //     }
 
-            shouldContinue = false;
-            break;
-          }
-        }
+        //     shouldContinue = false;
+        //     break;
+        //   }
+        // }
 
         // Process all conversations in this batch
         await this.processAndUpsertConversations(

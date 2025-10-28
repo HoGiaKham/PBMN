@@ -72,7 +72,13 @@ export class FacebookConversationService {
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
-      .leftJoinAndSelect("c.channel", "channel")
+      .leftJoin("c.channel", "channel")
+      .addSelect([
+        "channel.id",
+        "channel.providerName",
+        "channel.provider",
+        "channel.providerId",
+      ])
       .where("c.channelId IN (:...channelIds)", { channelIds });
 
     // Xử lý search text nếu có
