@@ -5,7 +5,7 @@ import Image from "next/image"
 import { getFacebookPictureUrl } from "@/lib/utils/facebook"
 import Link from "next/link"
 import { LuSettings as Settings } from "react-icons/lu"
-import { IoWarning } from "react-icons/io5";
+import { PiCheckCircleBold, PiWarningCircleBold } from "react-icons/pi"
 
 interface ChannelItemProps {
   channel: Channel
@@ -46,15 +46,9 @@ export default function ChannelItem({
           />
         )}
 
-        {channel.accountChannels?.length && channel.accountChannels?.length > 1 &&
-          <div className="absolute top-0 right-0 transform translate-x-1/2 -translate-y-1/2 text-yellow-700 ">
-            <IoWarning className="w-6 h-6" />
-          </div>
-        }
-
         <div className="flex-1 flex items-center gap-3">
           <div className="flex gap-3 flex-1 items-start">
-            <div className="relative">
+            <div className="relative flex-shrink-0">
               <Image
                 src={getFacebookPictureUrl(channel.providerId)}
                 alt={`${channel.accountId} avatar`}
@@ -64,20 +58,31 @@ export default function ChannelItem({
               />
             </div>
 
-            <div className="flex flex-col flex-1">
-              <div className="mb-1">
-                <Link
-                  href={`/chat/${channel.id}`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    e.nativeEvent.stopImmediatePropagation()
-                  }}
-                  className="font-semibold text-[0.85rem] text-slate-700 leading-normal line-clamp-1 hover:text-primary hover:underline relative z-[1]"
-                >
+            <div className="flex flex-col flex-1 min-w-0">
+              <Link
+                href={`/chat/${channel.id}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  e.nativeEvent.stopImmediatePropagation()
+                }}
+                className="group/link flex items-center gap-1.5 mb-1.5 relative z-[1] min-w-0"
+              >
+                {channel.accountChannels?.length && channel.accountChannels.length > 1 ? (
+                  <PiWarningCircleBold
+                    className="w-4 h-4 text-amber-500 flex-shrink-0"
+                    title={`Cảnh báo: Kênh này đang được kết nối bởi ${channel.accountChannels.length} tài khoản`}
+                  />
+                ) : (
+                  <PiCheckCircleBold
+                    className="w-4 h-4 text-emerald-500 flex-shrink-0"
+                    title="Kênh hoạt động bình thường"
+                  />
+                )}
+                <span className="font-semibold text-[0.85rem] text-slate-700 leading-none group-hover/link:text-primary group-hover/link:underline line-clamp-1 min-w-0">
                   {channel.providerName}
-                </Link>
-              </div>
-              <div className="text-[0.775rem] text-slate-500 font-semibold tracking-tight">
+                </span>
+              </Link>
+              <div className="text-[0.775rem] text-slate-500 font-medium leading-none">
                 ID: {channel.providerId}
               </div>
             </div>

@@ -228,21 +228,98 @@ function filterByPermissions(items: MenuItem[], permissions: string[]): MenuItem
     .filter(Boolean) as MenuItem[]
 }
 
-// Flatten menu items for collapsed sidebar - show only child items
-function flattenMenuItems(items: MenuItem[]): MenuItem[] {
-  const result: MenuItem[] = []
+// Collapsed menu dropdown component
+function CollapsedMenuDropdown({ item, pathname }: { item: MenuItem; pathname: string }) {
+  const [show, setShow] = useState(false)
+  const [position, setPosition] = useState({ top: 0, left: 0 })
+  const ref = useRef<HTMLDivElement>(null)
 
-  for (const item of items) {
-    if (item.children && item.children.length > 0) {
-      // Add all children items
-      result.push(...item.children)
-    } else if (item.href) {
-      // Add standalone items (like Trang chủ, Trung tâm thông báo)
-      result.push(item)
+  const handleMouseEnter = () => {
+    if (ref.current) {
+      const rect = ref.current.getBoundingClientRect()
+      setPosition({
+        top: rect.top,
+        left: rect.right,
+      })
     }
+    setShow(true)
   }
 
-  return result
+  const isActive = isTreeActive(pathname, item)
+
+  return (
+    <div
+      ref={ref}
+      className="relative"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={() => setShow(false)}
+    >
+      {/* Icon Button */}
+      <div
+        className={clsx(
+          "w-[40px] h-[40px] rounded-md flex items-center justify-center transition-all duration-300 cursor-pointer",
+          isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-700 hover:bg-gray-200",
+        )}
+      >
+        {item.icon}
+      </div>
+
+      {/* Dropdown Menu with padding to bridge the gap */}
+      {show && item.children && (
+        <div
+          className="fixed z-[9999] pl-2"
+          style={{
+            top: `${position.top}px`,
+            left: `${position.left}px`,
+          }}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={() => setShow(false)}
+        >
+          <div className="min-w-[220px] bg-white border border-line rounded-md shadow-lg">
+            {/* Header */}
+            <div className="px-3 py-2.5 border-b border-line bg-slate-50">
+              <p className="text-[0.775rem] font-semibold text-slate-900 truncate">{item.label}</p>
+            </div>
+
+            {/* Menu Items */}
+            <div className="py-1 max-h-[400px] overflow-y-auto custom-scrollbar">
+              {item.children.map((child) => {
+                const childActive = isPathActive(pathname, child.href || "")
+                return (
+                  <div key={itemKey(child)}>
+                    {child.href ? (
+                      <Link
+                        href={child.href}
+                        className={clsx(
+                          "flex items-center gap-3 px-3 py-3 text-[0.8rem] font-semibold tracking-tight transition-colors duration-200",
+                          childActive
+                            ? "bg-primary-bg text-primary"
+                            : "text-gray-700 hover:bg-slate-50 hover:text-primary",
+                        )}
+                      >
+                        <span className="flex-shrink-0">{child.icon}</span>
+                        <span className="leading-none truncate">{child.label}</span>
+                      </Link>
+                    ) : (
+                      <div
+                        className={clsx(
+                          "flex items-center gap-3 px-3 py-3 text-[0.8rem] font-semibold cursor-default",
+                          childActive ? "bg-primary-bg text-primary" : "text-gray-700",
+                        )}
+                      >
+                        <span className="flex-shrink-0">{child.icon}</span>
+                        <span className="leading-none truncate">{child.label}</span>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 /* === PARTS === */
@@ -363,15 +440,20 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
     }
   }, [pathname, items])
 
-  // If collapsed, show flattened items with tooltips
+  // If collapsed, show parent icons with hover dropdown
   if (sidebarCollapsed) {
-    const flattenedItems = flattenMenuItems(items)
-
     return (
       <div className="space-y-1">
-        {flattenedItems.map((it) => {
-          const isActive = isPathActive(pathname, it.href || "")
+        {items.map((it) => {
+          const hasChildren = !!it.children?.length
 
+          // If parent has children, show dropdown on hover
+          if (hasChildren) {
+            return <CollapsedMenuDropdown key={itemKey(it)} item={it} pathname={pathname} />
+          }
+
+          // Standalone item (like Trang chủ, Trung tâm thông báo)
+          const isActive = isPathActive(pathname, it.href || "")
           return (
             <Tooltip key={itemKey(it)} label={it.label}>
               {it.href ? (

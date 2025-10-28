@@ -165,14 +165,9 @@ export default function AppHeader() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="rounded-sm border border-line w-[36px] h-[36px] flex items-center justify-center"
-          >
-            <Mail size={18} className="text-gray-600" />
-          </button>
+        <div className="flex items-center gap-5">
           <AppNotification showAlert={showNotificationAlert} />
+
           <UserDropdown />
         </div>
       </header>
@@ -212,9 +207,11 @@ function UserDropdown() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-full border border-line w-[36px] h-[36px] flex items-center justify-center bg-gradient-to-br from-slate-700 to-slate-900 text-white hover:from-slate-600 hover:to-slate-800 transition-all duration-200 shadow-sm hover:shadow-md"
+        className="flex items-center gap-2.5 "
       >
-        <UserRound size={18} />
+        <div className="w-[36px] h-[36px] rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+          <UserRound size={20} />
+        </div>
       </button>
 
       {open && (
@@ -231,7 +228,7 @@ function UserDropdown() {
             <div className="px-3 py-3 border-b border-line">
               <div className="flex items-center gap-2.5">
                 <div className="w-[40px] h-[40px] rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white flex-shrink-0 shadow-sm">
-                  <UserRound size={20} />
+                  <UserRound size={22} />
                 </div>
                 <div className="flex-1 overflow-hidden">
                   <p
