@@ -39,7 +39,7 @@ export class FacebookConversationEntity {
   @Column({ nullable: true })
   userName?: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, type: "text" })
   profilePictureUrl?: string;
 
   @Column({ nullable: true, type: "text" })
