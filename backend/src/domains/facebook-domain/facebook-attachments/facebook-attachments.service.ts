@@ -1,6 +1,8 @@
 import { HttpService } from "@nestjs/axios";
+import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { Cache } from "cache-manager";
 import FormData from "form-data";
 import { Client } from "minio";
 import { extname } from "path";
@@ -11,7 +13,7 @@ import { Readable } from "stream";
 import { In, Repository } from "typeorm";
 import { UploadFile } from "../../upload/entities/upload-file.entity";
 
- 
+
 /**
  * Service quản lý upload attachments lên Facebook
  * Upload file lên Facebook Message Attachments API và lưu metadata vào DB
@@ -26,7 +28,9 @@ export class FacebookAttachmentsService {
     private readonly uploadFileRepo: Repository<UploadFile>,
     @Inject("MINIO_CLIENT")
     private readonly minioClient: Client,
-  ) {}
+    @Inject(CACHE_MANAGER)
+    private readonly cacheManager: Cache,
+  ) { }
 
   /**
    * Upload attachment lên Facebook và lưu vào DB
@@ -277,6 +281,62 @@ export class FacebookAttachmentsService {
     }
 
     return results;
+  }
+
+  /**
+   * Get Facebook profile picture
+   * 
+   * Flow:
+   * 1. Check cache first (key: `fb-profile-pic:${psid}`)
+   * 2. If cached → return cached URL
+   * 3. If not cached → call Facebook API
+   * 4. Cache result for 1 hour (3600 seconds)
+   * 5. Return profile picture URL
+   * 
+   * @param psid - Page-Scoped ID (PSID) của user
+   * @param accessToken - Page Access Token
+   * @returns Profile picture URL hoặc null
+   */
+  async getProfilePicture(
+    psid: string,
+    accessToken: string,
+  ): Promise<string | null> {
+    const cacheKey = `facebook:profile-pic:${psid}`;
+
+    // Check cache first
+    const cachedUrl = await this.cacheManager.get<string>(cacheKey);
+    if (cachedUrl) {
+      return cachedUrl;
+    }
+
+    // Call Facebook API
+    try {
+      const url = `${FACEBOOK_GRAPH_API_URL}/${psid}`;
+      const response = await firstValueFrom(
+        this.httpService.get(url, {
+          params: {
+            fields: "profile_pic",
+            access_token: accessToken,
+          },
+        }),
+      );
+
+      const profilePicUrl = response.data?.profile_pic || null;
+
+      if (profilePicUrl) {
+        // Cache for 1 hour (3600 seconds)
+        await this.cacheManager.set(cacheKey, profilePicUrl, 3600000);
+        this.logger.log(`Cached profile picture for PSID: ${psid}`);
+      }
+
+      return profilePicUrl;
+    } catch (error) {
+      this.logger.error(
+        `Failed to fetch profile picture for PSID: ${psid}`,
+        error.stack,
+      );
+      return null;
+    }
   }
 }
 
