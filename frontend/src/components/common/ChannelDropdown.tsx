@@ -72,7 +72,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
         type="button"
         tabIndex={-1}
         ref={btnRef}
-        className="flex items-center justify-start text-left gap-6 p-2 rounded-md bg-slate-50 border border-line hover:bg-slate-100 transition-colors cursor-pointer"
+        className="w-full flex items-center justify-start text-left gap-6 p-2 rounded-md bg-slate-50 border border-line hover:bg-slate-100 transition-colors cursor-pointer"
         onClick={() => setOpen((v) => !v)}
       >
         <div className="flex-1 flex items-start gap-3">
@@ -81,7 +81,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
             alt={selectedChannel.providerName}
             width={40}
             height={40}
-            className="rounded-lg"
+            className="rounded-md"
           />
           <div className="flex-1 min-w-0">
             <h2 className="select-none cursor-pointer text-[0.85rem] font-semibold text-slate-800 line-clamp-1">
@@ -117,6 +117,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
                 className="w-full shadow-none"
                 onChange={(val) => setSearchQuery(val)}
                 debounceDelay={0}
+                autoFocus={true}
               />
             </div>
 

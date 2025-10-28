@@ -24,7 +24,7 @@ export default function ChannelSettingsSidebar({
   return (
     <div className="w-ful h-full bg-white border-r border-line flex flex-col">
       {/* Channel Info with Dropdown */}
-      <div className="p-3 border-b border-line flex-shrink-0">
+      <div className="p-3 border-b border-line w-full">
         <ChannelDropdown channels={channels} selectedChannel={channel} onSelect={onChannelChange} />
       </div>
 

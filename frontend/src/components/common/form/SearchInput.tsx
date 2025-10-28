@@ -16,6 +16,7 @@ interface SearchInputProps {
   onFocus?: (e: FocusEvent<HTMLInputElement>) => void
   debounceDelay?: number // mặc định 300ms
   disabled?: boolean // ✅ thêm prop disabled
+  autoFocus?: boolean
 }
 
 export default function SearchInput({
@@ -28,6 +29,7 @@ export default function SearchInput({
   onFocus,
   debounceDelay = 300,
   disabled = false,
+  autoFocus = false,
 }: SearchInputProps) {
   const [value, setValue] = useState(defaultValue)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -85,6 +87,7 @@ export default function SearchInput({
         onKeyDown={handleKeyDown}
         onFocus={onFocus}
         onBlur={onBlur}
+        autoFocus={autoFocus}
         placeholder={placeholder}
         disabled={disabled || isSubmitting} // ✅ disable input
         className={clsx(

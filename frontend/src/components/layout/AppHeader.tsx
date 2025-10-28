@@ -1,13 +1,21 @@
 "use client"
 import { useSocket } from "@/context/SocketContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { LuMail as Mail, LuSearch as Search } from "react-icons/lu"
-import { useEffect, useMemo, useState } from "react"
+import {
+  LuKeyRound as KeyRound,
+  LuLogOut as LogOut,
+  LuMail as Mail,
+  LuSearch as Search,
+  LuUserRound as UserRound,
+} from "react-icons/lu"
+import { useEffect, useMemo, useRef, useState } from "react"
 import AppNotification from "./AppNotification"
 import { useTheme } from "@/context/ThemeContext"
 import clsx from "clsx"
 import { menuItems, MenuItem } from "./AppSidebarMenu"
 import { useRouter } from "next/navigation"
+import { AnimatePresence, motion } from "framer-motion"
+import { useLogout } from "@/hooks/useLogout"
 
 export default function AppHeader() {
   const { sidebarCollapsed } = useTheme()
@@ -165,8 +173,117 @@ export default function AppHeader() {
             <Mail size={18} className="text-gray-600" />
           </button>
           <AppNotification showAlert={showNotificationAlert} />
+          <UserDropdown />
         </div>
       </header>
     </>
+  )
+}
+
+/* ==== UserDropdown for Header ==== */
+function UserDropdown() {
+  const { currentUser } = useAuthStore()
+  const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+  const { logout } = useLogout({ redirectTo: "/login", clearAllStorage: false })
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setOpen(false)
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside)
+    return () => document.removeEventListener("mousedown", handleClickOutside)
+  }, [])
+
+  const handleChangePassword = () => {
+    setOpen(false)
+    router.push("/change-password")
+  }
+  const handleLogoutClick = async () => {
+    setOpen(false)
+    await logout()
+  }
+
+  return (
+    <div className="relative" ref={dropdownRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="rounded-full border border-line w-[36px] h-[36px] flex items-center justify-center bg-gradient-to-br from-slate-700 to-slate-900 text-white hover:from-slate-600 hover:to-slate-800 transition-all duration-200 shadow-sm hover:shadow-md"
+      >
+        <UserRound size={18} />
+      </button>
+
+      {open && (
+        <AnimatePresence>
+          <motion.div
+            key="dropdown"
+            initial={{ opacity: 0, scale: 0.95, y: -10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -10 }}
+            transition={{ duration: 0.2 }}
+            className="absolute right-0 mt-2 w-[240px] bg-white border border-line rounded-df shadow-lg z-50"
+          >
+            {/* User Info */}
+            <div className="px-3 py-3 border-b border-line">
+              <div className="flex items-center gap-2.5">
+                <div className="w-[40px] h-[40px] rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white flex-shrink-0 shadow-sm">
+                  <UserRound size={20} />
+                </div>
+                <div className="flex-1 overflow-hidden">
+                  <p
+                    className="text-[14px] font-bold text-gray-900 leading-none truncate"
+                    title={currentUser?.fullName}
+                  >
+                    {currentUser?.fullName}
+                  </p>
+                  <p className="text-[13px] text-gray-500 font-medium leading-none truncate mt-1.5">
+                    {currentUser?.username}
+                  </p>
+                </div>
+              </div>
+              {/* Roles */}
+              {currentUser?.roles && currentUser.roles.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide mt-2.5">
+                  {currentUser.roles.map((role) => (
+                    <span
+                      key={role}
+                      className="text-nowrap cursor-default text-xs font-medium leading-none py-1.5 px-2.5 border border-line rounded bg-gray-50 flex-shrink-0"
+                    >
+                      {role}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Menu Items */}
+            <ul className="py-1">
+              <li>
+                <button
+                  onClick={handleChangePassword}
+                  className="flex items-center w-full px-3 py-2.5 text-[0.85rem] font-semibold text-slate-700 hover:bg-gray-50 transition-colors duration-200"
+                >
+                  <KeyRound size={16} className="mr-3" />
+                  Đổi mật khẩu
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={handleLogoutClick}
+                  className="flex items-center w-full px-3 py-2.5 text-[0.85rem] font-semibold text-slate-700 hover:bg-danger/10 hover:text-danger transition-colors duration-200"
+                >
+                  <LogOut size={16} className="mr-3" />
+                  Đăng xuất
+                </button>
+              </li>
+            </ul>
+          </motion.div>
+        </AnimatePresence>
+      )}
+    </div>
   )
 }

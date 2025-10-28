@@ -1,23 +1,11 @@
 "use client"
 
 import { useTheme } from "@/context/ThemeContext"
-import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { useLogout } from "@/hooks/useLogout"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
-import {
-  LuArrowRight as ArrowRight,
-  LuChevronsUpDown as ChevronsUpDown,
-  LuKeyRound as KeyRound,
-  LuLogOut as LogOut,
-  LuShieldCheck as ShieldCheck,
-  LuUserRound as UserRound,
-} from "react-icons/lu"
 import Image from "next/image"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
 import SidebarMenu from "./AppSidebarMenu"
+import { MdOutlineKeyboardDoubleArrowLeft } from "react-icons/md"
 
 export default function AppSidebar() {
   const { sidebarCollapsed } = useTheme()
@@ -69,10 +57,6 @@ export default function AppSidebar() {
           sidebarCollapsed ? "scrollbar-hide" : "custom-scrollbar",
         )}
       >
-        <div className="pt-3 flex items-center px-3">
-          <UserDropdown collapsed={sidebarCollapsed} />
-        </div>
-
         {/* Section title */}
         {!sidebarCollapsed && (
           <div className="px-3 mt-4 relative">
@@ -89,154 +73,15 @@ export default function AppSidebar() {
         </div>
       </div>
 
-      {/* Toggle Button - Bottom */}
-      <div className={clsx("p-3 py-5 border-t border-line relative")}>
-        <div
-          className={clsx(
-            "text-[0.75rem] font-semibold text-center flex gap-2 items-center justify-center text-slate-500 truncate text-nowrap",
-            sidebarCollapsed && "hidden",
-          )}
-        >
-          <ShieldCheck size={15} />
-          <span className="leading-none">2025 SocialFlow · All rights reserved</span>
+      {/* Footer */}
+      <div className="border-t border-line">
+
+        {/* Toggle Button */}
+        <div className="px-3 py-3">
+          <ToggleSidebarButton />
         </div>
-        <ToggleSidebarButton />
       </div>
     </aside>
-  )
-}
-
-/* ==== UserDropdown (ẩn info khi collapsed) ==== */
-function UserDropdown({ collapsed }: { collapsed: boolean }) {
-  const { currentUser } = useAuthStore()
-  const router = useRouter()
-  const [open, setOpen] = useState(false)
-  const dropdownRef = useRef<HTMLDivElement>(null)
-  const { logout } = useLogout({ redirectTo: "/login", clearAllStorage: false })
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [])
-
-  const handleChangePassword = () => {
-    setOpen(false)
-    router.push("/change-password")
-  }
-  const handleLogoutClick = async () => {
-    setOpen(false)
-    await logout()
-  }
-
-  return (
-    <div
-      className={clsx(
-        "relative w-full rounded-md transition-all duration-300",
-        collapsed ? "bg-black border border-black" : "bg-slate-50 p-2 border border-line",
-      )}
-      ref={dropdownRef}
-    >
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className={clsx(
-          "flex items-center text-left w-full transition-all duration-300 overflow-hidden",
-          collapsed ? "justify-center p-0" : "justify-between gap-2.5 p-0",
-        )}
-      >
-        {/* Avatar - luôn đứng yên ở vị trí */}
-        <p
-          className={clsx(
-            "rounded-md overflow-hidden flex items-center justify-center bg-black text-white transition-all duration-300 flex-shrink-0",
-            collapsed ? "w-[40px] h-[40px]" : "w-[38px] h-[38px]",
-          )}
-        >
-          <UserRound size={collapsed ? 20 : 24} />
-        </p>
-
-        {/* Text info - bị cắt dần theo width */}
-        <div
-          className={clsx(
-            "flex-1 flex flex-col justify-between gap-1.5 transition-all duration-300 overflow-hidden",
-            collapsed ? "w-0" : "w-auto",
-          )}
-        >
-          <p
-            className="text-[14px] font-bold text-gray-900 leading-none truncate pt-0.5"
-            title={currentUser?.fullName}
-          >
-            {currentUser?.fullName}
-          </p>
-          <p className="text-[14px] text-gray-500 font-medium leading-none truncate">
-            {currentUser?.username}
-          </p>
-        </div>
-
-        {/* Chevron - bị cắt dần theo width */}
-        <div
-          className={clsx(
-            "transition-all duration-300 overflow-hidden",
-            collapsed ? "w-0" : "w-auto",
-          )}
-        >
-          <ChevronsUpDown size={19} className="text-gray-400" />
-        </div>
-      </button>
-
-      {open && (
-        <AnimatePresence>
-          <motion.div
-            key="dropdown"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.3 }}
-            className={clsx(
-              "absolute mt-4 bg-white border border-line rounded-md shadow-lg z-50",
-              collapsed ? "left-full ml-2 w-[280px]" : "left-0 right-0",
-            )}
-          >
-            <div className="px-2 py-2 border-b border-line">
-              <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
-                {currentUser?.roles?.map((role) => (
-                  <p
-                    key={role}
-                    className="text-nowrap cursor-default text-xs font-medium leading-none py-1.5 px-2.5 border border-line rounded bg-gray-50 flex-shrink-0"
-                  >
-                    {role}
-                  </p>
-                ))}
-              </div>
-            </div>
-            <ul className="py-1">
-              <li>
-                <button
-                  onClick={handleChangePassword}
-                  className="flex items-center w-full px-3 py-2 text-[0.8rem] font-semibold text-slate-700 hover:bg-gray-100 transition-colors duration-300"
-                >
-                  <KeyRound size={15} className="mr-3" />
-                  Đổi mật khẩu
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={handleLogoutClick}
-                  className="flex items-center w-full px-3 py-2 text-[0.8rem] font-semibold text-slate-700 hover:bg-gray-100 hover:text-danger transition-colors duration-300"
-                >
-                  <LogOut size={15} className="mr-3" />
-                  Đăng xuất
-                </button>
-              </li>
-            </ul>
-          </motion.div>
-        </AnimatePresence>
-      )}
-    </div>
   )
 }
 
@@ -248,10 +93,17 @@ function ToggleSidebarButton() {
     <button
       onClick={toggleSidebar}
       className={clsx(
-        "rounded-full absolute top-0 right-0 bg-black text-white transition-all duration-300 w-[32px] h-[32px] translate-x-1/2 -translate-y-1/2 flex items-center justify-center gap-2",
+        "w-full rounded-df bg-gradient-to-r from-slate-800 via-slate-900 to-slate-800 hover:from-slate-700 hover:via-slate-800 hover:to-slate-700 text-white transition-all duration-300 flex items-center justify-center shadow-sm hover:shadow-md active:scale-[0.98]",
+        sidebarCollapsed ? "h-[40px]" : "h-[42px]",
       )}
     >
-      <ArrowRight size={20} className={clsx(sidebarCollapsed ? "" : "rotate-180")} />
+      <MdOutlineKeyboardDoubleArrowLeft
+        size={22}
+        className={clsx(
+          "transition-transform duration-300",
+          sidebarCollapsed ? "rotate-180" : "rotate-0",
+        )}
+      />
     </button>
   )
 }
