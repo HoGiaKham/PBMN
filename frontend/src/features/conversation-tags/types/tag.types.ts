@@ -2,6 +2,7 @@ export interface Tag {
   id: number
   name: string
   color: string
+  globalKey: string
   channelId: number
   createdBy?: number
   creator?: {

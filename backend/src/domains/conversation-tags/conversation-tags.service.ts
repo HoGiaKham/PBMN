@@ -1,9 +1,9 @@
 import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
 import { ResourceNotFoundException } from "src/common/exceptions";
-import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { FacebookConversationEntity } from "src/domains/facebook-domain/facebook-conversations/entities/facebook-conversation.entity";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
+import { Repository } from "typeorm";
 import { AssignTagDto } from "./dto/assign-tag.dto";
 import { CreateTagDto } from "./dto/create-tag.dto";
 import { UpdateTagDto } from "./dto/update-tag.dto";
@@ -63,15 +63,15 @@ export class ConversationTagsService {
    */
   private async findOrCreateGlobalKey(name: string): Promise<string> {
     const slug = this.generateSlug(name);
-    
+
     // Tìm tag có name giống nhau (case-insensitive) để lấy global_key
     // const existingTag = await this.tagRepository.findByGlobalKey(slug);
-    
+
     // if (existingTag) {
     //   // Đã có tag với tên tương tự -> dùng chung global_key
     //   return existingTag.globalKey;
     // }
-    
+
     // Chưa có -> tạo global_key mới từ slug
     return slug;
   }
@@ -102,23 +102,17 @@ export class ConversationTagsService {
     // Check trùng tên trong scope của channel
     const existingTag = await this.tagRepository.findByNameAndChannelId(dto.name, dto.channelId);
     if (existingTag) {
-      throw new ConflictException(`Tag "${dto.name}" đã tồn tại trong channel này`);
+      throw new ConflictException(`Tag "${dto.name}" đã tồn tại trong trang này`);
     }
+    const globalKey = await this.findOrCreateGlobalKey(dto.name);
 
     const newTag = await this.tagRepository.create({
       name: dto.name,
       color: dto.color || "#3B82F6",
       channelId: dto.channelId,
       createdBy: userId,
+      globalKey,
     });
-
-    // Emit socket event đến room của channel
-    const roomId = `channel:${dto.channelId}`;
-    this.notificationGateway.sendToGroup(
-      roomId,
-      `channel:${dto.channelId}:tag_created`,
-      newTag as any,
-    );
 
     return newTag;
   }
@@ -147,14 +141,6 @@ export class ConversationTagsService {
       throw new ResourceNotFoundException("Tag", id);
     }
 
-    // Emit socket event đến room của channel
-    const roomId = `channel:${updated.channelId}`;
-    this.notificationGateway.sendToGroup(
-      roomId,
-      `channel:${updated.channelId}:tag_updated`,
-      updated as any,
-    );
-
     return updated;
   }
 
@@ -168,19 +154,10 @@ export class ConversationTagsService {
       throw new ResourceNotFoundException("Tag", id);
     }
 
-    const channelId = tag.channelId;
     const deleted = await this.tagRepository.delete(id);
     if (!deleted) {
       throw new ResourceNotFoundException("Tag", id);
     }
-
-    // Emit socket event đến room của channel
-    const roomId = `channel:${channelId}`;
-    this.notificationGateway.sendToGroup(
-      roomId,
-      `channel:${channelId}:tag_deleted`,
-      { id } as any,
-    );
   }
 
   // ========================================================================

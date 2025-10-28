@@ -29,14 +29,12 @@ interface Props {
   conversation?: FacebookConversation
   loading?: boolean
   onSync?: () => void
-  onReload?: () => void
 }
 
 export default function ConversationInfoSidebar({
   conversation,
   loading = false,
   onSync,
-  onReload,
 }: Props) {
   const { currentUser } = useAuthStore()
   const [activeTab, setActiveTab] = useState<TabType>("info")
@@ -248,27 +246,16 @@ export default function ConversationInfoSidebar({
         {activeTab === "info" && (
           <>
             <div className="p-3 border-b border-line">
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2">
-                <Button
-                  onClick={onReload}
-                  disabled={loading}
-                  variant="outline"
-                  size="sm"
-                  className="flex-1 flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
-                >
-                  Tải lại tin nhắn
-                </Button>
-                <Button
-                  onClick={onSync}
-                  disabled={loading}
-                  variant="outline"
-                  size="sm"
-                  className="flex-1 flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
-                >
-                  {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn"}
-                </Button>
-              </div>
+              {/* Action Button - Sync từ Facebook */}
+              <Button
+                onClick={onSync}
+                disabled={loading}
+                variant="outline"
+                size="sm"
+                className="w-full flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
+              >
+                {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn từ Facebook"}
+              </Button>
             </div>
 
             <div className="border-b border-line">

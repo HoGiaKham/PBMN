@@ -80,9 +80,6 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     setSelectedId,
     setSearchTerm,
     updateConversation,
-    setMessages,
-    addMessage,
-    setLoadingMessages,
     setLoading,
     assignTagToConversation,
     unassignTagFromConversation,
@@ -117,7 +114,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     limit: 50,
     page: 1,
     search: debouncedSearch,
-    tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
+    tags: selectedTagIds.length > 0 ? selectedTagIds : undefined,
     unread: filterUnread || undefined,
     hasPhone: filterHasPhone,
     readByMe: filterReadByMe || undefined,
@@ -142,12 +139,9 @@ function ChatPageMain({ channel }: { channel: Channel }) {
       (timeTo?.getTime() || ""), // Include all filters
   })
 
-  const { handleSync, handleReload } = useChatData({
+  const { handleSync } = useChatData({
     selectedId,
-    setMessages,
-    addMessage,
     updateConversation,
-    setLoadingMessages,
     setLoading,
     assignTagToConversation,
     unassignTagFromConversation,
@@ -264,7 +258,6 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         conversation={selectedConversation}
         loading={loading}
         onSync={handleSync}
-        onReload={handleReload}
       />
     </div>
   )

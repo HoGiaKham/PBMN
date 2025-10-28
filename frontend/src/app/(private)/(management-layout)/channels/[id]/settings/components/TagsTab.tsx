@@ -13,7 +13,9 @@ import {
 } from "react-icons/lu"
 import { useEffect, useRef, useState } from "react"
 import Button from "@/components/common/button/Button"
+import IconButton from "@/components/common/button/IconButton"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
+import SearchInput from "@/components/common/form/SearchInput"
 
 interface Props {
   channel: Channel
@@ -255,87 +257,81 @@ export default function TagsTab({ channel }: Props) {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-3 space-y-3">
       {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">Thẻ hội thoại</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Quản lý tags cho trang {channel.providerName}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={loadTags}
-              className="flex items-center gap-2 px-4 py-2 border border-line rounded-lg hover:bg-slate-50 transition-colors"
-            >
-              <RotateCcw size={16} />
-              <span className="text-sm font-medium">Làm mới</span>
-            </button>
-            <button
-              onClick={handleAddRow}
-              className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors"
-            >
-              <Plus size={19} />
-              <span className="text-sm font-medium">Thêm thẻ</span>
-            </button>
-          </div>
-        </div>
+      <div className="mb-4">
+        <h1 className="text-base font-bold text-slate-800">Thẻ hội thoại</h1>
+        <p className="text-[0.8rem] text-slate-500 mt-1">
+          Quản lý tags cho trang {channel.providerName}
+        </p>
+      </div>
 
-        {/* Toolbar */}
-        <div className="flex items-center justify-between gap-3">
-          {/* Search */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm tag theo tên..."
-              className="w-full pl-10 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary"
-            />
-          </div>
+      {/* Toolbar */}
+      <div className="flex items-center justify-between gap-3 mb-3">
+        {/* Search */}
+        <SearchInput
+          className="w-[400px]"
+          placeholder="Tìm kiếm tag theo tên..."
+          onChange={(value) => setSearchQuery(value)}
+          debounceDelay={300}
+        />
 
-          {/* Delete Selected */}
+        {/* Actions */}
+        <div className="flex items-center gap-2">
           {selectedIds.size > 0 && (
-            <Button
+            <IconButton
               variant="danger"
               size="sm"
               onClick={handleDeleteSelected}
             >
-              <Trash2 className="w-4 h-4" />
-              Xóa {selectedIds.size} thẻ
-            </Button>
+              <Trash2 size={14} />
+              <span className="text-white font-semibold">Xóa {selectedIds.size} thẻ</span>
+            </IconButton>
           )}
+          <IconButton
+            onClick={loadTags}
+            variant="outline"
+            size="sm"
+          >
+            <RotateCcw size={14} />
+            <span className="text-slate-700 font-semibold">Làm mới</span>
+          </IconButton>
+          <IconButton
+            onClick={handleAddRow}
+            variant="primary"
+            size="sm"
+          >
+            <Plus size={14} />
+            <span className="text-white font-semibold">Thêm thẻ</span>
+          </IconButton>
         </div>
       </div>
 
       {/* Table */}
       <div className="bg-white rounded-lg border border-line overflow-hidden">
-        <div className="overflow-auto custom-scrollbar" style={{ maxHeight: "calc(100vh - 280px)" }}>
+        <div className="overflow-auto custom-scrollbar" style={{ maxHeight: "calc(100vh - 320px)" }}>
           {loading ? (
-            <div className="text-center py-12">
-              <div className="inline-block w-8 h-8 border-4 border-slate-200 border-t-primary rounded-full animate-spin mb-3"></div>
-              <p className="text-sm text-slate-500">Đang tải danh sách tags...</p>
+            <div className="text-center py-8">
+              <div className="inline-block w-6 h-6 border-4 border-slate-200 border-t-primary rounded-full animate-spin mb-2"></div>
+              <p className="text-sm text-slate-500">Đang tải...</p>
             </div>
           ) : filteredTags.length === 0 && searchQuery ? (
-            <div className="text-center py-12">
+            <div className="text-center py-8">
               <p className="text-sm text-slate-500">Không tìm thấy tag nào</p>
             </div>
           ) : filteredTags.length === 0 ? (
-            <div className="text-center py-12">
-              <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-100 flex items-center justify-center">
-                <Plus className="w-8 h-8 text-slate-400" />
+            <div className="text-center py-8">
+              <div className="w-12 h-12 mx-auto mb-2 rounded-full bg-slate-100 flex items-center justify-center">
+                <Plus className="w-6 h-6 text-slate-400" />
               </div>
               <p className="text-sm text-slate-500 font-medium">Chưa có tag nào</p>
               <p className="text-xs text-slate-400 mt-1">Nhấn &quot;Thêm Thẻ&quot; để bắt đầu!</p>
             </div>
           ) : (
             <table className="w-full">
-              <thead className="bg-slate-100 border-b border-slate-200 sticky top-0">
+              <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
                 <tr>
-                  <th className="w-12 px-4 py-3 text-left">
+                  <th className="w-10 px-3 py-2.5 text-left">
                     <input
                       type="checkbox"
                       checked={selectedIds.size === filteredTags.filter(t => !t.isNew).length && filteredTags.length > 0}
@@ -343,16 +339,16 @@ export default function TagsTab({ channel }: Props) {
                       className="w-4 h-4 accent-primary cursor-pointer"
                     />
                   </th>
-                  <th className="w-16 px-4 py-3 text-left text-xs font-semibold text-slate-600">
+                  <th className="w-14 px-3 py-2.5 text-left text-xs font-semibold text-slate-600">
                     STT
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold text-slate-600">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-slate-600">
                     Tên thẻ
                   </th>
-                  <th className="w-32 px-4 py-3 text-left text-xs font-semibold text-slate-600">
+                  <th className="w-28 px-3 py-2.5 text-left text-xs font-semibold text-slate-600">
                     Màu sắc
                   </th>
-                  <th className="w-24 px-4 py-3 text-right text-xs font-semibold text-slate-600">
+                  <th className="w-20 px-3 py-2.5 text-right text-xs font-semibold text-slate-600">
                     Thao tác
                   </th>
                 </tr>

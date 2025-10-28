@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation"
 import { use, useEffect, useState } from "react"
 import { LuFolder } from "react-icons/lu"
 import ChannelSettingsSidebar from "./components/ChannelSettingsSidebar"
-import QuickReplyTab from "./components/QuickReplyTab"
+import QuickReplyTab from "./components/quick-reply-template/QuickReplyTemplateTab"
 import TagsTab from "./components/TagsTab"
 
 type TabType = "templates" | "tags"

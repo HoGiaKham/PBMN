@@ -39,8 +39,8 @@ interface ConversationListSidebarProps {
   onSearchChange: (value: string) => void
   // Tags filter props
   allTags: Tag[]
-  selectedTagIds: number[]
-  onTagsChange: (tagIds: number[]) => void
+  selectedTagIds: string[]
+  onTagsChange: (tagIds: string[]) => void
   // Time filter props
   selectedTimePreset: TimePreset
   selectedTimeFrom: Date | null
@@ -209,7 +209,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
           >
             {headerAvatar}
             <div className="text-left flex-1 overflow-hidden">
-              <h4 className="font-bold text-[0.875rem] leading-none line-clamp-1">{headerTitle}</h4>
+              <h4 className="font-bold text-[0.875rem] line-clamp-1">{headerTitle}</h4>
               {headerSubtitle && (
                 <p className="font-medium text-[0.775rem] line-clamp-1 text-slate-700">
                   {headerSubtitle}

@@ -13,15 +13,12 @@ import {
   syncFacebookMessages,
 } from "@/features/facebook/services/facebook-message-service"
 import { FacebookConversation } from "@/features/facebook/types"
-import { useCallback, useEffect } from "react"
+import { useCallback } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
 interface UseChatDataProps {
   selectedId: number | undefined
-  setMessages: (m: FacebookMessage[] | ((prev: FacebookMessage[]) => FacebookMessage[])) => void
-  addMessage: (m: FacebookMessage) => void
   updateConversation: (c: FacebookConversation) => void
-  setLoadingMessages: (l: boolean) => void
   setLoading: (l: boolean) => void
   assignTagToConversation: (conversationId: number, tag: Tag) => void
   unassignTagFromConversation: (conversationId: number, tagId: number) => void
@@ -30,21 +27,18 @@ interface UseChatDataProps {
 /**
  * useChatData
  *
- * Hook quản lý toàn bộ logic liên quan đến messages và realtime updates cho một conversation.
+ * Hook quản lý toàn bộ logic liên quan đến realtime updates cho một conversation.
  *
  * Chức năng:
- * 1. Fetch messages khi chọn conversation mới (auto clear messages cũ)
- * 2. Subscribe các socket events: new message, conversation update, tag assigned/unassigned
- * 3. Cung cấp methods: handleSync (đồng bộ từ Facebook), handleReload (tải lại messages)
+ * 1. Subscribe các socket events: new message, conversation update, tag assigned/unassigned
+ * 2. Cập nhật React Query cache khi nhận message mới qua WebSocket
+ * 3. Cung cấp method: handleSync (đồng bộ từ Facebook)
  *
  * Cách dùng:
  * ```tsx
- * const { handleSync, handleReload } = useChatData({
+ * const { handleSync } = useChatData({
  *   selectedId,
- *   setMessages,
- *   addMessage,
  *   updateConversation,
- *   setLoadingMessages,
  *   setLoading,
  *   assignTagToConversation,
  *   unassignTagFromConversation,
@@ -52,43 +46,27 @@ interface UseChatDataProps {
  * ```
  *
  * @param selectedId - ID của conversation đang được chọn
- * @param setMessages - Hàm set toàn bộ messages
- * @param addMessage - Hàm thêm 1 message mới (từ socket)
  * @param updateConversation - Hàm cập nhật conversation trong list
- * @param setLoadingMessages - Hàm set trạng thái loading messages
  * @param setLoading - Hàm set trạng thái loading chung
  * @param assignTagToConversation - Hàm gán tag vào conversation
  * @param unassignTagFromConversation - Hàm gỡ tag khỏi conversation
  *
- * @returns { handleSync, handleReload } - Methods để sync/reload data
+ * @returns { handleSync } - Method để sync data từ Facebook
  */
 export function useChatData({
   selectedId,
-  setMessages,
-  addMessage,
   updateConversation,
-  setLoadingMessages,
   setLoading,
   assignTagToConversation,
   unassignTagFromConversation,
 }: UseChatDataProps) {
   const queryClient = useQueryClient()
 
-  // Clear messages khi đổi conversation
-  // NOTE: Việc fetch messages giờ được xử lý bởi useMessagesInfiniteQuery trong ChatMessage component
-  useEffect(() => {
-    if (!selectedId) {
-      setMessages([])
-      return
-    }
-    // Chỉ clear messages, không fetch nữa
-    setMessages([])
-  }, [selectedId, setMessages])
-
   // Socket: message mới
   useChatMessage(
     useCallback(
       (msg: FacebookMessage) => {
+        // Show toast notification cho inbound messages
         if (msg.direction === "inbound") {
           showToast({
             status: "new_message",
@@ -97,37 +75,35 @@ export function useChatData({
           })
         }
         
-        // Nếu message thuộc conversation đang xem, invalidate query để refetch
-        if (msg.conversationId === selectedId) {
-          // Thêm message vào cache thay vì refetch toàn bộ
-          queryClient.setQueryData(
-            ["facebook-messages", selectedId, 50],
-            (old: any) => {
-              if (!old) return old
+        // Cập nhật React Query cache - React Query sẽ tự động trigger re-render
+        queryClient.setQueryData(
+          ["facebook-messages", msg.conversationId, 50],
+          (old: any) => {
+            if (!old) return old
+            
+            // IMPORTANT: Pages có thứ tự [newest page, older page, oldest page]
+            // Message mới cần được thêm vào page ĐẦU TIÊN (index 0), không phải cuối cùng
+            const newPages = [...old.pages]
+            if (newPages.length > 0) {
+              const newestPage = { ...newPages[0] }
               
-              // Thêm message vào page cuối cùng (messages mới nhất)
-              const newPages = [...old.pages]
-              if (newPages.length > 0) {
-                const lastPage = newPages[newPages.length - 1]
-                // Check xem message đã tồn tại chưa
-                const exists = lastPage.messages.some((m: FacebookMessage) => m.id === msg.id)
-                if (!exists) {
-                  lastPage.messages = [...lastPage.messages, msg]
-                }
-              }
-              
-              return {
-                ...old,
-                pages: newPages,
+              // Check xem message đã tồn tại chưa
+              const exists = newestPage.messages.some((m: FacebookMessage) => m.id === msg.id)
+              if (!exists) {
+                // Thêm message vào cuối array của page (message mới nhất)
+                newestPage.messages = [...newestPage.messages, msg]
+                newPages[0] = newestPage
               }
             }
-          )
-          
-          // Vẫn gọi addMessage để compatibility với code cũ
-          addMessage(msg)
-        }
+            
+            return {
+              ...old,
+              pages: newPages,
+            }
+          }
+        )
       },
-      [selectedId, addMessage, queryClient],
+      [queryClient],
     ),
   )
 
@@ -179,21 +155,5 @@ export function useChatData({
     }
   }, [selectedId, setLoading, queryClient])
 
-  // Reload messages
-  const handleReload = useCallback(async () => {
-    if (!selectedId) return
-    try {
-      setLoadingMessages(true)
-      // Invalidate messages query để refetch
-      await queryClient.invalidateQueries({ 
-        queryKey: ["facebook-messages", selectedId] 
-      })
-    } catch (error) {
-      console.error("Lỗi reload:", error)
-    } finally {
-      setLoadingMessages(false)
-    }
-  }, [selectedId, setLoadingMessages, queryClient])
-
-  return { handleSync, handleReload }
+  return { handleSync }
 }

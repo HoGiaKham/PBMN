@@ -3,7 +3,6 @@
 import { getChannelSettingsBatch } from "@/features/channel/services/channel-service"
 import { ChannelSettingsDto } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
-import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
 import {
   createContext,
@@ -22,8 +21,6 @@ interface ChatPageContextValue {
   filteredConversations: FacebookConversation[] // Filtered for render
   selectedConversation: FacebookConversation | undefined
   selectedId: number | undefined
-  messages: FacebookMessage[]
-  loadingMessages: boolean
   loading: boolean
   loadingSettings: boolean
   allTags: Tag[]
@@ -37,9 +34,6 @@ interface ChatPageContextValue {
   updateConversationWithTags: (c: FacebookConversation) => void
   assignTagToConversation: (conversationId: number, tag: Tag) => void
   unassignTagFromConversation: (conversationId: number, tagId: number) => void
-  setMessages: (m: FacebookMessage[] | ((prev: FacebookMessage[]) => FacebookMessage[])) => void
-  addMessage: (m: FacebookMessage) => void
-  setLoadingMessages: (l: boolean) => void
   setLoading: (l: boolean) => void
   refreshSettings: () => Promise<void>
   // Getters
@@ -57,8 +51,6 @@ export function ChatPageProvider({
 }) {
   const [conversations, setConversations] = useState<FacebookConversation[]>([])
   const [selectedId, setSelectedId] = useState<number | undefined>(undefined)
-  const [messages, setMessages] = useState<FacebookMessage[]>([])
-  const [loadingMessages, setLoadingMessages] = useState(false)
   const [loading, setLoading] = useState(false)
   const [settings, setSettings] = useState<Record<number, ChannelSettingsDto>>({})
   const [loadingSettings, setLoadingSettings] = useState(false)
@@ -66,8 +58,8 @@ export function ChatPageProvider({
   const prevSelectedIdRef = useRef<number | undefined>(selectedId)
 
   const allTags = useMemo(() => {
-    return conversations.flatMap((conversation) => conversation.tags || [])
-  }, [conversations])
+    return Object.values(settings).flatMap((channelSetting) => channelSetting.tags)
+  }, [settings])
 
   // Getter: Lấy settings của 1 channel - O(1)
   const getSettings = useCallback((channelId: number): ChannelSettingsDto | undefined => {
@@ -287,10 +279,6 @@ export function ChatPageProvider({
     )
   }, [])
 
-  // Thêm message - tránh duplicate
-  const addMessage = useCallback((msg: FacebookMessage) => {
-    setMessages((prev) => (prev.some((m) => m.id === msg.id) ? prev : [...prev, msg]))
-  }, [])
 
   // Re-sort conversation cũ khi user chuyển sang conversation khác
   useEffect(() => {
@@ -336,8 +324,6 @@ export function ChatPageProvider({
       filteredConversations,
       selectedConversation,
       selectedId,
-      messages,
-      loadingMessages,
       loading,
       loadingSettings,
       setConversations,
@@ -347,9 +333,6 @@ export function ChatPageProvider({
       updateConversationWithTags,
       assignTagToConversation,
       unassignTagFromConversation,
-      setMessages,
-      addMessage,
-      setLoadingMessages,
       setLoading,
       refreshSettings,
       getSettings,
@@ -360,15 +343,12 @@ export function ChatPageProvider({
       filteredConversations,
       selectedConversation,
       selectedId,
-      messages,
-      loadingMessages,
       loading,
       loadingSettings,
       updateConversation,
       updateConversationWithTags,
       assignTagToConversation,
       unassignTagFromConversation,
-      addMessage,
       refreshSettings,
       getSettings,
       allTags,
@@ -401,14 +381,6 @@ export function useSelectedConversation() {
   )
 }
 
-export function useChatMessages() {
-  const { messages, loadingMessages, setMessages, addMessage, setLoadingMessages } =
-    useChatPageContext()
-  return useMemo(
-    () => ({ messages, loadingMessages, setMessages, addMessage, setLoadingMessages }),
-    [messages, loadingMessages, setMessages, addMessage, setLoadingMessages],
-  )
-}
 
 export function useChatSyncState() {
   const { loading, setLoading } = useChatPageContext()

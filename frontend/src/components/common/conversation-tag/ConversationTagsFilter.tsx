@@ -6,8 +6,8 @@ import { useState, useRef, useEffect } from "react"
 
 interface ConversationTagsFilterProps {
   allTags: Tag[]
-  selectedTagIds: number[]
-  onTagsChange: (tagIds: number[]) => void
+  selectedTagIds: string[]
+  onTagsChange: (tagIds: string[]) => void
 }
 
 export default function ConversationTagsFilter({
@@ -35,7 +35,7 @@ export default function ConversationTagsFilter({
     }
   }, [isOpen])
 
-  const handleToggleTag = (tagId: number) => {
+  const handleToggleTag = (tagId: string) => {
     if (selectedTagIds.includes(tagId)) {
       onTagsChange(selectedTagIds.filter((id) => id !== tagId))
     } else {
@@ -88,7 +88,7 @@ export default function ConversationTagsFilter({
             ) : (
               <div className="p-2">
                 {allTags.map((tag) => {
-                  const isSelected = selectedTagIds.includes(tag.id)
+                  const isSelected = selectedTagIds.includes(tag.globalKey)
                   return (
                     <label
                       key={tag.id}
@@ -98,7 +98,7 @@ export default function ConversationTagsFilter({
                       <input
                         type="checkbox"
                         checked={isSelected}
-                        onChange={() => handleToggleTag(tag.id)}
+                        onChange={() => handleToggleTag(tag.globalKey)}
                         className="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
                       />
 

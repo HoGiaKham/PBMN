@@ -80,8 +80,8 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const router = useRouter()
   const groupChannelChats = useGroupChannelChats()
 
-  // 🎯 ChatPageContext: Quản lý state cho conversations, messages, tags
-  // Cung cấp: conversations list, selected conversation, messages, loading states, và các methods update
+  // 🎯 ChatPageContext: Quản lý state cho conversations, tags
+  // Cung cấp: conversations list, selected conversation, loading states, và các methods update
   const {
     filteredConversations,
     selectedConversation,
@@ -92,9 +92,6 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     setSelectedId,
     setSearchTerm,
     updateConversation,
-    setMessages,
-    addMessage,
-    setLoadingMessages,
     setLoading,
     assignTagToConversation,
     unassignTagFromConversation,
@@ -199,15 +196,12 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     [],
   )
 
-  // 💬 useChatData: Fetch messages + Subscribe socket events + Sync/Reload methods
+  // 💬 useChatData: Subscribe socket events + Sync method
   // Subscribe: new message, conversation update, tag assigned/unassigned
-  // Returns: handleSync (sync từ Facebook), handleReload (reload messages)
-  const { handleSync, handleReload } = useChatData({
+  // Returns: handleSync (sync từ Facebook)
+  const { handleSync } = useChatData({
     selectedId,
-    setMessages,
-    addMessage,
     updateConversation,
-    setLoadingMessages,
     setLoading,
     assignTagToConversation,
     unassignTagFromConversation,
@@ -300,7 +294,6 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         conversation={selectedConversation}
         loading={loading}
         onSync={handleSync}
-        onReload={handleReload}
       />
     </div>
   )
