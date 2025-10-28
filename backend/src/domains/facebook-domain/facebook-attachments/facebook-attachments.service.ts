@@ -326,15 +326,10 @@ export class FacebookAttachmentsService {
       if (profilePicUrl) {
         // Cache for 1 hour (3600 seconds)
         await this.cacheManager.set(cacheKey, profilePicUrl, 3600000);
-        this.logger.log(`Cached profile picture for PSID: ${psid}`);
       }
 
       return profilePicUrl;
-    } catch (error) {
-      this.logger.error(
-        `Failed to fetch profile picture for PSID: ${psid}`,
-        error.stack,
-      );
+    } catch {
       return null;
     }
   }

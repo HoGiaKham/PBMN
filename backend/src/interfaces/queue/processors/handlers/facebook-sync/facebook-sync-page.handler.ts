@@ -248,6 +248,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
                 newConversations,
                 pageId,
                 channel.id,
+                accessToken,
               );
               totalSynced += newConversations.length;
             }
@@ -262,6 +263,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
           conversations,
           pageId,
           channel.id,
+          accessToken,
         );
         totalSynced += conversations.length;
 
@@ -290,6 +292,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     conversations: any[],
     pageId: string,
     channelId: number,
+    accessToken: string,
   ) {
     // Map Facebook conversation data to our database schema
     const mapped = conversations
@@ -316,12 +319,94 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       })
       .filter(Boolean) as any[];
 
+    if (mapped.length === 0) return;
+
+    // Fetch profile pictures for all PSIDs in batch
+    const psids = mapped.map((conv) => conv.psid);
+    const profilePictures = await this.fetchProfilePicturesBatch(
+      psids,
+      accessToken,
+    );
+
+    // Add profile pictures to conversations
+    const conversationsWithPictures = mapped.map((conv) => ({
+      ...conv,
+      profilePictureUrl: profilePictures[conv.psid] || null,
+    }));
+
     // Batch upsert conversations
-    if (mapped.length > 0) {
-      await this.facebookConversationService.upsertMany(mapped);
+    await this.facebookConversationService.upsertMany(conversationsWithPictures);
+    this.logger.log(
+      `[SyncPageHandler] Upserted ${conversationsWithPictures.length} conversations for pageId=${pageId}`,
+    );
+  }
+
+  /**
+   * Fetch profile pictures for multiple PSIDs using Facebook Batch API
+   * Returns a map of PSID -> profile picture URL
+   */
+  private async fetchProfilePicturesBatch(
+    psids: string[],
+    accessToken: string,
+  ): Promise<Record<string, string>> {
+    if (psids.length === 0) return {};
+
+    try {
+      // Facebook batch API supports up to 50 requests per batch
+      const batchSize = 50;
+      const results: Record<string, string> = {};
+
+      // Process in batches of 50
+      for (let i = 0; i < psids.length; i += batchSize) {
+        const batchPsids = psids.slice(i, i + batchSize);
+        
+        // Create batch requests
+        const batchRequests = batchPsids.map((psid) => ({
+          method: "GET",
+          relative_url: `${psid}?fields=profile_pic`,
+        }));
+
+        // Send batch request
+        const { data } = await this.http.axiosRef.post(
+          `${FACEBOOK_GRAPH_API_URL}`,
+          {
+            access_token: accessToken,
+            batch: JSON.stringify(batchRequests),
+          },
+        );
+
+        // Parse batch response
+        if (Array.isArray(data)) {
+          data.forEach((response: any, index: number) => {
+            if (response.code === 200) {
+              try {
+                const body = JSON.parse(response.body);
+                const psid = batchPsids[index];
+                const pictureUrl = body?.profile_pic;
+                if (pictureUrl) {
+                  results[psid] = pictureUrl;
+                }
+              } catch (error) {
+                this.logger.warn(
+                  `[SyncPageHandler] Failed to parse profile picture response for PSID ${batchPsids[index]}: ${error.message}`,
+                );
+              }
+            }
+          });
+        }
+      }
+
       this.logger.log(
-        `[SyncPageHandler] Upserted ${mapped.length} conversations for pageId=${pageId}`,
+        `[SyncPageHandler] Fetched ${Object.keys(results).length} profile pictures out of ${psids.length} PSIDs`,
       );
+      return results;
+    } catch (error) {
+      this.logger.error(
+        `[SyncPageHandler] Failed to fetch profile pictures batch: ${error.message}`,
+        error.stack,
+      );
+      // Return empty map on error, conversations will be saved without pictures
+      return {};
     }
   }
 }

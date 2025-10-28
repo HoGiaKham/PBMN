@@ -185,11 +185,15 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
         senders.find((s: any) => s.id === psid)?.name ||
         undefined;
 
+      // Lấy profile picture từ Facebook API thông qua service
+      const profilePictureUrl = await this.facebookConversationService.fetchProfilePicture(psid, accessToken);
+
       // Tạo conversation mới trong DB (chưa có message nên snippet rỗng)
       conversation = await this.facebookConversationService.createOrUpdateConversation({
         conversationId: fbConv.id,
         psid: psid,
         userName: userName,
+        profilePictureUrl: profilePictureUrl,
         snippet: "",
         unreadCount: 0,
         lastMessageAt: new Date(fbMessage.created_time),

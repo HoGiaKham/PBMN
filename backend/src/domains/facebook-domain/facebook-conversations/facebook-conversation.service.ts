@@ -1,5 +1,5 @@
 import { HttpService } from "@nestjs/axios";
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { extractPhoneNumbers } from "src/common/helper/extract-message-webhook.helper";
 import {
@@ -20,6 +20,8 @@ import { ResourceNotFoundException } from "src/common/exceptions";
  */
 @Injectable()
 export class FacebookConversationService {
+  private readonly logger = new Logger(FacebookConversationService.name);
+
   constructor(
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
@@ -82,19 +84,17 @@ export class FacebookConversationService {
       );
     }
 
-    // Xử lý filter theo tags nếu có (AND logic - conversation phải có TẤT CẢ các tags)
+    // Xử lý filter theo tags nếu có (OR logic - conversation chỉ cần có tag với globalKey)
+    // tagIds ở đây là array of globalKeys (string[])
     if (tagIds && tagIds.length > 0) {
       qb.andWhere((qb) => {
         const subQuery = qb
           .subQuery()
           .select("ct.conversationId")
           .from("conversation_tags", "ct")
+          .innerJoin("tags", "t", "t.id = ct.tagId")
           .where("ct.conversationId = c.id")
-          .andWhere("ct.tagId IN (:...tagIds)", { tagIds })
-          .groupBy("ct.conversationId")
-          .having("COUNT(DISTINCT ct.tagId) = :tagCount", {
-            tagCount: tagIds.length,
-          })
+          .andWhere("t.globalKey IN (:...tagIds)", { tagIds })
           .getQuery();
         return `c.id IN ${subQuery}`;
       });
@@ -154,7 +154,7 @@ export class FacebookConversationService {
   /**
    * Lấy danh sách conversations theo channel ID
    * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
-   * Search logic: AND giữa search text và tagIds
+   * Search logic: AND giữa search text và tagIds (tagIds là globalKeys, OR cho các tags)
    */
   async getByChannelId(
     userId: number,
@@ -167,7 +167,7 @@ export class FacebookConversationService {
   /**
    * Lấy danh sách conversations theo nhiều channel IDs (multi-chat)
    * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
-   * Search logic: AND giữa search text và tagIds
+   * Search logic: AND giữa search text và tagIds (tagIds là globalKeys, OR cho các tags)
    */
   async getByGroupIds(
     userId: number,
@@ -194,6 +194,7 @@ export class FacebookConversationService {
     conversationId: string;
     psid: string;
     userName?: string;
+    profilePictureUrl?: string | null;
     snippet?: string;
     unreadCount?: number;
     lastMessageAt?: Date;
@@ -216,6 +217,7 @@ export class FacebookConversationService {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt: data.lastMessageAt,
           userName: data.userName,
+          profilePictureUrl: data.profilePictureUrl ?? undefined,
           direction: data.direction,
         },
       );
@@ -224,6 +226,7 @@ export class FacebookConversationService {
         conversationId: data.conversationId,
         psid: data.psid,
         userName: data.userName,
+        profilePictureUrl: data.profilePictureUrl ?? undefined,
         snippet: data.snippet,
         unreadCount: data.unreadCount ?? 0,
         lastMessageAt: data.lastMessageAt,
@@ -236,13 +239,14 @@ export class FacebookConversationService {
 
   /**
    * Upsert nhiều conversations một lượt
-   * Sử dụng Promise.all để xử lý song song, tăng tốc độ
+   * Sử dụng bulk insert/update để tăng hiệu suất
    */
   async upsertMany(
     conversations: {
       conversationId: string;
       psid: string;
       userName?: string;
+      profilePictureUrl?: string;
       snippet?: string;
       unreadCount?: number;
       lastMessageAt?: Date;
@@ -250,25 +254,24 @@ export class FacebookConversationService {
     }[],
   ): Promise<void> {
     if (conversations.length === 0) return;
-    await Promise.all(
-      conversations.map((conv) => this.upsertConversation(conv)),
-    );
-    // await this.conversationRepo
-    //   .createQueryBuilder()
-    //   .insert()
-    //   .into(FacebookConversationEntity)
-    //   .values(conversations)
-    //   .orUpdate(
-    //     [
-    //       "userName",
-    //       "snippet",
-    //       "unreadCount",
-    //       "lastMessageAt",
-    //       "psid", // optional: nếu muốn update psid khi có thay đổi
-    //     ],
-    //     ["conversationId", "channelId"], // cột để xác định trùng
-    //   )
-    //   .execute();
+    
+    await this.conversationRepo
+      .createQueryBuilder()
+      .insert()
+      .into(FacebookConversationEntity)
+      .values(conversations)
+      .orUpdate(
+        [
+          "userName",
+          "profilePictureUrl",
+          "snippet",
+          "unreadCount",
+          "lastMessageAt",
+          "psid",
+        ],
+        ["conversationId", "channelId"], // cột để xác định trùng
+      )
+      .execute();
   }
 
   /**
@@ -420,6 +423,38 @@ export class FacebookConversationService {
   }
 
   /**
+   * Lấy profile picture URL từ Facebook API cho một PSID
+   * Trả về URL của ảnh hoặc null nếu không tìm thấy hoặc có lỗi
+   */
+  async fetchProfilePicture(
+    psid: string,
+    accessToken: string,
+  ): Promise<string | null> {
+    try {
+      const url = `${FACEBOOK_GRAPH_API_URL}/${psid}`;
+      const { data } = await this.httpService.axiosRef.get(url, {
+        params: {
+          fields: "profile_pic",
+          access_token: accessToken,
+        },
+      });
+      
+      const pictureUrl = data?.profile_pic;
+      if (pictureUrl) {
+        this.logger.log(`[FetchProfilePicture] Successfully fetched profile picture for PSID ${psid}`);
+        return pictureUrl;
+      }
+      
+      return null;
+    } catch (error) {
+      this.logger.warn(
+        `[FetchProfilePicture] Failed to fetch profile picture for PSID ${psid}: ${error.message}`,
+      );
+      return null;
+    }
+  }
+
+  /**
    * Update conversation phone numbers
    */
   async updateConversationPhoneNumbers(
@@ -492,6 +527,7 @@ export class FacebookConversationService {
     conversationId: string;
     psid: string;
     userName?: string;
+    profilePictureUrl?: string | null;
     snippet?: string;
     unreadCount?: number;
     lastMessageAt?: Date;
@@ -514,6 +550,7 @@ export class FacebookConversationService {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt: data.lastMessageAt && existing.lastMessageAt && existing.lastMessageAt < data.lastMessageAt ? data.lastMessageAt : existing.lastMessageAt,
           userName: data.userName,
+          profilePictureUrl: data.profilePictureUrl ?? undefined,
           direction: data.direction,
         },
       );
@@ -525,6 +562,7 @@ export class FacebookConversationService {
         conversationId: data.conversationId,
         psid: data.psid,
         userName: data.userName,
+        profilePictureUrl: data.profilePictureUrl ?? undefined,
         snippet: data.snippet,
         unreadCount: data.unreadCount ?? 0,
         lastMessageAt: data.lastMessageAt,

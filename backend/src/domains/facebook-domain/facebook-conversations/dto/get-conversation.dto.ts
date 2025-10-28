@@ -6,6 +6,7 @@ import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
  * DTO cho việc lấy conversations theo channel ID (single chat)
  * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
  * Hỗ trợ filter theo: unread status, phone number, read by current user, time range
+ * Note: tagIds chứa globalKeys (string[]) thay vì tag IDs (number[])
  */
 export class GetConversationsByChannelDto extends PaginatedQuery {
   @IsOptional()
@@ -14,8 +15,8 @@ export class GetConversationsByChannelDto extends PaginatedQuery {
 
   @IsOptional()
   @IsArray()
-  @IsNumber({}, { each: true })
-  tagIds?: number[];
+  @IsString({ each: true })
+  tagIds?: string[];
 
   @IsOptional()
   @Transform(({ value }) => value === 'true' || value === true)
@@ -47,6 +48,7 @@ export class GetConversationsByChannelDto extends PaginatedQuery {
  * DTO cho việc lấy conversations theo nhiều channel IDs (multi-chat)
  * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
  * Hỗ trợ filter theo: unread status, phone number, read by current user, time range
+ * Note: tagIds chứa globalKeys (string[]) thay vì tag IDs (number[])
  */
 export class GetConversationsByIdsDto extends PaginatedQuery {
   @IsArray()
@@ -59,8 +61,8 @@ export class GetConversationsByIdsDto extends PaginatedQuery {
 
   @IsOptional()
   @IsArray()
-  @IsNumber({}, { each: true })
-  tagIds?: number[];
+  @IsString({ each: true })
+  tagIds?: string[];
 
   @IsOptional()
   @Transform(({ value }) => value === 'true' || value === true)
