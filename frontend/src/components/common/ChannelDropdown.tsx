@@ -145,7 +145,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
                         alt={ch.providerName}
                         width={40}
                         height={40}
-                        className="rounded-df border border-line"
+                        className="rounded-df border border-line min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px]"
                       />
                       <div className="flex-1 min-w-0">
                         <p className="font-medium text-[0.8rem] text-slate-800 line-clamp-1">
