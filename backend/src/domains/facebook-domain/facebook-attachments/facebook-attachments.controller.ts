@@ -64,6 +64,10 @@ export class FacebookAttachmentsController {
       throw new BadRequestException("pageId and accessToken are required");
     }
 
+    files.forEach((file) => {
+      file.originalname = Buffer.from(file.originalname, "latin1").toString("utf8");      
+    });
+
     // Upload từng file và collect results
     const results = await Promise.all(
       files.map((file) =>

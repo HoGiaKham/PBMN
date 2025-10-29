@@ -4,21 +4,18 @@ import IconButton from "@/components/common/button/IconButton"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
-import StatusBadge from "@/components/common/StatusBadge"
 import { showToast } from "@/components/common/ToastMessage"
 import {
   QuickReplyTemplate,
   deleteQuickReplyTemplate,
 } from "@/features/conversation-quick-reply-template"
-import { formatDate } from "@/lib/server"
 import { useCallback, useMemo, useState } from "react"
+import { IoAdd } from "react-icons/io5"
 import {
-  LuCirclePlus as CirclePlus,
   LuPencilLine as PencilLine,
   LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2,
+  LuTrash2 as Trash2
 } from "react-icons/lu"
-import { IoAdd } from "react-icons/io5";
 
 interface Props {
   templates: QuickReplyTemplate[]

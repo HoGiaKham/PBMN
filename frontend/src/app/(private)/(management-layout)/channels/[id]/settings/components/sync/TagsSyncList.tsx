@@ -1,7 +1,7 @@
 "use client"
 
-import { Tag } from "@/features/conversation-tags/types"
-import clsx from "clsx"
+import { Tag } from "@/features/conversation-tags"
+ import clsx from "clsx"
 
 interface Props {
   tags: Tag[]

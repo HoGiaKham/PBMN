@@ -1,21 +1,20 @@
 "use client"
 import { useSocket } from "@/context/SocketContext"
+import { useTheme } from "@/context/ThemeContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { useLogout } from "@/hooks/useLogout"
+import clsx from "clsx"
+import { AnimatePresence, motion } from "framer-motion"
+import { useRouter } from "next/navigation"
+import { useEffect, useMemo, useRef, useState } from "react"
 import {
   LuKeyRound as KeyRound,
   LuLogOut as LogOut,
-  LuMail as Mail,
   LuSearch as Search,
-  LuUserRound as UserRound,
+  LuUserRound as UserRound
 } from "react-icons/lu"
-import { useEffect, useMemo, useRef, useState } from "react"
 import AppNotification from "./AppNotification"
-import { useTheme } from "@/context/ThemeContext"
-import clsx from "clsx"
-import { menuItems, MenuItem } from "./AppSidebarMenu"
-import { useRouter } from "next/navigation"
-import { AnimatePresence, motion } from "framer-motion"
-import { useLogout } from "@/hooks/useLogout"
+import { MenuItem, menuItems } from "./AppSidebarMenu"
 
 export default function AppHeader() {
   const { sidebarCollapsed } = useTheme()

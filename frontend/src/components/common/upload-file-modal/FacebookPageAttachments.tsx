@@ -1,23 +1,23 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
 import {
-  uploadFacebookMessageAttachments,
   getUserUploadedAttachments,
+  uploadFacebookMessageAttachments,
   UploadFileMetadata,
 } from "@/features/facebook/services/facebook-attachments.service"
-import { UnifiedMediaFile } from "./UploadFileModal"
-import { showToast } from "../ToastMessage"
+import { useQuery } from "@tanstack/react-query"
+import { useCallback, useRef, useState } from "react"
 import {
-  LuUpload as Upload,
-  LuX as X,
   LuCheck as Check,
   LuFile as File,
-  LuImage as Image,
+  LuImage,
+  LuUpload as Upload,
   LuVideo as Video,
+  LuX as X,
 } from "react-icons/lu"
 import Button from "../button/Button"
+import { showToast } from "../ToastMessage"
+import { UnifiedMediaFile } from "./UploadFileModal"
 
 interface FacebookPageAttachmentsProps {
   onSelectFile: (files: UnifiedMediaFile | UnifiedMediaFile[]) => void
@@ -174,7 +174,7 @@ export default function FacebookPageAttachments({
   )
 
   const getFileIcon = (mimeType: string) => {
-    if (mimeType.startsWith("image/")) return <Image className="w-5 h-5" />
+    if (mimeType.startsWith("image/")) return <LuImage className="w-5 h-5" />
     if (mimeType.startsWith("video/")) return <Video className="w-5 h-5" />
     return <File className="w-5 h-5" />
   }
@@ -320,10 +320,9 @@ export default function FacebookPageAttachments({
                   onClick={() => handleSelectUploaded(attachment)}
                   className={`
                     relative group cursor-pointer rounded-lg border-2 transition-all
-                    ${
-                      isSelected
-                        ? "border-primary bg-primary-bg"
-                        : "border-line bg-white hover:border-primary-light"
+                    ${isSelected
+                      ? "border-primary bg-primary-bg"
+                      : "border-line bg-white hover:border-primary-light"
                     }
                   `}
                 >
