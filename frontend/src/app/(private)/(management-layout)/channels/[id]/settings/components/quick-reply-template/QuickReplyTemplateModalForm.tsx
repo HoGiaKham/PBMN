@@ -172,6 +172,7 @@ export default function QuickReplyTemplateModalForm({
           id: String(file.id), // Convert to string if needed
           type,
           url: file.url,
+          previewImage: file.previewImage,
           name: file.name,
           mimeType: file.mimeType,
           size: Number(file.size),
@@ -311,11 +312,11 @@ export default function QuickReplyTemplateModalForm({
                           >
                             <div className="flex items-center gap-2 flex-1 min-w-0">
                               {/* Thumbnail for images */}
-                              {att.type === "image" && att.url && (
+                              {att.type === "image" && att.previewImage && (
                                 <div className="w-10 h-10 rounded overflow-hidden bg-slate-100 flex-shrink-0">
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
                                   <img
-                                    src={att.url}
+                                    src={att.previewImage}
                                     alt={att.name || "Attachment"}
                                     className="w-full h-full object-cover"
                                   />

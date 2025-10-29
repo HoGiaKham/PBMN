@@ -94,7 +94,7 @@ export class FacebookMessageService {
       .getMany();
 
     const hasMore = messages.length > limit;
-    
+
     // Nếu có nhiều hơn limit, bỏ record cuối
     if (hasMore) {
       messages.pop();
@@ -751,7 +751,7 @@ export class FacebookMessageService {
               },
             },
           };
-
+          
           const response = await firstValueFrom(
             this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
               params,

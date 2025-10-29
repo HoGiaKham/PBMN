@@ -145,13 +145,13 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
 
           case "file":
             return (
-              <div key={uniqueKey} className="min-w-[280px] max-w-xs">
+              <div key={uniqueKey} className="w-full flex justify-end">
                 <a
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={clsx(
-                    "flex items-center gap-2.5 px-3 pl-2 py-2 rounded-md border transition-colors",
+                    "min-w-[280px] flex items-center gap-2.5 px-3 pl-2 py-2 rounded-md border transition-colors",
                     direction === "outbound"
                       ? "border-blue-300 bg-blue-50 hover:border-blue-400"
                       : "border-slate-300 bg-white hover:border-slate-400",

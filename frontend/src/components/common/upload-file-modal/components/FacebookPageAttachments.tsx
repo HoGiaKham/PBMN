@@ -19,6 +19,7 @@ import Button from "../../button/Button"
 import { showToast } from "../../ToastMessage"
 import { UnifiedMediaFile } from "../UploadFileModal"
 import { queryClientParams, getRuntimeConfig } from "@/lib/server"
+import Image from "next/image"
 
 interface FacebookPageAttachmentsProps {
   onSelectFile: (files: UnifiedMediaFile | UnifiedMediaFile[]) => void
@@ -156,7 +157,8 @@ export default function FacebookPageAttachments({
       name: attachment.filename,
       mimeType: attachment.mimeType,
       size: attachment.size,
-      url, // MinIO URL được construct từ config
+      url: `${attachment.bucket}/${attachment.relativePath}`, // MinIO URL được construct từ config
+      previewImage: url,
       sourceType,
     }
   }, [MINIO_PUBLIC_URL])
@@ -322,7 +324,7 @@ export default function FacebookPageAttachments({
             <p className="text-xs">Chưa có file nào</p>
           </div>
         ) : (
-          <div className="grid grid-cols-6 gap-2.5">
+          <div className="grid grid-cols-4 gap-2.5">
             {attachments.map((attachment) => {
               const isSelected = selectedIds.has(attachment.id)
               const isImage = attachment.mimeType.startsWith("image/")
@@ -332,40 +334,39 @@ export default function FacebookPageAttachments({
                   key={attachment.id}
                   onClick={() => handleSelectUploaded(attachment)}
                   className={`
-                    relative group cursor-pointer rounded-lg border transition-all
+                    relative group cursor-pointer rounded-md border-2 transition-all
                     ${isSelected
-                      ? "border-primary bg-primary-bg"
-                      : "border-line bg-white hover:border-primary-light"
+                      ? "border-primary"
+                      : "border-line bg-white hover:border-slate-300"
                     }
                   `}
                 >
                   {/* Preview */}
-                  <div className="aspect-video bg-slate-100 rounded-t-lg overflow-hidden relative">
+                  <div className="aspect-video bg-slate-100 rounded-t-md overflow-hidden relative">
                     {isImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={
-                          MINIO_PUBLIC_URL && attachment.bucket && attachment.relativePath
-                            ? `${MINIO_PUBLIC_URL}/${attachment.bucket}/${attachment.relativePath}`
-                            : `/api/facebook/attachments?id=${attachment.id}`
-                        }
-                        alt={attachment.filename || "attachment"}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none"
-                        }}
-                      />
+                      MINIO_PUBLIC_URL && attachment.bucket && attachment.relativePath ? (
+                        <Image
+                          src={`${MINIO_PUBLIC_URL}/${attachment.bucket}/${attachment.relativePath}`}
+                          alt={attachment.filename || "attachment"}
+                          fill
+                          className="object-cover"
+                          unoptimized
+                        />
+                      ) : (
+                        <div className="flex items-center justify-center h-full text-slate-400">
+                          <LuImage className="w-8 h-8" />
+                        </div>
+                      )
                     ) : (
                       <div className="flex items-center justify-center h-full text-slate-400">
                         {getFileIcon(attachment.mimeType)}
                       </div>
                     )}
 
+                    {/* Check Icon - Top Right Corner */}
                     {isSelected && (
-                      <div className="absolute inset-0 bg-primary bg-opacity-20 flex items-center justify-center">
-                        <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
-                          <Check className="w-4 h-4 text-white" />
-                        </div>
+                      <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-primary shadow-lg flex items-center justify-center border-2 border-white">
+                        <Check className="w-3.5 h-3.5 text-white" />
                       </div>
                     )}
                   </div>

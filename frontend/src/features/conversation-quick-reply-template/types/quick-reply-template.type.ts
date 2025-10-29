@@ -5,6 +5,7 @@ export interface MessageAttachment {
   id: string // Facebook attachment ID (sau khi upload)
   type: "image" | "video" | "audio" | "file" // Loại attachment
   url?: string // URL để preview (optional)
+  previewImage?: string // URL để preview (optional)
   name?: string // Tên file (optional)
   mimeType?: string // MIME type (optional)
   size?: number // Kích thước bytes (optional)
