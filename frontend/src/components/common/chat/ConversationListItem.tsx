@@ -197,7 +197,7 @@ const ConversationTypeBadge = ({
           <FaSquarePhone className="w-[18px] h-[17px]" />
         </div>
       )}
-      <div className={clsx("", hasUnread ? "text-red-700" : "text-slate-500")}>
+      <div className={clsx("", hasUnread ? "text-red-700" : "text-slate-400")}>
         {conversationType === "inbox" ? (
           <IoMdMail className="w-[18px] h-[18px]" />
         ) : (

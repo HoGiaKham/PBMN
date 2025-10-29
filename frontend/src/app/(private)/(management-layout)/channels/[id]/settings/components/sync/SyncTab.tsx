@@ -14,6 +14,8 @@ import { getTagsByChannelId, syncTags } from "@/features/conversation-tags/servi
 import { getQuickReplyTemplatesByChannelId, syncTemplates } from "@/features/conversation-quick-reply-template/services/quick-reply-template.service"
 import TagsSyncList from "./TagsSyncList"
 import TemplatesSyncList from "./TemplatesSyncList"
+import SearchInput from "@/components/common/form/SearchInput"
+import { MdSync } from "react-icons/md";
 
 interface Props {
   channel: Channel
@@ -30,12 +32,25 @@ export default function SyncTab({ channel, allChannels }: Props) {
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([])
   const [replaceExisting, setReplaceExisting] = useState(false)
   const [syncExact, setSyncExact] = useState(false)
+  const [channelSearch, setChannelSearch] = useState("")
 
   // Filter out current channel and get available channels for destination
   const availableChannels = useMemo(
     () => allChannels.filter((ch) => ch.id !== channel.id),
     [allChannels, channel.id],
   )
+
+  // Filter channels based on search
+  const filteredChannels = useMemo(() => {
+    if (!channelSearch.trim()) return availableChannels
+    
+    const searchLower = channelSearch.toLowerCase().trim()
+    return availableChannels.filter(
+      (ch) =>
+        ch.providerName.toLowerCase().includes(searchLower) ||
+        ch.providerId.toLowerCase().includes(searchLower)
+    )
+  }, [availableChannels, channelSearch])
 
   // Fetch tags from current channel (source)
   const { data: sourceTags = [], isLoading: tagsLoading } = useQuery({
@@ -274,14 +289,31 @@ export default function SyncTab({ channel, allChannels }: Props) {
                 </button>
               )}
             </div>
-            <div className="border border-line rounded-lg max-h-[200px] overflow-y-auto">
+
+            {/* Search Input */}
+            {availableChannels.length > 0 && (
+              <div className="mb-3">
+                <SearchInput
+                  placeholder="Tìm kiếm theo tên hoặc ID..."
+                  onChange={setChannelSearch}
+                  debounceDelay={300}
+                  className="w-full"
+                />
+              </div>
+            )}
+
+            <div className="border border-line rounded-df max-h-[200px] overflow-y-auto">
               {availableChannels.length === 0 ? (
                 <div className="p-4 text-center text-slate-500 text-sm">
                   Không có trang nào khác
                 </div>
+              ) : filteredChannels.length === 0 ? (
+                <div className="p-4 text-center text-slate-500 text-sm">
+                  Không tìm thấy trang nào
+                </div>
               ) : (
                 <div className="divide-y divide-line">
-                  {availableChannels.map((ch) => (
+                  {filteredChannels.map((ch) => (
                     <label
                       key={ch.id}
                       className="flex items-center gap-3 p-2 hover:bg-slate-50 cursor-pointer transition-colors"
@@ -411,7 +443,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
               syncing ||
               (syncType === "tags" ? selectedTagIds.length === 0 : selectedTemplateIds.length === 0)
             }
-            className="w-full"
+            className="w-full !rounded-md"
           >
             {syncing ? (
               <>
@@ -420,7 +452,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
               </>
             ) : (
               <>
-                <Sync size={18} />
+                <MdSync size={18} />
                 <span className="text-white font-bold">
                   Đồng bộ {syncType === "tags" ? `${selectedTagIds.length} thẻ` : `${selectedTemplateIds.length} mẫu`} sang {selectedDestChannelIds.length} trang
                 </span>

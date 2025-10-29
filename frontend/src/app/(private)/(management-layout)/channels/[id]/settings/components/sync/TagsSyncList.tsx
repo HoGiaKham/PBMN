@@ -1,7 +1,7 @@
 "use client"
 
 import { Tag } from "@/features/conversation-tags"
- import clsx from "clsx"
+import clsx from "clsx"
 
 interface Props {
   tags: Tag[]
@@ -49,9 +49,9 @@ export default function TagsSyncList({
               className="w-4 h-4 accent-primary cursor-pointer"
             />
           </div>
-          <div className="text-sm font-semibold text-slate-700">STT</div>
-          <div className="text-sm font-semibold text-slate-700">Tên thẻ</div>
-          <div className="text-sm font-semibold text-slate-700">Màu sắc</div>
+          <div className="text-[0.8rem] font-semibold text-slate-700">STT</div>
+          <div className="text-[0.8rem] font-semibold text-slate-700">Tên thẻ</div>
+          <div className="text-[0.8rem] font-semibold text-slate-700">Màu sắc</div>
         </div>
       </div>
 
@@ -73,18 +73,19 @@ export default function TagsSyncList({
                 className="w-4 h-4 accent-primary cursor-pointer"
               />
             </div>
-            <div className="flex items-center text-sm text-slate-600 font-medium">
+            <div className="flex items-center text-[0.825rem] text-slate-600 font-medium">
               {index + 1}
             </div>
             <div className="flex items-center">
-              <span className="text-sm text-slate-800 font-medium">{tag.name}</span>
+              <span className="text-[0.825rem] tracking-tight line-clamp-1 text-slate-800 font-medium">
+                {tag.name}
+              </span>
             </div>
             <div className="flex items-center">
               <div
-                className="px-4 py-1.5 rounded-full inline-flex items-center justify-center min-w-[120px]"
+                className="px-4 h-[20px] rounded-full inline-flex items-center justify-center min-w-[120px]"
                 style={{ backgroundColor: tag.color }}
               >
-                <span className="text-sm font-semibold text-white">{tag.name}</span>
               </div>
             </div>
           </label>
@@ -93,7 +94,7 @@ export default function TagsSyncList({
 
       {/* Footer with count */}
       <div className="bg-slate-50 border-t border-line px-4 py-2">
-        <p className="text-sm text-slate-600">
+        <p className="text-[0.8rem] text-slate-600">
           Đã chọn <span className="font-semibold text-primary">{selectedTagIds.length}</span> / {tags.length} thẻ
         </p>
       </div>

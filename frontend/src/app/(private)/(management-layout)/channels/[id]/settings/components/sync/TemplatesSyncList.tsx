@@ -40,7 +40,7 @@ export default function TemplatesSyncList({
     <div className="border border-line rounded-lg overflow-hidden">
       {/* Table Header */}
       <div className="bg-slate-50 border-b border-line">
-        <div className="grid grid-cols-[60px_80px_200px_1fr] gap-4 px-4 py-3">
+        <div className="grid grid-cols-[60px_80px_120px_1fr] gap-4 px-4 py-3">
           <div className="flex items-center justify-center">
             <input
               type="checkbox"
@@ -61,7 +61,7 @@ export default function TemplatesSyncList({
           <label
             key={template.id}
             className={clsx(
-              "grid grid-cols-[60px_80px_200px_1fr] gap-4 px-4 py-3 cursor-pointer transition-colors hover:bg-slate-50",
+              "grid grid-cols-[60px_80px_120px_1fr] gap-4 px-4 py-3 cursor-pointer transition-colors hover:bg-slate-50",
               selectedTemplateIds.includes(template.id) && "bg-primary-bg/30",
             )}
           >
@@ -79,21 +79,21 @@ export default function TemplatesSyncList({
             <div className="flex items-center">
               {template.topic ? (
                 <div
-                  className="px-4 py-1 rounded-full inline-flex items-center justify-center w-full"
+                  className="px-4 py-0.5 rounded-full inline-flex items-center justify-center w-full"
                   style={{ backgroundColor: template.topic.color }}
                 >
-                  <span className="text-[0.85rem] font-medium text-white truncate">
+                  <span className="text-[0.825rem] font-medium text-white truncate">
                     {template.topic.name}
                   </span>
                 </div>
               ) : (
-                <span className="text-[0.85rem] font-medium text-slate-400 italic">
+                <span className="text-[0.825rem] font-medium text-slate-400 italic">
                   Không có topic
                 </span>
               )}
             </div>
             <div className="flex items-center">
-              <p className="text-sm text-slate-700 line-clamp-2">
+              <p className="text-[0.825rem] tracking-tight text-slate-800 line-clamp-2">
                 {template.messages?.map((message) => message.text).join(", ") || "Không có nội dung"}
               </p>
             </div>
