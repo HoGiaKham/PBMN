@@ -174,7 +174,7 @@ export default function QuickReplyTemplateModalForm({
           url: file.url,
           name: file.name,
           mimeType: file.mimeType,
-          size: file.size,
+          size: Number(file.size),
         }
       })
 

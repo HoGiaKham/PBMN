@@ -94,56 +94,30 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
       {
         key: "topic",
         label: "Chủ đề",
-        className: "w-[200px]",
+        className: "w-[160px]",
         render: (_: any, row: QuickReplyTemplate) =>
           row.topic ? (
             <div className="flex items-center gap-2">
               <div
-                className="max-w-[200px] px-5 py-1 rounded-full flex-shrink-0"
+                className="w-[160px] text-center px-4 py-0.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: row.topic.color }}
               >
-                <span className="text-sm font-semibold text-white">{row.topic.name}</span>
+                <span className="text-[0.85rem] font-medium text-white">{row.topic.name}</span>
               </div>
             </div>
           ) : (
-            <span className="text-sm text-slate-400 italic">Không có topic</span>
+            <span className="text-[0.85rem] font-medium text-slate-400 italic">Không có topic</span>
           ),
-      },
+      }, 
       {
-        key: "messages",
-        label: "Số message",
-        className: "w-[120px]",
+        key: "message",
+        label: "Tin nhắn", 
         render: (_: any, row: QuickReplyTemplate) => (
-          <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
-            {row.messages?.length || 0} message
-          </span>
+          <p className="line-clamp-1 text-slate-600">
+            {row.messages?.map((message) => message.text).join(", ")}
+          </p>
         ),
-      },
-      {
-        key: "isActive",
-        field: "isActive",
-        label: "Trạng thái",
-        className: "w-[100px]",
-        render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
-      },
-      {
-        key: "order",
-        field: "order",
-        label: "Thứ tự",
-        className: "w-[80px]",
-        render: (value: number) => (
-          <span className="px-2 py-1 bg-gray-100 text-gray-700 text-xs rounded">{value}</span>
-        ),
-      },
-      {
-        key: "createdAt",
-        field: "createdAt",
-        label: "Ngày tạo",
-        className: "w-[140px]",
-        render: (_: any, row: QuickReplyTemplate) => (
-          <div className="text-sm">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
-        ),
-      },
+      },  
     ],
     [handleDelete, onEdit],
   )

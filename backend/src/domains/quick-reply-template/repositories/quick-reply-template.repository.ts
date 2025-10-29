@@ -68,6 +68,24 @@ export class QuickReplyTemplateRepository
       .getOne();
   }
 
+  async findByIdsWithMessages(ids: string[]): Promise<QuickReplyTemplateEntity[]> {
+    if (ids.length === 0) {
+      return [];
+    }
+
+    return this.repository
+      .createQueryBuilder('template')
+      .leftJoinAndSelect('template.messages', 'messages')
+      .leftJoinAndSelect('template.topic', 'topic')
+      .leftJoin('template.creator', 'creator')
+      .addSelect(['creator.id', 'creator.username', 'creator.fullName'])
+      .leftJoin('template.updater', 'updater')
+      .addSelect(['updater.id', 'updater.username', 'updater.fullName'])
+      .where('template.id IN (:...ids)', { ids })
+      .orderBy('messages.order', 'ASC')
+      .getMany();
+  }
+
   // Override methods để sử dụng string ID
   async findById(id: string): Promise<QuickReplyTemplateEntity | null> {
     return this.repository
@@ -130,6 +148,17 @@ export class QuickReplyTemplateRepository
   async exists(where: FindOptionsWhere<QuickReplyTemplateEntity>): Promise<boolean> {
     const count = await this.repository.count({ where });
     return count > 0;
+  }
+
+  async deleteByChannelId(channelId: number): Promise<void> {
+    await this.repository.delete({ channelId });
+  }
+
+  async bulkDelete(ids: string[]): Promise<void> {
+    if (ids.length === 0) {
+      return;
+    }
+    await this.repository.delete(ids);
   }
 }
 

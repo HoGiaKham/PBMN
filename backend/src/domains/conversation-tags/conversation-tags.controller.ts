@@ -154,10 +154,6 @@ export class ConversationTagsController {
       created: number;
       updated: number;
       skipped: number;
-      tags: Array<{
-        name: string;
-        action: "created" | "updated" | "skipped";
-      }>;
     }>;
   }> {
     return this.service.syncTags(userId, dto);

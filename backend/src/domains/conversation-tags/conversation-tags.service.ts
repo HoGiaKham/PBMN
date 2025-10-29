@@ -289,10 +289,6 @@ export class ConversationTagsService {
       created: number;
       updated: number;
       skipped: number;
-      tags: Array<{
-        name: string;
-        action: "created" | "updated" | "skipped";
-      }>;
     }>;
   }> {
     // Validate source channel và tags
@@ -335,10 +331,6 @@ export class ConversationTagsService {
       created: number;
       updated: number;
       skipped: number;
-      tags: Array<{
-        name: string;
-        action: "created" | "updated" | "skipped";
-      }>;
     }> = [];
 
     // Chuẩn bị bulk operations
@@ -353,10 +345,6 @@ export class ConversationTagsService {
         created: 0,
         updated: 0,
         skipped: 0,
-        tags: [] as Array<{
-          name: string;
-          action: "created" | "updated" | "skipped";
-        }>,
       };
 
       const existingTagsMap = tagsByChannel.get(destChannelId) || new Map();
@@ -389,18 +377,10 @@ export class ConversationTagsService {
             });
             channelResult.updated++;
             totalUpdated++;
-            channelResult.tags.push({
-              name: sourceTag.name,
-              action: "updated",
-            });
           } else {
             // Skip tag này
             channelResult.skipped++;
             totalSkipped++;
-            channelResult.tags.push({
-              name: sourceTag.name,
-              action: "skipped",
-            });
           }
         } else {
           // Tag chưa tồn tại -> Chuẩn bị tạo mới
@@ -413,10 +393,6 @@ export class ConversationTagsService {
           });
           channelResult.created++;
           totalCreated++;
-          channelResult.tags.push({
-            name: sourceTag.name,
-            action: "created",
-          });
         }
       }
 

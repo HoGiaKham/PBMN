@@ -178,7 +178,8 @@ export class QuickReplyTemplateController {
    *   "sourceChannelId": 1,
    *   "templateIds": ["uuid1", "uuid2"],
    *   "destinationChannelIds": [4, 5, 6],
-   *   "replaceExisting": false
+   *   "replaceExisting": false,
+   *   "syncExact": false
    * }
    */
   @Post("sync")
@@ -198,11 +199,6 @@ export class QuickReplyTemplateController {
       channelId: number;
       created: number;
       topicsCreated: number;
-      templates: Array<{
-        originalId: string;
-        newId: string;
-        topicName?: string;
-      }>;
     }>;
   }> {
     return this.service.syncTemplates(userId, dto);

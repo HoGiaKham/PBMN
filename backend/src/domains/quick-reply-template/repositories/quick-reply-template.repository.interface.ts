@@ -27,6 +27,11 @@ export interface IQuickReplyTemplateRepository extends Omit<IBaseRepository<Quic
   findByIdWithMessages(id: string): Promise<QuickReplyTemplateEntity | null>;
 
   /**
+   * Lấy nhiều templates theo IDs với messages
+   */
+  findByIdsWithMessages(ids: string[]): Promise<QuickReplyTemplateEntity[]>;
+
+  /**
    * Lấy tất cả template của một channel
    */
   findByChannelId(channelId: number): Promise<QuickReplyTemplateEntity[]>;
@@ -35,6 +40,16 @@ export interface IQuickReplyTemplateRepository extends Omit<IBaseRepository<Quic
    * Lấy tất cả template của nhiều channels
    */
   findByChannelIds(channelIds: number[]): Promise<QuickReplyTemplateEntity[]>;
+
+  /**
+   * Xóa tất cả templates của một channel
+   */
+  deleteByChannelId(channelId: number): Promise<void>;
+
+  /**
+   * Bulk delete templates theo IDs
+   */
+  bulkDelete(ids: string[]): Promise<void>;
 }
 
 export const QuickReplyTemplateRepositoryToken = Symbol("IQuickReplyTemplateRepository");

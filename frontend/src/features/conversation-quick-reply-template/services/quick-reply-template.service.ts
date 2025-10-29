@@ -82,11 +82,6 @@ export interface SyncTemplatesResponse {
     channelId: number
     created: number
     topicsCreated: number
-    templates: Array<{
-      originalId: string
-      newId: string
-      topicName?: string
-    }>
   }>
 }
 

@@ -81,7 +81,7 @@ export function useGroupConversationInfiniteQuery(
       const totalPages = Math.ceil(total / limit)
       return page < totalPages ? page + 1 : undefined
     },
-
     initialPageParam: 1,
+    ...queryClientParams,
   })
 }

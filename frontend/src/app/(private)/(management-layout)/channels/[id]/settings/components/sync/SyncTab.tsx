@@ -12,6 +12,8 @@ import { BsChatSquareText, BsTags } from "react-icons/bs"
 import { useQuery } from "@tanstack/react-query"
 import { getTagsByChannelId, syncTags } from "@/features/conversation-tags/services/tag.service"
 import { getQuickReplyTemplatesByChannelId, syncTemplates } from "@/features/conversation-quick-reply-template/services/quick-reply-template.service"
+import TagsSyncList from "./TagsSyncList"
+import TemplatesSyncList from "./TemplatesSyncList"
 
 interface Props {
   channel: Channel
@@ -316,103 +318,30 @@ export default function SyncTab({ channel, allChannels }: Props) {
         {/* Items Selection List */}
         {selectedDestChannelIds.length > 0 && (
           <div className="mt-6 pt-6 border-t border-line">
-            <div className="flex items-center justify-between mb-3">
-              <label className="block text-sm font-semibold text-slate-700">
-                {syncType === "tags" ? "Chọn thẻ cần đồng bộ" : "Chọn mẫu tin nhắn cần đồng bộ"}
-              </label>
-              {syncType === "tags" && sourceTags.length > 0 && (
-                <button
-                  onClick={handleSelectAllTags}
-                  className="text-sm text-primary hover:underline"
-                >
-                  {selectedTagIds.length === sourceTags.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}
-                </button>
-              )}
-              {syncType === "templates" && sourceTemplates.length > 0 && (
-                <button
-                  onClick={handleSelectAllTemplates}
-                  className="text-sm text-primary hover:underline"
-                >
-                  {selectedTemplateIds.length === sourceTemplates.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}
-                </button>
-              )}
-            </div>
+            <label className="block text-sm font-semibold text-slate-700 mb-3">
+              {syncType === "tags" ? "Chọn thẻ cần đồng bộ" : "Chọn mẫu tin nhắn cần đồng bộ"}
+            </label>
 
             {/* Tags List */}
             {syncType === "tags" && (
-              <div className="border border-line rounded-lg max-h-[300px] overflow-y-auto">
-                {tagsLoading ? (
-                  <div className="p-8 text-center text-slate-500">Đang tải...</div>
-                ) : sourceTags.length === 0 ? (
-                  <div className="p-8 text-center text-slate-500">Không có thẻ nào</div>
-                ) : (
-                  <div className="divide-y divide-line">
-                    {sourceTags.map((tag) => (
-                      <label
-                        key={tag.id}
-                        className="flex items-center gap-3 p-3 hover:bg-slate-50 cursor-pointer transition-colors"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedTagIds.includes(tag.id)}
-                          onChange={() => handleToggleTag(tag.id)}
-                          className="w-4 h-4 accent-primary cursor-pointer"
-                        />
-                        <div
-                          className="px-3 py-1 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: tag.color }}
-                        >
-                          <span className="text-sm font-semibold text-white">{tag.name}</span>
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <TagsSyncList
+                tags={sourceTags}
+                selectedTagIds={selectedTagIds}
+                onToggleTag={handleToggleTag}
+                onSelectAll={handleSelectAllTags}
+                loading={tagsLoading}
+              />
             )}
 
             {/* Templates List */}
             {syncType === "templates" && (
-              <div className="border border-line rounded-lg max-h-[300px] overflow-y-auto">
-                {templatesLoading ? (
-                  <div className="p-8 text-center text-slate-500">Đang tải...</div>
-                ) : sourceTemplates.length === 0 ? (
-                  <div className="p-8 text-center text-slate-500">Không có mẫu tin nhắn nào</div>
-                ) : (
-                  <div className="divide-y divide-line">
-                    {sourceTemplates.map((template) => (
-                      <label
-                        key={template.id}
-                        className="flex items-center gap-3 p-3 hover:bg-slate-50 cursor-pointer transition-colors"
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selectedTemplateIds.includes(template.id)}
-                          onChange={() => handleToggleTemplate(template.id)}
-                          className="w-4 h-4 accent-primary cursor-pointer"
-                        />
-                        <div className="flex-1 min-w-0">
-                          {template.topic ? (
-                            <div
-                              className="inline-block px-3 py-1 rounded-full"
-                              style={{ backgroundColor: template.topic.color }}
-                            >
-                              <span className="text-sm font-semibold text-white">
-                                {template.topic.name}
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-sm text-slate-400 italic">Không có topic</span>
-                          )}
-                          <div className="text-xs text-slate-500 mt-1">
-                            {template.messages?.length || 0} tin nhắn
-                          </div>
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <TemplatesSyncList
+                templates={sourceTemplates}
+                selectedTemplateIds={selectedTemplateIds}
+                onToggleTemplate={handleToggleTemplate}
+                onSelectAll={handleSelectAllTemplates}
+                loading={templatesLoading}
+              />
             )}
 
             {/* Sync Options */}
@@ -513,9 +442,16 @@ export default function SyncTab({ channel, allChannels }: Props) {
             <div>
               <p className="font-semibold text-amber-900 text-sm mb-1">Lưu ý quan trọng</p>
               <ul className="text-sm text-amber-800 space-y-1 list-disc list-inside">
-                <li>Thẻ và mẫu tin nhắn trùng tên có thể được bỏ qua hoặc cập nhật</li>
-                <li>Dữ liệu hiện tại của trang đích sẽ không bị xóa</li>
-                <li>Quá trình đồng bộ không thể hoàn tác</li>
+                <li>
+                  <strong>Đồng bộ hoàn toàn:</strong> Xóa toàn bộ dữ liệu cũ trong trang đích và tạo mới giống trang nguồn
+                </li>
+                <li>
+                  <strong>Cập nhật trùng tên:</strong> Chỉ cập nhật các mục trùng tên, bỏ qua nếu không chọn
+                </li>
+                <li>
+                  <strong>Không chọn:</strong> Chỉ thêm mục mới, bỏ qua mục đã tồn tại
+                </li>
+                <li className="text-red-700 font-semibold">Quá trình đồng bộ không thể hoàn tác</li>
               </ul>
             </div>
           </div>

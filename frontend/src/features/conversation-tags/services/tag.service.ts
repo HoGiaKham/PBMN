@@ -111,10 +111,6 @@ export interface SyncTagsResponse {
     created: number
     updated: number
     skipped: number
-    tags: Array<{
-      name: string
-      action: "created" | "updated" | "skipped"
-    }>
   }>
 }
 

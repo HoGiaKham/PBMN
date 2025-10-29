@@ -34,6 +34,11 @@ export interface IQuickReplyTemplateTopicRepository extends Omit<IBaseRepository
    * Lấy tất cả topics của nhiều channels
    */
   findByChannelIds(channelIds: number[]): Promise<QuickReplyTemplateTopicEntity[]>;
+
+  /**
+   * Tạo nhiều topics cùng lúc
+   */
+  bulkCreate(data: Partial<QuickReplyTemplateTopicEntity>[]): Promise<QuickReplyTemplateTopicEntity[]>;
 }
 
 export const QuickReplyTemplateTopicRepositoryToken = Symbol("IQuickReplyTemplateTopicRepository");

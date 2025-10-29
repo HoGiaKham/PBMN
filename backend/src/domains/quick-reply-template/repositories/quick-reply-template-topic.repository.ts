@@ -125,5 +125,12 @@ export class QuickReplyTemplateTopicRepository
     const count = await this.repository.count({ where });
     return count > 0;
   }
+
+  async bulkCreate(data: Partial<QuickReplyTemplateTopicEntity>[]): Promise<QuickReplyTemplateTopicEntity[]> {
+    if (data.length === 0) {
+      return [];
+    }
+    return this.repository.save(data);
+  }
 }
 
