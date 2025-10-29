@@ -102,7 +102,7 @@ export const ConversationListItem = memo(function ConversationListItem({
         <div className="flex items-center w-full gap-1 mt-1">
           <div
             className={clsx(
-              "flex-1 text-[0.725rem] line-clamp-1 select-none",
+              "flex-1 text-[0.725rem] line-clamp-1 max-w-[250px] select-none",
               hasUnread ? "font-semibold text-slate-700" : "font-medium text-slate-500",
             )}
           >
