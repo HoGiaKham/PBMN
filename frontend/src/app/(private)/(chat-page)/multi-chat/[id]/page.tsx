@@ -125,11 +125,10 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     () => groupChannelChat.channels.map((c) => c.id),
     [groupChannelChat.channels],
   )
-  const channelDataMap = useMemo(() => {
-    const map = new Map<number, Channel>()
-    groupChannelChat.channels.forEach((c) => map.set(c.id, c))
-    return map
-  }, [groupChannelChat.channels])
+  // const channelMetadata: Record<number, Channel> = useMemo(() => {
+  //   groupChannelChat.channels.forEach((c) => channelMetadata[c.id] = c)
+  //   return channelMetadata
+  // }, [groupChannelChat.channels])
 
   // 📡 useGroupConversationInfiniteQuery: Fetch conversations với infinite scroll
   // Tự động refetch khi search hoặc tagIds hoặc filters thay đổi
@@ -280,16 +279,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
           conversationId={selectedId}
           psid={selectedConversation?.psid}
           channelId={selectedConversation?.channelId}
-          pageId={
-            selectedConversation?.channelId
-              ? channelDataMap.get(selectedConversation.channelId)?.providerId
-              : undefined
-          }
-          pageName={
-            selectedConversation?.channelId
-              ? channelDataMap.get(selectedConversation.channelId)?.providerName
-              : undefined
-          }
+          channelMetadata={groupChannelChat.channelMetadata}
         />
       </main>
 

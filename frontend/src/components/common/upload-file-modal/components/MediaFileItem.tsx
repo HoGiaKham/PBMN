@@ -4,7 +4,7 @@ import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import clsx from "clsx"
 import { LuPlay as Play } from "react-icons/lu"
 import Image from "next/image"
-import { UnifiedMediaFile } from "./UploadFileModal"
+import { UnifiedMediaFile } from "../UploadFileModal"
 
 type Props = {
   file: UnifiedMediaFile

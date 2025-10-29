@@ -158,6 +158,7 @@ export class FacebookAdsService {
 
       this.notificationGateway.sendToUser(
         userId,
+        "create-ad",
         {
           type: NotificationType.SUCCESS,
           meta: {
@@ -166,7 +167,6 @@ export class FacebookAdsService {
             content: "Validate chiến dịch thành công",
           },
         } as any,
-        "create-ad",
       );
 
       campaignPayload.validateOnly = false;
@@ -181,6 +181,7 @@ export class FacebookAdsService {
 
       this.notificationGateway.sendToUser(
         userId,
+        "create-ad",
         {
           type: NotificationType.SUCCESS,
           meta: {
@@ -190,7 +191,6 @@ export class FacebookAdsService {
             content: "Tạo chiến dịch thành công",
           },
         } as any,
-        "create-ad",
       );
 
       // 2. Adset: validate → create
@@ -211,6 +211,7 @@ export class FacebookAdsService {
 
       this.notificationGateway.sendToUser(
         userId,
+        "create-ad",
         {
           type: NotificationType.SUCCESS,
           meta: {
@@ -219,7 +220,6 @@ export class FacebookAdsService {
             content: "Validate nhóm quảng cáo thành công",
           },
         } as any,
-        "create-ad",
       );
 
       adsetPayload.validateOnly = false;
@@ -234,6 +234,7 @@ export class FacebookAdsService {
 
       this.notificationGateway.sendToUser(
         userId,
+        "create-ad",
         {
           type: NotificationType.SUCCESS,
           meta: {
@@ -243,7 +244,6 @@ export class FacebookAdsService {
             content: "Tạo nhóm quảng cáo thành công",
           },
         } as any,
-        "create-ad",
       );
 
       // 3. Ad: validate → create
@@ -262,6 +262,7 @@ export class FacebookAdsService {
 
       this.notificationGateway.sendToUser(
         userId,
+        "create-ad",
         {
           type: NotificationType.SUCCESS,
           meta: {
@@ -270,7 +271,6 @@ export class FacebookAdsService {
             content: "Validate quảng cáo thành công",
           },
         } as any,
-        "create-ad",
       );
 
       adPayload.validateOnly = false;
@@ -278,6 +278,7 @@ export class FacebookAdsService {
 
       this.notificationGateway.sendToUser(
         userId,
+        "create-ad",
         {
           type: NotificationType.SUCCESS,
           meta: {
@@ -287,7 +288,6 @@ export class FacebookAdsService {
             content: "Tạo quảng cáo thành công",
           },
         } as any,
-        "create-ad",
       );
 
       return {

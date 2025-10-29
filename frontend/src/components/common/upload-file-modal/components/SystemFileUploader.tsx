@@ -5,7 +5,7 @@ import clsx from "clsx"
 import { LuHardDriveUpload as HardDriveUpload } from "react-icons/lu"
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import IconButton from "../button/IconButton"
+import IconButton from "../../button/IconButton"
 
 type LocalFile = {
   file: File

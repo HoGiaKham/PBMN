@@ -1,9 +1,6 @@
 "use client"
 
-import {
-  sendFacebookMessage,
-  uploadFacebookAttachments,
-} from "@/features/facebook/services/facebook-message-service"
+import { sendFacebookMessage } from "@/features/facebook/services/facebook-message-service"
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
@@ -29,14 +26,11 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
   const handleSend = useCallback(
     async (
       messageText?: string,
-      files?: File[],
-      preUploadedAttachments?: Array<{ id: string; type: "image" | "video" | "audio" | "file" }>,
+      attachments?: Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template"; name?: string }>,
     ) => {
-      // Validate: phải có message, files, hoặc preUploadedAttachments
+      // Validate: phải có message hoặc attachments
       if (
-        ((!messageText || !messageText.trim()) &&
-          (!files || files.length === 0) &&
-          (!preUploadedAttachments || preUploadedAttachments.length === 0)) ||
+        ((!messageText || !messageText.trim()) && (!attachments || attachments.length === 0)) ||
         sending ||
         !psid ||
         !conversationId ||
@@ -69,28 +63,6 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
       setSending(true)
 
       try {
-        let attachments:
-          | Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }>
-          | undefined = undefined
-
-        // Nếu có preUploadedAttachments (từ template), dùng luôn
-        if (preUploadedAttachments && preUploadedAttachments.length > 0) {
-          attachments = preUploadedAttachments
-        }
-        // Nếu không, upload files mới - trực tiếp lên Facebook qua backend
-        else if (files && files.length > 0) {
-          try {
-            attachments = await uploadFacebookAttachments(files, channelId)
-          } catch (error) {
-            const uploadError = error as any
-            const errorMsg = uploadError.message || "Upload attachments thất bại"
-            console.error("Upload attachments failed:", uploadError)
-            onOptimisticUpdate(tempId, { status: "failed", errorMessage: errorMsg })
-            setSending(false)
-            return
-          }
-        }
-
         const response = await sendFacebookMessage({
           psid,
           conversationId,

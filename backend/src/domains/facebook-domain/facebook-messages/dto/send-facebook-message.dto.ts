@@ -1,12 +1,17 @@
-import { IsNotEmpty, IsString, IsNumber, IsOptional, IsArray, ValidateNested } from "class-validator";
+import { IsNotEmpty, IsString, IsNumber, IsOptional, IsArray, ValidateNested, IsEnum } from "class-validator";
 import { Type } from "class-transformer";
+import { AttachmentType } from "src/shared/enums/attachment.enums";
 
 export class AttachmentInfo {
   @IsString()
   id: string;
 
+  @IsEnum(AttachmentType)
+  type: AttachmentType;
+
   @IsString()
-  type: "image" | "video" | "audio" | "file" | "template";
+  @IsOptional()
+  name?: string; // Tên file gốc (để hiển thị cho người nhận)
 }
 
 export class SendFacebookMessageDto {

@@ -105,7 +105,7 @@ export default function FacebookPostModal({
           />
         </div>
         <div className="w-[70vw] h-[65vh]">
-          <div className="overflow-hidden border border-line rounded">
+          <div className="h-full overflow-hidden border border-line rounded">
             <div ref={containerRef} className="custom-scrollbar overflow-scroll max-h-full">
               <table className="w-full border-separate border-spacing-0" style={{ minWidth: 900 }}>
                 <thead className="bg-slate-100 text-[0.875rem] text-left sticky top-0 z-10">

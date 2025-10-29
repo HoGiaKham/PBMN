@@ -20,9 +20,9 @@ export interface UploadFileMetadata {
   userId: number | null
   extension: string
   destination: string
+  hash?: string | null // Facebook attachment ID
   createdAt: string
   updatedAt: string
-  url?: string
 }
 
 /**
@@ -81,6 +81,25 @@ export const getAttachmentsMetadata = async (
  * Lấy danh sách files đã upload của user (destination=facebook-attachment)
  *
  * @returns Array of uploaded files
+ */
+/**
+ * Lấy danh sách attachments đã upload của một Facebook page
+ * Mỗi page có attachment IDs riêng, không thể dùng chung
+ * Sắp xếp theo mới nhất trước, limit 100 files
+ * 
+ * @param pageId - Facebook Page ID
+ * @returns Danh sách attachments của page đó
+ */
+export const getPageAttachments = async (pageId: string): Promise<UploadFileMetadata[]> => {
+  const response = await httpRequest<{ count: number; attachments: UploadFileMetadata[] }>(
+    `/facebook/attachments/page?pageId=${pageId}`,
+    { method: "GET" }
+  )
+  return response.attachments
+}
+
+/**
+ * @deprecated Sử dụng getPageAttachments thay thế
  */
 export const getUserUploadedAttachments = async (): Promise<UploadFileMetadata[]> => {
   return httpRequest<UploadFileMetadata[]>("/upload?destination=facebook-attachment", {

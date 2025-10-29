@@ -3,7 +3,7 @@
 import Modal from "@/components/common/modal/Modal"
 import { memo, useState } from "react"
 import Button from "../button/Button"
-import FacebookPageAttachments from "./FacebookPageAttachments"
+import FacebookPageAttachments from "./components/FacebookPageAttachments"
 import { UnifiedMediaFile } from "./UploadFileModal"
 
 export interface PageAttachmentModalProps {
@@ -24,7 +24,6 @@ function PageAttachmentModal({
   onChange,
 }: PageAttachmentModalProps) {
   const [files, setFiles] = useState<UnifiedMediaFile[]>([])
-
   const handleSelectFiles = (selected: UnifiedMediaFile | UnifiedMediaFile[]) => {
     setFiles(Array.isArray(selected) ? selected : [selected])
   }
@@ -32,7 +31,7 @@ function PageAttachmentModal({
   return (
     <Modal title="Facebook Attachments" isOpen={isOpen} onClose={onClose}>
       <div className="w-[60vw] h-[70vh] overflow-auto custom-scrollbar">
-        <div className="px-3 pb-3">
+        <div className="px-4 pb-3">
           <FacebookPageAttachments
             onSelectFile={handleSelectFiles}
             multiple={multiple}

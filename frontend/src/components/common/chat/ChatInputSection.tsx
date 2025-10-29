@@ -7,7 +7,7 @@ import ConversationTagsSelector from "@/components/common/conversation-tag/Conve
 import { Tag } from "@/features/conversation-tags"
 import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import Image from "next/image"
-import { memo, useRef } from "react"
+import { memo, useMemo } from "react"
 import {
   LuLoader as Loader2,
   LuImage,
@@ -16,7 +16,9 @@ import {
   LuSendHorizontal as SendHorizontal,
   LuX as X,
 } from "react-icons/lu"
-import { IoIosArrowRoundBack, IoIosArrowRoundForward } from "react-icons/io";
+import { IoIosArrowRoundBack, IoIosArrowRoundForward } from "react-icons/io"
+import ChatFileSelector from "./ChatFileSelector"
+import { Channel } from "@/features/channel/types"
 
 interface ChatInputSectionProps {
   // Basic input props
@@ -25,10 +27,10 @@ interface ChatInputSectionProps {
   sending: boolean
   onSend: () => void
 
-  // File handling
-  onFileSelect: (files: FileList | null) => void
-  selectedFiles: File[]
-  onRemoveFile: (index: number) => void
+  // Attachments handling (đã upload lên Facebook)
+  onAttachmentsSelected: (attachments: Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template"; name?: string }>) => void
+  selectedAttachments: Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template"; name?: string }>
+  onRemoveAttachment: (index: number) => void
 
   // Template attachments handling
   templateAttachments?: any[]
@@ -47,10 +49,8 @@ interface ChatInputSectionProps {
   onTemplateClear: () => void
   onTemplateNext: () => void
   onTemplatePrev: () => void
-
-  // Page info
-  pageId?: string
-  pageName?: string
+  channelId?: number
+  channelMetadata?: Record<number, Channel>
 }
 
 export const ChatInputSection = memo(function ChatInputSection({
@@ -58,9 +58,9 @@ export const ChatInputSection = memo(function ChatInputSection({
   setInput,
   sending,
   onSend,
-  onFileSelect,
-  selectedFiles,
-  onRemoveFile,
+  onAttachmentsSelected,
+  selectedAttachments,
+  onRemoveAttachment,
   templateAttachments = [],
   onRemoveTemplateAttachment,
   allTags,
@@ -73,25 +73,35 @@ export const ChatInputSection = memo(function ChatInputSection({
   onTemplateClear,
   onTemplateNext,
   onTemplatePrev,
-  pageId,
-  pageName,
+  channelId,
+  channelMetadata,
 }: ChatInputSectionProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  // Memoize channel data để tránh re-render không cần thiết
+  const currentChannel = useMemo(() => {
+    if (!channelId || !channelMetadata) return null
+    return channelMetadata[channelId]
+  }, [channelId, channelMetadata])
+
+  const pageId = useMemo(() => currentChannel?.providerId, [currentChannel])
+  const pageName = useMemo(() => currentChannel?.providerName, [currentChannel])
+  const accessToken = useMemo(
+    () => currentChannel?.accountChannels?.[0]?.accessToken,
+    [currentChannel],
+  )
 
   const insertEmoji = (emoji: string) => {
-    const el = textareaRef.current
-    if (!el) return
+    const textarea = document.querySelector('textarea[placeholder*="tin nhắn"]') as HTMLTextAreaElement
+    if (!textarea) return
 
-    const start = el.selectionStart
-    const end = el.selectionEnd
+    const start = textarea.selectionStart
+    const end = textarea.selectionEnd
     const newValue = input.substring(0, start) + emoji + input.substring(end)
 
     setInput(newValue)
 
     requestAnimationFrame(() => {
-      el.selectionStart = el.selectionEnd = start + emoji.length
-      el.focus()
+      textarea.selectionStart = textarea.selectionEnd = start + emoji.length
+      textarea.focus()
     })
   }
 
@@ -149,7 +159,6 @@ export const ChatInputSection = memo(function ChatInputSection({
           {/* Textarea */}
           <div className="px-3 pt-3">
             <ChatTextarea
-              ref={textareaRef}
               value={input}
               onChange={setInput}
               onSubmit={onSend}
@@ -159,14 +168,14 @@ export const ChatInputSection = memo(function ChatInputSection({
             />
           </div>
 
-          {/* File preview */}
-          {(selectedFiles.length > 0 || templateAttachments.length > 0) && (
+          {/* Attachments preview */}
+          {(selectedAttachments.length > 0 || templateAttachments.length > 0) && (
             <div className="px-3 pb-3">
               <div className="flex flex-wrap gap-2">
-                {/* Selected Files from computer */}
-                {selectedFiles.map((file, index) => (
+                {/* Selected Attachments (đã upload lên Facebook) */}
+                {selectedAttachments.map((attachment, index) => (
                   <div
-                    key={`file-${index}`}
+                    key={`attachment-${index}`}
                     className="relative group bg-slate-50 border border-slate-200 rounded-md p-2.5 pr-9 flex items-center gap-2.5 text-sm hover:bg-slate-100 transition-all duration-200"
                   >
                     {/* Loading overlay */}
@@ -176,28 +185,28 @@ export const ChatInputSection = memo(function ChatInputSection({
                       </div>
                     )}
 
-                    {file.type.startsWith("image/") && (
+                    {attachment.type === "image" && (
                       <div className="p-1.5 rounded-md bg-gradient-to-br from-blue-100 to-blue-200">
                         <LuImage className="w-4 h-4 text-blue-600" />
                       </div>
                     )}
-                    {file.type.startsWith("video/") && (
+                    {attachment.type === "video" && (
                       <div className="p-1.5 rounded-md bg-gradient-to-br from-purple-100 to-purple-200">
                         <LuVideo className="w-4 h-4 text-purple-600" />
                       </div>
                     )}
-                    {!file.type.startsWith("image/") && !file.type.startsWith("video/") && (
+                    {attachment.type !== "image" && attachment.type !== "video" && (
                       <div className="p-1.5 rounded-md bg-gradient-to-br from-slate-100 to-slate-200">
                         <Paperclip className="w-4 h-4 text-slate-600" />
                       </div>
                     )}
                     <span className="text-slate-700 font-medium max-w-[150px] truncate text-[0.8rem]">
-                      {file.name}
+                      {attachment.name || `${attachment.type}`}
                     </span>
                     {!sending && (
                       <button
                         type="button"
-                        onClick={() => onRemoveFile(index)}
+                        onClick={() => onRemoveAttachment(index)}
                         className="absolute -right-1 -top-1 p-1 rounded-full bg-red-500 hover:bg-red-600 text-white opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-md hover:scale-110 active:scale-95"
                       >
                         <X className="w-3 h-3" />
@@ -255,15 +264,6 @@ export const ChatInputSection = memo(function ChatInputSection({
         </div>
       </div>
 
-      {/* Hidden file input */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        multiple
-        onChange={(e) => onFileSelect(e.target.files)}
-        className="hidden"
-      />
-
       {/* Bottom Bar */}
       <div className="flex items-center justify-between gap-3 bg-white rounded-b-lg p-3 border border-line">
         {/* Left: Avatar and Page Name */}
@@ -286,14 +286,12 @@ export const ChatInputSection = memo(function ChatInputSection({
 
         {/* Right: Action Buttons */}
         <div className="flex items-center gap-2">
-          {/* File Button */}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95"
-          >
-            <Paperclip size={20} />
-          </button>
+          {/* File Button - Using ChatFileSelector */}
+          <ChatFileSelector
+            onAttachmentsSelected={onAttachmentsSelected}
+            pageId={pageId}
+            accessToken={accessToken}
+          />
 
           {/* Emoji Button */}
           <EmojiPickerButton onEmojiSelect={insertEmoji} />
@@ -307,7 +305,7 @@ export const ChatInputSection = memo(function ChatInputSection({
             onClick={onSend}
             disabled={
               sending ||
-              (templateMessages.length === 0 && !input.trim() && selectedFiles.length === 0)
+              (templateMessages.length === 0 && !input.trim() && selectedAttachments.length === 0)
             }
             className="p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:text-slate-600 disabled:hover:bg-transparent"
           >

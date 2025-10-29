@@ -5,7 +5,7 @@ import { FacebookVideo } from "@/features/facebook/types"
 import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/infinite/useFacebookVideosInfiniteQuery"
 import { useEffect, useState } from "react"
 import MediaFileItem from "./MediaFileItem"
-import { UnifiedMediaFile } from "./UploadFileModal"
+import { UnifiedMediaFile } from "../UploadFileModal"
 
 function mapFacebookVideo(video: FacebookVideo): UnifiedMediaFile {
   return {

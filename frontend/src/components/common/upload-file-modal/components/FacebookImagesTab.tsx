@@ -4,7 +4,7 @@ import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { useFacebookImagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookImagesInfiniteQuery"
 import { useEffect, useState } from "react"
 import MediaFileItem from "./MediaFileItem"
-import { UnifiedMediaFile } from "./UploadFileModal"
+import { UnifiedMediaFile } from "../UploadFileModal"
 
 // Mapper FacebookImage → UnifiedMediaFile
 function mapFacebookImage(img: any): UnifiedMediaFile {

@@ -6,6 +6,7 @@ import { groupMessagesByTime } from "@/components/common/chat/message-render/mes
 import MessageSkeleton from "@/components/common/chat/MessageSkeleton"
 import { useChatPageContext, useSelectedConversation } from "@/context/ChatPageContext"
 import { useMessageContext } from "@/context/MessageContext"
+import { Channel } from "@/features/channel/types"
 import { assignTag, unassignTag, type Tag } from "@/features/conversation-tags"
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
@@ -18,20 +19,18 @@ import { LuArrowDown as ArrowDown, LuLoader as Loader, LuX as X } from "react-ic
 interface ChatMessagesProps {
   conversationId?: number
   channelId?: number
-  pageId?: string
-  pageName?: string
   psid?: string
+  channelMetadata?: Record<number, Channel>
 }
 
 export default function ChatMessage({
   conversationId,
   psid,
   channelId,
-  pageId,
-  pageName,
+  channelMetadata,
 }: ChatMessagesProps) {
   const [input, setInput] = useState("")
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([])
+  const [selectedAttachments, setSelectedAttachments] = useState<Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template"; name?: string }>>([])
   const [showErrorNotification, setShowErrorNotification] = useState(true)
   const [assignedTags, setAssignedTags] = useState<Tag[]>([])
 
@@ -178,7 +177,7 @@ export default function ChatMessage({
     clearOptimisticMessages()
     setNewMessageCount(0)
     setShouldAutoScroll(true)
-    setSelectedFiles([])
+    setSelectedAttachments([])
     setInput("")
     setTemplateMessages([])
     setCurrentMessageIndex(0)
@@ -355,14 +354,13 @@ export default function ChatMessage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchNextPage, hasNextPage]) // Re-setup khi hasNextPage thay đổi (element mount/unmount)
 
-  // Handle file selection
-  const handleFileSelect = useCallback((files: FileList | null) => {
-    if (!files || files.length === 0) return
-    setSelectedFiles((prev) => [...prev, ...Array.from(files)])
+  // Handle attachments selection (from ChatFileSelector)
+  const handleAttachmentsSelected = useCallback((attachments: Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template"; name?: string }>) => {
+    setSelectedAttachments((prev) => [...prev, ...attachments])
   }, [])
 
-  const handleRemoveFile = useCallback((index: number) => {
-    setSelectedFiles((prev) => prev.filter((_, i) => i !== index))
+  const handleRemoveAttachment = useCallback((index: number) => {
+    setSelectedAttachments((prev) => prev.filter((_, i) => i !== index))
   }, [])
 
   // Update text của template message hiện tại
@@ -407,7 +405,6 @@ export default function ChatMessage({
           // Gửi message với text và attachments đã edit
           await sendMessage(
             msg.text?.trim() || undefined,
-            undefined, // template không có files mới từ máy tính
             msg.attachments, // attachments từ template (đã có thể bị xóa khi edit)
           )
 
@@ -422,11 +419,11 @@ export default function ChatMessage({
     }
 
     // Gửi message thông thường
-    if (!input.trim() && selectedFiles.length === 0) return
-    await sendMessage(input.trim() || undefined, selectedFiles)
+    if (!input.trim() && selectedAttachments.length === 0) return
+    await sendMessage(input.trim() || undefined, selectedAttachments)
     setInput("")
-    setSelectedFiles([])
-  }, [input, selectedFiles, templateMessages, sendMessage, setShouldAutoScroll])
+    setSelectedAttachments([])
+  }, [input, selectedAttachments, templateMessages, sendMessage, setShouldAutoScroll])
 
   // Handlers cho Tags
   const handleAssignTag = useCallback(
@@ -577,9 +574,9 @@ export default function ChatMessage({
         setInput={templateMessages.length > 0 ? handleTemplateTextChange : setInput}
         sending={sending}
         onSend={handleSendClick}
-        onFileSelect={handleFileSelect}
-        selectedFiles={selectedFiles}
-        onRemoveFile={handleRemoveFile}
+        onAttachmentsSelected={handleAttachmentsSelected}
+        selectedAttachments={selectedAttachments}
+        onRemoveAttachment={handleRemoveAttachment}
         templateAttachments={templateMessages.length > 0 ? templateMessages[currentMessageIndex]?.attachments || [] : []}
         onRemoveTemplateAttachment={handleRemoveTemplateAttachment}
         allTags={allTags}
@@ -592,7 +589,7 @@ export default function ChatMessage({
           setTemplateMessages(messages)
           setCurrentMessageIndex(0)
           setInput("")
-          setSelectedFiles([])
+          setSelectedAttachments([])
         }}
         onTemplateClear={() => {
           setTemplateMessages([])
@@ -603,8 +600,8 @@ export default function ChatMessage({
           setCurrentMessageIndex((prev) => Math.min(templateMessages.length - 1, prev + 1))
         }
         onTemplatePrev={() => setCurrentMessageIndex((prev) => Math.max(0, prev - 1))}
-        pageId={pageId}
-        pageName={pageName}
+        channelId={channelId}
+        channelMetadata={channelMetadata}
       />
     </div>
   )

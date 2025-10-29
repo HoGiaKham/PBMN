@@ -66,7 +66,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   const channels = useChannels()
 
   // Create channelMetadata for accessing token per conversation
-  const channelMetadata = useMemo(() => {
+  const channelMetadata: Record<number, Channel> = useMemo(() => {
     return { [channel.id]: channel }
   }, [channel])
 
@@ -252,8 +252,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
           conversationId={selectedId}
           psid={selectedConversation?.psid}
           channelId={channel.id}
-          pageId={channel.providerId}
-          pageName={channel.providerName}
+          channelMetadata={channelMetadata}
         />
       </main>
 

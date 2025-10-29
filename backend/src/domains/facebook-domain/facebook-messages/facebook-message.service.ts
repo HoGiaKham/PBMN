@@ -695,26 +695,6 @@ export class FacebookMessageService {
     return { message_id: response.data.message_id };
   }
 
-  /**
-   * Upload attachment lên Facebook, nhận attachment_id và type
-   * Delegate to FacebookAttachmentsService for upload and DB persistence
-   * 
-   * @deprecated Use FacebookAttachmentsService.uploadAttachmentToFacebook directly
-   * This method is kept for backward compatibility
-   */
-  async uploadAttachmentToFacebook(
-    file: Express.Multer.File,
-    pageId: string,
-    accessToken: string,
-    userId?: number,
-  ): Promise<{ id: string; type: "image" | "video" | "audio" | "file" | "template" }> {
-    return this.facebookAttachmentsService.uploadAttachmentToFacebook(
-      file,
-      pageId,
-      accessToken,
-      userId,
-    );
-  }
 
   /**
    * Gửi tin nhắn qua Facebook Send API

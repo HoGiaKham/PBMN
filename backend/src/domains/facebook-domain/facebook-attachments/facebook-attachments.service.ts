@@ -2,6 +2,7 @@ import { HttpService } from "@nestjs/axios";
 import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { ConfigService } from "@nestjs/config";
 import { Cache } from "cache-manager";
 import FormData from "form-data";
 import { Client } from "minio";
@@ -12,6 +13,7 @@ import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.consta
 import { Readable } from "stream";
 import { In, Repository } from "typeorm";
 import { UploadFile } from "../../upload/entities/upload-file.entity";
+import { AttachmentType } from "src/shared/enums/attachment.enums";
 
 
 /**
@@ -21,6 +23,7 @@ import { UploadFile } from "../../upload/entities/upload-file.entity";
 @Injectable()
 export class FacebookAttachmentsService {
   private readonly logger = new Logger(FacebookAttachmentsService.name);
+  private readonly minioPublicUrl: string;
 
   constructor(
     private readonly httpService: HttpService,
@@ -30,7 +33,10 @@ export class FacebookAttachmentsService {
     private readonly minioClient: Client,
     @Inject(CACHE_MANAGER)
     private readonly cacheManager: Cache,
-  ) { }
+    private readonly configService: ConfigService,
+  ) {
+    this.minioPublicUrl = this.configService.getOrThrow<string>("MINIO_PUBLIC_URL");
+  }
 
   /**
    * Upload attachment lên Facebook và lưu vào DB
@@ -57,23 +63,72 @@ export class FacebookAttachmentsService {
     userId?: number,
   ): Promise<{
     id: string;
-    type: "image" | "video" | "audio" | "file" | "template";
+    type: AttachmentType;
     url?: string;
     name?: string;
     mimeType?: string;
     size?: number;
+    dbId?: number;
   }> {
     // Xác định type dựa vào mime type
-    let attachmentType: "image" | "video" | "audio" | "file" | "template" = "file";
+    let attachmentType: AttachmentType = AttachmentType.FILE;
     if (file.mimetype.startsWith("image/")) {
-      attachmentType = "image";
+      attachmentType = AttachmentType.IMAGE;
     } else if (file.mimetype.startsWith("video/")) {
-      attachmentType = "video";
+      attachmentType = AttachmentType.VIDEO;
     } else if (file.mimetype.startsWith("audio/")) {
-      attachmentType = "audio";
+      attachmentType = AttachmentType.AUDIO;
     }
 
-    // Prepare FormData for Facebook
+    // ============================================================
+    // STEP 1: Upload lên MinIO local để lưu trữ và preview
+    // ============================================================
+    let minioKey: string;
+    const minioBucket = "facebook-attachments"; // Bucket riêng cho Facebook attachments
+
+    try {
+      // Đảm bảo bucket tồn tại
+      const bucketExists = await this.minioClient.bucketExists(minioBucket);
+      if (!bucketExists) {
+        await this.minioClient.makeBucket(minioBucket, "us-east-1");
+      }
+
+      // Generate key: pageId/year/month/day/timestamp-uuid.ext
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      const ext = extname(file.originalname);
+      const safeName = `${Date.now()}-${Math.random().toString(36).substring(7)}${ext}`;
+      minioKey = `${pageId}/${year}/${month}/${day}/${safeName}`;
+
+      // Upload to MinIO
+      await this.minioClient.putObject(
+        minioBucket,
+        minioKey,
+        file.buffer,
+        file.size,
+        { "Content-Type": file.mimetype },
+      );
+
+      this.logger.log(
+        `Uploaded to MinIO: ${file.originalname} → ${minioBucket}/${minioKey}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to upload to MinIO: ${file.originalname}`,
+        error.stack,
+      );
+      throw new FacebookAttachmentUploadFailedException(
+        `Failed to upload to local storage: ${error.message}`,
+        file.originalname,
+        error,
+      );
+    }
+
+    // ============================================================
+    // STEP 2: Upload lên Facebook để lấy attachment_id
+    // ============================================================
     const form = new FormData();
     form.append("message", JSON.stringify({
       attachment: {
@@ -88,13 +143,13 @@ export class FacebookAttachmentsService {
       contentType: file.mimetype,
     });
 
-    const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/message_attachments`;
+    const facebookUrl = `${FACEBOOK_GRAPH_API_URL}/${pageId}/message_attachments`;
 
     let attachmentId: string;
 
     try {
       const response = await firstValueFrom(
-        this.httpService.post(url, form, {
+        this.httpService.post(facebookUrl, form, {
           params: { access_token: accessToken },
           headers: form.getHeaders(),
         }),
@@ -103,7 +158,7 @@ export class FacebookAttachmentsService {
       attachmentId = response.data.attachment_id;
 
       this.logger.log(
-        `Successfully uploaded attachment to Facebook: ${file.originalname} (ID: ${attachmentId})`,
+        `Uploaded to Facebook: ${file.originalname} → attachment_id: ${attachmentId}`,
       );
     } catch (error) {
       this.logger.error(
@@ -119,34 +174,37 @@ export class FacebookAttachmentsService {
       );
     }
 
-    // Lưu metadata vào DB
+    // ============================================================
+    // STEP 3: Lưu metadata vào DB
+    // ============================================================
     try {
       const uploadEntity = this.uploadFileRepo.create({
-        bucket: "facebook", // Virtual bucket for Facebook attachments
+        bucket: minioBucket, // Real MinIO bucket (không phải "facebook" virtual)
         filename: file.originalname,
         originalName: file.originalname,
         mimeType: file.mimetype,
         size: file.size,
-        relativePath: `facebook/attachments/${attachmentId}`, // Virtual path
+        relativePath: minioKey, // MinIO key để stream/preview
         userId: userId ?? null,
         extension: extname(file.originalname).replace(".", ""),
-        destination: "facebook-attachment",
+        destination: `facebook-page-${pageId}`, // Lưu pageId để filter
+        hash: attachmentId, // Lưu Facebook attachment ID vào hash field
       });
 
-      await this.uploadFileRepo.save(uploadEntity);
+      const savedEntity = await this.uploadFileRepo.save(uploadEntity);
 
       this.logger.log(
-        `Saved Facebook attachment metadata to DB: ${file.originalname} (DB ID: ${uploadEntity.id})`,
+        `Saved metadata: ${file.originalname} (DB: ${savedEntity.id}, FB: ${attachmentId})`,
       );
 
-      // Return full metadata
+      // Return metadata - frontend sẽ construct URL từ bucket + relativePath
       return {
-        id: attachmentId, // Facebook attachment ID
+        id: attachmentId, // Facebook attachment ID (để gửi message)
         type: attachmentType,
-        url: undefined, // Facebook không trả về URL, chỉ có attachment_id
         name: file.originalname,
         mimeType: file.mimetype,
         size: file.size,
+        dbId: savedEntity.id, // DB ID
       };
     } catch (error) {
       this.logger.error(
@@ -154,7 +212,7 @@ export class FacebookAttachmentsService {
         error.stack,
       );
 
-      // Không throw error ở đây vì upload Facebook đã thành công
+      // Không throw error ở đây vì upload đã thành công
       // Chỉ return basic info
       return {
         id: attachmentId,
@@ -164,6 +222,24 @@ export class FacebookAttachmentsService {
         size: file.size,
       };
     }
+  }
+
+  /**
+   * Get danh sách attachments của một Facebook page
+   * Lọc theo destination = facebook-page-{pageId}
+   * Sắp xếp theo createdAt DESC (mới nhất trước)
+   * 
+   * @param pageId - Facebook Page ID
+   * @returns Danh sách attachments của page (không bao gồm URL - frontend sẽ construct)
+   */
+  async getPageAttachments(pageId: string): Promise<UploadFile[]> {
+    const destination = `facebook-page-${pageId}`;
+
+    return this.uploadFileRepo.find({
+      where: { destination },
+      order: { createdAt: "DESC" }, // Mới nhất trước
+      take: 100, // Limit 100 files gần nhất
+    });
   }
 
   /**

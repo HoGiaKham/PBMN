@@ -8,11 +8,8 @@ import {
   Param,
   Post,
   Query,
-  UploadedFiles,
   UseGuards,
-  UseInterceptors,
 } from "@nestjs/common";
-import { FilesInterceptor } from "@nestjs/platform-express";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookMessageService } from "./facebook-message.service";
@@ -65,62 +62,6 @@ export class FacebookMessageController {
   @Delete(":id")
   async remove(@Param("id") id: number) {
     return this.facebookMessageService.deleteMessage(id);
-  }
-
-  // POST /facebook/messages/upload-attachments
-  // Upload files lên Facebook, nhận attachment IDs
-  @Post("upload-attachments/:channelId")
-  @UseInterceptors(FilesInterceptor("files", 10))
-  async uploadAttachments(
-    @CurrentUserId() userId: number,
-    @Param("channelId") channelId: number,
-    @UploadedFiles() files: Express.Multer.File[],
-  ) {
-    try {
-      // Lấy channel và access token
-      const channel = await this.channelsService.getById(userId, channelId);
-      const accessToken = channel.accountChannels?.find(
-        (ac) => ac.userId === userId,
-      )?.accessToken;
-
-      if (!accessToken) {
-        return {
-          success: false,
-          message: "Không tìm thấy quyền truy cập cho channel này",
-          errorCode: "UNAUTHORIZED",
-          statusCode: 401,
-          details: { channelId },
-          timestamp: new Date().toISOString(),
-        };
-      }
-
-      // Upload từng file lên Facebook và lưu cả type
-      const attachments: Array<{ id: string; type: string }> = [];
-      for (const file of files) {
-        const attachment =
-          await this.facebookMessageService.uploadAttachmentToFacebook(
-            file,
-            channel.providerId, // pageId
-            accessToken,
-          );
-        attachments.push(attachment);
-      }
-
-      return { 
-        success: true, 
-        message: "Upload attachments thành công",
-        attachments 
-      };
-    } catch (error: any) {
-      return {
-        success: false,
-        message: error.message || "Upload attachments thất bại",
-        errorCode: error.code || "UPLOAD_ATTACHMENTS_FAILED",
-        statusCode: error.status || 500,
-        details: error.response?.error || undefined,
-        timestamp: new Date().toISOString(),
-      };
-    }
   }
 
   // POST /facebook/messages/send

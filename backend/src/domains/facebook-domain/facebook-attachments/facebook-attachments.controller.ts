@@ -65,7 +65,7 @@ export class FacebookAttachmentsController {
     }
 
     files.forEach((file) => {
-      file.originalname = Buffer.from(file.originalname, "latin1").toString("utf8");      
+      file.originalname = Buffer.from(file.originalname, "latin1").toString("utf8");
     });
 
     // Upload từng file và collect results
@@ -84,6 +84,36 @@ export class FacebookAttachmentsController {
       success: true,
       count: results.length,
       attachments: results,
+    };
+  }
+
+  /**
+   * Get danh sách attachments của một Facebook page
+   * 
+   * GET /facebook/attachments/page?pageId={pageId}
+   * 
+   * Query:
+   * - pageId: string (Facebook Page ID)
+   * 
+   * Response:
+   * {
+   *   count: 10,
+   *   attachments: [...]
+   * }
+   */
+  @Get("page")
+  async getPageAttachments(
+    @Query("pageId") pageId: string,
+  ) {
+    if (!pageId) {
+      throw new BadRequestException("pageId is required");
+    }
+
+    const attachments = await this.facebookAttachmentsService.getPageAttachments(pageId);
+
+    return {
+      count: attachments.length,
+      attachments,
     };
   }
 
