@@ -58,7 +58,18 @@ export function ChatPageProvider({
   const prevSelectedIdRef = useRef<number | undefined>(selectedId)
 
   const allTags = useMemo(() => {
-    return Object.values(settings).flatMap((channelSetting) => channelSetting.tags)
+    const allTagsFlat = Object.values(settings).flatMap((channelSetting) => channelSetting.tags)
+    
+    // Lấy unique theo globalKey, ưu tiên tag đầu tiên gặp
+    const uniqueTagsMap = new Map<string, typeof allTagsFlat[0]>()
+    
+    allTagsFlat.forEach(tag => {
+      if (!uniqueTagsMap.has(tag.globalKey)) {
+        uniqueTagsMap.set(tag.globalKey, tag)
+      }
+    })
+    
+    return Array.from(uniqueTagsMap.values())
   }, [settings])
 
   // Getter: Lấy settings của 1 channel - O(1)

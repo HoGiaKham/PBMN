@@ -3,11 +3,10 @@
 import { FacebookConversation } from "@/features/facebook/types"
 import { formatDate } from "@/lib/server"
 import clsx from "clsx"
-import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import Image from "next/image"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
-import { FaEye } from "react-icons/fa"
+import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 
 interface ChatHeaderProps {
   conversation?: FacebookConversation
@@ -36,11 +35,11 @@ export default function ChatMessageHeader({ conversation }: ChatHeaderProps) {
           {/* User Name */}
           <div className="text-[0.95rem] font-semibold flex items-center gap-3">
             {conversation?.userName || "Chưa chọn hội thoại"}
-            {conversation?.seenBy && conversation.seenBy.length > 0 && (
+            {/* {conversation?.seenBy && conversation.seenBy.length > 0 && (
               <div className="text-[0.75rem] font-medium text-slate-500 leading-none flex items-center gap-1">
                 {conversation.seenBy.length} <FaEye />
               </div>
-            )}
+            )} */}
           </div>
           <div className="flex items-center gap-2 mt-1">
             <ConversationTypeBadge

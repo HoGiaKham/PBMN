@@ -83,7 +83,7 @@ export default function QuickReplyTab({ channel }: Props) {
   return (
     <div className="p-3 space-y-3">
       {/* Header */}
-      <div className="mb-4">
+      <div>
         <h1 className="text-base font-bold text-slate-800">Mẫu tin nhắn nhanh</h1>
         <p className="text-[0.8rem] text-slate-500 mt-1">
           Quản lý các template tin nhắn nhanh cho trang {channel.providerName}

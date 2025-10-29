@@ -1,6 +1,7 @@
 "use client"
 
 import IconButton from "@/components/common/button/IconButton"
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
@@ -17,6 +18,7 @@ import {
   LuRotateCcw as RotateCcw,
   LuTrash2 as Trash2,
 } from "react-icons/lu"
+import { IoAdd } from "react-icons/io5";
 
 interface Props {
   templates: QuickReplyTemplate[]
@@ -156,23 +158,34 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
   return (
     <div className="p-4 bg-white border border-line rounded-lg">
       <div className="mb-3 flex items-center justify-between">
-        <SearchInput
-          className="w-[400px]"
-          placeholder="Tìm kiếm theo topic..."
-          onChange={(value) => {
-            setSearchName(value)
-            setPage(1)
-          }}
-          debounceDelay={300}
-        />
         <div className="flex items-center gap-2">
-          <IconButton tabIndex={-1} size="sm" type="button" variant="outline" onClick={onRefresh}>
-            <RotateCcw size={19} />
-            Làm mới
-          </IconButton>
-          <IconButton tabIndex={-1} size="sm" type="button" variant="primary" onClick={onCreate}>
-            <CirclePlus size={19} />
-            Tạo template
+          <SearchInput
+            className="w-[400px]"
+            placeholder="Tìm kiếm theo topic..."
+            onChange={(value) => {
+              setSearchName(value)
+              setPage(1)
+            }}
+            debounceDelay={300}
+          />
+          <SingleIconButton
+            tabIndex={-1}
+            type="button"
+            variant="primary"
+            onClick={onRefresh}
+            icon={<RotateCcw size={17} />}
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <IconButton
+            tabIndex={-1}
+            type="button"
+            variant="primary"
+            onClick={onCreate}
+            title="Tạo template"
+          >
+            <IoAdd size={18} />
+            Thêm tin nhắn
           </IconButton>
         </div>
       </div>

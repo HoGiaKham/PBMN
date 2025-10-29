@@ -3,14 +3,16 @@
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { getChannelById } from "@/features/channel/services/channel-service"
 import { Channel } from "@/features/channel/types"
+import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
 import { useRouter, useSearchParams } from "next/navigation"
 import { use, useEffect, useState } from "react"
 import { LuFolder } from "react-icons/lu"
 import ChannelSettingsSidebar from "./components/ChannelSettingsSidebar"
 import QuickReplyTab from "./components/quick-reply-template/QuickReplyTemplateTab"
-import TagsTab from "./components/TagsTab"
+import TagsTab from "./components/conversation-tag/TagsTab"
+import SyncTab from "./components/sync/SyncTab"
 
-type TabType = "templates" | "tags"
+type TabType = "templates" | "tags" | "sync"
 
 export default function ChannelSettingsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -21,6 +23,9 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
   const [channel, setChannel] = useState<Channel | null>(null)
   const [loading, setLoading] = useState(true)
   const { setHeaderSectionPage } = useManagementLayoutState()
+  
+  // Fetch all channels once at page level
+  const { data: allChannels = [] } = useChannelsQuery({ isActive: true })
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -90,6 +95,7 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
         <div className="absolute top-0 left-0 w-full h-full">
           <ChannelSettingsSidebar
             channel={channel}
+            channels={allChannels}
             activeTab={tab}
             onTabChange={handleTabChange}
             onChannelChange={handleChannelChange}
@@ -98,9 +104,10 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
       </div>
 
       {/* Scrollable Main Content */}
-      <div className="flex-1 overflow-y-auto bg-slate-50">
+      <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
         {tab === "templates" && <QuickReplyTab channel={channel} />}
         {tab === "tags" && <TagsTab channel={channel} />}
+        {tab === "sync" && <SyncTab channel={channel} allChannels={allChannels} />}
       </div>
     </div>
   )

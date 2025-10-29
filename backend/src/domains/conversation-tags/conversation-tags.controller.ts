@@ -5,6 +5,7 @@ import { ConversationTagsService } from "./conversation-tags.service";
 import { CreateTagDto } from "./dto/create-tag.dto";
 import { UpdateTagDto } from "./dto/update-tag.dto";
 import { AssignTagDto } from "./dto/assign-tag.dto";
+import { SyncTagsDto } from "./dto/sync-tags.dto";
 import { TagEntity } from "./entities/tag.entity";
 
 /**
@@ -116,5 +117,49 @@ export class ConversationTagsController {
   ): Promise<{ success: boolean }> {
     await this.service.unassignTag(conversationId, tagId);
     return { success: true };
+  }
+
+  // ========================================================================
+  // TAG SYNCHRONIZATION
+  // ========================================================================
+
+  /**
+   * Đồng bộ tags từ channel nguồn sang các channel đích
+   * POST /conversation-tags/sync
+   * 
+   * Body:
+   * {
+   *   "sourceChannelId": 1,
+   *   "tagIds": [1, 2, 3],
+   *   "destinationChannelIds": [4, 5, 6],
+   *   "replaceExisting": true
+   * }
+   */
+  @Post("sync")
+  async syncTags(
+    @CurrentUserId() userId: number,
+    @Body() dto: SyncTagsDto,
+  ): Promise<{
+    success: boolean;
+    summary: {
+      sourceChannel: number;
+      destinationChannels: number[];
+      totalTagsProcessed: number;
+      created: number;
+      updated: number;
+      skipped: number;
+    };
+    details: Array<{
+      channelId: number;
+      created: number;
+      updated: number;
+      skipped: number;
+      tags: Array<{
+        name: string;
+        action: "created" | "updated" | "skipped";
+      }>;
+    }>;
+  }> {
+    return this.service.syncTags(userId, dto);
   }
 }

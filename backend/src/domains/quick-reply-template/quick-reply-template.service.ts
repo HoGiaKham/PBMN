@@ -1,4 +1,4 @@
-import { ConflictException, Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ResourceNotFoundException } from "src/common/exceptions";
@@ -6,6 +6,7 @@ import { CreateQuickReplyTemplateDto } from "./dto/create-quick-reply-template.d
 import { UpdateQuickReplyTemplateDto } from "./dto/update-quick-reply-template.dto";
 import { CreateTopicDto } from "./dto/create-topic.dto";
 import { UpdateTopicDto } from "./dto/update-topic.dto";
+import { SyncTemplatesDto } from "./dto/sync-templates.dto";
 import { QuickReplyTemplateMessageEntity } from "./entities/quick-reply-template-message.entity";
 import { QuickReplyTemplateEntity } from "./entities/quick-reply-template.entity";
 import { QuickReplyTemplateTopicEntity } from "./entities/quick-reply-template-topic.entity";
@@ -225,6 +226,236 @@ export class QuickReplyTemplateService {
     
     // @ts-ignore - Interface đã được override để sử dụng string ID
     await this.templateRepository.delete(id);
+  }
+
+  // ========================================================================
+  // TEMPLATE SYNCHRONIZATION
+  // ========================================================================
+
+  /**
+   * Đồng bộ templates từ channel nguồn sang các channel đích
+   * 
+   * Logic:
+   * 1. Validate source channel và templates tồn tại
+   * 2. Validate destination channels khác source
+   * 3. Với mỗi destination channel:
+   *    - Với mỗi template từ source:
+   *      + Nếu template có topic:
+   *        * Tìm hoặc tạo topic cùng tên trong destination
+   *      + Tạo template mới với messages
+   *      + Gắn vào topic tương ứng (nếu có)
+   * 4. Return thống kê kết quả
+   */
+  async syncTemplates(userId: number, dto: SyncTemplatesDto): Promise<{
+    success: boolean;
+    summary: {
+      sourceChannel: number;
+      destinationChannels: number[];
+      totalTemplatesProcessed: number;
+      created: number;
+      topicsCreated: number;
+    };
+    details: Array<{
+      channelId: number;
+      created: number;
+      topicsCreated: number;
+      templates: Array<{
+        originalId: string;
+        newId: string;
+        topicName?: string;
+      }>;
+    }>;
+  }> {
+    // Validate source templates
+    const sourceTemplates = await Promise.all(
+      dto.templateIds.map(id => this.templateRepository.findByIdWithMessages(id))
+    );
+    
+    const validTemplates = sourceTemplates.filter((t): t is QuickReplyTemplateEntity => t !== null);
+    if (validTemplates.length === 0) {
+      throw new BadRequestException("Không tìm thấy templates nào để đồng bộ");
+    }
+
+    // Validate tất cả templates thuộc về source channel
+    const invalidTemplates = validTemplates.filter((t) => t.channelId !== dto.sourceChannelId);
+    if (invalidTemplates.length > 0) {
+      throw new BadRequestException(
+        `Các templates không thuộc về source channel`,
+      );
+    }
+
+    // Validate destination channels khác source
+    if (dto.destinationChannelIds.includes(dto.sourceChannelId)) {
+      throw new BadRequestException("Destination channels không được chứa source channel");
+    }
+
+    // Khởi tạo counters
+    let totalCreated = 0;
+    let totalTopicsCreated = 0;
+    const details: Array<{
+      channelId: number;
+      created: number;
+      topicsCreated: number;
+      templates: Array<{
+        originalId: string;
+        newId: string;
+        topicName?: string;
+      }>;
+    }> = [];
+
+    // Lấy tất cả topics hiện có của tất cả destination channels trong 1 query
+    const allDestinationTopics = await this.topicRepository.findByChannelIds(dto.destinationChannelIds);
+    
+    // Group topics theo channelId
+    const topicsByChannel = new Map<number, Map<string, string>>(); // channelId -> Map(topicName -> topicId)
+    for (const topic of allDestinationTopics) {
+      if (!topicsByChannel.has(topic.channelId)) {
+        topicsByChannel.set(topic.channelId, new Map());
+      }
+      topicsByChannel.get(topic.channelId)!.set(topic.name.toLowerCase(), topic.id);
+    }
+
+    // Chuẩn bị bulk operations
+    const topicsToCreate: Array<{ channelId: number; name: string; color: string; tempKey: string }> = [];
+    const templatesToCreate: Array<{
+      channelId: number;
+      topicTempKey?: string; // Temporary key để link với topic sẽ tạo
+      topicId?: string; // ID của topic đã tồn tại
+      isActive: boolean;
+      order: number;
+      sourceTemplate: QuickReplyTemplateEntity;
+    }> = [];
+
+    // Process từng destination channel để chuẩn bị data
+    for (const destChannelId of dto.destinationChannelIds) {
+      const channelResult = {
+        channelId: destChannelId,
+        created: 0,
+        topicsCreated: 0,
+        templates: [] as Array<{
+          originalId: string;
+          newId: string;
+          topicName?: string;
+        }>,
+      };
+
+      const topicMap = topicsByChannel.get(destChannelId) || new Map();
+      const newTopicsInChannel = new Map<string, string>(); // topicName -> tempKey
+
+      // Process từng source template
+      for (const sourceTemplate of validTemplates) {
+        let destinationTopicId: string | undefined;
+        let topicTempKey: string | undefined;
+
+        // Xử lý topic nếu có
+        if (sourceTemplate.topic) {
+          const topicNameLower = sourceTemplate.topic.name.toLowerCase();
+          
+          if (topicMap.has(topicNameLower)) {
+            // Topic đã tồn tại
+            destinationTopicId = topicMap.get(topicNameLower);
+          } else if (newTopicsInChannel.has(topicNameLower)) {
+            // Topic sẽ được tạo (đã add vào queue)
+            topicTempKey = newTopicsInChannel.get(topicNameLower);
+          } else {
+            // Cần tạo topic mới
+            topicTempKey = `${destChannelId}_${topicNameLower}_${Date.now()}`;
+            newTopicsInChannel.set(topicNameLower, topicTempKey);
+            topicsToCreate.push({
+              channelId: destChannelId,
+              name: sourceTemplate.topic.name,
+              color: sourceTemplate.topic.color,
+              tempKey: topicTempKey,
+            });
+            channelResult.topicsCreated++;
+            totalTopicsCreated++;
+          }
+        }
+
+        // Chuẩn bị tạo template
+        templatesToCreate.push({
+          channelId: destChannelId,
+          topicTempKey,
+          topicId: destinationTopicId,
+          isActive: sourceTemplate.isActive,
+          order: sourceTemplate.order,
+          sourceTemplate,
+        });
+
+        channelResult.created++;
+        totalCreated++;
+      }
+
+      details.push(channelResult);
+    }
+
+    // Bulk create topics trước
+    const createdTopicsMap = new Map<string, string>(); // tempKey -> topicId
+    if (topicsToCreate.length > 0) {
+      for (const topicData of topicsToCreate) {
+        const newTopic = await this.topicRepository.create({
+          name: topicData.name,
+          color: topicData.color,
+          channelId: topicData.channelId,
+          createdBy: userId,
+        });
+        createdTopicsMap.set(topicData.tempKey, newTopic.id);
+      }
+    }
+
+    // Bulk create templates và messages
+    for (const templateData of templatesToCreate) {
+      // Resolve topicId
+      let finalTopicId = templateData.topicId;
+      if (templateData.topicTempKey) {
+        finalTopicId = createdTopicsMap.get(templateData.topicTempKey);
+      }
+
+      // Tạo template
+      const newTemplate = await this.templateRepository.create({
+        channelId: templateData.channelId,
+        topicId: finalTopicId,
+        isActive: templateData.isActive,
+        order: templateData.order,
+        createdBy: userId,
+      });
+
+      // Copy messages
+      if (templateData.sourceTemplate.messages && templateData.sourceTemplate.messages.length > 0) {
+        const messageEntities = templateData.sourceTemplate.messages.map(msg => {
+          const messageEntity = new QuickReplyTemplateMessageEntity();
+          messageEntity.text = msg.text;
+          messageEntity.attachments = msg.attachments;
+          messageEntity.order = msg.order;
+          messageEntity.templateId = newTemplate.id;
+          return messageEntity;
+        });
+        
+        await this.messageRepository.save(messageEntities);
+      }
+
+      // Update details với newId
+      const channelDetail = details.find(d => d.channelId === templateData.channelId);
+      if (channelDetail) {
+        channelDetail.templates.push({
+          originalId: templateData.sourceTemplate.id,
+          newId: newTemplate.id,
+          topicName: templateData.sourceTemplate.topic?.name,
+        });
+      }
+    }
+
+    return {
+      success: true,
+      summary: {
+        sourceChannel: dto.sourceChannelId,
+        destinationChannels: dto.destinationChannelIds,
+        totalTemplatesProcessed: validTemplates.length,
+        created: totalCreated,
+        topicsCreated: totalTopicsCreated,
+      },
+      details,
+    };
   }
 
 }

@@ -16,6 +16,7 @@ import { CreateQuickReplyTemplateDto } from "./dto/create-quick-reply-template.d
 import { UpdateQuickReplyTemplateDto } from "./dto/update-quick-reply-template.dto";
 import { CreateTopicDto } from "./dto/create-topic.dto";
 import { UpdateTopicDto } from "./dto/update-topic.dto";
+import { SyncTemplatesDto } from "./dto/sync-templates.dto";
 import { QuickReplyTemplateEntity } from "./entities/quick-reply-template.entity";
 import { QuickReplyTemplateTopicEntity } from "./entities/quick-reply-template-topic.entity";
 
@@ -162,6 +163,49 @@ export class QuickReplyTemplateController {
   async delete(@Param("id") id: string): Promise<{ success: boolean }> {
     await this.service.delete(id);
     return { success: true };
+  }
+
+  // ========================================================================
+  // TEMPLATE SYNCHRONIZATION
+  // ========================================================================
+
+  /**
+   * Đồng bộ templates từ channel nguồn sang các channel đích
+   * POST /quick-reply-templates/sync
+   * 
+   * Body:
+   * {
+   *   "sourceChannelId": 1,
+   *   "templateIds": ["uuid1", "uuid2"],
+   *   "destinationChannelIds": [4, 5, 6],
+   *   "replaceExisting": false
+   * }
+   */
+  @Post("sync")
+  async syncTemplates(
+    @CurrentUserId() userId: number,
+    @Body() dto: SyncTemplatesDto,
+  ): Promise<{
+    success: boolean;
+    summary: {
+      sourceChannel: number;
+      destinationChannels: number[];
+      totalTemplatesProcessed: number;
+      created: number;
+      topicsCreated: number;
+    };
+    details: Array<{
+      channelId: number;
+      created: number;
+      topicsCreated: number;
+      templates: Array<{
+        originalId: string;
+        newId: string;
+        topicName?: string;
+      }>;
+    }>;
+  }> {
+    return this.service.syncTemplates(userId, dto);
   }
 }
 

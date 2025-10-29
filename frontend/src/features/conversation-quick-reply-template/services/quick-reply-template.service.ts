@@ -57,3 +57,42 @@ export const deleteQuickReplyTemplate = async (id: string): Promise<{ success: b
     method: "DELETE",
   })
 }
+
+/**
+ * Đồng bộ templates từ channel nguồn sang các channel đích
+ */
+export interface SyncTemplatesDto {
+  sourceChannelId: number
+  templateIds: string[]
+  destinationChannelIds: number[]
+  replaceExisting: boolean
+  syncExact: boolean
+}
+
+export interface SyncTemplatesResponse {
+  success: boolean
+  summary: {
+    sourceChannel: number
+    destinationChannels: number[]
+    totalTemplatesProcessed: number
+    created: number
+    topicsCreated: number
+  }
+  details: Array<{
+    channelId: number
+    created: number
+    topicsCreated: number
+    templates: Array<{
+      originalId: string
+      newId: string
+      topicName?: string
+    }>
+  }>
+}
+
+export const syncTemplates = async (dto: SyncTemplatesDto): Promise<SyncTemplatesResponse> => {
+  return httpRequest("/quick-reply-templates/sync", {
+    method: "POST",
+    body: dto,
+  })
+}

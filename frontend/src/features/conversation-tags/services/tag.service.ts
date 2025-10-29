@@ -84,3 +84,43 @@ export async function unassignTag(
     method: "DELETE",
   })
 }
+
+/**
+ * Đồng bộ tags từ channel nguồn sang các channel đích
+ */
+export interface SyncTagsDto {
+  sourceChannelId: number
+  tagIds: number[]
+  destinationChannelIds: number[]
+  replaceExisting: boolean
+  syncExact: boolean
+}
+
+export interface SyncTagsResponse {
+  success: boolean
+  summary: {
+    sourceChannel: number
+    destinationChannels: number[]
+    totalTagsProcessed: number
+    created: number
+    updated: number
+    skipped: number
+  }
+  details: Array<{
+    channelId: number
+    created: number
+    updated: number
+    skipped: number
+    tags: Array<{
+      name: string
+      action: "created" | "updated" | "skipped"
+    }>
+  }>
+}
+
+export async function syncTags(dto: SyncTagsDto): Promise<SyncTagsResponse> {
+  return httpRequest("/conversation-tags/sync", {
+    method: "POST",
+    body: dto,
+  })
+}

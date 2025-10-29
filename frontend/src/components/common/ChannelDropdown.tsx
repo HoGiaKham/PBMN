@@ -14,13 +14,14 @@ interface Props {
   selectedChannel: Channel
   onSelect: (channelId: number) => void
   onClose?: () => void
+  position?: 'left' | 'right'
 }
 
 /**
  * ChannelDropdown component cho Settings Sidebar
  * Bao gồm trigger button và dropdown list với search
  */
-export default function ChannelDropdown({ channels, selectedChannel, onSelect, onClose }: Props) {
+export default function ChannelDropdown({ channels, selectedChannel, onSelect, onClose, position = 'left' }: Props) {
   const [open, setOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const btnRef = useRef<HTMLButtonElement | null>(null)
@@ -81,7 +82,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
             alt={selectedChannel.providerName}
             width={40}
             height={40}
-            className="rounded-md"
+            className="min-w-[40px] min-h-[40px] max-w-[40px] max-h-[40px] rounded-md object-cover"
           />
           <div className="flex-1 min-w-0">
             <h2 className="select-none cursor-pointer text-[0.85rem] font-semibold text-slate-800 line-clamp-1">
@@ -103,7 +104,10 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
         {open && (
           <motion.div
             ref={popRef}
-            className="absolute left-0 mt-2 z-[1001] min-w-[450px] bg-white rounded-md shadow-xl border border-line"
+            className={clsx(
+              "absolute mt-2 z-[1001] bg-white rounded-md shadow-xl border border-line",
+              position === 'left' ? "left-0" : "right-0"
+            )}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -122,17 +126,17 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
             </div>
 
             {/* Channel List */}
-            <div className="w-full max-h-[400px] overflow-y-auto custom-scrollbar">
+            <div className="min-w-[900px] max-h-[400px] overflow-y-auto custom-scrollbar">
               {filteredChannels.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-slate-500">Không có kết quả</p>
               ) : (
-                <div className="w-full py-1 min-h-full border-r border-line">
+                <div className="w-full py-1 min-h-full border-r border-line grid grid-cols-2">
                   {filteredChannels.map((ch) => (
                     <div
                       key={ch.id}
                       onClick={() => handleSelectChannel(ch.id)}
                       className={clsx(
-                        "w-full flex items-start gap-3 px-3 py-2.5 hover:bg-slate-50 transition-colors cursor-pointer",
+                        "w-full flex items-start gap-3 px-2 py-1.5 hover:bg-slate-50 transition-colors cursor-pointer",
                         ch.id === selectedChannel.id && "bg-blue-50",
                       )}
                     >
@@ -149,9 +153,6 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
                         </p>
                         <p className="text-[0.725rem] mt-1 text-slate-500">ID: {ch.providerId}</p>
                       </div>
-                      {ch.id === selectedChannel.id && (
-                        <div className="w-2 h-2 rounded-full bg-primary" />
-                      )}
                     </div>
                   ))}
                 </div>
