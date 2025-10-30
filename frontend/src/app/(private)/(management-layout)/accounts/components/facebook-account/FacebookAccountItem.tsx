@@ -2,14 +2,31 @@ import { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
 import { LuClock as Clock, LuMail as Mail, LuSettings as Settings } from "react-icons/lu"
 import Image from "next/image"
-import { memo } from "react"
-import { getFacebookPictureUrl, getFacebookPictureUrlWithToken } from "@/lib/utils/facebook"
+import { memo, useMemo, useState } from "react"
+import { getFacebookPictureUrlWithToken } from "@/lib/utils/facebook"
 
 type FacebookAccountItemProps = {
   account: Account
   onView?: (account: Account) => void
 }
 const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps) => {
+  const [imageError, setImageError] = useState(false)
+
+  const avatarUrl = useMemo(() => {
+    if (imageError) {
+      return "/images/avatar-default.png"
+    }
+    
+    if (account.accountUsers[0]?.accessToken) {
+      return getFacebookPictureUrlWithToken(
+        account.providerAccountId,
+        account.accountUsers[0].accessToken,
+      )
+    }
+    
+    return "/images/avatar-default.png"
+  }, [account.accountUsers, account.providerAccountId, imageError])
+
   return (
     <div key={account.id} className="h-[156px] relative bg-white rounded-md border border-line">
       <div className="relative z-1 flex-1 p-2.5">
@@ -17,18 +34,12 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
           <div className="flex gap-2.5 flex-1 min-w-0">
             <div className="flex-shrink-0">
               <Image
-                src={
-                  account.accountUsers[0]?.accessToken
-                    ? getFacebookPictureUrlWithToken(
-                        account.providerAccountId,
-                        account.accountUsers[0].accessToken,
-                      )
-                    : getFacebookPictureUrl(account.providerAccountId)
-                }
+                src={avatarUrl}
                 alt="User avatar"
                 width={44}
                 height={44}
                 className="min-w-[44px] max-w-[44px] min-h-[44px] max-h-[44px] rounded border border-line"
+                onError={() => setImageError(true)}
               />
             </div>
             <div className="flex-1 min-w-0">

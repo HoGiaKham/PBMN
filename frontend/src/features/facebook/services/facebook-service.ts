@@ -1,13 +1,8 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { HttpResult } from "@/lib/shared/types"
 import { FacebookRequestDto } from "../dto"
-import {
-  FacebookAdAccount,
-  FacebookAdAccountWithStatus,
-  FacebookPage,
-  FacebookPageWithStatus,
-  FacebookResponse,
-} from "../types"
+import { FacebookAdAccount, FacebookAdAccountWithStatus, FacebookPage, FacebookResponse } from "../types"
+import { FacebookPageWithStatus } from "@/features/channel/types"
 
 /**
  * Kết nối tài khoản bên ngoài mới (facebook, zalo, google)

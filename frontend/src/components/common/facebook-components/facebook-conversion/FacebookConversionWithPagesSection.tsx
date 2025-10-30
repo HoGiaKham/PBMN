@@ -2,6 +2,7 @@
 
 import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 import {
   CampaignObjective,
   DestinationOptimization,
@@ -172,7 +173,7 @@ function FacebookConversionWithPagesSection({
             {selectedPage && (
               <div className="flex items-center gap-2 mb-3">
                 <Image
-                  src={`https://graph.facebook.com/${selectedPage.channel.providerId}/picture?type=large`}
+                  src={getFacebookPictureUrl(selectedPage.channel.providerId, "large")}
                   width={50}
                   height={50}
                   className="rounded-full"

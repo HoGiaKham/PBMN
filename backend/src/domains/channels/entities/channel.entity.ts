@@ -50,9 +50,6 @@ export class Channel {
   })
   syncStatus: ChannelSyncStatusEnum;
 
-  @Column({ type: "text", nullable: true })
-  syncMessage?: string;
-
   @Column({ nullable: true })
   lastSyncedAt?: Date;
 

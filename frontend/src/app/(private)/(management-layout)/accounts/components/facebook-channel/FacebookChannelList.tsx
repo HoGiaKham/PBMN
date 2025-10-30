@@ -7,7 +7,7 @@ import { showToast } from "@/components/common/ToastMessage"
 import { useSocket } from "@/context/SocketContext"
 import { Account } from "@/features/account/types"
 import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
-import { FacebookPageWithStatus } from "@/features/facebook/types"
+import { FacebookPageWithStatus } from "@/features/channel/types"
 import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
 import {
   FacebookSyncStatusUpdate,
@@ -50,11 +50,8 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     accessToken: string | null
   }>({ isOpen: false, channelId: null, pageId: null, pageName: null, accessToken: null })
 
-  // Map<id, { next: boolean, baseline: boolean }>
-  const overridesRef = useRef<Map<string, { next: boolean; baseline: boolean }>>(new Map())
-  const [changeCount, setChangeCount] = useState(0)
-  const [baselineTick, setBaselineTick] = useState(0) // tăng sau khi apply
-  const [bulkChangeTick, setBulkChangeTick] = useState(0) // trigger khi bulk connect/disconnect
+  // Đơn giản: Map<pageId, boolean> - true = connect, false = disconnect
+  const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(new Map())
 
   // Track search query
   const [searchQuery, setSearchQuery] = useState("")
@@ -89,7 +86,6 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             return {
               ...page,
               syncStatus: update.syncStatus as any,
-              syncMessage: update.syncMessage,
               lastSyncedAt: update.lastSyncedAt ? new Date(update.lastSyncedAt) : undefined,
             }
           }
@@ -142,82 +138,103 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     return () => clearInterval(interval)
   }, [pages])
 
-  // Callback ổn định để item báo về mong muốn mới
-  const handleDesiredChange = useCallback((id: string, next: boolean, baseline: boolean) => {
-    const map = overridesRef.current
-
-    if (next === baseline) {
-      if (map.has(id)) {
-        map.delete(id)
-        setChangeCount(map.size)
+  // Handle toggle - update ngay lập tức
+  const handleToggle = useCallback((pageId: string) => {
+    setPendingChanges((prev) => {
+      const newMap = new Map(prev)
+      const page = pages.find((p) => p.id === pageId)
+      const currentValue = page?.isConnected ?? false
+      const pendingValue = prev.get(pageId)
+      
+      // Nếu chưa có pending change, toggle từ current value
+      // Nếu đã có pending change, toggle từ pending value
+      const currentState = pendingValue !== undefined ? pendingValue : currentValue
+      const newState = !currentState
+      
+      // Nếu newState === originalValue thì xóa khỏi Map (không có change)
+      if (newState === currentValue) {
+        newMap.delete(pageId)
+      } else {
+        newMap.set(pageId, newState)
       }
-    } else {
-      map.set(id, { next, baseline })
-      setChangeCount(map.size)
-    }
-  }, [])
+      
+      return newMap
+    })
+  }, [pages])
 
   const ACCESS_KEYS = useMemo(() => Object.keys(TASK_INFO), [])
 
   const handleConnectAll = useCallback(() => {
-    const map = overridesRef.current
-    const MAX_CHANGES = 50
+    setPendingChanges((prev) => {
+      const newMap = new Map(prev)
+      
+      // Tìm tất cả pages chưa kết nối
+      const disconnectedPages = filteredPages.filter((page) => {
+        const currentValue = page.isConnected ?? false
+        const pendingValue = prev.get(page.id)
+        const effectiveValue = pendingValue !== undefined ? pendingValue : currentValue
+        return !effectiveValue
+      })
 
-    // Use filtered pages for connect all
-    const disconnectedPages = filteredPages
-      .filter((page) => !(page.isConnected ?? false))
-      .slice(0, MAX_CHANGES)
-
-    disconnectedPages.forEach((page) => {
-      const baseline = page.isConnected ?? false
-      const next = true // Kết nối
-      map.set(page.id, { next, baseline })
+      // Đánh dấu tất cả là kết nối
+      disconnectedPages.forEach((page) => {
+        const originalValue = page.isConnected ?? false
+        // Nếu originalValue đã là true, xóa khỏi map (không change)
+        if (originalValue === true) {
+          newMap.delete(page.id)
+        } else {
+          newMap.set(page.id, true)
+        }
+      })
+      
+      return newMap
     })
 
-    setChangeCount(map.size)
-    setBulkChangeTick((t) => t + 1) // Trigger items to update their toggle
-
-    const totalDisconnected = filteredPages.filter((page) => !(page.isConnected ?? false)).length
-    const selected = disconnectedPages.length
-
+    const disconnectedCount = filteredPages.filter((p) => !(p.isConnected ?? false)).length
     showToast({
       status: "success",
       title: "Đánh dấu kết nối",
-      content: `Đã đánh dấu kết nối ${selected} trang${totalDisconnected > MAX_CHANGES ? ` (giới hạn ${MAX_CHANGES}/${totalDisconnected} trang chưa kết nối)` : ""}. Nhấn "Áp dụng thay đổi" để xác nhận.`,
+      content: `Đã đánh dấu kết nối ${disconnectedCount} trang. Nhấn "Áp dụng thay đổi" để xác nhận.`,
     })
   }, [filteredPages])
 
   const handleDisconnectAll = useCallback(() => {
-    const map = overridesRef.current
-    const MAX_CHANGES = 50
+    setPendingChanges((prev) => {
+      const newMap = new Map(prev)
+      
+      // Tìm tất cả pages đã kết nối
+      const connectedPages = filteredPages.filter((page) => {
+        const currentValue = page.isConnected ?? false
+        const pendingValue = prev.get(page.id)
+        const effectiveValue = pendingValue !== undefined ? pendingValue : currentValue
+        return effectiveValue
+      })
 
-    // Use filtered pages for disconnect all
-    const connectedPages = filteredPages
-      .filter((page) => page.isConnected ?? false)
-      .slice(0, MAX_CHANGES)
-
-    connectedPages.forEach((page) => {
-      const baseline = page.isConnected ?? false
-      const next = false // Ngắt kết nối
-      map.set(page.id, { next, baseline })
+      // Đánh dấu tất cả là ngắt kết nối
+      connectedPages.forEach((page) => {
+        const originalValue = page.isConnected ?? false
+        // Nếu originalValue đã là false, xóa khỏi map (không change)
+        if (originalValue === false) {
+          newMap.delete(page.id)
+        } else {
+          newMap.set(page.id, false)
+        }
+      })
+      
+      return newMap
     })
 
-    setChangeCount(map.size)
-    setBulkChangeTick((t) => t + 1) // Trigger items to update their toggle
-
-    const totalConnected = filteredPages.filter((page) => page.isConnected ?? false).length
-    const selected = connectedPages.length
-
+    const connectedCount = filteredPages.filter((p) => p.isConnected ?? false).length
     showToast({
       status: "success",
       title: "Đánh dấu ngắt kết nối",
-      content: `Đã đánh dấu ngắt kết nối ${selected} trang${totalConnected > MAX_CHANGES ? ` (giới hạn ${MAX_CHANGES}/${totalConnected} trang đã kết nối)` : ""}. Nhấn "Áp dụng thay đổi" để xác nhận.`,
+      content: `Đã đánh dấu ngắt kết nối ${connectedCount} trang. Nhấn "Áp dụng thay đổi" để xác nhận.`,
     })
   }, [filteredPages])
 
   const handleApplyChanges = async () => {
     if (!accountId) return
-    if (overridesRef.current.size === 0) {
+    if (pendingChanges.size === 0) {
       showToast({
         status: "failed",
         title: "Không có thay đổi",
@@ -226,64 +243,75 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       return
     }
 
-    const MAX_CHANGES = 50
-    const allEntries = Array.from(overridesRef.current.entries())
-
-    // Limit tối đa 50 changes
-    if (allEntries.length > MAX_CHANGES) {
-      showToast({
-        status: "failed",
-        title: "Vượt quá giới hạn",
-        content: `Chỉ có thể áp dụng tối đa ${MAX_CHANGES} thay đổi cùng lúc. Hiện tại có ${allEntries.length} thay đổi. Vui lòng giảm số lượng.`,
-      })
-      return
-    }
-
-    const entries = allEntries.slice(0, MAX_CHANGES)
-    const payload: FacebookPageWithStatus[] = entries.map(([id, v]) => {
-      const original = pages.find((p) => p.id === id)
-      return {
-        ...(original ?? { id }),
-        isConnected: v.next,
-        initialConnected: v.baseline,
-      } as FacebookPageWithStatus
-    })
-    const toConnect = entries.filter(([, v]) => v.next && !v.baseline).length
-    const toDisconnect = entries.filter(([, v]) => !v.next && v.baseline).length
+    const BATCH_SIZE = 20
+    const allEntries = Array.from(pendingChanges.entries())
+    const totalChanges = allEntries.length
+    
+    // Count connect vs disconnect
+    const toConnect = allEntries.filter(([, isConnected]) => isConnected).length
+    const toDisconnect = allEntries.filter(([, isConnected]) => !isConnected).length
 
     try {
       setLoading(true)
-      const res = await connectFacebookPages(accountId, payload)
-      if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
+      
+      // Process in batches of 20
+      let successCount = 0
+      let failedCount = 0
+      
+      for (let i = 0; i < allEntries.length; i += BATCH_SIZE) {
+        const batch = allEntries.slice(i, i + BATCH_SIZE)
+        
+        const payload: FacebookPageWithStatus[] = batch.map(([id, isConnected]) => {
+          const original = pages.find((p) => p.id === id)
+          return {
+            ...(original ?? { id }),
+            isConnected,
+            initialConnected: original?.isConnected ?? false,
+          } as FacebookPageWithStatus
+        })
 
-      // Clone overrides before clearing
-      const overridesClone = new Map(overridesRef.current)
+        try {
+          const res = await connectFacebookPages(accountId, payload)
+          if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
+          
+          successCount += batch.length
+          
+          // Update pages state optimistically for this batch
+          setPages((prevPages) =>
+            prevPages.map((page) => {
+              const newValue = pendingChanges.get(page.id)
+              if (newValue !== undefined) {
+                return {
+                  ...page,
+                  isConnected: newValue,
+                  initialConnected: newValue,
+                }
+              }
+              return page
+            }),
+          )
+        } catch (error: any) {
+          failedCount += batch.length
+          console.error(`Batch ${i / BATCH_SIZE + 1} failed:`, error)
+        }
+      }
 
-      // Update pages state optimistically with new isConnected values
-      setPages((prevPages) =>
-        prevPages.map((page) => {
-          const override = overridesClone.get(page.id)
-          if (override) {
-            return {
-              ...page,
-              isConnected: override.next,
-              initialConnected: override.next,
-            }
-          }
-          return page
-        }),
-      )
+      // Clear all pending changes
+      setPendingChanges(new Map())
 
-      // Clear all changes and reset state AFTER updating
-      overridesRef.current.clear()
-      setChangeCount(0)
-      setBaselineTick((t) => t + 1) // phát tín hiệu cho từng item commit baseline = current
-
-      showToast({
-        status: "success",
-        title: "Cập nhật kết nối trang",
-        content: `Đã đồng bộ ${entries.length} thay đổi: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`,
-      })
+      if (failedCount > 0) {
+        showToast({
+          status: "default",
+          title: "Cập nhật kết nối trang",
+          content: `Đã áp dụng ${successCount}/${totalChanges} thay đổi. ${failedCount} thất bại.`,
+        })
+      } else {
+        showToast({
+          status: "success",
+          title: "Cập nhật kết nối trang",
+          content: `Đã đồng bộ ${totalChanges} thay đổi: ${toConnect} kết nối${toDisconnect ? `, ${toDisconnect} ngắt` : ""}.`,
+        })
+      }
     } catch (error: any) {
       showToast({
         status: "failed",
@@ -371,17 +399,17 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             type="button"
             size="sm"
             onClick={handleApplyChanges}
-            disabled={loading || !accountId || changeCount === 0}
+            disabled={loading || !accountId || pendingChanges.size === 0}
           >
             {loading
               ? "Đang áp dụng..."
-              : `Áp dụng thay đổi${changeCount ? ` (${changeCount})` : ""}`}
+              : `Áp dụng thay đổi${pendingChanges.size > 0 ? ` (${pendingChanges.size})` : ""}`}
           </Button>
         </div>
       </div>
 
       <div className="overflow-hidden border border-line rounded">
-        <div ref={containerRef} className="custom-scrollbar overflow-scroll max-h-[85vh]">
+        <div ref={containerRef} className="custom-scrollbar overflow-scroll max-h-[82vh]">
           <table
             className="w-full text-[0.825rem] border-separate border-spacing-0"
             style={{ minWidth: 1000 }}
@@ -390,9 +418,15 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
               <tr>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line text-center min-w-[80px]}"
+                  className="px-4 py-2.5 border-r border-b border-line text-center max-w-[80px] min-w-[80px]"
                 />
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[480px]">
+                <th
+                  rowSpan={2}
+                  className="px-3 py-2.5 border-r border-b border-line text-center max-w-[80px] min-w-[80px]"
+                >
+                  STT
+                </th>
+                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[480px] max-w-[480px]">
                   Tài khoản
                 </th>
                 <th
@@ -430,15 +464,14 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             </thead>
 
             <tbody>
-              {filteredPages.map((p) => (
+              {filteredPages.map((p, index) => (
                 <FacebookChannelItem
                   key={p.id}
                   item={p}
                   accessKeys={ACCESS_KEYS}
-                  onDesiredChange={handleDesiredChange}
-                  baselineTick={baselineTick}
-                  bulkChangeTick={bulkChangeTick}
-                  pendingChanges={overridesRef.current}
+                  index={index}
+                  pendingChange={pendingChanges.get(p.id)}
+                  onToggle={handleToggle}
                   hasLongRunningSyncWarning={longRunningSyncPages.has(p.id)}
                   onCheckWebhook={handleCheckWebhook}
                 />

@@ -116,7 +116,6 @@ export class FacebookPagesService {
         providerId: string;
         webhookStatus: ChannelWebhookStatusEnum;
         syncStatus: ChannelSyncStatusEnum;
-        syncMessage: string | null;
         lastSyncedAt: Date | null;
       }>>(dbCacheKey);
 
@@ -137,7 +136,6 @@ export class FacebookPagesService {
             "ac.id AS accountChannelId",
             "ac.isActive AS isActive",
             "ch.syncStatus AS syncStatus",
-            "ch.syncMessage AS syncMessage",
             "ch.lastSyncedAt AS lastSyncedAt",
             "ch.webhookStatus AS webhookStatus",
             "ch.id AS channelId",
@@ -150,7 +148,6 @@ export class FacebookPagesService {
           providerId: string;
           webhookStatus: ChannelWebhookStatusEnum;
           syncStatus: ChannelSyncStatusEnum;
-          syncMessage: string | null;
           lastSyncedAt: Date | null;
         }>();
 
@@ -171,7 +168,6 @@ export class FacebookPagesService {
           channelId: hit?.channelId,
           webhookStatus: hit?.webhookStatus,
           syncStatus: hit?.syncStatus,
-          syncMessage: hit?.syncMessage,
           lastSyncedAt: hit?.lastSyncedAt,
           isConnected: hit?.isActive === 1 ? true : false,
           initialConnected: hit?.isActive === 1 ? true : false,
@@ -234,14 +230,12 @@ export class FacebookPagesService {
                 provider: ChannelProviderEnum.FACEBOOK,
                 webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
                 syncStatus: ChannelSyncStatusEnum.SYNCING,
-                syncMessage: "Đang đồng bộ dữ liệu...",
               });
               channel = await this.channelRepo.save(newEntity);
               this.logger.log(`[ConnectPages] Created new channel for page ${page.id}, channelId=${channel.id}`);
             } else {
               // Update existing channel sync status
               channel.syncStatus = ChannelSyncStatusEnum.SYNCING;
-              channel.syncMessage = "Đang đồng bộ dữ liệu...";
               await this.channelRepo.save(channel);
               this.logger.log(`[ConnectPages] Updated channel sync status for page ${page.id}, channelId=${channel.id}`);
             }
@@ -381,7 +375,6 @@ export class FacebookPagesService {
             accountId,
             failedWebhook.channelId,
             ChannelSyncStatusEnum.FAILED,
-            `Webhook subscription failed: ${failedWebhook.error || "Unknown error"}`,
           );
         } catch (error) {
           this.logger.error(
@@ -609,14 +602,12 @@ export class FacebookPagesService {
     accountId: number,
     channelId: number,
     status: ChannelSyncStatusEnum,
-    message?: string,
   ): Promise<void> {
     try {
       await this.channelRepo.update(
         { id: channelId },
         {
           syncStatus: status,
-          syncMessage: message,
           lastSyncedAt: new Date(),
         },
       );

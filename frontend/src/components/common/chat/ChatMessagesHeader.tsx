@@ -13,22 +13,25 @@ interface ChatHeaderProps {
 }
 
 export default function ChatMessageHeader({ conversation }: ChatHeaderProps) {
+  // Sử dụng profilePictureUrl đã được cached trong conversation
+  const profilePictureUrl = conversation?.profilePictureUrl
+
   return (
     <div className="min-h-[68px] max-h-[68px] p-2 border-b border-line flex items-center justify-between gap-3">
       <div className="flex items-center gap-3">
         {/* Avatar */}
         <div className="relative">
-          {!conversation?.profilePictureUrl ? (
-            <div className="w-[44px] h-[44px] rounded-full bg-gray-300 animate-pulse" />
-          ) : (
-            <Image
-              src={conversation?.profilePictureUrl}
-              alt={conversation?.userName || "User"}
-              width={44}
-              height={44}
-              className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full object-cover"
-            />
-          )}
+          <Image
+            src={profilePictureUrl || "/images/avatar-placeholder.png"}
+            alt={conversation?.userName || "User"}
+            width={44}
+            height={44}
+            className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full object-cover"
+            onError={(e) => {
+              const img = e.target as HTMLImageElement
+              img.src = "/images/avatar-placeholder.png"
+            }}
+          />
         </div>
 
         <div className="flex flex-col gap-0.5">

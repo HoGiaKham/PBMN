@@ -18,10 +18,10 @@
  * ```
  */
 export enum ChannelWebhookStatusEnum {
-  ACTIVE = "active",
-  INACTIVE = "inactive",
-  ERROR = "error",
-  UNKNOWN = "unknown",
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+  ERROR = "ERROR",
+  UNKNOWN = "UNKNOWN",
 }
 
 export const ChannelWebhookStatusLabel: Record<ChannelWebhookStatusEnum, string> = {

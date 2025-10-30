@@ -30,7 +30,7 @@ export const ConversationListItem = memo(function ConversationListItem({
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)
 
-  // Fetch profile picture từ Facebook API trực tiếp
+  // Fetch profile picture từ Facebook API thông qua hook
   const { data: profilePictureUrl, isLoading } = useFacebookProfilePicture(
     conversation.psid,
     accessToken,

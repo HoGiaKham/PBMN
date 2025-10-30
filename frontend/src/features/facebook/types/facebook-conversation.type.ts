@@ -25,5 +25,5 @@ export interface FacebookConversation {
   createdAt: string
   updatedAt: string
   tags?: Tag[] // Tags gắn với conversation
-  profilePictureUrl?: string
+  profilePictureUrl?: string // Cached từ Facebook API
 }

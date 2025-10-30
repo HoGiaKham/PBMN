@@ -14,6 +14,12 @@ import { AccountChannel } from "./entities/account-channel.entity";
 import { AdChannelWorkflow } from "./entities/ad-channel-workflow.entity";
 import { AdChannel } from "./entities/ad-channel.entity";
 import { Channel } from "./entities/channel.entity";
+import { ChannelSyncLogEntity } from "./entities/channel-sync-log.entity";
+import { ChannelSyncLogRepository } from "./repositories/channel-sync-log.repository";
+import { ChannelSyncLogRepositoryToken } from "./repositories/channel-sync-log.repository.interface";
+import { ChannelSyncLogService } from "./channel-sync-log.service";
+import { ChannelSyncLogController } from "./channel-sync-log.controller";
+import { CleanupStalledSyncLogsService } from "src/domains/channels/cleanup-stalled-sync-logs.service";
 
 @Module({
   imports: [
@@ -24,16 +30,34 @@ import { Channel } from "./entities/channel.entity";
       AccountAdChannel,
       AdChannelWorkflow,
       Workflow,
+      ChannelSyncLogEntity,
     ]),
     ConversationTagsModule,
     QuickReplyTemplateModule,
   ],
-  providers: [ChannelsService, AdChannelsService, AdChannelWorkflowsService],
+  providers: [
+    ChannelsService,
+    AdChannelsService,
+    AdChannelWorkflowsService,
+    ChannelSyncLogService,
+    {
+      provide: ChannelSyncLogRepositoryToken,
+      useClass: ChannelSyncLogRepository,
+    },
+    CleanupStalledSyncLogsService,
+  ],
   controllers: [
     ChannelsController,
     AdChannelsController,
     AdChannelWorkflowsController,
+    ChannelSyncLogController,
   ],
-  exports: [ChannelsService, AdChannelsService, AdChannelWorkflowsService],
+  exports: [
+    ChannelsService,
+    AdChannelsService,
+    AdChannelWorkflowsService,
+    ChannelSyncLogService,
+    ChannelSyncLogRepositoryToken,
+  ],
 })
 export class ChannelsModule {}

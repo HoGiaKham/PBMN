@@ -216,9 +216,10 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         const updatedConv = await markConversationAsRead(id)
         // Cập nhật local state để UI reflect ngay, KHÔNG sort lại vì user đang xem conversation này
         // Sort sẽ được thực hiện tự động khi user chuyển sang conversation khác (useEffect trong ChatPageContext)
+        // Lưu profilePictureUrl từ metadata để tái sử dụng
         updateConversation(
           { ...updatedConv, profilePictureUrl: metadata.profilePictureUrl },
-          { skipSort: true },
+          { skipSort: true }
         )
       } catch (error) {
         console.error("Failed to mark conversation as read:", error)

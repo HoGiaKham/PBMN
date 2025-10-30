@@ -200,7 +200,6 @@ export class FacebookConversationService {
     conversationId: string;
     psid: string;
     userName?: string;
-    profilePictureUrl?: string | null;
     snippet?: string;
     unreadCount?: number;
     lastMessageAt?: Date;
@@ -223,7 +222,6 @@ export class FacebookConversationService {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt: data.lastMessageAt,
           userName: data.userName,
-          profilePictureUrl: data.profilePictureUrl ?? undefined,
           direction: data.direction,
         },
       );
@@ -232,7 +230,6 @@ export class FacebookConversationService {
         conversationId: data.conversationId,
         psid: data.psid,
         userName: data.userName,
-        profilePictureUrl: data.profilePictureUrl ?? undefined,
         snippet: data.snippet,
         unreadCount: data.unreadCount ?? 0,
         lastMessageAt: data.lastMessageAt,
@@ -246,13 +243,13 @@ export class FacebookConversationService {
   /**
    * Upsert nhiều conversations một lượt
    * Sử dụng raw SQL với INSERT ... ON DUPLICATE KEY UPDATE
+   * Implements retry logic cho deadlock errors
    */
   async upsertMany(
     conversations: {
       conversationId: string;
       psid: string;
       userName?: string;
-      profilePictureUrl?: string;
       snippet?: string;
       unreadCount?: number;
       lastMessageAt?: Date;
@@ -261,32 +258,87 @@ export class FacebookConversationService {
   ): Promise<void> {
     if (conversations.length === 0) return;
 
-    // Build values cho bulk insert
-    const values = conversations.map((conv) => {
-      const userName = conv.userName ? `'${this.escapeString(conv.userName)}'` : 'NULL';
-      const profilePictureUrl = conv.profilePictureUrl ? `'${this.escapeString(conv.profilePictureUrl)}'` : 'NULL';
-      const snippet = conv.snippet ? `'${this.escapeString(conv.snippet)}'` : 'NULL';
-      const unreadCount = conv.unreadCount ?? 0;
-      const lastMessageAt = conv.lastMessageAt ? `'${conv.lastMessageAt.toISOString().slice(0, 19).replace('T', ' ')}'` : 'NULL';
+    const MAX_RETRIES = 3;
+    const BATCH_SIZE = 25; // Smaller batches to reduce deadlock probability
+    
+    // Sort by conversationId để consistent lock ordering
+    const sorted = [...conversations].sort((a, b) => 
+      a.conversationId.localeCompare(b.conversationId)
+    );
+
+    // Process in smaller batches
+    for (let i = 0; i < sorted.length; i += BATCH_SIZE) {
+      const batch = sorted.slice(i, i + BATCH_SIZE);
+      await this.upsertBatchWithRetry(batch, MAX_RETRIES);
       
-      return `('${conv.conversationId}', '${conv.psid}', ${userName}, ${profilePictureUrl}, ${snippet}, ${unreadCount}, ${lastMessageAt}, ${conv.channelId}, NOW(), NOW())`;
-    }).join(',\n');
+      // Small delay between batches để giảm contention
+      if (i + BATCH_SIZE < sorted.length) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+    }
+  }
 
-    const sql = `
-      INSERT INTO facebook_conversation 
-        (conversationId, psid, userName, profilePictureUrl, snippet, unreadCount, lastMessageAt, channelId, createdAt, updatedAt)
-      VALUES ${values}
-      ON DUPLICATE KEY UPDATE
-        userName = VALUES(userName),
-        profilePictureUrl = VALUES(profilePictureUrl),
-        snippet = VALUES(snippet),
-        unreadCount = VALUES(unreadCount),
-        lastMessageAt = VALUES(lastMessageAt),
-        psid = VALUES(psid),
-        updatedAt = NOW()
-    `;
+  /**
+   * Upsert một batch với retry logic cho deadlock
+   */
+  private async upsertBatchWithRetry(
+    conversations: Array<{
+      conversationId: string;
+      psid: string;
+      userName?: string;
+      snippet?: string;
+      unreadCount?: number;
+      lastMessageAt?: Date;
+      channelId: number;
+    }>,
+    maxRetries: number,
+  ): Promise<void> {
+    let attempt = 0;
+    
+    while (attempt < maxRetries) {
+      try {
+        // Build values cho bulk insert
+        const values = conversations.map((conv) => {
+          const userName = conv.userName ? `'${this.escapeString(conv.userName)}'` : 'NULL';
+          const snippet = conv.snippet ? `'${this.escapeString(conv.snippet)}'` : 'NULL';
+          const unreadCount = conv.unreadCount ?? 0;
+          const lastMessageAt = conv.lastMessageAt ? `'${conv.lastMessageAt.toISOString().slice(0, 19).replace('T', ' ')}'` : 'NULL';
+          
+          return `('${conv.conversationId}', '${conv.psid}', ${userName}, ${snippet}, ${unreadCount}, ${lastMessageAt}, ${conv.channelId}, NOW(), NOW())`;
+        }).join(',\n');
 
-    await this.conversationRepo.query(sql);
+        const sql = `
+          INSERT INTO facebook_conversation 
+            (conversationId, psid, userName, snippet, unreadCount, lastMessageAt, channelId, createdAt, updatedAt)
+          VALUES ${values}
+          ON DUPLICATE KEY UPDATE
+            userName = VALUES(userName),
+            snippet = VALUES(snippet),
+            unreadCount = VALUES(unreadCount),
+            lastMessageAt = VALUES(lastMessageAt),
+            psid = VALUES(psid),
+            updatedAt = NOW()
+        `;
+
+        await this.conversationRepo.query(sql);
+        return; // Success, exit retry loop
+      } catch (error) {
+        const isDeadlock = error.message?.includes('Deadlock') || error.code === 'ER_LOCK_DEADLOCK';
+        
+        if (isDeadlock && attempt < maxRetries - 1) {
+          // Exponential backoff: 100ms, 200ms, 400ms
+          const delay = 100 * Math.pow(2, attempt);
+          this.logger.warn(
+            `[UpsertMany] Deadlock detected, retrying in ${delay}ms (attempt ${attempt + 1}/${maxRetries})`,
+          );
+          await new Promise(resolve => setTimeout(resolve, delay));
+          attempt++;
+        } else {
+          // Không phải deadlock hoặc đã hết retries
+          throw error;
+        }
+      }
+    }
   }
 
   /**
@@ -456,37 +508,6 @@ export class FacebookConversationService {
     }
   }
 
-  /**
-   * Lấy profile picture URL từ Facebook API cho một PSID
-   * Trả về URL của ảnh hoặc null nếu không tìm thấy hoặc có lỗi
-   */
-  async fetchProfilePicture(
-    psid: string,
-    accessToken: string,
-  ): Promise<string | null> {
-    try {
-      const url = `${FACEBOOK_GRAPH_API_URL}/${psid}`;
-      const { data } = await this.httpService.axiosRef.get(url, {
-        params: {
-          fields: "profile_pic",
-          access_token: accessToken,
-        },
-      });
-      
-      const pictureUrl = data?.profile_pic;
-      if (pictureUrl) {
-        this.logger.log(`[FetchProfilePicture] Successfully fetched profile picture for PSID ${psid}`);
-        return pictureUrl;
-      }
-      
-      return null;
-    } catch (error) {
-      this.logger.warn(
-        `[FetchProfilePicture] Failed to fetch profile picture for PSID ${psid}: ${error.message}`,
-      );
-      return null;
-    }
-  }
 
   /**
    * Update conversation phone numbers
@@ -561,7 +582,6 @@ export class FacebookConversationService {
     conversationId: string;
     psid: string;
     userName?: string;
-    profilePictureUrl?: string | null;
     snippet?: string;
     unreadCount?: number;
     lastMessageAt?: Date;
@@ -584,7 +604,6 @@ export class FacebookConversationService {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt: data.lastMessageAt && existing.lastMessageAt && existing.lastMessageAt < data.lastMessageAt ? data.lastMessageAt : existing.lastMessageAt,
           userName: data.userName,
-          profilePictureUrl: data.profilePictureUrl ?? undefined,
           direction: data.direction,
         },
       );
@@ -596,7 +615,6 @@ export class FacebookConversationService {
         conversationId: data.conversationId,
         psid: data.psid,
         userName: data.userName,
-        profilePictureUrl: data.profilePictureUrl ?? undefined,
         snippet: data.snippet,
         unreadCount: data.unreadCount ?? 0,
         lastMessageAt: data.lastMessageAt,

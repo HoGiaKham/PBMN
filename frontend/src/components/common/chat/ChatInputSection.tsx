@@ -6,6 +6,7 @@ import { ConversationQuickReplyMessageSelector } from "@/components/common/conve
 import ConversationTagsSelector from "@/components/common/conversation-tag/ConversationTagsSelector"
 import { Tag } from "@/features/conversation-tags"
 import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
+import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 import Image from "next/image"
 import { memo, useMemo } from "react"
 import {
@@ -271,7 +272,7 @@ export const ChatInputSection = memo(function ChatInputSection({
           {pageId && (
             <div className="min-w-[30px] min-h-[30px] max-w-[30px] max-h-[30px] rounded-full flex-shrink-0 overflow-hidden border border-line">
               <Image
-                src={`https://graph.facebook.com/${pageId}/picture?type=normal`}
+                src={getFacebookPictureUrl(pageId, "normal")}
                 alt={pageId}
                 width={30}
                 height={30}

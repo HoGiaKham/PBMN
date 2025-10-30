@@ -177,7 +177,6 @@ const OrderItem = memo(
                   onEdit?.(order)
                 }}
                 className="outline-none text-white transition-colors"
-                title="Cập nhật trạng thái"
               >
                 <FaEdit className="w-4 h-4" />
               </button>
@@ -185,39 +184,6 @@ const OrderItem = memo(
           </div>
         </div>
 
-        {/* Status Menu Dropdown - Animated */}
-        <AnimatePresence>
-          {showStatusMenu && isExpanded && (
-            <motion.div
-              ref={statusMenuRef}
-              initial={{ opacity: 0, y: -5, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -5, scale: 0.95 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="absolute left-24 top-[88px] z-50 bg-white border border-slate-200 rounded-lg shadow-xl min-w-[220px] overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="p-2 space-y-1">
-                {Object.entries(ORDER_STATUS_CONFIG).map(([status, config]) => (
-                  <button
-                    key={status}
-                    onClick={() => handleStatusChange(status as OrderStatus)}
-                    className={clsx(
-                      "w-full flex items-center gap-2 px-3 py-2 text-[0.85rem] font-medium rounded transition-colors",
-                      order.orderStatus === status
-                        ? "bg-blue-100 text-blue-700"
-                        : "hover:bg-slate-50 text-slate-700",
-                    )}
-                  >
-                    <span className="flex-shrink-0">{config.icon}</span>
-                    <span className="flex-1 text-left">{config.label}</span>
-                    {order.orderStatus === status && <LuCheck className="w-4 h-4 text-blue-600" />}
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {/* Expanded Content - White Background with Animation */}
         <AnimatePresence initial={false}>
@@ -384,6 +350,41 @@ const OrderItem = memo(
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Status Menu Dropdown - Animated */}
+        <AnimatePresence>
+          {showStatusMenu && isExpanded && (
+            <motion.div
+              ref={statusMenuRef}
+              initial={{ opacity: 0, y: -5, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -5, scale: 0.95 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="absolute left-0 top-full z-50 bg-white border border-slate-200 rounded-lg shadow-xl min-w-[220px] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="p-2 space-y-1">
+                {Object.entries(ORDER_STATUS_CONFIG).map(([status, config]) => (
+                  <button
+                    key={status}
+                    onClick={() => handleStatusChange(status as OrderStatus)}
+                    className={clsx(
+                      "w-full flex items-center gap-2 px-3 py-2 text-[0.85rem] font-medium rounded transition-colors",
+                      order.orderStatus === status
+                        ? "bg-blue-100 text-blue-700"
+                        : "hover:bg-slate-50 text-slate-700",
+                    )}
+                  >
+                    <span className="flex-shrink-0">{config.icon}</span>
+                    <span className="flex-1 text-left">{config.label}</span>
+                    {order.orderStatus === status && <LuCheck className="w-4 h-4 text-blue-600" />}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
       </div>
     )
   },

@@ -314,15 +314,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     // Trích xuất userName từ participants hoặc senders của conversation
     const userName = extractUserNameFromFacebookConversation(fbConv, psid, pageId);
 
-    // Lấy profile picture từ Facebook API thông qua service
-    const profilePictureUrl = await this.facebookConversationService.fetchProfilePicture(psid, accessToken);
-
     // Tạo conversation mới trong database với thông tin cơ bản
     const conversation = await this.facebookConversationService.createOrUpdateConversation({
       conversationId: fbConv.id,
       psid: psid,
       userName: userName,
-      profilePictureUrl: profilePictureUrl,
       snippet: "",
       unreadCount: 0,
       lastMessageAt: date,
@@ -347,7 +343,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           lastMessage,
           userName,
           synced,
-          profilePictureUrl,
         );
       }
 
@@ -369,7 +364,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     lastMessage: any,
     userName: string | undefined,
     synced: number,
-    profilePictureUrl: string | null,
   ): Promise<void> {
     // Tạo snippet từ message cuối cùng đã sync (text, attachments, direction, userName)
     const snippet = generateConversationSnippet(
@@ -387,7 +381,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       conversationId: fbConv.id,
       psid: conversation.psid,
       userName: userName,
-      profilePictureUrl: profilePictureUrl,
       snippet: snippet,
       unreadCount: lastMessage.direction === "inbound" ? inboundCount : 0,
       lastMessageAt: new Date(lastMessage.created_time),

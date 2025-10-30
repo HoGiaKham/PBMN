@@ -6,7 +6,6 @@ import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay
 import { Account } from "@/features/account/types"
 import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
-import { formatDate } from "@/lib/server"
 import {
   LuCircleFadingPlus as CircleFadingPlus,
   LuHandCoins as HandCoins,
@@ -15,9 +14,10 @@ import {
 } from "react-icons/lu"
 import Image from "next/image"
 import { useCallback, useMemo, useRef, useState } from "react"
-import FacebookAdChannelList from "../facebook-ad-channel/FacebookAdChannelList"
-import FacebookChannelList from "../facebook-channel/FacebookChannelList"
 import FacebookAccountItem from "./FacebookAccountItem"
+import AdAccountsPanel from "../facebook-ad-channel/AdAccountsPanel"
+import PagesPanel from "../facebook-channel/PagesPanel"
+import SyncHistoryList from "../sync-history/SyncHistoryList"
 
 export default function FacebookAccountContainer() {
   const { data, isFetching } = useAccountsQuery()
@@ -96,7 +96,7 @@ export default function FacebookAccountContainer() {
         ariaLabel: "History",
         tooltip: "History",
         icon: <History size={20} />,
-        render: () => <HistoryPanel />,
+        render: () => <SyncHistoryList account={selectedAccount} />,
       },
     ]
   }, [selectedAccount])
@@ -143,76 +143,6 @@ export default function FacebookAccountContainer() {
   )
 }
 
-function AdAccountsPanel({ account }: { account?: Account }) {
-  return (
-    <div className="w-full">
-      <div className="py-4 px-4 border-b border-line flex items-center justify-start gap-10">
-        <h3 className="font-semibold text-lg">Thông tin tài khoản</h3>
-      </div>
-
-      <div className="px-4 pt-3 pb-4 border-b border-line grid grid-cols-3 mb-4 gap-4">
-        <div className="flex items-center leading-none">
-          <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">Loại tài khoản</p>
-          {account?.provider && (
-            <p className="flex items-center justify-center max-w-max font-bold rounded-full capitalize text-sm bg-primary-bg text-primary px-3 py-1">
-              {account.provider}
-            </p>
-          )}
-        </div>
-
-        <div className="flex items-center leading-none">
-          <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">ID Tài khoản</p>
-          <p className="font-semibold text-slate-700 text-[0.9rem]">{account?.providerAccountId}</p>
-        </div>
-
-        <div className="flex items-center leading-none">
-          <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">Email</p>
-          <p className="font-semibold text-slate-700 text-[0.9rem]">
-            {account?.providerAccountEmail}
-          </p>
-        </div>
-
-        <div className="flex items-center leading-none">
-          <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">Tên tài khoản</p>
-          <p className="font-semibold text-slate-700 text-[0.9rem]">
-            {account?.providerAccountName}
-          </p>
-        </div>
-
-        <div className="flex items-center leading-none">
-          <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">
-            Cập nhật lần cuối
-          </p>
-          <p className="font-semibold text-slate-700 text-[0.9rem]">
-            {formatDate(account?.updatedAt || "")}
-          </p>
-        </div>
-
-        <div className="flex items-center leading-none">
-          <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">Ngày hết hạn</p>
-          <p className="font-semibold text-slate-700 text-[0.9rem]">
-            {formatDate(account?.accountUsers?.[0]?.expiresAt || "")}
-          </p>
-        </div>
-      </div>
-
-      <div className="px-4">
-        <FacebookAdChannelList account={account} />
-      </div>
-    </div>
-  )
-}
-
-function PagesPanel({ account }: { account?: Account }) {
-  return (
-    <div className="px-4 py-4">
-      <FacebookChannelList account={account} />
-    </div>
-  )
-}
-function HistoryPanel() {
-  return <div className="p-6 text-sm text-gray-600">Lịch sử thao tác sẽ được hiển thị ở đây.</div>
-}
 
 function FacebookLoginCard() {
   const handleLogin = () => {

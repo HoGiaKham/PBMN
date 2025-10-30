@@ -7,47 +7,64 @@ import {
   LuRefreshCw as RefreshCw,
 } from "react-icons/lu"
 import { memo, useState } from "react"
+import { ChannelWebhookStatusEnum } from "@/features/channel/types/enums/channel-webhook-status.enum"
+import { ChannelSyncStatusEnum } from "@/features/channel/types/enums/channel-sync-status.enum"
 
 type StatusIconProps = {
-  variant?: "active" | "inactive" | "pending" | "failed" | "syncing"
+  status?: ChannelWebhookStatusEnum | ChannelSyncStatusEnum
   isWarning?: boolean
   label: string
 }
 
 const StatusIcon = memo(function StatusIcon({
-  variant = "inactive",
+  status,
   isWarning = false,
   label,
 }: StatusIconProps) {
   const [showTooltip, setShowTooltip] = useState(false)
 
   const getIconAndColor = () => {
-    switch (variant) {
-      case "active":
+    switch (status) {
+      // Webhook Status
+      case ChannelWebhookStatusEnum.ACTIVE:
+      case ChannelSyncStatusEnum.SUCCESS:
         return {
           icon: <CheckCircle className="h-[18px] w-[18px]" />,
           color: "text-green-600",
         }
-      case "inactive":
+
+      case ChannelWebhookStatusEnum.INACTIVE:
         return {
           icon: <XCircle className="h-[18px] w-[18px]" />,
           color: "text-gray-400",
         }
-      case "pending":
+
+      case ChannelSyncStatusEnum.PENDING:
         return {
           icon: <Clock className="h-[18px] w-[18px]" />,
           color: "text-blue-600",
         }
-      case "failed":
+
+      case ChannelWebhookStatusEnum.ERROR:
+      case ChannelSyncStatusEnum.FAILED:
         return {
-          icon: <AlertCircle className="h-[18px] w-[18px]" />,
+          icon: <XCircle className="h-[18px] w-[18px]" />,
           color: "text-red-600",
         }
-      case "syncing":
+
+      case ChannelSyncStatusEnum.PARTIAL_ERROR:
+        return {
+          icon: <AlertCircle className="h-[18px] w-[18px]" />,
+          color: "text-orange-600",
+        }
+
+      case ChannelSyncStatusEnum.SYNCING:
         return {
           icon: <RefreshCw className="h-[18px] w-[18px] animate-spin" />,
           color: isWarning ? "text-orange-600" : "text-blue-600",
         }
+
+      case ChannelWebhookStatusEnum.UNKNOWN:
       default:
         return {
           icon: <XCircle className="h-[18px] w-[18px]" />,
@@ -69,8 +86,8 @@ const StatusIcon = memo(function StatusIcon({
       {/* Tooltip */}
       {showTooltip && (
         <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 pointer-events-none">
-          <div className="bg-gray-900 text-white text-xs font-medium px-2.5 py-1.5 rounded shadow-lg whitespace-nowrap max-w-[200px]">
-            {label}
+          <div className="bg-gray-900 text-white text-xs font-medium px-2.5 py-1.5 rounded shadow-lg whitespace-nowrap min-w-fit">
+            {label} - {status}
           </div>
           {/* Arrow */}
           <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px">

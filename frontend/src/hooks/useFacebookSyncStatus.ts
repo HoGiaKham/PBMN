@@ -1,13 +1,12 @@
 import { useEffect, useCallback } from "react"
 import { Socket } from "socket.io-client"
 
-export type FacebookSyncStatus = "PENDING" | "SYNCING" | "SUCCESS" | "FAILED"
+export type FacebookSyncStatus = "PENDING" | "SYNCING" | "SUCCESS" | "FAILED" | "PARTIAL_ERROR"
 
 export interface FacebookSyncStatusUpdate {
   channelId: number
   pageId: string
   syncStatus: FacebookSyncStatus
-  syncMessage: string
   lastSyncedAt?: Date | string
 }
 
