@@ -27,6 +27,7 @@ export default function ChatMessageHeader({ conversation }: ChatHeaderProps) {
             alt={conversation?.userName || "User"}
             width={44}
             height={44}
+            unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
             className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full object-cover"
             onError={(e) => {
               const img = e.target as HTMLImageElement
