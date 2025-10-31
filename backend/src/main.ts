@@ -27,6 +27,7 @@ async function bootstrap() {
       },
       credentials,
       optionsSuccessStatus: 204,
+      maxAge: 86400, // Cache preflight response trong 24 giờ (86400 giây)
     },
   });
 

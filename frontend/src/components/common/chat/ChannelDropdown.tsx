@@ -64,7 +64,7 @@ export default function ChannelDropdown({
       {open && (
         <motion.div
           ref={dropdownRef}
-          className="absolute left-0 mt-2 ml-3 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line"
+          className="absolute left-0 mt-2 ml-2 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line"
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}

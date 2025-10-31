@@ -233,10 +233,17 @@ export class ChannelsService {
       return { settings: {} };
     }
 
-    // Fetch tags và templates song song với IN clause (2 queries)
-    const [tags, templates] = await Promise.all([
+    // Fetch tags, templates, và users đã kết nối channel song song
+    const [tags, templates, connectedUsers] = await Promise.all([
       this.tagsService.getTagsByChannelIds(channelIds),
       this.templatesService.findByChannelIds(channelIds),
+      // Lấy danh sách user đã kết nối tới các channel (từ account_channel)
+      this.accountChannelRepo
+        .createQueryBuilder("ac")
+        .leftJoin("ac.user", "user")
+        .select(["ac.channelId AS channelId", "user.id AS userId", "user.fullName AS fullName"]) 
+        .where("ac.channelId IN (:...channelIds)", { channelIds })
+        .getRawMany<{ channelId: number; userId: number; fullName: string }>(),
     ]);
 
     // Group tags theo channelId
@@ -257,6 +264,16 @@ export class ChannelsService {
       return acc;
     }, {} as Record<number, typeof templates>);
 
+    // Group users theo channelId và deduplicate theo userId
+    const usersByChannelId = connectedUsers.reduce((acc, row) => {
+      const { channelId, userId, fullName } = row;
+      if (!acc[channelId]) {
+        acc[channelId] = new Map<number, { id: number; fullName: string }>();
+      }
+      acc[channelId].set(userId, { id: userId, fullName });
+      return acc;
+    }, {} as Record<number, Map<number, { id: number; fullName: string }>>);
+
     // Tạo settings map cho từng channel
     const settingsMap: Record<number, ChannelSettingsDto> = {};
     channelIds.forEach((channelId) => {
@@ -264,6 +281,7 @@ export class ChannelsService {
         channelId,
         tags: tagsByChannelId[channelId] || [],
         quickTemplateMessages: templatesByChannelId[channelId] || [],
+        users: Array.from(usersByChannelId[channelId]?.values() || []),
       };
     });
 

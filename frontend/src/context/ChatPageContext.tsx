@@ -18,7 +18,6 @@ import {
 interface ChatPageContextValue {
   // State
   conversations: FacebookConversation[] // Raw conversations (all)
-  filteredConversations: FacebookConversation[] // Filtered for render
   selectedConversation: FacebookConversation | undefined
   selectedId: number | undefined
   loading: boolean
@@ -29,7 +28,6 @@ interface ChatPageContextValue {
     c: FacebookConversation[] | ((prev: FacebookConversation[]) => FacebookConversation[]),
   ) => void
   setSelectedId: (id: number | undefined) => void
-  setSearchTerm: (term: string) => void
   updateConversation: (c: FacebookConversation, options?: { skipSort?: boolean }) => void
   updateConversationWithTags: (c: FacebookConversation) => void
   assignTagToConversation: (conversationId: number, tag: Tag) => void
@@ -54,7 +52,6 @@ export function ChatPageProvider({
   const [loading, setLoading] = useState(false)
   const [settings, setSettings] = useState<Record<number, ChannelSettingsDto>>({})
   const [loadingSettings, setLoadingSettings] = useState(false)
-  const [searchTerm, setSearchTerm] = useState("")
   const prevSelectedIdRef = useRef<number | undefined>(selectedId)
 
   const allTags = useMemo(() => {
@@ -182,23 +179,6 @@ export function ChatPageProvider({
     },
     [shouldPlaceBefore],
   )
-
-  // Filter conversations theo search term - đơn giản
-  const filteredConversations = useMemo(() => {
-    if (!searchTerm || !searchTerm.trim()) return conversations
-
-    const term = searchTerm.toLowerCase().trim()
-
-    return conversations.filter((conv) => {
-      // Search theo ID, PSID, userName, snippet
-      return (
-        conv.id.toString().includes(term) ||
-        conv.psid?.toLowerCase().includes(term) ||
-        conv.userName?.toLowerCase().includes(term) ||
-        conv.snippet?.toLowerCase().includes(term)
-      )
-    })
-  }, [conversations, searchTerm])
 
   // Tìm conversation đã chọn - memo để tránh recompute
   const selectedConversation = useMemo(
@@ -334,14 +314,12 @@ export function ChatPageProvider({
   const value = useMemo<ChatPageContextValue>(
     () => ({
       conversations,
-      filteredConversations,
       selectedConversation,
       selectedId,
       loading,
       loadingSettings,
       setConversations,
       setSelectedId,
-      setSearchTerm,
       updateConversation,
       updateConversationWithTags,
       assignTagToConversation,
@@ -353,7 +331,6 @@ export function ChatPageProvider({
     }),
     [
       conversations,
-      filteredConversations,
       selectedConversation,
       selectedId,
       loading,

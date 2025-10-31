@@ -83,28 +83,24 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   // 🎯 ChatPageContext: Quản lý state cho conversations, tags
   // Cung cấp: conversations list, selected conversation, loading states, và các methods update
   const {
-    filteredConversations,
+    conversations,
     selectedConversation,
     selectedId,
     loading,
     allTags,
     setConversations,
     setSelectedId,
-    setSearchTerm,
     updateConversation,
     setLoading,
     assignTagToConversation,
     unassignTagFromConversation,
   } = useChatPageContext()
 
-  // 🔍 useConversationSearch: Quản lý search với debounce và localStorage
-  // Returns: search (input value), debouncedSearch (cho API), handleSearchChange
-  const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
-
-  // Sync search term với context để filter UI
-  useEffect(() => {
-    setSearchTerm(debouncedSearch)
-  }, [debouncedSearch, setSearchTerm])
+  // 🔍 Search & Tags filter functionality
+  const [searchValue, setSearchValue] = useState("")
+  const { search, handleSearchChange, handleSearch } = useConversationSearch({
+    onSearchChange: setSearchValue,
+  })
 
   // 🏷️ useConversationTagsFilter: Quản lý filter theo tags với localStorage
   // Returns: selectedTagIds (cho API filter), handleTagsChange
@@ -141,7 +137,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     groupIds: groupIds,
     limit: 50,
     page: 1,
-    search: debouncedSearch,
+    search: searchValue,
     tagIds: selectedTagIds.length > 0 ? selectedTagIds : undefined,
     unread: filterUnread || undefined,
     hasPhone: filterHasPhone,
@@ -159,7 +155,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     isFetchingNextPage,
     fetchNextPage,
     searchValue:
-      debouncedSearch +
+      searchValue +
       selectedTagIds.join(",") +
       String(filterUnread) +
       String(filterHasPhone) +
@@ -249,7 +245,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
             triggerRef={triggerRef}
           />
         )}
-        conversations={filteredConversations}
+        conversations={conversations}
         selectedId={selectedId}
         onSelect={handleSelectConversation}
         isFetchingNextPage={isFetchingNextPage}
@@ -257,6 +253,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         onLoadMore={handleLoadMore}
         searchValue={search}
         onSearchChange={handleSearchChange}
+        onSearch={handleSearch}
         allTags={allTags}
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}

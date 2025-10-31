@@ -9,4 +9,10 @@ export interface ChannelSettingsDto {
   channelId: number
   tags: Tag[]
   quickTemplateMessages: QuickReplyTemplate[]
+  users: ChannelUser[]
+}
+
+export interface ChannelUser {
+  id: number
+  fullName: string
 }

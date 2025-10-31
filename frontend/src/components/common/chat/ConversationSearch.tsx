@@ -2,11 +2,12 @@
 
 import clsx from "clsx"
 import { LuSearch as Search, LuX as X } from "react-icons/lu"
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 
 interface ConversationSearchProps {
   value: string
   onChange: (value: string) => void
+  onSearch?: (value: string) => void
   placeholder?: string
   className?: string
 }
@@ -14,13 +15,38 @@ interface ConversationSearchProps {
 export default function ConversationSearch({
   value,
   onChange,
+  onSearch,
   placeholder = "Tìm kiếm cuộc hội thoại...",
   className,
 }: ConversationSearchProps) {
   const [isFocused, setIsFocused] = useState(false)
+  const [inputValue, setInputValue] = useState(value)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  // Sync inputValue với value từ props (khi value thay đổi từ bên ngoài)
+  useEffect(() => {
+    setInputValue(value)
+  }, [value])
 
   const handleClear = () => {
+    setInputValue("")
     onChange("")
+    onSearch?.("")
+  }
+
+  const handleSearch = () => {
+    onSearch?.(inputValue)
+  }
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault()
+      handleSearch()
+    }
+  }
+
+  const handleSearchIconClick = () => {
+    handleSearch()
   }
 
   return (
@@ -31,17 +57,25 @@ export default function ConversationSearch({
           isFocused ? "border-blue-700 bg-white shadow-sm" : "border-gray-300 hover:bg-gray-50",
         )}
       >
-        <Search className="w-4 h-4 text-gray-400 flex-shrink-0" />
+        <button
+          type="button"
+          onClick={handleSearchIconClick}
+          className="p-1 hover:bg-gray-200 rounded transition-colors flex-shrink-0"
+        >
+          <Search className="w-4 h-4 text-gray-400" />
+        </button>
         <input
+          ref={inputRef}
           type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
+          value={inputValue}
+          onChange={(e) => setInputValue(e.target.value)}
+          onKeyDown={handleKeyDown}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           placeholder={placeholder}
           className="flex-1 bg-transparent text-[0.8rem] leading-none placeholder:text-gray-500 focus:outline-none"
         />
-        {value && (
+        {inputValue && (
           <button
             onClick={handleClear}
             className="p-1 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0"

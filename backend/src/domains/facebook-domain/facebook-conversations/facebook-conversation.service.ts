@@ -73,11 +73,21 @@ export class FacebookConversationService {
     const qb = this.conversationRepo
       .createQueryBuilder("c")
       .leftJoin("c.channel", "channel")
+      .leftJoin("c.assignedUser", "assignedUser")
+      .leftJoin("c.assignedByUser", "assignedByUser")
       .addSelect([
         "channel.id",
         "channel.providerName",
         "channel.provider",
         "channel.providerId",
+      ])
+      .addSelect([
+        "assignedUser.id",
+        "assignedUser.fullName",
+      ])
+      .addSelect([
+        "assignedByUser.id",
+        "assignedByUser.fullName",
       ])
       .where("c.channelId IN (:...channelIds)", { channelIds });
 
@@ -260,9 +270,9 @@ export class FacebookConversationService {
 
     const MAX_RETRIES = 3;
     const BATCH_SIZE = 25; // Smaller batches to reduce deadlock probability
-    
+
     // Sort by conversationId để consistent lock ordering
-    const sorted = [...conversations].sort((a, b) => 
+    const sorted = [...conversations].sort((a, b) =>
       a.conversationId.localeCompare(b.conversationId)
     );
 
@@ -270,7 +280,7 @@ export class FacebookConversationService {
     for (let i = 0; i < sorted.length; i += BATCH_SIZE) {
       const batch = sorted.slice(i, i + BATCH_SIZE);
       await this.upsertBatchWithRetry(batch, MAX_RETRIES);
-      
+
       // Small delay between batches để giảm contention
       if (i + BATCH_SIZE < sorted.length) {
         await new Promise(resolve => setTimeout(resolve, 100));
@@ -294,7 +304,7 @@ export class FacebookConversationService {
     maxRetries: number,
   ): Promise<void> {
     let attempt = 0;
-    
+
     while (attempt < maxRetries) {
       try {
         // Build values cho bulk insert
@@ -303,7 +313,7 @@ export class FacebookConversationService {
           const snippet = conv.snippet ? `'${this.escapeString(conv.snippet)}'` : 'NULL';
           const unreadCount = conv.unreadCount ?? 0;
           const lastMessageAt = conv.lastMessageAt ? `'${conv.lastMessageAt.toISOString().slice(0, 19).replace('T', ' ')}'` : 'NULL';
-          
+
           return `('${conv.conversationId}', '${conv.psid}', ${userName}, ${snippet}, ${unreadCount}, ${lastMessageAt}, ${conv.channelId}, NOW(), NOW())`;
         }).join(',\n');
 
@@ -324,7 +334,7 @@ export class FacebookConversationService {
         return; // Success, exit retry loop
       } catch (error) {
         const isDeadlock = error.message?.includes('Deadlock') || error.code === 'ER_LOCK_DEADLOCK';
-        
+
         if (isDeadlock && attempt < maxRetries - 1) {
           // Exponential backoff: 100ms, 200ms, 400ms
           const delay = 100 * Math.pow(2, attempt);
@@ -354,7 +364,7 @@ export class FacebookConversationService {
     result = result.replace(/\r/g, '\\r');
     result = result.replace(/\0/g, '\\0');
     // Replace \x1a (SUB character)
-    result = result.split('').map(char => 
+    result = result.split('').map(char =>
       char.charCodeAt(0) === 0x1a ? '\\Z' : char
     ).join('');
     return result;
@@ -663,5 +673,64 @@ export class FacebookConversationService {
     const result = await this.getById(conversationId);
     if (!result) throw new Error('Failed to retrieve updated conversation');
     return result;
+  }
+
+  /**
+   * Gán conversation cho user
+   * POST /facebook/conversations/:conversationId/assign
+   * @param conversationId - ID của conversation
+   * @param assignedUserId - ID của user được assign (người được gán)
+   * @param assignedByUserId - ID của user đi assign (người thực hiện hành động assign)
+   */
+  async assignConversation(
+    conversationId: number,
+    assignedUserId: number,
+    assignedByUserId: number,
+  ): Promise<FacebookConversationEntity> {
+    const conversation = await this.getById(conversationId);
+    if (!conversation) {
+      throw new ResourceNotFoundException("Conversation", conversationId);
+    }
+
+    // Validate assigned user exists
+    const assignedUser = await this.userService.findOne(assignedUserId);
+    if (!assignedUser) {
+      throw new ResourceNotFoundException("User", assignedUserId);
+    }
+
+    // Validate assignedBy user exists
+    const assignedByUser = await this.userService.findOne(assignedByUserId);
+    if (!assignedByUser) {
+      throw new ResourceNotFoundException("User", assignedByUserId);
+    }
+
+    // Update assignment info
+    conversation.assignedUserId = assignedUserId;
+    conversation.assignedByUserId = assignedByUserId;
+    return await this.conversationRepo.save(conversation);
+  }
+
+  /**
+   * Bỏ gán conversation (unassign)
+   * POST /facebook/conversations/:conversationId/unassign
+   */
+  async unassignConversation(
+    conversationId: number,
+  ): Promise<FacebookConversationEntity> {
+    const conversation = await this.getById(conversationId);
+    if (!conversation) {
+      throw new ResourceNotFoundException("Conversation", conversationId);
+    }
+
+    // Remove all assignment info - dùng update để set null
+    await this.conversationRepo.update(conversationId, {
+      assignedUserId: null as any,
+      assignedByUserId: null as any,
+    });
+    const updated = await this.getById(conversationId);
+    if (!updated) {
+      throw new ResourceNotFoundException("Conversation", conversationId);
+    }
+    return updated;
   }
 }

@@ -33,6 +33,7 @@ interface ConversationListSidebarProps {
   // Search props
   searchValue: string
   onSearchChange: (value: string) => void
+  onSearch?: (value: string) => void
   // Tags filter props
   allTags: Tag[]
   selectedTagIds: string[]
@@ -68,6 +69,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
   onLoadMore,
   searchValue,
   onSearchChange,
+  onSearch,
   allTags,
   selectedTagIds,
   onTagsChange,
@@ -230,6 +232,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
               <ConversationSearch
                 value={searchValue}
                 onChange={onSearchChange}
+                onSearch={onSearch}
                 placeholder="Tìm kiếm cuộc hội thoại..."
               />
             </div>
@@ -242,7 +245,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
           className="custom-scrollbar flex-1 overflow-y-scroll overflow-x-visible w-full"
         >
           <div className="min-h-full border-r border-line">
-            {conversations.map((conv) => {
+            {conversations?.map((conv) => {
               // Get accessToken from channel's accountChannels
               const channel = conv.channelId ? channelMetadata?.[conv.channelId] : undefined
               const accessToken = channel?.accountChannels?.[0]?.accessToken

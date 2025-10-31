@@ -7,6 +7,11 @@ export interface SeenByUser {
   seenAt: string
 }
 
+export interface AssignedUser {
+  id: number
+  fullName: string
+}
+
 export interface FacebookConversation {
   id: number
   conversationId: string
@@ -26,4 +31,8 @@ export interface FacebookConversation {
   updatedAt: string
   tags?: Tag[] // Tags gắn với conversation
   profilePictureUrl?: string // Cached từ Facebook API
+  assignedUserId?: number // User được assign (ID)
+  assignedByUserId?: number // User đi assign (ID)
+  assignedUser?: AssignedUser // User được assign (full info)
+  assignedByUser?: AssignedUser // User đi assign (full info)
 }

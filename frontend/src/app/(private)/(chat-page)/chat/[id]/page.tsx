@@ -71,14 +71,13 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   }, [channel])
 
   const {
-    filteredConversations,
+    conversations,
     selectedConversation,
     selectedId,
     loading,
     allTags,
     setConversations,
     setSelectedId,
-    setSearchTerm,
     updateConversation,
     setLoading,
     assignTagToConversation,
@@ -86,13 +85,11 @@ function ChatPageMain({ channel }: { channel: Channel }) {
   } = useChatPageContext()
 
   // Search & Tags filter functionality
-  const { search, debouncedSearch, handleSearchChange } = useConversationSearch()
+  const [searchValue, setSearchValue] = useState("")
+  const { search, handleSearchChange, handleSearch } = useConversationSearch({
+    onSearchChange: setSearchValue,
+  })
   const { selectedTagIds, handleTagsChange } = useConversationTagsFilter({ allTags })
-
-  // Sync search term với context để filter UI
-  useEffect(() => {
-    setSearchTerm(debouncedSearch)
-  }, [debouncedSearch, setSearchTerm])
 
   // Filter states
   const [filterUnread, setFilterUnread] = useState(false)
@@ -113,7 +110,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     channelId: channel.id,
     limit: 50,
     page: 1,
-    search: debouncedSearch,
+    search: searchValue,
     tags: selectedTagIds.length > 0 ? selectedTagIds : undefined,
     unread: filterUnread || undefined,
     hasPhone: filterHasPhone,
@@ -129,7 +126,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
     isFetchingNextPage,
     fetchNextPage,
     searchValue:
-      debouncedSearch +
+      searchValue +
       selectedTagIds.join(",") +
       String(filterUnread) +
       String(filterHasPhone) +
@@ -222,7 +219,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
             triggerRef={triggerRef}
           />
         )}
-        conversations={filteredConversations}
+        conversations={conversations}
         selectedId={selectedId}
         onSelect={handleSelectConversation}
         isFetchingNextPage={isFetchingNextPage}
@@ -230,6 +227,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         onLoadMore={handleLoadMore}
         searchValue={search}
         onSearchChange={handleSearchChange}
+        onSearch={handleSearch}
         allTags={allTags}
         selectedTagIds={selectedTagIds}
         onTagsChange={handleTagsChange}

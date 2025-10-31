@@ -10,6 +10,7 @@ import {
   Index,
 } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
+import { User } from "src/domains/users/entities/user.entity";
 
 @Entity("facebook_conversation")
 @Unique(["conversationId", "channelId"])
@@ -72,6 +73,20 @@ export class FacebookConversationEntity {
 
   @Column({ type: "json", nullable: true })
   phoneNumbers?: string[];
+
+  @Column({ nullable: true })
+  assignedUserId?: number;
+
+  @Column({ nullable: true })
+  assignedByUserId?: number;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "assignedUserId" })
+  assignedUser?: User;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "assignedByUserId" })
+  assignedByUser?: User;
 
   @CreateDateColumn()
   createdAt: Date;

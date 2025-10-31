@@ -3,8 +3,10 @@ import { CurrentUserId } from "src/common/decorators";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { GetConversationsByChannelDto, GetConversationsByIdsDto } from "./dto/get-conversation.dto";
+import { AssignConversationDto } from "./dto/assign-conversation.dto";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
 import { FacebookConversationService } from "./facebook-conversation.service";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/conversations")
@@ -44,5 +46,41 @@ export class FacebookConversationController {
     @Param("conversationId") conversationId: number,
   ): Promise<FacebookConversationEntity> {
     return this.facebookConversationService.markAsRead(userId, conversationId);
+  }
+
+  /**
+   * Gán conversation cho user
+   * POST /facebook/conversations/:conversationId/assign
+   */
+  @Post(":conversationId/assign")
+  async assignConversation(
+    @CurrentUserId() currentUserId: number,
+    @Param("conversationId") conversationId: number,
+    @Body() body: AssignConversationDto,
+  ): Promise<HttpResult> {
+    await this.facebookConversationService.assignConversation(
+      conversationId,
+      body.userId,
+      currentUserId,
+    );
+    return {
+      success: true,
+      message: "Conversation assigned successfully",
+    };
+  }
+
+  /**
+   * Bỏ gán conversation (unassign)
+   * POST /facebook/conversations/:conversationId/unassign
+   */
+  @Post(":conversationId/unassign")
+  async unassignConversation(
+    @Param("conversationId") conversationId: number,
+  ): Promise<HttpResult> {
+    await this.facebookConversationService.unassignConversation(conversationId);
+    return {
+      success: true,
+      message: "Conversation unassigned successfully",
+    };
   }
 }

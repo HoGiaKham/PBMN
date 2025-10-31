@@ -10,6 +10,7 @@ import { memo, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
+import UserAvatar from "@/components/common/UserAvatar"
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
@@ -46,11 +47,13 @@ export const ConversationListItem = memo(function ConversationListItem({
     }
   }, [showTagsTooltip])
 
+  const isAssigned = !!conversation.assignedUserId
+
   return (
     <div
       onClick={() => !isSelected && onSelect(conversation.id, { profilePictureUrl })}
       className={clsx(
-        "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-3 transition-colors",
+        "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-3 transition-colors relative",
         isSelected && "!bg-blue-100",
         hasUnread && !isSelected && "bg-blue-50/50",
       )}
@@ -109,11 +112,19 @@ export const ConversationListItem = memo(function ConversationListItem({
             {" "}
             {conversation.snippet || "..."}
           </div>
+
+          {/* Assigned user indicator */}
+          {isAssigned && conversation.assignedUser && (
+            <UserAvatar
+              name={conversation.assignedUser.fullName}
+              size="sm"
+            />
+          )}
         </div>
 
         <div className="flex items-center justify-between mt-2">
           {/* Tags */}
-          <div className="flex flex-1 gap-1.5">
+          <div className="flex flex-1 gap-1.5 items-center flex-wrap">
             {conversation.tags && conversation.tags.length > 0 && (
               <>
                 {conversation.tags.slice(0, 2).map((tag) => (

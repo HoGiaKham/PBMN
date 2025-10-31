@@ -1,5 +1,6 @@
 import { TagEntity } from "src/domains/conversation-tags/entities/tag.entity";
 import { QuickReplyTemplateEntity } from "src/domains/quick-reply-template/entities/quick-reply-template.entity";
+import { User } from "src/domains/users/entities/user.entity";
 
 /**
  * DTO cho settings của 1 channel
@@ -8,6 +9,7 @@ export class ChannelSettingsDto {
   channelId: number;
   tags: TagEntity[];
   quickTemplateMessages: QuickReplyTemplateEntity[];
+  users: Array<Pick<User, "id" | "fullName">>;
 }
 
 /**

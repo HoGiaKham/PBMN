@@ -1,6 +1,6 @@
 import { httpRequest } from "@/lib/server"
 import { FacebookConversation } from "../types"
-import { PaginatedResult } from "@/lib/shared/types"
+import { HttpResult, PaginatedResult } from "@/lib/shared/types"
 import {
   GetFacebookConversationsDto,
   GetFacebookConversationsByGroupIdsDto,
@@ -53,6 +53,25 @@ export async function markConversationAsRead(
   conversationId: number,
 ): Promise<FacebookConversation> {
   return await httpRequest(`/facebook/conversations/${conversationId}/mark-as-read`, {
+    method: "POST",
+  })
+}
+
+/**
+ * Gán hội thoại cho user (assign)
+ */
+export async function addAssign(conversationId: number, assigneeUserId: number): Promise<HttpResult> {
+  return await httpRequest(`/facebook/conversations/${conversationId}/assign`, {
+    method: "POST",
+    body: { userId: assigneeUserId },
+  })
+}
+
+/**
+ * Bỏ gán hội thoại (unassign)
+ */
+export async function removeAssign(conversationId: number): Promise<HttpResult> {
+  return await httpRequest(`/facebook/conversations/${conversationId}/unassign`, {
     method: "POST",
   })
 }
