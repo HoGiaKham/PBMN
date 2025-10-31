@@ -28,9 +28,16 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     try {
       const { source, payload } = job.data;
 
+      // ⚡ Xử lý riêng cho comment webhook - duyệt qua TẤT CẢ entry và changes
+      const isCommentWebhook = this.isCommentWebhook(payload);
+      if (isCommentWebhook) {
+        return await this.handleCommentWebhook(source, payload);
+      }
+
+      // Xử lý các webhook khác (logic cũ)
       const { event, description, executor } = this.parseFacebookWebhook(payload);
 
-      await this.webhookService.handleWebhookLog(
+     const webhookLog = await this.webhookService.handleWebhookLog(
         source,
         { ...payload, description },
         event,
@@ -41,7 +48,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
         return { ok: false, reason: "NO_EXECUTOR" };
       }
 
-      await executor.execute(payload);
+      await executor.execute({...payload, webhookLogId: webhookLog.id});
 
       // this.logger.log(`[Webhook][${source}] ${event} -> ${description}`);
 
@@ -49,6 +56,99 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     } catch (error) {
       return { ok: false, error: error.message };
     }
+  }
+
+  /**
+   * Kiểm tra xem payload có phải comment webhook không
+   */
+  private isCommentWebhook(payload: any): boolean {
+    if (payload?.object !== "page") return false;
+    
+    // Duyệt qua tất cả entry và changes để check có comment nào không
+    for (const entry of payload?.entry || []) {
+      for (const change of entry?.changes || []) {
+        if (change.field === "feed" && change.value?.item === "comment") {
+          return true;
+        }
+      }
+    }
+    
+    return false;
+  }
+
+  /**
+   * Xử lý comment webhook - duyệt qua TẤT CẢ entry và changes
+   * Mỗi entry sẽ được execute riêng nhưng chỉ ghi log một lần cho toàn bộ payload
+   */
+  private async handleCommentWebhook(source: string, payload: any) {
+    const executor = this.executorRegistry.get(FACEBOOK_ACTIONS.FACEBOOK_COMMENT);
+    
+    if (!executor) {
+      this.logger.error(`No executor found for comment webhook`);
+      return { ok: false, reason: "NO_EXECUTOR" };
+    }
+
+    // Đếm tổng số comments để tạo description
+    let totalCommentCount = 0;
+    for (const entry of payload?.entry || []) {
+      for (const change of entry?.changes || []) {
+        if (change.field === "feed" && change.value?.item === "comment") {
+          totalCommentCount++;
+        }
+      }
+    }
+
+    const description = `Webhook comment: ${totalCommentCount} comment(s) từ ${payload?.entry?.length || 0} entry`;
+    const event = "feed_comment";
+
+    // Ghi log một lần cho toàn bộ payload
+    const webhookLog = await this.webhookService.handleWebhookLog(
+      source,
+      { ...payload, description },
+      event,
+    );
+
+    const results = { success: 0, failed: 0 };
+
+    // Duyệt qua từng entry và execute riêng
+    for (const entry of payload?.entry || []) {
+      // Đếm số comments trong entry này
+      let commentCountInEntry = 0;
+      for (const change of entry?.changes || []) {
+        if (change.field === "feed" && change.value?.item === "comment") {
+          commentCountInEntry++;
+        }
+      }
+
+      // Bỏ qua nếu entry này không có comment
+      if (commentCountInEntry === 0) {
+        continue;
+      }
+
+      // Tạo payload riêng cho entry này
+      const entryPayload = {
+        object: payload.object,
+        entry: [entry], // Chỉ gồm 1 entry
+      };
+
+      const entryId = entry?.id || "unknown";
+
+      try {
+        // Execute executor cho entry này (dùng chung webhookLogId)
+        await executor.execute({...entryPayload, webhookLogId: webhookLog.id});
+
+        results.success++;
+      } catch (error) {
+        this.logger.error(`Failed to process entry ${entryId}: ${error.message}`);
+        results.failed++;
+      }
+    }
+
+    if (results.failed > 0) {
+      return { ok: false, reason: `${results.failed} entry(s) failed` };
+    }
+
+    return { ok: true };
   }
 
   /**
@@ -160,6 +260,31 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
         return {
           event: "plugin_comment",
           description: `User ${value.from.name} (${value.from.id}) đã comment: "${value.message}" (id=${value.id})`,
+        };
+      }
+
+      case "feed": {
+        // Xử lý webhook feed (comment trên post)
+        if (value.item === "comment") {
+          const executor = this.executorRegistry.get(
+            FACEBOOK_ACTIONS.FACEBOOK_COMMENT,
+          );
+          const commentId = value.comment_id;
+          const postId = value.post_id;
+          const fromName = value.from?.name || "Unknown";
+          const message = value.message || "";
+
+          return {
+            event: "feed_comment",
+            description: `User ${fromName} (${value.from?.id}) đã comment trên post ${postId}: "${message}" (comment_id=${commentId})`,
+            executor,
+          };
+        }
+
+        // Các feed event khác (post, reaction, etc.)
+        return {
+          event: `feed_${value.item || "unknown"}`,
+          description: `Webhook feed event: ${value.item || "unknown"}`,
         };
       }
 

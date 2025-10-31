@@ -16,6 +16,7 @@ import { FacebookConversationModule } from "./facebook-conversations/facebook-co
 import { FacebookMessageModule } from "./facebook-messages/facebook-message.module";
 import { FacebookWebhookModule } from "./facebook-webhook/facebook-webhook.module";
 import { FacebookAttachmentsModule } from "./facebook-attachments/facebook-attachments.module";
+import { FacebookCommentsModule } from "./facebook-comments/facebook-comments.module";
 
 /**
  * MarketingModule
@@ -41,6 +42,7 @@ import { FacebookAttachmentsModule } from "./facebook-attachments/facebook-attac
     FacebookAttachmentsModule, // Module quản lý Facebook attachments
     FacebookAdsCreatorModule, // Module tạo hàng loạt quảng cáo
     FacebookWebhookModule, // Module quản lý webhook Facebook
+    FacebookCommentsModule, // Module quản lý Facebook comments
   ],
 })
 export class FacebookDomainModule {}
