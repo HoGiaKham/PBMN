@@ -10,18 +10,23 @@ import {
   ValidateNested,
 } from "class-validator";
 import { Type } from "class-transformer";
+import { AttachmentType } from "src/shared/enums/attachment.enums";
 
 /**
  * DTO cho attachment trong message
  * Phù hợp với Facebook Send API
  */
 export class MessageAttachmentDto {
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
-  id: string; // Facebook attachment ID
+  id: number; // ID Upload file
 
-  @IsEnum(['image', 'video', 'audio', 'file'])
-  type: 'image' | 'video' | 'audio' | 'file';
+  @IsOptional()
+  @IsString()
+  attachmentId?: string; // Facebook attachment ID
+
+  @IsEnum(AttachmentType)
+  type: AttachmentType;
 
   @IsOptional()
   @IsString()

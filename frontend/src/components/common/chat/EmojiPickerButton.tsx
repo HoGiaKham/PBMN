@@ -94,4 +94,3 @@ export function EmojiPickerButton({ onEmojiSelect }: EmojiPickerButtonProps) {
     </div>
   )
 }
-

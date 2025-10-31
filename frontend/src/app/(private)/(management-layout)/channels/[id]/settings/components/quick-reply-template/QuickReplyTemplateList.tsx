@@ -14,7 +14,7 @@ import { IoAdd } from "react-icons/io5"
 import {
   LuPencilLine as PencilLine,
   LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2
+  LuTrash2 as Trash2,
 } from "react-icons/lu"
 
 interface Props {
@@ -105,16 +105,16 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
           ) : (
             <span className="text-[0.85rem] font-medium text-slate-400 italic">Không có topic</span>
           ),
-      }, 
+      },
       {
         key: "message",
-        label: "Tin nhắn", 
+        label: "Tin nhắn",
         render: (_: any, row: QuickReplyTemplate) => (
           <p className="line-clamp-1 text-slate-600">
             {row.messages?.map((message) => message.text).join(", ")}
           </p>
         ),
-      },  
+      },
     ],
     [handleDelete, onEdit],
   )

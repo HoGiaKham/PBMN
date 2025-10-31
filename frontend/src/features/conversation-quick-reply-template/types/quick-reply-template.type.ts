@@ -2,7 +2,8 @@
  * Attachment structure - phù hợp với Facebook Send API
  */
 export interface MessageAttachment {
-  id: string // Facebook attachment ID (sau khi upload)
+  id: number // ID Upload file
+  attachmentId?: string // Facebook attachment ID (sau khi upload)
   type: "image" | "video" | "audio" | "file" // Loại attachment
   url?: string // URL để preview (optional)
   previewImage?: string // URL để preview (optional)

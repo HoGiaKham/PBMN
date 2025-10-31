@@ -15,7 +15,8 @@ import {
 import Image from "next/image"
 import { useEffect, useState } from "react"
 import { EmojiTextarea } from "../../form/EmojiTextarea"
-import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"
+import UploadFileModal from "../../upload-file-modal/UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import FacebookCTASection from "../facebook-cta/FacebookCTASection"
 import IconButton from "../../button/IconButton"
 

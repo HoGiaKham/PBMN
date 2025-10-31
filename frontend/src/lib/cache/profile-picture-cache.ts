@@ -1,9 +1,9 @@
 /**
  * Shared cache cho Facebook profile pictures
- * 
+ *
  * DEVELOPMENT: In-memory cache (Map)
  * PRODUCTION: Nên migrate sang Redis
- * 
+ *
  * Migration guide:
  * 1. Install: npm install ioredis
  * 2. Setup Redis connection
@@ -53,7 +53,7 @@ class ProfilePictureCache {
    */
   set(psid: string, url: string): void {
     const cacheKey = `profile:${psid}`
-    
+
     this.cache.set(cacheKey, {
       url,
       timestamp: Date.now(),
@@ -103,11 +103,11 @@ class ProfilePictureCache {
 
     // Sort by timestamp and keep only newest entries
     const sortedEntries = Array.from(this.cache.entries()).sort(
-      (a, b) => b[1].timestamp - a[1].timestamp
+      (a, b) => b[1].timestamp - a[1].timestamp,
     )
 
     this.cache.clear()
-    
+
     sortedEntries.slice(0, this.MAX_ENTRIES).forEach(([key, value]) => {
       this.cache.set(key, value)
     })
@@ -116,4 +116,3 @@ class ProfilePictureCache {
 
 // Singleton instance
 export const profilePictureCache = new ProfilePictureCache()
-

@@ -27,4 +27,3 @@ export default function PagesPanel({ account }: PagesPanelProps) {
     </div>
   )
 }
-

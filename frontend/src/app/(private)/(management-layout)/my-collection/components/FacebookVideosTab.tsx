@@ -5,7 +5,7 @@ import { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { LuPlay as Play } from "react-icons/lu"
 import Image from "next/image"
 import { FacebookVideo } from "@/features/facebook/types"
-import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 function mapFacebookVideo(video: FacebookVideo): UnifiedMediaFile {
   return {

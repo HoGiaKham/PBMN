@@ -52,4 +52,3 @@ export function getFacebookPictureUrlWithToken(
 ): string {
   return `${FACEBOOK_GRAPH_API_URL}/${id}/picture?type=${type}&access_token=${accessToken}`
 }
-

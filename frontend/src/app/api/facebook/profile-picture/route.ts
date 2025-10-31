@@ -4,7 +4,7 @@ import { FACEBOOK_GRAPH_API_URL } from "@/lib/constants/facebook"
 
 /**
  * API Route để fetch Facebook profile picture với server-side caching
- * 
+ *
  * Benefits:
  * - Server-side caching giảm calls đến Facebook API
  * - Centralized error handling
@@ -18,15 +18,12 @@ export async function GET(request: NextRequest) {
     const accessToken = searchParams.get("accessToken")
 
     if (!psid || !accessToken) {
-      return NextResponse.json(
-        { error: "Missing psid or accessToken" },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: "Missing psid or accessToken" }, { status: 400 })
     }
 
     // Check cache first
     const cachedUrl = profilePictureCache.get(psid)
-    
+
     if (cachedUrl) {
       return NextResponse.json(
         { profilePictureUrl: cachedUrl, cached: true },
@@ -34,7 +31,7 @@ export async function GET(request: NextRequest) {
           headers: {
             "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=43200",
           },
-        }
+        },
       )
     }
 
@@ -46,7 +43,7 @@ export async function GET(request: NextRequest) {
       // Return placeholder on error instead of failing
       return NextResponse.json(
         { profilePictureUrl: null, error: response.statusText },
-        { status: 200 } // Return 200 to not break UI
+        { status: 200 }, // Return 200 to not break UI
       )
     }
 
@@ -64,16 +61,12 @@ export async function GET(request: NextRequest) {
         headers: {
           "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=43200",
         },
-      }
+      },
     )
   } catch (error: any) {
     console.error("[ProfilePictureAPI] Error:", error.message)
-    
+
     // Return null instead of error to not break UI
-    return NextResponse.json(
-      { profilePictureUrl: null, error: error.message },
-      { status: 200 }
-    )
+    return NextResponse.json({ profilePictureUrl: null, error: error.message }, { status: 200 })
   }
 }
-

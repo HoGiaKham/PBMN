@@ -139,35 +139,38 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   }, [pages])
 
   // Handle toggle - update ngay lập tức
-  const handleToggle = useCallback((pageId: string) => {
-    setPendingChanges((prev) => {
-      const newMap = new Map(prev)
-      const page = pages.find((p) => p.id === pageId)
-      const currentValue = page?.isConnected ?? false
-      const pendingValue = prev.get(pageId)
-      
-      // Nếu chưa có pending change, toggle từ current value
-      // Nếu đã có pending change, toggle từ pending value
-      const currentState = pendingValue !== undefined ? pendingValue : currentValue
-      const newState = !currentState
-      
-      // Nếu newState === originalValue thì xóa khỏi Map (không có change)
-      if (newState === currentValue) {
-        newMap.delete(pageId)
-      } else {
-        newMap.set(pageId, newState)
-      }
-      
-      return newMap
-    })
-  }, [pages])
+  const handleToggle = useCallback(
+    (pageId: string) => {
+      setPendingChanges((prev) => {
+        const newMap = new Map(prev)
+        const page = pages.find((p) => p.id === pageId)
+        const currentValue = page?.isConnected ?? false
+        const pendingValue = prev.get(pageId)
+
+        // Nếu chưa có pending change, toggle từ current value
+        // Nếu đã có pending change, toggle từ pending value
+        const currentState = pendingValue !== undefined ? pendingValue : currentValue
+        const newState = !currentState
+
+        // Nếu newState === originalValue thì xóa khỏi Map (không có change)
+        if (newState === currentValue) {
+          newMap.delete(pageId)
+        } else {
+          newMap.set(pageId, newState)
+        }
+
+        return newMap
+      })
+    },
+    [pages],
+  )
 
   const ACCESS_KEYS = useMemo(() => Object.keys(TASK_INFO), [])
 
   const handleConnectAll = useCallback(() => {
     setPendingChanges((prev) => {
       const newMap = new Map(prev)
-      
+
       // Tìm tất cả pages chưa kết nối
       const disconnectedPages = filteredPages.filter((page) => {
         const currentValue = page.isConnected ?? false
@@ -186,7 +189,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           newMap.set(page.id, true)
         }
       })
-      
+
       return newMap
     })
 
@@ -201,7 +204,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const handleDisconnectAll = useCallback(() => {
     setPendingChanges((prev) => {
       const newMap = new Map(prev)
-      
+
       // Tìm tất cả pages đã kết nối
       const connectedPages = filteredPages.filter((page) => {
         const currentValue = page.isConnected ?? false
@@ -220,7 +223,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           newMap.set(page.id, false)
         }
       })
-      
+
       return newMap
     })
 
@@ -246,21 +249,21 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     const BATCH_SIZE = 20
     const allEntries = Array.from(pendingChanges.entries())
     const totalChanges = allEntries.length
-    
+
     // Count connect vs disconnect
     const toConnect = allEntries.filter(([, isConnected]) => isConnected).length
     const toDisconnect = allEntries.filter(([, isConnected]) => !isConnected).length
 
     try {
       setLoading(true)
-      
+
       // Process in batches of 20
       let successCount = 0
       let failedCount = 0
-      
+
       for (let i = 0; i < allEntries.length; i += BATCH_SIZE) {
         const batch = allEntries.slice(i, i + BATCH_SIZE)
-        
+
         const payload: FacebookPageWithStatus[] = batch.map(([id, isConnected]) => {
           const original = pages.find((p) => p.id === id)
           return {
@@ -273,9 +276,9 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         try {
           const res = await connectFacebookPages(accountId, payload)
           if (!res?.success) throw new Error(res?.message || "Kết nối thất bại")
-          
+
           successCount += batch.length
-          
+
           // Update pages state optimistically for this batch
           setPages((prevPages) =>
             prevPages.map((page) => {
@@ -426,7 +429,10 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 >
                   STT
                 </th>
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[480px] max-w-[480px]">
+                <th
+                  rowSpan={2}
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[480px] max-w-[480px]"
+                >
                   Tài khoản
                 </th>
                 <th

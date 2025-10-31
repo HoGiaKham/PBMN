@@ -85,8 +85,7 @@ export default function TagsSyncList({
               <div
                 className="px-4 h-[20px] rounded-full inline-flex items-center justify-center min-w-[120px]"
                 style={{ backgroundColor: tag.color }}
-              >
-              </div>
+              ></div>
             </div>
           </label>
         ))}
@@ -95,10 +94,10 @@ export default function TagsSyncList({
       {/* Footer with count */}
       <div className="bg-slate-50 border-t border-line px-4 py-2">
         <p className="text-[0.8rem] text-slate-600">
-          Đã chọn <span className="font-semibold text-primary">{selectedTagIds.length}</span> / {tags.length} thẻ
+          Đã chọn <span className="font-semibold text-primary">{selectedTagIds.length}</span> /{" "}
+          {tags.length} thẻ
         </p>
       </div>
     </div>
   )
 }
-

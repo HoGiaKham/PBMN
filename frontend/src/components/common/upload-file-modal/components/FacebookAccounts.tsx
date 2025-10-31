@@ -7,7 +7,7 @@ import { useState } from "react"
 import FacebookFileUploader from "./FacebookFileUploader"
 import FacebookImagesTab from "./FacebookImagesTab"
 import FacebookVideosTab from "./FacebookVideosTab"
-import { UnifiedMediaFile } from "../UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
   multiple?: boolean

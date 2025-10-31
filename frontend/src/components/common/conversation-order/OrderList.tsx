@@ -1,9 +1,6 @@
 "use client"
 
-import {
-  Order,
-  OrderStatus
-} from "@/features/orders"
+import { Order, OrderStatus } from "@/features/orders"
 import { formatMessageTime, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
@@ -88,7 +85,7 @@ const ORDER_STATUS_CONFIG = {
     borderColor: "border-orange-600",
     icon: <FaUndo className="w-3.5 h-3.5" />,
   },
-} as const;
+} as const
 
 const OrderItem = memo(
   ({
@@ -123,7 +120,6 @@ const OrderItem = memo(
         return () => document.removeEventListener("mousedown", handleClickOutside)
       }
     }, [showStatusMenu])
-
 
     const handleStatusChange = useCallback(
       (newStatus: OrderStatus) => {
@@ -184,7 +180,6 @@ const OrderItem = memo(
           </div>
         </div>
 
-
         {/* Expanded Content - White Background with Animation */}
         <AnimatePresence initial={false}>
           {isExpanded && (
@@ -229,7 +224,6 @@ const OrderItem = memo(
                 </div>
               </div>
               <div className="p-3 bg-white space-y-3">
-
                 {/* Customer Info */}
                 <div className="space-y-2 pb-2 border-b border-line border-dashed">
                   <div className="flex items-center gap-3">
@@ -267,7 +261,9 @@ const OrderItem = memo(
                 {/* Order Items */}
                 {order.items && order.items.length > 0 && (
                   <div className="space-y-3 pb-2 border-b border-line border-dashed">
-                    <div className="text-[0.85rem] font-semibold text-slate-700 mb-1">Sản phẩm:</div>
+                    <div className="text-[0.85rem] font-semibold text-slate-700 mb-1">
+                      Sản phẩm:
+                    </div>
                     {order.items.map((item) => (
                       <div key={item.id} className="flex justify-between text-[0.85rem]">
                         <div className="flex-1">
@@ -309,7 +305,6 @@ const OrderItem = memo(
                   </div>
                 </div>
 
-
                 {order.notes && (
                   <div className="p-2 bg-amber-50 border border-amber-100 rounded text-[0.825rem] text-slate-600">
                     <span className="font-medium">Ghi chú: </span>
@@ -330,8 +325,8 @@ const OrderItem = memo(
                   Cập nhật lần cuối bởi{" "}
                   <span className="font-medium text-slate-700">
                     {order.updater?.fullName || order.creator?.fullName || "N/A"}
-                  </span>
-                  {" "}tại{" "}
+                  </span>{" "}
+                  tại{" "}
                   <span className="font-medium text-slate-700">
                     {formatMessageTime(order.updatedAt)}
                   </span>
@@ -340,8 +335,8 @@ const OrderItem = memo(
                   Tạo bởi{" "}
                   <span className="font-medium text-slate-700">
                     {order.creator?.fullName || "N/A"}
-                  </span>
-                  {" "}tại{" "}
+                  </span>{" "}
+                  tại{" "}
                   <span className="font-medium text-slate-700">
                     {formatMessageTime(order.createdAt)}
                   </span>
@@ -384,7 +379,6 @@ const OrderItem = memo(
             </motion.div>
           )}
         </AnimatePresence>
-
       </div>
     )
   },

@@ -4,7 +4,7 @@ import { Account } from "@/features/account/types"
 import {
   ChannelSyncLog,
   getSyncLogsByAccountId,
-  getSyncStatistics
+  getSyncStatistics,
 } from "@/features/channel/services/channel-sync-log.service"
 import { formatDate } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
@@ -28,7 +28,7 @@ export default function SyncHistoryList({ account }: SyncHistoryListProps) {
   // Fetch sync logs
   const { data: logs = [], isLoading: logsLoading } = useQuery({
     queryKey: ["channel-sync-logs", accountId],
-    queryFn: () => accountId ? getSyncLogsByAccountId(accountId, 50) : Promise.resolve([]),
+    queryFn: () => (accountId ? getSyncLogsByAccountId(accountId, 50) : Promise.resolve([])),
     enabled: !!accountId,
     refetchInterval: 3000, // Fast refresh to see real-time progress
   })
@@ -39,7 +39,7 @@ export default function SyncHistoryList({ account }: SyncHistoryListProps) {
   // Fetch statistics
   const { data: stats } = useQuery({
     queryKey: ["channel-sync-statistics", accountId],
-    queryFn: () => accountId ? getSyncStatistics(accountId) : Promise.resolve(null),
+    queryFn: () => (accountId ? getSyncStatistics(accountId) : Promise.resolve(null)),
     enabled: !!accountId,
     refetchInterval: hasProcessing ? 5000 : 30000, // Faster refresh when processing
   })
@@ -118,9 +118,7 @@ export default function SyncHistoryList({ account }: SyncHistoryListProps) {
                     </td>
                   </tr>
                 ) : (
-                  logs.map((log: ChannelSyncLog) => (
-                    <LogRow key={log.id} log={log} />
-                  ))
+                  logs.map((log: ChannelSyncLog) => <LogRow key={log.id} log={log} />)
                 )}
               </tbody>
             </table>
@@ -135,20 +133,20 @@ function StatCard({
   label,
   value,
   icon,
-  highlight
+  highlight,
 }: {
-  label: string;
-  value: number;
-  icon: React.ReactNode;
+  label: string
+  value: number
+  icon: React.ReactNode
   highlight?: boolean
 }) {
   return (
-    <div className={clsx(
-      "border rounded-df p-3.5 transition-colors",
-      highlight
-        ? "bg-blue-50 border-blue-200"
-        : "bg-slate-50 border-line"
-    )}>
+    <div
+      className={clsx(
+        "border rounded-df p-3.5 transition-colors",
+        highlight ? "bg-blue-50 border-blue-200" : "bg-slate-50 border-line",
+      )}
+    >
       <div className="flex items-center justify-between mb-2">
         <span className="text-[0.75rem] text-slate-600 font-medium">{label}</span>
         {icon}
@@ -166,7 +164,7 @@ function LogRow({ log }: { log: ChannelSyncLog }) {
       <tr
         className={clsx(
           "border-b border-line hover:bg-slate-50 cursor-pointer transition-colors",
-          expanded && "bg-slate-50"
+          expanded && "bg-slate-50",
         )}
         onClick={() => setExpanded(!expanded)}
       >
@@ -174,7 +172,8 @@ function LogRow({ log }: { log: ChannelSyncLog }) {
           <div className="text-[0.75rem] font-medium">{formatDate(log.createdAt)}</div>
           {log.startedAt && (
             <div className="text-[0.7rem] text-slate-500">
-              Thời gian: {calculateDuration(log.startedAt, log.completedAt || new Date().toISOString())}
+              Thời gian:{" "}
+              {calculateDuration(log.startedAt, log.completedAt || new Date().toISOString())}
             </div>
           )}
         </td>
@@ -251,10 +250,12 @@ function StatusBadge({ status }: { status: string }) {
   }[status] || { label: status, className: "bg-slate-100 text-slate-700" }
 
   return (
-    <span className={clsx(
-      "px-3 py-1 rounded-full text-[0.75rem] font-semibold inline-flex items-center gap-1.5",
-      config.className
-    )}>
+    <span
+      className={clsx(
+        "px-3 py-1 rounded-full text-[0.75rem] font-semibold inline-flex items-center gap-1.5",
+        config.className,
+      )}
+    >
       {status === "PROCESSING" && (
         <span className="inline-block w-1.5 h-1.5 bg-blue-600 rounded-full animate-ping" />
       )}
@@ -272,4 +273,3 @@ function calculateDuration(start: string, end: string): string {
   const remainingSeconds = seconds % 60
   return `${minutes}m ${remainingSeconds}s`
 }
-

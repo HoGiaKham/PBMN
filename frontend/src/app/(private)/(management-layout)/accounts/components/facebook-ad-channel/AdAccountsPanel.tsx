@@ -10,11 +10,7 @@ interface AdAccountsPanelProps {
 
 export default function AdAccountsPanel({ account }: AdAccountsPanelProps) {
   if (!account) {
-    return (
-      <div className="p-6 text-center text-slate-500">
-        Chọn một tài khoản để xem thông tin
-      </div>
-    )
+    return <div className="p-6 text-center text-slate-500">Chọn một tài khoản để xem thông tin</div>
   }
 
   return (
@@ -34,7 +30,9 @@ export default function AdAccountsPanel({ account }: AdAccountsPanelProps) {
 
           <div className="flex items-center leading-none">
             <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">ID Tài khoản</p>
-            <p className="font-semibold text-slate-700 text-[0.85rem]">{account.providerAccountId}</p>
+            <p className="font-semibold text-slate-700 text-[0.85rem]">
+              {account.providerAccountId}
+            </p>
           </div>
 
           <div className="flex items-center leading-none">
@@ -52,7 +50,9 @@ export default function AdAccountsPanel({ account }: AdAccountsPanelProps) {
           </div>
 
           <div className="flex items-center leading-none">
-            <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">Cập nhật lần cuối</p>
+            <p className="font-medium text-[0.8rem] text-slate-500 min-w-[150px]">
+              Cập nhật lần cuối
+            </p>
             <p className="font-semibold text-slate-700 text-[0.85rem]">
               {formatDate(account.updatedAt || "")}
             </p>
@@ -74,4 +74,3 @@ export default function AdAccountsPanel({ account }: AdAccountsPanelProps) {
     </div>
   )
 }
-

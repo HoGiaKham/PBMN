@@ -42,8 +42,8 @@ export const uploadFacebookMessageAttachments = async (
 
   // Append files với key "files"
   files.forEach((file) => {
-    console.log(file.name);
-    
+    console.log(file.name)
+
     formData.append("files", file)
   })
 
@@ -86,14 +86,14 @@ export const getAttachmentsMetadata = async (
  * Lấy danh sách attachments đã upload của một Facebook page
  * Mỗi page có attachment IDs riêng, không thể dùng chung
  * Sắp xếp theo mới nhất trước, limit 100 files
- * 
+ *
  * @param pageId - Facebook Page ID
  * @returns Danh sách attachments của page đó
  */
 export const getPageAttachments = async (pageId: string): Promise<UploadFileMetadata[]> => {
   const response = await httpRequest<{ count: number; attachments: UploadFileMetadata[] }>(
     `/facebook/attachments/page?pageId=${pageId}`,
-    { method: "GET" }
+    { method: "GET" },
   )
   return response.attachments
 }

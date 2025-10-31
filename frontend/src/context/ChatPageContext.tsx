@@ -59,16 +59,16 @@ export function ChatPageProvider({
 
   const allTags = useMemo(() => {
     const allTagsFlat = Object.values(settings).flatMap((channelSetting) => channelSetting.tags)
-    
+
     // Lấy unique theo globalKey, ưu tiên tag đầu tiên gặp
-    const uniqueTagsMap = new Map<string, typeof allTagsFlat[0]>()
-    
-    allTagsFlat.forEach(tag => {
+    const uniqueTagsMap = new Map<string, (typeof allTagsFlat)[0]>()
+
+    allTagsFlat.forEach((tag) => {
       if (!uniqueTagsMap.has(tag.globalKey)) {
         uniqueTagsMap.set(tag.globalKey, tag)
       }
     })
-    
+
     return Array.from(uniqueTagsMap.values())
   }, [settings])
 

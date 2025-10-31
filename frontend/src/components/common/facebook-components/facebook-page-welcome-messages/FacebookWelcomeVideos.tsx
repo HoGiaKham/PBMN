@@ -3,7 +3,8 @@
 import { LuVideo as Video } from "react-icons/lu"
 import Image from "next/image"
 import { useState } from "react"
-import UploadFileModal, { UnifiedMediaFile } from "../../upload-file-modal/UploadFileModal"
+import UploadFileModal from "../../upload-file-modal/UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
   adChannelId: number

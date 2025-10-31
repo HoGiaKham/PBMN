@@ -13,7 +13,8 @@ import { QuickReplyTemplateEntity } from "./quick-reply-template.entity";
  * Attachment structure - phù hợp với Facebook Send API
  */
 export interface MessageAttachment {
-  id: string; // Facebook attachment ID (sau khi upload)
+  id: number; // ID Upload file
+  attachmentId?: string; // Facebook attachment ID
   type: 'image' | 'video' | 'audio' | 'file'; // Loại attachment
   url?: string; // URL để preview (optional)
   name?: string; // Tên file (optional)

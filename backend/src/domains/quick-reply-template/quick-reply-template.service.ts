@@ -438,7 +438,16 @@ export class QuickReplyTemplateService {
         const messageEntities = templateData.sourceTemplate.messages.map(msg => {
           const messageEntity = new QuickReplyTemplateMessageEntity();
           messageEntity.text = msg.text;
-          messageEntity.attachments = msg.attachments;
+          
+          // Copy attachments nhưng xóa attachmentId (vì attachmentId là của Facebook page cụ thể)
+          messageEntity.attachments = msg.attachments
+            ? msg.attachments.map((attachment: any) => {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { attachmentId, ...attachmentWithoutId } = attachment;
+                return attachmentWithoutId;
+              })
+            : undefined;
+          
           messageEntity.order = msg.order;
           messageEntity.templateId = newTemplate.id;
           return messageEntity;

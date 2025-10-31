@@ -349,3 +349,7 @@ export const FACEBOOK_WEBHOOK_UNSUBSCRIBE_ENDPOINT = (pageId: string) =>
 /** Endpoint for checking webhook subscription status */
 export const FACEBOOK_WEBHOOK_STATUS_ENDPOINT = (pageId: string) =>
   `${FACEBOOK_GRAPH_API_URL}/${pageId}/subscribed_apps`;
+
+/** Endpoint for checking webhook subscription status */
+export const FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT = (pageId: string) =>
+  `${FACEBOOK_GRAPH_API_URL}/${pageId}/message_attachments`;

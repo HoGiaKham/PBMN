@@ -8,7 +8,7 @@ import { LuPlay as Play } from "react-icons/lu"
 import Image from "next/image"
 import { useEffect, useState } from "react"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
   onPreviewFile: (file: LightboxFile) => void

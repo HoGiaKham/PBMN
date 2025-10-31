@@ -64,12 +64,7 @@ export default function TagRow({
   }
 
   return (
-    <tr
-      className={clsx(
-        "hover:bg-slate-50 transition-colors",
-        tag.isNew && "bg-blue-50/50",
-      )}
-    >
+    <tr className={clsx("hover:bg-slate-50 transition-colors", tag.isNew && "bg-blue-50/50")}>
       {/* Checkbox */}
       <td className="px-4 py-3">
         {!tag.isNew && (
@@ -127,4 +122,3 @@ export default function TagRow({
     </tr>
   )
 }
-

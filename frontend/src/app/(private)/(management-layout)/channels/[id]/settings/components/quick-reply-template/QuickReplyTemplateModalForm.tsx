@@ -5,7 +5,7 @@ import { BaseTextarea } from "@/components/common/form"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showToast } from "@/components/common/ToastMessage"
 import PageAttachmentModal from "@/components/common/upload-file-modal/PageAttachmentModal"
-import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import {
   createQuickReplyTemplate,
   CreateQuickReplyTemplateDto,
@@ -20,12 +20,12 @@ import { getChannelById } from "@/features/channel/services/channel-service"
 import { useQuery } from "@tanstack/react-query"
 import React, { useCallback, useEffect, useState } from "react"
 import {
-  LuGripVertical as GripVertical,
-  LuImage as ImageIcon,
-  LuPlus as Plus,
-  LuTrash2 as Trash2,
-  LuUpload as Upload,
-  LuX as X,
+  LuGripVertical,
+  LuImage,
+  LuPlus,
+  LuTrash2,
+  LuUpload,
+  LuX,
 } from "react-icons/lu"
 
 interface QuickReplyTemplateModalFormProps {
@@ -152,7 +152,8 @@ export default function QuickReplyTemplateModalForm({
   const handleFilesSelected = useCallback(
     (selectedFiles: UnifiedMediaFile[]) => {
       if (currentMessageIndex === null) return
-
+      console.log(selectedFiles);
+      
       // Convert UnifiedMediaFile to MessageAttachmentDto
       const newAttachments: MessageAttachmentDto[] = selectedFiles.map((file) => {
         // Determine type from sourceType or mimeType
@@ -169,7 +170,8 @@ export default function QuickReplyTemplateModalForm({
         }
 
         return {
-          id: String(file.id), // Convert to string if needed
+          id: Number(file.id),
+          attachmentId: file.hash,
           type,
           url: file.url,
           previewImage: file.previewImage,
@@ -251,7 +253,7 @@ export default function QuickReplyTemplateModalForm({
           <div className="flex items-center justify-between mb-3">
             <label className="text-sm font-medium text-slate-700">Messages</label>
             <Button type="button" variant="outline" size="sm" onClick={addMessage}>
-              <Plus size={16} />
+              <LuPlus size={16} />
               Thêm message
             </Button>
           </div>
@@ -261,7 +263,7 @@ export default function QuickReplyTemplateModalForm({
               <div key={index} className="border border-line bg-slate-50 rounded-df p-3">
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center space-x-2">
-                    <GripVertical size={16} className="text-slate-500 cursor-move" />
+                    <LuGripVertical size={16} className="text-slate-500 cursor-move" />
                     <span className="text-[0.85rem] font-semibold text-slate-700">
                       Tin nhắn {index + 1}
                     </span>
@@ -273,7 +275,7 @@ export default function QuickReplyTemplateModalForm({
                     size="sm"
                     onClick={() => removeMessage(index)}
                   >
-                    <Trash2 size={14} />
+                    <LuTrash2 size={14} />
                     Xóa
                   </Button>
                 </div>
@@ -297,7 +299,7 @@ export default function QuickReplyTemplateModalForm({
                         size="sm"
                         onClick={() => openUploadModal(index)}
                       >
-                        <Upload size={14} />
+                        <LuUpload size={14} />
                         Thêm file
                       </Button>
                     </div>
@@ -348,7 +350,7 @@ export default function QuickReplyTemplateModalForm({
                               className="p-1.5 hover:bg-red-50 rounded transition group"
                               title="Xóa attachment"
                             >
-                              <X size={14} className="text-slate-400 group-hover:text-red-500" />
+                              <LuX size={14} className="text-slate-400 group-hover:text-red-500" />
                             </button>
                           </div>
                         ))}
@@ -358,7 +360,7 @@ export default function QuickReplyTemplateModalForm({
                     {/* Empty state */}
                     {(!message.attachments || message.attachments.length === 0) && (
                       <div className="text-center py-4 border border-dashed border-line rounded bg-slate-50">
-                        <ImageIcon size={24} className="mx-auto text-slate-300 mb-1" />
+                        <LuImage size={24} className="mx-auto text-slate-300 mb-1" />
                         <p className="text-xs text-slate-400">Chưa có attachment nào</p>
                       </div>
                     )}

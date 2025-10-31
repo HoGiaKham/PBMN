@@ -7,15 +7,18 @@ import { useEffect, useMemo, useState } from "react"
 import { LuArrowLeftRight as Sync } from "react-icons/lu"
 import clsx from "clsx"
 import Image from "next/image"
-import { getFacebookPictureUrl } from "@/lib/utils/facebook"
+import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import { BsChatSquareText, BsTags } from "react-icons/bs"
 import { useQuery } from "@tanstack/react-query"
 import { getTagsByChannelId, syncTags } from "@/features/conversation-tags/services/tag.service"
-import { getQuickReplyTemplatesByChannelId, syncTemplates } from "@/features/conversation-quick-reply-template/services/quick-reply-template.service"
+import {
+  getQuickReplyTemplatesByChannelId,
+  syncTemplates,
+} from "@/features/conversation-quick-reply-template/services/quick-reply-template.service"
 import TagsSyncList from "./TagsSyncList"
 import TemplatesSyncList from "./TemplatesSyncList"
 import SearchInput from "@/components/common/form/SearchInput"
-import { MdSync } from "react-icons/md";
+import { MdSync } from "react-icons/md"
 
 interface Props {
   channel: Channel
@@ -43,12 +46,12 @@ export default function SyncTab({ channel, allChannels }: Props) {
   // Filter channels based on search
   const filteredChannels = useMemo(() => {
     if (!channelSearch.trim()) return availableChannels
-    
+
     const searchLower = channelSearch.toLowerCase().trim()
     return availableChannels.filter(
       (ch) =>
         ch.providerName.toLowerCase().includes(searchLower) ||
-        ch.providerId.toLowerCase().includes(searchLower)
+        ch.providerId.toLowerCase().includes(searchLower),
     )
   }, [availableChannels, channelSearch])
 
@@ -74,13 +77,13 @@ export default function SyncTab({ channel, allChannels }: Props) {
 
   const handleToggleTag = (tagId: number) => {
     setSelectedTagIds((prev) =>
-      prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId]
+      prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId],
     )
   }
 
   const handleToggleTemplate = (templateId: string) => {
     setSelectedTemplateIds((prev) =>
-      prev.includes(templateId) ? prev.filter((id) => id !== templateId) : [...prev, templateId]
+      prev.includes(templateId) ? prev.filter((id) => id !== templateId) : [...prev, templateId],
     )
   }
 
@@ -102,7 +105,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
 
   const handleToggleDestChannel = (channelId: number) => {
     setSelectedDestChannelIds((prev) =>
-      prev.includes(channelId) ? prev.filter((id) => id !== channelId) : [...prev, channelId]
+      prev.includes(channelId) ? prev.filter((id) => id !== channelId) : [...prev, channelId],
     )
   }
 
@@ -156,7 +159,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
         showToast({
           status: "success",
           title: "Thành công",
-          content: syncExact 
+          content: syncExact
             ? `Đã đồng bộ hoàn toàn ${result.summary.created + result.summary.updated} thẻ sang ${selectedDestChannelIds.length} trang`
             : `Đã đồng bộ ${result.summary.created} thẻ mới, cập nhật ${result.summary.updated} thẻ, bỏ qua ${result.summary.skipped} thẻ sang ${selectedDestChannelIds.length} trang`,
         })
@@ -454,7 +457,11 @@ export default function SyncTab({ channel, allChannels }: Props) {
               <>
                 <MdSync size={18} />
                 <span className="text-white font-bold">
-                  Đồng bộ {syncType === "tags" ? `${selectedTagIds.length} thẻ` : `${selectedTemplateIds.length} mẫu`} sang {selectedDestChannelIds.length} trang
+                  Đồng bộ{" "}
+                  {syncType === "tags"
+                    ? `${selectedTagIds.length} thẻ`
+                    : `${selectedTemplateIds.length} mẫu`}{" "}
+                  sang {selectedDestChannelIds.length} trang
                 </span>
               </>
             )}
@@ -475,10 +482,12 @@ export default function SyncTab({ channel, allChannels }: Props) {
               <p className="font-semibold text-amber-900 text-sm mb-1">Lưu ý quan trọng</p>
               <ul className="text-sm text-amber-800 space-y-1 list-disc list-inside">
                 <li>
-                  <strong>Đồng bộ hoàn toàn:</strong> Xóa toàn bộ dữ liệu cũ trong trang đích và tạo mới giống trang nguồn
+                  <strong>Đồng bộ hoàn toàn:</strong> Xóa toàn bộ dữ liệu cũ trong trang đích và tạo
+                  mới giống trang nguồn
                 </li>
                 <li>
-                  <strong>Cập nhật trùng tên:</strong> Chỉ cập nhật các mục trùng tên, bỏ qua nếu không chọn
+                  <strong>Cập nhật trùng tên:</strong> Chỉ cập nhật các mục trùng tên, bỏ qua nếu
+                  không chọn
                 </li>
                 <li>
                   <strong>Không chọn:</strong> Chỉ thêm mục mới, bỏ qua mục đã tồn tại
@@ -492,4 +501,3 @@ export default function SyncTab({ channel, allChannels }: Props) {
     </div>
   )
 }
-

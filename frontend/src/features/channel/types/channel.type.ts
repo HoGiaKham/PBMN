@@ -1,7 +1,6 @@
 import { User } from "@/features/user/types"
 import { AccountChannel } from "./account-channel.type"
 import { ChannelProviderEnum } from "./enums/channel-provider.enum"
-import { ChannelWebhookStatusEnum } from "./enums/channel-webhook-status.enum"
 
 export interface Channel {
   id: number

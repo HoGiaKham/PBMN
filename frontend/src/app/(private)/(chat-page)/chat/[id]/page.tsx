@@ -8,7 +8,7 @@ import { MessageProvider } from "@/context/MessageContext"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
 import { useChannels } from "@/context/ChannelContext"
-import { getFacebookPictureUrl } from "@/lib/utils/facebook"
+import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
 import { ChatPageProvider, useChatPageContext } from "@/context/ChatPageContext"
 import { useChatData } from "@/hooks/useChatData"
@@ -159,7 +159,7 @@ function ChatPageMain({ channel }: { channel: Channel }) {
         // Lưu profilePictureUrl từ metadata để tái sử dụng
         updateConversation(
           { ...updatedConv, profilePictureUrl: metadata.profilePictureUrl },
-          { skipSort: true }
+          { skipSort: true },
         )
       } catch (error) {
         console.error("Failed to mark conversation as read:", error)

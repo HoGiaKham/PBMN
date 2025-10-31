@@ -11,7 +11,7 @@ import {
   LuKeyRound as KeyRound,
   LuLogOut as LogOut,
   LuSearch as Search,
-  LuUserRound as UserRound
+  LuUserRound as UserRound,
 } from "react-icons/lu"
 import AppNotification from "./AppNotification"
 import { MenuItem, menuItems } from "./AppSidebarMenu"

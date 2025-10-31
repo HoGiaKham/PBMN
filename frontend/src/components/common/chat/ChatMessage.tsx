@@ -8,7 +8,12 @@ import { useChatPageContext, useSelectedConversation } from "@/context/ChatPageC
 import { useMessageContext } from "@/context/MessageContext"
 import { Channel } from "@/features/channel/types"
 import { assignTag, unassignTag, type Tag } from "@/features/conversation-tags"
+import {
+  MessageAttachment,
+  TemplateMessage,
+} from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
+import { sendFacebookMessage } from "@/features/facebook/services/facebook-message-service"
 import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
@@ -30,12 +35,12 @@ export default function ChatMessage({
   channelMetadata,
 }: ChatMessagesProps) {
   const [input, setInput] = useState("")
-  const [selectedAttachments, setSelectedAttachments] = useState<Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template"; name?: string }>>([])
+  const [selectedAttachments, setSelectedAttachments] = useState<Array<MessageAttachment>>([])
   const [showErrorNotification, setShowErrorNotification] = useState(true)
   const [assignedTags, setAssignedTags] = useState<Tag[]>([])
 
   // Template messages state - lưu tất cả messages, mỗi message có thể edit được
-  const [templateMessages, setTemplateMessages] = useState<any[]>([])
+  const [templateMessages, setTemplateMessages] = useState<TemplateMessage[]>([])
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0)
 
   const loadMoreTriggerRef = useRef<HTMLDivElement>(null)
@@ -91,7 +96,7 @@ export default function ChatMessage({
   }, [messagesData])
 
   // Use shared message context
-  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove } = useMessageContext()
+  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove, setSending } = useMessageContext()
 
   // Chat page context for tags
   const { updateConversationWithTags, getSettings } = useChatPageContext()
@@ -354,76 +359,197 @@ export default function ChatMessage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchNextPage, hasNextPage]) // Re-setup khi hasNextPage thay đổi (element mount/unmount)
 
-  // Handle attachments selection (from ChatFileSelector)
-  const handleAttachmentsSelected = useCallback((attachments: Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template"; name?: string }>) => {
-    setSelectedAttachments((prev) => [...prev, ...attachments])
-  }, [])
+  // Handle attachments selection (from ChatFileSelector - MessageAttachment format)
+  const handleAttachmentsSelected = useCallback(
+    (attachments: Array<MessageAttachment>) => {
+      // Nếu đang có template messages, thêm file vào template message hiện tại
+      if (templateMessages.length > 0) {
+        const updatedTemplateMessages = [...templateMessages]
+        const currentMsg = updatedTemplateMessages[currentMessageIndex]
+        
+        if (currentMsg) {
+          // Merge attachments vào template message hiện tại
+          updatedTemplateMessages[currentMessageIndex] = {
+            ...currentMsg,
+            attachments: [
+              ...(currentMsg.attachments || []),
+              ...attachments,
+            ],
+          }
+          setTemplateMessages(updatedTemplateMessages)
+        }
+      } else {
+        // Không có template → thêm vào selectedAttachments như bình thường
+        setSelectedAttachments((prev) => [...prev, ...attachments])
+      }
+    },
+    [templateMessages, currentMessageIndex],
+  )
 
-  const handleRemoveAttachment = useCallback((index: number) => {
-    setSelectedAttachments((prev) => prev.filter((_, i) => i !== index))
-  }, [])
+  const handleRemoveAttachment = useCallback(
+    (index: number) => {
+      // Nếu đang có template messages, xóa attachment từ template message hiện tại
+      if (templateMessages.length > 0) {
+        const updatedTemplateMessages = [...templateMessages]
+        const currentMsg = updatedTemplateMessages[currentMessageIndex]
+
+        if (currentMsg?.attachments) {
+          updatedTemplateMessages[currentMessageIndex] = {
+            ...currentMsg,
+            attachments: currentMsg.attachments.filter((_, i) => i !== index),
+          }
+          setTemplateMessages(updatedTemplateMessages)
+        }
+      } else {
+        // Không có template → xóa từ selectedAttachments như bình thường
+        setSelectedAttachments((prev) => prev.filter((_, i) => i !== index))
+      }
+    },
+    [templateMessages, currentMessageIndex],
+  )
 
   // Update text của template message hiện tại
-  const handleTemplateTextChange = useCallback((newText: string) => {
-    setTemplateMessages((prev) => {
-      const updated = [...prev]
-      if (updated[currentMessageIndex]) {
-        updated[currentMessageIndex] = {
-          ...updated[currentMessageIndex],
-          text: newText,
+  const handleTemplateTextChange = useCallback(
+    (newText: string) => {
+      setTemplateMessages((prev) => {
+        const updated = [...prev]
+        if (updated[currentMessageIndex]) {
+          updated[currentMessageIndex] = {
+            ...updated[currentMessageIndex],
+            text: newText,
+          }
         }
-      }
-      return updated
-    })
-  }, [currentMessageIndex])
+        return updated
+      })
+    },
+    [currentMessageIndex],
+  )
 
   // Remove attachment từ template message hiện tại
-  const handleRemoveTemplateAttachment = useCallback((attachmentIndex: number) => {
-    setTemplateMessages((prev) => {
-      const updated = [...prev]
-      if (updated[currentMessageIndex]?.attachments) {
-        updated[currentMessageIndex] = {
-          ...updated[currentMessageIndex],
-          attachments: updated[currentMessageIndex].attachments.filter(
-            (_: any, i: number) => i !== attachmentIndex
-          ),
+  const handleRemoveTemplateAttachment = useCallback(
+    (attachmentIndex: number) => {
+      setTemplateMessages((prev) => {
+        const updated = [...prev]
+        if (updated[currentMessageIndex]?.attachments) {
+          updated[currentMessageIndex] = {
+            ...updated[currentMessageIndex],
+            attachments: updated[currentMessageIndex].attachments.filter(
+              (_: any, i: number) => i !== attachmentIndex,
+            ),
+          }
         }
-      }
-      return updated
-    })
-  }, [currentMessageIndex])
+        return updated
+      })
+    },
+    [currentMessageIndex],
+  )
 
   // Handle send
   const handleSendClick = useCallback(async () => {
     setShouldAutoScroll(true) // Đảm bảo sẽ scroll khi message được add
 
-    // Nếu có template messages, gửi TẤT CẢ messages trong template (đã edit)
+    // Nếu có template messages, gửi TẤT CẢ messages trong template (đã edit và có thể đã thêm file)
     if (templateMessages.length > 0) {
-      for (const msg of templateMessages) {
-        // Chỉ gửi nếu message có text hoặc attachments
-        if ((msg.text && msg.text.trim()) || (msg.attachments && msg.attachments.length > 0)) {
-          // Gửi message với text và attachments đã edit
-          await sendMessage(
-            msg.text?.trim() || undefined,
-            msg.attachments, // attachments từ template (đã có thể bị xóa khi edit)
-          )
+      if (!psid || !conversationId || !channelId || sending) return
 
-          // Delay để đảm bảo thứ tự và tránh rate limit
-          await new Promise((resolve) => setTimeout(resolve, 500))
+      // Set sending state để hiển thị loading
+      setSending(true)
+
+      try {
+        // Lưu snapshot của templateMessages để tránh index thay đổi khi remove
+        const messagesSnapshot = [...templateMessages]
+
+        // Gửi từng message và remove ngay khi gửi thành công
+        for (let i = 0; i < messagesSnapshot.length; i++) {
+          const templateMsg = messagesSnapshot[i]
+          const msgAttachments = templateMsg.attachments || []
+
+          // Chỉ gửi nếu message có text hoặc attachments
+          if ((templateMsg.text && templateMsg.text.trim()) || msgAttachments.length > 0) {
+            try {
+              // Gọi API trực tiếp để có response để check success
+              const response = await sendFacebookMessage({
+                psid,
+                conversationId,
+                channelId,
+                message: templateMsg.text?.trim() || undefined,
+                attachments: msgAttachments.length > 0 ? msgAttachments : undefined,
+              })
+
+              // Nếu gửi thành công, remove message khỏi templateMessages ngay lập tức
+              if (response.success) {
+                setTemplateMessages((prev) => {
+                  // Tìm và remove message đã gửi thành công (dựa trên content để match)
+                  const updated = prev.filter((msg) => {
+                    // So sánh text và attachments để tìm message tương ứng
+                    const msgText = msg.text?.trim() || ""
+                    const msgAtts = JSON.stringify(msg.attachments || [])
+                    const templateText = templateMsg.text?.trim() || ""
+                    const templateAtts = JSON.stringify(msgAttachments)
+
+                    // Nếu message có id, dùng id để so sánh (chính xác hơn)
+                    if (msg.id && templateMsg.id) {
+                      return msg.id !== templateMsg.id
+                    }
+
+                    // Fallback: so sánh content
+                    return !(msgText === templateText && msgAtts === templateAtts)
+                  })
+
+                  // Nếu đã remove hết messages, reset currentMessageIndex và clear input
+                  if (updated.length === 0) {
+                    setCurrentMessageIndex(0)
+                    setSelectedAttachments([])
+                    setInput("")
+                  } else {
+                    // Nếu currentMessageIndex vượt quá, set về message cuối cùng
+                    setCurrentMessageIndex((prevIdx) =>
+                      prevIdx >= updated.length ? updated.length - 1 : prevIdx,
+                    )
+                  }
+
+                  return updated
+                })
+              } else {
+                // Nếu gửi thất bại, giữ lại message để user có thể retry
+                console.error("Gửi message thất bại:", response.message)
+              }
+            } catch (error: any) {
+              // Nếu có lỗi, giữ lại message để user có thể retry
+              console.error("Lỗi khi gửi message:", error)
+            }
+
+            // Delay nhỏ để tránh Facebook rate limit (chỉ giữa các message)
+            if (i < messagesSnapshot.length - 1) {
+              await new Promise((resolve) => setTimeout(resolve, 300))
+            }
+          }
         }
+      } finally {
+        // Clear sending state khi xong
+        setSending(false)
       }
-      // Clear template messages sau khi gửi tất cả
-      setTemplateMessages([])
-      setCurrentMessageIndex(0)
+
       return
     }
 
-    // Gửi message thông thường
+    // Gửi message thông thường (không có template)
     if (!input.trim() && selectedAttachments.length === 0) return
     await sendMessage(input.trim() || undefined, selectedAttachments)
     setInput("")
     setSelectedAttachments([])
-  }, [input, selectedAttachments, templateMessages, sendMessage, setShouldAutoScroll])
+  }, [
+    input,
+    selectedAttachments,
+    templateMessages,
+    psid,
+    conversationId,
+    channelId,
+    sending,
+    sendMessage,
+    setSending,
+    setShouldAutoScroll,
+  ])
 
   // Handlers cho Tags
   const handleAssignTag = useCallback(
@@ -570,14 +696,20 @@ export default function ChatMessage({
       )}
 
       <ChatInputSection
-        input={templateMessages.length > 0 ? templateMessages[currentMessageIndex]?.text || "" : input}
+        input={
+          templateMessages.length > 0 ? templateMessages[currentMessageIndex]?.text || "" : input
+        }
         setInput={templateMessages.length > 0 ? handleTemplateTextChange : setInput}
         sending={sending}
         onSend={handleSendClick}
         onAttachmentsSelected={handleAttachmentsSelected}
         selectedAttachments={selectedAttachments}
         onRemoveAttachment={handleRemoveAttachment}
-        templateAttachments={templateMessages.length > 0 ? templateMessages[currentMessageIndex]?.attachments || [] : []}
+        templateAttachments={
+          templateMessages.length > 0
+            ? templateMessages[currentMessageIndex]?.attachments || []
+            : []
+        }
         onRemoveTemplateAttachment={handleRemoveTemplateAttachment}
         allTags={allTags}
         assignedTags={assignedTags}
@@ -589,6 +721,8 @@ export default function ChatMessage({
           setTemplateMessages(messages)
           setCurrentMessageIndex(0)
           setInput("")
+          // Clear selectedAttachments khi chọn template mới
+          // User có thể bổ sung file mới sau khi template đã render
           setSelectedAttachments([])
         }}
         onTemplateClear={() => {

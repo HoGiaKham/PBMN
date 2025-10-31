@@ -5,7 +5,7 @@ import { ChannelWebhookStatusEnum } from "@/features/channel/types/enums/channel
 import type { FacebookPageWithStatus } from "@/features/channel/types"
 import { ChannelSyncStatusEnum } from "@/features/channel/types/enums/channel-sync-status.enum"
 import { formatDate } from "@/lib/server"
-import { getFacebookPictureUrl } from "@/lib/utils/facebook"
+import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import clsx from "clsx"
 import { LuCircleCheckBig as CircleCheckBig, LuCircleX as CircleX } from "react-icons/lu"
 import Image from "next/image"
@@ -112,9 +112,13 @@ const FacebookChannelItem = memo<Props>(
               className="min-w-[36px] max-h-[36px] rounded"
             />
             <div className="flex flex-col">
-              <div className="font-medium line-clamp-1 tracking-tight text-[0.825rem]">{item.name}</div>
+              <div className="font-medium line-clamp-1 tracking-tight text-[0.825rem]">
+                {item.name}
+              </div>
               <div className="flex items-center gap-7 mt-0.5">
-                <span className="text-[0.7rem] text-slate-500 font-medium tracking-tight">ID: {item.id}</span>
+                <span className="text-[0.7rem] text-slate-500 font-medium tracking-tight">
+                  ID: {item.id}
+                </span>
                 {item.channelId && (
                   <>
                     <button
@@ -177,9 +181,7 @@ const FacebookChannelItem = memo<Props>(
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           {item.business?.name ? (
             <div className="w-full">
-              <p className="font-medium text-[0.775rem] line-clamp-1">
-                {item.business.name}
-              </p>
+              <p className="font-medium text-[0.775rem] line-clamp-1">{item.business.name}</p>
               <p className="mt-1 font-medium text-[0.7rem] text-slate-600">
                 ID: {item.business.id}
               </p>

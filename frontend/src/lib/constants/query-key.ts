@@ -17,6 +17,7 @@ export const AD_ACTION_LOGS_KEY = "ad-action-logs"
 export const FILES_KEY = "file-uploads"
 export const WEBHOOK_LOGS_KEY = "webhook-logs"
 export const GROUP_CHANNEL_CHAT_KEY = "group-channel-chat"
+export const PAGE_ATTACHMENTS_KEY = "page-attachments"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"

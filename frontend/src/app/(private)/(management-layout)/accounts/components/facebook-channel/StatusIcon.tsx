@@ -16,11 +16,7 @@ type StatusIconProps = {
   label: string
 }
 
-const StatusIcon = memo(function StatusIcon({
-  status,
-  isWarning = false,
-  label,
-}: StatusIconProps) {
+const StatusIcon = memo(function StatusIcon({ status, isWarning = false, label }: StatusIconProps) {
   const [showTooltip, setShowTooltip] = useState(false)
 
   const getIconAndColor = () => {

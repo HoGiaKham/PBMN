@@ -7,20 +7,9 @@ import FacebookAccounts from "./components/FacebookAccounts"
 import SystemFiles from "./components/SystemFile"
 import Button from "../button/Button"
 import { UploadFileModalProvider, useUploadFileModal } from "./components/UploadFileModal.context"
-
-export interface UnifiedMediaFile {
-  id: string | number
-  name: string
-  mimeType?: string
-  size?: number
-  url?: string
-  hash?: string
-  previewImage?: string
-  sourceType: "system" | "facebook-video" | "facebook-image"
-}
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type TabKey = "system" | "facebook"
-
 export interface UploadFileModalProps {
   multiple?: boolean
   adChannel?: number

@@ -3,7 +3,7 @@ import { formatDate } from "@/lib/server"
 import { LuClock as Clock, LuMail as Mail, LuSettings as Settings } from "react-icons/lu"
 import Image from "next/image"
 import { memo, useMemo, useState } from "react"
-import { getFacebookPictureUrlWithToken } from "@/lib/utils/facebook"
+import { getFacebookPictureUrlWithToken } from "@/lib/server/getFacebookPublic"
 
 type FacebookAccountItemProps = {
   account: Account
@@ -16,14 +16,14 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
     if (imageError) {
       return "/images/avatar-default.png"
     }
-    
+
     if (account.accountUsers[0]?.accessToken) {
       return getFacebookPictureUrlWithToken(
         account.providerAccountId,
         account.accountUsers[0].accessToken,
       )
     }
-    
+
     return "/images/avatar-default.png"
   }, [account.accountUsers, account.providerAccountId, imageError])
 

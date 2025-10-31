@@ -14,15 +14,7 @@ interface ChatTextareaProps {
 
 export const ChatTextarea = forwardRef<HTMLTextAreaElement, ChatTextareaProps>(
   (
-    {
-      value = "",
-      onChange,
-      onSubmit,
-      placeholder,
-      disabled,
-      maxHeight = 120,
-      className = "",
-    },
+    { value = "", onChange, onSubmit, placeholder, disabled, maxHeight = 120, className = "" },
     ref,
   ) => {
     const textareaRef = useRef<HTMLTextAreaElement | null>(null)

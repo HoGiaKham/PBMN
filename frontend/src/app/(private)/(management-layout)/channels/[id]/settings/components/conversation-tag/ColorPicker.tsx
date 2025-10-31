@@ -35,7 +35,10 @@ export default function ColorPicker({ currentColor, onChange }: ColorPickerProps
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 w-full hover:opacity-80 transition-opacity"
       >
-        <div className="w-full h-5 rounded-full border border-slate-200" style={{ backgroundColor: currentColor }} />
+        <div
+          className="w-full h-5 rounded-full border border-slate-200"
+          style={{ backgroundColor: currentColor }}
+        />
       </button>
 
       {/* Color Dropdown */}
@@ -63,4 +66,3 @@ export default function ColorPicker({ currentColor, onChange }: ColorPickerProps
     </>
   )
 }
-

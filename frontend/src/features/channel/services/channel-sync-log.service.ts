@@ -63,7 +63,7 @@ export async function getSyncLogsByAccountId(
   const query = buildQueryParams({ accountId, limit })
   const response = await httpRequest<{ success: boolean; data: ChannelSyncLog[] }>(
     "/channel-sync-logs",
-    { method: "GET", query }
+    { method: "GET", query },
   )
   return response.data || []
 }
@@ -71,28 +71,23 @@ export async function getSyncLogsByAccountId(
 /**
  * Get sync statistics for an account
  */
-export async function getSyncStatistics(
-  accountId: number,
-): Promise<SyncStatistics> {
+export async function getSyncStatistics(accountId: number): Promise<SyncStatistics> {
   const query = buildQueryParams({ accountId })
   const response = await httpRequest<{ success: boolean; data: SyncStatistics }>(
     "/channel-sync-logs/statistics",
-    { method: "GET", query }
+    { method: "GET", query },
   )
-  return response.data || {} as SyncStatistics
+  return response.data || ({} as SyncStatistics)
 }
 
 /**
  * Get retryable URLs from failed logs
  */
-export async function getRetryableUrls(
-  accountId: number,
-): Promise<RetryableUrl[]> {
+export async function getRetryableUrls(accountId: number): Promise<RetryableUrl[]> {
   const query = buildQueryParams({ accountId })
   const response = await httpRequest<{ success: boolean; data: RetryableUrl[] }>(
     "/channel-sync-logs/retryable",
-    { method: "GET", query }
+    { method: "GET", query },
   )
   return response.data || []
 }
-

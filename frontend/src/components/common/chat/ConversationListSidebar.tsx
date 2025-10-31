@@ -9,9 +9,8 @@ import { Channel } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
 import { FacebookConversation } from "@/features/facebook/types"
 import { ReactNode, memo, useEffect, useRef, useState } from "react"
-import { FiPhone, FiPhoneMissed } from "react-icons/fi"
 import { GoUnread } from "react-icons/go"
-import { LuChevronsUpDown as ChevronsUpDown, LuSettings as Settings } from "react-icons/lu"
+import { LuChevronsUpDown, LuPhone, LuPhoneMissed, LuView } from "react-icons/lu"
 
 interface ConversationListSidebarProps {
   // Header props
@@ -115,10 +114,10 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         <div className="relative group">
           <button
             onClick={onFilterUnread}
-            className={`w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
+            className={`w-[38px] h-[38px] border border-gray-50 rounded-md bg-slate-50 flex items-center justify-center transition-colors ${
               isFilterUnread
                 ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
-                : "bg-transparent text-slate-900 border-gray-200 hover:bg-blue-100"
+                : "bg-slate-50 text-slate-900 border-gray-200 hover:bg-blue-100"
             }`}
           >
             <GoUnread className="w-[18px] h-[18px]" />
@@ -132,13 +131,13 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         <div className="relative group">
           <button
             onClick={onFilterHasPhone}
-            className={`w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
+            className={`w-[38px] h-[38px] border border-gray-50 rounded-md bg-slate-50 flex items-center justify-center transition-colors ${
               filterHasPhone === true
                 ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
-                : "bg-transparent text-slate-900 border-gray-200 hover:bg-blue-100"
+                : "bg-slate-50 text-slate-900 border-gray-200 hover:bg-blue-100"
             }`}
           >
-            <FiPhone className="w-[18px] h-[18px]" />
+            <LuPhone className="w-[18px] h-[18px]" />
           </button>
           <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
             {filterHasPhone === true ? "Hiển thị tất cả" : "Chỉ có số điện thoại"}
@@ -149,13 +148,13 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         <div className="relative group">
           <button
             onClick={onFilterNoPhone}
-            className={`w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
+            className={`w-[38px] h-[38px] border border-gray-50 rounded-md bg-slate-50 flex items-center justify-center transition-colors ${
               filterHasPhone === false
                 ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
-                : "bg-transparent text-slate-900 border-gray-200 hover:bg-blue-100"
+                : "bg-slate-50 text-slate-900 border-gray-200 hover:bg-blue-100"
             }`}
           >
-            <FiPhoneMissed className="w-[18px] h-[18px]" />
+            <LuPhoneMissed className="w-[17px] h-[17px]" />
           </button>
           <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
             {filterHasPhone === false ? "Hiển thị tất cả" : "Không có số điện thoại"}
@@ -166,13 +165,13 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
         <div className="relative group">
           <button
             onClick={onFilterReadByMe}
-            className={`w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
+            className={`w-[38px] h-[38px] border border-gray-50 rounded-md bg-slate-50 flex items-center justify-center transition-colors ${
               isFilterReadByMe
                 ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
-                : "bg-transparent text-slate-900 border-gray-200 hover:bg-blue-100"
+                : "bg-slate-50 text-slate-900 border-gray-200 hover:bg-blue-100"
             }`}
           >
-            <Settings size={16} />
+            <LuView size={16} />
           </button>
           <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 px-2 py-1 bg-gray-900 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
             {isFilterReadByMe ? "Hiển thị tất cả" : "Tin nhắn tôi đã xem"}
@@ -216,7 +215,7 @@ export const ConversationListSidebar = memo(function ConversationListSidebar({
             <span
               className={`text-gray-400 text-sm transition-transform ${openDropdown ? "rotate-180" : "rotate-0"}`}
             >
-              <ChevronsUpDown size={18} />
+              <LuChevronsUpDown size={18} />
             </span>
           </button>
 

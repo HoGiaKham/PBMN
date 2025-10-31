@@ -219,7 +219,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         // Lưu profilePictureUrl từ metadata để tái sử dụng
         updateConversation(
           { ...updatedConv, profilePictureUrl: metadata.profilePictureUrl },
-          { skipSort: true }
+          { skipSort: true },
         )
       } catch (error) {
         console.error("Failed to mark conversation as read:", error)

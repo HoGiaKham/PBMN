@@ -2,7 +2,7 @@
 
 import { Channel } from "@/features/channel/types"
 import Image from "next/image"
-import { getFacebookPictureUrl } from "@/lib/utils/facebook"
+import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 
 interface AvatarGroupChannelChatProps {
   items: Channel[]

@@ -143,7 +143,6 @@ export default function FacebookAccountContainer() {
   )
 }
 
-
 function FacebookLoginCard() {
   const handleLogin = () => {
     window.location.href = "/api/auth/facebook"

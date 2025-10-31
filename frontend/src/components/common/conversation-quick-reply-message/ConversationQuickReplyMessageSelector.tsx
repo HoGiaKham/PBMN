@@ -1,7 +1,7 @@
 "use client"
 
 import { useChatPageContext } from "@/context/ChatPageContext"
-import { TemplateMessage } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
+import { QuickReplyTemplate, TemplateMessage } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import clsx from "clsx"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -21,7 +21,8 @@ export default function ConversationQuickReplyMessageSelector({
 
   const templates = useMemo(() => {
     if (!selectedConversation) return []
-    return getSettings(selectedConversation.channelId)?.quickTemplateMessages || []
+    const templates = getSettings(selectedConversation.channelId)?.quickTemplateMessages || []
+    return templates.sort((a, b) => a.topic?.name.localeCompare(b.topic?.name || "") || 0)
   }, [selectedConversation, getSettings])
 
   // Click outside to close
@@ -41,7 +42,7 @@ export default function ConversationQuickReplyMessageSelector({
     }
   }, [isOpen])
 
-  const handleTemplateClick = (template: any) => {
+  const handleTemplateClick = (template: QuickReplyTemplate) => {
     // Gửi toàn bộ messages, mỗi message sẽ là 1 message Facebook riêng biệt
     onSelect(template.messages)
     setIsOpen(false)
@@ -76,9 +77,7 @@ export default function ConversationQuickReplyMessageSelector({
           <div className="py-2">
             <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
               {templates.length === 0 ? (
-                <div className="text-slate-500 text-center py-2">
-                  Không có mẫu tin nhắn nhanh
-                </div>
+                <div className="text-slate-500 text-center py-2">Không có mẫu tin nhắn nhanh</div>
               ) : (
                 <div className="space-y-1">
                   {templates.map((template, index) => {
@@ -96,25 +95,19 @@ export default function ConversationQuickReplyMessageSelector({
                           "hover:bg-slate-50 border border-transparent hover:border-slate-200",
                         )}
                       >
-                        <div className="">
-                          {index + 1}.
-                        </div>
+                        <div className="">{index + 1}.</div>
                         {template.topic ? (
                           <div
                             className="w-[100px] min-w-[100px] px-3 h-[25px] flex items-center justify-center text-white text-[0.7rem] font-semibold rounded-sm truncate"
                             style={{ backgroundColor: template.topic.color }}
                           >
-                            <p className="truncate w-full text-center">
-                              {template.topic.name}
-                            </p>
+                            <p className="truncate w-full text-center">{template.topic.name}</p>
                           </div>
                         ) : (
                           <div
                             className="w-[100px] min-w-[100px] px-3 h-[25px] flex items-center justify-center text-white text-xs font-semibold rounded-sm truncate"
                             style={{ backgroundColor: "#fff" }}
-                          >
-
-                          </div>
+                          ></div>
                         )}
 
                         <div className="text-[0.8rem] text-slate-700 line-clamp-1">

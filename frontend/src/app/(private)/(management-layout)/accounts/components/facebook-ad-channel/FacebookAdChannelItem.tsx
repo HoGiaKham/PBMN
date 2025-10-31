@@ -9,7 +9,10 @@ import {
   LuMonitorCog as MonitorCog,
 } from "react-icons/lu"
 import Image from "next/image"
-import { getFacebookPictureUrl, getFacebookPictureUrlWithToken } from "@/lib/utils/facebook"
+import {
+  getFacebookPictureUrl,
+  getFacebookPictureUrlWithToken,
+} from "@/lib/server/getFacebookPublic"
 import React, { memo, useMemo, useState, useEffect, useCallback, SyntheticEvent } from "react"
 import { AD_ACCOUNT_TASK_INFO } from "./FacebookAdChannelList"
 import StatusBadge from "@/components/common/StatusBadge"

@@ -10,7 +10,7 @@ import SystemFiles from "./components/SystemFile"
 import { useUrlState } from "@/hooks/useUrlState"
 import { formatNumber } from "@/lib/server"
 import MediaLightboxIframe from "@/components/common/modal/MediaLightboxIframe"
-import { UnifiedMediaFile } from "@/components/common/upload-file-modal/UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import TabButton from "@/components/common/button/TabButton"
 
 export default function MyFilesPage() {

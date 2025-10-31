@@ -1,10 +1,10 @@
 "use client"
 
 import Modal from "@/components/common/modal/Modal"
-import { memo, useState } from "react"
+import { memo, useCallback, useState } from "react"
 import Button from "../button/Button"
 import FacebookPageAttachments from "./components/FacebookPageAttachments"
-import { UnifiedMediaFile } from "./UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 export interface PageAttachmentModalProps {
   multiple?: boolean
@@ -24,9 +24,9 @@ function PageAttachmentModal({
   onChange,
 }: PageAttachmentModalProps) {
   const [files, setFiles] = useState<UnifiedMediaFile[]>([])
-  const handleSelectFiles = (selected: UnifiedMediaFile | UnifiedMediaFile[]) => {
+  const handleSelectFiles = useCallback((selected: UnifiedMediaFile | UnifiedMediaFile[]) => {
     setFiles(Array.isArray(selected) ? selected : [selected])
-  }
+  }, [])
 
   return (
     <Modal title="Facebook Attachments" isOpen={isOpen} onClose={onClose}>

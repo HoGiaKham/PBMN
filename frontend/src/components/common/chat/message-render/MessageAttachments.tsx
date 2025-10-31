@@ -75,14 +75,17 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
             return (
               <div
                 key={uniqueKey}
-                className="w-64 max-w-full rounded-md overflow-hidden border border-line"
+                className={clsx(
+                  "w-70 rounded-md overflow-hidden border border-line",
+                  direction === "outbound" ? "ml-auto" : "mr-auto",
+                )}
               >
                 <video
                   src={url}
                   controls
                   controlsList="nodownload noplaybackrate noremoteplayback nofullscreen noPictureInPicture"
                   disablePictureInPicture={true}
-                  className="w-full h-auto max-h-[400px] object-contain bg-black"
+                  className="h-auto max-h-[400px] object-contain bg-black"
                 />
               </div>
             )

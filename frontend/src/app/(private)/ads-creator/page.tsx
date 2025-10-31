@@ -2,9 +2,8 @@
 
 import IconButton from "@/components/common/button/IconButton"
 import { showToast } from "@/components/common/ToastMessage"
-import UploadFileModal, {
-  UnifiedMediaFile,
-} from "@/components/common/upload-file-modal/UploadFileModal"
+import UploadFileModal from "@/components/common/upload-file-modal/UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import { Account } from "@/features/account/types"
 import { AdChannel } from "@/features/channel/types"
 import { FacebookLocation } from "@/features/facebook/types"

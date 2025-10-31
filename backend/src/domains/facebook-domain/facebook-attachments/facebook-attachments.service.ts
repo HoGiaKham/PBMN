@@ -1,19 +1,18 @@
 import { HttpService } from "@nestjs/axios";
-import { CACHE_MANAGER } from "@nestjs/cache-manager";
 import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
 import { ConfigService } from "@nestjs/config";
-import { Cache } from "cache-manager";
+import { InjectRepository } from "@nestjs/typeorm";
 import FormData from "form-data";
 import { Client } from "minio";
 import { extname } from "path";
 import { firstValueFrom } from "rxjs";
 import { FacebookAttachmentUploadFailedException } from "src/common/exceptions";
-import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
+import { AttachmentType } from "src/shared/enums/attachment.enums";
+import { BUCKET_FACEBOOK_ATTACHMENTS } from "src/shared/value-objects/bucket.constants";
+import { FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT } from "src/shared/value-objects/facebook.constants";
 import { Readable } from "stream";
 import { In, Repository } from "typeorm";
 import { UploadFile } from "../../upload/entities/upload-file.entity";
-import { AttachmentType } from "src/shared/enums/attachment.enums";
 
 
 /**
@@ -31,8 +30,6 @@ export class FacebookAttachmentsService {
     private readonly uploadFileRepo: Repository<UploadFile>,
     @Inject("MINIO_CLIENT")
     private readonly minioClient: Client,
-    @Inject(CACHE_MANAGER)
-    private readonly cacheManager: Cache,
     private readonly configService: ConfigService,
   ) {
     this.minioPublicUrl = this.configService.getOrThrow<string>("MINIO_PUBLIC_URL");
@@ -62,13 +59,13 @@ export class FacebookAttachmentsService {
     accessToken: string,
     userId?: number,
   ): Promise<{
-    id: string;
+    id?: number;
+    attachmentId?: string;
     type: AttachmentType;
     url?: string;
     name?: string;
     mimeType?: string;
     size?: number;
-    dbId?: number;
   }> {
     // Xác định type dựa vào mime type
     let attachmentType: AttachmentType = AttachmentType.FILE;
@@ -84,7 +81,7 @@ export class FacebookAttachmentsService {
     // STEP 1: Upload lên MinIO local để lưu trữ và preview
     // ============================================================
     let minioKey: string;
-    const minioBucket = "facebook-attachments"; // Bucket riêng cho Facebook attachments
+    const minioBucket = BUCKET_FACEBOOK_ATTACHMENTS; // Bucket riêng cho Facebook attachments
 
     try {
       // Đảm bảo bucket tồn tại
@@ -127,51 +124,52 @@ export class FacebookAttachmentsService {
     }
 
     // ============================================================
-    // STEP 2: Upload lên Facebook để lấy attachment_id
+    // STEP 2: Upload lên Facebook để lấy attachment_id (image) 
+    // + Đối với các file khác không thể reusable giống image nên không thể đẩy lên facebook rồi tái sử dụng
+    // + Do đó bỏ qua file video hoặc audio, khi gửi message sẽ upload tại thời điểm gửi (sẽ cache lại theo pageId)
     // ============================================================
-    const form = new FormData();
-    form.append("message", JSON.stringify({
-      attachment: {
-        type: attachmentType,
-        payload: {
-          is_reusable: true,
+    let attachmentId: string | null = null;
+
+    if (attachmentType === AttachmentType.IMAGE) {
+      const form = new FormData();
+      form.append("message", JSON.stringify({
+        attachment: {
+          type: attachmentType,
+          payload: {
+            is_reusable: true,
+          },
         },
-      },
-    }));
-    form.append("filedata", file.buffer, {
-      filename: file.originalname,
-      contentType: file.mimetype,
-    });
+      }));
+      form.append("filedata", file.buffer, {
+        filename: file.originalname,
+        contentType: file.mimetype,
+      });
+      try {
+        const response = await firstValueFrom(
+          this.httpService.post(FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT(pageId), form, {
+            params: { access_token: accessToken },
+            headers: form.getHeaders(),
+          }),
+        );
 
-    const facebookUrl = `${FACEBOOK_GRAPH_API_URL}/${pageId}/message_attachments`;
+        attachmentId = response.data.attachment_id;
 
-    let attachmentId: string;
+        this.logger.log(
+          `Uploaded to Facebook: ${file.originalname} → attachment_id: ${attachmentId}`,
+        );
+      } catch (error) {
+        this.logger.error(
+          `Failed to upload attachment to Facebook: ${file.originalname}`,
+          error.stack,
+        );
 
-    try {
-      const response = await firstValueFrom(
-        this.httpService.post(facebookUrl, form, {
-          params: { access_token: accessToken },
-          headers: form.getHeaders(),
-        }),
-      );
-
-      attachmentId = response.data.attachment_id;
-
-      this.logger.log(
-        `Uploaded to Facebook: ${file.originalname} → attachment_id: ${attachmentId}`,
-      );
-    } catch (error) {
-      this.logger.error(
-        `Failed to upload attachment to Facebook: ${file.originalname}`,
-        error.stack,
-      );
-
-      const fbError = error?.response?.data?.error;
-      throw new FacebookAttachmentUploadFailedException(
-        fbError?.message || error.message || "Unknown error",
-        file.originalname,
-        fbError,
-      );
+        const fbError = error?.response?.data?.error;
+        throw new FacebookAttachmentUploadFailedException(
+          fbError?.message || error.message || "Unknown error",
+          file.originalname,
+          fbError,
+        );
+      }
     }
 
     // ============================================================
@@ -185,7 +183,7 @@ export class FacebookAttachmentsService {
         mimeType: file.mimetype,
         size: file.size,
         relativePath: minioKey, // MinIO key để stream/preview
-        userId: userId ?? null,
+        userId: userId,
         extension: extname(file.originalname).replace(".", ""),
         destination: `facebook-page-${pageId}`, // Lưu pageId để filter
         hash: attachmentId, // Lưu Facebook attachment ID vào hash field
@@ -199,12 +197,12 @@ export class FacebookAttachmentsService {
 
       // Return metadata - frontend sẽ construct URL từ bucket + relativePath
       return {
-        id: attachmentId, // Facebook attachment ID (để gửi message)
+        id: savedEntity.id,
+        attachmentId: attachmentId ?? undefined, // Facebook attachment ID (để gửi message)
         type: attachmentType,
         name: file.originalname,
         mimeType: file.mimetype,
         size: file.size,
-        dbId: savedEntity.id, // DB ID
       };
     } catch (error) {
       this.logger.error(
@@ -215,7 +213,8 @@ export class FacebookAttachmentsService {
       // Không throw error ở đây vì upload đã thành công
       // Chỉ return basic info
       return {
-        id: attachmentId,
+        id: undefined,
+        attachmentId: attachmentId ?? undefined,
         type: attachmentType,
         name: file.originalname,
         mimeType: file.mimetype,

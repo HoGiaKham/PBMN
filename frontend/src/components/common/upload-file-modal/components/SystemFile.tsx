@@ -6,7 +6,7 @@ import { useTablePagination } from "@/hooks/useTablePagination"
 import { getRuntimeConfig } from "@/lib/server"
 import { useEffect, useState } from "react"
 import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { UnifiedMediaFile } from "../UploadFileModal"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import MediaFileItem from "./MediaFileItem"
 
 type Props = {

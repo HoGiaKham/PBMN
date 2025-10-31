@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { NotificationService } from "../notifications/notifications.service";
 import { CreateOrUpdateAccountDto } from "./dto/create-or-update-account.dto";
 import { AccountUser } from "./entities/account-user.entity";
 import { Account } from "./entities/account.entity";
@@ -13,7 +12,6 @@ export class AccountsService {
     private readonly accountRepo: Repository<Account>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-    private readonly notificationService: NotificationService,
   ) {}
 
   async getAll(userId: number): Promise<Account[]> {

@@ -5,5 +5,3 @@ export enum ChannelSyncStatusEnum {
   FAILED = "FAILED",
   PARTIAL_ERROR = "PARTIAL_ERROR",
 }
-
-

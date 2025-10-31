@@ -25,12 +25,12 @@ const fetchProfilePictureFromServer = async (
 
 /**
  * Hook để lấy Facebook profile picture qua Next.js API route
- * 
+ *
  * Benefits:
  * - Server-side caching giảm calls đến Facebook API
  * - Centralized error handling
  * - Có thể implement rate limiting
- * 
+ *
  * @param psid - Page-Scoped ID của user
  * @param accessToken - Page Access Token để gọi Facebook API
  * @returns Query result với profile picture URL
@@ -55,4 +55,3 @@ export const useFacebookProfilePicture = (
     refetchOnWindowFocus: false,
   })
 }
-

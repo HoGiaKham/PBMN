@@ -1,16 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
-import { PageQueryDto } from "src/shared/dtos/page-query.dto";
+import { Repository } from "typeorm";
+import { ActionEventsFilterDto } from "./dto/action-events-filter.dto";
+import { AdEventsFilterDto } from "./dto/ad-events-filter.dto";
+import { BatchFilterDto } from "./dto/batch-filter.dto";
+import { WorkflowAccountRun } from "./entities/workflow-account-run.entity";
+import { WorkflowActionEvent } from "./entities/workflow-action-event.entity";
+import { WorkflowAdEvent } from "./entities/workflow-ad-event.entity";
 import { WorkflowBatch } from "./entities/workflow-batch.entity";
 import { WorkflowRun } from "./entities/workflow-run.entity";
-import { WorkflowAccountRun } from "./entities/workflow-account-run.entity";
-import { WorkflowAdEvent } from "./entities/workflow-ad-event.entity";
-import { WorkflowActionEvent } from "./entities/workflow-action-event.entity";
-import { BatchFilterDto } from "./dto/batch-filter.dto";
-import { AdEventsFilterDto } from "./dto/ad-events-filter.dto";
-import { ActionEventsFilterDto } from "./dto/action-events-filter.dto";
 
 @Injectable()
 export class WorkflowLogsReadService {
@@ -25,12 +25,12 @@ export class WorkflowLogsReadService {
     private readonly adRepo: Repository<WorkflowAdEvent>,
     @InjectRepository(WorkflowActionEvent)
     private readonly actionRepo: Repository<WorkflowActionEvent>,
-  ) {}
+  ) { }
 
   // ===== Batches (query-only) =====
   async listBatches(
     q: BatchFilterDto & { batchId?: number },
-    pageQ: PageQueryDto,
+    pageQ: PaginatedQuery,
   ): Promise<PaginatedResult<WorkflowBatch>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
@@ -60,7 +60,7 @@ export class WorkflowLogsReadService {
   // ===== Runs (query-only) =====
   async listRuns(
     q: { runId?: number; batchId?: number },
-    pageQ: PageQueryDto,
+    pageQ: PaginatedQuery,
   ): Promise<PaginatedResult<WorkflowRun>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
@@ -82,7 +82,7 @@ export class WorkflowLogsReadService {
   // ===== Account runs (query-only) =====
   async listAccounts(
     q: { accountRunId?: number; runId?: number },
-    pageQ: PageQueryDto,
+    pageQ: PaginatedQuery,
   ): Promise<PaginatedResult<WorkflowAccountRun>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
@@ -104,7 +104,7 @@ export class WorkflowLogsReadService {
   // ===== Ad events (query-only) =====
   async listAdEvents(
     q: AdEventsFilterDto & { accountRunId?: number },
-    pageQ: PageQueryDto,
+    pageQ: PaginatedQuery,
   ): Promise<PaginatedResult<WorkflowAdEvent>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;
@@ -131,7 +131,7 @@ export class WorkflowLogsReadService {
   // ===== Action events (query-only) =====
   async listActionEvents(
     q: ActionEventsFilterDto & { accountRunId?: number },
-    pageQ: PageQueryDto,
+    pageQ: PaginatedQuery,
   ): Promise<PaginatedResult<WorkflowActionEvent>> {
     const { page, limit } = pageQ;
     const skip = (page - 1) * limit;

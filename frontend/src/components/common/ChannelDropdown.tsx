@@ -2,7 +2,7 @@
 
 import SearchInput from "@/components/common/form/SearchInput"
 import { Channel } from "@/features/channel/types"
-import { getFacebookPictureUrl } from "@/lib/utils/facebook"
+import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import Image from "next/image"
@@ -14,14 +14,20 @@ interface Props {
   selectedChannel: Channel
   onSelect: (channelId: number) => void
   onClose?: () => void
-  position?: 'left' | 'right'
+  position?: "left" | "right"
 }
 
 /**
  * ChannelDropdown component cho Settings Sidebar
  * Bao gồm trigger button và dropdown list với search
  */
-export default function ChannelDropdown({ channels, selectedChannel, onSelect, onClose, position = 'left' }: Props) {
+export default function ChannelDropdown({
+  channels,
+  selectedChannel,
+  onSelect,
+  onClose,
+  position = "left",
+}: Props) {
   const [open, setOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
   const btnRef = useRef<HTMLButtonElement | null>(null)
@@ -106,7 +112,7 @@ export default function ChannelDropdown({ channels, selectedChannel, onSelect, o
             ref={popRef}
             className={clsx(
               "absolute mt-2 z-[1001] bg-white rounded-md shadow-xl border border-line",
-              position === 'left' ? "left-0" : "right-0"
+              position === "left" ? "left-0" : "right-0",
             )}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}

@@ -3,7 +3,7 @@ import { profilePictureCache } from "@/lib/cache/profile-picture-cache"
 
 /**
  * API Route để quản lý cache
- * 
+ *
  * DELETE /api/facebook/profile-picture/cache - Clear toàn bộ cache
  * DELETE /api/facebook/profile-picture/cache?psid=xxx - Clear cache của một PSID
  */
@@ -26,10 +26,7 @@ export async function DELETE(request: NextRequest) {
       cleared: true,
     })
   } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }
 
@@ -44,10 +41,6 @@ export async function GET() {
       cacheDurationHours: stats.cacheDuration / (1000 * 60 * 60),
     })
   } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: error.message }, { status: 500 })
   }
 }
-

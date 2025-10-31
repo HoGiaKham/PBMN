@@ -13,3 +13,4 @@ export const FACEBOOK_ADSETS_QUERY = "facebook:adsets";
 export const FACEBOOK_ADS_QUERY = "facebook:ads";
 export const FACEBOOK_VIDEOS_QUERY = "facebook:videos";
 export const FACEBOOK_IMAGES_QUERY = "facebook:images";
+export const FACEBOOK_ATTACHMENTS_QUERY = "facebook:attachments";

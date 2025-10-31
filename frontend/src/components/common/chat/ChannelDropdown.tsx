@@ -5,7 +5,7 @@ import { Channel } from "@/features/channel/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import { useMemo, useState, useRef, useEffect } from "react"
 import Image from "next/image"
-import { getFacebookPictureUrl } from "@/lib/utils/facebook"
+import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 
 interface ChannelDropdownProps {
   open: boolean

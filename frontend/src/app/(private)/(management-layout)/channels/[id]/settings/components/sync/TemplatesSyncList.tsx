@@ -73,9 +73,7 @@ export default function TemplatesSyncList({
                 className="w-4 h-4 accent-primary cursor-pointer"
               />
             </div>
-            <div className="flex items-center text-sm text-slate-600 font-medium">
-              {index + 1}
-            </div>
+            <div className="flex items-center text-sm text-slate-600 font-medium">{index + 1}</div>
             <div className="flex items-center">
               {template.topic ? (
                 <div
@@ -94,7 +92,8 @@ export default function TemplatesSyncList({
             </div>
             <div className="flex items-center">
               <p className="text-[0.825rem] tracking-tight text-slate-800 line-clamp-2">
-                {template.messages?.map((message) => message.text).join(", ") || "Không có nội dung"}
+                {template.messages?.map((message) => message.text).join(", ") ||
+                  "Không có nội dung"}
               </p>
             </div>
           </label>
@@ -104,10 +103,10 @@ export default function TemplatesSyncList({
       {/* Footer with count */}
       <div className="bg-slate-50 border-t border-line px-4 py-2">
         <p className="text-[0.8rem] text-slate-600">
-          Đã chọn <span className="font-semibold text-primary">{selectedTemplateIds.length}</span> / {templates.length} mẫu tin nhắn
+          Đã chọn <span className="font-semibold text-primary">{selectedTemplateIds.length}</span> /{" "}
+          {templates.length} mẫu tin nhắn
         </p>
       </div>
     </div>
   )
 }
-

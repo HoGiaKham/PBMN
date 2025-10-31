@@ -2,6 +2,7 @@
 
 import { sendFacebookMessage } from "@/features/facebook/services/facebook-message-service"
 import { FacebookMessage, MessageType } from "@/features/facebook/dto"
+import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
@@ -24,10 +25,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
   const { currentUser } = useAuthStore()
 
   const handleSend = useCallback(
-    async (
-      messageText?: string,
-      attachments?: Array<{ id: string; type: "image" | "video" | "audio" | "file" | "template"; name?: string }>,
-    ) => {
+    async (messageText?: string, attachments?: Array<MessageAttachment>) => {
       // Validate: phải có message hoặc attachments
       if (
         ((!messageText || !messageText.trim()) && (!attachments || attachments.length === 0)) ||
@@ -63,12 +61,13 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
       setSending(true)
 
       try {
+        // MessageAttachment đã đúng format với backend AttachmentInfo, không cần map lại
         const response = await sendFacebookMessage({
           psid,
           conversationId,
           channelId,
           message: messageText,
-          attachments,
+          attachments, // MessageAttachment format = Backend AttachmentInfo format
         })
 
         if (response.success) {

@@ -1,17 +1,35 @@
-import { IsNotEmpty, IsString, IsNumber, IsOptional, IsArray, ValidateNested, IsEnum } from "class-validator";
 import { Type } from "class-transformer";
+import { IsArray, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, MaxLength, ValidateNested } from "class-validator";
 import { AttachmentType } from "src/shared/enums/attachment.enums";
 
 export class AttachmentInfo {
+  @IsNumber()
+  @IsNotEmpty()
+  id: number; // ID Upload file
+
+  @IsOptional()
   @IsString()
-  id: string;
+  attachmentId?: string; // Facebook attachment ID
 
   @IsEnum(AttachmentType)
   type: AttachmentType;
 
-  @IsString()
   @IsOptional()
-  name?: string; // Tên file gốc (để hiển thị cho người nhận)
+  @IsString()
+  url?: string; // URL để preview (optional)
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  name?: string; // Tên file (optional)
+
+  @IsOptional()
+  @IsString()
+  mimeType?: string; // MIME type (optional)
+
+  @IsOptional()
+  @IsNumber()
+  size?: number; // Kích thước bytes (optional)
 }
 
 export class SendFacebookMessageDto {

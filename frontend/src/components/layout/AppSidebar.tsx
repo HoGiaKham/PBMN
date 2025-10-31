@@ -75,7 +75,6 @@ export default function AppSidebar() {
 
       {/* Footer */}
       <div className="border-t border-line">
-
         {/* Toggle Button */}
         <div className="px-3 py-3">
           <ToggleSidebarButton />

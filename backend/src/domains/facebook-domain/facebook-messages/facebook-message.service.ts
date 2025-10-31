@@ -1,37 +1,44 @@
 import { HttpService } from "@nestjs/axios";
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import FormData from "form-data";
+import { Client } from "minio";
 import { firstValueFrom } from "rxjs";
 import {
+  FacebookAttachmentUploadFailedException,
   FacebookMessageSendFailedException,
   ResourceNotFoundException,
   throwFacebookException,
   ValidationException
 } from "src/common/exceptions";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
+import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
+import { UploadFile } from "src/domains/upload/entities/upload-file.entity";
 import { User } from "src/domains/users/entities/user.entity";
+import { CacheService } from "src/infrastructure/cache/cache.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { AttachmentType } from "src/shared/enums/attachment.enums";
+import { MessageType } from "src/shared/enums/message.enums";
+import { FACEBOOK_ATTACHMENTS_QUERY } from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_DEFAULT_LIMIT,
   FACEBOOK_GRAPH_API_URL,
+  FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT,
   FACEBOOK_MESSAGE_FIELDS,
   FACEBOOK_MESSAGES_ENDPOINT,
   FACEBOOK_SEND_MESSAGE_ENDPOINT,
 } from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
 import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
-import { FacebookConversationService } from "../facebook-conversations/facebook-conversation.service";
-import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
+import { AttachmentInfo, SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { SendReceiptTemplateDto } from "./dto/send-receipt-template.dto";
 import { FacebookMessageEntity } from "./entities/facebook-message.entity";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
-import { normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
-import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { MessageType } from "src/shared/enums/message.enums";
-import { FacebookAttachmentsService } from "../facebook-attachments/facebook-attachments.service";
 
 /**
  * Service xử lý tin nhắn Facebook Messenger
@@ -45,14 +52,20 @@ export class FacebookMessageService {
     private readonly httpService: HttpService,
     private readonly channelsService: ChannelsService,
     private readonly notificationGateway: NotificationGateway,
-    private readonly conversationService: FacebookConversationService,
-    private readonly facebookAttachmentsService: FacebookAttachmentsService,
 
     @InjectRepository(FacebookMessageEntity)
     private readonly messageRepo: Repository<FacebookMessageEntity>,
 
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
+
+    @InjectRepository(UploadFile)
+    private readonly uploadFileRepo: Repository<UploadFile>,
+
+    private readonly cacheService: CacheService,
+
+    @Inject("MINIO_CLIENT")
+    private readonly minioClient: Client,
   ) { }
 
   /**
@@ -425,10 +438,12 @@ export class FacebookMessageService {
       }
 
       // 2. Gửi tin nhắn (và attachments) tới Facebook
+      const pageId = channel.providerId; // Facebook Page ID
       const fbResponse = await this.sendToFacebook(
         psid,
         message,
         accessToken,
+        pageId,
         attachments,
       );
 
@@ -467,7 +482,7 @@ export class FacebookMessageService {
           // Fallback: lưu với thông tin tối thiểu
           normalizedAttachments = {
             data: attachments.map((att) => ({
-              id: att.id,
+              id: att.id.toString(),
               type: att.type,
               url: null,
               size: null,
@@ -705,6 +720,8 @@ export class FacebookMessageService {
    * Flow:
    * 1. Gửi text message (nếu có)
    * 2. Gửi từng attachment riêng với ĐÚNG TYPE (image/video/audio/file)
+   *    - IMAGE: Nếu có attachmentId → dùng payload với attachment_id
+   *    - VIDEO/FILE/AUDIO: Check cache trước → nếu không có thì upload lên Facebook → cache lại
    * 3. Return mainMessageId (của text hoặc attachment đầu tiên) + tất cả attachment message IDs
    * 
    * @returns { message_id: string, attachment_message_ids?: string[] }
@@ -713,7 +730,8 @@ export class FacebookMessageService {
     psid: string,
     message: string | undefined,
     accessToken: string,
-    attachments?: Array<{ id: string; type: string }>,
+    pageId: string,
+    attachments?: Array<AttachmentInfo>,
   ) {
     const params = { access_token: accessToken };
 
@@ -740,30 +758,83 @@ export class FacebookMessageService {
 
         // Gửi từng attachment với ĐÚNG TYPE
         for (let i = 0; i < attachments.length; i++) {
-          const payload = {
-            recipient: { id: psid },
-            message: {
-              attachment: {
-                type: attachments[i].type, // Dùng đúng type đã xác định khi upload
-                payload: {
-                  attachment_id: attachments[i].id,
+          const attachment = attachments[i];
+          let attachmentId: string | undefined = attachment.attachmentId;
+
+          // Chỉ IMAGE mới có attachmentId trong entity upload_files
+          // VIDEO/FILE/AUDIO không có attachmentId vì không thể reusable lâu dài
+          if (attachment.type === AttachmentType.IMAGE && attachmentId) {
+            // IMAGE với attachmentId → dùng payload với attachment_id
+            const payload = {
+              recipient: { id: psid },
+              message: {
+                attachment: {
+                  type: attachment.type,
+                  payload: {
+                    attachment_id: attachmentId,
+                  },
                 },
               },
-            },
-          };
-          
-          const response = await firstValueFrom(
-            this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
-              params,
-            }),
-          );
+            };
 
-          const attachmentMsgId = response.data.message_id;
-          attachmentMessageIds.push(attachmentMsgId);
+            const response = await firstValueFrom(
+              this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
+                params,
+              }),
+            );
 
-          // Nếu không có text message, dùng message_id của attachment đầu tiên
-          if (!mainMessageId && i === 0) {
-            mainMessageId = attachmentMsgId;
+            const attachmentMsgId = response.data.message_id;
+            attachmentMessageIds.push(attachmentMsgId);
+
+            // Nếu không có text message, dùng message_id của attachment đầu tiên
+            if (!mainMessageId && i === 0) {
+              mainMessageId = attachmentMsgId;
+            }
+          } else {
+            // VIDEO/FILE/AUDIO hoặc IMAGE không có attachmentId → upload trong lúc gửi
+            attachmentId = await this.getOrUploadAttachment(
+              pageId,
+              attachment.id,
+              attachment.type,
+              accessToken,
+              attachment.url, // URL từ DTO = relativePath
+              attachment.name, // Tên file từ DTO
+              attachment.mimeType, // MIME type từ DTO
+            );
+
+            if (!attachmentId) {
+              throw new FacebookMessageSendFailedException(
+                `Không thể upload attachment ${attachment.id} lên Facebook`,
+                psid,
+              );
+            }
+
+            // Gửi với attachment_id vừa upload
+            const payload = {
+              recipient: { id: psid },
+              message: {
+                attachment: {
+                  type: attachment.type,
+                  payload: {
+                    attachment_id: attachmentId,
+                  },
+                },
+              },
+            };
+
+            const response = await firstValueFrom(
+              this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
+                params,
+              }),
+            );
+
+            const attachmentMsgId = response.data.message_id;
+            attachmentMessageIds.push(attachmentMsgId);
+
+            // Nếu không có text message, dùng message_id của attachment đầu tiên
+            if (!mainMessageId && i === 0) {
+              mainMessageId = attachmentMsgId;
+            }
           }
         }
 
@@ -807,6 +878,228 @@ export class FacebookMessageService {
       } catch (error) {
         throwFacebookException(error, "Không thể gửi tin nhắn");
       }
+    }
+  }
+
+  /**
+   * Lấy attachmentId từ cache hoặc upload lên Facebook nếu chưa có
+   * Cache key được tạo bằng buildCacheKey với pageId và relativePath
+   * TTL: 1 giờ (3600 giây)
+   * 
+   * Cache dựa trên pageId + relativePath vì cùng 1 file (cùng đường dẫn) với cùng pageId 
+   * sẽ là cùng 1 file, không cần upload lại nhiều lần.
+   * 
+   * @param pageId - Facebook Page ID
+   * @param uploadFileId - ID của upload file trong DB (để lấy metadata)
+   * @param attachmentType - Loại attachment (video/file/audio)
+   * @param accessToken - Page Access Token
+   * @returns Facebook attachment_id
+   */
+  private async getOrUploadAttachment(
+    pageId: string,
+    uploadFileId: number,
+    attachmentType: AttachmentType,
+    accessToken: string,
+    url?: string, // URL từ DTO = relativePath
+    name?: string, // Tên file từ DTO
+    mimeType?: string, // MIME type từ DTO
+  ): Promise<string> {
+    let relativePath: string;
+    let bucket: string;
+    let originalName: string;
+    let fileMimeType: string;
+
+    if (url) {
+      // Dùng url từ DTO (url đã bao gồm bucket/relativePath)
+      // Parse bucket từ đầu url (format: "bucket/relativePath")
+      const firstSlashIndex = url.indexOf('/');
+      
+      if (firstSlashIndex > 0) {
+        // URL có format "bucket/relativePath"
+        bucket = url.substring(0, firstSlashIndex);
+        relativePath = url.substring(firstSlashIndex + 1);
+      } else {
+        // URL không có bucket prefix, dùng mặc định
+        bucket = 'facebook-attachments';
+        relativePath = url;
+      }
+
+      // Dùng metadata từ DTO nếu có, nếu không thì query DB
+      originalName = name || `file_${uploadFileId}`;
+      fileMimeType = mimeType || 'application/octet-stream';
+
+      // Nếu thiếu metadata, vẫn cần query DB để lấy
+      if (!name || !mimeType) {
+        const uploadFile = await this.uploadFileRepo.findOne({
+          where: { id: uploadFileId },
+          select: ['originalName', 'mimeType', 'bucket'],
+        });
+
+        if (uploadFile) {
+          originalName = name || uploadFile.originalName;
+          fileMimeType = mimeType || uploadFile.mimeType;
+        }
+      }
+    } else {
+      // Fallback: query DB nếu không có url
+      const uploadFile = await this.uploadFileRepo.findOne({
+        where: { id: uploadFileId },
+      });
+
+      if (!uploadFile) {
+        throw new ResourceNotFoundException("UploadFile", uploadFileId);
+      }
+
+      relativePath = uploadFile.relativePath;
+      bucket = uploadFile.bucket;
+      originalName = uploadFile.originalName;
+      fileMimeType = uploadFile.mimeType;
+    }
+
+    // 2. Tạo cache key dựa trên pageId và relativePath (buildCacheKey sẽ tự động hash)
+    const cacheKey = buildCacheKey(FACEBOOK_ATTACHMENTS_QUERY, {
+      pageId,
+      relativePath,
+    });
+
+    // 3. Check cache trước
+    const cachedAttachmentId = await this.cacheService.get<string>(cacheKey);
+
+    if (cachedAttachmentId) {
+      this.logger.log(
+        `Using cached attachment_id for page ${pageId}, file ${relativePath}: ${cachedAttachmentId}`,
+      );
+      return cachedAttachmentId;
+    }
+
+    // 4. Lấy file buffer từ MinIO
+    const fileBuffer = await this.getFileBufferFromMinIO(
+      bucket,
+      relativePath,
+    );
+
+    // 5. Upload lên Facebook Message Attachments API
+    const attachmentId = await this.uploadAttachmentToFacebook(
+      pageId,
+      fileBuffer,
+      originalName,
+      fileMimeType,
+      attachmentType,
+      accessToken,
+    );
+
+    // 6. Cache attachmentId với TTL 1 giờ (3600 giây)
+    await this.cacheService.set(cacheKey, attachmentId, {
+      ttlSeconds: 3600, // 1 hour
+      tags: [`${FACEBOOK_ATTACHMENTS_QUERY}:${pageId}`], // Tag để có thể xóa cache theo page nếu cần
+    });
+
+    this.logger.log(
+      `Uploaded and cached attachment for page ${pageId}, file ${relativePath} → attachment_id: ${attachmentId}`,
+    );
+
+    return attachmentId;
+  }
+
+  /**
+   * Lấy file buffer từ MinIO
+   * 
+   * @param bucket - MinIO bucket name
+   * @param relativePath - File path trong MinIO
+   * @returns File buffer
+   */
+  private async getFileBufferFromMinIO(
+    bucket: string,
+    relativePath: string,
+  ): Promise<Buffer> {
+    try {
+      const stream = await this.minioClient.getObject(bucket, relativePath);
+
+      // Convert stream to buffer
+      const chunks: Buffer[] = [];
+      for await (const chunk of stream) {
+        chunks.push(chunk);
+      }
+
+      return Buffer.concat(chunks);
+    } catch (error) {
+      this.logger.error(
+        `Failed to get file from MinIO: ${bucket}/${relativePath}`,
+        error.stack,
+      );
+      throw new ResourceNotFoundException(
+        `File not found in MinIO: ${relativePath}`,
+      );
+    }
+  }
+
+  /**
+   * Upload attachment lên Facebook Message Attachments API
+   * 
+   * @param pageId - Facebook Page ID
+   * @param fileBuffer - File buffer để upload
+   * @param filename - Tên file gốc
+   * @param mimeType - MIME type của file
+   * @param attachmentType - Loại attachment (video/file/audio)
+   * @param accessToken - Page Access Token
+   * @returns Facebook attachment_id
+   */
+  private async uploadAttachmentToFacebook(
+    pageId: string,
+    fileBuffer: Buffer,
+    filename: string,
+    mimeType: string,
+    attachmentType: AttachmentType,
+    accessToken: string,
+  ): Promise<string> {
+    try {
+      const form = new FormData();
+      form.append("message", JSON.stringify({
+        attachment: {
+          type: attachmentType,
+          payload: {
+            is_reusable: true, // Video/file/audio không thể reusable lâu dài
+          },
+        },
+      }));
+      form.append("filedata", fileBuffer, {
+        filename,
+        contentType: mimeType,
+      });
+
+      const response = await firstValueFrom(
+        this.httpService.post(
+          FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT(pageId),
+          form,
+          {
+            params: { access_token: accessToken },
+            headers: form.getHeaders(),
+          },
+        ),
+      );
+
+      const attachmentId = response.data.attachment_id;
+
+      if (!attachmentId) {
+        throw new FacebookAttachmentUploadFailedException(
+          "Facebook không trả về attachment_id",
+          filename,
+        );
+      }
+
+      return attachmentId;
+    } catch (error) {
+      this.logger.error(
+        `Failed to upload attachment to Facebook: ${filename}`,
+        error.stack,
+      );
+
+      const fbError = error?.response?.data?.error;
+      throw new FacebookAttachmentUploadFailedException(
+        fbError?.message || error.message || "Unknown error",
+        filename,
+        fbError,
+      );
     }
   }
 

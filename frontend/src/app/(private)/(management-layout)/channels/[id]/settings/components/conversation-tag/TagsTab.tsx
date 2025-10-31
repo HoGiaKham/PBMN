@@ -245,7 +245,7 @@ export default function TagsTab({ channel }: Props) {
           Quản lý tags cho trang {channel.providerName}
         </p>
       </div>
-      
+
       <div className="bg-white rounded-lg border border-line p-3">
         {/* Toolbar */}
         <div className="flex items-center justify-between gap-3 mb-3">

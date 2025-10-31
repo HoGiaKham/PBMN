@@ -1,6 +1,7 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { FlowProducer, Queue } from "bullmq";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { formatTimestampKeyForQueue } from "src/common/helper/date-time.helper";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import { AdCreatorJob } from "../interfaces/facebook-jobs";
@@ -13,7 +14,7 @@ export class FacebookProducer {
   constructor(
     @InjectQueue(QUEUES.FACEBOOK) private readonly queue: Queue,
     private readonly flowProducer: FlowProducer,
-  ) {}
+  ) { }
 
   /**
    * Enqueue một batch gồm nhiều job con
@@ -52,9 +53,10 @@ export class FacebookProducer {
   async enqueueWebhook(payload: FacebookWebhookJob) {
     this.logger.debug(`[Producer] enqueueWebhook: source=${payload.source}`);
     const timestamp = formatTimestampKeyForQueue();
+    const jobId = buildCacheKey("facebook:webhook", payload);
 
     return this.queue.add(JOBS.WEBHOOK_EVENT, payload, {
-      jobId: `${JOBS.WEBHOOK_EVENT}:${payload.source}:${timestamp}`,
+      jobId: `${JOBS.WEBHOOK_EVENT}:${jobId}:${timestamp}`,
     });
   }
 }

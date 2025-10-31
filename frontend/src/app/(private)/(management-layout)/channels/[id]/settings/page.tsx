@@ -23,7 +23,7 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
   const [channel, setChannel] = useState<Channel | null>(null)
   const [loading, setLoading] = useState(true)
   const { setHeaderSectionPage } = useManagementLayoutState()
-  
+
   // Fetch all channels once at page level
   const { data: allChannels = [] } = useChannelsQuery({ isActive: true })
 

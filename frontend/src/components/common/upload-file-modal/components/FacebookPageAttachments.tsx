@@ -5,7 +5,12 @@ import {
   uploadFacebookMessageAttachments,
   UploadFileMetadata,
 } from "@/features/facebook/services/facebook-attachments.service"
+import { PAGE_ATTACHMENTS_KEY } from "@/lib/constants"
+import { queryClientParams } from "@/lib/server"
+import { getPublicUrl, getRelativePath } from "@/lib/server/getPublicUrl"
+import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import { useQuery } from "@tanstack/react-query"
+import Image from "next/image"
 import { useCallback, useRef, useState } from "react"
 import {
   LuCheck as Check,
@@ -17,9 +22,6 @@ import {
 } from "react-icons/lu"
 import Button from "../../button/Button"
 import { showToast } from "../../ToastMessage"
-import { UnifiedMediaFile } from "../UploadFileModal"
-import { queryClientParams, getRuntimeConfig } from "@/lib/server"
-import Image from "next/image"
 
 interface FacebookPageAttachmentsProps {
   onSelectFile: (files: UnifiedMediaFile | UnifiedMediaFile[]) => void
@@ -38,14 +40,13 @@ export default function FacebookPageAttachments({
   const [uploading, setUploading] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
   const fileInputRef = useRef<HTMLInputElement>(null)
-  const { MINIO_PUBLIC_URL } = getRuntimeConfig()
 
   const {
     data: attachments = [],
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ["page-attachments", pageId],
+    queryKey: [PAGE_ATTACHMENTS_KEY, pageId],
     queryFn: () => {
       if (!pageId) return Promise.resolve([])
       return getPageAttachments(pageId)
@@ -104,6 +105,9 @@ export default function FacebookPageAttachments({
         accessToken,
       )
 
+      console.log(attachmentsResult);
+
+
       showToast({
         status: "success",
         title: "Upload thành công",
@@ -136,32 +140,34 @@ export default function FacebookPageAttachments({
   }, [])
 
   // Convert UploadFileMetadata to UnifiedMediaFile
-  const convertToUnifiedFile = useCallback((attachment: UploadFileMetadata): UnifiedMediaFile => {
-    // hash field chứa Facebook attachment ID
-    const facebookId = attachment.hash || String(attachment.id)
+  const convertToUnifiedFile = useCallback(
+    (attachment: UploadFileMetadata): UnifiedMediaFile => {
+      // hash field chứa Facebook attachment ID
+ 
+      let sourceType: "system" | "facebook-video" | "facebook-image" = "system"
+      if (attachment.mimeType.startsWith("image/")) {
+        sourceType = "facebook-image"
+      } else if (attachment.mimeType.startsWith("video/")) {
+        sourceType = "facebook-video"
+      }
 
-    let sourceType: "system" | "facebook-video" | "facebook-image" = "system"
-    if (attachment.mimeType.startsWith("image/")) {
-      sourceType = "facebook-image"
-    } else if (attachment.mimeType.startsWith("video/")) {
-      sourceType = "facebook-video"
-    }
+      // Construct MinIO URL từ bucket và relativePath
+      const url = getPublicUrl(attachment.bucket, attachment.relativePath)
+      const relativePath = getRelativePath(attachment.bucket, attachment.relativePath)
 
-    // Construct MinIO URL từ bucket và relativePath
-    const url = MINIO_PUBLIC_URL && attachment.bucket && attachment.relativePath
-      ? `${MINIO_PUBLIC_URL}/${attachment.bucket}/${attachment.relativePath}`
-      : undefined
-
-    return {
-      id: facebookId, // Facebook attachment ID từ hash field
-      name: attachment.filename,
-      mimeType: attachment.mimeType,
-      size: attachment.size,
-      url: `${attachment.bucket}/${attachment.relativePath}`, // MinIO URL được construct từ config
-      previewImage: url,
-      sourceType,
-    }
-  }, [MINIO_PUBLIC_URL])
+      return {
+        id: Number(attachment.id), // Upload file ID (DB ID)
+        name: attachment.filename,
+        mimeType: attachment.mimeType,
+        size: attachment.size,
+        url: relativePath, // MinIO relativePath để preview
+        previewImage: url, // Public URL để preview
+        hash: attachment.hash ?? undefined, // Facebook attachment ID (nếu có)
+        sourceType,
+      }
+    },
+    [],
+  )
 
   // Handle select uploaded attachment
   const handleSelectUploaded = useCallback(
@@ -329,24 +335,23 @@ export default function FacebookPageAttachments({
               const isSelected = selectedIds.has(attachment.id)
               const isImage = attachment.mimeType.startsWith("image/")
 
+              const url = getPublicUrl(attachment.bucket, attachment.relativePath)
+
               return (
                 <div
                   key={attachment.id}
                   onClick={() => handleSelectUploaded(attachment)}
                   className={`
                     relative group cursor-pointer rounded-md border-2 transition-all
-                    ${isSelected
-                      ? "border-primary"
-                      : "border-line bg-white hover:border-slate-300"
-                    }
+                    ${isSelected ? "border-primary" : "border-line bg-white hover:border-slate-300"}
                   `}
                 >
                   {/* Preview */}
                   <div className="aspect-video bg-slate-100 rounded-t-md overflow-hidden relative">
                     {isImage ? (
-                      MINIO_PUBLIC_URL && attachment.bucket && attachment.relativePath ? (
+                      url ? (
                         <Image
-                          src={`${MINIO_PUBLIC_URL}/${attachment.bucket}/${attachment.relativePath}`}
+                          src={url}
                           alt={attachment.filename || "attachment"}
                           fill
                           className="object-cover"
