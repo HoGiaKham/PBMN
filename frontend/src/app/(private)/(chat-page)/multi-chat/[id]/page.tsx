@@ -22,6 +22,8 @@ import { ConversationListSidebar } from "@/components/common/chat/ConversationLi
 import { TimePreset } from "@/components/common/conversation-time-filter/types"
 import GroupChannelChatDropdown from "@/components/common/chat/GroupChannelChatDropdown"
 import { markConversationAsRead } from "@/features/facebook/services/facebook-conversation-service"
+import { FacebookConversation } from "@/features/facebook/types"
+import { doesConversationMatchFilters } from "@/lib/shared/utils/conversation-filter-utils"
 
 export default function MultiChatIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -116,6 +118,21 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const [timeFrom, setTimeFrom] = useState<Date | null>(null)
   const [timeTo, setTimeTo] = useState<Date | null>(null)
 
+  // Reset selectedId khi filters/search thay đổi để reload message từ đầu
+  const selectedTagIdsKey = selectedTagIds.join(",")
+  useEffect(() => {
+    setSelectedId(undefined)
+  }, [
+    searchValue,
+    selectedTagIdsKey,
+    filterUnread,
+    filterHasPhone,
+    filterReadByMe,
+    timeFrom,
+    timeTo,
+    setSelectedId,
+  ])
+
   // 📋 Channel data - stable để tránh re-render không cần thiết
   const groupIds = useMemo(
     () => groupChannelChat.channels.map((c) => c.id),
@@ -191,12 +208,54 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
     [],
   )
 
+  // Wrapper function để check filters trước khi insert conversation mới từ socket
+  // Nếu conversation đã tồn tại → update như bình thường (không check filter)
+  // Nếu conversation mới → chỉ insert nếu match với filters hiện tại
+  const handleConversationUpdate = useCallback(
+    (conversation: FacebookConversation) => {
+      // Check xem conversation đã tồn tại trong list chưa
+      const conversationExists = conversations.some((c) => c.id === conversation.id)
+
+      // Nếu conversation đã tồn tại → update như bình thường (không check filter)
+      if (conversationExists) {
+        updateConversation(conversation)
+        return
+      }
+
+      // Conversation mới → chỉ insert nếu match với filters hiện tại
+      const matchesFilters = doesConversationMatchFilters(conversation, {
+        searchValue,
+        selectedTagIds,
+        filterUnread,
+        filterHasPhone,
+        filterReadByMe,
+        timeFrom,
+        timeTo,
+      })
+
+      if (matchesFilters) {
+        updateConversation(conversation)
+      }
+    },
+    [
+      conversations,
+      searchValue,
+      selectedTagIds,
+      filterUnread,
+      filterHasPhone,
+      filterReadByMe,
+      timeFrom,
+      timeTo,
+      updateConversation,
+    ],
+  )
+
   // 💬 useChatData: Subscribe socket events + Sync method
   // Subscribe: new message, conversation update, tag assigned/unassigned
   // Returns: handleSync (sync từ Facebook)
   const { handleSync } = useChatData({
     selectedId,
-    updateConversation,
+    updateConversation: handleConversationUpdate,
     setLoading,
     assignTagToConversation,
     unassignTagFromConversation,

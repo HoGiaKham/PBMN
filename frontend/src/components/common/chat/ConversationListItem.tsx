@@ -1,16 +1,16 @@
 "use client"
 
 import { FacebookConversation } from "@/features/facebook/types"
-import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
 import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import Image from "next/image"
-import { memo, useEffect, useRef, useState } from "react"
+import { memo, useEffect, useRef, useState, useMemo } from "react"
 import { createPortal } from "react-dom"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
 import UserAvatar from "@/components/common/UserAvatar"
+import { getFacebookProfilePictureUrl } from "@/lib/shared/utils/facebook-profile-picture"
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
@@ -31,10 +31,10 @@ export const ConversationListItem = memo(function ConversationListItem({
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)
 
-  // Fetch profile picture từ Facebook API thông qua hook
-  const { data: profilePictureUrl, isLoading } = useFacebookProfilePicture(
-    conversation.psid,
-    accessToken,
+  // Generate URL trực tiếp cho Next.js API route (trả về image, không cần fetch API)
+  const profilePictureUrl = useMemo(
+    () => getFacebookProfilePictureUrl(conversation.psid, accessToken, { width: 44, height: 44 }),
+    [conversation.psid, accessToken],
   )
 
   useEffect(() => {
@@ -59,24 +59,23 @@ export const ConversationListItem = memo(function ConversationListItem({
       )}
     >
       <div className="relative">
-        {isLoading ? (
-          <div className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full bg-gray-300 animate-pulse" />
-        ) : (
-          <Image
-            src={profilePictureUrl || "/images/avatar-placeholder.png"}
-            alt={conversation.userName || "User"}
-            width={44}
-            height={44}
-            className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line object-cover"
-            onError={(e) => {
-              const img = e.target as HTMLImageElement
-              img.src = "/images/avatar-placeholder.png"
-            }}
-          />
-        )}
+        <Image
+          src={profilePictureUrl || "/images/avatar-placeholder.png"}
+          alt={conversation.userName || "User"}
+          width={44}
+          height={44}
+          className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line object-cover"
+          unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
+          onError={(e) => {
+            const img = e.target as HTMLImageElement
+            img.src = "/images/avatar-placeholder.png"
+          }}
+        />
         {hasUnread && (
           <div className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 bg-blue-800 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.675rem] font-bold leading-none">
-            {conversation.unreadCount}
+            <p className="mt-0.5">
+              {conversation.unreadCount}
+            </p>
           </div>
         )}
       </div>
