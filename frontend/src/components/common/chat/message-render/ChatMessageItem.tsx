@@ -90,6 +90,11 @@ const ChatMessageItem = memo(function ChatMessageItem({
                 alt={message.senderName || "User"}
                 width={24}
                 height={24}
+                unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
+                onError={(e) => {
+                  const img = e.target as HTMLImageElement
+                  img.src = "/images/avatar-placeholder.png"
+                }}
                 className="w-6 h-6 rounded-full object-cover"
               />
             ) : (

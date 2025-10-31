@@ -14,7 +14,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
 
   const avatarUrl = useMemo(() => {
     if (imageError) {
-      return "/images/avatar-default.png"
+      return "/images/default-avatar-page.webp"
     }
 
     if (account.accountUsers[0]?.accessToken) {
@@ -24,7 +24,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
       )
     }
 
-    return "/images/avatar-default.png"
+    return "/images/default-avatar-page.webp"
   }, [account.accountUsers, account.providerAccountId, imageError])
 
   return (
