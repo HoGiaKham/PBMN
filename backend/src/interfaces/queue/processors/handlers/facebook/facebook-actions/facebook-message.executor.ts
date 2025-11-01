@@ -56,8 +56,10 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    */
   async execute(payload: any): Promise<HttpResult> {
     // Kiểm tra loại object từ Facebook webhook payload - chỉ chấp nhận "page"
-    const objectType = payload?.object;
-    if (objectType !== "page")
+    const object = payload?.object;
+    const webhookLogId = payload?.webhookLogId;
+     
+    if (object !== "page")
       return { success: false, message: "Invalid object type" };
 
     // Khởi tạo counter để đếm số lượng message xử lý thành công/thất bại/bỏ qua
@@ -69,7 +71,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       for (const msg of entry?.messaging || []) {
         try {
           // Xử lý từng message riêng lẻ
-          const result = await this.processMessage(msg);
+          const result = await this.processMessage(msg, webhookLogId);
           if (result.success) {
             // Tăng counter nếu xử lý thành công
             processedCount.success++;
@@ -109,7 +111,8 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    * 8. Cập nhật conversation với thông tin mới
    * 9. Gửi thông báo real-time qua websocket
    */
-  private async processMessage(msg: any): Promise<{ success: boolean }> {
+  private async processMessage(msg: any, webhookLogId: number): Promise<{ success: boolean }> {
+    console.log("webhookLogId", webhookLogId);
     // Trích xuất sender ID và recipient ID từ message payload
     const senderId = msg.sender?.id;
     const recipientId = msg.recipient?.id;
@@ -179,8 +182,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       sentAt: date,
       direction: direction,
     });
-
-    console.log("newMessage", newMessage);
 
     // Bước 7: Chuẩn bị dữ liệu cập nhật cho conversation (snippet, phone numbers, etc.)
     const conversationUpdateData = this.prepareConversationUpdateData(

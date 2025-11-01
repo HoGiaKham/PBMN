@@ -50,13 +50,14 @@ export class FacebookProducer {
     return flow;
   }
 
-  async enqueueWebhook(payload: FacebookWebhookJob) {
+  async enqueueWebhook(payload: FacebookWebhookJob, options?: {delay?: number}) {
     this.logger.debug(`[Producer] enqueueWebhook: source=${payload.source}`);
     const timestamp = formatTimestampKeyForQueue();
     const jobId = buildCacheKey("facebook:webhook", payload);
 
     return this.queue.add(JOBS.WEBHOOK_EVENT, payload, {
       jobId: `${JOBS.WEBHOOK_EVENT}:${jobId}:${timestamp}`,
+      delay: options?.delay ?? 0,
     });
   }
 }

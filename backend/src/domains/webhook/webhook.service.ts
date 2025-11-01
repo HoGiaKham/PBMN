@@ -11,10 +11,10 @@ export class WebhookService {
     @InjectRepository(WebhookLog)
     private readonly repo: Repository<WebhookLog>,
     private readonly producer: FacebookProducer,
-  ) {}
+  ) { }
 
   async handleWebhook(source: string, payload: any) {
-    return await this.producer.enqueueWebhook({ source, payload });
+    return await this.producer.enqueueWebhook({ source, payload }, { delay: 5000 });
   }
 
   async handleWebhookLog(source: string, payload: any, event?: string) {
