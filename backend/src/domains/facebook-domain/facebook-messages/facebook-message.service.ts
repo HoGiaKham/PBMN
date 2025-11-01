@@ -251,7 +251,9 @@ export class FacebookMessageService {
           headers: { "Cache-Control": "no-store" },
         },
       );
-
+      if (messageId === '17357044951030622') {
+        console.log("data", data);
+      }
       return data;
     } catch (error) {
       this.logger.error(
@@ -1142,6 +1144,10 @@ export class FacebookMessageService {
       // Lấy thông tin chi tiết message từ Facebook API bằng message ID
       const fbMessage = await this.getMessageFromFacebook(mid, accessToken);
 
+      if (mid === '17357044951030622') {
+        console.log("fbMessage", fbMessage);
+      }
+      
       // Trích xuất sender name từ Facebook message data
       senderName = fbMessage.from?.name || undefined;
 
@@ -1154,6 +1160,7 @@ export class FacebookMessageService {
 
       // Xử lý sticker riêng biệt vì sticker có cấu trúc khác với attachments thông thường
       if (fbMessage.sticker) {
+        console.log("fbMessage.sticker", fbMessage.sticker);
         normalizedAttachments = normalizeStickerAttachment(
           fbMessage.sticker,
           fbMessage.id,
@@ -1166,7 +1173,7 @@ export class FacebookMessageService {
       // Fallback to webhook data - senderName sẽ được xử lý bởi caller
       senderName = undefined;
     }
-
+    
     return { senderName, normalizedAttachments };
   }
 }

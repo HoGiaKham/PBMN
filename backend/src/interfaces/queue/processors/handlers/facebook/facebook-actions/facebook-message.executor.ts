@@ -26,7 +26,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
-  ) {}
+  ) { }
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -163,6 +163,10 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         accessToken,
       );
 
+    if (psid === '31162150236761954') { 
+      console.log("normalizedAttachments", normalizedAttachments);
+    }
+    
     // Bước 6: Tạo message mới trong database với đầy đủ thông tin
     const newMessage = await this.facebookMessageService.createMessage({
       messageId: mid,
@@ -175,6 +179,8 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       sentAt: date,
       direction: direction,
     });
+
+    console.log("newMessage", newMessage);
 
     // Bước 7: Chuẩn bị dữ liệu cập nhật cho conversation (snippet, phone numbers, etc.)
     const conversationUpdateData = this.prepareConversationUpdateData(
