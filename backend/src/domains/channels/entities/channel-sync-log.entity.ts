@@ -109,4 +109,3 @@ export class ChannelSyncLogEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

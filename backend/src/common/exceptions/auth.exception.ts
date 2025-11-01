@@ -48,11 +48,6 @@ export class InvalidCredentialsException extends BaseException {
  */
 export class TokenExpiredException extends BaseException {
   constructor(message: string = "Token đã hết hạn") {
-    super(
-      message,
-      HttpStatus.UNAUTHORIZED,
-      ErrorCodes.AUTH_TOKEN_EXPIRED,
-    );
+    super(message, HttpStatus.UNAUTHORIZED, ErrorCodes.AUTH_TOKEN_EXPIRED);
   }
 }
-

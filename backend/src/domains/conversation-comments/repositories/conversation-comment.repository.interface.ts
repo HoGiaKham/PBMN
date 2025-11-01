@@ -5,11 +5,14 @@ import { ConversationCommentEntity } from "../entities/conversation-comment.enti
  * Interface cho Conversation Comment Repository
  * Extends base repository và thêm các methods specific cho comments
  */
-export interface IConversationCommentRepository extends IBaseRepository<ConversationCommentEntity> {
+export interface IConversationCommentRepository
+  extends IBaseRepository<ConversationCommentEntity> {
   /**
    * Tìm tất cả comments của một conversation
    */
-  findByConversationId(conversationId: number): Promise<ConversationCommentEntity[]>;
+  findByConversationId(
+    conversationId: number,
+  ): Promise<ConversationCommentEntity[]>;
 
   /**
    * Xóa tất cả comments của một conversation
@@ -19,8 +22,11 @@ export interface IConversationCommentRepository extends IBaseRepository<Conversa
   /**
    * Tạo comment mới và trả về với creator info
    */
-  createWithCreator(data: Partial<ConversationCommentEntity>): Promise<ConversationCommentEntity>;
+  createWithCreator(
+    data: Partial<ConversationCommentEntity>,
+  ): Promise<ConversationCommentEntity>;
 }
 
-export const ConversationCommentRepositoryToken = Symbol("IConversationCommentRepository");
-
+export const ConversationCommentRepositoryToken = Symbol(
+  "IConversationCommentRepository",
+);

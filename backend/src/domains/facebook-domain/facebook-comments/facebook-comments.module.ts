@@ -11,4 +11,3 @@ import { FacebookCommentsService } from "./facebook-comments.service";
   exports: [FacebookCommentsService],
 })
 export class FacebookCommentsModule {}
-

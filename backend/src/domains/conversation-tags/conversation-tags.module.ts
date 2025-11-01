@@ -23,7 +23,11 @@ import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([TagEntity, ConversationTagPivotEntity, FacebookConversationEntity]),
+    TypeOrmModule.forFeature([
+      TagEntity,
+      ConversationTagPivotEntity,
+      FacebookConversationEntity,
+    ]),
     WebsocketModule,
   ],
   controllers: [ConversationTagsController],
@@ -44,4 +48,3 @@ import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
   ],
 })
 export class ConversationTagsModule {}
-

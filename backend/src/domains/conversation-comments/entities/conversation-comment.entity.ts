@@ -40,4 +40,3 @@ export class ConversationCommentEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

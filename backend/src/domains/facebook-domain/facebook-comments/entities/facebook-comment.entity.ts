@@ -62,4 +62,3 @@ export class FacebookCommentEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

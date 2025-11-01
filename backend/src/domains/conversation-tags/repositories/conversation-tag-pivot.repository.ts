@@ -20,7 +20,9 @@ export class ConversationTagPivotRepository
     super(repository);
   }
 
-  async findByConversationId(conversationId: number): Promise<ConversationTagPivotEntity[]> {
+  async findByConversationId(
+    conversationId: number,
+  ): Promise<ConversationTagPivotEntity[]> {
     return this.repository.find({
       where: { conversationId },
       relations: ["tag", "tag.creator", "assignedByUser"],
@@ -71,9 +73,11 @@ export class ConversationTagPivotRepository
     return this.deleteMany({ conversationId });
   }
 
-  async deleteByConversationIdAndTagId(conversationId: number, tagId: number): Promise<boolean> {
+  async deleteByConversationIdAndTagId(
+    conversationId: number,
+    tagId: number,
+  ): Promise<boolean> {
     const result = await this.repository.delete({ conversationId, tagId });
     return (result.affected ?? 0) > 0;
   }
 }
-

@@ -37,4 +37,4 @@ import { WebsocketModule } from "./interfaces/websocket/websocket.module";
     ExternalWebhooksModule,
   ],
 })
-export class AppModule { }
+export class AppModule {}

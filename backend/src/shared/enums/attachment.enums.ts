@@ -8,4 +8,3 @@ export enum AttachmentType {
   FILE = "file",
   TEMPLATE = "template",
 }
-

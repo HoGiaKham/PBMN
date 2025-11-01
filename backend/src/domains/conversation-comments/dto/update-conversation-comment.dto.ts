@@ -9,4 +9,3 @@ export class UpdateConversationCommentDto {
   @MaxLength(2000)
   content: string;
 }
-

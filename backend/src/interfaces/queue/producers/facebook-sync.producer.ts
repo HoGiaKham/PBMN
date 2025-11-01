@@ -26,7 +26,7 @@ export class FacebookSyncProducer {
 
   constructor(
     @InjectQueue(QUEUES.FACEBOOK_SYNC) private readonly queue: Queue,
-  ) { }
+  ) {}
 
   /**
    * Job: SYNC_ACCOUNT
@@ -73,19 +73,22 @@ export class FacebookSyncProducer {
    * Job: SYNC_PAGE
    * Kết nối một Page cụ thể mà người dùng chọn.
    * Job này được gọi sau khi user chọn page để kết nối vào hệ thống.
-   * 
+   *
    * Rate limiting: Max 5 concurrent sync jobs để tránh deadlock
    */
   async enqueueConnectPage(payload: SyncPageJob): Promise<void> {
-    this.logger.debug("[Producer] enqueueConnectPage", `${JOBS.SYNC_PAGE}:page_${payload.page.id}`);
-    
+    this.logger.debug(
+      "[Producer] enqueueConnectPage",
+      `${JOBS.SYNC_PAGE}:page_${payload.page.id}`,
+    );
+
     // Add job với concurrency limit và delay
     await this.queue.add(JOBS.SYNC_PAGE, payload, {
       jobId: `${JOBS.SYNC_PAGE}:page_${payload.page.id}`,
       // Retry exactly once for infra issues (total 2 attempts: initial + 1 retry)
       attempts: 2,
       backoff: {
-        type: 'exponential',
+        type: "exponential",
         delay: 5000, // 5s base delay
       },
       // Stagger job start times để giảm database contention
@@ -94,7 +97,7 @@ export class FacebookSyncProducer {
       // Keep Redis clean; failures will be reflected in DB logs/status updates
       removeOnFail: true,
     });
-    
+
     this.logger.log(`Enqueued sync page job for channel ${payload.channelId}`);
   }
 

@@ -94,7 +94,6 @@ export class QuickReplyTemplateController {
   // TEMPLATE MANAGEMENT
   // ========================================================================
 
-
   /**
    * Tạo template mới
    * POST /quick-reply-templates
@@ -154,7 +153,6 @@ export class QuickReplyTemplateController {
     return this.service.update(userId, id, dto);
   }
 
-
   /**
    * Xóa template
    * DELETE /quick-reply-templates/:id
@@ -172,7 +170,7 @@ export class QuickReplyTemplateController {
   /**
    * Đồng bộ templates từ channel nguồn sang các channel đích
    * POST /quick-reply-templates/sync
-   * 
+   *
    * Body:
    * {
    *   "sourceChannelId": 1,
@@ -204,4 +202,3 @@ export class QuickReplyTemplateController {
     return this.service.syncTemplates(userId, dto);
   }
 }
-

@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ResourceNotFoundException } from "src/common/exceptions";
 import { FacebookConversationEntity } from "src/domains/facebook-domain/facebook-conversations/entities/facebook-conversation.entity";
@@ -13,13 +18,16 @@ import {
   ConversationTagPivotRepositoryToken,
   IConversationTagPivotRepository,
 } from "./repositories/conversation-tag-pivot.repository.interface";
-import { ITagRepository, TagRepositoryToken } from "./repositories/tag.repository.interface";
+import {
+  ITagRepository,
+  TagRepositoryToken,
+} from "./repositories/tag.repository.interface";
 
 /**
  * Service quản lý Tags và assignment vào conversations
  * Gộp tất cả logic vào 1 service duy nhất để đơn giản
  * Emit socket events khi có thay đổi để client cập nhật realtime
- * 
+ *
  * Global Key Strategy:
  * - Tags có tên giống nhau ở các channel khác nhau sẽ có cùng global_key
  * - Global key được generate từ slug của tag name
@@ -35,7 +43,7 @@ export class ConversationTagsService {
     private readonly notificationGateway: NotificationGateway,
     @InjectRepository(FacebookConversationEntity)
     private readonly conversationRepo: Repository<FacebookConversationEntity>,
-  ) { }
+  ) {}
 
   // ========================================================================
   // GLOBAL KEY GENERATION
@@ -101,9 +109,14 @@ export class ConversationTagsService {
    */
   async createTag(userId: number, dto: CreateTagDto): Promise<TagEntity> {
     // Check trùng tên trong scope của channel
-    const existingTag = await this.tagRepository.findByNameAndChannelId(dto.name, dto.channelId);
+    const existingTag = await this.tagRepository.findByNameAndChannelId(
+      dto.name,
+      dto.channelId,
+    );
     if (existingTag) {
-      throw new ConflictException(`Tag "${dto.name}" đã tồn tại trong trang này`);
+      throw new ConflictException(
+        `Tag "${dto.name}" đã tồn tại trong trang này`,
+      );
     }
     const globalKey = await this.findOrCreateGlobalKey(dto.name);
 
@@ -122,7 +135,11 @@ export class ConversationTagsService {
    * Cập nhật tag
    * Emit socket event đến room của channel để client cập nhật
    */
-  async updateTag(userId: number, id: number, dto: UpdateTagDto): Promise<TagEntity> {
+  async updateTag(
+    userId: number,
+    id: number,
+    dto: UpdateTagDto,
+  ): Promise<TagEntity> {
     const tag = await this.tagRepository.findById(id);
     if (!tag) {
       throw new ResourceNotFoundException("Tag", id);
@@ -130,9 +147,14 @@ export class ConversationTagsService {
 
     // Check trùng tên trong scope của channel (nếu đổi tên)
     if (dto.name && dto.name !== tag.name) {
-      const existingTag = await this.tagRepository.findByNameAndChannelId(dto.name, tag.channelId);
+      const existingTag = await this.tagRepository.findByNameAndChannelId(
+        dto.name,
+        tag.channelId,
+      );
       if (existingTag) {
-        throw new ConflictException(`Tag "${dto.name}" đã tồn tại trong channel này`);
+        throw new ConflictException(
+          `Tag "${dto.name}" đã tồn tại trong channel này`,
+        );
       }
     }
 
@@ -169,7 +191,8 @@ export class ConversationTagsService {
    * Lấy tags của một conversation
    */
   async getConversationTags(conversationId: number): Promise<TagEntity[]> {
-    const pivots = await this.pivotRepository.findByConversationId(conversationId);
+    const pivots =
+      await this.pivotRepository.findByConversationId(conversationId);
     return pivots.map((pivot) => pivot.tag);
   }
 
@@ -261,7 +284,7 @@ export class ConversationTagsService {
 
   /**
    * Đồng bộ tags từ channel nguồn sang các channel đích
-   * 
+   *
    * Logic:
    * 1. Validate source channel và tags tồn tại
    * 2. Validate destination channels khác source
@@ -274,7 +297,10 @@ export class ConversationTagsService {
    *      + Nếu chưa tồn tại: Tạo mới với cùng globalKey
    * 4. Return thống kê kết quả
    */
-  async syncTags(userId: number, dto: SyncTagsDto): Promise<{
+  async syncTags(
+    userId: number,
+    dto: SyncTagsDto,
+  ): Promise<{
     success: boolean;
     summary: {
       sourceChannel: number;
@@ -298,7 +324,9 @@ export class ConversationTagsService {
     }
 
     // Validate tất cả tags thuộc về source channel
-    const invalidTags = sourceTags.filter((tag) => tag.channelId !== dto.sourceChannelId);
+    const invalidTags = sourceTags.filter(
+      (tag) => tag.channelId !== dto.sourceChannelId,
+    );
     if (invalidTags.length > 0) {
       throw new BadRequestException(
         `Các tags sau không thuộc về source channel: ${invalidTags.map((t) => t.name).join(", ")}`,
@@ -307,12 +335,16 @@ export class ConversationTagsService {
 
     // Validate destination channels khác source
     if (dto.destinationChannelIds.includes(dto.sourceChannelId)) {
-      throw new BadRequestException("Destination channels không được chứa source channel");
+      throw new BadRequestException(
+        "Destination channels không được chứa source channel",
+      );
     }
 
     // Lấy tất cả tags hiện có của tất cả destination channels trong 1 query
-    const allDestinationTags = await this.tagRepository.findByChannelIds(dto.destinationChannelIds);
-    
+    const allDestinationTags = await this.tagRepository.findByChannelIds(
+      dto.destinationChannelIds,
+    );
+
     // Group tags theo channelId để dễ xử lý
     const tagsByChannel = new Map<number, Map<string, TagEntity>>();
     for (const tag of allDestinationTags) {
@@ -351,8 +383,10 @@ export class ConversationTagsService {
 
       // Nếu syncExact = true, xóa tất cả tags không có trong source
       if (dto.syncExact) {
-        const sourceTagNames = new Set(sourceTags.map(t => t.name.toLowerCase()));
-        
+        const sourceTagNames = new Set(
+          sourceTags.map((t) => t.name.toLowerCase()),
+        );
+
         existingTagsMap.forEach((existingTag) => {
           if (!sourceTagNames.has(existingTag.name.toLowerCase())) {
             tagsToDelete.push(existingTag.id);

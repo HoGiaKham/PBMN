@@ -7,12 +7,9 @@ import { ErrorCodes } from "./error-codes";
  */
 export class ValidationException extends BaseException {
   constructor(message: string, errors?: Record<string, string[]>) {
-    super(
-      message,
-      HttpStatus.BAD_REQUEST,
-      ErrorCodes.VALIDATION_ERROR,
-      { errors },
-    );
+    super(message, HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_ERROR, {
+      errors,
+    });
   }
 }
 
@@ -35,12 +32,9 @@ export class RequiredFieldMissingException extends BaseException {
  */
 export class InvalidInputException extends BaseException {
   constructor(message: string, field?: string, value?: any) {
-    super(
-      message,
-      HttpStatus.BAD_REQUEST,
-      ErrorCodes.INVALID_INPUT,
-      { field, value },
-    );
+    super(message, HttpStatus.BAD_REQUEST, ErrorCodes.INVALID_INPUT, {
+      field,
+      value,
+    });
   }
 }
-

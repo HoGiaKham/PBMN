@@ -1,5 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { extractMessageData, extractPhoneNumbers, extractUserNameFromFacebookConversation } from "src/common/helper/extract-message-webhook.helper";
+import {
+  extractMessageData,
+  extractPhoneNumbers,
+  extractUserNameFromFacebookConversation,
+} from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
@@ -22,8 +26,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
-  ) { }
-
+  ) {}
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -32,9 +35,9 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    * 3. Xử lý từng message: tìm channel, tạo/cập nhật conversation, lưu message
    * 4. Gửi thông báo real-time qua websocket
    * 5. Trả về kết quả tổng hợp số lượng xử lý thành công/thất bại
-   * 
+   *
    * LUỒNG FUNCTION CALLS:
-   * execute() 
+   * execute()
    *   └── processMessage() (cho mỗi message)
    *       ├── determineDirectionAndChannel(): Xác định direction của tin nhắn
    *       ├── getValidAccessToken(): Lấy access token hợp lệ từ channel
@@ -112,10 +115,15 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     const recipientId = msg.recipient?.id;
 
     // Bước 1: Xác định hướng message (inbound/outbound) và tìm channel tương ứng
-    const { direction, channel } = await this.determineDirectionAndChannel(senderId, recipientId);
+    const { direction, channel } = await this.determineDirectionAndChannel(
+      senderId,
+      recipientId,
+    );
     if (!channel) {
       // Nếu không tìm thấy channel, log warning và bỏ qua message
-      this.logger.warn(`Channel not found for senderId=${senderId} or recipientId=${recipientId}`);
+      this.logger.warn(
+        `Channel not found for senderId=${senderId} or recipientId=${recipientId}`,
+      );
       return { success: false };
     }
 
@@ -137,6 +145,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       pageId,
       accessToken,
       channel,
+      mid,
       direction,
       date,
     );
@@ -148,10 +157,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     }
 
     // Bước 5: Format dữ liệu message cho database (sender name, attachments)
-    const { senderName, normalizedAttachments } = await this.facebookMessageService.formatMessageForDatabase(
-      mid,
-      accessToken,
-    );
+    const { senderName, normalizedAttachments } =
+      await this.facebookMessageService.formatMessageForDatabase(
+        mid,
+        accessToken,
+      );
 
     // Bước 6: Tạo message mới trong database với đầy đủ thông tin
     const newMessage = await this.facebookMessageService.createMessage({
@@ -176,12 +186,12 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       date,
     );
 
-
     // Bước 8: Cập nhật conversation với dữ liệu mới (snippet, lastMessageAt, unreadCount)
-    const updatedConversation = await this.facebookConversationService.updateConversationBatch(
-      conversation.id,
-      conversationUpdateData,
-    );
+    const updatedConversation =
+      await this.facebookConversationService.updateConversationBatch(
+        conversation.id,
+        conversationUpdateData,
+      );
 
     // Bước 9: Gửi thông báo real-time qua websocket cho các client đang kết nối
     this.sendSocketNotifications(channel.id, newMessage, updatedConversation);
@@ -198,7 +208,10 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
   private async determineDirectionAndChannel(
     senderId: string,
     recipientId: string,
-  ): Promise<{ direction: "inbound" | "outbound"; channel: Channel | undefined }> {
+  ): Promise<{
+    direction: "inbound" | "outbound";
+    channel: Channel | undefined;
+  }> {
     // Khởi tạo direction mặc định là inbound
     let direction: "inbound" | "outbound" = "inbound";
     let channel: Channel | undefined;
@@ -248,6 +261,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     pageId: string,
     accessToken: string,
     channel: Channel,
+    mid: string,
     direction: "inbound" | "outbound",
     date: Date,
   ): Promise<{ conversation: any; userName: string | undefined }> {
@@ -262,6 +276,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         pageId,
         accessToken,
         channel,
+        mid,
         direction,
         date,
       );
@@ -295,15 +310,19 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     pageId: string,
     accessToken: string,
     channel: Channel,
+    mid: string,
     direction: "inbound" | "outbound",
     date: Date,
-  ): Promise<{ conversation: any; userName: string | undefined; synced: boolean }> {
+  ): Promise<{
+    conversation: any;
+    userName: string | undefined;
+    synced: boolean;
+  }> {
     // Lấy thông tin conversation từ Facebook Graph API
-    const fbConv = await this.facebookConversationService.getConversationsFromFacebookByPageId(
-      pageId,
-      accessToken,
-      psid,
-    );
+    const fbConv =
+      await this.facebookConversationService.getConversationsFromFacebookByPageId(
+        { accessToken, mid },
+      );
 
     if (!fbConv) {
       // Nếu không tìm thấy conversation trên Facebook, log warning và trả về null
@@ -312,28 +331,34 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     }
 
     // Trích xuất userName từ participants hoặc senders của conversation
-    const userName = extractUserNameFromFacebookConversation(fbConv, psid, pageId);
+    const userName = extractUserNameFromFacebookConversation(
+      fbConv,
+      psid,
+      pageId,
+    );
 
     // Tạo conversation mới trong database với thông tin cơ bản
-    const conversation = await this.facebookConversationService.createOrUpdateConversation({
-      conversationId: fbConv.id,
-      psid: psid,
-      userName: userName,
-      snippet: "",
-      unreadCount: 0,
-      lastMessageAt: date,
-      channelId: channel.id,
-      conversationType: "inbox",
-      direction: direction,
-    });
+    const conversation =
+      await this.facebookConversationService.createOrUpdateConversation({
+        conversationId: fbConv.id,
+        psid: psid,
+        userName: userName,
+        snippet: "",
+        unreadCount: 0,
+        lastMessageAt: date,
+        channelId: channel.id,
+        conversationType: "inbox",
+        direction: direction,
+      });
 
     if (conversation) {
       // Sync toàn bộ message history từ Facebook về database
-      const { synced, lastMessage } = await this.facebookMessageService.syncConversationMessagesInternal(
-        conversation,
-        fbConv.id,
-        accessToken,
-      );
+      const { synced, lastMessage } =
+        await this.facebookMessageService.syncConversationMessagesInternal(
+          conversation,
+          fbConv.id,
+          accessToken,
+        );
 
       // Cập nhật conversation với thông tin từ message cuối cùng đã sync
       if (lastMessage) {
@@ -443,7 +468,9 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       // Lấy số điện thoại hiện có từ conversation
       const existingPhoneNumbers = conversation.phoneNumbers || [];
       // Merge số điện thoại mới với số điện thoại hiện có và loại bỏ duplicate
-      const mergedPhoneNumbers = [...new Set([...existingPhoneNumbers, ...phoneNumbers])];
+      const mergedPhoneNumbers = [
+        ...new Set([...existingPhoneNumbers, ...phoneNumbers]),
+      ];
       updateData.phoneNumbers = mergedPhoneNumbers;
     }
 

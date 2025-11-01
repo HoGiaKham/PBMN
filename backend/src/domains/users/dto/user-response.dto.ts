@@ -2,10 +2,10 @@ import { Exclude, Expose } from "class-transformer";
 
 /**
  * User Response DTO
- * 
+ *
  * Định nghĩa chính xác fields nào được trả về trong API responses
  * @Expose() - Chỉ những fields này mới được trả về
- * 
+ *
  * ⚠️ SECURITY: Password và các fields nhạy cảm KHÔNG có trong đây
  */
 @Exclude() // Mặc định exclude tất cả
@@ -42,4 +42,3 @@ export class UserWithRolesResponseDto extends UserResponseDto {
   @Expose()
   roles: any[]; // Hoặc RoleResponseDto[]
 }
-

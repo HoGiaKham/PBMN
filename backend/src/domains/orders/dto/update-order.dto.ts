@@ -16,4 +16,3 @@ export class UpdateOrderDto extends PartialType(CreateOrderDto) {
   @IsOptional()
   cancelReason?: string;
 }
-

@@ -25,7 +25,7 @@ export class WorkflowLogsReadService {
     private readonly adRepo: Repository<WorkflowAdEvent>,
     @InjectRepository(WorkflowActionEvent)
     private readonly actionRepo: Repository<WorkflowActionEvent>,
-  ) { }
+  ) {}
 
   // ===== Batches (query-only) =====
   async listBatches(

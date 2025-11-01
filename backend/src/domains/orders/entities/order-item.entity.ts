@@ -14,10 +14,10 @@ import { OrderEntity } from "./order.entity";
  */
 @Entity("order_items")
 export class OrderItemEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ type: 'uuid' })
+  @Column({ type: "uuid" })
   orderId: string;
 
   @ManyToOne(() => OrderEntity, (order) => order.items, { onDelete: "CASCADE" })
@@ -27,16 +27,16 @@ export class OrderItemEntity {
   @Column()
   title: string; // Tên sản phẩm
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: "text", nullable: true })
   subtitle?: string; // Mô tả ngắn
 
-  @Column({ type: 'int' })
+  @Column({ type: "int" })
   quantity: number; // Số lượng
 
-  @Column({ type: 'decimal', precision: 15, scale: 2 })
+  @Column({ type: "decimal", precision: 15, scale: 2 })
   price: number; // Đơn giá
 
-  @Column({ type: 'decimal', precision: 15, scale: 2 })
+  @Column({ type: "decimal", precision: 15, scale: 2 })
   total: number; // Thành tiền (quantity * price)
 
   @Column({ nullable: true })
@@ -54,4 +54,3 @@ export class OrderItemEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

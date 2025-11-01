@@ -6,17 +6,21 @@ import {
   UpdateDateColumn,
   Index,
 } from "typeorm";
-import { CustomerSource, CustomerType, CustomerStatus } from "src/shared/enums/customer.enums";
+import {
+  CustomerSource,
+  CustomerType,
+  CustomerStatus,
+} from "src/shared/enums/customer.enums";
 
 /**
  * Entity cho Customer
  * Quản lý thông tin khách hàng độc lập
  */
 @Entity("customers")
-@Index(['source', 'psid']) // Index cho lookup nhanh theo source + platform ID
-@Index(['source', 'zaloId'])
+@Index(["source", "psid"]) // Index cho lookup nhanh theo source + platform ID
+@Index(["source", "zaloId"])
 export class CustomerEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
   @Column()
@@ -24,21 +28,21 @@ export class CustomerEntity {
 
   // Source & Type
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: CustomerSource,
     default: CustomerSource.FACEBOOK,
   })
   source: CustomerSource; // Nguồn khách hàng (Facebook, Zalo, Website...)
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: CustomerType,
     default: CustomerType.INDIVIDUAL,
   })
   type: CustomerType; // Loại khách hàng (Cá nhân, Doanh nghiệp, VIP...)
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: CustomerStatus,
     default: CustomerStatus.ACTIVE,
   })
@@ -57,11 +61,11 @@ export class CustomerEntity {
   email?: string;
 
   // Phones - Lưu dạng JSON array
-  @Column({ type: 'json', nullable: true })
+  @Column({ type: "json", nullable: true })
   phones?: string[];
 
   // Addresses - Lưu dạng JSON array với cấu trúc đầy đủ
-  @Column({ type: 'json', nullable: true })
+  @Column({ type: "json", nullable: true })
   addresses?: Array<{
     street1?: string;
     street2?: string;
@@ -72,7 +76,7 @@ export class CustomerEntity {
     isDefault?: boolean;
   }>;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: "text", nullable: true })
   notes?: string;
 
   @CreateDateColumn()
@@ -81,4 +85,3 @@ export class CustomerEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

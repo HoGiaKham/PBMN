@@ -13,7 +13,7 @@ import { Exclude } from "class-transformer";
 
 /**
  * User Entity
- * 
+ *
  * ⚠️ SECURITY: Các fields nhạy cảm được đánh dấu @Exclude()
  * → Tự động loại bỏ khỏi API responses (qua TransformResponseInterceptor)
  */

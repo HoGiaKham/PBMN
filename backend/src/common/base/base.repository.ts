@@ -1,12 +1,17 @@
-import { Repository, FindManyOptions, FindOptionsWhere, ObjectLiteral } from "typeorm";
+import {
+  Repository,
+  FindManyOptions,
+  FindOptionsWhere,
+  ObjectLiteral,
+} from "typeorm";
 import { IBaseRepository } from "./base.repository.interface";
 
 /**
  * Base Repository Implementation với TypeORM
  * Implement IBaseRepository interface
- * 
+ *
  * Tất cả repositories kế thừa class này để có sẵn CRUD operations
- * 
+ *
  * @template TEntity - Entity type (must extend ObjectLiteral)
  */
 export abstract class BaseRepository<TEntity extends ObjectLiteral>
@@ -67,4 +72,3 @@ export abstract class BaseRepository<TEntity extends ObjectLiteral>
     return count > 0;
   }
 }
-

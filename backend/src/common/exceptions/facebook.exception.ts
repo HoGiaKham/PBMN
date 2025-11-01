@@ -26,12 +26,14 @@ abstract class BaseFacebookException extends BaseException {
 export class FacebookApiException extends BaseFacebookException {
   constructor(message: string, fbError?: any) {
     const errorMessage = message || fbError?.message || "Facebook API Error";
-    const errorDetails = fbError ? {
-      code: fbError.code,
-      type: fbError.type,
-      fbtrace_id: fbError.fbtrace_id,
-      raw: fbError,
-    } : undefined;
+    const errorDetails = fbError
+      ? {
+          code: fbError.code,
+          type: fbError.type,
+          fbtrace_id: fbError.fbtrace_id,
+          raw: fbError,
+        }
+      : undefined;
 
     super(
       errorMessage,
@@ -145,11 +147,11 @@ export class FacebookInvalidRecipientException extends BaseFacebookException {
  */
 export function throwFacebookException(error: any, context?: string): never {
   const fbError = error?.response?.data?.error;
-  
+
   if (!fbError) {
     throw new FacebookApiException(
       context || "Lỗi không xác định từ Facebook",
-      error?.response?.data
+      error?.response?.data,
     );
   }
 
@@ -180,4 +182,3 @@ export function throwFacebookException(error: any, context?: string): never {
   // Default: Generic Facebook API error
   throw new FacebookApiException(errorMessage, fbError);
 }
-

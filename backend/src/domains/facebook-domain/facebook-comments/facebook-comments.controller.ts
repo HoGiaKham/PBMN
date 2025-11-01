@@ -6,7 +6,9 @@ import { FacebookCommentsService } from "./facebook-comments.service";
 @UseGuards(JwtAuthGuard)
 @Controller("facebook/comments")
 export class FacebookCommentsController {
-  constructor(private readonly facebookCommentsService: FacebookCommentsService) {}
+  constructor(
+    private readonly facebookCommentsService: FacebookCommentsService,
+  ) {}
 
   /**
    * GET /facebook/comments/:id
@@ -39,7 +41,10 @@ export class FacebookCommentsController {
     @Query("limit") limit: number = 50,
     @Query("offset") offset: number = 0,
   ) {
-    return this.facebookCommentsService.getByChannelId(channelId, limit, offset);
+    return this.facebookCommentsService.getByChannelId(
+      channelId,
+      limit,
+      offset,
+    );
   }
 }
-

@@ -27,18 +27,18 @@ import { FacebookAttachmentsService } from "./facebook-attachments.service";
 export class FacebookAttachmentsController {
   constructor(
     private readonly facebookAttachmentsService: FacebookAttachmentsService,
-  ) { }
+  ) {}
 
   /**
    * Upload multiple files lên Facebook Message Attachments
-   * 
+   *
    * POST /facebook/attachments/message-attachments
-   * 
+   *
    * Body:
    * - pageId: string (Facebook Page ID)
    * - accessToken: string (Page Access Token)
    * - files: File[] (multipart/form-data)
-   * 
+   *
    * Response:
    * {
    *   success: true,
@@ -65,7 +65,9 @@ export class FacebookAttachmentsController {
     }
 
     files.forEach((file) => {
-      file.originalname = Buffer.from(file.originalname, "latin1").toString("utf8");
+      file.originalname = Buffer.from(file.originalname, "latin1").toString(
+        "utf8",
+      );
     });
 
     // Upload từng file và collect results
@@ -89,12 +91,12 @@ export class FacebookAttachmentsController {
 
   /**
    * Get danh sách attachments của một Facebook page
-   * 
+   *
    * GET /facebook/attachments/page?pageId={pageId}
-   * 
+   *
    * Query:
    * - pageId: string (Facebook Page ID)
-   * 
+   *
    * Response:
    * {
    *   count: 10,
@@ -102,14 +104,13 @@ export class FacebookAttachmentsController {
    * }
    */
   @Get("page")
-  async getPageAttachments(
-    @Query("pageId") pageId: string,
-  ) {
+  async getPageAttachments(@Query("pageId") pageId: string) {
     if (!pageId) {
       throw new BadRequestException("pageId is required");
     }
 
-    const attachments = await this.facebookAttachmentsService.getPageAttachments(pageId);
+    const attachments =
+      await this.facebookAttachmentsService.getPageAttachments(pageId);
 
     return {
       count: attachments.length,
@@ -119,12 +120,12 @@ export class FacebookAttachmentsController {
 
   /**
    * Get attachment file by ID (stream file binary)
-   * 
+   *
    * GET /facebook/attachments?id={attachmentId}
-   * 
+   *
    * Query:
    * - id: string (attachment ID - có thể là Facebook attachment_id hoặc DB upload_file.id)
-   * 
+   *
    * Response:
    * - Binary file stream (image/video/audio/file)
    * - Headers: Content-Type, Content-Disposition
@@ -138,7 +139,8 @@ export class FacebookAttachmentsController {
       throw new BadRequestException("attachmentId is required");
     }
 
-    const result = await this.facebookAttachmentsService.getAttachmentFile(attachmentId);
+    const result =
+      await this.facebookAttachmentsService.getAttachmentFile(attachmentId);
 
     if (!result) {
       throw new NotFoundException(`Attachment ${attachmentId} not found`);
@@ -156,12 +158,12 @@ export class FacebookAttachmentsController {
 
   /**
    * Get multiple attachments metadata
-   * 
+   *
    * GET /facebook/attachments/metadata?ids=id1,id2,id3
-   * 
+   *
    * Query:
    * - ids: string (comma-separated attachment IDs)
-   * 
+   *
    * Response:
    * {
    *   attachments: [
@@ -170,20 +172,22 @@ export class FacebookAttachmentsController {
    * }
    */
   @Get("metadata")
-  async getAttachmentsMetadata(
-    @Query("ids") idsString: string,
-  ) {
+  async getAttachmentsMetadata(@Query("ids") idsString: string) {
     if (!idsString) {
       throw new BadRequestException("ids parameter is required");
     }
 
-    const ids = idsString.split(",").map(id => id.trim()).filter(Boolean);
+    const ids = idsString
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
 
     if (ids.length === 0) {
       throw new BadRequestException("No valid IDs provided");
     }
 
-    const attachments = await this.facebookAttachmentsService.getAttachmentsMetadata(ids);
+    const attachments =
+      await this.facebookAttachmentsService.getAttachmentsMetadata(ids);
 
     return {
       count: attachments.length,
@@ -191,4 +195,3 @@ export class FacebookAttachmentsController {
     };
   }
 }
-

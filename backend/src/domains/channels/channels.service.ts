@@ -3,7 +3,10 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { AllowedChannelDto } from "./dto/allowed-channel.dto";
 import { CreateOrUpdateChannelDto } from "./dto/create-or-update-channel.dto";
-import { ChannelSettingsResponseDto, ChannelSettingsDto } from "./dto/channel-settings-response.dto";
+import {
+  ChannelSettingsResponseDto,
+  ChannelSettingsDto,
+} from "./dto/channel-settings-response.dto";
 import { AccountChannel } from "./entities/account-channel.entity";
 import { Channel } from "./entities/channel.entity";
 import { ChannelProviderEnum } from "./types/channel-provider.type";
@@ -241,38 +244,51 @@ export class ChannelsService {
       this.accountChannelRepo
         .createQueryBuilder("ac")
         .leftJoin("ac.user", "user")
-        .select(["ac.channelId AS channelId", "user.id AS userId", "user.fullName AS fullName"]) 
+        .select([
+          "ac.channelId AS channelId",
+          "user.id AS userId",
+          "user.fullName AS fullName",
+        ])
         .where("ac.channelId IN (:...channelIds)", { channelIds })
         .getRawMany<{ channelId: number; userId: number; fullName: string }>(),
     ]);
 
     // Group tags theo channelId
-    const tagsByChannelId = tags.reduce((acc, tag) => {
-      if (!acc[tag.channelId]) {
-        acc[tag.channelId] = [];
-      }
-      acc[tag.channelId].push(tag);
-      return acc;
-    }, {} as Record<number, typeof tags>);
+    const tagsByChannelId = tags.reduce(
+      (acc, tag) => {
+        if (!acc[tag.channelId]) {
+          acc[tag.channelId] = [];
+        }
+        acc[tag.channelId].push(tag);
+        return acc;
+      },
+      {} as Record<number, typeof tags>,
+    );
 
     // Group templates theo channelId
-    const templatesByChannelId = templates.reduce((acc, template) => {
-      if (!acc[template.channelId]) {
-        acc[template.channelId] = [];
-      }
-      acc[template.channelId].push(template);
-      return acc;
-    }, {} as Record<number, typeof templates>);
+    const templatesByChannelId = templates.reduce(
+      (acc, template) => {
+        if (!acc[template.channelId]) {
+          acc[template.channelId] = [];
+        }
+        acc[template.channelId].push(template);
+        return acc;
+      },
+      {} as Record<number, typeof templates>,
+    );
 
     // Group users theo channelId và deduplicate theo userId
-    const usersByChannelId = connectedUsers.reduce((acc, row) => {
-      const { channelId, userId, fullName } = row;
-      if (!acc[channelId]) {
-        acc[channelId] = new Map<number, { id: number; fullName: string }>();
-      }
-      acc[channelId].set(userId, { id: userId, fullName });
-      return acc;
-    }, {} as Record<number, Map<number, { id: number; fullName: string }>>);
+    const usersByChannelId = connectedUsers.reduce(
+      (acc, row) => {
+        const { channelId, userId, fullName } = row;
+        if (!acc[channelId]) {
+          acc[channelId] = new Map<number, { id: number; fullName: string }>();
+        }
+        acc[channelId].set(userId, { id: userId, fullName });
+        return acc;
+      },
+      {} as Record<number, Map<number, { id: number; fullName: string }>>,
+    );
 
     // Tạo settings map cho từng channel
     const settingsMap: Record<number, ChannelSettingsDto> = {};

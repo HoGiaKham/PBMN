@@ -89,4 +89,3 @@ export class CreateQuickReplyTemplateDto {
   @Type(() => CreateTemplateMessageDto)
   messages: CreateTemplateMessageDto[];
 }
-

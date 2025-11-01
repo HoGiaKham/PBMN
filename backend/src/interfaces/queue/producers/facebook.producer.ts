@@ -14,7 +14,7 @@ export class FacebookProducer {
   constructor(
     @InjectQueue(QUEUES.FACEBOOK) private readonly queue: Queue,
     private readonly flowProducer: FlowProducer,
-  ) { }
+  ) {}
 
   /**
    * Enqueue một batch gồm nhiều job con

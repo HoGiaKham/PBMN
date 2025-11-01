@@ -10,7 +10,7 @@ import {
 } from "typeorm";
 import { User } from "src/domains/users/entities/user.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
- 
+
 /**
  * Entity cho Tag theo channel
  * Mỗi tag thuộc về 1 channel cụ thể
@@ -53,4 +53,3 @@ export class TagEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

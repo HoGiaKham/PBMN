@@ -64,7 +64,7 @@ export function extractUserNameFromFacebookConversation(
  * Chuẩn hóa attachments từ Facebook API format → Internal format
  * Facebook trả về attachments với structure khác nhau tùy loại:
  * - Image: image_data
- * - Video: video_data  
+ * - Video: video_data
  * - File/Audio: file_url
  * - Template: generic_template, button_template, etc
  * → Chuẩn hóa về 1 format thống nhất
@@ -206,24 +206,24 @@ export function extractPhoneNumbers(text: string): string[] {
   if (!text) return [];
 
   const phonePatterns = [
-    /(\+84|84)[0-9]{9,10}/g,        // +84xxxxxxxxx or 84xxxxxxxxx
-    /0[0-9]{9,10}/g,                // 0xxxxxxxxx
+    /(\+84|84)[0-9]{9,10}/g, // +84xxxxxxxxx or 84xxxxxxxxx
+    /0[0-9]{9,10}/g, // 0xxxxxxxxx
     /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // +84 xxx xxx xxx
     /0[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // 0xxx xxx xxx
   ];
 
   const phoneNumbers = new Set<string>();
 
-  phonePatterns.forEach(pattern => {
+  phonePatterns.forEach((pattern) => {
     const matches = text.match(pattern);
     if (matches) {
-      matches.forEach(phone => {
+      matches.forEach((phone) => {
         // Normalize phone number (remove spaces, ensure +84 format)
-        const normalized = phone.replace(/\s/g, '');
-        if (normalized.startsWith('84') && !normalized.startsWith('+84')) {
-          phoneNumbers.add('+' + normalized);
-        } else if (normalized.startsWith('0')) {
-          phoneNumbers.add('+84' + normalized.substring(1));
+        const normalized = phone.replace(/\s/g, "");
+        if (normalized.startsWith("84") && !normalized.startsWith("+84")) {
+          phoneNumbers.add("+" + normalized);
+        } else if (normalized.startsWith("0")) {
+          phoneNumbers.add("+84" + normalized.substring(1));
         } else {
           phoneNumbers.add(normalized);
         }

@@ -156,18 +156,14 @@ export class FacebookAdsService {
       // 1. Campaign: validate → create
       await this.fbCampaignsService.createCampaign(userId, campaignPayload); // validate only
 
-      this.notificationGateway.sendToUser(
-        userId,
-        "create-ad",
-        {
-          type: NotificationType.SUCCESS,
-          meta: {
-            key: "campaign",
-            status: "validated",
-            content: "Validate chiến dịch thành công",
-          },
-        } as any,
-      );
+      this.notificationGateway.sendToUser(userId, "create-ad", {
+        type: NotificationType.SUCCESS,
+        meta: {
+          key: "campaign",
+          status: "validated",
+          content: "Validate chiến dịch thành công",
+        },
+      } as any);
 
       campaignPayload.validateOnly = false;
 
@@ -179,19 +175,15 @@ export class FacebookAdsService {
       const campaignId =
         "id" in campaignResult ? campaignResult.id : campaignPayload.payload.id;
 
-      this.notificationGateway.sendToUser(
-        userId,
-        "create-ad",
-        {
-          type: NotificationType.SUCCESS,
-          meta: {
-            id: campaignId,
-            key: "campaign",
-            status: "success",
-            content: "Tạo chiến dịch thành công",
-          },
-        } as any,
-      );
+      this.notificationGateway.sendToUser(userId, "create-ad", {
+        type: NotificationType.SUCCESS,
+        meta: {
+          id: campaignId,
+          key: "campaign",
+          status: "success",
+          content: "Tạo chiến dịch thành công",
+        },
+      } as any);
 
       // 2. Adset: validate → create
       const adsetPayload: CreateFacebookAdsetDto = {
@@ -209,18 +201,14 @@ export class FacebookAdsService {
 
       await this.fbAdsetsService.createAdset(userId, adsetPayload); // validate only
 
-      this.notificationGateway.sendToUser(
-        userId,
-        "create-ad",
-        {
-          type: NotificationType.SUCCESS,
-          meta: {
-            key: "adset",
-            status: "validated",
-            content: "Validate nhóm quảng cáo thành công",
-          },
-        } as any,
-      );
+      this.notificationGateway.sendToUser(userId, "create-ad", {
+        type: NotificationType.SUCCESS,
+        meta: {
+          key: "adset",
+          status: "validated",
+          content: "Validate nhóm quảng cáo thành công",
+        },
+      } as any);
 
       adsetPayload.validateOnly = false;
 
@@ -232,19 +220,15 @@ export class FacebookAdsService {
       const adsetId =
         "id" in adsetResult ? adsetResult.id : adsetPayload.payload.id;
 
-      this.notificationGateway.sendToUser(
-        userId,
-        "create-ad",
-        {
-          type: NotificationType.SUCCESS,
-          meta: {
-            id: adsetId,
-            key: "adset",
-            status: "success",
-            content: "Tạo nhóm quảng cáo thành công",
-          },
-        } as any,
-      );
+      this.notificationGateway.sendToUser(userId, "create-ad", {
+        type: NotificationType.SUCCESS,
+        meta: {
+          id: adsetId,
+          key: "adset",
+          status: "success",
+          content: "Tạo nhóm quảng cáo thành công",
+        },
+      } as any);
 
       // 3. Ad: validate → create
       const adPayload: CreateFacebookAdDto = {
@@ -260,35 +244,27 @@ export class FacebookAdsService {
         },
       };
 
-      this.notificationGateway.sendToUser(
-        userId,
-        "create-ad",
-        {
-          type: NotificationType.SUCCESS,
-          meta: {
-            key: "ad",
-            status: "validated",
-            content: "Validate quảng cáo thành công",
-          },
-        } as any,
-      );
+      this.notificationGateway.sendToUser(userId, "create-ad", {
+        type: NotificationType.SUCCESS,
+        meta: {
+          key: "ad",
+          status: "validated",
+          content: "Validate quảng cáo thành công",
+        },
+      } as any);
 
       adPayload.validateOnly = false;
       const { id: adId } = await this.createAd(userId, adPayload);
 
-      this.notificationGateway.sendToUser(
-        userId,
-        "create-ad",
-        {
-          type: NotificationType.SUCCESS,
-          meta: {
-            id: adId,
-            key: "ad",
-            status: "success",
-            content: "Tạo quảng cáo thành công",
-          },
-        } as any,
-      );
+      this.notificationGateway.sendToUser(userId, "create-ad", {
+        type: NotificationType.SUCCESS,
+        meta: {
+          id: adId,
+          key: "ad",
+          status: "success",
+          content: "Tạo quảng cáo thành công",
+        },
+      } as any);
 
       return {
         success: true,

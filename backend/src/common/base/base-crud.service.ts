@@ -1,15 +1,24 @@
 import { NotFoundException } from "@nestjs/common";
-import { Repository, FindOptionsWhere, FindManyOptions, ObjectLiteral } from "typeorm";
+import {
+  Repository,
+  FindOptionsWhere,
+  FindManyOptions,
+  ObjectLiteral,
+} from "typeorm";
 
 /**
  * Base abstract service cho tất cả CRUD operations
  * Generic - dùng cho bất kỳ entity nào (User, Product, Order, Tag, Comment, etc)
- * 
+ *
  * @template TEntity - Entity type (must extend ObjectLiteral)
  * @template TCreateDto - DTO cho create operation
  * @template TUpdateDto - DTO cho update operation
  */
-export abstract class BaseCrudService<TEntity extends ObjectLiteral, TCreateDto, TUpdateDto> {
+export abstract class BaseCrudService<
+  TEntity extends ObjectLiteral,
+  TCreateDto,
+  TUpdateDto,
+> {
   constructor(protected readonly repository: Repository<TEntity>) {}
 
   /**
@@ -20,7 +29,7 @@ export abstract class BaseCrudService<TEntity extends ObjectLiteral, TCreateDto,
     if (options) {
       return this.repository.find(options);
     }
-    
+
     return this.repository.find({
       relations: this.getDefaultRelations(),
       order: this.getDefaultOrder() as any,
@@ -44,12 +53,16 @@ export abstract class BaseCrudService<TEntity extends ObjectLiteral, TCreateDto,
    * Cập nhật record
    * Subclass PHẢI override để implement logic cụ thể
    */
-  abstract update(userId: number, id: number, dto: TUpdateDto): Promise<TEntity>;
+  abstract update(
+    userId: number,
+    id: number,
+    dto: TUpdateDto,
+  ): Promise<TEntity>;
 
   /**
    * Xóa record theo ID
    * Subclass có thể override để add permission check (với userId parameter)
-   * 
+   *
    * Base implementation: delete đơn giản không check permission
    * Override signature: delete(userId: number, id: number) cho permission check
    */
@@ -125,7 +138,8 @@ export abstract class BaseCrudService<TEntity extends ObjectLiteral, TCreateDto,
    * Public để subclass có thể expose nếu cần
    */
   async deleteByConversationId(conversationId: number): Promise<void> {
-    await this.repository.delete({ conversationId } as unknown as FindOptionsWhere<TEntity>);
+    await this.repository.delete({
+      conversationId,
+    } as unknown as FindOptionsWhere<TEntity>);
   }
 }
-

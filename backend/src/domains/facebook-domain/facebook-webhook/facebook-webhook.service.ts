@@ -190,7 +190,9 @@ export class FacebookWebhookService {
     const url = FACEBOOK_WEBHOOK_UNSUBSCRIBE_ENDPOINT(pageId);
 
     try {
-      this.logger.log(`[UnsubscribeWebhook] Checking for active connections for page ${pageId}`);
+      this.logger.log(
+        `[UnsubscribeWebhook] Checking for active connections for page ${pageId}`,
+      );
 
       // 1. Find channel by pageId
       const channel = await this.channelRepo.findOne({
@@ -201,7 +203,9 @@ export class FacebookWebhookService {
       });
 
       if (!channel) {
-        this.logger.warn(`[UnsubscribeWebhook] Channel not found for pageId=${pageId}`);
+        this.logger.warn(
+          `[UnsubscribeWebhook] Channel not found for pageId=${pageId}`,
+        );
         return {
           success: false,
           message: `Channel not found for page ${pageId}`,
@@ -232,7 +236,9 @@ export class FacebookWebhookService {
       }
 
       // 3. No active connections, proceed with unsubscribe
-      this.logger.log(`[UnsubscribeWebhook] No active connections found. Proceeding to unsubscribe webhook for page ${pageId}`);
+      this.logger.log(
+        `[UnsubscribeWebhook] No active connections found. Proceeding to unsubscribe webhook for page ${pageId}`,
+      );
 
       await this.http.axiosRef.delete(url, {
         params: {
@@ -1032,10 +1038,7 @@ export class FacebookWebhookService {
                   ? JSON.parse(response.body)
                   : response.body;
 
-              if (
-                response.code === 200 ||
-                (responseBody?.success === true)
-              ) {
+              if (response.code === 200 || responseBody?.success === true) {
                 // Success - update channel webhook status to INACTIVE
                 if (page.channelId) {
                   await this.channelService.updateWebhookStatus(

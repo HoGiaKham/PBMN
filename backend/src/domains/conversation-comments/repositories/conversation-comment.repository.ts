@@ -21,16 +21,13 @@ export class ConversationCommentRepository
     super(repository);
   }
 
-  async findByConversationId(conversationId: number): Promise<ConversationCommentEntity[]> {
+  async findByConversationId(
+    conversationId: number,
+  ): Promise<ConversationCommentEntity[]> {
     return this.repository
       .createQueryBuilder("comment")
       .leftJoinAndSelect("comment.creator", "creator")
-      .select([
-        "comment",
-        "creator.id",
-        "creator.username",
-        "creator.fullName",
-      ])
+      .select(["comment", "creator.id", "creator.username", "creator.fullName"])
       .where("comment.conversationId = :conversationId", { conversationId })
       .orderBy("comment.createdAt", "ASC")
       .getMany();
@@ -40,19 +37,16 @@ export class ConversationCommentRepository
     return this.deleteMany({ conversationId });
   }
 
-  async createWithCreator(data: Partial<ConversationCommentEntity>): Promise<ConversationCommentEntity> {
+  async createWithCreator(
+    data: Partial<ConversationCommentEntity>,
+  ): Promise<ConversationCommentEntity> {
     const comment = this.repository.create(data);
     const saved = await this.repository.save(comment);
-    
+
     const result = await this.repository
       .createQueryBuilder("comment")
       .leftJoinAndSelect("comment.creator", "creator")
-      .select([
-        "comment",
-        "creator.id",
-        "creator.username",
-        "creator.fullName",
-      ])
+      .select(["comment", "creator.id", "creator.username", "creator.fullName"])
       .where("comment.id = :id", { id: saved.id })
       .getOne();
 
@@ -63,4 +57,3 @@ export class ConversationCommentRepository
     return result;
   }
 }
-

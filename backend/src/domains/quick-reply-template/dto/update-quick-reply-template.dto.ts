@@ -86,4 +86,3 @@ export class UpdateQuickReplyTemplateDto {
   @Type(() => UpdateTemplateMessageDto)
   messages?: UpdateTemplateMessageDto[];
 }
-

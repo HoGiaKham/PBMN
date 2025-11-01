@@ -18,4 +18,3 @@ export class GetMessagesDto {
   @IsDate()
   cursor?: Date; // sentAt timestamp để bắt đầu load (exclusive) - lấy messages cũ hơn
 }
-

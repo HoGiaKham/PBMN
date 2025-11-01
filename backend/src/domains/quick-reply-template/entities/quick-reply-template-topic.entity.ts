@@ -20,7 +20,7 @@ import { QuickReplyTemplateEntity } from "./quick-reply-template.entity";
 @Entity("quick_reply_template_topic")
 @Index(["name", "channelId"], { unique: true })
 export class QuickReplyTemplateTopicEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
   @Column({ length: 255 })
@@ -53,4 +53,3 @@ export class QuickReplyTemplateTopicEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

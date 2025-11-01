@@ -29,7 +29,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
       // Custom exceptions - đã có format chuẩn
       statusCode = exception.getStatus();
       errorResponse = exception.getResponse();
-      
     } else if (exception instanceof HttpException) {
       // HttpException khác (NestJS built-in)
       statusCode = exception.getStatus();
@@ -47,7 +46,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
           statusCode,
         };
       }
-      
     } else if (exception instanceof Error) {
       // Unexpected errors
       statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -62,7 +60,6 @@ export class HttpExceptionFilter implements ExceptionFilter {
         `Unhandled error: ${exception.message}`,
         exception.stack,
       );
-      
     } else {
       // Unknown errors
       statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
@@ -95,4 +92,3 @@ export class HttpExceptionFilter implements ExceptionFilter {
     response.status(statusCode).json(errorResponse);
   }
 }
-

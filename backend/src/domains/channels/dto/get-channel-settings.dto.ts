@@ -11,4 +11,3 @@ export class GetChannelSettingsDto {
   @Type(() => Number)
   channelIds: number[]; // Danh sách channel IDs cần lấy settings
 }
-

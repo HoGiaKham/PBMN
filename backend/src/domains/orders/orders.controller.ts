@@ -21,10 +21,7 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  async create(
-    @CurrentUserInfo() user: User,
-    @Body() dto: CreateOrderDto,
-  ) {
+  async create(@CurrentUserInfo() user: User, @Body() dto: CreateOrderDto) {
     return this.ordersService.create(user.id, dto);
   }
 
@@ -63,4 +60,3 @@ export class OrdersController {
     return { success: true };
   }
 }
-

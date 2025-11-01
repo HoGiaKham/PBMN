@@ -49,5 +49,4 @@ export const ErrorCodes = {
   OPERATION_FAILED: "OPERATION_FAILED",
 } as const;
 
-export type ErrorCode = typeof ErrorCodes[keyof typeof ErrorCodes];
-
+export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

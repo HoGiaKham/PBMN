@@ -1,4 +1,12 @@
-import { IsNotEmpty, IsString, IsNumber, IsOptional, IsArray, ValidateNested, IsObject } from "class-validator";
+import {
+  IsNotEmpty,
+  IsString,
+  IsNumber,
+  IsOptional,
+  IsArray,
+  ValidateNested,
+  IsObject,
+} from "class-validator";
 import { Type } from "class-transformer";
 
 export class ReceiptElement {

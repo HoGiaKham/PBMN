@@ -42,4 +42,3 @@ export interface IChannelSyncLogRepository {
    */
   findByStatus(status: string): Promise<ChannelSyncLogEntity[]>;
 }
-

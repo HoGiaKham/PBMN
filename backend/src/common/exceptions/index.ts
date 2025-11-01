@@ -44,4 +44,3 @@ export { ErrorCodes, type ErrorCode } from "./error-codes";
 
 // Exception filter
 export { HttpExceptionFilter } from "./http-exception.filter";
-

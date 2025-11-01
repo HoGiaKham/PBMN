@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Put, Post, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Put,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { ConversationTagsService } from "./conversation-tags.service";
@@ -90,7 +100,9 @@ export class ConversationTagsController {
    * GET /conversation-tags/:conversationId
    */
   @Get(":conversationId")
-  async getConversationTags(@Param("conversationId") conversationId: number): Promise<TagEntity[]> {
+  async getConversationTags(
+    @Param("conversationId") conversationId: number,
+  ): Promise<TagEntity[]> {
     return this.service.getConversationTags(conversationId);
   }
 
@@ -126,7 +138,7 @@ export class ConversationTagsController {
   /**
    * Đồng bộ tags từ channel nguồn sang các channel đích
    * POST /conversation-tags/sync
-   * 
+   *
    * Body:
    * {
    *   "sourceChannelId": 1,

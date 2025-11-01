@@ -12,6 +12,10 @@ export class WebhookController {
   @Post("logs")
   async getLogs(@Body() body: GetWebhookLogsDto) {
     const { page, limit, source, event, search } = body;
-    return this.webhookService.getWebhookLogs(page, limit, { source, event, search });
+    return this.webhookService.getWebhookLogs(page, limit, {
+      source,
+      event,
+      search,
+    });
   }
 }

@@ -3,7 +3,10 @@ import {
   ChannelSyncLogRepositoryToken,
   IChannelSyncLogRepository,
 } from "./repositories/channel-sync-log.repository.interface";
-import { ChannelSyncLogEntity, SyncLogStatus } from "./entities/channel-sync-log.entity";
+import {
+  ChannelSyncLogEntity,
+  SyncLogStatus,
+} from "./entities/channel-sync-log.entity";
 
 /**
  * Service để quản lý sync logs
@@ -62,30 +65,46 @@ export class ChannelSyncLogService {
 
     return {
       totalSyncs: logs.length,
-      successfulSyncs: logs.filter((l) => l.status === SyncLogStatus.SUCCESS).length,
+      successfulSyncs: logs.filter((l) => l.status === SyncLogStatus.SUCCESS)
+        .length,
       failedSyncs: logs.filter((l) => l.status === SyncLogStatus.FAILED).length,
-      partialSyncs: logs.filter((l) => l.status === SyncLogStatus.PARTIAL).length,
-      totalConversationsSynced: logs.reduce((sum, l) => sum + (l.successCount || 0), 0),
-      totalConversationsFailed: logs.reduce((sum, l) => sum + (l.failedCount || 0), 0),
+      partialSyncs: logs.filter((l) => l.status === SyncLogStatus.PARTIAL)
+        .length,
+      totalConversationsSynced: logs.reduce(
+        (sum, l) => sum + (l.successCount || 0),
+        0,
+      ),
+      totalConversationsFailed: logs.reduce(
+        (sum, l) => sum + (l.failedCount || 0),
+        0,
+      ),
       lastSyncAt: logs[0]?.createdAt,
-      lastSuccessAt: logs.find((l) => l.status === SyncLogStatus.SUCCESS)?.createdAt,
+      lastSuccessAt: logs.find((l) => l.status === SyncLogStatus.SUCCESS)
+        ?.createdAt,
     };
   }
 
   /**
    * Lấy danh sách URLs cần retry từ failed logs
    */
-  async getRetryableUrls(channelId: number): Promise<{
-    logId: number;
-    failedUrl: string;
-    errorMessage?: string;
-    httpStatusCode?: number;
-    createdAt: Date;
-  }[]> {
+  async getRetryableUrls(channelId: number): Promise<
+    {
+      logId: number;
+      failedUrl: string;
+      errorMessage?: string;
+      httpStatusCode?: number;
+      createdAt: Date;
+    }[]
+  > {
     const logs = await this.syncLogRepo.findByChannelId(channelId, 50);
 
     return logs
-      .filter((log) => log.failedUrl && (log.status === SyncLogStatus.FAILED || log.status === SyncLogStatus.PARTIAL))
+      .filter(
+        (log) =>
+          log.failedUrl &&
+          (log.status === SyncLogStatus.FAILED ||
+            log.status === SyncLogStatus.PARTIAL),
+      )
       .map((log) => ({
         logId: log.id,
         failedUrl: log.failedUrl!,
@@ -98,19 +117,30 @@ export class ChannelSyncLogService {
   /**
    * Phân tích lỗi thường gặp
    */
-  async analyzeErrors(channelId: number): Promise<{
-    errorType: string;
-    count: number;
-    statusCodes: number[];
-  }[]> {
+  async analyzeErrors(channelId: number): Promise<
+    {
+      errorType: string;
+      count: number;
+      statusCodes: number[];
+    }[]
+  > {
     const logs = await this.syncLogRepo.findByChannelId(channelId, 100);
-    const errorMap = new Map<string, { count: number; statusCodes: Set<number> }>();
+    const errorMap = new Map<
+      string,
+      { count: number; statusCodes: Set<number> }
+    >();
 
     logs
       .filter((log) => log.status !== SyncLogStatus.SUCCESS)
       .forEach((log) => {
-        const errorType = this.categorizeError(log.errorMessage, log.httpStatusCode);
-        const existing = errorMap.get(errorType) || { count: 0, statusCodes: new Set() };
+        const errorType = this.categorizeError(
+          log.errorMessage,
+          log.httpStatusCode,
+        );
+        const existing = errorMap.get(errorType) || {
+          count: 0,
+          statusCodes: new Set(),
+        };
         existing.count++;
         if (log.httpStatusCode) {
           existing.statusCodes.add(log.httpStatusCode);
@@ -136,9 +166,9 @@ export class ChannelSyncLogService {
     if (statusCode && statusCode >= 500) return "Server Error";
     if (errorMessage.includes("timeout")) return "Timeout Error";
     if (errorMessage.includes("network")) return "Network Error";
-    if (errorMessage.includes("No valid user participant")) return "Data Validation Error";
+    if (errorMessage.includes("No valid user participant"))
+      return "Data Validation Error";
 
     return "Other Error";
   }
 }
-

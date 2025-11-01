@@ -13,7 +13,7 @@ export class GroupChannelChatService {
 
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
-  ) { }
+  ) {}
 
   /**
    * ✅ Tạo group mới (có thể kèm theo danh sách channel ban đầu)
@@ -94,10 +94,10 @@ export class GroupChannelChatService {
     channelIds: number[],
   ): Promise<GroupChannelChat> {
     const group = await this.getGroupDetail(userId, groupId);
-     
+
     // Tìm toàn bộ channel theo ID
     const channels = await this.channelRepo.findBy({ id: In(channelIds) });
-     
+
     if (channels.length === 0) {
       throw new NotFoundException(
         `No channels found for ids: ${channelIds.join(", ")}`,
@@ -109,7 +109,7 @@ export class GroupChannelChatService {
     const newChannelIds = channels
       .filter((c) => !existingIds.has(c.id))
       .map((c) => c.id);
-    
+
     // Chỉ thêm nếu có channel mới
     if (newChannelIds.length > 0) {
       // Insert trực tiếp vào bảng join table để tránh cascade issues
@@ -227,7 +227,10 @@ export class GroupChannelChatService {
       .createQueryBuilder()
       .delete()
       .from("group_channel_channels")
-      .where("group_id IN (SELECT id FROM group_channel_chat WHERE userId = :userId)", { userId })
+      .where(
+        "group_id IN (SELECT id FROM group_channel_chat WHERE userId = :userId)",
+        { userId },
+      )
       .andWhere("channel_id IN (:...channelIds)", { channelIds })
       .execute();
 

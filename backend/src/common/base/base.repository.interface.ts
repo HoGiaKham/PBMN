@@ -3,7 +3,7 @@ import { FindManyOptions, FindOptionsWhere, ObjectLiteral } from "typeorm";
 /**
  * Base Repository Interface
  * Định nghĩa contract chuẩn cho tất cả repositories
- * 
+ *
  * @template TEntity - Entity type (must extend ObjectLiteral)
  */
 export interface IBaseRepository<TEntity extends ObjectLiteral> {
@@ -62,4 +62,3 @@ export interface IBaseRepository<TEntity extends ObjectLiteral> {
    */
   exists(where: FindOptionsWhere<TEntity>): Promise<boolean>;
 }
-

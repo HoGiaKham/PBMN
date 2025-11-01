@@ -13,9 +13,12 @@ import { SyncPageJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import {
   ChannelSyncLogRepositoryToken,
-  IChannelSyncLogRepository
+  IChannelSyncLogRepository,
 } from "src/domains/channels/repositories/channel-sync-log.repository.interface";
-import { SyncLogStatus, ChannelSyncLogEntity } from "src/domains/channels/entities/channel-sync-log.entity";
+import {
+  SyncLogStatus,
+  ChannelSyncLogEntity,
+} from "src/domains/channels/entities/channel-sync-log.entity";
 
 @Injectable()
 export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
@@ -30,7 +33,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     private readonly channelService: ChannelsService,
     @Inject(ChannelSyncLogRepositoryToken)
     private readonly syncLogRepo: IChannelSyncLogRepository,
-  ) { }
+  ) {}
 
   /**
    * Handle page synchronization job
@@ -57,11 +60,11 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       resumeFromUrl = syncLog.lastProcessedUrl || null;
       initialSuccessCount = syncLog.successCount || 0;
       initialFailedCount = syncLog.failedCount || 0;
-      
+
       this.logger.log(
         `[SyncPageHandler] Resuming sync from checkpoint for channelId=${channelId}, progress: ${initialSuccessCount} success, ${initialFailedCount} failed`,
       );
-      
+
       // Update log to show we're continuing
       await this.syncLogRepo.update(syncLog.id, {
         message: `Tiếp tục đồng bộ từ lần trước... (${initialSuccessCount} thành công, ${initialFailedCount} thất bại)`,
@@ -97,17 +100,18 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       );
 
       // Sync conversations from Facebook API - returns sync stats
-      const { successCount, failedCount, errors } = await this.syncPageConversations(
-        userId,
-        channelId,
-        accountId,
-        pageId,
-        accessToken,
-        syncLog.id,
-        resumeFromUrl,
-        initialSuccessCount,
-        initialFailedCount,
-      );
+      const { successCount, failedCount, errors } =
+        await this.syncPageConversations(
+          userId,
+          channelId,
+          accountId,
+          pageId,
+          accessToken,
+          syncLog.id,
+          resumeFromUrl,
+          initialSuccessCount,
+          initialFailedCount,
+        );
 
       // Determine final status based on results
       let finalStatus: ChannelSyncStatusEnum;
@@ -132,31 +136,27 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         completedAt: new Date(),
         message: `Đồng bộ ${successCount} conversations thành công${failedCount > 0 ? `, ${failedCount} thất bại` : ""}`,
         // Lưu errors vào responseData để có thể review và retry
-        responseData: errors.length > 0 ? { errors, totalErrors: errors.length } : undefined,
+        responseData:
+          errors.length > 0
+            ? { errors, totalErrors: errors.length }
+            : undefined,
         // Nếu có lỗi, lấy URL đầu tiên để có thể retry
-        failedUrl: errors.length > 0 && errors[0].url ? errors[0].url : undefined,
+        failedUrl:
+          errors.length > 0 && errors[0].url ? errors[0].url : undefined,
       });
 
       // Log errors để dễ debug
       if (errors.length > 0) {
-        this.logger.warn(`[SyncPageHandler] Sync completed with errors for pageId=${pageId}`);
+        this.logger.warn(
+          `[SyncPageHandler] Sync completed with errors for pageId=${pageId}`,
+        );
       }
 
       // Update channel sync status
-      await this.updateSyncStatus(
-        userId,
-        accountId,
-        channelId,
-        finalStatus,
-      );
+      await this.updateSyncStatus(userId, accountId, channelId, finalStatus);
 
       // Emit WebSocket event for real-time UI update
-      this.emitSyncStatusUpdate(
-        userId,
-        channelId,
-        pageId,
-        finalStatus,
-      );
+      this.emitSyncStatusUpdate(userId, channelId, pageId, finalStatus);
 
       this.logger.log(
         `[SyncPageHandler] Completed sync for pageId=${pageId}: ${successCount} success, ${failedCount} failed`,
@@ -168,15 +168,17 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       const statusCode: number | undefined = error?.response?.status;
 
       const isRedisOrServerIssue =
-        message.includes('ECONNREFUSED') ||
-        message.includes('ECONNRESET') ||
-        message.includes('Redis') ||
-        message.includes('Connection is closed') ||
-        message.includes('socket') ||
-        message.includes('timeout') ||
+        message.includes("ECONNREFUSED") ||
+        message.includes("ECONNRESET") ||
+        message.includes("Redis") ||
+        message.includes("Connection is closed") ||
+        message.includes("socket") ||
+        message.includes("timeout") ||
         statusCode === 500;
 
-      const isStalled = message.includes('job stalled more than allowable limit');
+      const isStalled = message.includes(
+        "job stalled more than allowable limit",
+      );
 
       // Update DB log first so UI is consistent
       await this.syncLogRepo.update(syncLog.id, {
@@ -186,10 +188,10 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         httpStatusCode: statusCode,
         completedAt: new Date(),
         message: isStalled
-          ? 'Job bị treo quá giới hạn cho phép - đã dọn dẹp hàng đợi'
+          ? "Job bị treo quá giới hạn cho phép - đã dọn dẹp hàng đợi"
           : isRedisOrServerIssue
-            ? 'Lỗi hạ tầng, sẽ thử lại 1 lần'
-            : 'Lỗi nghiệp vụ - bỏ qua và đánh dấu thất bại',
+            ? "Lỗi hạ tầng, sẽ thử lại 1 lần"
+            : "Lỗi nghiệp vụ - bỏ qua và đánh dấu thất bại",
       });
 
       // Always mark channel sync status as FAILED on catch
@@ -212,9 +214,13 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       if (isStalled) {
         try {
           await job.remove();
-          this.logger.warn(`[SyncPageHandler] Removed stalled job for pageId=${pageId}`);
+          this.logger.warn(
+            `[SyncPageHandler] Removed stalled job for pageId=${pageId}`,
+          );
         } catch (removeErr) {
-          this.logger.error(`[SyncPageHandler] Failed to remove stalled job: ${removeErr?.message}`);
+          this.logger.error(
+            `[SyncPageHandler] Failed to remove stalled job: ${removeErr?.message}`,
+          );
         }
         // Do not retry stalled by code; BullMQ attempts are set; just stop here
         return;
@@ -301,7 +307,9 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
    * Find resumable sync log for a channel
    * Returns PROCESSING log that was created within last 30 minutes
    */
-  private async findResumableSyncLog(channelId: number): Promise<ChannelSyncLogEntity | null> {
+  private async findResumableSyncLog(
+    channelId: number,
+  ): Promise<ChannelSyncLogEntity | null> {
     try {
       const logs = await this.syncLogRepo.findByChannelId(channelId, 1);
       if (logs.length === 0) return null;
@@ -322,7 +330,9 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
 
       return latestLog;
     } catch (error) {
-      this.logger.error(`[SyncPageHandler] Failed to find resumable log: ${error.message}`);
+      this.logger.error(
+        `[SyncPageHandler] Failed to find resumable log: ${error.message}`,
+      );
       return null;
     }
   }
@@ -378,7 +388,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       nextUrl = `${baseUrl}?fields=${fields}&limit=50&access_token=${accessToken}`;
       this.logger.log(
         `[SyncPageHandler] Starting ${isInitialSync ? "initial" : "incremental"} sync for pageId=${pageId}` +
-        (lastSyncedAt ? `, lastSyncedAt=${lastSyncedAt.toISOString()}` : ""),
+          (lastSyncedAt ? `, lastSyncedAt=${lastSyncedAt.toISOString()}` : ""),
       );
     }
 
@@ -422,7 +432,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
             lastProcessedUrl: data.paging?.next ?? null, // Save checkpoint
             message: `Đang đồng bộ... (${successCount} thành công, ${failedCount} thất bại)`,
           });
-          
+
           this.logger.log(
             `[SyncPageHandler] Checkpoint saved for pageId=${pageId}: ${successCount} success, ${failedCount} failed`,
           );
@@ -446,7 +456,10 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
           errorStack: error.stack,
           httpStatusCode: error.response?.status,
           failedUrl: nextUrl || undefined,
-          requestPayload: { pageId, fields: "id,snippet,unread_count,updated_time,participants" },
+          requestPayload: {
+            pageId,
+            fields: "id,snippet,unread_count,updated_time,participants",
+          },
         });
 
         errors.push({
@@ -456,7 +469,11 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         });
 
         // If this is a critical API error (auth, rate limit), stop sync
-        if (error.response?.status === 401 || error.response?.status === 403 || error.response?.status === 429) {
+        if (
+          error.response?.status === 401 ||
+          error.response?.status === 403 ||
+          error.response?.status === 429
+        ) {
           this.logger.error(
             `[SyncPageHandler] Critical API error (${error.response?.status}), stopping sync`,
           );
@@ -495,9 +512,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     const mapped = conversations
       .map((conv: any) => {
         const participants = conv.participants?.data ?? [];
-        const userParticipant = participants.find(
-          (p: any) => p.id !== pageId,
-        );
+        const userParticipant = participants.find((p: any) => p.id !== pageId);
 
         // Skip conversations without valid user participant
         if (!userParticipant?.id) {
@@ -529,7 +544,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     try {
       // Batch upsert conversations with automatic retry for deadlocks
       await this.facebookConversationService.upsertMany(mapped);
-      
+
       this.logger.log(
         `[SyncPageHandler] Upserted ${mapped.length} conversations for pageId=${pageId}`,
       );
@@ -540,8 +555,10 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         errors,
       };
     } catch (error) {
-      const isDeadlock = error.message?.includes('Deadlock') || error.code === 'ER_LOCK_DEADLOCK';
-      
+      const isDeadlock =
+        error.message?.includes("Deadlock") ||
+        error.code === "ER_LOCK_DEADLOCK";
+
       // Log error with appropriate level
       if (isDeadlock) {
         this.logger.error(
@@ -559,15 +576,15 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         channelId,
         accountId,
         status: SyncLogStatus.FAILED,
-        message: isDeadlock 
-          ? `Database deadlock after retries` 
+        message: isDeadlock
+          ? `Database deadlock after retries`
           : `Failed to upsert conversations batch`,
         errorMessage: error.message,
         errorStack: error.stack,
         httpStatusCode: isDeadlock ? 409 : undefined, // 409 Conflict for deadlock
         failedUrl: currentUrl,
-        requestPayload: { 
-          conversationIds: mapped.map(c => c.conversationId),
+        requestPayload: {
+          conversationIds: mapped.map((c) => c.conversationId),
           batchSize: mapped.length,
         },
       });
@@ -575,11 +592,13 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       return {
         successCount: 0,
         failedCount: mapped.length,
-        errors: [{
-          batch: mapped.map(c => c.conversationId),
-          error: error.message,
-          isDeadlock,
-        }],
+        errors: [
+          {
+            batch: mapped.map((c) => c.conversationId),
+            error: error.message,
+            isDeadlock,
+          },
+        ],
       };
     }
   }

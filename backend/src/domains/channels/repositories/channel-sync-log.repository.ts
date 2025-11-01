@@ -11,7 +11,9 @@ export class ChannelSyncLogRepository implements IChannelSyncLogRepository {
     private readonly repo: Repository<ChannelSyncLogEntity>,
   ) {}
 
-  async create(data: Partial<ChannelSyncLogEntity>): Promise<ChannelSyncLogEntity> {
+  async create(
+    data: Partial<ChannelSyncLogEntity>,
+  ): Promise<ChannelSyncLogEntity> {
     const entity = this.repo.create(data);
     return this.repo.save(entity);
   }
@@ -57,7 +59,9 @@ export class ChannelSyncLogRepository implements IChannelSyncLogRepository {
       .getMany();
   }
 
-  async getLatestByChannelId(channelId: number): Promise<ChannelSyncLogEntity | null> {
+  async getLatestByChannelId(
+    channelId: number,
+  ): Promise<ChannelSyncLogEntity | null> {
     return this.repo.findOne({
       where: { channelId },
       order: { createdAt: "DESC" },
@@ -71,4 +75,3 @@ export class ChannelSyncLogRepository implements IChannelSyncLogRepository {
     });
   }
 }
-

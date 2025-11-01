@@ -5,7 +5,11 @@ import { QuickReplyTemplateEntity } from "../entities/quick-reply-template.entit
  * Interface cho QuickReplyTemplate Repository
  * Quản lý các template tin nhắn nhanh theo channel
  */
-export interface IQuickReplyTemplateRepository extends Omit<IBaseRepository<QuickReplyTemplateEntity>, 'findById' | 'update' | 'delete'> {
+export interface IQuickReplyTemplateRepository
+  extends Omit<
+    IBaseRepository<QuickReplyTemplateEntity>,
+    "findById" | "update" | "delete"
+  > {
   /**
    * Tìm một record theo ID (override với string)
    */
@@ -52,5 +56,6 @@ export interface IQuickReplyTemplateRepository extends Omit<IBaseRepository<Quic
   bulkDelete(ids: string[]): Promise<void>;
 }
 
-export const QuickReplyTemplateRepositoryToken = Symbol("IQuickReplyTemplateRepository");
-
+export const QuickReplyTemplateRepositoryToken = Symbol(
+  "IQuickReplyTemplateRepository",
+);

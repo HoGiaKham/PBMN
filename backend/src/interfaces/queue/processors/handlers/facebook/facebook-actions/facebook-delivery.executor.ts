@@ -1,6 +1,9 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
-import { normalizeFacebookAttachments, normalizeStickerAttachment } from "src/common/helper/extract-message-webhook.helper";
+import {
+  normalizeFacebookAttachments,
+  normalizeStickerAttachment,
+} from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
@@ -24,7 +27,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
-  ) { }
+  ) {}
 
   async execute(payload: any): Promise<HttpResult> {
     const objectType = payload?.object;
@@ -119,7 +122,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
 
   /**
    * Xử lý message dựa vào message ID (mid)
-   * 
+   *
    * Logic xử lý:
    * 1. Nếu chưa có conversation → Get từ Facebook và tạo mới trong DB
    * 2. Insert message hiện tại vào conversation
@@ -162,13 +165,13 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
       // Lấy thông tin conversation từ Facebook Graph API
       const fbConv =
         await this.facebookConversationService.getConversationsFromFacebookByPageId(
-          pageId,
-          accessToken,
-          psid,
+          { accessToken, mid },
         );
 
       if (!fbConv) {
-        this.logger.warn(`Facebook conversation not found for PSID ${psid} - skipping`);
+        this.logger.warn(
+          `Facebook conversation not found for PSID ${psid} - skipping`,
+        );
         return;
       }
 
@@ -186,18 +189,21 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
         undefined;
 
       // Tạo conversation mới trong DB (chưa có message nên snippet rỗng)
-      conversation = await this.facebookConversationService.createOrUpdateConversation({
-        conversationId: fbConv.id,
-        psid: psid,
-        userName: userName,
-        snippet: "",
-        unreadCount: 0,
-        lastMessageAt: new Date(fbMessage.created_time),
-        channelId: channel.id,
-        conversationType: "inbox",
-      });
+      conversation =
+        await this.facebookConversationService.createOrUpdateConversation({
+          conversationId: fbConv.id,
+          psid: psid,
+          userName: userName,
+          snippet: "",
+          unreadCount: 0,
+          lastMessageAt: new Date(fbMessage.created_time),
+          channelId: channel.id,
+          conversationType: "inbox",
+        });
 
-      this.logger.log(`Created new conversation for PSID ${psid}, conversationId=${conversation?.id}`);
+      this.logger.log(
+        `Created new conversation for PSID ${psid}, conversationId=${conversation?.id}`,
+      );
     } else {
       // Conversation đã tồn tại → lấy userName từ DB
       userName = conversation.userName || undefined;
@@ -205,7 +211,9 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
 
     // Nếu vẫn không có conversation → skip
     if (!conversation) {
-      this.logger.warn(`Failed to create/retrieve conversation for PSID ${psid}`);
+      this.logger.warn(
+        `Failed to create/retrieve conversation for PSID ${psid}`,
+      );
       return;
     }
 
@@ -213,12 +221,18 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     const text = fbMessage.message || "";
     let normalizedAttachments: any = undefined;
     if (fbMessage.attachments) {
-      normalizedAttachments = normalizeFacebookAttachments(fbMessage.attachments);
+      normalizedAttachments = normalizeFacebookAttachments(
+        fbMessage.attachments,
+      );
     }
 
     // Xử lý sticker
     if (fbMessage.sticker) {
-      normalizedAttachments = normalizeStickerAttachment(fbMessage.sticker, fbMessage.id, normalizedAttachments);
+      normalizedAttachments = normalizeStickerAttachment(
+        fbMessage.sticker,
+        fbMessage.id,
+        normalizedAttachments,
+      );
     }
 
     // 6. Insert message vào DB (chỉ tạo message, không xử lý conversation updates)
@@ -251,14 +265,17 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
 
     // Update lastInboundMessageAt nếu message là inbound
     if (direction === "inbound") {
-      conversationUpdateData.lastInboundMessageAt = new Date(fbMessage.created_time);
+      conversationUpdateData.lastInboundMessageAt = new Date(
+        fbMessage.created_time,
+      );
     }
 
     // 8. Update conversation một lần với tất cả dữ liệu
-    const updatedConversation = await this.facebookConversationService.updateConversationBatch(
-      conversation.id,
-      conversationUpdateData,
-    );
+    const updatedConversation =
+      await this.facebookConversationService.updateConversationBatch(
+        conversation.id,
+        conversationUpdateData,
+      );
 
     // 10. Gửi socket notifications
     const roomId = `channel:${channel.id}`;

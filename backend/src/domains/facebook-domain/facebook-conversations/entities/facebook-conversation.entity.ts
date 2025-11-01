@@ -26,7 +26,10 @@ import { User } from "src/domains/users/entities/user.entity";
   "lastInboundMessageAt",
 ])
 @Index("IDX_fb_conversation_conversationType", ["conversationType"])
-@Index("IDX_fb_conversation_channel_conversationType", ["channelId", "conversationType"])
+@Index("IDX_fb_conversation_channel_conversationType", [
+  "channelId",
+  "conversationType",
+])
 export class FacebookConversationEntity {
   @PrimaryGeneratedColumn()
   id: number;
@@ -60,7 +63,12 @@ export class FacebookConversationEntity {
   channel: Channel;
 
   @Column({ type: "json", nullable: true })
-  seenBy?: { userId: number; userName: string; fullName: string; seenAt: Date }[];
+  seenBy?: {
+    userId: number;
+    userName: string;
+    fullName: string;
+    seenAt: Date;
+  }[];
 
   @Column({ type: "enum", enum: ["inbound", "outbound"], default: "outbound" })
   direction: "inbound" | "outbound";

@@ -63,10 +63,10 @@ export class FacebookMessageEntity {
   @Column({ type: "enum", enum: ["inbound", "outbound"] })
   direction: "inbound" | "outbound";
 
-  @Column({ 
-    type: "enum", 
-    enum: MessageType, 
-    default: MessageType.MESSAGE 
+  @Column({
+    type: "enum",
+    enum: MessageType,
+    default: MessageType.MESSAGE,
   })
   messageType: MessageType;
 

@@ -4,7 +4,11 @@ import { QuickReplyTemplateTopicEntity } from "../entities/quick-reply-template-
 /**
  * Interface cho QuickReplyTemplateTopic Repository
  */
-export interface IQuickReplyTemplateTopicRepository extends Omit<IBaseRepository<QuickReplyTemplateTopicEntity>, 'findById' | 'update' | 'delete'> {
+export interface IQuickReplyTemplateTopicRepository
+  extends Omit<
+    IBaseRepository<QuickReplyTemplateTopicEntity>,
+    "findById" | "update" | "delete"
+  > {
   /**
    * Tìm một record theo ID (override với string)
    */
@@ -13,7 +17,10 @@ export interface IQuickReplyTemplateTopicRepository extends Omit<IBaseRepository
   /**
    * Cập nhật record (override với string)
    */
-  update(id: string, data: Partial<QuickReplyTemplateTopicEntity>): Promise<void>;
+  update(
+    id: string,
+    data: Partial<QuickReplyTemplateTopicEntity>,
+  ): Promise<void>;
 
   /**
    * Xóa record theo ID (override với string)
@@ -23,7 +30,10 @@ export interface IQuickReplyTemplateTopicRepository extends Omit<IBaseRepository
   /**
    * Tìm topic theo tên và channelId
    */
-  findByNameAndChannelId(name: string, channelId: number): Promise<QuickReplyTemplateTopicEntity | null>;
+  findByNameAndChannelId(
+    name: string,
+    channelId: number,
+  ): Promise<QuickReplyTemplateTopicEntity | null>;
 
   /**
    * Lấy tất cả topics của một channel
@@ -33,13 +43,18 @@ export interface IQuickReplyTemplateTopicRepository extends Omit<IBaseRepository
   /**
    * Lấy tất cả topics của nhiều channels
    */
-  findByChannelIds(channelIds: number[]): Promise<QuickReplyTemplateTopicEntity[]>;
+  findByChannelIds(
+    channelIds: number[],
+  ): Promise<QuickReplyTemplateTopicEntity[]>;
 
   /**
    * Tạo nhiều topics cùng lúc
    */
-  bulkCreate(data: Partial<QuickReplyTemplateTopicEntity>[]): Promise<QuickReplyTemplateTopicEntity[]>;
+  bulkCreate(
+    data: Partial<QuickReplyTemplateTopicEntity>[],
+  ): Promise<QuickReplyTemplateTopicEntity[]>;
 }
 
-export const QuickReplyTemplateTopicRepositoryToken = Symbol("IQuickReplyTemplateTopicRepository");
-
+export const QuickReplyTemplateTopicRepositoryToken = Symbol(
+  "IQuickReplyTemplateTopicRepository",
+);

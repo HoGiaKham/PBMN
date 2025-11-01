@@ -19,7 +19,7 @@ import { QuickReplyTemplateTopicEntity } from "./quick-reply-template-topic.enti
  */
 @Entity("quick_reply_template")
 export class QuickReplyTemplateEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
   @Column()
@@ -29,15 +29,22 @@ export class QuickReplyTemplateEntity {
   @JoinColumn({ name: "channelId" })
   channel: Channel;
 
-  @Column('uuid', { nullable: true })
+  @Column("uuid", { nullable: true })
   topicId?: string; // Template thuộc topic nào (có thể null)
 
-  @ManyToOne(() => QuickReplyTemplateTopicEntity, (topic) => topic.templates, { nullable: true, onDelete: "SET NULL" })
+  @ManyToOne(() => QuickReplyTemplateTopicEntity, (topic) => topic.templates, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
   @JoinColumn({ name: "topicId" })
   topic?: QuickReplyTemplateTopicEntity;
 
   // Relations
-  @OneToMany(() => QuickReplyTemplateMessageEntity, (message) => message.template, { cascade: true })
+  @OneToMany(
+    () => QuickReplyTemplateMessageEntity,
+    (message) => message.template,
+    { cascade: true },
+  )
   messages: QuickReplyTemplateMessageEntity[];
 
   @Column({ default: true })
@@ -67,4 +74,3 @@ export class QuickReplyTemplateEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

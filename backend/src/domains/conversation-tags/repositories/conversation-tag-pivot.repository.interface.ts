@@ -10,7 +10,9 @@ export interface IConversationTagPivotRepository
   /**
    * Lấy tất cả tags của một conversation
    */
-  findByConversationId(conversationId: number): Promise<ConversationTagPivotEntity[]>;
+  findByConversationId(
+    conversationId: number,
+  ): Promise<ConversationTagPivotEntity[]>;
 
   /**
    * Tìm quan hệ conversation-tag cụ thể
@@ -28,8 +30,12 @@ export interface IConversationTagPivotRepository
   /**
    * Xóa một tag khỏi conversation
    */
-  deleteByConversationIdAndTagId(conversationId: number, tagId: number): Promise<boolean>;
+  deleteByConversationIdAndTagId(
+    conversationId: number,
+    tagId: number,
+  ): Promise<boolean>;
 }
 
-export const ConversationTagPivotRepositoryToken = Symbol("IConversationTagPivotRepository");
-
+export const ConversationTagPivotRepositoryToken = Symbol(
+  "IConversationTagPivotRepository",
+);

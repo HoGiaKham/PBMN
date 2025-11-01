@@ -1,8 +1,15 @@
-import { IsArray, IsBoolean, IsNotEmpty, IsString, ArrayMinSize, ArrayNotEmpty } from "class-validator";
+import {
+  IsArray,
+  IsBoolean,
+  IsNotEmpty,
+  IsString,
+  ArrayMinSize,
+  ArrayNotEmpty,
+} from "class-validator";
 
 /**
  * DTO cho việc đồng bộ quick reply templates từ channel nguồn sang các channel đích
- * 
+ *
  * Flow:
  * 1. Lấy danh sách templates từ sourceChannelId (theo templateIds được chọn)
  * 2. Copy các templates (bao gồm cả messages và topic nếu có) vào các destinationChannelIds
@@ -40,7 +47,7 @@ export class SyncTemplatesDto {
   /**
    * Nếu true: Có thể update template nếu phát hiện trùng (dựa vào logic so sánh)
    * Nếu false: Luôn tạo mới template
-   * 
+   *
    * Note: Với templates, việc xác định "trùng" phức tạp hơn tags
    * Hiện tại sẽ luôn tạo mới, option này để mở rộng sau
    */
@@ -56,4 +63,3 @@ export class SyncTemplatesDto {
   @IsBoolean({ message: "Sync exact phải là boolean" })
   syncExact: boolean;
 }
-

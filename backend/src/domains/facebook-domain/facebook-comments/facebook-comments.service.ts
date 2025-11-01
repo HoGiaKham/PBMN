@@ -66,7 +66,9 @@ export class FacebookCommentsService {
   /**
    * Lấy comment theo Facebook commentId
    */
-  async getByCommentId(commentId: string): Promise<FacebookCommentEntity | null> {
+  async getByCommentId(
+    commentId: string,
+  ): Promise<FacebookCommentEntity | null> {
     return await this.commentRepo.findOne({
       where: { commentId },
       relations: ["channel"],
@@ -76,7 +78,10 @@ export class FacebookCommentsService {
   /**
    * Lấy danh sách comments theo postId
    */
-  async getByPostId(postId: string, channelId?: number): Promise<FacebookCommentEntity[]> {
+  async getByPostId(
+    postId: string,
+    channelId?: number,
+  ): Promise<FacebookCommentEntity[]> {
     const query = this.commentRepo
       .createQueryBuilder("comment")
       .leftJoinAndSelect("comment.channel", "channel")
@@ -107,4 +112,3 @@ export class FacebookCommentsService {
     });
   }
 }
-

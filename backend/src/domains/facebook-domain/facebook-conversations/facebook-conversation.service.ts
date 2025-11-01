@@ -4,12 +4,15 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { extractPhoneNumbers } from "src/common/helper/extract-message-webhook.helper";
 import {
   ConversationTagPivotRepositoryToken,
-  IConversationTagPivotRepository
+  IConversationTagPivotRepository,
 } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
-import { GetConversationsByChannelDto, GetConversationsByIdsDto } from "./dto/get-conversation.dto";
+import {
+  GetConversationsByChannelDto,
+  GetConversationsByIdsDto,
+} from "./dto/get-conversation.dto";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
 import { UsersService } from "src/domains/users/users.service";
 import { ResourceNotFoundException } from "src/common/exceptions";
@@ -29,7 +32,7 @@ export class FacebookConversationService {
     @Inject(ConversationTagPivotRepositoryToken)
     private readonly tagPivotRepository: IConversationTagPivotRepository,
     private readonly userService: UsersService,
-  ) { }
+  ) {}
 
   /**
    * Enrich conversations với tags
@@ -41,7 +44,9 @@ export class FacebookConversationService {
   ): Promise<FacebookConversationEntity[]> {
     return Promise.all(
       conversations.map(async (conv) => {
-        const pivots = await this.tagPivotRepository.findByConversationId(conv.id);
+        const pivots = await this.tagPivotRepository.findByConversationId(
+          conv.id,
+        );
         const tags = pivots.map((pivot) => pivot.tag);
         // Gán trực tiếp vào entity instance thay vì spread để tránh mất entity metadata
         (conv as any).tags = tags;
@@ -68,7 +73,17 @@ export class FacebookConversationService {
       };
     }
 
-    const { page = 1, limit = 50, search, tagIds, unread, hasPhone, readByMe, fromDate, toDate } = query;
+    const {
+      page = 1,
+      limit = 50,
+      search,
+      tagIds,
+      unread,
+      hasPhone,
+      readByMe,
+      fromDate,
+      toDate,
+    } = query;
 
     const qb = this.conversationRepo
       .createQueryBuilder("c")
@@ -81,14 +96,8 @@ export class FacebookConversationService {
         "channel.provider",
         "channel.providerId",
       ])
-      .addSelect([
-        "assignedUser.id",
-        "assignedUser.fullName",
-      ])
-      .addSelect([
-        "assignedByUser.id",
-        "assignedByUser.fullName",
-      ])
+      .addSelect(["assignedUser.id", "assignedUser.fullName"])
+      .addSelect(["assignedByUser.id", "assignedByUser.fullName"])
       .where("c.channelId IN (:...channelIds)", { channelIds });
 
     // Xử lý search text nếu có
@@ -125,14 +134,16 @@ export class FacebookConversationService {
     if (hasPhone === true) {
       qb.andWhere("JSON_LENGTH(c.phoneNumbers) > 0");
     } else if (hasPhone === false) {
-      qb.andWhere("(c.phoneNumbers IS NULL OR JSON_LENGTH(c.phoneNumbers) = 0)");
+      qb.andWhere(
+        "(c.phoneNumbers IS NULL OR JSON_LENGTH(c.phoneNumbers) = 0)",
+      );
     }
 
     // Xử lý filter readByMe - conversations mà current user đã xem
     if (readByMe === true) {
       qb.andWhere(
         "JSON_CONTAINS(c.seenBy, JSON_OBJECT('userId', :userId), '$')",
-        { userId }
+        { userId },
       );
     }
 
@@ -144,12 +155,12 @@ export class FacebookConversationService {
       qb.andWhere("c.lastMessageAt <= :toDate", { toDate });
     }
 
-    // Optimized sorting for marketing: 
+    // Optimized sorting for marketing:
     // 1. Customer messages first (lastInboundMessageAt DESC, NULLS LAST)
-    // 2. Unread conversations (isRead = false)  
+    // 2. Unread conversations (isRead = false)
     // 3. Recent activity (lastMessageAt DESC)
     qb.orderBy("c.isRead", "ASC")
-      .addOrderBy("c.lastInboundMessageAt", "DESC")  // false (0) lên trước true (1)
+      .addOrderBy("c.lastInboundMessageAt", "DESC") // false (0) lên trước true (1)
       .addOrderBy("c.lastMessageAt", "DESC")
       .skip((page - 1) * limit)
       .take(limit);
@@ -273,7 +284,7 @@ export class FacebookConversationService {
 
     // Sort by conversationId để consistent lock ordering
     const sorted = [...conversations].sort((a, b) =>
-      a.conversationId.localeCompare(b.conversationId)
+      a.conversationId.localeCompare(b.conversationId),
     );
 
     // Process in smaller batches
@@ -283,7 +294,7 @@ export class FacebookConversationService {
 
       // Small delay between batches để giảm contention
       if (i + BATCH_SIZE < sorted.length) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
   }
@@ -308,14 +319,22 @@ export class FacebookConversationService {
     while (attempt < maxRetries) {
       try {
         // Build values cho bulk insert
-        const values = conversations.map((conv) => {
-          const userName = conv.userName ? `'${this.escapeString(conv.userName)}'` : 'NULL';
-          const snippet = conv.snippet ? `'${this.escapeString(conv.snippet)}'` : 'NULL';
-          const unreadCount = conv.unreadCount ?? 0;
-          const lastMessageAt = conv.lastMessageAt ? `'${conv.lastMessageAt.toISOString().slice(0, 19).replace('T', ' ')}'` : 'NULL';
+        const values = conversations
+          .map((conv) => {
+            const userName = conv.userName
+              ? `'${this.escapeString(conv.userName)}'`
+              : "NULL";
+            const snippet = conv.snippet
+              ? `'${this.escapeString(conv.snippet)}'`
+              : "NULL";
+            const unreadCount = conv.unreadCount ?? 0;
+            const lastMessageAt = conv.lastMessageAt
+              ? `'${conv.lastMessageAt.toISOString().slice(0, 19).replace("T", " ")}'`
+              : "NULL";
 
-          return `('${conv.conversationId}', '${conv.psid}', ${userName}, ${snippet}, ${unreadCount}, ${lastMessageAt}, ${conv.channelId}, NOW(), NOW())`;
-        }).join(',\n');
+            return `('${conv.conversationId}', '${conv.psid}', ${userName}, ${snippet}, ${unreadCount}, ${lastMessageAt}, ${conv.channelId}, NOW(), NOW())`;
+          })
+          .join(",\n");
 
         const sql = `
           INSERT INTO facebook_conversation 
@@ -333,7 +352,9 @@ export class FacebookConversationService {
         await this.conversationRepo.query(sql);
         return; // Success, exit retry loop
       } catch (error) {
-        const isDeadlock = error.message?.includes('Deadlock') || error.code === 'ER_LOCK_DEADLOCK';
+        const isDeadlock =
+          error.message?.includes("Deadlock") ||
+          error.code === "ER_LOCK_DEADLOCK";
 
         if (isDeadlock && attempt < maxRetries - 1) {
           // Exponential backoff: 100ms, 200ms, 400ms
@@ -341,7 +362,7 @@ export class FacebookConversationService {
           this.logger.warn(
             `[UpsertMany] Deadlock detected, retrying in ${delay}ms (attempt ${attempt + 1}/${maxRetries})`,
           );
-          await new Promise(resolve => setTimeout(resolve, delay));
+          await new Promise((resolve) => setTimeout(resolve, delay));
           attempt++;
         } else {
           // Không phải deadlock hoặc đã hết retries
@@ -355,18 +376,19 @@ export class FacebookConversationService {
    * Helper method to escape special characters in SQL strings
    */
   private escapeString(str: string): string {
-    if (!str) return '';
+    if (!str) return "";
     let result = str;
-    result = result.replace(/\\/g, '\\\\');
+    result = result.replace(/\\/g, "\\\\");
     result = result.replace(/'/g, "\\'");
     result = result.replace(/"/g, '\\"');
-    result = result.replace(/\n/g, '\\n');
-    result = result.replace(/\r/g, '\\r');
-    result = result.replace(/\0/g, '\\0');
+    result = result.replace(/\n/g, "\\n");
+    result = result.replace(/\r/g, "\\r");
+    result = result.replace(/\0/g, "\\0");
     // Replace \x1a (SUB character)
-    result = result.split('').map(char =>
-      char.charCodeAt(0) === 0x1a ? '\\Z' : char
-    ).join('');
+    result = result
+      .split("")
+      .map((char) => (char.charCodeAt(0) === 0x1a ? "\\Z" : char))
+      .join("");
     return result;
   }
 
@@ -429,7 +451,10 @@ export class FacebookConversationService {
    * Đánh dấu conversation đã đọc - reset unreadCount về 0
    * Được gọi khi user mở hộp thoại
    */
-  async markAsRead(userId: number, conversationId: number): Promise<FacebookConversationEntity> {
+  async markAsRead(
+    userId: number,
+    conversationId: number,
+  ): Promise<FacebookConversationEntity> {
     const user = await this.userService.findOne(userId);
 
     if (!user) {
@@ -450,7 +475,9 @@ export class FacebookConversationService {
 
     // Cập nhật seenBy - nếu user đã có thì update seenAt, chưa có thì thêm mới
     const existingSeenBy = conversation.seenBy || [];
-    const existingUserIndex = existingSeenBy.findIndex(item => item.userId === user.id);
+    const existingUserIndex = existingSeenBy.findIndex(
+      (item) => item.userId === user.id,
+    );
 
     if (existingUserIndex >= 0) {
       // User đã có trong list, chỉ cập nhật seenAt
@@ -462,7 +489,7 @@ export class FacebookConversationService {
         userId: user.id,
         userName: user.username,
         fullName: user.fullName,
-        seenAt: new Date()
+        seenAt: new Date(),
       });
     }
 
@@ -470,7 +497,8 @@ export class FacebookConversationService {
     const updatedConversation = await this.conversationRepo.save(conversation);
 
     // Populate tags - dùng repository trực tiếp
-    const pivots = await this.tagPivotRepository.findByConversationId(conversationId);
+    const pivots =
+      await this.tagPivotRepository.findByConversationId(conversationId);
     const tags = pivots.map((pivot) => pivot.tag);
     (updatedConversation as any).tags = tags;
 
@@ -481,43 +509,40 @@ export class FacebookConversationService {
    * Lấy conversation từ Facebook API theo pageId và psid
    * Dùng để tìm Facebook conversation ID khi tạo conversation mới
    */
-  async getConversationsFromFacebookByPageId(
-    pageId: string,
-    accessToken: string,
-    psid: string,
-  ) {
+  async getConversationsFromFacebookByPageId(payload: {
+    accessToken: string;
+    mid: string;
+  }): Promise<any> {
     try {
-      const fields =
-        "id,snippet,unread_count,updated_time,participants,senders";
-      const url = `${FACEBOOK_GRAPH_API_URL}/${pageId}/conversations`;
+      const { accessToken, mid } = payload;
 
-      const { data } = await this.httpService.axiosRef.get(url, {
-        params: {
-          access_token: accessToken,
-          fields: fields,
-          limit: 50,
+      const { data: messageData } = await this.httpService.axiosRef.get(
+        `${FACEBOOK_GRAPH_API_URL}/${mid}`,
+        {
+          params: {
+            access_token: accessToken,
+            fields: "thread_id",
+          },
         },
-      });
+      );
 
-      if (!data?.data) return null;
+      if (!messageData.thread_id) return null;
 
-      // ✅ Lọc conversation có chứa psid trong participants hoặc senders
-      const matched = data.data.find((conversation: any) => {
-        const participants = conversation.participants?.data || [];
-        const senders = conversation.senders?.data || [];
+      const { data } = await this.httpService.axiosRef.get(
+        `${FACEBOOK_GRAPH_API_URL}/${messageData.thread_id}`,
+        {
+          params: {
+            access_token: accessToken,
+            fields: "id,snippet,unread_count,updated_time,participants,senders",
+          },
+        },
+      );
 
-        const inParticipants = participants.some((p: any) => p.id === psid);
-        const inSenders = senders.some((s: any) => s.id === psid);
-
-        return inParticipants || inSenders;
-      });
-
-      return matched || null;
+      return data;
     } catch {
       return null;
     }
   }
-
 
   /**
    * Update conversation phone numbers
@@ -569,10 +594,15 @@ export class FacebookConversationService {
         const currentConversation = await this.getById(conversationId);
         if (currentConversation) {
           const existingPhoneNumbers = currentConversation.phoneNumbers || [];
-          const mergedPhoneNumbers = [...new Set([...existingPhoneNumbers, ...phoneNumbers])];
+          const mergedPhoneNumbers = [
+            ...new Set([...existingPhoneNumbers, ...phoneNumbers]),
+          ];
 
           // Update conversation with new phone numbers
-          await this.updateConversationPhoneNumbers(conversationId, mergedPhoneNumbers);
+          await this.updateConversationPhoneNumbers(
+            conversationId,
+            mergedPhoneNumbers,
+          );
         }
       }
 
@@ -612,13 +642,18 @@ export class FacebookConversationService {
         {
           snippet: data.snippet,
           unreadCount: data.unreadCount ?? 0,
-          lastMessageAt: data.lastMessageAt && existing.lastMessageAt && existing.lastMessageAt < data.lastMessageAt ? data.lastMessageAt : existing.lastMessageAt,
+          lastMessageAt:
+            data.lastMessageAt &&
+            existing.lastMessageAt &&
+            existing.lastMessageAt < data.lastMessageAt
+              ? data.lastMessageAt
+              : existing.lastMessageAt,
           userName: data.userName,
           direction: data.direction,
         },
       );
       const result = await this.getById(existing.id);
-      if (!result) throw new Error('Failed to retrieve updated conversation');
+      if (!result) throw new Error("Failed to retrieve updated conversation");
       return result;
     } else {
       const insertResult = await this.conversationRepo.insert({
@@ -634,7 +669,7 @@ export class FacebookConversationService {
       });
 
       const result = await this.getById(insertResult.identifiers[0].id);
-      if (!result) throw new Error('Failed to retrieve created conversation');
+      if (!result) throw new Error("Failed to retrieve created conversation");
       return result;
     }
   }
@@ -658,20 +693,27 @@ export class FacebookConversationService {
     // Prepare update object with only provided fields
     const updateFields: any = {};
 
-    if (updateData.snippet !== undefined) updateFields.snippet = updateData.snippet;
-    if (updateData.lastMessageAt !== undefined) updateFields.lastMessageAt = updateData.lastMessageAt;
-    if (updateData.direction !== undefined) updateFields.direction = updateData.direction;
-    if (updateData.phoneNumbers !== undefined) updateFields.phoneNumbers = updateData.phoneNumbers;
-    if (updateData.lastInboundMessageAt !== undefined) updateFields.lastInboundMessageAt = updateData.lastInboundMessageAt;
-    if (updateData.unreadCount !== undefined) updateFields.unreadCount = updateData.unreadCount;
-    if (updateData.isRead !== undefined) updateFields.isRead = updateData.isRead;
+    if (updateData.snippet !== undefined)
+      updateFields.snippet = updateData.snippet;
+    if (updateData.lastMessageAt !== undefined)
+      updateFields.lastMessageAt = updateData.lastMessageAt;
+    if (updateData.direction !== undefined)
+      updateFields.direction = updateData.direction;
+    if (updateData.phoneNumbers !== undefined)
+      updateFields.phoneNumbers = updateData.phoneNumbers;
+    if (updateData.lastInboundMessageAt !== undefined)
+      updateFields.lastInboundMessageAt = updateData.lastInboundMessageAt;
+    if (updateData.unreadCount !== undefined)
+      updateFields.unreadCount = updateData.unreadCount;
+    if (updateData.isRead !== undefined)
+      updateFields.isRead = updateData.isRead;
 
     // Single update query
     await this.conversationRepo.update(conversationId, updateFields);
 
     // Return updated conversation
     const result = await this.getById(conversationId);
-    if (!result) throw new Error('Failed to retrieve updated conversation');
+    if (!result) throw new Error("Failed to retrieve updated conversation");
     return result;
   }
 

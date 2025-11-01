@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Inject, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ResourceNotFoundException } from "src/common/exceptions";
@@ -41,24 +46,36 @@ export class QuickReplyTemplateService {
   /**
    * Lấy topics theo channelId
    */
-  async getTopicsByChannelId(channelId: number): Promise<QuickReplyTemplateTopicEntity[]> {
+  async getTopicsByChannelId(
+    channelId: number,
+  ): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.topicRepository.findByChannelId(channelId);
   }
 
   /**
    * Lấy topics theo nhiều channelIds
    */
-  async getTopicsByChannelIds(channelIds: number[]): Promise<QuickReplyTemplateTopicEntity[]> {
+  async getTopicsByChannelIds(
+    channelIds: number[],
+  ): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.topicRepository.findByChannelIds(channelIds);
   }
 
   /**
    * Tạo topic mới
    */
-  async createTopic(userId: number, dto: CreateTopicDto): Promise<QuickReplyTemplateTopicEntity> {
-    const existingTopic = await this.topicRepository.findByNameAndChannelId(dto.name, dto.channelId);
+  async createTopic(
+    userId: number,
+    dto: CreateTopicDto,
+  ): Promise<QuickReplyTemplateTopicEntity> {
+    const existingTopic = await this.topicRepository.findByNameAndChannelId(
+      dto.name,
+      dto.channelId,
+    );
     if (existingTopic) {
-      throw new ConflictException(`Topic "${dto.name}" đã tồn tại trong channel này`);
+      throw new ConflictException(
+        `Topic "${dto.name}" đã tồn tại trong channel này`,
+      );
     }
 
     return this.topicRepository.create({
@@ -72,16 +89,25 @@ export class QuickReplyTemplateService {
   /**
    * Cập nhật topic
    */
-  async updateTopic(userId: number, id: string, dto: UpdateTopicDto): Promise<QuickReplyTemplateTopicEntity> {
+  async updateTopic(
+    userId: number,
+    id: string,
+    dto: UpdateTopicDto,
+  ): Promise<QuickReplyTemplateTopicEntity> {
     const topic = await this.topicRepository.findById(id);
     if (!topic) {
       throw new ResourceNotFoundException("Topic", id);
     }
 
     if (dto.name && dto.name !== topic.name) {
-      const existingTopic = await this.topicRepository.findByNameAndChannelId(dto.name, topic.channelId);
+      const existingTopic = await this.topicRepository.findByNameAndChannelId(
+        dto.name,
+        topic.channelId,
+      );
       if (existingTopic) {
-        throw new ConflictException(`Topic "${dto.name}" đã tồn tại trong channel này`);
+        throw new ConflictException(
+          `Topic "${dto.name}" đã tồn tại trong channel này`,
+        );
       }
     }
 
@@ -116,9 +142,12 @@ export class QuickReplyTemplateService {
   /**
    * Tạo template mới cho một channel
    */
-  async create(userId: number, dto: CreateQuickReplyTemplateDto): Promise<QuickReplyTemplateEntity> {
+  async create(
+    userId: number,
+    dto: CreateQuickReplyTemplateDto,
+  ): Promise<QuickReplyTemplateEntity> {
     const { messages, ...templateData } = dto;
-    
+
     const template = await this.templateRepository.create({
       ...templateData,
       isActive: dto.isActive ?? true,
@@ -128,17 +157,19 @@ export class QuickReplyTemplateService {
 
     // Tạo messages
     if (messages && messages.length > 0) {
-      const messageEntities = messages.map(msg => {
+      const messageEntities = messages.map((msg) => {
         const messageEntity = new QuickReplyTemplateMessageEntity();
         Object.assign(messageEntity, msg);
         messageEntity.templateId = template.id;
         return messageEntity;
       });
-      
+
       await this.messageRepository.save(messageEntities);
     }
 
-    const result = await this.templateRepository.findByIdWithMessages(template.id);
+    const result = await this.templateRepository.findByIdWithMessages(
+      template.id,
+    );
     return result || template;
   }
 
@@ -156,14 +187,18 @@ export class QuickReplyTemplateService {
   /**
    * Lấy tất cả template của một channel
    */
-  async findByChannelId(channelId: number): Promise<QuickReplyTemplateEntity[]> {
+  async findByChannelId(
+    channelId: number,
+  ): Promise<QuickReplyTemplateEntity[]> {
     return this.templateRepository.findByChannelId(channelId);
   }
 
   /**
    * Lấy tất cả template của nhiều channels (cho group chat)
    */
-  async findByChannelIds(channelIds: number[]): Promise<QuickReplyTemplateEntity[]> {
+  async findByChannelIds(
+    channelIds: number[],
+  ): Promise<QuickReplyTemplateEntity[]> {
     return this.templateRepository.findByChannelIds(channelIds);
   }
 
@@ -193,16 +228,16 @@ export class QuickReplyTemplateService {
     if (messages) {
       // Xóa messages cũ
       await this.messageRepository.delete({ templateId: id });
-      
+
       // Tạo messages mới
       if (messages.length > 0) {
-        const messageEntities = messages.map(msg => {
+        const messageEntities = messages.map((msg) => {
           const messageEntity = new QuickReplyTemplateMessageEntity();
           Object.assign(messageEntity, msg);
           messageEntity.templateId = id;
           return messageEntity;
         });
-        
+
         await this.messageRepository.save(messageEntities);
       }
     }
@@ -223,7 +258,7 @@ export class QuickReplyTemplateService {
     if (!template) {
       throw new ResourceNotFoundException("Template", id);
     }
-    
+
     // @ts-ignore - Interface đã được override để sử dụng string ID
     await this.templateRepository.delete(id);
   }
@@ -234,7 +269,7 @@ export class QuickReplyTemplateService {
 
   /**
    * Đồng bộ templates từ channel nguồn sang các channel đích
-   * 
+   *
    * Logic:
    * 1. Validate source channel và templates tồn tại
    * 2. Validate destination channels khác source
@@ -246,7 +281,10 @@ export class QuickReplyTemplateService {
    *      + Gắn vào topic tương ứng (nếu có)
    * 4. Return thống kê kết quả
    */
-  async syncTemplates(userId: number, dto: SyncTemplatesDto): Promise<{
+  async syncTemplates(
+    userId: number,
+    dto: SyncTemplatesDto,
+  ): Promise<{
     success: boolean;
     summary: {
       sourceChannel: number;
@@ -262,15 +300,19 @@ export class QuickReplyTemplateService {
     }>;
   }> {
     // Validate source templates - bulk query
-    const sourceTemplates = await this.templateRepository.findByIdsWithMessages(dto.templateIds);
-    
+    const sourceTemplates = await this.templateRepository.findByIdsWithMessages(
+      dto.templateIds,
+    );
+
     const validTemplates = sourceTemplates;
     if (validTemplates.length === 0) {
       throw new BadRequestException("Không tìm thấy templates nào để đồng bộ");
     }
 
     // Validate tất cả templates thuộc về source channel
-    const invalidTemplates = validTemplates.filter((t) => t.channelId !== dto.sourceChannelId);
+    const invalidTemplates = validTemplates.filter(
+      (t) => t.channelId !== dto.sourceChannelId,
+    );
     if (invalidTemplates.length > 0) {
       throw new BadRequestException(
         `Các templates không thuộc về source channel`,
@@ -279,7 +321,9 @@ export class QuickReplyTemplateService {
 
     // Validate destination channels khác source
     if (dto.destinationChannelIds.includes(dto.sourceChannelId)) {
-      throw new BadRequestException("Destination channels không được chứa source channel");
+      throw new BadRequestException(
+        "Destination channels không được chứa source channel",
+      );
     }
 
     // Khởi tạo counters
@@ -292,20 +336,25 @@ export class QuickReplyTemplateService {
     }> = [];
 
     // Lấy tất cả topics hiện có của tất cả destination channels trong 1 query
-    const allDestinationTopics = await this.topicRepository.findByChannelIds(dto.destinationChannelIds);
-    
+    const allDestinationTopics = await this.topicRepository.findByChannelIds(
+      dto.destinationChannelIds,
+    );
+
     // Group topics theo channelId
     const topicsByChannel = new Map<number, Map<string, string>>(); // channelId -> Map(topicName -> topicId)
     for (const topic of allDestinationTopics) {
       if (!topicsByChannel.has(topic.channelId)) {
         topicsByChannel.set(topic.channelId, new Map());
       }
-      topicsByChannel.get(topic.channelId)!.set(topic.name.toLowerCase(), topic.id);
+      topicsByChannel
+        .get(topic.channelId)!
+        .set(topic.name.toLowerCase(), topic.id);
     }
 
     // Lấy tất cả templates hiện có trong destination channels
-    const allDestinationTemplates = await this.templateRepository.findByChannelIds(dto.destinationChannelIds);
-    
+    const allDestinationTemplates =
+      await this.templateRepository.findByChannelIds(dto.destinationChannelIds);
+
     // Group templates theo channelId
     const templatesByChannel = new Map<number, QuickReplyTemplateEntity[]>();
     for (const template of allDestinationTemplates) {
@@ -316,7 +365,12 @@ export class QuickReplyTemplateService {
     }
 
     // Chuẩn bị bulk operations
-    const topicsToCreate: Array<{ channelId: number; name: string; color: string; tempKey: string }> = [];
+    const topicsToCreate: Array<{
+      channelId: number;
+      name: string;
+      color: string;
+      tempKey: string;
+    }> = [];
     const templatesToCreate: Array<{
       channelId: number;
       topicTempKey?: string; // Temporary key để link với topic sẽ tạo
@@ -354,7 +408,7 @@ export class QuickReplyTemplateService {
         // Xử lý topic nếu có
         if (sourceTemplate.topic) {
           const topicNameLower = sourceTemplate.topic.name.toLowerCase();
-          
+
           if (topicMap.has(topicNameLower)) {
             // Topic đã tồn tại
             destinationTopicId = topicMap.get(topicNameLower);
@@ -392,7 +446,7 @@ export class QuickReplyTemplateService {
 
       details.push(channelResult);
     }
-    
+
     // Bulk delete templates nếu cần (syncExact)
     if (templatesToDelete.length > 0) {
       await this.templateRepository.bulkDelete(templatesToDelete);
@@ -401,7 +455,7 @@ export class QuickReplyTemplateService {
     // Bulk create topics trước
     const createdTopicsMap = new Map<string, string>(); // tempKey -> topicId
     if (topicsToCreate.length > 0) {
-      const topicsData = topicsToCreate.map(topicData => ({
+      const topicsData = topicsToCreate.map((topicData) => ({
         name: topicData.name,
         color: topicData.color,
         channelId: topicData.channelId,
@@ -409,7 +463,7 @@ export class QuickReplyTemplateService {
       }));
 
       const createdTopics = await this.topicRepository.bulkCreate(topicsData);
-      
+
       // Map tempKey -> topicId
       topicsToCreate.forEach((topicData, index) => {
         createdTopicsMap.set(topicData.tempKey, createdTopics[index].id);
@@ -434,28 +488,32 @@ export class QuickReplyTemplateService {
       });
 
       // Copy messages
-      if (templateData.sourceTemplate.messages && templateData.sourceTemplate.messages.length > 0) {
-        const messageEntities = templateData.sourceTemplate.messages.map(msg => {
-          const messageEntity = new QuickReplyTemplateMessageEntity();
-          messageEntity.text = msg.text;
-          
-          // Copy attachments nhưng xóa attachmentId (vì attachmentId là của Facebook page cụ thể)
-          messageEntity.attachments = msg.attachments
-            ? msg.attachments.map((attachment: any) => {
-                // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                const { attachmentId, ...attachmentWithoutId } = attachment;
-                return attachmentWithoutId;
-              })
-            : undefined;
-          
-          messageEntity.order = msg.order;
-          messageEntity.templateId = newTemplate.id;
-          return messageEntity;
-        });
-        
+      if (
+        templateData.sourceTemplate.messages &&
+        templateData.sourceTemplate.messages.length > 0
+      ) {
+        const messageEntities = templateData.sourceTemplate.messages.map(
+          (msg) => {
+            const messageEntity = new QuickReplyTemplateMessageEntity();
+            messageEntity.text = msg.text;
+
+            // Copy attachments nhưng xóa attachmentId (vì attachmentId là của Facebook page cụ thể)
+            messageEntity.attachments = msg.attachments
+              ? msg.attachments.map((attachment: any) => {
+                  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                  const { attachmentId, ...attachmentWithoutId } = attachment;
+                  return attachmentWithoutId;
+                })
+              : undefined;
+
+            messageEntity.order = msg.order;
+            messageEntity.templateId = newTemplate.id;
+            return messageEntity;
+          },
+        );
+
         await this.messageRepository.save(messageEntities);
       }
-
     }
 
     return {
@@ -471,4 +529,3 @@ export class QuickReplyTemplateService {
     };
   }
 }
-

@@ -20,75 +20,69 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
 
   /**
    * Xử lý Facebook Comment webhook
-   * Payload format:
+   * Payload format: Mỗi executor nhận 1 entry (không phải mảng)
    * {
-   *   "object": "page",
-   *   "entry": [{
-   *     "id": "page_id",
-   *     "changes": [{
-   *       "field": "feed",
-   *       "value": {
-   *         "item": "comment",
-   *         "comment_id": "...",
-   *         "post_id": "...",
-   *         "from": { "id": "...", "name": "..." },
-   *         "message": "...",
-   *         "created_time": 1234567890
-   *       }
-   *     }]
+   *   "id": "page_id",
+   *   "changes": [{
+   *     "field": "feed",
+   *     "value": {
+   *       "item": "comment",
+   *       "comment_id": "...",
+   *       "post_id": "...",
+   *       "from": { "id": "...", "name": "..." },
+   *       "message": "...",
+   *       "created_time": 1234567890
+   *     }
    *   }]
    * }
    */
   async execute(payload: any): Promise<HttpResult> {
     try {
-      // Kiểm tra loại object - chỉ chấp nhận "page"
-      const objectType = payload?.object;
-      if (objectType !== "page") {
-        return { success: false, message: "Invalid object type" };
-      }
-
       const processedCount = { success: 0, skipped: 0, failed: 0 };
 
-      // Duyệt qua tất cả entry từ webhook payload
-      for (const entry of payload?.entry || []) {
-        const pageId = entry?.id; // Page ID
+      // Payload bây giờ là 1 entry (không phải mảng entry)
+      const entry = payload;
+      const pageId = entry?.id; // Page ID
 
-        // Tìm channel theo page ID (providerId)
-        let channel;
-        try {
-          channel = await this.channelsService.getByProviderId(
-            pageId,
-            ChannelProviderEnum.FACEBOOK,
-          );
-        } catch   {
-          this.logger.warn(
-            `Channel not found for pageId=${pageId}, skipping comment processing`,
-          );
-          processedCount.skipped++;
-          continue;
+      // Tìm channel theo page ID (providerId)
+      let channel;
+      try {
+        channel = await this.channelsService.getByProviderId(
+          pageId,
+          ChannelProviderEnum.FACEBOOK,
+        );
+      } catch {
+        this.logger.warn(
+          `Channel not found for pageId=${pageId}, skipping comment processing`,
+        );
+        return {
+          success: false,
+          message: `Channel not found for pageId=${pageId}`,
+        };
+      }
+
+      // Duyệt qua các changes trong entry
+      for (const change of entry?.changes || []) {
+        if (change.field !== "feed" || change.value?.item !== "comment") {
+          continue; // Bỏ qua nếu không phải comment
         }
 
-        // Duyệt qua các changes trong entry
-        for (const change of entry?.changes || []) {
-          if (change.field !== "feed" || change.value?.item !== "comment") {
-            continue; // Bỏ qua nếu không phải comment
-          }
+        try {
+          const value = change.value;
+          const commentId = value.comment_id;
+          const postId = value.post_id;
+          const parentId = value.parent_id;
+          const fromId = value.from?.id;
+          const fromName = value.from?.name;
+          const message = value.message;
+          const createdTime = value.created_time
+            ? new Date(value.created_time * 1000) // Convert Unix timestamp to Date
+            : new Date();
+          const postData = value.post;
 
-          try {
-            const value = change.value;
-            const commentId = value.comment_id;
-            const postId = value.post_id;
-            const parentId = value.parent_id;
-            const fromId = value.from?.id;
-            const fromName = value.from?.name;
-            const message = value.message;
-            const createdTime = value.created_time
-              ? new Date(value.created_time * 1000) // Convert Unix timestamp to Date
-              : new Date();
-            const postData = value.post;
-
-            // Lưu comment vào database
-            const comment = await this.facebookCommentsService.createOrUpdateComment({
+          // Lưu comment vào database
+          const comment =
+            await this.facebookCommentsService.createOrUpdateComment({
               commentId,
               postId,
               parentId,
@@ -101,21 +95,20 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
               rawPayload: value, // Lưu toàn bộ value để debug
             });
 
-            this.logger.log(
-              `Comment saved: ${comment.id} on post ${postId} from ${fromName}`,
-            );
+          this.logger.log(
+            `Comment saved: ${comment.id} on post ${postId} from ${fromName}`,
+          );
 
-            processedCount.success++;
+          processedCount.success++;
 
-            // TODO: Gửi notification qua websocket nếu cần
-            // this.notificationGateway.sendCommentNotification(...);
-          } catch (error) {
-            this.logger.error(
-              `Failed to process comment: ${error.message}`,
-              error.stack,
-            );
-            processedCount.failed++;
-          }
+          // TODO: Gửi notification qua websocket nếu cần
+          // this.notificationGateway.sendCommentNotification(...);
+        } catch (error) {
+          this.logger.error(
+            `Failed to process comment: ${error.message}`,
+            error.stack,
+          );
+          processedCount.failed++;
         }
       }
 
@@ -128,7 +121,10 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         message: `Processed ${processedCount.success}/${processedCount.success + processedCount.failed + processedCount.skipped} comments`,
       };
     } catch (error) {
-      this.logger.error(`Failed to execute comment webhook: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to execute comment webhook: ${error.message}`,
+        error.stack,
+      );
       return {
         success: false,
         message: error.message,

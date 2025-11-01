@@ -7,12 +7,9 @@ import { UploadController } from "./upload.controller";
 import { UploadService } from "./upload.service";
 
 @Module({
-  imports: [
-    ConfigModule,
-    TypeOrmModule.forFeature([UploadFile]),
-  ],
+  imports: [ConfigModule, TypeOrmModule.forFeature([UploadFile])],
   controllers: [UploadController],
   providers: [UploadService, MinioProvider],
   exports: [UploadService],
 })
-export class UploadModule { }
+export class UploadModule {}

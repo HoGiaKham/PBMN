@@ -20,4 +20,3 @@ export class GetSyncLogsDto {
   @Type(() => Number)
   limit?: number;
 }
-

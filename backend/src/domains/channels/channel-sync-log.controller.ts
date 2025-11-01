@@ -8,9 +8,7 @@ import { SyncLogStatus } from "./entities/channel-sync-log.entity";
 @Controller("channel-sync-logs")
 @UseGuards(JwtAuthGuard)
 export class ChannelSyncLogController {
-  constructor(
-    private readonly syncLogService: ChannelSyncLogService,
-  ) {}
+  constructor(private readonly syncLogService: ChannelSyncLogService) {}
 
   /**
    * Get sync logs by account ID or channel ID
@@ -23,7 +21,10 @@ export class ChannelSyncLogController {
     const limit = dto.limit ?? 50;
 
     if (dto.accountId) {
-      const logs = await this.syncLogService.getLogsByAccountId(dto.accountId, limit);
+      const logs = await this.syncLogService.getLogsByAccountId(
+        dto.accountId,
+        limit,
+      );
       return {
         success: true,
         data: logs,
@@ -32,7 +33,10 @@ export class ChannelSyncLogController {
     }
 
     if (dto.channelId) {
-      const logs = await this.syncLogService.getLogsByChannelId(dto.channelId, limit);
+      const logs = await this.syncLogService.getLogsByChannelId(
+        dto.channelId,
+        limit,
+      );
       return {
         success: true,
         data: logs,
@@ -63,19 +67,32 @@ export class ChannelSyncLogController {
 
     // Get all logs for account
     const logs = await this.syncLogService.getLogsByAccountId(accountId, 100);
-    
+
     // Calculate statistics
     const stats = {
       totalSyncs: logs.length,
-      successfulSyncs: logs.filter((l) => l.status === SyncLogStatus.SUCCESS).length,
+      successfulSyncs: logs.filter((l) => l.status === SyncLogStatus.SUCCESS)
+        .length,
       failedSyncs: logs.filter((l) => l.status === SyncLogStatus.FAILED).length,
-      partialSyncs: logs.filter((l) => l.status === SyncLogStatus.PARTIAL).length,
-      processingSyncs: logs.filter((l) => l.status === SyncLogStatus.PROCESSING).length,
-      totalConversationsSynced: logs.reduce((sum, l) => sum + (l.successCount || 0), 0),
-      totalConversationsFailed: logs.reduce((sum, l) => sum + (l.failedCount || 0), 0),
+      partialSyncs: logs.filter((l) => l.status === SyncLogStatus.PARTIAL)
+        .length,
+      processingSyncs: logs.filter((l) => l.status === SyncLogStatus.PROCESSING)
+        .length,
+      totalConversationsSynced: logs.reduce(
+        (sum, l) => sum + (l.successCount || 0),
+        0,
+      ),
+      totalConversationsFailed: logs.reduce(
+        (sum, l) => sum + (l.failedCount || 0),
+        0,
+      ),
       lastSyncAt: logs[0]?.createdAt,
       recentErrors: logs
-        .filter((l) => l.status !== SyncLogStatus.SUCCESS && l.status !== SyncLogStatus.PROCESSING)
+        .filter(
+          (l) =>
+            l.status !== SyncLogStatus.SUCCESS &&
+            l.status !== SyncLogStatus.PROCESSING,
+        )
         .slice(0, 10)
         .map((l) => ({
           channelId: l.channelId,
@@ -108,9 +125,14 @@ export class ChannelSyncLogController {
     }
 
     const logs = await this.syncLogService.getLogsByAccountId(accountId, 50);
-    
+
     const retryable = logs
-      .filter((log) => log.failedUrl && (log.status === SyncLogStatus.FAILED || log.status === SyncLogStatus.PARTIAL))
+      .filter(
+        (log) =>
+          log.failedUrl &&
+          (log.status === SyncLogStatus.FAILED ||
+            log.status === SyncLogStatus.PARTIAL),
+      )
       .map((log) => ({
         logId: log.id,
         channelId: log.channelId,
@@ -128,4 +150,3 @@ export class ChannelSyncLogController {
     };
   }
 }
-

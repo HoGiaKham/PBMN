@@ -9,7 +9,7 @@ import { LoggingInterceptor } from "./common/interceptors";
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'
   const origins = (process.env.CORS_ORIGINS ?? "http://localhost:3000")
-    .split(",") 
+    .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
 
@@ -38,9 +38,7 @@ async function bootstrap() {
   // Global Exception Filter - xử lý tất cả exceptions
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  app.useGlobalInterceptors(
-    new LoggingInterceptor(),
-   );
+  app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,

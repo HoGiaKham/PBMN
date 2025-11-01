@@ -8,4 +8,3 @@ export { BaseRepository } from "./base.repository";
 
 // Service pattern (legacy - nên dùng repository pattern)
 export { BaseCrudService } from "./base-crud.service";
-

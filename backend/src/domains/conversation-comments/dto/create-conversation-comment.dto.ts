@@ -13,4 +13,3 @@ export class CreateConversationCommentDto {
   @MaxLength(2000)
   content: string; // Nội dung comment
 }
-

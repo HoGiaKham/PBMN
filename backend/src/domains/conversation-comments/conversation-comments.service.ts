@@ -6,11 +6,14 @@ import {
   IConversationCommentRepository,
   ConversationCommentRepositoryToken,
 } from "./repositories/conversation-comment.repository.interface";
-import { PermissionDeniedException, ResourceNotFoundException } from "src/common/exceptions";
+import {
+  PermissionDeniedException,
+  ResourceNotFoundException,
+} from "src/common/exceptions";
 
 /**
  * Service quản lý internal comments cho conversations
- * 
+ *
  * Kiến trúc: Controller → Service → Repository
  * - Service chỉ chứa business logic
  * - Repository xử lý data access
@@ -26,7 +29,9 @@ export class ConversationCommentsService {
   /**
    * Lấy tất cả comments của một conversation
    */
-  async getCommentsByConversationId(conversationId: number): Promise<ConversationCommentEntity[]> {
+  async getCommentsByConversationId(
+    conversationId: number,
+  ): Promise<ConversationCommentEntity[]> {
     return this.commentRepository.findByConversationId(conversationId);
   }
 
@@ -35,7 +40,7 @@ export class ConversationCommentsService {
    */
   async getCommentById(id: number): Promise<ConversationCommentEntity> {
     const comment = await this.commentRepository.findById(id);
-    
+
     if (!comment) {
       throw new ResourceNotFoundException("Comment", id);
     }
@@ -112,8 +117,9 @@ export class ConversationCommentsService {
   /**
    * Xóa tất cả comments của một conversation
    */
-  async deleteCommentsByConversationId(conversationId: number): Promise<number> {
+  async deleteCommentsByConversationId(
+    conversationId: number,
+  ): Promise<number> {
     return this.commentRepository.deleteByConversationId(conversationId);
   }
 }
-

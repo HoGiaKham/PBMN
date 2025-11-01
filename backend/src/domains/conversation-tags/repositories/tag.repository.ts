@@ -9,7 +9,10 @@ import { ITagRepository } from "./tag.repository.interface";
  * TypeORM implementation của ITagRepository
  */
 @Injectable()
-export class TagRepository extends BaseRepository<TagEntity> implements ITagRepository {
+export class TagRepository
+  extends BaseRepository<TagEntity>
+  implements ITagRepository
+{
   constructor(
     @InjectRepository(TagEntity)
     protected readonly repository: Repository<TagEntity>,
@@ -17,7 +20,10 @@ export class TagRepository extends BaseRepository<TagEntity> implements ITagRepo
     super(repository);
   }
 
-  async findByNameAndChannelId(name: string, channelId: number): Promise<TagEntity | null> {
+  async findByNameAndChannelId(
+    name: string,
+    channelId: number,
+  ): Promise<TagEntity | null> {
     return this.repository.findOne({
       where: { name, channelId },
       relations: ["creator"],
@@ -90,27 +96,31 @@ export class TagRepository extends BaseRepository<TagEntity> implements ITagRepo
 
     // TypeORM insert sẽ tự động batch insert
     const result = await this.repository.insert(tags);
-    
+
     // Lấy lại các tags vừa tạo với relations
-    const insertedIds = result.identifiers.map(item => item.id);
+    const insertedIds = result.identifiers.map((item) => item.id);
     return this.findByIds(insertedIds);
   }
 
-  async bulkUpdate(updates: Array<{ id: number; data: Partial<TagEntity> }>): Promise<void> {
+  async bulkUpdate(
+    updates: Array<{ id: number; data: Partial<TagEntity> }>,
+  ): Promise<void> {
     if (updates.length === 0) {
       return;
     }
 
     // Sử dụng transaction để đảm bảo tính nhất quán
-    await this.repository.manager.transaction(async (transactionalEntityManager) => {
-      // TypeORM không có bulk update trực tiếp, nhưng có thể dùng Promise.all
-      // hoặc raw query. Ở đây dùng Promise.all vẫn nhanh hơn nhiều so với await từng cái
-      const updatePromises = updates.map(({ id, data }) =>
-        transactionalEntityManager.update(TagEntity, id, data)
-      );
-      
-      await Promise.all(updatePromises);
-    });
+    await this.repository.manager.transaction(
+      async (transactionalEntityManager) => {
+        // TypeORM không có bulk update trực tiếp, nhưng có thể dùng Promise.all
+        // hoặc raw query. Ở đây dùng Promise.all vẫn nhanh hơn nhiều so với await từng cái
+        const updatePromises = updates.map(({ id, data }) =>
+          transactionalEntityManager.update(TagEntity, id, data),
+        );
+
+        await Promise.all(updatePromises);
+      },
+    );
   }
 
   async bulkDelete(ids: number[]): Promise<void> {
@@ -122,4 +132,3 @@ export class TagRepository extends BaseRepository<TagEntity> implements ITagRepo
     await this.repository.delete(ids);
   }
 }
-

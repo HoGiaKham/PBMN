@@ -26,25 +26,29 @@ export class CleanupStalledSyncLogsService implements OnModuleInit {
    * Find and mark all PROCESSING logs as FAILED
    * Only mark logs that are older than lockDuration (30 minutes)
    * This prevents marking logs that are still being processed
-   * 
+   *
    * NOTE: We DON'T mark as FAILED immediately anymore
    * Instead, we keep PROCESSING logs so they can be resumed by retry jobs
    */
   async cleanupStalledLogs(): Promise<void> {
     try {
-      this.logger.log('[CleanupStalledSyncLogs] Checking for stalled sync logs...');
+      this.logger.log(
+        "[CleanupStalledSyncLogs] Checking for stalled sync logs...",
+      );
 
       // Get all PROCESSING logs
-      const processingLogs = await this.syncLogRepo.findByStatus(SyncLogStatus.PROCESSING);
+      const processingLogs = await this.syncLogRepo.findByStatus(
+        SyncLogStatus.PROCESSING,
+      );
 
       if (processingLogs.length === 0) {
-        this.logger.log('[CleanupStalledSyncLogs] No processing logs found');
+        this.logger.log("[CleanupStalledSyncLogs] No processing logs found");
         return;
       }
 
       const LOCK_DURATION = 30 * 60 * 1000; // 30 minutes
       const now = new Date();
-      
+
       // Filter logs that are older than LOCK_DURATION
       const stalledLogs = processingLogs.filter((log) => {
         const startedAt = new Date(log.startedAt || log.createdAt);
@@ -67,14 +71,18 @@ export class CleanupStalledSyncLogsService implements OnModuleInit {
 
       for (const log of stalledLogs) {
         const startedAt = new Date(log.startedAt || log.createdAt);
-        const duration = Math.floor((now.getTime() - startedAt.getTime()) / 1000 / 60); // minutes
+        const duration = Math.floor(
+          (now.getTime() - startedAt.getTime()) / 1000 / 60,
+        ); // minutes
 
         this.logger.log(
           `[CleanupStalledSyncLogs] Stalled log found: ${log.id} (channel ${log.channelId}) - stalled for ${duration} minutes, progress: ${log.successCount || 0} success, has checkpoint: ${!!log.lastProcessedUrl}`,
         );
       }
 
-      this.logger.log('[CleanupStalledSyncLogs] Cleanup completed (logs kept for retry)');
+      this.logger.log(
+        "[CleanupStalledSyncLogs] Cleanup completed (logs kept for retry)",
+      );
     } catch (error) {
       this.logger.error(
         `[CleanupStalledSyncLogs] Failed to cleanup stalled logs: ${error.message}`,
@@ -83,4 +91,3 @@ export class CleanupStalledSyncLogsService implements OnModuleInit {
     }
   }
 }
-

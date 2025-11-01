@@ -19,4 +19,3 @@ export class ChannelSettingsDto {
 export class ChannelSettingsResponseDto {
   settings: Record<number, ChannelSettingsDto>;
 }
-

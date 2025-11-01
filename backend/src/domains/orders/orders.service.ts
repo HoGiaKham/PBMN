@@ -18,7 +18,7 @@ export class OrdersService {
     private readonly orderItemRepository: Repository<OrderItemEntity>,
 
     private readonly customersService: CustomersService,
-  ) { }
+  ) {}
 
   /**
    * Tạo đơn hàng mới
@@ -47,38 +47,40 @@ export class OrdersService {
 
     // 2. Calculate totals
     const subtotal = dto.items.reduce((sum, item) => {
-      return sum + (item.quantity * item.price);
+      return sum + item.quantity * item.price;
     }, 0);
 
     const discount = dto.discount || 0;
-    const shippingFee = dto.freeShipping ? 0 : (dto.shippingFee || 0);
+    const shippingFee = dto.freeShipping ? 0 : dto.shippingFee || 0;
     const tax = dto.tax || 0;
     const totalAmount = subtotal - discount + shippingFee + tax;
 
     // 3. Create order
-    const order = await this.orderRepository.save(this.orderRepository.create({
-      orderType: dto.orderType || OrderType.INBOX,
-      conversationId: dto.conversationId,
-      sourcePlatformId: dto.sourcePlatformId,
-      customerId,
-      orderStatus: OrderStatus.PENDING,
-      subtotal,
-      discount,
-      shippingFee,
-      tax,
-      totalAmount,
-      paymentStatus: dto.paymentStatus,
-      paymentMethod: dto.paymentMethod,
-      shippingAddress: dto.shippingAddress,
-      shippingMethod: dto.shippingMethod,
-      shippingProvider: dto.shippingProvider,
-      notes: dto.notes,
-      customerNote: dto.customerNote,
-      createdBy: userId,
-    }));
+    const order = await this.orderRepository.save(
+      this.orderRepository.create({
+        orderType: dto.orderType || OrderType.INBOX,
+        conversationId: dto.conversationId,
+        sourcePlatformId: dto.sourcePlatformId,
+        customerId,
+        orderStatus: OrderStatus.PENDING,
+        subtotal,
+        discount,
+        shippingFee,
+        tax,
+        totalAmount,
+        paymentStatus: dto.paymentStatus,
+        paymentMethod: dto.paymentMethod,
+        shippingAddress: dto.shippingAddress,
+        shippingMethod: dto.shippingMethod,
+        shippingProvider: dto.shippingProvider,
+        notes: dto.notes,
+        customerNote: dto.customerNote,
+        createdBy: userId,
+      }),
+    );
 
     // 4. Create order items
-    const itemsToCreate = dto.items.map(item => {
+    const itemsToCreate = dto.items.map((item) => {
       return this.orderItemRepository.create({
         orderId: order.id,
         title: item.title,
@@ -96,11 +98,11 @@ export class OrdersService {
 
     // 5. Return order with items and relations
     const createdOrder = await this.findById(order.id);
-    
+
     if (!createdOrder) {
       throw new Error(`Order with id ${order.id} not found after creation`);
     }
-    
+
     return createdOrder;
   }
 
@@ -109,14 +111,14 @@ export class OrdersService {
    */
   async findAll(): Promise<OrderEntity[]> {
     return this.orderRepository
-      .createQueryBuilder('order')
-      .leftJoinAndSelect('order.customer', 'customer')
-      .leftJoinAndSelect('order.items', 'items')
-      .leftJoin('order.creator', 'creator')
-      .addSelect(['creator.id', 'creator.fullName'])
-      .leftJoin('order.updater', 'updater')
-      .addSelect(['updater.id', 'updater.fullName'])
-      .orderBy('order.createdAt', 'DESC')
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"])
+      .orderBy("order.createdAt", "DESC")
       .getMany();
   }
 
@@ -125,14 +127,14 @@ export class OrdersService {
    */
   async findById(id: string): Promise<OrderEntity | null> {
     return this.orderRepository
-      .createQueryBuilder('order')
-      .leftJoinAndSelect('order.customer', 'customer')
-      .leftJoinAndSelect('order.items', 'items')
-      .leftJoin('order.creator', 'creator')
-      .addSelect(['creator.id', 'creator.fullName'])
-      .leftJoin('order.updater', 'updater')
-      .addSelect(['updater.id', 'updater.fullName'])
-      .where('order.id = :id', { id })
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"])
+      .where("order.id = :id", { id })
       .getOne();
   }
 
@@ -141,15 +143,15 @@ export class OrdersService {
    */
   async findByConversationId(conversationId: string): Promise<OrderEntity[]> {
     return this.orderRepository
-      .createQueryBuilder('order')
-      .leftJoinAndSelect('order.customer', 'customer')
-      .leftJoinAndSelect('order.items', 'items')
-      .leftJoin('order.creator', 'creator')
-      .addSelect(['creator.id', 'creator.fullName'])
-      .leftJoin('order.updater', 'updater')
-      .addSelect(['updater.id', 'updater.fullName'])
-      .where('order.conversationId = :conversationId', { conversationId })
-      .orderBy('order.createdAt', 'DESC')
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"])
+      .where("order.conversationId = :conversationId", { conversationId })
+      .orderBy("order.createdAt", "DESC")
       .getMany();
   }
 
@@ -158,22 +160,26 @@ export class OrdersService {
    */
   async findByCustomerId(customerId: string): Promise<OrderEntity[]> {
     return this.orderRepository
-      .createQueryBuilder('order')
-      .leftJoinAndSelect('order.customer', 'customer')
-      .leftJoinAndSelect('order.items', 'items')
-      .leftJoin('order.creator', 'creator')
-      .addSelect(['creator.id', 'creator.fullName'])
-      .leftJoin('order.updater', 'updater')
-      .addSelect(['updater.id', 'updater.fullName'])
-      .where('order.customerId = :customerId', { customerId })
-      .orderBy('order.createdAt', 'DESC')
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"])
+      .where("order.customerId = :customerId", { customerId })
+      .orderBy("order.createdAt", "DESC")
       .getMany();
   }
 
   /**
    * Cập nhật đơn hàng - Logic đơn giản giống create
    */
-  async update(id: string, userId: number, dto: UpdateOrderDto): Promise<OrderEntity> {
+  async update(
+    id: string,
+    userId: number,
+    dto: UpdateOrderDto,
+  ): Promise<OrderEntity> {
     const order = await this.findById(id);
 
     if (!order) {
@@ -192,12 +198,17 @@ export class OrdersService {
     }
 
     // 2. Calculate totals
-    const subtotal = dto.items && dto.items.length > 0
-      ? dto.items.reduce((sum, item) => sum + (item.quantity * item.price), 0)
-      : order.subtotal;
+    const subtotal =
+      dto.items && dto.items.length > 0
+        ? dto.items.reduce((sum, item) => sum + item.quantity * item.price, 0)
+        : order.subtotal;
 
     const discount = dto.discount !== undefined ? dto.discount : order.discount;
-    const shippingFee = dto.freeShipping ? 0 : (dto.shippingFee !== undefined ? dto.shippingFee : order.shippingFee);
+    const shippingFee = dto.freeShipping
+      ? 0
+      : dto.shippingFee !== undefined
+        ? dto.shippingFee
+        : order.shippingFee;
     const tax = dto.tax !== undefined ? dto.tax : order.tax;
     const totalAmount = subtotal - discount + shippingFee + tax;
 
@@ -212,9 +223,12 @@ export class OrdersService {
     };
 
     // Update các field khác nếu có
-    if (dto.orderStatus !== undefined) orderUpdates.orderStatus = dto.orderStatus;
-    if (dto.trackingNumber !== undefined) orderUpdates.trackingNumber = dto.trackingNumber;
-    if (dto.cancelReason !== undefined) orderUpdates.cancelReason = dto.cancelReason;
+    if (dto.orderStatus !== undefined)
+      orderUpdates.orderStatus = dto.orderStatus;
+    if (dto.trackingNumber !== undefined)
+      orderUpdates.trackingNumber = dto.trackingNumber;
+    if (dto.cancelReason !== undefined)
+      orderUpdates.cancelReason = dto.cancelReason;
     orderUpdates.paymentStatus = dto.paymentStatus;
     orderUpdates.paymentMethod = dto.paymentMethod;
     orderUpdates.shippingAddress = dto.shippingAddress;
@@ -250,7 +264,7 @@ export class OrdersService {
       await this.orderItemRepository.delete({ orderId: id });
 
       // Create new items
-      const itemsToCreate = dto.items.map(item => {
+      const itemsToCreate = dto.items.map((item) => {
         return this.orderItemRepository.create({
           orderId: id,
           title: item.title,
@@ -284,4 +298,3 @@ export class OrdersService {
     await this.orderRepository.delete(id);
   }
 }
-

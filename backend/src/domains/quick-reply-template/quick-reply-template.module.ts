@@ -24,7 +24,7 @@ import { QuickReplyTemplateTopicRepositoryToken } from "./repositories/quick-rep
       QuickReplyTemplateEntity,
       QuickReplyTemplateMessageEntity,
       QuickReplyTemplateTopicEntity,
-    ])
+    ]),
   ],
   controllers: [QuickReplyTemplateController],
   providers: [
@@ -38,7 +38,10 @@ import { QuickReplyTemplateTopicRepositoryToken } from "./repositories/quick-rep
       useClass: QuickReplyTemplateTopicRepository,
     },
   ],
-  exports: [QuickReplyTemplateService, QuickReplyTemplateRepositoryToken, QuickReplyTemplateTopicRepositoryToken],
+  exports: [
+    QuickReplyTemplateService,
+    QuickReplyTemplateRepositoryToken,
+    QuickReplyTemplateTopicRepositoryToken,
+  ],
 })
 export class QuickReplyTemplateModule {}
-

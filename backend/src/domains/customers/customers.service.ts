@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { CustomerEntity } from './entities/customer.entity';
-import { CustomerSource } from 'src/shared/enums/customer.enums';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { CustomerEntity } from "./entities/customer.entity";
+import { CustomerSource } from "src/shared/enums/customer.enums";
 
 @Injectable()
 export class CustomersService {
@@ -14,60 +14,69 @@ export class CustomersService {
   /**
    * Tìm hoặc tạo customer theo PSID (Facebook)
    */
-  async findOrCreateByPsid(psid: string, name?: string): Promise<CustomerEntity> {
-    let customer = await this.customerRepository.findOne({ 
-      where: { 
+  async findOrCreateByPsid(
+    psid: string,
+    name?: string,
+  ): Promise<CustomerEntity> {
+    let customer = await this.customerRepository.findOne({
+      where: {
         source: CustomerSource.FACEBOOK,
-        psid 
-      } 
+        psid,
+      },
     });
-    
+
     if (!customer) {
       customer = this.customerRepository.create({
         source: CustomerSource.FACEBOOK,
         psid,
-        name: name || 'Unknown Customer',
+        name: name || "Unknown Customer",
       });
       await this.customerRepository.save(customer);
     }
-    
+
     return customer;
   }
 
   /**
    * Tìm hoặc tạo customer theo Zalo ID
    */
-  async findOrCreateByZaloId(zaloId: string, name?: string): Promise<CustomerEntity> {
-    let customer = await this.customerRepository.findOne({ 
-      where: { 
+  async findOrCreateByZaloId(
+    zaloId: string,
+    name?: string,
+  ): Promise<CustomerEntity> {
+    let customer = await this.customerRepository.findOne({
+      where: {
         source: CustomerSource.ZALO,
-        zaloId 
-      } 
+        zaloId,
+      },
     });
-    
+
     if (!customer) {
       customer = this.customerRepository.create({
         source: CustomerSource.ZALO,
         zaloId,
-        name: name || 'Unknown Customer',
+        name: name || "Unknown Customer",
       });
       await this.customerRepository.save(customer);
     }
-    
+
     return customer;
   }
 
   /**
    * Cập nhật thông tin customer
    */
-  async update(id: string, data: Partial<CustomerEntity>): Promise<CustomerEntity> {
+  async update(
+    id: string,
+    data: Partial<CustomerEntity>,
+  ): Promise<CustomerEntity> {
     await this.customerRepository.update(id, data);
     const customer = await this.customerRepository.findOne({ where: { id } });
-    
+
     if (!customer) {
       throw new Error(`Customer with id ${id} not found`);
     }
-    
+
     return customer;
   }
 
@@ -78,4 +87,3 @@ export class CustomersService {
     return this.customerRepository.findOne({ where: { id } });
   }
 }
-

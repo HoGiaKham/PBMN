@@ -1,8 +1,15 @@
-import { IsArray, IsBoolean, IsNotEmpty, IsNumber, ArrayMinSize, ArrayNotEmpty } from "class-validator";
+import {
+  IsArray,
+  IsBoolean,
+  IsNotEmpty,
+  IsNumber,
+  ArrayMinSize,
+  ArrayNotEmpty,
+} from "class-validator";
 
 /**
  * DTO cho việc đồng bộ tags từ channel nguồn sang các channel đích
- * 
+ *
  * Flow:
  * 1. Lấy danh sách tags từ sourceChannelId (theo tagIds được chọn)
  * 2. Copy các tags đó vào các destinationChannelIds
@@ -32,7 +39,10 @@ export class SyncTagsDto {
    */
   @IsArray({ message: "Destination channel IDs phải là một mảng" })
   @ArrayMinSize(1, { message: "Phải chọn ít nhất một channel đích" })
-  @IsNumber({}, { each: true, message: "Mỗi destination channel ID phải là số" })
+  @IsNumber(
+    {},
+    { each: true, message: "Mỗi destination channel ID phải là số" },
+  )
   destinationChannelIds: number[];
 
   /**
@@ -51,4 +61,3 @@ export class SyncTagsDto {
   @IsBoolean({ message: "Sync exact phải là boolean" })
   syncExact: boolean;
 }
-

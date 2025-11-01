@@ -8,7 +8,7 @@ import { StorageModule } from "src/infrastructure/minio/minio.module";
 
 /**
  * Module quản lý Facebook Message Attachments
- * 
+ *
  * - Upload files lên Facebook
  * - Lưu metadata vào DB
  * - Stream files từ MinIO
@@ -25,4 +25,3 @@ import { StorageModule } from "src/infrastructure/minio/minio.module";
   exports: [FacebookAttachmentsService], // Export để facebook-messages có thể inject
 })
 export class FacebookAttachmentsModule {}
-

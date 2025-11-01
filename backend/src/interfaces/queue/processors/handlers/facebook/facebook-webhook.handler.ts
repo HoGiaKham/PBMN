@@ -19,7 +19,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
   constructor(
     private readonly executorRegistry: FacebookActionExecutorRegistry,
     private readonly webhookService: WebhookService,
-  ) { }
+  ) {}
 
   /**
    * Job handler
@@ -35,9 +35,10 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
       }
 
       // Xử lý các webhook khác (logic cũ)
-      const { event, description, executor } = this.parseFacebookWebhook(payload);
+      const { event, description, executor } =
+        this.parseFacebookWebhook(payload);
 
-     const webhookLog = await this.webhookService.handleWebhookLog(
+      const webhookLog = await this.webhookService.handleWebhookLog(
         source,
         { ...payload, description },
         event,
@@ -48,7 +49,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
         return { ok: false, reason: "NO_EXECUTOR" };
       }
 
-      await executor.execute({...payload, webhookLogId: webhookLog.id});
+      await executor.execute({ ...payload, webhookLogId: webhookLog.id });
 
       // this.logger.log(`[Webhook][${source}] ${event} -> ${description}`);
 
@@ -63,7 +64,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
    */
   private isCommentWebhook(payload: any): boolean {
     if (payload?.object !== "page") return false;
-    
+
     // Duyệt qua tất cả entry và changes để check có comment nào không
     for (const entry of payload?.entry || []) {
       for (const change of entry?.changes || []) {
@@ -72,7 +73,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
         }
       }
     }
-    
+
     return false;
   }
 
@@ -81,8 +82,10 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
    * Mỗi entry sẽ được execute riêng nhưng chỉ ghi log một lần cho toàn bộ payload
    */
   private async handleCommentWebhook(source: string, payload: any) {
-    const executor = this.executorRegistry.get(FACEBOOK_ACTIONS.FACEBOOK_COMMENT);
-    
+    const executor = this.executorRegistry.get(
+      FACEBOOK_ACTIONS.FACEBOOK_COMMENT,
+    );
+
     if (!executor) {
       this.logger.error(`No executor found for comment webhook`);
       return { ok: false, reason: "NO_EXECUTOR" };
@@ -125,21 +128,17 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
         continue;
       }
 
-      // Tạo payload riêng cho entry này
-      const entryPayload = {
-        object: payload.object,
-        entry: [entry], // Chỉ gồm 1 entry
-      };
-
       const entryId = entry?.id || "unknown";
 
       try {
-        // Execute executor cho entry này (dùng chung webhookLogId)
-        await executor.execute({...entryPayload, webhookLogId: webhookLog.id});
+        // Execute executor cho entry này (truyền trực tiếp entry, không cần object và mảng entry)
+        await executor.execute({ ...entry, webhookLogId: webhookLog.id });
 
         results.success++;
       } catch (error) {
-        this.logger.error(`Failed to process entry ${entryId}: ${error.message}`);
+        this.logger.error(
+          `Failed to process entry ${entryId}: ${error.message}`,
+        );
         results.failed++;
       }
     }

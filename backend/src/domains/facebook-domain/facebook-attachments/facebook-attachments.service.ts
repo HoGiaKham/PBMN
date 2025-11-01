@@ -14,7 +14,6 @@ import { Readable } from "stream";
 import { In, Repository } from "typeorm";
 import { UploadFile } from "../../upload/entities/upload-file.entity";
 
-
 /**
  * Service quản lý upload attachments lên Facebook
  * Upload file lên Facebook Message Attachments API và lưu metadata vào DB
@@ -32,21 +31,22 @@ export class FacebookAttachmentsService {
     private readonly minioClient: Client,
     private readonly configService: ConfigService,
   ) {
-    this.minioPublicUrl = this.configService.getOrThrow<string>("MINIO_PUBLIC_URL");
+    this.minioPublicUrl =
+      this.configService.getOrThrow<string>("MINIO_PUBLIC_URL");
   }
 
   /**
    * Upload attachment lên Facebook và lưu vào DB
-   * 
+   *
    * Flow:
    * 1. Xác định type từ mimetype (image/video/audio/file)
    * 2. Upload với FormData (multipart/form-data) lên Facebook
    * 3. Set is_reusable=true để có thể gửi lại attachment này nhiều lần
    * 4. Lưu metadata vào DB (UploadFile) với destination="facebook-attachment"
    * 5. Return attachment_id, type, và url từ DB
-   * 
+   *
    * Endpoint: POST /{pageId}/message_attachments
-   * 
+   *
    * @param file - File from multer
    * @param pageId - Facebook Page ID
    * @param accessToken - Page Access Token
@@ -124,7 +124,7 @@ export class FacebookAttachmentsService {
     }
 
     // ============================================================
-    // STEP 2: Upload lên Facebook để lấy attachment_id (image) 
+    // STEP 2: Upload lên Facebook để lấy attachment_id (image)
     // + Đối với các file khác không thể reusable giống image nên không thể đẩy lên facebook rồi tái sử dụng
     // + Do đó bỏ qua file video hoặc audio, khi gửi message sẽ upload tại thời điểm gửi (sẽ cache lại theo pageId)
     // ============================================================
@@ -132,24 +132,31 @@ export class FacebookAttachmentsService {
 
     if (attachmentType === AttachmentType.IMAGE) {
       const form = new FormData();
-      form.append("message", JSON.stringify({
-        attachment: {
-          type: attachmentType,
-          payload: {
-            is_reusable: true,
+      form.append(
+        "message",
+        JSON.stringify({
+          attachment: {
+            type: attachmentType,
+            payload: {
+              is_reusable: true,
+            },
           },
-        },
-      }));
+        }),
+      );
       form.append("filedata", file.buffer, {
         filename: file.originalname,
         contentType: file.mimetype,
       });
       try {
         const response = await firstValueFrom(
-          this.httpService.post(FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT(pageId), form, {
-            params: { access_token: accessToken },
-            headers: form.getHeaders(),
-          }),
+          this.httpService.post(
+            FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT(pageId),
+            form,
+            {
+              params: { access_token: accessToken },
+              headers: form.getHeaders(),
+            },
+          ),
         );
 
         attachmentId = response.data.attachment_id;
@@ -227,7 +234,7 @@ export class FacebookAttachmentsService {
    * Get danh sách attachments của một Facebook page
    * Lọc theo destination = facebook-page-{pageId}
    * Sắp xếp theo createdAt DESC (mới nhất trước)
-   * 
+   *
    * @param pageId - Facebook Page ID
    * @returns Danh sách attachments của page (không bao gồm URL - frontend sẽ construct)
    */
@@ -243,12 +250,12 @@ export class FacebookAttachmentsService {
 
   /**
    * Get attachment file by ID and stream from MinIO
-   * 
+   *
    * Flow:
    * 1. Query DB để tìm attachment by ID (upload_file.id) hoặc by relativePath (chứa Facebook attachment_id)
    * 2. Nếu bucket là "facebook" (virtual) → không thể stream (Facebook không cho download)
    * 3. Nếu bucket là real MinIO bucket → stream file từ MinIO
-   * 
+   *
    * @param attachmentId - DB ID hoặc Facebook attachment ID
    * @returns Stream và metadata
    */
@@ -313,7 +320,7 @@ export class FacebookAttachmentsService {
 
   /**
    * Get multiple attachments metadata
-   * 
+   *
    * @param attachmentIds - Array of DB IDs or Facebook attachment IDs
    * @returns Array of attachment metadata
    */
@@ -358,4 +365,3 @@ export class FacebookAttachmentsService {
     return results;
   }
 }
-

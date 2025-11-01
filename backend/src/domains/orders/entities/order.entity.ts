@@ -26,14 +26,14 @@ import { OrderItemEntity } from "./order-item.entity";
  * Refactored version - Tối ưu performance và mở rộng
  */
 @Entity("orders")
-@Index(['conversationId', 'orderType']) // Index cho query performance
-@Index(['customerId']) // Index cho customer lookup
-@Index(['orderStatus', 'createdAt']) // Index cho filtering
+@Index(["conversationId", "orderType"]) // Index cho query performance
+@Index(["customerId"]) // Index cho customer lookup
+@Index(["orderStatus", "createdAt"]) // Index cho filtering
 export class OrderEntity {
-  @PrimaryGeneratedColumn('uuid')
+  @PrimaryGeneratedColumn("uuid")
   id: string;
 
-  @Column({ type: 'int', generated: 'increment', unique: true })
+  @Column({ type: "int", generated: "increment", unique: true })
   orderNumber: number; // Số thứ tự tăng dần hiển thị trên UI
 
   // ============ SOURCE INFORMATION ============
@@ -41,7 +41,7 @@ export class OrderEntity {
    * Loại đơn hàng (inbox, facebook, website, etc.)
    */
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: OrderType,
     default: OrderType.INBOX,
   })
@@ -68,7 +68,7 @@ export class OrderEntity {
   externalOrderId?: string;
 
   // ============ CUSTOMER INFORMATION ============
-  @Column({ type: 'uuid' })
+  @Column({ type: "uuid" })
   customerId: string;
 
   @ManyToOne(() => CustomerEntity, { onDelete: "RESTRICT" })
@@ -77,7 +77,7 @@ export class OrderEntity {
 
   // ============ ORDER STATUS ============
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: OrderStatus,
     default: OrderStatus.PENDING,
   })
@@ -91,59 +91,59 @@ export class OrderEntity {
   /**
    * Tổng tiền sản phẩm (sum of items total)
    */
-  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
   subtotal: number;
 
   /**
    * Giảm giá
    */
-  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
   discount: number;
 
   /**
    * Phí vận chuyển
    */
-  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
   shippingFee: number;
 
   /**
    * Thuế (nếu có)
    */
-  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
   tax: number;
 
   /**
    * Tổng tiền cuối cùng (subtotal - discount + shippingFee + tax)
    */
-  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
   totalAmount: number;
 
   // ============ PAYMENT INFORMATION ============
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: PaymentStatus,
     default: PaymentStatus.UNPAID,
   })
   paymentStatus: PaymentStatus;
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: PaymentMethod,
     default: PaymentMethod.COD,
   })
   paymentMethod: PaymentMethod;
 
-  @Column({ type: 'decimal', precision: 15, scale: 2, default: 0 })
+  @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
   paidAmount: number;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: "timestamp", nullable: true })
   paidAt?: Date;
 
   // ============ SHIPPING INFORMATION ============
   /**
    * Địa chỉ giao hàng (JSON)
    */
-  @Column({ type: 'json', nullable: true })
+  @Column({ type: "json", nullable: true })
   shippingAddress?: {
     street1?: string;
     street2?: string;
@@ -154,14 +154,14 @@ export class OrderEntity {
   };
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: ShippingMethod,
     default: ShippingMethod.STANDARD,
   })
   shippingMethod: ShippingMethod;
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: ShippingProvider,
     nullable: true,
   })
@@ -170,33 +170,33 @@ export class OrderEntity {
   @Column({ nullable: true })
   trackingNumber?: string;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: "timestamp", nullable: true })
   estimatedDeliveryDate?: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: "timestamp", nullable: true })
   actualDeliveryDate?: Date;
 
   // ============ NOTES ============
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: "text", nullable: true })
   notes?: string; // Ghi chú nội bộ
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: "text", nullable: true })
   customerNote?: string; // Ghi chú từ khách hàng
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ type: "text", nullable: true })
   cancelReason?: string; // Lý do hủy
 
   // ============ TIMESTAMPS ============
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: "timestamp", nullable: true })
   confirmedAt?: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: "timestamp", nullable: true })
   shippedAt?: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: "timestamp", nullable: true })
   deliveredAt?: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
+  @Column({ type: "timestamp", nullable: true })
   cancelledAt?: Date;
 
   // ============ USER TRACKING ============
@@ -220,4 +220,3 @@ export class OrderEntity {
   @UpdateDateColumn()
   updatedAt: Date;
 }
-

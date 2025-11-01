@@ -20,7 +20,7 @@ export class QuickReplyTemplateTopicRepository
   async findById(id: string): Promise<QuickReplyTemplateTopicEntity | null> {
     return this.repository.findOne({
       where: { id },
-      relations: ['creator'],
+      relations: ["creator"],
       select: {
         creator: {
           id: true,
@@ -31,7 +31,10 @@ export class QuickReplyTemplateTopicRepository
     });
   }
 
-  async update(id: string, data: Partial<QuickReplyTemplateTopicEntity>): Promise<void> {
+  async update(
+    id: string,
+    data: Partial<QuickReplyTemplateTopicEntity>,
+  ): Promise<void> {
     await this.repository.update(id, data);
   }
 
@@ -40,10 +43,13 @@ export class QuickReplyTemplateTopicRepository
     return (result.affected ?? 0) > 0;
   }
 
-  async findByNameAndChannelId(name: string, channelId: number): Promise<QuickReplyTemplateTopicEntity | null> {
+  async findByNameAndChannelId(
+    name: string,
+    channelId: number,
+  ): Promise<QuickReplyTemplateTopicEntity | null> {
     return this.repository.findOne({
       where: { name, channelId },
-      relations: ['creator'],
+      relations: ["creator"],
       select: {
         creator: {
           id: true,
@@ -54,10 +60,12 @@ export class QuickReplyTemplateTopicRepository
     });
   }
 
-  async findByChannelId(channelId: number): Promise<QuickReplyTemplateTopicEntity[]> {
+  async findByChannelId(
+    channelId: number,
+  ): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.repository.find({
       where: { channelId },
-      relations: ['creator'],
+      relations: ["creator"],
       select: {
         creator: {
           id: true,
@@ -69,14 +77,16 @@ export class QuickReplyTemplateTopicRepository
     });
   }
 
-  async findByChannelIds(channelIds: number[]): Promise<QuickReplyTemplateTopicEntity[]> {
+  async findByChannelIds(
+    channelIds: number[],
+  ): Promise<QuickReplyTemplateTopicEntity[]> {
     if (channelIds.length === 0) {
       return [];
     }
 
     return this.repository.find({
       where: { channelId: In(channelIds) },
-      relations: ['creator'],
+      relations: ["creator"],
       select: {
         creator: {
           id: true,
@@ -91,46 +101,62 @@ export class QuickReplyTemplateTopicRepository
   // Implement remaining base repository methods
   async findAll(): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.repository.find({
-      relations: ['creator'],
+      relations: ["creator"],
       order: { createdAt: "DESC" },
     });
   }
 
-  async create(data: Partial<QuickReplyTemplateTopicEntity>): Promise<QuickReplyTemplateTopicEntity> {
+  async create(
+    data: Partial<QuickReplyTemplateTopicEntity>,
+  ): Promise<QuickReplyTemplateTopicEntity> {
     return this.repository.save(data);
   }
 
-  async findOne(where: FindOptionsWhere<QuickReplyTemplateTopicEntity>): Promise<QuickReplyTemplateTopicEntity | null> {
+  async findOne(
+    where: FindOptionsWhere<QuickReplyTemplateTopicEntity>,
+  ): Promise<QuickReplyTemplateTopicEntity | null> {
     return this.repository.findOne({ where });
   }
 
-  async findMany(where: FindOptionsWhere<QuickReplyTemplateTopicEntity>): Promise<QuickReplyTemplateTopicEntity[]> {
+  async findMany(
+    where: FindOptionsWhere<QuickReplyTemplateTopicEntity>,
+  ): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.repository.find({ where });
   }
 
-  async upsert(data: Partial<QuickReplyTemplateTopicEntity>, conflictPaths: string[]): Promise<void> {
+  async upsert(
+    data: Partial<QuickReplyTemplateTopicEntity>,
+    conflictPaths: string[],
+  ): Promise<void> {
     await this.repository.upsert(data, conflictPaths);
   }
 
-  async deleteMany(where: FindOptionsWhere<QuickReplyTemplateTopicEntity>): Promise<number> {
+  async deleteMany(
+    where: FindOptionsWhere<QuickReplyTemplateTopicEntity>,
+  ): Promise<number> {
     const result = await this.repository.delete(where);
     return result.affected ?? 0;
   }
 
-  async count(where?: FindOptionsWhere<QuickReplyTemplateTopicEntity>): Promise<number> {
+  async count(
+    where?: FindOptionsWhere<QuickReplyTemplateTopicEntity>,
+  ): Promise<number> {
     return this.repository.count({ where });
   }
 
-  async exists(where: FindOptionsWhere<QuickReplyTemplateTopicEntity>): Promise<boolean> {
+  async exists(
+    where: FindOptionsWhere<QuickReplyTemplateTopicEntity>,
+  ): Promise<boolean> {
     const count = await this.repository.count({ where });
     return count > 0;
   }
 
-  async bulkCreate(data: Partial<QuickReplyTemplateTopicEntity>[]): Promise<QuickReplyTemplateTopicEntity[]> {
+  async bulkCreate(
+    data: Partial<QuickReplyTemplateTopicEntity>[],
+  ): Promise<QuickReplyTemplateTopicEntity[]> {
     if (data.length === 0) {
       return [];
     }
     return this.repository.save(data);
   }
 }
-

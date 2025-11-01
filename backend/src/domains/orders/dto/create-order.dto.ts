@@ -159,4 +159,3 @@ export class CreateOrderDto {
   @IsOptional()
   customerNote?: string;
 }
-

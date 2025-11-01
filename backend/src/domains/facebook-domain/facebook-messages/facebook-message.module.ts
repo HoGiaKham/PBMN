@@ -26,4 +26,4 @@ import { FacebookMessageService } from "./facebook-message.service";
   providers: [FacebookMessageService],
   exports: [FacebookMessageService],
 })
-export class FacebookMessageModule { }
+export class FacebookMessageModule {}

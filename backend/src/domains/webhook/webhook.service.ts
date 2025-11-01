@@ -11,7 +11,7 @@ export class WebhookService {
     @InjectRepository(WebhookLog)
     private readonly repo: Repository<WebhookLog>,
     private readonly producer: FacebookProducer,
-  ) { }
+  ) {}
 
   async handleWebhook(source: string, payload: any) {
     return await this.producer.enqueueWebhook({ source, payload });
@@ -43,16 +43,18 @@ export class WebhookService {
     }
 
     if (filters?.event) {
-      qb.andWhere("log.event LIKE :event", { event: `%${filters.event.trim()}%` });
+      qb.andWhere("log.event LIKE :event", {
+        event: `%${filters.event.trim()}%`,
+      });
     }
 
     if (filters?.search) {
       // Decode the search parameter to handle escaped characters from frontend
-      const decodedSearch = decodeURIComponent(filters.search.trim()); 
-      
+      const decodedSearch = decodeURIComponent(filters.search.trim());
+
       // Use JSON_EXTRACT with LIKE for more reliable JSON searching
       qb.andWhere("JSON_EXTRACT(log.payload, '$') LIKE :search", {
-        search: `%${decodedSearch}%`
+        search: `%${decodedSearch}%`,
       });
     }
 
