@@ -14,7 +14,7 @@ export class WebhookService {
   ) { }
 
   async handleWebhook(source: string, payload: any) {
-    return await this.producer.enqueueWebhook({ source, payload }, { delay: 5000 });
+    return await this.producer.enqueueWebhook({ source, payload });
   }
 
   async handleWebhookLog(source: string, payload: any, event?: string) {

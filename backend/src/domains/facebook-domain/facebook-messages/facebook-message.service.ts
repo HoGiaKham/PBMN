@@ -231,39 +231,53 @@ export class FacebookMessageService {
    * Sử dụng để lấy attachment details sau khi gửi
    */
   async getMessageFromFacebook(messageId: string, accessToken: string) {
-    try {
-      const params: Record<string, string | number | string[] | undefined> = {
-        access_token: accessToken,
-        // Lấy đầy đủ thông tin message từ Facebook
-        // - from: thông tin người gửi (id, name) - QUAN TRỌNG cho senderName
-        // - to: thông tin người nhận
-        // - message: nội dung text
-        // - created_time: timestamp tạo message
-        // - sticker: sticker nếu có
-        // - attachments: files, images, videos, audio
-        fields: "id,from,to,message,created_time,sticker,attachments",
-      };
+    const maxRetries = 5;
+    const retryDelay = 3000; // 3 seconds
+    
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+      try {
+        const params: Record<string, string | number | string[] | undefined> = {
+          access_token: accessToken,
+          // Lấy đầy đủ thông tin message từ Facebook
+          // - from: thông tin người gửi (id, name) - QUAN TRỌNG cho senderName
+          // - to: thông tin người nhận
+          // - message: nội dung text
+          // - created_time: timestamp tạo message
+          // - sticker: sticker nếu có
+          // - attachments: files, images, videos, audio
+          fields: "id,from,to,message,created_time,sticker,attachments",
+        };
 
-      const { data } = await this.httpService.axiosRef.get<any>(
-        `${FACEBOOK_GRAPH_API_URL}/${messageId}`,
-        {
-          params,
-          headers: { "Cache-Control": "no-store" },
-        },
-      );
-      if (messageId === '17357044951030622') {
-        console.log("data", data);
+        const { data } = await this.httpService.axiosRef.get<any>(
+          `${FACEBOOK_GRAPH_API_URL}/${messageId}`,
+          {
+            params,
+            headers: { "Cache-Control": "no-store" },
+          },
+        );
+        if (messageId === '17357044951030622') {
+          console.log("data", data);
+        }
+        return data;
+      } catch (error) {
+        if (attempt === maxRetries) {
+          // Lần thử cuối cùng thất bại, log và throw error
+          this.logger.error(
+            `Failed to get message ${messageId} from Facebook after ${maxRetries} attempts`,
+            error.stack,
+          );
+          throwFacebookException(
+            error,
+            "Không thể lấy thông tin tin nhắn từ Facebook",
+          );
+        } else {
+          // Chưa đến lần cuối, đợi và retry
+          this.logger.warn(
+            `Failed to get message ${messageId} from Facebook (attempt ${attempt}/${maxRetries}), retrying in ${retryDelay}ms`,
+          );
+          await new Promise((resolve) => setTimeout(resolve, retryDelay));
+        }
       }
-      return data;
-    } catch (error) {
-      this.logger.error(
-        `Failed to get message ${messageId} from Facebook`,
-        error.stack,
-      );
-      throwFacebookException(
-        error,
-        "Không thể lấy thông tin tin nhắn từ Facebook",
-      );
     }
   }
 
