@@ -58,7 +58,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     // Kiểm tra loại object từ Facebook webhook payload - chỉ chấp nhận "page"
     const object = payload?.object;
     const webhookLogId = payload?.webhookLogId;
-     
+
     if (object !== "page")
       return { success: false, message: "Invalid object type" };
 
@@ -166,10 +166,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         accessToken,
       );
 
-    if (psid === '31162150236761954') { 
-      console.log("normalizedAttachments", normalizedAttachments);
-    }
-    
     // Bước 6: Tạo message mới trong database với đầy đủ thông tin
     const newMessage = await this.facebookMessageService.createMessage({
       messageId: mid,
