@@ -235,10 +235,16 @@ export class ConversationTagsService {
     const roomId = `channel:${conversation.channelId}`;
     this.notificationGateway.sendToGroup(
       roomId,
-      `channel:${conversation.channelId}:tag_assigned`,
+      `channel:${conversation.channelId}:changes`,
       {
-        conversationId: dto.conversationId,
-        tag: tag,
+        changes: [
+          {
+            type: "tag",
+            verb: "add",
+            conversationId: dto.conversationId,
+            tag: tag,
+          },
+        ],
       } as any,
     );
 
@@ -270,10 +276,16 @@ export class ConversationTagsService {
     const roomId = `channel:${conversation.channelId}`;
     this.notificationGateway.sendToGroup(
       roomId,
-      `channel:${conversation.channelId}:tag_unassigned`,
+      `channel:${conversation.channelId}:changes`,
       {
-        conversationId: conversationId,
-        tagId: tagId,
+        changes: [
+          {
+            type: "tag",
+            verb: "remove",
+            conversationId: conversationId,
+            tagId: tagId,
+          },
+        ],
       } as any,
     );
   }

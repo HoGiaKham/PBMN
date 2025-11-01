@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react"
 import { LuPaperclip as Paperclip } from "react-icons/lu"
-import PageAttachmentModal from "../upload-file-modal/PageAttachmentModal"
+import PageAttachmentModal from "../../upload-file-modal/PageAttachmentModal"
 import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { mapToMessageAttachment } from "@/lib/server/mapToMessageAttachment"

@@ -1,9 +1,9 @@
 "use client"
 
-import { ChatTextarea } from "@/components/common/chat/ChatTextarea"
-import { EmojiPickerButton } from "@/components/common/chat/EmojiPickerButton"
-import { ConversationQuickReplyMessageSelector } from "@/components/common/conversation-quick-reply-message"
-import ConversationTagsSelector from "@/components/common/conversation-tag/ConversationTagsSelector"
+import { ChatTextarea } from "@/components/common/chat/chat-section/ChatTextarea"
+import { EmojiPickerButton } from "@/components/common/chat/chat-section/EmojiPickerButton"
+import { ConversationQuickReplyMessageSelector } from "@/components/common/chat/conversation-quick-reply-message"
+import ConversationTagsSelector from "@/components/common/chat/conversation-tag/ConversationTagsSelector"
 import { Channel } from "@/features/channel/types"
 import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { Tag } from "@/features/conversation-tags"
@@ -35,11 +35,7 @@ interface ChatInputSectionProps {
   templateAttachments?: MessageAttachment[]
   onRemoveTemplateAttachment?: (index: number) => void
 
-  // Tags
-  allTags: Tag[]
-  assignedTags: Tag[]
-  onAssignTag: (tagId: number) => void
-  onUnassignTag: (tagId: number) => void
+  // Tags removed - ConversationTagsSelector gets from context
 
   // Template messages
   templateMessages: any[]
@@ -62,10 +58,6 @@ export const ChatInputSection = memo(function ChatInputSection({
   onRemoveAttachment,
   templateAttachments = [],
   onRemoveTemplateAttachment,
-  allTags,
-  assignedTags,
-  onAssignTag,
-  onUnassignTag,
   templateMessages,
   currentMessageIndex,
   onTemplateSelect,
@@ -109,12 +101,7 @@ export const ChatInputSection = memo(function ChatInputSection({
   return (
     <div className="relative p-4 pt-0 mt-8">
       {/* Conversation Tags Selector */}
-      <ConversationTagsSelector
-        allTags={allTags}
-        assignedTags={assignedTags}
-        onAssignTag={onAssignTag}
-        onUnassignTag={onUnassignTag}
-      />
+      <ConversationTagsSelector />
 
       {/* Textarea và File Preview */}
       <div className="relative border border-b-0 border-line bg-white rounded-tl-lg">

@@ -6,61 +6,28 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  ValidateIf,
 } from "class-validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 
 /**
- * DTO cho việc lấy conversations theo channel ID (single chat)
+ * DTO cho việc lấy conversations theo channel ID(s)
+ * Hỗ trợ cả single channel (channelId) và multi-channel (channelIds)
  * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
  * Hỗ trợ filter theo: unread status, phone number, read by current user, time range
  * Note: tagIds chứa globalKeys (string[]) thay vì tag IDs (number[])
  */
-export class GetConversationsByChannelDto extends PaginatedQuery {
+export class GetConversationsSearchDto extends PaginatedQuery {
   @IsOptional()
-  @IsString()
-  search?: string;
+  @IsNumber()
+  @ValidateIf((o) => !o.channelIds || o.channelIds.length === 0)
+  channelId?: number;
 
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  tagIds?: string[];
-
-  @IsOptional()
-  @Transform(({ value }) => value === "true" || value === true)
-  @IsBoolean()
-  unread?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => value === "true" || value === true)
-  @IsBoolean()
-  hasPhone?: boolean;
-
-  @IsOptional()
-  @Transform(({ value }) => value === "true" || value === true)
-  @IsBoolean()
-  readByMe?: boolean;
-
-  @IsOptional()
-  @Type(() => Date)
-  @IsDate()
-  fromDate?: Date;
-
-  @IsOptional()
-  @Type(() => Date)
-  @IsDate()
-  toDate?: Date;
-}
-
-/**
- * DTO cho việc lấy conversations theo nhiều channel IDs (multi-chat)
- * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
- * Hỗ trợ filter theo: unread status, phone number, read by current user, time range
- * Note: tagIds chứa globalKeys (string[]) thay vì tag IDs (number[])
- */
-export class GetConversationsByIdsDto extends PaginatedQuery {
   @IsArray()
   @IsNumber({}, { each: true })
-  groupIds: number[];
+  @ValidateIf((o) => !o.channelId)
+  channelIds?: number[];
 
   @IsOptional()
   @IsString()

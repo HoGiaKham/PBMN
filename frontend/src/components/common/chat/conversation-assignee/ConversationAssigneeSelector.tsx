@@ -1,29 +1,21 @@
 "use client"
 
-import { useChatPageContext } from "@/context/ChatPageContext"
-import { addAssign, removeAssign } from "@/features/facebook/services/facebook-conversation-service"
+import { useConversationsContext } from "@/context/ConversationsContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useMemo } from "react"
 import { LuUserCheck, LuUserX } from "react-icons/lu"
 
-interface ConversationAssigneeSelectorProps {
-  conversationId: number
-}
-
-export default function ConversationAssigneeSelector({
-  conversationId,
-}: ConversationAssigneeSelectorProps) {
-  const { selectedConversation, getSettings, updateConversation, conversations } = useChatPageContext()
+export default function ConversationAssigneeSelector() {
+  const { selectedConversation, handleAssignUser, handleUnassignUser, getSettings } = useConversationsContext()
   const { currentUser } = useAuthStore()
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const channelUsers = selectedConversation ? getSettings(selectedConversation.channelId)?.users || [] : []
-
-  // Tìm conversation hiện tại trong list để merge data
-  const currentConversation = selectedConversation?.id === conversationId
-    ? selectedConversation
-    : conversations.find((c) => c.id === conversationId)
+  // Lấy users từ selected conversation's channel
+  const channelUsers = useMemo(() => {
+    if (!selectedConversation?.channelId) return []
+    return getSettings(selectedConversation.channelId)?.users || []
+  }, [selectedConversation?.channelId, getSettings])
 
   // Click outside to close
   useEffect(() => {
@@ -43,39 +35,9 @@ export default function ConversationAssigneeSelector({
   }, [isOpen])
 
   const handleAssignToMe = async () => {
-    if (!currentUser?.id) return
+    if (!currentUser?.id || !selectedConversation) return
     try {
-      const response = await addAssign(conversationId, currentUser.id)
-      if (response.success) {
-        // Update conversation trong state với thông tin assign
-        const assignedUser = {
-          id: currentUser.id,
-          fullName: currentUser.fullName || "",
-        }
-        const assignedByUser = {
-          id: currentUser.id,
-          fullName: currentUser.fullName || "",
-        }
-
-        // Merge với conversation hiện tại nếu có
-        const updatedConversation = currentConversation
-          ? {
-            ...currentConversation,
-            assignedUserId: currentUser.id,
-            assignedByUserId: currentUser.id,
-            assignedUser,
-            assignedByUser,
-          }
-          : ({
-            id: conversationId,
-            assignedUserId: currentUser.id,
-            assignedByUserId: currentUser.id,
-            assignedUser,
-            assignedByUser,
-          } as any)
-
-        updateConversation(updatedConversation, { skipSort: true })
-      }
+      await handleAssignUser(selectedConversation.id, currentUser.id)
       setIsOpen(false)
     } catch (error) {
       console.error("Failed to assign conversation:", error)
@@ -83,43 +45,9 @@ export default function ConversationAssigneeSelector({
   }
 
   const handleAssignToUser = async (userId: number) => {
-    if (!currentUser?.id) return
+    if (!selectedConversation) return
     try {
-      const response = await addAssign(conversationId, userId)
-      if (response.success) {
-        // Tìm user được assign từ channelUsers
-        const assignedUserInfo = channelUsers.find((u) => u.id === userId)
-
-        if (assignedUserInfo) {
-          const assignedUser = {
-            id: assignedUserInfo.id,
-            fullName: assignedUserInfo.fullName,
-          }
-          const assignedByUser = {
-            id: currentUser.id,
-            fullName: currentUser.fullName || "",
-          }
-
-          // Merge với conversation hiện tại nếu có
-          const updatedConversation = currentConversation
-            ? {
-              ...currentConversation,
-              assignedUserId: userId,
-              assignedByUserId: currentUser.id,
-              assignedUser,
-              assignedByUser,
-            }
-            : ({
-              id: conversationId,
-              assignedUserId: userId,
-              assignedByUserId: currentUser.id,
-              assignedUser,
-              assignedByUser,
-            } as any)
-
-          updateConversation(updatedConversation, { skipSort: true })
-        }
-      }
+      await handleAssignUser(selectedConversation.id, userId)
       setIsOpen(false)
     } catch (error) {
       console.error("Failed to assign conversation:", error)
@@ -127,28 +55,9 @@ export default function ConversationAssigneeSelector({
   }
 
   const handleUnassign = async () => {
+    if (!selectedConversation) return
     try {
-      const response = await removeAssign(conversationId)
-      if (response.success) {
-        // Merge với conversation hiện tại nếu có
-        const updatedConversation = currentConversation
-          ? {
-            ...currentConversation,
-            assignedUserId: undefined,
-            assignedByUserId: undefined,
-            assignedUser: undefined,
-            assignedByUser: undefined,
-          }
-          : ({
-            id: conversationId,
-            assignedUserId: undefined,
-            assignedByUserId: undefined,
-            assignedUser: undefined,
-            assignedByUser: undefined,
-          } as any)
-
-        updateConversation(updatedConversation, { skipSort: true })
-      }
+      await handleUnassignUser(selectedConversation.id)
       setIsOpen(false)
     } catch (error) {
       console.error("Failed to unassign conversation:", error)
@@ -193,7 +102,7 @@ export default function ConversationAssigneeSelector({
                   <div className="px-3 py-1 text-[0.75rem] font-semibold text-slate-500 uppercase">
                     Gán cho người khác
                   </div>
-                  {channelUsers.map((user) => (
+                  {channelUsers.map((user: { id: number; fullName: string }) => (
                     <button
                       key={user.id}
                       type="button"

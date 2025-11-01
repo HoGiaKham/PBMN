@@ -1,13 +1,12 @@
 "use client"
 
-import { ChatInputSection } from "@/components/common/chat/ChatInputSection"
-import ChatMessageItem from "@/components/common/chat/message-render/ChatMessageItem"
-import { groupMessagesByTime } from "@/components/common/chat/message-render/messageUtils"
-import MessageSkeleton from "@/components/common/chat/MessageSkeleton"
-import { useChatPageContext, useSelectedConversation } from "@/context/ChatPageContext"
+import { ChatInputSection } from "@/components/common/chat/chat-section/ChatInputSection"
+import ChatMessageItem from "@/components/common/chat/chat-section/message-render/ChatMessageItem"
+import { groupMessagesByTime } from "@/components/common/chat/chat-section/message-render/messageUtils"
+import MessageSkeleton from "@/components/common/chat/chat-section/MessageSkeleton"
+import { useConversationsContext } from "@/context/ConversationsContext"
 import { useMessageContext } from "@/context/MessageContext"
 import { Channel } from "@/features/channel/types"
-import { assignTag, unassignTag, type Tag } from "@/features/conversation-tags"
 import {
   MessageAttachment,
   TemplateMessage,
@@ -37,7 +36,6 @@ export default function ChatMessage({
   const [input, setInput] = useState("")
   const [selectedAttachments, setSelectedAttachments] = useState<Array<MessageAttachment>>([])
   const [showErrorNotification, setShowErrorNotification] = useState(true)
-  const [assignedTags, setAssignedTags] = useState<Tag[]>([])
 
   // Template messages state - lưu tất cả messages, mỗi message có thể edit được
   const [templateMessages, setTemplateMessages] = useState<TemplateMessage[]>([])
@@ -98,8 +96,7 @@ export default function ChatMessage({
   // Use shared message context
   const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove, setSending } = useMessageContext()
 
-  // Chat page context for tags
-  const { updateConversationWithTags, getSettings } = useChatPageContext()
+  const { selectedConversation } = useConversationsContext()
 
   // Merge messages - loại bỏ optimistic messages đã có trong real messages
   const displayMessages = useMemo<MessageWithStatus[]>(() => {
@@ -136,27 +133,11 @@ export default function ChatMessage({
   // Group messages - memo
   const groupedMessages = useMemo(() => groupMessagesByTime(displayMessages), [displayMessages])
 
-  const allTags = useMemo(() => {
-    if (!channelId) return []
-    return getSettings(channelId)?.tags || []
-  }, [getSettings, channelId])
-
   // Check if có message failed
   const failedMessages = useMemo(
     () => optimisticMessages.filter((msg): msg is MessageWithStatus => msg.status === "failed"),
     [optimisticMessages],
   )
-
-  const { conversation } = useSelectedConversation()
-
-  // Load tags khi conversation thay đổi
-  useEffect(() => {
-    if (conversation?.tags) {
-      setAssignedTags(conversation.tags)
-    } else {
-      setAssignedTags([])
-    }
-  }, [conversation?.id, conversation?.tags])
 
   // Hook: Scroll behavior
   const {
@@ -551,48 +532,6 @@ export default function ChatMessage({
     setShouldAutoScroll,
   ])
 
-  // Handlers cho Tags
-  const handleAssignTag = useCallback(
-    async (tagId: number) => {
-      if (!conversation?.id) return
-
-      try {
-        const assignedTag = await assignTag({
-          conversationId: conversation.id,
-          tagId,
-        })
-        // Cập nhật state local ngay lập tức
-        const newTags = [...assignedTags, assignedTag]
-        setAssignedTags(newTags)
-
-        // Update conversation trong context
-        updateConversationWithTags({ ...conversation, tags: newTags })
-      } catch (error: any) {
-        console.error("Failed to assign tag:", error)
-        alert(error.message || "Không thể gắn tag")
-      }
-    },
-    [conversation, assignedTags, updateConversationWithTags],
-  )
-
-  const handleUnassignTag = useCallback(
-    async (tagId: number) => {
-      if (!conversation?.id) return
-
-      try {
-        await unassignTag(conversation.id, tagId)
-        const newTags = assignedTags.filter((t: Tag) => t.id !== tagId)
-        setAssignedTags(newTags)
-
-        // Update conversation trong context
-        updateConversationWithTags({ ...conversation, tags: newTags })
-      } catch (error) {
-        console.error("Failed to unassign tag:", error)
-        alert("Không thể gỡ tag")
-      }
-    },
-    [conversation, assignedTags, updateConversationWithTags],
-  )
 
   return (
     <div className="h-[calc(100%-68px)] flex flex-col bg-slate-100 relative">
@@ -644,7 +583,7 @@ export default function ChatMessage({
                   showDateSeparator={msg.showDateSeparator}
                   dateSeparatorText={msg.dateSeparatorText}
                   isFirstInGroup={msg.isFirstInGroup}
-                  profilePictureUrl={conversation?.profilePictureUrl}
+                  profilePictureUrl={selectedConversation?.profilePictureUrl}
                 />
               )
             })}
@@ -711,10 +650,6 @@ export default function ChatMessage({
             : []
         }
         onRemoveTemplateAttachment={handleRemoveTemplateAttachment}
-        allTags={allTags}
-        assignedTags={assignedTags}
-        onAssignTag={handleAssignTag}
-        onUnassignTag={handleUnassignTag}
         templateMessages={templateMessages}
         currentMessageIndex={currentMessageIndex}
         onTemplateSelect={(messages) => {

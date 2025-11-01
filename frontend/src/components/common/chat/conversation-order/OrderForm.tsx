@@ -1,6 +1,6 @@
 "use client"
 
-import { useSelectedConversation } from "@/context/ChatPageContext"
+import { useConversationsContext } from "@/context/ConversationsContext"
 import {
   createOrder,
   formatCreateOrderDto,
@@ -13,8 +13,8 @@ import {
 import { formatCurrency } from "@/lib/server"
 import { memo, useCallback, useEffect, useMemo, useState } from "react"
 import { LuPlus as Plus } from "react-icons/lu"
-import DefaultSelectDropdown from "../form/dropdown/DefaultSelectDropdown"
-import { showToast } from "../ToastMessage"
+import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
+import { showToast } from "../../ToastMessage"
 import CurrencyInput from "./CurrencyInput"
 import PhoneInput from "./PhoneInput"
 import ProductRow from "./ProductRow"
@@ -34,7 +34,7 @@ interface ProductItem {
 }
 
 const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProps) => {
-  const { conversation, selectedId } = useSelectedConversation()
+  const { selectedConversation: conversation, selectedId } = useConversationsContext()
   const isEditMode = !!editingOrder
 
   // Customer Info

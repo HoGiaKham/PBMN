@@ -1,39 +1,20 @@
 import { httpRequest } from "@/lib/server"
 import { FacebookConversation } from "../types"
 import { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import {
-  GetFacebookConversationsDto,
-  GetFacebookConversationsByGroupIdsDto,
-} from "../dto/get-facebook-conversations.dto"
+import { GetFacebookConversationsSearchDto } from "../dto/get-facebook-conversations.dto"
 
 /**
- * Lấy danh sách conversations theo channel ID (single chat)
+ * Lấy danh sách conversations theo channel ID(s)
+ * Hỗ trợ cả single channel (channelId) và multi-channel (channelIds)
  * Hỗ trợ: pagination, search (theo tên user, tên channel, ID channel), filter theo tags
  *
- * @param params - { channelId, page?, limit?, search?, tagIds? }
+ * @param params - { channelId? hoặc channelIds?, page?, limit?, search?, tagIds?, ... }
  * @returns Paginated list of conversations
  */
-export async function getFacebookConversations(
-  params: GetFacebookConversationsDto,
+export async function searchFacebookConversations(
+  params: GetFacebookConversationsSearchDto,
 ): Promise<PaginatedResult<FacebookConversation>> {
-  const { channelId, ...body } = params
-  return await httpRequest(`/facebook/conversations/${channelId}/search`, {
-    method: "POST",
-    body,
-  })
-}
-
-/**
- * Lấy danh sách conversations theo nhiều channel IDs (multi-chat)
- * Hỗ trợ: pagination, search (theo tên user, tên channel, ID channel), filter theo tags
- *
- * @param params - { groupIds, page?, limit?, search?, tagIds? }
- * @returns Paginated list of conversations từ nhiều channels
- */
-export async function getFacebookConversationsByGroupIds(
-  params: GetFacebookConversationsByGroupIdsDto,
-): Promise<PaginatedResult<FacebookConversation>> {
-  return await httpRequest(`/facebook/conversations/groups/search`, {
+  return await httpRequest(`/facebook/conversations/search`, {
     method: "POST",
     body: params,
   })

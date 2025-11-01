@@ -8,7 +8,7 @@ import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
 import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import { ConversationAssigneeSelector } from "../conversation-assignee"
- 
+  
 interface ChatHeaderProps {
   conversation?: FacebookConversation
 }
@@ -70,7 +70,7 @@ export default function ChatMessageHeader({ conversation }: ChatHeaderProps) {
       {/* Assign selector */}
       {conversation && (
         <div className="flex items-center justify-end">
-          <ConversationAssigneeSelector conversationId={conversation.id} />
+          <ConversationAssigneeSelector />
         </div>
       )}
     </div>

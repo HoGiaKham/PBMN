@@ -1,6 +1,7 @@
 "use client"
 
-import { useChatPageContext } from "@/context/ChatPageContext"
+import { useConversationsContext } from "@/context/ConversationsContext"
+import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
 import { QuickReplyTemplate, TemplateMessage } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import clsx from "clsx"
 import Link from "next/link"
@@ -15,7 +16,8 @@ interface ConversationQuickReplyMessageSelectorProps {
 export default function ConversationQuickReplyMessageSelector({
   onSelect,
 }: ConversationQuickReplyMessageSelectorProps) {
-  const { selectedConversation, getSettings } = useChatPageContext()
+  const { selectedConversation } = useConversationsContext()
+  const { getSettings } = useChannelSettingsContext()
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 

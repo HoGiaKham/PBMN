@@ -1,10 +1,11 @@
 import { httpRequest } from "@/lib/server"
 import type { Order, CreateOrderDto, UpdateOrderDto } from "../types/order.types"
+import { PaginatedResult } from "@/lib/shared/types"
 
 /**
  * Lấy tất cả đơn hàng
  */
-export async function getAllOrders(): Promise<Order[]> {
+export async function getAllOrders(): Promise<PaginatedResult<Order>> {
   return httpRequest("/orders", { method: "GET" })
 }
 

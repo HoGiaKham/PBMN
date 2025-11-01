@@ -1,6 +1,6 @@
 "use client"
 
-import { OrderForm, OrderList } from "@/components/common/conversation-order"
+import { OrderForm, OrderList } from "@/components/common/chat/conversation-order"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import {
   createConversationComment,
@@ -20,7 +20,7 @@ import {
 import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
 import clsx from "clsx"
 import { useCallback, useEffect, useState } from "react"
-import Button from "../button/Button"
+import Button from "../../button/Button"
 import { ConversationComments } from "../conversation-comment"
 
 type TabType = "info" | "orders"

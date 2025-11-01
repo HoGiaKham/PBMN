@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UseGuards,
 } from "@nestjs/common";
 import { OrdersService } from "./orders.service";
@@ -14,11 +15,13 @@ import { UpdateOrderDto } from "./dto/update-order.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
 import { User } from "../users/entities/user.entity";
+import { GetOrderDto } from "./dto/get-order.dto";
+import { CurrentUserId } from "src/common/decorators";
 
 @Controller("orders")
 @UseGuards(JwtAuthGuard)
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) {}
+  constructor(private readonly ordersService: OrdersService) { }
 
   @Post()
   async create(@CurrentUserInfo() user: User, @Body() dto: CreateOrderDto) {
@@ -26,8 +29,11 @@ export class OrdersController {
   }
 
   @Get()
-  async findAll() {
-    return this.ordersService.findAll();
+  async findAll(
+    @CurrentUserId() userId: number,
+    @Query() payload: GetOrderDto
+  ) {
+    return this.ordersService.findAll(userId, payload);
   }
 
   @Get(":id")

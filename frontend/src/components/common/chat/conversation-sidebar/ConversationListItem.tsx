@@ -2,15 +2,15 @@
 
 import { FacebookConversation } from "@/features/facebook/types"
 import { formatMessageTime } from "@/lib/server"
+import { getFacebookProfilePictureUrl } from "@/lib/shared/utils/facebook-profile-picture"
 import clsx from "clsx"
-import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import Image from "next/image"
-import { memo, useEffect, useRef, useState, useMemo } from "react"
+import { memo, useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
-import UserAvatar from "@/components/common/UserAvatar"
-import { getFacebookProfilePictureUrl } from "@/lib/shared/utils/facebook-profile-picture"
+import { LuMessageCircle as MessageCircle } from "react-icons/lu"
+import { IoMdArrowDropright } from "react-icons/io";
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
@@ -81,13 +81,23 @@ export const ConversationListItem = memo(function ConversationListItem({
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-3 pb-0.5">
-          <div
-            className={clsx(
-              "text-[0.825rem] line-clamp-1",
-              hasUnread ? "font-bold" : "font-medium",
+          <div className="flex items-center gap-1">
+            <div
+              className={clsx(
+                "text-[0.825rem] line-clamp-1",
+                hasUnread ? "font-bold" : "font-medium",
+              )}
+            >
+              {conversation.userName || "Người dùng ẩn danh"}
+            </div>
+            {isAssigned && conversation.assignedUser && (
+              <div className="flex items-center gap-1">
+                <IoMdArrowDropright className="text-slate-600" />
+                <div className="text-nowrap max-w-[100px] text-[0.7rem] leading-none font-semibold text-slate-600">
+                  {conversation.assignedUser.fullName}
+                </div>
+              </div>
             )}
-          >
-            {conversation.userName || "Người dùng ẩn danh"}
           </div>
           {conversation.lastMessageAt && (
             <div
@@ -111,14 +121,6 @@ export const ConversationListItem = memo(function ConversationListItem({
             {" "}
             {conversation.snippet || "..."}
           </div>
-
-          {/* Assigned user indicator */}
-          {isAssigned && conversation.assignedUser && (
-            <UserAvatar
-              name={conversation.assignedUser.fullName}
-              size="sm"
-            />
-          )}
         </div>
 
         <div className="flex items-center justify-between mt-2">
@@ -129,7 +131,7 @@ export const ConversationListItem = memo(function ConversationListItem({
                 {conversation.tags.slice(0, 2).map((tag) => (
                   <div
                     key={tag.id}
-                    className="text-nowrap max-w-[100px] px-2 py-1 text-[0.65rem] truncate font-medium text-white leading-none rounded-df"
+                    className="text-nowrap max-w-[100px] px-2 pt-[4px] pb-[3.5px] text-[0.65rem] truncate font-medium text-white leading-none rounded-full"
                     style={{ backgroundColor: tag.color }}
                   >
                     {tag.name}

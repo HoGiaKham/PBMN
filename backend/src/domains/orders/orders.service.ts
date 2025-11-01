@@ -7,6 +7,8 @@ import { CreateOrderDto } from "./dto/create-order.dto";
 import { UpdateOrderDto } from "./dto/update-order.dto";
 import { CustomersService } from "../customers/customers.service";
 import { OrderStatus, OrderType } from "src/shared/enums/order.enums";
+import { GetOrderDto } from "./dto/get-order.dto";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
 export class OrdersService {
@@ -18,7 +20,7 @@ export class OrdersService {
     private readonly orderItemRepository: Repository<OrderItemEntity>,
 
     private readonly customersService: CustomersService,
-  ) {}
+  ) { }
 
   /**
    * Tạo đơn hàng mới
@@ -109,17 +111,29 @@ export class OrdersService {
   /**
    * Lấy tất cả đơn hàng
    */
-  async findAll(): Promise<OrderEntity[]> {
-    return this.orderRepository
+  async findAll(userId: number, payload: GetOrderDto): Promise<PaginatedResult<OrderEntity>> {
+    const { page, limit, } = payload;
+    const skip = (page - 1) * limit;
+
+    const query = this.orderRepository
       .createQueryBuilder("order")
       .leftJoinAndSelect("order.customer", "customer")
       .leftJoinAndSelect("order.items", "items")
       .leftJoin("order.creator", "creator")
       .addSelect(["creator.id", "creator.fullName"])
       .leftJoin("order.updater", "updater")
-      .addSelect(["updater.id", "updater.fullName"])
+      .addSelect(["updater.id", "updater.fullName"]);
+
+    const total = await query.getCount();
+
+    const data = await query
       .orderBy("order.createdAt", "DESC")
+      .skip(skip)
+      .take(limit)
       .getMany();
+
+
+    return { data, total, page, limit };
   }
 
   /**

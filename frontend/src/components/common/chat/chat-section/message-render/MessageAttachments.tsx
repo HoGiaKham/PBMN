@@ -1,6 +1,6 @@
 "use client"
 
-import VoiceMessage from "@/components/common/chat/message-render/VoiceMessage"
+import VoiceMessage from "@/components/common/chat/chat-section/message-render/VoiceMessage"
 import { NormalizedAttachment, NormalizedAttachmentContainer } from "@/features/facebook/dto"
 import { formatFileSize } from "@/lib/server"
 import clsx from "clsx"

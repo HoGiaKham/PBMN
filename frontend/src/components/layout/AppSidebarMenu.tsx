@@ -162,6 +162,24 @@ export const menuItems: MenuItem[] = [
     ],
   },
   {
+    label: "Quản lý đơn hàng",
+    icon: <FolderCog size={sizeIcon} />,
+    children: [
+      {
+        label: "Quản lý đơn hàng",
+        href: "/orders",
+        icon: <History size={sizeIcon} />,
+        permission: "admin.ad-action-logs",
+      },
+      {
+        label: "Báo cáo",
+        href: "/report/orders",
+        icon: <History size={sizeIcon} />,
+        permission: "admin.ad-action-logs",
+      },
+    ],
+  },
+  {
     label: "Theo dõi hoạt động",
     icon: <FolderCog size={sizeIcon} />,
     children: [

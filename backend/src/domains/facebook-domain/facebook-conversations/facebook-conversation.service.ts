@@ -9,13 +9,11 @@ import {
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
-import {
-  GetConversationsByChannelDto,
-  GetConversationsByIdsDto,
-} from "./dto/get-conversation.dto";
+import { GetConversationsSearchDto } from "./dto/get-conversation.dto";
 import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
 import { UsersService } from "src/domains/users/users.service";
 import { ResourceNotFoundException } from "src/common/exceptions";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 
 /**
  * Service quản lý conversations Facebook Messenger
@@ -32,6 +30,7 @@ export class FacebookConversationService {
     @Inject(ConversationTagPivotRepositoryToken)
     private readonly tagPivotRepository: IConversationTagPivotRepository,
     private readonly userService: UsersService,
+    private readonly notificationGateway: NotificationGateway,
   ) {}
 
   /**
@@ -62,7 +61,7 @@ export class FacebookConversationService {
   private async getConversationsCore(
     userId: number,
     channelIds: number[],
-    query: GetConversationsByChannelDto | GetConversationsByIdsDto,
+    query: GetConversationsSearchDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
     if (!Array.isArray(channelIds) || channelIds.length === 0) {
       return {
@@ -179,29 +178,23 @@ export class FacebookConversationService {
   }
 
   /**
-   * Lấy danh sách conversations theo channel ID
+   * Lấy danh sách conversations theo channel ID(s)
+   * Hỗ trợ cả single channel (channelId) và multi-channel (channelIds)
    * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
    * Search logic: AND giữa search text và tagIds (tagIds là globalKeys, OR cho các tags)
    */
-  async getByChannelId(
+  async search(
     userId: number,
-    channelId: number,
-    query: GetConversationsByChannelDto,
+    query: GetConversationsSearchDto,
   ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    return this.getConversationsCore(userId, [channelId], query);
-  }
+    // Lấy channelIds từ query: nếu có channelIds thì dùng, không thì dùng [channelId]
+    const channelIds = query.channelIds?.length
+      ? query.channelIds
+      : query.channelId
+        ? [query.channelId]
+        : [];
 
-  /**
-   * Lấy danh sách conversations theo nhiều channel IDs (multi-chat)
-   * Hỗ trợ search theo: tên user, tên channel, ID channel, tags
-   * Search logic: AND giữa search text và tagIds (tagIds là globalKeys, OR cho các tags)
-   */
-  async getByGroupIds(
-    userId: number,
-    groupIds: number[],
-    query: GetConversationsByIdsDto,
-  ): Promise<PaginatedResult<FacebookConversationEntity>> {
-    return this.getConversationsCore(userId, groupIds, query);
+    return this.getConversationsCore(userId, channelIds, query);
   }
 
   /**
@@ -749,7 +742,31 @@ export class FacebookConversationService {
     // Update assignment info
     conversation.assignedUserId = assignedUserId;
     conversation.assignedByUserId = assignedByUserId;
-    return await this.conversationRepo.save(conversation);
+    const updated = await this.conversationRepo.save(conversation);
+
+    // Emit socket event đến room của channel
+    // Format consistent với tag: truyền user object thay vì chỉ userId và fullName
+    const roomId = `channel:${conversation.channelId}`;
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${conversation.channelId}:changes`,
+      {
+        changes: [
+          {
+            type: "user",
+            verb: "assign",
+            conversationId: conversationId,
+            user: {
+              id: assignedUserId,
+              fullName: assignedUser.fullName,
+            },
+            assignedByUserId: assignedByUserId,
+          },
+        ],
+      } as any,
+    );
+
+    return updated;
   }
 
   /**
@@ -764,6 +781,9 @@ export class FacebookConversationService {
       throw new ResourceNotFoundException("Conversation", conversationId);
     }
 
+    // Lưu channelId trước khi update để emit event
+    const channelId = conversation.channelId;
+
     // Remove all assignment info - dùng update để set null
     await this.conversationRepo.update(conversationId, {
       assignedUserId: null as any,
@@ -773,6 +793,23 @@ export class FacebookConversationService {
     if (!updated) {
       throw new ResourceNotFoundException("Conversation", conversationId);
     }
+
+    // Emit socket event đến room của channel
+    const roomId = `channel:${channelId}`;
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${channelId}:changes`,
+      {
+        changes: [
+          {
+            type: "user",
+            verb: "unassign",
+            conversationId: conversationId,
+          },
+        ],
+      } as any,
+    );
+
     return updated;
   }
 }

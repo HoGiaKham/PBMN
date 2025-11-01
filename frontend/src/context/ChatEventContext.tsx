@@ -35,7 +35,6 @@
 
 import { FacebookMessage } from "@/features/facebook/dto"
 import { FacebookConversation } from "@/features/facebook/types"
-import { Tag } from "@/features/conversation-tags/types/tag.types"
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react"
 import { useSocket } from "./SocketContext"
 
@@ -43,23 +42,25 @@ import { useSocket } from "./SocketContext"
 // Type Definitions
 // ===========================
 
-type ChatEventType = "message:new" | "conversation:update" | "tag:assigned" | "tag:unassigned"
+type ChatEventType = "message:new" | "conversation:update" | "changes"
 
-interface TagAssignedPayload {
+// Change item trong changes array
+export interface ChangeItem {
+  type: string // "tag", "user", etc.
+  verb: string // "add", "remove", "update", etc.
   conversationId: number
-  tag: Tag
+  [key: string]: any // Additional fields như tag, tagId, userId, etc.
 }
 
-interface TagUnassignedPayload {
-  conversationId: number
-  tagId: number
+// Changes payload từ backend
+export interface ChangesPayload {
+  changes: ChangeItem[]
 }
 
 interface ChatEventMap {
   "message:new": FacebookMessage
   "conversation:update": FacebookConversation
-  "tag:assigned": TagAssignedPayload
-  "tag:unassigned": TagUnassignedPayload
+  "changes": ChangesPayload
 }
 
 type EventCallback<T extends ChatEventType> = (payload: ChatEventMap[T]) => void
@@ -86,7 +87,7 @@ interface ChatEventProviderProps {
  *
  * Hoạt động:
  * 1. Khi mount: Join vào các channel rooms (channel:${id})
- * 2. Subscribe các socket events: new_message, conversation_update, tag_assigned, tag_unassigned
+ * 2. Subscribe các socket events: new_message, conversation_update, changes
  * 3. Khi có event → dispatch đến tất cả listeners đã đăng ký
  * 4. Khi unmount hoặc channelIds thay đổi: Cleanup (off events, leave rooms)
  *
@@ -127,17 +128,9 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
       }
     }
 
-    // Handler cho tag assigned
-    const handleTagAssigned = (payload: TagAssignedPayload) => {
-      const listeners = listenersRef.current.get("tag:assigned")
-      if (listeners) {
-        listeners.forEach((callback) => callback(payload))
-      }
-    }
-
-    // Handler cho tag unassigned
-    const handleTagUnassigned = (payload: TagUnassignedPayload) => {
-      const listeners = listenersRef.current.get("tag:unassigned")
+    // Handler cho changes event (thay thế tag_assigned/tag_unassigned)
+    const handleChanges = (payload: ChangesPayload) => {
+      const listeners = listenersRef.current.get("changes")
       if (listeners) {
         listeners.forEach((callback) => callback(payload))
       }
@@ -152,8 +145,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
       // Subscribe to socket events
       socket.on(`channel:${channelId}:new_message`, handleNewMessage)
       socket.on(`channel:${channelId}:conversation_update`, handleConversationUpdate)
-      socket.on(`channel:${channelId}:tag_assigned`, handleTagAssigned)
-      socket.on(`channel:${channelId}:tag_unassigned`, handleTagUnassigned)
+      socket.on(`channel:${channelId}:changes`, handleChanges)
     })
 
     // Cleanup: Unsubscribe và leave rooms khi component unmount, channelIds thay đổi, hoặc socket disconnect
@@ -164,8 +156,7 @@ export function ChatEventProvider({ children, channelIds }: ChatEventProviderPro
         // Remove socket event listeners
         socket.off(`channel:${channelId}:new_message`, handleNewMessage)
         socket.off(`channel:${channelId}:conversation_update`, handleConversationUpdate)
-        socket.off(`channel:${channelId}:tag_assigned`, handleTagAssigned)
-        socket.off(`channel:${channelId}:tag_unassigned`, handleTagUnassigned)
+        socket.off(`channel:${channelId}:changes`, handleChanges)
 
         // Leave socket room
         leaveGroup(roomId)
@@ -261,39 +252,23 @@ export function useConversationUpdate(callback: EventCallback<"conversation:upda
 }
 
 /**
- * Hook để lắng nghe tag assigned
+ * Hook để lắng nghe changes event
  * Auto cleanup khi component unmount
  *
  * @example
- * useTagAssigned((payload) => {
- *   console.log("Tag assigned:", payload.tag)
- *   // Update conversation với tag mới
+ * useChanges((payload) => {
+ *   payload.changes.forEach(change => {
+ *     if (change.type === 'tag' && change.verb === 'add') {
+ *       // Handle tag added
+ *     }
+ *   })
  * })
  */
-export function useTagAssigned(callback: EventCallback<"tag:assigned">) {
+export function useChanges(callback: EventCallback<"changes">) {
   const { subscribe } = useChatEventContext()
 
   useEffect(() => {
-    const unsubscribe = subscribe("tag:assigned", callback)
-    return unsubscribe
-  }, [callback, subscribe])
-}
-
-/**
- * Hook để lắng nghe tag unassigned
- * Auto cleanup khi component unmount
- *
- * @example
- * useTagUnassigned((payload) => {
- *   console.log("Tag unassigned:", payload.tagId)
- *   // Xóa tag khỏi conversation
- * })
- */
-export function useTagUnassigned(callback: EventCallback<"tag:unassigned">) {
-  const { subscribe } = useChatEventContext()
-
-  useEffect(() => {
-    const unsubscribe = subscribe("tag:unassigned", callback)
+    const unsubscribe = subscribe("changes", callback)
     return unsubscribe
   }, [callback, subscribe])
 }
@@ -305,15 +280,13 @@ export function useTagUnassigned(callback: EventCallback<"tag:unassigned">) {
  * useChatEvents({
  *   onNewMessage: (message) => {...},
  *   onConversationUpdate: (conversation) => {...},
- *   onTagAssigned: (payload) => {...},
- *   onTagUnassigned: (payload) => {...}
+ *   onChanges: (payload) => {...}
  * })
  */
 export function useChatEvents(handlers: {
   onNewMessage?: EventCallback<"message:new">
   onConversationUpdate?: EventCallback<"conversation:update">
-  onTagAssigned?: EventCallback<"tag:assigned">
-  onTagUnassigned?: EventCallback<"tag:unassigned">
+  onChanges?: EventCallback<"changes">
 }) {
   const { subscribe } = useChatEventContext()
 
@@ -328,12 +301,8 @@ export function useChatEvents(handlers: {
       unsubscribes.push(subscribe("conversation:update", handlers.onConversationUpdate))
     }
 
-    if (handlers.onTagAssigned) {
-      unsubscribes.push(subscribe("tag:assigned", handlers.onTagAssigned))
-    }
-
-    if (handlers.onTagUnassigned) {
-      unsubscribes.push(subscribe("tag:unassigned", handlers.onTagUnassigned))
+    if (handlers.onChanges) {
+      unsubscribes.push(subscribe("changes", handlers.onChanges))
     }
 
     return () => {
@@ -342,8 +311,7 @@ export function useChatEvents(handlers: {
   }, [
     handlers.onNewMessage,
     handlers.onConversationUpdate,
-    handlers.onTagAssigned,
-    handlers.onTagUnassigned,
+    handlers.onChanges,
     subscribe,
   ])
 }
