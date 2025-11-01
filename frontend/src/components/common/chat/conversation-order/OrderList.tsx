@@ -1,19 +1,13 @@
 "use client"
 
 import { Order, OrderStatus } from "@/features/orders"
+import { ORDER_STATUS_CONFIG } from "@/lib/shared/enums/order-status-config"
 import { formatMessageTime, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { memo, useCallback, useEffect, useRef, useState } from "react"
 import {
-  FaBoxOpen,
-  FaCheckCircle,
-  FaClock,
-  FaCog,
   FaEdit,
-  FaShippingFast,
-  FaTimesCircle,
-  FaUndo,
 } from "react-icons/fa"
 import {
   LuCheck,
@@ -35,57 +29,6 @@ interface OrderListProps {
   onEdit?: (order: Order) => void
 }
 
-const ORDER_STATUS_CONFIG = {
-  [OrderStatus.PENDING]: {
-    label: "Chờ xác nhận",
-    badgeColor: "bg-amber-100 text-amber-700",
-    headerColor: "bg-amber-600",
-    borderColor: "border-amber-600",
-    icon: <FaClock className="w-3.5 h-3.5" />,
-  },
-  [OrderStatus.CONFIRMED]: {
-    label: "Đã xác nhận",
-    badgeColor: "bg-sky-100 text-sky-700",
-    headerColor: "bg-sky-600",
-    borderColor: "border-sky-600",
-    icon: <FaCheckCircle className="w-3.5 h-3.5" />,
-  },
-  [OrderStatus.PROCESSING]: {
-    label: "Đang xử lý",
-    badgeColor: "bg-violet-100 text-violet-700",
-    headerColor: "bg-violet-600",
-    borderColor: "border-violet-600",
-    icon: <FaCog className="w-3.5 h-3.5" />,
-  },
-  [OrderStatus.SHIPPING]: {
-    label: "Đang giao",
-    badgeColor: "bg-fuchsia-100 text-fuchsia-700",
-    headerColor: "bg-fuchsia-600",
-    borderColor: "border-fuchsia-600",
-    icon: <FaShippingFast className="w-3.5 h-3.5" />,
-  },
-  [OrderStatus.DELIVERED]: {
-    label: "Đã giao",
-    badgeColor: "bg-emerald-100 text-emerald-700",
-    headerColor: "bg-emerald-600",
-    borderColor: "border-emerald-600",
-    icon: <FaBoxOpen className="w-3.5 h-3.5" />,
-  },
-  [OrderStatus.CANCELLED]: {
-    label: "Đã hủy",
-    badgeColor: "bg-rose-100 text-rose-700",
-    headerColor: "bg-rose-600",
-    borderColor: "border-rose-600",
-    icon: <FaTimesCircle className="w-3.5 h-3.5" />,
-  },
-  [OrderStatus.RETURNED]: {
-    label: "Đã trả",
-    badgeColor: "bg-orange-100 text-orange-700",
-    headerColor: "bg-orange-600",
-    borderColor: "border-orange-600",
-    icon: <FaUndo className="w-3.5 h-3.5" />,
-  },
-} as const
 
 const OrderItem = memo(
   ({

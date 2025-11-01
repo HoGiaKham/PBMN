@@ -67,6 +67,13 @@ export class OrderEntity {
   @Column({ nullable: true })
   externalOrderId?: string;
 
+  /**
+   * Channel ID (kênh/trang nơi đơn hàng được tạo)
+   */
+  @Column({ nullable: true })
+  @Index()
+  channelId?: number;
+
   // ============ CUSTOMER INFORMATION ============
   @Column({ type: "uuid" })
   customerId: string;
@@ -79,7 +86,7 @@ export class OrderEntity {
   @Column({
     type: "enum",
     enum: OrderStatus,
-    default: OrderStatus.PENDING,
+    default: OrderStatus.NEW,
   })
   orderStatus: OrderStatus;
 
@@ -198,6 +205,9 @@ export class OrderEntity {
 
   @Column({ type: "timestamp", nullable: true })
   cancelledAt?: Date;
+
+  @Column({ type: "timestamp", nullable: true })
+  statusUpdatedAt?: Date; // Thời gian trạng thái đơn hàng thay đổi lần cuối
 
   // ============ USER TRACKING ============
   @Column({ nullable: true })

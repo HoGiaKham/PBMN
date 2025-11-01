@@ -63,6 +63,7 @@ export interface Order {
   conversationId?: string
   sourcePlatformId?: string
   externalOrderId?: string
+  channelId?: number
   customerId: string
   customer?: Customer
   orderStatus: OrderStatus
@@ -89,6 +90,7 @@ export interface Order {
   shippedAt?: string
   deliveredAt?: string
   cancelledAt?: string
+  statusUpdatedAt?: string
   createdBy?: number
   creator?: {
     id: number
@@ -119,6 +121,7 @@ export interface CreateOrderDto {
   orderType?: OrderType
   conversationId?: string
   sourcePlatformId?: string
+  channelId?: number
   customerId?: string
   customerName?: string
   customerPhone?: string

@@ -1,10 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { Repository, DataSource } from "typeorm";
 import { OrderEntity } from "./entities/order.entity";
 import { OrderItemEntity } from "./entities/order-item.entity";
 import { CreateOrderDto } from "./dto/create-order.dto";
 import { UpdateOrderDto } from "./dto/update-order.dto";
+import { UpdateOrderStatusDto } from "./dto/update-order-status.dto";
 import { CustomersService } from "../customers/customers.service";
 import { OrderStatus, OrderType } from "src/shared/enums/order.enums";
 import { GetOrderDto } from "./dto/get-order.dto";
@@ -18,6 +20,9 @@ export class OrdersService {
 
     @InjectRepository(OrderItemEntity)
     private readonly orderItemRepository: Repository<OrderItemEntity>,
+
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
 
     private readonly customersService: CustomersService,
   ) { }
@@ -63,8 +68,9 @@ export class OrdersService {
         orderType: dto.orderType || OrderType.INBOX,
         conversationId: dto.conversationId,
         sourcePlatformId: dto.sourcePlatformId,
+        channelId: dto.channelId,
         customerId,
-        orderStatus: OrderStatus.PENDING,
+        orderStatus: OrderStatus.NEW,
         subtotal,
         discount,
         shippingFee,
@@ -112,7 +118,7 @@ export class OrdersService {
    * Lấy tất cả đơn hàng
    */
   async findAll(userId: number, payload: GetOrderDto): Promise<PaginatedResult<OrderEntity>> {
-    const { page, limit, } = payload;
+    const { page, limit, status, customerName, creatorName } = payload;
     const skip = (page - 1) * limit;
 
     const query = this.orderRepository
@@ -123,6 +129,21 @@ export class OrdersService {
       .addSelect(["creator.id", "creator.fullName"])
       .leftJoin("order.updater", "updater")
       .addSelect(["updater.id", "updater.fullName"]);
+
+    // Filter by status
+    if (status) {
+      query.andWhere("order.orderStatus = :status", { status });
+    }
+
+    // Filter by customer name
+    if (customerName) {
+      query.andWhere("customer.name LIKE :customerName", { customerName: `%${customerName}%` });
+    }
+
+    // Filter by creator name
+    if (creatorName) {
+      query.andWhere("creator.fullName LIKE :creatorName", { creatorName: `%${creatorName}%` });
+    }
 
     const total = await query.getCount();
 
@@ -194,115 +215,195 @@ export class OrdersService {
     userId: number,
     dto: UpdateOrderDto,
   ): Promise<OrderEntity> {
-    const order = await this.findById(id);
+    // Check if order exists first
+    const orderCheck = await this.findById(id);
+    if (!orderCheck) {
+      throw new Error(`Order with id ${id} not found`);
+    }
 
+    return await this.dataSource.transaction(async (manager) => {
+      // Get order within transaction to ensure consistency
+      const order = await manager
+        .createQueryBuilder(OrderEntity, "order")
+        .leftJoinAndSelect("order.customer", "customer")
+        .leftJoinAndSelect("order.items", "items")
+        .leftJoin("order.creator", "creator")
+        .addSelect(["creator.id", "creator.fullName"])
+        .leftJoin("order.updater", "updater")
+        .addSelect(["updater.id", "updater.fullName"])
+        .where("order.id = :id", { id })
+        .getOne();
+
+      if (!order) {
+        throw new Error(`Order with id ${id} not found`);
+      }
+      // 1. Update customer nếu có customerId
+      if (dto.customerId) {
+        if (dto.customerName || dto.customerPhone || dto.customerEmail) {
+          await this.customersService.update(dto.customerId, {
+            name: dto.customerName,
+            phones: dto.customerPhone ? [dto.customerPhone] : undefined,
+            email: dto.customerEmail,
+          });
+        }
+      }
+
+      // 2. Calculate totals
+      const subtotal =
+        dto.items && dto.items.length > 0
+          ? dto.items.reduce((sum, item) => sum + item.quantity * item.price, 0)
+          : order.subtotal;
+
+      const discount = dto.discount !== undefined ? dto.discount : order.discount;
+      const shippingFee = dto.freeShipping
+        ? 0
+        : dto.shippingFee !== undefined
+          ? dto.shippingFee
+          : order.shippingFee;
+      const tax = dto.tax !== undefined ? dto.tax : order.tax;
+      const totalAmount = subtotal - discount + shippingFee + tax;
+
+      // 3. Update order entity
+      const orderUpdates: Partial<OrderEntity> = {
+        subtotal,
+        discount,
+        shippingFee,
+        tax,
+        totalAmount,
+        updatedBy: userId,
+      };
+
+      // Update các field khác nếu có
+      if (dto.orderStatus !== undefined)
+        orderUpdates.orderStatus = dto.orderStatus;
+      if (dto.trackingNumber !== undefined)
+        orderUpdates.trackingNumber = dto.trackingNumber;
+      if (dto.cancelReason !== undefined)
+        orderUpdates.cancelReason = dto.cancelReason;
+      if (dto.channelId !== undefined)
+        orderUpdates.channelId = dto.channelId;
+      if (dto.paymentStatus !== undefined)
+        orderUpdates.paymentStatus = dto.paymentStatus;
+      if (dto.paymentMethod !== undefined)
+        orderUpdates.paymentMethod = dto.paymentMethod;
+      if (dto.shippingAddress !== undefined)
+        orderUpdates.shippingAddress = dto.shippingAddress;
+      if (dto.shippingMethod !== undefined)
+        orderUpdates.shippingMethod = dto.shippingMethod;
+      if (dto.shippingProvider !== undefined)
+        orderUpdates.shippingProvider = dto.shippingProvider;
+      if (dto.notes !== undefined)
+        orderUpdates.notes = dto.notes;
+      if (dto.customerNote !== undefined)
+        orderUpdates.customerNote = dto.customerNote;
+
+      // Auto-update timestamps based on status change
+      if (dto.orderStatus && dto.orderStatus !== order.orderStatus) {
+        orderUpdates.statusUpdatedAt = new Date();
+        switch (dto.orderStatus) {
+          case OrderStatus.CONFIRMED:
+            orderUpdates.confirmedAt = new Date();
+            break;
+          case OrderStatus.SHIPPED:
+            orderUpdates.shippedAt = new Date();
+            break;
+          case OrderStatus.DELIVERED:
+            orderUpdates.deliveredAt = new Date();
+            orderUpdates.actualDeliveryDate = new Date();
+            break;
+          case OrderStatus.CANCELLED:
+            orderUpdates.cancelledAt = new Date();
+            break;
+        }
+      }
+
+      // Use transaction manager for repository operations
+      await manager.update(OrderEntity, id, orderUpdates);
+
+      // 4. Update items nếu có
+      if (dto.items && dto.items.length > 0) {
+        // Delete old items
+        await manager.delete(OrderItemEntity, { orderId: id });
+
+        // Create new items
+        const itemsToCreate = dto.items.map((item) => {
+          return manager.create(OrderItemEntity, {
+            orderId: id,
+            title: item.title,
+            subtitle: item.subtitle,
+            quantity: item.quantity,
+            price: item.price,
+            total: item.quantity * item.price,
+            imageUrl: item.imageUrl,
+            sku: item.sku,
+            productId: item.productId,
+          });
+        });
+
+        await manager.save(OrderItemEntity, itemsToCreate);
+      }
+
+      // 5. Return updated order with full relations
+      const updatedOrder = await this.findById(id);
+
+      if (!updatedOrder) {
+        throw new Error(`Order with id ${id} not found after update`);
+      }
+
+      return updatedOrder;
+    });
+  }
+
+  /**
+   * Cập nhật trạng thái đơn hàng
+   */
+  async updateStatus(
+    id: string,
+    userId: number,
+    dto: UpdateOrderStatusDto,
+  ): Promise<OrderEntity> {
+    const order = await this.findById(id);
+    
     if (!order) {
       throw new Error(`Order with id ${id} not found`);
     }
 
-    // 1. Update customer nếu có customerId
-    if (dto.customerId) {
-      if (dto.customerName || dto.customerPhone || dto.customerEmail) {
-        await this.customersService.update(dto.customerId, {
-          name: dto.customerName,
-          phones: dto.customerPhone ? [dto.customerPhone] : undefined,
-          email: dto.customerEmail,
-        });
+    return await this.dataSource.transaction(async (manager) => {
+      const orderUpdates: Partial<OrderEntity> = {
+        orderStatus: dto.orderStatus,
+        updatedBy: userId,
+        statusUpdatedAt: new Date(),
+      };
+
+      // Auto-update timestamps based on status change
+      if (dto.orderStatus !== order.orderStatus) {
+        switch (dto.orderStatus) {
+          case OrderStatus.CONFIRMED:
+            orderUpdates.confirmedAt = new Date();
+            break;
+          case OrderStatus.SHIPPED:
+            orderUpdates.shippedAt = new Date();
+            break;
+          case OrderStatus.DELIVERED:
+            orderUpdates.deliveredAt = new Date();
+            orderUpdates.actualDeliveryDate = new Date();
+            break;
+          case OrderStatus.CANCELLED:
+            orderUpdates.cancelledAt = new Date();
+            break;
+        }
       }
-    }
 
-    // 2. Calculate totals
-    const subtotal =
-      dto.items && dto.items.length > 0
-        ? dto.items.reduce((sum, item) => sum + item.quantity * item.price, 0)
-        : order.subtotal;
+      await manager.update(OrderEntity, id, orderUpdates);
 
-    const discount = dto.discount !== undefined ? dto.discount : order.discount;
-    const shippingFee = dto.freeShipping
-      ? 0
-      : dto.shippingFee !== undefined
-        ? dto.shippingFee
-        : order.shippingFee;
-    const tax = dto.tax !== undefined ? dto.tax : order.tax;
-    const totalAmount = subtotal - discount + shippingFee + tax;
-
-    // 3. Update order entity
-    const orderUpdates: Partial<OrderEntity> = {
-      subtotal,
-      discount,
-      shippingFee,
-      tax,
-      totalAmount,
-      updatedBy: userId,
-    };
-
-    // Update các field khác nếu có
-    if (dto.orderStatus !== undefined)
-      orderUpdates.orderStatus = dto.orderStatus;
-    if (dto.trackingNumber !== undefined)
-      orderUpdates.trackingNumber = dto.trackingNumber;
-    if (dto.cancelReason !== undefined)
-      orderUpdates.cancelReason = dto.cancelReason;
-    orderUpdates.paymentStatus = dto.paymentStatus;
-    orderUpdates.paymentMethod = dto.paymentMethod;
-    orderUpdates.shippingAddress = dto.shippingAddress;
-    orderUpdates.shippingMethod = dto.shippingMethod;
-    orderUpdates.shippingProvider = dto.shippingProvider;
-    orderUpdates.notes = dto.notes;
-    orderUpdates.customerNote = dto.customerNote;
-
-    // Auto-update timestamps based on status change
-    if (dto.orderStatus && dto.orderStatus !== order.orderStatus) {
-      switch (dto.orderStatus) {
-        case OrderStatus.CONFIRMED:
-          orderUpdates.confirmedAt = new Date();
-          break;
-        case OrderStatus.SHIPPING:
-          orderUpdates.shippedAt = new Date();
-          break;
-        case OrderStatus.DELIVERED:
-          orderUpdates.deliveredAt = new Date();
-          orderUpdates.actualDeliveryDate = new Date();
-          break;
-        case OrderStatus.CANCELLED:
-          orderUpdates.cancelledAt = new Date();
-          break;
+      // Return updated order
+      const updatedOrder = await this.findById(id);
+      if (!updatedOrder) {
+        throw new Error(`Order with id ${id} not found after update`);
       }
-    }
 
-    await this.orderRepository.update(id, orderUpdates);
-
-    // 4. Update items nếu có
-    if (dto.items && dto.items.length > 0) {
-      // Delete old items
-      await this.orderItemRepository.delete({ orderId: id });
-
-      // Create new items
-      const itemsToCreate = dto.items.map((item) => {
-        return this.orderItemRepository.create({
-          orderId: id,
-          title: item.title,
-          subtitle: item.subtitle,
-          quantity: item.quantity,
-          price: item.price,
-          total: item.quantity * item.price,
-          imageUrl: item.imageUrl,
-          sku: item.sku,
-          productId: item.productId,
-        });
-      });
-
-      await this.orderItemRepository.save(itemsToCreate);
-    }
-
-    // 5. Return updated order with full relations
-    const updatedOrder = await this.findById(id);
-
-    if (!updatedOrder) {
-      throw new Error(`Order with id ${id} not found after update`);
-    }
-
-    return updatedOrder;
+      return updatedOrder;
+    });
   }
 
   /**

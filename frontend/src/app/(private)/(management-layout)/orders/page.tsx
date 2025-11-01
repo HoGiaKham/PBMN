@@ -5,43 +5,300 @@ import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
+import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { getAllOrders, Order } from "@/features/orders"
-import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
+import { getAllOrders, GetAllOrdersParams, Order, updateOrderStatus } from "@/features/orders"
 import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
-import React, { useCallback, useEffect, useMemo, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
+import { createPortal } from "react-dom"
 import {
   LuColumns3 as Columns3,
   LuPencilLine as PencilLine,
   LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2
+  LuTrash2 as Trash2,
+  LuChevronDown
 } from "react-icons/lu"
 import OrderModalForm from "./components/OrderModalForm"
+import { OrderStatus, ORDER_STATUS_CONFIG } from "@/features/orders"
+import clsx from "clsx"
+
+// StatusDropdownCell Component
+interface StatusDropdownCellProps {
+  order: Order
+  onStatusUpdate?: (order: Order, status: string) => void
+}
+
+function StatusDropdownCell({ order, onStatusUpdate }: StatusDropdownCellProps) {
+  const [open, setOpen] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const dropdownRef = useRef<HTMLDivElement>(null)
+  const [position, setPosition] = useState({ top: 0, right: 0 })
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        buttonRef.current?.contains(event.target as Node) ||
+        dropdownRef.current?.contains(event.target as Node)
+      ) {
+        return
+      }
+      setOpen(false)
+    }
+
+    if (open) {
+      document.addEventListener('mousedown', handleClickOutside)
+      return () => document.removeEventListener('mousedown', handleClickOutside)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (open && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect()
+      setPosition({
+        top: rect.bottom + window.scrollY + 4,
+        right: window.innerWidth - rect.right + window.scrollX,
+      })
+    }
+  }, [open])
+
+  const currentStatusConfig = ORDER_STATUS_CONFIG[order.orderStatus as keyof typeof ORDER_STATUS_CONFIG]
+  const allStatuses = Object.values(OrderStatus)
+
+  const handleStatusClick = (status: string) => {
+    if (onStatusUpdate && status !== order.orderStatus) {
+      onStatusUpdate(order, status)
+    }
+    setOpen(false)
+  }
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen(!open)}
+        className={clsx(
+          "inline-flex items-center gap-1 px-2 py-1 rounded text-sm font-medium cursor-pointer hover:opacity-80 transition-all",
+          currentStatusConfig?.color || "bg-gray-100 text-gray-700"
+        )}
+      >
+        {currentStatusConfig?.icon && <span>{currentStatusConfig.icon}</span>}
+        <span>{currentStatusConfig?.label || order.orderStatus}</span>
+        <LuChevronDown size={14} />
+      </button>
+
+      {open && typeof window !== 'undefined' && createPortal(
+        <div
+          ref={dropdownRef}
+          className="fixed z-[9999] py-1 bg-white border border-line rounded-md shadow min-w-fit max-w-fit grid grid-cols-2 gap-2"
+          style={{
+            top: `${position.top}px`,
+            right: `${position.right}px`,
+          }}
+        >
+          {allStatuses.map((status) => {
+            const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
+            return (
+              <button
+                key={status}
+                type="button"
+                onClick={() => handleStatusClick(status)}
+                className={clsx(
+                  "w-full text-left px-4 py-2 text-sm hover:bg-slate-50 transition-colors whitespace-nowrap",
+                  order.orderStatus === status && "bg-slate-50 font-medium"
+                )}
+              >
+                <span className="flex items-center gap-2">
+                  {config?.icon && <span>{config.icon}</span>}
+                  <span>{config?.label || status}</span>
+                </span>
+              </button>
+            )
+          })}
+        </div>,
+        document.body
+      )}
+    </>
+  )
+}
+
+// StatusTabs Component with overflow handling
+interface StatusTabsProps {
+  selectedStatus: string | null
+  onStatusChange: (status: string | null) => void
+}
+
+function StatusTabs({ selectedStatus, onStatusChange }: StatusTabsProps) {
+  const [showMore, setShowMore] = useState(false)
+  const [overflowCount, setOverflowCount] = useState(0)
+  const tabsContainerRef = useRef<HTMLDivElement>(null)
+  const tabsRef = useRef<(HTMLDivElement | null)[]>([])
+  const moreButtonRef = useRef<HTMLDivElement>(null)
+
+  const allTabs = useMemo(() => {
+    return [
+      { value: null, label: "Tất cả" },
+      ...Object.values(OrderStatus).map((status) => {
+        const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
+        return { value: status, label: config?.label || status }
+      })
+    ]
+  }, [])
+
+  // Calculate overflow
+  useEffect(() => {
+    const checkOverflow = () => {
+      const container = tabsContainerRef.current
+      if (!container) return
+
+      const containerWidth = container.offsetWidth
+      let totalWidth = 0
+      let count = allTabs.length
+
+      for (let i = 0; i < tabsRef.current.length; i++) {
+        const tab = tabsRef.current[i]
+        if (tab) {
+          totalWidth += tab.offsetWidth + 12 // 12 for gap-3
+          if (totalWidth > containerWidth) {
+            count = i
+            break
+          }
+        }
+      }
+
+      // Reserve space for "More" button if needed
+      const moreButtonWidth = 80 // Approximate width of "More" button
+      if (count < allTabs.length) {
+        // Check if we can fit one more tab or need to show more button
+        const nextTab = tabsRef.current[count]
+        if (nextTab && totalWidth + nextTab.offsetWidth + moreButtonWidth > containerWidth) {
+          count--
+        }
+      }
+
+      setOverflowCount(Math.max(0, allTabs.length - count))
+    }
+
+    checkOverflow()
+    window.addEventListener('resize', checkOverflow)
+    return () => window.removeEventListener('resize', checkOverflow)
+  }, [allTabs.length])
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        moreButtonRef.current &&
+        !moreButtonRef.current.contains(event.target as Node) &&
+        showMore
+      ) {
+        setShowMore(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    return () => document.removeEventListener('mousedown', handleClickOutside)
+  }, [showMore])
+
+  const visibleTabs = overflowCount > 0 ? allTabs.slice(0, -overflowCount) : allTabs
+  const overflowTabs = overflowCount > 0 ? allTabs.slice(-overflowCount) : []
+
+  return (
+    <div className="pt-3 border-b border-line bg-slate-50 px-content">
+      <div className="flex gap-3 items-center" ref={tabsContainerRef}>
+        {visibleTabs.map((tab, index) => (
+          <div
+            key={tab.value || 'all'}
+            ref={(el) => { tabsRef.current[index] = el }}
+            onClick={() => onStatusChange(tab.value)}
+            className={clsx(
+              "relative flex items-center px-4 pt-2 pb-1.5 cursor-pointer rounded-t-df border-x border-t -mb-px transition duration-150 whitespace-nowrap",
+              selectedStatus === tab.value
+                ? "text-slate-700 border-line bg-white"
+                : "text-slate-500 border-transparent hover:text-slate-900"
+            )}
+          >
+            <span className="align-middle tracking-[-0.025px] font-semibold text-[0.8rem]">
+              {tab.label}
+            </span>
+          </div>
+        ))}
+
+        {overflowCount > 0 && (
+          <div className="relative" ref={moreButtonRef}>
+            <div
+              onClick={() => setShowMore(!showMore)}
+              className={clsx(
+                "relative flex items-center px-3.5 pt-2 pb-1.5 cursor-pointer rounded-t-df border-x border-t -mb-px transition duration-150 whitespace-nowrap",
+                showMore
+                  ? "text-slate-700 border-line bg-white"
+                  : "text-slate-500 border-transparent hover:text-slate-900"
+              )}
+            >
+              <span className="align-middle tracking-[-0.025px] font-semibold text-[0.8rem] flex items-center gap-1">
+                Thêm
+                <LuChevronDown size={16} />
+              </span>
+            </div>
+
+            {showMore && (
+              <div className="absolute right-0 top-full mt-1 bg-white border border-line rounded-lg shadow-lg z-50 min-w-[200px]">
+                {overflowTabs.map((tab) => (
+                  <div
+                    key={tab.value || 'all'}
+                    onClick={() => {
+                      onStatusChange(tab.value)
+                      setShowMore(false)
+                    }}
+                    className={clsx(
+                      "px-4 py-2 cursor-pointer transition-colors whitespace-nowrap",
+                      selectedStatus === tab.value
+                        ? "bg-slate-50 text-slate-700 font-medium"
+                        : "text-slate-600 hover:bg-slate-50"
+                    )}
+                  >
+                    {tab.label}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export default function OrdersPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
-  const { setMessage } = useMessageToastStore()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selected, setSelected] = useState<Order | undefined>(undefined)
 
-  // bộ lọc
-  const [filter, setFilter] = useState<FilterColumnRequestDto>({
-    page: 1,
-    limit: 20,
-    key: undefined,
-    label: undefined,
-    source: undefined,
-    format: undefined,
-    enable: undefined,
-    enableWorkflow: undefined,
-  })
+  // Selected status tab
+  const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
+
+  // Search filters
+  const [searchCustomerName, setSearchCustomerName] = useState<string>("")
+  const [searchCreatorName, setSearchCreatorName] = useState<string>("")
+
+  // Pagination
+  const [page, setPage] = useState(1)
+  const limit = 20
+
+  // Build query params
+  const queryParams: GetAllOrdersParams = useMemo(() => {
+    const params: GetAllOrdersParams = { page, limit }
+    if (selectedStatus) params.status = selectedStatus
+    if (searchCustomerName) params.customerName = searchCustomerName
+    if (searchCreatorName) params.creatorName = searchCreatorName
+    return params
+  }, [selectedStatus, searchCustomerName, searchCreatorName, page, limit])
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: [ORDERS_KEY],
-    queryFn: () => getAllOrders(),
+    queryKey: [ORDERS_KEY, queryParams],
+    queryFn: () => getAllOrders(queryParams),
     ...queryClientParams,
   })
 
@@ -50,14 +307,16 @@ export default function OrdersPage() {
     setIsModalOpen(true)
   }, [])
 
-  const handleDelete = useCallback(async (order: Order) => {
+  const handleDelete = useCallback(async (_order: Order) => {
     try {
       refetch()
     } catch (e: any) {
-      setMessage([{ type: "error", content: e?.message || "Xoá thất bại" }])
+      showToast({
+        status: "failed",
+        title: e?.message || "Xoá thất bại",
+      })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [refetch])
 
   const handleClose = useCallback(() => {
     setIsModalOpen(false)
@@ -65,8 +324,29 @@ export default function OrdersPage() {
   }, [])
 
   const handleChangePage = (newPage: number) => {
-    setFilter((prev) => ({ ...prev, page: newPage }))
+    setPage(newPage)
   }
+
+  const handleStatusChange = (status: string | null) => {
+    setSelectedStatus(status)
+    setPage(1) // Reset to first page when changing status
+  }
+
+  const handleStatusUpdate = useCallback(async (order: Order, newStatus: string) => {
+    try {
+      await updateOrderStatus(order.id, newStatus as any)
+      showToast({
+        status: "success",
+        title: "Cập nhật trạng thái thành công",
+      })
+      refetch()
+    } catch (e: any) {
+      showToast({
+        status: "failed",
+        title: e?.message || "Cập nhật thất bại",
+      })
+    }
+  }, [refetch])
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -84,27 +364,41 @@ export default function OrdersPage() {
         },
       ],
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setHeaderSectionPage, refetch])
 
   return (
     <section>
+      {/* Tabs for status filtering */}
+      <StatusTabs
+        selectedStatus={selectedStatus}
+        onStatusChange={handleStatusChange}
+      />
+
       <div className="p-content">
         {/* Bộ lọc nhanh */}
         <div className="mb-3 flex gap-3 items-center flex-wrap">
           <SearchInput
             className="w-[320px]"
-            placeholder="Tìm theo key hoặc label…"
-            onChange={(value) => {
-              // để Enter mới áp
-              setFilter((prev) => ({ ...prev, key: value, label: value }))
+            placeholder="Tìm theo tên khách hàng…"
+            onChange={(value) => setSearchCustomerName(value)}
+            onSubmit={() => {
+              setPage(1)
+              refetch()
             }}
-            onSubmit={() => setFilter((prev) => ({ ...prev, page: 1 }))}
+            debounceDelay={300}
+          />
+          <SearchInput
+            className="w-[320px]"
+            placeholder="Tìm theo người tạo…"
+            onChange={(value) => setSearchCreatorName(value)}
+            onSubmit={() => {
+              setPage(1)
+              refetch()
+            }}
             debounceDelay={300}
           />
         </div>
-
-        <ColumnTable
+        <OrderTable
           columnsData={data?.data || []}
           total={data?.total}
           page={data?.page}
@@ -113,13 +407,14 @@ export default function OrdersPage() {
           onUpdate={handleUpdate}
           onDelete={handleDelete}
           onChangePage={handleChangePage}
+          onStatusUpdate={handleStatusUpdate}
         />
       </div>
 
       <Modal
         isOpen={isModalOpen}
         onClose={handleClose}
-        title={selected ? "Cập nhật cột" : "Thêm cột mới"}
+        title={selected ? `Chi tiết đơn hàng #${selected.orderNumber}` : "Chi tiết đơn hàng"}
       >
         <OrderModalForm
           order={selected}
@@ -131,7 +426,7 @@ export default function OrdersPage() {
   )
 }
 
-interface ColumnTableProps {
+interface OrderTableProps {
   loading: boolean
   columnsData: Order[]
   total?: number
@@ -140,9 +435,10 @@ interface ColumnTableProps {
   onUpdate: (order: Order) => void
   onDelete: (order: Order) => void
   onChangePage: (page: number) => void
+  onStatusUpdate?: (order: Order, status: string) => void
 }
 
-const ColumnTable = React.memo(function ColumnTable({
+const OrderTable = React.memo(function OrderTable({
   columnsData,
   total = 0,
   page = 1,
@@ -151,7 +447,8 @@ const ColumnTable = React.memo(function ColumnTable({
   onUpdate,
   onDelete,
   onChangePage,
-}: ColumnTableProps) {
+  onStatusUpdate,
+}: OrderTableProps) {
   const columns: DataColumn<Order>[] = useMemo(
     () => [
       {
@@ -207,18 +504,6 @@ const ColumnTable = React.memo(function ColumnTable({
         )
       },
       {
-        key: "orderStatus",
-        label: "Trạng thái đơn hàng",
-        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
-        render: (_: any, row: Order) => {
-          return (
-            <div>
-              {row.orderStatus}
-            </div>
-          )
-        }
-      },
-      {
         key: "totalAmount",
         label: "Tổng tiền",
         className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
@@ -241,8 +526,24 @@ const ColumnTable = React.memo(function ColumnTable({
         label: "Cập nhật lần cuối",
         render: (_: any, row: Order) => <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
       },
+      {
+        key: "statusUpdatedAt",
+        label: "Cập nhật trạng thái",
+        render: (_: any, row: Order) => {
+          if (!row.statusUpdatedAt) return <div className="text-slate-400">—</div>
+          return <div>{formatDate(row.statusUpdatedAt, "HH:mm dd/MM/yyyy")}</div>
+        },
+      },
+      {
+        key: "orderStatus",
+        label: "Trạng thái đơn hàng",
+        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        render: (_: any, row: Order) => {
+          return <StatusDropdownCell order={row} onStatusUpdate={onStatusUpdate} />
+        }
+      },
     ],
-    [onUpdate, onDelete],
+    [onUpdate, onDelete, onStatusUpdate],
   )
 
   return (

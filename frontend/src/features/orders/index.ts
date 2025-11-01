@@ -6,8 +6,10 @@ export {
   getOrdersByCustomerId,
   createOrder,
   updateOrder,
+  updateOrderStatus,
   deleteOrder,
 } from "./services/order-service"
+export type { GetAllOrdersParams } from "./services/order-service"
 export {
   OrderType,
   OrderStatus,
@@ -15,9 +17,9 @@ export {
   PaymentMethod,
   ShippingMethod,
   ShippingProvider,
-  ORDER_STATUS_CONFIG,
   PAYMENT_STATUS_CONFIG,
 } from "@/lib/shared/enums/order.enums"
+export { ORDER_STATUS_CONFIG } from "@/lib/shared/enums/order-status-config"
 export {
   CustomerSource,
   CustomerType,

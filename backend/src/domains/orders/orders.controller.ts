@@ -12,6 +12,7 @@ import {
 import { OrdersService } from "./orders.service";
 import { CreateOrderDto } from "./dto/create-order.dto";
 import { UpdateOrderDto } from "./dto/update-order.dto";
+import { UpdateOrderStatusDto } from "./dto/update-order-status.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
 import { User } from "../users/entities/user.entity";
@@ -58,6 +59,15 @@ export class OrdersController {
     @Body() dto: UpdateOrderDto,
   ) {
     return this.ordersService.update(id, user.id, dto);
+  }
+
+  @Put(":id/status")
+  async updateStatus(
+    @Param("id") id: string,
+    @CurrentUserInfo() user: User,
+    @Body() dto: UpdateOrderStatusDto,
+  ) {
+    return this.ordersService.updateStatus(id, user.id, dto);
   }
 
   @Delete(":id")

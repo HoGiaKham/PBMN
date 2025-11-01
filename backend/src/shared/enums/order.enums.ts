@@ -20,13 +20,22 @@ export enum OrderType {
  * Trạng thái đơn hàng
  */
 export enum OrderStatus {
-  PENDING = "pending", // Chờ xác nhận
+  NEW = "new", // Mới
+  NEED_ATTENTION = "need_attention", // Cần chú ý
+  RESTOCKING = "restocking", // Nhập hàng
   CONFIRMED = "confirmed", // Đã xác nhận
-  PROCESSING = "processing", // Đang xử lý
-  SHIPPING = "shipping", // Đang giao hàng
-  DELIVERED = "delivered", // Đã giao hàng
+  PACKAGING = "packaging", // Đóng gói
+  WAITING_FOR_PICKUP = "waiting_for_pickup", // Chờ lấy hàng
+  SHIPPED = "shipped", // Đã giao hàng
+  DELIVERED = "delivered", // Đã giao thành công
+  COLLECTED_MONEY = "collected_money", // Đã thu tiền
+  RETURNING = "returning", // Đang hoàn hàng
+  EXCHANGING = "exchanging", // Đang đổi hàng
+  PARTIAL_RETURN = "partial_return", // Hoàn hàng một phần
+  RETURNED = "returned", // Đã hoàn hàng
+  EXCHANGED = "exchanged", // Đã đổi hàng
   CANCELLED = "cancelled", // Đã hủy
-  RETURNED = "returned", // Đã trả hàng
+  DELETED_RECENTLY = "deleted_recently", // Mới xóa gần đây
 }
 
 /**
