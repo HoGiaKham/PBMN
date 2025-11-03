@@ -55,7 +55,7 @@
   --font-roboto: var(--font-roboto);
   --radius-df: 5px;
   --breakpoint-3xl: 1920px;
-  --padding-content: 1rem;
+  --padding-content: 0.75rem;
 
   /* Colors */
   --color-background: var(--background);

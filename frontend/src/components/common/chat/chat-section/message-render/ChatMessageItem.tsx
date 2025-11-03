@@ -9,6 +9,7 @@ import { LuLoader as Loader2 } from "react-icons/lu"
 import { memo } from "react"
 import Image from "next/image"
 import { FiAlertCircle } from "react-icons/fi"
+import { useAttachmentsMetadataQuery } from "@/hooks/queries/useAttachmentsMetadataQuery"
 
 interface ChatMessageItemProps {
   message: FacebookMessage
@@ -18,6 +19,7 @@ interface ChatMessageItemProps {
   dateSeparatorText?: string
   isFirstInGroup?: boolean
   profilePictureUrl?: string
+  accessToken?: string
 }
 
 // Memo component để chỉ rerender khi props thay đổi
@@ -29,11 +31,26 @@ const ChatMessageItem = memo(function ChatMessageItem({
   dateSeparatorText,
   isFirstInGroup = true,
   profilePictureUrl,
+  accessToken,
 }: ChatMessageItemProps) {
   const hasText = Boolean(message.message?.trim())
   const hasAttachments = Boolean(message.attachments?.data?.length)
   const systemMessage = isSystemMessage(message)
   const isReceiptTemplate = message.messageType === MessageType.RECEIPT_TEMPLATE
+
+  // Call API để lấy metadata của attachments theo messageId (với cache)
+  // Chỉ call API khi không phải receipt template và có attachments
+  const shouldFetchMetadata = hasAttachments && !isReceiptTemplate
+  const { data: attachmentsMetadata, isLoading: isLoadingMetadata } = useAttachmentsMetadataQuery(
+    shouldFetchMetadata ? message.messageId : undefined,
+    shouldFetchMetadata ? accessToken : undefined
+  )
+
+  // Sử dụng attachmentsMetadata nếu có, fallback về message.attachments
+  // Đối với receipt template, luôn dùng message.attachments
+  const attachmentsToRender = isReceiptTemplate || !attachmentsMetadata || attachmentsMetadata.length === 0
+    ? message.attachments
+    : { data: attachmentsMetadata }
 
   // ✅ Nếu là system message → render dạng thông báo giữa màn hình
   if (systemMessage && message.message) {
@@ -222,8 +239,15 @@ const ChatMessageItem = memo(function ChatMessageItem({
           )}
 
           {/* Other Attachments */}
-          {!isReceiptTemplate && hasAttachments && (
+          {!isReceiptTemplate && (hasAttachments || attachmentsToRender?.data?.length) && (
             <div className={clsx(hasText ? "mt-1" : "", "relative")}>
+              {/* Loading indicator khi đang fetch metadata */}
+              {isLoadingMetadata && !attachmentsToRender && (
+                <div className="flex items-center justify-center py-4">
+                  <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
+                </div>
+              )}
+              
               {/* Timestamp cho attachments khi không có text */}
               {!hasText && (
                 <>
@@ -252,7 +276,11 @@ const ChatMessageItem = memo(function ChatMessageItem({
                   )}
                 </>
               )}
-              <MessageAttachments attachments={message.attachments} direction={message.direction} />
+              
+              {/* Render attachments - sử dụng attachmentsMetadata nếu có, fallback về message.attachments */}
+              {attachmentsToRender && (
+                <MessageAttachments attachments={attachmentsToRender} direction={message.direction} />
+              )}
             </div>
           )}
         </div>

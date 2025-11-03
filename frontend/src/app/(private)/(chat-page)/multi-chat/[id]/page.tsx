@@ -4,18 +4,20 @@ import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupLi
 import ChatMessage from "@/components/common/chat/chat-section/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/chat-section/ChatMessagesHeader"
 import { ConversationSidebar } from "@/components/common/chat/conversation-sidebar/ConversationSidebar"
+import ChatHeaderFilters from "@/components/common/chat/shared/ChatHeaderFilters"
 import ConversationInfoSidebar from "@/components/common/chat/shared/ConversationInfoSidebar"
 import GroupChannelChatDropdown from "@/components/common/chat/shared/GroupChannelChatDropdown"
 import { ChannelSettingsProvider } from "@/context/ChannelSettingsContext"
 import { ChatEventProvider } from "@/context/ChatEventContext"
 import { ConversationsProvider, useConversationsContext } from "@/context/ConversationsContext"
 import { useGroupChannelChats } from "@/context/GroupChannelChatContext"
+import { useHeader } from "@/context/HeaderContext"
 import { MessageProvider } from "@/context/MessageContext"
 import { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { useRouter } from "next/navigation"
-import { use, useCallback, useEffect, useMemo, useState } from "react"
+import { use, useEffect, useLayoutEffect, useMemo, useState } from "react"
 
 export default function MultiChatIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -66,21 +68,26 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
 
 function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChannelChat }) {
   const router = useRouter()
+  const { setHeaderContent } = useHeader()
+  const conversationsContext = useConversationsContext()
   const groupChannelChats = useGroupChannelChats()
   const {
     selectedConversation,
     selectedId,
     isLoading,
     handleSync,
-    setSelectedId,
   } = useConversationsContext()
 
-  const handleSelectConversation = useCallback(
-    (id: number, _metadata: any) => {
-      setSelectedId(id)
-    },
-    [setSelectedId],
-  )
+  // Set header content cho trang chat - truyền context vào component
+  useLayoutEffect(() => {
+    // Truyền context vào component vì header nằm ngoài ConversationsProvider tree
+    setHeaderContent(<ChatHeaderFilters context={conversationsContext} />)
+
+    // Cleanup: reset về null khi unmount
+    return () => {
+      setHeaderContent(null)
+    }
+  }, [setHeaderContent, conversationsContext])
 
   const handleChannelChange = useMemo(
     () => (channelId: number) => router.push(`/multi-chat/${channelId}`),
@@ -102,7 +109,6 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
             triggerRef={triggerRef}
           />
         )}
-        onSelect={handleSelectConversation}
         channelMetadata={groupChannelChat.channelMetadata}
       />
 

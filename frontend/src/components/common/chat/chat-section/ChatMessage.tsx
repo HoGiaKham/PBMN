@@ -574,6 +574,10 @@ export default function ChatMessage({
                   ? `msg-${msg.id}`
                   : `fallback-${index}`
 
+              // Lấy accessToken từ channelMetadata
+              const currentChannel = channelId && channelMetadata ? channelMetadata[channelId] : undefined
+              const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
+
               return (
                 <ChatMessageItem
                   key={uniqueKey}
@@ -584,6 +588,7 @@ export default function ChatMessage({
                   dateSeparatorText={msg.dateSeparatorText}
                   isFirstInGroup={msg.isFirstInGroup}
                   profilePictureUrl={selectedConversation?.profilePictureUrl}
+                  accessToken={accessToken}
                 />
               )
             })}

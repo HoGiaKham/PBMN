@@ -19,6 +19,7 @@ import { StorageModule } from "src/infrastructure/minio/minio.module";
     HttpModule,
     TypeOrmModule.forFeature([UploadFile]),
     StorageModule, // Import để inject MinIO client
+    // CacheModule không cần import vì GlobalCacheModule đã là Global module
   ],
   controllers: [FacebookAttachmentsController],
   providers: [FacebookAttachmentsService],

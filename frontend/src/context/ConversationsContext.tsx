@@ -4,7 +4,7 @@ import { createContext, useContext, ReactNode } from "react"
 import { useConversations, ConversationFilters } from "@/hooks/useConversations"
 import { FacebookConversation } from "@/features/facebook/types"
 
-interface ConversationsContextValue {
+export interface ConversationsContextValue {
   conversations: FacebookConversation[]
   selectedId: number | undefined
   selectedConversation: FacebookConversation | undefined
@@ -26,7 +26,7 @@ interface ConversationsContextValue {
   clearFilters: () => void
 }
 
-const ConversationsContext = createContext<ConversationsContextValue | null>(null)
+export const ConversationsContext = createContext<ConversationsContextValue | null>(null)
 
 export function ConversationsProvider({
   children,

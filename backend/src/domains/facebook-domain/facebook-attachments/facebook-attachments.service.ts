@@ -6,10 +6,20 @@ import FormData from "form-data";
 import { Client } from "minio";
 import { extname } from "path";
 import { firstValueFrom } from "rxjs";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { FacebookAttachmentUploadFailedException } from "src/common/exceptions";
+import {
+  normalizeFacebookAttachments,
+  normalizeStickerAttachment,
+} from "src/common/helper/extract-message-webhook.helper";
+import { CacheService } from "src/infrastructure/cache/cache.service";
 import { AttachmentType } from "src/shared/enums/attachment.enums";
 import { BUCKET_FACEBOOK_ATTACHMENTS } from "src/shared/value-objects/bucket.constants";
-import { FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT } from "src/shared/value-objects/facebook.constants";
+import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
+import {
+  FACEBOOK_GRAPH_API_URL,
+  FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT,
+} from "src/shared/value-objects/facebook.constants";
 import { Readable } from "stream";
 import { In, Repository } from "typeorm";
 import { UploadFile } from "../../upload/entities/upload-file.entity";
@@ -30,6 +40,7 @@ export class FacebookAttachmentsService {
     @Inject("MINIO_CLIENT")
     private readonly minioClient: Client,
     private readonly configService: ConfigService,
+    private readonly cacheService: CacheService,
   ) {
     this.minioPublicUrl =
       this.configService.getOrThrow<string>("MINIO_PUBLIC_URL");
@@ -363,5 +374,83 @@ export class FacebookAttachmentsService {
     }
 
     return results;
+  }
+
+  /**
+   * Get attachments metadata by message ID từ Facebook API
+   * 
+   * Flow:
+   * 1. Check cache trước
+   * 2. Nếu có cache thì return ngay
+   * 3. Nếu không có cache thì call Facebook API với fields: "id,sticker,attachments"
+   * 4. Normalize attachments và sticker
+   * 5. Lưu vào cache
+   * 6. Trả về normalized attachments
+   * 
+   * @param messageId - Facebook message ID (messageId field)
+   * @param accessToken - Page Access Token (frontend truyền lên)
+   * @returns Normalized attachments array
+   */
+  async getAttachmentsMetadataByMessageId(
+    messageId: string,
+    accessToken: string,
+  ): Promise<{ count: number; attachments: any[] }> {
+    // Build cache key
+    const cacheKey = buildCacheKey("facebook:attachments:metadata", {
+      messageId,
+    });
+
+    // Check cache
+    const cached = await this.cacheService.get<{
+      count: number;
+      attachments: any[];
+    }>(cacheKey);
+    if (cached) {
+      this.logger.debug(`Get attachments metadata from cache for messageId: ${messageId}`);
+      return cached;
+    }
+
+    // 1. Call Facebook API với chỉ 2 fields: id, sticker, attachments
+    const { data: fbMessage } = await this.httpService.axiosRef.get<any>(
+      `${FACEBOOK_GRAPH_API_URL}/${messageId}`,
+      {
+        params: {
+          access_token: accessToken,
+          fields: "id,sticker,attachments", // Chỉ lấy 2 fields như yêu cầu
+        },
+        headers: { "Cache-Control": "no-store" },
+      }
+    );
+
+    // 2. Normalize attachments
+    let normalizedAttachments: any = null;
+
+    // Normalize attachments nếu có
+    if (fbMessage.attachments) {
+      normalizedAttachments = normalizeFacebookAttachments(fbMessage.attachments);
+    }
+
+    // Normalize sticker nếu có (sticker được gửi riêng, không trong attachments)
+    if (fbMessage.sticker) {
+      normalizedAttachments = normalizeStickerAttachment(
+        fbMessage.sticker,
+        messageId,
+        normalizedAttachments || undefined
+      );
+    }
+
+    // 3. Prepare result
+    const result = {
+      count: normalizedAttachments?.data?.length || 0,
+      attachments: normalizedAttachments?.data || [],
+    };
+
+    // 4. Save to cache
+    await this.cacheService.set(cacheKey, result, {
+      ttlSeconds: TTL_DEFAULT,
+      tags: ["facebook:attachments"],
+    });
+
+    return result;
   }
 }

@@ -1,6 +1,7 @@
 "use client"
 import { useSocket } from "@/context/SocketContext"
 import { useTheme } from "@/context/ThemeContext"
+import { useHeader } from "@/context/HeaderContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { useLogout } from "@/hooks/useLogout"
 import clsx from "clsx"
@@ -20,6 +21,7 @@ export default function AppHeader() {
   const { sidebarCollapsed } = useTheme()
   const { currentUser } = useAuthStore()
   const { socket, isConnected } = useSocket()
+  const { headerContent } = useHeader()
   const [showNotificationAlert, setShowNotificationAlert] = useState(false)
   const router = useRouter()
 
@@ -128,40 +130,44 @@ export default function AppHeader() {
         )}
       >
         <div className="flex items-center gap-2 relative">
-          <div className="relative flex items-center border border-line rounded-df pl-2 py-2 h-[38px] max-h-[38px] bg-white transition-all duration-300 w-[400px]">
-            <Search className="w-5 h-5 mr-2 text-slate-500 flex-shrink-0" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => handleSearch(e.target.value)}
-              onKeyDown={handleKeyDown}
-              onFocus={() => searchQuery && setShowSuggestions(suggestions.length > 0)}
-              onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-              placeholder="Tìm kiếm trang..."
-              className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.85rem]"
-            />
+          {headerContent ? (
+            headerContent
+          ) : (
+            <div className="relative flex items-center border border-line rounded-df pl-2 py-2 h-[38px] max-h-[38px] bg-white transition-all duration-300 w-[400px]">
+              <Search className="w-5 h-5 mr-2 text-slate-500 flex-shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => handleSearch(e.target.value)}
+                onKeyDown={handleKeyDown}
+                onFocus={() => searchQuery && setShowSuggestions(suggestions.length > 0)}
+                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                placeholder="Tìm kiếm trang..."
+                className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.85rem]"
+              />
 
-            {/* Suggestions Dropdown */}
-            {showSuggestions && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-line rounded-df shadow-lg max-h-[300px] overflow-y-auto z-50">
-                {suggestions.map((suggestion, index) => (
-                  <button
-                    key={suggestion.href}
-                    type="button"
-                    onClick={() => handleSelectSuggestion(suggestion.href)}
-                    className={clsx(
-                      "w-full text-left px-3 py-2.5 text-[0.85rem] font-medium transition-colors",
-                      index === selectedIndex
-                        ? "bg-primary-bg text-primary"
-                        : "text-gray-700 hover:bg-slate-50",
-                    )}
-                  >
-                    {suggestion.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+              {/* Suggestions Dropdown */}
+              {showSuggestions && (
+                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-line rounded-df shadow-lg max-h-[300px] overflow-y-auto z-50">
+                  {suggestions.map((suggestion, index) => (
+                    <button
+                      key={suggestion.href}
+                      type="button"
+                      onClick={() => handleSelectSuggestion(suggestion.href)}
+                      className={clsx(
+                        "w-full text-left px-3 py-2.5 text-[0.85rem] font-medium transition-colors",
+                        index === selectedIndex
+                          ? "bg-primary-bg text-primary"
+                          : "text-gray-700 hover:bg-slate-50",
+                      )}
+                    >
+                      {suggestion.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-5">

@@ -1,4 +1,5 @@
 import httpRequest, { httpUploadRequest } from "@/lib/server/httpRequest"
+import { NormalizedAttachment } from "../dto"
 
 export interface FacebookAttachment {
   id: string
@@ -62,19 +63,24 @@ export const uploadFacebookMessageAttachments = async (
 }
 
 /**
- * Lấy metadata của nhiều attachments
+ * Lấy metadata của attachments theo message ID
  *
- * @param ids - Array of attachment IDs (DB ID hoặc Facebook attachment_id)
- * @returns Array of metadata
+ * @param messageId - Facebook message ID
+ * @param accessToken - Page Access Token
+ * @returns Array of normalized attachments từ Facebook API
  */
 export const getAttachmentsMetadata = async (
-  ids: (string | number)[],
-): Promise<UploadFileMetadata[]> => {
-  const idsString = ids.join(",")
-
-  return httpRequest<UploadFileMetadata[]>(`/facebook/attachments/metadata?ids=${idsString}`, {
+  messageId: string,
+  accessToken: string,
+): Promise<NormalizedAttachment[]> => {
+  const response = await httpRequest<{
+    count: number
+    attachments: NormalizedAttachment[]
+  }>(`/facebook/attachments/metadata/${messageId}?accessToken=${encodeURIComponent(accessToken)}`, {
     method: "GET",
   })
+
+  return response.attachments || []
 }
 
 /**

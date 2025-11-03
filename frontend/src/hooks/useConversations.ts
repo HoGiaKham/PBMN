@@ -1,19 +1,16 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { InfiniteData, useQueryClient } from "@tanstack/react-query"
-import { Tag } from "@/features/conversation-tags"
-import { assignTag as assignTagApi, unassignTag as unassignTagApi } from "@/features/conversation-tags"
-import { addAssign, removeAssign } from "@/features/facebook/services/facebook-conversation-service"
+import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import { showToast } from "@/components/common/ToastMessage"
+import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
+import { ChangeItem, useChanges, useChatMessage, useConversationUpdate } from "@/context/ChatEventContext"
+import { assignTag as assignTagApi, Tag, unassignTag as unassignTagApi } from "@/features/conversation-tags"
+import { addAssign, markConversationAsRead, removeAssign } from "@/features/facebook/services/facebook-conversation-service"
+import { syncFacebookMessages } from "@/features/facebook/services/facebook-message-service"
 import { FacebookConversation } from "@/features/facebook/types"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
-import { FACEBOOK_CONVERSATIONS_KEY, FACEBOOK_CONVERSATIONS_BY_GROUPS_KEY } from "@/lib/constants"
-import { useChatMessage, useConversationUpdate, useChanges, ChangeItem } from "@/context/ChatEventContext"
-import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
-import { showToast } from "@/components/common/ToastMessage"
-import { syncFacebookMessages } from "@/features/facebook/services/facebook-message-service"
-import { markConversationAsRead } from "@/features/facebook/services/facebook-conversation-service"
-import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import { useQueryClient } from "@tanstack/react-query"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 export interface ConversationFilters {
   search?: string
@@ -40,8 +37,7 @@ interface UseConversationsReturn {
   isFetchingNextPage: boolean
   hasNextPage: boolean
   isLoading: boolean
-  queryKey: any[] // Expose query key để ConversationsContext có thể dùng
-  
+
   setSelectedId: (id: number | undefined) => void
   updateFilters: (filters: Partial<ConversationFilters>) => void
   handleLoadMore: () => void
@@ -54,9 +50,38 @@ interface UseConversationsReturn {
   clearFilters: () => void
 }
 
-export function useConversations({ 
-  channelIds, 
-  initialFilters = {} 
+/**
+ * Sort conversations theo quy tắc backend:
+ * 1. isRead ASC (false lên trước true)
+ * 2. lastInboundMessageAt DESC (NULLS LAST - nghĩa là null xuống dưới)
+ * 3. lastMessageAt DESC
+ * 
+ * ⚠️ QUAN TRỌNG: Hàm này phải được mở rộng khi backend thêm sort options mới
+ */
+function sortConversations(conversations: FacebookConversation[]): FacebookConversation[] {
+  return [...conversations].sort((a, b) => {
+    // 1. Sort by isRead: false (unread) comes before true (read)
+    if (a.isRead !== b.isRead) {
+      return a.isRead ? 1 : -1 // false (-1) comes before true (1)
+    }
+
+    // 2. Sort by lastInboundMessageAt DESC (null values treated as lowest)
+    const aInbound = a.lastInboundMessageAt ? new Date(a.lastInboundMessageAt).getTime() : 0
+    const bInbound = b.lastInboundMessageAt ? new Date(b.lastInboundMessageAt).getTime() : 0
+    if (aInbound !== bInbound) {
+      return bInbound - aInbound // DESC: larger values first
+    }
+
+    // 3. Sort by lastMessageAt DESC (null values treated as lowest)
+    const aLastMsg = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0
+    const bLastMsg = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0
+    return bLastMsg - aLastMsg // DESC: larger values first
+  })
+}
+
+export function useConversations({
+  channelIds,
+  initialFilters = {}
 }: UseConversationsProps): UseConversationsReturn {
   const queryClient = useQueryClient()
   const { allTags, getSettings } = useChannelSettingsContext()
@@ -80,7 +105,7 @@ export function useConversations({
       readByMe: filters.readByMe,
       fromDate: filters.fromDate || undefined, // Convert null to undefined
       toDate: filters.toDate || undefined, // Convert null to undefined
-      limit: 50,
+      limit: 100,
       page: 1,
     }
 
@@ -96,47 +121,125 @@ export function useConversations({
     }
   }, [channelIds, filters, isGroupMode])
 
-  // Compute queryKey từ params
-  const queryKey = useMemo(() => {
-    return isGroupMode 
-      ? [FACEBOOK_CONVERSATIONS_BY_GROUPS_KEY, queryParams]
-      : [FACEBOOK_CONVERSATIONS_KEY, queryParams]
-  }, [isGroupMode, queryParams])
-
   // Dùng chung một hook cho cả single và group mode
   const query = useConversationInfiniteQuery(queryParams)
 
-  const conversations = useMemo(() => {
-    if (!query.data) return []
-    return query.data.pages.flatMap(page => page.data)
+  // State riêng để quản lý conversations (không phụ thuộc query cache)
+  const [conversationsState, setConversationsState] = useState<FacebookConversation[]>([])
+  
+  // Ref để track pages đã được xử lý (dùng để chỉ xử lý page mới)
+  const processedPagesRef = useRef<Set<number>>(new Set())
+
+  // Sync data từ query vào state với upsert (không trùng id)
+  // Reset state và processed pages khi filters thay đổi
+  useEffect(() => {
+    // Reset state và processed pages khi query params thay đổi (filters thay đổi)
+    setConversationsState([])
+    processedPagesRef.current.clear()
+  }, [queryParams])
+
+  // Chỉ xử lý page mới vừa được load (không xử lý lại các page cũ)
+  useEffect(() => {
+    if (!query.data || query.data.pages.length === 0) return
+
+    const newPages = query.data.pages
+    const processedPages = processedPagesRef.current
+    
+    // Tìm page mới chưa được xử lý
+    newPages.forEach((page, index) => {
+      const pageNumber = page.page || (index + 1)
+      
+      if (!processedPages.has(pageNumber) && page.data && page.data.length > 0) {
+        // Xử lý page mới: upsert vào state
+        setConversationsState(prev => {
+          const existingMap = new Map(prev.map(c => [c.id, c]))
+          
+          // Upsert conversations từ page mới
+          page.data.forEach((conv: FacebookConversation) => {
+            existingMap.set(conv.id, conv)
+          })
+          
+          return Array.from(existingMap.values())
+        })
+        
+        // Đánh dấu page đã được xử lý
+        processedPages.add(pageNumber)
+      }
+    })
   }, [query.data])
+
+  // ⚠️ QUAN TRỌNG: Không sort conversations trong useMemo
+  // Sort chỉ được thực hiện khi:
+  // 1. Chuyển conversation khác (trong setSelectedId)
+  // 2. Nhận socket update cho conversation không được select (trong useConversationUpdate)
+  // 3. Thêm conversation mới từ socket
+  // Điều này đảm bảo conversation đang select không bị sort ngay khi mark as read
+  const conversations = conversationsState
 
   // Wrapper setSelectedId để mark as read khi select conversation
   const setSelectedId = useCallback((id: number | undefined) => {
     const prevId = prevSelectedIdRef.current
-    
+
     // Update state ngay lập tức để không block UI
     setSelectedIdState(id)
-    prevSelectedIdRef.current = id
-
-    // Nếu có conversation cũ và chuyển sang conversation khác
-    if (prevId && prevId !== id) {
-      // Conversation cũ sẽ được sort lại thông qua socket update khi backend sort
-      // Không cần làm gì ở đây, socket event conversation:update sẽ tự động update
-    }
-
-    // Mark as read conversation mới được select (non-blocking)
-    if (id && prevId !== id) {
-      const conversation = conversations.find(c => c.id === id)
-      // Chỉ mark as read nếu conversation chưa read
+    
+    // Mark as read conversation được select (ngay lập tức - optimistic update)
+    // ⚠️ QUAN TRỌNG: Update conversation nhưng KHÔNG SORT ngay
+    // Chỉ update fields: isRead = true, unreadCount = 0
+    // Sort sẽ được thực hiện khi chuyển sang conversation khác
+    if (id) {
+      // Check conversation trước khi update state
+      const conversation = conversationsState.find(c => c.id === id)
+      
+      // Update state ngay lập tức nếu conversation chưa read
+      // CHỈ UPDATE, KHÔNG SORT
       if (conversation && !conversation.isRead) {
+        setConversationsState(prev => prev.map(c => {
+          if (c.id === id) {
+            // Update ngay lập tức: isRead = true, unreadCount = 0
+            // Giữ nguyên vị trí trong list (không sort)
+            return { ...c, isRead: true, unreadCount: 0 }
+          }
+          return c
+        }))
+
+        // Call API để backend update (socket sẽ confirm sau)
         markConversationAsRead(id).catch((error) => {
           console.error("Failed to mark conversation as read:", error)
         })
-        // Socket event conversation:update sẽ tự động update conversation và sort lại
       }
     }
-  }, [conversations])
+
+    // Nếu có conversation cũ và chuyển sang conversation khác
+    // Sort lại list nhưng GIỮ conversation đang select ở vị trí hiện tại
+    // ⚠️ QUAN TRỌNG: Conversation đang select KHÔNG BAO GIỜ bị sort
+    if (prevId && prevId !== id && prevId !== undefined) {
+      setConversationsState(prev => {
+        // Tách conversation đang select ra
+        const selectedConv = prev.find(c => c.id === id)
+        const otherConvs = prev.filter(c => c.id !== id)
+        
+        if (!selectedConv) {
+          // Nếu không tìm thấy conversation đang select → sort toàn bộ
+          return sortConversations(prev)
+        }
+        
+        // Sort các conversation khác
+        const sortedOthers = sortConversations(otherConvs)
+        
+        // Tìm vị trí để insert conversation đang select
+        // Giữ nguyên vị trí hiện tại của nó (không sort)
+        const selectedIndex = prev.findIndex(c => c.id === id)
+        const newList = [...sortedOthers]
+        newList.splice(selectedIndex, 0, selectedConv)
+        
+        return newList
+      })
+    }
+
+    // Update prevSelectedIdRef sau khi xử lý xong
+    prevSelectedIdRef.current = id
+  }, [conversationsState])
 
   const updateFilters = useCallback((newFilters: Partial<ConversationFilters>) => {
     setFilters(prev => ({ ...prev, ...newFilters }))
@@ -153,7 +256,7 @@ export function useConversations({
     if (allTags && allTags.length > 0 && filters.tagIds && filters.tagIds.length > 0) {
       const validKeys = new Set(allTags.map(t => t.globalKey))
       const validTagIds = filters.tagIds.filter(key => validKeys.has(key))
-      
+
       if (validTagIds.length !== filters.tagIds.length) {
         setFilters(prev => ({ ...prev, tagIds: validTagIds }))
       }
@@ -170,6 +273,7 @@ export function useConversations({
       })
     }
 
+    // Update messages cache (vẫn dùng queryClient cho messages)
     queryClient.setQueryData(["facebook-messages", msg.conversationId, 50], (old: any) => {
       if (!old) return old
       const newPages = [...old.pages]
@@ -186,69 +290,83 @@ export function useConversations({
   }, [queryClient]))
 
   useConversationUpdate(useCallback((updated: FacebookConversation) => {
-    if (!query.data) return
-    
-    const exists = conversations.some(c => c.id === updated.id)
-    
-    if (exists) {
-      queryClient.setQueryData(queryKey, (old: InfiniteData<any> | undefined) => {
-        if (!old) return old
-        return {
-          ...old,
-          pages: old.pages.map(page => ({
-            ...page,
-            data: page.data.map((c: FacebookConversation) => {
-              if (c.id === updated.id) {
-                // Preserve tags from updated conversation nếu có, không thì giữ tags cũ
-                // Backend có thể trả về tags trong updated conversation
-                return { ...c, ...updated, tags: updated.tags || c.tags }
-              }
-              return c
-            }),
-          })),
+    // Upsert conversation vào state (update nếu đã có, thêm mới nếu chưa có)
+    // ⚠️ QUAN TRỌNG: Không sort lại nếu là conversation đang được select
+    // Chỉ update field, sort sẽ được thực hiện khi chuyển conversation khác
+    setConversationsState(prev => {
+      const exists = prev.some(c => c.id === updated.id)
+      const isSelected = selectedId === updated.id
+      
+      if (exists) {
+        // Conversation đã tồn tại: update (preserve tags nếu không có trong updated)
+        // Nếu là conversation đang select → update nhưng giữ nguyên vị trí (không sort)
+        if (isSelected) {
+          return prev.map(c => {
+            if (c.id === updated.id) {
+              return { ...c, ...updated, tags: updated.tags || c.tags }
+            }
+            return c
+          })
+        } else {
+          // Conversation không được select → update và sort lại
+          // Nhưng phải tách conversation đang select ra (nếu có)
+          const selectedConv = prev.find(c => c.id === selectedId)
+          const updatedList = prev.map(c => {
+            if (c.id === updated.id) {
+              return { ...c, ...updated, tags: updated.tags || c.tags }
+            }
+            return c
+          })
+          
+          if (selectedId && selectedConv) {
+            // Tách conversation đang select ra
+            const otherConvs = updatedList.filter(c => c.id !== selectedId)
+            const sortedOthers = sortConversations(otherConvs)
+            
+            // Giữ conversation đang select ở vị trí hiện tại
+            const selectedIndex = updatedList.findIndex(c => c.id === selectedId)
+            const newList = [...sortedOthers]
+            newList.splice(selectedIndex, 0, selectedConv)
+            
+            return newList
+          } else {
+            // Không có conversation đang select → sort toàn bộ
+            return sortConversations(updatedList)
+          }
         }
-      })
-    } else {
-      const matches = doesConversationMatchFilters(updated, filters)
-      if (matches) {
-        queryClient.invalidateQueries({ queryKey })
+      } else {
+        // Conversation mới: check filters và thêm nếu match
+        const matches = doesConversationMatchFilters(updated, filters)
+        if (matches) {
+          return sortConversations([...prev, updated])
+        }
+        return prev
       }
-    }
-  }, [query.data, queryKey, queryClient, filters, conversations]))
+    })
+  }, [filters, selectedId]))
 
-  // Helper function để update conversation trong cache
-  const updateConversationInCache = useCallback((
+  // Helper function để update conversation trong state
+  const updateConversationInState = useCallback((
     conversationId: number,
     updater: (conv: FacebookConversation) => FacebookConversation | null
   ) => {
-    queryClient.setQueryData(queryKey, (old: InfiniteData<any> | undefined) => {
-      if (!old) return old
-      return {
-        ...old,
-        pages: old.pages.map(page => ({
-          ...page,
-          data: page.data.map((c: FacebookConversation) => {
-            if (c.id === conversationId) {
-              return updater(c) ?? c
-            }
-            return c
-          }),
-        })),
+    setConversationsState(prev => prev.map(c => {
+      if (c.id === conversationId) {
+        return updater(c) ?? c
       }
-    })
-  }, [queryKey, queryClient])
+      return c
+    }))
+  }, [])
 
   // Handle changes event - dùng switch case để dispatch theo type
   useChanges(useCallback((payload) => {
-    if (!query.data) return
-
     payload.changes.forEach((change: ChangeItem) => {
       if (!change.conversationId) return
 
       switch (change.type) {
         case "tag":
           if (change.verb === "add" && change.tag) {
-            updateConversationInCache(change.conversationId, (c) => {
+            updateConversationInState(change.conversationId, (c) => {
               const existingTags = c.tags || []
               const tagExists = existingTags.some(t => t.id === change.tag.id)
               if (!tagExists) {
@@ -257,7 +375,7 @@ export function useConversations({
               return c
             })
           } else if (change.verb === "remove" && change.tagId) {
-            updateConversationInCache(change.conversationId, (c) => {
+            updateConversationInState(change.conversationId, (c) => {
               return { ...c, tags: (c.tags || []).filter(t => t.id !== change.tagId) }
             })
           }
@@ -265,19 +383,18 @@ export function useConversations({
 
         case "user":
           if (change.verb === "assign" && change.user) {
-            // Format: change.user = { id, fullName } - consistent với tag object
-            updateConversationInCache(change.conversationId, (c) => {
-              return { 
-                ...c, 
+            updateConversationInState(change.conversationId, (c) => {
+              return {
+                ...c,
                 assignedUserId: change.user.id,
                 assignedUser: change.user,
                 assignedByUserId: change.assignedByUserId,
               }
             })
           } else if (change.verb === "unassign") {
-            updateConversationInCache(change.conversationId, (c) => {
-              return { 
-                ...c, 
+            updateConversationInState(change.conversationId, (c) => {
+              return {
+                ...c,
                 assignedUserId: undefined,
                 assignedByUserId: undefined,
                 assignedUser: undefined,
@@ -286,29 +403,11 @@ export function useConversations({
           }
           break
 
-        // Có thể thêm các cases khác ở đây:
-        // case "read":
-        //   if (change.verb === "mark") {
-        //     updateConversationInCache(change.conversationId, (c) => {
-        //       return { ...c, isRead: true, unreadCount: 0 }
-        //     })
-        //   }
-        //   break
-
-        // case "status":
-        //   if (change.verb === "update" && change.status) {
-        //     updateConversationInCache(change.conversationId, (c) => {
-        //       return { ...c, status: change.status }
-        //     })
-        //   }
-        //   break
-
         default:
-          // Unknown change type - có thể log warning
           break
       }
     })
-  }, [query.data, updateConversationInCache]))
+  }, [updateConversationInState]))
 
   // Public methods để gọi API - socket sẽ tự động update qua changes event
   const handleAssignTag = useCallback(async (conversationId: number, tagId: number) => {
@@ -368,7 +467,7 @@ export function useConversations({
       setIsLoading(true)
       const result = await syncFacebookMessages(selectedId)
       if (result) {
-        await queryClient.invalidateQueries({
+        queryClient.invalidateQueries({
           queryKey: ["facebook-messages", selectedId],
         })
         showToast({
@@ -394,7 +493,6 @@ export function useConversations({
     isFetchingNextPage: query.isFetchingNextPage,
     hasNextPage: query.hasNextPage,
     isLoading,
-    queryKey,
     setSelectedId,
     updateFilters,
     handleLoadMore,

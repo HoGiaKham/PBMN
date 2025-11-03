@@ -271,47 +271,4 @@ export function useChanges(callback: EventCallback<"changes">) {
     const unsubscribe = subscribe("changes", callback)
     return unsubscribe
   }, [callback, subscribe])
-}
-
-/**
- * Hook tổng hợp để lắng nghe tất cả chat events
- *
- * @example
- * useChatEvents({
- *   onNewMessage: (message) => {...},
- *   onConversationUpdate: (conversation) => {...},
- *   onChanges: (payload) => {...}
- * })
- */
-export function useChatEvents(handlers: {
-  onNewMessage?: EventCallback<"message:new">
-  onConversationUpdate?: EventCallback<"conversation:update">
-  onChanges?: EventCallback<"changes">
-}) {
-  const { subscribe } = useChatEventContext()
-
-  useEffect(() => {
-    const unsubscribes: (() => void)[] = []
-
-    if (handlers.onNewMessage) {
-      unsubscribes.push(subscribe("message:new", handlers.onNewMessage))
-    }
-
-    if (handlers.onConversationUpdate) {
-      unsubscribes.push(subscribe("conversation:update", handlers.onConversationUpdate))
-    }
-
-    if (handlers.onChanges) {
-      unsubscribes.push(subscribe("changes", handlers.onChanges))
-    }
-
-    return () => {
-      unsubscribes.forEach((unsubscribe) => unsubscribe())
-    }
-  }, [
-    handlers.onNewMessage,
-    handlers.onConversationUpdate,
-    handlers.onChanges,
-    subscribe,
-  ])
-}
+} 

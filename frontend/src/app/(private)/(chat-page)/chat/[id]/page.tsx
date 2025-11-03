@@ -2,6 +2,7 @@
 
 import ChatMessage from "@/components/common/chat/chat-section/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/chat-section/ChatMessagesHeader"
+import ChatHeaderFilters from "@/components/common/chat/shared/ChatHeaderFilters"
 import { ConversationSidebar } from "@/components/common/chat/conversation-sidebar/ConversationSidebar"
 import ChannelDropdown from "@/components/common/chat/shared/ChannelDropdown"
 import ConversationInfoSidebar from "@/components/common/chat/shared/ConversationInfoSidebar"
@@ -9,13 +10,14 @@ import { useChannels } from "@/context/ChannelContext"
 import { ChannelSettingsProvider } from "@/context/ChannelSettingsContext"
 import { ChatEventProvider } from "@/context/ChatEventContext"
 import { ConversationsProvider, useConversationsContext } from "@/context/ConversationsContext"
+import { useHeader } from "@/context/HeaderContext"
 import { MessageProvider } from "@/context/MessageContext"
 import { getChannelById } from "@/features/channel/services/channel-service"
 import { Channel } from "@/features/channel/types"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { use, useCallback, useEffect, useMemo, useState } from "react"
+import { use, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react"
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -54,17 +56,30 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 function ChatPageContent({ channel }: { channel: Channel }) {
   const router = useRouter()
   const channels = useChannels()
+  const conversationsContext = useConversationsContext()
   const {
     selectedConversation,
     selectedId,
     isLoading,
     handleSync,
     setSelectedId,
-  } = useConversationsContext()
+  } = conversationsContext
+  const { setHeaderContent } = useHeader()
 
   const channelMetadata: Record<number, Channel> = useMemo(() => {
     return { [channel.id]: channel }
   }, [channel])
+
+  // Set header content cho trang chat - truyền context vào component
+  useLayoutEffect(() => {
+    // Truyền context vào component vì header nằm ngoài ConversationsProvider tree
+    setHeaderContent(<ChatHeaderFilters context={conversationsContext} />)
+
+    // Cleanup: reset về null khi unmount
+    return () => {
+      setHeaderContent(null)
+    }
+  }, [setHeaderContent, conversationsContext])
 
   const handleSelectConversation = useCallback(
     (id: number, _metadata: any) => {
@@ -102,7 +117,6 @@ function ChatPageContent({ channel }: { channel: Channel }) {
             triggerRef={triggerRef}
           />
         )}
-        onSelect={handleSelectConversation}
         channelMetadata={channelMetadata}
       />
 

@@ -1,21 +1,23 @@
 import {
-  Controller,
-  Post,
-  Get,
-  Query,
-  UploadedFiles,
-  UseInterceptors,
-  Body,
-  UseGuards,
   BadRequestException,
+  Body,
+  Controller,
+  Get,
   NotFoundException,
+  Param,
+  Post,
+  Query,
   Res,
   StreamableFile,
+  UploadedFiles,
+  UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import { Response } from "express";
-import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { FacebookAttachmentsService } from "./facebook-attachments.service";
 
 /**
@@ -27,7 +29,7 @@ import { FacebookAttachmentsService } from "./facebook-attachments.service";
 export class FacebookAttachmentsController {
   constructor(
     private readonly facebookAttachmentsService: FacebookAttachmentsService,
-  ) {}
+  ) { }
 
   /**
    * Upload multiple files lên Facebook Message Attachments
@@ -157,41 +159,47 @@ export class FacebookAttachmentsController {
   }
 
   /**
-   * Get multiple attachments metadata
+   * Get attachments metadata by message ID
    *
-   * GET /facebook/attachments/metadata?ids=id1,id2,id3
+   * GET /facebook/attachments/metadata/:messageId?accessToken={accessToken}
+   *
+   * Params:
+   * - messageId: string (Facebook message ID - messageId field)
    *
    * Query:
-   * - ids: string (comma-separated attachment IDs)
+   * - accessToken: string (Page Access Token - frontend truyền lên)
+   *
+   * Flow:
+   * 1. Call Facebook API với fields: "id,sticker,attachments"
+   * 2. Normalize attachments
+   * 3. Trả về HttpResult với normalized attachments
    *
    * Response:
-   * {
-   *   attachments: [
-   *     { id, filename, mimeType, size, type, ... }
-   *   ]
-   * }
+   * HttpResult với data: { count, attachments: [...] }
    */
-  @Get("metadata")
-  async getAttachmentsMetadata(@Query("ids") idsString: string) {
-    if (!idsString) {
-      throw new BadRequestException("ids parameter is required");
+  @Get("metadata/:messageId")
+  async getAttachmentsMetadata(
+    @Param("messageId") messageId: string,
+    @Query("accessToken") accessToken: string,
+  ): Promise<HttpResult> {
+    if (!messageId) {
+      throw new BadRequestException("messageId parameter is required");
     }
 
-    const ids = idsString
-      .split(",")
-      .map((id) => id.trim())
-      .filter(Boolean);
-
-    if (ids.length === 0) {
-      throw new BadRequestException("No valid IDs provided");
+    if (!accessToken) {
+      throw new BadRequestException("accessToken query parameter is required");
     }
 
-    const attachments =
-      await this.facebookAttachmentsService.getAttachmentsMetadata(ids);
+    // Service tự xử lý tất cả logic với accessToken từ frontend
+    const result = await this.facebookAttachmentsService.getAttachmentsMetadataByMessageId(
+      messageId,
+      accessToken
+    );
 
     return {
-      count: attachments.length,
-      attachments,
+      success: true,
+      message: "Attachments metadata retrieved successfully",
+      data: result,
     };
   }
 }
