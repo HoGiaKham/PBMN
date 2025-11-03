@@ -36,7 +36,7 @@ export interface NormalizedAttachmentContainer {
  */
 export interface FacebookMessage {
   id: number
-  messageId: string
+  messageId?: string
   conversationId: number
   message: string
   senderPsid: string

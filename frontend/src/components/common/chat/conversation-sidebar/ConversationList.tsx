@@ -58,7 +58,7 @@ export const ConversationList = memo(function ConversationList({
   }, [hasNextPage, handleLoadMore])
 
   const handleConversationSelect = useCallback((id: number, metadata: any) => {
-    setSelectedId(id)
+    setSelectedId(id, metadata)
   }, [setSelectedId])
 
   return (

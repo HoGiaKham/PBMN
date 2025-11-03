@@ -35,4 +35,5 @@ export interface FacebookConversation {
   assignedByUserId?: number // User đi assign (ID)
   assignedUser?: AssignedUser // User được assign (full info)
   assignedByUser?: AssignedUser // User đi assign (full info)
+  metadata?: any // Metadata được truyền vào khi select conversation
 }

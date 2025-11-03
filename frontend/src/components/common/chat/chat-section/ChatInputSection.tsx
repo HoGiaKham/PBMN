@@ -6,7 +6,6 @@ import { ConversationQuickReplyMessageSelector } from "@/components/common/chat/
 import ConversationTagsSelector from "@/components/common/chat/conversation-tag/ConversationTagsSelector"
 import { Channel } from "@/features/channel/types"
 import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
-import { Tag } from "@/features/conversation-tags"
 import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 import Image from "next/image"
 import { memo, useMemo } from "react"
@@ -16,8 +15,8 @@ import {
   LuSendHorizontal as SendHorizontal,
   LuX as X,
 } from "react-icons/lu"
-import ChatFileSelector from "./ChatFileSelector"
 import AttachmentItem from "./AttachmentItem"
+import ChatFileSelector from "./ChatFileSelector"
  
 interface ChatInputSectionProps {
   // Basic input props

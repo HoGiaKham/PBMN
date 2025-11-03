@@ -26,7 +26,7 @@ export const ConversationListItem = memo(function ConversationListItem({
   onSelect,
   accessToken,
 }: ConversationListItemProps) {
-  const hasUnread = conversation.isRead === false
+  const hasUnread = conversation.isRead === false && conversation.unreadCount > 0
   const [showTagsTooltip, setShowTagsTooltip] = useState(false)
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)

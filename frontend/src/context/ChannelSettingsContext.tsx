@@ -1,10 +1,9 @@
 "use client"
 
-import { createContext, useContext, useEffect, useMemo, useCallback, ReactNode, useState } from "react"
 import { getChannelSettingsBatch } from "@/features/channel/services/channel-service"
 import { ChannelSettingsDto } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
-import { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 interface ChannelSettingsContextValue {
   settings: Record<number, ChannelSettingsDto>

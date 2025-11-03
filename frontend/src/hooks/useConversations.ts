@@ -126,7 +126,7 @@ export function useConversations({
 
   // State riêng để quản lý conversations (không phụ thuộc query cache)
   const [conversationsState, setConversationsState] = useState<FacebookConversation[]>([])
-  
+
   // Ref để track pages đã được xử lý (dùng để chỉ xử lý page mới)
   const processedPagesRef = useRef<Set<number>>(new Set())
 
@@ -144,24 +144,24 @@ export function useConversations({
 
     const newPages = query.data.pages
     const processedPages = processedPagesRef.current
-    
+
     // Tìm page mới chưa được xử lý
     newPages.forEach((page, index) => {
       const pageNumber = page.page || (index + 1)
-      
+
       if (!processedPages.has(pageNumber) && page.data && page.data.length > 0) {
         // Xử lý page mới: upsert vào state
         setConversationsState(prev => {
           const existingMap = new Map(prev.map(c => [c.id, c]))
-          
+
           // Upsert conversations từ page mới
           page.data.forEach((conv: FacebookConversation) => {
             existingMap.set(conv.id, conv)
           })
-          
+
           return Array.from(existingMap.values())
         })
-        
+
         // Đánh dấu page đã được xử lý
         processedPages.add(pageNumber)
       }
@@ -177,36 +177,45 @@ export function useConversations({
   const conversations = conversationsState
 
   // Wrapper setSelectedId để mark as read khi select conversation
-  const setSelectedId = useCallback((id: number | undefined) => {
+  const setSelectedId = useCallback((id: number | undefined, metadata?: any) => {
     const prevId = prevSelectedIdRef.current
 
     // Update state ngay lập tức để không block UI
     setSelectedIdState(id)
-    
+
     // Mark as read conversation được select (ngay lập tức - optimistic update)
     // ⚠️ QUAN TRỌNG: Update conversation nhưng KHÔNG SORT ngay
-    // Chỉ update fields: isRead = true, unreadCount = 0
+    // Chỉ update fields: isRead = true, unreadCount = 0, metadata (nếu có)
     // Sort sẽ được thực hiện khi chuyển sang conversation khác
     if (id) {
       // Check conversation trước khi update state
       const conversation = conversationsState.find(c => c.id === id)
-      
-      // Update state ngay lập tức nếu conversation chưa read
+
+      // Update state ngay lập tức
       // CHỈ UPDATE, KHÔNG SORT
-      if (conversation && !conversation.isRead) {
+      if (conversation) {
         setConversationsState(prev => prev.map(c => {
           if (c.id === id) {
             // Update ngay lập tức: isRead = true, unreadCount = 0
+            // Nếu có metadata thì merge vào conversation (spread trực tiếp vì metadata chứa các field của conversation như profilePictureUrl)
             // Giữ nguyên vị trí trong list (không sort)
-            return { ...c, isRead: true, unreadCount: 0 }
+            return {
+              ...c,
+              isRead: true,
+              unreadCount: 0,
+              ...(metadata || {}),
+            }
           }
           return c
         }))
 
         // Call API để backend update (socket sẽ confirm sau)
-        markConversationAsRead(id).catch((error) => {
-          console.error("Failed to mark conversation as read:", error)
-        })
+        // Chỉ call API nếu conversation chưa read (tránh call nhiều lần)
+        if (!conversation.isRead) {
+          markConversationAsRead(id).catch((error) => {
+            console.error("Failed to mark conversation as read:", error)
+          })
+        }
       }
     }
 
@@ -218,21 +227,21 @@ export function useConversations({
         // Tách conversation đang select ra
         const selectedConv = prev.find(c => c.id === id)
         const otherConvs = prev.filter(c => c.id !== id)
-        
+
         if (!selectedConv) {
           // Nếu không tìm thấy conversation đang select → sort toàn bộ
           return sortConversations(prev)
         }
-        
+
         // Sort các conversation khác
         const sortedOthers = sortConversations(otherConvs)
-        
+
         // Tìm vị trí để insert conversation đang select
         // Giữ nguyên vị trí hiện tại của nó (không sort)
         const selectedIndex = prev.findIndex(c => c.id === id)
         const newList = [...sortedOthers]
         newList.splice(selectedIndex, 0, selectedConv)
-        
+
         return newList
       })
     }
@@ -296,7 +305,7 @@ export function useConversations({
     setConversationsState(prev => {
       const exists = prev.some(c => c.id === updated.id)
       const isSelected = selectedId === updated.id
-      
+
       if (exists) {
         // Conversation đã tồn tại: update (preserve tags nếu không có trong updated)
         // Nếu là conversation đang select → update nhưng giữ nguyên vị trí (không sort)
@@ -317,17 +326,17 @@ export function useConversations({
             }
             return c
           })
-          
+
           if (selectedId && selectedConv) {
             // Tách conversation đang select ra
             const otherConvs = updatedList.filter(c => c.id !== selectedId)
             const sortedOthers = sortConversations(otherConvs)
-            
+
             // Giữ conversation đang select ở vị trí hiện tại
             const selectedIndex = updatedList.findIndex(c => c.id === selectedId)
             const newList = [...sortedOthers]
             newList.splice(selectedIndex, 0, selectedConv)
-            
+
             return newList
           } else {
             // Không có conversation đang select → sort toàn bộ

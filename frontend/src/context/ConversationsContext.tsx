@@ -14,7 +14,7 @@ export interface ConversationsContextValue {
   hasNextPage: boolean
   isLoading: boolean
   
-  setSelectedId: (id: number | undefined) => void
+  setSelectedId: (id: number | undefined, metadata?: any) => void
   updateFilters: (filters: Partial<ConversationFilters>) => void
   handleLoadMore: () => void
   handleSync: () => Promise<void>
