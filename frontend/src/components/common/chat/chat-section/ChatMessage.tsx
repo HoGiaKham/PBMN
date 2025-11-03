@@ -577,7 +577,7 @@ export default function ChatMessage({
               // Lấy accessToken từ channelMetadata
               const currentChannel = channelId && channelMetadata ? channelMetadata[channelId] : undefined
               const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
-
+              
               return (
                 <ChatMessageItem
                   key={uniqueKey}

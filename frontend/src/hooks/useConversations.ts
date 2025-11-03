@@ -79,6 +79,64 @@ function sortConversations(conversations: FacebookConversation[]): FacebookConve
   })
 }
 
+/**
+ * Compare 2 conversations theo quy tắc sort (giống sortConversations nhưng return -1/0/1)
+ * Return: -1 if a < b, 0 if a == b, 1 if a > b
+ */
+function compareConversations(a: FacebookConversation, b: FacebookConversation): number {
+  // 1. Sort by isRead: false (unread) comes before true (read)
+  if (a.isRead !== b.isRead) {
+    return a.isRead ? 1 : -1
+  }
+
+  // 2. Sort by lastInboundMessageAt DESC
+  const aInbound = a.lastInboundMessageAt ? new Date(a.lastInboundMessageAt).getTime() : 0
+  const bInbound = b.lastInboundMessageAt ? new Date(b.lastInboundMessageAt).getTime() : 0
+  if (aInbound !== bInbound) {
+    return bInbound - aInbound
+  }
+
+  // 3. Sort by lastMessageAt DESC
+  const aLastMsg = a.lastMessageAt ? new Date(a.lastMessageAt).getTime() : 0
+  const bLastMsg = b.lastMessageAt ? new Date(b.lastMessageAt).getTime() : 0
+  return bLastMsg - aLastMsg
+}
+
+/**
+ * Tìm vị trí thích hợp để insert conversation vào list đã được sort
+ * @param conversation - Conversation cần insert
+ * @param sortedList - List đã được sort (không bao gồm conversation cần insert)
+ * @returns Index để insert
+ */
+function findInsertPosition(
+  conversation: FacebookConversation,
+  sortedList: FacebookConversation[]
+): number {
+  // Nếu chưa đọc → luôn đưa lên đầu
+  if (!conversation.isRead) {
+    return 0
+  }
+
+  // Nếu list rỗng → insert đầu
+  if (sortedList.length === 0) {
+    return 0
+  }
+
+  // Tìm vị trí phù hợp cho conversation đã đọc
+  // Sử dụng binary search hoặc linear search để tìm vị trí
+  for (let i = 0; i < sortedList.length; i++) {
+    const compareResult = compareConversations(conversation, sortedList[i])
+    // Nếu conversation cần insert "lớn hơn" conversation ở vị trí i
+    // (theo quy tắc sort: lớn hơn nghĩa là nên ở trước)
+    if (compareResult < 0) {
+      return i
+    }
+  }
+
+  // Nếu không tìm thấy vị trí phù hợp → insert cuối
+  return sortedList.length
+}
+
 export function useConversations({
   channelIds,
   initialFilters = {}
@@ -301,14 +359,14 @@ export function useConversations({
   useConversationUpdate(useCallback((updated: FacebookConversation) => {
     // Upsert conversation vào state (update nếu đã có, thêm mới nếu chưa có)
     // ⚠️ QUAN TRỌNG: Không sort lại nếu là conversation đang được select
-    // Chỉ update field, sort sẽ được thực hiện khi chuyển conversation khác
+    // Với conversation update: chỉ move conversation đó đến vị trí đúng, không sort toàn bộ
     setConversationsState(prev => {
       const exists = prev.some(c => c.id === updated.id)
       const isSelected = selectedId === updated.id
 
       if (exists) {
-        // Conversation đã tồn tại: update (preserve tags nếu không có trong updated)
-        // Nếu là conversation đang select → update nhưng giữ nguyên vị trí (không sort)
+        // Conversation đã tồn tại
+        // Nếu là conversation đang select → chỉ update field, KHÔNG sort, KHÔNG move
         if (isSelected) {
           return prev.map(c => {
             if (c.id === updated.id) {
@@ -317,9 +375,12 @@ export function useConversations({
             return c
           })
         } else {
-          // Conversation không được select → update và sort lại
-          // Nhưng phải tách conversation đang select ra (nếu có)
+          // Conversation không được select → update và move đến vị trí đúng
+          // Tách conversation đang select ra (nếu có) để không bị ảnh hưởng
           const selectedConv = prev.find(c => c.id === selectedId)
+          const selectedIndex = selectedId && selectedConv ? prev.findIndex(c => c.id === selectedId) : -1
+          
+          // Update conversation
           const updatedList = prev.map(c => {
             if (c.id === updated.id) {
               return { ...c, ...updated, tags: updated.tags || c.tags }
@@ -327,29 +388,57 @@ export function useConversations({
             return c
           })
 
-          if (selectedId && selectedConv) {
-            // Tách conversation đang select ra
-            const otherConvs = updatedList.filter(c => c.id !== selectedId)
-            const sortedOthers = sortConversations(otherConvs)
+          // Tách conversation đang select và conversation vừa update ra
+          const otherConvs = updatedList.filter(c => c.id !== selectedId && c.id !== updated.id)
+          
+          // Tìm vị trí thích hợp cho conversation vừa update (trong danh sách không có conversation đang select)
+          const insertPosition = findInsertPosition(updated, otherConvs)
+          
+          // Insert conversation vào vị trí đúng
+          const newList = [...otherConvs]
+          newList.splice(insertPosition, 0, updated)
 
-            // Giữ conversation đang select ở vị trí hiện tại
-            const selectedIndex = updatedList.findIndex(c => c.id === selectedId)
-            const newList = [...sortedOthers]
-            newList.splice(selectedIndex, 0, selectedConv)
-
-            return newList
-          } else {
-            // Không có conversation đang select → sort toàn bộ
-            return sortConversations(updatedList)
+          // Insert conversation đang select vào vị trí cũ (nếu có)
+          // Phải điều chỉnh index nếu insertPosition < selectedIndex (conversation update được insert trước conversation đang select)
+          if (selectedId && selectedConv && selectedIndex >= 0) {
+            const adjustedIndex = insertPosition <= selectedIndex ? selectedIndex + 1 : selectedIndex
+            newList.splice(adjustedIndex, 0, selectedConv)
           }
+
+          return newList
         }
       } else {
         // Conversation mới: check filters và thêm nếu match
         const matches = doesConversationMatchFilters(updated, filters)
-        if (matches) {
-          return sortConversations([...prev, updated])
+        if (!matches) {
+          return prev
         }
-        return prev
+
+        // Conversation mới chưa có trong list
+        // Tách conversation đang select ra (nếu có) để không bị ảnh hưởng
+        const selectedConv = prev.find(c => c.id === selectedId)
+        const selectedIndex = selectedId && selectedConv ? prev.findIndex(c => c.id === selectedId) : -1
+        const otherConvs = selectedId && selectedConv
+          ? prev.filter(c => c.id !== selectedId)
+          : prev
+
+        // Tìm vị trí thích hợp cho conversation mới
+        // Nếu chưa đọc → đưa lên đầu
+        // Nếu đã đọc → tìm vị trí theo quy tắc sort
+        const insertPosition = findInsertPosition(updated, otherConvs)
+
+        // Insert conversation mới vào vị trí đúng
+        const newList = [...otherConvs]
+        newList.splice(insertPosition, 0, updated)
+
+        // Insert conversation đang select vào vị trí cũ (nếu có)
+        // Phải điều chỉnh index nếu insertPosition < selectedIndex (conversation mới được insert trước conversation đang select)
+        if (selectedId && selectedConv && selectedIndex >= 0) {
+          const adjustedIndex = insertPosition <= selectedIndex ? selectedIndex + 1 : selectedIndex
+          newList.splice(adjustedIndex, 0, selectedConv)
+        }
+
+        return newList
       }
     })
   }, [filters, selectedId]))

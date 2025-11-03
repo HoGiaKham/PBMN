@@ -6,7 +6,7 @@ import { FacebookMessage, MessageType } from "@/features/facebook/dto"
 import MessageAttachments from "@/components/common/chat/chat-section/message-render/MessageAttachments"
 import ReceiptTemplate from "@/components/common/chat/chat-section/message-render/ReceiptTemplate"
 import { LuLoader as Loader2 } from "react-icons/lu"
-import { memo } from "react"
+import { memo, useMemo } from "react"
 import Image from "next/image"
 import { FiAlertCircle } from "react-icons/fi"
 import { useAttachmentsMetadataQuery } from "@/hooks/queries/useAttachmentsMetadataQuery"
@@ -33,14 +33,24 @@ const ChatMessageItem = memo(function ChatMessageItem({
   profilePictureUrl,
   accessToken,
 }: ChatMessageItemProps) {
-  const hasText = Boolean(message.message?.trim())
-  const hasAttachments = Boolean(message.attachments?.data?.length)
-  const systemMessage = isSystemMessage(message)
-  const isReceiptTemplate = message.messageType === MessageType.RECEIPT_TEMPLATE
+  // Memoize các giá trị tính toán để tránh tính lại không cần thiết
+  const hasText = useMemo(() => Boolean(message.message?.trim()), [message.message])
+  const hasAttachments = useMemo(
+    () => Boolean(message.attachments?.data?.length),
+    [message.attachments?.data?.length]
+  )
+  const systemMessage = useMemo(() => isSystemMessage(message), [message])
+  const isReceiptTemplate = useMemo(
+    () => message.messageType === MessageType.RECEIPT_TEMPLATE,
+    [message.messageType]
+  )
 
   // Call API để lấy metadata của attachments theo messageId (với cache)
   // Chỉ call API khi không phải receipt template và có attachments
-  const shouldFetchMetadata = hasAttachments && !isReceiptTemplate
+  const shouldFetchMetadata = useMemo(
+    () => hasAttachments && !isReceiptTemplate,
+    [hasAttachments, isReceiptTemplate]
+  )
   const { data: attachmentsMetadata, isLoading: isLoadingMetadata } = useAttachmentsMetadataQuery(
     shouldFetchMetadata ? message.messageId : undefined,
     shouldFetchMetadata ? accessToken : undefined
@@ -48,9 +58,12 @@ const ChatMessageItem = memo(function ChatMessageItem({
 
   // Sử dụng attachmentsMetadata nếu có, fallback về message.attachments
   // Đối với receipt template, luôn dùng message.attachments
-  const attachmentsToRender = isReceiptTemplate || !attachmentsMetadata || attachmentsMetadata.length === 0
-    ? message.attachments
-    : { data: attachmentsMetadata }
+  const attachmentsToRender = useMemo(() => {
+    if (isReceiptTemplate || !attachmentsMetadata || attachmentsMetadata.length === 0) {
+      return message.attachments
+    }
+    return { data: attachmentsMetadata }
+  }, [isReceiptTemplate, attachmentsMetadata, message.attachments])
 
   // ✅ Nếu là system message → render dạng thông báo giữa màn hình
   if (systemMessage && message.message) {
@@ -90,7 +103,6 @@ const ChatMessageItem = memo(function ChatMessageItem({
           <div className="h-[1px] w-full bg-slate-300" />
         </div>
       )}
-
       {/* Message Container */}
       <div
         className={clsx(
@@ -247,7 +259,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
                   <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
                 </div>
               )}
-              
+
               {/* Timestamp cho attachments khi không có text */}
               {!hasText && (
                 <>
@@ -276,7 +288,7 @@ const ChatMessageItem = memo(function ChatMessageItem({
                   )}
                 </>
               )}
-              
+
               {/* Render attachments - sử dụng attachmentsMetadata nếu có, fallback về message.attachments */}
               {attachmentsToRender && (
                 <MessageAttachments attachments={attachmentsToRender} direction={message.direction} />
@@ -286,6 +298,26 @@ const ChatMessageItem = memo(function ChatMessageItem({
         </div>
       </div>
     </div>
+  )
+}, (prevProps, nextProps) => {
+  // Custom comparison function để tối ưu re-render
+  // Chỉ re-render khi các props thực sự thay đổi
+  return (
+    prevProps.message.messageId === nextProps.message.messageId &&
+    prevProps.message.message === nextProps.message.message &&
+    prevProps.message.attachments === nextProps.message.attachments &&
+    prevProps.message.messageType === nextProps.message.messageType &&
+    prevProps.message.direction === nextProps.message.direction &&
+    prevProps.message.sentAt === nextProps.message.sentAt &&
+    prevProps.message.senderName === nextProps.message.senderName &&
+    prevProps.message.internalUser?.id === nextProps.message.internalUser?.id &&
+    prevProps.status === nextProps.status &&
+    prevProps.errorMessage === nextProps.errorMessage &&
+    prevProps.showDateSeparator === nextProps.showDateSeparator &&
+    prevProps.dateSeparatorText === nextProps.dateSeparatorText &&
+    prevProps.isFirstInGroup === nextProps.isFirstInGroup &&
+    prevProps.profilePictureUrl === nextProps.profilePictureUrl &&
+    prevProps.accessToken === nextProps.accessToken
   )
 })
 

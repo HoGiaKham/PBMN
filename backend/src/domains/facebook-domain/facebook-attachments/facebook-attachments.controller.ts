@@ -17,7 +17,7 @@ import { FilesInterceptor } from "@nestjs/platform-express";
 import { Response } from "express";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { NormalizedAttachment } from "../facebook-messages/types/normalized-attachment.type";
 import { FacebookAttachmentsService } from "./facebook-attachments.service";
 
 /**
@@ -181,7 +181,7 @@ export class FacebookAttachmentsController {
   async getAttachmentsMetadata(
     @Param("messageId") messageId: string,
     @Query("accessToken") accessToken: string,
-  ): Promise<HttpResult> {
+  ): Promise<{ count: number; attachments: NormalizedAttachment[] }> {
     if (!messageId) {
       throw new BadRequestException("messageId parameter is required");
     }
@@ -196,10 +196,6 @@ export class FacebookAttachmentsController {
       accessToken
     );
 
-    return {
-      success: true,
-      message: "Attachments metadata retrieved successfully",
-      data: result,
-    };
+    return result;
   }
 }
