@@ -5,7 +5,10 @@ import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 
 @Injectable()
 export class WorkflowScheduler implements OnModuleInit {
-  constructor(@InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue) {}
+  constructor(
+    @InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue,
+    @InjectQueue(QUEUES.REPORT) private readonly reportQueue: Queue,
+  ) { }
 
   async onModuleInit() {
     const repeatables = await this.queue.getJobSchedulers();
@@ -26,7 +29,16 @@ export class WorkflowScheduler implements OnModuleInit {
       { trigger: "auto" },
       {
         repeat: { every: 10 * 60 * 1000 },
-        // repeat: { every: 30 * 1000 },
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
+    );
+
+    await this.reportQueue.add(
+      JOBS.REPORT_AUTOMATION,
+      { trigger: "auto" },
+      {
+        repeat: { every: 30 * 60 * 1000 },
         removeOnComplete: true,
         removeOnFail: true,
       },

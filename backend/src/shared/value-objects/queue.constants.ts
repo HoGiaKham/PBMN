@@ -2,6 +2,7 @@ export const PREFIX_QUEUE = "bull_queue";
 
 // Danh sách Queue
 export const QUEUES = {
+  REPORT: "report",
   FACEBOOK_SYNC: "facebook_sync",
   FACEBOOK: "facebook",
   WORKFLOW: "workflow",
@@ -9,6 +10,7 @@ export const QUEUES = {
 
 // Jobs trong queue
 export const JOBS = {
+  REPORT_AUTOMATION: "report_automation", // Job chạy tự động
   SYNC_ACCOUNT: "account", // Job đồng bộ tài khoản Facebook
   SYNC_AD_ACCOUNT: "adaccount", // Job đồng bộ tài khoản quảng cáo
   SYNC_PAGE: "page", // Job đồng bộ tài khoản quảng cáo

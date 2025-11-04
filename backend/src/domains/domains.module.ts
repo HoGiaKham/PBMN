@@ -20,6 +20,7 @@ import { ConversationCommentsModule } from "./conversation-comments/conversation
 import { QuickReplyTemplateModule } from "./quick-reply-template/quick-reply-template.module";
 import { CustomersModule } from "./customers/customers.module";
 import { OrdersModule } from "./orders/orders.module";
+import { ReportModule } from "./report/report.module";
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { OrdersModule } from "./orders/orders.module";
     QuickReplyTemplateModule,
     CustomersModule,
     OrdersModule,
+    ReportModule,
   ],
 })
 export class DomainsModule {}

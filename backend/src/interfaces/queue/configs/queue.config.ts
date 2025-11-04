@@ -28,4 +28,12 @@ export const QueueConfigs = [
     },
     streams: { events: { maxLen: 1000 } },
   },
+  {
+    name: QUEUES.REPORT,
+    defaultJobOptions: {
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
+    streams: { events: { maxLen: 1000 } },
+  },
 ] satisfies RegisterQueueOptions[];

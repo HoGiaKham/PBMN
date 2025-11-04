@@ -6,6 +6,7 @@ import { FlowProducer, Queue, QueueEvents } from "bullmq";
 import { ChannelsModule } from "src/domains/channels/channels.module";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
 import { FacebookAdAccountsModule } from "src/domains/facebook-domain/facebook-ad-accounts/facebook-ad-accounts.module";
 import { FacebookAdsCreatorModule } from "src/domains/facebook-domain/facebook-ads-creator/facebook-ads-creator.module";
 import { FacebookAdsModule } from "src/domains/facebook-domain/facebook-ads/facebook-ads.module";
@@ -52,6 +53,8 @@ import { WorkflowValidateHandler } from "./processors/handlers/workflow/workflow
 import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
+import { ReportDispatcherProcessor } from "./processors/report-dispatcher.processor";
+import { ReportAutomationHandler } from "./processors/handlers/report/report-automation.handler";
 
 @Module({
   imports: [
@@ -60,6 +63,7 @@ import { JobRegistry } from "./registry/job-registry.service";
       AccountAdChannel,
       AdCampaign,
       AdCampaignInsightDaily,
+      ReportAdSpend,
     ]),
     BullModule.forRoot({
       connection: { url: process.env.REDIS_URL },
@@ -123,6 +127,7 @@ import { JobRegistry } from "./registry/job-registry.service";
     FacebookSyncDispatcherProcessor,
     FacebookDispatcherProcessor,
     WorkflowDispatcherProcessor,
+    ReportDispatcherProcessor,
 
     // Facebook Sync Handlers
     FacebookSyncAccountHandler,
@@ -140,6 +145,9 @@ import { JobRegistry } from "./registry/job-registry.service";
     WorkflowFacebookHandler,
     WorkflowActionHandler,
     WorkflowActionProcessorHandler,
+    
+    // Report Handlers
+    ReportAutomationHandler,
 
     // Scheduler
     WorkflowScheduler,
@@ -162,6 +170,7 @@ export class QueueModule {
     workflowValidateHandler: WorkflowValidateHandler,
     workflowActionHandler: WorkflowActionHandler,
     workflowActionProcessorHandler: WorkflowActionProcessorHandler,
+    reportAutomationHandler: ReportAutomationHandler,
   ) {
     this.registry.register(facebookSyncAccountHandler);
     this.registry.register(facebookSyncAdAccountHandler);
@@ -176,5 +185,6 @@ export class QueueModule {
     this.registry.register(workflowActionHandler);
     this.registry.register(workflowValidateHandler);
     this.registry.register(workflowActionProcessorHandler);
+    this.registry.register(reportAutomationHandler);
   }
 }

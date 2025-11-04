@@ -22,7 +22,6 @@ import SyncHistoryList from "../sync-history/SyncHistoryList"
 export default function FacebookAccountContainer() {
   const { data, isFetching } = useAccountsQuery()
   const visibleLoading = useDelayedLoading(isFetching, 1200)
-
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedAccount, setSelectedAccount] = useState<Account | undefined>(undefined)
   const [searchQuery, setSearchQuery] = useState("")

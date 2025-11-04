@@ -80,11 +80,11 @@ export const ConversationListItem = memo(function ConversationListItem({
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-3 pb-0.5">
+        <div className="flex items-center justify-between gap-5 pb-0.5">
           <div className="flex items-center gap-1">
             <div
               className={clsx(
-                "text-[0.825rem] line-clamp-1",
+                "flex-1 text-[0.825rem] line-clamp-1",
                 hasUnread ? "font-bold" : "font-medium",
               )}
             >
@@ -93,7 +93,7 @@ export const ConversationListItem = memo(function ConversationListItem({
             {isAssigned && conversation.assignedUser && (
               <div className="flex items-center gap-1">
                 <IoMdArrowDropright className="text-slate-600" />
-                <div className="text-nowrap max-w-[100px] text-[0.7rem] leading-none font-semibold text-slate-600">
+                <div className="text-nowrap max-w-[60px] text-[0.7rem] truncate leading-none font-semibold text-slate-600">
                   {conversation.assignedUser.fullName}
                 </div>
               </div>
