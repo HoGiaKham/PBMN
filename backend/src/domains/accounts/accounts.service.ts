@@ -4,6 +4,8 @@ import { Repository } from "typeorm";
 import { CreateOrUpdateAccountDto } from "./dto/create-or-update-account.dto";
 import { AccountUser } from "./entities/account-user.entity";
 import { Account } from "./entities/account.entity";
+import { AccountChannel } from "../channels/entities/account-channel.entity";
+import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
 
 @Injectable()
 export class AccountsService {
@@ -12,6 +14,10 @@ export class AccountsService {
     private readonly accountRepo: Repository<Account>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
+    @InjectRepository(AccountChannel)
+    private readonly accountChannelRepo: Repository<AccountChannel>,
+    @InjectRepository(AccountAdChannel)
+    private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
   ) {}
 
   async getAll(userId: number): Promise<Account[]> {
@@ -113,5 +119,45 @@ export class AccountsService {
     await this.accountUserRepo.save(accountUser);
 
     return account;
+  }
+
+  /**
+   * Đăng xuất một account cụ thể của user
+   * - Update isActive = false cho AccountChannel và AccountAdChannel của account này
+   * - Clear accessToken cho AccountUser của account này (vì AccountUser không có field isActive)
+   *
+   * @param userId - User ID cần đăng xuất
+   * @param accountId - Account ID cần đăng xuất
+   * @returns Số lượng records đã được update
+   */
+  async logout(userId: number, accountId: number): Promise<{
+    accountChannelsUpdated: number;
+    accountAdChannelsUpdated: number;
+    accountUsersUpdated: number;
+  }> {
+    // Update AccountChannel: set isActive = false (theo userId và accountId)
+    const accountChannelsResult = await this.accountChannelRepo.update(
+      { userId, accountId },
+      { isActive: false },
+    );
+
+    // Update AccountAdChannel: set isActive = false (theo userId và accountId)
+    const accountAdChannelsResult = await this.accountAdChannelRepo.update(
+      { userId, accountId },
+      { isActive: false },
+    );
+
+    // Update AccountUser: clear accessToken (theo userId và accountId)
+    // Sử dụng empty string thay vì null vì type là string (nullable: true trong DB nhưng type TS là string)
+    const accountUsersResult = await this.accountUserRepo.update(
+      { userId, accountId },
+      { accessToken: "" as any },
+    );
+
+    return {
+      accountChannelsUpdated: accountChannelsResult.affected || 0,
+      accountAdChannelsUpdated: accountAdChannelsResult.affected || 0,
+      accountUsersUpdated: accountUsersResult.affected || 0,
+    };
   }
 }

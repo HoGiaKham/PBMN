@@ -41,31 +41,31 @@ export function AccountTabSwitcher({
   }
 
   return (
-    <div className="border-b border-line px-content pt-content pb-2">
+    <div className="border-b border-line px-content py-content">
       <div className="flex gap-2">
         <button
           className={clsx(
-            "pl-2.5 pr-3.5 py-2 text-[0.85rem] flex items-center gap-2.5 rounded-df transition font-semibold",
+            "pl-2.5 pr-4 py-2 text-[0.85rem] flex items-center gap-2.5 rounded-df transition font-semibold",
             activeTab === ChannelProviderEnum.FACEBOOK
               ? "bg-primary-bg text-primary"
               : "text-gray-700 hover:bg-slate-50 hover:text-primary",
           )}
           onClick={() => handleTabClick(ChannelProviderEnum.FACEBOOK)}
         >
-          <Image src="/images/facebook.png" alt="Facebook" width={18} height={18} />
+          <Image src="/images/facebook.png" alt="Facebook" width={22} height={22} />
           Tài khoản Facebook
         </button>
 
         <button
           className={clsx(
-            "pl-2.5 pr-3.5 py-2 text-[0.85rem] flex items-center gap-2.5 rounded-df transition font-semibold",
+            "pl-2.5 pr-4 py-2 text-[0.85rem] flex items-center gap-2.5 rounded-df transition font-semibold",
             activeTab === ChannelProviderEnum.GOOGLE
               ? "bg-primary-bg text-primary"
               : "text-gray-700 hover:bg-slate-50 hover:text-primary",
           )}
           onClick={() => handleTabClick(ChannelProviderEnum.GOOGLE)}
         >
-          <Image src="/images/google.png" alt="Google" width={18} height={18} />
+          <Image src="/images/google.png" alt="Google" width={22} height={22} />
           Tài khoản Google
         </button>
       </div>

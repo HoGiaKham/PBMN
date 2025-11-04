@@ -172,6 +172,12 @@ export const menuItems: MenuItem[] = [
         permission: "admin.ad-action-logs",
       },
       {
+        label: "Quản lý khách hàng",
+        href: "/customers",
+        icon: <History size={sizeIcon} />,
+        permission: "admin.ad-action-logs",
+      },
+      {
         label: "Báo cáo",
         href: "/report/orders",
         icon: <History size={sizeIcon} />,
@@ -208,7 +214,7 @@ export const menuItems: MenuItem[] = [
 /* === UTILS === */
 const styles = {
   baseLink:
-    "font-semibold text-[0.85rem] tracking-[-0.01em] flex items-center gap-3 p-1.5 rounded-sm transition-all duration-300",
+    "font-semibold text-[0.8rem] tracking-[-0.015em] flex items-center gap-3 p-1.5 rounded-sm transition-all duration-300",
   activeLink: "bg-primary-bg text-primary hover:bg-primary-bg hover:text-primary",
   inactiveLink: "text-gray-700 hover:text-primary hover:bg-slate-50",
   iconBase:
@@ -316,7 +322,7 @@ function CollapsedMenuDropdown({ item, pathname }: { item: MenuItem; pathname: s
                         )}
                       >
                         <span className="flex-shrink-0">{child.icon}</span>
-                        <span className="leading-none truncate">{child.label}</span>
+                        <span className="truncate">{child.label}</span>
                       </Link>
                     ) : (
                       <div
@@ -326,7 +332,7 @@ function CollapsedMenuDropdown({ item, pathname }: { item: MenuItem; pathname: s
                         )}
                       >
                         <span className="flex-shrink-0">{child.icon}</span>
-                        <span className="leading-none truncate">{child.label}</span>
+                        <span className="truncate">{child.label}</span>
                       </div>
                     )}
                   </div>
@@ -523,7 +529,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span className="leading-none truncate">{it.label}</span>
+                  <span className="truncate">{it.label}</span>
                 </Link>
               ) : (
                 <div className={clsx(linkClass, "cursor-default")}>
@@ -532,7 +538,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                   ) : (
                     <span className={iconClass}>{it.icon}</span>
                   )}
-                  <span className="leading-none truncate">{it.label}</span>
+                  <span className="truncate">{it.label}</span>
                 </div>
               )}
             </div>
@@ -563,7 +569,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                 ) : (
                   <span className={iconClass}>{it.icon}</span>
                 )}
-                <span className="leading-none truncate">{it.label}</span>
+                <span className="truncate">{it.label}</span>
               </span>
               <span
                 className={clsx(

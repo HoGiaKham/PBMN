@@ -1,9 +1,13 @@
 import { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
-import { LuClock as Clock, LuMail as Mail, LuSettings as Settings } from "react-icons/lu"
+import { LuClock as Clock, LuLogOut as LogOut, LuMail as Mail, LuSettings as Settings } from "react-icons/lu"
 import Image from "next/image"
 import { memo, useMemo, useState } from "react"
 import { getFacebookPictureUrlWithToken } from "@/lib/server/getFacebookPublic"
+import { logoutAccount } from "@/features/account/services/account-service"
+import { useQueryClient } from "@tanstack/react-query"
+import { showToast } from "@/components/common/ToastMessage"
+import { ACCOUNTS_KEY } from "@/lib/constants"
 
 type FacebookAccountItemProps = {
   account: Account
@@ -11,6 +15,8 @@ type FacebookAccountItemProps = {
 }
 const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps) => {
   const [imageError, setImageError] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const queryClient = useQueryClient()
 
   const avatarUrl = useMemo(() => {
     if (imageError) {
@@ -26,6 +32,34 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
 
     return "/images/default-avatar-page.webp"
   }, [account.accountUsers, account.providerAccountId, imageError])
+
+  const handleLogout = async (e: React.MouseEvent) => {
+    e.stopPropagation() // Prevent triggering onView when clicking logout button
+
+    if (!confirm(`Bạn có chắc chắn muốn đăng xuất tài khoản "${account.providerAccountName}"?`)) {
+      return
+    }
+
+    try {
+      setIsLoggingOut(true)
+      await logoutAccount(account.id)
+      showToast({
+        status: "success",
+        title: "Đăng xuất tài khoản thành công",
+      })
+
+      // Invalidate queries để refresh danh sách accounts
+      await queryClient.invalidateQueries({ queryKey: [ACCOUNTS_KEY] })
+    } catch (error: any) {
+      showToast({
+        status: "failed",
+        title: "Đăng xuất thất bại",
+        content: error?.message || "Vui lòng thử lại.",
+      })
+    } finally {
+      setIsLoggingOut(false)
+    }
+  }
 
   return (
     <div key={account.id} className="h-[156px] relative bg-white rounded-md border border-line">
@@ -51,13 +85,25 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={() => onView?.(account)}
-            className="outline-none flex-shrink-0 w-8 h-8 text-gray-600 bg-transparent rounded-full hover:bg-slate-100 hover:text-slate-800 transition-all flex items-center justify-center"
-          >
-            <Settings size={18} />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+              className="outline-none flex-shrink-0 w-8 h-8 text-red-600 bg-transparent rounded-full hover:bg-red-50 hover:text-red-700 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Đăng xuất"
+            >
+              <LogOut size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => onView?.(account)}
+              className="outline-none flex-shrink-0 w-8 h-8 text-gray-600 bg-transparent rounded-full hover:bg-slate-100 hover:text-slate-800 transition-all flex items-center justify-center"
+              title="Cài đặt"
+            >
+              <Settings size={18} />
+            </button>
+          </div>
         </div>
 
         {account.providerAccountEmail && (

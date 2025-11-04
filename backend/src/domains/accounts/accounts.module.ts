@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { CommonModule } from "src/common/common.module";
 import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
+import { AccountChannel } from "../channels/entities/account-channel.entity";
 import { AccountsController } from "./accounts.controller";
 import { AccountsService } from "./accounts.service";
 import { AccountUser } from "./entities/account-user.entity";
@@ -9,7 +10,7 @@ import { Account } from "./entities/account.entity";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Account, AccountUser, AccountAdChannel]),
+    TypeOrmModule.forFeature([Account, AccountUser, AccountAdChannel, AccountChannel]),
     CommonModule,
   ],
   providers: [AccountsService],

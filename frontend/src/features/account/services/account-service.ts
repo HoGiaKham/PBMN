@@ -17,3 +17,24 @@ export async function getAllAccountsWithAdChannels(
   const query = buildQueryParams({ isActive })
   return httpRequest("/accounts/ad-channels", { method: "GET", query })
 }
+
+/**
+ * Đăng xuất một account cụ thể
+ * @param accountId - Account ID cần đăng xuất
+ */
+export async function logoutAccount(accountId: number): Promise<{
+  accountChannelsUpdated: number
+  accountAdChannelsUpdated: number
+  accountUsersUpdated: number
+}> {
+  const query = buildQueryParams({ accountId })
+  const response = await httpRequest<{
+    accountChannelsUpdated: number
+    accountAdChannelsUpdated: number
+    accountUsersUpdated: number
+  }>("/accounts/logout", {
+    method: "POST",
+    query,
+  })
+  return response
+}

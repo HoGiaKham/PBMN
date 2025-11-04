@@ -134,7 +134,7 @@ function StatusTabs({ selectedStatus, onStatusChange }: StatusTabsProps) {
   const [showMore, setShowMore] = useState(false)
   const [overflowCount, setOverflowCount] = useState(0)
   const tabsContainerRef = useRef<HTMLDivElement>(null)
-  const tabsRef = useRef<(HTMLDivElement | null)[]>([])
+  const tabsRef = useRef<(HTMLButtonElement | null)[]>([])
   const moreButtonRef = useRef<HTMLDivElement>(null)
 
   const allTabs = useMemo(() => {
@@ -206,61 +206,70 @@ function StatusTabs({ selectedStatus, onStatusChange }: StatusTabsProps) {
   const overflowTabs = overflowCount > 0 ? allTabs.slice(-overflowCount) : []
 
   return (
-    <div className="pt-3 border-b border-line bg-slate-50 px-content">
-      <div className="flex gap-3 items-center" ref={tabsContainerRef}>
+    <div className="pt-4 pb-3 border-b border-line bg-white px-content">
+      <div className="flex gap-2 items-center flex-wrap" ref={tabsContainerRef}>
         {visibleTabs.map((tab, index) => (
-          <div
+          <button
             key={tab.value || 'all'}
             ref={(el) => { tabsRef.current[index] = el }}
             onClick={() => onStatusChange(tab.value)}
             className={clsx(
-              "relative flex items-center px-4 pt-2 pb-1.5 cursor-pointer rounded-t-df border-x border-t -mb-px transition duration-150 whitespace-nowrap",
+              "relative flex items-center px-5 py-1.5 cursor-pointer rounded-md transition-all duration-200 whitespace-nowrap",
+              "font-semibold text-[0.75rem] tracking-[-0.01em]",
               selectedStatus === tab.value
-                ? "text-slate-700 border-line bg-white"
-                : "text-slate-500 border-transparent hover:text-slate-900"
+                ? "bg-blue-800 text-white shadow shadow-blue-700/20 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-700/30"
+                : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300"
             )}
           >
-            <span className="align-middle tracking-[-0.025px] font-semibold text-[0.8rem]">
+            <span className="align-middle">
               {tab.label}
             </span>
-          </div>
+          </button>
         ))}
 
         {overflowCount > 0 && (
           <div className="relative" ref={moreButtonRef}>
-            <div
+            <button
               onClick={() => setShowMore(!showMore)}
               className={clsx(
-                "relative flex items-center px-3.5 pt-2 pb-1.5 cursor-pointer rounded-t-df border-x border-t -mb-px transition duration-150 whitespace-nowrap",
+                "relative flex items-center px-5 py-1.5 cursor-pointer rounded-md transition-all duration-200 whitespace-nowrap",
+                "font-semibold text-[0.75rem] tracking-[-0.01em]",
                 showMore
-                  ? "text-slate-700 border-line bg-white"
-                  : "text-slate-500 border-transparent hover:text-slate-900"
+                  ? "bg-blue-700 text-white shadow shadow-blue-700/20 hover:bg-blue-700"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300"
               )}
             >
-              <span className="align-middle tracking-[-0.025px] font-semibold text-[0.8rem] flex items-center gap-1">
+              <span className="align-middle flex items-center gap-1.5">
                 Thêm
-                <LuChevronDown size={16} />
+                <LuChevronDown 
+                  size={16} 
+                  className={clsx(
+                    "transition-transform duration-200",
+                    showMore && "rotate-180"
+                  )}
+                />
               </span>
-            </div>
+            </button>
 
             {showMore && (
-              <div className="absolute right-0 top-full mt-1 bg-white border border-line rounded-lg shadow-lg z-50 min-w-[200px]">
+              <div className="absolute right-0 top-full mt-2 bg-white border border-line rounded-xl shadow-xl z-50 min-w-[200px] overflow-hidden">
                 {overflowTabs.map((tab) => (
-                  <div
+                  <button
                     key={tab.value || 'all'}
                     onClick={() => {
                       onStatusChange(tab.value)
                       setShowMore(false)
                     }}
                     className={clsx(
-                      "px-4 py-2 cursor-pointer transition-colors whitespace-nowrap",
+                      "w-full text-left px-4 py-2.5 cursor-pointer transition-all duration-150 whitespace-nowrap",
+                      "font-medium text-sm",
                       selectedStatus === tab.value
-                        ? "bg-slate-50 text-slate-700 font-medium"
-                        : "text-slate-600 hover:bg-slate-50"
+                        ? "bg-blue-50 text-blue-700 border-l-3 border-blue-600"
+                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
                     )}
                   >
                     {tab.label}
-                  </div>
+                  </button>
                 ))}
               </div>
             )}

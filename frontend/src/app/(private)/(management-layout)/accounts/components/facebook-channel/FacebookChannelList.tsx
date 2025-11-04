@@ -56,6 +56,9 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   // Track search query
   const [searchQuery, setSearchQuery] = useState("")
 
+  // Track số lượng pages đã được xử lý để chỉ append page mới
+  const processedPagesCountRef = useRef<number>(0)
+
   // Filter pages based on search query
   const filteredPages = useMemo(() => {
     if (!searchQuery.trim()) return pages
@@ -69,10 +72,32 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     )
   }, [pages, searchQuery])
 
-  // Merge dữ liệu fetch vào state (KHÔNG dùng state để toggle nữa)
+  // Append page mới vào state thay vì flatMap lại toàn bộ
   useEffect(() => {
-    const flat: FacebookPageWithStatus[] = data?.pages?.flatMap((p) => p.data ?? []) ?? []
-    setPages(flat)
+    if (!data?.pages || data.pages.length === 0) {
+      setPages([])
+      processedPagesCountRef.current = 0
+      return
+    }
+
+    // Reset pages nếu số lượng pages từ API giảm (ví dụ: filter thay đổi)
+    if (data.pages.length < processedPagesCountRef.current) {
+      setPages([])
+      processedPagesCountRef.current = 0
+    }
+
+    // Chỉ xử lý pages mới chưa được xử lý
+    const newPages = data.pages.slice(processedPagesCountRef.current)
+    if (newPages.length > 0) {
+      const newItems: FacebookPageWithStatus[] = newPages.flatMap((p) => p.data ?? [])
+      setPages((prevPages) => {
+        // Append vào cuối, tránh duplicate bằng cách check pageId
+        const existingIds = new Set(prevPages.map((p) => p.id))
+        const uniqueNewItems = newItems.filter((item) => !existingIds.has(item.id))
+        return [...prevPages, ...uniqueNewItems]
+      })
+      processedPagesCountRef.current = data.pages.length
+    }
   }, [data?.pages])
 
   // Listen for real-time sync and webhook status updates via WebSocket
