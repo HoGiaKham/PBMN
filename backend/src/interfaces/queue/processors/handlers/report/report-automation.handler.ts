@@ -24,10 +24,10 @@ export class ReportAutomationHandler implements IJobHandler<any> {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
-  ) { }
+  ) {}
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async handle(job: Job) {
+  async handle(_job: Job) {
     // Sử dụng QueryBuilder để filter trực tiếp trong WHERE clause
     const queryResult = await this.adChannelRepo
       .createQueryBuilder("adChannel")
@@ -92,9 +92,12 @@ export class ReportAutomationHandler implements IJobHandler<any> {
         try {
           // Đảm bảo adProviderId có format act_ prefix
           const batchPayload = chunk.map((account) => {
+            const adAccountId = account.adProviderId.startsWith("act_")
+              ? account.adProviderId
+              : `act_${account.adProviderId}`;
             return {
               method: "GET",
-              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=today`,
+              relative_url: `${adAccountId}/insights?fields=spend,date_start,date_stop&date_preset=today`,
             };
           });
 
