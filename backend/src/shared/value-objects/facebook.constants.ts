@@ -249,6 +249,7 @@ export const FACEBOOK_WEBHOOK_DEFAULT_FIELDS = [
   "messages",
   "messaging_postbacks",
   "message_deliveries",
+  "messaging_referrals",
   "message_reads",
   "messaging_handovers",
   "feed",
