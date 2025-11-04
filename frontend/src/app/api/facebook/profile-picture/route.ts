@@ -5,6 +5,54 @@ import { readFile } from "fs/promises"
 import { join } from "path"
 
 /**
+ * Helper function để retry fetch với số lần thử tối đa
+ */
+async function fetchWithRetry(
+  url: string,
+  options: RequestInit = {},
+  maxRetries: number = 3,
+  delayMs: number = 500
+): Promise<Response> {
+  let lastError: Error | null = null
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const response = await fetch(url, options)
+      if (response.ok) {
+        return response
+      }
+      // Nếu response không ok, throw error để retry
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`)
+    } catch (error: any) {
+      lastError = error
+      if (attempt < maxRetries) {
+        // Delay trước khi retry (exponential backoff)
+        await new Promise((resolve) => setTimeout(resolve, delayMs * attempt))
+        console.log(`[ProfilePictureAPI] Retry attempt ${attempt + 1}/${maxRetries} for ${url}`)
+      }
+    }
+  }
+
+  // Nếu tất cả retry đều fail, throw error cuối cùng
+  throw lastError || new Error("Failed to fetch after retries")
+}
+
+/**
+ * Helper function để lấy placeholder image
+ */
+async function getPlaceholderImage() {
+  const placeholderPath = join(process.cwd(), "public", "images", "avatar-placeholder.png")
+  const placeholderBuffer = await readFile(placeholderPath)
+  return new NextResponse(new Uint8Array(placeholderBuffer), {
+    status: 200,
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=1800",
+    },
+  })
+}
+
+/**
  * API Route để proxy Facebook profile picture với server-side caching
  * Trả về image trực tiếp (content-type: image/jpeg) thay vì JSON
  *
@@ -42,86 +90,56 @@ export async function GET(request: NextRequest) {
     // Check cache first
     let imageUrl = profilePictureCache.get(psid)
 
-    // If not cached, fetch from Facebook API
+    // If not cached, fetch from Facebook API với retry
     if (!imageUrl) {
-      const url = `${FACEBOOK_GRAPH_API_URL}/${psid}?fields=profile_pic&access_token=${accessToken}`
-      const response = await fetch(url)
+      try {
+        const url = `${FACEBOOK_GRAPH_API_URL}/${psid}?fields=profile_pic&access_token=${accessToken}`
+        const response = await fetchWithRetry(url, {}, 3, 500)
 
-      if (!response.ok) {
-        // Return avatar placeholder on error
-        const placeholderPath = join(process.cwd(), "public", "images", "avatar-placeholder.png")
-        const placeholderBuffer = await readFile(placeholderPath)
-        return new NextResponse(new Uint8Array(placeholderBuffer), {
-          status: 200, // Return 200 to not break UI
-          headers: {
-            "Content-Type": "image/png",
-            "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=1800",
-          },
-        })
-      }
+        const data = await response.json()
+        imageUrl = data.profile_pic || null
 
-      const data = await response.json()
-      imageUrl = data.profile_pic || null
-
-      // Cache the URL
-      if (imageUrl) {
-        profilePictureCache.set(psid, imageUrl)
-      } else {
-        // Return avatar placeholder if no URL
-        const placeholderPath = join(process.cwd(), "public", "images", "avatar-placeholder.png")
-        const placeholderBuffer = await readFile(placeholderPath)
-        return new NextResponse(new Uint8Array(placeholderBuffer), {
-          status: 200,
-          headers: {
-            "Content-Type": "image/png",
-            "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=1800",
-          },
-        })
+        // Cache the URL
+        if (imageUrl) {
+          profilePictureCache.set(psid, imageUrl)
+        } else {
+          // Return avatar placeholder if no URL
+          return await getPlaceholderImage()
+        }
+      } catch (error: any) {
+        // Return avatar placeholder on error sau khi retry
+        console.error("[ProfilePictureAPI] Failed to fetch from Facebook API after retries:", error.message)
+        return await getPlaceholderImage()
       }
     }
 
-    // Proxy image from cached URL
-    const imageResponse = await fetch(imageUrl)
+    // Proxy image from cached URL với retry
+    try {
+      const imageResponse = await fetchWithRetry(imageUrl, {}, 3, 500)
 
-    if (!imageResponse.ok) {
-      // Return avatar placeholder on error
-      const placeholderPath = join(process.cwd(), "public", "images", "avatar-placeholder.png")
-      const placeholderBuffer = await readFile(placeholderPath)
-      return new NextResponse(new Uint8Array(placeholderBuffer), {
+      // Get image buffer
+      const imageBuffer = await imageResponse.arrayBuffer()
+      const contentType = imageResponse.headers.get("content-type") || "image/jpeg"
+
+      // Return image directly
+      return new NextResponse(imageBuffer, {
         status: 200,
         headers: {
-          "Content-Type": "image/png",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=1800",
+          "Content-Type": contentType,
+          "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=43200", // 24 hours
         },
       })
+    } catch (error: any) {
+      // Return avatar placeholder on error sau khi retry
+      console.error("[ProfilePictureAPI] Failed to proxy image after retries:", error.message)
+      return await getPlaceholderImage()
     }
-
-    // Get image buffer
-    const imageBuffer = await imageResponse.arrayBuffer()
-    const contentType = imageResponse.headers.get("content-type") || "image/jpeg"
-
-    // Return image directly
-    return new NextResponse(imageBuffer, {
-      status: 200,
-      headers: {
-        "Content-Type": contentType,
-        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=43200", // 24 hours
-      },
-    })
   } catch (error: any) {
     console.error("[ProfilePictureAPI] Error:", error.message)
 
     // Return avatar placeholder on error
     try {
-      const placeholderPath = join(process.cwd(), "public", "images", "avatar-placeholder.png")
-      const placeholderBuffer = await readFile(placeholderPath)
-      return new NextResponse(new Uint8Array(placeholderBuffer), {
-        status: 200,
-        headers: {
-          "Content-Type": "image/png",
-          "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=1800",
-        },
-      })
+      return await getPlaceholderImage()
     } catch (fileError) {
       // Fallback nếu không đọc được file placeholder
       console.error("[ProfilePictureAPI] Failed to read placeholder:", fileError)
