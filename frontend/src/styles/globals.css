@@ -224,7 +224,7 @@
 
   .custom-scrollbar {
     scrollbar-width: thin;
-    scrollbar-color: theme('colors.slate.200') transparent; 
+    scrollbar-color: theme('colors.slate.200') transparent;
     /* scrollbar-gutter: stable; Reserve space for scrollbar to prevent layout shift */
   }
 
@@ -457,21 +457,21 @@ video {
 .conversation-time-filter-calendar .rdrStartEdge,
 .conversation-time-filter-calendar .rdrEndEdge,
 .conversation-time-filter-calendar .rdrInRange {
-  color: white !important;
+  color: #fef2f2 !important;
 }
 
-.conversation-time-filter-calendar .rdrStartEdge ~ .rdrDayNumber span,
-.conversation-time-filter-calendar .rdrEndEdge ~ .rdrDayNumber span {
+.conversation-time-filter-calendar .rdrStartEdge~.rdrDayNumber span,
+.conversation-time-filter-calendar .rdrEndEdge~.rdrDayNumber span {
   color: white;
 }
 
-.conversation-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrInRange ~ .rdrDayNumber span {
+.conversation-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span {
   color: #dc2626;
 }
 
 /* Hover effect */
 .conversation-time-filter-calendar .rdrDay:hover:not(.rdrDayPassive) .rdrDayNumber span {
-  color: #ef4444;
+  color: #ef4444 !important;
 }
 
 /* Border radius cho range */
@@ -520,7 +520,7 @@ video {
   margin: 0;
 }
 
-.conversation-time-filter-calendar .rdrPrevButton i {
+.conversation-time-filter-calendar .rdrPprevButton i {
   transform: rotate(-135deg);
 }
 

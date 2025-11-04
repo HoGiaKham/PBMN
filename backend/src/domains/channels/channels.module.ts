@@ -20,6 +20,7 @@ import { ChannelSyncLogRepositoryToken } from "./repositories/channel-sync-log.r
 import { ChannelSyncLogService } from "./channel-sync-log.service";
 import { ChannelSyncLogController } from "./channel-sync-log.controller";
 import { CleanupStalledSyncLogsService } from "src/domains/channels/cleanup-stalled-sync-logs.service";
+import { User } from "../users/entities/user.entity";
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { CleanupStalledSyncLogsService } from "src/domains/channels/cleanup-stal
       AdChannelWorkflow,
       Workflow,
       ChannelSyncLogEntity,
+      User,
     ]),
     ConversationTagsModule,
     QuickReplyTemplateModule,

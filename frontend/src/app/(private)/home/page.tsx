@@ -8,6 +8,7 @@ import {
   LuTrendingUp,
   LuUsers,
 } from "react-icons/lu"
+import AdSpend from "./components/ad-spend/AdSpend"
 import AreaChart from "./components/AreaChart"
 import BarChart from "./components/BarChart"
 import DoughnutChart from "./components/DoughnutChart"
@@ -20,7 +21,9 @@ import StatCard from "./components/StatCard"
 
 export default function HomePage() {
   return (
-    <div className="p-content space-y-3">
+    <div className="p-content space-y-3 bg-slate-50">
+      <AdSpend />
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
         <StatCard

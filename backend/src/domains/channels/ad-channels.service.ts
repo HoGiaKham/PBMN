@@ -5,6 +5,11 @@ import { AccountAdChannel } from "./entities/account-ad-channel.entity";
 import { AdChannel } from "./entities/ad-channel.entity";
 import { CreateOrUpdateAdChannelDto } from "./dto/create-or-update-ad-channel.dto";
 import { ChannelWebhookStatusEnum } from "./types/channel-webhook-status.enum";
+import { User } from "../users/entities/user.entity";
+import {
+  UserWithAdChannelsDto,
+  AdChannelWithUsersDto,
+} from "./dto/user-with-ad-channels.dto";
 
 @Injectable()
 export class AdChannelsService {
@@ -15,6 +20,9 @@ export class AdChannelsService {
 
     @InjectRepository(AccountAdChannel)
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
+
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
   ) {}
 
   async getAll(
@@ -41,6 +49,31 @@ export class AdChannelsService {
       .leftJoin("workflows", "wf", "wf.id = acw.workflowId")
       .addSelect(["wf.id", "wf.name"])
       .orderBy("adChannel.createdAt", "DESC");
+
+    return qb.getMany();
+  }
+
+  /**
+   * Lấy tất cả ad channels không filter theo userId
+   * Lấy tất cả ad channels trong DB
+   */
+  async getAllWithoutUserFilter(
+    accountId?: number,
+    isActive?: boolean,
+  ): Promise<AdChannel[]> {
+    const qb = this.adChannelRepo
+      .createQueryBuilder("adChannel")
+      .leftJoinAndSelect("adChannel.accountAdChannels", "acc");
+
+    if (isActive !== undefined) {
+      qb.andWhere("acc.isActive = :isActive", { isActive });
+    }
+
+    if (accountId !== undefined) {
+      qb.andWhere("acc.accountId = :accountId", { accountId });
+    }
+
+    qb.orderBy("adChannel.createdAt", "DESC");
 
     return qb.getMany();
   }
@@ -153,5 +186,95 @@ export class AdChannelsService {
     }
 
     return qb.getMany();
+  }
+
+  /**
+   * Lấy danh sách users có kết nối với adChannel thông qua accountAdChannels
+   * Trả về user với mảng id adchannels của họ
+   */
+  async getUsersWithAdChannels(
+    accountId?: number,
+    isActive?: boolean,
+  ): Promise<UserWithAdChannelsDto[]> {
+    // Query để lấy tất cả accountAdChannels với relations
+    const qb = this.accountAdChannelRepo
+      .createQueryBuilder("acc")
+      .innerJoinAndSelect("acc.user", "user")
+      .innerJoinAndSelect("acc.adChannel", "adChannel")
+      .select([
+        "acc.userId",
+        "user.id",
+        "user.fullName",
+        "adChannel.id",
+      ]);
+
+    if (accountId !== undefined) {
+      qb.andWhere("acc.accountId = :accountId", { accountId });
+    }
+
+    if (isActive !== undefined) {
+      qb.andWhere("acc.isActive = :isActive", { isActive });
+    }
+
+    const accountAdChannels = await qb.getMany();
+
+    // Nhóm theo userId và tạo response
+    const userMap = new Map<number, UserWithAdChannelsDto>();
+
+    for (const acc of accountAdChannels) {
+      const userId = acc.userId;
+
+      if (!userMap.has(userId)) {
+        userMap.set(userId, {
+          id: acc.user.id,
+          fullName: acc.user.fullName || "",
+          adChannelIds: [],
+        });
+      }
+
+      const userData = userMap.get(userId)!;
+      const adChannelId = acc.adChannel.id;
+
+      // Kiểm tra xem adChannelId đã có trong mảng chưa (tránh duplicate)
+      if (!userData.adChannelIds.includes(adChannelId)) {
+        userData.adChannelIds.push(adChannelId);
+      }
+    }
+
+    return Array.from(userMap.values());
+  }
+
+  /**
+   * Lấy danh sách adChannels có user kết nối đến
+   */
+  async getAdChannelsWithUsers(
+    accountId?: number,
+    isActive?: boolean,
+  ): Promise<AdChannelWithUsersDto[]> {
+    const qb = this.adChannelRepo
+      .createQueryBuilder("adChannel")
+      .innerJoin("adChannel.accountAdChannels", "acc")
+      .select("adChannel.id", "id")
+      .addSelect("adChannel.adProviderId", "adProviderId")
+      .addSelect("adChannel.adProviderName", "adProviderName");
+
+    if (accountId !== undefined) {
+      qb.andWhere("acc.accountId = :accountId", { accountId });
+    }
+
+    if (isActive !== undefined) {
+      qb.andWhere("acc.isActive = :isActive", { isActive });
+    }
+
+    qb.groupBy("adChannel.id")
+      .addGroupBy("adChannel.adProviderId")
+      .addGroupBy("adChannel.adProviderName");
+
+    const results = await qb.getRawMany();
+    return results.map((r) => ({
+      id: r.id,
+      adProviderId: r.adProviderId,
+      adProviderName: r.adProviderName,
+    }));
   }
 }
