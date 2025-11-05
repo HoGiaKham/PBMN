@@ -23,7 +23,7 @@ export default function PageLoadingOverlay({ show }: { show: boolean }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[9999] bg-white/70 backdrop-blur-sm flex items-center justify-center"
+          className="fixed inset-0 z-[9999] bg-white backdrop-blur-sm flex items-center justify-center"
         >
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
         </motion.div>

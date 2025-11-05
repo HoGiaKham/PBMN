@@ -58,12 +58,15 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
   // Track số lượng pages đã được xử lý để chỉ append page mới
   const processedPagesCountRef = useRef<number>(0)
+  // Track data reference để detect khi data thay đổi (không chỉ length)
+  const dataPagesRef = useRef<any[]>([])
 
   // Filter pages based on search query
   const filteredPages = useMemo(() => {
     if (!searchQuery.trim()) return pages
 
     const query = searchQuery.toLowerCase()
+
     return pages.filter(
       (page) =>
         page.name?.toLowerCase().includes(query) ||
@@ -77,13 +80,20 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     if (!data?.pages || data.pages.length === 0) {
       setPages([])
       processedPagesCountRef.current = 0
+      dataPagesRef.current = []
       return
     }
 
-    // Reset pages nếu số lượng pages từ API giảm (ví dụ: filter thay đổi)
-    if (data.pages.length < processedPagesCountRef.current) {
+    // Check xem data có thay đổi về mặt reference không (data mới từ API)
+    const hasDataChanged = data.pages !== dataPagesRef.current
+
+    // Reset và rebuild từ đầu nếu data reference thay đổi (data mới từ API)
+    // Hoặc nếu số lượng pages giảm (ví dụ: filter thay đổi)
+    if (hasDataChanged || data.pages.length < processedPagesCountRef.current) {
+      // Reset và rebuild từ đầu để đảm bảo sync với API
       setPages([])
       processedPagesCountRef.current = 0
+      dataPagesRef.current = data.pages
     }
 
     // Chỉ xử lý pages mới chưa được xử lý
@@ -94,10 +104,14 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         // Append vào cuối, tránh duplicate bằng cách check pageId
         const existingIds = new Set(prevPages.map((p) => p.id))
         const uniqueNewItems = newItems.filter((item) => !existingIds.has(item.id))
+
         return [...prevPages, ...uniqueNewItems]
       })
       processedPagesCountRef.current = data.pages.length
     }
+
+    // Update ref để track lần sau
+    dataPagesRef.current = data.pages
   }, [data?.pages])
 
   // Listen for real-time sync and webhook status updates via WebSocket
@@ -134,34 +148,6 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     }, []),
   })
 
-  // Track pages with long-running sync for warnings (no auto-fail)
-  const [longRunningSyncPages, setLongRunningSyncPages] = useState<Set<string>>(new Set())
-
-  useEffect(() => {
-    const SYNC_WARNING_TIMEOUT = 2 * 60 * 1000 // 2 minutes warning threshold
-
-    const interval = setInterval(() => {
-      const now = Date.now()
-      const longRunning = new Set<string>()
-
-      pages.forEach((page) => {
-        // Check if page is syncing for too long
-        if (page.syncStatus === "SYNCING" && page.lastSyncedAt) {
-          const lastSyncTime = new Date(page.lastSyncedAt).getTime()
-          const elapsed = now - lastSyncTime
-
-          // Mark as long-running if syncing for more than 2 minutes
-          if (elapsed > SYNC_WARNING_TIMEOUT) {
-            longRunning.add(page.id)
-          }
-        }
-      })
-
-      setLongRunningSyncPages(longRunning)
-    }, 10000) // Check every 10 seconds
-
-    return () => clearInterval(interval)
-  }, [pages])
 
   // Handle toggle - update ngay lập tức
   const handleToggle = useCallback(
@@ -304,15 +290,27 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
           successCount += batch.length
 
-          // Update pages state optimistically for this batch
+          // Update pages state với channelId từ response
+          const pageChannelMap = res?.data?.pageChannelMap as
+            | Array<{ pageId: string; channelId: number }>
+            | undefined
+
           setPages((prevPages) =>
             prevPages.map((page) => {
               const newValue = pendingChanges.get(page.id)
               if (newValue !== undefined) {
+                // Tìm channelId tương ứng từ response
+                const channelMapping = pageChannelMap?.find(
+                  (m) => m.pageId === page.id,
+                )
                 return {
                   ...page,
                   isConnected: newValue,
                   initialConnected: newValue,
+                  // Set channelId nếu có trong response
+                  ...(channelMapping?.channelId && {
+                    channelId: channelMapping.channelId,
+                  }),
                 }
               }
               return page
@@ -503,7 +501,6 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                   index={index}
                   pendingChange={pendingChanges.get(p.id)}
                   onToggle={handleToggle}
-                  hasLongRunningSyncWarning={longRunningSyncPages.has(p.id)}
                   onCheckWebhook={handleCheckWebhook}
                 />
               ))}

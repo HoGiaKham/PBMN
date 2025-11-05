@@ -40,26 +40,52 @@ export class FacebookPagesController {
     @Body() pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
     const toConnect = pages.filter((page) => page.isConnected);
+    const toDisconnect = pages.filter((page) => !page.isConnected);
+
+    let connectResult: HttpResult | null = null;
+    let disconnectResult: HttpResult | null = null;
+
+    // Connect pages nếu có
     if (toConnect.length) {
-      await this.facebookPagesService.connectPages(
+      connectResult = await this.facebookPagesService.connectPages(
         userId,
         accountId,
         toConnect,
       );
     }
 
-    const toDisconnect = pages.filter((page) => !page.isConnected);
+    // Disconnect pages nếu có
     if (toDisconnect.length) {
-      await this.facebookPagesService.disconnectPages(
+      disconnectResult = await this.facebookPagesService.disconnectPages(
         userId,
         accountId,
         toDisconnect,
       );
     }
 
+    // Nếu có lỗi ở connect, trả về lỗi ngay
+    if (connectResult && !connectResult.success) {
+      return connectResult;
+    }
+
+    // Nếu có lỗi ở disconnect, trả về lỗi ngay
+    if (disconnectResult && !disconnectResult.success) {
+      return disconnectResult;
+    }
+
+    // Merge data từ cả 2 kết quả
+    const connectData = connectResult?.data || {};
+    const disconnectData = disconnectResult?.data || {};
+
     return {
       success: true,
       message: "Update page connection changes successfully",
+      data: {
+        ...connectData,
+        ...disconnectData,
+        // Giữ nguyên pageChannelMap từ connectPages để frontend có thể update state
+        pageChannelMap: connectData.pageChannelMap || [],
+      },
     };
   }
 }

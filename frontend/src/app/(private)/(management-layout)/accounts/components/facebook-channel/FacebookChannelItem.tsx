@@ -33,7 +33,6 @@ type Props = {
   index?: number
   pendingChange?: boolean // Giá trị pending từ parent (nếu user đã toggle)
   onToggle: (pageId: string) => void
-  hasLongRunningSyncWarning?: boolean
   onCheckWebhook?: (
     channelId: number,
     pageId: string,
@@ -49,7 +48,6 @@ const FacebookChannelItem = memo<Props>(
     index,
     pendingChange,
     onToggle,
-    hasLongRunningSyncWarning,
     onCheckWebhook,
   }: Props) {
     // Determine current state: use pending change if exists, otherwise use item.isConnected
@@ -67,7 +65,7 @@ const FacebookChannelItem = memo<Props>(
     )
 
     const tasks: string[] | undefined = (item as any)?.tasks
-
+    
     return (
       <tr className="group hover:bg-slate-100 even:bg-slate-100">
         {/* Toggle */}
@@ -119,7 +117,7 @@ const FacebookChannelItem = memo<Props>(
                 <span className="text-[0.7rem] text-slate-500 font-medium tracking-tight">
                   ID: {item.id}
                 </span>
-                {item.channelId && (
+                {(item.channelId && item.initialConnected) && (
                   <>
                     <button
                       type="button"
@@ -161,13 +159,10 @@ const FacebookChannelItem = memo<Props>(
             <div className="flex justify-center">
               <StatusIcon
                 status={item.syncStatus}
-                isWarning={hasLongRunningSyncWarning}
                 label={
                   item.lastSyncedAt
                     ? `Đồng bộ lần cuối: ${formatDate(item.lastSyncedAt)}`
-                    : hasLongRunningSyncWarning && item.syncStatus === "SYNCING"
-                      ? `${TableSyncStatusLabel[item.syncStatus]} - Đang mất nhiều thời gian hơn bình thường`
-                      : TableSyncStatusLabel[item.syncStatus]
+                    : TableSyncStatusLabel[item.syncStatus]
                 }
               />
             </div>
@@ -216,7 +211,6 @@ const FacebookChannelItem = memo<Props>(
     if (prev.item.webhookStatus !== next.item.webhookStatus) return false
     if (prev.item.syncStatus !== next.item.syncStatus) return false
     if (prev.pendingChange !== next.pendingChange) return false
-    if (prev.hasLongRunningSyncWarning !== next.hasLongRunningSyncWarning) return false
     return true
   },
 )

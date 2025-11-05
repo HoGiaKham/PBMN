@@ -187,7 +187,7 @@ export default function SidePanel({
                   aria-label={action.ariaLabel}
                   title={action.tooltip ?? action.ariaLabel}
                   className={clsx(
-                    "w-[42px] h-[38px] flex items-center justify-center rounded transition-colors duration-300",
+                    "w-[42px] h-[38px] flex items-center justify-center rounded transition-colors duration-300 outline-none",
                     "bg-[#D10000] text-white hover:bg-[#B30000]",
                   )}
                 >
@@ -204,7 +204,7 @@ export default function SidePanel({
                 aria-label={action.ariaLabel}
                 title={action.tooltip ?? action.ariaLabel}
                 className={clsx(
-                  "w-[42px] h-[38px] flex items-center justify-center rounded transition-colors duration-300",
+                  "w-[42px] h-[38px] flex items-center justify-center rounded transition-colors duration-300 outline-none",
                   isActive
                     ? "bg-[#344854] text-white"
                     : "bg-transparent text-gray-300 hover:bg-[#344854]",

@@ -16,6 +16,8 @@ export type FacebookInfiniteQueryConfig<TData, TParams> = {
   emptyInfinite: InfiniteData<TData, string | undefined>
   options?: {
     hardResetWhenParamsMissing?: boolean
+    // Disable cache: staleTime = 0, gcTime = 0
+    disableCache?: boolean
   }
 }
 
@@ -72,6 +74,13 @@ export function useFacebookInfiniteQuery<TData, TParams>(
       return getNextCursor(lastPage)
     },
     placeholderData: !isReady ? (emptyInfinite as any) : undefined,
+    // Disable cache nếu được yêu cầu
+    ...(options?.disableCache
+      ? {
+          staleTime: 0, // Data luôn stale, luôn refetch
+          gcTime: 0, // Không giữ data trong cache sau khi unmount
+        }
+      : {}),
   })
 
   // Reset function với useMemo

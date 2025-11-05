@@ -417,6 +417,11 @@ export class FacebookPagesService {
         data: {
           count: successfulPages.length,
           channelIds: successfulPages.map((r) => r.channelId),
+          // Mapping pageId -> channelId để frontend có thể update state
+          pageChannelMap: successfulPages.map((r) => ({
+            pageId: r.pageId,
+            channelId: r.channelId,
+          })),
           webhookStatus: {
             success: webhookResults.results.filter((r) => r.success).length,
             failed: webhookResults.results.filter((r) => !r.success).length,
