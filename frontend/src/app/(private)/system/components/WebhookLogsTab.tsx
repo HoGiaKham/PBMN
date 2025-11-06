@@ -60,6 +60,13 @@ export default function WebhookLogsTab() {
       // Lấy page mới nhất
       const lastPage = data.pages[currentPagesCount - 1]
 
+      // Nếu page mới nhất là empty array, đánh dấu đã hết dữ liệu
+      if (lastPage.data.length === 0) {
+        setHasReachedEnd(true)
+        processedPagesCountRef.current = currentPagesCount
+        return
+      }
+
       // Filter các logs mới chưa có trong existingIds
       const newLogs = lastPage.data.filter((log) => !existingIdsRef.current.has(log.id))
 
@@ -80,16 +87,28 @@ export default function WebhookLogsTab() {
     setLogs([])
     processedPagesCountRef.current = 0
     existingIdsRef.current = new Set()
+    setHasReachedEnd(false) // Reset flag khi search/event thay đổi
   }, [search, event])
 
   const [selectedLog, setSelectedLog] = useState<WebhookLog | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
+  // Flag để track xem đã hết dữ liệu chưa (khi page trả về empty array)
+  const [hasReachedEnd, setHasReachedEnd] = useState(false)
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const target = e.currentTarget
     const { scrollTop, scrollHeight, clientHeight } = target
 
-    if (scrollHeight - scrollTop - clientHeight < 100 && hasNextPage && !isFetchingNextPage) {
+    // Chỉ fetch nếu:
+    // 1. Chưa hết dữ liệu (hasReachedEnd = false)
+    // 2. Có next page (hasNextPage = true)
+    // 3. Không đang fetch
+    if (
+      scrollHeight - scrollTop - clientHeight < 100 &&
+      !hasReachedEnd &&
+      hasNextPage &&
+      !isFetchingNextPage
+    ) {
       fetchNextPage()
     }
   }
@@ -137,6 +156,7 @@ export default function WebhookLogsTab() {
                 setLogs([])
                 processedPagesCountRef.current = 0
                 existingIdsRef.current = new Set()
+                setHasReachedEnd(false) // Reset flag khi refetch
                 refetch()
               }}
               disabled={loading}
