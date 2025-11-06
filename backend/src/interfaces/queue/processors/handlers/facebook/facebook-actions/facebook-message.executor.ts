@@ -173,10 +173,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       direction,
       date,
     );
-
-    if (pageId === "722138094310981")
-      this.logger.log(`Conversation: ${JSON.stringify(conversation)}`);
-
+ 
     if (!conversation) {
       throw new Error(`Conversation not found for PSID ${psid}`);
     }

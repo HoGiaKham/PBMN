@@ -732,8 +732,6 @@ export class FacebookConversationService {
     if (updateData.userName !== undefined)
       updateFields.userName = updateData.userName;
 
-    this.logger.log(`Conversation ID: ${conversationId}`);
-
     // Single update query
     await this.conversationRepo.update(conversationId, updateFields);
 
