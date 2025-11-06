@@ -52,6 +52,15 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
       if (executor) {
         const result = await executor.execute(executeParams);
 
+        // Merge metadata từ result vào metadata chung nếu có
+        if (result.metadata) {
+          // Tạo một key riêng cho metadata của event này để tránh conflict
+          if (!metadata.executorMetadata) {
+            metadata.executorMetadata = {};
+          }
+          metadata.executorMetadata[eventType] = result.metadata;
+        }
+
         // Nếu result.success === false, treat như error
         if (result.success === false) {
           eventTypes.add(eventType);
@@ -95,6 +104,16 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
         message: error.message,
         stack: error.stack,
       });
+      // Thêm error metadata vào executorMetadata nếu chưa có
+      if (!metadata.executorMetadata) {
+        metadata.executorMetadata = {};
+      }
+      metadata.executorMetadata[eventType] = {
+        error: true,
+        errorMessage: error.message,
+        errorStack: error.stack,
+        timestamp: Date.now(),
+      };
       // Update webhook log với thông tin lỗi
       await this.updateWebhookLogError(webhookLogId, eventType, error.message);
     }

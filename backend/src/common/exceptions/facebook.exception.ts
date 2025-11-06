@@ -144,41 +144,56 @@ export class FacebookInvalidRecipientException extends BaseFacebookException {
 
 /**
  * Helper: Parse Facebook error và throw appropriate exception
+ * Preserve metadata từ error object ban đầu vào exception mới
  */
 export function throwFacebookException(error: any, context?: string): never {
   const fbError = error?.response?.data?.error;
+  // Preserve metadata từ error object ban đầu nếu có
+  const metadata = (error as any)?.metadata;
 
   if (!fbError) {
-    throw new FacebookApiException(
+    const exception = new FacebookApiException(
       context || "Lỗi không xác định từ Facebook",
       error?.response?.data,
     );
+    // Attach metadata vào exception nếu có
+    if (metadata) {
+      (exception as any).metadata = metadata;
+    }
+    throw exception;
   }
 
   // Parse Facebook error codes
   const errorCode = fbError.code;
   const errorMessage = fbError.message;
 
+  let exception: BaseFacebookException;
+
   // Token errors (190, 2500)
   if (errorCode === 190 || errorCode === 2500) {
-    throw new FacebookInvalidTokenException(undefined, errorMessage);
+    exception = new FacebookInvalidTokenException(undefined, errorMessage);
   }
-
   // Permission errors (200, 10, 2018022)
-  if (errorCode === 200 || errorCode === 10 || errorCode === 2018022) {
-    throw new FacebookPermissionDeniedException(errorMessage);
+  else if (errorCode === 200 || errorCode === 10 || errorCode === 2018022) {
+    exception = new FacebookPermissionDeniedException(errorMessage);
   }
-
   // Rate limit (4, 17, 32, 613)
-  if ([4, 17, 32, 613].includes(errorCode)) {
-    throw new FacebookRateLimitException();
+  else if ([4, 17, 32, 613].includes(errorCode)) {
+    exception = new FacebookRateLimitException();
   }
-
   // Invalid recipient (100, 551)
-  if (errorCode === 100 || errorCode === 551) {
-    throw new FacebookInvalidRecipientException("unknown");
+  else if (errorCode === 100 || errorCode === 551) {
+    exception = new FacebookInvalidRecipientException("unknown");
+  }
+  // Default: Generic Facebook API error
+  else {
+    exception = new FacebookApiException(errorMessage, fbError);
   }
 
-  // Default: Generic Facebook API error
-  throw new FacebookApiException(errorMessage, fbError);
+  // Attach metadata vào exception nếu có
+  if (metadata) {
+    (exception as any).metadata = metadata;
+  }
+
+  throw exception;
 }

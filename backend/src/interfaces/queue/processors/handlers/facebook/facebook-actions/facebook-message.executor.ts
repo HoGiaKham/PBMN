@@ -73,13 +73,18 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         };
       }
 
+      // Khởi tạo metadata object để track các thông tin qua các hàm con
+      const metadata: Record<string, any> = {};
+
       // Xử lý một message đơn lẻ
-      const result = await this.processMessage(messaging, entryId);
+      // Metadata được set trực tiếp vào object được truyền vào
+      const result = await this.processMessage(messaging, entryId, metadata);
 
       if (result.success) {
         return {
           success: true,
           description: "Message processed successfully",
+          metadata,
         };
       } else {
         return {
@@ -91,10 +96,36 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
               message: "Message processing skipped",
             },
           ],
+          metadata,
         };
       }
     } catch (error) {
       this.logger.error(`Failed to process message: ${error.message}`);
+      // Kiểm tra xem error có metadata không (từ getConversationsFromFacebookByPageId)
+      // Nếu có thì sử dụng, nếu không thì tạo mới
+      const errorWithMetadata = error as { metadata?: Record<string, any> };
+      const errorMetadata: Record<string, any> =
+        errorWithMetadata.metadata || {
+          error: true,
+          errorMessage: error.message || "Unknown error",
+          errorStack: error.stack,
+          timestamp: Date.now(),
+        };
+
+      // Đảm bảo có các field cơ bản
+      if (!errorMetadata.error) {
+        errorMetadata.error = true;
+      }
+      if (!errorMetadata.errorMessage) {
+        errorMetadata.errorMessage = error.message || "Unknown error";
+      }
+      if (!errorMetadata.errorStack) {
+        errorMetadata.errorStack = error.stack;
+      }
+      if (!errorMetadata.timestamp) {
+        errorMetadata.timestamp = Date.now();
+      }
+
       return {
         success: false,
         isError: true,
@@ -105,6 +136,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
             stack: error.stack,
           },
         ],
+        metadata: errorMetadata,
       };
     }
   }
@@ -124,6 +156,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
   private async processMessage(
     msg: any,
     entryId: string,
+    metadata: Record<string, any>,
   ): Promise<{ success: boolean }> {
     const clientId = process.env.FACEBOOK_CLIENT_ID;
     if (
@@ -163,7 +196,16 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     const messageData = extractMessageData(msg, direction);
     const { text, mid, date, psid, pageId } = messageData;
 
+    // Set thông tin ban đầu vào metadata object
+    metadata.messageId = mid;
+    metadata.psid = psid;
+    metadata.pageId = pageId;
+    metadata.channelId = channel.id;
+    metadata.direction = direction;
+    metadata.startTime = Date.now();
+
     // Bước 4: Tìm conversation hiện có hoặc tạo mới nếu chưa tồn tại
+    // Metadata được set trực tiếp vào object được truyền vào
     const { conversation, userName } = await this.getOrCreateConversation(
       psid,
       pageId,
@@ -172,9 +214,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       mid,
       direction,
       date,
+      metadata,
     );
- 
+
     if (!conversation) {
+      metadata.error = `Conversation not found for PSID ${psid}`;
       throw new Error(`Conversation not found for PSID ${psid}`);
     }
 
@@ -260,6 +304,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       msg.message?.app_id,
     );
 
+    // Track completion time
+    metadata.endTime = Date.now();
+    metadata.duration = metadata.endTime - metadata.startTime;
+    metadata.success = true;
+
     return { success: true };
   }
 
@@ -317,6 +366,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     mid: string,
     direction: "inbound" | "outbound",
     date: Date,
+    metadata: Record<string, any>,
   ): Promise<{ conversation: any; userName: string | undefined }> {
     // Kiểm tra conversation đã tồn tại trong database chưa
     let conversation = await this.facebookConversationService.getByPsid(psid);
@@ -333,6 +383,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         mid,
         direction,
         date,
+        metadata,
       );
       conversation = result.conversation;
       userName = result.userName;
@@ -344,6 +395,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     } else {
       // Conversation đã tồn tại - lấy userName từ database
       userName = conversation.userName || undefined;
+      metadata.conversationExists = true;
     }
 
     return { conversation, userName };
@@ -367,21 +419,27 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     mid: string,
     direction: "inbound" | "outbound",
     date: Date,
+    metadata: Record<string, any>,
   ): Promise<{
     conversation: any;
     userName: string | undefined;
     synced: boolean;
   }> {
-    // Lấy thông tin conversation từ Facebook Graph API
+    // Lấy thông tin conversation từ Facebook Graph API với metadata tracking
+    // Metadata được set trực tiếp vào object được truyền vào
     const fbConv =
       await this.facebookConversationService.getConversationsFromFacebookByPageId(
-        { accessToken, mid },
+        { accessToken, mid, metadata },
       );
 
     if (!fbConv) {
       // Nếu không tìm thấy conversation trên Facebook, log warning và trả về null
       this.logger.warn(`Facebook conversation not found for PSID ${psid}`);
-      return { conversation: null, userName: undefined, synced: false };
+      return {
+        conversation: null,
+        userName: undefined,
+        synced: false,
+      };
     }
 
     // Trích xuất userName từ participants hoặc senders của conversation
