@@ -148,10 +148,10 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
 export default function ChatHeaderFilters({ context }: ChatHeaderFiltersProps = {}) {
   // Luôn gọi useContext để hooks được gọi cùng thứ tự mỗi lần render
   const contextValue = useContext(ConversationsContext)
-  
+
   // Ưu tiên context được truyền vào qua props, nếu không thì dùng context từ React Context
   const finalContext = context || contextValue
-  
+
   // Nếu không có context (chưa vào trang có ConversationsProvider), không render gì
   if (!finalContext) {
     return null
@@ -159,4 +159,3 @@ export default function ChatHeaderFilters({ context }: ChatHeaderFiltersProps = 
 
   return <ChatHeaderFiltersContent context={finalContext} />
 }
-

@@ -8,7 +8,6 @@ import {
   JOBS,
 } from "src/shared/value-objects/queue.constants";
 import { FacebookActionExecutorRegistry } from "./facebook-actions/facebook-action-executor.registry";
-import { IFacebookActionExecutor } from "./facebook-actions/facebook-action-executor.interface";
 
 @Injectable()
 export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
@@ -27,282 +26,292 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
   async handle(job: Job<FacebookWebhookJob>) {
     try {
       const { source, payload } = job.data;
-
-      // ⚡ Xử lý riêng cho comment webhook - duyệt qua TẤT CẢ entry và changes
-      const isCommentWebhook = this.isCommentWebhook(payload);
-      if (isCommentWebhook) {
-        return await this.handleCommentWebhook(source, payload);
-      }
-
-      // Xử lý các webhook khác (logic cũ)
-      const { event, description, executor } =
-        this.parseFacebookWebhook(payload);
-
-      const webhookLog = await this.webhookService.handleWebhookLog(
-        source,
-        { ...payload, description },
-        event,
-      );
-
-      if (!executor) {
-        this.logger.error(`No executor found for event=${event}`);
-        return { ok: false, reason: "NO_EXECUTOR" };
-      }
-
-      await executor.execute({ ...payload, webhookLogId: webhookLog.id });
-
-      // this.logger.log(`[Webhook][${source}] ${event} -> ${description}`);
-
-      return { ok: true };
+      // Duyệt qua tất cả entry và xử lý trực tiếp
+      return await this.processEntries(source, payload);
     } catch (error) {
       return { ok: false, error: error.message };
     }
   }
 
   /**
-   * Kiểm tra xem payload có phải comment webhook không
+   * Xử lý một event type với executor pattern chung
    */
-  private isCommentWebhook(payload: any): boolean {
-    if (payload?.object !== "page") return false;
+  private async processEventType(
+    eventType: string,
+    actionKey: string,
+    executeParams: any,
+    results: { success: number; failed: number },
+    eventTypes: Set<string>,
+    metadata: Record<string, any>,
+    webhookLogId: number,
+  ): Promise<void> {
+    try {
+      eventTypes.add(eventType);
+      const executor = this.executorRegistry.get(actionKey);
 
-    // Duyệt qua tất cả entry và changes để check có comment nào không
-    for (const entry of payload?.entry || []) {
-      for (const change of entry?.changes || []) {
-        if (change.field === "feed" && change.value?.item === "comment") {
-          return true;
+      if (executor) {
+        const result = await executor.execute(executeParams);
+
+        // Nếu result.success === false, treat như error
+        if (result.success === false) {
+          eventTypes.add(eventType);
+          results.failed++;
+          metadata.isError = true;
+
+          // Thêm description vào metadata nếu có
+          if (result.description) {
+            metadata.descriptions.push({
+              type: eventType,
+              description: result.description,
+              error: true,
+            });
+          }
+
+          // Thêm vào errors array (result đã có isError: true và errors array)
+          metadata.errors.push(...result.errors);
+        } else {
+          results.success++;
+
+          // Thêm description vào metadata nếu có
+          if (result.description) {
+            metadata.descriptions.push({
+              type: eventType,
+              description: result.description,
+            });
+          }
         }
-      }
-    }
-
-    return false;
-  }
-
-  /**
-   * Xử lý comment webhook - duyệt qua TẤT CẢ entry và changes
-   * Mỗi entry sẽ được execute riêng nhưng chỉ ghi log một lần cho toàn bộ payload
-   */
-  private async handleCommentWebhook(source: string, payload: any) {
-    const executor = this.executorRegistry.get(
-      FACEBOOK_ACTIONS.FACEBOOK_COMMENT,
-    );
-
-    if (!executor) {
-      this.logger.error(`No executor found for comment webhook`);
-      return { ok: false, reason: "NO_EXECUTOR" };
-    }
-
-    // Đếm tổng số comments để tạo description
-    let totalCommentCount = 0;
-    for (const entry of payload?.entry || []) {
-      for (const change of entry?.changes || []) {
-        if (change.field === "feed" && change.value?.item === "comment") {
-          totalCommentCount++;
-        }
-      }
-    }
-
-    const description = `Webhook comment: ${totalCommentCount} comment(s) từ ${payload?.entry?.length || 0} entry`;
-    const event = "feed_comment";
-
-    // Ghi log một lần cho toàn bộ payload
-    const webhookLog = await this.webhookService.handleWebhookLog(
-      source,
-      { ...payload, description },
-      event,
-    );
-
-    const results = { success: 0, failed: 0 };
-
-    // Duyệt qua từng entry và execute riêng
-    for (const entry of payload?.entry || []) {
-      // Đếm số comments trong entry này
-      let commentCountInEntry = 0;
-      for (const change of entry?.changes || []) {
-        if (change.field === "feed" && change.value?.item === "comment") {
-          commentCountInEntry++;
-        }
-      }
-
-      // Bỏ qua nếu entry này không có comment
-      if (commentCountInEntry === 0) {
-        continue;
-      }
-
-      const entryId = entry?.id || "unknown";
-
-      try {
-        // Execute executor cho entry này (truyền trực tiếp entry, không cần object và mảng entry)
-        await executor.execute({ ...entry, webhookLogId: webhookLog.id });
-
-        results.success++;
-      } catch (error) {
-        this.logger.error(
-          `Failed to process entry ${entryId}: ${error.message}`,
-        );
+      } else {
+        this.logger.error(`No executor found for ${eventType}`);
         results.failed++;
       }
+    } catch (error) {
+      this.logger.error(`Failed to process ${eventType}: ${error.message}`);
+      eventTypes.add(eventType);
+      results.failed++;
+      // Đánh dấu có lỗi và thêm vào mảng errors
+      metadata.isError = true;
+      metadata.errors.push({
+        type: eventType,
+        message: error.message,
+        stack: error.stack,
+      });
+      // Update webhook log với thông tin lỗi
+      await this.updateWebhookLogError(webhookLogId, eventType, error.message);
     }
-
-    if (results.failed > 0) {
-      return { ok: false, reason: `${results.failed} entry(s) failed` };
-    }
-
-    return { ok: true };
   }
 
   /**
-   * Phân tích payload webhook Facebook
-   * - Nếu là Messenger (object=page + messaging) → xử lý riêng
-   * - Nếu có changes (ad_account, permissions...) → xử lý theo field
+   * Duyệt qua tất cả entry và xử lý trực tiếp
+   * - Nếu entry có changes → xử lý changes (comment)
+   * - Nếu entry có messaging → xử lý messaging (message, referral, delivery, etc.)
    */
-  parseFacebookWebhook(payload: any): {
-    event: string;
-    description: string;
-    executor?: IFacebookActionExecutor;
-  } {
-    const objectType = payload?.object;
-    const entry = payload?.entry?.[0];
+  private async processEntries(source: string, payload: any) {
+    const commentResults = { success: 0, failed: 0 };
+    const referralResults = { success: 0, failed: 0 };
+    const messageResults = { success: 0, failed: 0 };
+    const deliveryResults = { success: 0, failed: 0 };
 
-    // 1️⃣ Messenger webhook (tin nhắn Page)
-    if (objectType === "page" && entry?.messaging?.length) {
-      const msg = entry.messaging[0];
-      const senderId = msg.sender?.id;
-      const recipientId = msg.recipient?.id;
+    // Xác định baseEvent dựa trên payload.object
+    const baseEvent =
+      payload?.object === "page" ? "facebook_page" : "facebook_unknown";
+    const webhookLog = await this.webhookService.handleWebhookLog(
+      source,
+      payload,
+      baseEvent,
+    );
 
-      // 1️⃣ User gửi tin nhắn đến Page
-      if (msg.message) {
-        const executor = this.executorRegistry.get(
-          FACEBOOK_ACTIONS.FACEBOOK_MESSAGE,
-        );
-        const text = msg.message?.text;
-        const mid = msg.message?.mid;
+    // Track event types và metadata
+    const eventTypes = new Set<string>();
+    const metadata: Record<string, any> = {
+      events: [],
+      descriptions: [],
+      isError: false,
+      errors: [],
+    };
 
-        return {
-          event: "messenger_message",
-          description: `Tin nhắn mới từ PSID ${senderId} đến ${recipientId}: "${text || "(không có text)"}" (mid=${mid})`,
-          executor,
-        };
-      }
-
-      // 2️⃣ Delivery webhook
-      if (msg.delivery) {
-        const executor = this.executorRegistry.get(
-          FACEBOOK_ACTIONS.FACEBOOK_DELIVERY,
-        );
-        const mids = msg.delivery.mids || [];
-        const watermark = msg.delivery.watermark;
-        return {
-          event: "messenger_delivery",
-          description: `Xác nhận đã gửi thành công ${mids.length} tin nhắn tới PSID ${senderId} (watermark=${watermark})`,
-          executor,
-        };
-      }
-
-      // 3️⃣ Read webhook
-      if (msg.read) {
-        const watermark = msg.read.watermark;
-        const seq = msg.read.seq;
-        return {
-          event: "messenger_read",
-          description: `PSID ${senderId} đã đọc tin nhắn đến watermark=${watermark}, seq=${seq}`,
-        };
-      }
-
-      // 4️⃣ Trường hợp khác (optional)
-      return {
-        event: "messenger_unknown",
-        description: `Webhook Messenger không xác định: ${JSON.stringify(msg)}`,
-      };
-    }
-
-    // 2️⃣ Trường hợp không có changes → unknown
-    if (!entry?.changes?.length) {
-      return { event: "unknown", description: "Không phân tích được payload" };
-    }
-
-    // 3️⃣ Ads / Permission / Comment webhook
-    const change = entry.changes[0];
-    const field = change.field;
-    const value = change.value;
-
-    switch (field) {
-      case "in_process_ad_objects": {
-        const { id, level, status_name } = value;
-        return {
-          event: "ad_object_update",
-          description: `${level} (${id}) chuyển sang trạng thái ${status_name}`,
-        };
-      }
-
-      case "with_issues_ad_objects": {
-        return {
-          event: "ad_object_issue",
-          description: `${value.level} (${value.id}) gặp lỗi ${value.error_code}: ${value.error_message}`,
-        };
-      }
-
-      case "creative_fatigue": {
-        return {
-          event: "creative_fatigue",
-          description: `AdGroup ${value.adgroup_id} trong Account ${value.ad_account_id} fatigue ${value.creative_fatigue_level}: ${value.creative_fatigue_message}`,
-        };
-      }
-
-      case "ad_recommendations": {
-        return {
-          event: "ad_recommendations",
-          description: `AdAccount ${value.ad_account_id} có đề xuất ${value.recommendation_type}: ${value.recommendation_message}`,
-        };
-      }
-
-      case "plugin_comment": {
-        return {
-          event: "plugin_comment",
-          description: `User ${value.from.name} (${value.from.id}) đã comment: "${value.message}" (id=${value.id})`,
-        };
-      }
-
-      case "feed": {
-        // Xử lý webhook feed (comment trên post)
-        if (value.item === "comment") {
-          const executor = this.executorRegistry.get(
-            FACEBOOK_ACTIONS.FACEBOOK_COMMENT,
-          );
-          const commentId = value.comment_id;
-          const postId = value.post_id;
-          const fromName = value.from?.name || "Unknown";
-          const message = value.message || "";
-
-          return {
-            event: "feed_comment",
-            description: `User ${fromName} (${value.from?.id}) đã comment trên post ${postId}: "${message}" (comment_id=${commentId})`,
-            executor,
-          };
+    // Xử lý từng entry
+    if (payload.object === "page") {
+      for (const entry of payload?.entry || []) {
+        const id = entry.id;
+        // Xử lý changes (comment)
+        if (entry?.changes?.length) {
+          for (const change of entry.changes) {
+            if (change.field === "feed" && change.value?.item === "comment") {
+              await this.processEventType(
+                `${change.value?.item}_${change.value?.verb}`,
+                FACEBOOK_ACTIONS.FACEBOOK_COMMENT,
+                {
+                  change,
+                  webhookLogId: webhookLog.id,
+                },
+                commentResults,
+                eventTypes,
+                metadata,
+                webhookLog.id,
+              );
+            } else if (
+              change.field === "feed" &&
+              change.value?.item === "reaction"
+            ) {
+              eventTypes.add(`${change.value?.item}_${change.value?.verb}`);
+            } else if (
+              change.field === "feed" &&
+              change.value?.item === "post"
+            ) {
+              eventTypes.add(`${change.value?.item}_${change.value?.verb}`);
+            }
+          }
         }
 
-        // Các feed event khác (post, reaction, etc.)
-        return {
-          event: `feed_${value.item || "unknown"}`,
-          description: `Webhook feed event: ${value.item || "unknown"}`,
-        };
+        // Xử lý messaging
+        if (entry?.messaging?.length) {
+          for (const msg of entry.messaging) {
+            // Referral webhook
+            if (msg.referral) {
+              await this.processEventType(
+                "referral",
+                FACEBOOK_ACTIONS.FACEBOOK_REFERRAL,
+                {
+                  entryId: id,
+                  messaging: msg,
+                  webhookLogId: webhookLog.id,
+                },
+                referralResults,
+                eventTypes,
+                metadata,
+                webhookLog.id,
+              );
+            }
+            // Message webhook
+            else if (msg.message) {
+              // Check nếu message có is_echo thì đổi eventType thành echo
+              const eventType = msg.message.is_echo ? "echo" : "message";
+              await this.processEventType(
+                eventType,
+                FACEBOOK_ACTIONS.FACEBOOK_MESSAGE,
+                {
+                  entryId: id,
+                  messaging: msg,
+                  webhookLogId: webhookLog.id,
+                },
+                messageResults,
+                eventTypes,
+                metadata,
+                webhookLog.id,
+              );
+            }
+            // Delivery webhook
+            else if (msg.delivery) {
+              await this.processEventType(
+                "delivery",
+                FACEBOOK_ACTIONS.FACEBOOK_DELIVERY,
+                {
+                  messaging: msg,
+                  // Ưu tiên dùng webhookLogId từ payload (cho retry jobs) hoặc tạo mới
+                  webhookLogId: webhookLog.id,
+                  retry: payload._retry ?? undefined,
+                  entryId: id,
+                  entryTime: entry.time,
+                  object: payload.object,
+                },
+                deliveryResults,
+                eventTypes,
+                metadata,
+                webhookLog.id,
+              );
+            }
+          }
+        }
+      }
+    }
+
+    // Update events trong metadata
+    if (eventTypes.size > 0) {
+      metadata.events = Array.from(eventTypes);
+    }
+
+    // Update webhook log với event (facebook_unknown hoặc facebook_page) và metadata
+    await this.webhookService.updateWebhookLog(webhookLog.id, {
+      event: baseEvent,
+      metadata,
+    });
+
+    // Tổng hợp kết quả
+    const totalFailed =
+      commentResults.failed +
+      referralResults.failed +
+      messageResults.failed +
+      deliveryResults.failed;
+
+    return {
+      ok: true,
+      totalFailed: totalFailed,
+      commentResults: commentResults,
+      referralResults: referralResults,
+      messageResults: messageResults,
+      deliveryResults: deliveryResults,
+    };
+  }
+
+  /**
+   * Update webhook log với thông tin lỗi
+   */
+  private async updateWebhookLogError(
+    webhookLogId: number,
+    eventType: string,
+    errorMessage: string,
+  ): Promise<void> {
+    try {
+      // Lấy webhook log hiện tại
+      const existingLog =
+        await this.webhookService.getWebhookLogById(webhookLogId);
+      if (!existingLog) {
+        this.logger.warn(`Webhook log ${webhookLogId} not found`);
+        return;
       }
 
-      case "ad_account": {
-        return {
-          event: "ad_account_update",
-          description: `AdAccount ${value.id} (Business ${value.business}) status=${value.account_status}, disable_reason=${value.disable_reason}`,
-        };
+      // Lấy metadata hiện tại hoặc tạo mới
+      const metadata = existingLog.metadata || {
+        events: [],
+        descriptions: [],
+        isError: false,
+        errors: [],
+      };
+
+      // Đảm bảo descriptions là array
+      if (!Array.isArray(metadata.descriptions)) {
+        metadata.descriptions = [];
       }
 
-      case "permissions": {
-        return {
-          event: "permissions_update",
-          description: `User ${entry.uid} permission ${field} -> ${value.verb}`,
-        };
+      // Đảm bảo errors là array
+      if (!Array.isArray(metadata.errors)) {
+        metadata.errors = [];
       }
 
-      default:
-        return { event: field, description: `Webhook nhận event ${field}` };
+      // Đánh dấu có lỗi
+      metadata.isError = true;
+
+      // Add lỗi vào descriptions
+      metadata.descriptions.push({
+        type: eventType,
+        description: `Error: ${errorMessage}`,
+        error: true,
+      });
+
+      // Add lỗi vào errors array
+      metadata.errors.push({
+        type: eventType,
+        message: errorMessage,
+      });
+
+      // Update webhook log
+      await this.webhookService.updateWebhookLog(webhookLogId, {
+        metadata,
+      });
+    } catch (updateError) {
+      this.logger.error(
+        `Failed to update webhook log with error: ${updateError.message}`,
+      );
     }
   }
 }

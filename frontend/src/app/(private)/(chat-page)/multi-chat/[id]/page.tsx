@@ -71,12 +71,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
   const { setHeaderContent } = useHeader()
   const conversationsContext = useConversationsContext()
   const groupChannelChats = useGroupChannelChats()
-  const {
-    selectedConversation,
-    selectedId,
-    isLoading,
-    handleSync,
-  } = useConversationsContext()
+  const { selectedConversation, selectedId, isLoading, handleSync } = useConversationsContext()
 
   // Set header content cho trang chat - truyền context vào component
   useLayoutEffect(() => {

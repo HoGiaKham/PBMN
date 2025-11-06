@@ -2,7 +2,13 @@
 
 import { memo } from "react"
 import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
-import { LuImage, LuVideo, LuPaperclip as Paperclip, LuX as X, LuLoader as Loader2 } from "react-icons/lu"
+import {
+  LuImage,
+  LuVideo,
+  LuPaperclip as Paperclip,
+  LuX as X,
+  LuLoader as Loader2,
+} from "react-icons/lu"
 
 interface AttachmentItemProps {
   attachment: MessageAttachment
@@ -142,4 +148,3 @@ const AttachmentItem = memo<AttachmentItemProps>(
 AttachmentItem.displayName = "AttachmentItem"
 
 export default AttachmentItem
-

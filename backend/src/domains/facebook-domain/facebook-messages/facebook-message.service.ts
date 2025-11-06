@@ -36,13 +36,13 @@ import {
   FACEBOOK_SEND_MESSAGE_ENDPOINT,
 } from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
-import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import {
   AttachmentInfo,
   SendFacebookMessageDto,
 } from "./dto/send-facebook-message.dto";
 import { SendReceiptTemplateDto } from "./dto/send-receipt-template.dto";
-import { FacebookMessageEntity } from "./entities/facebook-message.entity";
+import { MessageEntity } from "./entities/message.entity";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
 
 /**
@@ -58,11 +58,11 @@ export class FacebookMessageService {
     private readonly channelsService: ChannelsService,
     private readonly notificationGateway: NotificationGateway,
 
-    @InjectRepository(FacebookMessageEntity)
-    private readonly messageRepo: Repository<FacebookMessageEntity>,
+    @InjectRepository(MessageEntity)
+    private readonly messageRepo: Repository<MessageEntity>,
 
-    @InjectRepository(FacebookConversationEntity)
-    private readonly conversationRepo: Repository<FacebookConversationEntity>,
+    @InjectRepository(ConversationEntity)
+    private readonly conversationRepo: Repository<ConversationEntity>,
 
     @InjectRepository(UploadFile)
     private readonly uploadFileRepo: Repository<UploadFile>,
@@ -71,7 +71,7 @@ export class FacebookMessageService {
 
     @Inject("MINIO_CLIENT")
     private readonly minioClient: Client,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách tin nhắn theo conversation ID với pagination
@@ -87,7 +87,7 @@ export class FacebookMessageService {
     conversationId: number,
     limit: number = 50,
     cursor?: Date,
-  ): Promise<{ messages: FacebookMessageEntity[]; hasMore: boolean }> {
+  ): Promise<{ messages: MessageEntity[]; hasMore: boolean }> {
     const qb = this.messageRepo
       .createQueryBuilder("message")
       .leftJoinAndSelect("message.internalUser", "user")
@@ -155,7 +155,7 @@ export class FacebookMessageService {
    * @param data - Thông tin message cần lưu
    * @returns Message entity đã lưu
    */
-  async createMessage(data: Partial<FacebookMessageEntity>) {
+  async createMessage(data: Partial<MessageEntity>) {
     // ⚠️ PROTECTION: Kiểm tra xem message đã tồn tại với template type chưa
     // Nếu đã tồn tại và là template (RECEIPT, GENERIC, BUTTON, MEDIA), thì BỎ QUA update
     // Lý do: Template messages được tạo từ internal, không nên bị overwrite bởi webhook/sync
@@ -178,7 +178,7 @@ export class FacebookMessageService {
     // Atomic operation - 1 query duy nhất, fastest, no race condition
     // Trade-off: Cần update query khi entity thay đổi
     const query = `
-      INSERT INTO facebook_message (
+      INSERT INTO message (
         messageId, conversationId, channelId, senderPsid, senderName,
         message, attachments, sentAt, direction, fromInternal, internalUserId, messageType, createdAt
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
@@ -226,11 +226,64 @@ export class FacebookMessageService {
   }
 
   /**
+   * Update delivery status cho các messages
+   * Set isSent = true cho các messages có messageId trong danh sách mids
+   *
+   * @param mids - Danh sách message IDs (mids) từ delivery webhook
+   * @returns Số lượng messages đã được update
+   */
+  async updateDelivery(mids: string[]): Promise<number> {
+    if (mids.length === 0) {
+      return 0;
+    }
+
+    // Update isSent = true cho tất cả messages có messageId trong danh sách mids
+    const result = await this.messageRepo
+      .createQueryBuilder()
+      .update(MessageEntity)
+      .set({ isSent: true })
+      .where("messageId IN (:...mids)", { mids })
+      .execute();
+
+    return result.affected || 0;
+  }
+
+  /**
+   * Tìm các mids chưa hoàn thành (không tồn tại hoặc isSent = false)
+   * Sau khi update delivery, select lại các messages theo mids để verify
+   *
+   * @param mids - Danh sách message IDs (mids) cần kiểm tra
+   * @returns Danh sách mids chưa hoàn thành
+   */
+  async findIncompleteMids(mids: string[]): Promise<string[]> {
+    if (mids.length === 0) {
+      return [];
+    }
+
+    // Select lại tất cả messages có messageId trong danh sách mids
+    const messages = await this.messageRepo
+      .createQueryBuilder("message")
+      .select(["message.messageId", "message.isSent"])
+      .where("message.messageId IN (:...mids)", { mids })
+      .getMany();
+
+    // Tạo Set các messageId đã có và isSent = true
+    const completedMessageIds = new Set(
+      messages.filter((msg) => msg.isSent).map((msg) => msg.messageId),
+    );
+
+    // Tìm các mids không có trong DB hoặc có nhưng isSent = false
+    const incompleteMids = mids.filter((mid) => !completedMessageIds.has(mid));
+
+    return incompleteMids;
+  }
+
+  /**
    * Lấy thông tin đầy đủ của message từ Facebook API
    * Sử dụng để lấy attachment details sau khi gửi
    */
   async getMessageFromFacebook(messageId: string, accessToken: string) {
-    const maxRetries = 5;
+    const maxRetries = 10;
     const retryDelay = 3000; // 3 seconds
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -244,7 +297,8 @@ export class FacebookMessageService {
           // - created_time: timestamp tạo message
           // - sticker: sticker nếu có
           // - attachments: files, images, videos, audio
-          fields: "id,from,to,message,created_time,sticker,attachments",
+          fields:
+            "id,from,to,message,created_time,sticker,attachments,thread_id",
         };
 
         const { data } = await this.httpService.axiosRef.get<any>(
@@ -258,20 +312,11 @@ export class FacebookMessageService {
         return data;
       } catch (error) {
         if (attempt === maxRetries) {
-          // Lần thử cuối cùng thất bại, log và throw error
-          this.logger.error(
-            `Failed to get message ${messageId} from Facebook after ${maxRetries} attempts`,
-            error.stack,
-          );
           throwFacebookException(
             error,
             "Không thể lấy thông tin tin nhắn từ Facebook",
           );
         } else {
-          // Chưa đến lần cuối, đợi và retry
-          this.logger.warn(
-            `Failed to get message ${messageId} from Facebook (attempt ${attempt}/${maxRetries}), retrying in ${retryDelay}ms`,
-          );
           await new Promise((resolve) => setTimeout(resolve, retryDelay));
         }
       }
@@ -291,7 +336,7 @@ export class FacebookMessageService {
    * Method này có thể tái sử dụng ở nhiều nơi (sync manual, webhook, background job...)
    */
   async syncConversationMessagesInternal(
-    conversation: FacebookConversationEntity,
+    conversation: ConversationEntity,
     fbConversationId: string,
     accessToken: string,
   ): Promise<{ synced: number; lastMessage: any }> {
@@ -326,8 +371,10 @@ export class FacebookMessageService {
           hasNext = false;
         }
       } catch (error) {
-        this.logger.warn(`Failed to fetch messages page: ${error.message}`);
-        hasNext = false;
+        throwFacebookException(
+          error,
+          `Failed to fetch messages page ${fbConversationId}: ${error.message}`,
+        );
       }
     }
 
@@ -430,7 +477,7 @@ export class FacebookMessageService {
     dto: SendFacebookMessageDto,
   ): Promise<HttpResult> {
     try {
-      const { id: userId, } = user;
+      const { id: userId } = user;
       const { psid, message, conversationId, channelId, attachments } = dto;
 
       // 1. Xác thực user có quyền truy cập channel
@@ -469,7 +516,7 @@ export class FacebookMessageService {
       // 3. Insert từng message vào database
       // - Nếu có text message → insert 1 message cho text
       // - Mỗi attachment → insert 1 message riêng với attachment metadata của nó
-      const insertedMessages: FacebookMessageEntity[] = [];
+      const insertedMessages: MessageEntity[] = [];
 
       // Insert text message (nếu có)
       if (message) {
@@ -520,9 +567,10 @@ export class FacebookMessageService {
 
       if (conversation) {
         // Build normalizedAttachments từ attachments metadata để tạo snippet
-        const normalizedAttachments = fbResponse.attachments && fbResponse.attachments.length > 0
-          ? { data: fbResponse.attachments }
-          : null;
+        const normalizedAttachments =
+          fbResponse.attachments && fbResponse.attachments.length > 0
+            ? { data: fbResponse.attachments }
+            : null;
 
         const snippet = generateConversationSnippet(
           message || null,
@@ -755,7 +803,7 @@ export class FacebookMessageService {
   /**
    * Gửi tin nhắn đến Facebook và trả về metadata đầy đủ cho attachments
    * Mỗi attachment sẽ có message_id (mid) tương ứng với request gửi đến Facebook
-   * 
+   *
    * @returns {
    *   message_id: string - Main message ID (text message hoặc attachment đầu tiên)
    *   attachments?: Array<NormalizedAttachment> - Metadata đầy đủ cho mỗi attachment (mid, attachmentId, name, type, url, mimeType, size, etc.)
@@ -882,7 +930,9 @@ export class FacebookMessageService {
               const firstSlashIndex = attachment.url.indexOf("/");
               if (firstSlashIndex > 0) {
                 const bucket = attachment.url.substring(0, firstSlashIndex);
-                const relativePath = attachment.url.substring(firstSlashIndex + 1);
+                const relativePath = attachment.url.substring(
+                  firstSlashIndex + 1,
+                );
                 attachmentUrl = `${bucket}/${relativePath}`;
               } else {
                 attachmentUrl = attachment.url;
@@ -911,7 +961,8 @@ export class FacebookMessageService {
         // Return message_id và attachments metadata với đầy đủ mid và attachmentId
         return {
           message_id: mainMessageId,
-          attachments: attachmentsMetadata.length > 0 ? attachmentsMetadata : undefined,
+          attachments:
+            attachmentsMetadata.length > 0 ? attachmentsMetadata : undefined,
         };
       } catch (error) {
         this.logger.error(`Failed to send message to ${psid}`, error.stack);
@@ -1178,17 +1229,27 @@ export class FacebookMessageService {
    */
   async formatMessageForDatabase(
     mid: string,
+    psid: string,
+    direction: "inbound" | "outbound",
     accessToken: string,
-  ): Promise<{ senderName: string | undefined; normalizedAttachments: any }> {
-    let senderName: string | undefined = undefined;
-    let normalizedAttachments: any = undefined;
-
+  ): Promise<{
+    conversationId?: string;
+    senderName?: string;
+    conversationName?: string;
+    normalizedAttachments?: any;
+  }> {
     try {
       // Lấy thông tin chi tiết message từ Facebook API bằng message ID
       const fbMessage = await this.getMessageFromFacebook(mid, accessToken);
 
+      let normalizedAttachments: any = undefined;
       // Trích xuất sender name từ Facebook message data
-      senderName = fbMessage.from?.name || undefined;
+      const senderName = fbMessage.from?.name || undefined;
+      const conversationName =
+        direction === "inbound"
+          ? senderName
+          : fbMessage.to?.data?.find((item: any) => item.id === psid)?.name ||
+            undefined;
 
       // Normalize attachments (hình ảnh, file, video, etc.) từ Facebook format sang format chuẩn
       if (fbMessage.attachments) {
@@ -1205,13 +1266,22 @@ export class FacebookMessageService {
           normalizedAttachments,
         );
       }
+      return {
+        senderName,
+        conversationName,
+        normalizedAttachments,
+        conversationId: fbMessage?.thread_id,
+      };
     } catch (error) {
-      // Nếu không lấy được thông tin từ Facebook API, log lỗi và sử dụng fallback
-      this.logger.error("Failed to fetch message from Facebook:", error);
-      // Fallback to webhook data - senderName sẽ được xử lý bởi caller
-      senderName = undefined;
+      // Nếu không lấy được thông tin từ Facebook API, log lỗi và throw error để execute bắt lại
+      this.logger.error(
+        `Failed to fetch message from Facebook: mid=${mid}, psid=${psid}, direction=${direction}`,
+        error,
+      );
+      // Throw error để execute bắt lại và xử lý lỗi
+      throw new Error(
+        `Failed to format message for database: ${error.message || "Unknown error"} (mid=${mid}, psid=${psid})`,
+      );
     }
-
-    return { senderName, normalizedAttachments };
   }
 }

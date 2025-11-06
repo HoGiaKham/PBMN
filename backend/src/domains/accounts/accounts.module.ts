@@ -10,7 +10,12 @@ import { Account } from "./entities/account.entity";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Account, AccountUser, AccountAdChannel, AccountChannel]),
+    TypeOrmModule.forFeature([
+      Account,
+      AccountUser,
+      AccountAdChannel,
+      AccountChannel,
+    ]),
     CommonModule,
   ],
   providers: [AccountsService],

@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, useMemo } from "react"
 import { LuUserCheck, LuUserX } from "react-icons/lu"
 
 export default function ConversationAssigneeSelector() {
-  const { selectedConversation, handleAssignUser, handleUnassignUser, getSettings } = useConversationsContext()
+  const { selectedConversation, handleAssignUser, handleUnassignUser, getSettings } =
+    useConversationsContext()
   const { currentUser } = useAuthStore()
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -144,4 +145,3 @@ export default function ConversationAssigneeSelector() {
     </div>
   )
 }
-

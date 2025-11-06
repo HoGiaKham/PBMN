@@ -40,4 +40,3 @@ export interface CreateCustomerDto {
 }
 
 export type UpdateCustomerDto = Partial<CreateCustomerDto>
-

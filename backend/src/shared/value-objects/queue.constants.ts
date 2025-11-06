@@ -37,6 +37,7 @@ export const FACEBOOK_ACTIONS = {
   FACEBOOK_MESSAGE: "facebook_message",
   FACEBOOK_COMMENT: "facebook_comment",
   FACEBOOK_DELIVERY: "facebook_delivery",
+  FACEBOOK_REFERRAL: "facebook_referral",
 } as const;
 
 export type JobName = (typeof JOBS)[keyof typeof JOBS];

@@ -8,7 +8,7 @@ export class WorkflowScheduler implements OnModuleInit {
   constructor(
     @InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue,
     @InjectQueue(QUEUES.REPORT) private readonly reportQueue: Queue,
-  ) { }
+  ) {}
 
   async onModuleInit() {
     const repeatables = await this.queue.getJobSchedulers();

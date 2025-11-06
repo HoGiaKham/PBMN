@@ -27,6 +27,7 @@ export interface FacebookConversation {
   conversationType: "inbox" | "comment"
   lastInboundMessageAt?: string
   phoneNumbers?: string[]
+  adClicks?: { adId: string; postId: string }[]
   createdAt: string
   updatedAt: string
   tags?: Tag[] // Tags gắn với conversation

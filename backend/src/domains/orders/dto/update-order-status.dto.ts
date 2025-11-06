@@ -5,4 +5,3 @@ export class UpdateOrderStatusDto {
   @IsEnum(OrderStatus)
   orderStatus: OrderStatus;
 }
-

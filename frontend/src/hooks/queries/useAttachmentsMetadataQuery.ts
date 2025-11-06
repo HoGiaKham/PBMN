@@ -6,15 +6,12 @@ export const ATTACHMENTS_METADATA_KEY = "attachments-metadata"
 
 /**
  * Hook để lấy metadata của attachments theo message ID với cache
- * 
+ *
  * @param messageId - Facebook message ID (string)
  * @param accessToken - Page Access Token
  * @returns Query result với metadata của attachments
  */
-export function useAttachmentsMetadataQuery(
-  messageId: string | undefined,
-  accessToken?: string
-) {
+export function useAttachmentsMetadataQuery(messageId: string | undefined, accessToken?: string) {
   return useQuery<NormalizedAttachment[]>({
     queryKey: [ATTACHMENTS_METADATA_KEY, messageId, accessToken],
     queryFn: () => {
@@ -31,4 +28,3 @@ export function useAttachmentsMetadataQuery(
     gcTime: 10 * 60 * 1000, // Giữ trong cache 10 phút
   })
 }
-

@@ -2,7 +2,10 @@
 
 import { useConversationsContext } from "@/context/ConversationsContext"
 import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
-import { QuickReplyTemplate, TemplateMessage } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
+import {
+  QuickReplyTemplate,
+  TemplateMessage,
+} from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import clsx from "clsx"
 import Link from "next/link"
 import { useEffect, useMemo, useRef, useState } from "react"

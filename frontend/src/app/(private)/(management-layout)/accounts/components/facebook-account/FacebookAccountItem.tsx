@@ -1,6 +1,11 @@
 import { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
-import { LuClock as Clock, LuLogOut as LogOut, LuMail as Mail, LuSettings as Settings } from "react-icons/lu"
+import {
+  LuClock as Clock,
+  LuLogOut as LogOut,
+  LuMail as Mail,
+  LuSettings as Settings,
+} from "react-icons/lu"
 import Image from "next/image"
 import { memo, useMemo, useState } from "react"
 import { getFacebookPictureUrlWithToken } from "@/lib/server/getFacebookPublic"

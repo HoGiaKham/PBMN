@@ -10,14 +10,10 @@ import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 import Image from "next/image"
 import { memo, useMemo } from "react"
 import { IoIosArrowRoundBack, IoIosArrowRoundForward } from "react-icons/io"
-import {
-  LuLoader as Loader2,
-  LuSendHorizontal as SendHorizontal,
-  LuX as X,
-} from "react-icons/lu"
+import { LuLoader as Loader2, LuSendHorizontal as SendHorizontal, LuX as X } from "react-icons/lu"
 import AttachmentItem from "./AttachmentItem"
 import ChatFileSelector from "./ChatFileSelector"
- 
+
 interface ChatInputSectionProps {
   // Basic input props
   input: string
@@ -230,9 +226,7 @@ export const ChatInputSection = memo(function ChatInputSection({
             onClick={onSend}
             disabled={
               sending ||
-              (templateMessages.length === 0 &&
-                !input.trim() &&
-                selectedAttachments.length === 0)
+              (templateMessages.length === 0 && !input.trim() && selectedAttachments.length === 0)
             }
             className="outline-none p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100 disabled:hover:text-slate-600 disabled:hover:bg-transparent"
           >

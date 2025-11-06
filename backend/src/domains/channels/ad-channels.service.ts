@@ -201,12 +201,7 @@ export class AdChannelsService {
       .createQueryBuilder("acc")
       .innerJoinAndSelect("acc.user", "user")
       .innerJoinAndSelect("acc.adChannel", "adChannel")
-      .select([
-        "acc.userId",
-        "user.id",
-        "user.fullName",
-        "adChannel.id",
-      ]);
+      .select(["acc.userId", "user.id", "user.fullName", "adChannel.id"]);
 
     if (accountId !== undefined) {
       qb.andWhere("acc.accountId = :accountId", { accountId });

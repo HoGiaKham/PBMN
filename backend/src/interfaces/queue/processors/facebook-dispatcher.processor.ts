@@ -20,7 +20,7 @@ export class FacebookDispatcherProcessor extends WorkerHost {
       this.logger.error(`No handler for job: ${job.name}`);
       throw new Error(`No handler for ${job.name}`);
     }
-    this.logger.log(`Dispatch job → ${job.name} (id=${job.id})`);
+    // this.logger.log(`Dispatch job → ${job.name} (id=${job.id})`);
     return handler.handle(job);
   }
 }

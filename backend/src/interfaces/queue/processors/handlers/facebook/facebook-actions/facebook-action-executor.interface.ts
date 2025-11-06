@@ -1,6 +1,6 @@
-import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { FacebookActionResult } from "./facebook-action-result.type";
 
 export interface IFacebookActionExecutor {
   readonly type: string;
-  execute(payload: any): Promise<HttpResult>;
+  execute(payload: any): Promise<FacebookActionResult>;
 }

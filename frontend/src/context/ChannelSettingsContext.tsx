@@ -3,14 +3,22 @@
 import { getChannelSettingsBatch } from "@/features/channel/services/channel-service"
 import { ChannelSettingsDto } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react"
 
 interface ChannelSettingsContextValue {
   settings: Record<number, ChannelSettingsDto>
   allTags: Tag[]
   allUsers: Array<{ id: number; fullName: string }> // Users từ tất cả channels
   loading: boolean
-  
+
   getSettings: (channelId: number) => ChannelSettingsDto | undefined
   refreshSettings: () => Promise<void>
 }
@@ -53,7 +61,7 @@ export function ChannelSettingsProvider({
 
   const allTags = useMemo(() => {
     const tagsMap = new Map<string, Tag>()
-    
+
     Object.values(settings).forEach((setting: ChannelSettingsDto) => {
       if (setting.tags) {
         setting.tags.forEach((tag: Tag) => {
@@ -63,13 +71,13 @@ export function ChannelSettingsProvider({
         })
       }
     })
-    
+
     return Array.from(tagsMap.values())
   }, [settings])
 
   const allUsers = useMemo(() => {
     const usersMap = new Map<number, { id: number; fullName: string }>()
-    
+
     Object.values(settings).forEach((setting: ChannelSettingsDto) => {
       if (setting.users) {
         setting.users.forEach((user: { id: number; fullName: string }) => {
@@ -79,14 +87,15 @@ export function ChannelSettingsProvider({
         })
       }
     })
-    
+
     return Array.from(usersMap.values())
   }, [settings])
 
   const getSettings = useMemo(
-    () => (channelId: number): ChannelSettingsDto | undefined => {
-      return settings[channelId]
-    },
+    () =>
+      (channelId: number): ChannelSettingsDto | undefined => {
+        return settings[channelId]
+      },
     [settings],
   )
 
@@ -119,11 +128,7 @@ export function ChannelSettingsProvider({
     [settings, allTags, allUsers, loading, getSettings, refreshSettings],
   )
 
-  return (
-    <ChannelSettingsContext.Provider value={value}>
-      {children}
-    </ChannelSettingsContext.Provider>
-  )
+  return <ChannelSettingsContext.Provider value={value}>{children}</ChannelSettingsContext.Provider>
 }
 
 export function useChannelSettingsContext() {
@@ -133,4 +138,3 @@ export function useChannelSettingsContext() {
   }
   return context
 }
-

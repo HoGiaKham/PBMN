@@ -58,7 +58,8 @@ export function doesConversationMatchFilters(
 
   // Check unread filter
   if (filterUnread) {
-    const isUnread = !conversation.isRead || (conversation.unreadCount && conversation.unreadCount > 0)
+    const isUnread =
+      !conversation.isRead || (conversation.unreadCount && conversation.unreadCount > 0)
     if (!isUnread) {
       return false // Không match unread
     }
@@ -96,4 +97,3 @@ export function doesConversationMatchFilters(
   // Match tất cả filters
   return true
 }
-

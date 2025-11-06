@@ -147,7 +147,7 @@ export class ReportAutomationHandler implements IJobHandler<any> {
                               "dateStart",
                               "dateStop",
                             ])
-                            .then(() => { }),
+                            .then(() => {}),
                         );
                       }
                     }

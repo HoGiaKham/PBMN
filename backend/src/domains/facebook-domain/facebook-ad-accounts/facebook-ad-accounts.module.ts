@@ -10,11 +10,7 @@ import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      AdChannel,
-      AccountAdChannel,
-      AccountUser,
-    ]),
+    TypeOrmModule.forFeature([AdChannel, AccountAdChannel, AccountUser]),
     HttpModule,
     ProducersModule,
   ],

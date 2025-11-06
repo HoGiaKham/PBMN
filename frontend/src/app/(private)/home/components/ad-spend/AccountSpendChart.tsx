@@ -25,9 +25,7 @@ export default function AccountSpendChart({
   title = "Top 20 Accounts",
 }: AccountSpendChartProps) {
   // Sort và lấy top 20
-  const topAccounts = [...accounts]
-    .sort((a, b) => b.totalSpend - a.totalSpend)
-    .slice(0, 20)
+  const topAccounts = [...accounts].sort((a, b) => b.totalSpend - a.totalSpend).slice(0, 20)
 
   if (topAccounts.length === 0) {
     return (
@@ -110,7 +108,8 @@ export default function AccountSpendChart({
           color: "#6b7280",
           maxRotation: 0,
           callback: function (value: any, index: number) {
-            const label = topAccounts[index]?.accountName || `Account ${topAccounts[index]?.accountId}`
+            const label =
+              topAccounts[index]?.accountName || `Account ${topAccounts[index]?.accountId}`
             // Truncate label nếu quá dài
             return label.length > 30 ? label.substring(0, 30) + "..." : label
           },

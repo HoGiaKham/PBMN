@@ -6,7 +6,7 @@ import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 export function useAccountsQuery(): UseQueryResult<Account[], Error> {
   return useQuery<Account[], Error>({
-    queryKey: [ACCOUNTS_KEY,],
+    queryKey: [ACCOUNTS_KEY],
     queryFn: () => getAllAccounts(),
     ...queryClientParams,
   })

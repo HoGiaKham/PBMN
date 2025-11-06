@@ -1,13 +1,14 @@
 "use client"
 
 import { getWebhookLogs } from "@/features/webhook/services/webhook.service"
+import { WebhookLog } from "@/features/webhook/types/webhook-logs.type"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { WEBHOOK_LOGS_KEY } from "@/lib/constants"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import clsx from "clsx"
-import { useMemo, useRef, useState } from "react"
-import { TbReload } from "react-icons/tb"
+import { useEffect, useRef, useState } from "react"
+import { TbReload, TbCopy } from "react-icons/tb"
 
 export default function WebhookLogsTab() {
   const [search, setSearch] = useState("")
@@ -26,11 +27,62 @@ export default function WebhookLogsTab() {
 
   const loading = useDelayedLoading(isFetching)
 
-  const logs = useMemo(() => {
-    return data?.pages.flatMap((p) => p.data) ?? []
+  // State để lưu logs hiện tại
+  const [logs, setLogs] = useState<WebhookLog[]>([])
+  // Ref để track số pages đã xử lý
+  const processedPagesCountRef = useRef(0)
+  // Ref để track các id đã có
+  const existingIdsRef = useRef<Set<number>>(new Set())
+
+  // Sync logs với data từ query
+  useEffect(() => {
+    if (!data?.pages) {
+      setLogs([])
+      processedPagesCountRef.current = 0
+      existingIdsRef.current = new Set()
+      return
+    }
+
+    const currentPagesCount = data.pages.length
+
+    // Nếu là lần đầu load hoặc reset (pages = 0 trước đó)
+    if (processedPagesCountRef.current === 0 && currentPagesCount > 0) {
+      const firstPageLogs = data.pages[0].data
+      const ids = new Set(firstPageLogs.map((log) => log.id))
+      setLogs(firstPageLogs)
+      processedPagesCountRef.current = 1
+      existingIdsRef.current = ids
+      return
+    }
+
+    // Nếu có page mới (số pages tăng lên)
+    if (currentPagesCount > processedPagesCountRef.current) {
+      // Lấy page mới nhất
+      const lastPage = data.pages[currentPagesCount - 1]
+
+      // Filter các logs mới chưa có trong existingIds
+      const newLogs = lastPage.data.filter((log) => !existingIdsRef.current.has(log.id))
+
+      if (newLogs.length > 0) {
+        // Thêm các id mới vào Set
+        newLogs.forEach((log) => existingIdsRef.current.add(log.id))
+
+        // Append vào state hiện tại
+        setLogs((prevLogs) => [...prevLogs, ...newLogs])
+      }
+
+      processedPagesCountRef.current = currentPagesCount
+    }
   }, [data])
 
-  const [selectedLog, setSelectedLog] = useState<any>(null)
+  // Reset khi search hoặc event thay đổi (query key thay đổi)
+  useEffect(() => {
+    setLogs([])
+    processedPagesCountRef.current = 0
+    existingIdsRef.current = new Set()
+  }, [search, event])
+
+  const [selectedLog, setSelectedLog] = useState<WebhookLog | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -45,7 +97,7 @@ export default function WebhookLogsTab() {
   return (
     <div className="flex">
       {/* 🧭 Cột trái */}
-      <div className="w-2/3 flex flex-col bg-[#0e141b] text-[#d4d4d4] border border-[#2b3240] rounded-l-md max-h-[85vh]">
+      <div className="w-2/5 flex flex-col bg-[#0e141b] text-[#d4d4d4] border border-[#2b3240] rounded-l-md max-h-[85vh]">
         {/* 🔁 Thanh refetch */}
         <div className="bg-[#141a22] border-b border-[#2b3240] px-3 py-2 sticky top-0 z-20">
           <div className="flex items-center justify-between mb-3">
@@ -82,6 +134,9 @@ export default function WebhookLogsTab() {
               type="button"
               onClick={() => {
                 scrollContainerRef.current?.scrollTo({ top: 0 })
+                setLogs([])
+                processedPagesCountRef.current = 0
+                existingIdsRef.current = new Set()
                 refetch()
               }}
               disabled={loading}
@@ -111,10 +166,10 @@ export default function WebhookLogsTab() {
             <table className="min-w-full text-[0.8rem]">
               <thead className="bg-[#1c222b] sticky top-0 z-10">
                 <tr>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[100px]">
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[80px]">
                     Severity
                   </th>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[140px] min-w-[140px]">
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
                     Thời gian
                   </th>
                   <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[220px] min-w-[220px]">
@@ -135,15 +190,47 @@ export default function WebhookLogsTab() {
                     }`}
                   >
                     <td className="px-3 py-1.5 font-medium">
-                      <StatusBadge />
+                      <StatusBadge
+                        id={log.id}
+                        isError={
+                          (log.metadata?.errors && log.metadata.errors.length > 0) ||
+                          log.metadata?.isError ||
+                          false
+                        }
+                      />
                     </td>
-                    <td className="px-3 py-1.5 text-[#cccccc]">{formatDate(log.createdAt)}</td>
+                    <td className="px-3 py-1.5 text-[#cccccc]">
+                      {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}
+                    </td>
                     <td className="px-3 py-1.5 truncate">
                       <span className="inline-block mr-2 text-[#569cd6]">{log.source}</span>
-                      <span className="text-[#4fd1c5] font-medium">{log.event}</span>
+                      <span
+                        className={clsx(
+                          "font-medium",
+                          (log.metadata?.errors && log.metadata.errors.length > 0) ||
+                            log.metadata?.isError
+                            ? "text-red-500"
+                            : "text-[#4fd1c5]",
+                        )}
+                      >
+                        {log.event}
+                      </span>
                     </td>
                     <td className="px-3 py-1.5 text-[#e5e7eb] truncate">
-                      {log.payload?.description ?? "-"}
+                      {log.metadata?.events && log.metadata.events.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {log.metadata.events.map((eventType: string, idx: number) => (
+                            <span
+                              key={idx}
+                              className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-400"
+                            >
+                              {eventType}
+                            </span>
+                          ))}
+                        </div>
+                      ) : (
+                        "-"
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -158,19 +245,103 @@ export default function WebhookLogsTab() {
       </div>
 
       {/* 📜 Cột phải */}
-      <div className="w-1/3 border border-[#2b3240] border-l-0 rounded-r-md p-4 bg-[#0e141b] text-[#d4d4d4] max-h-[85vh] overflow-auto">
+      <div className="w-3/5 border border-[#2b3240] border-l-0 rounded-r-md p-4 bg-[#0e141b] text-[#d4d4d4] max-h-[85vh] overflow-auto custom-scrollbar">
         {selectedLog ? (
           <>
-            <p className="text-[0.8rem] mb-3 text-[#cccccc] whitespace-pre-wrap break-all">
-              {selectedLog.payload?.description}
-            </p>
-            <pre className="text-xs whitespace-pre-wrap break-all bg-[#1c222b] border border-[#2b3240] rounded p-3 overflow-y-auto overflow-x-hidden max-h-[70vh] text-[#e5e7eb]">
-              {JSON.stringify(selectedLog.payload, null, 2)}
-            </pre>
+            <div className="mb-3 flex justify-between items-center">
+              <h4 className="text-[0.85rem] font-semibold text-[#cccccc]">ID: {selectedLog.id}</h4>
+              <h4 className="text-[0.85rem] font-semibold text-[#cccccc]">
+                Time: {formatDate(selectedLog.createdAt, "HH:mm:ss dd/MM/yyyy")}
+              </h4>
+            </div>
+            {/* Events */}
+            {selectedLog.metadata?.events && selectedLog.metadata.events.length > 0 && (
+              <div className="mb-3">
+                <h4 className="text-[0.85rem] font-medium text-[#cccccc] mb-2">Events:</h4>
+                <div className="flex flex-wrap gap-1">
+                  {selectedLog.metadata.events.map((eventType: string, idx: number) => (
+                    <span
+                      key={idx}
+                      className="text-xs px-2 py-1 rounded bg-blue-500/20 text-blue-400 border border-blue-500/30"
+                    >
+                      {eventType}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Descriptions */}
+            {selectedLog.metadata?.descriptions && selectedLog.metadata.descriptions.length > 0 && (
+              <div className="mb-3">
+                <h4 className="text-[0.85rem] font-medium text-[#cccccc] mb-2">Descriptions:</h4>
+                <div className="space-y-2">
+                  {selectedLog.metadata.descriptions.map((desc: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className={clsx(
+                        "text-xs px-2 py-1.5 rounded border",
+                        desc.error
+                          ? "bg-red-500/20 text-red-400 border-red-500/30"
+                          : "bg-green-500/20 text-green-400 border-green-500/30",
+                      )}
+                    >
+                      <span className="font-semibold">{desc.type}:</span> {desc.description}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-4">
+              {/* Metadata Section */}
+              {selectedLog.metadata && (
+                <div className="mb-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-[0.9rem] font-semibold text-[#e5e7eb]">Metadata</h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(JSON.stringify(selectedLog.metadata, null, 2))
+                      }}
+                      className="flex items-center gap-1 px-2 py-1 text-xs text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e] rounded transition-colors"
+                      title="Copy metadata"
+                    >
+                      <TbCopy size={16} />
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                  {/* JSON Preview */}
+                  <pre className="text-xs whitespace-pre-wrap break-all bg-[#1c222b] border border-[#2b3240] rounded p-3 overflow-y-auto overflow-x-hidden custom-scrollbar h-[60vh] text-[#e5e7eb]">
+                    {JSON.stringify(selectedLog.metadata, null, 2)}
+                  </pre>
+                </div>
+              )}
+
+              {/* Payload Section */}
+              <div className="relative">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-[0.9rem] font-semibold text-[#e5e7eb]">Payload</h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(JSON.stringify(selectedLog.payload, null, 2))
+                    }}
+                    className="flex items-center gap-1 px-2 py-1 text-xs text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e] rounded transition-colors"
+                    title="Copy payload"
+                  >
+                    <TbCopy size={16} />
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <pre className="text-xs whitespace-pre-wrap break-all bg-[#1c222b] border border-[#2b3240] rounded p-3 overflow-y-auto overflow-x-hidden custom-scrollbar h-[60vh] text-[#e5e7eb]">
+                  {JSON.stringify(selectedLog.payload, null, 2)}
+                </pre>
+              </div>
+            </div>
           </>
         ) : (
           <div className="text-gray-500 text-sm text-center pt-10">
-            Chọn một log ở bên trái để xem chi tiết payload
+            Chọn một log ở bên trái để xem chi tiết metadata và payload
           </div>
         )}
       </div>
@@ -178,11 +349,13 @@ export default function WebhookLogsTab() {
   )
 }
 
-const StatusBadge = () => {
+const StatusBadge = ({ id, isError }: { id: number; isError: boolean }) => {
   return (
     <div className="relative flex items-center gap-2">
-      <p className="h-[18px] w-[3px] bg-green-500 rounded-full"></p>
-      <p className="text-green-400 font-semibold">INFO</p>
+      <p
+        className={clsx("h-[18px] w-[3px] rounded-full", isError ? "bg-red-500" : "bg-green-500")}
+      ></p>
+      <p className={clsx(isError ? "text-red-500" : "text-green-500", "font-semibold")}>{id}</p>
     </div>
   )
 }

@@ -4,17 +4,17 @@ import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 /**
  * Map UnifiedMediaFile → MessageAttachment
  * Format đúng với QuickReplyTemplate: {id, url, name, size, type, mimeType, attachmentId}
- * 
+ *
  * MessageAttachment format = Backend AttachmentInfo format
  * Không cần map lại khi gửi xuống backend, dùng trực tiếp
- * 
+ *
  * @param file - UnifiedMediaFile từ PageAttachmentModal
  * @returns MessageAttachment với đầy đủ: id, url, name, size, type, mimeType, attachmentId
  */
 export function mapToMessageAttachment(file: UnifiedMediaFile): MessageAttachment {
   // Xác định type từ mimeType hoặc sourceType
   let type: "image" | "video" | "audio" | "file" = "file"
-  
+
   if (file.mimeType?.startsWith("image/")) {
     type = "image"
   } else if (file.mimeType?.startsWith("video/")) {
@@ -38,4 +38,3 @@ export function mapToMessageAttachment(file: UnifiedMediaFile): MessageAttachmen
     size: Number(file.size),
   }
 }
-

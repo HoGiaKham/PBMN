@@ -9,12 +9,12 @@ import {
 } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { FacebookConversationEntity } from "src/domains/facebook-domain/facebook-conversations/entities/facebook-conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import { MessageType } from "src/shared/enums/message.enums";
 
-@Entity("facebook_message")
+@Entity("message")
 @Index(["messageId"], { unique: true })
-export class FacebookMessageEntity {
+export class MessageEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
@@ -24,9 +24,9 @@ export class FacebookMessageEntity {
   @Column()
   conversationId: number;
 
-  @ManyToOne(() => FacebookConversationEntity, { onDelete: "CASCADE" })
+  @ManyToOne(() => ConversationEntity, { onDelete: "CASCADE" })
   @JoinColumn({ name: "conversationId" })
-  conversation: FacebookConversationEntity;
+  conversation: ConversationEntity;
 
   @Column()
   channelId: number;
@@ -69,6 +69,9 @@ export class FacebookMessageEntity {
     default: MessageType.MESSAGE,
   })
   messageType: MessageType;
+
+  @Column({ default: false })
+  isSent: boolean;
 
   @CreateDateColumn()
   createdAt: Date;

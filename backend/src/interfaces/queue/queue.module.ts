@@ -145,7 +145,7 @@ import { ReportAutomationHandler } from "./processors/handlers/report/report-aut
     WorkflowFacebookHandler,
     WorkflowActionHandler,
     WorkflowActionProcessorHandler,
-    
+
     // Report Handlers
     ReportAutomationHandler,
 

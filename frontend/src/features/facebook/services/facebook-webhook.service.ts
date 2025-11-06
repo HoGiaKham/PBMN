@@ -134,6 +134,7 @@ export const FACEBOOK_WEBHOOK_FIELDS = {
     "messages",
     "messaging_postbacks",
     "messaging_referrals",
+    "message_echoes",
     "message_deliveries",
     "message_reads",
     "messaging_handovers",

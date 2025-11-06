@@ -14,7 +14,7 @@ import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookMessageService } from "./facebook-message.service";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
-import { FacebookMessageEntity } from "./entities/facebook-message.entity";
+import { MessageEntity } from "./entities/message.entity";
 import { SendFacebookMessageDto } from "./dto/send-facebook-message.dto";
 import { SendReceiptTemplateDto } from "./dto/send-receipt-template.dto";
 import { GetMessagesDto } from "./dto/get-messages.dto";
@@ -22,19 +22,19 @@ import { User } from "src/domains/users/entities/user.entity";
 import { ChannelsService } from "src/domains/channels/channels.service";
 
 @UseGuards(JwtAuthGuard)
-@Controller("facebook/messages")
+@Controller("facebook")
 export class FacebookMessageController {
   constructor(
     private readonly facebookMessageService: FacebookMessageService,
     private readonly channelsService: ChannelsService,
   ) {}
 
-  // GET /facebook/messages/conversation/:conversationId
-  @Get("conversation/:conversationId")
+  // GET /facebook/conversations/:conversationId/messages
+  @Get("conversations/:conversationId/messages")
   async getByConversation(
     @Param("conversationId") conversationId: number,
     @Query() query: GetMessagesDto,
-  ): Promise<{ messages: FacebookMessageEntity[]; hasMore: boolean }> {
+  ): Promise<{ messages: MessageEntity[]; hasMore: boolean }> {
     return this.facebookMessageService.getMessagesByConversationPaginated(
       conversationId,
       query.limit,
@@ -43,29 +43,29 @@ export class FacebookMessageController {
   }
 
   // GET /facebook/messages/:messageId
-  @Get(":messageId")
+  @Get("messages/:messageId")
   async getByMessageId(
     @Param("messageId") messageId: string,
-  ): Promise<FacebookMessageEntity | null> {
+  ): Promise<MessageEntity | null> {
     return this.facebookMessageService.getByMessageId(messageId);
   }
 
   // POST /facebook/message
-  @Post()
+  @Post("messages")
   async create(
-    @Body() body: Partial<FacebookMessageEntity>,
-  ): Promise<FacebookMessageEntity | null> {
+    @Body() body: Partial<MessageEntity>,
+  ): Promise<MessageEntity | null> {
     return this.facebookMessageService.createMessage(body);
   }
 
   // DELETE /facebook/messages/:id
-  @Delete(":id")
+  @Delete("messages/:id")
   async remove(@Param("id") id: number) {
     return this.facebookMessageService.deleteMessage(id);
   }
 
   // POST /facebook/messages/send
-  @Post("send")
+  @Post("messages/send")
   async sendMessage(
     @CurrentUserInfo() user: User,
     @Body() dto: SendFacebookMessageDto,
@@ -74,7 +74,7 @@ export class FacebookMessageController {
   }
 
   // POST /facebook/messages/send-receipt
-  @Post("send-receipt")
+  @Post("messages/send-receipt")
   async sendReceiptTemplate(
     @CurrentUserInfo() user: User,
     @Body() dto: SendReceiptTemplateDto,
@@ -83,7 +83,7 @@ export class FacebookMessageController {
   }
 
   // POST /facebook/messages/sync/:conversationId
-  @Post("sync/:conversationId")
+  @Post("messages/sync/:conversationId")
   async syncConversationMessages(
     @CurrentUserId() userId: number,
     @Param("conversationId") conversationId: number,

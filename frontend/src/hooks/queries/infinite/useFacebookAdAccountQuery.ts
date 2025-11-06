@@ -16,7 +16,7 @@ export function useFacebookAdAccountsInfiniteQuery(params: Partial<FacebookReque
   >()
   const queryKey = createQueryKey(FACEBOOK_AD_ACCOUNT_KEY, params)
   const isReady = isAccessTokenReady(params)
-  
+
   return useFacebookInfiniteQuery<
     FacebookResponse<FacebookAdAccountWithStatus>,
     Partial<FacebookRequestDto>

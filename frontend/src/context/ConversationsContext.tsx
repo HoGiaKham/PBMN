@@ -13,7 +13,7 @@ export interface ConversationsContextValue {
   isFetchingNextPage: boolean
   hasNextPage: boolean
   isLoading: boolean
-  
+
   setSelectedId: (id: number | undefined, metadata?: any) => void
   updateFilters: (filters: Partial<ConversationFilters>) => void
   handleLoadMore: () => void
@@ -56,4 +56,3 @@ export function useConversationsContext() {
   }
   return context
 }
-

@@ -29,7 +29,10 @@ export class AdChannelsController {
     @Query("isActive") isActive?: string,
   ): Promise<AdChannel[]> {
     const active = isActive !== undefined ? isActive === "true" : undefined;
-    return await this.adChannelService.getAllWithoutUserFilter(accountId, active);
+    return await this.adChannelService.getAllWithoutUserFilter(
+      accountId,
+      active,
+    );
   }
 
   @Get("users-with-channels")
@@ -38,7 +41,10 @@ export class AdChannelsController {
     @Query("isActive") isActive?: string,
   ): Promise<UserWithAdChannelsDto[]> {
     const active = isActive !== undefined ? isActive === "true" : undefined;
-    return await this.adChannelService.getUsersWithAdChannels(accountId, active);
+    return await this.adChannelService.getUsersWithAdChannels(
+      accountId,
+      active,
+    );
   }
 
   @Get("channels-with-users")
@@ -47,7 +53,10 @@ export class AdChannelsController {
     @Query("isActive") isActive?: string,
   ): Promise<AdChannelWithUsersDto[]> {
     const active = isActive !== undefined ? isActive === "true" : undefined;
-    return await this.adChannelService.getAdChannelsWithUsers(accountId, active);
+    return await this.adChannelService.getAdChannelsWithUsers(
+      accountId,
+      active,
+    );
   }
 
   @Get(":id")

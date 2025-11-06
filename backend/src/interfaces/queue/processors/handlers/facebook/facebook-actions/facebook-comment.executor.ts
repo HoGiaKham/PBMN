@@ -3,9 +3,9 @@ import { ChannelsService } from "src/domains/channels/channels.service";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { FacebookCommentsService } from "src/domains/facebook-domain/facebook-comments/facebook-comments.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
+import { FacebookActionResult } from "./facebook-action-result.type";
 
 @Injectable()
 export class FacebookCommentExecutor implements IFacebookActionExecutor {
@@ -36,7 +36,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
    *   }]
    * }
    */
-  async execute(payload: any): Promise<HttpResult> {
+  async execute(payload: any): Promise<FacebookActionResult> {
     try {
       const processedCount = { success: 0, skipped: 0, failed: 0 };
 
@@ -57,7 +57,13 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         );
         return {
           success: false,
-          message: `Channel not found for pageId=${pageId}`,
+          isError: true,
+          errors: [
+            {
+              type: "comment",
+              message: `Channel not found for pageId=${pageId}`,
+            },
+          ],
         };
       }
 
@@ -116,9 +122,26 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         `Comments processed: ${processedCount.success} success, ${processedCount.skipped} skipped, ${processedCount.failed} failed`,
       );
 
+      const totalProcessed =
+        processedCount.success + processedCount.failed + processedCount.skipped;
+
+      if (processedCount.failed > 0) {
+        return {
+          success: false,
+          isError: true,
+          errors: [
+            {
+              type: "comment",
+              message: `Failed to process ${processedCount.failed} out of ${totalProcessed} comments`,
+            },
+          ],
+          description: `Processed ${processedCount.success}/${totalProcessed} comments`,
+        };
+      }
+
       return {
         success: true,
-        message: `Processed ${processedCount.success}/${processedCount.success + processedCount.failed + processedCount.skipped} comments`,
+        description: `Processed ${processedCount.success}/${totalProcessed} comments`,
       };
     } catch (error) {
       this.logger.error(
@@ -127,7 +150,14 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       );
       return {
         success: false,
-        message: error.message,
+        isError: true,
+        errors: [
+          {
+            type: "comment",
+            message: error.message || "Unknown error",
+            stack: error.stack,
+          },
+        ],
       };
     }
   }

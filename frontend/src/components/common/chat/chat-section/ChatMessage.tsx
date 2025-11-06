@@ -94,7 +94,8 @@ export default function ChatMessage({
   }, [messagesData])
 
   // Use shared message context
-  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove, setSending } = useMessageContext()
+  const { optimisticMessages, clearOptimisticMessages, onOptimisticRemove, setSending } =
+    useMessageContext()
 
   const { selectedConversation } = useConversationsContext()
 
@@ -347,15 +348,12 @@ export default function ChatMessage({
       if (templateMessages.length > 0) {
         const updatedTemplateMessages = [...templateMessages]
         const currentMsg = updatedTemplateMessages[currentMessageIndex]
-        
+
         if (currentMsg) {
           // Merge attachments vào template message hiện tại
           updatedTemplateMessages[currentMessageIndex] = {
             ...currentMsg,
-            attachments: [
-              ...(currentMsg.attachments || []),
-              ...attachments,
-            ],
+            attachments: [...(currentMsg.attachments || []), ...attachments],
           }
           setTemplateMessages(updatedTemplateMessages)
         }
@@ -532,7 +530,6 @@ export default function ChatMessage({
     setShouldAutoScroll,
   ])
 
-
   return (
     <div className="h-[calc(100%-68px)] flex flex-col bg-slate-100 relative">
       {/* Messages list */}
@@ -575,9 +572,10 @@ export default function ChatMessage({
                   : `fallback-${index}`
 
               // Lấy accessToken từ channelMetadata
-              const currentChannel = channelId && channelMetadata ? channelMetadata[channelId] : undefined
+              const currentChannel =
+                channelId && channelMetadata ? channelMetadata[channelId] : undefined
               const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
-              
+
               return (
                 <ChatMessageItem
                   key={uniqueKey}

@@ -19,14 +19,7 @@ import {
 import { getChannelById } from "@/features/channel/services/channel-service"
 import { useQuery } from "@tanstack/react-query"
 import React, { useCallback, useEffect, useState } from "react"
-import {
-  LuGripVertical,
-  LuImage,
-  LuPlus,
-  LuTrash2,
-  LuUpload,
-  LuX,
-} from "react-icons/lu"
+import { LuGripVertical, LuImage, LuPlus, LuTrash2, LuUpload, LuX } from "react-icons/lu"
 
 interface QuickReplyTemplateModalFormProps {
   template?: QuickReplyTemplate
@@ -152,8 +145,8 @@ export default function QuickReplyTemplateModalForm({
   const handleFilesSelected = useCallback(
     (selectedFiles: UnifiedMediaFile[]) => {
       if (currentMessageIndex === null) return
-      console.log(selectedFiles);
-      
+      console.log(selectedFiles)
+
       // Convert UnifiedMediaFile to MessageAttachmentDto
       const newAttachments: MessageAttachmentDto[] = selectedFiles.map((file) => {
         // Determine type from sourceType or mimeType

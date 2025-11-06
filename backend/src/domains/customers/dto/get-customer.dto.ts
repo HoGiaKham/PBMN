@@ -1,6 +1,10 @@
 import { IsOptional, IsEnum, IsString, IsNumber, Min } from "class-validator";
 import { Type } from "class-transformer";
-import { CustomerSource, CustomerType, CustomerStatus } from "src/shared/enums/customer.enums";
+import {
+  CustomerSource,
+  CustomerType,
+  CustomerStatus,
+} from "src/shared/enums/customer.enums";
 
 export class GetCustomerDto {
   @IsOptional()
@@ -31,4 +35,3 @@ export class GetCustomerDto {
   @Min(1)
   limit?: number;
 }
-

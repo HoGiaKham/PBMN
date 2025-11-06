@@ -57,13 +57,8 @@ function ChatPageContent({ channel }: { channel: Channel }) {
   const router = useRouter()
   const channels = useChannels()
   const conversationsContext = useConversationsContext()
-  const {
-    selectedConversation,
-    selectedId,
-    isLoading,
-    handleSync,
-    setSelectedId,
-  } = conversationsContext
+  const { selectedConversation, selectedId, isLoading, handleSync, setSelectedId } =
+    conversationsContext
   const { setHeaderContent } = useHeader()
 
   const channelMetadata: Record<number, Channel> = useMemo(() => {

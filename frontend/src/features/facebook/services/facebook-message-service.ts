@@ -65,17 +65,9 @@ export async function getFacebookMessagesPaginated(
   }
 
   return await httpRequest(
-    `/facebook/messages/conversation/${conversationId}?${params.toString()}`,
+    `/facebook/conversations/${conversationId}/messages?${params.toString()}`,
     { method: "GET" },
   )
-}
-
-/**
- * Lấy danh sách tin nhắn của một conversation từ database (legacy - không phân trang)
- * @deprecated Sử dụng getFacebookMessagesPaginated thay thế
- */
-export async function getFacebookMessages(conversationId: number): Promise<FacebookMessage[]> {
-  return await httpRequest(`/facebook/messages/conversation/${conversationId}`, { method: "GET" })
 }
 
 /**

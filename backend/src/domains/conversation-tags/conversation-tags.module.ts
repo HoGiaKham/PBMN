@@ -4,7 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 // Entities
 import { TagEntity } from "./entities/tag.entity";
 import { ConversationTagPivotEntity } from "./entities/conversation-tag-pivot.entity";
-import { FacebookConversationEntity } from "src/domains/facebook-domain/facebook-conversations/entities/facebook-conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 
 // Service
 import { ConversationTagsService } from "./conversation-tags.service";
@@ -26,7 +26,7 @@ import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
     TypeOrmModule.forFeature([
       TagEntity,
       ConversationTagPivotEntity,
-      FacebookConversationEntity,
+      ConversationEntity,
     ]),
     WebsocketModule,
   ],

@@ -11,11 +11,7 @@ type OrderModalFormProps = {
   onSuccess: () => void
 }
 
-export default function OrderModalForm({
-  order,
-  onClose,
-  onSuccess,
-}: OrderModalFormProps) {
+export default function OrderModalForm({ order, onClose, onSuccess }: OrderModalFormProps) {
   if (!order) {
     return (
       <div className="w-[75vw] bg-white rounded-md p-6 text-center text-gray-500">
@@ -25,7 +21,8 @@ export default function OrderModalForm({
   }
 
   const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus as keyof typeof ORDER_STATUS_CONFIG]
-  const paymentConfig = PAYMENT_STATUS_CONFIG[order.paymentStatus as keyof typeof PAYMENT_STATUS_CONFIG]
+  const paymentConfig =
+    PAYMENT_STATUS_CONFIG[order.paymentStatus as keyof typeof PAYMENT_STATUS_CONFIG]
 
   return (
     <div className="w-[75vw] bg-white rounded-md">
@@ -34,9 +31,7 @@ export default function OrderModalForm({
         <div className="border-b border-line p-6 bg-slate-50">
           <div className="flex justify-between items-start mb-4">
             <div>
-              <h2 className="text-xl font-bold text-slate-900">
-                Đơn hàng #{order.orderNumber}
-              </h2>
+              <h2 className="text-xl font-bold text-slate-900">Đơn hàng #{order.orderNumber}</h2>
               <p className="text-sm text-slate-600 mt-1">
                 {formatDate(order.createdAt, "dd/MM/yyyy HH:mm")}
               </p>
@@ -45,7 +40,7 @@ export default function OrderModalForm({
               <span
                 className={clsx(
                   "inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium",
-                  statusConfig?.color || "bg-gray-100 text-gray-700"
+                  statusConfig?.color || "bg-gray-100 text-gray-700",
                 )}
               >
                 {statusConfig?.icon && <span>{statusConfig.icon}</span>}
@@ -66,12 +61,7 @@ export default function OrderModalForm({
             </div>
             <div>
               <span className="text-slate-500">Thanh toán:</span>
-              <span
-                className={clsx(
-                  "ml-2 font-medium",
-                  paymentConfig?.color || "text-gray-600"
-                )}
-              >
+              <span className={clsx("ml-2 font-medium", paymentConfig?.color || "text-gray-600")}>
                 {paymentConfig?.label || order.paymentStatus}
               </span>
             </div>
@@ -101,17 +91,13 @@ export default function OrderModalForm({
                   key={item.id}
                   className="px-4 py-4 grid grid-cols-12 gap-4 text-sm hover:bg-slate-50 transition-colors"
                 >
-                  <div className="col-span-1 flex items-center text-slate-600">
-                    {index + 1}
-                  </div>
+                  <div className="col-span-1 flex items-center text-slate-600">{index + 1}</div>
                   <div className="col-span-4">
                     <div className="font-medium text-slate-900">{item.title}</div>
                     {item.subtitle && (
                       <div className="text-xs text-slate-500 mt-1">{item.subtitle}</div>
                     )}
-                    {item.sku && (
-                      <div className="text-xs text-slate-400 mt-1">SKU: {item.sku}</div>
-                    )}
+                    {item.sku && <div className="text-xs text-slate-400 mt-1">SKU: {item.sku}</div>}
                   </div>
                   <div className="col-span-2 flex items-center justify-center text-slate-900">
                     {formatCurrency(item.price)}
@@ -167,7 +153,11 @@ export default function OrderModalForm({
                 {order.shippingAddress.street1 && <div>{order.shippingAddress.street1}</div>}
                 {order.shippingAddress.street2 && <div>{order.shippingAddress.street2}</div>}
                 <div>
-                  {[order.shippingAddress.city, order.shippingAddress.state, order.shippingAddress.postalCode]
+                  {[
+                    order.shippingAddress.city,
+                    order.shippingAddress.state,
+                    order.shippingAddress.postalCode,
+                  ]
                     .filter(Boolean)
                     .join(", ")}
                 </div>

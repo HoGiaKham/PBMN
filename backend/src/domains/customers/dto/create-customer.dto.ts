@@ -1,6 +1,17 @@
-import { IsString, IsOptional, IsEnum, IsEmail, IsArray, ValidateNested } from "class-validator";
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsEmail,
+  IsArray,
+  ValidateNested,
+} from "class-validator";
 import { Type } from "class-transformer";
-import { CustomerSource, CustomerType, CustomerStatus } from "src/shared/enums/customer.enums";
+import {
+  CustomerSource,
+  CustomerType,
+  CustomerStatus,
+} from "src/shared/enums/customer.enums";
 
 class AddressDto {
   @IsOptional()
@@ -74,4 +85,3 @@ export class CreateCustomerDto {
   @IsString()
   notes?: string;
 }
-

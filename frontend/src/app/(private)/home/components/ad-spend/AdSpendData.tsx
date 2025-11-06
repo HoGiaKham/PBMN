@@ -51,19 +51,13 @@ export default function AdSpendData() {
   const [toDate, setToDate] = useState<Date | null>(defaultRange.to)
 
   // Fetch users với adchannels
-  const {
-    data: users,
-    isLoading: isLoadingUsers,
-  } = useQuery<UserWithAdChannels[]>({
+  const { data: users, isLoading: isLoadingUsers } = useQuery<UserWithAdChannels[]>({
     queryKey: ["ad-channels", "users-with-channels"],
     queryFn: () => getUsersWithAdChannels(),
   })
 
   // Fetch tất cả adchannels có user kết nối
-  const {
-    data: allAdChannels,
-    isLoading: isLoadingChannels,
-  } = useQuery<AdChannelWithUsers[]>({
+  const { data: allAdChannels, isLoading: isLoadingChannels } = useQuery<AdChannelWithUsers[]>({
     queryKey: ["ad-channels", "channels-with-users"],
     queryFn: () => getAdChannelsWithUsers(),
   })
@@ -74,10 +68,9 @@ export default function AdSpendData() {
   }, [selectedAdChannels])
 
   // Fetch user spend summary với daily breakdown
-  const {
-    data: userSpendSummary,
-    isLoading: isLoadingUserSpend,
-  } = useQuery<UserSpendSummaryWithDaily[]>({
+  const { data: userSpendSummary, isLoading: isLoadingUserSpend } = useQuery<
+    UserSpendSummaryWithDaily[]
+  >({
     queryKey: [
       "report",
       "user-spend",
@@ -98,31 +91,30 @@ export default function AdSpendData() {
   })
 
   // Fetch user spend detail với daily breakdown (cho tab account)
-  const {
-    data: userSpendDetail,
-    isLoading: isLoadingUserDetail,
-  } = useQuery<UserSpendDetailWithDaily | null>({
-    queryKey: [
-      "report",
-      "user-spend",
-      "daily",
-      "detail",
-      selectedUserId,
-      fromDate?.toISOString(),
-      toDate?.toISOString(),
-      selectedAdChannelIds,
-    ],
-    queryFn: () => {
-      if (!selectedUserId || !fromDate || !toDate) return null
-      return getUserSpendDailyDetail(
+  const { data: userSpendDetail, isLoading: isLoadingUserDetail } =
+    useQuery<UserSpendDetailWithDaily | null>({
+      queryKey: [
+        "report",
+        "user-spend",
+        "daily",
+        "detail",
         selectedUserId,
-        fromDate,
-        toDate,
-        selectedAdChannelIds.length > 0 ? selectedAdChannelIds : undefined,
-      )
-    },
-    enabled: selectedUserId !== null && fromDate !== null && toDate !== null && activeTab === "account",
-  })
+        fromDate?.toISOString(),
+        toDate?.toISOString(),
+        selectedAdChannelIds,
+      ],
+      queryFn: () => {
+        if (!selectedUserId || !fromDate || !toDate) return null
+        return getUserSpendDailyDetail(
+          selectedUserId,
+          fromDate,
+          toDate,
+          selectedAdChannelIds.length > 0 ? selectedAdChannelIds : undefined,
+        )
+      },
+      enabled:
+        selectedUserId !== null && fromDate !== null && toDate !== null && activeTab === "account",
+    })
 
   // Filter adchannels dựa trên users đã chọn
   const availableAdChannels = useMemo(() => {
@@ -139,9 +131,7 @@ export default function AdSpendData() {
       })
 
     // Filter adchannels mà có trong danh sách adChannelIds của các users đã chọn
-    return (allAdChannels || []).filter((ch) =>
-      allSelectedAdChannelIds.has(ch.id),
-    )
+    return (allAdChannels || []).filter((ch) => allSelectedAdChannelIds.has(ch.id))
   }, [selectedUsers, users, allAdChannels])
 
   // Tính toán danh sách các ngày trong khoảng
@@ -166,11 +156,7 @@ export default function AdSpendData() {
     return now.toISOString().split("T")[0]
   }, [])
 
-  const handleTimeRangeChange = (
-    preset: TimePreset,
-    from: Date | null,
-    to: Date | null,
-  ) => {
+  const handleTimeRangeChange = (preset: TimePreset, from: Date | null, to: Date | null) => {
     setTimePreset(preset)
     setFromDate(from)
     setToDate(to)
@@ -193,9 +179,7 @@ export default function AdSpendData() {
     })
 
     // Giữ lại những adchannels vẫn còn trong danh sách mới
-    setSelectedAdChannels((prev) =>
-      prev.filter((ch) => newAvailableIds.has(ch.id)),
-    )
+    setSelectedAdChannels((prev) => prev.filter((ch) => newAvailableIds.has(ch.id)))
   }
 
   const handleUserClick = (userId: number) => {
@@ -214,7 +198,9 @@ export default function AdSpendData() {
     if (userSpendSummary.length >= 5) return userSpendSummary
 
     const placeholdersNeeded = 5 - userSpendSummary.length
-    const placeholders: UserSpendSummaryWithDaily[] = Array.from({ length: placeholdersNeeded }).map((_, idx) => ({
+    const placeholders: UserSpendSummaryWithDaily[] = Array.from({
+      length: placeholdersNeeded,
+    }).map((_, idx) => ({
       userId: -idx - 1, // Negative ID để phân biệt với real users
       fullName: "",
       totalSpend: 0,
@@ -370,9 +356,14 @@ export default function AdSpendData() {
                                 )}
                               >
                                 <div className="flex flex-col">
-                                  <span>{date.toLocaleDateString("vi-VN", { weekday: "short" })}</span>
+                                  <span>
+                                    {date.toLocaleDateString("vi-VN", { weekday: "short" })}
+                                  </span>
                                   <span className="text-[10px] font-normal">
-                                    {date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })}
+                                    {date.toLocaleDateString("vi-VN", {
+                                      day: "2-digit",
+                                      month: "2-digit",
+                                    })}
                                   </span>
                                 </div>
                               </th>
@@ -390,9 +381,7 @@ export default function AdSpendData() {
                           return (
                             <tr
                               key={user.userId}
-                              className={clsx(
-                                "transition-colors hover:bg-gray-50",
-                              )}
+                              className={clsx("transition-colors hover:bg-gray-50")}
                             >
                               <td className="sticky left-0 z-30 bg-white hover:bg-gray-50 px-3 py-2 text-sm border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
                                 {!isPlaceholder && (
@@ -431,9 +420,7 @@ export default function AdSpendData() {
                       <tfoot className="bg-gray-50 border-t-2 border-gray-300 sticky bottom-0 z-20">
                         <tr>
                           <td className="sticky left-0 z-40 bg-gray-50 px-3 py-2 text-[0.775rem] font-semibold text-gray-900 border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                            <div className="flex items-center gap-2">
-                              Tổng cộng
-                            </div>
+                            <div className="flex items-center gap-2">Tổng cộng</div>
                           </td>
                           {dateColumns.map((date) => {
                             const dateStr = date.toISOString().split("T")[0]
@@ -457,7 +444,8 @@ export default function AdSpendData() {
                           <td className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
                             {formatSpend(
                               userSpendSummary.reduce(
-                                (sum: number, user: UserSpendSummaryWithDaily) => sum + user.totalSpend,
+                                (sum: number, user: UserSpendSummaryWithDaily) =>
+                                  sum + user.totalSpend,
                                 0,
                               ),
                             )}
@@ -522,9 +510,14 @@ export default function AdSpendData() {
                                   )}
                                 >
                                   <div className="flex flex-col">
-                                    <span>{date.toLocaleDateString("vi-VN", { weekday: "short" })}</span>
+                                    <span>
+                                      {date.toLocaleDateString("vi-VN", { weekday: "short" })}
+                                    </span>
                                     <span className="text-[10px] font-normal">
-                                      {date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })}
+                                      {date.toLocaleDateString("vi-VN", {
+                                        day: "2-digit",
+                                        month: "2-digit",
+                                      })}
                                     </span>
                                   </div>
                                 </th>
@@ -538,17 +531,22 @@ export default function AdSpendData() {
                         <tbody className="bg-white divide-y divide-line">
                           {accountsWithPlaceholders.map((account) => {
                             const isPlaceholder = account.accountId < 0
-                            const dailyMap = new Map(account.dailySpend.map((d) => [d.date, d.spend]))
+                            const dailyMap = new Map(
+                              account.dailySpend.map((d) => [d.date, d.spend]),
+                            )
                             return (
                               <tr
                                 key={account.accountId}
                                 className={clsx(
                                   "transition-colors",
-                                  isPlaceholder ? "opacity-0 pointer-events-none" : "hover:bg-gray-50",
+                                  isPlaceholder
+                                    ? "opacity-0 pointer-events-none"
+                                    : "hover:bg-gray-50",
                                 )}
                               >
                                 <td className="sticky left-0 z-30 bg-white hover:bg-gray-50 px-3 py-2 text-sm font-medium text-gray-900 border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                                  {!isPlaceholder && (account.accountName || `Account ${account.accountId}`)}
+                                  {!isPlaceholder &&
+                                    (account.accountName || `Account ${account.accountId}`)}
                                 </td>
                                 <td className="px-3 py-2 text-sm text-gray-600 min-w-[150px] border-r border-line">
                                   {!isPlaceholder && account.accountProviderId}
@@ -620,16 +618,12 @@ export default function AdSpendData() {
                       </table>
                     </div>
                   ) : (
-                    <div className="p-8 text-center text-gray-500">
-                      Không có dữ liệu account
-                    </div>
+                    <div className="p-8 text-center text-gray-500">Không có dữ liệu account</div>
                   )}
                 </div>
               ) : (
                 <div className="p-8 text-center text-gray-500">
-                  {selectedUserId
-                    ? "Không có dữ liệu"
-                    : "Vui lòng chọn user từ tab 'Theo User'"}
+                  {selectedUserId ? "Không có dữ liệu" : "Vui lòng chọn user từ tab 'Theo User'"}
                 </div>
               )}
             </div>
@@ -637,21 +631,19 @@ export default function AdSpendData() {
         </div>
 
         {/* Chart Section */}
-        {activeTab === "account" &&
-          userSpendDetail &&
-          userSpendDetail.accounts.length > 0 && (
-            <div className="mt-6 flex-shrink-0">
-              <AccountSpendChart
-                accounts={userSpendDetail.accounts.map((acc) => ({
-                  accountId: acc.accountId,
-                  accountName: acc.accountName,
-                  accountProviderId: acc.accountProviderId,
-                  totalSpend: acc.totalSpend,
-                }))}
-                title={`Top 20 Accounts - ${userSpendDetail.fullName || `User ${userSpendDetail.userId}`}`}
-              />
-            </div>
-          )}
+        {activeTab === "account" && userSpendDetail && userSpendDetail.accounts.length > 0 && (
+          <div className="mt-6 flex-shrink-0">
+            <AccountSpendChart
+              accounts={userSpendDetail.accounts.map((acc) => ({
+                accountId: acc.accountId,
+                accountName: acc.accountName,
+                accountProviderId: acc.accountProviderId,
+                totalSpend: acc.totalSpend,
+              }))}
+              title={`Top 20 Accounts - ${userSpendDetail.fullName || `User ${userSpendDetail.userId}`}`}
+            />
+          </div>
+        )}
       </div>
     </div>
   )

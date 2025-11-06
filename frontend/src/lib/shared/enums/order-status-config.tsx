@@ -143,4 +143,3 @@ export const ORDER_STATUS_CONFIG = {
     icon: <LuTrash2 className="w-3.5 h-3.5" />,
   },
 } as const
-

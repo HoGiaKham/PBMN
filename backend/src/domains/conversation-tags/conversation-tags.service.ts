@@ -6,7 +6,7 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ResourceNotFoundException } from "src/common/exceptions";
-import { FacebookConversationEntity } from "src/domains/facebook-domain/facebook-conversations/entities/facebook-conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { Repository } from "typeorm";
 import { AssignTagDto } from "./dto/assign-tag.dto";
@@ -41,8 +41,8 @@ export class ConversationTagsService {
     @Inject(ConversationTagPivotRepositoryToken)
     private readonly pivotRepository: IConversationTagPivotRepository,
     private readonly notificationGateway: NotificationGateway,
-    @InjectRepository(FacebookConversationEntity)
-    private readonly conversationRepo: Repository<FacebookConversationEntity>,
+    @InjectRepository(ConversationEntity)
+    private readonly conversationRepo: Repository<ConversationEntity>,
   ) {}
 
   // ========================================================================

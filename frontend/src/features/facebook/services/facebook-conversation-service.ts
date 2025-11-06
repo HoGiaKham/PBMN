@@ -41,7 +41,10 @@ export async function markConversationAsRead(
 /**
  * Gán hội thoại cho user (assign)
  */
-export async function addAssign(conversationId: number, assigneeUserId: number): Promise<HttpResult> {
+export async function addAssign(
+  conversationId: number,
+  assigneeUserId: number,
+): Promise<HttpResult> {
   return await httpRequest(`/facebook/conversations/${conversationId}/assign`, {
     method: "POST",
     body: { userId: assigneeUserId },

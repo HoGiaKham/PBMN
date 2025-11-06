@@ -1,19 +1,19 @@
 import { HttpService } from "@nestjs/axios";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { ResourceNotFoundException } from "src/common/exceptions";
 import { extractPhoneNumbers } from "src/common/helper/extract-message-webhook.helper";
 import {
   ConversationTagPivotRepositoryToken,
   IConversationTagPivotRepository,
 } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
+import { UsersService } from "src/domains/users/users.service";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
 import { GetConversationsSearchDto } from "./dto/get-conversation.dto";
-import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
-import { UsersService } from "src/domains/users/users.service";
-import { ResourceNotFoundException } from "src/common/exceptions";
-import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 
 /**
  * Service quản lý conversations Facebook Messenger
@@ -24,8 +24,8 @@ export class FacebookConversationService {
   private readonly logger = new Logger(FacebookConversationService.name);
 
   constructor(
-    @InjectRepository(FacebookConversationEntity)
-    private readonly conversationRepo: Repository<FacebookConversationEntity>,
+    @InjectRepository(ConversationEntity)
+    private readonly conversationRepo: Repository<ConversationEntity>,
     private readonly httpService: HttpService,
     @Inject(ConversationTagPivotRepositoryToken)
     private readonly tagPivotRepository: IConversationTagPivotRepository,
@@ -39,8 +39,8 @@ export class FacebookConversationService {
    * Dùng repository trực tiếp thay vì gọi service để tránh dependency phức tạp
    */
   private async enrichWithTags(
-    conversations: FacebookConversationEntity[],
-  ): Promise<FacebookConversationEntity[]> {
+    conversations: ConversationEntity[],
+  ): Promise<ConversationEntity[]> {
     return Promise.all(
       conversations.map(async (conv) => {
         const pivots = await this.tagPivotRepository.findByConversationId(
@@ -62,7 +62,7 @@ export class FacebookConversationService {
     userId: number,
     channelIds: number[],
     query: GetConversationsSearchDto,
-  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+  ): Promise<PaginatedResult<ConversationEntity>> {
     if (!Array.isArray(channelIds) || channelIds.length === 0) {
       return {
         data: [],
@@ -186,7 +186,7 @@ export class FacebookConversationService {
   async search(
     userId: number,
     query: GetConversationsSearchDto,
-  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+  ): Promise<PaginatedResult<ConversationEntity>> {
     // Lấy channelIds từ query: nếu có channelIds thì dùng, không thì dùng [channelId]
     const channelIds = query.channelIds?.length
       ? query.channelIds
@@ -200,7 +200,7 @@ export class FacebookConversationService {
   /**
    * Lấy danh sách conversation theo PSID (Facebook user ID)
    */
-  async getByPsid(psid: string): Promise<FacebookConversationEntity | null> {
+  async getByPsid(psid: string): Promise<ConversationEntity | null> {
     return this.conversationRepo.findOne({
       where: { psid },
     });
@@ -330,7 +330,7 @@ export class FacebookConversationService {
           .join(",\n");
 
         const sql = `
-          INSERT INTO facebook_conversation 
+          INSERT INTO conversation 
             (conversationId, psid, userName, snippet, unreadCount, lastMessageAt, channelId, createdAt, updatedAt)
           VALUES ${values}
           ON DUPLICATE KEY UPDATE
@@ -396,7 +396,7 @@ export class FacebookConversationService {
     snippet: string;
     lastMessageAt: Date;
     direction: "inbound" | "outbound";
-  }): Promise<FacebookConversationEntity> {
+  }): Promise<ConversationEntity> {
     const conversation = await this.conversationRepo.findOne({
       where: { id: data.conversationId },
     });
@@ -447,7 +447,7 @@ export class FacebookConversationService {
   async markAsRead(
     userId: number,
     conversationId: number,
-  ): Promise<FacebookConversationEntity> {
+  ): Promise<ConversationEntity> {
     const user = await this.userService.findOne(userId);
 
     if (!user) {
@@ -564,7 +564,7 @@ export class FacebookConversationService {
   /**
    * Get conversation by ID
    */
-  async getById(id: number): Promise<FacebookConversationEntity | null> {
+  async getById(id: number): Promise<ConversationEntity | null> {
     return this.conversationRepo.findOne({ where: { id } });
   }
 
@@ -621,19 +621,42 @@ export class FacebookConversationService {
     channelId: number;
     conversationType?: "inbox" | "comment";
     direction?: "inbound" | "outbound";
-  }): Promise<FacebookConversationEntity> {
-    const existing = await this.conversationRepo.findOne({
-      where: {
-        conversationId: data.conversationId,
-        channelId: data.channelId,
-      },
-    });
+  }): Promise<ConversationEntity> {
+    // Build where condition: channelId là bắt buộc, và (conversationId hoặc psid)
+    // Phải có ít nhất một trong hai: conversationId hoặc psid
+    if (!data.conversationId && !data.psid) {
+      throw new Error("Either conversationId or psid must be provided");
+    }
+
+    // Tìm conversation theo channelId + psid (ưu tiên psid vì nó chính xác hơn)
+    let existing: ConversationEntity | null = null;
+
+    if (data.psid) {
+      // Tìm theo psid + channelId (chính xác nhất)
+      existing = await this.conversationRepo.findOne({
+        where: {
+          channelId: data.channelId,
+          psid: data.psid,
+        },
+      });
+    }
+
+    // Nếu không tìm thấy theo psid và có conversationId, thử tìm theo conversationId
+    if (!existing && data.conversationId) {
+      existing = await this.conversationRepo.findOne({
+        where: {
+          channelId: data.channelId,
+          conversationId: data.conversationId,
+        },
+      });
+    }
 
     if (existing) {
       await this.conversationRepo.update(
         { id: existing.id },
         {
           snippet: data.snippet,
+          conversationId: data.conversationId ?? existing.conversationId,
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt:
             data.lastMessageAt &&
@@ -643,6 +666,7 @@ export class FacebookConversationService {
               : existing.lastMessageAt,
           userName: data.userName,
           direction: data.direction,
+          isRead: (data.unreadCount ?? 0) > 0 ? false : true,
         },
       );
       const result = await this.getById(existing.id);
@@ -655,6 +679,7 @@ export class FacebookConversationService {
         userName: data.userName,
         snippet: data.snippet,
         unreadCount: data.unreadCount ?? 0,
+        isRead: (data.unreadCount ?? 0) > 0 ? false : true,
         lastMessageAt: data.lastMessageAt,
         channelId: data.channelId,
         conversationType: data.conversationType || "inbox",
@@ -674,6 +699,8 @@ export class FacebookConversationService {
   async updateConversationBatch(
     conversationId: number,
     updateData: {
+      conversationId?: string;
+      userName?: string;
       snippet?: string;
       lastMessageAt?: Date;
       direction?: "inbound" | "outbound";
@@ -682,7 +709,7 @@ export class FacebookConversationService {
       unreadCount?: number;
       isRead?: boolean;
     },
-  ): Promise<FacebookConversationEntity> {
+  ): Promise<ConversationEntity> {
     // Prepare update object with only provided fields
     const updateFields: any = {};
 
@@ -700,6 +727,12 @@ export class FacebookConversationService {
       updateFields.unreadCount = updateData.unreadCount;
     if (updateData.isRead !== undefined)
       updateFields.isRead = updateData.isRead;
+    if (updateData.conversationId !== undefined)
+      updateFields.conversationId = updateData.conversationId;
+    if (updateData.userName !== undefined)
+      updateFields.userName = updateData.userName;
+
+    this.logger.log(`Conversation ID: ${conversationId}`);
 
     // Single update query
     await this.conversationRepo.update(conversationId, updateFields);
@@ -721,7 +754,7 @@ export class FacebookConversationService {
     conversationId: number,
     assignedUserId: number,
     assignedByUserId: number,
-  ): Promise<FacebookConversationEntity> {
+  ): Promise<ConversationEntity> {
     const conversation = await this.getById(conversationId);
     if (!conversation) {
       throw new ResourceNotFoundException("Conversation", conversationId);
@@ -775,7 +808,7 @@ export class FacebookConversationService {
    */
   async unassignConversation(
     conversationId: number,
-  ): Promise<FacebookConversationEntity> {
+  ): Promise<ConversationEntity> {
     const conversation = await this.getById(conversationId);
     if (!conversation) {
       throw new ResourceNotFoundException("Conversation", conversationId);

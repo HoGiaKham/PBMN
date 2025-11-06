@@ -130,7 +130,10 @@ export class AccountsService {
    * @param accountId - Account ID cần đăng xuất
    * @returns Số lượng records đã được update
    */
-  async logout(userId: number, accountId: number): Promise<{
+  async logout(
+    userId: number,
+    accountId: number,
+  ): Promise<{
     accountChannelsUpdated: number;
     accountAdChannelsUpdated: number;
     accountUsersUpdated: number;

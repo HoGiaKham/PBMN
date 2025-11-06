@@ -60,7 +60,7 @@ export interface ChangesPayload {
 interface ChatEventMap {
   "message:new": FacebookMessage
   "conversation:update": FacebookConversation
-  "changes": ChangesPayload
+  changes: ChangesPayload
 }
 
 type EventCallback<T extends ChatEventType> = (payload: ChatEventMap[T]) => void
@@ -271,4 +271,4 @@ export function useChanges(callback: EventCallback<"changes">) {
     const unsubscribe = subscribe("changes", callback)
     return unsubscribe
   }, [callback, subscribe])
-} 
+}

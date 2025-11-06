@@ -378,7 +378,7 @@ export class FacebookAttachmentsService {
 
   /**
    * Get attachments metadata by message ID từ Facebook API
-   * 
+   *
    * Flow:
    * 1. Check cache trước
    * 2. Nếu có cache thì return ngay
@@ -386,7 +386,7 @@ export class FacebookAttachmentsService {
    * 4. Normalize attachments và sticker
    * 5. Lưu vào cache
    * 6. Trả về normalized attachments
-   * 
+   *
    * @param messageId - Facebook message ID (messageId field)
    * @param accessToken - Page Access Token (frontend truyền lên)
    * @returns Normalized attachments array
@@ -406,7 +406,9 @@ export class FacebookAttachmentsService {
       attachments: any[];
     }>(cacheKey);
     if (cached) {
-      this.logger.debug(`Get attachments metadata from cache for messageId: ${messageId}`);
+      this.logger.debug(
+        `Get attachments metadata from cache for messageId: ${messageId}`,
+      );
       return cached;
     }
 
@@ -419,7 +421,7 @@ export class FacebookAttachmentsService {
           fields: "id,sticker,attachments", // Chỉ lấy 2 fields như yêu cầu
         },
         headers: { "Cache-Control": "no-store" },
-      }
+      },
     );
 
     // 2. Normalize attachments
@@ -427,7 +429,9 @@ export class FacebookAttachmentsService {
 
     // Normalize attachments nếu có
     if (fbMessage.attachments) {
-      normalizedAttachments = normalizeFacebookAttachments(fbMessage.attachments);
+      normalizedAttachments = normalizeFacebookAttachments(
+        fbMessage.attachments,
+      );
     }
 
     // Normalize sticker nếu có (sticker được gửi riêng, không trong attachments)
@@ -435,7 +439,7 @@ export class FacebookAttachmentsService {
       normalizedAttachments = normalizeStickerAttachment(
         fbMessage.sticker,
         messageId,
-        normalizedAttachments || undefined
+        normalizedAttachments || undefined,
       );
     }
 

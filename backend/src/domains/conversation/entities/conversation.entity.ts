@@ -12,25 +12,22 @@ import {
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
 
-@Entity("facebook_conversation")
+@Entity("conversation")
 @Unique(["conversationId", "channelId"])
-@Index("IDX_fb_conversation_channel_lastMessageAt", [
-  "channelId",
-  "lastMessageAt",
-])
-@Index("IDX_fb_conversation_direction", ["direction"])
-@Index("IDX_fb_conversation_lastInboundMessageAt", ["lastInboundMessageAt"])
-@Index("IDX_fb_conversation_channel_direction", ["channelId", "direction"])
-@Index("IDX_fb_conversation_channel_lastInboundMessageAt", [
+@Index("IDX_conversation_channel_lastMessageAt", ["channelId", "lastMessageAt"])
+@Index("IDX_conversation_direction", ["direction"])
+@Index("IDX_conversation_lastInboundMessageAt", ["lastInboundMessageAt"])
+@Index("IDX_conversation_channel_direction", ["channelId", "direction"])
+@Index("IDX_conversation_channel_lastInboundMessageAt", [
   "channelId",
   "lastInboundMessageAt",
 ])
-@Index("IDX_fb_conversation_conversationType", ["conversationType"])
-@Index("IDX_fb_conversation_channel_conversationType", [
+@Index("IDX_conversation_conversationType", ["conversationType"])
+@Index("IDX_conversation_channel_conversationType", [
   "channelId",
   "conversationType",
 ])
-export class FacebookConversationEntity {
+export class ConversationEntity {
   @PrimaryGeneratedColumn()
   id: number;
 

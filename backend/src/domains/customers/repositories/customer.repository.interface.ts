@@ -1,5 +1,9 @@
 import { CustomerEntity } from "../entities/customer.entity";
-import { CustomerSource, CustomerType, CustomerStatus } from "src/shared/enums/customer.enums";
+import {
+  CustomerSource,
+  CustomerType,
+  CustomerStatus,
+} from "src/shared/enums/customer.enums";
 
 export const CUSTOMER_REPOSITORY_TOKEN = "CUSTOMER_REPOSITORY";
 
@@ -11,7 +15,12 @@ export interface ICustomerRepository {
     search?: string;
     page?: number;
     limit?: number;
-  }): Promise<{ data: CustomerEntity[]; total: number; page: number; limit: number }>;
+  }): Promise<{
+    data: CustomerEntity[];
+    total: number;
+    page: number;
+    limit: number;
+  }>;
 
   findById(id: string): Promise<CustomerEntity | null>;
 
@@ -25,4 +34,3 @@ export interface ICustomerRepository {
 
   findByZaloId(zaloId: string): Promise<CustomerEntity | null>;
 }
-

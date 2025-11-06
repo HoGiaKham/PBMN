@@ -112,9 +112,7 @@ export class ReportService {
   /**
    * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần trước)
    */
-  async getDashboardData(
-    adChannelIds?: number[],
-  ): Promise<{
+  async getDashboardData(adChannelIds?: number[]): Promise<{
     today: number;
     yesterday: number;
     lastWeek: number;
@@ -157,7 +155,10 @@ export class ReportService {
     const subQueryResults = await qb.getRawMany();
 
     // Group lại theo user và SUM
-    const userSpendMap = new Map<number, { fullName: string; totalSpend: number }>();
+    const userSpendMap = new Map<
+      number,
+      { fullName: string; totalSpend: number }
+    >();
 
     subQueryResults.forEach((r) => {
       const userId = r.userId;
@@ -260,7 +261,9 @@ export class ReportService {
     });
 
     // Convert map to array and sort by totalSpend DESC
-    const accounts: AccountSpendDetailDto[] = Array.from(accountSpendMap.entries())
+    const accounts: AccountSpendDetailDto[] = Array.from(
+      accountSpendMap.entries(),
+    )
       .map(([accountId, data]) => ({
         accountId,
         accountName: data.accountName,
@@ -351,7 +354,7 @@ export class ReportService {
           dateStr = `${year}-${month}-${day}`;
         }
       }
-      
+
       const key = `${r.userId}_${dateStr}`;
       const spend = parseFloat(r.spend || "0");
 
@@ -401,10 +404,10 @@ export class ReportService {
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
         const dateStr = `${year}-${month}-${day}`;
-        
+
         // Lấy spend từ map (có thể date từ DB có format khác, nên thử cả 2)
         let spend = data.dailySpend.get(dateStr) || 0;
-        
+
         // Nếu không tìm thấy, thử tìm với các format khác từ DB
         if (spend === 0) {
           // DATE() trong MySQL trả về YYYY-MM-DD nhưng có thể có timezone issues
@@ -415,7 +418,7 @@ export class ReportService {
             }
           }
         }
-        
+
         return {
           date: dateStr,
           spend,
@@ -521,7 +524,7 @@ export class ReportService {
           dateStr = `${year}-${month}-${day}`;
         }
       }
-      
+
       const key = `${r.accountId}_${dateStr}`;
       const spend = parseFloat(r.spend || "0");
 
@@ -578,10 +581,10 @@ export class ReportService {
         const month = String(date.getMonth() + 1).padStart(2, "0");
         const day = String(date.getDate()).padStart(2, "0");
         const dateStr = `${year}-${month}-${day}`;
-        
+
         // Lấy spend từ map
         let spend = data.dailySpend.get(dateStr) || 0;
-        
+
         // Nếu không tìm thấy, thử tìm với các format khác từ DB
         if (spend === 0) {
           for (const [key, value] of data.dailySpend.entries()) {
@@ -591,7 +594,7 @@ export class ReportService {
             }
           }
         }
-        
+
         return {
           date: dateStr,
           spend,
@@ -607,10 +610,7 @@ export class ReportService {
       };
     });
 
-    const totalSpend = accounts.reduce(
-      (sum, acc) => sum + acc.totalSpend,
-      0,
-    );
+    const totalSpend = accounts.reduce((sum, acc) => sum + acc.totalSpend, 0);
 
     return {
       userId: user.id,

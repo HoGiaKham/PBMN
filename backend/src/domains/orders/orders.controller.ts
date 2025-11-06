@@ -22,7 +22,7 @@ import { CurrentUserId } from "src/common/decorators";
 @Controller("orders")
 @UseGuards(JwtAuthGuard)
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) { }
+  constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
   async create(@CurrentUserInfo() user: User, @Body() dto: CreateOrderDto) {
@@ -32,7 +32,7 @@ export class OrdersController {
   @Get()
   async findAll(
     @CurrentUserId() userId: number,
-    @Query() payload: GetOrderDto
+    @Query() payload: GetOrderDto,
   ) {
     return this.ordersService.findAll(userId, payload);
   }

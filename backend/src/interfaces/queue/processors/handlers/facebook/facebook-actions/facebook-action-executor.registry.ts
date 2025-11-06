@@ -1,9 +1,10 @@
 // src/workflow/actions/action-executor.registry.ts
 import { Injectable } from "@nestjs/common";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
-import { FacebookMessageExecutor } from "./facebook-message.executor";
-import { FacebookDeliveryExecutor } from "./facebook-delivery.executor";
 import { FacebookCommentExecutor } from "./facebook-comment.executor";
+import { FacebookDeliveryExecutor } from "./facebook-delivery.executor";
+import { FacebookMessageExecutor } from "./facebook-message.executor";
+import { FacebookReferralExecutor } from "./facebook-referral.executor";
 
 @Injectable()
 export class FacebookActionExecutorRegistry {
@@ -13,10 +14,12 @@ export class FacebookActionExecutorRegistry {
     private readonly facebookMessageExecutor: FacebookMessageExecutor,
     private readonly facebookDeliveryExecutor: FacebookDeliveryExecutor,
     private readonly facebookCommentExecutor: FacebookCommentExecutor,
+    private readonly facebookReferralExecutor: FacebookReferralExecutor,
   ) {
     this.register(facebookMessageExecutor);
     this.register(facebookDeliveryExecutor);
     this.register(facebookCommentExecutor);
+    this.register(facebookReferralExecutor);
   }
 
   register(executor: IFacebookActionExecutor) {

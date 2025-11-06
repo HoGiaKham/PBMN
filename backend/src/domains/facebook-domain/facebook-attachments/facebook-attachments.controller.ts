@@ -29,7 +29,7 @@ import { FacebookAttachmentsService } from "./facebook-attachments.service";
 export class FacebookAttachmentsController {
   constructor(
     private readonly facebookAttachmentsService: FacebookAttachmentsService,
-  ) { }
+  ) {}
 
   /**
    * Upload multiple files lên Facebook Message Attachments
@@ -191,10 +191,11 @@ export class FacebookAttachmentsController {
     }
 
     // Service tự xử lý tất cả logic với accessToken từ frontend
-    const result = await this.facebookAttachmentsService.getAttachmentsMetadataByMessageId(
-      messageId,
-      accessToken
-    );
+    const result =
+      await this.facebookAttachmentsService.getAttachmentsMetadataByMessageId(
+        messageId,
+        accessToken,
+      );
 
     return result;
   }

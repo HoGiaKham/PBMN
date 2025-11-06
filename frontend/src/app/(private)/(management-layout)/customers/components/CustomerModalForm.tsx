@@ -1,7 +1,12 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
-import { Customer, CUSTOMER_SOURCE_CONFIG, CUSTOMER_TYPE_CONFIG, CUSTOMER_STATUS_CONFIG } from "@/features/customers"
+import {
+  Customer,
+  CUSTOMER_SOURCE_CONFIG,
+  CUSTOMER_TYPE_CONFIG,
+  CUSTOMER_STATUS_CONFIG,
+} from "@/features/customers"
 import { formatDate } from "@/lib/server"
 import clsx from "clsx"
 
@@ -24,9 +29,11 @@ export default function CustomerModalForm({
     )
   }
 
-  const sourceConfig = CUSTOMER_SOURCE_CONFIG[customer.source as keyof typeof CUSTOMER_SOURCE_CONFIG]
+  const sourceConfig =
+    CUSTOMER_SOURCE_CONFIG[customer.source as keyof typeof CUSTOMER_SOURCE_CONFIG]
   const typeConfig = CUSTOMER_TYPE_CONFIG[customer.type as keyof typeof CUSTOMER_TYPE_CONFIG]
-  const statusConfig = CUSTOMER_STATUS_CONFIG[customer.status as keyof typeof CUSTOMER_STATUS_CONFIG]
+  const statusConfig =
+    CUSTOMER_STATUS_CONFIG[customer.status as keyof typeof CUSTOMER_STATUS_CONFIG]
 
   return (
     <div className="w-[75vw] bg-white rounded-md">
@@ -44,13 +51,18 @@ export default function CustomerModalForm({
               <span
                 className={clsx(
                   "inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium",
-                  sourceConfig?.color || "bg-gray-100 text-gray-700"
+                  sourceConfig?.color || "bg-gray-100 text-gray-700",
                 )}
               >
                 {sourceConfig?.icon && <span>{sourceConfig.icon}</span>}
                 <span>{sourceConfig?.label || customer.source}</span>
               </span>
-              <span className={clsx("inline-flex items-center px-3 py-1 rounded-full text-sm font-medium", statusConfig?.color || "text-gray-600")}>
+              <span
+                className={clsx(
+                  "inline-flex items-center px-3 py-1 rounded-full text-sm font-medium",
+                  statusConfig?.color || "text-gray-600",
+                )}
+              >
                 {statusConfig?.label || customer.status}
               </span>
             </div>
@@ -91,7 +103,10 @@ export default function CustomerModalForm({
             <h3 className="text-lg font-semibold mb-4">Số điện thoại</h3>
             <div className="space-y-2">
               {customer.phones.map((phone, index) => (
-                <div key={index} className="text-sm text-slate-700 bg-slate-50 p-3 rounded border border-line">
+                <div
+                  key={index}
+                  className="text-sm text-slate-700 bg-slate-50 p-3 rounded border border-line"
+                >
                   {phone}
                 </div>
               ))}
@@ -105,7 +120,10 @@ export default function CustomerModalForm({
             <h3 className="text-lg font-semibold mb-4">Địa chỉ</h3>
             <div className="space-y-4">
               {customer.addresses.map((address, index) => (
-                <div key={index} className="text-sm text-slate-700 bg-slate-50 p-4 rounded border border-line">
+                <div
+                  key={index}
+                  className="text-sm text-slate-700 bg-slate-50 p-4 rounded border border-line"
+                >
                   <div className="space-y-1">
                     {address.street1 && <div>{address.street1}</div>}
                     {address.street2 && <div>{address.street2}</div>}
@@ -157,4 +175,3 @@ export default function CustomerModalForm({
     </div>
   )
 }
-

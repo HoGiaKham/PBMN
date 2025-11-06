@@ -1,7 +1,10 @@
 import { Injectable, NotFoundException, Inject } from "@nestjs/common";
 import { CustomerEntity } from "./entities/customer.entity";
 import { CustomerSource } from "src/shared/enums/customer.enums";
-import { ICustomerRepository, CUSTOMER_REPOSITORY_TOKEN } from "./repositories/customer.repository.interface";
+import {
+  ICustomerRepository,
+  CUSTOMER_REPOSITORY_TOKEN,
+} from "./repositories/customer.repository.interface";
 import { CreateCustomerDto } from "./dto/create-customer.dto";
 import { UpdateCustomerDto } from "./dto/update-customer.dto";
 import { GetCustomerDto } from "./dto/get-customer.dto";
@@ -9,7 +12,10 @@ import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
 export class CustomersService {
-  constructor(@Inject(CUSTOMER_REPOSITORY_TOKEN) private readonly customerRepository: ICustomerRepository) {}
+  constructor(
+    @Inject(CUSTOMER_REPOSITORY_TOKEN)
+    private readonly customerRepository: ICustomerRepository,
+  ) {}
 
   /**
    * Lấy danh sách customers với phân trang và filter
@@ -75,7 +81,10 @@ export class CustomersService {
   /**
    * Tìm hoặc tạo customer theo PSID (Facebook)
    */
-  async findOrCreateByPsid(psid: string, name?: string): Promise<CustomerEntity> {
+  async findOrCreateByPsid(
+    psid: string,
+    name?: string,
+  ): Promise<CustomerEntity> {
     let customer = await this.customerRepository.findByPsid(psid);
 
     if (!customer) {
@@ -92,7 +101,10 @@ export class CustomersService {
   /**
    * Tìm hoặc tạo customer theo Zalo ID
    */
-  async findOrCreateByZaloId(zaloId: string, name?: string): Promise<CustomerEntity> {
+  async findOrCreateByZaloId(
+    zaloId: string,
+    name?: string,
+  ): Promise<CustomerEntity> {
     let customer = await this.customerRepository.findByZaloId(zaloId);
 
     if (!customer) {

@@ -25,7 +25,7 @@ export class OrdersService {
     private readonly dataSource: DataSource,
 
     private readonly customersService: CustomersService,
-  ) { }
+  ) {}
 
   /**
    * Tạo đơn hàng mới
@@ -117,7 +117,10 @@ export class OrdersService {
   /**
    * Lấy tất cả đơn hàng
    */
-  async findAll(userId: number, payload: GetOrderDto): Promise<PaginatedResult<OrderEntity>> {
+  async findAll(
+    userId: number,
+    payload: GetOrderDto,
+  ): Promise<PaginatedResult<OrderEntity>> {
     const { page, limit, status, customerName, creatorName } = payload;
     const skip = (page - 1) * limit;
 
@@ -137,12 +140,16 @@ export class OrdersService {
 
     // Filter by customer name
     if (customerName) {
-      query.andWhere("customer.name LIKE :customerName", { customerName: `%${customerName}%` });
+      query.andWhere("customer.name LIKE :customerName", {
+        customerName: `%${customerName}%`,
+      });
     }
 
     // Filter by creator name
     if (creatorName) {
-      query.andWhere("creator.fullName LIKE :creatorName", { creatorName: `%${creatorName}%` });
+      query.andWhere("creator.fullName LIKE :creatorName", {
+        creatorName: `%${creatorName}%`,
+      });
     }
 
     const total = await query.getCount();
@@ -152,7 +159,6 @@ export class OrdersService {
       .skip(skip)
       .take(limit)
       .getMany();
-
 
     return { data, total, page, limit };
   }
@@ -254,7 +260,8 @@ export class OrdersService {
           ? dto.items.reduce((sum, item) => sum + item.quantity * item.price, 0)
           : order.subtotal;
 
-      const discount = dto.discount !== undefined ? dto.discount : order.discount;
+      const discount =
+        dto.discount !== undefined ? dto.discount : order.discount;
       const shippingFee = dto.freeShipping
         ? 0
         : dto.shippingFee !== undefined
@@ -280,8 +287,7 @@ export class OrdersService {
         orderUpdates.trackingNumber = dto.trackingNumber;
       if (dto.cancelReason !== undefined)
         orderUpdates.cancelReason = dto.cancelReason;
-      if (dto.channelId !== undefined)
-        orderUpdates.channelId = dto.channelId;
+      if (dto.channelId !== undefined) orderUpdates.channelId = dto.channelId;
       if (dto.paymentStatus !== undefined)
         orderUpdates.paymentStatus = dto.paymentStatus;
       if (dto.paymentMethod !== undefined)
@@ -292,8 +298,7 @@ export class OrdersService {
         orderUpdates.shippingMethod = dto.shippingMethod;
       if (dto.shippingProvider !== undefined)
         orderUpdates.shippingProvider = dto.shippingProvider;
-      if (dto.notes !== undefined)
-        orderUpdates.notes = dto.notes;
+      if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
 
@@ -363,7 +368,7 @@ export class OrdersService {
     dto: UpdateOrderStatusDto,
   ): Promise<OrderEntity> {
     const order = await this.findById(id);
-    
+
     if (!order) {
       throw new Error(`Order with id ${id} not found`);
     }

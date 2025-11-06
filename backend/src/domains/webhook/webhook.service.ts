@@ -11,7 +11,7 @@ export class WebhookService {
     @InjectRepository(WebhookLog)
     private readonly repo: Repository<WebhookLog>,
     private readonly producer: FacebookProducer,
-  ) { }
+  ) {}
 
   async handleWebhook(source: string, payload: any) {
     return await this.producer.enqueueWebhook({ source, payload });
@@ -22,6 +22,17 @@ export class WebhookService {
     await this.repo.save(log);
 
     return log;
+  }
+
+  async updateWebhookLog(
+    id: number,
+    updates: { event?: string; metadata?: Record<string, any> },
+  ) {
+    await this.repo.update(id, updates);
+  }
+
+  async getWebhookLogById(id: number): Promise<WebhookLog | null> {
+    return await this.repo.findOne({ where: { id } });
   }
 
   /**
@@ -43,7 +54,7 @@ export class WebhookService {
     }
 
     if (filters?.event) {
-      qb.andWhere("log.event LIKE :event", {
+      qb.andWhere("log.metadata LIKE :event", {
         event: `%${filters.event.trim()}%`,
       });
     }

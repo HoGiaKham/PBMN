@@ -85,9 +85,7 @@ export default function MultiSelectDropdown<T>({
   const filteredOptions = useMemo(() => {
     const q = query.trim().toLowerCase()
     if (!q) return options
-    return options.filter((o) =>
-      filter ? filter(o, q) : getLabel(o).toLowerCase().includes(q),
-    )
+    return options.filter((o) => (filter ? filter(o, q) : getLabel(o).toLowerCase().includes(q)))
   }, [options, query, filter, getLabel])
 
   const toggleOption = (option: T) => {

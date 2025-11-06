@@ -8,7 +8,8 @@ import { LuTag as TagIcon } from "react-icons/lu"
 
 export default function ConversationTagsSelector() {
   const [isOpen, setIsOpen] = useState(false)
-  const { selectedConversation, handleAssignTag, handleUnassignTag, allTags } = useConversationsContext()
+  const { selectedConversation, handleAssignTag, handleUnassignTag, allTags } =
+    useConversationsContext()
 
   // Lấy assigned tags từ selected conversation
   const assignedTags = useMemo(() => {
@@ -64,9 +65,7 @@ export default function ConversationTagsSelector() {
           {/* Tags list */}
           <div className="max-h-[250px] overflow-y-auto custom-scrollbar">
             {allTags.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-3">
-                Chưa có tag
-              </p>
+              <p className="text-xs text-slate-400 text-center py-3">Chưa có tag</p>
             ) : (
               <div className="grid grid-cols-6 xl:grid-cols-8 gap-1">
                 {allTags.map((tag) => {
@@ -76,7 +75,7 @@ export default function ConversationTagsSelector() {
                   const r = parseInt(colorHex.slice(1, 3), 16)
                   const g = parseInt(colorHex.slice(3, 5), 16)
                   const b = parseInt(colorHex.slice(5, 7), 16)
-                  
+
                   return (
                     <label
                       key={tag.id}
@@ -85,9 +84,7 @@ export default function ConversationTagsSelector() {
                         !isEnabled && "opacity-50 cursor-not-allowed",
                       )}
                       style={{
-                        backgroundColor: assigned
-                          ? tag.color
-                          : `rgba(${r}, ${g}, ${b}, 0.3)`, // Màu nhạt khi chưa chọn
+                        backgroundColor: assigned ? tag.color : `rgba(${r}, ${g}, ${b}, 0.3)`, // Màu nhạt khi chưa chọn
                       }}
                       onClick={(e) => {
                         if (!isEnabled) {

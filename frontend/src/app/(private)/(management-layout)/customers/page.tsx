@@ -430,12 +430,16 @@ const CustomerTable = React.memo(function CustomerTable({
       {
         key: "createdAt",
         label: "Ngày tạo",
-        render: (_: any, row: Customer) => <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: Customer) => (
+          <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
+        ),
       },
       {
         key: "updatedAt",
         label: "Cập nhật lần cuối",
-        render: (_: any, row: Customer) => <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: Customer) => (
+          <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
+        ),
       },
     ],
     [onUpdate, onDelete],
@@ -453,4 +457,3 @@ const CustomerTable = React.memo(function CustomerTable({
     />
   )
 })
-

@@ -4,7 +4,7 @@ import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { GetConversationsSearchDto } from "./dto/get-conversation.dto";
 import { AssignConversationDto } from "./dto/assign-conversation.dto";
-import { FacebookConversationEntity } from "./entities/facebook-conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import { FacebookConversationService } from "./facebook-conversation.service";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 
@@ -19,7 +19,7 @@ export class FacebookConversationController {
   async search(
     @CurrentUserId() userId: number,
     @Body() body: GetConversationsSearchDto,
-  ): Promise<PaginatedResult<FacebookConversationEntity>> {
+  ): Promise<PaginatedResult<ConversationEntity>> {
     return this.facebookConversationService.search(userId, body);
   }
 
@@ -31,7 +31,7 @@ export class FacebookConversationController {
   async markAsRead(
     @CurrentUserId() userId: number,
     @Param("conversationId") conversationId: number,
-  ): Promise<FacebookConversationEntity> {
+  ): Promise<ConversationEntity> {
     return this.facebookConversationService.markAsRead(userId, conversationId);
   }
 

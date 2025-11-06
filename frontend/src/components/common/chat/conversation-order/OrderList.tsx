@@ -6,9 +6,7 @@ import { formatMessageTime, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { memo, useCallback, useEffect, useRef, useState } from "react"
-import {
-  FaEdit,
-} from "react-icons/fa"
+import { FaEdit } from "react-icons/fa"
 import {
   LuCheck,
   LuChevronDown,
@@ -28,7 +26,6 @@ interface OrderListProps {
   onDelete?: (orderId: string) => void
   onEdit?: (order: Order) => void
 }
-
 
 const OrderItem = memo(
   ({

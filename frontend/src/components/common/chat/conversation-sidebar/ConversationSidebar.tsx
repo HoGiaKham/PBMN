@@ -18,7 +18,7 @@ interface ConversationSidebarProps {
     onClose: () => void,
     triggerRef: React.RefObject<HTMLButtonElement | null>,
   ) => ReactNode
-  
+
   // Channel metadata for accessing tokens per conversation
   channelMetadata?: Record<number, Channel>
 }
@@ -30,21 +30,24 @@ export const ConversationSidebar = memo(function ConversationSidebar({
   dropdownContent,
   channelMetadata,
 }: ConversationSidebarProps) {
-  const {
-    filters,
-    updateFilters,
-  } = useConversationsContext()
+  const { filters, updateFilters } = useConversationsContext()
 
   const [openDropdown, setOpenDropdown] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
 
-  const handleSearchChange = useCallback((value: string) => {
-    updateFilters({ search: value })
-  }, [updateFilters])
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      updateFilters({ search: value })
+    },
+    [updateFilters],
+  )
 
-  const handleSearch = useCallback((value: string) => {
-    updateFilters({ search: value })
-  }, [updateFilters])
+  const handleSearch = useCallback(
+    (value: string) => {
+      updateFilters({ search: value })
+    },
+    [updateFilters],
+  )
 
   return (
     <div className="flex min-w-[400px] max-w-[400px]">
@@ -94,9 +97,7 @@ export const ConversationSidebar = memo(function ConversationSidebar({
         </div>
 
         {/* Conversation List */}
-        <ConversationList
-          channelMetadata={channelMetadata}
-        />
+        <ConversationList channelMetadata={channelMetadata} />
       </div>
     </div>
   )

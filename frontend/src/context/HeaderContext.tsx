@@ -25,4 +25,3 @@ export function useHeader() {
   if (!ctx) throw new Error("useHeader must be used within HeaderProvider")
   return ctx
 }
-

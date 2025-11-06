@@ -65,7 +65,7 @@ const FacebookChannelItem = memo<Props>(
     )
 
     const tasks: string[] | undefined = (item as any)?.tasks
-    
+
     return (
       <tr className="group hover:bg-slate-100 even:bg-slate-100">
         {/* Toggle */}
@@ -117,7 +117,7 @@ const FacebookChannelItem = memo<Props>(
                 <span className="text-[0.7rem] text-slate-500 font-medium tracking-tight">
                   ID: {item.id}
                 </span>
-                {(item.channelId && item.initialConnected) && (
+                {item.channelId && item.initialConnected && (
                   <>
                     <button
                       type="button"
@@ -126,7 +126,7 @@ const FacebookChannelItem = memo<Props>(
                         e.stopPropagation()
                         onCheckWebhook?.(item.channelId!, item.id, item.name, item.access_token!)
                       }}
-                      className="text-[0.75rem] group-hover:opacity-100 opacity-0 text-primary hover:text-primary-dark hover:underline font-medium transition-colors"
+                      className="outline-none text-[0.75rem] group-hover:opacity-100 opacity-0 text-primary hover:text-primary-dark hover:underline font-medium transition-colors"
                     >
                       Cài đặt
                     </button>

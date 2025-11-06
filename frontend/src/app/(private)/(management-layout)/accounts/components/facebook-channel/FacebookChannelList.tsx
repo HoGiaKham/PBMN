@@ -148,7 +148,6 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     }, []),
   })
 
-
   // Handle toggle - update ngay lập tức
   const handleToggle = useCallback(
     (pageId: string) => {
@@ -300,9 +299,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
               const newValue = pendingChanges.get(page.id)
               if (newValue !== undefined) {
                 // Tìm channelId tương ứng từ response
-                const channelMapping = pageChannelMap?.find(
-                  (m) => m.pageId === page.id,
-                )
+                const channelMapping = pageChannelMap?.find((m) => m.pageId === page.id)
                 return {
                   ...page,
                   isConnected: newValue,

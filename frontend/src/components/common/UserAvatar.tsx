@@ -55,7 +55,7 @@ export default function UserAvatar({
         sizeClasses[size],
         defaultBgColor,
         defaultBorderColor,
-        className
+        className,
       )}
       title={name}
     >

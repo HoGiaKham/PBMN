@@ -23,302 +23,312 @@ interface ChatMessageItemProps {
 }
 
 // Memo component để chỉ rerender khi props thay đổi
-const ChatMessageItem = memo(function ChatMessageItem({
-  message,
-  status,
-  errorMessage,
-  showDateSeparator = false,
-  dateSeparatorText,
-  isFirstInGroup = true,
-  profilePictureUrl,
-  accessToken,
-}: ChatMessageItemProps) {
-  // Memoize các giá trị tính toán để tránh tính lại không cần thiết
-  const hasText = useMemo(() => Boolean(message.message?.trim()), [message.message])
-  const hasAttachments = useMemo(
-    () => Boolean(message.attachments?.data?.length),
-    [message.attachments?.data?.length]
-  )
-  const systemMessage = useMemo(() => isSystemMessage(message), [message])
-  const isReceiptTemplate = useMemo(
-    () => message.messageType === MessageType.RECEIPT_TEMPLATE,
-    [message.messageType]
-  )
+const ChatMessageItem = memo(
+  function ChatMessageItem({
+    message,
+    status,
+    errorMessage,
+    showDateSeparator = false,
+    dateSeparatorText,
+    isFirstInGroup = true,
+    profilePictureUrl,
+    accessToken,
+  }: ChatMessageItemProps) {
+    // Memoize các giá trị tính toán để tránh tính lại không cần thiết
+    const hasText = useMemo(() => Boolean(message.message?.trim()), [message.message])
+    const hasAttachments = useMemo(
+      () => Boolean(message.attachments?.data?.length),
+      [message.attachments?.data?.length],
+    )
+    const systemMessage = useMemo(() => isSystemMessage(message), [message])
+    const isReceiptTemplate = useMemo(
+      () => message.messageType === MessageType.RECEIPT_TEMPLATE,
+      [message.messageType],
+    )
 
-  // Call API để lấy metadata của attachments theo messageId (với cache)
-  // Chỉ call API khi không phải receipt template và có attachments
-  const shouldFetchMetadata = useMemo(
-    () => hasAttachments && !isReceiptTemplate,
-    [hasAttachments, isReceiptTemplate]
-  )
-  const { data: attachmentsMetadata, isLoading: isLoadingMetadata } = useAttachmentsMetadataQuery(
-    shouldFetchMetadata ? message.messageId : undefined,
-    shouldFetchMetadata ? accessToken : undefined
-  )
+    // Call API để lấy metadata của attachments theo messageId (với cache)
+    // Chỉ call API khi không phải receipt template và có attachments
+    const shouldFetchMetadata = useMemo(
+      () => hasAttachments && !isReceiptTemplate,
+      [hasAttachments, isReceiptTemplate],
+    )
+    const { data: attachmentsMetadata, isLoading: isLoadingMetadata } = useAttachmentsMetadataQuery(
+      shouldFetchMetadata ? message.messageId : undefined,
+      shouldFetchMetadata ? accessToken : undefined,
+    )
 
-  // Sử dụng attachmentsMetadata nếu có, fallback về message.attachments
-  // Đối với receipt template, luôn dùng message.attachments
-  const attachmentsToRender = useMemo(() => {
-    if (isReceiptTemplate || !attachmentsMetadata || attachmentsMetadata.length === 0) {
-      return message.attachments
+    // Sử dụng attachmentsMetadata nếu có, fallback về message.attachments
+    // Đối với receipt template, luôn dùng message.attachments
+    const attachmentsToRender = useMemo(() => {
+      if (isReceiptTemplate || !attachmentsMetadata || attachmentsMetadata.length === 0) {
+        return message.attachments
+      }
+      return { data: attachmentsMetadata }
+    }, [isReceiptTemplate, attachmentsMetadata, message.attachments])
+
+    // ✅ Nếu là system message → render dạng thông báo giữa màn hình
+    if (systemMessage && message.message) {
+      const { text, link, linkText } = extractSystemMessageLink(message.message)
+
+      return (
+        <div className="w-full flex justify-center mt-2 mb-4">
+          <div className="text-slate-500 text-[0.8rem] font-semibold italic bg-gray-100 px-3 py-1 rounded-full whitespace-pre-wrap">
+            {text}{" "}
+            {link && linkText && (
+              <a
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-blue-600 hover:text-blue-800 hover:underline cursor-pointer font-bold"
+              >
+                {linkText}
+              </a>
+            )}
+          </div>
+        </div>
+      )
     }
-    return { data: attachmentsMetadata }
-  }, [isReceiptTemplate, attachmentsMetadata, message.attachments])
 
-  // ✅ Nếu là system message → render dạng thông báo giữa màn hình
-  if (systemMessage && message.message) {
-    const { text, link, linkText } = extractSystemMessageLink(message.message)
+    // ❌ Không có nội dung, bỏ qua
+    if (!hasText && !hasAttachments) return null
 
     return (
-      <div className="w-full flex justify-center mt-2 mb-4">
-        <div className="text-slate-500 text-[0.8rem] font-semibold italic bg-gray-100 px-3 py-1 rounded-full whitespace-pre-wrap">
-          {text}{" "}
-          {link && linkText && (
-            <a
-              href={link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-blue-600 hover:text-blue-800 hover:underline cursor-pointer font-bold"
-            >
-              {linkText}
-            </a>
-          )}
-        </div>
-      </div>
-    )
-  }
-
-  // ❌ Không có nội dung, bỏ qua
-  if (!hasText && !hasAttachments) return null
-
-  return (
-    <div className="w-full">
-      {/* Date Separator */}
-      {showDateSeparator && dateSeparatorText && (
-        <div className="flex items-center justify-center my-8 gap-4">
-          <div className="h-[1px] w-full bg-slate-300" />
-          <div className="min-w-max text-slate-500 text-[0.75rem] font-semibold">
-            {dateSeparatorText}
-          </div>
-          <div className="h-[1px] w-full bg-slate-300" />
-        </div>
-      )}
-      {/* Message Container */}
-      <div
-        className={clsx(
-          "group/message",
-          message.direction === "outbound" ? "flex gap-2 justify-end" : "flex flex-col",
-        )}
-      >
-        {/* Inbound: Header với avatar, tên và time */}
-        {message.direction === "inbound" && isFirstInGroup && (
-          <div className="flex items-center gap-2 mb-1 mt-4">
-            {profilePictureUrl ? (
-              <Image
-                src={profilePictureUrl}
-                alt={message.senderName || "User"}
-                width={24}
-                height={24}
-                unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
-                onError={(e) => {
-                  const img = e.target as HTMLImageElement
-                  img.src = "/images/avatar-placeholder.png"
-                }}
-                className="w-6 h-6 rounded-full object-cover"
-              />
-            ) : (
-              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                {message.senderName?.charAt(0)?.toUpperCase() || "U"}
-              </div>
-            )}
-            <div className="text-[0.725rem] text-slate-700 font-semibold">{message.senderName}</div>
-            <div className="text-[0.7rem] font-medium text-slate-400">
-              {formatChatMessageTime(message.sentAt)}
+      <div className="w-full">
+        {/* Date Separator */}
+        {showDateSeparator && dateSeparatorText && (
+          <div className="flex items-center justify-center my-8 gap-4">
+            <div className="h-[1px] w-full bg-slate-300" />
+            <div className="min-w-max text-slate-500 text-[0.75rem] font-semibold">
+              {dateSeparatorText}
             </div>
+            <div className="h-[1px] w-full bg-slate-300" />
           </div>
         )}
-
-        {/* Message Content Container */}
+        {/* Message Container */}
         <div
           className={clsx(
-            "flex",
-            message.direction === "outbound"
-              ? "flex-col items-end max-w-[70%]"
-              : "flex-col items-start max-w-[70%]",
-            message.direction === "inbound" && "ml-8", // Căn dọc với tên (6 + 2 = 8)
+            "group/message",
+            message.direction === "outbound" ? "flex gap-2 justify-end" : "flex flex-col",
           )}
         >
-          {/* Bubble text với status indicator */}
-          {hasText && (
-            <div className="relative">
-              {/* Status indicator - absolute bên trái bubble */}
-              {status === "sending" && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap">
-                  <Loader2 className="w-3 h-3 animate-spin text-blue-700" />
-                  <span className="text-blue-700">Đang gửi</span>
+          {/* Inbound: Header với avatar, tên và time */}
+          {message.direction === "inbound" && isFirstInGroup && (
+            <div className="flex items-center gap-2 mb-1 mt-4">
+              {profilePictureUrl ? (
+                <Image
+                  src={profilePictureUrl}
+                  alt={message.senderName || "User"}
+                  width={24}
+                  height={24}
+                  unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
+                  onError={(e) => {
+                    const img = e.target as HTMLImageElement
+                    img.src = "/images/avatar-placeholder.png"
+                  }}
+                  className="w-6 h-6 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                  {message.senderName?.charAt(0)?.toUpperCase() || "U"}
                 </div>
               )}
-              {status === "failed" && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap group/error cursor-help">
-                  <FiAlertCircle className="w-3 h-3 text-red-700" />
-                  <span className="text-red-700">Thất bại</span>
-                  {errorMessage && (
-                    <div className="hidden group-hover/error:block absolute right-2.5 top-full mt-1 bg-red-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-normal min-w-[250px] max-w-[250px] z-10">
-                      {errorMessage}
-                    </div>
-                  )}
-                </div>
-              )}
+              <div className="text-[0.725rem] text-slate-700 font-semibold">
+                {message.senderName}
+              </div>
+              <div className="text-[0.7rem] font-medium text-slate-400">
+                {formatChatMessageTime(message.sentAt)}
+              </div>
+            </div>
+          )}
 
-              {/* Timestamp cho outbound - hiển thị absolute bên trái khi hover */}
-              {/* Chỉ hiển thị khi KHÔNG có status sending/failed để tránh đè lên nhau */}
-              {message.direction === "outbound" && status !== "sending" && status !== "failed" && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
-                  <div className="flex items-center gap-2 whitespace-nowrap">
-                    {message.internalUser && (
-                      <div className="text-[0.7rem] text-blue-600 font-semibold">
-                        {message.internalUser.fullName}
+          {/* Message Content Container */}
+          <div
+            className={clsx(
+              "flex",
+              message.direction === "outbound"
+                ? "flex-col items-end max-w-[70%]"
+                : "flex-col items-start max-w-[70%]",
+              message.direction === "inbound" && "ml-8", // Căn dọc với tên (6 + 2 = 8)
+            )}
+          >
+            {/* Bubble text với status indicator */}
+            {hasText && (
+              <div className="relative">
+                {/* Status indicator - absolute bên trái bubble */}
+                {status === "sending" && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap">
+                    <Loader2 className="w-3 h-3 animate-spin text-blue-700" />
+                    <span className="text-blue-700">Đang gửi</span>
+                  </div>
+                )}
+                {status === "failed" && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 text-[0.8rem] font-medium flex items-center gap-1 whitespace-nowrap group/error cursor-help">
+                    <FiAlertCircle className="w-3 h-3 text-red-700" />
+                    <span className="text-red-700">Thất bại</span>
+                    {errorMessage && (
+                      <div className="hidden group-hover/error:block absolute right-2.5 top-full mt-1 bg-red-600 text-white text-xs px-2 py-1 rounded shadow-lg whitespace-normal min-w-[250px] max-w-[250px] z-10">
+                        {errorMessage}
                       </div>
                     )}
-                    <div className="text-[0.7rem] font-semibold text-slate-500">
+                  </div>
+                )}
+
+                {/* Timestamp cho outbound - hiển thị absolute bên trái khi hover */}
+                {/* Chỉ hiển thị khi KHÔNG có status sending/failed để tránh đè lên nhau */}
+                {message.direction === "outbound" &&
+                  status !== "sending" &&
+                  status !== "failed" && (
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-2 whitespace-nowrap">
+                        {message.internalUser && (
+                          <div className="text-[0.7rem] text-blue-600 font-semibold">
+                            {message.internalUser.fullName}
+                          </div>
+                        )}
+                        <div className="text-[0.7rem] font-semibold text-slate-500">
+                          {formatChatMessageTime(message.sentAt)}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                {/* Timestamp cho inbound - hiển thị absolute bên phải khi hover */}
+                {message.direction === "inbound" && (
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                    <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
                       {formatChatMessageTime(message.sentAt)}
                     </div>
                   </div>
-                </div>
-              )}
-
-              {/* Timestamp cho inbound - hiển thị absolute bên phải khi hover */}
-              {message.direction === "inbound" && (
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
-                  <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
-                    {formatChatMessageTime(message.sentAt)}
-                  </div>
-                </div>
-              )}
-
-              {/* Bubble */}
-              <div
-                className={clsx(
-                  "px-4 py-2.5 rounded-md font-medium transition-opacity break-words whitespace-pre-wrap",
-                  message.direction === "outbound"
-                    ? "bg-blue-600 text-white rounded-br-sm"
-                    : "bg-gray-200 text-gray-900 rounded-tl-sm",
-                  status === "sending" && "opacity-70",
-                  status === "failed" && "opacity-50",
                 )}
-              >
-                {message.message}
-              </div>
-            </div>
-          )}
 
-          {/* Receipt Template */}
-          {isReceiptTemplate && hasAttachments && message.attachments?.data?.[0]?.payload && (
-            <div className={clsx(hasText ? "mt-1" : "", "relative")}>
-              {/* Timestamp cho receipt khi không có text */}
-              {!hasText && (
-                <>
-                  {message.direction === "outbound" &&
-                    status !== "sending" &&
-                    status !== "failed" && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
-                        <div className="flex items-center gap-2 whitespace-nowrap">
-                          {message.internalUser && (
-                            <div className="text-[0.7rem] text-blue-600 font-semibold">
-                              {message.internalUser.fullName}
-                            </div>
-                          )}
-                          <div className="text-[0.7rem] font-semibold text-slate-500">
-                            {formatChatMessageTime(message.sentAt)}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  {message.direction === "inbound" && (
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
-                      <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
-                        {formatChatMessageTime(message.sentAt)}
-                      </div>
-                    </div>
+                {/* Bubble */}
+                <div
+                  className={clsx(
+                    "px-4 py-2.5 rounded-md font-medium transition-opacity break-words whitespace-pre-wrap",
+                    message.direction === "outbound"
+                      ? "bg-blue-600 text-white rounded-br-sm"
+                      : "bg-gray-200 text-gray-900 rounded-tl-sm",
+                    status === "sending" && "opacity-70",
+                    status === "failed" && "opacity-50",
                   )}
-                </>
-              )}
-              <ReceiptTemplate
-                attachment={message.attachments.data[0] as any}
-                direction={message.direction}
-              />
-            </div>
-          )}
-
-          {/* Other Attachments */}
-          {!isReceiptTemplate && (hasAttachments || attachmentsToRender?.data?.length) && (
-            <div className={clsx(hasText ? "mt-1" : "", "relative")}>
-              {/* Loading indicator khi đang fetch metadata */}
-              {isLoadingMetadata && !attachmentsToRender && (
-                <div className="flex items-center justify-center py-4">
-                  <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
+                >
+                  {message.message}
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Timestamp cho attachments khi không có text */}
-              {!hasText && (
-                <>
-                  {message.direction === "outbound" &&
-                    status !== "sending" &&
-                    status !== "failed" && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
-                        <div className="flex items-center gap-2 whitespace-nowrap">
-                          {message.internalUser && (
-                            <div className="text-[0.7rem] text-blue-600 font-semibold">
-                              {message.internalUser.fullName}
+            {/* Receipt Template */}
+            {isReceiptTemplate && hasAttachments && message.attachments?.data?.[0]?.payload && (
+              <div className={clsx(hasText ? "mt-1" : "", "relative")}>
+                {/* Timestamp cho receipt khi không có text */}
+                {!hasText && (
+                  <>
+                    {message.direction === "outbound" &&
+                      status !== "sending" &&
+                      status !== "failed" && (
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                          <div className="flex items-center gap-2 whitespace-nowrap">
+                            {message.internalUser && (
+                              <div className="text-[0.7rem] text-blue-600 font-semibold">
+                                {message.internalUser.fullName}
+                              </div>
+                            )}
+                            <div className="text-[0.7rem] font-semibold text-slate-500">
+                              {formatChatMessageTime(message.sentAt)}
                             </div>
-                          )}
-                          <div className="text-[0.7rem] font-semibold text-slate-500">
-                            {formatChatMessageTime(message.sentAt)}
                           </div>
+                        </div>
+                      )}
+                    {message.direction === "inbound" && (
+                      <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                        <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
+                          {formatChatMessageTime(message.sentAt)}
                         </div>
                       </div>
                     )}
-                  {message.direction === "inbound" && (
-                    <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
-                      <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
-                        {formatChatMessageTime(message.sentAt)}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
+                  </>
+                )}
+                <ReceiptTemplate
+                  attachment={message.attachments.data[0] as any}
+                  direction={message.direction}
+                />
+              </div>
+            )}
 
-              {/* Render attachments - sử dụng attachmentsMetadata nếu có, fallback về message.attachments */}
-              {attachmentsToRender && (
-                <MessageAttachments attachments={attachmentsToRender} direction={message.direction} />
-              )}
-            </div>
-          )}
+            {/* Other Attachments */}
+            {!isReceiptTemplate && (hasAttachments || attachmentsToRender?.data?.length) && (
+              <div className={clsx(hasText ? "mt-1" : "", "relative")}>
+                {/* Loading indicator khi đang fetch metadata */}
+                {isLoadingMetadata && !attachmentsToRender && (
+                  <div className="flex items-center justify-center py-4">
+                    <Loader2 className="w-5 h-5 animate-spin text-slate-500" />
+                  </div>
+                )}
+
+                {/* Timestamp cho attachments khi không có text */}
+                {!hasText && (
+                  <>
+                    {message.direction === "outbound" &&
+                      status !== "sending" &&
+                      status !== "failed" && (
+                        <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full pr-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                          <div className="flex items-center gap-2 whitespace-nowrap">
+                            {message.internalUser && (
+                              <div className="text-[0.7rem] text-blue-600 font-semibold">
+                                {message.internalUser.fullName}
+                              </div>
+                            )}
+                            <div className="text-[0.7rem] font-semibold text-slate-500">
+                              {formatChatMessageTime(message.sentAt)}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    {message.direction === "inbound" && (
+                      <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                        <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
+                          {formatChatMessageTime(message.sentAt)}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Render attachments - sử dụng attachmentsMetadata nếu có, fallback về message.attachments */}
+                {attachmentsToRender && (
+                  <MessageAttachments
+                    attachments={attachmentsToRender}
+                    direction={message.direction}
+                  />
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
-  )
-}, (prevProps, nextProps) => {
-  // Custom comparison function để tối ưu re-render
-  // Chỉ re-render khi các props thực sự thay đổi
-  return (
-    prevProps.message.messageId === nextProps.message.messageId &&
-    prevProps.message.message === nextProps.message.message &&
-    prevProps.message.attachments === nextProps.message.attachments &&
-    prevProps.message.messageType === nextProps.message.messageType &&
-    prevProps.message.direction === nextProps.message.direction &&
-    prevProps.message.sentAt === nextProps.message.sentAt &&
-    prevProps.message.senderName === nextProps.message.senderName &&
-    prevProps.message.internalUser?.id === nextProps.message.internalUser?.id &&
-    prevProps.status === nextProps.status &&
-    prevProps.errorMessage === nextProps.errorMessage &&
-    prevProps.showDateSeparator === nextProps.showDateSeparator &&
-    prevProps.dateSeparatorText === nextProps.dateSeparatorText &&
-    prevProps.isFirstInGroup === nextProps.isFirstInGroup &&
-    prevProps.profilePictureUrl === nextProps.profilePictureUrl &&
-    prevProps.accessToken === nextProps.accessToken
-  )
-})
+    )
+  },
+  (prevProps, nextProps) => {
+    // Custom comparison function để tối ưu re-render
+    // Chỉ re-render khi các props thực sự thay đổi
+    return (
+      prevProps.message.messageId === nextProps.message.messageId &&
+      prevProps.message.message === nextProps.message.message &&
+      prevProps.message.attachments === nextProps.message.attachments &&
+      prevProps.message.messageType === nextProps.message.messageType &&
+      prevProps.message.direction === nextProps.message.direction &&
+      prevProps.message.sentAt === nextProps.message.sentAt &&
+      prevProps.message.senderName === nextProps.message.senderName &&
+      prevProps.message.internalUser?.id === nextProps.message.internalUser?.id &&
+      prevProps.status === nextProps.status &&
+      prevProps.errorMessage === nextProps.errorMessage &&
+      prevProps.showDateSeparator === nextProps.showDateSeparator &&
+      prevProps.dateSeparatorText === nextProps.dateSeparatorText &&
+      prevProps.isFirstInGroup === nextProps.isFirstInGroup &&
+      prevProps.profilePictureUrl === nextProps.profilePictureUrl &&
+      prevProps.accessToken === nextProps.accessToken
+    )
+  },
+)
 
 export default ChatMessageItem

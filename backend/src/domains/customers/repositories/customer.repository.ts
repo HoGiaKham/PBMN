@@ -3,7 +3,11 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { CustomerEntity } from "../entities/customer.entity";
 import { ICustomerRepository } from "./customer.repository.interface";
-import { CustomerSource, CustomerType, CustomerStatus } from "src/shared/enums/customer.enums";
+import {
+  CustomerSource,
+  CustomerType,
+  CustomerStatus,
+} from "src/shared/enums/customer.enums";
 
 @Injectable()
 export class CustomerRepository implements ICustomerRepository {
@@ -19,7 +23,12 @@ export class CustomerRepository implements ICustomerRepository {
     search?: string;
     page?: number;
     limit?: number;
-  }): Promise<{ data: CustomerEntity[]; total: number; page: number; limit: number }> {
+  }): Promise<{
+    data: CustomerEntity[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
     const { source, type, status, search, page = 1, limit = 20 } = params;
 
     const queryBuilder = this.repository.createQueryBuilder("customer");
@@ -65,7 +74,10 @@ export class CustomerRepository implements ICustomerRepository {
     return this.repository.save(customer);
   }
 
-  async update(id: string, data: Partial<CustomerEntity>): Promise<CustomerEntity> {
+  async update(
+    id: string,
+    data: Partial<CustomerEntity>,
+  ): Promise<CustomerEntity> {
     await this.repository.update(id, data);
     const customer = await this.repository.findOne({ where: { id } });
     if (!customer) {
@@ -96,4 +108,3 @@ export class CustomerRepository implements ICustomerRepository {
     });
   }
 }
-

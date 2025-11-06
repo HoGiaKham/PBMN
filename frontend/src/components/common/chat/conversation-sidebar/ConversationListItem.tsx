@@ -10,7 +10,7 @@ import { createPortal } from "react-dom"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
 import { LuMessageCircle as MessageCircle } from "react-icons/lu"
-import { IoMdArrowDropright } from "react-icons/io";
+import { IoMdArrowDropright } from "react-icons/io"
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
@@ -73,9 +73,12 @@ export const ConversationListItem = memo(function ConversationListItem({
         />
         {hasUnread && (
           <div className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 bg-blue-800 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.675rem] font-bold leading-none">
-            <p className="mt-0.5">
-              {conversation.unreadCount}
-            </p>
+            <p className="mt-0.5">{conversation.unreadCount}</p>
+          </div>
+        )}
+        {conversation.adClicks && conversation.adClicks?.length > 0 && (
+          <div className="absolute -bottom-1 -left-1 min-w-[20px] h-[20px] px-1 bg-red-800 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.675rem] font-bold leading-none">
+            <p className="mt-0.5">{conversation.adClicks.length}</p>
           </div>
         )}
       </div>

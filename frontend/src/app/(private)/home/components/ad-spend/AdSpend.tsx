@@ -16,7 +16,10 @@ async function getAdSpendDashboard(): Promise<AdSpendDashboardData> {
   return httpRequest("/report/ad-spend/dashboard", { method: "GET" })
 }
 
-function calculateTrend(current: number, previous: number): { value: number; isPositive: boolean } | undefined {
+function calculateTrend(
+  current: number,
+  previous: number,
+): { value: number; isPositive: boolean } | undefined {
   if (previous === 0) return undefined
   const change = ((current - previous) / previous) * 100
   return {

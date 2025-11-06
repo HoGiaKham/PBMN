@@ -5,18 +5,14 @@ import { ChannelsModule } from "src/domains/channels/channels.module";
 import { UploadFile } from "src/domains/upload/entities/upload-file.entity";
 import { StorageModule } from "src/infrastructure/minio/minio.module";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
-import { FacebookConversationEntity } from "../facebook-conversations/entities/facebook-conversation.entity";
-import { FacebookMessageEntity } from "./entities/facebook-message.entity";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { MessageEntity } from "./entities/message.entity";
 import { FacebookMessageController } from "./facebook-message.controller";
 import { FacebookMessageService } from "./facebook-message.service";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      FacebookConversationEntity,
-      FacebookMessageEntity,
-      UploadFile,
-    ]),
+    TypeOrmModule.forFeature([ConversationEntity, MessageEntity, UploadFile]),
     HttpModule,
     ChannelsModule,
     WebsocketModule,

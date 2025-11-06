@@ -107,7 +107,7 @@ export async function getUserSpendDailyDetail(
   const query = buildQueryParams(params)
   const response: UserSpendDetailWithDailyResponse = await httpRequest(
     "/report/user-spend/daily/detail",
-    { method: "GET", query }
+    { method: "GET", query },
   )
   return response.data
 }

@@ -11,7 +11,7 @@ async function fetchWithRetry(
   url: string,
   options: RequestInit = {},
   maxRetries: number = 3,
-  delayMs: number = 500
+  delayMs: number = 500,
 ): Promise<Response> {
   let lastError: Error | null = null
 
@@ -108,7 +108,10 @@ export async function GET(request: NextRequest) {
         }
       } catch (error: any) {
         // Return avatar placeholder on error sau khi retry
-        console.error("[ProfilePictureAPI] Failed to fetch from Facebook API after retries:", error.message)
+        console.error(
+          "[ProfilePictureAPI] Failed to fetch from Facebook API after retries:",
+          error.message,
+        )
         return await getPlaceholderImage()
       }
     }

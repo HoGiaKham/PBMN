@@ -105,8 +105,7 @@ export default function FacebookPageAttachments({
         accessToken,
       )
 
-      console.log(attachmentsResult);
-
+      console.log(attachmentsResult)
 
       showToast({
         status: "success",
@@ -140,34 +139,31 @@ export default function FacebookPageAttachments({
   }, [])
 
   // Convert UploadFileMetadata to UnifiedMediaFile
-  const convertToUnifiedFile = useCallback(
-    (attachment: UploadFileMetadata): UnifiedMediaFile => {
-      // hash field chứa Facebook attachment ID
- 
-      let sourceType: "system" | "facebook-video" | "facebook-image" = "system"
-      if (attachment.mimeType.startsWith("image/")) {
-        sourceType = "facebook-image"
-      } else if (attachment.mimeType.startsWith("video/")) {
-        sourceType = "facebook-video"
-      }
+  const convertToUnifiedFile = useCallback((attachment: UploadFileMetadata): UnifiedMediaFile => {
+    // hash field chứa Facebook attachment ID
 
-      // Construct MinIO URL từ bucket và relativePath
-      const url = getPublicUrl(attachment.bucket, attachment.relativePath)
-      const relativePath = getRelativePath(attachment.bucket, attachment.relativePath)
+    let sourceType: "system" | "facebook-video" | "facebook-image" = "system"
+    if (attachment.mimeType.startsWith("image/")) {
+      sourceType = "facebook-image"
+    } else if (attachment.mimeType.startsWith("video/")) {
+      sourceType = "facebook-video"
+    }
 
-      return {
-        id: Number(attachment.id), // Upload file ID (DB ID)
-        name: attachment.filename,
-        mimeType: attachment.mimeType,
-        size: attachment.size,
-        url: relativePath, // MinIO relativePath để preview
-        previewImage: url, // Public URL để preview
-        hash: attachment.hash ?? undefined, // Facebook attachment ID (nếu có)
-        sourceType,
-      }
-    },
-    [],
-  )
+    // Construct MinIO URL từ bucket và relativePath
+    const url = getPublicUrl(attachment.bucket, attachment.relativePath)
+    const relativePath = getRelativePath(attachment.bucket, attachment.relativePath)
+
+    return {
+      id: Number(attachment.id), // Upload file ID (DB ID)
+      name: attachment.filename,
+      mimeType: attachment.mimeType,
+      size: attachment.size,
+      url: relativePath, // MinIO relativePath để preview
+      previewImage: url, // Public URL để preview
+      hash: attachment.hash ?? undefined, // Facebook attachment ID (nếu có)
+      sourceType,
+    }
+  }, [])
 
   // Handle select uploaded attachment
   const handleSelectUploaded = useCallback(

@@ -15,4 +15,3 @@ export {
   CUSTOMER_TYPE_CONFIG,
   CUSTOMER_STATUS_CONFIG,
 } from "@/lib/shared/enums/customer.enums"
-

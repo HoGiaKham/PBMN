@@ -11,10 +11,10 @@ import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider
 import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
 import { FacebookMessageService } from "src/domains/facebook-domain/facebook-messages/facebook-message.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
-import { FacebookConversationEntity } from "src/domains/facebook-domain/facebook-conversations/entities/facebook-conversation.entity";
+import { FacebookActionResult } from "./facebook-action-result.type";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 
 @Injectable()
 export class FacebookMessageExecutor implements IFacebookActionExecutor {
@@ -26,7 +26,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
-  ) { }
+  ) {}
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -54,49 +54,59 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    *       ├── facebookConversationService.updateConversationBatch()
    *       └── sendSocketNotifications()
    */
-  async execute(payload: any): Promise<HttpResult> {
-    // Kiểm tra loại object từ Facebook webhook payload - chỉ chấp nhận "page"
-    const object = payload?.object;
-    const webhookLogId = payload?.webhookLogId;
+  async execute(payload: any): Promise<FacebookActionResult> {
+    try {
+      // Executor nhận trực tiếp 1 messaging item từ handler
+      const messaging = payload?.messaging;
+      const entryId = payload?.entryId;
 
-    if (object !== "page")
-      return { success: false, message: "Invalid object type" };
-
-    // Khởi tạo counter để đếm số lượng message xử lý thành công/thất bại/bỏ qua
-    const processedCount = { success: 0, skipped: 0, failed: 0 };
-
-    // Duyệt qua tất cả entry từ webhook payload (mỗi entry chứa nhiều messaging events)
-    for (const entry of payload?.entry || []) {
-      // Duyệt qua từng messaging event trong entry
-      for (const msg of entry?.messaging || []) {
-        try {
-          // Xử lý từng message riêng lẻ
-          const result = await this.processMessage(msg, webhookLogId);
-          if (result.success) {
-            // Tăng counter nếu xử lý thành công
-            processedCount.success++;
-          } else {
-            // Tăng counter nếu bỏ qua (channel không tìm thấy, token không hợp lệ)
-            processedCount.skipped++;
-          }
-        } catch (error) {
-          // Log lỗi và tăng counter thất bại nếu có exception
-          this.logger.error(`Failed to process message: ${error.message}`);
-          processedCount.failed++;
-        }
+      if (!messaging) {
+        return {
+          success: false,
+          isError: true,
+          errors: [
+            {
+              type: "message",
+              message: "Invalid payload: missing messaging",
+            },
+          ],
+        };
       }
+
+      // Xử lý một message đơn lẻ
+      const result = await this.processMessage(messaging, entryId);
+
+      if (result.success) {
+        return {
+          success: true,
+          description: "Message processed successfully",
+        };
+      } else {
+        return {
+          success: false,
+          isError: true,
+          errors: [
+            {
+              type: "message",
+              message: "Message processing skipped",
+            },
+          ],
+        };
+      }
+    } catch (error) {
+      this.logger.error(`Failed to process message: ${error.message}`);
+      return {
+        success: false,
+        isError: true,
+        errors: [
+          {
+            type: "message",
+            message: error.message || "Unknown error",
+            stack: error.stack,
+          },
+        ],
+      };
     }
-
-    // Log kết quả tổng hợp việc xử lý messages
-    this.logger.log(
-      `Message processed: ${processedCount.success} success, ${processedCount.skipped} skipped, ${processedCount.failed} failed`,
-    );
-
-    // Trả về kết quả với thông tin tổng hợp
-    return {
-      success: true,
-      message: `Processed ${processedCount.success}/${processedCount.success + processedCount.failed + processedCount.skipped} messages`,
-    };
   }
 
   /**
@@ -111,8 +121,22 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    * 8. Cập nhật conversation với thông tin mới
    * 9. Gửi thông báo real-time qua websocket
    */
-  private async processMessage(msg: any, webhookLogId: number): Promise<{ success: boolean }> {
-    console.log("webhookLogId", webhookLogId);
+  private async processMessage(
+    msg: any,
+    entryId: string,
+  ): Promise<{ success: boolean }> {
+    const clientId = process.env.FACEBOOK_CLIENT_ID;
+    if (
+      msg.message?.is_echo === true &&
+      msg.message?.app_id &&
+      clientId &&
+      msg.message?.app_id == clientId
+    ) {
+      throw new Error(
+        `Skipping echo message with app_id=${msg.message?.app_id} (matches client_id)`,
+      );
+    }
+
     // Trích xuất sender ID và recipient ID từ message payload
     const senderId = msg.sender?.id;
     const recipientId = msg.recipient?.id;
@@ -121,21 +145,18 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     const { direction, channel } = await this.determineDirectionAndChannel(
       senderId,
       recipientId,
+      entryId,
     );
     if (!channel) {
-      // Nếu không tìm thấy channel, log warning và bỏ qua message
-      this.logger.warn(
+      throw new Error(
         `Channel not found for senderId=${senderId} or recipientId=${recipientId}`,
       );
-      return { success: false };
     }
 
     // Bước 2: Lấy access token hợp lệ từ channel (token chưa hết hạn)
     const accessToken = this.getValidAccessToken(channel);
     if (!accessToken) {
-      // Nếu không có token hợp lệ, log warning và bỏ qua message
-      this.logger.warn(`No valid access token for channel ${channel.id}`);
-      return { success: false };
+      throw new Error(`No valid access token for channel ${channel.id}`);
     }
 
     // Bước 3: Trích xuất dữ liệu message từ webhook (text, mid, timestamp, psid, pageId)
@@ -153,18 +174,51 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       date,
     );
 
+    if (pageId === "722138094310981")
+      this.logger.log(`Conversation: ${JSON.stringify(conversation)}`);
+
     if (!conversation) {
-      // Nếu không tìm thấy hoặc tạo được conversation, log warning và bỏ qua
-      this.logger.warn(`Conversation not found for PSID ${psid}`);
-      return { success: false };
+      throw new Error(`Conversation not found for PSID ${psid}`);
     }
 
     // Bước 5: Format dữ liệu message cho database (sender name, attachments)
-    const { senderName, normalizedAttachments } =
-      await this.facebookMessageService.formatMessageForDatabase(
-        mid,
-        accessToken,
+    const {
+      senderName,
+      normalizedAttachments,
+      conversationId,
+      conversationName,
+    } = await this.facebookMessageService.formatMessageForDatabase(
+      mid,
+      psid,
+      direction,
+      accessToken,
+    );
+
+    // Validate các field bắt buộc từ formatMessageForDatabase
+    const missingFields: string[] = [];
+    if (!senderName || senderName === null || senderName === undefined) {
+      missingFields.push("senderName");
+    }
+    if (
+      !conversationId ||
+      conversationId === null ||
+      conversationId === undefined
+    ) {
+      missingFields.push("conversationId");
+    }
+    if (
+      !conversationName ||
+      conversationName === null ||
+      conversationName === undefined
+    ) {
+      missingFields.push("conversationName");
+    }
+
+    if (missingFields.length > 0) {
+      throw new Error(
+        `Missing required fields from formatMessageForDatabase: ${missingFields.join(", ")}`,
       );
+    }
 
     // Bước 6: Tạo message mới trong database với đầy đủ thông tin
     const newMessage = await this.facebookMessageService.createMessage({
@@ -193,11 +247,21 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     const updatedConversation =
       await this.facebookConversationService.updateConversationBatch(
         conversation.id,
-        conversationUpdateData,
+        {
+          ...conversationUpdateData,
+          userName: conversationName,
+          conversationId,
+        },
       );
 
     // Bước 9: Gửi thông báo real-time qua websocket cho các client đang kết nối
-    this.sendSocketNotifications(channel.id, newMessage, updatedConversation);
+    this.sendSocketNotifications(
+      channel.id,
+      newMessage,
+      updatedConversation,
+      msg.message?.is_echo,
+      msg.message?.app_id,
+    );
 
     return { success: true };
   }
@@ -211,35 +275,24 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
   private async determineDirectionAndChannel(
     senderId: string,
     recipientId: string,
+    entryId: string,
   ): Promise<{
     direction: "inbound" | "outbound";
     channel: Channel | undefined;
   }> {
-    // Khởi tạo direction mặc định là inbound
-    let direction: "inbound" | "outbound" = "inbound";
-    let channel: Channel | undefined;
-
     // Thử tìm channel theo recipientId (giả định đây là inbound message từ user đến page)
     try {
-      channel = await this.channelsService.getByProviderId(
-        recipientId,
+      // Khởi tạo direction mặc định là inbound
+      const direction: "inbound" | "outbound" =
+        entryId === senderId ? "outbound" : "inbound";
+      const channel = await this.channelsService.getByProviderId(
+        entryId,
         ChannelProviderEnum.FACEBOOK,
       );
+      return { direction, channel };
     } catch {
-      // Nếu không tìm thấy channel theo recipientId, thử tìm theo senderId (có thể là outbound message từ page đến user)
-      try {
-        direction = "outbound";
-        channel = await this.channelsService.getByProviderId(
-          senderId,
-          ChannelProviderEnum.FACEBOOK,
-        );
-      } catch {
-        // Nếu không tìm thấy channel theo cả hai cách, trả về undefined
-        return { direction: "inbound", channel: undefined };
-      }
+      return { direction: "inbound", channel: undefined };
     }
-
-    return { direction, channel };
   }
 
   /**
@@ -270,6 +323,8 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
   ): Promise<{ conversation: any; userName: string | undefined }> {
     // Kiểm tra conversation đã tồn tại trong database chưa
     let conversation = await this.facebookConversationService.getByPsid(psid);
+    if (pageId === "722138094310981")
+      this.logger.log(`Conversation: ${conversation?.id}`);
     let userName: string | undefined = undefined;
 
     if (!conversation) {
@@ -429,7 +484,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     normalizedAttachments: any,
     direction: "inbound" | "outbound",
     userName: string | undefined,
-    conversation: FacebookConversationEntity,
+    conversation: ConversationEntity,
     date: Date,
   ): {
     snippet?: string;
@@ -489,15 +544,28 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
   /**
    * Gửi thông báo real-time qua websocket:
-   * 1. Tạo roomId cho channel
-   * 2. Gửi event new_message cho tất cả client trong room
-   * 3. Gửi event conversation_update cho tất cả client trong room
+   * 1. Kiểm tra nếu message là echo và app_id bằng client_id thì skip notification
+   * 2. Tạo roomId cho channel
+   * 3. Gửi event new_message cho tất cả client trong room
+   * 4. Gửi event conversation_update cho tất cả client trong room
    */
   private sendSocketNotifications(
     channelId: number,
     newMessage: any,
     updatedConversation: any,
+    isEcho?: boolean,
+    appId?: string,
   ): void {
+    // Nếu message là echo và app_id bằng với client_id từ env thì không gửi socket notification
+    const clientId = process.env.FACEBOOK_CLIENT_ID;
+
+    if (isEcho === true && appId && clientId && appId == clientId) {
+      this.logger.log(
+        `Skipping socket notification for echo message with app_id=${appId} (matches client_id)`,
+      );
+      return;
+    }
+
     // Tạo roomId cho channel để gửi thông báo đến tất cả client đang kết nối
     const roomId = `channel:${channelId}`;
 

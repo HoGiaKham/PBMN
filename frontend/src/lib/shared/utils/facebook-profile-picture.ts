@@ -1,7 +1,7 @@
 /**
  * Tạo URL cho Facebook profile picture qua Next.js API route
  * URL này trả về image trực tiếp (content-type: image/jpeg) - dùng trực tiếp trong <img src={url}>
- * 
+ *
  * Flow:
  * 1. Client dùng: <img src="/api/facebook/profile-picture?psid=xxx&accessToken=xxx" />
  * 2. API route check cache theo psid (server-side)
@@ -51,4 +51,3 @@ export function getFacebookProfilePictureUrl(
 
   return `/api/facebook/profile-picture?${params.toString()}`
 }
-

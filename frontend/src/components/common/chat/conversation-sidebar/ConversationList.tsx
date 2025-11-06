@@ -31,35 +31,41 @@ export const ConversationList = memo(function ConversationList({
     const sentinel = sentinelRef.current
     if (!listElement || !sentinel) return
 
-    const observer = new IntersectionObserver(async (entries) => {
-      const entry = entries[0]
-      if (entry.isIntersecting && hasNextPage && !loadingRef.current && handleLoadMore) {
-        loadingRef.current = true
+    const observer = new IntersectionObserver(
+      async (entries) => {
+        const entry = entries[0]
+        if (entry.isIntersecting && hasNextPage && !loadingRef.current && handleLoadMore) {
+          loadingRef.current = true
 
-        const prevScrollHeight = listElement.scrollHeight
-        await handleLoadMore()
+          const prevScrollHeight = listElement.scrollHeight
+          await handleLoadMore()
 
-        requestAnimationFrame(() => {
-          const newScrollHeight = listElement.scrollHeight
-          listElement.scrollTop += newScrollHeight - prevScrollHeight
-        })
+          requestAnimationFrame(() => {
+            const newScrollHeight = listElement.scrollHeight
+            listElement.scrollTop += newScrollHeight - prevScrollHeight
+          })
 
-        setTimeout(() => {
-          loadingRef.current = false
-        }, 300)
-      }
-    }, {
-      root: listElement,
-      threshold: 0.1,
-    })
+          setTimeout(() => {
+            loadingRef.current = false
+          }, 300)
+        }
+      },
+      {
+        root: listElement,
+        threshold: 0.1,
+      },
+    )
 
     observer.observe(sentinel)
     return () => observer.disconnect()
   }, [hasNextPage, handleLoadMore])
 
-  const handleConversationSelect = useCallback((id: number, metadata: any) => {
-    setSelectedId(id, metadata)
-  }, [setSelectedId])
+  const handleConversationSelect = useCallback(
+    (id: number, metadata: any) => {
+      setSelectedId(id, metadata)
+    },
+    [setSelectedId],
+  )
 
   return (
     <div
@@ -106,4 +112,3 @@ export const ConversationList = memo(function ConversationList({
     </div>
   )
 })
-

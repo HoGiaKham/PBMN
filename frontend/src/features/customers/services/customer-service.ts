@@ -14,7 +14,9 @@ export interface GetAllCustomersParams {
 /**
  * Lấy tất cả khách hàng
  */
-export async function getAllCustomers(params?: GetAllCustomersParams): Promise<PaginatedResult<Customer>> {
+export async function getAllCustomers(
+  params?: GetAllCustomersParams,
+): Promise<PaginatedResult<Customer>> {
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/customers", { method: "GET", query })
 }
@@ -46,4 +48,3 @@ export async function updateCustomer(id: string, dto: UpdateCustomerDto): Promis
 export async function deleteCustomer(id: string): Promise<void> {
   return httpRequest(`/customers/${id}`, { method: "DELETE" })
 }
-

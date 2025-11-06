@@ -9,9 +9,8 @@ import {
   useInfiniteQuery,
   useQuery,
   UseQueryResult,
-  UseInfiniteQueryResult
+  UseInfiniteQueryResult,
 } from "@tanstack/react-query"
-
 
 export function useConversationQuery(
   params: GetFacebookConversationsSearchDto,
@@ -29,7 +28,7 @@ export function useConversationInfiniteQuery(
   // Xác định query key dựa trên channelId hoặc channelIds
   const queryKey = params.channelIds?.length
     ? [FACEBOOK_CONVERSATIONS_BY_GROUPS_KEY, params]
-    : [FACEBOOK_CONVERSATIONS_KEY, params];
+    : [FACEBOOK_CONVERSATIONS_KEY, params]
 
   return useInfiniteQuery<
     PaginatedResult<FacebookConversation>,
