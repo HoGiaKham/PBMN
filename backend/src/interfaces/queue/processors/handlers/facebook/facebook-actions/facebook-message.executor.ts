@@ -26,7 +26,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
-  ) {}
+  ) { }
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -323,8 +323,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
   ): Promise<{ conversation: any; userName: string | undefined }> {
     // Kiểm tra conversation đã tồn tại trong database chưa
     let conversation = await this.facebookConversationService.getByPsid(psid);
-    if (pageId === "722138094310981")
-      this.logger.log(`Conversation: ${conversation?.id}`);
+
     let userName: string | undefined = undefined;
 
     if (!conversation) {

@@ -32,9 +32,8 @@ export default function ChannelItem({
   return (
     <div
       onClick={handleToggle}
-      className={`relative group cursor-pointer block bg-white rounded-df p-2 border ${
-        isSelected ? "border-primary" : "border-line hover:border-primary"
-      }`}
+      className={`relative group cursor-pointer block bg-white rounded-df p-2 border ${isSelected ? "border-primary" : "border-line hover:border-primary"
+        }`}
     >
       <div className="flex gap-3 pl-1 items-center">
         {showCheckbox && (
@@ -61,6 +60,7 @@ export default function ChannelItem({
 
             <div className="flex flex-col flex-1 min-w-0">
               <Link
+                prefetch={false}
                 href={`/chat/${channel.id}`}
                 onClick={(e) => {
                   e.stopPropagation()
@@ -91,6 +91,7 @@ export default function ChannelItem({
 
           {/* Settings Button */}
           <Link
+            prefetch={false}
             href={`/channels/${channel.id}/settings?tab=templates`}
             onClick={(e) => {
               e.stopPropagation()
