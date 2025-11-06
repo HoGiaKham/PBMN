@@ -5,16 +5,24 @@ import { WebhookLog } from "@/features/webhook/types/webhook-logs.type"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { WEBHOOK_LOGS_KEY } from "@/lib/constants"
 import { formatDate, queryClientParams } from "@/lib/server"
-import { useInfiniteQuery } from "@tanstack/react-query"
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
-import { useEffect, useRef, useState } from "react"
-import { TbReload, TbCopy } from "react-icons/tb"
+import { useEffect, useRef, useState, FormEvent } from "react"
+import { TbCopy } from "react-icons/tb"
+import { LuSearch, LuRefreshCw } from "react-icons/lu"
 
 export default function WebhookLogsTab() {
+  const queryClient = useQueryClient()
+  
+  // Form refs - không trigger re-render khi typing
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const eventInputRef = useRef<HTMLInputElement>(null)
+  
+  // Query params - chỉ update khi form submit
   const [search, setSearch] = useState("")
   const [event, setEvent] = useState("")
 
-  const { data, isLoading, isFetching, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
+  const { data, isLoading, isFetching, isRefetching, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useInfiniteQuery({
       ...queryClientParams,
       queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event }],
@@ -25,21 +33,52 @@ export default function WebhookLogsTab() {
       },
     })
 
-  const loading = useDelayedLoading(isFetching)
-
   // State để lưu logs hiện tại
   const [logs, setLogs] = useState<WebhookLog[]>([])
   // Ref để track số pages đã xử lý
   const processedPagesCountRef = useRef(0)
   // Ref để track các id đã có
   const existingIdsRef = useRef<Set<number>>(new Set())
+  // Ref để track query key hiện tại để detect khi query key thay đổi
+  const currentQueryKeyRef = useRef<string>("")
+  
+  // Delay loading để tránh flash
+  // Chỉ hiển thị loading khi: đang load lần đầu HOẶC đang fetch và chưa có data
+  const hasDataPages = Boolean(data?.pages && data.pages.length > 0)
+  const isInitialLoading = isLoading || (isFetching && !hasDataPages && logs.length === 0)
+  const visibleLoading = useDelayedLoading(isInitialLoading, 300)
 
   // Sync logs với data từ query
   useEffect(() => {
-    if (!data?.pages) {
+    // Tạo query key string để detect khi query key thay đổi
+    const queryKey = `${search}_${event}`
+
+    // Nếu query key thay đổi, reset tất cả để xử lý data mới
+    if (currentQueryKeyRef.current !== queryKey) {
       setLogs([])
       processedPagesCountRef.current = 0
       existingIdsRef.current = new Set()
+      currentQueryKeyRef.current = queryKey
+      // Return ngay để chờ data mới
+      return
+    }
+
+    // Nếu đang loading và chưa có data, không xử lý gì
+    if (isLoading && !data) {
+      return
+    }
+
+    // Nếu không có data, chỉ reset nếu không đang loading
+    if (!data || !data.pages || data.pages.length === 0) {
+      // Chỉ reset logs nếu không đang loading để tránh flash
+      if (!isLoading && !isFetching) {
+        // Chỉ reset nếu logs hiện tại không rỗng (tránh reset không cần thiết)
+        if (logs.length > 0) {
+          setLogs([])
+        }
+        processedPagesCountRef.current = 0
+        existingIdsRef.current = new Set()
+      }
       return
     }
 
@@ -60,9 +99,8 @@ export default function WebhookLogsTab() {
       // Lấy page mới nhất
       const lastPage = data.pages[currentPagesCount - 1]
 
-      // Nếu page mới nhất là empty array, đánh dấu đã hết dữ liệu
+      // Nếu page mới nhất là empty array, không cần xử lý gì thêm
       if (lastPage.data.length === 0) {
-        setHasReachedEnd(true)
         processedPagesCountRef.current = currentPagesCount
         return
       }
@@ -80,38 +118,62 @@ export default function WebhookLogsTab() {
 
       processedPagesCountRef.current = currentPagesCount
     }
-  }, [data])
-
-  // Reset khi search hoặc event thay đổi (query key thay đổi)
-  useEffect(() => {
-    setLogs([])
-    processedPagesCountRef.current = 0
-    existingIdsRef.current = new Set()
-    setHasReachedEnd(false) // Reset flag khi search/event thay đổi
-  }, [search, event])
+  }, [data, search, event, isLoading, isFetching, logs.length])
 
   const [selectedLog, setSelectedLog] = useState<WebhookLog | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
-  // Flag để track xem đã hết dữ liệu chưa (khi page trả về empty array)
-  const [hasReachedEnd, setHasReachedEnd] = useState(false)
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    // Disable scroll listener khi không còn dữ liệu
+    if (!hasNextPage || isFetchingNextPage) return
+
     const target = e.currentTarget
     const { scrollTop, scrollHeight, clientHeight } = target
 
-    // Chỉ fetch nếu:
-    // 1. Chưa hết dữ liệu (hasReachedEnd = false)
-    // 2. Có next page (hasNextPage = true)
-    // 3. Không đang fetch
-    if (
-      scrollHeight - scrollTop - clientHeight < 100 &&
-      !hasReachedEnd &&
-      hasNextPage &&
-      !isFetchingNextPage
-    ) {
+    if (scrollHeight - scrollTop - clientHeight < 100) {
       fetchNextPage()
     }
   }
+
+  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    
+    const newSearch = searchInputRef.current?.value.trim() || ""
+    const newEvent = eventInputRef.current?.value.trim() || ""
+    
+    // Reset state trước khi update để trigger query refetch
+    setLogs([])
+    processedPagesCountRef.current = 0
+    existingIdsRef.current = new Set()
+    currentQueryKeyRef.current = ""
+    
+    // Update search/event - queryKey thay đổi sẽ trigger refetch tự động
+    setSearch(newSearch)
+    setEvent(newEvent)
+    
+    // Reset scroll về đầu
+    scrollContainerRef.current?.scrollTo({ top: 0 })
+  }
+
+  const handleReload = () => {
+    // Reset state
+    setLogs([])
+    processedPagesCountRef.current = 0
+    existingIdsRef.current = new Set()
+    currentQueryKeyRef.current = ""
+    
+    // Reset scroll về đầu
+    scrollContainerRef.current?.scrollTo({ top: 0 })
+    
+    // Reset query về trạng thái ban đầu và refetch từ page đầu
+    queryClient.resetQueries({
+      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event }],
+    })
+    
+    // Refetch từ đầu
+    refetch()
+  }
+
 
   return (
     <div className="flex">
@@ -123,14 +185,15 @@ export default function WebhookLogsTab() {
             <p className="text-[0.9rem] font-semibold text-[#e5e7eb]">Webhook Logs</p>
           </div>
 
-          {/* Search inputs */}
-          <div className="flex items-center gap-3">
+          {/* Search form */}
+          <form onSubmit={handleFormSubmit} className="flex items-center gap-2">
             <div className="flex-1">
               <input
+                ref={searchInputRef}
                 type="text"
-                placeholder="Tìm kiếm theo nội dung..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Tìm kiếm theo nội dung... (Enter để tìm)"
+                defaultValue={search}
+                name="search"
                 className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
                 text-[#d4d4d4] placeholder-[#6b7280] 
                 focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
@@ -139,37 +202,47 @@ export default function WebhookLogsTab() {
             </div>
             <div className="flex-1">
               <input
+                ref={eventInputRef}
                 type="text"
-                placeholder="Lọc theo event..."
-                value={event}
-                onChange={(e) => setEvent(e.target.value)}
+                placeholder="Lọc theo event... (Enter để tìm)"
+                defaultValue={event}
+                name="event"
                 className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
                 text-[#d4d4d4] placeholder-[#6b7280] 
                 focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
                 transition-colors"
               />
             </div>
+            {/* Nút submit form */}
             <button
-              type="button"
-              onClick={() => {
-                scrollContainerRef.current?.scrollTo({ top: 0 })
-                setLogs([])
-                processedPagesCountRef.current = 0
-                existingIdsRef.current = new Set()
-                setHasReachedEnd(false) // Reset flag khi refetch
-                refetch()
-              }}
-              disabled={loading}
+              type="submit"
+              disabled={isFetching || isRefetching}
               className={clsx(
                 "h-[32px] w-[36px] rounded-sm relative",
-                loading ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
+                isFetching || isRefetching ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
                 "text-slate-700 font-semibold flex items-center justify-center gap-2",
                 "transition-colors",
               )}
+              title="Tìm kiếm (Enter)"
             >
-              <TbReload size={20} className={clsx(loading ? "animate-spin" : "")} />
+              <LuSearch size={18} />
             </button>
-          </div>
+            {/* Nút reload - reset và refetch từ page đầu */}
+            <button
+              type="button"
+              onClick={handleReload}
+              disabled={isFetching || isRefetching}
+              className={clsx(
+                "h-[32px] w-[36px] rounded-sm relative",
+                isFetching || isRefetching ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
+                "text-slate-700 font-semibold flex items-center justify-center gap-2",
+                "transition-colors",
+              )}
+              title="Reload lại dữ liệu từ đầu"
+            >
+              <LuRefreshCw size={18} className={clsx((isFetching || isRefetching) ? "animate-spin" : "")} />
+            </button>
+          </form>
         </div>
 
         {/* Bảng log */}
@@ -178,9 +251,9 @@ export default function WebhookLogsTab() {
           onScroll={handleScroll}
           className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar"
         >
-          {isLoading ? (
+          {visibleLoading ? (
             <div className="text-center text-gray-400 py-10">Đang tải dữ liệu...</div>
-          ) : logs.length === 0 ? (
+          ) : !visibleLoading && !isFetching && !isLoading && logs.length === 0 ? (
             <div className="text-center text-gray-400 py-10">Không có log nào</div>
           ) : (
             <table className="min-w-full text-[0.8rem]">
@@ -192,11 +265,14 @@ export default function WebhookLogsTab() {
                   <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
                     Thời gian
                   </th>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[220px] min-w-[220px]">
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
                     Source
                   </th>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4]">
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
                     Event
+                  </th>
+                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4]">
+                    Events
                   </th>
                 </tr>
               </thead>
@@ -223,7 +299,9 @@ export default function WebhookLogsTab() {
                       {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}
                     </td>
                     <td className="px-3 py-1.5 truncate">
-                      <span className="inline-block mr-2 text-[#569cd6]">{log.source}</span>
+                      <span className="text-[#569cd6]">{log.source}</span>
+                    </td>
+                    <td className="px-3 py-1.5 truncate">
                       <span
                         className={clsx(
                           "font-medium",

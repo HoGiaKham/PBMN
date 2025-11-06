@@ -15,8 +15,8 @@ import {
 import Image from "next/image"
 import { useCallback, useMemo, useRef, useState } from "react"
 import FacebookAccountItem from "./FacebookAccountItem"
-import AdAccountsPanel from "../facebook-ad-channel/AdAccountsPanel"
-import PagesPanel from "../facebook-channel/PagesPanel"
+import AdAccountsPanel from "../facebook-ad-channel/FacebookAdChannelPanel"
+import PagesPanel from "../facebook-channel/FacebookChannelPanel"
 import SyncHistoryList from "../sync-history/SyncHistoryList"
 
 export default function FacebookAccountContainer() {

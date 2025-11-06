@@ -8,7 +8,7 @@ import SystemLinks from "./components/SystemLinks"
 import WebhookLogsTab from "./components/WebhookLogsTab"
 
 export default function SystemPage() {
-  const [tab, setTab] = useState<TabKey>("jobs")
+  const [tab, setTab] = useState<TabKey>("webhook")
 
   return (
     <section>
@@ -20,10 +20,10 @@ export default function SystemPage() {
 
       <div className="p-content">
         {/* Tab content */}
+        {tab === "webhook" && <WebhookLogsTab />}
         {tab === "jobs" && <SchedulerJobs />}
         {tab === "broadcast" && <BroadcastForm />}
         {tab === "links" && <SystemLinks />}
-        {tab === "webhook" && <WebhookLogsTab />}
         {/* {tab === "config" && <div className="text-center mx-auto">Config content...</div>}
           {tab === "logs" && <div className="text-center mx-auto">Logs content...</div>}
           {tab === "integrations" && <div className="text-center mx-auto">Integrations content...</div>} */}
@@ -36,10 +36,10 @@ export default function SystemPage() {
 type TabKey = "jobs" | "broadcast" | "config" | "links" | "logs" | "integrations" | "webhook"
 
 const tabs: { key: TabKey; label: string }[] = [
+  { key: "webhook", label: "Lịch sử Webhook" },
   { key: "jobs", label: "Tác vụ hệ thống" },
   { key: "broadcast", label: "Thông báo realtime" },
   { key: "config", label: "Cấu hình hệ thống" },
   { key: "links", label: "Liên kết hệ thống" },
   { key: "integrations", label: "Tích hợp bên ngoài" },
-  { key: "webhook", label: "Lịch sử Webhook" },
 ]

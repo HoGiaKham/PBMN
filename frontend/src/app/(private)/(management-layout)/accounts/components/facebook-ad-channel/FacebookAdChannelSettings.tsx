@@ -1,24 +1,25 @@
 "use client"
 
 import { AdChannel } from "@/features/channel/types"
-import {
-  ChannelWebhookStatusEnum,
-  ChannelWebhookStatusLabel,
-} from "@/features/channel/types/enums/channel-webhook-status.enum"
 import clsx from "clsx"
 import {
-  LuBellRing as BellRing,
+  LuWebhook as Webhook,
   LuFolderGit2 as FolderGit2,
-  LuLoader as Loader2,
 } from "react-icons/lu"
-import { useEffect, useState } from "react"
-import StatusBadge from "@/components/common/StatusBadge"
+import { useState, useMemo } from "react"
 import Modal from "@/components/common/modal/Modal"
 import FacebookAdChannelWorkflowTab from "./FacebookAdChannelWorkflowTab"
 import FacebookAdChannelWebhookTab from "./FacebookAdChannelWebhookTab"
-import Button from "@/components/common/button/Button"
-import { FacebookWebhookStatus } from "@/features/facebook/types"
-import { checkPageWebhookStatus } from "@/features/facebook/services/facebook-webhook.service"
+import { getFacebookPictureUrl, getFacebookPictureUrlWithToken } from "@/lib/server/getFacebookPublic"
+import Image from "next/image"
+
+type TabType = "workflows" | "webhook"
+
+interface TabConfig {
+  id: TabType
+  label: string
+  icon: React.ReactNode
+}
 
 type FacebookAdChannelSettingsProps = {
   adChannel?: AdChannel
@@ -27,123 +28,79 @@ type FacebookAdChannelSettingsProps = {
   onClose: () => void
 }
 
+const TABS: TabConfig[] = [
+  { id: "workflows", label: "Workflows", icon: <FolderGit2 className="h-4 w-4" /> },
+  { id: "webhook", label: "Webhook", icon: <Webhook className="h-4 w-4" /> },
+]
+
 export default function FacebookAdChannelSettings({
   adChannel,
   accessToken,
   isOpen,
   onClose,
 }: FacebookAdChannelSettingsProps) {
-  const [activeTab, setActiveTab] = useState<"workflows" | "webhook">("workflows")
-  const [webhookData, setWebhookData] = useState<FacebookWebhookStatus | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [activeTab, setActiveTab] = useState<TabType>("workflows")
 
-  useEffect(() => {
-    if (isOpen && adChannel && accessToken) {
-      loadWebhookData()
-    } else {
-      // Reset data when modal closes
-      setWebhookData(null)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, adChannel, accessToken])
-
-  const loadWebhookData = async () => {
-    if (!adChannel?.adProviderId || !accessToken) return
-
-    try {
-      setLoading(true)
-      const result = await checkPageWebhookStatus(adChannel.adProviderId, accessToken)
-
-      // Transform response to match old interface
-      const transformedResult: FacebookWebhookStatus = {
-        status: result.webhookStatus || "UNKNOWN",
-        message: result.message,
-        subscribedApps: result.subscribedApps || [],
-      }
-
-      setWebhookData(transformedResult)
-    } catch (error) {
-      console.error("Lỗi khi kiểm tra webhook:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
-  // Webhook status helper
-  const getWebhookStatusConfig = () => {
-    const status = webhookData?.status
-    switch (status) {
-      case ChannelWebhookStatusEnum.ACTIVE:
-        return {
-          label: ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.ACTIVE],
-          variant: "active" as const,
-        }
-      case ChannelWebhookStatusEnum.INACTIVE:
-        return {
-          label: ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.INACTIVE],
-          variant: "inactive" as const,
-        }
-      case ChannelWebhookStatusEnum.ERROR:
-        return {
-          label: ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.ERROR],
-          variant: "failed" as const,
-        }
-      default:
-        return {
-          label: ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.UNKNOWN],
-          variant: "inactive" as const,
-        }
-    }
-  }
-
-  const webhookStatusConfig = getWebhookStatusConfig()
+  // Avatar URL for ad account
+  const avatarUrl = useMemo(() => {
+    if (!adChannel?.adProviderId) return ""
+    const idForAvatar = adChannel.adProviderId
+    return accessToken
+      ? getFacebookPictureUrlWithToken(idForAvatar, accessToken)
+      : getFacebookPictureUrl(idForAvatar)
+  }, [adChannel?.adProviderId, accessToken])
 
   return (
     <Modal title="Cài đặt tài khoản" isOpen={isOpen} onClose={onClose}>
-      <div className="w-[65vw] h-[75vh] bg-white rounded-md">
-        {/* Tabs */}
-        <div className="border-b border-line">
-          <nav className="flex space-x-8 px-4">
-            <button
-              type="button"
-              onClick={() => setActiveTab("workflows")}
-              className={clsx(
-                "pt-4 pb-2 px-1 border-b-[3px] font-semibold text-[0.8rem] transition-colors flex items-center gap-2",
-                activeTab === "workflows"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-slate-500 hover:text-slate-700 hover:border-gray-300",
-              )}
-            >
-              <FolderGit2 className="h-4 w-4" />
-              Workflows
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("webhook")}
-              className={clsx(
-                "pt-4 pb-2 px-1 border-b-[3px] font-semibold text-[0.8rem] transition-colors flex items-center gap-2",
-                activeTab === "webhook"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-slate-500 hover:text-slate-700 hover:border-gray-300",
-              )}
-            >
-              <BellRing className="h-4 w-4" />
-              Webhook
-              <StatusBadge
-                variant={webhookStatusConfig.variant}
-                label={webhookStatusConfig.label}
+      <div className="w-[55vw] h-[75vh] overflow-hidden flex flex-col">
+        {/* Ad Account Header */}
+        {adChannel?.adProviderId && (
+          <div className="flex items-start gap-4 p-4 border-b border-line bg-gray-50">
+            {avatarUrl && (
+              <Image
+                src={avatarUrl}
+                alt={adChannel.adProviderName || `Ad Account ${adChannel.adProviderId}`}
+                width={50}
+                height={50}
+                className="rounded-full"
               />
+            )}
+            <div className="flex flex-col flex-1">
+              <h3 className="font-semibold text-[0.9rem] tracking-tight text-slate-700">
+                {adChannel.adProviderName || "Unknown Ad Account"}
+              </h3>
+              <p className="mt-1 text-[0.775rem] tracking-tight text-slate-500">
+                ID: {adChannel.adProviderId}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Tabs */}
+        <div className="flex border-b border-line bg-white pt-3 px-4">
+          {TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={clsx(
+                "relative flex items-center gap-2 px-3.5 pt-2 pb-1.5 !outline-none rounded-t-df border-x border-t -mb-px transition duration-150",
+                activeTab === tab.id
+                  ? "text-slate-700 border-line bg-white"
+                  : "text-slate-500 border-transparent hover:text-slate-900",
+              )}
+              aria-current={activeTab === tab.id ? "page" : undefined}
+            >
+              {tab.icon}
+              <span className="align-middle tracking-[-0.025px] font-semibold text-[0.8rem]">
+                {tab.label}
+              </span>
             </button>
-          </nav>
+          ))}
         </div>
 
         {/* Tab Content */}
-        <div className="min-h-[50vh] max-h-[50vh] overflow-auto custom-scrollbar relative">
-          {loading && (
-            <div className="w-full flex items-center justify-center text-slate-600 gap-1.5 h-full absolute bg-white/80">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Đang tải dữ liệu...
-            </div>
-          )}
+        <div className="flex-1 overflow-y-auto p-4">
           {!adChannel ? (
             <div className="flex items-center justify-center h-full">
               <div className="text-center">
@@ -155,10 +112,10 @@ export default function FacebookAdChannelSettings({
             </div>
           ) : (
             <>
-              {activeTab === "workflows" && !loading && (
+              {activeTab === "workflows" && (
                 <FacebookAdChannelWorkflowTab adChannel={adChannel} />
               )}
-              {activeTab === "webhook" && !loading && (
+              {activeTab === "webhook" && (
                 <FacebookAdChannelWebhookTab
                   adChannel={adChannel}
                   accessToken={accessToken}
@@ -168,11 +125,6 @@ export default function FacebookAdChannelSettings({
             </>
           )}
         </div>
-      </div>
-      <div className="p-4 border-t border-line flex justify-end">
-        <Button variant="outline" onClick={onClose}>
-          Đóng
-        </Button>
       </div>
     </Modal>
   )

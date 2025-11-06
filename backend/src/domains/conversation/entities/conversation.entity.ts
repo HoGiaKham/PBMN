@@ -79,6 +79,13 @@ export class ConversationEntity {
   @Column({ type: "json", nullable: true })
   phoneNumbers?: string[];
 
+  @Column({ type: "json", nullable: true })
+  referral?: {
+    source?: string;
+    adId?: string;
+    postId?: string;
+  }[];
+
   @Column({ nullable: true })
   assignedUserId?: number;
 

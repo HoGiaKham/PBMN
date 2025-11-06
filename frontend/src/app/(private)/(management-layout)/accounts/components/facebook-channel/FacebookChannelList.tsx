@@ -1,6 +1,5 @@
 "use client"
 
-import Button from "@/components/common/button/Button"
 import SearchInput from "@/components/common/form/SearchInput"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
 import { showToast } from "@/components/common/ToastMessage"
@@ -16,7 +15,9 @@ import {
 } from "@/hooks/useFacebookSyncStatus"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FacebookChannelItem from "./FacebookChannelItem"
-import PageSettingsModal from "./PageSettingsModal"
+import PageSettingsModal from "./FacebookChannelSettingsModal"
+import ConnectionActionButtons from "./ConnectionActionButtons"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 
 export const TASK_INFO: Record<string, { label: string }> = {
   MANAGE: { label: "Quản lý trang" },
@@ -34,14 +35,22 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   const accessToken = account?.accountUsers?.[0]?.accessToken ?? undefined
   const { socket } = useSocket()
 
-  const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useFacebookPagesInfiniteQuery({
-    internalAccountId: accountId,
-    accessToken,
-    limit: 50,
-  })
+  const { data, hasNextPage, fetchNextPage, isFetchingNextPage, isLoading, isFetching } =
+    useFacebookPagesInfiniteQuery({
+      internalAccountId: accountId,
+      accessToken,
+      limit: 50,
+    })
 
   const [pages, setPages] = useState<FacebookPageWithStatus[]>([])
   const [loading, setLoading] = useState(false)
+
+  // Delay loading để hiển thị skeleton
+  // isFetching bao gồm cả isLoading và isRefetching
+  // Hiển thị skeleton khi: đang load lần đầu HOẶC đang fetch và chưa có data
+  const isLoadingState = isLoading || (isFetching && (!data?.pages || data.pages.length === 0))
+  const visibleLoading = useDelayedLoading(isLoadingState, 300)
+  
   const [webhookModal, setWebhookModal] = useState<{
     isOpen: boolean
     channelId: number | null
@@ -202,13 +211,6 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
       return newMap
     })
-
-    const disconnectedCount = filteredPages.filter((p) => !(p.isConnected ?? false)).length
-    showToast({
-      status: "success",
-      title: "Đánh dấu kết nối",
-      content: `Đã đánh dấu kết nối ${disconnectedCount} trang. Nhấn "Áp dụng thay đổi" để xác nhận.`,
-    })
   }, [filteredPages])
 
   const handleDisconnectAll = useCallback(() => {
@@ -235,13 +237,6 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
       })
 
       return newMap
-    })
-
-    const connectedCount = filteredPages.filter((p) => p.isConnected ?? false).length
-    showToast({
-      status: "success",
-      title: "Đánh dấu ngắt kết nối",
-      content: `Đã đánh dấu ngắt kết nối ${connectedCount} trang. Nhấn "Áp dụng thay đổi" để xác nhận.`,
     })
   }, [filteredPages])
 
@@ -400,42 +395,31 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
           />
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleConnectAll}
-            disabled={loading || !accountId || filteredPages.length === 0}
-          >
-            Kết nối tất cả
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={handleDisconnectAll}
-            disabled={loading || !accountId || filteredPages.length === 0}
-          >
-            Ngắt kết nối tất cả
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={handleApplyChanges}
-            disabled={loading || !accountId || pendingChanges.size === 0}
-          >
-            {loading
-              ? "Đang áp dụng..."
-              : `Áp dụng thay đổi${pendingChanges.size > 0 ? ` (${pendingChanges.size})` : ""}`}
-          </Button>
+          <ConnectionActionButtons
+            onConnectAll={handleConnectAll}
+            onDisconnectAll={handleDisconnectAll}
+            onApplyChanges={handleApplyChanges}
+            disabled={loading || !accountId}
+            hasItems={filteredPages.length > 0}
+            pendingChangesCount={pendingChanges.size}
+            isApplying={loading}
+          />
         </div>
       </div>
 
       <div className="overflow-hidden border border-line rounded">
-        <div ref={containerRef} className="custom-scrollbar overflow-scroll max-h-[82vh]">
+        <div ref={containerRef} className="custom-scrollbar overflow-scroll max-h-[82vh] relative">
+          {!visibleLoading && !loading && filteredPages.length === 0 && (
+            <div className="absolute inset-0 flex items-center justify-center z-30 bg-white/90">
+              <div className="text-center text-slate-500">
+                <p className="text-sm font-medium">Không có dữ liệu</p>
+                <p className="text-xs mt-1">Không tìm thấy trang nào</p>
+              </div>
+            </div>
+          )}
           <table
             className="w-full text-[0.825rem] border-separate border-spacing-0"
-            style={{ minWidth: 1000 }}
+            style={{ minWidth: 1200 }}
           >
             <thead className="bg-slate-100 text-left sticky top-0 z-10">
               <tr>
@@ -445,25 +429,25 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 />
                 <th
                   rowSpan={2}
-                  className="px-3 py-2.5 border-r border-b border-line text-center max-w-[80px] min-w-[80px]"
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]"
                 >
-                  STT
+                  Hành động
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[480px] max-w-[480px]"
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[480px] max-w-[480px] w-[480px]"
                 >
                   Tài khoản
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[100px] text-center"
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[120px] text-center"
                 >
                   Webhook
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[100px] text-center"
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[120px] text-center"
                 >
                   Đồng bộ
                 </th>
@@ -472,16 +456,16 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 </th>
                 <th
                   colSpan={ACCESS_KEYS.length}
-                  className="px-4 py-2.5 border-r border-b border-line text-center font-semibold"
+                  className="px-4 py-2.5 border-r border-b border-line text-center"
                 >
                   Quyền truy cập
                 </th>
               </tr>
-              <tr className="text-[0.85rem]">
+              <tr>
                 {ACCESS_KEYS.map((key) => (
                   <th
                     key={key}
-                    className="border-r border-b border-line px-3 py-2 text-center min-w-[120px]"
+                    className="border-r border-b border-line px-6 py-2 text-center whitespace-nowrap"
                   >
                     {TASK_INFO[key].label}
                   </th>
@@ -490,17 +474,57 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             </thead>
 
             <tbody>
-              {filteredPages.map((p, index) => (
-                <FacebookChannelItem
-                  key={p.id}
-                  item={p}
-                  accessKeys={ACCESS_KEYS}
-                  index={index}
-                  pendingChange={pendingChanges.get(p.id)}
-                  onToggle={handleToggle}
-                  onCheckWebhook={handleCheckWebhook}
-                />
-              ))}
+              {visibleLoading && filteredPages.length === 0 ? (
+                // Skeleton rows khi đang loading lần đầu
+                Array.from({ length: 5 }).map((_, idx) => (
+                  <tr key={`skeleton-${idx}`} className="hover:bg-slate-100 even:bg-slate-100">
+                    <td className="px-3 py-2 text-center border-r border-b border-line">
+                      <div className="w-9 h-5 bg-slate-200 rounded-full animate-pulse mx-auto" />
+                    </td>
+                    <td className="px-3 py-2 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]">
+                      <div className="h-8 bg-slate-200 rounded animate-pulse w-full max-w-[160px]" />
+                    </td>
+                    <td className="px-3 py-2 border-r border-b border-line align-middle min-w-[480px] max-w-[480px] w-[480px]">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 bg-slate-200 rounded animate-pulse flex-shrink-0" />
+                        <div className="flex flex-col gap-1.5 flex-1 min-w-0">
+                          <div className="h-4 bg-slate-200 rounded animate-pulse w-full max-w-[400px]" />
+                          <div className="h-3 bg-slate-200 rounded animate-pulse w-full max-w-[300px]" />
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 border-r border-b border-line align-middle">
+                      <div className="flex justify-center">
+                        <div className="w-6 h-6 bg-slate-200 rounded-full animate-pulse" />
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 border-r border-b border-line align-middle">
+                      <div className="flex justify-center">
+                        <div className="w-6 h-6 bg-slate-200 rounded-full animate-pulse" />
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 border-r border-b border-line align-middle">
+                      <div className="h-4 bg-slate-200 rounded animate-pulse w-24" />
+                    </td>
+                    {ACCESS_KEYS.map((key) => (
+                      <td key={key} className="px-6 py-2 border-r border-b border-line text-center">
+                        <div className="h-5 bg-slate-200 rounded animate-pulse w-12 mx-auto" />
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              ) : (
+                filteredPages.map((p) => (
+                  <FacebookChannelItem
+                    key={p.id}
+                    item={p}
+                    accessKeys={ACCESS_KEYS}
+                    pendingChange={pendingChanges.get(p.id)}
+                    onToggle={handleToggle}
+                    onCheckWebhook={handleCheckWebhook}
+                  />
+                ))
+              )}
             </tbody>
           </table>
 

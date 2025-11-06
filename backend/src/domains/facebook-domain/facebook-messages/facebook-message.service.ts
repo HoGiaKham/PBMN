@@ -71,7 +71,7 @@ export class FacebookMessageService {
 
     @Inject("MINIO_CLIENT")
     private readonly minioClient: Client,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách tin nhắn theo conversation ID với pagination
@@ -1227,17 +1227,19 @@ export class FacebookMessageService {
    * 4. Xử lý sticker riêng biệt
    * 5. Trả về senderName và normalizedAttachments
    */
-  async formatMessageForDatabase(
+  async formatMessageForDatabase(payload: {
     mid: string,
     psid: string,
     direction: "inbound" | "outbound",
     accessToken: string,
-  ): Promise<{
+    referral?: any,
+  }): Promise<{
     conversationId?: string;
     senderName?: string;
     conversationName?: string;
     normalizedAttachments?: any;
   }> {
+    const { mid, psid, direction, accessToken } = payload;
     try {
       // Lấy thông tin chi tiết message từ Facebook API bằng message ID
       const fbMessage = await this.getMessageFromFacebook(mid, accessToken);
@@ -1249,7 +1251,7 @@ export class FacebookMessageService {
         direction === "inbound"
           ? senderName
           : fbMessage.to?.data?.find((item: any) => item.id === psid)?.name ||
-            undefined;
+          undefined;
 
       // Normalize attachments (hình ảnh, file, video, etc.) từ Facebook format sang format chuẩn
       if (fbMessage.attachments) {
@@ -1266,6 +1268,7 @@ export class FacebookMessageService {
           normalizedAttachments,
         );
       }
+
       return {
         senderName,
         conversationName,

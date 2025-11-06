@@ -7,25 +7,98 @@ import {
   LuCircleCheckBig as CircleCheckBig,
   LuCircleX as CircleX,
   LuMonitorCog as MonitorCog,
+  LuCircleCheck as CheckCircle,
+  LuCircleX as XCircleIcon,
+  LuClock as Clock,
+  LuTriangleAlert as AlertCircle,
+  LuRefreshCw as RefreshCw,
 } from "react-icons/lu"
 import Image from "next/image"
 import {
   getFacebookPictureUrl,
   getFacebookPictureUrlWithToken,
 } from "@/lib/server/getFacebookPublic"
-import React, { memo, useMemo, useState, useEffect, useCallback, SyntheticEvent } from "react"
+import React, { memo, useMemo, useCallback, SyntheticEvent, useState } from "react"
 import { AD_ACCOUNT_TASK_INFO } from "./FacebookAdChannelList"
-import StatusBadge from "@/components/common/StatusBadge"
 import {
   ChannelWebhookStatusEnum,
   ChannelWebhookStatusLabel,
 } from "@/features/channel/types/enums/channel-webhook-status.enum"
 
+// Status Icon Component (similar to FacebookChannelItem)
+type FacebookAdChannelItemStatusIconProps = {
+  status?: ChannelWebhookStatusEnum
+  isWarning?: boolean
+  label: string
+}
+
+const FacebookAdChannelItemStatusIcon = memo(function FacebookAdChannelItemStatusIcon({
+  status,
+  isWarning = false,
+  label,
+}: FacebookAdChannelItemStatusIconProps) {
+  const [showTooltip, setShowTooltip] = useState(false)
+
+  const getIconAndColor = () => {
+    switch (status) {
+      case ChannelWebhookStatusEnum.ACTIVE:
+        return {
+          icon: <CheckCircle className="h-[18px] w-[18px]" />,
+          color: "text-green-600",
+        }
+
+      case ChannelWebhookStatusEnum.INACTIVE:
+        return {
+          icon: <XCircleIcon className="h-[18px] w-[18px]" />,
+          color: "text-gray-400",
+        }
+
+      case ChannelWebhookStatusEnum.ERROR:
+        return {
+          icon: <XCircleIcon className="h-[18px] w-[18px]" />,
+          color: "text-red-600",
+        }
+
+      case ChannelWebhookStatusEnum.UNKNOWN:
+      default:
+        return {
+          icon: <XCircleIcon className="h-[18px] w-[18px]" />,
+          color: "text-gray-400",
+        }
+    }
+  }
+
+  const { icon, color } = getIconAndColor()
+
+  return (
+    <div
+      className="relative inline-flex"
+      onMouseEnter={() => setShowTooltip(true)}
+      onMouseLeave={() => setShowTooltip(false)}
+    >
+      <span className={clsx("flex items-center cursor-help", color)}>{icon}</span>
+
+      {/* Tooltip */}
+      {showTooltip && (
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 pointer-events-none">
+          <div className="bg-gray-900 text-white text-xs font-medium px-2.5 py-1.5 rounded shadow-lg whitespace-nowrap min-w-fit">
+            {label} - {status}
+          </div>
+          {/* Arrow */}
+          <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px">
+            <div className="border-4 border-transparent border-t-gray-900" />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+})
+
 type Props = {
   acc: FacebookAdAccountWithStatus
   accountAccessToken?: string
-  onDesiredChange: (id: string, next: boolean, baseline: boolean) => void
-  baselineTick: number
+  pendingChange?: boolean // Giá trị pending từ parent (nếu user đã toggle)
+  onToggle: (adAccountId: string) => void
   onOpenWorkflow?: (adChannel: AdChannel) => void
 }
 
@@ -33,8 +106,8 @@ const FacebookAdChannelItem = memo(
   function FacebookAdChannelItem({
     acc,
     accountAccessToken,
-    onDesiredChange,
-    baselineTick,
+    pendingChange,
+    onToggle,
     onOpenWorkflow,
   }: Props) {
     // avatar url: fallback owner -> id
@@ -45,65 +118,50 @@ const FacebookAdChannelItem = memo(
         : getFacebookPictureUrl(idForAvatar)
     }, [acc.owner, acc.id, accountAccessToken])
 
-    // local baseline state
-    const initial = useMemo(() => acc.initialConnected ?? false, [acc.initialConnected])
-    const [baseline, setBaseline] = useState<boolean>(initial)
-    const [isConnected, setIsConnected] = useState<boolean>(
-      acc.isConnected !== undefined ? !!Number(acc.isConnected as any) : initial,
-    )
+    // Determine current state: use pending change if exists, otherwise use acc.isConnected
+    const isConnected = pendingChange !== undefined ? pendingChange : (acc.isConnected ?? false)
 
-    // sync khi props thay đổi
-    useEffect(() => {
-      setBaseline(initial)
-      setIsConnected(acc.isConnected !== undefined ? !!Number(acc.isConnected as any) : initial)
-    }, [acc.id, initial, acc.isConnected])
+    // Has changes when pendingChange exists and is different from original
+    const hasChanges = pendingChange !== undefined && pendingChange !== (acc.isConnected ?? false)
 
-    // commit baseline khi apply
-    useEffect(() => {
-      setBaseline(isConnected)
-    }, [baselineTick]) // eslint-disable-line react-hooks/exhaustive-deps
-
-    // toggle connect
-    const onToggle = useCallback(
+    const handleToggle = useCallback(
       (e?: SyntheticEvent) => {
-        if (e) e.stopPropagation() // KHÔNG preventDefault ở đây
-        setIsConnected((prev) => {
-          const next = !prev
-          // defer để tránh "update cha trong lúc render con"
-          queueMicrotask(() => onDesiredChange(acc.id, next, baseline))
-          return next
-        })
+        if (e) e.stopPropagation()
+        onToggle(acc.id)
       },
-      [baseline, acc.id, onDesiredChange],
+      [acc.id, onToggle],
     )
 
     return (
-      <tr className="font-medium hover:bg-slate-100 even:bg-slate-100">
+      <tr className="group hover:bg-slate-100 even:bg-slate-100">
         {/* Toggle */}
         <td className="px-3 py-2 text-center border-r border-b border-line">
-          <label
-            className="relative inline-flex items-center cursor-pointer"
-            onClick={(e) => e.stopPropagation()} // phòng khi ancestor có onClick
-          >
-            <input
-              type="checkbox"
-              checked={isConnected}
-              onChange={onToggle}
-              className="sr-only peer"
-            />
-            <div
-              className={clsx(
-                "w-9 h-5 bg-gray-300 rounded-full peer",
-                "peer-checked:bg-primary transition-colors duration-300",
-                "peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50",
-              )}
-            />
-            <div className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-all duration-300 peer-checked:translate-x-4 shadow" />
-          </label>
+          <div className="flex flex-col items-center gap-1">
+            <label
+              className="relative inline-flex items-center cursor-pointer"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <input
+                type="checkbox"
+                checked={isConnected}
+                onChange={handleToggle}
+                className="sr-only peer"
+              />
+              <div
+                className={clsx(
+                  "w-9 h-5 bg-gray-300 rounded-full peer",
+                  "peer-checked:bg-primary transition-colors duration-300",
+                  "peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-primary/50",
+                  hasChanges && "ring-2 ring-orange-300",
+                )}
+              />
+              <div className="absolute left-0.5 top-0.5 bg-white w-4 h-4 rounded-full transition-all duration-300 peer-checked:translate-x-4 shadow" />
+            </label>
+          </div>
         </td>
 
         {/* Workflow */}
-        <td className="px-3 py-2 border-r border-b border-line">
+        <td className="px-3 py-2 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]">
           <button
             type="button"
             onClick={(e) => {
@@ -114,7 +172,7 @@ const FacebookAdChannelItem = memo(
             }}
             disabled={!acc.adChannel || !acc.initialConnected}
             className={clsx(
-              "min-w-max inline-flex items-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
+              "w-full inline-flex items-center justify-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
               "text-slate-700 border-line hover:border-primary hover:text-primary hover:bg-primary-bg",
               "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-slate-700 disabled:hover:bg-transparent",
             )}
@@ -125,49 +183,60 @@ const FacebookAdChannelItem = memo(
         </td>
 
         {/* Info */}
-        <td className="px-3 py-2 border-r border-b border-line flex gap-3">
-          <Image
-            src={avatarUrl}
-            alt={`${acc.business?.id} avatar`}
-            width={42}
-            height={42}
-            className="min-w-[42px] max-h-[42px] rounded-df border border-line"
-          />
-          <div>
-            <span className="font-bold text-[0.85rem]">{acc.name}</span>
-            <p className="mt-1 font-medium text-xs text-slate-700">ID: {acc.id}</p>
+        <td className="px-3 py-2 border-r border-b border-line align-middle min-w-[480px] max-w-[480px] w-[480px]">
+          <div className="flex items-center gap-3">
+            <Image
+              src={avatarUrl}
+              alt={`${acc.id} avatar`}
+              width={36}
+              height={36}
+              className="min-w-[36px] max-h-[36px] rounded"
+            />
+            <div className="flex flex-col">
+              <div className="font-medium line-clamp-1 tracking-tight text-[0.825rem]">
+                {acc.name}
+              </div>
+              <div className="flex items-center gap-7 mt-0.5">
+                <span className="text-[0.7rem] text-slate-500 font-medium tracking-tight">
+                  ID: {acc.id}
+                </span>
+              </div>
+            </div>
           </div>
         </td>
-        <td className="px-3 py-2 border-r border-b border-line align-middle">
-          <div className="flex items-center gap-2">
-            {acc.adChannel?.webhookStatus && (
-              <StatusBadge
-                variant={
-                  acc.adChannel?.webhookStatus === ChannelWebhookStatusEnum.ACTIVE
-                    ? "active"
-                    : acc.adChannel?.webhookStatus === ChannelWebhookStatusEnum.INACTIVE
-                      ? "inactive"
-                      : "failed"
-                }
-                label={ChannelWebhookStatusLabel[acc.adChannel?.webhookStatus]}
+        {/* Webhook Status */}
+        <td className="px-2 py-2 border-r border-b border-line align-middle">
+          {acc.adChannel?.webhookStatus ? (
+            <div className="flex justify-center">
+              <FacebookAdChannelItemStatusIcon
+                status={acc.adChannel.webhookStatus}
+                label={ChannelWebhookStatusLabel[acc.adChannel.webhookStatus]}
               />
-            )}
-          </div>
+            </div>
+          ) : (
+            <div className="flex justify-center">
+              <span className="text-xs text-gray-400">-</span>
+            </div>
+          )}
         </td>
         {/* Status */}
-        <td className="px-3 py-2 border-r border-b border-line">
-          {getAccountStatusLabel(acc.account_status)}
+        <td className="px-3 py-2 border-r border-b border-line align-middle">
+          <div className="flex justify-center">
+            {getAccountStatusLabel(acc.account_status)}
+          </div>
         </td>
 
         {/* Business */}
-        <td className="px-3 py-2 border-r border-b border-line">
+        <td className="px-3 py-2 border-r border-b border-line align-middle">
           {acc.business?.name ? (
-            <div>
-              <p className="font-semibold text-[0.85rem] tracking-tight">{acc.business?.name}</p>
-              <p className="mt-1 font-medium text-xs">ID: {acc.business?.id}</p>
+            <div className="w-full">
+              <p className="font-medium text-[0.775rem] line-clamp-1">{acc.business.name}</p>
+              <p className="mt-1 font-medium text-[0.7rem] text-slate-600">
+                ID: {acc.business.id}
+              </p>
             </div>
           ) : (
-            "-"
+            <span className="text-sm">-</span>
           )}
         </td>
 
@@ -199,11 +268,15 @@ const FacebookAdChannelItem = memo(
       </tr>
     )
   },
-  (prev, next) =>
-    prev.acc === next.acc &&
-    prev.baselineTick === next.baselineTick &&
-    prev.onDesiredChange === next.onDesiredChange &&
-    prev.onOpenWorkflow === next.onOpenWorkflow,
+  (prev, next) => {
+    // Only re-render if these values change
+    if (prev.acc.id !== next.acc.id) return false
+    if (prev.acc.isConnected !== next.acc.isConnected) return false
+    if (prev.pendingChange !== next.pendingChange) return false
+    if (prev.onToggle !== next.onToggle) return false
+    if (prev.onOpenWorkflow !== next.onOpenWorkflow) return false
+    return true
+  },
 )
 
 export default FacebookAdChannelItem

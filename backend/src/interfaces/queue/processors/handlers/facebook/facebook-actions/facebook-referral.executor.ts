@@ -1,4 +1,3 @@
-import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
@@ -14,10 +13,9 @@ export class FacebookReferralExecutor implements IFacebookActionExecutor {
   readonly type = FACEBOOK_ACTIONS.FACEBOOK_REFERRAL;
 
   constructor(
-    private readonly httpService: HttpService,
     private readonly channelsService: ChannelsService,
     private readonly conversationAdClicksService: ConversationAdClicksService,
-  ) {}
+  ) { }
 
   async execute(payload: {
     messaging: any;

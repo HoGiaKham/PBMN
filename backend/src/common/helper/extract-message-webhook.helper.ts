@@ -15,6 +15,7 @@ export function extractMessageData(
   date: Date;
   psid: string;
   pageId: string;
+  referral?: any;
 } {
   // Trích xuất thông tin cơ bản từ message payload
   const senderId = msg.sender?.id;
@@ -29,7 +30,7 @@ export function extractMessageData(
   const psid = direction === "inbound" ? senderId : recipientId;
   const pageId = direction === "inbound" ? recipientId : senderId;
 
-  return { text, mid, date, psid, pageId };
+  return { text, mid, date, psid, pageId, referral: msg.message?.referral };
 }
 
 /**

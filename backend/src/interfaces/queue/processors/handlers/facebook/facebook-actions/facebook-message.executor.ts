@@ -194,7 +194,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
     // Bước 3: Trích xuất dữ liệu message từ webhook (text, mid, timestamp, psid, pageId)
     const messageData = extractMessageData(msg, direction);
-    const { text, mid, date, psid, pageId } = messageData;
+    const { text, mid, date, psid, pageId, referral } = messageData;
 
     // Set thông tin ban đầu vào metadata object
     metadata.messageId = mid;
@@ -228,12 +228,13 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       normalizedAttachments,
       conversationId,
       conversationName,
-    } = await this.facebookMessageService.formatMessageForDatabase(
+    } = await this.facebookMessageService.formatMessageForDatabase({
       mid,
       psid,
       direction,
       accessToken,
-    );
+      referral,
+    });
 
     // Validate các field bắt buộc từ formatMessageForDatabase
     const missingFields: string[] = [];
@@ -282,6 +283,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       userName,
       conversation,
       date,
+      referral,
     );
 
     // Bước 8: Cập nhật conversation với dữ liệu mới (snippet, lastMessageAt, unreadCount)
@@ -530,8 +532,9 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    * 1. Tạo snippet từ message text và attachments
    * 2. Trích xuất số điện thoại từ message text
    * 3. Merge số điện thoại mới với số điện thoại hiện có
-   * 4. Cập nhật lastInboundMessageAt nếu là inbound message
-   * 5. Trả về updateData để cập nhật conversation
+   * 4. Merge referral mới với referral hiện có
+   * 5. Cập nhật lastInboundMessageAt nếu là inbound message
+   * 6. Trả về updateData để cập nhật conversation
    */
   private prepareConversationUpdateData(
     text: string,
@@ -540,11 +543,17 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     userName: string | undefined,
     conversation: ConversationEntity,
     date: Date,
+    referral?: any,
   ): {
     snippet?: string;
     lastMessageAt?: Date;
     direction?: "inbound" | "outbound";
     phoneNumbers?: string[];
+    referral?: {
+      source?: string;
+      adId?: string;
+      postId?: string;
+    }[];
     lastInboundMessageAt?: Date;
     unreadCount?: number;
     isRead?: boolean;
@@ -566,6 +575,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       lastMessageAt?: Date;
       direction?: "inbound" | "outbound";
       phoneNumbers?: string[];
+      referral?: {
+        source?: string;
+        adId?: string;
+        postId?: string;
+      }[];
       lastInboundMessageAt?: Date;
       unreadCount?: number;
       isRead?: boolean;
@@ -584,6 +598,14 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         ...new Set([...existingPhoneNumbers, ...phoneNumbers]),
       ];
       updateData.phoneNumbers = mergedPhoneNumbers;
+    }
+
+    if (referral) {
+      updateData.referral = [{
+        adId: referral.ad_id,
+        source: referral.source,
+        postId: referral.ads_context_data?.post_id,
+      }]
     }
 
     // Cập nhật lastInboundMessageAt nếu message là inbound (từ user đến page)

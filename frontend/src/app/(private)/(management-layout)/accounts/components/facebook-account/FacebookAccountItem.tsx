@@ -4,7 +4,6 @@ import {
   LuClock as Clock,
   LuLogOut as LogOut,
   LuMail as Mail,
-  LuSettings as Settings,
 } from "react-icons/lu"
 import Image from "next/image"
 import { memo, useMemo, useState } from "react"
@@ -67,7 +66,11 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
   }
 
   return (
-    <div key={account.id} className="h-[156px] relative bg-white rounded-md border border-line">
+    <div
+      key={account.id}
+      className="h-[156px] relative bg-white rounded-md border border-line cursor-pointer hover:border-primary hover:-translate-y-0.5 transition-all duration-200"
+      onClick={() => onView?.(account)}
+    >
       <div className="relative z-1 flex-1 p-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex gap-2.5 flex-1 min-w-0">
@@ -90,23 +93,21 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="outline-none flex-shrink-0 w-8 h-8 text-red-600 bg-transparent rounded-full hover:bg-red-50 hover:text-red-700 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group relative flex-shrink-0 px-2.5 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-red-500 to-rose-600 rounded shadow-sm hover:shadow hover:from-red-600 hover:to-rose-700 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-red-500 disabled:hover:to-rose-600 transition-all duration-200"
               title="Đăng xuất"
             >
-              <LogOut size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={() => onView?.(account)}
-              className="outline-none flex-shrink-0 w-8 h-8 text-gray-600 bg-transparent rounded-full hover:bg-slate-100 hover:text-slate-800 transition-all flex items-center justify-center"
-              title="Cài đặt"
-            >
-              <Settings size={18} />
+              <span className="flex items-center gap-1.5">
+                <LogOut
+                  className="w-4 h-4 transition-transform group-hover:rotate-12 disabled:group-hover:rotate-0"
+                  size={16}
+                />
+                {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
+              </span>
             </button>
           </div>
         </div>

@@ -1,30 +1,28 @@
 "use client"
 
-import { useQuery } from "@tanstack/react-query"
-import { useState, useMemo } from "react"
-import { LuDollarSign, LuUsers, LuArrowLeft } from "react-icons/lu"
-import { formatCurrency } from "@/lib/server/formatNumber"
+import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import MultiSelectDropdown from "@/components/common/form/dropdown/MultiSelectDropdown"
 import {
-  getUsersWithAdChannels,
   getAdChannelsWithUsers,
-  type UserWithAdChannels,
+  getUsersWithAdChannels,
   type AdChannelWithUsers,
+  type UserWithAdChannels,
 } from "@/features/channel/services/ad-channel-service"
 import {
   getUserSpendDaily,
   getUserSpendDailyDetail,
-  type UserSpendSummaryWithDaily,
   type UserSpendDetailWithDaily,
+  type UserSpendSummaryWithDaily,
 } from "@/features/report/services/report-service"
-import MultiSelectDropdown from "@/components/common/form/dropdown/MultiSelectDropdown"
+import { formatViCurrency } from "@/lib/server"
+import { useQuery } from "@tanstack/react-query"
+import clsx from "clsx"
+import { useMemo, useState } from "react"
+import { LuArrowLeft, LuDollarSign, LuUsers } from "react-icons/lu"
 import AccountSpendChart from "./AccountSpendChart"
 import TimeFilter from "./TimeFilter"
-import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
-import clsx from "clsx"
 
-function formatSpend(value: number): string {
-  return `${formatCurrency(value)}đ`
-}
+
 
 type TabType = "user" | "account"
 
@@ -406,12 +404,12 @@ export default function AdSpendData() {
                                       isToday && "bg-blue-50",
                                     )}
                                   >
-                                    {spend > 0 ? formatSpend(spend) : "-"}
+                                    {spend > 0 ? formatViCurrency(spend) : "-"}
                                   </td>
                                 )
                               })}
                               <td className="sticky right-0 z-30 bg-white hover:bg-gray-50 px-3 py-2 text-right text-sm font-semibold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                                {formatSpend(user.totalSpend)}
+                                {formatViCurrency(user.totalSpend)}
                               </td>
                             </tr>
                           )
@@ -437,12 +435,12 @@ export default function AdSpendData() {
                                   isToday && "bg-blue-100",
                                 )}
                               >
-                                {total > 0 ? formatSpend(total) : "-"}
+                                {total > 0 ? formatViCurrency(total) : "-"}
                               </td>
                             )
                           })}
                           <td className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                            {formatSpend(
+                            {formatViCurrency(
                               userSpendSummary.reduce(
                                 (sum: number, user: UserSpendSummaryWithDaily) =>
                                   sum + user.totalSpend,
@@ -480,7 +478,7 @@ export default function AdSpendData() {
                       <div className="text-right">
                         <div className="text-sm text-gray-600">Tổng chi phí</div>
                         <div className="text-xl font-bold text-blue-700">
-                          {formatSpend(userSpendDetail.totalSpend)}
+                          {formatViCurrency(userSpendDetail.totalSpend)}
                         </div>
                       </div>
                     </div>
@@ -563,12 +561,12 @@ export default function AdSpendData() {
                                         isToday && "bg-blue-50",
                                       )}
                                     >
-                                      {spend > 0 ? formatSpend(spend) : "-"}
+                                      {spend > 0 ? formatViCurrency(spend) : "-"}
                                     </td>
                                   )
                                 })}
                                 <td className="sticky right-0 z-30 bg-white hover:bg-gray-50 px-3 py-2 text-right text-sm font-semibold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                                  {formatSpend(account.totalSpend)}
+                                  {formatViCurrency(account.totalSpend)}
                                 </td>
                               </tr>
                             )
@@ -602,12 +600,12 @@ export default function AdSpendData() {
                                     isToday && "bg-blue-100",
                                   )}
                                 >
-                                  {total > 0 ? formatSpend(total) : "-"}
+                                  {total > 0 ? formatViCurrency(total) : "-"}
                                 </td>
                               )
                             })}
                             <td className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                              {formatSpend(
+                              {formatViCurrency(
                                 userSpendDetail.accounts
                                   .filter((acc) => acc.accountId >= 0) // Chỉ tính real accounts
                                   .reduce((sum: number, account) => sum + account.totalSpend, 0),

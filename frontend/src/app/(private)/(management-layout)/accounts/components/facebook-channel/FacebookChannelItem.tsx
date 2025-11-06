@@ -1,15 +1,23 @@
 "use client"
 
-import StatusIcon from "@/app/(private)/(management-layout)/accounts/components/facebook-channel/StatusIcon"
 import { ChannelWebhookStatusEnum } from "@/features/channel/types/enums/channel-webhook-status.enum"
 import type { FacebookPageWithStatus } from "@/features/channel/types"
 import { ChannelSyncStatusEnum } from "@/features/channel/types/enums/channel-sync-status.enum"
 import { formatDate } from "@/lib/server"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import clsx from "clsx"
-import { LuCircleCheckBig as CircleCheckBig, LuCircleX as CircleX } from "react-icons/lu"
+import {
+  LuCircleCheckBig as CircleCheckBig,
+  LuCircleX as CircleX,
+  LuCircleCheck as CheckCircle,
+  LuCircleX as XCircleIcon,
+  LuClock as Clock,
+  LuTriangleAlert as AlertCircle,
+  LuRefreshCw as RefreshCw,
+  LuMonitorCog as MonitorCog,
+} from "react-icons/lu"
 import Image from "next/image"
-import { memo, SyntheticEvent, useCallback } from "react"
+import { memo, SyntheticEvent, useCallback, useState } from "react"
 
 // Label mapping riêng cho table list
 const TableWebhookStatusLabel: Record<ChannelWebhookStatusEnum, string> = {
@@ -27,10 +35,99 @@ const TableSyncStatusLabel: Record<ChannelSyncStatusEnum, string> = {
   PARTIAL_ERROR: "Đồng bộ một phần",
 }
 
+// Status Icon Component (moved from StatusIcon.tsx)
+type FacebookChannelItemStatusIconProps = {
+  status?: ChannelWebhookStatusEnum | ChannelSyncStatusEnum
+  isWarning?: boolean
+  label: string
+}
+
+const FacebookChannelItemStatusIcon = memo(function FacebookChannelItemStatusIcon({
+  status,
+  isWarning = false,
+  label,
+}: FacebookChannelItemStatusIconProps) {
+  const [showTooltip, setShowTooltip] = useState(false)
+
+  const getIconAndColor = () => {
+    switch (status) {
+      // Webhook Status
+      case ChannelWebhookStatusEnum.ACTIVE:
+      case ChannelSyncStatusEnum.SUCCESS:
+        return {
+          icon: <CheckCircle className="h-[18px] w-[18px]" />,
+          color: "text-green-600",
+        }
+
+      case ChannelWebhookStatusEnum.INACTIVE:
+        return {
+          icon: <XCircleIcon className="h-[18px] w-[18px]" />,
+          color: "text-gray-400",
+        }
+
+      case ChannelSyncStatusEnum.PENDING:
+        return {
+          icon: <Clock className="h-[18px] w-[18px]" />,
+          color: "text-blue-600",
+        }
+
+      case ChannelWebhookStatusEnum.ERROR:
+      case ChannelSyncStatusEnum.FAILED:
+        return {
+          icon: <XCircleIcon className="h-[18px] w-[18px]" />,
+          color: "text-red-600",
+        }
+
+      case ChannelSyncStatusEnum.PARTIAL_ERROR:
+        return {
+          icon: <AlertCircle className="h-[18px] w-[18px]" />,
+          color: "text-orange-600",
+        }
+
+      case ChannelSyncStatusEnum.SYNCING:
+        return {
+          icon: <RefreshCw className="h-[18px] w-[18px] animate-spin" />,
+          color: isWarning ? "text-orange-600" : "text-blue-600",
+        }
+
+      case ChannelWebhookStatusEnum.UNKNOWN:
+      default:
+        return {
+          icon: <XCircleIcon className="h-[18px] w-[18px]" />,
+          color: "text-gray-400",
+        }
+    }
+  }
+
+  const { icon, color } = getIconAndColor()
+
+  return (
+    <div
+      className="relative inline-flex"
+      onMouseEnter={() => setShowTooltip(true)}
+      onMouseLeave={() => setShowTooltip(false)}
+    >
+      <span className={clsx("flex items-center cursor-help", color)}>{icon}</span>
+
+      {/* Tooltip */}
+      {showTooltip && (
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50 pointer-events-none">
+          <div className="bg-gray-900 text-white text-xs font-medium px-2.5 py-1.5 rounded shadow-lg whitespace-nowrap min-w-fit">
+            {label} - {status}
+          </div>
+          {/* Arrow */}
+          <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-px">
+            <div className="border-4 border-transparent border-t-gray-900" />
+          </div>
+        </div>
+      )}
+    </div>
+  )
+})
+
 type Props = {
   item: FacebookPageWithStatus
   accessKeys: string[]
-  index?: number
   pendingChange?: boolean // Giá trị pending từ parent (nếu user đã toggle)
   onToggle: (pageId: string) => void
   onCheckWebhook?: (
@@ -45,7 +142,6 @@ const FacebookChannelItem = memo<Props>(
   function FacebookChannelItem({
     item,
     accessKeys,
-    index,
     pendingChange,
     onToggle,
     onCheckWebhook,
@@ -94,13 +190,31 @@ const FacebookChannelItem = memo<Props>(
           </div>
         </td>
 
-        {/* STT */}
-        <td className="px-3 py-2 text-center border-r border-b border-line align-middle">
-          {typeof index === "number" ? index + 1 : "-"}
+        {/* Hành động */}
+        <td className="px-3 py-2 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              if (item.channelId && item.initialConnected && onCheckWebhook) {
+                onCheckWebhook(item.channelId, item.id, item.name, item.access_token!)
+              }
+            }}
+            disabled={!item.channelId || !item.initialConnected}
+            className={clsx(
+              "w-full inline-flex items-center justify-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
+              "text-slate-700 border-line hover:border-primary hover:text-primary hover:bg-primary-bg",
+              "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-slate-700 disabled:hover:bg-transparent",
+            )}
+          >
+            <MonitorCog size={17} />
+            Cài đặt tài khoản
+          </button>
         </td>
 
         {/* Tài khoản */}
-        <td className="px-3 py-2 border-r border-b border-line align-middle">
+        <td className="px-3 py-2 border-r border-b border-line align-middle min-w-[480px] max-w-[480px] w-[480px]">
           <div className="flex items-center gap-3">
             <Image
               src={getFacebookPictureUrl(item.id)}
@@ -117,21 +231,6 @@ const FacebookChannelItem = memo<Props>(
                 <span className="text-[0.7rem] text-slate-500 font-medium tracking-tight">
                   ID: {item.id}
                 </span>
-                {item.channelId && item.initialConnected && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault()
-                        e.stopPropagation()
-                        onCheckWebhook?.(item.channelId!, item.id, item.name, item.access_token!)
-                      }}
-                      className="outline-none text-[0.75rem] group-hover:opacity-100 opacity-0 text-primary hover:text-primary-dark hover:underline font-medium transition-colors"
-                    >
-                      Cài đặt
-                    </button>
-                  </>
-                )}
               </div>
             </div>
           </div>
@@ -141,7 +240,7 @@ const FacebookChannelItem = memo<Props>(
         <td className="px-2 py-2 border-r border-b border-line align-middle">
           {item.webhookStatus ? (
             <div className="flex justify-center">
-              <StatusIcon
+              <FacebookChannelItemStatusIcon
                 status={item.webhookStatus}
                 label={TableWebhookStatusLabel[item.webhookStatus]}
               />
@@ -154,10 +253,10 @@ const FacebookChannelItem = memo<Props>(
         </td>
 
         {/* Sync Status */}
-        <td className="px-2 py-2 border-r border-b border-line align-middle">
+        <td className="px-3 py-2 border-r border-b border-line align-middle">
           {item.syncStatus && item.syncStatus !== "PENDING" ? (
             <div className="flex justify-center">
-              <StatusIcon
+              <FacebookChannelItemStatusIcon
                 status={item.syncStatus}
                 label={
                   item.lastSyncedAt

@@ -769,6 +769,11 @@ export class FacebookConversationService {
       lastMessageAt?: Date;
       direction?: "inbound" | "outbound";
       phoneNumbers?: string[];
+      referral?: {
+        source?: string;
+        adId?: string;
+        postId?: string;
+      }[];
       lastInboundMessageAt?: Date;
       unreadCount?: number;
       isRead?: boolean;
@@ -785,6 +790,8 @@ export class FacebookConversationService {
       updateFields.direction = updateData.direction;
     if (updateData.phoneNumbers !== undefined)
       updateFields.phoneNumbers = updateData.phoneNumbers;
+    if (updateData.referral !== undefined)
+      updateFields.referral = updateData.referral;
     if (updateData.lastInboundMessageAt !== undefined)
       updateFields.lastInboundMessageAt = updateData.lastInboundMessageAt;
     if (updateData.unreadCount !== undefined)
@@ -795,6 +802,8 @@ export class FacebookConversationService {
       updateFields.conversationId = updateData.conversationId;
     if (updateData.userName !== undefined)
       updateFields.userName = updateData.userName;
+    if (updateData.referral !== undefined)
+      updateFields.referral = updateData.referral;
 
     // Single update query
     await this.conversationRepo.update(conversationId, updateFields);

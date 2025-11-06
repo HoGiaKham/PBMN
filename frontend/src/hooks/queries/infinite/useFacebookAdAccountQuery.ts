@@ -26,5 +26,8 @@ export function useFacebookAdAccountsInfiniteQuery(params: Partial<FacebookReque
     isReady,
     params,
     emptyInfinite,
+    options: {
+      disableCache: true, // Disable cache hoàn toàn - luôn fetch data mới từ API
+    },
   })
 }

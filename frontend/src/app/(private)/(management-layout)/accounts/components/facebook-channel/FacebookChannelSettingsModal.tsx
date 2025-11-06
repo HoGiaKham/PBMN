@@ -6,7 +6,7 @@ import Image from "next/image"
 import { useState } from "react"
 import clsx from "clsx"
 import { LuWebhook as Webhook, LuInfo as Info, LuMegaphone as Megaphone } from "react-icons/lu"
-import WebhookSettings from "./WebhookSettings"
+import WebhookSettings from "./FacebookChannelWebhookTab"
 
 interface PageSettingsModalProps {
   isOpen: boolean
