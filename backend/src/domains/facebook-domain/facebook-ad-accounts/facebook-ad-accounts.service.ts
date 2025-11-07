@@ -28,6 +28,7 @@ import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
 import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
+import { AccountAdChannelRole } from "src/domains/channels/types/account-ad-channel-role.enum";
 
 @Injectable()
 export class FacebookAdAccountsService {
@@ -43,7 +44,7 @@ export class FacebookAdAccountsService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách tài khoản quảng cáo (ad-accounts) từ Facebook Graph API.
@@ -71,11 +72,11 @@ export class FacebookAdAccountsService {
     });
 
     // check cache
-    const cached =
-      await this.cacheService.get<
-        FacebookResponse<FacebookAdAccountWithStatus>
-      >(cacheKey);
-    if (cached) return cached;
+    // const cached =
+    //   await this.cacheService.get<
+    //     FacebookResponse<FacebookAdAccountWithStatus>
+    //   >(cacheKey);
+    // if (cached) return cached;
 
     const params: Record<string, string | number | string[] | undefined> = {
       access_token: dto.accessToken,
@@ -114,11 +115,11 @@ export class FacebookAdAccountsService {
         .andWhere("aac.userId = :userId", { userId })
         .andWhere("ch.adProviderId IN (:...accountIds)", { accountIds })
         .select([
-          "aac.id AS accountAdChannelId",
           "aac.isActive AS isActive",
+          "aac.roles AS roles",
+          "aac.id AS accountAdChannelId",
           "ch.id AS id",
           "ch.webhookStatus AS webhookStatus",
-          "ch.id AS channelId",
           "ch.adProviderId AS adProviderId",
         ]);
 
@@ -126,6 +127,7 @@ export class FacebookAdAccountsService {
         webhookStatus: ChannelWebhookStatusEnum;
         isActive: number;
         adProviderId: string;
+        roles: AccountAdChannelRole[] | null;
       }>();
 
       const byProviderId = new Map(rows.map((r) => [r.adProviderId, r]));

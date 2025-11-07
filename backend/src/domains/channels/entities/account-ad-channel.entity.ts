@@ -11,6 +11,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { Account } from "../../accounts/entities/account.entity";
+import { AccountAdChannelRole } from "../types/enums/account-ad-channel-role.enum";
 
 @Entity("account_ad_channel")
 @Unique(["userId", "accountId", "adChannelId"])
@@ -56,6 +57,9 @@ export class AccountAdChannel {
 
   @Column({ type: "json", nullable: true })
   userTasks?: string[];
+
+  @Column({ type: "simple-array", nullable: true })
+  roles?: AccountAdChannelRole[] | null;
 
   @CreateDateColumn()
   createdAt: Date;

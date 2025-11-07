@@ -62,7 +62,7 @@ export default function FacebookAdChannelSettings({
                 alt={adChannel.adProviderName || `Ad Account ${adChannel.adProviderId}`}
                 width={50}
                 height={50}
-                className="rounded-full"
+                className="rounded-full min-w-[50px] min-h-[50px] max-w-[50px] max-h-[50px]"
               />
             )}
             <div className="flex flex-col flex-1">

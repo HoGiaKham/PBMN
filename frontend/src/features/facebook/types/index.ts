@@ -1,5 +1,5 @@
 export * from "./enums/index"
-export * from "./facebook-ad-account-with-status.type"
+export * from "../../channel/types/facebook-ad-account-with-status.type"
 export * from "./facebook-ad-account.type"
 export * from "./facebook-attribution-spec.type"
 export * from "./facebook-marketing-base.type"

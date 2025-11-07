@@ -47,6 +47,9 @@ export class MessageEntity {
   @Column({ type: "json", nullable: true })
   attachments?: any;
 
+  @Column({ type: "json", nullable: true })
+  templates?: any;
+
   @Column({ default: false })
   fromInternal: boolean;
 

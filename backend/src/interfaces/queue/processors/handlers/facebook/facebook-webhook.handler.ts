@@ -18,7 +18,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
   constructor(
     private readonly executorRegistry: FacebookActionExecutorRegistry,
     private readonly webhookService: WebhookService,
-  ) {}
+  ) { }
 
   /**
    * Job handler
@@ -131,8 +131,18 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     const deliveryResults = { success: 0, failed: 0 };
 
     // Xác định baseEvent dựa trên payload.object
-    const baseEvent =
-      payload?.object === "page" ? "facebook_page" : "facebook_unknown";
+    let baseEvent = "facebook_unknown";
+    switch (payload?.object) {
+      case "page":
+        baseEvent = "facebook_page";
+        break; 
+      case "ad_account":
+        baseEvent = "facebook_ad_account";
+        break;
+      default:
+        break;
+    }
+
     const webhookLog = await this.webhookService.handleWebhookLog(
       source,
       payload,
@@ -238,6 +248,10 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
                 metadata,
                 webhookLog.id,
               );
+            } else if (msg.read) {
+              eventTypes.add("read");
+            } else {
+              eventTypes.add("unknown");
             }
           }
         }

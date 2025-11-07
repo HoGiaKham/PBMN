@@ -1,4 +1,4 @@
-import { buildQueryParams, httpRequest } from "@/lib/server"
+import { httpRequest } from "@/lib/server"
 
 export interface UserSpendSummary {
   userId: number
@@ -53,61 +53,49 @@ export interface UserSpendDetailWithDailyResponse {
   message?: string
 }
 
-/**
- * Lấy danh sách users với tổng spend (summary mode)
- */
-export async function getUserSpendSummary(): Promise<UserSpendSummary[]> {
-  return httpRequest("/report/user-spend?mode=summary", { method: "GET" })
+export interface AdSpendReportUser extends UserSpendSummaryWithDaily {
+  accounts?: AccountSpendDetailWithDaily[]
 }
 
-/**
- * Lấy chi tiết spend của 1 user với breakdown theo account
- */
-export async function getUserSpendDetail(userId: number): Promise<UserSpendDetail | null> {
-  const query = buildQueryParams({ mode: "detail", userId })
-  return httpRequest(`/report/user-spend`, { method: "GET", query })
+export interface AdSpendReportResponse {
+  range: {
+    fromDate: string
+    toDate: string
+  }
+  totals: DailySpend[]
+  users: AdSpendReportUser[]
 }
 
-/**
- * Lấy danh sách users với tổng spend và breakdown theo ngày
- */
-export async function getUserSpendDaily(
-  fromDate: Date,
-  toDate: Date,
-  adChannelIds?: number[],
-): Promise<UserSpendSummaryWithDaily[]> {
-  const params: Record<string, any> = {
-    fromDate: fromDate.toISOString().split("T")[0],
-    toDate: toDate.toISOString().split("T")[0],
-  }
-  if (adChannelIds && adChannelIds.length > 0) {
-    params.adChannelIds = adChannelIds.join(",")
-  }
-  const query = buildQueryParams(params)
-  return httpRequest("/report/user-spend/daily", { method: "GET", query })
+export interface AdSpendReportRequest {
+  fromDate: Date
+  toDate: Date
+  userIds?: number[]
+  adChannelIds?: number[]
+  withDetail?: boolean
 }
 
-/**
- * Lấy chi tiết spend của 1 user với breakdown theo account và ngày
- */
-export async function getUserSpendDailyDetail(
-  userId: number,
-  fromDate: Date,
-  toDate: Date,
-  adChannelIds?: number[],
-): Promise<UserSpendDetailWithDaily | null> {
-  const params: Record<string, any> = {
-    userId,
-    fromDate: fromDate.toISOString().split("T")[0],
-    toDate: toDate.toISOString().split("T")[0],
+export async function getAdSpendReport(
+  payload: AdSpendReportRequest,
+): Promise<AdSpendReportResponse> {
+  const body: Record<string, unknown> = {
+    fromDate: payload.fromDate.toISOString().split("T")[0],
+    toDate: payload.toDate.toISOString().split("T")[0],
   }
-  if (adChannelIds && adChannelIds.length > 0) {
-    params.adChannelIds = adChannelIds.join(",")
+
+  if (payload.userIds && payload.userIds.length > 0) {
+    body.userIds = payload.userIds
   }
-  const query = buildQueryParams(params)
-  const response: UserSpendDetailWithDailyResponse = await httpRequest(
-    "/report/user-spend/daily/detail",
-    { method: "GET", query },
-  )
-  return response.data
+
+  if (payload.adChannelIds && payload.adChannelIds.length > 0) {
+    body.adChannelIds = payload.adChannelIds
+  }
+
+  if (payload.withDetail !== undefined) {
+    body.withDetail = payload.withDetail
+  }
+
+  return httpRequest("/report/ad-spend", {
+    method: "POST",
+    body,
+  })
 }

@@ -180,11 +180,12 @@ export class FacebookMessageService {
     const query = `
       INSERT INTO message (
         messageId, conversationId, channelId, senderPsid, senderName,
-        message, attachments, sentAt, direction, fromInternal, internalUserId, messageType, createdAt
+        message, attachments, templates, sentAt, direction, fromInternal, internalUserId, messageType, createdAt
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
       ON DUPLICATE KEY UPDATE
         message = VALUES(message),
         attachments = VALUES(attachments),
+        templates = VALUES(templates),
         sentAt = VALUES(sentAt),
         direction = VALUES(direction),
         senderPsid = VALUES(senderPsid),
@@ -200,6 +201,7 @@ export class FacebookMessageService {
       data.senderName || null,
       data.message || null,
       data.attachments ? JSON.stringify(data.attachments) : null,
+      data.templates ? JSON.stringify(data.templates) : null,
       data.sentAt,
       data.direction,
       data.fromInternal || false,

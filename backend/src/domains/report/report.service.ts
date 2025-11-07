@@ -1,113 +1,25 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ReportAdSpend } from "./entities/report-ad-spend.entity";
 import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
-import { User } from "../users/entities/user.entity";
+import { DailySpendDto, AccountSpendDetailWithDailyDto } from "./dto/user-spend.dto";
 import {
-  UserSpendSummaryDto,
-  UserSpendDetailDto,
-  AccountSpendDetailDto,
-  DailySpendDto,
-  UserSpendSummaryWithDailyDto,
-  AccountSpendDetailWithDailyDto,
-  UserSpendDetailWithDailyDto,
-} from "./dto/user-spend.dto";
+  AdSpendReportRequestDto,
+  AdSpendReportResponseDto,
+  AdSpendReportUserDto,
+} from "./dto/ad-spend-report.dto";
+import { formatDateToYMD } from "src/common/helper/date-time.helper";
+import { AccountAdChannelRole } from "src/domains/channels/types/enums/account-ad-channel-role.enum";
 
 @Injectable()
 export class ReportService {
   constructor(
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
-    @InjectRepository(User)
-    private readonly userRepo: Repository<User>,
+    @InjectRepository(AccountAdChannel)
+    private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
   ) {}
-
-  /**
-   * Lấy tổng spend hôm nay với filter theo adChannelIds
-   */
-  async getTodayTotal(adChannelIds?: number[]): Promise<number> {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const qb = this.reportAdSpendRepo
-      .createQueryBuilder("report")
-      .select("SUM(report.spend)", "total")
-      .where("DATE(report.dateStart) = DATE(:today)", { today })
-      .andWhere("DATE(report.dateStop) = DATE(:today)", { today });
-
-    if (adChannelIds && adChannelIds.length > 0) {
-      qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
-        adChannelIds,
-      });
-    }
-
-    const result = await qb.getRawOne();
-    return parseFloat(result?.total || "0");
-  }
-
-  /**
-   * Lấy tổng spend hôm qua với filter theo adChannelIds
-   */
-  async getYesterdayTotal(adChannelIds?: number[]): Promise<number> {
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    yesterday.setHours(0, 0, 0, 0);
-
-    const qb = this.reportAdSpendRepo
-      .createQueryBuilder("report")
-      .select("SUM(report.spend)", "total")
-      .where("DATE(report.dateStart) = DATE(:yesterday)", { yesterday })
-      .andWhere("DATE(report.dateStop) = DATE(:yesterday)", { yesterday });
-
-    if (adChannelIds && adChannelIds.length > 0) {
-      qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
-        adChannelIds,
-      });
-    }
-
-    const result = await qb.getRawOne();
-    return parseFloat(result?.total || "0");
-  }
-
-  /**
-   * Lấy tổng spend tuần trước với filter theo adChannelIds
-   */
-  async getLastWeekTotal(adChannelIds?: number[]): Promise<number> {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // Tính thứ 2 tuần trước
-    const dayOfWeek = today.getDay(); // 0 = Chủ nhật, 1 = Thứ 2, ..., 6 = Thứ 7
-    const daysToLastMonday = dayOfWeek === 0 ? 7 : dayOfWeek + 7 - 1;
-    const lastMonday = new Date(today);
-    lastMonday.setDate(today.getDate() - daysToLastMonday);
-    lastMonday.setHours(0, 0, 0, 0);
-
-    // Chủ nhật tuần trước (Thứ 2 + 6 ngày)
-    const lastSunday = new Date(lastMonday);
-    lastSunday.setDate(lastMonday.getDate() + 6);
-    lastSunday.setHours(23, 59, 59, 999);
-
-    const qb = this.reportAdSpendRepo
-      .createQueryBuilder("report")
-      .select("SUM(report.spend)", "total")
-      .where("DATE(report.dateStart) >= DATE(:lastMonday)", {
-        lastMonday,
-      })
-      .andWhere("DATE(report.dateStop) <= DATE(:lastSunday)", {
-        lastSunday,
-      });
-
-    if (adChannelIds && adChannelIds.length > 0) {
-      qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
-        adChannelIds,
-      });
-    }
-
-    const result = await qb.getRawOne();
-    return parseFloat(result?.total || "0");
-  }
 
   /**
    * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần trước)
@@ -117,506 +29,471 @@ export class ReportService {
     yesterday: number;
     lastWeek: number;
   }> {
-    const [today, yesterday, lastWeek] = await Promise.all([
-      this.getTodayTotal(adChannelIds),
-      this.getYesterdayTotal(adChannelIds),
-      this.getLastWeekTotal(adChannelIds),
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const dayOfWeek = today.getDay();
+    const daysToLastMonday = dayOfWeek === 0 ? 7 : dayOfWeek + 7 - 1;
+    const lastMonday = new Date(today);
+    lastMonday.setDate(today.getDate() - daysToLastMonday);
+    lastMonday.setHours(0, 0, 0, 0);
+
+    const lastSunday = new Date(lastMonday);
+    lastSunday.setDate(lastMonday.getDate() + 6);
+
+    const buildTotalQuery = () => {
+      const qb = this.reportAdSpendRepo
+        .createQueryBuilder("report")
+        .select("SUM(report.spend)", "total");
+
+      if (adChannelIds && adChannelIds.length > 0) {
+        qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
+          adChannelIds,
+        });
+      }
+
+      return qb;
+    };
+
+    const [todayResult, yesterdayResult, lastWeekResult] = await Promise.all([
+      buildTotalQuery()
+        .where("DATE(report.dateStart) = :date", { date: formatDateToYMD(today) })
+        .andWhere("DATE(report.dateStop) = :date", { date: formatDateToYMD(today) })
+        .getRawOne(),
+      buildTotalQuery()
+        .where("DATE(report.dateStart) = :date", { date: formatDateToYMD(yesterday) })
+        .andWhere("DATE(report.dateStop) = :date", { date: formatDateToYMD(yesterday) })
+        .getRawOne(),
+      buildTotalQuery()
+        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(lastMonday) })
+        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(lastSunday) })
+        .getRawOne(),
     ]);
 
     return {
-      today,
-      yesterday,
-      lastWeek,
+      today: parseFloat(todayResult?.total || "0"),
+      yesterday: parseFloat(yesterdayResult?.total || "0"),
+      lastWeek: parseFloat(lastWeekResult?.total || "0"),
     };
   }
 
-  /**
-   * Lấy danh sách users với tổng spend (summary mode)
-   */
-  async getUserSpendSummary(): Promise<UserSpendSummaryDto[]> {
-    // Dùng subquery để tránh tính trùng khi 1 user có nhiều accounts cùng kết nối với 1 adChannel
-    const qb = this.reportAdSpendRepo
-      .createQueryBuilder("report")
-      .innerJoin(
-        AccountAdChannel,
-        "aac",
-        "aac.adChannelId = report.adChannelId",
-      )
-      .innerJoin(User, "user", "user.id = aac.userId")
-      .select("user.id", "userId")
-      .addSelect("user.fullName", "fullName")
-      .addSelect("report.adChannelId", "adChannelId")
-      .addSelect("SUM(report.spend)", "spend")
-      .groupBy("user.id")
-      .addGroupBy("user.fullName")
-      .addGroupBy("report.adChannelId");
+  async getAdSpendReport(
+    payload: AdSpendReportRequestDto,
+  ): Promise<AdSpendReportResponseDto> {
+    const { fromDate, toDate, userIds, adChannelIds, withDetail } = payload;
 
-    // Tính tổng lại sau khi group by user và adChannel
-    const subQueryResults = await qb.getRawMany();
-
-    // Group lại theo user và SUM
-    const userSpendMap = new Map<
-      number,
-      { fullName: string; totalSpend: number }
-    >();
-
-    subQueryResults.forEach((r) => {
-      const userId = r.userId;
-      const spend = parseFloat(r.spend || "0");
-
-      if (userSpendMap.has(userId)) {
-        const existing = userSpendMap.get(userId)!;
-        existing.totalSpend += spend;
-      } else {
-        userSpendMap.set(userId, {
-          fullName: r.fullName || `User ${userId}`,
-          totalSpend: spend,
-        });
-      }
-    });
-
-    // Convert map to array and sort by totalSpend DESC
-    const results: UserSpendSummaryDto[] = Array.from(userSpendMap.entries())
-      .map(([userId, data]) => ({
-        userId,
-        fullName: data.fullName,
-        totalSpend: data.totalSpend,
-      }))
-      .sort((a, b) => b.totalSpend - a.totalSpend);
-
-    return results;
-  }
-
-  /**
-   * Lấy chi tiết spend của 1 user với breakdown theo account
-   */
-  async getUserSpendDetail(userId: number): Promise<UserSpendDetailDto | null> {
-    // Lấy thông tin user
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) {
-      return null;
-    }
-
-    // Lấy tổng spend của user (group by adChannelId trước để tránh tính trùng)
-    const totalQb = this.reportAdSpendRepo
-      .createQueryBuilder("report")
-      .innerJoin(
-        AccountAdChannel,
-        "aac",
-        "aac.adChannelId = report.adChannelId AND aac.userId = :userId",
-        { userId },
-      )
-      .select("report.adChannelId", "adChannelId")
-      .addSelect("SUM(report.spend)", "spend")
-      .groupBy("report.adChannelId");
-
-    const totalResults = await totalQb.getRawMany();
-    const totalSpend = totalResults.reduce(
-      (sum, r) => sum + parseFloat(r.spend || "0"),
-      0,
-    );
-
-    // Lấy breakdown theo account (group by account và adChannelId trước)
-    const detailQb = this.reportAdSpendRepo
-      .createQueryBuilder("report")
-      .innerJoin(
-        AccountAdChannel,
-        "aac",
-        "aac.adChannelId = report.adChannelId AND aac.userId = :userId",
-        { userId },
-      )
-      .innerJoin("aac.account", "account")
-      .select("account.id", "accountId")
-      .addSelect("account.providerAccountName", "accountName")
-      .addSelect("account.providerAccountId", "accountProviderId")
-      .addSelect("report.adChannelId", "adChannelId")
-      .addSelect("SUM(report.spend)", "spend")
-      .groupBy("account.id")
-      .addGroupBy("account.providerAccountName")
-      .addGroupBy("account.providerAccountId")
-      .addGroupBy("report.adChannelId");
-
-    const accountResults = await detailQb.getRawMany();
-
-    // Group lại theo account và SUM
-    const accountSpendMap = new Map<
-      number,
-      { accountName: string; accountProviderId: string; totalSpend: number }
-    >();
-
-    accountResults.forEach((r) => {
-      const accountId = r.accountId;
-      const spend = parseFloat(r.spend || "0");
-
-      if (accountSpendMap.has(accountId)) {
-        const existing = accountSpendMap.get(accountId)!;
-        existing.totalSpend += spend;
-      } else {
-        accountSpendMap.set(accountId, {
-          accountName: r.accountName || `Account ${accountId}`,
-          accountProviderId: r.accountProviderId,
-          totalSpend: spend,
-        });
-      }
-    });
-
-    // Convert map to array and sort by totalSpend DESC
-    const accounts: AccountSpendDetailDto[] = Array.from(
-      accountSpendMap.entries(),
-    )
-      .map(([accountId, data]) => ({
-        accountId,
-        accountName: data.accountName,
-        accountProviderId: data.accountProviderId,
-        totalSpend: data.totalSpend,
-      }))
-      .sort((a, b) => b.totalSpend - a.totalSpend);
-
-    return {
-      userId: user.id,
-      fullName: user.fullName || `User ${user.id}`,
-      totalSpend,
-      accounts,
-    };
-  }
-
-  /**
-   * Lấy danh sách users với tổng spend và breakdown theo ngày
-   */
-  async getUserSpendSummaryWithDaily(
-    fromDate: Date,
-    toDate: Date,
-    adChannelIds?: number[],
-  ): Promise<UserSpendSummaryWithDailyDto[]> {
-    // Tạo danh sách các ngày trong khoảng
-    const dates: Date[] = [];
-    const current = new Date(fromDate);
-    current.setHours(0, 0, 0, 0);
+    const start = new Date(fromDate);
     const end = new Date(toDate);
-    end.setHours(23, 59, 59, 999);
 
-    while (current <= end) {
-      dates.push(new Date(current));
-      current.setDate(current.getDate() + 1);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+      throw new BadRequestException("fromDate/toDate không hợp lệ");
     }
 
-    // Lấy dữ liệu cho mỗi ngày
-    const qb = this.reportAdSpendRepo
-      .createQueryBuilder("report")
-      .innerJoin(
-        AccountAdChannel,
-        "aac",
-        "aac.adChannelId = report.adChannelId",
-      )
-      .innerJoin(User, "user", "user.id = aac.userId")
-      .select("user.id", "userId")
-      .addSelect("user.fullName", "fullName")
-      .addSelect("report.adChannelId", "adChannelId")
-      .addSelect("DATE(report.dateStart)", "date")
-      .addSelect("SUM(report.spend)", "spend")
-      .where("DATE(report.dateStart) >= DATE(:fromDate)", { fromDate })
-      .andWhere("DATE(report.dateStart) <= DATE(:toDate)", { toDate })
-      .groupBy("user.id")
-      .addGroupBy("user.fullName")
-      .addGroupBy("report.adChannelId")
-      .addGroupBy("DATE(report.dateStart)");
+    start.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, 0);
 
-    if (adChannelIds && adChannelIds.length > 0) {
-      qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
-        adChannelIds,
+    if (start > end) {
+      throw new BadRequestException("fromDate phải nhỏ hơn hoặc bằng toDate");
+    }
+
+    const dateList: string[] = [];
+    const cursor = new Date(start);
+    while (cursor <= end) {
+      dateList.push(formatDateToYMD(cursor));
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    const dateSet = new Set(dateList);
+
+    const response: AdSpendReportResponseDto = {
+      range: {
+        fromDate: dateList[0] ?? formatDateToYMD(start),
+        toDate: dateList[dateList.length - 1] ?? formatDateToYMD(end),
+      },
+      totals: dateList.map((date) => ({ date, spend: 0 })),
+      users: [],
+    };
+
+    if (dateList.length === 0) {
+      return response;
+    }
+
+    const userIdFilter = userIds && userIds.length > 0 ? Array.from(new Set(userIds)) : undefined;
+    const adChannelIdFilter =
+      adChannelIds && adChannelIds.length > 0 ? Array.from(new Set(adChannelIds)) : undefined;
+
+    type AdChannelMapping = {
+      userId: number;
+      fullName: string;
+      adChannelName: string;
+      adProviderId: string;
+      hasCostOwnership: boolean;
+    };
+
+    const adChannelMappings = new Map<number, AdChannelMapping>();
+    const userSummaries = new Map<number, { fullName: string }>();
+
+    if (userIdFilter) {
+      const mappingBuilder = this.accountAdChannelRepo
+        .createQueryBuilder("aac")
+        .leftJoin("aac.user", "user")
+        .leftJoin("aac.adChannel", "adChannel")
+        .select("aac.adChannelId", "adChannelId")
+        .addSelect("aac.userId", "userId")
+        .addSelect("user.fullName", "fullName")
+        .addSelect("adChannel.adProviderName", "adChannelName")
+        .addSelect("adChannel.adProviderId", "adProviderId")
+        .addSelect("aac.roles", "roles")
+        .where("aac.userId IN (:...userIds)", { userIds: userIdFilter })
+        .andWhere("aac.isActive = :isActive", { isActive: true });
+
+      if (adChannelIdFilter) {
+        mappingBuilder.andWhere("aac.adChannelId IN (:...adChannelIds)", {
+          adChannelIds: adChannelIdFilter,
+        });
+      }
+
+      const rows = await mappingBuilder
+        .groupBy("aac.adChannelId")
+        .addGroupBy("aac.userId")
+        .addGroupBy("user.fullName")
+        .addGroupBy("adChannel.adProviderName")
+        .addGroupBy("adChannel.adProviderId")
+        .addGroupBy("aac.roles")
+        .getRawMany<{
+          adChannelId: string;
+          userId: string;
+          fullName: string | null;
+          adChannelName: string | null;
+          adProviderId: string | null;
+          roles: string | null;
+        }>();
+
+      if (rows.length === 0) {
+        return response;
+      }
+
+      rows.forEach((row) => {
+        const adChannelId = Number(row.adChannelId);
+        const userId = Number(row.userId);
+        if (!Number.isFinite(adChannelId) || !Number.isFinite(userId)) {
+          return;
+        }
+
+        const roleList = (row.roles ?? "")
+          .split(",")
+          .map((role: string) => role.trim())
+          .filter(Boolean);
+        const hasCostOwnership = roleList.includes(AccountAdChannelRole.COST_OWNER);
+
+        if (!userSummaries.has(userId)) {
+          userSummaries.set(userId, {
+            fullName: row.fullName || `User ${userId}`,
+          });
+        }
+
+        if (!adChannelMappings.has(adChannelId)) {
+          adChannelMappings.set(adChannelId, {
+            userId,
+            fullName: row.fullName || `User ${userId}`,
+            adChannelName: row.adChannelName || `Ad Channel ${adChannelId}`,
+            adProviderId: row.adProviderId || "",
+            hasCostOwnership,
+          });
+        } else if (hasCostOwnership) {
+          const existing = adChannelMappings.get(adChannelId)!;
+          existing.hasCostOwnership = true;
+        }
       });
     }
 
-    const results = await qb.getRawMany();
+    const effectiveAdChannelIds = userIdFilter
+      ? Array.from(adChannelMappings.entries())
+          .filter(([, mapping]) => mapping.hasCostOwnership)
+          .map(([id]) => id)
+      : adChannelIdFilter
+      ? [...adChannelIdFilter]
+      : undefined;
 
-    // Group theo user và date
-    const userDateMap = new Map<
-      string,
-      { userId: number; fullName: string; date: string; spend: number }
-    >();
+    let reportRows: Array<{ adChannelId: string; date: string | Date; spend: string }> = [];
 
-    results.forEach((r) => {
-      // DATE() trong MySQL trả về string YYYY-MM-DD, nhưng có thể có format khác tùy DB
-      // Normalize date string về YYYY-MM-DD
-      let dateStr = r.date;
-      if (dateStr instanceof Date) {
-        const year = dateStr.getFullYear();
-        const month = String(dateStr.getMonth() + 1).padStart(2, "0");
-        const day = String(dateStr.getDate()).padStart(2, "0");
-        dateStr = `${year}-${month}-${day}`;
-      } else if (typeof dateStr === "string") {
-        // Nếu là string, đảm bảo format đúng YYYY-MM-DD
-        const dateObj = new Date(dateStr);
-        if (!isNaN(dateObj.getTime())) {
-          const year = dateObj.getFullYear();
-          const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-          const day = String(dateObj.getDate()).padStart(2, "0");
-          dateStr = `${year}-${month}-${day}`;
-        }
-      }
+    if (!effectiveAdChannelIds || effectiveAdChannelIds.length > 0) {
+      const reportQuery = this.reportAdSpendRepo
+        .createQueryBuilder("report")
+        .select("report.adChannelId", "adChannelId")
+        .addSelect("DATE(report.dateStart)", "date")
+        .addSelect("SUM(report.spend)", "spend")
+        .where("DATE(report.dateStart) >= :fromDate", {
+          fromDate: response.range.fromDate,
+        })
+        .andWhere("DATE(report.dateStart) <= :toDate", {
+          toDate: response.range.toDate,
+        })
+        .groupBy("report.adChannelId")
+        .addGroupBy("DATE(report.dateStart)");
 
-      const key = `${r.userId}_${dateStr}`;
-      const spend = parseFloat(r.spend || "0");
-
-      if (userDateMap.has(key)) {
-        const existing = userDateMap.get(key)!;
-        existing.spend += spend;
-      } else {
-        userDateMap.set(key, {
-          userId: r.userId,
-          fullName: r.fullName || `User ${r.userId}`,
-          date: dateStr,
-          spend,
-        });
-      }
-    });
-
-    // Tạo map user với daily spend
-    const userMap = new Map<
-      number,
-      { fullName: string; dailySpend: Map<string, number>; totalSpend: number }
-    >();
-
-    userDateMap.forEach((data) => {
-      const { userId, fullName, date, spend } = data;
-
-      if (!userMap.has(userId)) {
-        userMap.set(userId, {
-          fullName,
-          dailySpend: new Map(),
-          totalSpend: 0,
+      if (effectiveAdChannelIds) {
+        reportQuery.andWhere("report.adChannelId IN (:...adChannelIds)", {
+          adChannelIds: effectiveAdChannelIds,
         });
       }
 
-      const user = userMap.get(userId)!;
-      const existingSpend = user.dailySpend.get(date) || 0;
-      user.dailySpend.set(date, existingSpend + spend);
-      user.totalSpend += spend;
-    });
+      reportRows = await reportQuery.getRawMany<{
+        adChannelId: string;
+        date: string | Date;
+        spend: string;
+      }>();
+    }
 
-    // Convert sang DTO format
-    const response: UserSpendSummaryWithDailyDto[] = Array.from(
-      userMap.entries(),
-    ).map(([userId, data]) => {
-      const dailySpend: DailySpendDto[] = dates.map((date) => {
-        // Format date thành YYYY-MM-DD
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        const dateStr = `${year}-${month}-${day}`;
+    if (!userIdFilter) {
+      const adChannelIdsFromReport = Array.from(
+        new Set(
+          reportRows
+            .map((row) => Number(row.adChannelId))
+            .filter((id) => Number.isFinite(id)),
+        ),
+      );
 
-        // Lấy spend từ map (có thể date từ DB có format khác, nên thử cả 2)
-        let spend = data.dailySpend.get(dateStr) || 0;
+      if (adChannelIdsFromReport.length > 0) {
+      const rows = await this.accountAdChannelRepo
+          .createQueryBuilder("aac")
+          .leftJoin("aac.user", "user")
+          .leftJoin("aac.adChannel", "adChannel")
+          .select("aac.adChannelId", "adChannelId")
+          .addSelect("aac.userId", "userId")
+          .addSelect("user.fullName", "fullName")
+          .addSelect("adChannel.adProviderName", "adChannelName")
+          .addSelect("adChannel.adProviderId", "adProviderId")
+        .addSelect("aac.roles", "roles")
+          .where("aac.adChannelId IN (:...adChannelIds)", {
+            adChannelIds: adChannelIdsFromReport,
+          })
+          .andWhere("aac.isActive = :isActive", { isActive: true })
+          .groupBy("aac.adChannelId")
+          .addGroupBy("aac.userId")
+          .addGroupBy("user.fullName")
+          .addGroupBy("adChannel.adProviderName")
+        .addGroupBy("adChannel.adProviderId")
+        .addGroupBy("aac.roles")
+          .getRawMany<{
+            adChannelId: string;
+            userId: string;
+            fullName: string | null;
+            adChannelName: string | null;
+            adProviderId: string | null;
+          roles: string | null;
+          }>();
 
-        // Nếu không tìm thấy, thử tìm với các format khác từ DB
-        if (spend === 0) {
-          // DATE() trong MySQL trả về YYYY-MM-DD nhưng có thể có timezone issues
-          for (const [key, value] of data.dailySpend.entries()) {
-            if (key.includes(dateStr) || dateStr.includes(key)) {
-              spend = value;
-              break;
-            }
+        rows.forEach((row) => {
+          const adChannelId = Number(row.adChannelId);
+          const userId = Number(row.userId);
+          if (!Number.isFinite(adChannelId) || !Number.isFinite(userId)) {
+            return;
           }
+
+        const roleList = (row.roles ?? "")
+          .split(",")
+          .map((role: string) => role.trim())
+          .filter(Boolean);
+        const hasCostOwnership = roleList.includes(AccountAdChannelRole.COST_OWNER);
+
+        if (!userSummaries.has(userId)) {
+          userSummaries.set(userId, {
+            fullName: row.fullName || `User ${userId}`,
+          });
         }
 
-        return {
-          date: dateStr,
-          spend,
-        };
-      });
-
-      return {
-        userId,
-        fullName: data.fullName,
-        totalSpend: data.totalSpend,
-        dailySpend,
-      };
-    });
-
-    return response.sort((a, b) => b.totalSpend - a.totalSpend);
-  }
-
-  /**
-   * Lấy chi tiết spend của 1 user với breakdown theo account và ngày
-   */
-  async getUserSpendDetailWithDaily(
-    userId: number,
-    fromDate: Date,
-    toDate: Date,
-    adChannelIds?: number[],
-  ): Promise<UserSpendDetailWithDailyDto | null> {
-    // Lấy thông tin user
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) {
-      return null;
-    }
-
-    // Tạo danh sách các ngày trong khoảng
-    const dates: Date[] = [];
-    const current = new Date(fromDate);
-    current.setHours(0, 0, 0, 0);
-    const end = new Date(toDate);
-    end.setHours(23, 59, 59, 999);
-
-    while (current <= end) {
-      dates.push(new Date(current));
-      current.setDate(current.getDate() + 1);
-    }
-
-    // Lấy dữ liệu breakdown theo account và ngày
-    const qb = this.reportAdSpendRepo
-      .createQueryBuilder("report")
-      .innerJoin(
-        AccountAdChannel,
-        "aac",
-        "aac.adChannelId = report.adChannelId AND aac.userId = :userId",
-        { userId },
-      )
-      .innerJoin("aac.account", "account")
-      .select("account.id", "accountId")
-      .addSelect("account.providerAccountName", "accountName")
-      .addSelect("account.providerAccountId", "accountProviderId")
-      .addSelect("report.adChannelId", "adChannelId")
-      .addSelect("DATE(report.dateStart)", "date")
-      .addSelect("SUM(report.spend)", "spend")
-      .where("DATE(report.dateStart) >= DATE(:fromDate)", { fromDate })
-      .andWhere("DATE(report.dateStart) <= DATE(:toDate)", { toDate })
-      .groupBy("account.id")
-      .addGroupBy("account.providerAccountName")
-      .addGroupBy("account.providerAccountId")
-      .addGroupBy("report.adChannelId")
-      .addGroupBy("DATE(report.dateStart)");
-
-    if (adChannelIds && adChannelIds.length > 0) {
-      qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
-        adChannelIds,
-      });
-    }
-
-    const results = await qb.getRawMany();
-
-    // Group theo account và date
-    const accountDateMap = new Map<
-      string,
-      {
-        accountId: number;
-        accountName: string;
-        accountProviderId: string;
-        date: string;
-        spend: number;
-      }
-    >();
-
-    results.forEach((r) => {
-      // Normalize date string về YYYY-MM-DD
-      let dateStr = r.date;
-      if (dateStr instanceof Date) {
-        const year = dateStr.getFullYear();
-        const month = String(dateStr.getMonth() + 1).padStart(2, "0");
-        const day = String(dateStr.getDate()).padStart(2, "0");
-        dateStr = `${year}-${month}-${day}`;
-      } else if (typeof dateStr === "string") {
-        const dateObj = new Date(dateStr);
-        if (!isNaN(dateObj.getTime())) {
-          const year = dateObj.getFullYear();
-          const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-          const day = String(dateObj.getDate()).padStart(2, "0");
-          dateStr = `${year}-${month}-${day}`;
+        if (!hasCostOwnership) {
+          return;
         }
-      }
 
-      const key = `${r.accountId}_${dateStr}`;
-      const spend = parseFloat(r.spend || "0");
-
-      if (accountDateMap.has(key)) {
-        const existing = accountDateMap.get(key)!;
-        existing.spend += spend;
-      } else {
-        accountDateMap.set(key, {
-          accountId: r.accountId,
-          accountName: r.accountName || `Account ${r.accountId}`,
-          accountProviderId: r.accountProviderId,
-          date: dateStr,
-          spend,
+          if (!adChannelMappings.has(adChannelId)) {
+            adChannelMappings.set(adChannelId, {
+              userId,
+              fullName: row.fullName || `User ${userId}`,
+              adChannelName: row.adChannelName || `Ad Channel ${adChannelId}`,
+              adProviderId: row.adProviderId || "",
+            hasCostOwnership,
+            });
+          }
         });
       }
-    });
+    }
 
-    // Tạo map account với daily spend
-    const accountMap = new Map<
+    const totalByDate = new Map<string, number>();
+    const usersMap = new Map<
       number,
       {
-        accountName: string;
-        accountProviderId: string;
-        dailySpend: Map<string, number>;
+        fullName: string;
+        daily: Map<string, number>;
         totalSpend: number;
+        accounts?: Map<
+          number,
+          {
+            accountName: string;
+            accountProviderId: string;
+            daily: Map<string, number>;
+            totalSpend: number;
+          }
+        >;
       }
     >();
 
-    accountDateMap.forEach((data) => {
-      const { accountId, accountName, accountProviderId, date, spend } = data;
-
-      if (!accountMap.has(accountId)) {
-        accountMap.set(accountId, {
-          accountName,
-          accountProviderId,
-          dailySpend: new Map(),
-          totalSpend: 0,
-        });
+    const normalizeDate = (value: string | Date): string => {
+      if (value instanceof Date) {
+        const temp = new Date(value);
+        temp.setHours(0, 0, 0, 0);
+        return formatDateToYMD(temp);
       }
 
-      const account = accountMap.get(accountId)!;
-      const existingSpend = account.dailySpend.get(date) || 0;
-      account.dailySpend.set(date, existingSpend + spend);
-      account.totalSpend += spend;
-    });
+      if (typeof value === "string" && value.trim() !== "") {
+        const temp = new Date(value);
+        if (!Number.isNaN(temp.getTime())) {
+          temp.setHours(0, 0, 0, 0);
+          return formatDateToYMD(temp);
+        }
+        return value.substring(0, 10);
+      }
 
-    // Convert sang DTO format
-    const accounts: AccountSpendDetailWithDailyDto[] = Array.from(
-      accountMap.entries(),
-    ).map(([accountId, data]) => {
-      const dailySpend: DailySpendDto[] = dates.map((date) => {
-        // Format date thành YYYY-MM-DD
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        const dateStr = `${year}-${month}-${day}`;
+      return response.range.fromDate;
+    };
 
-        // Lấy spend từ map
-        let spend = data.dailySpend.get(dateStr) || 0;
+    for (const row of reportRows) {
+      const adChannelId = Number(row.adChannelId);
+      if (!Number.isFinite(adChannelId)) continue;
 
-        // Nếu không tìm thấy, thử tìm với các format khác từ DB
-        if (spend === 0) {
-          for (const [key, value] of data.dailySpend.entries()) {
-            if (key.includes(dateStr) || dateStr.includes(key)) {
-              spend = value;
-              break;
-            }
-          }
+      const dateStr = normalizeDate(row.date);
+      if (!dateSet.has(dateStr)) continue;
+
+      const spend = parseFloat(row.spend ?? "0") || 0;
+
+      totalByDate.set(dateStr, (totalByDate.get(dateStr) ?? 0) + spend);
+
+      const mapping = adChannelMappings.get(adChannelId);
+      if (!mapping) continue;
+
+      if (userIdFilter && !userIdFilter.includes(mapping.userId)) {
+        continue;
+      }
+
+      let user = usersMap.get(mapping.userId);
+      if (!user) {
+        user = {
+          fullName: mapping.fullName || `User ${mapping.userId}`,
+          daily: new Map<string, number>(),
+          totalSpend: 0,
+          accounts: withDetail
+            ? new Map<
+                number,
+                {
+                  accountName: string;
+                  accountProviderId: string;
+                  daily: Map<string, number>;
+                  totalSpend: number;
+                }
+              >()
+            : undefined,
+        };
+        usersMap.set(mapping.userId, user);
+      }
+
+      user.totalSpend += spend;
+      user.daily.set(dateStr, (user.daily.get(dateStr) ?? 0) + spend);
+
+      if (withDetail && user.accounts) {
+        let account = user.accounts.get(adChannelId);
+        if (!account) {
+          account = {
+            accountName: mapping.adChannelName || `Ad Channel ${adChannelId}`,
+            accountProviderId: mapping.adProviderId || "",
+            daily: new Map<string, number>(),
+            totalSpend: 0,
+          };
+          user.accounts.set(adChannelId, account);
         }
 
-        return {
-          date: dateStr,
-          spend,
-        };
-      });
+        account.totalSpend += spend;
+        account.daily.set(dateStr, (account.daily.get(dateStr) ?? 0) + spend);
+      }
+    }
 
+    for (const [userId, info] of userSummaries.entries()) {
+      if (userIdFilter && !userIdFilter.includes(userId)) {
+        continue;
+      }
+
+      if (!usersMap.has(userId)) {
+        usersMap.set(userId, {
+          fullName: info.fullName,
+          daily: new Map<string, number>(),
+          totalSpend: 0,
+          accounts: withDetail
+            ? new Map<
+                number,
+                {
+                  accountName: string;
+                  accountProviderId: string;
+                  daily: Map<string, number>;
+                  totalSpend: number;
+                }
+              >()
+            : undefined,
+        });
+      }
+    }
+
+    response.totals = dateList.map((date) => {
+      const spend = totalByDate.get(date) ?? 0;
       return {
-        accountId,
-        accountName: data.accountName,
-        accountProviderId: data.accountProviderId,
-        totalSpend: data.totalSpend,
-        dailySpend,
+        date,
+        spend: Number(spend.toFixed(2)),
       };
     });
 
-    const totalSpend = accounts.reduce((sum, acc) => sum + acc.totalSpend, 0);
+    const users: AdSpendReportUserDto[] = Array.from(usersMap.entries())
+      .map(([userId, data]) => {
+        const dailySpend: DailySpendDto[] = dateList.map((date) => {
+          const spend = data.daily.get(date) ?? 0;
+          return {
+            date,
+            spend: Number(spend.toFixed(2)),
+          };
+        });
 
-    return {
-      userId: user.id,
-      fullName: user.fullName || `User ${user.id}`,
-      totalSpend,
-      accounts: accounts.sort((a, b) => b.totalSpend - a.totalSpend),
-    };
+        let accounts: AccountSpendDetailWithDailyDto[] | undefined;
+        if (withDetail && data.accounts) {
+          accounts = Array.from(data.accounts.entries())
+            .map(([accountId, accountData]) => ({
+              accountId,
+              accountName: accountData.accountName,
+              accountProviderId: accountData.accountProviderId,
+              totalSpend: Number(accountData.totalSpend.toFixed(2)),
+              dailySpend: dateList.map((date) => {
+                const spend = accountData.daily.get(date) ?? 0;
+                return {
+                  date,
+                  spend: Number(spend.toFixed(2)),
+                };
+              }),
+            }))
+            .sort((a, b) => b.totalSpend - a.totalSpend);
+        }
+
+        return {
+          userId,
+          fullName: data.fullName,
+          totalSpend: Number(data.totalSpend.toFixed(2)),
+          dailySpend,
+          accounts,
+        };
+      })
+      .sort((a, b) => b.totalSpend - a.totalSpend);
+
+    response.users = users;
+
+    return response;
   }
 }

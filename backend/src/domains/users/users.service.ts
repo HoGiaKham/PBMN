@@ -2,12 +2,14 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import * as bcrypt from "bcryptjs";
 import { DbUtilsService } from "src/common/services/db-utils.service";
-import { In, Repository } from "typeorm";
+import { In, Repository, SelectQueryBuilder } from "typeorm";
 import { User } from "./entities/user.entity";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { Role } from "../roles/entities/role.entity";
+import { FindUsersQueryDto } from "./dto/find-users-query.dto";
+import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 
 @Injectable()
 export class UsersService {
@@ -18,53 +20,54 @@ export class UsersService {
   ) {}
 
   // Lấy tất cả user
-  async findAll(options: {
-    page: number;
-    limit: number;
-    username?: string;
-    fullName?: string;
-  }): Promise<PaginatedResult<User>> {
-    const { page, limit, username, fullName } = options;
+  async findAll(query: FindUsersQueryDto): Promise<PaginatedResult<User>> {
+    const { page, limit, username, fullName, isConnectAdChannel } = query;
     const skip = (page - 1) * limit;
 
-    return this.dbUtilsService.executeSafely(async () => {
-      // Count
-      const countQuery = this.userRepo.createQueryBuilder("user");
-      countQuery.where("user.deletedAt IS NULL");
+    const applyFilters = <T extends SelectQueryBuilder<User>>(qb: T): T => {
+      qb.where("user.deletedAt IS NULL");
 
       if (username) {
-        countQuery.andWhere("LOWER(user.username) LIKE LOWER(:username)", {
+        qb.andWhere("LOWER(user.username) LIKE LOWER(:username)", {
           username: `%${username}%`,
         });
       }
 
       if (fullName) {
-        countQuery.andWhere("LOWER(user.fullName) LIKE LOWER(:fullName)", {
+        qb.andWhere("LOWER(user.fullName) LIKE LOWER(:fullName)", {
           fullName: `%${fullName}%`,
         });
       }
 
+      if (typeof isConnectAdChannel === "boolean") {
+        const accountChannelSubQuery = qb
+          .subQuery()
+          .select("1")
+          .from(AccountChannel, "accountChannel")
+          .where("accountChannel.userId = user.id")
+          .andWhere("accountChannel.isActive = :isActive", { isActive: true });
+
+        if (isConnectAdChannel) {
+          qb.andWhere(`EXISTS ${accountChannelSubQuery.getQuery()}`);
+        } else {
+          qb.andWhere(`NOT EXISTS ${accountChannelSubQuery.getQuery()}`);
+        }
+      }
+
+      return qb;
+    };
+
+    return this.dbUtilsService.executeSafely(async () => {
+      const countQuery = applyFilters(this.userRepo.createQueryBuilder("user"));
       const total = await countQuery.getCount();
 
-      // Data query
-      const userQuery = this.userRepo
-        .createQueryBuilder("user")
-        .leftJoinAndSelect("user.roles", "role")
-        .where("user.deletedAt IS NULL");
+      const dataQuery = applyFilters(
+        this.userRepo
+          .createQueryBuilder("user")
+          .leftJoinAndSelect("user.roles", "role"),
+      );
 
-      if (username) {
-        userQuery.andWhere("LOWER(user.username) LIKE LOWER(:username)", {
-          username: `%${username}%`,
-        });
-      }
-
-      if (fullName) {
-        userQuery.andWhere("LOWER(user.fullName) LIKE LOWER(:fullName)", {
-          fullName: `%${fullName}%`,
-        });
-      }
-
-      const data = await userQuery
+      const data = await dataQuery
         .orderBy("user.createdAt", "DESC")
         .skip(skip)
         .take(limit)

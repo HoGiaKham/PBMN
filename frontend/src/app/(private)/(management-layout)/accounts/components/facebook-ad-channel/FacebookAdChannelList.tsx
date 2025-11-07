@@ -5,8 +5,11 @@ import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay
 import { showToast } from "@/components/common/ToastMessage"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { Account } from "@/features/account/types"
-import { AdChannel } from "@/features/channel/types"
-import { connectFacebookAdAccounts } from "@/features/facebook/services/facebook-service"
+import { AccountAdChannelRole, AdChannel } from "@/features/channel/types"
+import {
+  connectFacebookAdAccounts,
+} from "@/features/facebook/services/facebook-service"
+import { updateAccountAdChannelRoles } from "@/features/channel/services/ad-channel-service"
 import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import { useFacebookAdAccountsInfiniteQuery } from "@/hooks/queries/infinite/useFacebookAdAccountQuery"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -14,6 +17,8 @@ import FacebookAdChannelItem from "./FacebookAdChannelItem"
 import FacebookAdChannelSettings from "./FacebookAdChannelSettings"
 import SearchInput from "@/components/common/form/SearchInput"
 import ConnectionActionButtons from "../facebook-channel/ConnectionActionButtons"
+import { LuDollarSign, LuLoader } from "react-icons/lu"
+import FacebookAdChannelSkeletonRows from "./FacebookAdChannelSkeletonRows"
 
 export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
   MANAGE: { label: "Quản lý tài khoản", color: "bg-blue-100 text-blue-800" },
@@ -46,6 +51,9 @@ export default function FacebookAdChannelList({ account }: Props) {
   const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
   const [adAccounts, setAdAccounts] = useState<FacebookAdAccountWithStatus[]>([])
   const [saving, setSaving] = useState(false)
+  const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(new Map())
+  const [costPendingChanges, setCostPendingChanges] = useState<Map<number, boolean>>(new Map())
+  const [costApplying, setCostApplying] = useState(false)
 
   // Delay loading để hiển thị skeleton
   // isFetching bao gồm cả isLoading và isRefetching
@@ -73,15 +81,13 @@ export default function FacebookAdChannelList({ account }: Props) {
     )
   }, [adAccounts, searchQuery])
 
-  // Đơn giản: Map<adAccountId, boolean> - true = connect, false = disconnect
-  const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(new Map())
-
   // Append ad account mới vào state thay vì flatMap lại toàn bộ
   useEffect(() => {
     if (!data?.pages || data.pages.length === 0) {
       setAdAccounts([])
       processedPagesCountRef.current = 0
       dataPagesRef.current = []
+      setCostPendingChanges(new Map())
       return
     }
 
@@ -95,6 +101,7 @@ export default function FacebookAdChannelList({ account }: Props) {
       setAdAccounts([])
       processedPagesCountRef.current = 0
       dataPagesRef.current = data.pages
+      setCostPendingChanges(new Map())
     }
 
     // Chỉ xử lý pages mới chưa được xử lý
@@ -119,6 +126,13 @@ export default function FacebookAdChannelList({ account }: Props) {
     setSelectedAdChannel(adChannel)
     setOpenModalWorkflow(true)
   }, [])
+
+  const hasCostSelectableItems = useMemo(
+    () => filteredAdAccounts.some((accountItem) => accountItem.adChannel && accountItem.initialConnected),
+    [filteredAdAccounts],
+  )
+
+  const costPendingCount = costPendingChanges.size
 
   // Handle toggle - update ngay lập tức
   const handleToggle = useCallback(
@@ -200,6 +214,22 @@ export default function FacebookAdChannelList({ account }: Props) {
       return newMap
     })
   }, [filteredAdAccounts])
+
+  const handleCostSelectionChange = (
+    accountAdChannelId: number,
+    selected: boolean,
+    original: boolean,
+  ) => {
+    setCostPendingChanges((prev) => {
+      const next = new Map(prev)
+      if (selected === original) {
+        next.delete(accountAdChannelId)
+      } else {
+        next.set(accountAdChannelId, selected)
+      }
+      return next
+    })
+  }
 
   const handleApplyChanges = async () => {
     if (!accountId || pendingChanges.size === 0) {
@@ -296,6 +326,145 @@ export default function FacebookAdChannelList({ account }: Props) {
     }
   }
 
+  const handleApplyCost = useCallback(async () => {
+    if (costPendingChanges.size === 0) {
+      showToast({
+        status: "failed",
+        title: "Không có thay đổi",
+        content: "Chưa chọn tài khoản quảng cáo nào để áp dụng chi phí.",
+      })
+      return
+    }
+
+    const entries = Array.from(costPendingChanges.entries())
+
+    if (entries.length === 0) {
+      showToast({
+        status: "failed",
+        title: "Không thể áp dụng",
+        content: "Không tìm thấy kênh quảng cáo hợp lệ để áp dụng chi phí.",
+      })
+      return
+    }
+
+    const assignIds: number[] = []
+    const removeIds: number[] = []
+
+    for (const [accountAdChannelId, selected] of entries) {
+      const account = adAccounts.find(
+        (item) => item.adChannel?.accountAdChannelId === accountAdChannelId,
+      )
+      if (!account || !account.adChannel) {
+        continue
+      }
+      const original = account.adChannel.roles?.includes(AccountAdChannelRole.COST_OWNER) ?? false
+      if (selected === original) {
+        continue
+      }
+      if (selected) {
+        assignIds.push(accountAdChannelId)
+      } else {
+        removeIds.push(accountAdChannelId)
+      }
+    }
+
+    if (assignIds.length === 0 && removeIds.length === 0) {
+      setCostPendingChanges(new Map())
+      showToast({
+        status: "failed",
+        title: "Không có thay đổi",
+        content: "Chưa có cập nhật chi phí nào được chọn.",
+      })
+      return
+    }
+
+    const MAX_BATCH = 50
+
+    const processInBatches = async (ids: number[], assign: boolean) => {
+      let updated = 0
+      for (let i = 0; i < ids.length; i += MAX_BATCH) {
+        const chunk = ids.slice(i, i + MAX_BATCH)
+        if (chunk.length === 0) continue
+        const result = await updateAccountAdChannelRoles({
+          accountAdChannelIds: chunk,
+          role: AccountAdChannelRole.COST_OWNER,
+          assign,
+        })
+        updated += result?.updated ?? chunk.length
+      }
+      return updated
+    }
+
+    try {
+      setCostApplying(true)
+      let updatedCount = 0
+
+      if (assignIds.length > 0) {
+        updatedCount += await processInBatches(assignIds, true)
+      }
+
+      if (removeIds.length > 0) {
+        updatedCount += await processInBatches(removeIds, false)
+      }
+
+      const changesMap = new Map(entries)
+
+      setAdAccounts((prev) =>
+        prev.map((item) => {
+          const accountAdChannelId = item.adChannel?.accountAdChannelId
+          if (!accountAdChannelId || !changesMap.has(accountAdChannelId) || !item.adChannel) {
+            return item
+          }
+
+          const shouldAssign = changesMap.get(accountAdChannelId) as boolean
+          const roleSet = new Set(item.adChannel.roles ?? [])
+
+          if (shouldAssign) {
+            roleSet.add(AccountAdChannelRole.COST_OWNER)
+          } else {
+            roleSet.delete(AccountAdChannelRole.COST_OWNER)
+          }
+
+          const updatedRoles = Array.from(roleSet)
+
+          return {
+            ...item,
+            adChannel: {
+              ...item.adChannel,
+              roles: updatedRoles.length > 0 ? updatedRoles : undefined,
+            },
+          }
+        }),
+      )
+
+      setCostPendingChanges(new Map())
+
+      const totalChanges = entries.length
+      const assignedCount = assignIds.length
+      const removedCount = removeIds.length
+
+      showToast({
+        status: updatedCount === totalChanges ? "success" : "default",
+        title: "Áp dụng chi phí",
+        content:
+          updatedCount === totalChanges
+            ? `Đã cập nhật chi phí cho ${assignedCount} kênh và gỡ khỏi ${removedCount} kênh.`
+            : `Đã cập nhật ${updatedCount}/${totalChanges} kênh.`,
+      })
+
+      await refetch()
+    } catch (error: any) {
+      const message = error instanceof Error ? error.message : ""
+      showToast({
+        status: "failed",
+        title: "Áp dụng chi phí thất bại",
+        content: message ? `Có lỗi xảy ra: ${message}` : "Vui lòng thử lại sau.",
+      })
+    } finally {
+      setCostApplying(false)
+    }
+  }, [adAccounts, costPendingChanges, refetch])
+
   // infinite scroll
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
@@ -336,6 +505,27 @@ export default function FacebookAdChannelList({ account }: Props) {
             pendingChangesCount={pendingChanges.size}
             isApplying={saving}
           />
+          <button
+            type="button"
+            onClick={handleApplyCost}
+            disabled={
+              costApplying ||
+              costPendingCount === 0 ||
+              !hasCostSelectableItems
+            }
+            className="group relative pl-3 pr-4 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-700 rounded shadow-sm hover:shadow hover:from-purple-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-purple-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-purple-600 disabled:hover:to-indigo-700 transition-all duration-200"
+          >
+            <span className="flex items-center gap-1.5">
+              {costApplying ? (
+                <LuLoader className="w-4 h-4 animate-spin" />
+              ) : (
+                <LuDollarSign className="w-4 h-4" />
+              )}
+              {costApplying
+                ? "Đang áp dụng chi phí..."
+                : `Áp dụng chi phí${costPendingCount ? ` (${costPendingCount})` : ""}`}
+            </span>
+          </button>
         </div>
       </div>
 
@@ -375,13 +565,19 @@ export default function FacebookAdChannelList({ account }: Props) {
                 </th>
                 <th
                   rowSpan={2}
+                  className="px-4 py-2.5 border-r border-b border-line text-center max-w-[120px] min-w-[120px]"
+                >
+                  Chi phí
+                </th>
+                <th
+                  rowSpan={2}
                   className="px-4 py-2.5 border-r border-b border-line min-w-[120px] text-center"
                 >
                   Webhook
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[120px] text-center"
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[140px] text-center"
                 >
                   Trạng thái
                 </th>
@@ -408,55 +604,52 @@ export default function FacebookAdChannelList({ account }: Props) {
             </thead>
             <tbody>
               {visibleLoading && filteredAdAccounts.length === 0 ? (
-                // Skeleton rows khi đang loading lần đầu
-                Array.from({ length: 5 }).map((_, idx) => (
-                  <tr key={`skeleton-${idx}`} className="hover:bg-slate-100 even:bg-slate-100">
-                    <td className="px-3 py-2 text-center border-r border-b border-line">
-                      <div className="w-9 h-5 bg-slate-200 rounded-full animate-pulse mx-auto" />
-                    </td>
-                    <td className="px-3 py-2 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]">
-                      <div className="h-8 bg-slate-200 rounded animate-pulse w-full max-w-[160px]" />
-                    </td>
-                    <td className="px-3 py-2 border-r border-b border-line align-middle min-w-[480px] max-w-[480px] w-[480px]">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-slate-200 rounded animate-pulse flex-shrink-0" />
-                        <div className="flex flex-col gap-1.5 flex-1 min-w-0">
-                          <div className="h-4 bg-slate-200 rounded animate-pulse w-full max-w-[400px]" />
-                          <div className="h-3 bg-slate-200 rounded animate-pulse w-full max-w-[300px]" />
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-2 py-2 border-r border-b border-line align-middle">
-                      <div className="flex justify-center">
-                        <div className="w-6 h-6 bg-slate-200 rounded-full animate-pulse" />
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 border-r border-b border-line align-middle">
-                      <div className="flex justify-center">
-                        <div className="h-5 bg-slate-200 rounded animate-pulse w-20" />
-                      </div>
-                    </td>
-                    <td className="px-3 py-2 border-r border-b border-line align-middle">
-                      <div className="h-4 bg-slate-200 rounded animate-pulse w-24" />
-                    </td>
-                    {Object.keys(AD_ACCOUNT_TASK_INFO).map((key) => (
-                      <td key={key} className="px-6 py-2 border-r border-b border-line text-center">
-                        <div className="h-5 bg-slate-200 rounded animate-pulse w-12 mx-auto" />
-                      </td>
-                    ))}
-                  </tr>
-                ))
+                <FacebookAdChannelSkeletonRows
+                  taskKeys={Object.keys(AD_ACCOUNT_TASK_INFO)}
+                />
               ) : (
-                filteredAdAccounts.map((acc) => (
-                  <FacebookAdChannelItem
-                    key={acc.id}
-                    acc={acc}
-                    pendingChange={pendingChanges.get(acc.id)}
-                    onToggle={handleToggle}
-                    accountAccessToken={accessToken}
-                    onOpenWorkflow={handleOpenModalWorkflow}
-                  />
-                ))
+                filteredAdAccounts.map((acc) => {
+                  const accountAdChannelId = acc.adChannel?.accountAdChannelId
+                  const originalCostApplied =
+                    acc.adChannel?.roles?.includes(AccountAdChannelRole.COST_OWNER) ?? false
+                  const pendingCostValue =
+                    accountAdChannelId !== undefined
+                      ? costPendingChanges.get(accountAdChannelId)
+                      : undefined
+                  const costSelected =
+                    accountAdChannelId !== undefined
+                      ? pendingCostValue ?? originalCostApplied
+                      : false
+                  const costHasChanges =
+                    accountAdChannelId !== undefined && pendingCostValue !== undefined
+                  const costSelectionEnabled = Boolean(
+                    accountAdChannelId !== undefined && acc.initialConnected,
+                  )
+
+                  return (
+                    <FacebookAdChannelItem
+                      key={acc.id}
+                      acc={acc}
+                      pendingChange={pendingChanges.get(acc.id)}
+                      onToggle={handleToggle}
+                      accountAccessToken={accessToken}
+                      onOpenWorkflow={handleOpenModalWorkflow}
+                      costSelectionEnabled={costSelectionEnabled}
+                      costSelected={costSelected}
+                      costHasChanges={costHasChanges}
+                      onCostSelectionChange={
+                        costSelectionEnabled && accountAdChannelId !== undefined
+                          ? (next) =>
+                              handleCostSelectionChange(
+                                accountAdChannelId,
+                                next,
+                                originalCostApplied,
+                              )
+                          : undefined
+                      }
+                    />
+                  )
+                })
               )}
             </tbody>
           </table>

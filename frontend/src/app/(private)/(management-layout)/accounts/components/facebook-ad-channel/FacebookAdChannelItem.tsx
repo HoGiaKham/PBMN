@@ -1,40 +1,35 @@
 "use client"
 
 import { AdChannel } from "@/features/channel/types"
-import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
-import clsx from "clsx"
-import {
-  LuCircleCheckBig as CircleCheckBig,
-  LuCircleX as CircleX,
-  LuMonitorCog as MonitorCog,
-  LuCircleCheck as CheckCircle,
-  LuCircleX as XCircleIcon,
-  LuClock as Clock,
-  LuTriangleAlert as AlertCircle,
-  LuRefreshCw as RefreshCw,
-} from "react-icons/lu"
-import Image from "next/image"
-import {
-  getFacebookPictureUrl,
-  getFacebookPictureUrlWithToken,
-} from "@/lib/server/getFacebookPublic"
-import React, { memo, useMemo, useCallback, SyntheticEvent, useState } from "react"
-import { AD_ACCOUNT_TASK_INFO } from "./FacebookAdChannelList"
 import {
   ChannelWebhookStatusEnum,
   ChannelWebhookStatusLabel,
 } from "@/features/channel/types/enums/channel-webhook-status.enum"
+import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
+import {
+  getFacebookPictureUrl,
+  getFacebookPictureUrlWithToken,
+} from "@/lib/server/getFacebookPublic"
+import clsx from "clsx"
+import Image from "next/image"
+import { memo, SyntheticEvent, useCallback, useMemo, useState } from "react"
+import {
+  LuCircleCheck as CheckCircle,
+  LuCircleCheckBig as CircleCheckBig,
+  LuCircleX as CircleX,
+  LuMonitorCog as MonitorCog,
+  LuCircleX as XCircleIcon
+} from "react-icons/lu"
+import { AD_ACCOUNT_TASK_INFO } from "./FacebookAdChannelList"
 
 // Status Icon Component (similar to FacebookChannelItem)
 type FacebookAdChannelItemStatusIconProps = {
   status?: ChannelWebhookStatusEnum
-  isWarning?: boolean
   label: string
 }
 
 const FacebookAdChannelItemStatusIcon = memo(function FacebookAdChannelItemStatusIcon({
   status,
-  isWarning = false,
   label,
 }: FacebookAdChannelItemStatusIconProps) {
   const [showTooltip, setShowTooltip] = useState(false)
@@ -100,6 +95,10 @@ type Props = {
   pendingChange?: boolean // Giá trị pending từ parent (nếu user đã toggle)
   onToggle: (adAccountId: string) => void
   onOpenWorkflow?: (adChannel: AdChannel) => void
+  costSelectionEnabled?: boolean
+  costSelected?: boolean
+  costHasChanges?: boolean
+  onCostSelectionChange?: (selected: boolean) => void
 }
 
 const FacebookAdChannelItem = memo(
@@ -109,6 +108,10 @@ const FacebookAdChannelItem = memo(
     pendingChange,
     onToggle,
     onOpenWorkflow,
+    costSelectionEnabled = false,
+    costSelected = false,
+    costHasChanges = false,
+    onCostSelectionChange,
   }: Props) {
     // avatar url: fallback owner -> id
     const avatarUrl = useMemo(() => {
@@ -160,7 +163,7 @@ const FacebookAdChannelItem = memo(
           </div>
         </td>
 
-        {/* Workflow */}
+        {/* Actions */}
         <td className="px-3 py-2 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]">
           <button
             type="button"
@@ -204,6 +207,60 @@ const FacebookAdChannelItem = memo(
             </div>
           </div>
         </td>
+
+        {/* Cost Ownership */}
+        <td className="px-3 py-2 text-center border-r border-b border-line align-middle">
+          <div className="flex flex-col items-center gap-1">
+            <label
+              className={clsx(
+                "inline-flex items-center justify-center",
+                costSelectionEnabled ? "cursor-pointer" : "cursor-not-allowed",
+              )}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <input
+                type="checkbox"
+                className="sr-only"
+                disabled={!costSelectionEnabled}
+                checked={costSelectionEnabled ? costSelected : false}
+                onChange={(event) => {
+                  if (!costSelectionEnabled || !onCostSelectionChange) return
+                  onCostSelectionChange(event.target.checked)
+                }}
+              />
+              <span
+                className={clsx(
+                  "flex h-4 w-4 items-center justify-center rounded border",
+                  costSelectionEnabled ? "border-blue-500" : "border-slate-300 bg-slate-200",
+                  costSelectionEnabled && costSelected ? "bg-blue-600 text-white" : "bg-white",
+                )}
+              >
+                {costSelectionEnabled && costSelected ? (
+                  <span className="h-2 w-2 rounded-sm bg-white" />
+                ) : null}
+              </span>
+            </label>
+            <span
+              className={clsx(
+                "text-[0.65rem] font-semibold",
+                costHasChanges
+                  ? "text-blue-600"
+                  : costSelected
+                    ? "text-emerald-600"
+                    : "text-slate-400",
+              )}
+            >
+              {costHasChanges
+                ? costSelected
+                  ? "Sẽ áp dụng"
+                  : "Sẽ gỡ bỏ"
+                : costSelected
+                  ? "Đã áp dụng"
+                  : "Chưa áp dụng"}
+            </span>
+          </div>
+        </td>
+
         {/* Webhook Status */}
         <td className="px-2 py-2 border-r border-b border-line align-middle">
           {acc.adChannel?.webhookStatus ? (
@@ -219,6 +276,7 @@ const FacebookAdChannelItem = memo(
             </div>
           )}
         </td>
+
         {/* Status */}
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           <div className="flex justify-center">
@@ -230,8 +288,8 @@ const FacebookAdChannelItem = memo(
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           {acc.business?.name ? (
             <div className="w-full">
-              <p className="font-medium text-[0.775rem] line-clamp-1">{acc.business.name}</p>
-              <p className="mt-1 font-medium text-[0.7rem] text-slate-600">
+              <p className="font-medium text-[0.775rem] tracking-tight line-clamp-1">{acc.business.name}</p>
+              <p className="mt-1 font-medium text-[0.7rem] tracking-tight text-slate-600">
                 ID: {acc.business.id}
               </p>
             </div>
@@ -275,6 +333,10 @@ const FacebookAdChannelItem = memo(
     if (prev.pendingChange !== next.pendingChange) return false
     if (prev.onToggle !== next.onToggle) return false
     if (prev.onOpenWorkflow !== next.onOpenWorkflow) return false
+    if (prev.costSelected !== next.costSelected) return false
+    if (prev.costHasChanges !== next.costHasChanges) return false
+    if (prev.costSelectionEnabled !== next.costSelectionEnabled) return false
+    if (prev.onCostSelectionChange !== next.onCostSelectionChange) return false
     return true
   },
 )
@@ -297,7 +359,7 @@ function getAccountStatusLabel(status: number) {
 
   return (
     <span
-      className={`px-2.5 py-1 text-xs leading-none font-semibold rounded-full border ${statusInfo.color}`}
+      className={`px-2 py-1 text-xs leading-none font-semibold rounded-full border ${statusInfo.color}`}
     >
       {statusInfo.label}
     </span>

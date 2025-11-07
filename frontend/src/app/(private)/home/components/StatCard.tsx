@@ -11,7 +11,7 @@ interface StatCardProps {
     value: number
     isPositive: boolean
   }
-  color?: "blue" | "green" | "orange" | "purple" | "red" | "indigo"
+  color?: "blue" | "green" | "orange" | "purple" | "red" | "indigo" | "white"
 }
 
 const colorVariants = {
@@ -19,6 +19,11 @@ const colorVariants = {
     bg: "bg-gradient-to-br from-blue-50 to-blue-100",
     icon: "bg-blue-500 text-white",
     border: "border-blue-200",
+  },
+  white: {
+    bg: "bg-white",
+    icon: "bg-white text-black",
+    border: "border-white",
   },
   green: {
     bg: "bg-gradient-to-br from-emerald-50 to-emerald-100",

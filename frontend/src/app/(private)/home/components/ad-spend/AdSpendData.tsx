@@ -9,10 +9,9 @@ import {
   type UserWithAdChannels,
 } from "@/features/channel/services/ad-channel-service"
 import {
-  getUserSpendDaily,
-  getUserSpendDailyDetail,
-  type UserSpendDetailWithDaily,
-  type UserSpendSummaryWithDaily,
+  getAdSpendReport,
+  type AdSpendReportResponse,
+  type AdSpendReportUser,
 } from "@/features/report/services/report-service"
 import { formatViCurrency } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
@@ -65,54 +64,57 @@ export default function AdSpendData() {
     return selectedAdChannels.map((ch) => ch.id)
   }, [selectedAdChannels])
 
-  // Fetch user spend summary với daily breakdown
-  const { data: userSpendSummary, isLoading: isLoadingUserSpend } = useQuery<
-    UserSpendSummaryWithDaily[]
+  const reportPayload = useMemo(() => {
+    if (!fromDate || !toDate) return null
+
+    const selectedUserIds =
+      selectedUsers.length > 0 ? selectedUsers.map((u) => u.id) : undefined
+    const includeDetail = activeTab === "account" && selectedUserId !== null
+    const combinedUserIds = includeDetail
+      ? Array.from(new Set([...(selectedUserIds ?? []), selectedUserId!]))
+      : selectedUserIds
+
+    return {
+      fromDate,
+      toDate,
+      userIds: combinedUserIds,
+      adChannelIds: selectedAdChannelIds.length > 0 ? selectedAdChannelIds : undefined,
+      withDetail: includeDetail,
+    }
+  }, [fromDate, toDate, selectedUsers, selectedAdChannelIds, activeTab, selectedUserId])
+
+  const { data: adSpendReport, isLoading: isLoadingAdSpend } = useQuery<
+    AdSpendReportResponse | null
   >({
     queryKey: [
       "report",
-      "user-spend",
-      "daily",
-      fromDate?.toISOString(),
-      toDate?.toISOString(),
-      selectedAdChannelIds,
+      "ad-spend",
+      reportPayload?.fromDate ? reportPayload.fromDate.toISOString() : "no-from",
+      reportPayload?.toDate ? reportPayload.toDate.toISOString() : "no-to",
+      reportPayload?.userIds && reportPayload.userIds.length > 0
+        ? reportPayload.userIds.join("-")
+        : "all-users",
+      reportPayload?.adChannelIds && reportPayload.adChannelIds.length > 0
+        ? reportPayload.adChannelIds.join("-")
+        : "all-channels",
+      reportPayload?.withDetail ? "detail" : "summary",
     ],
+    enabled: !!reportPayload,
     queryFn: () => {
-      if (!fromDate || !toDate) return []
-      return getUserSpendDaily(
-        fromDate,
-        toDate,
-        selectedAdChannelIds.length > 0 ? selectedAdChannelIds : undefined,
-      )
+      if (!reportPayload) {
+        return Promise.resolve(null)
+      }
+      return getAdSpendReport(reportPayload)
     },
-    enabled: fromDate !== null && toDate !== null,
   })
 
-  // Fetch user spend detail với daily breakdown (cho tab account)
-  const { data: userSpendDetail, isLoading: isLoadingUserDetail } =
-    useQuery<UserSpendDetailWithDaily | null>({
-      queryKey: [
-        "report",
-        "user-spend",
-        "daily",
-        "detail",
-        selectedUserId,
-        fromDate?.toISOString(),
-        toDate?.toISOString(),
-        selectedAdChannelIds,
-      ],
-      queryFn: () => {
-        if (!selectedUserId || !fromDate || !toDate) return null
-        return getUserSpendDailyDetail(
-          selectedUserId,
-          fromDate,
-          toDate,
-          selectedAdChannelIds.length > 0 ? selectedAdChannelIds : undefined,
-        )
-      },
-      enabled:
-        selectedUserId !== null && fromDate !== null && toDate !== null && activeTab === "account",
-    })
+  const userSpendSummary = useMemo<AdSpendReportUser[]>(
+    () => adSpendReport?.users ?? [],
+    [adSpendReport],
+  )
+  const selectedUserReport = selectedUserId
+    ? userSpendSummary.find((user) => user.userId === selectedUserId)
+    : undefined
 
   // Filter adchannels dựa trên users đã chọn
   const availableAdChannels = useMemo(() => {
@@ -196,13 +198,14 @@ export default function AdSpendData() {
     if (userSpendSummary.length >= 5) return userSpendSummary
 
     const placeholdersNeeded = 5 - userSpendSummary.length
-    const placeholders: UserSpendSummaryWithDaily[] = Array.from({
+    const placeholders: AdSpendReportUser[] = Array.from({
       length: placeholdersNeeded,
     }).map((_, idx) => ({
-      userId: -idx - 1, // Negative ID để phân biệt với real users
+      userId: -idx - 1,
       fullName: "",
       totalSpend: 0,
       dailySpend: [],
+      accounts: [],
     }))
 
     return [...userSpendSummary, ...placeholders]
@@ -210,12 +213,12 @@ export default function AdSpendData() {
 
   // Thêm placeholder accounts vào danh sách nếu số lượng < 5
   const accountsWithPlaceholders = useMemo(() => {
-    if (!userSpendDetail || !userSpendDetail.accounts || userSpendDetail.accounts.length === 0) {
+    if (!selectedUserReport || !selectedUserReport.accounts || selectedUserReport.accounts.length === 0) {
       return []
     }
-    if (userSpendDetail.accounts.length >= 5) return userSpendDetail.accounts
+    if (selectedUserReport.accounts.length >= 5) return selectedUserReport.accounts
 
-    const placeholdersNeeded = 5 - userSpendDetail.accounts.length
+    const placeholdersNeeded = 5 - selectedUserReport.accounts.length
     const placeholders = Array.from({ length: placeholdersNeeded }).map((_, idx) => ({
       accountId: -idx - 1, // Negative ID để phân biệt với real accounts
       accountName: "",
@@ -224,8 +227,8 @@ export default function AdSpendData() {
       dailySpend: [],
     }))
 
-    return [...userSpendDetail.accounts, ...placeholders]
-  }, [userSpendDetail])
+    return [...selectedUserReport.accounts, ...placeholders]
+  }, [selectedUserReport])
 
   return (
     <div className="flex flex-col h-full min-w-0">
@@ -331,7 +334,7 @@ export default function AdSpendData() {
           {activeTab === "user" ? (
             /* User Table */
             <div className="flex-1 w-full overflow-hidden min-h-0 flex flex-col">
-              {isLoadingUserSpend ? (
+              {isLoadingAdSpend ? (
                 <div className="p-8 text-center text-gray-500">Đang tải...</div>
               ) : userSpendSummary && userSpendSummary.length > 0 && dateColumns.length > 0 ? (
                 <div className="flex flex-col h-full overflow-hidden">
@@ -442,7 +445,7 @@ export default function AdSpendData() {
                           <td className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
                             {formatViCurrency(
                               userSpendSummary.reduce(
-                                (sum: number, user: UserSpendSummaryWithDaily) =>
+                                (sum: number, user: AdSpendReportUser) =>
                                   sum + user.totalSpend,
                                 0,
                               ),
@@ -462,9 +465,9 @@ export default function AdSpendData() {
           ) : (
             /* Account Table */
             <div className="flex-1 w-full overflow-hidden min-h-0 flex flex-col">
-              {isLoadingUserDetail ? (
+              {isLoadingAdSpend ? (
                 <div className="p-8 text-center text-gray-500">Đang tải...</div>
-              ) : userSpendDetail && dateColumns.length > 0 ? (
+              ) : selectedUserReport && dateColumns.length > 0 ? (
                 <div className="flex flex-col h-full overflow-hidden">
                   {/* User Info Header */}
                   <div className="bg-blue-50 border-b border-line px-3 py-2 flex-shrink-0">
@@ -472,20 +475,20 @@ export default function AdSpendData() {
                       <div>
                         <div className="text-sm text-gray-600">User</div>
                         <div className="text-lg font-semibold text-gray-900">
-                          {userSpendDetail.fullName || `User ${userSpendDetail.userId}`}
+                          {selectedUserReport.fullName || `User ${selectedUserReport.userId}`}
                         </div>
                       </div>
                       <div className="text-right">
                         <div className="text-sm text-gray-600">Tổng chi phí</div>
                         <div className="text-xl font-bold text-blue-700">
-                          {formatViCurrency(userSpendDetail.totalSpend)}
+                          {formatViCurrency(selectedUserReport.totalSpend)}
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Accounts Table với nhiều cột ngày */}
-                  {userSpendDetail.accounts.length > 0 ? (
+                  {selectedUserReport.accounts && selectedUserReport.accounts.length > 0 ? (
                     <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
                       <table className="w-full min-w-max">
                         <thead className="bg-gray-50 border-b border-line sticky top-0 z-20">
@@ -586,7 +589,7 @@ export default function AdSpendData() {
                             {dateColumns.map((date) => {
                               const dateStr = date.toISOString().split("T")[0]
                               const isToday = dateStr === todayStr
-                              const total = userSpendDetail.accounts
+                              const total = (selectedUserReport.accounts ?? [])
                                 .filter((acc) => acc.accountId >= 0) // Chỉ tính real accounts
                                 .reduce((sum, account) => {
                                   const daily = account.dailySpend.find((d) => d.date === dateStr)
@@ -606,7 +609,7 @@ export default function AdSpendData() {
                             })}
                             <td className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
                               {formatViCurrency(
-                                userSpendDetail.accounts
+                                (selectedUserReport.accounts ?? [])
                                   .filter((acc) => acc.accountId >= 0) // Chỉ tính real accounts
                                   .reduce((sum: number, account) => sum + account.totalSpend, 0),
                               )}
@@ -629,16 +632,16 @@ export default function AdSpendData() {
         </div>
 
         {/* Chart Section */}
-        {activeTab === "account" && userSpendDetail && userSpendDetail.accounts.length > 0 && (
+        {activeTab === "account" && selectedUserReport && selectedUserReport.accounts && selectedUserReport.accounts.length > 0 && (
           <div className="mt-6 flex-shrink-0">
             <AccountSpendChart
-              accounts={userSpendDetail.accounts.map((acc) => ({
+              accounts={selectedUserReport.accounts.map((acc) => ({
                 accountId: acc.accountId,
                 accountName: acc.accountName,
                 accountProviderId: acc.accountProviderId,
                 totalSpend: acc.totalSpend,
               }))}
-              title={`Top 20 Accounts - ${userSpendDetail.fullName || `User ${userSpendDetail.userId}`}`}
+              title={`Top 20 Accounts - ${selectedUserReport.fullName || `User ${selectedUserReport.userId}`}`}
             />
           </div>
         )}

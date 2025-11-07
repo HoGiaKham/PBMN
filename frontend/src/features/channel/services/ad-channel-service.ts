@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { AdChannel, GetChannelsParams } from "../types"
+import { AdChannel, GetChannelsParams, AccountAdChannelRole } from "../types"
 
 /**
  * Lấy danh sách tài khoản quảng cáo theo tài khoản hiện tại
@@ -49,6 +49,21 @@ export async function getAdChannelsWithUsers(
 ): Promise<AdChannelWithUsers[]> {
   const query = buildQueryParams<GetChannelsParams>(params || {})
   return httpRequest("/ad-channels/channels-with-users", { method: "GET", query: query })
+}
+
+export interface UpdateAccountAdChannelRolesPayload {
+  accountAdChannelIds: number[]
+  role: AccountAdChannelRole
+  assign: boolean
+}
+
+export async function updateAccountAdChannelRoles(
+  payload: UpdateAccountAdChannelRolesPayload,
+): Promise<{ updated: number }> {
+  return httpRequest("/ad-channels/account-channels/roles", {
+    method: "PATCH",
+    body: payload,
+  })
 }
 
 /**

@@ -5,7 +5,7 @@ import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
 export default async function httpRequest<T = any, B = any>(
   endpoint: string,
   options: {
-    method?: "GET" | "POST" | "PUT" | "DELETE"
+    method?: "GET" | "POST" | "PUT" | "DELETE" | "PATCH"
     headers?: Record<string, string>
     body?: B
     query?: URLSearchParams

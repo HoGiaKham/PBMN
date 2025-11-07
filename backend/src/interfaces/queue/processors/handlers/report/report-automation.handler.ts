@@ -6,10 +6,18 @@ import { AccountAdChannel } from "src/domains/channels/entities/account-ad-chann
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
+import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { Repository } from "typeorm";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
+
+type SpendRecordInput = {
+  adChannelId: number;
+  spend: number;
+  dateStart: Date;
+  dateStop: Date;
+};
 
 @Injectable()
 export class ReportAutomationHandler implements IJobHandler<any> {
@@ -24,7 +32,7 @@ export class ReportAutomationHandler implements IJobHandler<any> {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
-  ) {}
+  ) { }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async handle(_job: Job) {
@@ -32,10 +40,12 @@ export class ReportAutomationHandler implements IJobHandler<any> {
     const queryResult = await this.adChannelRepo
       .createQueryBuilder("adChannel")
       .innerJoin("adChannel.accountAdChannels", "accountAdChannel")
+      .innerJoin(AccountUser, "accountUser", "accountUser.accountId = accountAdChannel.accountId AND accountUser.userId = accountAdChannel.userId")
       .select([
         "adChannel.id",
         "adChannel.adProviderId",
         "accountAdChannel.accessToken",
+        "accountUser.expiresAt",
       ])
       .where("adChannel.provider = :provider", {
         provider: ChannelProviderEnum.FACEBOOK_AD,
@@ -61,6 +71,7 @@ export class ReportAutomationHandler implements IJobHandler<any> {
         adProviderId: string;
         accessToken: string;
         adChannelId: number;
+        tokenExpiresAt?: Date;
       }>
     >();
 
@@ -73,6 +84,7 @@ export class ReportAutomationHandler implements IJobHandler<any> {
         adProviderId: row.adChannel_adProviderId,
         accessToken: row.accountAdChannel_accessToken,
         adChannelId: row.adChannel_id,
+        tokenExpiresAt: row.accountUser_expiresAt,
       });
     }
 
@@ -92,12 +104,9 @@ export class ReportAutomationHandler implements IJobHandler<any> {
         try {
           // Đảm bảo adProviderId có format act_ prefix
           const batchPayload = chunk.map((account) => {
-            const adAccountId = account.adProviderId.startsWith("act_")
-              ? account.adProviderId
-              : `act_${account.adProviderId}`;
             return {
               method: "GET",
-              relative_url: `${adAccountId}/insights?fields=spend,date_start,date_stop&date_preset=today`,
+              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=last_30d`,
             };
           });
 
@@ -110,9 +119,9 @@ export class ReportAutomationHandler implements IJobHandler<any> {
             },
           );
 
-          // Xử lý response từ batch API và upsert vào database
+          // Xử lý response từ batch API và lưu/cập nhật vào database
           if (Array.isArray(data)) {
-            const upsertPromises: Promise<any>[] = [];
+            const spendRecordMap = new Map<string, SpendRecordInput>();
 
             data.forEach((item: any, index: number) => {
               const account = chunk[index];
@@ -140,15 +149,13 @@ export class ReportAutomationHandler implements IJobHandler<any> {
                           dateStop: new Date(insight.date_stop),
                         };
 
-                        upsertPromises.push(
-                          this.reportAdSpendRepo
-                            .upsert(upsertData, [
-                              "adChannelId",
-                              "dateStart",
-                              "dateStop",
-                            ])
-                            .then(() => {}),
+                        const key = this.buildSpendKey(
+                          upsertData.adChannelId,
+                          upsertData.dateStart,
+                          upsertData.dateStop,
                         );
+
+                        spendRecordMap.set(key, upsertData);
                       }
                     }
                   }
@@ -184,8 +191,9 @@ export class ReportAutomationHandler implements IJobHandler<any> {
               }
             });
 
-            // Chờ tất cả upsert hoàn thành
-            await Promise.allSettled(upsertPromises);
+            if (spendRecordMap.size > 0) {
+              await this.saveSpendRecords(Array.from(spendRecordMap.values()));
+            }
           }
         } catch (error: any) {
           chunk.forEach((account) => {
@@ -228,5 +236,45 @@ export class ReportAutomationHandler implements IJobHandler<any> {
       successCount,
       errorCount,
     };
+  }
+
+  private buildSpendKey(adChannelId: number, dateStart: Date, dateStop: Date): string {
+    return `${adChannelId}-${dateStart.getTime()}-${dateStop.getTime()}`;
+  }
+
+  private async saveSpendRecords(records: SpendRecordInput[]): Promise<void> {
+    if (records.length === 0) {
+      return;
+    }
+
+    const whereConditions = records.map((record) => ({
+      adChannelId: record.adChannelId,
+      dateStart: record.dateStart,
+      dateStop: record.dateStop,
+    }));
+
+    const existingRecords = await this.reportAdSpendRepo.find({ where: whereConditions });
+
+    const existingMap = new Map<string, ReportAdSpend>(
+      existingRecords.map((item) => [
+        this.buildSpendKey(item.adChannelId, item.dateStart, item.dateStop),
+        item,
+      ]),
+    );
+
+    const entities = records.map((record) => {
+      const key = this.buildSpendKey(record.adChannelId, record.dateStart, record.dateStop);
+      const existing = existingMap.get(key);
+
+      if (existing) {
+        return this.reportAdSpendRepo.merge(existing, {
+          spend: record.spend,
+        });
+      }
+
+      return this.reportAdSpendRepo.create(record);
+    });
+
+    await this.reportAdSpendRepo.save(entities);
   }
 }

@@ -53,7 +53,7 @@ export default function PageSettingsModal({
               alt={pageName || `Page ${pageId}`}
               width={50}
               height={50}
-              className="rounded-full"
+              className="rounded-full min-w-[50px] min-h-[50px] max-w-[50px] max-h-[50px]"
             />
             <div className="flex flex-col flex-1">
               <h3 className="font-semibold text-[0.9rem] tracking-tight text-slate-700">

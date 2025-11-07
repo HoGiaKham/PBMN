@@ -8,13 +8,13 @@ import { generateConversationSnippet } from "src/common/helper/generate-conversa
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
 import { FacebookMessageService } from "src/domains/facebook-domain/facebook-messages/facebook-message.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 
 @Injectable()
 export class FacebookMessageExecutor implements IFacebookActionExecutor {
@@ -271,6 +271,12 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       senderName: senderName,
       message: text,
       attachments: normalizedAttachments,
+      templates: referral ? [{
+        type: "referral",
+        adId: referral.ad_id,
+        source: referral.source,
+        postId: referral.ads_context_data?.post_id,
+      }] : null,
       sentAt: date,
       direction: direction,
     });

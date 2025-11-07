@@ -1,6 +1,6 @@
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { AccountAdChannel } from "./entities/account-ad-channel.entity";
 import { AdChannel } from "./entities/ad-channel.entity";
 import { CreateOrUpdateAdChannelDto } from "./dto/create-or-update-ad-channel.dto";
@@ -10,11 +10,16 @@ import {
   UserWithAdChannelsDto,
   AdChannelWithUsersDto,
 } from "./dto/user-with-ad-channels.dto";
+import { UpdateAccountAdChannelRolesDto } from "./dto/update-account-ad-channel-roles.dto";
+import { AccountAdChannelRole } from "./types/enums/account-ad-channel-role.enum";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { FACEBOOK_AD_ACCOUNT_QUERY } from "src/shared/value-objects/cache.constants";
 
 @Injectable()
 export class AdChannelsService {
   private readonly logger = new Logger(AdChannelsService.name);
   constructor(
+    private readonly cacheService: CacheService,
     @InjectRepository(AdChannel)
     private readonly adChannelRepo: Repository<AdChannel>,
 
@@ -271,5 +276,94 @@ export class AdChannelsService {
       adProviderId: r.adProviderId,
       adProviderName: r.adProviderName,
     }));
+  }
+
+  async updateAccountAdChannelRoles(
+    userId: number,
+    dto: UpdateAccountAdChannelRolesDto,
+  ): Promise<{ updated: number }>
+  {
+    const uniqueIds = Array.from(new Set(dto.accountAdChannelIds));
+
+    const accountChannels = await this.accountAdChannelRepo.find({
+      where: { id: In(uniqueIds), userId },
+    });
+
+    if (accountChannels.length !== uniqueIds.length) {
+      const foundIds = new Set(accountChannels.map((item) => item.id));
+      const missing = uniqueIds.filter((id) => !foundIds.has(id));
+      throw new NotFoundException(
+        `Không tìm thấy account_ad_channel với id: ${missing.join(", ")}`,
+      );
+    }
+
+     const adChannelIds = Array.from(
+      new Set(accountChannels.map((item) => item.adChannelId)),
+    );
+
+    let existingAssignments: AccountAdChannel[] = [];
+
+    if (dto.assign) {
+      existingAssignments = await this.accountAdChannelRepo
+        .createQueryBuilder("acc")
+        .where("acc.userId = :userId", { userId })
+        .andWhere("acc.adChannelId IN (:...adChannelIds)", { adChannelIds })
+        .andWhere("FIND_IN_SET(:role, COALESCE(acc.roles, '')) > 0", {
+          role: dto.role,
+        })
+        .getMany();
+    }
+
+    const updatedEntities: AccountAdChannel[] = [];
+
+    for (const entity of accountChannels) {
+      if (dto.assign) {
+        const duplicated = existingAssignments.find(
+          (item) =>
+            item.id !== entity.id &&
+            item.userId === entity.userId &&
+            item.adChannelId === entity.adChannelId,
+        );
+
+        if (duplicated) {
+          throw new BadRequestException(
+            `User ${entity.userId} đã được gán quyền ${dto.role} với adChannel ${entity.adChannelId}`,
+          );
+        }
+      }
+
+      const roleSet = new Set<AccountAdChannelRole>(entity.roles || []);
+
+      if (dto.assign) {
+        roleSet.add(dto.role);
+      } else {
+        roleSet.delete(dto.role);
+      }
+
+      const nextRoles = Array.from(roleSet);
+      const hasChanged =
+        (entity.roles || []).length !== nextRoles.length ||
+        nextRoles.some((role) => !(entity.roles || []).includes(role));
+
+      if (!hasChanged) {
+        continue;
+      }
+
+      entity.roles = nextRoles.length > 0 ? nextRoles : null;
+
+      if (dto.assign && entity.roles?.includes(dto.role)) {
+        existingAssignments.push(entity);
+      }
+
+      updatedEntities.push(entity);
+    }
+
+    if (updatedEntities.length === 0) {
+      return { updated: 0 };
+    }
+
+    await this.accountAdChannelRepo.save(updatedEntities);
+    await this.cacheService.deleteKeysByTag(`${FACEBOOK_AD_ACCOUNT_QUERY}:${userId}`);
+    return { updated: updatedEntities.length };
   }
 }

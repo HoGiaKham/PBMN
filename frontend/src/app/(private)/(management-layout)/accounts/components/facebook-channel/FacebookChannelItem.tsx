@@ -221,7 +221,7 @@ const FacebookChannelItem = memo<Props>(
               alt={`${item.id} avatar`}
               width={36}
               height={36}
-              className="min-w-[36px] max-h-[36px] rounded"
+              className="min-w-[36px] min-h-[36px] max-w-[36px] max-h-[36px] rounded"
             />
             <div className="flex flex-col">
               <div className="font-medium line-clamp-1 tracking-tight text-[0.825rem]">
@@ -275,8 +275,8 @@ const FacebookChannelItem = memo<Props>(
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           {item.business?.name ? (
             <div className="w-full">
-              <p className="font-medium text-[0.775rem] line-clamp-1">{item.business.name}</p>
-              <p className="mt-1 font-medium text-[0.7rem] text-slate-600">
+              <p className="font-medium text-[0.775rem] tracking-tight line-clamp-1">{item.business.name}</p>
+              <p className="mt-1 font-medium text-[0.7rem] tracking-tight text-slate-600">
                 ID: {item.business.id}
               </p>
             </div>
