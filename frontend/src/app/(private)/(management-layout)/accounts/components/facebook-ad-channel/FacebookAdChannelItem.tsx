@@ -213,8 +213,10 @@ const FacebookAdChannelItem = memo(
           <div className="flex flex-col items-center gap-1">
             <label
               className={clsx(
-                "inline-flex items-center justify-center",
-                costSelectionEnabled ? "cursor-pointer" : "cursor-not-allowed",
+                "relative inline-flex items-center justify-center rounded-md transition-all duration-150",
+                costSelectionEnabled
+                  ? "cursor-pointer hover:scale-105 active:scale-95"
+                  : "cursor-not-allowed opacity-60",
               )}
               onClick={(e) => e.stopPropagation()}
             >
@@ -230,23 +232,38 @@ const FacebookAdChannelItem = memo(
               />
               <span
                 className={clsx(
-                  "flex h-4 w-4 items-center justify-center rounded border",
-                  costSelectionEnabled ? "border-blue-500" : "border-slate-300 bg-slate-200",
-                  costSelectionEnabled && costSelected ? "bg-blue-600 text-white" : "bg-white",
+                  "flex h-5 w-5 items-center justify-center rounded border transition-all duration-150",
+                  // 🔽 Logic màu 3 trạng thái
+                  costSelectionEnabled
+                    ? costHasChanges
+                      ? "border-blue-800 bg-blue-800 text-white" // ✅ vừa thay đổi nhưng chưa lưu → primary
+                      : costSelected
+                        ? "border-green-800 bg-green-800 text-white" // ✅ đã áp dụng → xanh lá đậm
+                        : "border-slate-300 bg-white hover:border-primary" // ⚪ chưa chọn
+                    : "border-slate-200 bg-slate-100",
                 )}
               >
-                {costSelectionEnabled && costSelected ? (
-                  <span className="h-2 w-2 rounded-sm bg-white" />
-                ) : null}
+                {(costSelectionEnabled && (costSelected || costHasChanges)) && (
+                  <svg
+                    className="h-4 w-4 text-white" // ⬆️ to hơn một chút, rõ ràng
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={3}
+                    viewBox="0 0 24 24"
+                  >
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
               </span>
             </label>
+
             <span
               className={clsx(
-                "text-[0.65rem] font-semibold",
+                "text-[0.725rem] font-medium transition-colors duration-150",
                 costHasChanges
-                  ? "text-blue-600"
+                  ? "text-blue-800"
                   : costSelected
-                    ? "text-emerald-600"
+                    ? "text-green-800"
                     : "text-slate-400",
               )}
             >

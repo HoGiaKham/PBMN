@@ -7,6 +7,7 @@ import {
 } from "react-icons/lu"
 import Image from "next/image"
 import { memo, useMemo, useState } from "react"
+import type { MouseEvent } from "react"
 import { getFacebookPictureUrlWithToken } from "@/lib/server/getFacebookPublic"
 import { logoutAccount } from "@/features/account/services/account-service"
 import { useQueryClient } from "@tanstack/react-query"
@@ -37,7 +38,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
     return "/images/default-avatar-page.webp"
   }, [account.accountUsers, account.providerAccountId, imageError])
 
-  const handleLogout = async (e: React.MouseEvent) => {
+  const handleLogout = async (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation() // Prevent triggering onView when clicking logout button
 
     if (!confirm(`Bạn có chắc chắn muốn đăng xuất tài khoản "${account.providerAccountName}"?`)) {
@@ -98,12 +99,12 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="group relative flex-shrink-0 px-2.5 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-red-500 to-rose-600 rounded shadow-sm hover:shadow hover:from-red-600 hover:to-rose-700 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-red-500 disabled:hover:to-rose-600 transition-all duration-200"
+              className="outline-none group relative flex-shrink-0 px-2.5 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-red-600 to-rose-600 rounded shadow-sm hover:shadow hover:from-red-00 hover:to-rose-600 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-red-500 disabled:hover:to-rose-600 transition-all duration-200"
               title="Đăng xuất"
             >
               <span className="flex items-center gap-1.5">
                 <LogOut
-                  className="w-4 h-4 transition-transform group-hover:rotate-12 disabled:group-hover:rotate-0"
+                  className="w-4 h-4"
                   size={16}
                 />
                 {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}

@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FacebookAdChannelItem from "./FacebookAdChannelItem"
 import FacebookAdChannelSettings from "./FacebookAdChannelSettings"
 import SearchInput from "@/components/common/form/SearchInput"
-import ConnectionActionButtons from "../facebook-channel/ConnectionActionButtons"
+import ConnectionActionButtons from "../ConnectionActionButtons"
 import { LuDollarSign, LuLoader } from "react-icons/lu"
 import FacebookAdChannelSkeletonRows from "./FacebookAdChannelSkeletonRows"
 
@@ -54,6 +54,7 @@ export default function FacebookAdChannelList({ account }: Props) {
   const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(new Map())
   const [costPendingChanges, setCostPendingChanges] = useState<Map<number, boolean>>(new Map())
   const [costApplying, setCostApplying] = useState(false)
+  const [applyingAllCosts, setApplyingAllCosts] = useState(false)
 
   // Delay loading để hiển thị skeleton
   // isFetching bao gồm cả isLoading và isRefetching
@@ -465,6 +466,82 @@ export default function FacebookAdChannelList({ account }: Props) {
     }
   }, [adAccounts, costPendingChanges, refetch])
 
+  const handleApplyCostAllConnected = useCallback(async () => {
+    const connectedAccountChannelIds = Array.from(
+      new Set(
+        adAccounts
+          .filter((account) => account.initialConnected && account.adChannel?.accountAdChannelId)
+          .map((account) => account.adChannel!.accountAdChannelId!)
+          .filter((id): id is number => typeof id === "number"),
+      ),
+    )
+
+    if (connectedAccountChannelIds.length === 0) {
+      showToast({
+        status: "failed",
+        title: "Không có kênh hợp lệ",
+        content: "Không tìm thấy tài khoản quảng cáo đã kết nối để áp dụng chi phí.",
+      })
+      return
+    }
+
+    try {
+      setApplyingAllCosts(true)
+
+      await updateAccountAdChannelRoles({
+        accountAdChannelIds: connectedAccountChannelIds,
+        role: AccountAdChannelRole.COST_OWNER,
+        assign: true,
+      })
+
+      setAdAccounts((prev) =>
+        prev.map((item) => {
+          const adChannel = item.adChannel
+          const accountAdChannelId = adChannel?.accountAdChannelId
+
+          if (!adChannel || accountAdChannelId === undefined) {
+            return item
+          }
+
+          if (!connectedAccountChannelIds.includes(accountAdChannelId)) {
+            return item
+          }
+
+          const roleSet = new Set(adChannel.roles ?? [])
+          roleSet.add(AccountAdChannelRole.COST_OWNER)
+          const updatedRoles = Array.from(roleSet)
+
+          return {
+            ...item,
+            adChannel: {
+              ...adChannel,
+              roles: updatedRoles,
+            },
+          }
+        }),
+      )
+
+      setCostPendingChanges(new Map())
+
+      showToast({
+        status: "success",
+        title: "Áp dụng chi phí",
+        content: `Đã áp dụng chi phí cho ${connectedAccountChannelIds.length} tài khoản quảng cáo đã kết nối.`,
+      })
+
+      await refetch()
+    } catch (error: any) {
+      const message = error instanceof Error ? error.message : ""
+      showToast({
+        status: "failed",
+        title: "Áp dụng chi phí thất bại",
+        content: message ? `Có lỗi xảy ra: ${message}` : "Vui lòng thử lại sau.",
+      })
+    } finally {
+      setApplyingAllCosts(false)
+    }
+  }, [adAccounts, refetch])
+
   // infinite scroll
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
@@ -524,6 +601,21 @@ export default function FacebookAdChannelList({ account }: Props) {
               {costApplying
                 ? "Đang áp dụng chi phí..."
                 : `Áp dụng chi phí${costPendingCount ? ` (${costPendingCount})` : ""}`}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={handleApplyCostAllConnected}
+            disabled={applyingAllCosts || !hasCostSelectableItems}
+            className="group relative pl-3 pr-4 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded shadow-sm hover:shadow hover:from-emerald-700 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-emerald-600 disabled:hover:to-teal-600 transition-all duration-200"
+          >
+            <span className="flex items-center gap-1.5">
+              {applyingAllCosts ? (
+                <LuLoader className="w-4 h-4 animate-spin" />
+              ) : (
+                <LuDollarSign className="w-4 h-4" />
+              )}
+              {applyingAllCosts ? "Đang áp dụng tất cả..." : "Áp dụng chi phí tất cả"}
             </span>
           </button>
         </div>

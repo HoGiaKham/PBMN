@@ -8,18 +8,12 @@ export class WorkflowScheduler implements OnModuleInit {
   constructor(
     @InjectQueue(QUEUES.WORKFLOW) private readonly queue: Queue,
     @InjectQueue(QUEUES.REPORT) private readonly reportQueue: Queue,
-  ) {}
+  ) { }
 
   async onModuleInit() {
     const repeatables = await this.queue.getJobSchedulers();
     for (const r of repeatables) {
-      // console.debug(
-      //   `[WorkflowScheduler] Listing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}, pattern=${r.pattern}, pattern=${r.template}}`,
-      // );
       if (r.name === JOBS.WORKFLOW_AUTOMATION && !r.pattern) {
-        console.debug(
-          `[WorkflowScheduler] Removing repeatable job: name=${r.name}, every=${r.every}, key=${r.key}, pattern=${r.pattern}`,
-        );
         await this.queue.removeJobScheduler(r.key);
       }
     }

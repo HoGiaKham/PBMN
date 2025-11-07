@@ -17,7 +17,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FacebookChannelItem from "./FacebookChannelItem"
 import FacebookChannelSkeletonRows from "./FacebookChannelSkeletonRows"
 import PageSettingsModal from "./FacebookChannelSettingsModal"
-import ConnectionActionButtons from "./ConnectionActionButtons"
+import ConnectionActionButtons from "../ConnectionActionButtons"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 
 export const TASK_INFO: Record<string, { label: string }> = {

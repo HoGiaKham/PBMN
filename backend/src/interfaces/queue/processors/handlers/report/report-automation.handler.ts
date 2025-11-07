@@ -5,11 +5,11 @@ import { Job } from "bullmq";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
 import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { Repository } from "typeorm";
+import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 
 type SpendRecordInput = {
@@ -88,8 +88,9 @@ export class ReportAutomationHandler implements IJobHandler<any> {
       });
     }
 
-    const results: any[] = [];
-    const errors: Array<{ adProviderId: string; error: string }> = [];
+    let successCount = 0;
+    let totalSpendRecords = 0;
+    const errors: Array<{ adProviderId: string; adChannelId: number; error: string }> = [];
     const BATCH_SIZE = 50; // Facebook Batch API limit
 
     // Xử lý từng nhóm accessToken
@@ -104,12 +105,20 @@ export class ReportAutomationHandler implements IJobHandler<any> {
         try {
           // Đảm bảo adProviderId có format act_ prefix
           const batchPayload = chunk.map((account) => {
+            // Tạo time_range 30 ngày gần nhất (bao gồm hôm nay)
+            const today = new Date();
+            const since = new Date();
+            since.setDate(today.getDate() - 365);
+
+            const sinceStr = since.toISOString().split("T")[0];
+            const untilStr = today.toISOString().split("T")[0];
+
             return {
               method: "GET",
-              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=last_30d&time_increment=1`,
+              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`,
+              // relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`,
             };
           });
-
           const { data } = await this.http.axiosRef.post(
             FACEBOOK_GRAPH_API_URL,
             { batch: batchPayload },
@@ -160,14 +169,11 @@ export class ReportAutomationHandler implements IJobHandler<any> {
                     }
                   }
 
-                  results.push({
-                    adProviderId: account.adProviderId,
-                    adChannelId: account.adChannelId,
-                    data: insightsData,
-                  });
+                  successCount++;
                 } catch (parseError: any) {
                   errors.push({
                     adProviderId: account.adProviderId,
+                    adChannelId: account.adChannelId,
                     error: `Failed to parse response: ${parseError?.message || "Unknown parsing error"}`,
                   });
                 }
@@ -186,19 +192,23 @@ export class ReportAutomationHandler implements IJobHandler<any> {
                 }
                 errors.push({
                   adProviderId: account.adProviderId,
+                  adChannelId: account.adChannelId,
                   error: errorMsg,
                 });
               }
             });
 
             if (spendRecordMap.size > 0) {
-              await this.saveSpendRecords(Array.from(spendRecordMap.values()));
+              const records = Array.from(spendRecordMap.values());
+              await this.upsertSpendRecords(records);
+              totalSpendRecords += records.length;
             }
           }
         } catch (error: any) {
           chunk.forEach((account) => {
             errors.push({
               adProviderId: account.adProviderId,
+              adChannelId: account.adChannelId,
               error: error.message || "Unknown error",
             });
           });
@@ -216,25 +226,19 @@ export class ReportAutomationHandler implements IJobHandler<any> {
       }
     }
 
-    // Tổng kết kết quả
-    const successCount = results.length;
-    const errorCount = errors.length;
-
     this.logger.log(
-      `Report generation completed: ${successCount} success, ${errorCount} errors out of ${queryResult.length} total accounts across ${groupedByToken.size} token groups`,
+      `Report automation completed | tokens=${groupedByToken.size} | accounts=${queryResult.length} | spend_records=${totalSpendRecords} | successes=${successCount} | errors=${errors.length}`,
     );
 
-    if (errorCount > 0) {
-      this.logger.warn(
-        `Failed to fetch insights for ${errorCount} ad accounts. First 10 errors:`,
-        errors.slice(0, 10),
-      );
+    if (errors.length > 0) {
+      this.logger.warn("First 5 errors", errors.slice(0, 5));
     }
 
     return {
       ok: true,
       successCount,
-      errorCount,
+      errorCount: errors.length,
+      spendRecords: totalSpendRecords,
     };
   }
 
@@ -242,39 +246,11 @@ export class ReportAutomationHandler implements IJobHandler<any> {
     return `${adChannelId}-${dateStart.getTime()}-${dateStop.getTime()}`;
   }
 
-  private async saveSpendRecords(records: SpendRecordInput[]): Promise<void> {
+  private async upsertSpendRecords(records: SpendRecordInput[]): Promise<void> {
     if (records.length === 0) {
       return;
     }
 
-    const whereConditions = records.map((record) => ({
-      adChannelId: record.adChannelId,
-      dateStart: record.dateStart,
-      dateStop: record.dateStop,
-    }));
-
-    const existingRecords = await this.reportAdSpendRepo.find({ where: whereConditions });
-
-    const existingMap = new Map<string, ReportAdSpend>(
-      existingRecords.map((item) => [
-        this.buildSpendKey(item.adChannelId, item.dateStart, item.dateStop),
-        item,
-      ]),
-    );
-
-    const entities = records.map((record) => {
-      const key = this.buildSpendKey(record.adChannelId, record.dateStart, record.dateStop);
-      const existing = existingMap.get(key);
-
-      if (existing) {
-        return this.reportAdSpendRepo.merge(existing, {
-          spend: record.spend,
-        });
-      }
-
-      return this.reportAdSpendRepo.create(record);
-    });
-
-    await this.reportAdSpendRepo.save(entities);
+    await this.reportAdSpendRepo.upsert(records, ["adChannelId", "dateStart", "dateStop"]);
   }
 }
