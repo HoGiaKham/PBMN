@@ -181,7 +181,7 @@ export class FacebookMessageService {
       INSERT INTO message (
         messageId, conversationId, channelId, senderPsid, senderName,
         message, attachments, templates, sentAt, direction, fromInternal, internalUserId, messageType, createdAt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
       ON DUPLICATE KEY UPDATE
         message = VALUES(message),
         attachments = VALUES(attachments),
