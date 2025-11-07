@@ -34,8 +34,7 @@ import {
   FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT,
   FACEBOOK_MESSAGE_FIELDS,
   FACEBOOK_MESSAGES_ENDPOINT,
-  FACEBOOK_PASS_THREAD_CONTROL_ENDPOINT,
-  FACEBOOK_SEND_MESSAGE_ENDPOINT,
+  FACEBOOK_SEND_MESSAGE_ENDPOINT
 } from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
 import {
@@ -503,27 +502,27 @@ export class FacebookMessageService {
         };
       }
 
-      try {
-        const response = await firstValueFrom(
-          this.httpService.post(FACEBOOK_PASS_THREAD_CONTROL_ENDPOINT, {
-            recipient: {
-              id: psid,
-            },
-            // target_thread_id: conversationId,
-            target_app_id: process.env.FACEBOOK_CLIENT_ID,
-            metadata: "Human agent taking over",
-          }, {
-            params: {
-              access_token: accessToken,
-            },
-          }),
-        );
+      // try {
+      //   const response = await firstValueFrom(
+      //     this.httpService.post(FACEBOOK_PASS_THREAD_CONTROL_ENDPOINT, {
+      //       recipient: {
+      //         id: psid,
+      //       },
+      //       // target_thread_id: conversationId,
+      //       target_app_id: process.env.FACEBOOK_CLIENT_ID,
+      //       metadata: "Human agent taking over",
+      //     }, {
+      //       params: {
+      //         access_token: accessToken,
+      //       },
+      //     }),
+      //   );
 
-        console.log(response.data);
+      //   console.log(response.data);
 
-      } catch (error) {
-        throwFacebookException(error, "Không thể chuyển quyền thread");
-      }
+      // } catch (error) {
+      //   throwFacebookException(error, "Không thể chuyển quyền thread");
+      // }
 
       // 2. Gửi tin nhắn (và attachments) tới Facebook
       // sendToFacebook sẽ trả về attachments metadata với đầy đủ thông tin
