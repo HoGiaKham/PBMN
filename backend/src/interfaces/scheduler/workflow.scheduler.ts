@@ -18,6 +18,13 @@ export class WorkflowScheduler implements OnModuleInit {
       }
     }
 
+    const reports = await this.reportQueue.getJobSchedulers();
+    for (const r of reports) {
+      if (r.name === JOBS.REPORT_AUTOMATION) {
+        await this.reportQueue.removeJobScheduler(r.key);
+      }
+    }
+
     await this.queue.add(
       JOBS.WORKFLOW_AUTOMATION,
       { trigger: "auto" },
