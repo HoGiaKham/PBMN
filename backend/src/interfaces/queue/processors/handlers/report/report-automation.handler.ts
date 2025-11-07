@@ -106,7 +106,7 @@ export class ReportAutomationHandler implements IJobHandler<any> {
           const batchPayload = chunk.map((account) => {
             return {
               method: "GET",
-              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=last_30d`,
+              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=last_30d&time_increment=1`,
             };
           });
 
