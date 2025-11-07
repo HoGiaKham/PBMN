@@ -40,6 +40,9 @@ export const FACEBOOK_PAGES_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/accounts`;
 /** Endpoint lấy danh sách tài khoản quảng cáo mà user có quyền */
 export const FACEBOOK_AD_ACCOUNTS_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/adaccounts`;
 
+/** Endpoint chuyển quyền thread để dùng human_agent */
+export const FACEBOOK_PASS_THREAD_CONTROL_ENDPOINT = `${FACEBOOK_GRAPH_API_URL}/me/pass_thread_control`;
+
 /**
  * ===============================
  * DANH SÁCH FIELDS (FIELDS PARAM)

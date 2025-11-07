@@ -19,6 +19,7 @@ import {
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import { UploadFile } from "src/domains/upload/entities/upload-file.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { CacheService } from "src/infrastructure/cache/cache.service";
@@ -33,10 +34,10 @@ import {
   FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT,
   FACEBOOK_MESSAGE_FIELDS,
   FACEBOOK_MESSAGES_ENDPOINT,
+  FACEBOOK_PASS_THREAD_CONTROL_ENDPOINT,
   FACEBOOK_SEND_MESSAGE_ENDPOINT,
 } from "src/shared/value-objects/facebook.constants";
 import { Repository } from "typeorm";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import {
   AttachmentInfo,
   SendFacebookMessageDto,
@@ -502,6 +503,28 @@ export class FacebookMessageService {
         };
       }
 
+      try {
+        const response = await firstValueFrom(
+          this.httpService.post(FACEBOOK_PASS_THREAD_CONTROL_ENDPOINT, {
+            recipient: {
+              id: psid,
+            },
+            // target_thread_id: conversationId,
+            target_app_id: process.env.FACEBOOK_CLIENT_ID,
+            metadata: "Human agent taking over",
+          }, {
+            params: {
+              access_token: accessToken,
+            },
+          }),
+        );
+
+        console.log(response.data);
+
+      } catch (error) {
+        throwFacebookException(error, "Không thể chuyển quyền thread");
+      }
+
       // 2. Gửi tin nhắn (và attachments) tới Facebook
       // sendToFacebook sẽ trả về attachments metadata với đầy đủ thông tin
       const pageId = channel.providerId; // Facebook Page ID
@@ -837,6 +860,8 @@ export class FacebookMessageService {
               {
                 recipient: { id: psid },
                 message: { text: message },
+                messaging_type: "MESSAGE_TAG",
+                tag: "HUMAN_AGENT",
               },
               { params },
             ),
@@ -981,6 +1006,8 @@ export class FacebookMessageService {
       const payload = {
         recipient: { id: psid },
         message: { text: message },
+        messaging_type: "MESSAGE_TAG",
+        tag: "HUMAN_AGENT",
       };
 
       try {
