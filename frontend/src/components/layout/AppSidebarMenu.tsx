@@ -3,6 +3,10 @@
 import { useTheme } from "@/context/ThemeContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import clsx from "clsx"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { GrLineChart } from "react-icons/gr"
 import {
   LuBell as Bell,
   LuBot as Bot,
@@ -26,14 +30,6 @@ import {
   LuUsers as Users,
   LuWorkflow as Workflow,
 } from "react-icons/lu"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
-import { IoBarChartOutline } from "react-icons/io5";
-import { MdInsertChartOutlined } from "react-icons/md";
-import { FaChartLine } from "react-icons/fa6";
-import { MdPieChartOutline } from "react-icons/md";
-import { GrLineChart } from "react-icons/gr";
 
 const sizeIcon = 15
 
