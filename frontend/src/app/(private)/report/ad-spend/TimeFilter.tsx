@@ -149,7 +149,7 @@ export default function TimeFilter({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+        className={`inline-flex items-center gap-2 px-3 py-2 rounded-df border text-sm font-medium transition-colors ${
           hasActiveFilter
             ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
             : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
@@ -168,19 +168,10 @@ export default function TimeFilter({
             <div className="px-3 py-3 border-b border-line bg-white">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-slate-700">Lọc nhanh</span>
-                {hasActiveFilter && selectedPreset !== "custom" && (
-                  <button
-                    type="button"
-                    onClick={handleClearAll}
-                    className="text-[0.65rem] text-blue-600 hover:text-blue-700 font-medium"
-                  >
-                    Xóa
-                  </button>
-                )}
               </div>
             </div>
 
-            <div className="p-2">
+            <div className="p-2 space-y-1">
               {presetOptions.map((option) => {
                 const isSelected = selectedPreset === option.id
                 return (
@@ -188,9 +179,9 @@ export default function TimeFilter({
                     key={option.id}
                     type="button"
                     onClick={() => handlePresetClick(option.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded text-xs font-medium transition-colors mb-1 ${
+                    className={`w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent ${
                       isSelected
-                        ? "bg-blue-50 text-blue-600 border border-blue-200"
+                        ? "bg-blue-50 text-blue-600 border-blue-200"
                         : "text-slate-700 hover:bg-white hover:border hover:border-gray-200"
                     }`}
                   >

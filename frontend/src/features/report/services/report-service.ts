@@ -55,6 +55,7 @@ export interface UserSpendDetailWithDailyResponse {
 
 export interface AdSpendReportUser extends UserSpendSummaryWithDaily {
   accounts?: AccountSpendDetailWithDaily[]
+  adChannelIds: number[]
 }
 
 export interface AdSpendReportResponse {
@@ -74,7 +75,26 @@ export interface AdSpendReportRequest {
   withDetail?: boolean
 }
 
-export async function getAdSpendReport(
+export interface AdSpendChannelSummary {
+  adChannelId: number
+  userId: number
+  userFullName: string
+  adChannelName: string
+  adProviderId: string
+  totalSpend: number
+  dailySpend: DailySpend[]
+}
+
+export interface AdSpendChannelReportResponse {
+  range: {
+    fromDate: string
+    toDate: string
+  }
+  totals: DailySpend[]
+  adChannels: AdSpendChannelSummary[]
+}
+
+export async function getAdSpendReportByUser(
   payload: AdSpendReportRequest,
 ): Promise<AdSpendReportResponse> {
   const body: Record<string, unknown> = {
@@ -94,7 +114,29 @@ export async function getAdSpendReport(
     body.withDetail = payload.withDetail
   }
 
-  return httpRequest("/report/ad-spend", {
+  return httpRequest("/report/ad-spend/users", {
+    method: "POST",
+    body,
+  })
+}
+
+export async function getAdSpendReportByChannel(
+  payload: AdSpendReportRequest,
+): Promise<AdSpendChannelReportResponse> {
+  const body: Record<string, unknown> = {
+    fromDate: payload.fromDate.toISOString().split("T")[0],
+    toDate: payload.toDate.toISOString().split("T")[0],
+  }
+
+  if (payload.userIds && payload.userIds.length > 0) {
+    body.userIds = payload.userIds
+  }
+
+  if (payload.adChannelIds && payload.adChannelIds.length > 0) {
+    body.adChannelIds = payload.adChannelIds
+  }
+
+  return httpRequest("/report/ad-spend/channels", {
     method: "POST",
     body,
   })

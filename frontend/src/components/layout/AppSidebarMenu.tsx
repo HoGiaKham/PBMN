@@ -29,6 +29,11 @@ import {
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { IoBarChartOutline } from "react-icons/io5";
+import { MdInsertChartOutlined } from "react-icons/md";
+import { FaChartLine } from "react-icons/fa6";
+import { MdPieChartOutline } from "react-icons/md";
+import { GrLineChart } from "react-icons/gr";
 
 const sizeIcon = 15
 
@@ -51,6 +56,12 @@ export const menuItems: MenuItem[] = [
     label: "Trung tâm thông báo",
     href: "/notification",
     icon: <Bell size={sizeIcon} />,
+    permission: "main.notification",
+  },
+  {
+    label: "Báo cáo chi phí quảng cáo",
+    href: "/report/ad-spend",
+    icon: <GrLineChart size={sizeIcon} />,
     permission: "main.notification",
   },
   {

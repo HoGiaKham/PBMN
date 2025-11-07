@@ -1,7 +1,11 @@
 import { Body, Controller, Post, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { ReportService } from "./report.service";
-import { AdSpendReportRequestDto, AdSpendReportResponseDto } from "./dto/ad-spend-report.dto";
+import {
+  AdSpendReportRequestDto,
+  AdSpendUsersReportResponseDto,
+  AdSpendChannelsReportResponseDto,
+} from "./dto/ad-spend-report.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("report")
@@ -29,7 +33,21 @@ export class ReportController {
   @Post("ad-spend")
   async getAdSpendReport(
     @Body() body: AdSpendReportRequestDto,
-  ): Promise<AdSpendReportResponseDto> {
-    return this.reportService.getAdSpendReport(body);
+  ): Promise<AdSpendUsersReportResponseDto> {
+    return this.reportService.getAdSpendUsersReport(body);
+  }
+
+  @Post("ad-spend/users")
+  async getAdSpendByUsers(
+    @Body() body: AdSpendReportRequestDto,
+  ): Promise<AdSpendUsersReportResponseDto> {
+    return this.reportService.getAdSpendUsersReport(body);
+  }
+
+  @Post("ad-spend/channels")
+  async getAdSpendByChannels(
+    @Body() body: AdSpendReportRequestDto,
+  ): Promise<AdSpendChannelsReportResponseDto> {
+    return this.reportService.getAdSpendAdChannelsReport(body);
   }
 }

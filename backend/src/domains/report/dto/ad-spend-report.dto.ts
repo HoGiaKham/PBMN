@@ -7,7 +7,7 @@ import {
   IsOptional,
   ValidateNested,
 } from "class-validator";
-import { DailySpendDto, AccountSpendDetailWithDailyDto } from "./user-spend.dto";
+import { DailySpendDto } from "./user-spend.dto";
 import {
   parseOptionalBoolean,
   parseOptionalNumberArray,
@@ -43,7 +43,7 @@ export class AdSpendReportRangeDto {
   toDate: string;
 }
 
-export class AdSpendReportUserDto {
+export class AdSpendUserSummaryDto {
   userId: number;
   fullName: string;
   totalSpend: number;
@@ -51,18 +51,40 @@ export class AdSpendReportUserDto {
   @ValidateNested({ each: true })
   dailySpend: DailySpendDto[];
 
-  @IsOptional()
-  @ValidateNested({ each: true })
-  accounts?: AccountSpendDetailWithDailyDto[];
+  @IsArray()
+  @IsInt({ each: true })
+  adChannelIds: number[];
 }
 
-export class AdSpendReportResponseDto {
+export class AdSpendUsersReportResponseDto {
   range: AdSpendReportRangeDto;
 
   @ValidateNested({ each: true })
   totals: DailySpendDto[];
 
   @ValidateNested({ each: true })
-  users: AdSpendReportUserDto[];
+  users: AdSpendUserSummaryDto[];
+}
+
+export class AdSpendChannelSummaryDto {
+  adChannelId: number;
+  userId: number;
+  userFullName: string;
+  adChannelName: string;
+  adProviderId: string;
+  totalSpend: number;
+
+  @ValidateNested({ each: true })
+  dailySpend: DailySpendDto[];
+}
+
+export class AdSpendChannelsReportResponseDto {
+  range: AdSpendReportRangeDto;
+
+  @ValidateNested({ each: true })
+  totals: DailySpendDto[];
+
+  @ValidateNested({ each: true })
+  adChannels: AdSpendChannelSummaryDto[];
 }
 

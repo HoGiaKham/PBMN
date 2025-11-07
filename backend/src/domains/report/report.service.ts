@@ -3,11 +3,13 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ReportAdSpend } from "./entities/report-ad-spend.entity";
 import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
-import { DailySpendDto, AccountSpendDetailWithDailyDto } from "./dto/user-spend.dto";
 import {
   AdSpendReportRequestDto,
-  AdSpendReportResponseDto,
-  AdSpendReportUserDto,
+  AdSpendUsersReportResponseDto,
+  AdSpendChannelsReportResponseDto,
+  AdSpendUserSummaryDto,
+  AdSpendChannelSummaryDto,
+  AdSpendReportRangeDto,
 } from "./dto/ad-spend-report.dto";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
 import { AccountAdChannelRole } from "src/domains/channels/types/enums/account-ad-channel-role.enum";
@@ -19,7 +21,7 @@ export class ReportService {
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
     @InjectRepository(AccountAdChannel)
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
-  ) {}
+  ) { }
 
   private async resolveEffectiveAdChannelIds(
     userIds?: number[],
@@ -185,13 +187,14 @@ export class ReportService {
     };
   }
 
-  async getAdSpendReport(
-    payload: AdSpendReportRequestDto,
-  ): Promise<AdSpendReportResponseDto> {
-    const { fromDate, toDate, userIds, adChannelIds, withDetail } = payload;
-
-    const start = new Date(fromDate);
-    const end = new Date(toDate);
+  private buildDateRange(payload: AdSpendReportRequestDto): {
+    range: AdSpendReportRangeDto;
+    dateList: string[];
+    start: Date;
+    end: Date;
+  } {
+    const start = new Date(payload.fromDate);
+    const end = new Date(payload.toDate);
 
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
       throw new BadRequestException("fromDate/toDate không hợp lệ");
@@ -211,394 +214,375 @@ export class ReportService {
       cursor.setDate(cursor.getDate() + 1);
     }
 
-    const dateSet = new Set(dateList);
-
-    const response: AdSpendReportResponseDto = {
-      range: {
-        fromDate: dateList[0] ?? formatDateToYMD(start),
-        toDate: dateList[dateList.length - 1] ?? formatDateToYMD(end),
-      },
-      totals: dateList.map((date) => ({ date, spend: 0 })),
-      users: [],
+    const range: AdSpendReportRangeDto = {
+      fromDate: dateList[0] ?? formatDateToYMD(start),
+      toDate: dateList[dateList.length - 1] ?? formatDateToYMD(end),
     };
 
-    if (dateList.length === 0) {
-      return response;
+    return { range, dateList, start, end };
+  }
+
+  private normalizeDateValue(value: string | Date): string {
+    if (value instanceof Date) {
+      const temp = new Date(value);
+      temp.setHours(0, 0, 0, 0);
+      return formatDateToYMD(temp);
     }
 
-    const userIdFilter = userIds && userIds.length > 0 ? Array.from(new Set(userIds)) : undefined;
-    const adChannelIdFilter =
-      adChannelIds && adChannelIds.length > 0 ? Array.from(new Set(adChannelIds)) : undefined;
-
-    type AdChannelMapping = {
-      userId: number;
-      fullName: string;
-      adChannelName: string;
-      adProviderId: string;
-      hasCostOwnership: boolean;
-    };
-
-    const adChannelMappings = new Map<number, AdChannelMapping>();
-    const userSummaries = new Map<number, { fullName: string }>();
-
-    if (userIdFilter) {
-      const mappingBuilder = this.accountAdChannelRepo
-        .createQueryBuilder("aac")
-        .leftJoin("aac.user", "user")
-        .leftJoin("aac.adChannel", "adChannel")
-        .select("aac.adChannelId", "adChannelId")
-        .addSelect("aac.userId", "userId")
-        .addSelect("user.fullName", "fullName")
-        .addSelect("adChannel.adProviderName", "adChannelName")
-        .addSelect("adChannel.adProviderId", "adProviderId")
-        .addSelect("aac.roles", "roles")
-        .where("aac.userId IN (:...userIds)", { userIds: userIdFilter })
-        .andWhere("aac.isActive = :isActive", { isActive: true });
-
-      if (adChannelIdFilter) {
-        mappingBuilder.andWhere("aac.adChannelId IN (:...adChannelIds)", {
-          adChannelIds: adChannelIdFilter,
-        });
-      }
-
-      const rows = await mappingBuilder
-        .groupBy("aac.adChannelId")
-        .addGroupBy("aac.userId")
-        .addGroupBy("user.fullName")
-        .addGroupBy("adChannel.adProviderName")
-        .addGroupBy("adChannel.adProviderId")
-        .addGroupBy("aac.roles")
-        .getRawMany<{
-          adChannelId: string;
-          userId: string;
-          fullName: string | null;
-          adChannelName: string | null;
-          adProviderId: string | null;
-          roles: string | null;
-        }>();
-
-      if (rows.length === 0) {
-        return response;
-      }
-
-      rows.forEach((row) => {
-        const adChannelId = Number(row.adChannelId);
-        const userId = Number(row.userId);
-        if (!Number.isFinite(adChannelId) || !Number.isFinite(userId)) {
-          return;
-        }
-
-        const roleList = (row.roles ?? "")
-          .split(",")
-          .map((role: string) => role.trim())
-          .filter(Boolean);
-        const hasCostOwnership = roleList.includes(AccountAdChannelRole.COST_OWNER);
-
-        if (!userSummaries.has(userId)) {
-          userSummaries.set(userId, {
-            fullName: row.fullName || `User ${userId}`,
-          });
-        }
-
-        if (!adChannelMappings.has(adChannelId)) {
-          adChannelMappings.set(adChannelId, {
-            userId,
-            fullName: row.fullName || `User ${userId}`,
-            adChannelName: row.adChannelName || `Ad Channel ${adChannelId}`,
-            adProviderId: row.adProviderId || "",
-            hasCostOwnership,
-          });
-        } else if (hasCostOwnership) {
-          const existing = adChannelMappings.get(adChannelId)!;
-          existing.hasCostOwnership = true;
-        }
-      });
-    }
-
-    const effectiveAdChannelIds = userIdFilter
-      ? Array.from(adChannelMappings.entries())
-          .filter(([, mapping]) => mapping.hasCostOwnership)
-          .map(([id]) => id)
-      : adChannelIdFilter
-      ? [...adChannelIdFilter]
-      : undefined;
-
-    let reportRows: Array<{ adChannelId: string; date: string | Date; spend: string }> = [];
-
-    if (!effectiveAdChannelIds || effectiveAdChannelIds.length > 0) {
-      const reportQuery = this.reportAdSpendRepo
-        .createQueryBuilder("report")
-        .select("report.adChannelId", "adChannelId")
-        .addSelect("DATE(report.dateStart)", "date")
-        .addSelect("SUM(report.spend)", "spend")
-        .where("DATE(report.dateStart) >= :fromDate", {
-          fromDate: response.range.fromDate,
-        })
-        .andWhere("DATE(report.dateStart) <= :toDate", {
-          toDate: response.range.toDate,
-        })
-        .groupBy("report.adChannelId")
-        .addGroupBy("DATE(report.dateStart)");
-
-      if (effectiveAdChannelIds) {
-        reportQuery.andWhere("report.adChannelId IN (:...adChannelIds)", {
-          adChannelIds: effectiveAdChannelIds,
-        });
-      }
-
-      reportRows = await reportQuery.getRawMany<{
-        adChannelId: string;
-        date: string | Date;
-        spend: string;
-      }>();
-    }
-
-    if (!userIdFilter) {
-      const adChannelIdsFromReport = Array.from(
-        new Set(
-          reportRows
-            .map((row) => Number(row.adChannelId))
-            .filter((id) => Number.isFinite(id)),
-        ),
-      );
-
-      if (adChannelIdsFromReport.length > 0) {
-      const rows = await this.accountAdChannelRepo
-          .createQueryBuilder("aac")
-          .leftJoin("aac.user", "user")
-          .leftJoin("aac.adChannel", "adChannel")
-          .select("aac.adChannelId", "adChannelId")
-          .addSelect("aac.userId", "userId")
-          .addSelect("user.fullName", "fullName")
-          .addSelect("adChannel.adProviderName", "adChannelName")
-          .addSelect("adChannel.adProviderId", "adProviderId")
-        .addSelect("aac.roles", "roles")
-          .where("aac.adChannelId IN (:...adChannelIds)", {
-            adChannelIds: adChannelIdsFromReport,
-          })
-          .andWhere("aac.isActive = :isActive", { isActive: true })
-          .groupBy("aac.adChannelId")
-          .addGroupBy("aac.userId")
-          .addGroupBy("user.fullName")
-          .addGroupBy("adChannel.adProviderName")
-        .addGroupBy("adChannel.adProviderId")
-        .addGroupBy("aac.roles")
-          .getRawMany<{
-            adChannelId: string;
-            userId: string;
-            fullName: string | null;
-            adChannelName: string | null;
-            adProviderId: string | null;
-          roles: string | null;
-          }>();
-
-        rows.forEach((row) => {
-          const adChannelId = Number(row.adChannelId);
-          const userId = Number(row.userId);
-          if (!Number.isFinite(adChannelId) || !Number.isFinite(userId)) {
-            return;
-          }
-
-        const roleList = (row.roles ?? "")
-          .split(",")
-          .map((role: string) => role.trim())
-          .filter(Boolean);
-        const hasCostOwnership = roleList.includes(AccountAdChannelRole.COST_OWNER);
-
-        if (!userSummaries.has(userId)) {
-          userSummaries.set(userId, {
-            fullName: row.fullName || `User ${userId}`,
-          });
-        }
-
-        if (!hasCostOwnership) {
-          return;
-        }
-
-          if (!adChannelMappings.has(adChannelId)) {
-            adChannelMappings.set(adChannelId, {
-              userId,
-              fullName: row.fullName || `User ${userId}`,
-              adChannelName: row.adChannelName || `Ad Channel ${adChannelId}`,
-              adProviderId: row.adProviderId || "",
-            hasCostOwnership,
-            });
-          }
-        });
-      }
-    }
-
-    const totalByDate = new Map<string, number>();
-    const usersMap = new Map<
-      number,
-      {
-        fullName: string;
-        daily: Map<string, number>;
-        totalSpend: number;
-        accounts?: Map<
-          number,
-          {
-            accountName: string;
-            accountProviderId: string;
-            daily: Map<string, number>;
-            totalSpend: number;
-          }
-        >;
-      }
-    >();
-
-    const normalizeDate = (value: string | Date): string => {
-      if (value instanceof Date) {
-        const temp = new Date(value);
+    if (typeof value === "string" && value.trim() !== "") {
+      const temp = new Date(value);
+      if (!Number.isNaN(temp.getTime())) {
         temp.setHours(0, 0, 0, 0);
         return formatDateToYMD(temp);
       }
-
-      if (typeof value === "string" && value.trim() !== "") {
-        const temp = new Date(value);
-        if (!Number.isNaN(temp.getTime())) {
-          temp.setHours(0, 0, 0, 0);
-          return formatDateToYMD(temp);
-        }
-        return value.substring(0, 10);
-      }
-
-      return response.range.fromDate;
-    };
-
-    for (const row of reportRows) {
-      const adChannelId = Number(row.adChannelId);
-      if (!Number.isFinite(adChannelId)) continue;
-
-      const dateStr = normalizeDate(row.date);
-      if (!dateSet.has(dateStr)) continue;
-
-      const spend = parseFloat(row.spend ?? "0") || 0;
-
-      totalByDate.set(dateStr, (totalByDate.get(dateStr) ?? 0) + spend);
-
-      const mapping = adChannelMappings.get(adChannelId);
-      if (!mapping) continue;
-
-      if (userIdFilter && !userIdFilter.includes(mapping.userId)) {
-        continue;
-      }
-
-      let user = usersMap.get(mapping.userId);
-      if (!user) {
-        user = {
-          fullName: mapping.fullName || `User ${mapping.userId}`,
-          daily: new Map<string, number>(),
-          totalSpend: 0,
-          accounts: withDetail
-            ? new Map<
-                number,
-                {
-                  accountName: string;
-                  accountProviderId: string;
-                  daily: Map<string, number>;
-                  totalSpend: number;
-                }
-              >()
-            : undefined,
-        };
-        usersMap.set(mapping.userId, user);
-      }
-
-      user.totalSpend += spend;
-      user.daily.set(dateStr, (user.daily.get(dateStr) ?? 0) + spend);
-
-      if (withDetail && user.accounts) {
-        let account = user.accounts.get(adChannelId);
-        if (!account) {
-          account = {
-            accountName: mapping.adChannelName || `Ad Channel ${adChannelId}`,
-            accountProviderId: mapping.adProviderId || "",
-            daily: new Map<string, number>(),
-            totalSpend: 0,
-          };
-          user.accounts.set(adChannelId, account);
-        }
-
-        account.totalSpend += spend;
-        account.daily.set(dateStr, (account.daily.get(dateStr) ?? 0) + spend);
-      }
+      return value.substring(0, 10);
     }
 
-    for (const [userId, info] of userSummaries.entries()) {
-      if (userIdFilter && !userIdFilter.includes(userId)) {
-        continue;
+    return "";
+  }
+
+  private async fetchActiveUserChannels(
+    userIds?: number[],
+    adChannelIds?: number[],
+  ): Promise<{
+    userMap: Map<number, { fullName: string; adChannelIds: Set<number> }>;
+    channelMap: Map<
+      string,
+      {
+        userId: number;
+        adChannelId: number;
+        userFullName: string;
+        adChannelName: string;
+        adProviderId: string;
+      }
+    >;
+  }> {
+    const qb = this.accountAdChannelRepo
+      .createQueryBuilder("aac")
+      .leftJoin("aac.user", "user")
+      .leftJoin("aac.adChannel", "adChannel")
+      .select("aac.userId", "userId")
+      .addSelect("user.fullName", "fullName")
+      .addSelect("aac.adChannelId", "adChannelId")
+      .addSelect("adChannel.adProviderName", "adChannelName")
+      .addSelect("adChannel.adProviderId", "adProviderId")
+      .where("aac.isActive = :isActive", { isActive: true });
+
+    if (userIds && userIds.length > 0) {
+      qb.andWhere("aac.userId IN (:...userIds)", { userIds: Array.from(new Set(userIds)) });
+    }
+
+    if (adChannelIds && adChannelIds.length > 0) {
+      qb.andWhere("aac.adChannelId IN (:...adChannelIds)", {
+        adChannelIds: Array.from(new Set(adChannelIds)),
+      });
+    }
+
+    const rows = await qb.getRawMany<{
+      userId: string;
+      fullName: string | null;
+      adChannelId: string;
+      adChannelName: string | null;
+      adProviderId: string | null;
+    }>();
+
+    const userMap = new Map<number, { fullName: string; adChannelIds: Set<number> }>();
+    const channelMap = new Map<
+      string,
+      {
+        userId: number;
+        adChannelId: number;
+        userFullName: string;
+        adChannelName: string;
+        adProviderId: string;
+      }
+    >();
+
+    rows.forEach((row) => {
+      const userId = Number(row.userId);
+      const adChannelId = Number(row.adChannelId);
+
+      if (!Number.isFinite(userId) || !Number.isFinite(adChannelId)) {
+        return;
       }
 
-      if (!usersMap.has(userId)) {
-        usersMap.set(userId, {
-          fullName: info.fullName,
-          daily: new Map<string, number>(),
-          totalSpend: 0,
-          accounts: withDetail
-            ? new Map<
-                number,
-                {
-                  accountName: string;
-                  accountProviderId: string;
-                  daily: Map<string, number>;
-                  totalSpend: number;
-                }
-              >()
-            : undefined,
+      const fullName = row.fullName || `User ${userId}`;
+      const adChannelName = row.adChannelName || `Ad Channel ${adChannelId}`;
+      const adProviderId = row.adProviderId || "";
+      const compositeKey = `${userId}_${adChannelId}`;
+
+      if (!userMap.has(userId)) {
+        userMap.set(userId, { fullName, adChannelIds: new Set<number>() });
+      }
+
+      userMap.get(userId)!.adChannelIds.add(adChannelId);
+
+      if (!channelMap.has(compositeKey)) {
+        channelMap.set(compositeKey, {
+          userId,
+          adChannelId,
+          userFullName: fullName,
+          adChannelName,
+          adProviderId,
         });
       }
-    }
-
-    response.totals = dateList.map((date) => {
-      const spend = totalByDate.get(date) ?? 0;
-      return {
-        date,
-        spend: Number(spend.toFixed(2)),
-      };
     });
 
-    const users: AdSpendReportUserDto[] = Array.from(usersMap.entries())
-      .map(([userId, data]) => {
-        const dailySpend: DailySpendDto[] = dateList.map((date) => {
-          const spend = data.daily.get(date) ?? 0;
-          return {
-            date,
-            spend: Number(spend.toFixed(2)),
-          };
-        });
+    return { userMap, channelMap };
+  }
 
-        let accounts: AccountSpendDetailWithDailyDto[] | undefined;
-        if (withDetail && data.accounts) {
-          accounts = Array.from(data.accounts.entries())
-            .map(([accountId, accountData]) => ({
-              accountId,
-              accountName: accountData.accountName,
-              accountProviderId: accountData.accountProviderId,
-              totalSpend: Number(accountData.totalSpend.toFixed(2)),
-              dailySpend: dateList.map((date) => {
-                const spend = accountData.daily.get(date) ?? 0;
-                return {
-                  date,
-                  spend: Number(spend.toFixed(2)),
-                };
-              }),
-            }))
-            .sort((a, b) => b.totalSpend - a.totalSpend);
+  private async fetchSpendByAdChannels(
+    fromDate: string,
+    toDate: string,
+    adChannelIds: number[],
+  ): Promise<Array<{ adChannelId: string; date: string | Date; spend: string }>> {
+    if (adChannelIds.length === 0) {
+      return [];
+    }
+
+    return this.reportAdSpendRepo
+      .createQueryBuilder("report")
+      .select("report.adChannelId", "adChannelId")
+      .addSelect("DATE(report.dateStart)", "date")
+      .addSelect("SUM(report.spend)", "spend")
+      .where("DATE(report.dateStart) >= :fromDate", { fromDate })
+      .andWhere("DATE(report.dateStart) <= :toDate", { toDate })
+      .andWhere("report.adChannelId IN (:...adChannelIds)", { adChannelIds })
+      .groupBy("report.adChannelId")
+      .addGroupBy("DATE(report.dateStart)")
+      .getRawMany();
+  }
+
+  async getAdSpendUsersReport(
+    payload: AdSpendReportRequestDto,
+  ): Promise<AdSpendUsersReportResponseDto> {
+    const { range, dateList } = this.buildDateRange(payload);
+
+    if (dateList.length === 0) {
+      return {
+        range,
+        totals: [],
+        users: [],
+      };
+    }
+
+    const { userMap, channelMap } = await this.fetchActiveUserChannels(
+      payload.userIds,
+      payload.adChannelIds,
+    );
+
+    if (userMap.size === 0) {
+      return {
+        range,
+        totals: dateList.map((date) => ({ date, spend: 0 })),
+        users: [],
+      };
+    }
+
+    const channelEntries = Array.from(channelMap.entries());
+    const adChannelIds = Array.from(
+      new Set(channelEntries.map(([, info]) => info.adChannelId)),
+    );
+
+    if (adChannelIds.length === 0) {
+      return {
+        range,
+        totals: dateList.map((date) => ({ date, spend: 0 })),
+        users: Array.from(userMap.entries()).map(([userId, info]) => ({
+          userId,
+          fullName: info.fullName,
+          totalSpend: 0,
+          adChannelIds: Array.from(info.adChannelIds),
+          dailySpend: dateList.map((date) => ({ date, spend: 0 })),
+        })),
+      };
+    }
+
+    const channelMappingsByChannelId = new Map<
+      number,
+      Array<{ key: string; mapping: (typeof channelEntries)[number][1] }>
+    >();
+
+    channelEntries.forEach(([key, mapping]) => {
+      if (!channelMappingsByChannelId.has(mapping.adChannelId)) {
+        channelMappingsByChannelId.set(mapping.adChannelId, []);
+      }
+      channelMappingsByChannelId.get(mapping.adChannelId)!.push({ key, mapping });
+    });
+
+    const spendRows = await this.fetchSpendByAdChannels(range.fromDate, range.toDate, adChannelIds);
+
+    const totalsMap = new Map<string, number>();
+    dateList.forEach((date) => totalsMap.set(date, 0));
+
+    const userDailyMap = new Map<number, Map<string, number>>();
+    const userTotalSpend = new Map<number, number>();
+    userMap.forEach((_, userId) => {
+      const daily = new Map<string, number>();
+      dateList.forEach((date) => daily.set(date, 0));
+      userDailyMap.set(userId, daily);
+      userTotalSpend.set(userId, 0);
+    });
+
+    spendRows.forEach((row) => {
+      const adChannelId = Number(row.adChannelId);
+      const channelMappings = channelMappingsByChannelId.get(adChannelId);
+      if (!channelMappings || channelMappings.length === 0) {
+        return;
+      }
+
+      const normalizedDate = this.normalizeDateValue(row.date) || range.fromDate;
+      if (!totalsMap.has(normalizedDate)) {
+        return;
+      }
+
+      const spend = parseFloat(row.spend ?? "0") || 0;
+      totalsMap.set(normalizedDate, (totalsMap.get(normalizedDate) ?? 0) + spend);
+
+      channelMappings.forEach(({ mapping }) => {
+        const daily = userDailyMap.get(mapping.userId);
+        if (!daily) {
+          return;
         }
+
+        daily.set(normalizedDate, (daily.get(normalizedDate) ?? 0) + spend);
+        userTotalSpend.set(
+          mapping.userId,
+          (userTotalSpend.get(mapping.userId) ?? 0) + spend,
+        );
+      });
+    });
+
+    const totals = dateList.map((date) => ({
+      date,
+      spend: Number((totalsMap.get(date) ?? 0).toFixed(2)),
+    }));
+
+    const users: AdSpendUserSummaryDto[] = Array.from(userMap.entries())
+      .map(([userId, info]) => {
+        const dailySpend = dateList.map((date) => ({
+          date,
+          spend: Number((userDailyMap.get(userId)?.get(date) ?? 0).toFixed(2)),
+        }));
 
         return {
           userId,
-          fullName: data.fullName,
-          totalSpend: Number(data.totalSpend.toFixed(2)),
+          fullName: info.fullName,
+          totalSpend: Number((userTotalSpend.get(userId) ?? 0).toFixed(2)),
+          adChannelIds: Array.from(info.adChannelIds),
           dailySpend,
-          accounts,
         };
       })
       .sort((a, b) => b.totalSpend - a.totalSpend);
 
-    response.users = users;
+    return {
+      range,
+      totals,
+      users,
+    };
+  }
 
-    return response;
+  async getAdSpendAdChannelsReport(
+    payload: AdSpendReportRequestDto,
+  ): Promise<AdSpendChannelsReportResponseDto> {
+    const { range, dateList } = this.buildDateRange(payload);
+
+    if (dateList.length === 0) {
+      return {
+        range,
+        totals: [],
+        adChannels: [],
+      };
+    }
+
+    const { channelMap } = await this.fetchActiveUserChannels(payload.userIds, payload.adChannelIds);
+
+    if (channelMap.size === 0) {
+      return {
+        range,
+        totals: dateList.map((date) => ({ date, spend: 0 })),
+        adChannels: [],
+      };
+    }
+
+    const channelEntries = Array.from(channelMap.entries());
+    const adChannelIds = Array.from(
+      new Set(channelEntries.map(([, info]) => info.adChannelId)),
+    );
+
+    const spendRows = await this.fetchSpendByAdChannels(range.fromDate, range.toDate, adChannelIds);
+
+    const totalsMap = new Map<string, number>();
+    dateList.forEach((date) => totalsMap.set(date, 0));
+
+    const channelDailyMap = new Map<string, Map<string, number>>();
+    const channelTotalMap = new Map<string, number>();
+    channelEntries.forEach(([key]) => {
+      const daily = new Map<string, number>();
+      dateList.forEach((date) => daily.set(date, 0));
+      channelDailyMap.set(key, daily);
+      channelTotalMap.set(key, 0);
+    });
+
+    const channelKeysByChannelId = new Map<number, string[]>();
+    channelEntries.forEach(([key, info]) => {
+      if (!channelKeysByChannelId.has(info.adChannelId)) {
+        channelKeysByChannelId.set(info.adChannelId, []);
+      }
+      channelKeysByChannelId.get(info.adChannelId)!.push(key);
+    });
+
+    spendRows.forEach((row) => {
+      const adChannelId = Number(row.adChannelId);
+      const mappingKeys = channelKeysByChannelId.get(adChannelId);
+      if (!mappingKeys || mappingKeys.length === 0) {
+        return;
+      }
+
+      const normalizedDate = this.normalizeDateValue(row.date) || range.fromDate;
+      if (!totalsMap.has(normalizedDate)) {
+        return;
+      }
+
+      const spend = parseFloat(row.spend ?? "0") || 0;
+      totalsMap.set(normalizedDate, (totalsMap.get(normalizedDate) ?? 0) + spend);
+
+      mappingKeys.forEach((key) => {
+        const mapping = channelMap.get(key);
+        const daily = channelDailyMap.get(key);
+        if (!mapping || !daily) {
+          return;
+        }
+
+        daily.set(normalizedDate, (daily.get(normalizedDate) ?? 0) + spend);
+        channelTotalMap.set(key, (channelTotalMap.get(key) ?? 0) + spend);
+      });
+    });
+
+    const totals = dateList.map((date) => ({
+      date,
+      spend: Number((totalsMap.get(date) ?? 0).toFixed(2)),
+    }));
+
+    const adChannels: AdSpendChannelSummaryDto[] = channelEntries
+      .map(([key, info]) => ({
+        adChannelId: info.adChannelId,
+        userId: info.userId,
+        userFullName: info.userFullName,
+        adChannelName: info.adChannelName,
+        adProviderId: info.adProviderId,
+        totalSpend: Number((channelTotalMap.get(key) ?? 0).toFixed(2)),
+        dailySpend: dateList.map((date) => ({
+          date,
+          spend: Number((channelDailyMap.get(key)?.get(date) ?? 0).toFixed(2)),
+        })),
+      }))
+      .sort((a, b) => b.totalSpend - a.totalSpend);
+
+    return {
+      range,
+      totals,
+      adChannels,
+    };
   }
 }
