@@ -106,17 +106,17 @@ export class ReportAutomationHandler implements IJobHandler<any> {
           // Đảm bảo adProviderId có format act_ prefix
           const batchPayload = chunk.map((account) => {
             // Tạo time_range 30 ngày gần nhất (bao gồm hôm nay)
-            const today = new Date();
-            const since = new Date();
-            since.setDate(today.getDate() - 365);
+            // const today = new Date();
+            // const since = new Date();
+            // since.setDate(today.getDate() - 365);
 
-            const sinceStr = since.toISOString().split("T")[0];
-            const untilStr = today.toISOString().split("T")[0];
+            // const sinceStr = since.toISOString().split("T")[0];
+            // const untilStr = today.toISOString().split("T")[0];
 
             return {
               method: "GET",
-              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`,
-              // relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`,
+              // relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`,
+              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`,
             };
           });
           const { data } = await this.http.axiosRef.post(
