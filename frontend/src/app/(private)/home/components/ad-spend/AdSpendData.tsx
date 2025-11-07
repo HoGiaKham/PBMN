@@ -13,35 +13,44 @@ import {
   type AdSpendReportResponse,
   type AdSpendReportUser,
 } from "@/features/report/services/report-service"
-import { formatViCurrency } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
-import clsx from "clsx"
-import { useMemo, useState } from "react"
-import { LuArrowLeft, LuDollarSign, LuUsers } from "react-icons/lu"
-import AccountSpendChart from "./AccountSpendChart"
+import { useEffect, useMemo, useState } from "react"
+import { LuArrowLeft } from "react-icons/lu"
 import TimeFilter from "./TimeFilter"
+import UserSpendTable from "./UserSpendTable"
+import AccountSpendTable from "./AccountSpendTable"
 
 
-
-type TabType = "user" | "account"
-
-// Helper để tính ngày đầu tháng và cuối tháng
+// Helper để lấy 7 ngày gần nhất
 function getDefaultDateRange() {
   const now = new Date()
-  const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
-  const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999)
+  const start = new Date(now)
+  start.setHours(0, 0, 0, 0)
+  start.setDate(start.getDate() - 14)
+
+  const end = new Date(now)
+  end.setHours(23, 59, 59, 999)
+  end.setDate(end.getDate() + 3)
+
   return {
-    from: firstDayOfMonth,
-    to: lastDayOfMonth,
+    from: start,
+    to: end,
   }
 }
 
-export default function AdSpendData() {
+type AdSpendDataProps = {
+  onSelectedUserReportChange?: (report: AdSpendReportUser | undefined) => void
+  onSelectedUserChange?: (userId: number | null) => void
+}
+
+export default function AdSpendData({
+  onSelectedUserReportChange,
+  onSelectedUserChange,
+}: AdSpendDataProps = {}) {
   const defaultRange = useMemo(() => getDefaultDateRange(), [])
 
   const [selectedUsers, setSelectedUsers] = useState<UserWithAdChannels[]>([])
   const [selectedAdChannels, setSelectedAdChannels] = useState<AdChannelWithUsers[]>([])
-  const [activeTab, setActiveTab] = useState<TabType>("user")
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
   const [timePreset, setTimePreset] = useState<TimePreset>("month")
   const [fromDate, setFromDate] = useState<Date | null>(defaultRange.from)
@@ -69,7 +78,7 @@ export default function AdSpendData() {
 
     const selectedUserIds =
       selectedUsers.length > 0 ? selectedUsers.map((u) => u.id) : undefined
-    const includeDetail = activeTab === "account" && selectedUserId !== null
+    const includeDetail = selectedUserId !== null
     const combinedUserIds = includeDetail
       ? Array.from(new Set([...(selectedUserIds ?? []), selectedUserId!]))
       : selectedUserIds
@@ -81,7 +90,7 @@ export default function AdSpendData() {
       adChannelIds: selectedAdChannelIds.length > 0 ? selectedAdChannelIds : undefined,
       withDetail: includeDetail,
     }
-  }, [fromDate, toDate, selectedUsers, selectedAdChannelIds, activeTab, selectedUserId])
+  }, [fromDate, toDate, selectedUsers, selectedAdChannelIds, selectedUserId])
 
   const { data: adSpendReport, isLoading: isLoadingAdSpend } = useQuery<
     AdSpendReportResponse | null
@@ -115,6 +124,14 @@ export default function AdSpendData() {
   const selectedUserReport = selectedUserId
     ? userSpendSummary.find((user) => user.userId === selectedUserId)
     : undefined
+
+  useEffect(() => {
+    onSelectedUserChange?.(selectedUserId)
+  }, [onSelectedUserChange, selectedUserId])
+
+  useEffect(() => {
+    onSelectedUserReportChange?.(selectedUserReport)
+  }, [onSelectedUserReportChange, selectedUserReport])
 
   // Filter adchannels dựa trên users đã chọn
   const availableAdChannels = useMemo(() => {
@@ -152,9 +169,9 @@ export default function AdSpendData() {
 
   // Kiểm tra ngày hôm nay
   const todayStr = useMemo(() => {
-    const now = new Date()
-    return now.toISOString().split("T")[0]
-  }, [])
+     const now = new Date()
+     return now.toISOString().split("T")[0]
+   }, [])
 
   const handleTimeRangeChange = (preset: TimePreset, from: Date | null, to: Date | null) => {
     setTimePreset(preset)
@@ -184,11 +201,9 @@ export default function AdSpendData() {
 
   const handleUserClick = (userId: number) => {
     setSelectedUserId(userId)
-    setActiveTab("account")
   }
 
   const handleBackToUsers = () => {
-    setActiveTab("user")
     setSelectedUserId(null)
   }
 
@@ -197,7 +212,7 @@ export default function AdSpendData() {
     if (!userSpendSummary || userSpendSummary.length === 0) return []
     if (userSpendSummary.length >= 5) return userSpendSummary
 
-    const placeholdersNeeded = 5 - userSpendSummary.length
+    const placeholdersNeeded = 20 - userSpendSummary.length
     const placeholders: AdSpendReportUser[] = Array.from({
       length: placeholdersNeeded,
     }).map((_, idx) => ({
@@ -218,7 +233,7 @@ export default function AdSpendData() {
     }
     if (selectedUserReport.accounts.length >= 5) return selectedUserReport.accounts
 
-    const placeholdersNeeded = 5 - selectedUserReport.accounts.length
+    const placeholdersNeeded = 10 - selectedUserReport.accounts.length
     const placeholders = Array.from({ length: placeholdersNeeded }).map((_, idx) => ({
       accountId: -idx - 1, // Negative ID để phân biệt với real accounts
       accountName: "",
@@ -232,57 +247,13 @@ export default function AdSpendData() {
 
   return (
     <div className="flex flex-col h-full min-w-0">
-      {/* Tabs & Content Section */}
+      {/* Content Section */}
       <div className="flex flex-col flex-1 min-h-0 min-w-0">
-        {/* Tabs */}
-        <div className="flex items-center gap-4 mb-4 border-b border-line flex-shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab("user")}
-            className={clsx(
-              "px-4 py-2 font-medium text-sm transition-colors relative -mb-px",
-              activeTab === "user"
-                ? "text-blue-600 border-b-2 border-blue-600"
-                : "text-gray-600 hover:text-gray-800",
-            )}
-          >
-            <LuUsers className="inline-block w-4 h-4 mr-2" />
-            Theo User
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (selectedUserId) {
-                setActiveTab("account")
-              }
-            }}
-            className={clsx(
-              "px-4 py-2 font-medium text-sm transition-colors relative -mb-px",
-              activeTab === "account"
-                ? "text-blue-600 border-b-2 border-blue-600"
-                : "text-gray-600 hover:text-gray-800",
-              !selectedUserId && "opacity-50 cursor-not-allowed",
-            )}
-            disabled={!selectedUserId}
-          >
-            Theo Tài khoản
-            {selectedUserId && activeTab === "account" && (
-              <LuArrowLeft
-                className="inline-block w-4 h-4 ml-2 cursor-pointer"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleBackToUsers()
-                }}
-              />
-            )}
-          </button>
-        </div>
-
-        {/* Filters - Inside Tab Content */}
+        {/* Filters */}
         <div className="space-y-4 mb-4 flex-shrink-0">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="grid grid-cols-2 gap-4 flex-1 min-w-0">
-              <div className="min-w-0">
+              <div className="min-w-0 relative z-[10]">
                 <MultiSelectDropdown
                   label="Chọn Users"
                   options={users || []}
@@ -329,322 +300,46 @@ export default function AdSpendData() {
           </div>
         </div>
 
-        {/* Table Content */}
-        <div className="flex-1 border border-line rounded-lg overflow-hidden min-h-0 min-w-0 flex flex-col">
-          {activeTab === "user" ? (
-            /* User Table */
-            <div className="flex-1 w-full overflow-hidden min-h-0 flex flex-col">
-              {isLoadingAdSpend ? (
-                <div className="p-8 text-center text-gray-500">Đang tải...</div>
-              ) : userSpendSummary && userSpendSummary.length > 0 && dateColumns.length > 0 ? (
-                <div className="flex flex-col h-full overflow-hidden">
-                  <div className="flex-1 overflow-x-auto overflow-y-auto custom-scrollbar min-h-0">
-                    <table className="w-full min-w-max h-full">
-                      <thead className="bg-gray-50 border-b border-line sticky top-0 z-20">
-                        <tr>
-                          <th className="sticky left-0 z-40 bg-gray-50 px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                            Tên nhân viên
-                          </th>
-                          {dateColumns.map((date) => {
-                            const dateStr = date.toISOString().split("T")[0]
-                            const isToday = dateStr === todayStr
-                            return (
-                              <th
-                                key={dateStr}
-                                className={clsx(
-                                  "px-3 py-3 text-center text-xs font-semibold text-gray-700 uppercase min-w-[100px]",
-                                  isToday && "bg-blue-100 border-l border-r border-line",
-                                )}
-                              >
-                                <div className="flex flex-col">
-                                  <span>
-                                    {date.toLocaleDateString("vi-VN", { weekday: "short" })}
-                                  </span>
-                                  <span className="text-[10px] font-normal">
-                                    {date.toLocaleDateString("vi-VN", {
-                                      day: "2-digit",
-                                      month: "2-digit",
-                                    })}
-                                  </span>
-                                </div>
-                              </th>
-                            )
-                          })}
-                          <th className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-xs font-semibold text-gray-700 uppercase min-w-[120px] border-l border-line shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                            Tổng cộng
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="bg-white divide-y divide-line border-separate border-spacing-0">
-                        {userSpendSummaryWithPlaceholders.map((user) => {
-                          const isPlaceholder = user.userId < 0
-                          const dailyMap = new Map(user.dailySpend.map((d) => [d.date, d.spend]))
-                          return (
-                            <tr
-                              key={user.userId}
-                              className={clsx("transition-colors hover:bg-gray-50")}
-                            >
-                              <td className="sticky left-0 z-30 bg-white hover:bg-gray-50 px-3 py-2 text-sm border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                                {!isPlaceholder && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleUserClick(user.userId)}
-                                    className="text-blue-600 hover:text-blue-800 hover:underline font-medium cursor-pointer text-left"
-                                  >
-                                    {user.fullName || `User ${user.userId}`}
-                                  </button>
-                                )}
-                              </td>
-                              {dateColumns.map((date) => {
-                                const dateStr = date.toISOString().split("T")[0]
-                                const isToday = dateStr === todayStr
-                                const spend = dailyMap.get(dateStr) || 0
-                                return (
-                                  <td
-                                    key={dateStr}
-                                    className={clsx(
-                                      "px-3 py-2 text-right border-l border-line text-[0.775rem]",
-                                      isToday && "bg-blue-50",
-                                    )}
-                                  >
-                                    {spend > 0 ? formatViCurrency(spend) : "-"}
-                                  </td>
-                                )
-                              })}
-                              <td className="sticky right-0 z-30 bg-white hover:bg-gray-50 px-3 py-2 text-right text-sm font-semibold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                                {formatViCurrency(user.totalSpend)}
-                              </td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                      <tfoot className="bg-gray-50 border-t-2 border-gray-300 sticky bottom-0 z-20">
-                        <tr>
-                          <td className="sticky left-0 z-40 bg-gray-50 px-3 py-2 text-[0.775rem] font-semibold text-gray-900 border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                            <div className="flex items-center gap-2">Tổng cộng</div>
-                          </td>
-                          {dateColumns.map((date) => {
-                            const dateStr = date.toISOString().split("T")[0]
-                            const isToday = dateStr === todayStr
-                            const total = userSpendSummary.reduce((sum, user) => {
-                              const daily = user.dailySpend.find((d) => d.date === dateStr)
-                              return sum + (daily?.spend || 0)
-                            }, 0)
-                            return (
-                              <td
-                                key={dateStr}
-                                className={clsx(
-                                  "px-3 py-3 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[100px]",
-                                  isToday && "bg-blue-100",
-                                )}
-                              >
-                                {total > 0 ? formatViCurrency(total) : "-"}
-                              </td>
-                            )
-                          })}
-                          <td className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                            {formatViCurrency(
-                              userSpendSummary.reduce(
-                                (sum: number, user: AdSpendReportUser) =>
-                                  sum + user.totalSpend,
-                                0,
-                              ),
-                            )}
-                          </td>
-                        </tr>
-                      </tfoot>
-                    </table>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-8 text-center text-gray-500">
-                  Không có dữ liệu chi phí theo user
-                </div>
-              )}
-            </div>
-          ) : (
-            /* Account Table */
-            <div className="flex-1 w-full overflow-hidden min-h-0 flex flex-col">
-              {isLoadingAdSpend ? (
-                <div className="p-8 text-center text-gray-500">Đang tải...</div>
-              ) : selectedUserReport && dateColumns.length > 0 ? (
-                <div className="flex flex-col h-full overflow-hidden">
-                  {/* User Info Header */}
-                  <div className="bg-blue-50 border-b border-line px-3 py-2 flex-shrink-0">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <div className="text-sm text-gray-600">User</div>
-                        <div className="text-lg font-semibold text-gray-900">
-                          {selectedUserReport.fullName || `User ${selectedUserReport.userId}`}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm text-gray-600">Tổng chi phí</div>
-                        <div className="text-xl font-bold text-blue-700">
-                          {formatViCurrency(selectedUserReport.totalSpend)}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Accounts Table với nhiều cột ngày */}
-                  {selectedUserReport.accounts && selectedUserReport.accounts.length > 0 ? (
-                    <div className="flex-1 overflow-x-auto overflow-y-auto min-h-0">
-                      <table className="w-full min-w-max">
-                        <thead className="bg-gray-50 border-b border-line sticky top-0 z-20">
-                          <tr>
-                            <th className="sticky left-0 z-40 bg-gray-50 px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                              Tên Account
-                            </th>
-                            <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase min-w-[150px] border-r border-line">
-                              Provider ID
-                            </th>
-                            {dateColumns.map((date) => {
-                              const dateStr = date.toISOString().split("T")[0]
-                              const isToday = dateStr === todayStr
-                              return (
-                                <th
-                                  key={dateStr}
-                                  className={clsx(
-                                    "px-3 py-3 text-center text-xs font-semibold text-gray-700 uppercase min-w-[100px]",
-                                    isToday && "bg-blue-100",
-                                  )}
-                                >
-                                  <div className="flex flex-col">
-                                    <span>
-                                      {date.toLocaleDateString("vi-VN", { weekday: "short" })}
-                                    </span>
-                                    <span className="text-[10px] font-normal">
-                                      {date.toLocaleDateString("vi-VN", {
-                                        day: "2-digit",
-                                        month: "2-digit",
-                                      })}
-                                    </span>
-                                  </div>
-                                </th>
-                              )
-                            })}
-                            <th className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-xs font-semibold text-gray-700 uppercase min-w-[120px] border-l border-line shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                              Tổng cộng
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody className="bg-white divide-y divide-line">
-                          {accountsWithPlaceholders.map((account) => {
-                            const isPlaceholder = account.accountId < 0
-                            const dailyMap = new Map(
-                              account.dailySpend.map((d) => [d.date, d.spend]),
-                            )
-                            return (
-                              <tr
-                                key={account.accountId}
-                                className={clsx(
-                                  "transition-colors",
-                                  isPlaceholder
-                                    ? "opacity-0 pointer-events-none"
-                                    : "hover:bg-gray-50",
-                                )}
-                              >
-                                <td className="sticky left-0 z-30 bg-white hover:bg-gray-50 px-3 py-2 text-sm font-medium text-gray-900 border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                                  {!isPlaceholder &&
-                                    (account.accountName || `Account ${account.accountId}`)}
-                                </td>
-                                <td className="px-3 py-2 text-sm text-gray-600 min-w-[150px] border-r border-line">
-                                  {!isPlaceholder && account.accountProviderId}
-                                </td>
-                                {dateColumns.map((date) => {
-                                  const dateStr = date.toISOString().split("T")[0]
-                                  const isToday = dateStr === todayStr
-                                  const spend = dailyMap.get(dateStr) || 0
-                                  return (
-                                    <td
-                                      key={dateStr}
-                                      className={clsx(
-                                        "px-3 py-3 text-right text-sm border-l border-line",
-                                        isToday && "bg-blue-50",
-                                      )}
-                                    >
-                                      {spend > 0 ? formatViCurrency(spend) : "-"}
-                                    </td>
-                                  )
-                                })}
-                                <td className="sticky right-0 z-30 bg-white hover:bg-gray-50 px-3 py-2 text-right text-sm font-semibold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                                  {formatViCurrency(account.totalSpend)}
-                                </td>
-                              </tr>
-                            )
-                          })}
-                        </tbody>
-                        <tfoot className="bg-gray-50 border-t-2 border-gray-300 sticky bottom-0 z-20">
-                          <tr>
-                            <td
-                              colSpan={2}
-                              className="sticky left-0 z-40 bg-gray-50 px-3 py-2 text-sm font-semibold text-gray-900 border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
-                            >
-                              <div className="flex items-center gap-2">
-                                <LuDollarSign className="w-4 h-4 text-blue-600" />
-                                Tổng cộng
-                              </div>
-                            </td>
-                            {dateColumns.map((date) => {
-                              const dateStr = date.toISOString().split("T")[0]
-                              const isToday = dateStr === todayStr
-                              const total = (selectedUserReport.accounts ?? [])
-                                .filter((acc) => acc.accountId >= 0) // Chỉ tính real accounts
-                                .reduce((sum, account) => {
-                                  const daily = account.dailySpend.find((d) => d.date === dateStr)
-                                  return sum + (daily?.spend || 0)
-                                }, 0)
-                              return (
-                                <td
-                                  key={dateStr}
-                                  className={clsx(
-                                    "px-3 py-3 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[100px]",
-                                    isToday && "bg-blue-100",
-                                  )}
-                                >
-                                  {total > 0 ? formatViCurrency(total) : "-"}
-                                </td>
-                              )
-                            })}
-                            <td className="sticky right-0 z-40 bg-gray-50 px-3 py-2 text-right text-sm font-bold text-gray-900 border-l border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]">
-                              {formatViCurrency(
-                                (selectedUserReport.accounts ?? [])
-                                  .filter((acc) => acc.accountId >= 0) // Chỉ tính real accounts
-                                  .reduce((sum: number, account) => sum + account.totalSpend, 0),
-                              )}
-                            </td>
-                          </tr>
-                        </tfoot>
-                      </table>
-                    </div>
-                  ) : (
-                    <div className="p-8 text-center text-gray-500">Không có dữ liệu account</div>
-                  )}
-                </div>
-              ) : (
-                <div className="p-8 text-center text-gray-500">
-                  {selectedUserId ? "Không có dữ liệu" : "Vui lòng chọn user từ tab 'Theo User'"}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Chart Section */}
-        {activeTab === "account" && selectedUserReport && selectedUserReport.accounts && selectedUserReport.accounts.length > 0 && (
-          <div className="mt-6 flex-shrink-0">
-            <AccountSpendChart
-              accounts={selectedUserReport.accounts.map((acc) => ({
-                accountId: acc.accountId,
-                accountName: acc.accountName,
-                accountProviderId: acc.accountProviderId,
-                totalSpend: acc.totalSpend,
-              }))}
-              title={`Top 20 Accounts - ${selectedUserReport.fullName || `User ${selectedUserReport.userId}`}`}
-            />
+        {selectedUserId && (
+          <div className="mb-4 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleBackToUsers}
+              className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700 transition-colors hover:border-blue-300 hover:bg-blue-100"
+            >
+              <LuArrowLeft className="h-4 w-4" />
+              Quay lại danh sách user
+            </button>
+            {selectedUserReport && (
+              <span className="text-sm text-gray-600">
+                Đang xem chi tiết: {selectedUserReport.fullName || `User ${selectedUserReport.userId}`}
+              </span>
+            )}
           </div>
         )}
+
+        {/* Table Content */}
+        <div className="flex-1 border border-line rounded-lg overflow-hidden min-h-0 min-w-0 flex flex-col">
+          {!selectedUserId ? (
+            <UserSpendTable
+              isLoading={isLoadingAdSpend}
+              users={userSpendSummary}
+              usersWithPlaceholders={userSpendSummaryWithPlaceholders}
+              dateColumns={dateColumns}
+              todayStr={todayStr}
+              onUserClick={handleUserClick}
+            />
+          ) : (
+            <AccountSpendTable
+              isLoading={isLoadingAdSpend}
+              userReport={selectedUserReport}
+              accountsWithPlaceholders={accountsWithPlaceholders}
+              dateColumns={dateColumns}
+              todayStr={todayStr}
+              hasSelectedUser={!!selectedUserId}
+            />
+          )}
+        </div>
       </div>
     </div>
   )

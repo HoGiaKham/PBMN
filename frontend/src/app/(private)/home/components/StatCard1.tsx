@@ -12,6 +12,8 @@ interface StatCardProps {
     isPositive: boolean
   }
   color?: "blue" | "green" | "orange" | "purple" | "red" | "indigo" | "white"
+  previousLabel?: string
+  previousValue?: string | number
 }
 
 type ColorVariantKey = NonNullable<StatCardProps["color"]>
@@ -75,6 +77,8 @@ export default function StatCard1({
   icon: Icon,
   trend,
   color = "blue",
+  previousLabel,
+  previousValue,
 }: StatCardProps) {
   const colors = colorVariants[color]
 
@@ -115,6 +119,15 @@ export default function StatCard1({
       </div>
 
       <h3 className="text-3xl font-bold text-gray-900">{value}</h3>
+
+      {previousLabel && previousValue !== undefined && previousValue !== null && (
+        <div className="mt-3 text-xs uppercase tracking-wide text-gray-500">
+          {previousLabel}
+          <span className="ml-2 text-base font-semibold text-gray-800 normal-case">
+            {previousValue}
+          </span>
+        </div>
+      )}
 
       {trend && (
         <div className="mt-4 flex items-center gap-2 text-[0.72rem] text-gray-500">

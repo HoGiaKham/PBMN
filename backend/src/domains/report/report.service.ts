@@ -21,44 +21,134 @@ export class ReportService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
   ) {}
 
+  private async resolveEffectiveAdChannelIds(
+    userIds?: number[],
+    adChannelIds?: number[],
+  ): Promise<number[] | undefined> {
+    const userIdFilter = userIds && userIds.length > 0 ? Array.from(new Set(userIds)) : undefined;
+    const adChannelIdFilter =
+      adChannelIds && adChannelIds.length > 0 ? Array.from(new Set(adChannelIds)) : undefined;
+
+    if (!userIdFilter) {
+      return adChannelIdFilter;
+    }
+
+    const rows = await this.accountAdChannelRepo
+      .createQueryBuilder("aac")
+      .select("aac.adChannelId", "adChannelId")
+      .addSelect("aac.roles", "roles")
+      .where("aac.userId IN (:...userIds)", { userIds: userIdFilter })
+      .andWhere("aac.isActive = :isActive", { isActive: true })
+      .getRawMany<{
+        adChannelId: string;
+        roles: string | null;
+      }>();
+
+    const channelSet = new Set<number>();
+
+    rows.forEach((row) => {
+      const id = Number(row.adChannelId);
+      if (!Number.isFinite(id)) {
+        return;
+      }
+
+      const roleList = (row.roles ?? "")
+        .split(",")
+        .map((role) => role.trim())
+        .filter(Boolean);
+
+      if (!roleList.includes(AccountAdChannelRole.COST_OWNER)) {
+        return;
+      }
+
+      if (!adChannelIdFilter || adChannelIdFilter.includes(id)) {
+        channelSet.add(id);
+      }
+    });
+
+    return Array.from(channelSet);
+  }
+
   /**
-   * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần trước)
+   * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần/tháng và kỳ trước)
    */
-  async getDashboardData(adChannelIds?: number[]): Promise<{
-    today: number;
-    yesterday: number;
-    lastWeek: number;
+  async getDashboardData(payload: AdSpendReportRequestDto): Promise<{
+    today: number
+    yesterday: number
+    thisWeek: number
+    previousWeek: number
+    thisMonth: number
+    previousMonth: number
   }> {
+    const userIds = payload?.userIds && payload.userIds.length > 0 ? payload.userIds : undefined;
+    const adChannelIds =
+      payload?.adChannelIds && payload.adChannelIds.length > 0 ? payload.adChannelIds : undefined;
+
+    const effectiveAdChannelIds = await this.resolveEffectiveAdChannelIds(userIds, adChannelIds);
+
+    if (effectiveAdChannelIds && effectiveAdChannelIds.length === 0) {
+      return {
+        today: 0,
+        yesterday: 0,
+        thisWeek: 0,
+        previousWeek: 0,
+        thisMonth: 0,
+        previousMonth: 0,
+      };
+    }
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const yesterday = new Date(today);
     yesterday.setDate(yesterday.getDate() - 1);
 
-    const dayOfWeek = today.getDay();
-    const daysToLastMonday = dayOfWeek === 0 ? 7 : dayOfWeek + 7 - 1;
-    const lastMonday = new Date(today);
-    lastMonday.setDate(today.getDate() - daysToLastMonday);
-    lastMonday.setHours(0, 0, 0, 0);
+    const thisWeekStart = new Date(today);
+    const dayOfWeek = thisWeekStart.getDay();
+    const diffToMonday = (dayOfWeek + 6) % 7;
+    thisWeekStart.setDate(thisWeekStart.getDate() - diffToMonday);
+    thisWeekStart.setHours(0, 0, 0, 0);
 
-    const lastSunday = new Date(lastMonday);
-    lastSunday.setDate(lastMonday.getDate() + 6);
+    const thisWeekEnd = new Date(thisWeekStart);
+    thisWeekEnd.setDate(thisWeekStart.getDate() + 6);
+
+    const previousWeekStart = new Date(thisWeekStart);
+    previousWeekStart.setDate(thisWeekStart.getDate() - 7);
+    previousWeekStart.setHours(0, 0, 0, 0);
+
+    const previousWeekEnd = new Date(previousWeekStart);
+    previousWeekEnd.setDate(previousWeekStart.getDate() + 6);
+
+    const thisMonthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    thisMonthStart.setHours(0, 0, 0, 0);
+    const thisMonthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+
+    const previousMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    previousMonthStart.setHours(0, 0, 0, 0);
+    const previousMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
 
     const buildTotalQuery = () => {
       const qb = this.reportAdSpendRepo
         .createQueryBuilder("report")
         .select("SUM(report.spend)", "total");
 
-      if (adChannelIds && adChannelIds.length > 0) {
+      if (effectiveAdChannelIds && effectiveAdChannelIds.length > 0) {
         qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
-          adChannelIds,
+          adChannelIds: effectiveAdChannelIds,
         });
       }
 
       return qb;
     };
 
-    const [todayResult, yesterdayResult, lastWeekResult] = await Promise.all([
+    const [
+      todayResult,
+      yesterdayResult,
+      thisWeekResult,
+      previousWeekResult,
+      thisMonthResult,
+      previousMonthResult,
+    ] = await Promise.all([
       buildTotalQuery()
         .where("DATE(report.dateStart) = :date", { date: formatDateToYMD(today) })
         .andWhere("DATE(report.dateStop) = :date", { date: formatDateToYMD(today) })
@@ -68,15 +158,30 @@ export class ReportService {
         .andWhere("DATE(report.dateStop) = :date", { date: formatDateToYMD(yesterday) })
         .getRawOne(),
       buildTotalQuery()
-        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(lastMonday) })
-        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(lastSunday) })
+        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(thisWeekStart) })
+        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(thisWeekEnd) })
+        .getRawOne(),
+      buildTotalQuery()
+        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(previousWeekStart) })
+        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(previousWeekEnd) })
+        .getRawOne(),
+      buildTotalQuery()
+        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(thisMonthStart) })
+        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(thisMonthEnd) })
+        .getRawOne(),
+      buildTotalQuery()
+        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(previousMonthStart) })
+        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(previousMonthEnd) })
         .getRawOne(),
     ]);
 
     return {
       today: parseFloat(todayResult?.total || "0"),
       yesterday: parseFloat(yesterdayResult?.total || "0"),
-      lastWeek: parseFloat(lastWeekResult?.total || "0"),
+      thisWeek: parseFloat(thisWeekResult?.total || "0"),
+      previousWeek: parseFloat(previousWeekResult?.total || "0"),
+      thisMonth: parseFloat(thisMonthResult?.total || "0"),
+      previousMonth: parseFloat(previousMonthResult?.total || "0"),
     };
   }
 
