@@ -30,7 +30,71 @@ ChartJS.register(
   Tooltip,
   Legend,
 )
- 
+
+function AdSpendPageSkeleton() {
+  return (
+    <div className="w-full">
+      <div className="grid w-full grid-cols-3 border-b border-line bg-white px-4 py-content shadow">
+        {[0, 1, 2].map((idx) => (
+          <div
+            key={idx}
+            className={`flex flex-1 items-center justify-between px-5 ${idx !== 0 ? "border-l border-gray-200" : ""}`}
+          >
+            <span className="h-4 w-20 animate-pulse rounded bg-slate-200/80" />
+            <div className="flex items-center gap-2">
+              <span className="h-5 w-24 animate-pulse rounded bg-slate-200/80" />
+              <span className="h-6 w-16 animate-pulse rounded-full bg-slate-200/80" />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-4 bg-slate-50 p-content">
+        <div className="grid h-[252px] grid-cols-[400px_350px_1fr] gap-3">
+          <div className="flex-1">
+            <div className="flex h-full flex-col rounded-lg border border-line bg-white p-5">
+              <span className="h-4 w-32 animate-pulse rounded bg-slate-200/80" />
+              <span className="mt-4 h-10 w-48 animate-pulse rounded bg-slate-200/70" />
+              <div className="mt-auto space-y-3 pt-6">
+                <span className="h-4 w-24 animate-pulse rounded bg-slate-200/80" />
+                <span className="h-10 w-full animate-pulse rounded bg-slate-100" />
+              </div>
+            </div>
+          </div>
+          <div className="flex-1">
+            <div className="flex h-full flex-col rounded-lg border border-line bg-white p-5">
+              <span className="h-4 w-32 animate-pulse rounded bg-slate-200/80" />
+              <span className="mt-4 h-10 w-40 animate-pulse rounded bg-slate-200/70" />
+              <div className="mt-auto space-y-3 pt-6">
+                <span className="h-4 w-24 animate-pulse rounded bg-slate-200/80" />
+                <span className="h-8 w-32 animate-pulse rounded-full bg-slate-100" />
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-1 flex-col">
+            <div className="flex-1 rounded-lg border border-dashed border-blue-200 bg-blue-50/60 p-4">
+              <div className="h-full w-full animate-pulse rounded-lg bg-blue-100/80" />
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-line bg-white p-5">
+          <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-1 flex-col gap-3 md:flex-row md:items-center">
+              <span className="h-10 w-[280px] animate-pulse rounded bg-slate-200/80" />
+              <span className="h-10 w-[220px] animate-pulse rounded bg-slate-200/80" />
+            </div>
+            <span className="h-4 w-48 animate-pulse rounded bg-slate-200/80" />
+          </div>
+          <div className="overflow-hidden rounded-lg border border-dashed border-slate-200">
+            <div className="h-[320px] w-full animate-pulse bg-slate-100" />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 
 function calculateTrend(
   current: number,
@@ -45,16 +109,16 @@ function calculateTrend(
 }
 
 export default function AdSpend() {
-   const [reportParams, setReportParams] = useState<AdSpendReportRequest | null>(null)
+  const [reportParams, setReportParams] = useState<AdSpendReportRequest | null>(null)
 
   const { data, isLoading, error } = useQuery<AdSpendDashboardData>({
     queryKey: [
       "report",
       "ad-spend",
-      "dashboard", 
+      "dashboard",
     ],
     queryFn: () => getAdSpendDashboard({ fromDate: new Date(), toDate: new Date() }),
-    ...queryClientParams, 
+    ...queryClientParams,
   })
 
   const {
@@ -82,35 +146,15 @@ export default function AdSpend() {
   })
 
   if (isLoading) {
-    return (
-      <div className="flex flex-col gap-4 xl:flex-row">
-        <div className="flex w-full flex-col gap-4 xl:max-w-[420px]">
-          <div className="rounded-3xl border border-blue-100/60 bg-blue-50/80 p-6 shadow-sm">
-            <div className="h-4 w-32 animate-pulse rounded bg-blue-200/70" />
-            <div className="mt-4 h-10 w-40 animate-pulse rounded bg-white/80" />
-            <div className="mt-6 grid grid-cols-1 gap-3">
-              {[1, 2].map((id) => (
-                <div
-                  key={id}
-                  className="h-24 rounded-2xl border border-blue-100/60 bg-white/70 shadow-inner animate-pulse"
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="min-h-[420px] w-full rounded-3xl border border-line bg-white p-4">
-            <div className="h-full w-full animate-pulse rounded-lg bg-slate-100" />
-          </div>
-        </div>
-      </div>
-    )
+    return <AdSpendPageSkeleton />
   }
 
   if (error || !data) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-4 text-red-700">
-        Không thể tải dữ liệu báo cáo
+      <div className="p-content">
+        <div className="rounded-df border border-red-200 text-sm bg-red-50 p-3 text-red-700">
+          Không thể tải dữ liệu báo cáo
+        </div>
       </div>
     )
   }
@@ -183,7 +227,7 @@ export default function AdSpend() {
       </div>
 
       <div className="space-y-4 p-content bg-slate-50">
-        <div className="grid grid-cols-[400px_350px_1fr] gap-3 h-[250px]">
+        <div className="grid grid-cols-[400px_350px_1fr] gap-3 h-[252px]">
           <div className="flex-1">
             <StatCard
               className="h-full"

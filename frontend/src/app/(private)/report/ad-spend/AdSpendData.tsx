@@ -128,9 +128,9 @@ export default function AdSpendData({
   }
 
   return (
-    <div className="mt-6 flex h-full min-w-0 flex-col">
-      <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex-1 flex items-center gap-4">
+    <div className="mt-6 flex h-full min-w-0 flex-col p-4 bg-white border border-line rounded-md">
+      <div className="mb-3 flex flex-col gap-3 md:flex-row items-end md:justify-between">
+        <div className="flex-1 flex items-center gap-3">
           <SearchInput
             onChange={(value) => setSearchTerm(value)}
             placeholder="Nhập tên nhân viên..."
@@ -142,11 +142,6 @@ export default function AdSpendData({
             selectedToDate={toDate}
             onTimeRangeChange={handleTimeRangeChange}
           />
-        </div>
-        <div className="flex-shrink-0">
-          <p className="text-sm text-slate-500">
-            {filteredUsers.length > 0 ? `Hiển thị ${filteredUsers.length} user` : "Không tìm thấy user phù hợp"}
-          </p>
         </div>
       </div>
 

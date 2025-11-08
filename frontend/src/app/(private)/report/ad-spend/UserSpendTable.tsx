@@ -1,9 +1,9 @@
 import clsx from "clsx"
 import { Fragment, memo, useCallback, useState } from "react"
-import { LuMinus, LuPlus } from "react-icons/lu"
 
-import { formatViCurrency } from "@/lib/server"
 import { AdSpendChannelSummary, AdSpendReportUser } from "@/features/report/services/report-service"
+import { formatViCurrency } from "@/lib/server"
+import { HiMinusSm, HiPlusSm } from "react-icons/hi"
 
 const getDateKey = (date: Date) => {
   const year = date.getFullYear()
@@ -103,15 +103,18 @@ function UserSpendTable({
             className="bg-blue-50/40 border-y border-line transition-colors hover:bg-blue-100/40"
           >
             <td
-              className="pl-10 pr-4 py-4 z-[2] bg-white min-w-[260px] max-w-[280px] font-medium text-gray-900 border-r border-line"
+              className="pl-6 pr-4 py-4 z-[2] bg-white min-w-[260px] max-w-[280px] font-medium text-gray-900 border-r border-line"
               style={{ position: "sticky", left: 0 }}
             >
-              <div className="flex flex-col overflow-hidden">
+              <div className="flex gap-2">
+                <span className="text-[0.8rem] font-medium text-gray-500">
+                  {index + 1}.
+                </span>
                 <span
                   className="truncate text-[0.8rem]"
                   title={channel.adChannelName || `Channel ${channel.adChannelId}`}
                 >
-                  {index + 1}.   {channel.adChannelName || `Channel ${channel.adChannelId}`}
+                  {channel.adChannelName || `Channel ${channel.adChannelId}`}
                 </span>
                 {/* <span
                   className="text-[0.7rem] font-medium text-gray-500 truncate"
@@ -240,13 +243,13 @@ function UserSpendTable({
                         >
                           <span
                             className={clsx(
-                              "flex h-4.5 w-4.5 items-center justify-center rounded-df border text-xs font-semibold transition-colors shadow-sm",
+                              "flex h-4.5 w-4.5 items-center justify-center rounded-full border text-xs font-semibold transition-colors shadow-sm",
                               isExpanded
                                 ? "border-blue-500 bg-blue-100 text-blue-600"
                                 : "border-slate-200 bg-white text-slate-600 hover:border-blue-400 hover:text-blue-600",
                             )}
                           >
-                            {isExpanded ? <LuMinus size={15} /> : <LuPlus size={15} />}
+                            {isExpanded ? <HiMinusSm size={16} /> : <HiPlusSm  size={16} />}
                           </span>
                           <span
                             className={clsx(
