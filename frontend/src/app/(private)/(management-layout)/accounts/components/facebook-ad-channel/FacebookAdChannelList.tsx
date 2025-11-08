@@ -63,64 +63,63 @@ export default function FacebookAdChannelList({ account }: Props) {
   // Track search query
   const [searchQuery, setSearchQuery] = useState("")
 
-  // Track số lượng pages đã được xử lý để chỉ append ad account mới
-  const processedPagesCountRef = useRef<number>(0)
-  // Track data reference để detect khi data thay đổi (không chỉ length)
-  const dataPagesRef = useRef<any[]>([])
-
-  // Filter ad accounts based on search query
-  const filteredAdAccounts = useMemo(() => {
-    if (!searchQuery.trim()) return adAccounts
-
-    const query = searchQuery.toLowerCase()
-    return adAccounts.filter(
-      (account) =>
-        account.name?.toLowerCase().includes(query) ||
-        account.id?.toLowerCase().includes(query) ||
-        account.business?.name?.toLowerCase().includes(query),
-    )
-  }, [adAccounts, searchQuery])
+  const processedPageKeysRef = useRef<Set<string>>(new Set())
 
   // Append ad account mới vào state thay vì flatMap lại toàn bộ
   useEffect(() => {
     if (!data?.pages || data.pages.length === 0) {
       setAdAccounts([])
-      processedPagesCountRef.current = 0
-      dataPagesRef.current = []
+      processedPageKeysRef.current = new Set()
       setCostPendingChanges(new Map())
       return
     }
 
-    // Check xem data có thay đổi về mặt reference không (data mới từ API)
-    const hasDataChanged = data.pages !== dataPagesRef.current
+    const currentKeys = processedPageKeysRef.current
+    let hasNewData = false
 
-    // Reset và rebuild từ đầu nếu data reference thay đổi (data mới từ API)
-    // Hoặc nếu số lượng pages giảm (ví dụ: filter thay đổi)
-    if (hasDataChanged || data.pages.length < processedPagesCountRef.current) {
-      // Reset và rebuild từ đầu để đảm bảo sync với API
-      setAdAccounts([])
-      processedPagesCountRef.current = 0
-      dataPagesRef.current = data.pages
-      setCostPendingChanges(new Map())
-    }
+    const appendedAccounts = data.pages.flatMap((page) => {
+      const nextKey = page?.paging?.next ?? "end"
+      if (currentKeys.has(nextKey)) {
+        return []
+      }
+      currentKeys.add(nextKey)
+      hasNewData = true
+      return page?.data ?? []
+    })
 
-    // Chỉ xử lý pages mới chưa được xử lý
-    const newPages = data.pages.slice(processedPagesCountRef.current)
-    if (newPages.length > 0) {
-      const newItems: FacebookAdAccountWithStatus[] = newPages.flatMap((p) => p.data ?? [])
+    if (hasNewData) {
       setAdAccounts((prevAccounts) => {
-        // Append vào cuối, tránh duplicate bằng cách check accountId
-        const existingIds = new Set(prevAccounts.map((a) => a.id))
-        const uniqueNewItems = newItems.filter((item) => !existingIds.has(item.id))
-
-        return [...prevAccounts, ...uniqueNewItems]
+        const combined = [...prevAccounts, ...(appendedAccounts as FacebookAdAccountWithStatus[])]
+        const uniqueById = new Map<string, FacebookAdAccountWithStatus>()
+        combined.forEach((account) => {
+          if (account?.id) {
+            uniqueById.set(account.id, account)
+          }
+        })
+        return Array.from(uniqueById.values())
       })
-      processedPagesCountRef.current = data.pages.length
     }
-
-    // Update ref để track lần sau
-    dataPagesRef.current = data.pages
   }, [data?.pages])
+
+  const adAccountsWithPending = useMemo(() => {
+    return adAccounts.map((account) => {
+      const pending = pendingChanges.get(account.id)
+      return pending !== undefined ? { ...account, isConnected: pending } : account
+    })
+  }, [adAccounts, pendingChanges])
+
+  // Filter ad accounts based on search query
+  const filteredAdAccounts = useMemo(() => {
+    if (!searchQuery.trim()) return adAccountsWithPending
+
+    const query = searchQuery.toLowerCase()
+    return adAccountsWithPending.filter(
+      (account) =>
+        account.name?.toLowerCase().includes(query) ||
+        account.id?.toLowerCase().includes(query) ||
+        account.business?.name?.toLowerCase().includes(query),
+    )
+  }, [adAccountsWithPending, searchQuery])
 
   const handleOpenModalWorkflow = useCallback((adChannel: AdChannel) => {
     setSelectedAdChannel(adChannel)

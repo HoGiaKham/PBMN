@@ -16,6 +16,7 @@ import {
   LuClock as Clock,
   LuCircleX as XCircle,
   LuLoader as Loader,
+  LuMessageSquare as MessageSquare,
 } from "react-icons/lu"
 
 interface SyncHistoryListProps {
@@ -28,7 +29,7 @@ export default function SyncHistoryList({ account }: SyncHistoryListProps) {
   // Fetch sync logs
   const { data: logs = [], isLoading: logsLoading } = useQuery({
     queryKey: ["channel-sync-logs", accountId],
-    queryFn: () => (accountId ? getSyncLogsByAccountId(accountId, 50) : Promise.resolve([])),
+    queryFn: () => (accountId ? getSyncLogsByAccountId(accountId, 300) : Promise.resolve([])),
     enabled: !!accountId,
     refetchInterval: 3000, // Fast refresh to see real-time progress
   })
@@ -60,7 +61,7 @@ export default function SyncHistoryList({ account }: SyncHistoryListProps) {
       <div className="w-full p-4">
         {/* Statistics Cards */}
         {stats && (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 mb-2">
+          <div className="grid grid-cols-2 lg:grid-cols-6 gap-2 mb-2">
             <StatCard
               label="Tổng lần sync"
               value={stats.totalSyncs}
@@ -80,6 +81,12 @@ export default function SyncHistoryList({ account }: SyncHistoryListProps) {
               label="Lỗi một phần"
               value={stats.partialSyncs}
               icon={<AlertCircle className="w-5 h-5 text-orange-600" />}
+            />
+            <StatCard
+              label="Trong hàng đợi"
+              value={stats.queuedSyncs}
+              icon={<Clock className="w-5 h-5 text-slate-600" />}
+              highlight={stats.queuedSyncs > 0}
             />
             <StatCard
               label="Đang xử lý"
@@ -157,17 +164,11 @@ function StatCard({
 }
 
 function LogRow({ log }: { log: ChannelSyncLog }) {
-  const [expanded, setExpanded] = useState(false)
+  const [showMessages, setShowMessages] = useState(false)
 
   return (
     <>
-      <tr
-        className={clsx(
-          "border-b border-line hover:bg-slate-50 cursor-pointer transition-colors",
-          expanded && "bg-slate-50",
-        )}
-        onClick={() => setExpanded(!expanded)}
-      >
+      <tr className="border-b border-line hover:bg-slate-50 transition-colors">
         <td className="px-4 py-3">
           <div className="text-[0.75rem] font-medium">{formatDate(log.createdAt)}</div>
           {log.startedAt && (
@@ -192,14 +193,42 @@ function LogRow({ log }: { log: ChannelSyncLog }) {
         </td>
         <td className="px-4 py-3">
           <div className="text-[0.8rem] line-clamp-1">{log.message || "-"}</div>
+          {log.messages && log.messages.length > 0 && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                setShowMessages((prev) => !prev)
+              }}
+              className="flex items-center gap-1 mt-2 text-[0.7rem] text-blue-600 hover:text-blue-700"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              {showMessages ? "Ẩn ghi chú" : `Xem ${log.messages.length} ghi chú`}
+            </button>
+          )}
         </td>
       </tr>
 
-      {/* Expanded Details */}
-      {expanded && (
+      {(showMessages || log.errorMessage || log.httpStatusCode || log.failedUrl || log.responseData) && (
         <tr className="bg-slate-50">
           <td colSpan={6} className="px-4 py-4">
             <div className="space-y-3 text-[0.8rem]">
+              {showMessages && log.messages && log.messages.length > 0 && (
+                <div className="space-y-2">
+                  <div className="font-semibold text-slate-700 flex items-center gap-1">
+                    Thông tin đồng bộ ({log.messages.length})
+                  </div>
+                  <div className="max-h-[300px] overflow-auto custom-scrollbar rounded border border-line bg-white">
+                    <ul className="divide-y divide-line text-[0.75rem]">
+                      {log.messages.map((msg, idx) => (
+                        <li key={idx} className="px-3 py-2 text-slate-700">
+                          {msg}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
               {log.errorMessage && (
                 <div>
                   <span className="font-semibold text-red-700">Error: </span>
@@ -241,23 +270,24 @@ function LogRow({ log }: { log: ChannelSyncLog }) {
   )
 }
 
-function StatusBadge({ status }: { status: string }) {
+function StatusBadge({ status }: { status: ChannelSyncLog["status"] }) {
   const config = {
+    QUEUED: { label: "Trong hàng đợi", className: "bg-slate-100 text-slate-700" },
+    PROCESSING: { label: "Đang xử lý", className: "bg-blue-100 text-blue-700 animate-pulse" },
     SUCCESS: { label: "Thành công", className: "bg-green-100 text-green-700" },
     FAILED: { label: "Thất bại", className: "bg-red-100 text-red-700" },
     PARTIAL: { label: "Lỗi một phần", className: "bg-orange-100 text-orange-700" },
-    PROCESSING: { label: "Đang xử lý", className: "bg-blue-100 text-blue-700 animate-pulse" },
   }[status] || { label: status, className: "bg-slate-100 text-slate-700" }
 
   return (
     <span
       className={clsx(
-        "px-3 py-1 rounded-full text-[0.75rem] font-semibold inline-flex items-center gap-1.5",
+        "px-3 py-1 rounded-full text-[0.75rem] font-semibold inline-flex items-center gap-2",
         config.className,
       )}
     >
       {status === "PROCESSING" && (
-        <span className="inline-block w-1.5 h-1.5 bg-blue-600 rounded-full animate-ping" />
+        <span className="inline-block w-[5px] h-[5px] bg-blue-600 rounded-full animate-ping" />
       )}
       {config.label}
     </span>

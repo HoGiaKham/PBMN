@@ -1,7 +1,7 @@
 "use client"
 
 import { AdSpendDashboardData, type AdSpendReportRequest, AdSpendReportResponse, getAdSpendDashboard, getAdSpendReportByUser } from "@/features/report/services/report-service"
-import { formatViCurrency, httpRequest, queryClientParams } from "@/lib/server"
+import { formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import {
   CategoryScale,
@@ -13,13 +13,13 @@ import {
   Title,
   Tooltip,
 } from "chart.js"
-import { useMemo, useState } from "react"
+import { useState } from "react"
+import { FiTrendingDown, FiTrendingUp } from "react-icons/fi"
 import { LuDollarSign, LuTrendingUp } from "react-icons/lu"
 import AdSpendData from "./AdSpendData"
 import { SparklineSpendChart } from "./SparklineSpendChart"
 import StatCard from "./StatCard"
 import StatCardSmall from "./StatCardSmall"
-import { FiTrendingDown, FiTrendingUp } from "react-icons/fi"
 
 ChartJS.register(
   CategoryScale,

@@ -25,7 +25,7 @@ export default function FacebookPost({ form, selectedPage, onClear, onSelectPost
 
   // 📝 Gọi API lấy chi tiết post — enabled: false để không tự động chạy
   const { data } = useFacebookPostDetailQuery(inputId ? inputId.trim() : null, {
-    internalAccountId: selectedPage?.channel?.accountId ?? undefined,
+    internalAccountId: selectedPage?.accountChannel?.accountId ?? undefined,
     internalChannelId: selectedPage?.channel?.id ?? undefined,
   })
 
@@ -98,13 +98,13 @@ export default function FacebookPost({ form, selectedPage, onClear, onSelectPost
       </IconButton>
 
       {/* ✅ Modal chọn bài viết */}
-      {selectedPage?.accountChannel?.id && selectedPage?.channel?.accountId && (
+      {selectedPage?.accountChannel?.id && selectedPage?.accountChannel?.accountId && (
         <FacebookPostModal
           open={open}
           onClose={() => setOpen(false)}
           objectStoryId={form?.ad?.creative?.object_story_id}
           selectedPage={selectedPage}
-          internalAccountId={selectedPage?.channel?.accountId}
+          internalAccountId={selectedPage?.accountChannel?.accountId}
           internalChannelId={selectedPage?.channel?.id}
           onSelectPost={handleSelectPost}
         />

@@ -28,7 +28,8 @@ const TableWebhookStatusLabel: Record<ChannelWebhookStatusEnum, string> = {
 }
 
 const TableSyncStatusLabel: Record<ChannelSyncStatusEnum, string> = {
-  PENDING: "Chờ đồng bộ",
+  NEVER_SYNCED: "Chưa đồng bộ",
+  QUEUED: "Đang chờ trong hàng đợi",
   SYNCING: "Đang đồng bộ dữ liệu",
   SUCCESS: "Đồng bộ hoàn tất",
   FAILED: "Đồng bộ thất bại",
@@ -65,10 +66,16 @@ const FacebookChannelItemStatusIcon = memo(function FacebookChannelItemStatusIco
           color: "text-gray-400",
         }
 
-      case ChannelSyncStatusEnum.PENDING:
+      case ChannelSyncStatusEnum.NEVER_SYNCED:
         return {
           icon: <Clock className="h-[18px] w-[18px]" />,
           color: "text-blue-600",
+        }
+
+      case ChannelSyncStatusEnum.QUEUED:
+        return {
+          icon: <Clock className="h-[18px] w-[18px]" />,
+          color: "text-slate-500",
         }
 
       case ChannelWebhookStatusEnum.ERROR:
@@ -254,7 +261,7 @@ const FacebookChannelItem = memo<Props>(
 
         {/* Sync Status */}
         <td className="px-3 py-2 border-r border-b border-line align-middle">
-          {item.syncStatus && item.syncStatus !== "PENDING" ? (
+          {item.syncStatus && item.syncStatus !== ChannelSyncStatusEnum.NEVER_SYNCED ? (
             <div className="flex justify-center">
               <FacebookChannelItemStatusIcon
                 status={item.syncStatus}

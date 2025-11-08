@@ -66,63 +66,64 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   // Track search query
   const [searchQuery, setSearchQuery] = useState("")
 
-  // Track số lượng pages đã được xử lý để chỉ append page mới
-  const processedPagesCountRef = useRef<number>(0)
-  // Track data reference để detect khi data thay đổi (không chỉ length)
-  const dataPagesRef = useRef<any[]>([])
+  const processedPageKeysRef = useRef<Set<string>>(new Set())
+
+  // Sync pages state với dữ liệu từ API
+  useEffect(() => {
+    if (!data?.pages || data.pages.length === 0) {
+      setPages([])
+      processedPageKeysRef.current = new Set()
+      return
+    }
+
+    const currentKeys = processedPageKeysRef.current
+    let hasNewData = false
+
+    const appendedPages = data.pages.flatMap((page) => {
+      const nextKey = page?.paging?.next ?? "end"
+      if (currentKeys.has(nextKey)) {
+        return []
+      }
+      currentKeys.add(nextKey)
+      hasNewData = true
+      return page?.data ?? []
+    })
+
+    if (hasNewData) {
+      setPages((prevPages) => {
+        const combined = [...prevPages, ...(appendedPages as FacebookPageWithStatus[])]
+        const uniqueById = new Map<string, FacebookPageWithStatus>()
+        combined.forEach((page) => {
+          if (page?.id) {
+            uniqueById.set(page.id, page)
+          }
+        })
+
+        return Array.from(uniqueById.values())
+      })
+    }
+  }, [data?.pages])
+
+  const pagesWithPending = useMemo(() => {
+    return pages.map((page) => {
+      const pending = pendingChanges.get(page.id)
+      return pending !== undefined ? { ...page, isConnected: pending } : page
+    })
+  }, [pages, pendingChanges])
 
   // Filter pages based on search query
   const filteredPages = useMemo(() => {
-    if (!searchQuery.trim()) return pages
+    if (!searchQuery.trim()) return pagesWithPending
 
     const query = searchQuery.toLowerCase()
 
-    return pages.filter(
+    return pagesWithPending.filter(
       (page) =>
         page.name?.toLowerCase().includes(query) ||
         page.id?.toLowerCase().includes(query) ||
         page.category?.toLowerCase().includes(query),
     )
-  }, [pages, searchQuery])
-
-  // Append page mới vào state thay vì flatMap lại toàn bộ
-  useEffect(() => {
-    if (!data?.pages || data.pages.length === 0) {
-      setPages([])
-      processedPagesCountRef.current = 0
-      dataPagesRef.current = []
-      return
-    }
-
-    // Check xem data có thay đổi về mặt reference không (data mới từ API)
-    const hasDataChanged = data.pages !== dataPagesRef.current
-
-    // Reset và rebuild từ đầu nếu data reference thay đổi (data mới từ API)
-    // Hoặc nếu số lượng pages giảm (ví dụ: filter thay đổi)
-    if (hasDataChanged || data.pages.length < processedPagesCountRef.current) {
-      // Reset và rebuild từ đầu để đảm bảo sync với API
-      setPages([])
-      processedPagesCountRef.current = 0
-      dataPagesRef.current = data.pages
-    }
-
-    // Chỉ xử lý pages mới chưa được xử lý
-    const newPages = data.pages.slice(processedPagesCountRef.current)
-    if (newPages.length > 0) {
-      const newItems: FacebookPageWithStatus[] = newPages.flatMap((p) => p.data ?? [])
-      setPages((prevPages) => {
-        // Append vào cuối, tránh duplicate bằng cách check pageId
-        const existingIds = new Set(prevPages.map((p) => p.id))
-        const uniqueNewItems = newItems.filter((item) => !existingIds.has(item.id))
-
-        return [...prevPages, ...uniqueNewItems]
-      })
-      processedPagesCountRef.current = data.pages.length
-    }
-
-    // Update ref để track lần sau
-    dataPagesRef.current = data.pages
-  }, [data?.pages])
+  }, [pagesWithPending, searchQuery])
 
   // Listen for real-time sync and webhook status updates via WebSocket
   useFacebookSyncStatus({
@@ -163,7 +164,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     (pageId: string) => {
       setPendingChanges((prev) => {
         const newMap = new Map(prev)
-        const page = pages.find((p) => p.id === pageId)
+        const page = pagesWithPending.find((p) => p.id === pageId)
         const currentValue = page?.isConnected ?? false
         const pendingValue = prev.get(pageId)
 
@@ -182,7 +183,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
         return newMap
       })
     },
-    [pages],
+    [pagesWithPending],
   )
 
   const ACCESS_KEYS = useMemo(() => Object.keys(TASK_INFO), [])

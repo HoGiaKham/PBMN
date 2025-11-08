@@ -38,7 +38,7 @@ export default function AvatarGroupChannelChat({ items }: AvatarGroupChannelChat
         >
           <Image
             src={getFacebookPictureUrl(item.providerId)}
-            alt={`${item.accountId} avatar`}
+            alt={`${item.providerId} avatar`}
             width={40}
             height={40}
             className="object-cover w-full h-full rounded-full"
@@ -87,7 +87,7 @@ export function AvatarGroupChannelChatCompact({ items }: AvatarGroupChannelChatP
         >
           <Image
             src={getFacebookPictureUrl(item.providerId)}
-            alt={`${item.accountId} avatar`}
+            alt={`${item.providerId} avatar`}
             width={40}
             height={40}
             className="object-cover w-full h-full rounded-full"

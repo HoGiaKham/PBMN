@@ -11,10 +11,11 @@ import {
 import { Channel } from "./channel.entity";
 
 export enum SyncLogStatus {
+  QUEUED = "QUEUED",
+  PROCESSING = "PROCESSING",
   SUCCESS = "SUCCESS",
   FAILED = "FAILED",
   PARTIAL = "PARTIAL",
-  PROCESSING = "PROCESSING",
 }
 
 /**
@@ -29,6 +30,7 @@ export enum SyncLogStatus {
 export class ChannelSyncLogEntity {
   @PrimaryGeneratedColumn()
   id: number;
+
 
   @Column()
   channelId: number;
@@ -45,6 +47,9 @@ export class ChannelSyncLogEntity {
 
   @Column({ type: "text", nullable: true })
   message?: string;
+
+  @Column({ type: "json", nullable: true })
+  messages?: string[];
 
   @Column({ type: "text", nullable: true })
   errorMessage?: string;

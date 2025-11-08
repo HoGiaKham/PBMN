@@ -14,7 +14,7 @@ import { UsersService } from "src/domains/users/users.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { GetConversationsSearchDto } from "./dto/get-conversation.dto";
 import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 
@@ -207,6 +207,25 @@ export class FacebookConversationService {
     return this.conversationRepo.findOne({
       where: { psid },
     });
+  }
+
+  async findExistingConversationIds(
+    conversationIds: string[],
+    channelId: number,
+  ): Promise<string[]> {
+    if (!conversationIds.length) {
+      return [];
+    }
+
+    const existing = await this.conversationRepo.find({
+      select: ["conversationId"],
+      where: {
+        channelId,
+        conversationId: In(conversationIds),
+      },
+    });
+
+    return existing.map((conv) => conv.conversationId);
   }
   /**
    * Tạo hoặc cập nhật conversation

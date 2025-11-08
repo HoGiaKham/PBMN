@@ -30,6 +30,10 @@ export class ChannelSyncLogRepository implements IChannelSyncLogRepository {
     return updated;
   }
 
+  async findById(id: number): Promise<ChannelSyncLogEntity | null> {
+    return this.repo.findOne({ where: { id } });
+  }
+
   async findByChannelId(
     channelId: number,
     limit = 10,

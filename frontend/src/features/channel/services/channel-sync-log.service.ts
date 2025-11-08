@@ -1,11 +1,19 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 
+export type ChannelSyncLogStatus =
+  | "QUEUED"
+  | "PROCESSING"
+  | "SUCCESS"
+  | "FAILED"
+  | "PARTIAL"
+
 export interface ChannelSyncLog {
   id: number
   channelId: number
   accountId: number
-  status: "SUCCESS" | "FAILED" | "PARTIAL" | "PROCESSING"
+  status: ChannelSyncLogStatus
   message?: string
+  messages?: string[]
   errorMessage?: string
   errorStack?: string
   httpStatusCode?: number
@@ -30,10 +38,12 @@ export interface SyncStatistics {
   successfulSyncs: number
   failedSyncs: number
   partialSyncs: number
+  queuedSyncs: number
   processingSyncs: number
   totalConversationsSynced: number
   totalConversationsFailed: number
   lastSyncAt?: string
+  lastSuccessAt?: string
   recentErrors: Array<{
     channelId: number
     channelName?: string

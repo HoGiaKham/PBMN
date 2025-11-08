@@ -19,7 +19,7 @@ export class CleanupStalledSyncLogsService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    await this.cleanupStalledLogs();
+    // await this.cleanupStalledLogs();
   }
 
   /**

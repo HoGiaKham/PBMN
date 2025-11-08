@@ -20,7 +20,6 @@ export class WorkflowDispatcherProcessor extends WorkerHost {
       throw new Error(`No handler for ${job.name}`);
     }
 
-    this.logger.debug(`Dispatch workflow job → ${job.name} (id=${job.id})`);
     return handler.handle(job);
   }
 }

@@ -17,6 +17,11 @@ export interface IChannelSyncLogRepository {
   ): Promise<ChannelSyncLogEntity>;
 
   /**
+   * Find log by id
+   */
+  findById(id: number): Promise<ChannelSyncLogEntity | null>;
+
+  /**
    * Find logs by channel ID
    */
   findByChannelId(

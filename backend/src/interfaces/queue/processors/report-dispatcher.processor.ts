@@ -19,8 +19,7 @@ export class ReportDispatcherProcessor extends WorkerHost {
       this.logger.error(`No handler for job: ${job.name}`);
       throw new Error(`No handler for ${job.name}`);
     }
-
-    this.logger.debug(`Dispatch report job → ${job.name} (id=${job.id})`);
+    
     return handler.handle(job);
   }
 }

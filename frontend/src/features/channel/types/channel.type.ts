@@ -4,7 +4,6 @@ import { ChannelProviderEnum } from "./enums/channel-provider.enum"
 
 export interface Channel {
   id: number
-  accountId: number
   userId: number
   user?: User
   providerId: string

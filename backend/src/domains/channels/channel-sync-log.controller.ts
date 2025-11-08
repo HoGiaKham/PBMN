@@ -19,16 +19,30 @@ export class ChannelSyncLogController {
     @Query() dto: GetSyncLogsDto,
   ) {
     const limit = dto.limit ?? 50;
+    const prioritizeProcessing = <T extends { status: SyncLogStatus }>(
+      logs: T[],
+    ): T[] => {
+      const getPriority = (status: SyncLogStatus) => {
+        if (status === SyncLogStatus.PROCESSING) return 0;
+        if (status === SyncLogStatus.QUEUED) return 1;
+        return 2;
+      };
+
+      return [...logs].sort(
+        (a, b) => getPriority(a.status) - getPriority(b.status),
+      );
+    };
 
     if (dto.accountId) {
       const logs = await this.syncLogService.getLogsByAccountId(
         dto.accountId,
         limit,
       );
+      const sorted = prioritizeProcessing(logs);
       return {
         success: true,
-        data: logs,
-        total: logs.length,
+        data: sorted,
+        total: sorted.length,
       };
     }
 
@@ -37,10 +51,11 @@ export class ChannelSyncLogController {
         dto.channelId,
         limit,
       );
+      const sorted = prioritizeProcessing(logs);
       return {
         success: true,
-        data: logs,
-        total: logs.length,
+        data: sorted,
+        total: sorted.length,
       };
     }
 
@@ -76,6 +91,7 @@ export class ChannelSyncLogController {
       failedSyncs: logs.filter((l) => l.status === SyncLogStatus.FAILED).length,
       partialSyncs: logs.filter((l) => l.status === SyncLogStatus.PARTIAL)
         .length,
+      queuedSyncs: logs.filter((l) => l.status === SyncLogStatus.QUEUED).length,
       processingSyncs: logs.filter((l) => l.status === SyncLogStatus.PROCESSING)
         .length,
       totalConversationsSynced: logs.reduce(
@@ -91,7 +107,8 @@ export class ChannelSyncLogController {
         .filter(
           (l) =>
             l.status !== SyncLogStatus.SUCCESS &&
-            l.status !== SyncLogStatus.PROCESSING,
+            l.status !== SyncLogStatus.PROCESSING &&
+            l.status !== SyncLogStatus.QUEUED,
         )
         .slice(0, 10)
         .map((l) => ({

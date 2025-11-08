@@ -1,5 +1,6 @@
 export enum ChannelSyncStatusEnum {
-  PENDING = "PENDING",
+  NEVER_SYNCED = "NEVER_SYNCED",
+  QUEUED = "QUEUED",
   SYNCING = "SYNCING",
   SUCCESS = "SUCCESS",
   FAILED = "FAILED",

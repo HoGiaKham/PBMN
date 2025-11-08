@@ -22,9 +22,6 @@ export class Channel {
   id: number;
 
   @Column()
-  accountId: number;
-
-  @Column()
   providerId: string;
 
   @Column()
@@ -46,7 +43,7 @@ export class Channel {
   @Column({
     type: "varchar",
     length: 50,
-    default: ChannelSyncStatusEnum.PENDING,
+    default: ChannelSyncStatusEnum.NEVER_SYNCED,
   })
   syncStatus: ChannelSyncStatusEnum;
 

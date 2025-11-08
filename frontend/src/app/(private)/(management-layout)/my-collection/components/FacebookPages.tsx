@@ -62,7 +62,7 @@ export default function FacebookPages({ onPreviewFile, onSelectFile }: Props) {
       {activeTab === "video" ? (
         <FacebookVideosTab
           accountId={selectedPage?.providerId}
-          internalAccountId={selectedPage?.accountId}
+          internalAccountId={undefined}
           accessToken={selectedPage?.accountChannels?.[0].accessToken}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}
@@ -70,7 +70,7 @@ export default function FacebookPages({ onPreviewFile, onSelectFile }: Props) {
       ) : (
         <FacebookImagesTab
           accountId={selectedPage?.providerId}
-          internalAccountId={selectedPage?.accountId}
+          internalAccountId={undefined}
           accessToken={selectedPage?.accountChannels?.[0].accessToken}
           onPreviewFile={onPreviewFile}
           onSelectFile={onSelectFile}

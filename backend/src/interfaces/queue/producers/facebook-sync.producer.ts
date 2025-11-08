@@ -9,6 +9,7 @@ import {
   SyncPageJob,
 } from "../interfaces/facebook-sync-jobs";
 import { formatTimestampKeyForQueue } from "src/common/helper/date-time.helper";
+import { createHash } from "crypto";
 
 /**
  * FacebookSyncProducer
@@ -26,7 +27,7 @@ export class FacebookSyncProducer {
 
   constructor(
     @InjectQueue(QUEUES.FACEBOOK_SYNC) private readonly queue: Queue,
-  ) {}
+  ) { }
 
   /**
    * Job: SYNC_ACCOUNT
@@ -76,29 +77,24 @@ export class FacebookSyncProducer {
    *
    * Rate limiting: Max 5 concurrent sync jobs để tránh deadlock
    */
-  async enqueueConnectPage(payload: SyncPageJob): Promise<void> {
+  async enqueueConnectPage(
+    payload: SyncPageJob,
+    options?: { priority?: number },
+  ) {
     this.logger.debug(
       "[Producer] enqueueConnectPage",
       `${JOBS.SYNC_PAGE}:page_${payload.page.id}`,
     );
 
-    // Add job với concurrency limit và delay
-    await this.queue.add(JOBS.SYNC_PAGE, payload, {
-      jobId: `${JOBS.SYNC_PAGE}:page_${payload.page.id}`,
-      // Retry exactly once for infra issues (total 2 attempts: initial + 1 retry)
-      attempts: 2,
-      backoff: {
-        type: "exponential",
-        delay: 5000, // 5s base delay
-      },
-      // Stagger job start times để giảm database contention
-      delay: Math.floor(Math.random() * 2000), // Random delay 0-2s
-      removeOnComplete: true,
-      // Keep Redis clean; failures will be reflected in DB logs/status updates
-      removeOnFail: true,
-    });
+    const jobId = this.buildJobId(payload);
 
-    this.logger.log(`Enqueued sync page job for channel ${payload.channelId}`);
+    return await this.queue.add(JOBS.SYNC_PAGE, payload, {
+      jobId,
+      attempts: 1,
+      removeOnComplete: true,
+      removeOnFail: true,
+      priority: options?.priority,
+    });
   }
 
   /**
@@ -116,5 +112,16 @@ export class FacebookSyncProducer {
     return this.queue.add(JOBS.SYNC_CAMPAIGNS, payload, {
       jobId: `${JOBS.SYNC_CAMPAIGNS}:user_${payload.userId}:account_${payload.accountId}:${payload.providerChannelId}:campaigns`,
     });
+  }
+
+  private buildJobId(payload: SyncPageJob): string {
+    const retry = payload.retry ?? 0;
+    const apiRetry = payload.apiRetry ?? 0;
+    const urlHash = payload.currentUrl
+      ? createHash("md5").update(payload.currentUrl).digest("hex").slice(0, 8)
+      : "root";
+    const timestamp = Date.now().toString(36);
+
+    return `${JOBS.SYNC_PAGE}:page_${payload.page.id}:r${retry}:a${apiRetry}:${urlHash}:${timestamp}`;
   }
 }

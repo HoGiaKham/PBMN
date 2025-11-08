@@ -109,6 +109,7 @@ export class ChannelsService {
     qb.select([
       "ch",
       "ac.id",
+      "ac.accountId",
       "ac.isActive",
       "ac.tasks",
       "ac.businessId",
@@ -124,6 +125,7 @@ export class ChannelsService {
       channel: ac.channel,
       accountChannel: {
         id: ac.id,
+        accountId: ac.accountId,
         isActive: ac.isActive,
         tasks: ac.tasks,
         businessId: ac.businessId,

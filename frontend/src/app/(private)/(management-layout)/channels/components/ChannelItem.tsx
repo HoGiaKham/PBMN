@@ -51,7 +51,7 @@ export default function ChannelItem({
             <div className="relative flex-shrink-0">
               <Image
                 src={getFacebookPictureUrl(channel.providerId)}
-                alt={`${channel.accountId} avatar`}
+                alt={`${channel.providerId} avatar`}
                 width={50}
                 height={50}
                 className="min-w-[50px] max-w-[50px] min-h-[50px] max-h-[50px] rounded-sm border border-line"

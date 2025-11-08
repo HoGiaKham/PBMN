@@ -286,7 +286,7 @@ export default function ConversationSidebarInfo({ conversation, loading = false,
                 onDeleteComment={handleDeleteComment}
               />
             </div>
-            <div className="p-3 pb-6 border-t border-line">
+            <div className="p-3 border-t border-line">
               {
                 conversation.referral && conversation.referral.length > 0 && (
                   <div className="flex items-center gap-2 text-[0.8rem] font-semibold">

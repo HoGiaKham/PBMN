@@ -56,6 +56,8 @@ export class ChannelSyncLogService {
     successfulSyncs: number;
     failedSyncs: number;
     partialSyncs: number;
+    queuedSyncs: number;
+    processingSyncs: number;
     totalConversationsSynced: number;
     totalConversationsFailed: number;
     lastSyncAt?: Date;
@@ -69,6 +71,9 @@ export class ChannelSyncLogService {
         .length,
       failedSyncs: logs.filter((l) => l.status === SyncLogStatus.FAILED).length,
       partialSyncs: logs.filter((l) => l.status === SyncLogStatus.PARTIAL)
+        .length,
+      queuedSyncs: logs.filter((l) => l.status === SyncLogStatus.QUEUED).length,
+      processingSyncs: logs.filter((l) => l.status === SyncLogStatus.PROCESSING)
         .length,
       totalConversationsSynced: logs.reduce(
         (sum, l) => sum + (l.successCount || 0),

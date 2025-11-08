@@ -21,6 +21,12 @@ export interface SyncPageJob {
   accountId: number;
   accessToken: string;
   page: FacebookPage;
+  currentUrl?: string | null;
+  retry?: number;
+  apiRetry?: number;
+  syncLogId?: number;
+  processedCount?: number;
+  latestMessageAt?: string;
 }
 
 export interface SyncCampaignsJob {

@@ -45,7 +45,7 @@ export class FacebookWebhookService {
     @InjectRepository(AdChannel)
     private readonly adChannelRepo: Repository<AdChannel>,
     private readonly cacheService: CacheService,
-  ) {}
+  ) { }
 
   /**
    * Subscribe to Facebook page webhooks
@@ -1013,9 +1013,9 @@ export class FacebookWebhookService {
         }));
 
         try {
-          this.logger.log(
-            `[BatchUnsubscribe] Processing batch ${Math.floor(i / chunkSize) + 1}, size=${chunk.length}`,
-          );
+          // this.logger.log(
+          //   `[BatchUnsubscribe] Processing batch ${Math.floor(i / chunkSize) + 1}, size=${chunk.length}`,
+          // );
 
           // Use app access token for batch request
           const appAccessToken = `${process.env.FACEBOOK_CLIENT_ID}|${process.env.FACEBOOK_CLIENT_SECRET}`;
@@ -1062,9 +1062,9 @@ export class FacebookWebhookService {
                   webhookStatus: ChannelWebhookStatusEnum.INACTIVE,
                 });
 
-                this.logger.log(
-                  `[BatchUnsubscribe] Page ${page.id} unsubscribed successfully`,
-                );
+                // this.logger.log(
+                //   `[BatchUnsubscribe] Page ${page.id} unsubscribed successfully`,
+                // );
               } else {
                 // Failed - update channel webhook status to ERROR
                 const errorMsg =
@@ -1122,16 +1122,16 @@ export class FacebookWebhookService {
                 error: `Parse error: ${parseError.message}`,
               });
 
-              this.logger.error(
-                `[BatchUnsubscribe] Failed to parse response for page ${page.id}: ${parseError.message}`,
-              );
+              // this.logger.error(
+              //   `[BatchUnsubscribe] Failed to parse response for page ${page.id}: ${parseError.message}`,
+              // );
             }
           }
         } catch (batchError) {
           // Batch request failed - mark all pages in this chunk as failed
-          this.logger.error(
-            `[BatchUnsubscribe] Batch request failed for chunk ${Math.floor(i / chunkSize) + 1}: ${batchError.message}`,
-          );
+          // this.logger.error(
+          //   `[BatchUnsubscribe] Batch request failed for chunk ${Math.floor(i / chunkSize) + 1}: ${batchError.message}`,
+          // );
 
           for (const page of chunk) {
             if (page.channelId) {
@@ -1148,10 +1148,10 @@ export class FacebookWebhookService {
                   page.id,
                   ChannelWebhookStatusEnum.ERROR,
                 );
-              } catch (updateError) {
-                this.logger.error(
-                  `[BatchUnsubscribe] Failed to update status for page ${page.id}: ${updateError.message}`,
-                );
+              } catch {
+                // this.logger.error(
+                //   `[BatchUnsubscribe] Failed to update status for page ${page.id}: ${updateError.message}`,
+                // );
               }
             }
 

@@ -5,6 +5,7 @@ export type AllowedChannelDto = {
   accountChannel: Pick<
     AccountChannel,
     | "id"
+    | "accountId"
     | "isActive"
     | "tasks"
     | "businessId"
