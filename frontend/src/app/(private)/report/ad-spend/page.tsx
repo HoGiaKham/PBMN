@@ -1,30 +1,25 @@
 "use client"
 
+import { type AdSpendReportRequest, AdSpendReportResponse, getAdSpendReportByUser } from "@/features/report/services/report-service"
 import { formatViCurrency, httpRequest, queryClientParams } from "@/lib/server"
-import { useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { LuCalendar, LuDollarSign, LuTrendingUp } from "react-icons/lu"
 import {
-  Chart as ChartJS,
   CategoryScale,
+  Chart as ChartJS,
+  Legend,
   LinearScale,
-  PointElement,
   LineElement,
+  PointElement,
   Title,
   Tooltip,
-  Legend,
 } from "chart.js"
+import { useMemo, useState } from "react"
+import { LuDollarSign, LuTrendingUp } from "react-icons/lu"
 import AdSpendData from "./AdSpendData"
+import { SparklineSpendChart } from "./SparklineSpendChart"
 import StatCard from "./StatCard"
 import StatCardSmall from "./StatCardSmall"
-import { SparklineSpendChart } from "./SparklineSpendChart"
-import {
-  type AdSpendReportRequest,
-  AdSpendReportResponse,
-  AdSpendChannelReportResponse,
-  getAdSpendReportByUser,
-  getAdSpendReportByChannel,
-} from "@/features/report/services/report-service"
+import { FiTrendingDown, FiTrendingUp } from "react-icons/fi"
 
 ChartJS.register(
   CategoryScale,
@@ -116,29 +111,6 @@ export default function AdSpend() {
     },
   })
 
-  const {
-    data: adSpendChannelReport,
-    isLoading: isLoadingChannelReport,
-  } = useQuery<AdSpendChannelReportResponse | null>({
-    queryKey: reportParams
-      ? [
-        "report",
-        "ad-spend",
-        "channels",
-        reportParams.fromDate.toISOString(),
-        reportParams.toDate.toISOString(),
-        reportParams.userIds?.join("-") ?? "all-users",
-        reportParams.adChannelIds?.join("-") ?? "all-channels",
-      ]
-      : ["report", "ad-spend", "channels", "no-params"],
-    enabled: Boolean(reportParams),
-    ...queryClientParams,
-    queryFn: async () => {
-      if (!reportParams) return null
-      return getAdSpendReportByChannel(reportParams)
-    },
-  })
-
   if (isLoading) {
     return (
       <div className="flex flex-col gap-4 xl:flex-row">
@@ -197,32 +169,52 @@ export default function AdSpend() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-[450px_1fr] gap-3 h-[500px]">
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-1 gap-3">
-            <StatCardSmall
-              className="flex-1"
-              title="Chi phí tuần này"
-              value={formattedWeekCurrent}
-              previousLabel="Tuần trước"
-              previousValue={formattedWeekPrevious}
-              icon={LuTrendingUp}
-              trend={weekTrend}
-              color="indigo"
-            />
-            {/* <StatCardSmall
-              className="flex-1"
-              title="Chi phí tháng này"
-              value={formattedMonthCurrent}
-              previousLabel="Tháng trước"
-              previousValue={formattedMonthPrevious}
-              icon={LuCalendar}
-              trend={monthTrend}
-              color="green"
-            /> */}
+    <div className="w-full">
+      {/* Thanh nhỏ hiển thị chi phí quảng cáo (cao ~50px) */}
+      <div className="grid grid-cols-3 w-full bg-white border-b border-line shadow px-4 py-content">
+        {[
+          { label: "Hôm nay", current: formattedToday, previous: formattedYesterday, trend: dayTrend },
+          { label: "Tuần này", current: formattedWeekCurrent, previous: formattedWeekPrevious, trend: weekTrend },
+          { label: "Tháng này", current: formattedMonthCurrent, previous: formattedMonthPrevious, trend: monthTrend },
+        ].map((item, idx) => (
+          <div
+            key={idx}
+            className={`flex items-center justify-between flex-1 px-5 ${idx !== 0 ? "border-l border-gray-200" : ""}`}
+          >
+            {/* Label */}
+            <span className="text-[0.775rem] text-gray-500 font-semibold whitespace-nowrap">
+              {item.label}
+            </span>
+
+            {/* Giá trị + trend */}
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold text-gray-800 whitespace-nowrap">
+                {item.current}
+              </span>
+              {item.trend ? (
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.trend.isPositive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
+                    }`}
+                  title={`So với trước: ${item.previous}`}
+                >
+                  {item.trend.isPositive ? (
+                    <FiTrendingUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <FiTrendingDown className="h-3.5 w-3.5" />
+                  )}
+                  {item.trend.value.toFixed(1)}%
+                </span>
+              ) : (
+                <span className="text-xs text-gray-400">-</span>
+              )}
+            </div>
           </div>
-          <div className="flex-[2]">
+        ))}
+      </div>
+
+      <div className="space-y-4 p-content bg-slate-50">
+        <div className="grid grid-cols-[400px_350px_1fr] gap-3 h-[250px]">
+          <div className="flex-1">
             <StatCard
               className="h-full"
               title="Chi phí tổng hôm nay"
@@ -235,28 +227,37 @@ export default function AdSpend() {
               color="indigo"
             />
           </div>
-        </div>
-
-        <div className="flex flex-1 flex-col">
-          <div className="flex-1 rounded-lg border border-dashed border-blue-200 bg-blue-50/60 p-4">
-            {hasSparklineData ? (
-              <SparklineSpendChart labels={sparklineLabels} values={sparklineValues} />
-            ) : (
-              <div className="flex h-full items-center justify-center text-sm text-blue-700">
-                Không có dữ liệu xu hướng trong khoảng thời gian này
-              </div>
-            )}
+          <div className="flex-1">
+            <StatCardSmall
+              className="flex-1"
+              title="Chi phí tuần này"
+              value={formattedWeekCurrent}
+              previousLabel="Tuần trước"
+              previousValue={formattedWeekPrevious}
+              icon={LuTrendingUp}
+              trend={weekTrend}
+              color="indigo"
+            />
+          </div>
+          <div className="flex flex-1 flex-col">
+            <div className="flex-1 rounded-lg border border-dashed border-blue-200 bg-blue-50/60 p-4">
+              {hasSparklineData ? (
+                <SparklineSpendChart labels={sparklineLabels} values={sparklineValues} />
+              ) : (
+                <div className="flex h-full items-center justify-center text-sm text-blue-700">
+                  Không có dữ liệu xu hướng trong khoảng thời gian này
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      <AdSpendData
-        userReportData={adSpendReport}
-        channelReportData={adSpendChannelReport}
-        isLoadingUserReport={isLoadingReport}
-        isLoadingChannelReport={isLoadingChannelReport}
-        onReportParamsChange={handleReportParamsChange}
-      />
+        <AdSpendData
+          userReportData={adSpendReport}
+          isLoadingUserReport={isLoadingReport}
+          onReportParamsChange={handleReportParamsChange}
+        />
+      </div>
     </div>
   )
 }

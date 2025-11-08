@@ -79,7 +79,7 @@ export function SparklineSpendChart({ labels, values }: SparklineSpendChartProps
 						color: "#1e293b",
 						maxRotation: 0,
 						autoSkip: true,
-						maxTicksLimit: 7,
+						maxTicksLimit: 10,
 					},
 					grid: { color: "rgba(148, 163, 184, 0.25)" },
 				},

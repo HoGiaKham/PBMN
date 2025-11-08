@@ -44,7 +44,7 @@ export default function FacebookAdChannelList({ account }: Props) {
   } = useFacebookAdAccountsInfiniteQuery({
     internalAccountId: accountId,
     accessToken,
-    limit: 50,
+    limit: 100,
   })
 
   const [openModalWorkflow, setOpenModalWorkflow] = useState<boolean>(false)
@@ -54,7 +54,6 @@ export default function FacebookAdChannelList({ account }: Props) {
   const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(new Map())
   const [costPendingChanges, setCostPendingChanges] = useState<Map<number, boolean>>(new Map())
   const [costApplying, setCostApplying] = useState(false)
-  const [applyingAllCosts, setApplyingAllCosts] = useState(false)
 
   // Delay loading để hiển thị skeleton
   // isFetching bao gồm cả isLoading và isRefetching
@@ -242,7 +241,7 @@ export default function FacebookAdChannelList({ account }: Props) {
       return
     }
 
-    const BATCH_SIZE = 20
+    const BATCH_SIZE = 50
     const allEntries = Array.from(pendingChanges.entries())
     const totalChanges = allEntries.length
 
@@ -256,7 +255,7 @@ export default function FacebookAdChannelList({ account }: Props) {
       // Save pending changes before processing to avoid stale closure
       const changesToApply = new Map(pendingChanges)
 
-      // Process in batches of 20
+      // Process in batches of 50
       let successCount = 0
       let failedCount = 0
 
@@ -466,81 +465,52 @@ export default function FacebookAdChannelList({ account }: Props) {
     }
   }, [adAccounts, costPendingChanges, refetch])
 
-  const handleApplyCostAllConnected = useCallback(async () => {
-    const connectedAccountChannelIds = Array.from(
-      new Set(
-        adAccounts
-          .filter((account) => account.initialConnected && account.adChannel?.accountAdChannelId)
-          .map((account) => account.adChannel!.accountAdChannelId!)
-          .filter((id): id is number => typeof id === "number"),
-      ),
-    )
+  const handleSelectCostAllConnected = useCallback(() => {
+    let updated = false
 
-    if (connectedAccountChannelIds.length === 0) {
+    setCostPendingChanges((prev) => {
+      const next = new Map(prev)
+
+      filteredAdAccounts.forEach((account) => {
+        const accountAdChannelId = account.adChannel?.accountAdChannelId
+        if (!accountAdChannelId || !account.initialConnected) {
+          return
+        }
+
+        const originalAssigned =
+          account.adChannel?.roles?.includes(AccountAdChannelRole.COST_OWNER) ?? false
+        const pendingValue = next.get(accountAdChannelId)
+
+        if (originalAssigned) {
+          if (pendingValue !== undefined) {
+            next.delete(accountAdChannelId)
+            updated = true
+          }
+        } else {
+          if (pendingValue !== true) {
+            next.set(accountAdChannelId, true)
+            updated = true
+          }
+        }
+      })
+
+      return next
+    })
+
+    if (!updated) {
       showToast({
-        status: "failed",
-        title: "Không có kênh hợp lệ",
-        content: "Không tìm thấy tài khoản quảng cáo đã kết nối để áp dụng chi phí.",
+        status: "default",
+        title: "Không có thay đổi",
+        content: "Tất cả tài khoản đang hiển thị đã được chọn chi phí.",
       })
-      return
-    }
-
-    try {
-      setApplyingAllCosts(true)
-
-      await updateAccountAdChannelRoles({
-        accountAdChannelIds: connectedAccountChannelIds,
-        role: AccountAdChannelRole.COST_OWNER,
-        assign: true,
-      })
-
-      setAdAccounts((prev) =>
-        prev.map((item) => {
-          const adChannel = item.adChannel
-          const accountAdChannelId = adChannel?.accountAdChannelId
-
-          if (!adChannel || accountAdChannelId === undefined) {
-            return item
-          }
-
-          if (!connectedAccountChannelIds.includes(accountAdChannelId)) {
-            return item
-          }
-
-          const roleSet = new Set(adChannel.roles ?? [])
-          roleSet.add(AccountAdChannelRole.COST_OWNER)
-          const updatedRoles = Array.from(roleSet)
-
-          return {
-            ...item,
-            adChannel: {
-              ...adChannel,
-              roles: updatedRoles,
-            },
-          }
-        }),
-      )
-
-      setCostPendingChanges(new Map())
-
+    } else {
       showToast({
         status: "success",
-        title: "Áp dụng chi phí",
-        content: `Đã áp dụng chi phí cho ${connectedAccountChannelIds.length} tài khoản quảng cáo đã kết nối.`,
+        title: "Đã chọn tài khoản",
+        content: "Đã chọn chi phí cho các tài khoản đã kết nối. Nhấn 'Áp dụng chi phí' để lưu.",
       })
-
-      await refetch()
-    } catch (error: any) {
-      const message = error instanceof Error ? error.message : ""
-      showToast({
-        status: "failed",
-        title: "Áp dụng chi phí thất bại",
-        content: message ? `Có lỗi xảy ra: ${message}` : "Vui lòng thử lại sau.",
-      })
-    } finally {
-      setApplyingAllCosts(false)
     }
-  }, [adAccounts, refetch])
+  }, [filteredAdAccounts])
 
   // infinite scroll
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -577,7 +547,7 @@ export default function FacebookAdChannelList({ account }: Props) {
             onConnectAll={handleConnectAll}
             onDisconnectAll={handleDisconnectAll}
             onApplyChanges={handleApplyChanges}
-            disabled={saving || !accountId}
+            disabled={saving || !accountId || isFetching}
             hasItems={filteredAdAccounts.length > 0}
             pendingChangesCount={pendingChanges.size}
             isApplying={saving}
@@ -586,6 +556,7 @@ export default function FacebookAdChannelList({ account }: Props) {
             type="button"
             onClick={handleApplyCost}
             disabled={
+              isFetching ||
               costApplying ||
               costPendingCount === 0 ||
               !hasCostSelectableItems
@@ -605,17 +576,13 @@ export default function FacebookAdChannelList({ account }: Props) {
           </button>
           <button
             type="button"
-            onClick={handleApplyCostAllConnected}
-            disabled={applyingAllCosts || !hasCostSelectableItems}
+            onClick={handleSelectCostAllConnected}
+            disabled={isFetching || !hasCostSelectableItems}
             className="group relative pl-3 pr-4 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded shadow-sm hover:shadow hover:from-emerald-700 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-emerald-600 disabled:hover:to-teal-600 transition-all duration-200"
           >
             <span className="flex items-center gap-1.5">
-              {applyingAllCosts ? (
-                <LuLoader className="w-4 h-4 animate-spin" />
-              ) : (
-                <LuDollarSign className="w-4 h-4" />
-              )}
-              {applyingAllCosts ? "Đang áp dụng tất cả..." : "Áp dụng chi phí tất cả"}
+              <LuDollarSign className="w-4 h-4" />
+              Chọn tất cả chi phí
             </span>
           </button>
         </div>

@@ -1,8 +1,9 @@
 import clsx from "clsx"
-import { memo } from "react"
+import { Fragment, memo, useCallback, useState } from "react"
+import { LuMinus, LuPlus } from "react-icons/lu"
 
 import { formatViCurrency } from "@/lib/server"
-import { AdSpendReportUser } from "@/features/report/services/report-service"
+import { AdSpendChannelSummary, AdSpendReportUser } from "@/features/report/services/report-service"
 
 const getDateKey = (date: Date) => {
   const year = date.getFullYear()
@@ -16,8 +17,7 @@ interface UserSpendTableProps {
   users: AdSpendReportUser[]
   dateColumns: Date[]
   todayStr: string
-  onUserClick?: (userId: number) => void
-  selectedUserId?: number | null
+  fetchUserChannels?: (userId: number) => Promise<AdSpendChannelSummary[]>
 }
 
 function UserSpendTable({
@@ -25,9 +25,133 @@ function UserSpendTable({
   users,
   dateColumns,
   todayStr,
-  onUserClick,
-  selectedUserId,
+  fetchUserChannels,
 }: UserSpendTableProps) {
+  const [expandedUsers, setExpandedUsers] = useState<Record<number, boolean>>({})
+  const [channelsState, setChannelsState] = useState<
+    Record<
+      number,
+      {
+        status: "idle" | "loading" | "success" | "error"
+        data?: AdSpendChannelSummary[]
+      }
+    >
+  >({})
+  const columnCount = dateColumns.length + 2
+
+  const toggleUser = useCallback(
+    async (userId: number) => {
+      const willExpand = !(expandedUsers[userId] ?? false)
+
+      setExpandedUsers((prev) => ({
+        ...prev,
+        [userId]: willExpand,
+      }))
+
+      if (!willExpand || !fetchUserChannels) {
+        return
+      }
+
+      if (channelsState[userId]?.status === "success") {
+        return
+      }
+
+      setChannelsState((prev) => ({
+        ...prev,
+        [userId]: { status: "loading" },
+      }))
+
+      try {
+        const data = await fetchUserChannels(userId)
+        setChannelsState((prev) => ({
+          ...prev,
+          [userId]: { status: "success", data },
+        }))
+      } catch (error) {
+        console.error("Failed to fetch channels for user", userId, error)
+        setChannelsState((prev) => ({
+          ...prev,
+          [userId]: { status: "error" },
+        }))
+      }
+    },
+    [channelsState, expandedUsers, fetchUserChannels],
+  )
+
+  const getOwnerLabel = useCallback((user: AdSpendReportUser) => {
+    return user.fullName || `Nhân viên ${user.userId}`
+  }, [])
+
+  const renderChannelRowsInline = useCallback(
+    (channels: AdSpendChannelSummary[] | undefined, userId: number) => {
+      if (!channels || channels.length === 0) {
+        return (
+          <tr className="bg-blue-50/30 border-t border-b border-line">
+            <td colSpan={columnCount} className="px-12 py-4 text-gray-500">
+              Không có dữ liệu chi phí theo channel
+            </td>
+          </tr>
+        )
+      }
+
+      return channels.map((channel) => {
+        const dailyMap = new Map(channel.dailySpend.map((d) => [d.date, d.spend]))
+
+        return (
+          <tr
+            key={`${userId}-${channel.adChannelId}`}
+            className="bg-blue-50/40 border-y border-line transition-colors hover:bg-blue-100/40"
+          >
+            <td
+              className="pl-14 pr-4 py-2 z-[2] bg-white min-w-[260px] max-w-[280px] font-medium text-gray-900 border-r border-line"
+              style={{ position: "sticky", left: 0 }}
+            >
+              <div className="flex flex-col overflow-hidden">
+                <span
+                  className="truncate text-[0.8rem]"
+                  title={channel.adChannelName || `Channel ${channel.adChannelId}`}
+                >
+                  {channel.adChannelName || `Channel ${channel.adChannelId}`}
+                </span>
+                <span
+                  className="text-[0.7rem] font-medium text-gray-500 truncate"
+                  title={channel.adProviderId || "-"}
+                >
+                  {channel.adProviderId || "-"}
+                </span>
+              </div>
+            </td>
+            {dateColumns.map((date, index) => {
+              const dateStr = getDateKey(date)
+              const isToday = dateStr === todayStr
+              const spend = dailyMap.get(dateStr) || 0
+
+              return (
+                <td
+                  key={`${channel.adChannelId}-${dateStr}`}
+                  className={clsx(
+                    "px-4 py-2 text-right border-line font-medium text-slate-800 transition-colors",
+                    index === 0 ? "border-l-0" : "border-l",
+                    isToday && "bg-blue-50/80",
+                  )}
+                >
+                  {spend > 0 ? formatViCurrency(spend) : "-"}
+                </td>
+              )
+            })}
+            <td
+              className="bg-white px-3 py-2 text-right font-semibold text-gray-900 border-l border-line min-w-[150px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.08)]"
+              style={{ position: "sticky", right: 0, zIndex: 1 }}
+            >
+              {formatViCurrency(channel.totalSpend)}
+            </td>
+          </tr>
+        )
+      })
+    },
+    [columnCount, dateColumns, todayStr],
+  )
+
   if (isLoading) {
     return <div className="p-8 text-center text-gray-500">Đang tải...</div>
   }
@@ -42,12 +166,13 @@ function UserSpendTable({
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      <div className="flex-1 overflow-x-auto overflow-y-auto custom-scrollbar min-h-0">
-        <table className="w-full min-w-max h-full border-separate border-spacing-0">
+      <div className="relative">
+        <div className="custom-scrollbar max-h-[520px] overflow-x-auto overflow-y-auto">
+          <table className="w-full min-w-max border-separate border-spacing-0 text-sm leading-5">
           <thead className="bg-gray-50 border-b border-line" style={{ position: "sticky", top: 0, zIndex: 3 }}>
             <tr>
               <th
-                className="bg-gray-50 px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase border-b border-r border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
+                className="bg-gray-50 px-3 py-2 text-left text-xs font-semibold text-gray-700 uppercase border-b border-r border-line min-w-[260px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
                 style={{ position: "sticky", left: 0, zIndex: 3 }}
               >
                 Tên nhân viên
@@ -59,7 +184,7 @@ function UserSpendTable({
                   <th
                     key={dateStr}
                     className={clsx(
-                      "px-3 py-3 text-center text-xs border-line border-b font-semibold text-gray-700 uppercase min-w-[100px]",
+                      "px-5 py-3 text-center text-xs border-line border-b font-semibold text-gray-700 uppercase min-w-[100px]",
                       index === 0 ? "border-l-0" : "border-l",
                       isToday && "bg-blue-100",
                     )}
@@ -84,65 +209,110 @@ function UserSpendTable({
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-line border-separate border-spacing-0">
+          <tbody className="bg-white border-separate border-spacing-0">
             {users.map((user) => {
               const isPlaceholder = user.userId < 0
+              if (isPlaceholder) {
+                return null
+              }
+
               const dailyMap = new Map(user.dailySpend.map((d) => [d.date, d.spend]))
-              const isSelected = !isPlaceholder && selectedUserId === user.userId
+              const isExpanded = expandedUsers[user.userId] ?? false
+              const state = channelsState[user.userId]
+              const ownerLabel = getOwnerLabel(user)
 
               return (
-                <tr
-                  key={user.userId}
-                  className={clsx(
-                    "transition-colors",
-                    isPlaceholder
-                      ? "opacity-0 pointer-events-none"
-                      : isSelected
-                        ? "bg-blue-50/70"
-                        : "hover:bg-gray-50",
-                  )}
-                >
-                  <td
-                    className="bg-white hover:bg-gray-50 px-3 py-2 text-sm border-r border-line min-w-[240px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
-                    style={{ position: "sticky", left: 0, zIndex: 2 }}
+                <Fragment key={user.userId}>
+                  <tr
+                    className={clsx(
+                      "transition-colors hover:bg-gray-50",
+                      isExpanded && "bg-blue-50/60",
+                    )}
                   >
-                    {!isPlaceholder && (
+                    <td
+                      className="bg-white px-3 py-2 border-r border-line min-w-[300px] max-w-[340px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
+                      style={{ position: "sticky", left: 0, zIndex: 2 }}
+                    >
                       <button
                         type="button"
-                        onClick={() => onUserClick?.(user.userId)}
-                        className={clsx(
-                          "w-full text-left font-semibold",
-                          isSelected ? "text-blue-700" : "text-blue-600 hover:text-blue-800",
-                        )}
+                        onClick={() => toggleUser(user.userId)}
+                        className="outline-none flex w-full items-center gap-3 overflow-hidden text-left"
                       >
-                        {user.fullName || `Nhân viên ${user.userId}`}
+                        <span
+                          className={clsx(
+                            "flex h-4.5 w-4.5 items-center justify-center rounded-df border text-xs font-semibold transition-colors shadow-sm",
+                            isExpanded
+                              ? "border-blue-500 bg-blue-100 text-blue-600"
+                              : "border-slate-200 bg-white text-slate-600 hover:border-blue-400 hover:text-blue-600",
+                          )}
+                        >
+                          {isExpanded ? <LuMinus size={15} /> : <LuPlus size={15} />}
+                        </span>
+                        <span
+                          className={clsx(
+                            "flex-1 truncate font-semibold transition-colors",
+                            isExpanded ? "text-blue-700" : "text-slate-700 hover:text-blue-800",
+                          )}
+                          title={ownerLabel}
+                        >
+                          {ownerLabel}
+                        </span>
                       </button>
-                    )}
-                  </td>
-                  {dateColumns.map((date, index) => {
-                    const dateStr = getDateKey(date)
-                    const isToday = dateStr === todayStr
-                    const spend = dailyMap.get(dateStr) || 0
-                    return (
-                      <td
-                        key={dateStr}
-                        className={clsx(
-                          "px-3 py-2 text-right border-line text-[0.8rem] font-medium text-slate-800",
-                          index === 0 ? "border-l-0" : "border-l",
-                          isToday && "bg-blue-50",
-                        )}
-                      >
-                        {spend > 0 ? formatViCurrency(spend) : "-"}
-                      </td>
-                    )
-                  })}
-                  <td
-                    className="bg-white hover:bg-gray-50 px-3 py-2 text-right text-sm font-semibold text-gray-900 border-l border-line min-w-[150px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]"
-                    style={{ position: "sticky", right: 0, zIndex: 2 }}
-                  >
-                    {formatViCurrency(user.totalSpend)}
-                  </td>
-                </tr>
+                    </td>
+                    {dateColumns.map((date, index) => {
+                      const dateStr = getDateKey(date)
+                      const isToday = dateStr === todayStr
+                      const spend = dailyMap.get(dateStr) || 0
+                      return (
+                        <td
+                          key={dateStr}
+                          className={clsx(
+                            "min-w-[150px] px-4 py-2 text-right border-line font-medium text-slate-800 transition-colors",
+                            index === 0 ? "border-l-0" : "border-l",
+                            isToday && "bg-blue-50",
+                          )}
+                        >
+                          {spend > 0 ? formatViCurrency(spend) : "-"}
+                        </td>
+                      )
+                    })}
+                    <td
+                      className="bg-white px-3 py-2 text-right font-semibold text-gray-900 border-l border-line min-w-[150px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)] transition-colors"
+                      style={{ position: "sticky", right: 0, zIndex: 2 }}
+                    >
+                      {formatViCurrency(user.totalSpend)}
+                    </td>
+                  </tr>
+                  {isExpanded && (
+                    <>
+                      {state?.status === "loading" && (
+                        <tr className="bg-blue-50/40 border-b border-line">
+                          <td colSpan={columnCount} className="px-12 py-4">
+                            <div className="flex items-center gap-3 text-blue-600">
+                              <span className="h-3 w-3 animate-spin rounded-full border-2 border-blue-300 border-t-transparent" />
+                              Đang tải dữ liệu channel...
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                      {state?.status === "error" && (
+                        <tr className="bg-red-50 border-b border-line">
+                          <td colSpan={columnCount} className="px-12 py-4 text-red-600">
+                            Không thể tải dữ liệu channel. Vui lòng thử lại sau.
+                          </td>
+                        </tr>
+                      )}
+                      {state?.status === "success" && renderChannelRowsInline(state.data, user.userId)}
+                      {!state && !fetchUserChannels && (
+                        <tr className="bg-amber-50 border-b border-line">
+                          <td colSpan={columnCount} className="px-12 py-4 text-amber-700">
+                            Chưa cấu hình lấy dữ liệu channel cho user.
+                          </td>
+                        </tr>
+                      )}
+                    </>
+                  )}
+                </Fragment>
               )
             })}
           </tbody>
@@ -152,7 +322,7 @@ function UserSpendTable({
           >
             <tr>
               <td
-                className="bg-gray-50 px-3 py-2 text-[0.775rem] font-semibold text-gray-900 border-r border-t border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
+                className="bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-900 border-r border-t border-line min-w-[200px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
                 style={{ position: "sticky", left: 0, zIndex: 4 }}
               >
                 <div className="flex items-center gap-2">Tổng cộng</div>
@@ -169,7 +339,7 @@ function UserSpendTable({
                   <td
                     key={dateStr}
                     className={clsx(
-                      "px-3 py-3 text-right text-[0.8rem] font-bold text-gray-900 border-l border-t border-line min-w-[100px]",
+                      "px-3 py-3 text-right text-xs font-bold text-gray-900 border-l border-t border-line min-w-[100px]",
                       index === 0 ? "border-l-0" : "border-l",
                       isToday && "bg-blue-100",
                     )}
@@ -179,7 +349,7 @@ function UserSpendTable({
                 )
               })}
               <td
-                className="bg-gray-50 px-3 py-2 text-right text-sm font-bold text-gray-900 border-l border-t border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]"
+                className="bg-gray-50 px-3 py-2 text-right text-xs font-bold text-gray-900 border-l border-t border-line min-w-[120px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)]"
                 style={{ position: "sticky", right: 0, zIndex: 4 }}
               >
                 {formatViCurrency(
@@ -188,7 +358,8 @@ function UserSpendTable({
               </td>
             </tr>
           </tfoot>
-        </table>
+          </table>
+        </div>
       </div>
     </div>
   )

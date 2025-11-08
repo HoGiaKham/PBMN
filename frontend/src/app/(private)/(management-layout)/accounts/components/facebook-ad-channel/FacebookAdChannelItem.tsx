@@ -259,7 +259,7 @@ const FacebookAdChannelItem = memo(
 
             <span
               className={clsx(
-                "text-[0.725rem] font-medium transition-colors duration-150",
+                "text-[0.725rem] font-medium transition-colors duration-150 select-none",
                 costHasChanges
                   ? "text-blue-800"
                   : costSelected
