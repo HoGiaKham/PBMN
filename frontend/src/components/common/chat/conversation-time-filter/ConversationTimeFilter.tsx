@@ -214,7 +214,7 @@ export default function ConversationTimeFilter({
               )}
             </div>
 
-            <div className="conversation-time-filter-calendar">
+            <div className="custom-time-filter-calendar">
               <DateRangePicker
                 ranges={dateRange}
                 onChange={handleDateRangeChange}

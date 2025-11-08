@@ -94,12 +94,28 @@ export interface AdSpendChannelReportResponse {
   adChannels: AdSpendChannelSummary[]
 }
 
+export interface AdSpendDashboardData {
+  today: number
+  yesterday: number
+  thisWeek: number
+  previousWeek: number
+  thisMonth: number
+  previousMonth: number
+}
+
+export async function getAdSpendDashboard(payload: AdSpendReportRequest): Promise<AdSpendDashboardData> {
+  return httpRequest("/report/ad-spend/dashboard", {
+    method: "POST",
+    body: payload,
+  })
+}
+
 export async function getAdSpendReportByUser(
   payload: AdSpendReportRequest,
 ): Promise<AdSpendReportResponse> {
   const body: Record<string, unknown> = {
-    fromDate: payload.fromDate.toISOString().split("T")[0],
-    toDate: payload.toDate.toISOString().split("T")[0],
+    fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
+    toDate: payload.toDate.toLocaleDateString("sv-SE"),
   }
 
   if (payload.userIds && payload.userIds.length > 0) {

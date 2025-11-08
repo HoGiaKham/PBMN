@@ -1,6 +1,6 @@
 "use client"
 
-import { type AdSpendReportRequest, AdSpendReportResponse, getAdSpendReportByUser } from "@/features/report/services/report-service"
+import { AdSpendDashboardData, type AdSpendReportRequest, AdSpendReportResponse, getAdSpendDashboard, getAdSpendReportByUser } from "@/features/report/services/report-service"
 import { formatViCurrency, httpRequest, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import {
@@ -30,33 +30,7 @@ ChartJS.register(
   Tooltip,
   Legend,
 )
-
-interface AdSpendDashboardData {
-  today: number
-  yesterday: number
-  thisWeek: number
-  previousWeek: number
-  thisMonth: number
-  previousMonth: number
-}
-
-function buildDashboardRequestPayload() {
-  const end = new Date()
-  const start = new Date(end)
-  start.setDate(start.getDate() - 6)
-
-  return {
-    fromDate: start.toISOString().split("T")[0],
-    toDate: end.toISOString().split("T")[0],
-  }
-}
-
-async function getAdSpendDashboard(payload: { fromDate: string; toDate: string }): Promise<AdSpendDashboardData> {
-  return httpRequest("/report/ad-spend/dashboard", {
-    method: "POST",
-    body: payload,
-  })
-}
+ 
 
 function calculateTrend(
   current: number,
@@ -71,20 +45,16 @@ function calculateTrend(
 }
 
 export default function AdSpend() {
-  const dashboardPayload = useMemo(() => buildDashboardRequestPayload(), [])
-  const [reportParams, setReportParams] = useState<AdSpendReportRequest | null>(null)
+   const [reportParams, setReportParams] = useState<AdSpendReportRequest | null>(null)
 
   const { data, isLoading, error } = useQuery<AdSpendDashboardData>({
     queryKey: [
       "report",
       "ad-spend",
-      "dashboard",
-      dashboardPayload.fromDate,
-      dashboardPayload.toDate,
+      "dashboard", 
     ],
-    queryFn: () => getAdSpendDashboard(dashboardPayload),
-    ...queryClientParams,
-    refetchInterval: 600000,
+    queryFn: () => getAdSpendDashboard({ fromDate: new Date(), toDate: new Date() }),
+    ...queryClientParams, 
   })
 
   const {

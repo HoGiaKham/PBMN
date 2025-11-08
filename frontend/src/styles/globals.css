@@ -402,98 +402,130 @@ video {
 
 /* ------------------------------
    Date Range Picker Styles
------------------------------- */
-.conversation-time-filter-calendar .rdrCalendarWrapper {
+------------------------------- */
+.custom-time-filter-calendar {
+  --tf-primary: #dc2626;
+  --tf-primary-hover: #ef4444;
+  --tf-primary-surface: #fef2f2;
+  --tf-primary-border: #fecaca;
+  --tf-text-strong: #1e293b;
+  --tf-text: #475569;
+  --tf-muted: #64748b;
+  --tf-disabled: #cbd5e1;
+}
+
+.custom-time-filter-calendar .rdrCalendarWrapper {
   font-size: 12px;
 }
 
-.conversation-time-filter-calendar .rdrMonth {
+.custom-time-filter-calendar .rdrMonth {
   width: 300px;
   padding: 0 1em;
 }
 
 /* Format tháng/năm bằng tiếng Việt */
-.conversation-time-filter-calendar .rdrMonthName {
+.custom-time-filter-calendar .rdrMonthName {
   font-size: 0.875rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--tf-text-strong);
   padding: 0.833em 0;
   text-transform: none;
 }
 
-.conversation-time-filter-calendar .rdrWeekDay {
+.custom-time-filter-calendar .rdrWeekDay {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--tf-muted);
   font-weight: 500;
 }
 
-.conversation-time-filter-calendar .rdrDay {
+.custom-time-filter-calendar .rdrDay {
   font-size: 0.75rem;
 }
 
-.conversation-time-filter-calendar .rdrDayNumber span {
-  color: #475569;
+.custom-time-filter-calendar .rdrDayNumber span {
+  color: var(--tf-text);
 }
 
 /* Ngày hôm nay */
-.conversation-time-filter-calendar .rdrDayToday .rdrDayNumber span:after {
-  background: #ef4444;
+.custom-time-filter-calendar .rdrDayToday .rdrDayNumber span:after {
+  background: var(--tf-primary-hover);
 }
 
 /* Ngày ngoài tháng hiện tại */
-.conversation-time-filter-calendar .rdrDayPassive .rdrDayNumber span {
-  color: #cbd5e1;
+.custom-time-filter-calendar .rdrDayPassive .rdrDayNumber span {
+  color: var(--tf-disabled);
 }
 
-/* Preview khi hover */
-.conversation-time-filter-calendar .rdrDayStartPreview,
-.conversation-time-filter-calendar .rdrDayInPreview,
-.conversation-time-filter-calendar .rdrDayEndPreview {
-  border-color: #fecaca;
-  background-color: #fef2f2;
+/* Giữ màu nền phủ */
+.custom-time-filter-calendar .rdrDayStartPreview,
+.custom-time-filter-calendar .rdrDayInPreview,
+.custom-time-filter-calendar .rdrDayEndPreview {
+  background-color: var(--tf-primary-surface) !important;
+  border-color: var(--tf-primary-border) !important;
+  z-index: 0;
+}
+
+.custom-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span,
+.custom-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrStartEdge~.rdrDayNumber span,
+.custom-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrEndEdge~.rdrDayNumber span,
+.custom-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrSelected~.rdrDayNumber span {
+  color: var(--tf-primary);
+}
+
+.custom-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrDayNumber span {
+  transition: color 0.2s ease;
+}
+
+.custom-time-filter-calendar .rdrDay:hover:not(.rdrDayPassive) .rdrDayNumber span {
+  color: var(--tf-primary-hover) !important;
+}
+
+.custom-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span {
+  color: var(--tf-primary);
 }
 
 /* Selected range - màu đỏ */
-.conversation-time-filter-calendar .rdrStartEdge,
-.conversation-time-filter-calendar .rdrEndEdge,
-.conversation-time-filter-calendar .rdrInRange {
-  color: #fef2f2 !important;
+.custom-time-filter-calendar .rdrStartEdge,
+.custom-time-filter-calendar .rdrEndEdge,
+.custom-time-filter-calendar .rdrInRange {
+  color: var(--tf-primary-surface) !important;
 }
 
-.conversation-time-filter-calendar .rdrStartEdge~.rdrDayNumber span,
-.conversation-time-filter-calendar .rdrEndEdge~.rdrDayNumber span {
-  color: white;
+.custom-time-filter-calendar .rdrInRange {
+  background-color: var(--tf-primary-surface);
 }
 
-.conversation-time-filter-calendar .rdrDay:not(.rdrDayPassive) .rdrInRange~.rdrDayNumber span {
-  color: #dc2626;
+.custom-time-filter-calendar .rdrStartEdge,
+.custom-time-filter-calendar .rdrEndEdge {
+  background-color: var(--tf-primary-surface);
+  border-color: var(--tf-primary);
 }
 
-/* Hover effect */
-.conversation-time-filter-calendar .rdrDay:hover:not(.rdrDayPassive) .rdrDayNumber span {
-  color: #ef4444 !important;
+.custom-time-filter-calendar .rdrStartEdge~.rdrDayNumber span,
+.custom-time-filter-calendar .rdrEndEdge~.rdrDayNumber span {
+  color: var(--tf-primary);
 }
 
 /* Border radius cho range */
-.conversation-time-filter-calendar .rdrDayStartOfMonth .rdrInRange,
-.conversation-time-filter-calendar .rdrDayStartOfWeek .rdrInRange {
+.custom-time-filter-calendar .rdrDayStartOfMonth .rdrInRange,
+.custom-time-filter-calendar .rdrDayStartOfWeek .rdrInRange {
   border-top-left-radius: 1.042em;
   border-bottom-left-radius: 1.042em;
 }
 
-.conversation-time-filter-calendar .rdrDayEndOfMonth .rdrInRange,
-.conversation-time-filter-calendar .rdrDayEndOfWeek .rdrInRange {
+.custom-time-filter-calendar .rdrDayEndOfMonth .rdrInRange,
+.custom-time-filter-calendar .rdrDayEndOfWeek .rdrInRange {
   border-top-right-radius: 1.042em;
   border-bottom-right-radius: 1.042em;
 }
 
 /* Month/Year selector wrapper */
-.conversation-time-filter-calendar .rdrMonthAndYearWrapper {
+.custom-time-filter-calendar .rdrMonthAndYearWrapper {
   padding-bottom: 0.5em;
 }
 
-/* Nút prev/next - Icons chuẩn hơn */
-.conversation-time-filter-calendar .rdrNextPrevButton {
+/* Nút prev/next */
+.custom-time-filter-calendar .rdrNextPrevButton {
   background: transparent;
   width: 24px;
   height: 24px;
@@ -504,46 +536,46 @@ video {
   margin: 0 4px;
 }
 
-.conversation-time-filter-calendar .rdrNextPrevButton:hover {
+.custom-time-filter-calendar .rdrNextPrevButton:hover {
   background: #f1f5f9;
 }
 
-.conversation-time-filter-calendar .rdrNextPrevButton i {
+.custom-time-filter-calendar .rdrNextPrevButton i {
   border-style: solid;
   border-width: 2px 2px 0 0;
   display: inline-block;
   height: 8px;
   width: 8px;
   vertical-align: middle;
-  border-color: #64748b;
+  border-color: var(--tf-muted);
   padding: 0;
   margin: 0;
 }
 
-.conversation-time-filter-calendar .rdrPprevButton i {
+.custom-time-filter-calendar .rdrPprevButton i {
   transform: rotate(-135deg);
 }
 
-.conversation-time-filter-calendar .rdrNextButton i {
+.custom-time-filter-calendar .rdrNextButton i {
   transform: rotate(45deg);
 }
 
 /* Gap giữa 2 tháng */
-.conversation-time-filter-calendar .rdrMonths {
+.custom-time-filter-calendar .rdrMonths {
   gap: 1.5rem;
 }
 
 /* Ẩn date input fields mặc định */
-.conversation-time-filter-calendar .rdrDateDisplayWrapper,
-.conversation-time-filter-calendar .rdrDefinedRangesWrapper {
+.custom-time-filter-calendar .rdrDateDisplayWrapper,
+.custom-time-filter-calendar .rdrDefinedRangesWrapper {
   display: none;
 }
 
 /* Month picker dropdown */
-.conversation-time-filter-calendar .rdrMonthPicker select,
-.conversation-time-filter-calendar .rdrYearPicker select {
+.custom-time-filter-calendar .rdrMonthPicker select,
+.custom-time-filter-calendar .rdrYearPicker select {
   font-weight: 600;
-  color: #1e293b;
+  color: var(--tf-text-strong);
   font-size: 0.875rem;
   padding: 2px 4px;
   border: none;
@@ -551,8 +583,8 @@ video {
   cursor: pointer;
 }
 
-.conversation-time-filter-calendar .rdrMonthPicker select:hover,
-.conversation-time-filter-calendar .rdrYearPicker select:hover {
+.custom-time-filter-calendar .rdrMonthPicker select:hover,
+.custom-time-filter-calendar .rdrYearPicker select:hover {
   background: #f1f5f9;
   border-radius: 4px;
 }

@@ -78,9 +78,9 @@ export default function TimeFilter({
         to = new Date()
         break
 
-      case "tomorrow":
-        from = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0)
-        to = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 23, 59, 59, 999)
+      case "yesterday":
+        from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0)
+        to = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999)
         break
 
       case "week":
@@ -130,6 +130,7 @@ export default function TimeFilter({
 
   const presetOptions: PresetOption[] = [
     { id: "today", label: "Hôm nay" },
+    { id: "yesterday", label: "Hôm qua" },
     { id: "week", label: "Tuần này" },
     { id: "month", label: "Tháng này" },
   ]
@@ -149,11 +150,10 @@ export default function TimeFilter({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center gap-2 px-3 py-2 rounded-df border text-sm font-medium transition-colors ${
-          hasActiveFilter
-            ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-        }`}
+        className={`inline-flex items-center gap-2 px-3 py-2 rounded-df border text-sm font-medium transition-colors ${hasActiveFilter
+          ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+          }`}
         title="Lọc theo thời gian"
       >
         <LuCalendar className="w-4 h-4" />
@@ -179,11 +179,10 @@ export default function TimeFilter({
                     key={option.id}
                     type="button"
                     onClick={() => handlePresetClick(option.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent ${
-                      isSelected
-                        ? "bg-blue-50 text-blue-600 border-blue-200"
-                        : "text-slate-700 hover:bg-white hover:border hover:border-gray-200"
-                    }`}
+                    className={`w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent ${isSelected
+                      ? "bg-blue-50 text-blue-600 border-blue-200"
+                      : "text-slate-700 hover:bg-white hover:border hover:border-gray-200"
+                      }`}
                   >
                     {option.label}
                   </button>
@@ -209,7 +208,7 @@ export default function TimeFilter({
               )}
             </div>
 
-            <div className="conversation-time-filter-calendar">
+            <div className="custom-time-filter-calendar">
               <DateRangePicker
                 ranges={dateRange}
                 onChange={handleDateRangeChange}
