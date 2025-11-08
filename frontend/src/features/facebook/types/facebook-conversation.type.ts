@@ -27,7 +27,6 @@ export interface FacebookConversation {
   conversationType: "inbox" | "comment"
   lastInboundMessageAt?: string
   phoneNumbers?: string[]
-  adClicks?: { adId: string; postId: string }[]
   createdAt: string
   updatedAt: string
   tags?: Tag[] // Tags gắn với conversation
@@ -37,4 +36,5 @@ export interface FacebookConversation {
   assignedUser?: AssignedUser // User được assign (full info)
   assignedByUser?: AssignedUser // User đi assign (full info)
   metadata?: any // Metadata được truyền vào khi select conversation
+  referral?: { adId: string; postId: string, source: string }[]
 }

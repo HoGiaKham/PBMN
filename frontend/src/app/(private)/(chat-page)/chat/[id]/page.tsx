@@ -2,10 +2,10 @@
 
 import ChatMessage from "@/components/common/chat/chat-section/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/chat-section/ChatMessagesHeader"
-import ChatHeaderFilters from "@/components/common/chat/shared/ChatHeaderFilters"
+import ConversationSidebarInfo from "@/components/common/chat/conversation-sidebar-info/ConversationSidebarInfo"
 import { ConversationSidebar } from "@/components/common/chat/conversation-sidebar/ConversationSidebar"
 import ChannelDropdown from "@/components/common/chat/shared/ChannelDropdown"
-import ConversationInfoSidebar from "@/components/common/chat/shared/ConversationInfoSidebar"
+import ChatHeaderFilters from "@/components/common/chat/shared/ChatHeaderFilters"
 import { useChannels } from "@/context/ChannelContext"
 import { ChannelSettingsProvider } from "@/context/ChannelSettingsContext"
 import { ChatEventProvider } from "@/context/ChatEventContext"
@@ -125,7 +125,7 @@ function ChatPageContent({ channel }: { channel: Channel }) {
         />
       </main>
 
-      <ConversationInfoSidebar
+      <ConversationSidebarInfo
         conversation={selectedConversation}
         loading={isLoading}
         onSync={handleSync}

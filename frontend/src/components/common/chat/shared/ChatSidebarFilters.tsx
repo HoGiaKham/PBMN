@@ -63,7 +63,7 @@ function ChatSidebarFiltersContent({ context }: ChatSidebarFiltersProps) {
   }
 
   return (
-    <div className="p-content flex flex-col gap-2 items-center justify-start bg-white">
+    <div className="p-content border-r border-line flex flex-col gap-2 items-center justify-start bg-white">
       {/* Nút tin nhắn chưa đọc */}
       <div className="relative group">
         <button

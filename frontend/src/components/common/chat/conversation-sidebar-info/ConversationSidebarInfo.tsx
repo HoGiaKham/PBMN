@@ -22,6 +22,8 @@ import clsx from "clsx"
 import { useCallback, useEffect, useState } from "react"
 import Button from "../../button/Button"
 import { ConversationComments } from "../conversation-comment"
+import { RiFacebookBoxFill } from "react-icons/ri";
+import { ImFacebook2 } from "react-icons/im";
 
 type TabType = "info" | "orders"
 
@@ -31,7 +33,7 @@ interface Props {
   onSync?: () => void
 }
 
-export default function ConversationInfoSidebar({ conversation, loading = false, onSync }: Props) {
+export default function ConversationSidebarInfo({ conversation, loading = false, onSync }: Props) {
   const { currentUser } = useAuthStore()
   const [activeTab, setActiveTab] = useState<TabType>("info")
   const [comments, setComments] = useState<ConversationComment[]>([])
@@ -182,13 +184,13 @@ export default function ConversationInfoSidebar({ conversation, loading = false,
           })),
           address: order.shippingAddress
             ? {
-                street_1: order.shippingAddress.street1,
-                street_2: order.shippingAddress.street2,
-                city: order.shippingAddress.city,
-                state: order.shippingAddress.state,
-                postal_code: order.shippingAddress.postalCode,
-                country: order.shippingAddress.country,
-              }
+              street_1: order.shippingAddress.street1,
+              street_2: order.shippingAddress.street2,
+              city: order.shippingAddress.city,
+              state: order.shippingAddress.state,
+              postal_code: order.shippingAddress.postalCode,
+              country: order.shippingAddress.country,
+            }
             : undefined,
         })
       } catch (error) {
@@ -198,6 +200,15 @@ export default function ConversationInfoSidebar({ conversation, loading = false,
     },
     [handleSendReceipt],
   )
+
+  const handleCopyReferralAdId = useCallback(async (adId: string) => {
+    try {
+      await navigator.clipboard.writeText(adId)
+    } catch (error) {
+      console.error("Failed to copy referral ad id:", error)
+      alert("Không thể sao chép mã quảng cáo")
+    }
+  }, [])
 
   if (!conversation) {
     return (
@@ -240,40 +251,64 @@ export default function ConversationInfoSidebar({ conversation, loading = false,
 
       <div className="flex-1 overflow-y-auto custom-scrollbar-stable">
         {activeTab === "info" && (
-          <>
-            <div className="p-3 border-b border-line">
-              {/* Action Button - Sync từ Facebook */}
-              <Button
-                onClick={onSync}
-                disabled={loading}
-                variant="outline"
-                size="sm"
-                className="w-full flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
-              >
-                {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn từ Facebook"}
-              </Button>
-            </div>
+          <div className="flex flex-col h-full">
+            <div className="flex-1">
+              <div className="p-3 border-b border-line">
+                {/* Action Button - Sync từ Facebook */}
+                <Button
+                  onClick={onSync}
+                  disabled={loading}
+                  variant="outline"
+                  size="sm"
+                  className="w-full flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
+                >
+                  {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn từ Facebook"}
+                </Button>
+              </div>
 
-            <div className="border-b border-line">
-              <OrderList
-                orders={orders}
-                loading={loadingOrders}
-                onSendReceipt={handleSendReceiptTemplate}
-                onUpdateStatus={handleUpdateOrderStatus}
-                onDelete={handleDeleteOrder}
-                onEdit={handleEditOrder}
+              <div className="border-b border-line">
+                <OrderList
+                  orders={orders}
+                  loading={loadingOrders}
+                  onSendReceipt={handleSendReceiptTemplate}
+                  onUpdateStatus={handleUpdateOrderStatus}
+                  onDelete={handleDeleteOrder}
+                  onEdit={handleEditOrder}
+                />
+              </div>
+
+              <ConversationComments
+                comments={comments}
+                loading={loadingComments}
+                currentUserId={currentUser?.id || 0}
+                onCreateComment={handleCreateComment}
+                onUpdateComment={handleUpdateComment}
+                onDeleteComment={handleDeleteComment}
               />
             </div>
-
-            <ConversationComments
-              comments={comments}
-              loading={loadingComments}
-              currentUserId={currentUser?.id || 0}
-              onCreateComment={handleCreateComment}
-              onUpdateComment={handleUpdateComment}
-              onDeleteComment={handleDeleteComment}
-            />
-          </>
+            <div className="p-3 pb-6 border-t border-line">
+              {
+                conversation.referral && conversation.referral.length > 0 && (
+                  <div className="flex items-center gap-2 text-[0.8rem] font-semibold">
+                    <ImFacebook2 className="w-4 h-4 text-blue-600" />
+                    <div className="flex flex-col gap-2">
+                      {conversation.referral.map((referral) => (
+                        <button
+                          key={referral.adId}
+                          type="button"
+                          onClick={() => handleCopyReferralAdId(referral.adId)}
+                          className="text-left tracking-tight text-slate-700 hover:text-blue-600 transition-colors"
+                          title="Sao chép mã quảng cáo"
+                        >
+                          {referral.adId}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              }
+            </div>
+          </div>
         )}
 
         {activeTab === "orders" && (

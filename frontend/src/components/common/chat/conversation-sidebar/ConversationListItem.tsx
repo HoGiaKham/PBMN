@@ -30,12 +30,24 @@ export const ConversationListItem = memo(function ConversationListItem({
   const [showTagsTooltip, setShowTagsTooltip] = useState(false)
   const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)
+  const itemRef = useRef<HTMLDivElement | null>(null)
+  const observerRef = useRef<IntersectionObserver | null>(null)
+  const [isInView, setIsInView] = useState(false)
+  const [hasBeenVisible, setHasBeenVisible] = useState(false)
+  const [isImageLoaded, setIsImageLoaded] = useState(false)
 
   // Generate URL trực tiếp cho Next.js API route (trả về image, không cần fetch API)
   const profilePictureUrl = useMemo(
-    () => getFacebookProfilePictureUrl(conversation.psid, accessToken, { width: 44, height: 44 }),
-    [conversation.psid, accessToken],
+    () =>
+      hasBeenVisible || isSelected
+        ? getFacebookProfilePictureUrl(conversation.psid, accessToken, { width: 44, height: 44 })
+        : undefined,
+    [hasBeenVisible, isSelected, conversation.psid, accessToken],
   )
+
+  useEffect(() => {
+    setIsImageLoaded(false)
+  }, [profilePictureUrl])
 
   useEffect(() => {
     if (showTagsTooltip && buttonRef.current) {
@@ -47,10 +59,57 @@ export const ConversationListItem = memo(function ConversationListItem({
     }
   }, [showTagsTooltip])
 
+  useEffect(() => {
+    if (hasBeenVisible) {
+      setIsInView(false)
+      setShowTagsTooltip(false)
+      observerRef.current?.disconnect()
+      observerRef.current = null
+      return
+    }
+
+    const element = itemRef.current
+    if (!element) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        const visible = entry?.isIntersecting ?? false
+        setIsInView(visible)
+        if (visible) {
+          setHasBeenVisible(true)
+          observer.disconnect()
+          observerRef.current = null
+        }
+      },
+      {
+        rootMargin: "64px",
+      },
+    )
+
+    observerRef.current = observer
+    observer.observe(element)
+
+    return () => {
+      observer.disconnect()
+      if (!hasBeenVisible) {
+        observerRef.current = null
+      }
+    }
+  }, [hasBeenVisible])
+
+  useEffect(() => {
+    if (!isInView && showTagsTooltip) {
+      setShowTagsTooltip(false)
+    }
+  }, [isInView, showTagsTooltip])
+
   const isAssigned = !!conversation.assignedUserId
+  const shouldRenderMedia = hasBeenVisible || isSelected
 
   return (
     <div
+      ref={itemRef}
       onClick={() => !isSelected && onSelect(conversation.id, { profilePictureUrl })}
       className={clsx(
         "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-3 transition-colors relative",
@@ -58,27 +117,37 @@ export const ConversationListItem = memo(function ConversationListItem({
         hasUnread && !isSelected && "bg-blue-50/50",
       )}
     >
-      <div className="relative">
-        <Image
-          src={profilePictureUrl || "/images/avatar-placeholder.png"}
-          alt={conversation.userName || "User"}
-          width={44}
-          height={44}
-          className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line object-cover"
-          unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
-          onError={(e) => {
-            const img = e.target as HTMLImageElement
-            img.src = "/images/avatar-placeholder.png"
-          }}
-        />
+      <div className="relative min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px]">
+        {shouldRenderMedia ? (
+          <>
+            {!isImageLoaded && (
+              <div className="absolute inset-0 rounded-full border border-line bg-slate-200 animate-pulse" />
+            )}
+            <Image
+              src={profilePictureUrl || "/images/avatar-placeholder.png"}
+              alt={conversation.userName || "User"}
+              width={44}
+              height={44}
+              className={clsx(
+                "min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line object-cover transition-opacity duration-150",
+                !isImageLoaded && "opacity-0",
+              )}
+              unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
+              loading="lazy"
+              onLoad={() => setIsImageLoaded(true)}
+              onError={(e) => {
+                setIsImageLoaded(true)
+                const img = e.target as HTMLImageElement
+                img.src = "/images/avatar-placeholder.png"
+              }}
+            />
+          </>
+        ) : (
+          <div className="absolute inset-0 rounded-full border border-line bg-slate-200 animate-pulse" />
+        )}
         {hasUnread && (
           <div className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 bg-blue-800 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.675rem] font-bold leading-none">
             <p className="mt-0.5">{conversation.unreadCount}</p>
-          </div>
-        )}
-        {conversation.adClicks && conversation.adClicks?.length > 0 && (
-          <div className="absolute -bottom-1 -left-1 min-w-[20px] h-[20px] px-1 bg-red-800 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.675rem] font-bold leading-none">
-            <p className="mt-0.5">{conversation.adClicks.length}</p>
           </div>
         )}
       </div>
@@ -222,3 +291,15 @@ const ConversationTypeBadge = ({
     </div>
   )
 }
+
+export const ConversationListItemSkeleton = memo(function ConversationListItemSkeleton() {
+  return (
+    <div className="py-3 px-2 border-b border-line flex items-start gap-3 animate-pulse">
+      <div className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line bg-slate-200" />
+      <div className="flex-1 space-y-2">
+        <div className="h-4 bg-slate-200 rounded w-1/3" />
+        <div className="h-3 bg-slate-200 rounded w-2/3" />
+      </div>
+    </div>
+  )
+})

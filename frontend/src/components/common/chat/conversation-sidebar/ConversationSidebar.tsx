@@ -2,11 +2,10 @@
 
 import { ConversationList } from "@/components/common/chat/conversation-sidebar/ConversationList"
 import ConversationSearch from "@/components/common/chat/conversation-sidebar/ConversationSearch"
-import ChatSidebarFilters from "@/components/common/chat/shared/ChatSidebarFilters"
+import { useConversationsContext } from "@/context/ConversationsContext"
 import { Channel } from "@/features/channel/types"
 import { ReactNode, memo, useCallback, useRef, useState } from "react"
 import { LuChevronsUpDown } from "react-icons/lu"
-import { useConversationsContext } from "@/context/ConversationsContext"
 
 interface ConversationSidebarProps {
   // Header props
@@ -50,9 +49,9 @@ export const ConversationSidebar = memo(function ConversationSidebar({
   )
 
   return (
-    <div className="flex min-w-[400px] max-w-[400px]">
-      <ChatSidebarFilters />
-      <div className="h-screen-minus-header flex-1 border-r border-l border-line flex flex-col bg-white relative">
+    <div className="flex min-w-[380px] max-w-[380px]">
+      {/* <ChatSidebarFilters /> */}
+      <div className="h-screen-minus-header flex-1 border-r border-line flex flex-col bg-white relative">
         {/* Header */}
         <div className="relative p-2 border-b border-line w-full">
           <button

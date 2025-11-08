@@ -3,9 +3,9 @@
 import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 import ChatMessage from "@/components/common/chat/chat-section/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/chat-section/ChatMessagesHeader"
+import ConversationSidebarInfo from "@/components/common/chat/conversation-sidebar-info/ConversationSidebarInfo"
 import { ConversationSidebar } from "@/components/common/chat/conversation-sidebar/ConversationSidebar"
 import ChatHeaderFilters from "@/components/common/chat/shared/ChatHeaderFilters"
-import ConversationInfoSidebar from "@/components/common/chat/shared/ConversationInfoSidebar"
 import GroupChannelChatDropdown from "@/components/common/chat/shared/GroupChannelChatDropdown"
 import { ChannelSettingsProvider } from "@/context/ChannelSettingsContext"
 import { ChatEventProvider } from "@/context/ChatEventContext"
@@ -117,7 +117,7 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         />
       </main>
 
-      <ConversationInfoSidebar
+      <ConversationSidebarInfo
         conversation={selectedConversation}
         loading={isLoading}
         onSync={handleSync}

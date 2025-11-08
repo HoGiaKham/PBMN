@@ -1,6 +1,9 @@
 "use client"
 
-import { ConversationListItem } from "@/components/common/chat/conversation-sidebar/ConversationListItem"
+import {
+  ConversationListItem,
+  ConversationListItemSkeleton,
+} from "@/components/common/chat/conversation-sidebar/ConversationListItem"
 import { Channel } from "@/features/channel/types"
 import { memo, useCallback, useEffect, useRef } from "react"
 import { useConversationsContext } from "@/context/ConversationsContext"
@@ -92,16 +95,7 @@ export const ConversationList = memo(function ConversationList({
         {isFetchingNextPage && (
           <div className="space-y-2 p-2">
             {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="py-3 px-2 border-b border-line flex items-start gap-3 animate-pulse"
-              >
-                <div className="w-11 h-11 rounded-full bg-slate-200" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 bg-slate-200 rounded w-1/3" />
-                  <div className="h-3 bg-slate-200 rounded w-2/3" />
-                </div>
-              </div>
+              <ConversationListItemSkeleton key={i} />
             ))}
           </div>
         )}

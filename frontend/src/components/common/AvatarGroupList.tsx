@@ -13,6 +13,20 @@ export default function AvatarGroupChannelChat({ items }: AvatarGroupChannelChat
   const displayItems = items.slice(0, maxDisplay)
   const extraCount = items.length - maxDisplay
 
+  if (!items || items.length === 0) {
+    return (
+      <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white bg-gray-200">
+        <Image
+          src="/images/avatar-placeholder.png"
+          alt="Avatar placeholder"
+          width={40}
+          height={40}
+          className="object-cover w-full h-full rounded-full"
+        />
+      </div>
+    )
+  }
+
   return (
     <div className="flex items-center">
       {displayItems.map((item, index) => (
@@ -47,6 +61,20 @@ export function AvatarGroupChannelChatCompact({ items }: AvatarGroupChannelChatP
   const maxDisplay = 2
   const displayItems = items.slice(0, maxDisplay)
   const extraCount = items.length - maxDisplay
+
+  if (!items || items.length === 0) {
+    return (
+      <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white bg-gray-200">
+        <Image
+          src="/images/avatar-placeholder.png"
+          alt="Avatar placeholder"
+          width={40}
+          height={40}
+          className="object-cover w-full h-full rounded-full"
+        />
+      </div>
+    )
+  }
 
   return (
     <div className="flex items-center">
