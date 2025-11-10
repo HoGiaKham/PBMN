@@ -60,7 +60,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       .andWhere("accountAdChannel.accessToken != ''")
       .andWhere("adChannel.adProviderId IS NOT NULL")
       .andWhere("adChannel.adProviderId != ''")
-      .andWhere("adChannel.adProviderId = 'act_2166151483830932'")
+      // .andWhere("adChannel.adProviderId = 'act_2166151483830932'")
       .getRawMany();
 
     if (queryResult.length === 0) {
@@ -105,19 +105,19 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     // Xử lý insight time
     let insightPath = `insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`
 
-    if (trigger === 'manually') {
-      // Tạo time_range 30 ngày gần nhất (bao gồm hôm nay)
-      const today = new Date();
-      const since = new Date();
-      since.setDate(today.getDate() - 5);
-      const sinceStr = since.toISOString().split("T")[0];
-      const untilStr = today.toISOString().split("T")[0];
-      insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
 
-      // const sinceStr = '2025-11-05';
-      // const untilStr = '2025-11-05';
-      // insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`;
-    }
+    // Tạo time_range 30 ngày gần nhất (bao gồm hôm nay)
+    const today = new Date();
+    const since = new Date();
+    since.setDate(today.getDate() - 5);
+    const sinceStr = since.toISOString().split("T")[0];
+    const untilStr = today.toISOString().split("T")[0];
+    insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
+
+    // const sinceStr = '2025-11-05';
+    // const untilStr = '2025-11-05';
+    // insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`;
+
 
     for (const [accessToken, accounts] of groupedByToken.entries()) {
       tokenGroupIndex++;
@@ -147,7 +147,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
           // Xử lý response từ batch API và lưu/cập nhật vào database
           if (Array.isArray(data)) {
             const spendRecordMap = new Map<string, SpendRecordInput>();
-            
+
             data.forEach((item: any, index: number) => {
               const account = chunk[index];
               if (item.code === 200 && item.body) {
