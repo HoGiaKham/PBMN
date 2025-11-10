@@ -60,6 +60,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       .andWhere("accountAdChannel.accessToken != ''")
       .andWhere("adChannel.adProviderId IS NOT NULL")
       .andWhere("adChannel.adProviderId != ''")
+      .andWhere("adChannel.id = 266")
       .getRawMany();
 
     if (queryResult.length === 0) {
@@ -108,10 +109,14 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       // Tạo time_range 30 ngày gần nhất (bao gồm hôm nay)
       const today = new Date();
       const since = new Date();
-      since.setDate(today.getDate() - 30);
-      const sinceStr = since.toISOString().split("T")[0];
-      const untilStr = today.toISOString().split("T")[0];
-      insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
+      since.setDate(today.getDate() - 5);
+      // const sinceStr = since.toISOString().split("T")[0];
+      // const untilStr = today.toISOString().split("T")[0];
+      // insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
+
+      const sinceStr = '2025-11-05';
+      const untilStr = '2025-11-05';
+      insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`;
     }
 
     for (const [accessToken, accounts] of groupedByToken.entries()) {
@@ -142,7 +147,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
           // Xử lý response từ batch API và lưu/cập nhật vào database
           if (Array.isArray(data)) {
             const spendRecordMap = new Map<string, SpendRecordInput>();
-
+            
             data.forEach((item: any, index: number) => {
               const account = chunk[index];
               if (item.code === 200 && item.body) {
@@ -168,7 +173,6 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
                           dateStart: new Date(insight.date_start),
                           dateStop: new Date(insight.date_stop),
                         };
-
                         const key = this.buildSpendKey(
                           upsertData.adChannelId,
                           upsertData.dateStart,
@@ -270,7 +274,10 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     if (records.length === 0) {
       return;
     }
-
-    await this.reportAdSpendRepo.upsert(records, ["adChannelId", "dateStart", "dateStop"]);
+    console.log("records", records);
+    const result = await this.reportAdSpendRepo.upsert(records, ["adChannelId", "dateStart", "dateStop"]);
+    result.identifiers.forEach(i => {
+      console.log("result", i);
+    })
   }
 }
