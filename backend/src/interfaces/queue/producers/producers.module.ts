@@ -6,6 +6,7 @@ import { WorkflowProducer } from "./workflow.producer";
 import { FacebookProducer } from "./facebook.producer";
 import { FlowProducer } from "bullmq";
 import { PREFIX_QUEUE } from "src/shared/value-objects/queue.constants";
+import { ReportProducer } from "./report.producer";
 
 @Module({
   imports: [BullModule.registerQueue(...QueueConfigs)],
@@ -24,7 +25,13 @@ import { PREFIX_QUEUE } from "src/shared/value-objects/queue.constants";
     FacebookSyncProducer,
     FacebookProducer,
     WorkflowProducer,
+    ReportProducer,
   ],
-  exports: [FacebookSyncProducer, FacebookProducer, WorkflowProducer],
+  exports: [
+    FacebookSyncProducer,
+    FacebookProducer,
+    WorkflowProducer,
+    ReportProducer,
+  ],
 })
-export class ProducersModule {}
+export class ProducersModule { }

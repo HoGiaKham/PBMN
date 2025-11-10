@@ -1,9 +1,9 @@
 import clsx from "clsx"
-import { Fragment, memo, useCallback, useState } from "react"
+import { Fragment, memo, useCallback, useEffect, useState } from "react"
 
-import { AdSpendChannelSummary, AdSpendReportUser } from "@/features/report/services/report-service"
 import { formatViCurrency } from "@/lib/server"
 import { HiMinusSm, HiPlusSm } from "react-icons/hi"
+import { AdSpendChannelSummary, AdSpendReportUser } from "@/features/report/types/AdSpend.type"
 
 const getDateKey = (date: Date) => {
   const year = date.getFullYear()
@@ -18,6 +18,7 @@ interface UserSpendTableProps {
   dateColumns: Date[]
   todayStr: string
   fetchUserChannels?: (userId: number) => Promise<AdSpendChannelSummary[]>
+  searchAccountTerm?: string
 }
 
 function UserSpendTable({
@@ -26,6 +27,7 @@ function UserSpendTable({
   dateColumns,
   todayStr,
   fetchUserChannels,
+  searchAccountTerm,
 }: UserSpendTableProps) {
   const [expandedUsers, setExpandedUsers] = useState<Record<number, boolean>>({})
   const [channelsState, setChannelsState] = useState<
@@ -38,6 +40,12 @@ function UserSpendTable({
     >
   >({})
   const columnCount = dateColumns.length + 2
+  const normalizedAccountSearchTerm = searchAccountTerm?.trim().toLowerCase() ?? ""
+
+  useEffect(() => {
+    setExpandedUsers({})
+    setChannelsState({})
+  }, [dateColumns])
 
   const toggleUser = useCallback(
     async (userId: number) => {
@@ -94,7 +102,29 @@ function UserSpendTable({
         )
       }
 
-      return channels.map((channel, index) => {
+      const filteredChannels = normalizedAccountSearchTerm
+        ? channels.filter((channel) => {
+          const name = channel.adChannelName || ""
+          const providerId = channel.adProviderId || ""
+          return (
+            name.toLowerCase().includes(normalizedAccountSearchTerm) ||
+            providerId.toLowerCase().includes(normalizedAccountSearchTerm) ||
+            String(channel.adChannelId).includes(normalizedAccountSearchTerm)
+          )
+        })
+        : channels
+
+      if (filteredChannels.length === 0) {
+        return (
+          <tr className="bg-blue-50/30 border-t border-b border-line">
+            <td colSpan={columnCount} className="px-12 py-4 text-gray-500">
+              Không tìm thấy channel phù hợp với từ khóa tìm kiếm
+            </td>
+          </tr>
+        )
+      }
+
+      return filteredChannels.map((channel, index) => {
         const dailyMap = new Map(channel.dailySpend.map((d) => [d.date, d.spend]))
 
         return (
@@ -116,12 +146,6 @@ function UserSpendTable({
                 >
                   {channel.adChannelName || `Channel ${channel.adChannelId}`}
                 </span>
-                {/* <span
-                  className="text-[0.7rem] font-medium text-gray-500 truncate"
-                  title={channel.adProviderId || "-"}
-                >
-                  {channel.adProviderId || "-"}
-                </span> */}
               </div>
             </td>
             {dateColumns.map((date, index) => {
@@ -152,7 +176,7 @@ function UserSpendTable({
         )
       })
     },
-    [columnCount, dateColumns, todayStr],
+    [columnCount, dateColumns, normalizedAccountSearchTerm, todayStr],
   )
 
   if (isLoading) {
@@ -249,7 +273,7 @@ function UserSpendTable({
                                 : "border-slate-200 bg-white text-slate-600 hover:border-blue-400 hover:text-blue-600",
                             )}
                           >
-                            {isExpanded ? <HiMinusSm size={16} /> : <HiPlusSm  size={16} />}
+                            {isExpanded ? <HiMinusSm size={16} /> : <HiPlusSm size={16} />}
                           </span>
                           <span
                             className={clsx(

@@ -13,6 +13,8 @@ import {
 } from "./dto/ad-spend-report.dto";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
 import { AccountAdChannelRole } from "src/domains/channels/types/enums/account-ad-channel-role.enum";
+import { ReportProducer } from "src/interfaces/queue/producers/report.producer";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 @Injectable()
 export class ReportService {
@@ -21,25 +23,15 @@ export class ReportService {
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
     @InjectRepository(AccountAdChannel)
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
+
+    private readonly reportProducer: ReportProducer,
   ) { }
 
-  private async resolveEffectiveAdChannelIds(
-    userIds?: number[],
-    adChannelIds?: number[],
-  ): Promise<number[] | undefined> {
-    const userIdFilter = userIds && userIds.length > 0 ? Array.from(new Set(userIds)) : undefined;
-    const adChannelIdFilter =
-      adChannelIds && adChannelIds.length > 0 ? Array.from(new Set(adChannelIds)) : undefined;
-
-    if (!userIdFilter) {
-      return adChannelIdFilter;
-    }
-
+  private async resolveEffectiveAdChannelIds(): Promise<number[] | undefined> {
     const rows = await this.accountAdChannelRepo
       .createQueryBuilder("aac")
       .select("aac.adChannelId", "adChannelId")
       .addSelect("aac.roles", "roles")
-      .where("aac.userId IN (:...userIds)", { userIds: userIdFilter })
       .andWhere("aac.isActive = :isActive", { isActive: true })
       .getRawMany<{
         adChannelId: string;
@@ -63,9 +55,7 @@ export class ReportService {
         return;
       }
 
-      if (!adChannelIdFilter || adChannelIdFilter.includes(id)) {
-        channelSet.add(id);
-      }
+      channelSet.add(id);
     });
 
     return Array.from(channelSet);
@@ -74,7 +64,7 @@ export class ReportService {
   /**
    * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần/tháng và kỳ trước)
    */
-  async getDashboardData(payload: AdSpendReportRequestDto): Promise<{
+  async getDashboardData(): Promise<{
     today: number
     yesterday: number
     thisWeek: number
@@ -82,11 +72,8 @@ export class ReportService {
     thisMonth: number
     previousMonth: number
   }> {
-    const userIds = payload?.userIds && payload.userIds.length > 0 ? payload.userIds : undefined;
-    const adChannelIds =
-      payload?.adChannelIds && payload.adChannelIds.length > 0 ? payload.adChannelIds : undefined;
 
-    const effectiveAdChannelIds = await this.resolveEffectiveAdChannelIds(userIds, adChannelIds);
+    const effectiveAdChannelIds = await this.resolveEffectiveAdChannelIds();
 
     if (effectiveAdChannelIds && effectiveAdChannelIds.length === 0) {
       return {
@@ -129,11 +116,12 @@ export class ReportService {
     previousMonthStart.setHours(0, 0, 0, 0);
     const previousMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
 
+
     const buildTotalQuery = () => {
       const qb = this.reportAdSpendRepo
         .createQueryBuilder("report")
-        .select("SUM(report.spend)", "total");
-
+        .select("SUM(report.spend)", "total")
+        .where("1=1")
       if (effectiveAdChannelIds && effectiveAdChannelIds.length > 0) {
         qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
           adChannelIds: effectiveAdChannelIds,
@@ -152,27 +140,27 @@ export class ReportService {
       previousMonthResult,
     ] = await Promise.all([
       buildTotalQuery()
-        .where("DATE(report.dateStart) = :date", { date: formatDateToYMD(today) })
+        .andWhere("DATE(report.dateStart) = :date", { date: formatDateToYMD(today) })
         .andWhere("DATE(report.dateStop) = :date", { date: formatDateToYMD(today) })
         .getRawOne(),
       buildTotalQuery()
-        .where("DATE(report.dateStart) = :date", { date: formatDateToYMD(yesterday) })
+        .andWhere("DATE(report.dateStart) = :date", { date: formatDateToYMD(yesterday) })
         .andWhere("DATE(report.dateStop) = :date", { date: formatDateToYMD(yesterday) })
         .getRawOne(),
       buildTotalQuery()
-        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(thisWeekStart) })
+        .andWhere("DATE(report.dateStart) >= :start", { start: formatDateToYMD(thisWeekStart) })
         .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(thisWeekEnd) })
         .getRawOne(),
       buildTotalQuery()
-        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(previousWeekStart) })
+        .andWhere("DATE(report.dateStart) >= :start", { start: formatDateToYMD(previousWeekStart) })
         .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(previousWeekEnd) })
         .getRawOne(),
       buildTotalQuery()
-        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(thisMonthStart) })
+        .andWhere("DATE(report.dateStart) >= :start", { start: formatDateToYMD(thisMonthStart) })
         .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(thisMonthEnd) })
         .getRawOne(),
       buildTotalQuery()
-        .where("DATE(report.dateStart) >= :start", { start: formatDateToYMD(previousMonthStart) })
+        .andWhere("DATE(report.dateStart) >= :start", { start: formatDateToYMD(previousMonthStart) })
         .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(previousMonthEnd) })
         .getRawOne(),
     ]);
@@ -266,7 +254,8 @@ export class ReportService {
       .addSelect("aac.adChannelId", "adChannelId")
       .addSelect("adChannel.adProviderName", "adChannelName")
       .addSelect("adChannel.adProviderId", "adProviderId")
-      .where("aac.isActive = :isActive", { isActive: true });
+      .where("aac.isActive = :isActive", { isActive: true })
+      .andWhere("aac.roles like :role", { role: `%${AccountAdChannelRole.COST_OWNER}%` });
 
     if (userIds && userIds.length > 0) {
       qb.andWhere("aac.userId IN (:...userIds)", { userIds: Array.from(new Set(userIds)) });
@@ -584,5 +573,20 @@ export class ReportService {
       totals,
       adChannels,
     };
+  }
+
+  async updateAdSpendReport(userId: number): Promise<HttpResult> {
+    try {
+      await this.reportProducer.enqueueReportAutomation({ trigger: "manually", userId });
+      return {
+        success: true,
+        message: "Report updated successfully",
+      };
+    } catch {
+      return {
+        success: false,
+        message: "Failed to update report",
+      }
+    }
   }
 }

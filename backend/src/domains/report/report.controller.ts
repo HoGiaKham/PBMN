@@ -1,16 +1,18 @@
 import { Body, Controller, Post, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { ReportService } from "./report.service";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 import {
+  AdSpendChannelsReportResponseDto,
   AdSpendReportRequestDto,
   AdSpendUsersReportResponseDto,
-  AdSpendChannelsReportResponseDto,
 } from "./dto/ad-spend-report.dto";
+import { ReportService } from "./report.service";
+import { CurrentUserId } from "src/common/decorators";
 
 @UseGuards(JwtAuthGuard)
 @Controller("report")
 export class ReportController {
-  constructor(private readonly reportService: ReportService) {}
+  constructor(private readonly reportService: ReportService) { }
 
   /**
    * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần này/tháng này và kỳ trước)
@@ -18,6 +20,7 @@ export class ReportController {
    */
   @Post("ad-spend/dashboard")
   async getDashboard(
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     @Body() payload: AdSpendReportRequestDto,
   ): Promise<{
     today: number
@@ -27,7 +30,7 @@ export class ReportController {
     thisMonth: number
     previousMonth: number
   }> {
-    return this.reportService.getDashboardData(payload);
+    return this.reportService.getDashboardData();
   }
 
   @Post("ad-spend")
@@ -49,5 +52,11 @@ export class ReportController {
     @Body() body: AdSpendReportRequestDto,
   ): Promise<AdSpendChannelsReportResponseDto> {
     return this.reportService.getAdSpendAdChannelsReport(body);
+  }
+
+
+  @Post("ad-spend/update")
+  async updateAdSpendReport(@CurrentUserId() userId: number): Promise<HttpResult> {
+    return this.reportService.updateAdSpendReport(userId);
   }
 }

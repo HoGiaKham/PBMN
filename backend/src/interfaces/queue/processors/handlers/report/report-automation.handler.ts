@@ -2,14 +2,18 @@ import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Job } from "bullmq";
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
+import { NotificationStatus } from 'src/domains/notifications/enums/notification-status.enum';
+import { NotificationType } from 'src/domains/notifications/enums/notification-type.enum';
+import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
+import { DefaultJob } from "src/interfaces/queue/interfaces/default-job";
+import { NotificationGateway } from 'src/interfaces/websocket/gateways/notification.gateway';
+import { NotificationPayload } from 'src/shared/types/notification.type';
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { Repository } from "typeorm";
-import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 
 type SpendRecordInput = {
@@ -20,22 +24,23 @@ type SpendRecordInput = {
 };
 
 @Injectable()
-export class ReportAutomationHandler implements IJobHandler<any> {
+export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
   private readonly logger = new Logger(ReportAutomationHandler.name);
   readonly key = JOBS.REPORT_AUTOMATION;
 
   constructor(
     private readonly http: HttpService,
+    private readonly notificationGateway: NotificationGateway,
     @InjectRepository(AdChannel)
     private readonly adChannelRepo: Repository<AdChannel>,
-    @InjectRepository(AccountAdChannel)
-    private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
   ) { }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async handle(_job: Job) {
+  async handle(_job: Job<DefaultJob>) {
+    const { data } = _job;
+    const { trigger, userId } = data
+
     // Sử dụng QueryBuilder để filter trực tiếp trong WHERE clause
     const queryResult = await this.adChannelRepo
       .createQueryBuilder("adChannel")
@@ -95,6 +100,20 @@ export class ReportAutomationHandler implements IJobHandler<any> {
 
     // Xử lý từng nhóm accessToken
     let tokenGroupIndex = 0;
+
+    // Xử lý insight time
+    let insightPath = `insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`
+
+    if (trigger === 'manually') {
+      // Tạo time_range 30 ngày gần nhất (bao gồm hôm nay)
+      const today = new Date();
+      const since = new Date();
+      since.setDate(today.getDate() - 30);
+      const sinceStr = since.toISOString().split("T")[0];
+      const untilStr = today.toISOString().split("T")[0];
+      insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
+    }
+
     for (const [accessToken, accounts] of groupedByToken.entries()) {
       tokenGroupIndex++;
 
@@ -105,20 +124,12 @@ export class ReportAutomationHandler implements IJobHandler<any> {
         try {
           // Đảm bảo adProviderId có format act_ prefix
           const batchPayload = chunk.map((account) => {
-            // Tạo time_range 30 ngày gần nhất (bao gồm hôm nay)
-            // const today = new Date();
-            // const since = new Date();
-            // since.setDate(today.getDate() - 365);
-
-            // const sinceStr = since.toISOString().split("T")[0];
-            // const untilStr = today.toISOString().split("T")[0];
-
             return {
               method: "GET",
-              // relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`,
-              relative_url: `${account.adProviderId}/insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`,
+              relative_url: `${account.adProviderId}/${insightPath}`,
             };
           });
+
           const { data } = await this.http.axiosRef.post(
             FACEBOOK_GRAPH_API_URL,
             { batch: batchPayload },
@@ -232,6 +243,15 @@ export class ReportAutomationHandler implements IJobHandler<any> {
 
     if (errors.length > 0) {
       this.logger.warn("First 5 errors", errors.slice(0, 5));
+    }
+
+    if (trigger === 'manually' && userId) {
+      this.notificationGateway.notifyUser(userId, {
+        type: NotificationType.SYSTEM,
+        status: NotificationStatus.SUCCESS,
+        title: 'Cập nhật chi phí quảng cáo thành công',
+        content: 'Tải lại trang để xem dữ liệu mới nhất'
+      } as NotificationPayload)
     }
 
     return {

@@ -1,6 +1,7 @@
 "use client"
 
-import { AdSpendDashboardData, type AdSpendReportRequest, AdSpendReportResponse, getAdSpendDashboard, getAdSpendReportByUser } from "@/features/report/services/report-service"
+import { getAdSpendDashboard, getAdSpendReportByUser } from "@/features/report/services/report-service"
+import { AdSpendDashboardData, AdSpendReportRequest, AdSpendReportResponse } from "@/features/report/types/AdSpend.type"
 import { formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import {

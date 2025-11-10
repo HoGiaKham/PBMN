@@ -90,9 +90,19 @@ export default function TimeFilter({
         to = new Date()
         break
 
+      case "previousWeek":
+        from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
+        to = new Date()
+        break
+
       case "month":
         from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
         to = new Date()
+        break
+
+      case "previousMonth":
+        from = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0)
+        to = new Date(now.getFullYear(), now.getMonth() - 1, 30)
         break
 
       case null:
@@ -132,7 +142,9 @@ export default function TimeFilter({
     { id: "today", label: "Hôm nay" },
     { id: "yesterday", label: "Hôm qua" },
     { id: "week", label: "Tuần này" },
+    { id: "previousWeek", label: "Tuần trước" },
     { id: "month", label: "Tháng này" },
+    { id: "previousMonth", label: "Tháng trước" },
   ]
 
   const hasActiveFilter = selectedPreset !== null

@@ -1,4 +1,13 @@
-export type TimePreset = "today" | "yesterday" | "week" | "tomorrow" | "month" | "custom" | null
+export type TimePreset =
+  "today"
+  | "yesterday"
+  | "week"
+  | "previousWeek"
+  | "tomorrow"
+  | "month"
+  | "previousMonth"
+  | "custom"
+  | null
 
 export interface TimeFilterState {
   preset: TimePreset

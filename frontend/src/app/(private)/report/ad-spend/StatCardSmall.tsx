@@ -2,6 +2,7 @@
 
 import clsx from "clsx"
 import { IconType } from "react-icons"
+import { FiTrendingDown, FiTrendingUp } from "react-icons/fi"
 
 interface StatCardSmallProps {
   title: string
@@ -142,7 +143,10 @@ export default function StatCardSmall({
                 : "bg-rose-100 text-rose-700",
             )}
           >
-            {trend.isPositive ? "↑" : "↓"}
+            {trend.isPositive ?
+              <FiTrendingUp className="h-3.5 w-3.5" /> :
+              <FiTrendingDown className="h-3.5 w-3.5" />
+            }
             {Math.abs(trend.value).toFixed(1).replace(/\.0$/, "")}%
           </span>
           <span>So với kỳ trước</span>
