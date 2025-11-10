@@ -13,7 +13,7 @@ export default function AppSidebar() {
   return (
     <aside
       className={clsx(
-        "sidebar fixed group left-0 top-0 bottom-0 bg-white border-r border-line flex flex-col justify-between",
+        "sidebar fixed group left-0 top-0 h-screen bg-white border-r border-line flex flex-col justify-between",
         "transition-all duration-300 ease-in-out",
         sidebarCollapsed
           ? "z-[102] w-[var(--sidebar-width-collapsed)]"

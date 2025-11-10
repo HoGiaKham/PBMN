@@ -1,4 +1,5 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { normalizeTimestampToDate } from "src/common/helper/date-time.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { FacebookCommentsService } from "src/domains/facebook-domain/facebook-comments/facebook-comments.service";
@@ -6,6 +7,16 @@ import { NotificationGateway } from "src/interfaces/websocket/gateways/notificat
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";
+import { Channel } from "src/domains/channels/entities/channel.entity";
+import {
+  ConversationRepositoryToken,
+  IConversationRepository,
+} from "src/domains/conversation/repositories/conversation.repository.interface";
+import {
+  IMessageRepository,
+  MessageRepositoryToken,
+} from "src/domains/message/repositories/message.repository.interface";
+import { MessageEntity } from "src/domains/facebook-domain/facebook-messages/entities/message.entity";
 
 @Injectable()
 export class FacebookCommentExecutor implements IFacebookActionExecutor {
@@ -15,8 +26,12 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
   constructor(
     private readonly notificationGateway: NotificationGateway,
     private readonly channelsService: ChannelsService,
+    @Inject(ConversationRepositoryToken)
+    private readonly conversationRepository: IConversationRepository,
+    @Inject(MessageRepositoryToken)
+    private readonly messageRepository: IMessageRepository,
     private readonly facebookCommentsService: FacebookCommentsService,
-  ) {}
+  ) { }
 
   /**
    * Xử lý Facebook Comment webhook
@@ -38,116 +53,37 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
    */
   async execute(payload: any): Promise<FacebookActionResult> {
     try {
-      const processedCount = { success: 0, skipped: 0, failed: 0 };
-
-      // Payload bây giờ là 1 entry (không phải mảng entry)
-      const entry = payload;
-      const pageId = entry?.id; // Page ID
+      const { entryId, change } = payload;
 
       // Tìm channel theo page ID (providerId)
       let channel;
       try {
         channel = await this.channelsService.getByProviderId(
-          pageId,
+          entryId,
           ChannelProviderEnum.FACEBOOK,
         );
       } catch {
-        this.logger.warn(
-          `Channel not found for pageId=${pageId}, skipping comment processing`,
-        );
         return {
           success: false,
           isError: true,
           errors: [
             {
               type: "comment",
-              message: `Channel not found for pageId=${pageId}`,
+              message: `Channel not found for pageId=${entryId}`,
             },
           ],
         };
       }
 
-      // Duyệt qua các changes trong entry
-      for (const change of entry?.changes || []) {
-        if (change.field !== "feed" || change.value?.item !== "comment") {
-          continue; // Bỏ qua nếu không phải comment
-        }
-
-        try {
-          const value = change.value;
-          const commentId = value.comment_id;
-          const postId = value.post_id;
-          const parentId = value.parent_id;
-          const fromId = value.from?.id;
-          const fromName = value.from?.name;
-          const message = value.message;
-          const createdTime = value.created_time
-            ? new Date(value.created_time * 1000) // Convert Unix timestamp to Date
-            : new Date();
-          const postData = value.post;
-
-          // Lưu comment vào database
-          const comment =
-            await this.facebookCommentsService.createOrUpdateComment({
-              commentId,
-              postId,
-              parentId,
-              channelId: channel.id,
-              fromId,
-              fromName,
-              message,
-              createdTime,
-              postData,
-              rawPayload: value, // Lưu toàn bộ value để debug
-            });
-
-          this.logger.log(
-            `Comment saved: ${comment.id} on post ${postId} from ${fromName}`,
-          );
-
-          processedCount.success++;
-
-          // TODO: Gửi notification qua websocket nếu cần
-          // this.notificationGateway.sendCommentNotification(...);
-        } catch (error) {
-          this.logger.error(
-            `Failed to process comment: ${error.message}`,
-            error.stack,
-          );
-          processedCount.failed++;
-        }
-      }
-
-      this.logger.log(
-        `Comments processed: ${processedCount.success} success, ${processedCount.skipped} skipped, ${processedCount.failed} failed`,
-      );
-
-      const totalProcessed =
-        processedCount.success + processedCount.failed + processedCount.skipped;
-
-      if (processedCount.failed > 0) {
-        return {
-          success: false,
-          isError: true,
-          errors: [
-            {
-              type: "comment",
-              message: `Failed to process ${processedCount.failed} out of ${totalProcessed} comments`,
-            },
-          ],
-          description: `Processed ${processedCount.success}/${totalProcessed} comments`,
-        };
+      if (change.value?.verb === 'add') {
+        return await this.handleAddComment({ change, channel, entryId });
       }
 
       return {
         success: true,
-        description: `Processed ${processedCount.success}/${totalProcessed} comments`,
+        description: `Processed comments`,
       };
     } catch (error) {
-      this.logger.error(
-        `Failed to execute comment webhook: ${error.message}`,
-        error.stack,
-      );
       return {
         success: false,
         isError: true,
@@ -160,5 +96,135 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         ],
       };
     }
+  }
+
+  private async handleAddComment(payload: { change: any; channel: Channel; entryId: string }): Promise<FacebookActionResult> {
+    try {
+      const { change, channel, entryId } = payload;
+      const value = change.value;
+      const commentId = value.comment_id;
+      const postId = value.post_id;
+      const parentId = value.parent_id;
+      const fromId = value.from?.id;
+      const fromName = value.from?.name;
+      const message = value.message;
+      const createdTime = normalizeTimestampToDate(value.created_time);
+      const postData = value.post;
+
+      // Lưu comment vào database
+      const comment =
+        await this.facebookCommentsService.createOrUpdateComment({
+          commentId,
+          postId,
+          parentId,
+          channelId: channel.id,
+          fromId,
+          fromName,
+          message,
+          createdTime,
+          postData,
+          rawPayload: value, // Lưu toàn bộ value để debug
+        });
+
+      const isPageComment = Boolean(fromId && entryId && fromId.toString() === entryId.toString());
+      // if (isPageComment) {
+
+      // }
+      const direction: "inbound" | "outbound" = isPageComment ? "outbound" : "inbound";
+      const psid = isPageComment ? undefined : fromId;
+      const conversationId = `comment_${commentId}`;
+
+      await this.conversationRepository.upsertByConditions(
+        {
+          conversationId,
+          channelId: channel.id,
+        },
+        {
+          psid,
+          userName: fromName,
+          snippet: message ?? "",
+          unreadCount: direction === "inbound" ? 1 : 0,
+          isRead: direction === "inbound" ? false : true,
+          lastMessageAt: createdTime,
+          conversationType: "comment",
+          direction,
+        },
+      );
+
+      const updatedConversation =
+        await this.conversationRepository.findOne({
+          conversationId,
+          channelId: channel.id,
+        });
+
+      let savedMessage: MessageEntity | null = null;
+
+      if (updatedConversation) {
+        savedMessage = await this.messageRepository.upsertMessage({
+          messageId: commentId,
+          conversationId: updatedConversation.id,
+          channelId: channel.id,
+          senderPsid: fromId ?? psid,
+          senderName: fromName,
+          message: message ?? null,
+          sentAt: createdTime,
+          direction,
+          fromInternal: false,
+        });
+
+        this.sendSocketNotifications(
+          channel.id,
+          savedMessage ?? {
+            ...comment,
+            direction,
+          },
+          updatedConversation,
+          direction === "outbound",
+        );
+      }
+
+      this.logger.log(
+        `Comment saved: ${comment.id} on post ${postId} from ${fromName}`,
+      );
+
+      return {
+        success: true,
+        description: `Comment saved: ${comment.id} on post ${postId} from ${fromName}`,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        isError: true,
+        errors: [
+          {
+            type: "comment",
+            message: error.message || "Unknown error",
+          },
+        ],
+      };
+    }
+  }
+
+  private sendSocketNotifications(
+    channelId: number,
+    newMessage: any,
+    updatedConversation: any,
+    isOutbound: boolean,
+  ): void {
+    if (isOutbound === true) return;
+
+    const roomId = `channel:${channelId}`;
+
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${channelId}:new_message`,
+      newMessage,
+    );
+
+    this.notificationGateway.sendToGroup(
+      roomId,
+      `channel:${channelId}:conversation_update`,
+      updatedConversation,
+    );
   }
 }

@@ -8,12 +8,21 @@ import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
 import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import { ConversationAssigneeSelector } from "../conversation-assignee"
+import { RiExpandLeftLine } from "react-icons/ri"
 
 interface ChatHeaderProps {
   conversation?: FacebookConversation
+  onToggleSidebarInfo?: () => void
+  isSidebarInfoOpen?: boolean
+  isSidebarInfoOverlay?: boolean
 }
 
-export default function ChatMessageHeader({ conversation }: ChatHeaderProps) {
+export default function ChatMessageHeader({
+  conversation,
+  onToggleSidebarInfo,
+  isSidebarInfoOpen,
+  isSidebarInfoOverlay,
+}: ChatHeaderProps) {
   // Sử dụng profilePictureUrl đã được cached trong conversation
   const profilePictureUrl = conversation?.profilePictureUrl
 
@@ -67,12 +76,37 @@ export default function ChatMessageHeader({ conversation }: ChatHeaderProps) {
           </div>
         </div>
       </div>
-      {/* Assign selector */}
-      {conversation && (
-        <div className="flex items-center justify-end">
-          <ConversationAssigneeSelector />
+      <div className="flex items-center gap-2">
+        {/* Assign selector */}
+        {conversation && (
+          <div className="flex items-center justify-end">
+            <ConversationAssigneeSelector />
+          </div>
+        )}
+        <div className="">
+          <button
+            type="button"
+            onClick={onToggleSidebarInfo}
+            disabled={!onToggleSidebarInfo}
+            className={clsx(
+              "p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95"
+            )}
+            title={
+              isSidebarInfoOpen
+                ? "Ẩn thông tin hội thoại"
+                : "Hiện thông tin hội thoại"
+            }
+          >
+            <RiExpandLeftLine
+              size={20}
+              className={clsx(
+                "transition-transform duration-200",
+                isSidebarInfoOpen && !isSidebarInfoOverlay && "rotate-180",
+              )}
+            />
+          </button>
         </div>
-      )}
+      </div>
     </div>
   )
 }

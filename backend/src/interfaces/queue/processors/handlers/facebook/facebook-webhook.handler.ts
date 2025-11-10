@@ -170,6 +170,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
                 `${change.value?.item}_${change.value?.verb}`,
                 FACEBOOK_ACTIONS.FACEBOOK_COMMENT,
                 {
+                  entryId: id,
                   change,
                   webhookLogId: webhookLog.id,
                 },

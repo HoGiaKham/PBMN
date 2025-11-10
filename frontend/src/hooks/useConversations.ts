@@ -192,6 +192,9 @@ export function useConversations({
     }
   }, [channelIds, filters, isGroupMode])
 
+  const serializedQueryParams = useMemo(() => JSON.stringify(queryParams), [queryParams])
+  const prevSerializedQueryParamsRef = useRef<string>(serializedQueryParams)
+
   // Dùng chung một hook cho cả single và group mode
   const query = useConversationInfiniteQuery(queryParams)
 
@@ -202,12 +205,17 @@ export function useConversations({
   const processedPagesRef = useRef<Set<number>>(new Set())
 
   // Sync data từ query vào state với upsert (không trùng id)
-  // Reset state và processed pages khi filters thay đổi
-  useEffect(() => {
-    // Reset state và processed pages khi query params thay đổi (filters thay đổi)
+  // Reset state và processed pages khi filters thay đổi thực sự
+  useEffect(() => { 
+    const prevSerialized = prevSerializedQueryParamsRef.current
+    if (prevSerialized === serializedQueryParams) {
+      return
+    }
+
+    prevSerializedQueryParamsRef.current = serializedQueryParams
     setConversationsState([])
     processedPagesRef.current.clear()
-  }, [queryParams])
+  }, [serializedQueryParams])
 
   // Chỉ xử lý page mới vừa được load (không xử lý lại các page cũ)
   useEffect(() => {

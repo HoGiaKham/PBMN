@@ -19,11 +19,12 @@ import {
 } from "@/features/orders"
 import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
 import clsx from "clsx"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import Button from "../../button/Button"
 import { ConversationComments } from "../conversation-comment"
-import { RiFacebookBoxFill } from "react-icons/ri";
-import { ImFacebook2 } from "react-icons/im";
+import { ImFacebook2 } from "react-icons/im"
+import { LuX } from "react-icons/lu"
+import { RiExpandRightLine } from "react-icons/ri"
 
 type TabType = "info" | "orders"
 
@@ -31,9 +32,19 @@ interface Props {
   conversation?: FacebookConversation
   loading?: boolean
   onSync?: () => void
+  isOpen: boolean
+  onClose: () => void
+  isOverlay?: boolean
 }
 
-export default function ConversationSidebarInfo({ conversation, loading = false, onSync }: Props) {
+export default function ConversationSidebarInfo({
+  conversation,
+  loading = false,
+  onSync,
+  isOpen,
+  onClose,
+  isOverlay = false,
+}: Props) {
   const { currentUser } = useAuthStore()
   const [activeTab, setActiveTab] = useState<TabType>("info")
   const [comments, setComments] = useState<ConversationComment[]>([])
@@ -48,6 +59,12 @@ export default function ConversationSidebarInfo({ conversation, loading = false,
     channelId: conversation?.channelId,
     psid: conversation?.psid || "",
   })
+
+  // useEffect(() => {
+  //   if (isOverlay && conversation?.id) {
+  //     onClose()
+  //   }
+  // }, [conversation?.id, isOverlay, onClose])
 
   // Load conversation data khi conversation thay đổi
   useEffect(() => {
@@ -210,115 +227,151 @@ export default function ConversationSidebarInfo({ conversation, loading = false,
     }
   }, [])
 
-  if (!conversation) {
-    return (
-      <aside className="min-w-[500px] max-w-[500px] border-l border-line p-4 bg-white text-center">
-        <p className="text-slate-500 text-sm">Chưa chọn hội thoại</p>
-      </aside>
-    )
-  }
+  const containerClass = useMemo(() => {
+    const baseClass =
+      "bg-white flex flex-col transition-all duration-300 ease-in-out flex-shrink-0"
+
+    const sizingClass = isOverlay
+      ? "fixed top-[var(--header-height)] bottom-0 right-0 z-[9999] w-full max-w-[500px] shadow-2xl border-l border-line"
+      : "relative h-full border-l border-line"
+
+    const stateClass = isOverlay
+      ? isOpen
+        ? "translate-x-0 opacity-100"
+        : "translate-x-full opacity-0 pointer-events-none"
+      : isOpen
+        ? "min-w-[500px] max-w-[500px] opacity-100"
+        : "min-w-0 max-w-0 w-0 opacity-0 pointer-events-none border-transparent"
+
+    return clsx(baseClass, sizingClass, stateClass)
+  }, [isOpen, isOverlay])
 
   return (
-    <aside className="min-w-[500px] max-w-[500px] border-l border-line bg-white flex flex-col h-full overflow-hidden">
-      {/* Tabs */}
-      <div className="flex border-b border-line">
+    <aside
+      className={containerClass}
+      data-state={isOpen ? "open" : "closed"}
+    >
+      {isOverlay && (
         <button
-          onClick={() => setActiveTab("info")}
+          type="button"
+          onClick={onClose}
           className={clsx(
-            "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
-            activeTab === "info"
-              ? "text-primary border-b-2 border-primary bg-primary/5"
-              : "text-slate-500 hover:text-slate-900 hover:bg-slate-50",
+            "absolute top-1/2 right-full mr-2 -translate-y-1/2 z-10 flex items-center justify-center w-8 h-8",
+            "rounded-full bg-white/80 backdrop-blur-sm shadow-md border border-slate-200",
+            "text-slate-600 hover:text-primary hover:bg-white hover:shadow-lg transition-all duration-200",
+            !isOpen && "pointer-events-none opacity-0"
           )}
+          aria-label="Đóng thông tin hội thoại"
         >
-          Thông tin
+          <RiExpandRightLine className="w-4.5 h-4.5" />
         </button>
-        <button
-          onClick={() => {
-            setActiveTab("orders")
-            if (!editingOrder) setEditingOrder(null)
-          }}
-          className={clsx(
-            "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
-            activeTab === "orders"
-              ? "text-primary border-b-2 border-primary bg-primary/5"
-              : "text-slate-500 hover:text-slate-900 hover:bg-slate-50",
-          )}
-        >
-          {editingOrder ? `Sửa đơn #${editingOrder.orderNumber}` : "Tạo đơn hàng"}
-        </button>
-      </div>
 
-      <div className="flex-1 overflow-y-auto custom-scrollbar-stable">
-        {activeTab === "info" && (
-          <div className="flex flex-col h-full">
-            <div className="flex-1">
-              <div className="p-3 border-b border-line">
-                {/* Action Button - Sync từ Facebook */}
-                <Button
-                  onClick={onSync}
-                  disabled={loading}
-                  variant="outline"
-                  size="sm"
-                  className="w-full flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
-                >
-                  {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn từ Facebook"}
-                </Button>
-              </div>
-
-              <div className="border-b border-line">
-                <OrderList
-                  orders={orders}
-                  loading={loadingOrders}
-                  onSendReceipt={handleSendReceiptTemplate}
-                  onUpdateStatus={handleUpdateOrderStatus}
-                  onDelete={handleDeleteOrder}
-                  onEdit={handleEditOrder}
-                />
-              </div>
-
-              <ConversationComments
-                comments={comments}
-                loading={loadingComments}
-                currentUserId={currentUser?.id || 0}
-                onCreateComment={handleCreateComment}
-                onUpdateComment={handleUpdateComment}
-                onDeleteComment={handleDeleteComment}
-              />
-            </div>
-            <div className="p-3 border-t border-line">
-              {
-                conversation.referral && conversation.referral.length > 0 && (
-                  <div className="flex items-center gap-2 text-[0.8rem] font-semibold">
-                    <ImFacebook2 className="w-4 h-4 text-blue-600" />
-                    <div className="flex flex-col gap-2">
-                      {conversation.referral.map((referral) => (
-                        <button
-                          key={referral.adId}
-                          type="button"
-                          onClick={() => handleCopyReferralAdId(referral.adId)}
-                          className="text-left tracking-tight text-slate-700 hover:text-blue-600 transition-colors"
-                          title="Sao chép mã quảng cáo"
-                        >
-                          {referral.adId}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )
-              }
-            </div>
+      )}
+      {conversation ? (
+        <>
+          {/* Tabs */}
+          <div className="flex border-b border-line">
+            <button
+              onClick={() => setActiveTab("info")}
+              className={clsx(
+                "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
+                activeTab === "info"
+                  ? "text-primary border-b-2 border-primary bg-primary/5"
+                  : "text-slate-500 hover:text-slate-900 hover:bg-slate-50",
+              )}
+            >
+              Thông tin
+            </button>
+            <button
+              onClick={() => {
+                setActiveTab("orders")
+                if (!editingOrder) setEditingOrder(null)
+              }}
+              className={clsx(
+                "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
+                activeTab === "orders"
+                  ? "text-primary border-b-2 border-primary bg-primary/5"
+                  : "text-slate-500 hover:text-slate-900 hover:bg-slate-50",
+              )}
+            >
+              {editingOrder ? `Sửa đơn #${editingOrder.orderNumber}` : "Tạo đơn hàng"}
+            </button>
           </div>
-        )}
 
-        {activeTab === "orders" && (
-          <OrderForm
-            onSuccess={handleOrderSuccess}
-            editingOrder={editingOrder}
-            onCancelEdit={handleCancelEdit}
-          />
-        )}
-      </div>
+          <div className="flex-1 overflow-y-auto custom-scrollbar-stable">
+            {activeTab === "info" && (
+              <div className="flex flex-col h-full">
+                <div className="flex-1">
+                  <div className="p-3 border-b border-line">
+                    {/* Action Button - Sync từ Facebook */}
+                    <Button
+                      onClick={onSync}
+                      disabled={loading}
+                      variant="outline"
+                      size="sm"
+                      className="w-full flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
+                    >
+                      {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn từ Facebook"}
+                    </Button>
+                  </div>
+
+                  <div className="border-b border-line">
+                    <OrderList
+                      orders={orders}
+                      loading={loadingOrders}
+                      onSendReceipt={handleSendReceiptTemplate}
+                      onUpdateStatus={handleUpdateOrderStatus}
+                      onDelete={handleDeleteOrder}
+                      onEdit={handleEditOrder}
+                    />
+                  </div>
+
+                  <ConversationComments
+                    comments={comments}
+                    loading={loadingComments}
+                    currentUserId={currentUser?.id || 0}
+                    onCreateComment={handleCreateComment}
+                    onUpdateComment={handleUpdateComment}
+                    onDeleteComment={handleDeleteComment}
+                  />
+                </div>
+                <div className="p-3 border-t border-line">
+                  {conversation.referral && conversation.referral.length > 0 && (
+                    <div className="flex items-center gap-2 text-[0.8rem] font-semibold">
+                      <ImFacebook2 className="w-4 h-4 text-blue-600" />
+                      <div className="flex flex-col gap-2">
+                        {conversation.referral.map((referral) => (
+                          <button
+                            key={referral.adId}
+                            type="button"
+                            onClick={() => handleCopyReferralAdId(referral.adId)}
+                            className="text-left tracking-tight text-slate-700 hover:text-blue-600 transition-colors"
+                            title="Sao chép mã quảng cáo"
+                          >
+                            {referral.adId}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "orders" && (
+              <OrderForm
+                onSuccess={handleOrderSuccess}
+                editingOrder={editingOrder}
+                onCancelEdit={handleCancelEdit}
+              />
+            )}
+          </div>
+        </>
+      ) : (
+        <div className="flex-1 flex items-center justify-center p-4 text-center">
+          <p className="text-slate-500 text-sm">Chưa chọn hội thoại</p>
+        </div>
+      )}
     </aside>
   )
 }

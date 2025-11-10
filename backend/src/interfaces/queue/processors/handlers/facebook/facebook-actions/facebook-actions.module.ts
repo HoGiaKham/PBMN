@@ -13,6 +13,8 @@ import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
 import { FacebookCommentExecutor } from "./facebook-comment.executor";
 import { FacebookReferralExecutor } from "./facebook-referral.executor";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
+import { ConversationModule } from "src/domains/conversation/conversation.module";
+import { MessageModule } from "src/domains/message/message.module";
 
 @Module({
   imports: [
@@ -25,6 +27,8 @@ import { ProducersModule } from "src/interfaces/queue/producers/producers.module
     NotificationsModule,
     WebsocketModule,
     ProducersModule,
+    ConversationModule,
+    MessageModule,
   ],
   providers: [
     FacebookMessageExecutor,

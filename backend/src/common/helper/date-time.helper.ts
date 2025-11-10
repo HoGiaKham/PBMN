@@ -36,3 +36,28 @@ export function formatTimestampKeyForQueue(prefix = ""): string {
 
   return `${prefix}${timestamp}${micro}`;
 }
+
+export function normalizeTimestampToDate(timestamp?: number | string | Date): Date {
+  if (!timestamp) {
+    return new Date();
+  }
+
+  if (timestamp instanceof Date) {
+    return timestamp;
+  }
+
+  if (typeof timestamp === "number") {
+    if (timestamp < 1_000_000_000_000) {
+      return new Date(timestamp * 1000);
+    }
+
+    return new Date(timestamp);
+  }
+
+  const parsed = Date.parse(timestamp);
+  if (!Number.isNaN(parsed)) {
+    return new Date(parsed);
+  }
+
+  return new Date();
+}

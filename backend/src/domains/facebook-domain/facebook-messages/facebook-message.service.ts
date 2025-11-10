@@ -36,14 +36,15 @@ import {
   FACEBOOK_MESSAGES_ENDPOINT,
   FACEBOOK_SEND_MESSAGE_ENDPOINT
 } from "src/shared/value-objects/facebook.constants";
-import { Repository } from "typeorm";
 import {
   AttachmentInfo,
   SendFacebookMessageDto,
 } from "./dto/send-facebook-message.dto";
 import { SendReceiptTemplateDto } from "./dto/send-receipt-template.dto";
-import { MessageEntity } from "./entities/message.entity";
 import { NormalizedAttachment } from "./types/normalized-attachment.type";
+import { MessageService } from "src/domains/message/message.service";
+import { MessageEntity } from "./entities/message.entity";
+import { Repository } from "typeorm";
 
 /**
  * Service xử lý tin nhắn Facebook Messenger
@@ -57,9 +58,7 @@ export class FacebookMessageService {
     private readonly httpService: HttpService,
     private readonly channelsService: ChannelsService,
     private readonly notificationGateway: NotificationGateway,
-
-    @InjectRepository(MessageEntity)
-    private readonly messageRepo: Repository<MessageEntity>,
+    private readonly messageService: MessageService,
 
     @InjectRepository(ConversationEntity)
     private readonly conversationRepo: Repository<ConversationEntity>,
@@ -88,58 +87,18 @@ export class FacebookMessageService {
     limit: number = 50,
     cursor?: Date,
   ): Promise<{ messages: MessageEntity[]; hasMore: boolean }> {
-    const qb = this.messageRepo
-      .createQueryBuilder("message")
-      .leftJoinAndSelect("message.internalUser", "user")
-      .select(["message", "user.id", "user.username", "user.fullName"])
-      .where("message.conversationId = :conversationId", { conversationId });
-
-    // Nếu có cursor, chỉ lấy messages cũ hơn cursor (sentAt < cursor)
-    if (cursor) {
-      qb.andWhere("message.sentAt < :cursor", { cursor });
-    }
-
-    // Lấy thêm 1 record để check hasMore
-    // Sort theo sentAt - thời gian thực tế của tin nhắn
-    const messages = await qb
-      .orderBy("message.sentAt", "DESC") // Mới nhất → cũ nhất
-      .limit(limit + 1)
-      .getMany();
-
-    const hasMore = messages.length > limit;
-
-    // Nếu có nhiều hơn limit, bỏ record cuối
-    if (hasMore) {
-      messages.pop();
-    }
-
-    // Đảo ngược array để trả về theo thứ tự cũ → mới (cho UI hiển thị đúng)
-    return {
-      messages: messages.reverse(),
-      hasMore,
-    };
-  }
-
-  /**
-   * Lấy danh sách tin nhắn theo conversation ID (legacy - không phân trang)
-   * Sắp xếp theo thời gian gửi (cũ → mới)
-   * @deprecated Sử dụng getMessagesByConversationPaginated thay thế
-   */
-  async getMessagesByConversation(conversationId: number) {
-    return this.messageRepo
-      .createQueryBuilder("message")
-      .leftJoinAndSelect("message.internalUser", "user")
-      .select(["message", "user.id", "user.username", "user.fullName"])
-      .where("message.conversationId = :conversationId", { conversationId })
-      .orderBy("message.sentAt", "ASC")
-      .getMany();
+    return this.messageService.getMessagesByConversationPaginated(
+      conversationId,
+      limit,
+      cursor,
+    );
   }
 
   /**
    * Tìm tin nhắn theo Facebook message ID
    */
   async getByMessageId(messageId: string) {
-    return this.messageRepo.findOne({ where: { messageId } });
+    return this.messageService.getByMessageId(messageId);
   }
 
   /**
@@ -156,75 +115,14 @@ export class FacebookMessageService {
    * @returns Message entity đã lưu
    */
   async createMessage(data: Partial<MessageEntity>) {
-    // ⚠️ PROTECTION: Kiểm tra xem message đã tồn tại với template type chưa
-    // Nếu đã tồn tại và là template (RECEIPT, GENERIC, BUTTON, MEDIA), thì BỎ QUA update
-    // Lý do: Template messages được tạo từ internal, không nên bị overwrite bởi webhook/sync
-    const existingMessage = await this.messageRepo
-      .createQueryBuilder("message")
-      .leftJoinAndSelect("message.internalUser", "user")
-      .select(["message", "user.id", "user.username", "user.fullName"])
-      .where("message.messageId = :messageId", { messageId: data.messageId })
-      .getOne();
-
-    // Nếu message đã tồn tại và là template type, return luôn không update
-    if (
-      existingMessage &&
-      existingMessage.messageType !== MessageType.MESSAGE
-    ) {
-      return existingMessage;
-    }
-
-    // MySQL: INSERT ... ON DUPLICATE KEY UPDATE
-    // Atomic operation - 1 query duy nhất, fastest, no race condition
-    // Trade-off: Cần update query khi entity thay đổi
-    const query = `
-      INSERT INTO message (
-        messageId, conversationId, channelId, senderPsid, senderName,
-        message, attachments, templates, sentAt, direction, fromInternal, internalUserId, messageType, createdAt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-      ON DUPLICATE KEY UPDATE
-        message = VALUES(message),
-        attachments = VALUES(attachments),
-        templates = VALUES(templates),
-        sentAt = VALUES(sentAt),
-        direction = VALUES(direction),
-        senderPsid = VALUES(senderPsid),
-        senderName = VALUES(senderName),
-        messageType = VALUES(messageType)
-    `;
-
-    const params = [
-      data.messageId,
-      data.conversationId,
-      data.channelId,
-      data.senderPsid,
-      data.senderName || null,
-      data.message || null,
-      data.attachments ? JSON.stringify(data.attachments) : null,
-      data.templates ? JSON.stringify(data.templates) : null,
-      data.sentAt,
-      data.direction,
-      data.fromInternal || false,
-      data.internalUserId || null,
-      data.messageType || MessageType.MESSAGE,
-    ];
-
-    await this.messageRepo.query(query, params);
-
-    // Lấy lại message đã lưu để return
-    return this.messageRepo
-      .createQueryBuilder("message")
-      .leftJoinAndSelect("message.internalUser", "user")
-      .select(["message", "user.id", "user.username", "user.fullName"])
-      .where("message.messageId = :messageId", { messageId: data.messageId })
-      .getOne();
+    return this.messageService.createMessage(data);
   }
 
   /**
    * Xóa tin nhắn theo ID
    */
   async deleteMessage(id: number) {
-    return this.messageRepo.delete(id);
+    return this.messageService.deleteMessage(id);
   }
 
   /**
@@ -235,19 +133,7 @@ export class FacebookMessageService {
    * @returns Số lượng messages đã được update
    */
   async updateDelivery(mids: string[]): Promise<number> {
-    if (mids.length === 0) {
-      return 0;
-    }
-
-    // Update isSent = true cho tất cả messages có messageId trong danh sách mids
-    const result = await this.messageRepo
-      .createQueryBuilder()
-      .update(MessageEntity)
-      .set({ isSent: true })
-      .where("messageId IN (:...mids)", { mids })
-      .execute();
-
-    return result.affected || 0;
+    return this.messageService.updateDelivery(mids);
   }
 
   /**
@@ -258,26 +144,7 @@ export class FacebookMessageService {
    * @returns Danh sách mids chưa hoàn thành
    */
   async findIncompleteMids(mids: string[]): Promise<string[]> {
-    if (mids.length === 0) {
-      return [];
-    }
-
-    // Select lại tất cả messages có messageId trong danh sách mids
-    const messages = await this.messageRepo
-      .createQueryBuilder("message")
-      .select(["message.messageId", "message.isSent"])
-      .where("message.messageId IN (:...mids)", { mids })
-      .getMany();
-
-    // Tạo Set các messageId đã có và isSent = true
-    const completedMessageIds = new Set(
-      messages.filter((msg) => msg.isSent).map((msg) => msg.messageId),
-    );
-
-    // Tìm các mids không có trong DB hoặc có nhưng isSent = false
-    const incompleteMids = mids.filter((mid) => !completedMessageIds.has(mid));
-
-    return incompleteMids;
+    return this.messageService.findIncompleteMids(mids);
   }
 
   /**

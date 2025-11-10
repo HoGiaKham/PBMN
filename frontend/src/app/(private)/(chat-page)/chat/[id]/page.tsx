@@ -17,7 +17,9 @@ import { Channel } from "@/features/channel/types"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
-import { use, useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react"
+import { use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+
+const SIDEBAR_OVERLAY_BREAKPOINT = 1440
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
@@ -57,9 +59,11 @@ function ChatPageContent({ channel }: { channel: Channel }) {
   const router = useRouter()
   const channels = useChannels()
   const conversationsContext = useConversationsContext()
-  const { selectedConversation, selectedId, isLoading, handleSync, setSelectedId } =
-    conversationsContext
+  const { selectedConversation, selectedId, isLoading, handleSync } = conversationsContext
   const { setHeaderContent } = useHeader()
+  const [isOpenSidebarInfo, setIsOpenSidebarInfo] = useState(true)
+  const [isSidebarInfoOverlay, setIsSidebarInfoOverlay] = useState(false)
+  const hasUserAdjustedSidebarRef = useRef(false)
 
   const channelMetadata: Record<number, Channel> = useMemo(() => {
     return { [channel.id]: channel }
@@ -76,17 +80,39 @@ function ChatPageContent({ channel }: { channel: Channel }) {
     }
   }, [setHeaderContent, conversationsContext])
 
-  const handleSelectConversation = useCallback(
-    (id: number, _metadata: any) => {
-      setSelectedId(id)
-    },
-    [setSelectedId],
-  )
-
   const handleChannelChange = useMemo(
     () => (channelId: number) => router.push(`/chat/${channelId}`),
     [router],
   )
+
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return
+
+    const updateSidebarMode = () => {
+
+      const isOverlay = window.innerWidth <= SIDEBAR_OVERLAY_BREAKPOINT
+
+      setIsSidebarInfoOverlay(isOverlay)
+
+      if (!hasUserAdjustedSidebarRef.current) {
+        setIsOpenSidebarInfo(!isOverlay)
+      }
+    }
+
+    updateSidebarMode()
+    window.addEventListener("resize", updateSidebarMode)
+    return () => window.removeEventListener("resize", updateSidebarMode)
+  }, [])
+
+  const handleToggleSidebarInfo = useCallback(() => {
+    hasUserAdjustedSidebarRef.current = true
+    setIsOpenSidebarInfo((prev) => !prev)
+  }, [])
+
+  const handleCloseSidebarInfo = useCallback(() => {
+    hasUserAdjustedSidebarRef.current = true
+    setIsOpenSidebarInfo(false)
+  }, [])
 
   return (
     <div className="h-[calc(100vh-var(--header-height))] w-full flex text-sm">
@@ -116,7 +142,12 @@ function ChatPageContent({ channel }: { channel: Channel }) {
       />
 
       <main className="flex-1 flex flex-col h-full min-h-full overflow-hidden">
-        <ChatMessageHeader conversation={selectedConversation} />
+        <ChatMessageHeader
+          conversation={selectedConversation}
+          onToggleSidebarInfo={handleToggleSidebarInfo}
+          isSidebarInfoOpen={isOpenSidebarInfo}
+          isSidebarInfoOverlay={isSidebarInfoOverlay}
+        />
         <ChatMessage
           conversationId={selectedId}
           psid={selectedConversation?.psid}
@@ -125,10 +156,20 @@ function ChatPageContent({ channel }: { channel: Channel }) {
         />
       </main>
 
+      {/* {isSidebarInfoOverlay && isOpenSidebarInfo && (
+        <div
+          className="fixed inset-0 z-30 bg-slate-900/30 transition-opacity duration-300"
+          onClick={handleCloseSidebarInfo}
+        />
+      )} */}
+
       <ConversationSidebarInfo
         conversation={selectedConversation}
         loading={isLoading}
         onSync={handleSync}
+        isOpen={isOpenSidebarInfo}
+        onClose={handleCloseSidebarInfo}
+        isOverlay={isSidebarInfoOverlay}
       />
     </div>
   )

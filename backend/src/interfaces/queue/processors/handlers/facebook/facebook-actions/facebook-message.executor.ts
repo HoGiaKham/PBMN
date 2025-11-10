@@ -1,10 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
 import {
   extractMessageData,
-  extractPhoneNumbers,
   extractUserNameFromFacebookConversation,
 } from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
+import { extractPhoneNumbers } from "src/common/helper/handle-phone-number.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";

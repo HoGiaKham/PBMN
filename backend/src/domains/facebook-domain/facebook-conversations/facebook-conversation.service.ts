@@ -5,18 +5,18 @@ import {
   ResourceNotFoundException,
   throwFacebookException,
 } from "src/common/exceptions";
-import { extractPhoneNumbers } from "src/common/helper/extract-message-webhook.helper";
+import { buildPhoneSearchVariants } from "src/common/helper/handle-phone-number.helper";
 import {
   ConversationTagPivotRepositoryToken,
   IConversationTagPivotRepository,
 } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
+import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import { UsersService } from "src/domains/users/users.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { In, Repository } from "typeorm";
 import { GetConversationsSearchDto } from "./dto/get-conversation.dto";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 
 /**
  * Service quản lý conversations Facebook Messenger
@@ -34,7 +34,7 @@ export class FacebookConversationService {
     private readonly tagPivotRepository: IConversationTagPivotRepository,
     private readonly userService: UsersService,
     private readonly notificationGateway: NotificationGateway,
-  ) {}
+  ) { }
 
   /**
    * Enrich conversations với tags
@@ -104,10 +104,34 @@ export class FacebookConversationService {
 
     // Xử lý search text nếu có
     if (search && search.trim()) {
-      const searchTerm = `%${search.trim()}%`;
+      const trimmedSearch = search.trim();
+      const searchTerm = `%${trimmedSearch}%`;
+      const phoneVariants = buildPhoneSearchVariants(trimmedSearch);
+
+      const searchParams: Record<string, string> = {
+        search: searchTerm,
+      };
+
+      const phoneConditions = [
+        "JSON_SEARCH(c.phoneNumbers, 'one', :search, NULL, '$[*]') IS NOT NULL",
+      ];
+
+      phoneVariants.forEach((variant, index) => {
+        const paramKey = `phoneSearch${index}`;
+        searchParams[paramKey] = `%${variant}%`;
+        phoneConditions.push(
+          `JSON_SEARCH(c.phoneNumbers, 'one', :${paramKey}, NULL, '$[*]') IS NOT NULL`,
+        );
+      });
+
       qb.andWhere(
-        "(c.userName LIKE :search OR channel.providerName LIKE :search OR CAST(c.channelId AS CHAR) LIKE :search)",
-        { search: searchTerm },
+        `(${[
+          "c.userName LIKE :search",
+          "channel.providerName LIKE :search",
+          "CAST(c.channelId AS CHAR) LIKE :search",
+          ...phoneConditions,
+        ].join(" OR ")})`,
+        searchParams,
       );
     }
 
@@ -652,46 +676,6 @@ export class FacebookConversationService {
   }
 
   /**
-   * Process new message and update conversation accordingly
-   * Handles phone number extraction, inbound message tracking, and conversation updates
-   */
-  async processNewMessage(
-    conversationId: number,
-    messageText: string,
-    direction: "inbound" | "outbound",
-    messageDate: Date,
-  ): Promise<void> {
-    try {
-      // Extract phone numbers from message text
-      const phoneNumbers = extractPhoneNumbers(messageText);
-
-      if (phoneNumbers.length > 0) {
-        // Get current conversation to merge phone numbers
-        const currentConversation = await this.getById(conversationId);
-        if (currentConversation) {
-          const existingPhoneNumbers = currentConversation.phoneNumbers || [];
-          const mergedPhoneNumbers = [
-            ...new Set([...existingPhoneNumbers, ...phoneNumbers]),
-          ];
-
-          // Update conversation with new phone numbers
-          await this.updateConversationPhoneNumbers(
-            conversationId,
-            mergedPhoneNumbers,
-          );
-        }
-      }
-
-      // Update lastInboundMessageAt if message is inbound
-      if (direction === "inbound") {
-        await this.updateLastInboundMessageAt(conversationId, messageDate);
-      }
-    } catch (error) {
-      throw new Error(`Failed to process new message: ${error.message}`);
-    }
-  }
-
-  /**
    * Create or update conversation with proper type and direction
    */
   async createOrUpdateConversation(data: {
@@ -720,6 +704,7 @@ export class FacebookConversationService {
         where: {
           channelId: data.channelId,
           psid: data.psid,
+          conversationType: data.conversationType || "inbox",
         },
       });
     }
@@ -743,8 +728,8 @@ export class FacebookConversationService {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt:
             data.lastMessageAt &&
-            existing.lastMessageAt &&
-            existing.lastMessageAt < data.lastMessageAt
+              existing.lastMessageAt &&
+              existing.lastMessageAt < data.lastMessageAt
               ? data.lastMessageAt
               : existing.lastMessageAt,
           userName: data.userName,

@@ -17,11 +17,16 @@ import { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { useRouter } from "next/navigation"
-import { use, useEffect, useLayoutEffect, useMemo, useState } from "react"
+import { use, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react"
+
+const SIDEBAR_OVERLAY_BREAKPOINT = 1440
 
 export default function MultiChatIdPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const [groupChannelChat, setGroupChannelChat] = useState<GroupChannelChat | null>(null)
+  const [isOpenSidebarInfo, setIsOpenSidebarInfo] = useState(true)
+  const [isSidebarInfoOverlay, setIsSidebarInfoOverlay] = useState(false)
+  const hasUserAdjustedSidebarRef = useRef(false)
 
   useEffect(() => {
     const fetchData = async () => {
@@ -46,6 +51,43 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
     fetchData()
   }, [id])
 
+  useLayoutEffect(() => {
+    if (typeof window === "undefined") return
+
+    const mediaQuery = window.matchMedia(`(max-width: ${SIDEBAR_OVERLAY_BREAKPOINT}px)`)
+
+    const applySidebarMode = (matches: boolean) => {
+      setIsSidebarInfoOverlay(matches)
+      if (!hasUserAdjustedSidebarRef.current) {
+        setIsOpenSidebarInfo(!matches)
+      }
+    }
+
+    applySidebarMode(mediaQuery.matches)
+
+    const handleChange = (event: MediaQueryListEvent) => {
+      applySidebarMode(event.matches)
+    }
+
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", handleChange)
+      return () => mediaQuery.removeEventListener("change", handleChange)
+    } else {
+      mediaQuery.addListener(handleChange)
+      return () => mediaQuery.removeListener(handleChange)
+    }
+  }, [])
+
+  const handleToggleSidebarInfo = useCallback(() => {
+    hasUserAdjustedSidebarRef.current = true
+    setIsOpenSidebarInfo((prev) => !prev)
+  }, [])
+
+  const handleCloseSidebarInfo = useCallback(() => {
+    hasUserAdjustedSidebarRef.current = true
+    setIsOpenSidebarInfo(false)
+  }, [])
+
   const channelIds = useMemo(
     () => groupChannelChat?.channels?.map((item) => item.id) || [],
     [groupChannelChat?.channels],
@@ -58,7 +100,13 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
       <ChannelSettingsProvider channelIds={channelIds}>
         <ConversationsProvider channelIds={channelIds}>
           <MessageProvider>
-            <GroupChatPageMain groupChannelChat={groupChannelChat} />
+            <GroupChatPageMain
+              groupChannelChat={groupChannelChat}
+              isSidebarInfoOpen={isOpenSidebarInfo}
+              isSidebarInfoOverlay={isSidebarInfoOverlay}
+              onToggleSidebarInfo={handleToggleSidebarInfo}
+              onCloseSidebarInfo={handleCloseSidebarInfo}
+            />
           </MessageProvider>
         </ConversationsProvider>
       </ChannelSettingsProvider>
@@ -66,7 +114,21 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
   )
 }
 
-function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChannelChat }) {
+interface GroupChatPageMainProps {
+  groupChannelChat: GroupChannelChat
+  isSidebarInfoOpen: boolean
+  isSidebarInfoOverlay: boolean
+  onToggleSidebarInfo: () => void
+  onCloseSidebarInfo: () => void
+}
+
+function GroupChatPageMain({
+  groupChannelChat,
+  isSidebarInfoOpen,
+  isSidebarInfoOverlay,
+  onToggleSidebarInfo,
+  onCloseSidebarInfo,
+}: GroupChatPageMainProps) {
   const router = useRouter()
   const { setHeaderContent } = useHeader()
   const conversationsContext = useConversationsContext()
@@ -108,7 +170,12 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
       />
 
       <main className="flex-1 flex flex-col h-full min-h-full overflow-hidden">
-        <ChatMessageHeader conversation={selectedConversation} />
+        <ChatMessageHeader
+          conversation={selectedConversation}
+          onToggleSidebarInfo={onToggleSidebarInfo}
+          isSidebarInfoOpen={isSidebarInfoOpen}
+          isSidebarInfoOverlay={isSidebarInfoOverlay}
+        />
         <ChatMessage
           conversationId={selectedId}
           psid={selectedConversation?.psid}
@@ -117,11 +184,21 @@ function GroupChatPageMain({ groupChannelChat }: { groupChannelChat: GroupChanne
         />
       </main>
 
+      {/* {isSidebarInfoOverlay && isSidebarInfoOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-slate-900/30 transition-opacity duration-300"
+          onClick={onCloseSidebarInfo}
+        />
+      )} */}
       <ConversationSidebarInfo
         conversation={selectedConversation}
         loading={isLoading}
         onSync={handleSync}
+        isOpen={isSidebarInfoOpen}
+        onClose={onCloseSidebarInfo}
+        isOverlay={isSidebarInfoOverlay}
       />
     </div>
   )
 }
+
