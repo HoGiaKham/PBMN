@@ -110,13 +110,13 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       const today = new Date();
       const since = new Date();
       since.setDate(today.getDate() - 5);
-      // const sinceStr = since.toISOString().split("T")[0];
-      // const untilStr = today.toISOString().split("T")[0];
-      // insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
+      const sinceStr = since.toISOString().split("T")[0];
+      const untilStr = today.toISOString().split("T")[0];
+      insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
 
-      const sinceStr = '2025-11-05';
-      const untilStr = '2025-11-05';
-      insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`;
+      // const sinceStr = '2025-11-05';
+      // const untilStr = '2025-11-05';
+      // insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`;
     }
 
     for (const [accessToken, accounts] of groupedByToken.entries()) {
