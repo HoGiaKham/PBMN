@@ -114,21 +114,21 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
         </div>
 
         {account.providerAccountEmail && (
-          <p className="mt-3 mb-3 text-[0.775rem] font-medium leading-none text-gray-500 flex items-center gap-1.5 truncate">
+          <p className="mt-3 text-[0.775rem] font-medium leading-none text-gray-500 flex items-center gap-1.5 truncate">
             <Mail size={14} className="flex-shrink-0" />
             <span className="truncate">{account.providerAccountEmail}</span>
           </p>
         )}
 
         {account.updatedAt && (
-          <p className="mb-3 text-[0.775rem] font-medium leading-none text-gray-500 flex items-center gap-1.5">
+          <p className="mt-3 text-[0.775rem] font-medium leading-none text-gray-500 flex items-center gap-1.5">
             <Clock size={14} className="flex-shrink-0" />
             Cập nhật lần cuối {formatDate(account.updatedAt)}
           </p>
         )}
 
         {account.accountUsers[0]?.expiresAt && (
-          <p className="text-[0.775rem] font-medium leading-none text-red-700 flex items-center gap-1.5">
+          <p className="mt-3 text-[0.775rem] font-medium leading-none text-red-700 flex items-center gap-1.5">
             <Clock size={14} className="flex-shrink-0" />
             Hết hạn lúc {formatDate(account.accountUsers[0]?.expiresAt)}
           </p>
