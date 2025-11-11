@@ -19,7 +19,6 @@ export class NotificationGateway implements OnGatewayConnection {
   handleConnection(client: Socket) {
     const userId = client.handshake.query.userId?.toString();
     const groups = (client.handshake.query.groups || "").toString().split(",");
-    console.log("userId", userId);
     if (userId) client.join(userId);
     groups.forEach((g) => g && client.join(g));
   }
