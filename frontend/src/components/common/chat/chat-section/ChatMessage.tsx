@@ -564,7 +564,7 @@ export default function ChatMessage({
           ) : (
             <motion.div
               key="messages-list"
-              className="contents"
+              className="space-y-2"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
