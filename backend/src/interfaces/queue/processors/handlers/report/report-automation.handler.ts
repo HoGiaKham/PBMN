@@ -62,7 +62,6 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       .andWhere("accountAdChannel.accessToken != ''")
       .andWhere("adChannel.adProviderId IS NOT NULL")
       .andWhere("adChannel.adProviderId != ''")
-      // .andWhere("adChannel.adProviderId = 'act_2166151483830932'")
       .getRawMany();
 
     if (queryResult.length === 0) {

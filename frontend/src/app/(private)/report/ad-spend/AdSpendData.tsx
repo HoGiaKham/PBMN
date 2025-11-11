@@ -30,11 +30,11 @@ function getDefaultDateRange() {
   const now = new Date()
   const start = new Date(now)
   start.setHours(0, 0, 0, 0)
-  start.setDate(start.getDate() - 7)
+  start.setDate(start.getDate() - 14)
 
   const end = new Date(now)
   end.setHours(23, 59, 59, 999)
-  end.setDate(end.getDate())
+  end.setDate(end.getDate() + 3)
 
   return {
     from: start,

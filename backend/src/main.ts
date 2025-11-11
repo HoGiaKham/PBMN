@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
 import { HttpExceptionFilter } from "./common/exceptions";
 import { LoggingInterceptor } from "./common/interceptors";
+import { RedisIoAdapter } from "./infrastructure/cache/RedisIoAdapter";
 
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'
@@ -13,8 +14,7 @@ async function bootstrap() {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const credentials =
-    (process.env.CORS_CREDENTIALS ?? "true").toLowerCase() === "true";
+  const credentials = (process.env.CORS_CREDENTIALS ?? "true").toLowerCase() === "true";
 
   const app = await NestFactory.create(AppModule, {
     // bufferLogs: true,
@@ -31,7 +31,10 @@ async function bootstrap() {
     },
   });
 
-  // app.useWebSocketAdapter(new IoAdapter(app));
+  const redisIoAdapter = new RedisIoAdapter(app);
+  await redisIoAdapter.connectToRedis();
+
+  app.useWebSocketAdapter(redisIoAdapter);
 
   app.use(cookieParser());
 
@@ -57,8 +60,21 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api-docs", app, document);
 
-  // Handle tạm để xử lý vấn đề trong trường hợp Facebook webhook gửi không đúng định dạng
-  // app.use('/webhook/facebook', bodyParser.raw({ type: 'application/json' }));
+  // Lấy SocketServer thực (được Nest tạo ngầm)
+  //  const socketApp = app.getHttpAdapter().getInstance();
+  //  const io = socketApp.getIO
+  //    ? socketApp.getIO() // nếu bạn có custom adapter
+  //    : require("socket.io")(server, { cors: true });
+
+  //  // Kết nối Redis adapter
+  //  const redisHost = process.env.REDIS_HOST || "localhost";
+  //  const redisPort = Number(process.env.REDIS_PORT) || 6379;
+
+  //  const pubClient = createClient({ url: `redis://${redisHost}:${redisPort}` });
+  //  const subClient = pubClient.duplicate();
+  //  await Promise.all([pubClient.connect(), subClient.connect()]);
+
+  //  io.adapter(createAdapter(pubClient, subClient));
 
   await app.listen(process.env.PORT ?? 3001);
 }

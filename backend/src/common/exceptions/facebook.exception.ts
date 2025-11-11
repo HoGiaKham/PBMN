@@ -28,11 +28,11 @@ export class FacebookApiException extends BaseFacebookException {
     const errorMessage = message || fbError?.message || "Facebook API Error";
     const errorDetails = fbError
       ? {
-          code: fbError.code,
-          type: fbError.type,
-          fbtrace_id: fbError.fbtrace_id,
-          raw: fbError,
-        }
+        code: fbError.code,
+        type: fbError.type,
+        fbtrace_id: fbError.fbtrace_id,
+        raw: fbError,
+      }
       : undefined;
 
     super(
@@ -149,7 +149,7 @@ export class FacebookInvalidRecipientException extends BaseFacebookException {
 export function throwFacebookException(error: any, context?: string): never {
   const fbError = error?.response?.data?.error;
   // Preserve metadata từ error object ban đầu nếu có
-  const metadata = (error as any)?.metadata;
+  const metadata = error?.metadata;
 
   if (!fbError) {
     const exception = new FacebookApiException(

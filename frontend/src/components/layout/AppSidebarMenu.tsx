@@ -61,6 +61,19 @@ export const menuItems: MenuItem[] = [
     permission: "main.notification",
   },
   {
+    label: "Telesale",
+    icon: <GrLineChart size={sizeIcon} />,
+    permission: "main.notification",
+    children: [
+      {
+        label: "Tác nghiệp Telesale",
+        href: "/telesale",
+        icon: <GrLineChart size={sizeIcon} />,
+        permission: "main.notification",
+      },
+    ],
+  },
+  {
     label: "Quản trị hệ thống",
     icon: <MonitorCog size={sizeIcon} />,
     children: [

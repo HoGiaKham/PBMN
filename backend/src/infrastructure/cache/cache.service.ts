@@ -1,8 +1,8 @@
-import { InjectRedis } from "@nestjs-modules/ioredis";
-import { Injectable, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import type RedisType from "ioredis";
 import { Cluster } from "ioredis";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
+import { REDIS_CLIENT } from "src/shared/value-objects/redis.token";
 
 type RedisClient = RedisType | Cluster;
 
@@ -17,7 +17,7 @@ export class CacheService {
   private readonly prefix = "cache";
   private readonly tagPrefix = "cache_keys";
 
-  constructor(@InjectRedis() private readonly redis: RedisClient) {}
+  constructor(@Inject(REDIS_CLIENT) private readonly redis: RedisClient) {}
 
   private k(key: string) {
     return `${this.prefix}:${key}`;
