@@ -2,7 +2,7 @@
 
 import { Channel } from "@/features/channel/types"
 import clsx from "clsx"
-import { BsChatSquareText, BsDiagram3, BsTags } from "react-icons/bs"
+import { BsChatSquareText, BsDiagram2, BsDiagram3, BsTags } from "react-icons/bs"
 import ChannelDropdown from "@/components/common/ChannelDropdown"
 
 interface Props {
@@ -87,7 +87,7 @@ export default function ChannelSettingsSidebar({
             activeTab === "sync" ? "bg-primary text-white" : "text-slate-700 hover:bg-slate-100",
           )}
         >
-          <BsDiagram3 className="w-4.5 h-4.5 flex-shrink-0" />
+          <BsDiagram2 className="w-5.5 h-5.5 flex-shrink-0" />
           <div>
             <div className="font-semibold text-[0.85rem]">Đồng bộ nội dung</div>
             <div

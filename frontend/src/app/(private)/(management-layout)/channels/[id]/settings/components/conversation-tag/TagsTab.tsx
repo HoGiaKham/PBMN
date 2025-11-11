@@ -278,7 +278,7 @@ export default function TagsTab({ channel }: Props) {
 
         {/* Table */}
         <div
-          className="overflow-auto custom-scrollbar"
+          className="overflow-y-scroll custom-scrollbar border border-line rounded-md"
           style={{ maxHeight: "calc(100vh - 320px)" }}
         >
           {loading ? (
@@ -299,7 +299,7 @@ export default function TagsTab({ channel }: Props) {
               <p className="text-xs text-slate-400 mt-1">Nhấn &quot;Thêm Thẻ&quot; để bắt đầu!</p>
             </div>
           ) : (
-            <table className="w-full">
+            <table className="w-full border-r border-line">
               <TagTableHeader
                 allSelected={
                   selectedIds.size === filteredTags.filter((t) => !t.isNew).length &&
