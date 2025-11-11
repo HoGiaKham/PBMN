@@ -40,7 +40,7 @@ export default function QuickReplyTopicList({ topics, onTopicsChange, onCreate, 
   }
 
   return (
-    <div className="p-4 bg-white border border-line rounded-lg">
+    <div className="p-3 bg-white border border-line rounded-lg">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-semibold text-slate-700">Quản lý chủ đề</h2>
         <IconButton onClick={onCreate} variant="outline" size="sm">

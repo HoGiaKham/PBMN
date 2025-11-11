@@ -127,7 +127,7 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
   }, [templates, searchName])
 
   return (
-    <div className="p-4 bg-white border border-line rounded-lg">
+    <div className="p-3 bg-white border border-line rounded-lg">
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <SearchInput

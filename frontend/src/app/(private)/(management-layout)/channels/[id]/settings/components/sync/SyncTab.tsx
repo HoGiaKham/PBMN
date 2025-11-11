@@ -207,7 +207,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
         </p>
       </div>
 
-      <div className="bg-white rounded-lg border border-line p-6">
+      <div className="bg-white rounded-lg border border-line p-3">
         {/* Sync Type Selection */}
         <div className="mb-6">
           <div className="flex gap-3">

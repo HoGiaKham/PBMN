@@ -1,6 +1,7 @@
 "use client"
 
 import IconButton from "@/components/common/button/IconButton"
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { Channel } from "@/features/channel/types"
@@ -249,13 +250,22 @@ export default function TagsTab({ channel }: Props) {
       <div className="bg-white rounded-lg border border-line p-3">
         {/* Toolbar */}
         <div className="flex items-center justify-between gap-3 mb-3">
-          {/* Search */}
-          <SearchInput
-            className="w-[400px]"
-            placeholder="Tìm kiếm tag theo tên..."
-            onChange={(value) => setSearchQuery(value)}
-            debounceDelay={300}
-          />
+          <div className="flex items-center gap-2">
+            {/* Search */}
+            <SearchInput
+              className="w-[400px]"
+              placeholder="Tìm kiếm tag theo tên..."
+              onChange={(value) => setSearchQuery(value)}
+              debounceDelay={300}
+            />
+            <SingleIconButton
+              tabIndex={-1}
+              type="button"
+              variant="primary"
+              onClick={loadTags}
+              icon={<RotateCcw size={17} />}
+            />
+          </div>
 
           {/* Actions */}
           <div className="flex items-center gap-2">
@@ -265,10 +275,6 @@ export default function TagsTab({ channel }: Props) {
                 <span className="text-white font-semibold">Xóa {selectedIds.size} thẻ</span>
               </IconButton>
             )}
-            <IconButton onClick={loadTags} variant="outline" size="sm">
-              <RotateCcw size={14} />
-              <span className="text-slate-700 font-semibold">Làm mới</span>
-            </IconButton>
             <IconButton onClick={handleAddRow} variant="primary" size="sm">
               <Plus size={14} />
               <span className="text-white font-semibold">Thêm thẻ</span>
