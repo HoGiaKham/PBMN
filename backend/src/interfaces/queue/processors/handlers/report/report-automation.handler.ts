@@ -8,6 +8,7 @@ import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider
 import { NotificationStatus } from 'src/domains/notifications/enums/notification-status.enum';
 import { NotificationType } from 'src/domains/notifications/enums/notification-type.enum';
 import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
+import { WebhookService } from "src/domains/webhook/webhook.service";
 import { DefaultJob } from "src/interfaces/queue/interfaces/default-job";
 import { NotificationGateway } from 'src/interfaces/websocket/gateways/notification.gateway';
 import { NotificationPayload } from 'src/shared/types/notification.type';
@@ -35,6 +36,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     private readonly adChannelRepo: Repository<AdChannel>,
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
+    private readonly webhookService: WebhookService,
   ) { }
 
   async handle(_job: Job<DefaultJob>) {
@@ -94,6 +96,14 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       });
     }
 
+    // this.webhookService.createWebhookLog({
+    //   source: 'report-automation',
+    //   payload: {
+    //     trigger,
+    //     userId,
+    //   },
+    // });
+
     let successCount = 0;
     let totalSpendRecords = 0;
     const errors: Array<{ adProviderId: string; adChannelId: number; error: string }> = [];
@@ -103,16 +113,16 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     let tokenGroupIndex = 0;
 
     // Xử lý insight time
-    let insightPath = `insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`
+    // let insightPath = `insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`
 
 
-    // Tạo time_range 30 ngày gần nhất (bao gồm hôm nay)
+    // Tạo time_range 7 ngày gần nhất (bao gồm hôm nay)
     const today = new Date();
     const since = new Date();
-    since.setDate(today.getDate() - 5);
+    since.setDate(today.getDate() - 7);
     const sinceStr = since.toISOString().split("T")[0];
     const untilStr = today.toISOString().split("T")[0];
-    insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
+    const insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
 
     // const sinceStr = '2025-11-05';
     // const untilStr = '2025-11-05';
@@ -274,10 +284,6 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     if (records.length === 0) {
       return;
     }
-    console.log("records", records);
-    const result = await this.reportAdSpendRepo.upsert(records, ["adChannelId", "dateStart", "dateStop"]);
-    result.identifiers.forEach(i => {
-      console.log("result", i);
-    })
+    await this.reportAdSpendRepo.upsert(records, ["adChannelId", "dateStart", "dateStop"]);
   }
 }
