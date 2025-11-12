@@ -10,4 +10,3 @@ export class QueryRoomMessagesDto {
   @IsUUID()
   beforeId?: string;
 }
-

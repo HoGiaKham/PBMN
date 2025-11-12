@@ -29,9 +29,7 @@ export class MessageService {
     return this.messageRepository.findByMessageId(messageId);
   }
 
-  createMessage(
-    data: Partial<MessageEntity>,
-  ): Promise<MessageEntity | null> {
+  createMessage(data: Partial<MessageEntity>): Promise<MessageEntity | null> {
     return this.messageRepository.upsertMessage(data);
   }
 
@@ -57,4 +55,3 @@ export class MessageService {
     return mids.filter((mid) => !completedMessageIds.has(mid));
   }
 }
-

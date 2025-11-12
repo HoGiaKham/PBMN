@@ -1,45 +1,27 @@
-import {
-  BeforeInsert,
-  Column,
-  CreateDateColumn,
-  DeleteDateColumn,
-  Entity,
-  OneToMany,
-  PrimaryColumn,
-  UpdateDateColumn,
-} from "typeorm";
+import { Column, DeleteDateColumn, Entity, OneToMany } from "typeorm";
 import { ChatMessage } from "./chat-message.entity";
 import { ChatParticipant } from "./chat-participant.entity";
 import { ChatRoomType } from "./chat-room-type.enum";
-import { uuidv7 } from "src/shared/utils/uuid.util";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "chat_room" })
-export class ChatRoom {
-  @PrimaryColumn("uuid")
-  id: string;
-
-  @Column({ type: "enum", enum: ChatRoomType })
+export class ChatRoom extends BaseSnowflakeEntity {
+  @Column({ type: "enum", enum: ChatRoomType, name: "type" })
   type: ChatRoomType;
 
-  @Column({ type: "varchar", length: 150, nullable: true })
+  @Column({ type: "varchar", length: 150, nullable: true, name: "name" })
   name?: string | null;
 
-  @Column({ nullable: true, type: "text" })
+  @Column({ nullable: true, type: "text", name: "description" })
   description?: string | null;
 
-  @Column({ type: "int" })
+  @Column({ type: "int", name: "created_by_id" })
   createdById: number;
 
-  @Column({ type: "timestamptz", nullable: true })
+  @Column({ type: "timestamptz", nullable: true, name: "last_message_at" })
   lastMessageAt?: Date | null;
 
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
-
-  @DeleteDateColumn({ type: "timestamptz", nullable: true })
+  @DeleteDateColumn({ type: "timestamptz", nullable: true, name: "deleted_at" })
   deletedAt?: Date | null;
 
   @OneToMany(() => ChatParticipant, (participant) => participant.room, {
@@ -51,10 +33,4 @@ export class ChatRoom {
     cascade: false,
   })
   messages: ChatMessage[];
-
-  @BeforeInsert()
-  assignId() {
-    this.id = uuidv7();
-  }
 }
-

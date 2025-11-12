@@ -4,47 +4,50 @@ import {
   Column,
   ManyToOne,
   JoinColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
   Unique,
 } from "typeorm";
 import { User } from "src/domains/users/entities/user.entity";
 import { Account } from "./account.entity";
+import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
 @Entity("account_user")
 @Unique(["userId", "accountId"])
-export class AccountUser {
+export class AccountUser extends BaseTimestampEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ name: "user_id" })
   userId: number;
 
   @ManyToOne(() => User, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "userId" })
+  @JoinColumn({ name: "user_id" })
   user: User;
 
-  @Column()
+  @Column({ name: "account_id" })
   accountId: number;
 
   @ManyToOne(() => Account, (account) => account.accountUsers, {
     onDelete: "CASCADE",
   })
-  @JoinColumn({ name: "accountId" })
+  @JoinColumn({ name: "account_id" })
   account: Account;
 
-  @Column({ type: "varchar", length: 1000, nullable: true })
+  @Column({
+    type: "varchar",
+    length: 1000,
+    nullable: true,
+    name: "access_token",
+  })
   accessToken: string;
 
-  @Column({ type: "varchar", length: 1000, nullable: true })
+  @Column({
+    type: "varchar",
+    length: 1000,
+    nullable: true,
+    name: "refresh_token",
+  })
   refreshToken?: string;
 
-  @Column({ type: "timestamptz", nullable: true })
+  @Column({ type: "timestamptz", nullable: true, name: "expires_at" })
   expiresAt?: Date;
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
 }

@@ -11,4 +11,3 @@ export class UpdateGroupConversationDto {
   @MaxLength(500)
   description?: string;
 }
-

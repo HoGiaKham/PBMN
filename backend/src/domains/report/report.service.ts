@@ -25,14 +25,14 @@ export class ReportService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
 
     private readonly reportProducer: ReportProducer,
-  ) { }
+  ) {}
 
   private async resolveEffectiveAdChannelIds(): Promise<number[] | undefined> {
     const rows = await this.accountAdChannelRepo
       .createQueryBuilder("aac")
-      .select("aac.adChannelId", "adChannelId")
+      .select("aac.ad_channel_id", "adChannelId")
       .addSelect("aac.roles", "roles")
-      .andWhere("aac.isActive = :isActive", { isActive: true })
+      .andWhere("aac.is_active = :isActive", { isActive: true })
       .getRawMany<{
         adChannelId: string;
         roles: string | null;
@@ -65,14 +65,13 @@ export class ReportService {
    * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần/tháng và kỳ trước)
    */
   async getDashboardData(): Promise<{
-    today: number
-    yesterday: number
-    thisWeek: number
-    previousWeek: number
-    thisMonth: number
-    previousMonth: number
+    today: number;
+    yesterday: number;
+    thisWeek: number;
+    previousWeek: number;
+    thisMonth: number;
+    previousMonth: number;
   }> {
-
     const effectiveAdChannelIds = await this.resolveEffectiveAdChannelIds();
 
     if (effectiveAdChannelIds && effectiveAdChannelIds.length === 0) {
@@ -112,18 +111,21 @@ export class ReportService {
     thisMonthStart.setHours(0, 0, 0, 0);
     const thisMonthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
 
-    const previousMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const previousMonthStart = new Date(
+      today.getFullYear(),
+      today.getMonth() - 1,
+      1,
+    );
     previousMonthStart.setHours(0, 0, 0, 0);
     const previousMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
-
 
     const buildTotalQuery = () => {
       const qb = this.reportAdSpendRepo
         .createQueryBuilder("report")
         .select("SUM(report.spend)", "total")
-        .where("1=1")
+        .where("1=1");
       if (effectiveAdChannelIds && effectiveAdChannelIds.length > 0) {
-        qb.andWhere("report.adChannelId IN (:...adChannelIds)", {
+        qb.andWhere("report.ad_channel_id IN (:...adChannelIds)", {
           adChannelIds: effectiveAdChannelIds,
         });
       }
@@ -140,28 +142,52 @@ export class ReportService {
       previousMonthResult,
     ] = await Promise.all([
       buildTotalQuery()
-        .andWhere("DATE(report.dateStart) = :date", { date: formatDateToYMD(today) })
-        .andWhere("DATE(report.dateStop) = :date", { date: formatDateToYMD(today) })
+        .andWhere("DATE(report.date_start) = :date", {
+          date: formatDateToYMD(today),
+        })
+        .andWhere("DATE(report.date_stop) = :date", {
+          date: formatDateToYMD(today),
+        })
         .getRawOne(),
       buildTotalQuery()
-        .andWhere("DATE(report.dateStart) = :date", { date: formatDateToYMD(yesterday) })
-        .andWhere("DATE(report.dateStop) = :date", { date: formatDateToYMD(yesterday) })
+        .andWhere("DATE(report.date_start) = :date", {
+          date: formatDateToYMD(yesterday),
+        })
+        .andWhere("DATE(report.date_stop) = :date", {
+          date: formatDateToYMD(yesterday),
+        })
         .getRawOne(),
       buildTotalQuery()
-        .andWhere("DATE(report.dateStart) >= :start", { start: formatDateToYMD(thisWeekStart) })
-        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(thisWeekEnd) })
+        .andWhere("DATE(report.date_start) >= :start", {
+          start: formatDateToYMD(thisWeekStart),
+        })
+        .andWhere("DATE(report.date_stop) <= :end", {
+          end: formatDateToYMD(thisWeekEnd),
+        })
         .getRawOne(),
       buildTotalQuery()
-        .andWhere("DATE(report.dateStart) >= :start", { start: formatDateToYMD(previousWeekStart) })
-        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(previousWeekEnd) })
+        .andWhere("DATE(report.date_start) >= :start", {
+          start: formatDateToYMD(previousWeekStart),
+        })
+        .andWhere("DATE(report.date_stop) <= :end", {
+          end: formatDateToYMD(previousWeekEnd),
+        })
         .getRawOne(),
       buildTotalQuery()
-        .andWhere("DATE(report.dateStart) >= :start", { start: formatDateToYMD(thisMonthStart) })
-        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(thisMonthEnd) })
+        .andWhere("DATE(report.date_start) >= :start", {
+          start: formatDateToYMD(thisMonthStart),
+        })
+        .andWhere("DATE(report.date_stop) <= :end", {
+          end: formatDateToYMD(thisMonthEnd),
+        })
         .getRawOne(),
       buildTotalQuery()
-        .andWhere("DATE(report.dateStart) >= :start", { start: formatDateToYMD(previousMonthStart) })
-        .andWhere("DATE(report.dateStop) <= :end", { end: formatDateToYMD(previousMonthEnd) })
+        .andWhere("DATE(report.date_start) >= :start", {
+          start: formatDateToYMD(previousMonthStart),
+        })
+        .andWhere("DATE(report.date_stop) <= :end", {
+          end: formatDateToYMD(previousMonthEnd),
+        })
         .getRawOne(),
     ]);
 
@@ -249,20 +275,24 @@ export class ReportService {
       .createQueryBuilder("aac")
       .leftJoin("aac.user", "user")
       .leftJoin("aac.adChannel", "adChannel")
-      .select("aac.userId", "userId")
-      .addSelect("user.fullName", "fullName")
-      .addSelect("aac.adChannelId", "adChannelId")
-      .addSelect("adChannel.adProviderName", "adChannelName")
-      .addSelect("adChannel.adProviderId", "adProviderId")
-      .where("aac.isActive = :isActive", { isActive: true })
-      .andWhere("aac.roles like :role", { role: `%${AccountAdChannelRole.COST_OWNER}%` });
+      .select("aac.user_id", "userId")
+      .addSelect("user.full_name", "fullName")
+      .addSelect("aac.ad_channel_id", "adChannelId")
+      .addSelect("adChannel.ad_provider_name", "adChannelName")
+      .addSelect("adChannel.ad_provider_id", "adProviderId")
+      .where("aac.is_active = :isActive", { isActive: true })
+      .andWhere("aac.roles like :role", {
+        role: `%${AccountAdChannelRole.COST_OWNER}%`,
+      });
 
     if (userIds && userIds.length > 0) {
-      qb.andWhere("aac.userId IN (:...userIds)", { userIds: Array.from(new Set(userIds)) });
+      qb.andWhere("aac.user_id IN (:...userIds)", {
+        userIds: Array.from(new Set(userIds)),
+      });
     }
 
     if (adChannelIds && adChannelIds.length > 0) {
-      qb.andWhere("aac.adChannelId IN (:...adChannelIds)", {
+      qb.andWhere("aac.ad_channel_id IN (:...adChannelIds)", {
         adChannelIds: Array.from(new Set(adChannelIds)),
       });
     }
@@ -275,7 +305,10 @@ export class ReportService {
       adProviderId: string | null;
     }>();
 
-    const userMap = new Map<number, { fullName: string; adChannelIds: Set<number> }>();
+    const userMap = new Map<
+      number,
+      { fullName: string; adChannelIds: Set<number> }
+    >();
     const channelMap = new Map<
       string,
       {
@@ -324,7 +357,9 @@ export class ReportService {
     fromDate: string,
     toDate: string,
     adChannelIds: number[],
-  ): Promise<Array<{ adChannelId: string; date: string | Date; spend: string }>> {
+  ): Promise<
+    Array<{ adChannelId: string; date: string | Date; spend: string }>
+  > {
     if (adChannelIds.length === 0) {
       return [];
     }
@@ -396,10 +431,16 @@ export class ReportService {
       if (!channelMappingsByChannelId.has(mapping.adChannelId)) {
         channelMappingsByChannelId.set(mapping.adChannelId, []);
       }
-      channelMappingsByChannelId.get(mapping.adChannelId)!.push({ key, mapping });
+      channelMappingsByChannelId
+        .get(mapping.adChannelId)!
+        .push({ key, mapping });
     });
 
-    const spendRows = await this.fetchSpendByAdChannels(range.fromDate, range.toDate, adChannelIds);
+    const spendRows = await this.fetchSpendByAdChannels(
+      range.fromDate,
+      range.toDate,
+      adChannelIds,
+    );
 
     const totalsMap = new Map<string, number>();
     dateList.forEach((date) => totalsMap.set(date, 0));
@@ -420,13 +461,17 @@ export class ReportService {
         return;
       }
 
-      const normalizedDate = this.normalizeDateValue(row.date) || range.fromDate;
+      const normalizedDate =
+        this.normalizeDateValue(row.date) || range.fromDate;
       if (!totalsMap.has(normalizedDate)) {
         return;
       }
 
       const spend = parseFloat(row.spend ?? "0") || 0;
-      totalsMap.set(normalizedDate, (totalsMap.get(normalizedDate) ?? 0) + spend);
+      totalsMap.set(
+        normalizedDate,
+        (totalsMap.get(normalizedDate) ?? 0) + spend,
+      );
 
       channelMappings.forEach(({ mapping }) => {
         const daily = userDailyMap.get(mapping.userId);
@@ -484,7 +529,10 @@ export class ReportService {
       };
     }
 
-    const { channelMap } = await this.fetchActiveUserChannels(payload.userIds, payload.adChannelIds);
+    const { channelMap } = await this.fetchActiveUserChannels(
+      payload.userIds,
+      payload.adChannelIds,
+    );
 
     if (channelMap.size === 0) {
       return {
@@ -499,7 +547,11 @@ export class ReportService {
       new Set(channelEntries.map(([, info]) => info.adChannelId)),
     );
 
-    const spendRows = await this.fetchSpendByAdChannels(range.fromDate, range.toDate, adChannelIds);
+    const spendRows = await this.fetchSpendByAdChannels(
+      range.fromDate,
+      range.toDate,
+      adChannelIds,
+    );
 
     const totalsMap = new Map<string, number>();
     dateList.forEach((date) => totalsMap.set(date, 0));
@@ -528,13 +580,17 @@ export class ReportService {
         return;
       }
 
-      const normalizedDate = this.normalizeDateValue(row.date) || range.fromDate;
+      const normalizedDate =
+        this.normalizeDateValue(row.date) || range.fromDate;
       if (!totalsMap.has(normalizedDate)) {
         return;
       }
 
       const spend = parseFloat(row.spend ?? "0") || 0;
-      totalsMap.set(normalizedDate, (totalsMap.get(normalizedDate) ?? 0) + spend);
+      totalsMap.set(
+        normalizedDate,
+        (totalsMap.get(normalizedDate) ?? 0) + spend,
+      );
 
       mappingKeys.forEach((key) => {
         const mapping = channelMap.get(key);
@@ -577,7 +633,10 @@ export class ReportService {
 
   async updateAdSpendReport(userId: number): Promise<HttpResult> {
     try {
-      await this.reportProducer.enqueueReportAutomation({ trigger: "manually", userId });
+      await this.reportProducer.enqueueReportAutomation({
+        trigger: "manually",
+        userId,
+      });
       return {
         success: true,
         message: "Report updated successfully",
@@ -586,7 +645,7 @@ export class ReportService {
       return {
         success: false,
         message: "Failed to update report",
-      }
+      };
     }
   }
 }

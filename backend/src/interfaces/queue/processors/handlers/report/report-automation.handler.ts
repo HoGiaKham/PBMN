@@ -5,13 +5,13 @@ import { Job } from "bullmq";
 import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { NotificationStatus } from 'src/domains/notifications/enums/notification-status.enum';
-import { NotificationType } from 'src/domains/notifications/enums/notification-type.enum';
+import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
 import { WebhookService } from "src/domains/webhook/webhook.service";
 import { DefaultJob } from "src/interfaces/queue/interfaces/default-job";
-import { NotificationGateway } from 'src/interfaces/websocket/gateways/notification.gateway';
-import { NotificationPayload } from 'src/shared/types/notification.type';
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
+import { NotificationPayload } from "src/shared/types/notification.type";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { Repository } from "typeorm";
@@ -37,17 +37,21 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
     private readonly webhookService: WebhookService,
-  ) { }
+  ) {}
 
   async handle(_job: Job<DefaultJob>) {
     const { data } = _job;
-    const { trigger, userId } = data
+    const { trigger, userId } = data;
 
     // Sử dụng QueryBuilder để filter trực tiếp trong WHERE clause
     const queryResult = await this.adChannelRepo
       .createQueryBuilder("adChannel")
       .innerJoin("adChannel.accountAdChannels", "accountAdChannel")
-      .innerJoin(AccountUser, "accountUser", "accountUser.accountId = accountAdChannel.accountId AND accountUser.userId = accountAdChannel.userId")
+      .innerJoin(
+        AccountUser,
+        "accountUser",
+        "accountUser.accountId = accountAdChannel.accountId AND accountUser.userId = accountAdChannel.userId",
+      )
       .select([
         "adChannel.id",
         "adChannel.adProviderId",
@@ -105,7 +109,11 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
 
     let successCount = 0;
     let totalSpendRecords = 0;
-    const errors: Array<{ adProviderId: string; adChannelId: number; error: string }> = [];
+    const errors: Array<{
+      adProviderId: string;
+      adChannelId: number;
+      error: string;
+    }> = [];
     const BATCH_SIZE = 50; // Facebook Batch API limit
 
     // Xử lý từng nhóm accessToken
@@ -114,19 +122,17 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     // Xử lý insight time
     // let insightPath = `insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`
 
-
     // Tạo time_range 7 ngày gần nhất (bao gồm hôm nay)
     const today = new Date();
     const since = new Date();
     since.setDate(today.getDate() - 7);
     const sinceStr = since.toISOString().split("T")[0];
     const untilStr = today.toISOString().split("T")[0];
-    const insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`
+    const insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`;
 
     // const sinceStr = '2025-11-05';
     // const untilStr = '2025-11-05';
     // insightPath = `insights?fields=spend,date_start,date_stop&time_range[since]=${sinceStr}&time_range[until]=${untilStr}&time_increment=1`;
-
 
     for (const [accessToken, accounts] of groupedByToken.entries()) {
       tokenGroupIndex++;
@@ -258,13 +264,13 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       this.logger.warn("First 5 errors", errors.slice(0, 5));
     }
 
-    if (trigger === 'manually' && userId) {
+    if (trigger === "manually" && userId) {
       this.notificationGateway.notifyUser(userId, {
         type: NotificationType.SYSTEM,
         status: NotificationStatus.SUCCESS,
-        title: 'Cập nhật chi phí quảng cáo thành công',
-        content: 'Tải lại trang để xem dữ liệu mới nhất'
-      } as NotificationPayload)
+        title: "Cập nhật chi phí quảng cáo thành công",
+        content: "Tải lại trang để xem dữ liệu mới nhất",
+      } as NotificationPayload);
     }
 
     return {
@@ -275,7 +281,11 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     };
   }
 
-  private buildSpendKey(adChannelId: number, dateStart: Date, dateStop: Date): string {
+  private buildSpendKey(
+    adChannelId: number,
+    dateStart: Date,
+    dateStop: Date,
+  ): string {
     return `${adChannelId}-${dateStart.getTime()}-${dateStop.getTime()}`;
   }
 
@@ -283,6 +293,10 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     if (records.length === 0) {
       return;
     }
-    await this.reportAdSpendRepo.upsert(records, ["adChannelId", "dateStart", "dateStop"]);
+    await this.reportAdSpendRepo.upsert(records, [
+      "adChannelId",
+      "dateStart",
+      "dateStop",
+    ]);
   }
 }

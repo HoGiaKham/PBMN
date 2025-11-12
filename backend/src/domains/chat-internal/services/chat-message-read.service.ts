@@ -32,7 +32,11 @@ export class ChatMessageReadService {
     return new Map(rows.map((row) => [row.roomId, Number(row.total)]));
   }
 
-  async markMessagesAsRead(roomId: string, userId: number, opts: MarkMessagesAsReadOptions) {
+  async markMessagesAsRead(
+    roomId: string,
+    userId: number,
+    opts: MarkMessagesAsReadOptions,
+  ) {
     const messageIds = await this.resolveMessageIds(roomId, opts);
     if (!messageIds.length) return 0;
 
@@ -49,7 +53,10 @@ export class ChatMessageReadService {
     return result.affected ?? 0;
   }
 
-  private async resolveMessageIds(roomId: string, opts: MarkMessagesAsReadOptions) {
+  private async resolveMessageIds(
+    roomId: string,
+    opts: MarkMessagesAsReadOptions,
+  ) {
     if (opts.messageIds?.length) {
       const validMessages = await this.chatMessageRepository.find({
         select: ["id"],
@@ -83,4 +90,3 @@ export class ChatMessageReadService {
     return [];
   }
 }
-

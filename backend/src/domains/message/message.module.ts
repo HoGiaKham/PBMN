@@ -20,4 +20,3 @@ import { MessageRepositoryToken } from "./repositories/message.repository.interf
   exports: [MessageService, MessageRepositoryToken],
 })
 export class MessageModule {}
-

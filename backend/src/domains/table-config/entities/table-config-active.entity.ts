@@ -1,38 +1,31 @@
 import {
   Column,
-  CreateDateColumn,
   Entity,
   Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
-  UpdateDateColumn,
 } from "typeorm";
 import { TableConfigSource } from "../enums/table-config-context.enum";
 import { TableConfig } from "./table-config.entity";
+import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
 @Entity("table_config_active")
 @Index(["userId", "source"], { unique: true })
-export class TableConfigActive {
+export class TableConfigActive extends BaseTimestampEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: "bigint" })
+  @Column({ type: "bigint", name: "user_id" })
   userId: number;
 
-  @Column({ type: "enum", enum: TableConfigSource })
+  @Column({ type: "enum", enum: TableConfigSource, name: "source" })
   source: TableConfigSource;
 
-  @Column({ type: "int" })
+  @Column({ type: "int", name: "config_id" })
   configId: number;
 
   @ManyToOne(() => TableConfig, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "configId" })
+  @JoinColumn({ name: "config_id" })
   config: TableConfig;
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
 }

@@ -11,13 +11,14 @@ import { ExternalWebhooksModule } from "./interfaces/external-webhooks/external-
 import { MonitoringModule } from "./interfaces/monitoring/monitoring.module";
 import { QueueModule } from "./interfaces/queue/queue.module";
 import { WebsocketModule } from "./interfaces/websocket/websocket.module";
+import { isTrue } from "./common/helper/handle-value-type.helper";
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [".env"],
-      ignoreEnvFile: process.env.IGNORE_ENV_FILE === "true",
+      ignoreEnvFile: isTrue(process.env.IGNORE_ENV_FILE),
     }),
     MulterModule.registerAsync({
       imports: [ConfigModule],

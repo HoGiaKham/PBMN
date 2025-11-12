@@ -25,7 +25,7 @@ export class UsersService {
     const skip = (page - 1) * limit;
 
     const applyFilters = <T extends SelectQueryBuilder<User>>(qb: T): T => {
-      qb.where("user.deletedAt IS NULL");
+      qb.where("user.deleted_at IS NULL");
 
       if (username) {
         qb.andWhere("LOWER(user.username) LIKE LOWER(:username)", {
@@ -34,7 +34,7 @@ export class UsersService {
       }
 
       if (fullName) {
-        qb.andWhere("LOWER(user.fullName) LIKE LOWER(:fullName)", {
+        qb.andWhere("LOWER(user.full_name) LIKE LOWER(:fullName)", {
           fullName: `%${fullName}%`,
         });
       }
@@ -44,8 +44,8 @@ export class UsersService {
           .subQuery()
           .select("1")
           .from(AccountChannel, "accountChannel")
-          .where("accountChannel.userId = user.id")
-          .andWhere("accountChannel.isActive = :isActive", { isActive: true });
+          .where("accountChannel.user_id = user.id")
+          .andWhere("accountChannel.is_active = :isActive", { isActive: true });
 
         if (isConnectAdChannel) {
           qb.andWhere(`EXISTS ${accountChannelSubQuery.getQuery()}`);
@@ -68,7 +68,7 @@ export class UsersService {
       );
 
       const data = await dataQuery
-        .orderBy("user.createdAt", "DESC")
+        .orderBy("user.created_at", "DESC")
         .skip(skip)
         .take(limit)
         .getMany();

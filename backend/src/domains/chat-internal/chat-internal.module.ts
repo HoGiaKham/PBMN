@@ -21,7 +21,13 @@ import { ChatMessageController } from "./controllers/chat-message.controller";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ChatRoom, ChatParticipant, ChatMessage, ChatMessageReceipt, User]),
+    TypeOrmModule.forFeature([
+      ChatRoom,
+      ChatParticipant,
+      ChatMessage,
+      ChatMessageReceipt,
+      User,
+    ]),
     WebsocketModule,
   ],
   controllers: [ChatInternalController, ChatMessageController],
@@ -47,4 +53,3 @@ import { ChatMessageController } from "./controllers/chat-message.controller";
   ],
 })
 export class ChatInternalModule {}
-

@@ -1,4 +1,11 @@
-import { IsInt, IsOptional, IsPositive, IsString, MaxLength, Min } from "class-validator";
+import {
+  IsInt,
+  IsOptional,
+  IsPositive,
+  IsString,
+  MaxLength,
+  Min,
+} from "class-validator";
 
 export class ListConversationsQueryDto {
   @IsOptional()
@@ -16,4 +23,3 @@ export class ListConversationsQueryDto {
   @Min(1)
   limit?: number;
 }
-

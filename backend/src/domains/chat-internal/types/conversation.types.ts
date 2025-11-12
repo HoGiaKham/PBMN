@@ -20,4 +20,3 @@ export interface ConversationListResponse {
   count: number;
   items: ConversationListItem[];
 }
-

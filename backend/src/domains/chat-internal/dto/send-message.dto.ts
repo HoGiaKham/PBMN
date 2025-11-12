@@ -1,4 +1,11 @@
-import { IsInt, IsObject, IsOptional, IsString, MaxLength, Min } from "class-validator";
+import {
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  MaxLength,
+  Min,
+} from "class-validator";
 
 export class SendMessageDto {
   @IsString()
@@ -19,4 +26,3 @@ export class SendMessageDto {
   @Min(1)
   overrideSenderId?: number;
 }
-

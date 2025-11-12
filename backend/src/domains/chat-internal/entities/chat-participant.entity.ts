@@ -1,31 +1,18 @@
-import {
-  BeforeInsert,
-  Column,
-  CreateDateColumn,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryColumn,
-  Unique,
-  UpdateDateColumn,
-} from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { ChatRoom } from "./chat-room.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { uuidv7 } from "src/shared/utils/uuid.util";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "chat_participant" })
 @Unique(["roomId", "userId"])
-export class ChatParticipant {
-  @PrimaryColumn("uuid")
-  id: string;
-
-  @Column({ type: "uuid", name: "room_id" })
+export class ChatParticipant extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "room_id" })
   roomId: string;
 
   @Column({ type: "int", name: "user_id" })
   userId: number;
 
-  @Column({ default: false })
+  @Column({ default: false, name: "is_admin" })
   isAdmin: boolean;
 
   @ManyToOne(() => ChatRoom, (room) => room.participants, {
@@ -37,16 +24,4 @@ export class ChatParticipant {
   @ManyToOne(() => User, { nullable: false })
   @JoinColumn({ name: "user_id" })
   user: User;
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
-
-  @BeforeInsert()
-  assignId() {
-    this.id = uuidv7();
-  }
 }
-

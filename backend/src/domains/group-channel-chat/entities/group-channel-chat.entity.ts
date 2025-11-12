@@ -4,22 +4,21 @@ import {
   Column,
   ManyToMany,
   JoinTable,
-  CreateDateColumn,
-  UpdateDateColumn,
   Index,
 } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
+import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
+@Index("idx_group_channel_chat_user_id", ["userId"]) // ✅ đánh index cho userId để query nhanh theo user
 @Entity("group_channel_chat")
-export class GroupChannelChat {
+export class GroupChannelChat extends BaseTimestampEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
-  @Index() // ✅ đánh index cho userId để query nhanh theo user
+  @Column({ name: "user_id" })
   userId: number;
 
-  @Column()
+  @Column({ name: "name" })
   name: string;
 
   @ManyToMany(() => Channel, { cascade: true })
@@ -29,10 +28,4 @@ export class GroupChannelChat {
     inverseJoinColumn: { name: "channel_id", referencedColumnName: "id" },
   })
   channels: Channel[];
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
 }

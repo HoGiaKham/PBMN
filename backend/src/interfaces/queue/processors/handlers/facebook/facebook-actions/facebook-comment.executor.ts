@@ -31,7 +31,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
     @Inject(MessageRepositoryToken)
     private readonly messageRepository: IMessageRepository,
     private readonly facebookCommentsService: FacebookCommentsService,
-  ) { }
+  ) {}
 
   /**
    * Xử lý Facebook Comment webhook
@@ -75,7 +75,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         };
       }
 
-      if (change.value?.verb === 'add') {
+      if (change.value?.verb === "add") {
         return await this.handleAddComment({ change, channel, entryId });
       }
 
@@ -98,7 +98,11 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
     }
   }
 
-  private async handleAddComment(payload: { change: any; channel: Channel; entryId: string }): Promise<FacebookActionResult> {
+  private async handleAddComment(payload: {
+    change: any;
+    channel: Channel;
+    entryId: string;
+  }): Promise<FacebookActionResult> {
     try {
       const { change, channel, entryId } = payload;
       const value = change.value;
@@ -112,25 +116,28 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       const postData = value.post;
 
       // Lưu comment vào database
-      const comment =
-        await this.facebookCommentsService.createOrUpdateComment({
-          commentId,
-          postId,
-          parentId,
-          channelId: channel.id,
-          fromId,
-          fromName,
-          message,
-          createdTime,
-          postData,
-          rawPayload: value, // Lưu toàn bộ value để debug
-        });
+      const comment = await this.facebookCommentsService.createOrUpdateComment({
+        commentId,
+        postId,
+        parentId,
+        channelId: channel.id,
+        fromId,
+        fromName,
+        message,
+        createdTime,
+        postData,
+        rawPayload: value, // Lưu toàn bộ value để debug
+      });
 
-      const isPageComment = Boolean(fromId && entryId && fromId.toString() === entryId.toString());
+      const isPageComment = Boolean(
+        fromId && entryId && fromId.toString() === entryId.toString(),
+      );
       // if (isPageComment) {
 
       // }
-      const direction: "inbound" | "outbound" = isPageComment ? "outbound" : "inbound";
+      const direction: "inbound" | "outbound" = isPageComment
+        ? "outbound"
+        : "inbound";
       const psid = isPageComment ? undefined : fromId;
       const conversationId = `comment_${commentId}`;
 
@@ -151,11 +158,10 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         },
       );
 
-      const updatedConversation =
-        await this.conversationRepository.findOne({
-          conversationId,
-          channelId: channel.id,
-        });
+      const updatedConversation = await this.conversationRepository.findOne({
+        conversationId,
+        channelId: channel.id,
+      });
 
       let savedMessage: MessageEntity | null = null;
 

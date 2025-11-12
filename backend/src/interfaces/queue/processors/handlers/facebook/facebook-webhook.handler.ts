@@ -18,7 +18,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
   constructor(
     private readonly executorRegistry: FacebookActionExecutorRegistry,
     private readonly webhookService: WebhookService,
-  ) { }
+  ) {}
 
   /**
    * Job handler
@@ -135,7 +135,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     switch (payload?.object) {
       case "page":
         baseEvent = "facebook_page";
-        break; 
+        break;
       case "ad_account":
         baseEvent = "facebook_ad_account";
         break;

@@ -29,4 +29,3 @@ export class CreateGroupConversationDto {
   @IsBoolean()
   joinCurrentUser?: boolean;
 }
-

@@ -2,6 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { DataSource, In, Repository } from "typeorm";
 import { ChatRoom } from "../entities/chat-room.entity";
 import { ChatRoomType } from "../entities/chat-room-type.enum";
+import { DB_DEFAULT_NOW } from "src/infrastructure/database/database.constants";
 
 @Injectable()
 export class ChatRoomRepository extends Repository<ChatRoom> {
@@ -13,12 +14,22 @@ export class ChatRoomRepository extends Repository<ChatRoom> {
 
   async findDirectRoomBetweenUsers(userAId: number, userBId: number) {
     return this.createQueryBuilder("room")
-      .innerJoin("room.participants", "participantA", "participantA.userId = :userAId", {
-        userAId,
-      })
-      .innerJoin("room.participants", "participantB", "participantB.userId = :userBId", {
-        userBId,
-      })
+      .innerJoin(
+        "room.participants",
+        "participantA",
+        "participantA.userId = :userAId",
+        {
+          userAId,
+        },
+      )
+      .innerJoin(
+        "room.participants",
+        "participantB",
+        "participantB.userId = :userBId",
+        {
+          userBId,
+        },
+      )
       .where("room.type = :type", { type: ChatRoomType.DIRECT })
       .andWhere("room.deletedAt IS NULL")
       .getOne();
@@ -31,9 +42,14 @@ export class ChatRoomRepository extends Repository<ChatRoom> {
     const { keyword, skip, take } = options;
 
     const qb = this.createQueryBuilder("room")
-      .innerJoin("room.participants", "participant", "participant.userId = :userId", {
-        userId,
-      })
+      .innerJoin(
+        "room.participants",
+        "participant",
+        "participant.userId = :userId",
+        {
+          userId,
+        },
+      )
       .leftJoinAndSelect("room.participants", "participants")
       .leftJoinAndSelect("participants.user", "participantUser")
       .andWhere("room.deletedAt IS NULL")
@@ -66,7 +82,7 @@ export class ChatRoomRepository extends Repository<ChatRoom> {
     this.logger.debug(`Soft removing chat room ${roomId}`);
     await this.createQueryBuilder()
       .update(ChatRoom)
-      .set({ deletedAt: () => "CURRENT_TIMESTAMP" })
+      .set({ deletedAt: DB_DEFAULT_NOW })
       .where("id = :roomId", { roomId })
       .execute();
   }
@@ -85,4 +101,3 @@ export class ChatRoomRepository extends Repository<ChatRoom> {
     });
   }
 }
-

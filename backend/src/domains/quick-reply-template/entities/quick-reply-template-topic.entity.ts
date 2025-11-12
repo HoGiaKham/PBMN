@@ -1,17 +1,8 @@
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from "typeorm";
 import { QuickReplyTemplateEntity } from "./quick-reply-template.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 /**
  * Entity cho Topic (chủ đề) của Quick Reply Templates
@@ -19,37 +10,29 @@ import { QuickReplyTemplateEntity } from "./quick-reply-template.entity";
  */
 @Entity("quick_reply_template_topic")
 @Index(["name", "channelId"], { unique: true })
-export class QuickReplyTemplateTopicEntity {
-  @PrimaryGeneratedColumn("uuid")
-  id: string;
+export class QuickReplyTemplateTopicEntity extends BaseSnowflakeEntity {
 
-  @Column({ length: 255 })
+  @Column({ length: 255, name: "name" })
   name: string; // Tên topic (VD: "Chào hỏi", "Tư vấn sản phẩm", "Giải đáp thắc mắc")
 
-  @Column({ length: 7, default: "#3B82F6" })
+  @Column({ length: 7, default: "#3B82F6", name: "color" })
   color: string; // Màu topic (hex color)
 
-  @Column()
+  @Column({ name: "channel_id" })
   channelId: number;
 
   @ManyToOne(() => Channel, { nullable: false, onDelete: "CASCADE" })
-  @JoinColumn({ name: "channelId" })
+  @JoinColumn({ name: "channel_id" })
   channel: Channel;
 
   // Relations
   @OneToMany(() => QuickReplyTemplateEntity, (template) => template.topic)
   templates: QuickReplyTemplateEntity[];
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, name: "created_by" })
   createdBy?: number;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
-  @JoinColumn({ name: "createdBy" })
+  @JoinColumn({ name: "created_by" })
   creator?: User;
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
 }

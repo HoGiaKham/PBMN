@@ -14,7 +14,8 @@ async function bootstrap() {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  const credentials = (process.env.CORS_CREDENTIALS ?? "true").toLowerCase() === "true";
+  const credentials =
+    (process.env.CORS_CREDENTIALS ?? "true").toLowerCase() === "true";
 
   const app = await NestFactory.create(AppModule, {
     // bufferLogs: true,

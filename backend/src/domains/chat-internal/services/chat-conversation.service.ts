@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { ChatRoomRepository } from "../repositories/chat-room.repository";
 import { ChatMessageRepository } from "../repositories/chat-message.repository";
 import { ListConversationsQueryDto } from "../dto/list-conversations-query.dto";
-import { ConversationListItem, ConversationListResponse } from "../types/conversation.types";
+import {
+  ConversationListItem,
+  ConversationListResponse,
+} from "../types/conversation.types";
 import { ChatMessageReadService } from "./chat-message-read.service";
 import { ChatMessageReceiptRepository } from "../repositories/chat-message-receipt.repository";
 
@@ -23,21 +26,27 @@ export class ChatConversationService {
     const limit = dto.limit ?? 25;
     const skip = (page - 1) * limit;
 
-    const rooms = await this.chatRoomRepository.findRoomsForUser(currentUserId, {
-      keyword: dto.keyword,
-      skip,
-      take: limit,
-    });
+    const rooms = await this.chatRoomRepository.findRoomsForUser(
+      currentUserId,
+      {
+        keyword: dto.keyword,
+        skip,
+        take: limit,
+      },
+    );
 
     const roomIds = rooms.map((room) => room.id);
-    const latestMessages = await this.chatMessageRepository.findLatestMessagesByRoomIds(roomIds);
+    const latestMessages =
+      await this.chatMessageRepository.findLatestMessagesByRoomIds(roomIds);
     const messageMap = new Map(latestMessages.map((msg) => [msg.roomId, msg]));
     const latestMessageIds = latestMessages.map((message) => message.id);
     const latestReceipts = latestMessageIds.length
       ? await this.chatMessageReceiptRepository
           .createQueryBuilder("receipt")
           .leftJoinAndSelect("receipt.user", "user")
-          .where("receipt.messageId IN (:...messageIds)", { messageIds: latestMessageIds })
+          .where("receipt.messageId IN (:...messageIds)", {
+            messageIds: latestMessageIds,
+          })
           .getMany()
       : [];
     const receiptsMap = new Map<string, typeof latestReceipts>();
@@ -48,14 +57,17 @@ export class ChatConversationService {
       receiptsMap.get(receipt.messageId)!.push(receipt);
     }
 
-    const unreadMap = await this.chatMessageReadService.getUnreadCountsByRoomIds(
-      currentUserId,
-      roomIds,
-    );
+    const unreadMap =
+      await this.chatMessageReadService.getUnreadCountsByRoomIds(
+        currentUserId,
+        roomIds,
+      );
 
     const items: ConversationListItem[] = rooms.map((room) => {
       const lastMessage = messageMap.get(room.id);
-      const messageReceipts = lastMessage ? receiptsMap.get(lastMessage.id) ?? [] : [];
+      const messageReceipts = lastMessage
+        ? (receiptsMap.get(lastMessage.id) ?? [])
+        : [];
       return {
         room,
         unreadCount: unreadMap.get(room.id) ?? 0,
@@ -101,4 +113,3 @@ export class ChatConversationService {
     };
   }
 }
-

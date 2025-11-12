@@ -5,4 +5,3 @@ export class CreateDirectConversationDto {
   @Min(1)
   recipientId: number;
 }
-

@@ -12,7 +12,7 @@ import { CurrentUserId } from "src/common/decorators";
 @UseGuards(JwtAuthGuard)
 @Controller("report")
 export class ReportController {
-  constructor(private readonly reportService: ReportService) { }
+  constructor(private readonly reportService: ReportService) {}
 
   /**
    * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần này/tháng này và kỳ trước)
@@ -23,12 +23,12 @@ export class ReportController {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     @Body() payload: AdSpendReportRequestDto,
   ): Promise<{
-    today: number
-    yesterday: number
-    thisWeek: number
-    previousWeek: number
-    thisMonth: number
-    previousMonth: number
+    today: number;
+    yesterday: number;
+    thisWeek: number;
+    previousWeek: number;
+    thisMonth: number;
+    previousMonth: number;
   }> {
     return this.reportService.getDashboardData();
   }
@@ -54,9 +54,10 @@ export class ReportController {
     return this.reportService.getAdSpendAdChannelsReport(body);
   }
 
-
   @Post("ad-spend/update")
-  async updateAdSpendReport(@CurrentUserId() userId: number): Promise<HttpResult> {
+  async updateAdSpendReport(
+    @CurrentUserId() userId: number,
+  ): Promise<HttpResult> {
     return this.reportService.updateAdSpendReport(userId);
   }
 }

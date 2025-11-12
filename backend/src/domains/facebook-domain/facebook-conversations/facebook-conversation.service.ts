@@ -34,7 +34,7 @@ export class FacebookConversationService {
     private readonly tagPivotRepository: IConversationTagPivotRepository,
     private readonly userService: UsersService,
     private readonly notificationGateway: NotificationGateway,
-  ) { }
+  ) {}
 
   /**
    * Enrich conversations với tags
@@ -594,7 +594,8 @@ export class FacebookConversationService {
           {
             params: {
               access_token: accessToken,
-              fields: "id,snippet,unread_count,updated_time,participants,senders",
+              fields:
+                "id,snippet,unread_count,updated_time,participants,senders",
             },
             headers: { "Cache-Control": "no-store" },
           },
@@ -728,8 +729,8 @@ export class FacebookConversationService {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt:
             data.lastMessageAt &&
-              existing.lastMessageAt &&
-              existing.lastMessageAt < data.lastMessageAt
+            existing.lastMessageAt &&
+            existing.lastMessageAt < data.lastMessageAt
               ? data.lastMessageAt
               : existing.lastMessageAt,
           userName: data.userName,

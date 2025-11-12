@@ -40,8 +40,11 @@ export class ChatMessageController {
     @CurrentUserId() currentUserId: number,
     @Body() dto: MarkMessagesReadDto,
   ) {
-    const updated = await this.chatMessageReadService.markMessagesAsRead(roomId, currentUserId, dto);
+    const updated = await this.chatMessageReadService.markMessagesAsRead(
+      roomId,
+      currentUserId,
+      dto,
+    );
     return { updated };
   }
 }
-

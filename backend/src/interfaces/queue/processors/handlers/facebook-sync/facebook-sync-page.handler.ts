@@ -16,7 +16,10 @@ import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-
 import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
 import { FacebookPagesService } from "src/domains/facebook-domain/facebook-pages/facebook-pages.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
-import { FACEBOOK_CONVERSATION_FIELDS_BASE, FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
+import {
+  FACEBOOK_CONVERSATION_FIELDS_BASE,
+  FACEBOOK_GRAPH_API_URL,
+} from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncPageJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
@@ -47,7 +50,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     private readonly producer: FacebookSyncProducer,
     @Inject(ChannelSyncLogRepositoryToken)
     private readonly syncLogRepo: IChannelSyncLogRepository,
-  ) { }
+  ) {}
 
   async handle(job: Job<SyncPageJob>) {
     const payload = job.data;
@@ -88,8 +91,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       );
 
       let nextUrl =
-        payload.currentUrl ||
-        this.buildInitialUrl(pageId, payload.accessToken);
+        payload.currentUrl || this.buildInitialUrl(pageId, payload.accessToken);
 
       while (nextUrl) {
         if (Date.now() - startTime >= TIME_LIMIT_MS) {
@@ -441,7 +443,6 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     syncLogId?: number,
     processedCount: number = 0,
   ): Promise<void> {
-
     await this.updateSyncLog(syncLogId, {
       status: SyncLogStatus.FAILED,
       successCount: processedCount,
@@ -478,7 +479,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
         lastSyncedAt: options?.lastSyncedAt,
       });
     } catch {
-      return
+      return;
     }
   }
 

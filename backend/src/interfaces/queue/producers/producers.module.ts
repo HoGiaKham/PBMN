@@ -34,4 +34,4 @@ import { ReportProducer } from "./report.producer";
     ReportProducer,
   ],
 })
-export class ProducersModule { }
+export class ProducersModule {}

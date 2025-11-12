@@ -17,4 +17,3 @@ export class MarkMessagesReadDto {
   @IsUUID()
   upToMessageId?: string;
 }
-

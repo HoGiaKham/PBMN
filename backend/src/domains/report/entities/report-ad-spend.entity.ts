@@ -9,18 +9,24 @@ import {
 @Entity("report_ad_spend")
 @Index(["adChannelId", "dateStart", "dateStop"], { unique: true })
 export class ReportAdSpend {
-  @PrimaryColumn()
+  @PrimaryColumn({ name: "ad_channel_id" })
   adChannelId: number;
 
-  @PrimaryColumn({ type: "date" })
+  @PrimaryColumn({ type: "date", name: "date_start" })
   dateStart: Date;
 
-  @PrimaryColumn({ type: "date" })
+  @PrimaryColumn({ type: "date", name: "date_stop" })
   dateStop: Date;
 
-  @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
+  @Column({
+    type: "decimal",
+    precision: 15,
+    scale: 2,
+    default: 0,
+    name: "spend",
+  })
   spend: number;
 
-  @UpdateDateColumn({ type: "timestamptz" })
+  @UpdateDateColumn({ type: "timestamptz", name: "updated_at" })
   updatedAt: Date;
 }

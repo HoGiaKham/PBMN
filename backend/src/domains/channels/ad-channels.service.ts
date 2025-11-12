@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FACEBOOK_AD_ACCOUNT_QUERY } from "src/shared/value-objects/cache.constants";
@@ -24,7 +29,7 @@ export class AdChannelsService {
 
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-  ) { }
+  ) {}
 
   async getAll(
     userId: number,
@@ -273,7 +278,9 @@ export class AdChannelsService {
     }
 
     await this.accountAdChannelRepo.save(updatedEntities);
-    await this.cacheService.deleteKeysByTag(`${FACEBOOK_AD_ACCOUNT_QUERY}:${userId}`);
+    await this.cacheService.deleteKeysByTag(
+      `${FACEBOOK_AD_ACCOUNT_QUERY}:${userId}`,
+    );
     return { updated: updatedEntities.length };
   }
 }

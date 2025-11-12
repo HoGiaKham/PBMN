@@ -34,7 +34,7 @@ import {
   FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT,
   FACEBOOK_MESSAGE_FIELDS,
   FACEBOOK_MESSAGES_ENDPOINT,
-  FACEBOOK_SEND_MESSAGE_ENDPOINT
+  FACEBOOK_SEND_MESSAGE_ENDPOINT,
 } from "src/shared/value-objects/facebook.constants";
 import {
   AttachmentInfo,
@@ -70,7 +70,7 @@ export class FacebookMessageService {
 
     @Inject("MINIO_CLIENT")
     private readonly minioClient: Client,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách tin nhắn theo conversation ID với pagination
@@ -1123,11 +1123,11 @@ export class FacebookMessageService {
    * 5. Trả về senderName và normalizedAttachments
    */
   async formatMessageForDatabase(payload: {
-    mid: string,
-    psid: string,
-    direction: "inbound" | "outbound",
-    accessToken: string,
-    referral?: any,
+    mid: string;
+    psid: string;
+    direction: "inbound" | "outbound";
+    accessToken: string;
+    referral?: any;
   }): Promise<{
     conversationId?: string;
     senderName?: string;
@@ -1146,7 +1146,7 @@ export class FacebookMessageService {
         direction === "inbound"
           ? senderName
           : fbMessage.to?.data?.find((item: any) => item.id === psid)?.name ||
-          undefined;
+            undefined;
 
       // Normalize attachments (hình ảnh, file, video, etc.) từ Facebook format sang format chuẩn
       if (fbMessage.attachments) {

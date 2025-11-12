@@ -1,4 +1,8 @@
-import { BadRequestException, ForbiddenException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+} from "@nestjs/common";
 import { ChatParticipantRepository } from "../repositories/chat-participant.repository";
 import { ChatMessageRepository } from "../repositories/chat-message.repository";
 import { SendMessageDto } from "../dto/send-message.dto";
@@ -17,19 +21,27 @@ export class ChatMessageService {
     private readonly notificationGateway: NotificationGateway,
   ) {}
 
-  async sendMessage(roomId: string, currentUserId: number, dto: SendMessageDto) {
+  async sendMessage(
+    roomId: string,
+    currentUserId: number,
+    dto: SendMessageDto,
+  ) {
     const participant = await this.chatParticipantRepository.findOne({
       where: { roomId, userId: currentUserId },
     });
 
     if (!participant) {
-      throw new ForbiddenException("You are not a participant of this conversation.");
+      throw new ForbiddenException(
+        "You are not a participant of this conversation.",
+      );
     }
 
     const senderId = dto.overrideSenderId ?? currentUserId;
 
     if (senderId !== currentUserId && !participant.isAdmin) {
-      throw new ForbiddenException("Only group admins can send on behalf of other members.");
+      throw new ForbiddenException(
+        "Only group admins can send on behalf of other members.",
+      );
     }
 
     if (senderId !== currentUserId) {
@@ -37,7 +49,9 @@ export class ChatMessageService {
         where: { roomId, userId: senderId },
       });
       if (!senderExists) {
-        throw new BadRequestException("Override sender must be a participant in the conversation.");
+        throw new BadRequestException(
+          "Override sender must be a participant in the conversation.",
+        );
       }
     }
 
@@ -50,7 +64,10 @@ export class ChatMessageService {
     });
 
     await this.chatMessageRepository.save(message);
-    await this.chatRoomRepository.updateLastMessageAt(roomId, message.createdAt);
+    await this.chatRoomRepository.updateLastMessageAt(
+      roomId,
+      message.createdAt,
+    );
 
     const participants = await this.chatParticipantRepository.find({
       where: { roomId },
@@ -107,8 +124,11 @@ export class ChatMessageService {
       message: enrichedMessage,
     };
 
-    this.notificationGateway.sendToGroup(roomId, "chat:message:created", payload);
+    this.notificationGateway.sendToGroup(
+      roomId,
+      "chat:message:created",
+      payload,
+    );
     return enrichedMessage;
   }
 }
-

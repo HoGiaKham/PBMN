@@ -37,7 +37,9 @@ export function formatTimestampKeyForQueue(prefix = ""): string {
   return `${prefix}${timestamp}${micro}`;
 }
 
-export function normalizeTimestampToDate(timestamp?: number | string | Date): Date {
+export function normalizeTimestampToDate(
+  timestamp?: number | string | Date,
+): Date {
   if (!timestamp) {
     return new Date();
   }

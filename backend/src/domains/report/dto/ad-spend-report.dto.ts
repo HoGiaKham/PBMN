@@ -87,4 +87,3 @@ export class AdSpendChannelsReportResponseDto {
   @ValidateNested({ each: true })
   adChannels: AdSpendChannelSummaryDto[];
 }
-

@@ -33,23 +33,25 @@ export const RedisClientProvider: Provider = {
     const client = url
       ? new Redis(url, baseOptions)
       : new Redis({
-        ...baseOptions,
-        host,
-        port,
-      });
+          ...baseOptions,
+          host,
+          port,
+        });
 
     client.on("error", (err) =>
       logger.error(`Redis error: ${err?.message ?? err}`),
     );
     client.on("connect", () =>
       logger.debug(
-        `Redis connecting to ${client.options.host ?? host}:${client.options.port ?? port
+        `Redis connecting to ${client.options.host ?? host}:${
+          client.options.port ?? port
         }`,
       ),
     );
     client.on("ready", () =>
       logger.log(
-        `Redis ready at ${client.options.host ?? host}:${client.options.port ?? port
+        `Redis ready at ${client.options.host ?? host}:${
+          client.options.port ?? port
         }`,
       ),
     );

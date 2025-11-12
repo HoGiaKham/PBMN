@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { AdChannelsService } from "./ad-channels.service";
@@ -8,7 +16,7 @@ import { AdChannel } from "./entities/ad-channel.entity";
 @UseGuards(JwtAuthGuard)
 @Controller("ad-channels")
 export class AdChannelsController {
-  constructor(private readonly adChannelService: AdChannelsService) { }
+  constructor(private readonly adChannelService: AdChannelsService) {}
 
   @Get()
   async getAll(

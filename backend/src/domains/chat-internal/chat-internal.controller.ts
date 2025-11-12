@@ -21,7 +21,10 @@ import { SearchMembersDto } from "./dto/search-members.dto";
 import { CreateDirectConversationDto } from "./dto/create-direct-conversation.dto";
 import { CreateGroupConversationDto } from "./dto/create-group-conversation.dto";
 import { UpdateGroupConversationDto } from "./dto/update-group-conversation.dto";
-import { AddParticipantsDto, RemoveParticipantsDto } from "./dto/modify-participants.dto";
+import {
+  AddParticipantsDto,
+  RemoveParticipantsDto,
+} from "./dto/modify-participants.dto";
 import { ListConversationsQueryDto } from "./dto/list-conversations-query.dto";
 import { SendMessageDto } from "./dto/send-message.dto";
 import { ConversationListResponse } from "./types/conversation.types";
@@ -49,7 +52,10 @@ export class ChatInternalController {
     @CurrentUserId() currentUserId: number,
     @Body() dto: CreateDirectConversationDto,
   ) {
-    return this.chatRoomManagementService.createDirectConversation(currentUserId, dto);
+    return this.chatRoomManagementService.createDirectConversation(
+      currentUserId,
+      dto,
+    );
   }
 
   @Post("conversations/group")
@@ -57,7 +63,10 @@ export class ChatInternalController {
     @CurrentUserId() currentUserId: number,
     @Body() dto: CreateGroupConversationDto,
   ) {
-    return this.chatRoomManagementService.createGroupConversation(currentUserId, dto);
+    return this.chatRoomManagementService.createGroupConversation(
+      currentUserId,
+      dto,
+    );
   }
 
   @Patch("conversations/group/:roomId")
@@ -66,7 +75,11 @@ export class ChatInternalController {
     @CurrentUserId() currentUserId: number,
     @Body() dto: UpdateGroupConversationDto,
   ) {
-    return this.chatRoomManagementService.updateGroupConversation(roomId, currentUserId, dto);
+    return this.chatRoomManagementService.updateGroupConversation(
+      roomId,
+      currentUserId,
+      dto,
+    );
   }
 
   @Delete("conversations/group/:roomId")
@@ -75,7 +88,10 @@ export class ChatInternalController {
     @Param("roomId") roomId: string,
     @CurrentUserId() currentUserId: number,
   ) {
-    await this.chatRoomManagementService.deleteGroupConversation(roomId, currentUserId);
+    await this.chatRoomManagementService.deleteGroupConversation(
+      roomId,
+      currentUserId,
+    );
   }
 
   @Post("conversations/:roomId/participants")
@@ -85,7 +101,11 @@ export class ChatInternalController {
     @CurrentUserId() currentUserId: number,
     @Body() dto: AddParticipantsDto,
   ) {
-    await this.chatRoomManagementService.addParticipants(roomId, currentUserId, dto);
+    await this.chatRoomManagementService.addParticipants(
+      roomId,
+      currentUserId,
+      dto,
+    );
   }
 
   @Delete("conversations/:roomId/participants")
@@ -95,7 +115,11 @@ export class ChatInternalController {
     @CurrentUserId() currentUserId: number,
     @Body() dto: RemoveParticipantsDto,
   ) {
-    await this.chatRoomManagementService.removeParticipants(roomId, currentUserId, dto);
+    await this.chatRoomManagementService.removeParticipants(
+      roomId,
+      currentUserId,
+      dto,
+    );
   }
 
   @Get("conversations")
@@ -115,4 +139,3 @@ export class ChatInternalController {
     return this.chatMessageService.sendMessage(roomId, currentUserId, dto);
   }
 }
-

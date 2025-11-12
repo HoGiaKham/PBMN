@@ -45,7 +45,7 @@ export class FacebookWebhookService {
     @InjectRepository(AdChannel)
     private readonly adChannelRepo: Repository<AdChannel>,
     private readonly cacheService: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Subscribe to Facebook page webhooks

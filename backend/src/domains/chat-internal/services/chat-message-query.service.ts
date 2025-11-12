@@ -15,7 +15,10 @@ export class ChatMessageQueryService {
     private readonly chatMessageReceiptRepository: ChatMessageReceiptRepository,
   ) {}
 
-  async getMessagesWithReadState(roomId: string, options: QueryRoomMessagesOptions = {}) {
+  async getMessagesWithReadState(
+    roomId: string,
+    options: QueryRoomMessagesOptions = {},
+  ) {
     const limit = Math.min(Math.max(options.limit ?? 50, 1), 200);
 
     let beforeCreatedAt: Date | undefined;
@@ -37,7 +40,9 @@ export class ChatMessageQueryService {
       .take(limit);
 
     if (beforeCreatedAt) {
-      messagesQb.andWhere("message.createdAt < :beforeCreatedAt", { beforeCreatedAt });
+      messagesQb.andWhere("message.createdAt < :beforeCreatedAt", {
+        beforeCreatedAt,
+      });
     }
 
     const messages = await messagesQb.getMany();
@@ -62,44 +67,43 @@ export class ChatMessageQueryService {
 
     return messages
       .map((message) => {
-      const messageReceipts = groupedReceipts.get(message.id) ?? [];
-      const readBy = messageReceipts
-        .filter((receipt) => receipt.readAt)
-        .map((receipt) => ({
-          userId: receipt.userId,
-          readAt: receipt.readAt!,
-          fullName: receipt.user?.fullName ?? null,
-          username: receipt.user?.username ?? "",
-        }));
-      const unreadBy = messageReceipts
-        .filter((receipt) => !receipt.readAt)
-        .map((receipt) => ({
-          userId: receipt.userId,
-          fullName: receipt.user?.fullName ?? null,
-          username: receipt.user?.username ?? "",
-        }));
+        const messageReceipts = groupedReceipts.get(message.id) ?? [];
+        const readBy = messageReceipts
+          .filter((receipt) => receipt.readAt)
+          .map((receipt) => ({
+            userId: receipt.userId,
+            readAt: receipt.readAt!,
+            fullName: receipt.user?.fullName ?? null,
+            username: receipt.user?.username ?? "",
+          }));
+        const unreadBy = messageReceipts
+          .filter((receipt) => !receipt.readAt)
+          .map((receipt) => ({
+            userId: receipt.userId,
+            fullName: receipt.user?.fullName ?? null,
+            username: receipt.user?.username ?? "",
+          }));
 
-      return {
-        id: message.id,
-        roomId: message.roomId,
-        senderId: message.senderId,
-        content: message.content,
-        messageType: message.messageType,
-        metadata: message.metadata,
-        createdAt: message.createdAt,
-        updatedAt: message.updatedAt,
-        sender: message.sender
-          ? {
-              id: message.sender.id,
-              fullName: message.sender.fullName,
-              username: message.sender.username,
-            }
-          : undefined,
-        readBy,
-        unreadBy,
-      };
-    })
+        return {
+          id: message.id,
+          roomId: message.roomId,
+          senderId: message.senderId,
+          content: message.content,
+          messageType: message.messageType,
+          metadata: message.metadata,
+          createdAt: message.createdAt,
+          updatedAt: message.updatedAt,
+          sender: message.sender
+            ? {
+                id: message.sender.id,
+                fullName: message.sender.fullName,
+                username: message.sender.username,
+              }
+            : undefined,
+          readBy,
+          unreadBy,
+        };
+      })
       .reverse();
   }
 }
-

@@ -1,35 +1,28 @@
-import {
-  BeforeInsert,
-  Column,
-  CreateDateColumn,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryColumn,
-  UpdateDateColumn,
-} from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 import { ChatRoom } from "./chat-room.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { uuidv7 } from "src/shared/utils/uuid.util";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "chat_message" })
-export class ChatMessage {
-  @PrimaryColumn("uuid")
-  id: string;
-
-  @Column({ type: "uuid", name: "room_id" })
+export class ChatMessage extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "room_id" })
   roomId: string;
 
   @Column({ type: "int", name: "sender_id" })
   senderId: number;
 
-  @Column({ type: "text" })
+  @Column({ type: "text", name: "content" })
   content: string;
 
-  @Column({ type: "varchar", length: 32, default: "TEXT" })
+  @Column({
+    type: "varchar",
+    length: 32,
+    default: "TEXT",
+    name: "message_type",
+  })
   messageType: string;
 
-  @Column({ type: "json", nullable: true })
+  @Column({ type: "json", nullable: true, name: "metadata" })
   metadata?: Record<string, unknown> | null;
 
   @ManyToOne(() => ChatRoom, (room) => room.messages, {
@@ -41,16 +34,4 @@ export class ChatMessage {
   @ManyToOne(() => User, { nullable: false })
   @JoinColumn({ name: "sender_id" })
   sender: User;
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
-
-  @BeforeInsert()
-  assignId() {
-    this.id = uuidv7();
-  }
 }
-

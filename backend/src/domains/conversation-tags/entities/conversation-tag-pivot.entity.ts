@@ -20,23 +20,23 @@ export class ConversationTagPivotEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ name: "conversation_id" })
   conversationId: number; // Foreign key tới conversation (generic)
 
-  @Column()
+  @Column({ name: "tag_id" })
   tagId: number;
 
   @ManyToOne(() => TagEntity, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "tagId" })
+  @JoinColumn({ name: "tag_id" })
   tag: TagEntity;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, name: "assigned_by" })
   assignedBy?: number; // User nào đã gắn tag này
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
-  @JoinColumn({ name: "assignedBy" })
+  @JoinColumn({ name: "assigned_by" })
   assignedByUser?: User;
 
-  @CreateDateColumn({ type: "timestamptz" })
+  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
   createdAt: Date;
 }

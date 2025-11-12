@@ -23,4 +23,3 @@ export class ChatParticipantRepository extends Repository<ChatParticipant> {
     return participants.map((p) => p.userId);
   }
 }
-

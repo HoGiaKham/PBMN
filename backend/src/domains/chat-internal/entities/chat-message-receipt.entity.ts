@@ -1,17 +1,10 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryColumn,
-  UpdateDateColumn,
-} from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from "typeorm";
 import { ChatMessage } from "./chat-message.entity";
 import { User } from "src/domains/users/entities/user.entity";
+import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
 @Entity({ name: "chat_message_receipt" })
-export class ChatMessageReceipt {
+export class ChatMessageReceipt extends BaseTimestampEntity {
   @PrimaryColumn("uuid", { name: "message_id" })
   messageId: string;
 
@@ -20,13 +13,6 @@ export class ChatMessageReceipt {
 
   @Column({ type: "timestamptz", nullable: true, name: "read_at" })
   readAt?: Date | null;
-
-  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz", name: "updated_at" })
-  updatedAt: Date;
-
   @ManyToOne(() => ChatMessage, { onDelete: "CASCADE" })
   @JoinColumn({ name: "message_id" })
   message: ChatMessage;
@@ -35,4 +21,3 @@ export class ChatMessageReceipt {
   @JoinColumn({ name: "user_id" })
   user: User;
 }
-

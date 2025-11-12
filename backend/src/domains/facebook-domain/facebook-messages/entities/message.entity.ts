@@ -18,64 +18,65 @@ export class MessageEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ name: "message_id" })
   messageId: string; // ID tin nhắn từ Facebook
 
-  @Column()
+  @Column({ name: "conversation_id" })
   conversationId: number;
 
   @ManyToOne(() => ConversationEntity, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "conversationId" })
+  @JoinColumn({ name: "conversation_id" })
   conversation: ConversationEntity;
 
-  @Column()
+  @Column({ name: "channel_id" })
   channelId: number;
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "channelId" })
+  @JoinColumn({ name: "channel_id" })
   channel: Channel;
 
-  @Column()
+  @Column({ name: "sender_psid" })
   senderPsid: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, name: "sender_name" })
   senderName?: string;
 
-  @Column({ type: "text", nullable: true })
+  @Column({ type: "text", nullable: true, name: "message" })
   message?: string;
 
-  @Column({ type: "json", nullable: true })
+  @Column({ type: "json", nullable: true, name: "attachments" })
   attachments?: any;
 
-  @Column({ type: "json", nullable: true })
+  @Column({ type: "json", nullable: true, name: "templates" })
   templates?: any;
 
-  @Column({ default: false })
+  @Column({ default: false, name: "from_internal" })
   fromInternal: boolean;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, name: "internal_user_id" })
   internalUserId?: number;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
-  @JoinColumn({ name: "internalUserId" })
+  @JoinColumn({ name: "internal_user_id" })
   internalUser?: User;
 
-  @Column({ type: "timestamptz" })
+  @Column({ type: "timestamptz", name: "sent_at" })
   sentAt: Date;
 
-  @Column({ type: "enum", enum: ["inbound", "outbound"] })
+  @Column({ type: "enum", enum: ["inbound", "outbound"], name: "direction" })
   direction: "inbound" | "outbound";
 
   @Column({
     type: "enum",
     enum: MessageType,
     default: MessageType.MESSAGE,
+    name: "message_type",
   })
   messageType: MessageType;
 
-  @Column({ default: false })
+  @Column({ default: false, name: "is_sent" })
   isSent: boolean;
 
-  @CreateDateColumn({ type: "timestamptz" })
+  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
   createdAt: Date;
 }

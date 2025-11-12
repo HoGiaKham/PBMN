@@ -38,18 +38,18 @@ export class WorkflowLogsReadService {
     const countQB = this.batchRepo.createQueryBuilder("b");
     if (q.batchId) countQB.andWhere("b.id = :bid", { bid: q.batchId });
     if (q.businessDate)
-      countQB.andWhere("b.businessDate = :bd", { bd: q.businessDate });
-    if (q.batchKey) countQB.andWhere("b.batchKey = :bk", { bk: q.batchKey });
+      countQB.andWhere("b.business_date = :bd", { bd: q.businessDate });
+    if (q.batchKey) countQB.andWhere("b.batch_key = :bk", { bk: q.batchKey });
     const total = await countQB.getCount();
 
     const dataQB = this.batchRepo.createQueryBuilder("b");
     if (q.batchId) dataQB.andWhere("b.id = :bid", { bid: q.batchId });
     if (q.businessDate)
-      dataQB.andWhere("b.businessDate = :bd", { bd: q.businessDate });
-    if (q.batchKey) dataQB.andWhere("b.batchKey = :bk", { bk: q.batchKey });
+      dataQB.andWhere("b.business_date = :bd", { bd: q.businessDate });
+    if (q.batchKey) dataQB.andWhere("b.batch_key = :bk", { bk: q.batchKey });
 
     const data = await dataQB
-      .orderBy("b.windowStart", "DESC")
+      .orderBy("b.window_start", "DESC")
       .skip(skip)
       .take(limit)
       .getMany();
@@ -67,11 +67,11 @@ export class WorkflowLogsReadService {
 
     const base = this.runRepo.createQueryBuilder("r");
     if (q.runId) base.andWhere("r.id = :rid", { rid: q.runId });
-    if (q.batchId) base.andWhere("r.batchId = :bid", { bid: q.batchId });
+    if (q.batchId) base.andWhere("r.batch_id = :bid", { bid: q.batchId });
 
     const total = await base.getCount();
     const data = await base
-      .orderBy("r.startedAt", "DESC")
+      .orderBy("r.started_at", "DESC")
       .skip(skip)
       .take(limit)
       .getMany();
@@ -89,11 +89,11 @@ export class WorkflowLogsReadService {
 
     const base = this.accRepo.createQueryBuilder("a");
     if (q.accountRunId) base.andWhere("a.id = :aid", { aid: q.accountRunId });
-    if (q.runId) base.andWhere("a.workflowRunId = :rid", { rid: q.runId });
+    if (q.runId) base.andWhere("a.workflow_run_id = :rid", { rid: q.runId });
 
     const total = await base.getCount();
     const data = await base
-      .orderBy("a.startedAt", "DESC")
+      .orderBy("a.started_at", "DESC")
       .skip(skip)
       .take(limit)
       .getMany();
@@ -111,16 +111,17 @@ export class WorkflowLogsReadService {
 
     const base = this.adRepo.createQueryBuilder("e");
     if (q.accountRunId)
-      base.andWhere("e.workflowAccountRunId = :ar", { ar: q.accountRunId });
+      base.andWhere("e.workflow_account_run_id = :ar", { ar: q.accountRunId });
     if ((q as any).eventType)
-      base.andWhere("e.eventType = :t", { t: (q as any).eventType });
+      base.andWhere("e.event_type = :t", { t: (q as any).eventType });
     if ((q as any).result)
       base.andWhere("e.result = :r", { r: (q as any).result });
-    if ((q as any).adId) base.andWhere("e.adId = :ad", { ad: (q as any).adId });
+    if ((q as any).adId)
+      base.andWhere("e.ad_id = :ad", { ad: (q as any).adId });
 
     const total = await base.getCount();
     const data = await base
-      .orderBy("e.eventAt", "DESC")
+      .orderBy("e.event_at", "DESC")
       .skip(skip)
       .take(limit)
       .getMany();
@@ -138,16 +139,17 @@ export class WorkflowLogsReadService {
 
     const base = this.actionRepo.createQueryBuilder("e");
     if (q.accountRunId)
-      base.andWhere("e.workflowAccountRunId = :ar", { ar: q.accountRunId });
+      base.andWhere("e.workflow_account_run_id = :ar", { ar: q.accountRunId });
     if ((q as any).action)
       base.andWhere("e.action = :a", { a: (q as any).action });
     if ((q as any).result)
       base.andWhere("e.result = :r", { r: (q as any).result });
-    if ((q as any).adId) base.andWhere("e.adId = :ad", { ad: (q as any).adId });
+    if ((q as any).adId)
+      base.andWhere("e.ad_id = :ad", { ad: (q as any).adId });
 
     const total = await base.getCount();
     const data = await base
-      .orderBy("e.actionAt", "DESC")
+      .orderBy("e.action_at", "DESC")
       .skip(skip)
       .take(limit)
       .getMany();

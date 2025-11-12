@@ -9,10 +9,10 @@ import { ProducersModule } from "src/interfaces/queue/producers/producers.module
 @Module({
   imports: [
     TypeOrmModule.forFeature([ReportAdSpend, AccountAdChannel]),
-    ProducersModule
+    ProducersModule,
   ],
   controllers: [ReportController],
   providers: [ReportService],
   exports: [ReportService],
 })
-export class ReportModule { }
+export class ReportModule {}

@@ -1,4 +1,11 @@
-import { ArrayNotEmpty, IsArray, IsBoolean, IsEnum, IsInt, Min } from "class-validator";
+import {
+  ArrayNotEmpty,
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsInt,
+  Min,
+} from "class-validator";
 import { AccountAdChannelRole } from "../types/enums/account-ad-channel-role.enum";
 
 export class UpdateAccountAdChannelRolesDto {
@@ -14,4 +21,3 @@ export class UpdateAccountAdChannelRolesDto {
   @IsBoolean()
   assign: boolean;
 }
-

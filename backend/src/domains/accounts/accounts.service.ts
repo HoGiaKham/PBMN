@@ -20,7 +20,7 @@ export class AccountsService {
     private readonly accountChannelRepo: Repository<AccountChannel>,
     @InjectRepository(AccountAdChannel)
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
-  ) { }
+  ) {}
 
   async getAll(userId: number): Promise<Account[]> {
     return await this.accountRepo
@@ -28,12 +28,12 @@ export class AccountsService {
       .innerJoinAndSelect(
         "account.accountUsers",
         "accountUser",
-        "accountUser.userId = :userId",
+        "accountUser.user_id = :userId",
         {
           userId,
         },
       )
-      .orderBy("account.createdAt", "DESC")
+      .orderBy("account.created_at", "DESC")
       .getMany();
   }
 
@@ -44,7 +44,7 @@ export class AccountsService {
     const qb = this.accountRepo
       .createQueryBuilder("account")
       // chỉ những account có user này
-      .innerJoin("account.accountUsers", "au", "au.userId = :userId", {
+      .innerJoin("account.accountUsers", "au", "au.user_id = :userId", {
         userId,
       })
       // lấy pivot của chính user đó (để không lẫn người khác)
@@ -52,12 +52,12 @@ export class AccountsService {
       .leftJoinAndSelect(
         "account.accountAdChannels",
         "aac",
-        "aac.userId = :userId AND aac.isActive = :isActive",
+        "aac.user_id = :userId AND aac.is_active = :isActive",
         { userId, isActive },
       )
       // lấy AdChannel từ pivot
       .leftJoinAndSelect("aac.adChannel", "ad")
-      .orderBy("account.createdAt", "DESC")
+      .orderBy("account.created_at", "DESC")
       .distinct(true);
 
     return qb.getMany();
@@ -142,19 +142,18 @@ export class AccountsService {
   }> {
     const accountUserRepo = await this.accountUserRepo.findOne({
       where: { userId, accountId },
-      relations: ["account"]
+      relations: ["account"],
     });
     if (!accountUserRepo) {
       throw new NotFoundException("accountUserRepo không tồn tại");
     }
     try {
-      const url = `https://graph.facebook.com/v24.0/${accountUserRepo.account.providerAccountId}/permissions?access_token=${accountUserRepo.accessToken}`
+      const url = `https://graph.facebook.com/v24.0/${accountUserRepo.account.providerAccountId}/permissions?access_token=${accountUserRepo.accessToken}`;
       console.log(url);
 
       const result = await this.http.axiosRef.delete(url);
       console.log(result);
     } catch (error) {
-
       console.log(error);
 
       throw new HttpException(error.response.data, error.response.status);

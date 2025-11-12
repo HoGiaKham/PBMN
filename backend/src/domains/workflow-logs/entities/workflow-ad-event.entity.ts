@@ -11,33 +11,38 @@ export class WorkflowAdEvent {
   @PrimaryGeneratedColumn({ type: "bigint" })
   id: number;
 
-  @Column({ type: "bigint" })
+  @Column({ type: "bigint", name: "batch_id" })
   batchId: number;
 
-  @Column({ type: "bigint" })
+  @Column({ type: "bigint", name: "workflow_run_id" })
   workflowRunId: number;
 
-  @Column({ type: "bigint" })
+  @Column({ type: "bigint", name: "workflow_account_run_id" })
   workflowAccountRunId: number;
 
-  @Column({ type: "varchar", length: 64 })
+  @Column({ type: "varchar", length: 64, name: "ad_id" })
   adId: string;
 
-  @Column({ type: "enum", enum: AdEventType })
+  @Column({ type: "enum", enum: AdEventType, name: "event_type" })
   eventType: AdEventType;
 
-  @Column({ type: "enum", enum: AdEventResult, default: AdEventResult.OK })
+  @Column({
+    type: "enum",
+    enum: AdEventResult,
+    default: AdEventResult.OK,
+    name: "result",
+  })
   result: AdEventResult;
 
-  @Column({ type: "varchar", length: 128, nullable: true })
+  @Column({ type: "varchar", length: 128, nullable: true, name: "reason" })
   reason?: string;
 
-  @Column({ type: "varchar", length: 64, nullable: true })
+  @Column({ type: "varchar", length: 64, nullable: true, name: "rule_id" })
   ruleId?: string;
 
-  @Column({ type: "json", nullable: true })
+  @Column({ type: "json", nullable: true, name: "data" })
   data?: Record<string, any>;
 
-  @Column({ type: "timestamptz", precision: 6 })
+  @Column({ type: "timestamptz", precision: 6, name: "event_at" })
   eventAt: Date;
 }

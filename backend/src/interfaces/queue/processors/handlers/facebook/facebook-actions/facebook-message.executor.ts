@@ -26,7 +26,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
-  ) { }
+  ) {}
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -104,13 +104,12 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       // Kiểm tra xem error có metadata không (từ getConversationsFromFacebookByPageId)
       // Nếu có thì sử dụng, nếu không thì tạo mới
       const errorWithMetadata = error as { metadata?: Record<string, any> };
-      const errorMetadata: Record<string, any> =
-        errorWithMetadata.metadata || {
-          error: true,
-          errorMessage: error.message || "Unknown error",
-          errorStack: error.stack,
-          timestamp: Date.now(),
-        };
+      const errorMetadata: Record<string, any> = errorWithMetadata.metadata || {
+        error: true,
+        errorMessage: error.message || "Unknown error",
+        errorStack: error.stack,
+        timestamp: Date.now(),
+      };
 
       // Đảm bảo có các field cơ bản
       if (!errorMetadata.error) {
@@ -271,12 +270,16 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       senderName: senderName,
       message: text,
       attachments: normalizedAttachments,
-      templates: referral ? [{
-        type: "referral",
-        adId: referral.ad_id,
-        source: referral.source,
-        postId: referral.ads_context_data?.post_id,
-      }] : null,
+      templates: referral
+        ? [
+            {
+              type: "referral",
+              adId: referral.ad_id,
+              source: referral.source,
+              postId: referral.ads_context_data?.post_id,
+            },
+          ]
+        : null,
       sentAt: date,
       direction: direction,
     });
@@ -607,11 +610,13 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     }
 
     if (referral) {
-      updateData.referral = [{
-        adId: referral.ad_id,
-        source: referral.source,
-        postId: referral.ads_context_data?.post_id,
-      }]
+      updateData.referral = [
+        {
+          adId: referral.ad_id,
+          source: referral.source,
+          postId: referral.ads_context_data?.post_id,
+        },
+      ];
     }
 
     // Cập nhật lastInboundMessageAt nếu message là inbound (từ user đến page)

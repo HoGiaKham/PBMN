@@ -1,11 +1,9 @@
 import {
   Column,
-  CreateDateColumn,
   Entity,
   OneToMany,
   PrimaryGeneratedColumn,
   Unique,
-  UpdateDateColumn,
 } from "typeorm";
 import {
   AdChannelProvider,
@@ -14,26 +12,28 @@ import {
 import { AdChannelStatus } from "../types/ad-channel-status.type";
 import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
 import { AccountAdChannel } from "./account-ad-channel.entity";
+import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
 @Entity("ad_channel")
 @Unique(["adProviderId"])
-export class AdChannel {
+export class AdChannel extends BaseTimestampEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: "enum", enum: AdChannelProviderEnum })
+  @Column({ type: "enum", enum: AdChannelProviderEnum, name: "provider" })
   provider: AdChannelProvider;
 
-  @Column({ length: 128 })
+  @Column({ length: 128, name: "ad_provider_id", nullable: false })
   adProviderId: string;
 
-  @Column({ length: 255 })
+  @Column({ length: 255, name: "ad_provider_name" })
   adProviderName: string;
 
   @Column({
     type: "enum",
     enum: AdChannelStatus,
     default: AdChannelStatus.ACTIVE,
+    name: "status",
   })
   status: AdChannelStatus;
 
@@ -41,15 +41,10 @@ export class AdChannel {
     type: "enum",
     enum: ChannelWebhookStatusEnum,
     default: ChannelWebhookStatusEnum.INACTIVE,
+    name: "webhook_status",
   })
   webhookStatus: ChannelWebhookStatusEnum;
 
   @OneToMany(() => AccountAdChannel, (ac) => ac.adChannel)
   accountAdChannels: AccountAdChannel[];
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
 }

@@ -59,4 +59,3 @@ export function parseOptionalBoolean(value: unknown): boolean | undefined {
 
   return undefined;
 }
-

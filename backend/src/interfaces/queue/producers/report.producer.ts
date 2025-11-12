@@ -6,15 +6,13 @@ import { DefaultJob } from "../interfaces/default-job";
 
 @Injectable()
 export class ReportProducer {
-  constructor(@InjectQueue(QUEUES.REPORT) private readonly queue: Queue) { }
+  constructor(@InjectQueue(QUEUES.REPORT) private readonly queue: Queue) {}
 
   async enqueueReportAutomation(payload: DefaultJob) {
-    return await this.queue.add(JOBS.REPORT_AUTOMATION, payload,
-      {
-        jobId: `${JOBS.REPORT_AUTOMATION}:${payload.trigger}`,
-        removeOnComplete: true,
-        removeOnFail: true,
-      },
-    );
+    return await this.queue.add(JOBS.REPORT_AUTOMATION, payload, {
+      jobId: `${JOBS.REPORT_AUTOMATION}:${payload.trigger}`,
+      removeOnComplete: true,
+      removeOnFail: true,
+    });
   }
 }

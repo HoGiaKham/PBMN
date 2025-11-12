@@ -27,7 +27,7 @@ export class FacebookSyncProducer {
 
   constructor(
     @InjectQueue(QUEUES.FACEBOOK_SYNC) private readonly queue: Queue,
-  ) { }
+  ) {}
 
   /**
    * Job: SYNC_ACCOUNT

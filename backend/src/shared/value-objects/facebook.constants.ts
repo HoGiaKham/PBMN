@@ -288,8 +288,8 @@ export const FACEBOOK_AD_ACCOUNT_WEBHOOK_DEFAULT_FIELDS = [
   "with_issues_ad_objects",
 ];
 
-
-export const FACEBOOK_CONVERSATION_FIELDS_BASE = "id,snippet,unread_count,updated_time,participants";
+export const FACEBOOK_CONVERSATION_FIELDS_BASE =
+  "id,snippet,unread_count,updated_time,participants";
 
 /** Endpoint for subscribing to page webhooks */
 export const FACEBOOK_WEBHOOK_SUBSCRIBE_ENDPOINT = (pageId: string) =>

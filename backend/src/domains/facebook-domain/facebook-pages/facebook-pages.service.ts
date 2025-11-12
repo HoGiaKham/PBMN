@@ -39,7 +39,6 @@ import {
 
 @Injectable()
 export class FacebookPagesService {
-
   constructor(
     private readonly producer: FacebookSyncProducer,
     private readonly cacheService: CacheService,
@@ -55,7 +54,7 @@ export class FacebookPagesService {
     private readonly accountUserRepo: Repository<AccountUser>,
     @Inject(ChannelSyncLogRepositoryToken)
     private readonly syncLogRepo: IChannelSyncLogRepository,
-  ) { }
+  ) {}
 
   async getPages(
     userId: number,
@@ -382,7 +381,10 @@ export class FacebookPagesService {
         if (!failedWebhook.channelId) continue;
 
         try {
-          await this.updateWebhookStatus(failedWebhook.channelId, ChannelWebhookStatusEnum.ERROR);
+          await this.updateWebhookStatus(
+            failedWebhook.channelId,
+            ChannelWebhookStatusEnum.ERROR,
+          );
         } catch {
           continue;
         }
@@ -504,10 +506,10 @@ export class FacebookPagesService {
           };
         })
         .filter((p) => p !== null) as Array<{
-          id: string;
-          access_token: string;
-          channelId: number;
-        }>;
+        id: string;
+        access_token: string;
+        channelId: number;
+      }>;
 
       // 7. Batch unsubscribe webhooks (only for channels without other connections)
       if (pagesForUnsubscribe.length > 0) {
@@ -515,7 +517,6 @@ export class FacebookPagesService {
           userId,
           pagesForUnsubscribe,
         );
-
       }
 
       // 8. Update account_channel mapping (set inactive)
@@ -586,10 +587,7 @@ export class FacebookPagesService {
       updatePayload.lastSyncedAt = lastSyncedAt ?? new Date();
     }
 
-    await this.channelRepo.update(
-      { id: channelId },
-      updatePayload,
-    );
+    await this.channelRepo.update({ id: channelId }, updatePayload);
 
     if (notify && userId && pageId) {
       this.notificationGateway.sendToUser(userId, "facebook:sync-status", {

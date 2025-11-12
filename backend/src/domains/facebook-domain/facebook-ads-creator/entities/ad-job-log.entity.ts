@@ -5,6 +5,7 @@ import {
   PrimaryGeneratedColumn,
   ManyToOne,
   Index,
+  JoinColumn,
 } from "typeorm";
 import { AdJob } from "./ad-job.entity";
 
@@ -16,25 +17,26 @@ export class AdJobLog {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column({ type: "int" })
+  @Column({ type: "int", name: "job_id" })
   jobId: number;
 
   @ManyToOne(() => AdJob, (job) => job.logs, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "job_id" })
   job: AdJob;
 
   // ví dụ: UPLOAD_ASSET | CREATE_CAMPAIGN | CREATE_ADSET | CREATE_CREATIVE | CREATE_AD | PIPELINE
-  @Column({ type: "varchar", length: 50 })
+  @Column({ type: "varchar", length: 50, name: "step" })
   step: string;
 
-  @Column({ type: "varchar", length: 10, default: "info" })
+  @Column({ type: "varchar", length: 10, default: "info", name: "status" })
   status: LogStatus;
 
-  @Column({ type: "text" })
+  @Column({ type: "text", name: "message" })
   message: string;
 
-  @Column({ type: "json", nullable: true })
+  @Column({ type: "json", nullable: true, name: "meta" })
   meta?: Record<string, any> | null;
 
-  @CreateDateColumn({ type: "timestamptz" })
+  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
   createdAt: Date;
 }

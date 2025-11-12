@@ -1,14 +1,6 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  CreateDateColumn,
-  UpdateDateColumn,
-  Index,
-} from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Index } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("conversation_ad_click")
 @Index("IDX_conversation_ad_click_channel", ["channelId"])
@@ -19,44 +11,35 @@ import { Channel } from "src/domains/channels/entities/channel.entity";
   "channelId",
   "timestamp",
 ])
-export class ConversationAdClickEntity {
-  @PrimaryGeneratedColumn("uuid")
-  id: string;
-
-  @Column()
+export class ConversationAdClickEntity extends BaseSnowflakeEntity {
+  @Column({ name: "psid" })
   psid: string;
 
-  @Column()
+  @Column({ name: "channel_id" })
   channelId: number;
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "channelId" })
+  @JoinColumn({ name: "channel_id" })
   channel: Channel;
 
-  @Column()
+  @Column({ name: "ad_id" })
   adId: string;
 
-  @Column()
+  @Column({ name: "source" })
   source: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, name: "post_id" })
   postId?: string;
 
-  @Column({ nullable: true, type: "text" })
+  @Column({ nullable: true, type: "text", name: "ad_title" })
   adTitle?: string;
 
-  @Column({ nullable: true, type: "text" })
+  @Column({ nullable: true, type: "text", name: "video_url" })
   videoUrl?: string;
 
-  @Column({ nullable: true, type: "text" })
+  @Column({ nullable: true, type: "text", name: "photo_url" })
   photoUrl?: string;
 
-  @Column({ type: "timestamptz" })
+  @Column({ type: "timestamptz", name: "timestamp" })
   timestamp: Date;
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
 }

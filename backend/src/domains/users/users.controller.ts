@@ -1,4 +1,16 @@
-import { Body, Controller, Delete, Get, NotFoundException, Param, ParseIntPipe, Post, Put, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CreateUserDto } from "./dto/create-user.dto";
@@ -14,7 +26,9 @@ export class UsersController {
 
   // GET /users
   @Get()
-  async findAll(@Query() query: FindUsersQueryDto): Promise<PaginatedResult<User>> {
+  async findAll(
+    @Query() query: FindUsersQueryDto,
+  ): Promise<PaginatedResult<User>> {
     return this.usersService.findAll(query);
   }
 

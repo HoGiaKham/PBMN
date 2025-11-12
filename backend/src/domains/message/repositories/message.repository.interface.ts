@@ -18,4 +18,3 @@ export interface IMessageRepository extends IBaseRepository<MessageEntity> {
 }
 
 export const MessageRepositoryToken = Symbol("IMessageRepository");
-

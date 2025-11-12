@@ -27,4 +27,3 @@ export class ChatMembersService {
     return qb.select(["user.id", "user.fullName", "user.username"]).getMany();
   }
 }
-

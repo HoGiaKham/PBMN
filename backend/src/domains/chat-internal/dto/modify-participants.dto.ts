@@ -26,4 +26,3 @@ export class RemoveParticipantsDto {
   @Min(1, { each: true })
   userIds: number[];
 }
-

@@ -5,7 +5,7 @@ import {
   OnGatewayConnection,
   SubscribeMessage,
   WebSocketGateway,
-  WebSocketServer
+  WebSocketServer,
 } from "@nestjs/websockets";
 import { Server, Socket } from "socket.io";
 import { NotificationPayload } from "../../../shared/types/notification.type";
@@ -24,13 +24,19 @@ export class NotificationGateway implements OnGatewayConnection {
   }
 
   @SubscribeMessage("join")
-  handleJoinGroup(@ConnectedSocket() client: Socket, @MessageBody() groupId: string) {
+  handleJoinGroup(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() groupId: string,
+  ) {
     client.join(groupId);
     return { success: true, groupId };
   }
 
   @SubscribeMessage("leave")
-  handleLeaveGroup(@ConnectedSocket() client: Socket, @MessageBody() groupId: string) {
+  handleLeaveGroup(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() groupId: string,
+  ) {
     client.leave(groupId);
     return { success: true, groupId };
   }

@@ -1,12 +1,10 @@
 import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 import {
   Column,
-  CreateDateColumn,
   Entity,
   OneToMany,
   PrimaryGeneratedColumn,
   Unique,
-  UpdateDateColumn,
 } from "typeorm";
 import {
   ChannelProvider,
@@ -14,29 +12,31 @@ import {
 } from "../types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
 import { ChannelSyncStatusEnum } from "../types/enums/channel-sync-status.enum";
+import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
 @Entity("channel")
 @Unique(["providerId"])
-export class Channel {
+export class Channel extends BaseTimestampEntity {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ name: "provider_id" })
   providerId: string;
 
-  @Column()
+  @Column({ name: "provider_name" })
   providerName: string;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, name: "provider_category" })
   providerCategory?: string;
 
-  @Column({ type: "enum", enum: ChannelProviderEnum })
+  @Column({ type: "enum", enum: ChannelProviderEnum, name: "provider" })
   provider: ChannelProvider;
 
   @Column({
     type: "enum",
     enum: ChannelWebhookStatusEnum,
     default: ChannelWebhookStatusEnum.INACTIVE,
+    name: "webhook_status",
   })
   webhookStatus: ChannelWebhookStatusEnum;
 
@@ -44,18 +44,13 @@ export class Channel {
     type: "varchar",
     length: 50,
     default: ChannelSyncStatusEnum.NEVER_SYNCED,
+    name: "sync_status",
   })
   syncStatus: ChannelSyncStatusEnum;
 
-  @Column({ type: "timestamptz", nullable: true })
+  @Column({ type: "timestamptz", nullable: true, name: "last_synced_at" })
   lastSyncedAt?: Date;
 
   @OneToMany(() => AccountChannel, (ac) => ac.channel)
   accountChannels: AccountChannel[];
-
-  @CreateDateColumn({ type: "timestamptz" })
-  createdAt: Date;
-
-  @UpdateDateColumn({ type: "timestamptz" })
-  updatedAt: Date;
 }

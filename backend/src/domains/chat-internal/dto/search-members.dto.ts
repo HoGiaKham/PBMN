@@ -6,4 +6,3 @@ export class SearchMembersDto {
   @MaxLength(120)
   keyword?: string;
 }
-

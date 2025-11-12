@@ -15,7 +15,7 @@ export class FacebookReferralExecutor implements IFacebookActionExecutor {
   constructor(
     private readonly channelsService: ChannelsService,
     private readonly conversationAdClicksService: ConversationAdClicksService,
-  ) { }
+  ) {}
 
   async execute(payload: {
     messaging: any;

@@ -8,4 +8,3 @@ export class ChatMessageReceiptRepository extends Repository<ChatMessageReceipt>
     super(ChatMessageReceipt, dataSource.manager);
   }
 }
-

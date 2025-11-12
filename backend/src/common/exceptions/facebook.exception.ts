@@ -28,11 +28,11 @@ export class FacebookApiException extends BaseFacebookException {
     const errorMessage = message || fbError?.message || "Facebook API Error";
     const errorDetails = fbError
       ? {
-        code: fbError.code,
-        type: fbError.type,
-        fbtrace_id: fbError.fbtrace_id,
-        raw: fbError,
-      }
+          code: fbError.code,
+          type: fbError.type,
+          fbtrace_id: fbError.fbtrace_id,
+          raw: fbError,
+        }
       : undefined;
 
     super(
