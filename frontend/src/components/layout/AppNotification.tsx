@@ -21,6 +21,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import SearchInput from "../common/form/SearchInput"
 import { createPortal } from "react-dom"
+import { AnimatePresence, motion } from "framer-motion"
 
 type NotificationDropdownProps = {
   showAlert?: boolean
@@ -76,7 +77,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
 
     refetchingRef.current = true
     Promise.resolve(refetch())
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         refetchingRef.current = false
         setShouldRefetch(false)
@@ -139,10 +140,13 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
     <div className="relative">
       <button
         onClick={handleToggleOpen}
-        className="relative rounded-full w-[36px] h-[36px] flex items-center justify-center hover:bg-gray-100"
+        className={clsx(
+          "relative w-[38px] h-[38px] rounded-df flex bg-slate-100 items-center justify-center text-slate-700",
+          "hover:bg-slate-100 transition-colors duration-200",
+        )}
         aria-label="Notifications"
       >
-        <Bell size={20} className="text-gray-700" />
+        <Bell size={21} />
         {(showAlert || hasUnread) && (
           <span className="absolute -top-[0px] -right-[0px] w-[12px] h-[12px]">
             <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping"></span>
@@ -152,173 +156,177 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
       </button>
       {typeof document !== "undefined" &&
         createPortal(
-          <>
-            {/* Backdrop */}
-            <div
-              className={clsx(
-                "fixed inset-0 z-[1000] transition-opacity duration-200",
-                open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
-                "bg-black/30",
-              )}
-              onClick={handleClose}
-              aria-hidden="true"
-            />
+          <AnimatePresence>
+            {open && (
+              <>
+                {/* Overlay */}
+                <motion.div
+                  key="overlay"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 0.4 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="fixed inset-0 bg-black z-[1000] cursor-pointer"
+                  onClick={() => setOpen(false)}
+                />
 
-            {/* Panel */}
-            <aside
-              role="dialog"
-              aria-modal="true"
-              aria-label="Bảng thông báo"
-              className={clsx(
-                "fixed right-0 top-0 h-dvh w-full max-w-[500px] z-[1001] bg-white border-l border-line shadow-xl",
-                "transition-transform duration-300 will-change-transform",
-                open ? "translate-x-0" : "translate-x-full",
-              )}
-            >
-              {/* Header */}
-              <div className="sticky top-0 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/60 pt-3">
-                <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-3">
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={"/notification"}
-                      className="flex items-center gap-3 hover:text-slate-950 text-slate-800"
-                    >
-                      <span className="font-semibold text-lg leading-none">Thông báo</span>
-                    </Link>
-                    {isFetching && (
-                      <span className="text-xs text-gray-500 font-medium">Đang tải...</span>
-                    )}
+                {/* Panel */}
+                <motion.aside
+                  key="panel"
+                  initial={{ x: "100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "100%" }}
+                  transition={{ duration: 0.2 }}
+                  className="fixed top-0 right-0 h-full max-w-[500px] w-full bg-white border-l border-line shadow-xl z-[1001] flex flex-col"
+                  role="dialog"
+                  aria-modal="true"
+                >
+                  {/* Header */}
+                  <div className="sticky top-0 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/60 pt-3">
+                    <div className="flex items-center justify-between gap-2 px-3 pt-1 pb-3">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={"/notification"}
+                          className="flex items-center gap-3 hover:text-slate-950 text-slate-800"
+                        >
+                          <span className="font-semibold text-lg leading-none">Thông báo</span>
+                        </Link>
+                        {isFetching && (
+                          <span className="text-xs text-gray-500 font-medium">Đang tải...</span>
+                        )}
+                      </div>
+                      <button
+                        ref={firstFocusableRef}
+                        type="button"
+                        onClick={handleClose}
+                        className="outline-none"
+                        aria-label="Đóng"
+                      >
+                        <X size={22} className="text-gray-500 bg-white" />
+                      </button>
+                    </div>
+
+                    {/* Tabs */}
+                    <div className="mt-3 flex border-b border-line px-3">
+                      <TabButton
+                        active={tab === "all"}
+                        onClick={() => setTab("all")}
+                        label="Tất cả"
+                        count={items.length}
+                      />
+                      <TabButton
+                        active={tab === "processing"}
+                        onClick={() => setTab("processing")}
+                        label="Đang xử lý"
+                        count={processingItems.length}
+                      />
+                      <TabButton
+                        active={tab === "resolved"}
+                        onClick={() => setTab("resolved")}
+                        label="Đã xử lý"
+                        count={resolvedItems.length}
+                      />
+                    </div>
+
+                    {/* Search */}
+                    <div className="px-3 py-4 border-b border-line">
+                      <SearchInput
+                        onSubmit={(value) => handleSearchSubmit(value)}
+                        placeholder="Tìm kiếm thông báo..."
+                        className="shadow-none"
+                      />
+                    </div>
                   </div>
-                  <button
-                    ref={firstFocusableRef}
-                    type="button"
-                    onClick={handleClose}
-                    className="outline-none"
-                    aria-label="Đóng"
-                  >
-                    <X size={22} className="text-gray-500 bg-white" />
-                  </button>
-                </div>
 
-                {/* Tabs */}
-                <div className="mt-3 flex border-b border-line px-3">
-                  <TabButton
-                    active={tab === "all"}
-                    onClick={() => setTab("all")}
-                    label="Tất cả"
-                    count={items.length}
-                  />
-                  <TabButton
-                    active={tab === "processing"}
-                    onClick={() => setTab("processing")}
-                    label="Đang xử lý"
-                    count={processingItems.length}
-                  />
-                  <TabButton
-                    active={tab === "resolved"}
-                    onClick={() => setTab("resolved")}
-                    label="Đã xử lý"
-                    count={resolvedItems.length}
-                  />
-                </div>
+                  {/* List */}
+                  <ul className="max-h-[calc(100dvh-172px)] overflow-y-auto custom-scrollbar">
+                    {isLoading && (
+                      <li className="px-4 py-6 text-sm text-gray-500 font-medium text-center">
+                        Đang tải danh sách...
+                      </li>
+                    )}
 
-                {/* Search */}
-                <div className="px-3 py-4 border-b border-line">
-                  <SearchInput
-                    onSubmit={(value) => handleSearchSubmit(value)}
-                    placeholder="Tìm kiếm thông báo..."
-                    className="shadow-none"
-                  />
-                </div>
-              </div>
+                    {isError && !isLoading && (
+                      <li className="px-4 py-3 text-sm text-red-600">
+                        Có lỗi khi tải thông báo.
+                        <button
+                          type="button"
+                          onClick={() => refetch()}
+                          className="ml-2 text-blue-600 underline"
+                        >
+                          Thử lại
+                        </button>
+                      </li>
+                    )}
 
-              {/* List */}
-              <ul className="max-h-[calc(100dvh-172px)] overflow-y-auto custom-scrollbar">
-                {isLoading && (
-                  <li className="px-4 py-6 text-sm text-gray-500 font-medium text-center">
-                    Đang tải danh sách...
-                  </li>
-                )}
+                    {!isLoading && !isError && activeList.length === 0 && (
+                      <li className="px-4 py-6 text-sm text-gray-500 font-medium text-center">
+                        {tab === "processing"
+                          ? "Không có thông báo đang xử lý."
+                          : tab === "all"
+                            ? "Không có thông báo"
+                            : "Không có thông báo đã xử lý."}
+                      </li>
+                    )}
 
-                {isError && !isLoading && (
-                  <li className="px-4 py-3 text-sm text-red-600">
-                    Có lỗi khi tải thông báo.
-                    <button
-                      type="button"
-                      onClick={() => refetch()}
-                      className="ml-2 text-blue-600 underline"
-                    >
-                      Thử lại
-                    </button>
-                  </li>
-                )}
-
-                {!isLoading && !isError && activeList.length === 0 && (
-                  <li className="px-4 py-6 text-sm text-gray-500 font-medium text-center">
-                    {tab === "processing"
-                      ? "Không có thông báo đang xử lý."
-                      : tab === "all"
-                        ? "Không có thông báo"
-                        : "Không có thông báo đã xử lý."}
-                  </li>
-                )}
-
-                {!isLoading &&
-                  !isError &&
-                  activeList.map((n: Notification) => (
-                    <li
-                      key={n.id}
-                      className="px-4 pt-4 pb-3 text-sm border-b border-line cursor-pointer hover:bg-gray-50 group relative"
-                    >
-                      <div className="flex items-start gap-4">
-                        <NotificationIcon status={n.status} />
-                        <div className="relative top-[-4px] flex-1 min-w-0">
-                          <div
-                            className={clsx(
-                              "flex items-start justify-between gap-6 text-[0.9rem] font-semibold",
-                              n.isRead ? "text-gray-600" : "text-gray-900",
-                            )}
-                          >
-                            <span className="leading-6">{n.title}</span>
-                            <div className="h-6 flex items-center justify-center">
-                              {!n.isRead && (
-                                <span className="relative w-[12px] h-[12px] min-w-[12px] min-h-[12px]">
-                                  <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex h-full w-full rounded-full bg-primary/60 opacity-75 animate-ping"></span>
-                                  <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex rounded-full h-[8px] w-[8px] bg-primary"></span>
-                                </span>
-                              )}
+                    {!isLoading &&
+                      !isError &&
+                      activeList.map((n: Notification) => (
+                        <li
+                          key={n.id}
+                          className="px-4 pt-4 pb-3 text-sm border-b border-line cursor-pointer hover:bg-gray-50 group relative"
+                        >
+                          <div className="flex items-start gap-4">
+                            <NotificationIcon status={n.status} />
+                            <div className="relative top-[-4px] flex-1 min-w-0">
+                              <div
+                                className={clsx(
+                                  "flex items-start justify-between gap-6 text-[0.9rem] font-semibold",
+                                  n.isRead ? "text-gray-600" : "text-gray-900",
+                                )}
+                              >
+                                <span className="leading-6">{n.title}</span>
+                                <div className="h-6 flex items-center justify-center">
+                                  {!n.isRead && (
+                                    <span className="relative w-[12px] h-[12px] min-w-[12px] min-h-[12px]">
+                                      <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex h-full w-full rounded-full bg-primary/60 opacity-75 animate-ping"></span>
+                                      <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex rounded-full h-[8px] w-[8px] bg-primary"></span>
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <p
+                                className={clsx(
+                                  "mt-1 text-[0.8rem] line-clamp-2",
+                                  n.isRead ? "text-gray-500" : "text-gray-700",
+                                )}
+                              >
+                                {n.content}
+                              </p>
+                              <div className="mt-2 flex items-center gap-5">
+                                <p className="text-xs font-medium text-gray-500 shrink-0">
+                                  {formatMessageTime(n.createdAt)}
+                                </p>
+                                {!n.isRead && n.userId && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleMarkRead(n.id, true)}
+                                    className="group-hover:opacity-100 hover:text-primary flex items-center gap-1 opacity-0 transition text-xs text-gray-500 font-medium"
+                                  >
+                                    <CheckCheck size={14} />
+                                    Đánh dấu đã xem
+                                  </button>
+                                )}
+                              </div>
                             </div>
                           </div>
-                          <p
-                            className={clsx(
-                              "mt-1 text-[0.8rem] line-clamp-2",
-                              n.isRead ? "text-gray-500" : "text-gray-700",
-                            )}
-                          >
-                            {n.content}
-                          </p>
-                          <div className="mt-2 flex items-center gap-5">
-                            <p className="text-xs font-medium text-gray-500 shrink-0">
-                              {formatMessageTime(n.createdAt)}
-                            </p>
-                            {!n.isRead && n.userId && (
-                              <button
-                                type="button"
-                                onClick={() => handleMarkRead(n.id, true)}
-                                className="group-hover:opacity-100 hover:text-primary flex items-center gap-1 opacity-0 transition text-xs text-gray-500 font-medium"
-                              >
-                                <CheckCheck size={14} />
-                                Đánh dấu đã xem
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-              </ul>
-            </aside>
-          </>,
+                        </li>
+                      ))}
+                  </ul>
+                </motion.aside>
+              </>
+            )}
+          </AnimatePresence>,
           document.body,
         )}
     </div>

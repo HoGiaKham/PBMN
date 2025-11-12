@@ -16,6 +16,7 @@ import {
 } from "react-icons/lu"
 import AppNotification from "./AppNotification"
 import { MenuItem, menuItems } from "./AppSidebarMenu"
+import AppChat from "../common/chat-internal/AppChat"
 
 export default function AppHeader() {
   const { sidebarCollapsed } = useTheme()
@@ -171,7 +172,11 @@ export default function AppHeader() {
         </div>
 
         <div className="flex items-center gap-5">
-          <AppNotification showAlert={showNotificationAlert} />
+          <div className="flex items-center gap-2">
+            <AppChat />
+
+            <AppNotification showAlert={showNotificationAlert} />
+          </div>
 
           <UserDropdown />
         </div>
@@ -212,9 +217,9 @@ function UserDropdown() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2.5 "
+        className="flex items-center"
       >
-        <div className="w-[36px] h-[36px] rounded-full bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+        <div className="w-[38px] h-[38px] rounded-df bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center flex-shrink-0 shadow-md">
           <UserRound size={20} />
         </div>
       </button>
