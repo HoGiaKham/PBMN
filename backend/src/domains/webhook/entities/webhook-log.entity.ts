@@ -22,6 +22,6 @@ export class WebhookLog {
   @Column({ type: "json", nullable: true })
   metadata?: Record<string, any>;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 }

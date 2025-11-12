@@ -47,7 +47,7 @@ export class FacebookCommentEntity {
   @Column({ type: "text", nullable: true })
   message?: string; // Nội dung comment
 
-  @Column({ type: "timestamp" })
+  @Column({ type: "timestamptz" })
   createdTime: Date; // Facebook created_time (Unix timestamp)
 
   @Column({ type: "json", nullable: true })
@@ -56,9 +56,9 @@ export class FacebookCommentEntity {
   @Column({ type: "json", nullable: true })
   rawPayload?: any; // Raw payload từ webhook để debug
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

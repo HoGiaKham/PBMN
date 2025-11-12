@@ -30,6 +30,9 @@ export class TableConfigActive {
   @JoinColumn({ name: "configId" })
   config: TableConfig;
 
-  @CreateDateColumn() createdAt: Date;
-  @UpdateDateColumn() updatedAt: Date;
+  @CreateDateColumn({ type: "timestamptz" })
+  createdAt: Date;
+
+  @UpdateDateColumn({ type: "timestamptz" })
+  updatedAt: Date;
 }

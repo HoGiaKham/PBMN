@@ -68,9 +68,9 @@ export class QuickReplyTemplateEntity {
   @JoinColumn({ name: "updatedBy" })
   updater?: User;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

@@ -30,16 +30,16 @@ export class ChatRoom {
   @Column({ type: "int" })
   createdById: number;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   lastMessageAt?: Date | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 
-  @DeleteDateColumn({ nullable: true })
+  @DeleteDateColumn({ type: "timestamptz", nullable: true })
   deletedAt?: Date | null;
 
   @OneToMany(() => ChatParticipant, (participant) => participant.room, {

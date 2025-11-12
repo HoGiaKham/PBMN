@@ -28,9 +28,9 @@ export class ColumnGroup {
   @OneToMany(() => ColumnDef, (col) => col.group)
   columns: ColumnDef[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

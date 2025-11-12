@@ -37,6 +37,6 @@ export class ConversationTagPivotEntity {
   @JoinColumn({ name: "assignedBy" })
   assignedByUser?: User;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 }

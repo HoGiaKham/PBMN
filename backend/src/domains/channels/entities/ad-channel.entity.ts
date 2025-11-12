@@ -47,9 +47,9 @@ export class AdChannel {
   @OneToMany(() => AccountAdChannel, (ac) => ac.adChannel)
   accountAdChannels: AccountAdChannel[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

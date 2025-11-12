@@ -21,6 +21,6 @@ export class ReportAdSpend {
   @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
   spend: number;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

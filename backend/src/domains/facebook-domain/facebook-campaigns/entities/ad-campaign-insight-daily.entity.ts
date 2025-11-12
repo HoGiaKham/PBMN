@@ -82,9 +82,9 @@ export class AdCampaignInsightDaily {
   @Column({ type: "simple-json", nullable: true })
   raw?: Record<string, any> | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

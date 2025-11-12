@@ -40,9 +40,9 @@ export class AdBatch {
   @OneToMany(() => AdJob, (job) => job.batch, { cascade: false })
   jobs: AdJob[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

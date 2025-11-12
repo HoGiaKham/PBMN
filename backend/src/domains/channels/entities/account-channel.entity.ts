@@ -54,12 +54,12 @@ export class AccountChannel {
   @Column({ type: "varchar", length: 1000, nullable: true })
   accessToken?: string;
 
-  @Column({ nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   expiresAt?: Date;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

@@ -17,10 +17,10 @@ export class WorkflowRun {
   @Column({ type: "varchar", length: 80 })
   workflowName: string;
 
-  @Column({ type: "datetime", precision: 6 })
+  @Column({ type: "timestamptz", precision: 6 })
   startedAt: Date;
 
-  @Column({ type: "datetime", precision: 6, nullable: true })
+  @Column({ type: "timestamptz", precision: 6, nullable: true })
   finishedAt?: Date;
 
   @Column({

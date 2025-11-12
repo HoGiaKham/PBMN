@@ -143,7 +143,7 @@ export class OrderEntity {
   @Column({ type: "decimal", precision: 15, scale: 2, default: 0 })
   paidAmount: number;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   paidAt?: Date;
 
   // ============ SHIPPING INFORMATION ============
@@ -177,10 +177,10 @@ export class OrderEntity {
   @Column({ nullable: true })
   trackingNumber?: string;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   estimatedDeliveryDate?: Date;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   actualDeliveryDate?: Date;
 
   // ============ NOTES ============
@@ -194,19 +194,19 @@ export class OrderEntity {
   cancelReason?: string; // Lý do hủy
 
   // ============ TIMESTAMPS ============
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   confirmedAt?: Date;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   shippedAt?: Date;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   deliveredAt?: Date;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   cancelledAt?: Date;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   statusUpdatedAt?: Date; // Thời gian trạng thái đơn hàng thay đổi lần cuối
 
   // ============ USER TRACKING ============
@@ -224,9 +224,9 @@ export class OrderEntity {
   @JoinColumn({ name: "updatedBy" })
   updater?: User;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

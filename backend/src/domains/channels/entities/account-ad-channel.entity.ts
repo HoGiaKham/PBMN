@@ -61,9 +61,9 @@ export class AccountAdChannel {
   @Column({ type: "simple-array", nullable: true })
   roles?: AccountAdChannelRole[] | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

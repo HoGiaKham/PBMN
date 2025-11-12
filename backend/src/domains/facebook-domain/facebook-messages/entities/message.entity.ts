@@ -60,7 +60,7 @@ export class MessageEntity {
   @JoinColumn({ name: "internalUserId" })
   internalUser?: User;
 
-  @Column({ type: "timestamp" })
+  @Column({ type: "timestamptz" })
   sentAt: Date;
 
   @Column({ type: "enum", enum: ["inbound", "outbound"] })
@@ -76,6 +76,6 @@ export class MessageEntity {
   @Column({ default: false })
   isSent: boolean;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 }

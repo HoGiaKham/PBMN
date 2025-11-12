@@ -47,15 +47,15 @@ export class Channel {
   })
   syncStatus: ChannelSyncStatusEnum;
 
-  @Column({ nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   lastSyncedAt?: Date;
 
   @OneToMany(() => AccountChannel, (ac) => ac.channel)
   accountChannels: AccountChannel[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

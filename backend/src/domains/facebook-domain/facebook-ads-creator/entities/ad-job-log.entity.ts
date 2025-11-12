@@ -35,6 +35,6 @@ export class AdJobLog {
   @Column({ type: "json", nullable: true })
   meta?: Record<string, any> | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 }

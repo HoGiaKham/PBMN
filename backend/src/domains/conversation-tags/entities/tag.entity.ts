@@ -47,9 +47,9 @@ export class TagEntity {
   @JoinColumn({ name: "createdBy" })
   creator?: User;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

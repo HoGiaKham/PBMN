@@ -39,12 +39,12 @@ export class AccountUser {
   @Column({ type: "varchar", length: 1000, nullable: true })
   refreshToken?: string;
 
-  @Column({ nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   expiresAt?: Date;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

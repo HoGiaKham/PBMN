@@ -19,16 +19,16 @@ export class WorkflowBatch {
   businessDate: string;
 
   // cửa sổ 10 phút: start/end
-  @Column({ type: "datetime", precision: 6 })
+  @Column({ type: "timestamptz", precision: 6 })
   windowStart: Date;
 
-  @Column({ type: "datetime", precision: 6 })
+  @Column({ type: "timestamptz", precision: 6 })
   windowEnd: Date;
 
   // ví dụ: 2025-09-08_10:00 (UTC hoặc theo TZ bạn chọn)
   @Column({ type: "varchar", length: 32 })
   batchKey: string;
 
-  @CreateDateColumn({ type: "datetime", precision: 6 })
+  @CreateDateColumn({ type: "timestamptz", precision: 6 })
   createdAt: Date;
 }

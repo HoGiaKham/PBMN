@@ -38,6 +38,6 @@ export class WorkflowAdEvent {
   @Column({ type: "json", nullable: true })
   data?: Record<string, any>;
 
-  @Column({ type: "datetime", precision: 6 })
+  @Column({ type: "timestamptz", precision: 6 })
   eventAt: Date;
 }

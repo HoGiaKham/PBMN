@@ -20,10 +20,10 @@ export class WorkflowAccountRun {
   @Column({ type: "varchar", length: 128 })
   accountId: string;
 
-  @Column({ type: "datetime", precision: 6 })
+  @Column({ type: "timestamptz", precision: 6 })
   startedAt: Date;
 
-  @Column({ type: "datetime", precision: 6, nullable: true })
+  @Column({ type: "timestamptz", precision: 6, nullable: true })
   finishedAt?: Date;
 
   @Column({

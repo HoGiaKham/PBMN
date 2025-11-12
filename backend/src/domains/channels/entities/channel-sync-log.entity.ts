@@ -99,18 +99,18 @@ export class ChannelSyncLogEntity {
   /**
    * Thời gian bắt đầu sync
    */
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   startedAt?: Date;
 
   /**
    * Thời gian kết thúc sync
    */
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   completedAt?: Date;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

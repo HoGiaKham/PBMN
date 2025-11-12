@@ -46,7 +46,7 @@ export class ConversationEntity {
   @Column({ default: 0 })
   unreadCount: number;
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   lastMessageAt?: Date;
 
   @Column({ default: false })
@@ -73,7 +73,7 @@ export class ConversationEntity {
   @Column({ type: "enum", enum: ["inbox", "comment"], default: "inbox" })
   conversationType: "inbox" | "comment";
 
-  @Column({ type: "timestamp", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   lastInboundMessageAt?: Date;
 
   @Column({ type: "json", nullable: true })
@@ -100,9 +100,9 @@ export class ConversationEntity {
   @JoinColumn({ name: "assignedByUserId" })
   assignedByUser?: User;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

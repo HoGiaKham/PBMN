@@ -48,9 +48,9 @@ export class AdJob {
   @OneToMany(() => AdJobLog, (log) => log.job, { cascade: true })
   logs: AdJobLog[];
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

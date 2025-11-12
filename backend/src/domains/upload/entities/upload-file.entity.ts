@@ -46,9 +46,9 @@ export class UploadFile {
   @Column({ type: "varchar", length: 64, nullable: true })
   hash?: string | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

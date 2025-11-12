@@ -18,13 +18,13 @@ export class ChatMessageReceipt {
   @PrimaryColumn("int", { name: "user_id" })
   userId: number;
 
-  @Column({ type: "timestamp", nullable: true, name: "read_at" })
+  @Column({ type: "timestamptz", nullable: true, name: "read_at" })
   readAt?: Date | null;
 
-  @CreateDateColumn({ name: "created_at" })
+  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: "updated_at" })
+  @UpdateDateColumn({ type: "timestamptz", name: "updated_at" })
   updatedAt: Date;
 
   @ManyToOne(() => ChatMessage, { onDelete: "CASCADE" })

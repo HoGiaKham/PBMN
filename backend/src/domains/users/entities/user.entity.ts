@@ -35,14 +35,14 @@ export class User {
   @Column({ default: true })
   isActive: boolean;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 
   @Exclude() // Không cần thiết cho client
-  @DeleteDateColumn({ nullable: true })
+  @DeleteDateColumn({ type: "timestamptz", nullable: true })
   deletedAt?: Date;
 
   @ManyToMany(() => Role, (role) => role.users)

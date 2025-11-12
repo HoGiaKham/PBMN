@@ -36,9 +36,9 @@ export class AdChannelWorkflow {
   @Index("IDX_ad_channel_workflows_user_id")
   userId: number;
 
-  @CreateDateColumn({ name: "created_at" })
+  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
   createdAt: Date;
 
-  @UpdateDateColumn({ name: "updated_at" })
+  @UpdateDateColumn({ type: "timestamptz", name: "updated_at" })
   updatedAt: Date;
 }

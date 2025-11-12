@@ -51,12 +51,12 @@ export class ConversationAdClickEntity {
   @Column({ nullable: true, type: "text" })
   photoUrl?: string;
 
-  @Column({ type: "timestamp" })
+  @Column({ type: "timestamptz" })
   timestamp: Date;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

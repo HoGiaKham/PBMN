@@ -53,11 +53,11 @@ export class AdActionLog {
   @Index()
   status: AdActionStatus;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   @Index()
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   @Index()
   updatedAt: Date;
 }

@@ -55,15 +55,15 @@ export class Notification {
   isRead: boolean;
 
   // Thời điểm đọc (hữu ích hơn chỉ boolean isRead)
-  @Column({ type: "datetime", nullable: true })
+  @Column({ type: "timestamptz", nullable: true })
   readAt: Date | null;
 
   @Column({ type: "json", nullable: true })
   meta?: Record<string, any> | null;
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }

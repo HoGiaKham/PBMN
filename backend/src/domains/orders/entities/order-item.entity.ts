@@ -48,9 +48,9 @@ export class OrderItemEntity {
   @Column({ nullable: true })
   productId?: string; // ID sản phẩm (nếu có)
 
-  @CreateDateColumn()
+  @CreateDateColumn({ type: "timestamptz" })
   createdAt: Date;
 
-  @UpdateDateColumn()
+  @UpdateDateColumn({ type: "timestamptz" })
   updatedAt: Date;
 }
