@@ -1,4 +1,5 @@
 import { Module } from "@nestjs/common";
+import { HttpModule } from "@nestjs/axios";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { CommonModule } from "src/common/common.module";
 import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
@@ -17,6 +18,7 @@ import { Account } from "./entities/account.entity";
       AccountChannel,
     ]),
     CommonModule,
+    HttpModule,
   ],
   providers: [AccountsService],
   controllers: [AccountsController],
