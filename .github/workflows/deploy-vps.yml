@@ -4,26 +4,25 @@ on:
   workflow_run:
     workflows: ["Docker Build & Push (release)"]
     types: [completed]
-    # BỎ branches để nhận cả push vào release, tag, và workflow_dispatch
 
 permissions:
   contents: read
 
 jobs:
   deploy:
-    # Chỉ bỏ qua pull_request; nhận push/tag/manual
     if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request' }}
     runs-on: ubuntu-latest
     environment: production
 
     steps:
-      # (tạm) in thông tin trigger để debug nếu cần
-      - name: Debug trigger
+      - name: Debug trigger info
         run: |
-          echo "event: ${{ github.event.workflow_run.event }}"
-          echo "head_branch: ${{ github.event.workflow_run.head_branch }}"
+          echo "Triggered by workflow: ${{ github.event.workflow_run.name }}"
+          echo "Event: ${{ github.event.workflow_run.event }}"
+          echo "Conclusion: ${{ github.event.workflow_run.conclusion }}"
+          echo "Branch: ${{ github.event.workflow_run.head_branch }}"
 
-      - name: SSH to VPS & deploy
+      - name: SSH to VPS & deploy updated services
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -33,8 +32,19 @@ jobs:
           script_stop: true
           script: |
             set -e
+
             cd /opt/phanbonmiennam.net/ads
+
+            echo "🔐 Logging in to Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-            docker compose -f docker-compose.yml pull backend frontend
-            docker compose -f docker-compose.yml up -d --no-deps backend frontend
+
+            echo "⬇️ Pulling latest backend & frontend images..."
+            docker compose -f docker-compose.yml pull backend_1 backend_2 frontend_1 frontend_2
+
+            echo "🚀 Restarting services..."
+            docker compose -f docker-compose.yml up -d --no-deps backend_1 backend_2 frontend_1 frontend_2
+
+            echo "🧹 Cleaning up old images..."
             docker image prune -f
+
+            echo "✅ Deployment completed successfully!"
