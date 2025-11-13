@@ -7,9 +7,9 @@ import {
   ShippingProvider,
 } from "@/lib/shared/enums/order.enums"
 import { CustomerSource, CustomerType, CustomerStatus } from "@/lib/shared/enums/customer.enums"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
-export interface OrderItem {
-  id: string
+export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
   orderId: string
   title: string
   subtitle?: string
@@ -19,8 +19,6 @@ export interface OrderItem {
   imageUrl?: string
   sku?: string
   productId?: string
-  createdAt: string
-  updatedAt: string
 }
 
 export interface ShippingAddress {
@@ -32,8 +30,7 @@ export interface ShippingAddress {
   country?: string
 }
 
-export interface Customer {
-  id: string
+export interface Customer extends IdentifiableEntity, TimestampedEntity {
   name: string
   source: CustomerSource
   type: CustomerType
@@ -52,18 +49,15 @@ export interface Customer {
     isDefault?: boolean
   }>
   notes?: string
-  createdAt: string
-  updatedAt: string
 }
 
-export interface Order {
-  id: string
+export interface Order extends IdentifiableEntity, TimestampedEntity {
   orderNumber: number
   orderType: OrderType
   conversationId?: string
   sourcePlatformId?: string
   externalOrderId?: string
-  channelId?: number
+  channelId?: string
   customerId: string
   customer?: Customer
   orderStatus: OrderStatus
@@ -91,20 +85,18 @@ export interface Order {
   deliveredAt?: string
   cancelledAt?: string
   statusUpdatedAt?: string
-  createdBy?: number
+  createdBy?: string
   creator?: {
-    id: number
+    id: string
     username: string
     fullName?: string
   }
-  updatedBy?: number
+  updatedBy?: string
   updater?: {
-    id: number
+    id: string
     username: string
     fullName?: string
   }
-  createdAt: string
-  updatedAt: string
 }
 
 export interface CreateOrderItemDto {
@@ -121,7 +113,7 @@ export interface CreateOrderDto {
   orderType?: OrderType
   conversationId?: string
   sourcePlatformId?: string
-  channelId?: number
+  channelId?: string
   customerId?: string
   customerName?: string
   customerPhone?: string

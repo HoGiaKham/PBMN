@@ -1,10 +1,10 @@
 export interface BatchJobResponse {
-  id: number
-  uploadFileId: number
+  id: string
+  uploadFileId: string
 }
 
 export interface BatchResponse {
-  batchId: number
+  batchId: string
   totalRequested: number
   totalAccepted: number
   totalRejected: number

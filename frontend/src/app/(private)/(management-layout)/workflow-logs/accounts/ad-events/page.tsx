@@ -42,8 +42,7 @@ const STATUS_MAP: Record<string, { label: string; variant: "active" | "failed" }
 export default function AdEventsPage() {
   const searchParams = useSearchParams()
   const accountRunIdStr = searchParams.get("accountRunId")
-  const accountRunId =
-    accountRunIdStr && !Number.isNaN(Number(accountRunIdStr)) ? Number(accountRunIdStr) : undefined
+  const accountRunId = accountRunIdStr && accountRunIdStr.trim() !== "" ? accountRunIdStr.trim() : undefined
 
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(50)

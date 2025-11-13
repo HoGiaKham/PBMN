@@ -3,7 +3,7 @@ export interface IdentifiableEntity {
 }
 
 export interface TimestampedEntity {
-  createdAt: Date
-  updatedAt: Date
+  createdAt: string
+  updatedAt: string
 }
 

@@ -1,5 +1,6 @@
 import httpRequest, { httpUploadRequest } from "@/lib/server/httpRequest"
-import { NormalizedAttachment } from "../dto"
+import { UploadFile } from "@/features/file-upload/types/upload-file"
+import { NormalizedAttachment } from "@/features/conversation"
 
 export interface FacebookAttachment {
   id: string
@@ -10,21 +11,7 @@ export interface FacebookAttachment {
   size?: number
 }
 
-export interface UploadFileMetadata {
-  id: number
-  bucket: string
-  filename: string
-  originalName: string
-  mimeType: string
-  size: number
-  relativePath: string
-  userId: number | null
-  extension: string
-  destination: string
-  hash?: string | null // Facebook attachment ID
-  createdAt: string
-  updatedAt: string
-}
+export type UploadFileMetadata = UploadFile & { destination: string }
 
 /**
  * Upload files lên Facebook Message Attachments

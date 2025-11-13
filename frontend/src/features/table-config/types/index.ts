@@ -3,9 +3,9 @@ export * from "./table-config"
 export * from "./table-config-with-column-metas"
 export * from "./meta-data-options.type"
 export {
-  ColumnGroupCode,
-  ColumnFormat,
-  DataSource,
-  TableConfigScope,
-  TableConfigSource,
+  ColumnGroupCodeEnum,
+  ColumnFormatEnum,
+  DataSourceEnum,
+  TableConfigScopeEnum,
+  TableConfigSourceEnum,
 } from "@/lib/shared/enums"

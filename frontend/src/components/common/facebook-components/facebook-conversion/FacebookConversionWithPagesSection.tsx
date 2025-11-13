@@ -106,7 +106,7 @@ function FacebookConversionWithPagesSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasPage, selectedPage, promotedPageId, allowedChannels])
 
-  function handleChangeChannel(newChannelId: number) {
+  function handleChangeChannel(newChannelId: string) {
     const allowed = allowedChannels.find(({ channel }) => channel.id === newChannelId) || null
     onChangePage(allowed)
     onChange(

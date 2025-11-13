@@ -17,6 +17,7 @@ interface ToastMessageProps {
   status: NotificationStatus
   title?: string
   content?: string
+  toastType?: NotificationType
 }
 
 interface ShowToastParams {
@@ -31,15 +32,20 @@ export function showToast({
   status,
   title,
   content,
-  type = "SYSTEM",
+  type: _type = "SYSTEM",
   duration = 4000,
 }: ShowToastParams) {
-  toast.custom(() => <ToastMessage status={status} title={title} content={content} />, {
-    duration,
-  })
+  toast.custom(
+    (id) => (
+      <ToastMessage id={id} status={status} title={title} content={content} toastType={_type} />
+    ),
+    {
+      duration,
+    },
+  )
 }
 
-export function ToastMessage({ id, status, title, content }: ToastMessageProps) {
+export function ToastMessage({ id, status, title, content, toastType }: ToastMessageProps) {
   const getStatusStyle = () => {
     switch (status) {
       case "success":
@@ -87,6 +93,7 @@ export function ToastMessage({ id, status, title, content }: ToastMessageProps) 
           !["success", "failed", "processing", "new_message"].includes(status) &&
             "text-blue-900 hover:bg-blue-100",
         )}
+      data-toast-type={toastType}
       >
         <X size={18} />
       </button>

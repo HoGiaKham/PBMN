@@ -36,14 +36,14 @@ export default function FacebookAdChannelWorkflowTab({
 
   // Mutations
   const addMutation = useMutation({
-    mutationFn: (workflowId: number) => addWorkflowToAdChannel(adChannelId!, workflowId),
+    mutationFn: (workflowId: string) => addWorkflowToAdChannel(adChannelId!, workflowId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannelId] })
     },
   })
 
   const removeMutation = useMutation({
-    mutationFn: (workflowId: number) => removeWorkflowFromAdChannel(adChannelId!, workflowId),
+    mutationFn: (workflowId: string) => removeWorkflowFromAdChannel(adChannelId!, workflowId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannelId] })
     },
@@ -57,7 +57,7 @@ export default function FacebookAdChannelWorkflowTab({
 
   // Toggle workflow (add/remove)
   const handleToggle = useCallback(
-    (workflowId: number) => {
+    (workflowId: string) => {
       if (!adChannelId) return
 
       if (selectedIds.has(workflowId)) {
@@ -102,7 +102,7 @@ export default function FacebookAdChannelWorkflowTab({
 type WorkflowItemProps = {
   workflow: Workflow
   isSelected: boolean
-  onToggle: (workflowId: number) => void
+  onToggle: (workflowId: string) => void
 }
 
 function WorkflowItem({ workflow, isSelected, onToggle }: WorkflowItemProps) {

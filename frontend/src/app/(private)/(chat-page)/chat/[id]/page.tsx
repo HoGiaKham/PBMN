@@ -80,10 +80,6 @@ function ChatPageContent({ channel }: { channel: Channel }) {
     }
   }, [setHeaderContent, conversationsContext])
 
-  const handleChannelChange = useMemo(
-    () => (channelId: string) => router.push(`/chat/${channelId}`),
-    [router],
-  )
 
   useLayoutEffect(() => {
     if (typeof window === "undefined") return
@@ -113,6 +109,13 @@ function ChatPageContent({ channel }: { channel: Channel }) {
     hasUserAdjustedSidebarRef.current = true
     setIsOpenSidebarInfo(false)
   }, [])
+
+  const handleChannelChange = useCallback(
+    (channelId: string) => {
+      router.push(`/chat/${channelId}`)
+    },
+    [router],
+  )
 
   return (
     <div className="h-[calc(100vh-var(--header-height))] w-full flex text-sm">

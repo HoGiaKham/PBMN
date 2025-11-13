@@ -13,8 +13,8 @@ interface ConversationCommentsProps {
   loading: boolean
   currentUserId: string
   onCreateComment: (content: string) => Promise<void>
-  onUpdateComment: (commentId: number, content: string) => Promise<void>
-  onDeleteComment: (commentId: number) => Promise<void>
+  onUpdateComment: (commentId: string, content: string) => Promise<void>
+  onDeleteComment: (commentId: string) => Promise<void>
 }
 
 export default function ConversationComments({
@@ -26,7 +26,7 @@ export default function ConversationComments({
   onDeleteComment,
 }: ConversationCommentsProps) {
   const [newComment, setNewComment] = useState("")
-  const [editingCommentId, setEditingCommentId] = useState<number | null>(null)
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
   const [editingCommentText, setEditingCommentText] = useState("")
 
   const handleCreate = async () => {
@@ -35,7 +35,7 @@ export default function ConversationComments({
     setNewComment("")
   }
 
-  const handleUpdate = async (commentId: number) => {
+  const handleUpdate = async (commentId: string) => {
     if (!editingCommentText.trim()) return
     await onUpdateComment(commentId, editingCommentText.trim())
     setEditingCommentId(null)

@@ -1,5 +1,5 @@
 import { FacebookCampaign, CampaignStatus } from "@/features/facebook/types"
-import { DataSource, TableConfigSource } from "@/features/table-config/types"
+import { DataSourceEnum, TableConfigSourceEnum } from "@/features/table-config/types"
 import { useCampaignsInfiniteQuery } from "@/hooks/queries/infinite/useCampaignsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
 import { useEffect, useMemo, useState, useCallback } from "react"
@@ -24,11 +24,11 @@ export default function FacebookCampaignTab({ onView }: Props) {
   const { activeConfig } = useActiveTableConfig()
 
   const fields = useMemo(() => {
-    if (!activeConfig || activeConfig.source != TableConfigSource.CAMPAIGNS) return undefined
+    if (!activeConfig || activeConfig.source != TableConfigSourceEnum.CAMPAIGNS) return undefined
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
       defaultFields: ["id", "name", "status"],
-      includeSources: [DataSource.INSIGHTS, DataSource.CAMPAIGNS],
+      includeSources: [DataSourceEnum.INSIGHTS, DataSourceEnum.CAMPAIGNS],
     })
   }, [activeConfig])
 
@@ -71,7 +71,7 @@ export default function FacebookCampaignTab({ onView }: Props) {
   }, [refreshTick, refetch])
 
   const handleClickName = (row: FacebookCampaign) => {
-    goToTabWithQueryChanges(TableConfigSource.ADSETS, {
+    goToTabWithQueryChanges(TableConfigSourceEnum.ADSETS, {
       campaignId: row.id,
       adsetId: null,
     })

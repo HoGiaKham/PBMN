@@ -317,9 +317,14 @@ export default function OrdersPage() {
   }, [])
 
   const handleDelete = useCallback(
-    async (_order: Order) => {
+    async (order: Order) => {
       try {
         refetch()
+        showToast({
+          status: "success",
+          title: `Đã cập nhật danh sách đơn`,
+          content: `Đơn #${order.orderNumber} đã được xử lý.`,
+        })
       } catch (e: any) {
         showToast({
           status: "failed",
@@ -431,7 +436,6 @@ export default function OrdersPage() {
         <OrderModalForm
           order={selected}
           onClose={() => setIsModalOpen(false)}
-          onSuccess={() => {}}
         />
       </Modal>
     </section>

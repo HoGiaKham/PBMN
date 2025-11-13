@@ -1,5 +1,6 @@
-export interface UploadFile {
-  id: number
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+
+export interface UploadFile extends IdentifiableEntity, TimestampedEntity {
   bucket: string
   destination?: string | null
   filename: string
@@ -8,9 +9,7 @@ export interface UploadFile {
   size: number
   extension: string
   relativePath: string
-  userId?: number | null
+  userId?: string | null
   hash?: string | null
-  createdAt: string // chú ý: khi trả về qua API sẽ là string (ISO date)
-  updatedAt: string
-  url?: string // tuỳ backend có trả thêm URL public hay không
+  url?: string
 }

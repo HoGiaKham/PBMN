@@ -23,7 +23,6 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import Button from "../../button/Button"
 import { ConversationComments } from "../conversation-comment"
 import { ImFacebook2 } from "react-icons/im"
-import { LuX } from "react-icons/lu"
 import { RiExpandRightLine } from "react-icons/ri"
 
 type TabType = "info" | "orders"
@@ -120,7 +119,7 @@ export default function ConversationSidebarInfo({
     }
   }
 
-  const handleUpdateComment = async (commentId: number, content: string) => {
+  const handleUpdateComment = async (commentId: string, content: string) => {
     try {
       const updated = await updateConversationComment(commentId, { content })
       setComments((prev) => prev.map((c) => (c.id === commentId ? updated : c)))
@@ -130,7 +129,7 @@ export default function ConversationSidebarInfo({
     }
   }
 
-  const handleDeleteComment = async (commentId: number) => {
+  const handleDeleteComment = async (commentId: string) => {
     if (!confirm("Xóa comment này?")) return
     try {
       await deleteConversationComment(commentId)

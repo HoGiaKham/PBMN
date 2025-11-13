@@ -12,8 +12,8 @@ interface CreateGroupModalProps {
   searchTerm: string;
   onSearchTermChange: (value: string) => void;
   members: ChatMemberSummary[];
-  selectedIds: number[];
-  onToggleMember: (id: number) => void;
+  selectedIds: string[];
+  onToggleMember: (id: string) => void;
   isLoading: boolean;
   onSubmit: () => void;
   onClose: () => void;

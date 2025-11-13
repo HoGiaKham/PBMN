@@ -26,7 +26,7 @@ const BATCH_STATUS_MAP: Record<
 
 export default function AdsCreatorPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
-  const [selectedBatchId, setSelectedBatchId] = useState<number | undefined>(undefined)
+  const [selectedBatchId, setSelectedBatchId] = useState<string | undefined>(undefined)
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination()
   const { data, isLoading, refetch, isRefetching } = useAdBatchesQuery(page, limit)

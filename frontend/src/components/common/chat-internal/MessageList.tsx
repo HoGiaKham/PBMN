@@ -17,7 +17,7 @@ export default function MessageList({ roomId, onBack }: MessageListProps) {
   const currentUserId = currentUser?.id;
 
   const formatViewerName = useCallback(
-    (receiptUserId: number, fullName: string | null | undefined, username: string) => {
+    (receiptUserId: string, fullName: string | null | undefined, username: string) => {
       if (fullName) return fullName;
       if (username) return username;
       return `ID ${receiptUserId}`;

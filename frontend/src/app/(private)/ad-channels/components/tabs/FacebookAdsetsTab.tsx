@@ -1,6 +1,6 @@
 import { AdsetStatus, FacebookAdset } from "@/features/facebook/types"
 import { updateAdsetStatus } from "@/features/marketing/facebook-adset/services/facebook-adset.service"
-import { DataSource, TableConfigSource } from "@/features/table-config/types"
+import { DataSourceEnum, TableConfigSourceEnum } from "@/features/table-config/types"
 import { useAdsetsInfiniteQuery } from "@/hooks/queries/infinite/useAdsetsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -25,11 +25,11 @@ export default function FacebookAdsetsTab({ onView }: Props) {
   const { activeConfig } = useActiveTableConfig()
 
   const fields = useMemo(() => {
-    if (!activeConfig || activeConfig.source != TableConfigSource.ADSETS) return undefined
+    if (!activeConfig || activeConfig.source != TableConfigSourceEnum.ADSETS) return undefined
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
       defaultFields: ["id", "name", "status", "campaign_id"],
-      includeSources: [DataSource.INSIGHTS, DataSource.ADSETS],
+      includeSources: [DataSourceEnum.INSIGHTS, DataSourceEnum.ADSETS],
     })
   }, [activeConfig])
 
@@ -75,7 +75,7 @@ export default function FacebookAdsetsTab({ onView }: Props) {
   }, [refreshTick, refetch])
 
   const handleClickName = (row: FacebookAdset) => {
-    goToTabWithQueryChanges(TableConfigSource.ADS, { adsetId: row.id })
+    goToTabWithQueryChanges(TableConfigSourceEnum.ADS, { adsetId: row.id })
   }
 
   // Toggle status giống CampaignTab

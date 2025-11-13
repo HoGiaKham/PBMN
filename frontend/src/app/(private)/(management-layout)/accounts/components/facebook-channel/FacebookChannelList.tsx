@@ -54,7 +54,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
   const [webhookModal, setWebhookModal] = useState<{
     isOpen: boolean
-    channelId: number | null
+    channelId: string | null
     pageId: string | null
     pageName: string | null
     accessToken: string | null
@@ -288,7 +288,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
           // Update pages state với channelId từ response
           const pageChannelMap = res?.data?.pageChannelMap as
-            | Array<{ pageId: string; channelId: number }>
+            | Array<{ pageId: string; channelId: string | number }>
             | undefined
 
           setPages((prevPages) =>
@@ -303,7 +303,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                   initialConnected: newValue,
                   // Set channelId nếu có trong response
                   ...(channelMapping?.channelId && {
-                    channelId: channelMapping.channelId,
+                    channelId: String(channelMapping.channelId),
                   }),
                 }
               }
@@ -344,7 +344,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
   }
 
   function handleCheckWebhook(
-    channelId: number,
+    channelId: string,
     pageId: string,
     pageName: string,
     accessToken: string,

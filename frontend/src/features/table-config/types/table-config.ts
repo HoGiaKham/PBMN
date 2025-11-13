@@ -1,17 +1,15 @@
-import { TableConfigScope, TableConfigSource } from "@/lib/shared/enums"
+import { TableConfigScopeEnum, TableConfigSourceEnum } from "@/lib/shared/enums"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface TableConfigColumn {
   columnId: string
-  orderIndex: number // vị trí trong UI
+  orderIndex: number
 }
 
-export interface TableConfig {
-  id: string
+export interface TableConfig extends IdentifiableEntity, TimestampedEntity {
   name: string
   ownerId?: string | null
-  scope: TableConfigScope
-  source: TableConfigSource
+  scope: TableConfigScopeEnum
+  source: TableConfigSourceEnum
   columns: TableConfigColumn[]
-  createdAt: Date // ISO
-  updatedAt: Date // ISO
 }

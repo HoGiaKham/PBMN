@@ -6,9 +6,9 @@ import {
 import {
   ColumnDef,
   ColumnGroup,
-  DataSource,
+  DataSourceEnum,
   TableConfig,
-  TableConfigSource,
+  TableConfigSourceEnum,
 } from "@/features/table-config/types"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"
@@ -56,14 +56,14 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
     setLoading(true)
     setError(null)
     try {
-      const toDataSource = (src: TableConfigSource): DataSource => {
+      const toDataSource = (src: TableConfigSourceEnum): DataSourceEnum => {
         switch (src) {
-          case TableConfigSource.CAMPAIGNS:
-            return DataSource.CAMPAIGNS
-          case TableConfigSource.ADSETS:
-            return DataSource.ADSETS
-          case TableConfigSource.ADS:
-            return DataSource.ADS
+          case TableConfigSourceEnum.CAMPAIGNS:
+            return DataSourceEnum.CAMPAIGNS
+          case TableConfigSourceEnum.ADSETS:
+            return DataSourceEnum.ADSETS
+          case TableConfigSourceEnum.ADS:
+            return DataSourceEnum.ADS
           default:
             throw new Error(`Unsupported TableConfigSource: ${src}`)
         }
@@ -73,7 +73,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
         getColumnGroupsWithColumns({
           withColumns: true,
           enable: true,
-          sources: [toDataSource(selectedTab), DataSource.INSIGHTS],
+          sources: [toDataSource(selectedTab), DataSourceEnum.INSIGHTS],
         }),
         getAllTableConfigs({ source: selectedTab }),
       ])

@@ -1,6 +1,6 @@
 "use client"
 
-import { ChannelProviderEnum } from "@/features/channel/types"
+import { ChannelProviderEnum } from "@/lib/shared/enums"
 import clsx from "clsx"
 import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"

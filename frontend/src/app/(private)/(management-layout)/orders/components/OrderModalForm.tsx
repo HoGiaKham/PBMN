@@ -8,10 +8,9 @@ import clsx from "clsx"
 type OrderModalFormProps = {
   order?: Order
   onClose: () => void
-  onSuccess: () => void
 }
 
-export default function OrderModalForm({ order, onClose, onSuccess }: OrderModalFormProps) {
+export default function OrderModalForm({ order, onClose }: OrderModalFormProps) {
   if (!order) {
     return (
       <div className="w-[75vw] bg-white rounded-md p-6 text-center text-gray-500">

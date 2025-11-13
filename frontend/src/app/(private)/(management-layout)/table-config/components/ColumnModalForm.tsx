@@ -7,14 +7,8 @@ import { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { UpsertColumnDto } from "@/features/table-config/dto/upsert-column.dto"
 import { createColumn, updateColumn } from "@/features/table-config/services/column-service"
-import {
-  COLUMN_FORMAT_LABELS,
-  ColumnDef,
-  ColumnFormat,
-  ColumnGroup,
-  DATA_SOURCE_OPTIONS,
-  DataSource,
-} from "@/features/table-config/types"
+import { ColumnDef, ColumnGroup, ColumnFormatEnum, DataSourceEnum } from "@/features/table-config/types"
+import { COLUMN_FORMAT_LABELS, DATA_SOURCE_OPTIONS } from "@/lib/shared/options"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
 import TagsEditor from "./TagsEditor"
@@ -34,18 +28,22 @@ export default function ColumnModalForm({
 }: ColumnModalFormProps) {
   const [key, setKey] = useState(column?.key || "")
   const [label, setLabel] = useState(column?.label || "")
-  const [sources, setSources] = useState<DataSource[]>(column?.sources || [DataSource.INSIGHTS])
+  const [sources, setSources] = useState<DataSourceEnum[]>(
+    column?.sources || [DataSourceEnum.INSIGHTS],
+  )
   const [description, setDescription] = useState(column?.description || "")
-  const [format, setFormat] = useState<ColumnFormat>(column?.format || ColumnFormat.TEXT)
+  const [format, setFormat] = useState<ColumnFormatEnum>(
+    column?.format || ColumnFormatEnum.TEXT,
+  )
   const [groupId, setGroupId] = useState<string>(column?.group?.id ?? groups[0]?.id ?? "")
   const [defaultWidth, setDefaultWidth] = useState(column?.defaultWidth || 120)
   const [enable, setEnable] = useState<boolean>(!!column?.enable)
   const [enableWorkflow, setEnableWorkflow] = useState<boolean>(!!column?.enableWorkflow)
   const [keys, setKeys] = useState<string[]>(column?.keys ?? [])
 
-  const formatOptions: Option<ColumnFormat>[] = Object.entries(COLUMN_FORMAT_LABELS).map(
+  const formatOptions: Option<ColumnFormatEnum>[] = Object.entries(COLUMN_FORMAT_LABELS).map(
     ([val, text]) => ({
-      value: val as ColumnFormat,
+      value: val as ColumnFormatEnum,
       label: text,
     }),
   )
@@ -101,7 +99,7 @@ export default function ColumnModalForm({
     }
   }
 
-  const handleToggleSource = (source: DataSource) => {
+  const handleToggleSource = (source: DataSourceEnum) => {
     setSources((prev) =>
       prev.includes(source) ? prev.filter((s) => s !== source) : [...prev, source],
     )
@@ -138,7 +136,7 @@ export default function ColumnModalForm({
               label="Nhóm cột"
               options={groupOptions}
               value={groupId || undefined}
-              onChange={(val) => setGroupId(val)}
+              onChange={(val) => setGroupId(val || "")}
               placeholder="Chọn nhóm"
             />
           </div>

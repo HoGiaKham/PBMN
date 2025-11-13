@@ -62,7 +62,7 @@ export function useWorkflowBatchesQuery(
  * Runs (LIST, runId/batchId optional)
  * ========================= */
 export function useWorkflowRunsQuery(
-  params: { runId?: number; batchId?: number } & PageParams = {},
+  params: { runId?: string; batchId?: string } & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowRun>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowRun>, Error> {
   return useQuery({
@@ -76,7 +76,7 @@ export function useWorkflowRunsQuery(
  * Account runs (LIST, accountRunId/runId optional)
  * ========================= */
 export function useWorkflowAccountsQuery(
-  params: { accountRunId?: number; runId?: number } & PageParams = {},
+  params: { accountRunId?: string; runId?: string } & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowAccountRun>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowAccountRun>, Error> {
   return useQuery({
@@ -90,7 +90,7 @@ export function useWorkflowAccountsQuery(
  * Ad events (LIST, accountRunId optional)
  * ========================= */
 export function useAdEventsQuery(
-  params: AdEventsFilterParams & { accountRunId?: number } & PageParams = {},
+  params: AdEventsFilterParams & { accountRunId?: string } & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowAdEvent>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowAdEvent>, Error> {
   return useQuery({
@@ -104,7 +104,7 @@ export function useAdEventsQuery(
  * Action events (LIST, accountRunId optional)
  * ========================= */
 export function useActionEventsQuery(
-  params: ActionEventsFilterParams & { accountRunId?: number } & PageParams = {},
+  params: ActionEventsFilterParams & { accountRunId?: string } & PageParams = {},
   options?: UseQueryOptions<PaginatedResult<WorkflowActionEvent>, Error>,
 ): UseQueryResult<PaginatedResult<WorkflowActionEvent>, Error> {
   return useQuery({
@@ -118,7 +118,7 @@ export function useActionEventsQuery(
  * Summary (vẫn cần đủ input)
  * ========================= */
 export function useAccountSummaryQuery(
-  batchId: number | undefined,
+  batchId: string | undefined,
   provider: string | undefined,
   accountId: string | undefined,
   options?: UseQueryOptions<AccountSummary, Error>,
@@ -128,7 +128,7 @@ export function useAccountSummaryQuery(
     queryKey: enabled
       ? [WORKFLOW_ACCOUNT_SUMMARY_KEY, { batchId, provider, accountId }]
       : [WORKFLOW_ACCOUNT_SUMMARY_KEY, "disabled"],
-    queryFn: () => getSummaryByAccount(batchId as number, provider as string, accountId as string),
+    queryFn: () => getSummaryByAccount(batchId as string, provider as string, accountId as string),
     enabled,
     ...withDefaults(options),
   })

@@ -5,7 +5,7 @@ import {
   ColumnGroup,
   MetadataOptions,
   TableConfig,
-  TableConfigSource,
+  TableConfigSourceEnum,
   TableConfigWithColumnMetas,
 } from "../types"
 
@@ -40,7 +40,7 @@ export async function getColumnGroupsWithColumns(params: MetadataOptions): Promi
  * const configs = await getAllTableConfigs();
  */
 export async function getAllTableConfigs(data: {
-  source: TableConfigSource
+  source: TableConfigSourceEnum
 }): Promise<TableConfig[]> {
   const query = buildQueryParams(data)
   return httpRequest("/table-config/configs", { method: "GET", query })
@@ -119,7 +119,7 @@ export async function deleteTableConfig(id: string): Promise<HttpResult> {
  * const cfg = await getActiveTableConfig({ source: "campaigns" });
  */
 export async function getActiveTableConfig(data: {
-  source: TableConfigSource
+  source: TableConfigSourceEnum
 }): Promise<TableConfigWithColumnMetas | null> {
   const query = buildQueryParams(data)
   return httpRequest("/table-config/active", { method: "GET", query })
@@ -139,7 +139,7 @@ export async function getActiveTableConfig(data: {
  * const allowed = await getAllowedConfigs();
  */
 export async function getAllowedConfigs(data: {
-  source: TableConfigSource
+  source: TableConfigSourceEnum
 }): Promise<TableConfig[]> {
   const query = buildQueryParams(data)
   return httpRequest("/table-config/configs/allowed", { method: "GET", query })
@@ -158,7 +158,7 @@ export async function getAllowedConfigs(data: {
  * @example
  * await setActiveTableConfig(42);
  */
-export async function setActiveTableConfig(configId: string, source: TableConfigSource) {
+export async function setActiveTableConfig(configId: string, source: TableConfigSourceEnum) {
   return httpRequest("/table-config/active", {
     method: "PUT",
     body: { configId, source },

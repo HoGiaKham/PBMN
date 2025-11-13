@@ -308,7 +308,6 @@ export default function CustomersPage() {
         <CustomerModalForm
           customer={selected}
           onClose={() => setIsModalOpen(false)}
-          onSuccess={() => {}}
         />
       </Modal>
     </section>

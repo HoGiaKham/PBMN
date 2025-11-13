@@ -2,7 +2,7 @@
  * Attachment structure - phù hợp với Facebook Send API
  */
 export interface MessageAttachment {
-  id: number // ID Upload file
+  id: string // Upload file ID
   attachmentId?: string // Facebook attachment ID (sau khi upload)
   type: "image" | "video" | "audio" | "file" // Loại attachment
   url?: string // URL để preview (optional)
@@ -12,17 +12,17 @@ export interface MessageAttachment {
   size?: number // Kích thước bytes (optional)
 }
 
-export interface TemplateMessage {
-  id?: string
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+
+export interface TemplateMessage
+  extends Partial<IdentifiableEntity>,
+    Partial<TimestampedEntity> {
   text?: string
-  attachments?: MessageAttachment[] // Mảng attachments phù hợp với API sendToFacebook
+  attachments?: MessageAttachment[]
   order: number
-  createdAt?: Date
-  updatedAt?: Date
 }
 
-export interface QuickReplyTemplateTopic {
-  id: string
+export interface QuickReplyTemplateTopic extends IdentifiableEntity, TimestampedEntity {
   name: string
   color: string
   channelId: string
@@ -32,12 +32,9 @@ export interface QuickReplyTemplateTopic {
     username: string
     fullName?: string
   }
-  createdAt: string
-  updatedAt: string
 }
 
-export interface QuickReplyTemplate {
-  id: string
+export interface QuickReplyTemplate extends IdentifiableEntity, TimestampedEntity {
   channelId: string
   topicId?: string
   topic?: QuickReplyTemplateTopic
@@ -56,6 +53,4 @@ export interface QuickReplyTemplate {
     fullName: string
   }
   messages: TemplateMessage[]
-  createdAt: Date
-  updatedAt: Date
 }

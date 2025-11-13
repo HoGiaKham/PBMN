@@ -1,4 +1,5 @@
 import { CustomerSource, CustomerType, CustomerStatus } from "@/lib/shared/enums/customer.enums"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface Address {
   street1?: string
@@ -10,8 +11,7 @@ export interface Address {
   isDefault?: boolean
 }
 
-export interface Customer {
-  id: string
+export interface Customer extends IdentifiableEntity, TimestampedEntity {
   name: string
   source: CustomerSource
   type: CustomerType
@@ -22,8 +22,6 @@ export interface Customer {
   phones?: string[]
   addresses?: Address[]
   notes?: string
-  createdAt: string
-  updatedAt: string
 }
 
 export interface CreateCustomerDto {

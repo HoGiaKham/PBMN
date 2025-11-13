@@ -1,11 +1,11 @@
 // utils/facebook-fields.ts
-import { ColumnDef, DataSource } from "@/features/table-config/types"
+import { ColumnDef, DataSourceEnum } from "@/features/table-config/types"
 
 type BuildFieldsOptions = {
   /** Thêm 'id' nếu thiếu ở phần campaign. Mặc định: true */
   ensureId?: boolean
   /** Chỉ lấy các nguồn nhất định (vd: ["campaign","insights"]); mặc định lấy tất cả có trong metas */
-  includeSources?: DataSource[]
+  includeSources?: DataSourceEnum[]
   /**
    * Tham số chuỗi cho insights theo cú pháp Graph API:
    * ví dụ: 'date_preset(LAST_7D).action_report_time(conversion).use_unified_attribution_setting(true)'
@@ -44,7 +44,7 @@ const addAll = (set: Set<string>, arr?: string[]) => {
     defaultInsightsFields = [],
   } = opts
 
-  const allow = (src: DataSource) =>
+  const allow = (src: DataSourceEnum) =>
     !includeSources || includeSources.length === 0 || includeSources.includes(src)
 
   const metaSet = new Set<string>()
@@ -59,13 +59,13 @@ const addAll = (set: Set<string>, arr?: string[]) => {
       if (!m?.key || !m?.sources?.length) continue
 
       for (const src of m.sources) {
-        if (src === DataSource.CAMPAIGNS && allow(DataSource.CAMPAIGNS)) {
+        if (src === DataSourceEnum.CAMPAIGNS && allow(DataSourceEnum.CAMPAIGNS)) {
           campaignSet.add(m.key)
-        } else if (src === DataSource.ADSETS && allow(DataSource.ADSETS)) {
+        } else if (src === DataSourceEnum.ADSETS && allow(DataSourceEnum.ADSETS)) {
           adsetSet.add(m.key)
-        } else if (src === DataSource.ADS && allow(DataSource.ADS)) {
+        } else if (src === DataSourceEnum.ADS && allow(DataSourceEnum.ADS)) {
           adSet.add(m.key)
-        } else if (src === DataSource.INSIGHTS && allow(DataSource.INSIGHTS)) {
+        } else if (src === DataSourceEnum.INSIGHTS && allow(DataSourceEnum.INSIGHTS)) {
           insightsSet.add(m.key)
         }
       }
@@ -73,16 +73,16 @@ const addAll = (set: Set<string>, arr?: string[]) => {
   }
 
   // default fields (luôn cộng thêm nếu source được allow)
-  if (allow(DataSource.CAMPAIGNS)) addAll(metaSet, Array.from(campaignSet))
-  if (allow(DataSource.ADSETS)) addAll(metaSet, Array.from(adsetSet))
-  if (allow(DataSource.ADS)) addAll(metaSet, Array.from(adSet))
-  if (allow(DataSource.INSIGHTS)) addAll(insightsSet, defaultInsightsFields)
+  if (allow(DataSourceEnum.CAMPAIGNS)) addAll(metaSet, Array.from(campaignSet))
+  if (allow(DataSourceEnum.ADSETS)) addAll(metaSet, Array.from(adsetSet))
+  if (allow(DataSourceEnum.ADS)) addAll(metaSet, Array.from(adSet))
+  if (allow(DataSourceEnum.INSIGHTS)) addAll(insightsSet, defaultInsightsFields)
 
   // extra fields cho campaign (luôn cộng thêm)
   addAll(metaSet, defaultFields)
 
   // luôn có id ở campaign nếu cần
-  if (ensureId && allow(DataSource.CAMPAIGNS)) campaignSet.add("id")
+  if (ensureId && allow(DataSourceEnum.CAMPAIGNS)) campaignSet.add("id")
 
   const meta = Array.from(metaSet).join(",")
   const insights = Array.from(insightsSet).join(",")

@@ -4,7 +4,7 @@ export interface SendMessageDto {
   conversationId: string
   channelId: string
   attachments?: Array<{
-    id: number
+    id: string
     attachmentId?: string
     type: "image" | "video" | "audio" | "file"
     url?: string

@@ -11,13 +11,8 @@ import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
 import { deleteColumn, getColumnGroups } from "@/features/table-config/services/column-service"
-import {
-  COLUMN_FORMAT_LABELS,
-  ColumnDef,
-  ColumnFormat,
-  ColumnGroup,
-  DataSource,
-} from "@/features/table-config/types"
+import { ColumnDef, ColumnFormatEnum, ColumnGroup, DataSourceEnum } from "@/features/table-config/types"
+import { COLUMN_FORMAT_LABELS } from "@/lib/shared/options"
 import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
 import { formatDate } from "@/lib/server"
 import {
@@ -57,18 +52,18 @@ export default function ColumnConfigPage() {
   })
   const { data, isLoading, refetch, isRefetching } = useColumnsQuery(filter)
 
-  const formatOptions: Option<ColumnFormat>[] = useMemo(
+  const formatOptions: Option<ColumnFormatEnum>[] = useMemo(
     () =>
-      Object.values(ColumnFormat).map((v) => ({
+      Object.values(ColumnFormatEnum).map((v) => ({
         value: v,
         label: COLUMN_FORMAT_LABELS[v],
       })),
     [],
   )
 
-  const sourceOptions: Option<DataSource>[] = useMemo(
+  const sourceOptions: Option<DataSourceEnum>[] = useMemo(
     () =>
-      Object.values(DataSource).map((v) => ({
+      Object.values(DataSourceEnum).map((v) => ({
         value: v,
         label: v,
       })),
@@ -188,17 +183,17 @@ export default function ColumnConfigPage() {
             />
           </div>
           <div className="w-[200px]">
-            <AdvancedSelectDropdown<ColumnFormat>
+            <AdvancedSelectDropdown<ColumnFormatEnum | null>
               options={[
-                { value: null as unknown as ColumnFormat, label: "Tất cả" },
+                { value: null, label: "Tất cả" },
                 ...formatOptions,
               ]}
-              value={filter.format || null}
+              value={filter.format ?? null}
               onChange={(val) => {
                 setFilter((prev) => ({
                   ...prev,
                   page: 1,
-                  format: (val || undefined) as ColumnFormat | undefined,
+                  format: val ?? undefined,
                 }))
               }}
               label={"Format"}
@@ -206,9 +201,9 @@ export default function ColumnConfigPage() {
             />
           </div>
           <div className="w-[200px]">
-            <AdvancedSelectDropdown<DataSource>
+            <AdvancedSelectDropdown<DataSourceEnum | null>
               options={[
-                { value: null as unknown as DataSource, label: "Tất cả" },
+                { value: null, label: "Tất cả" },
                 ...sourceOptions,
               ]}
               value={filter.source ?? null}
@@ -216,7 +211,7 @@ export default function ColumnConfigPage() {
                 setFilter((prev) => ({
                   ...prev,
                   page: 1,
-                  source: val || undefined,
+                  source: val ?? undefined,
                 }))
               }
               label="Source"

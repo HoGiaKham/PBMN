@@ -197,8 +197,8 @@ export default function WorkflowHeader() {
     }
   }
 
-  const handleChangeWorkflow = (workflowId: number | string) => {
-    const wf = workflows.find((w) => w.id === Number(workflowId)) || null
+  const handleChangeWorkflow = (workflowId: string) => {
+    const wf = workflows.find((w) => w.id === workflowId) || null
     setSelectedWorkflow(wf)
   }
 
@@ -245,7 +245,7 @@ export default function WorkflowHeader() {
       {/* Dropdown chọn workflow */}
       <div className="flex items-center gap-2">
         <div className="min-w-[300px] max-w-[300px]">
-          <AdvancedSelectDropdown<number>
+          <AdvancedSelectDropdown
             options={workflowOptions}
             value={selectedWorkflow?.id ?? null}
             onChange={handleChangeWorkflow}

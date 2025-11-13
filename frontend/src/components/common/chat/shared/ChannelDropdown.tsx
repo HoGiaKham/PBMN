@@ -10,8 +10,8 @@ import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 interface ChannelDropdownProps {
   open: boolean
   channels: Channel[]
-  currentChannelId: number
-  onSelect: (id: number) => void
+  currentChannelId: string
+  onSelect: (id: string) => void
   onClose: () => void
   triggerRef?: React.RefObject<HTMLElement | null>
 }

@@ -53,8 +53,8 @@ interface ChatInternalContextValue {
   createGroup: (dto: CreateGroupConversationRequest) => Promise<void>;
   updateGroup: (roomId: string, dto: Parameters<typeof updateGroupConversation>[1]) => Promise<void>;
   deleteGroup: (roomId: string) => Promise<void>;
-  addParticipants: (roomId: string, userIds: number[], makeAdmins?: boolean) => Promise<void>;
-  removeParticipants: (roomId: string, userIds: number[]) => Promise<void>;
+  addParticipants: (roomId: string, userIds: string[], makeAdmins?: boolean) => Promise<void>;
+  removeParticipants: (roomId: string, userIds: string[]) => Promise<void>;
   searchMembers: (params?: SearchMembersParams) => Promise<ChatMemberSummary[]>;
   isSocketConnected: boolean;
   lastIncomingMessage?: ChatMessageWithSender & { roomId: string };
@@ -390,7 +390,7 @@ export function ChatInternalProvider({ children }: { children: ReactNode }) {
   );
 
   const addParticipantsHandler = useCallback(
-    async (roomId: string, userIds: number[], makeAdmins?: boolean) => {
+    async (roomId: string, userIds: string[], makeAdmins?: boolean) => {
       await addParticipantsToConversation(roomId, { userIds, makeAdmins });
       await refreshConversations();
     },
@@ -398,7 +398,7 @@ export function ChatInternalProvider({ children }: { children: ReactNode }) {
   );
 
   const removeParticipantsHandler = useCallback(
-    async (roomId: string, userIds: number[]) => {
+    async (roomId: string, userIds: string[]) => {
       await removeParticipantsFromConversation(roomId, { userIds });
       await refreshConversations();
     },

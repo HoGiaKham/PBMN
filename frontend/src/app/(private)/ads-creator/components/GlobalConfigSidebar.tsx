@@ -29,9 +29,9 @@ import { useEffect, useState } from "react"
 import { TempTemplateCampaign } from "../page"
 
 interface GlobalConfigSidebarProps {
-  batches: number[]
+  batches: string[]
   globalConfig: AdCreatorGlobalConfig
-  setBatchId: React.Dispatch<React.SetStateAction<number | undefined>>
+  setBatchId: React.Dispatch<React.SetStateAction<string | undefined>>
   setGlobalConfig: React.Dispatch<React.SetStateAction<AdCreatorGlobalConfig>>
   setTempTemplateCampaign: React.Dispatch<React.SetStateAction<TempTemplateCampaign>>
   templates: TemplateCampaign[]

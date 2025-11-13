@@ -9,8 +9,8 @@ import { useMemo, useState, useRef, useEffect } from "react"
 interface ChannelDropdownProps {
   open: boolean
   groupChannelChats: GroupChannelChat[]
-  currentChannelId: number
-  onSelect: (id: number) => void
+  currentChannelId: string
+  onSelect: (id: string) => void
   onClose: () => void
   triggerRef?: React.RefObject<HTMLElement | null>
 }

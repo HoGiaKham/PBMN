@@ -1,7 +1,7 @@
 "use client"
 
 import { AccountWithAdChannels } from "@/features/account/types"
-import { TableConfigSource } from "@/features/table-config/types"
+import { TableConfigSourceEnum } from "@/features/table-config/types"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
@@ -20,16 +20,16 @@ type Ctx = {
   selectedProviderChannelId: string | null
   selectedCampaignId: string | null
   selectedAdsetId: string | null
-  selectedTab: TableConfigSource
+  selectedTab: TableConfigSourceEnum
 
   // actions
   // setAccount: (id: number | null) => void;
   setChannel: (channelId: string | null, accountId?: string | null) => void
   // setCampaign: (id: string | null) => void;
   // setAdset: (id: string | null) => void;
-  setTab: (tab: TableConfigSource) => void
+  setTab: (tab: TableConfigSourceEnum) => void
   goToTabWithQueryChanges: (
-    tab: TableConfigSource,
+    tab: TableConfigSourceEnum,
     changes?: { campaignId?: string | null; adsetId?: string | null },
   ) => void
   refreshTick: number
@@ -44,8 +44,10 @@ const parseChannelId = (v: string | null): string | null =>
   !v || !/^\d+$/.test(v) ? null : v
 // campaignId/adsetId là string (không validate pattern ở đây để linh hoạt)
 const parseStrId = (v: string | null): string | null => (v && v.trim().length ? v : null)
-const parseTab = (v: string | null): TableConfigSource =>
-  v === TableConfigSource.ADSETS || v === TableConfigSource.ADS ? v : TableConfigSource.CAMPAIGNS
+const parseTab = (v: string | null): TableConfigSourceEnum =>
+  v === TableConfigSourceEnum.ADSETS || v === TableConfigSourceEnum.ADS
+    ? (v as TableConfigSourceEnum)
+    : TableConfigSourceEnum.CAMPAIGNS
 
 export function AdChannelsProvider({ children }: { children: React.ReactNode }) {
   const {
@@ -64,7 +66,9 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   const [selectedProviderChannelId, setSelectedProviderChannelId] = useState<string | null>(null)
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
   const [selectedAdsetId, setSelectedAdsetId] = useState<string | null>(null)
-  const [selectedTab, setSelectedTab] = useState<TableConfigSource>(TableConfigSource.CAMPAIGNS)
+  const [selectedTab, setSelectedTab] = useState<TableConfigSourceEnum>(
+    TableConfigSourceEnum.CAMPAIGNS,
+  )
   const [refreshTick, setRefreshTick] = useState<number>(0)
   const triggerRefresh = useCallback(() => setRefreshTick((t) => t + 1), [])
 
@@ -74,7 +78,7 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
       channelId?: string | null
       campaignId?: string | null
       adsetId?: string | null
-      tab?: TableConfigSource | null
+      tab?: TableConfigSourceEnum | null
     }) => {
       const params = new URLSearchParams(searchParams.toString())
 
@@ -241,26 +245,26 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
 
   const goToTabWithQueryChanges = useCallback(
     (
-      nextTab: TableConfigSource,
+      nextTab: TableConfigSourceEnum,
       changes?: {
-        campaignId?: string | null // nếu undefined: áp dụng quy tắc theo tab
-        adsetId?: string | null // nếu undefined: áp dụng quy tắc theo tab
+        campaignId?: string | null
+        adsetId?: string | null
       },
     ) => {
       // Tính giá trị tiếp theo dựa trên tab + thay đổi truyền vào
       const nextCampaignId =
         changes?.campaignId !== undefined
           ? changes.campaignId
-          : nextTab === TableConfigSource.CAMPAIGNS
+          : nextTab === TableConfigSourceEnum.CAMPAIGNS
             ? null
             : selectedCampaignId // giữ nguyên nếu sang ADSETS/ADS mà không truyền
 
       const nextAdsetId =
         changes?.adsetId !== undefined
           ? changes.adsetId
-          : nextTab === TableConfigSource.CAMPAIGNS
+          : nextTab === TableConfigSourceEnum.CAMPAIGNS
             ? null
-            : nextTab === TableConfigSource.ADSETS
+            : nextTab === TableConfigSourceEnum.ADSETS
               ? null // về ADSETS thì clear adsetId
               : selectedAdsetId // sang ADS mà không truyền thì giữ adsetId hiện tại
 
@@ -287,7 +291,7 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   )
 
   const setTab = useCallback(
-    (tab: TableConfigSource) => {
+    (tab: TableConfigSourceEnum) => {
       setSelectedTab(tab)
       updateQuery({ tab })
     },

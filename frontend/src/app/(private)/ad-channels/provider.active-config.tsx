@@ -5,11 +5,8 @@ import {
   getAllowedConfigs,
   setActiveTableConfig,
 } from "@/features/table-config/services/table-config-service"
-import type {
-  TableConfig,
-  TableConfigSource,
-  TableConfigWithColumnMetas,
-} from "@/features/table-config/types"
+import type { TableConfig, TableConfigWithColumnMetas } from "@/features/table-config/types"
+import { TableConfigSourceEnum } from "@/features/table-config/types"
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 type Ctx = {
@@ -38,7 +35,7 @@ const ActiveCfgCtx = createContext<Ctx>(DefaultCtx)
 
 type ProviderProps = {
   /** Tab hiện tại (campaigns | adsets | ads) */
-  tab: TableConfigSource
+  tab: TableConfigSourceEnum
   children: React.ReactNode
 }
 

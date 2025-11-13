@@ -134,7 +134,7 @@ export type AccountSummary = {
   pass: number
   fail: number
   acted: number
-  workflowAccountRunId?: number
+  workflowAccountRunId?: string
 }
 
 export async function getSummaryByAccount(

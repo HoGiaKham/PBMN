@@ -17,11 +17,10 @@ export default function WorkflowRunsPage() {
   const initialBatchIdStr = searchParams.get("batchId") ?? ""
   const [batchIdInput, setBatchIdInput] = useState<string>(initialBatchIdStr)
 
-  // Chuyển từ chuỗi sang number (hoặc undefined nếu rỗng / không hợp lệ)
-  const parsedBatchId = useMemo(() => {
+  // Chuẩn hoá chuỗi batchId (rỗng -> undefined)
+  const normalizedBatchId = useMemo(() => {
     const trimmed = batchIdInput.trim()
-    const n = Number(trimmed)
-    return trimmed !== "" && Number.isFinite(n) ? n : undefined
+    return trimmed !== "" ? trimmed : undefined
   }, [batchIdInput])
 
   const [page, setPage] = useState(1)
@@ -30,12 +29,12 @@ export default function WorkflowRunsPage() {
   // Reset về trang 1 mỗi khi bộ lọc batchId thay đổi
   useEffect(() => {
     setPage(1)
-  }, [parsedBatchId])
+  }, [normalizedBatchId])
 
   const { data, isLoading, refetch } = useWorkflowRunsQuery({
     page,
     limit,
-    batchId: parsedBatchId,
+    batchId: normalizedBatchId,
   })
 
   const columns: DataColumn<WorkflowRun>[] = useMemo(

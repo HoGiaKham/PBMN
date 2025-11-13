@@ -28,7 +28,7 @@ export function mapToMessageAttachment(file: UnifiedMediaFile): MessageAttachmen
   }
 
   return {
-    id: Number(file.id), // Upload file ID (required)
+    id: file.id, // Upload file ID (required)
     attachmentId: file.hash, // Facebook attachment ID nếu có (từ hash field)
     type,
     url: file.url, // MinIO relativePath (ví dụ: "facebook-attachments/761133633748494/2025/10/31/1761879579936-kl67nx.jpg")

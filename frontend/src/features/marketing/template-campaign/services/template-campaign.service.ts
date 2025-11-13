@@ -15,7 +15,7 @@ export async function getTemplateCampaigns(
 }
 
 // Lấy chi tiết 1 template campaign
-export async function getTemplateCampaign(id: number): Promise<TemplateCampaign> {
+export async function getTemplateCampaign(id: string): Promise<TemplateCampaign> {
   return httpRequest(`/template-campaign/${id}`, { method: "GET" })
 }
 
@@ -30,6 +30,6 @@ export async function createOrUpdateTemplateCampaign(
 }
 
 // Xóa 1 template campaign
-export async function deleteTemplateCampaign(id: number): Promise<HttpResult> {
+export async function deleteTemplateCampaign(id: string): Promise<HttpResult> {
   return httpRequest(`/template-campaign/${id}`, { method: "DELETE" })
 }

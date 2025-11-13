@@ -38,7 +38,7 @@ export default function FacebookPageAttachments({
 }: FacebookPageAttachmentsProps) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const [uploading, setUploading] = useState(false)
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set())
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const {
@@ -154,7 +154,7 @@ export default function FacebookPageAttachments({
     const relativePath = getRelativePath(attachment.bucket, attachment.relativePath)
 
     return {
-      id: Number(attachment.id), // Upload file ID (DB ID)
+      id: attachment.id, // Upload file ID (DB ID)
       name: attachment.filename,
       mimeType: attachment.mimeType,
       size: attachment.size,

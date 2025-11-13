@@ -163,7 +163,7 @@ export default function QuickReplyTemplateModalForm({
         }
 
         return {
-          id: Number(file.id),
+          id: String(file.id),
           attachmentId: file.hash,
           type,
           url: file.url,

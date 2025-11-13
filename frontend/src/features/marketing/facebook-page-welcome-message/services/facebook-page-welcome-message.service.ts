@@ -16,7 +16,7 @@ export async function getPageWelcomeMessages(
 }
 
 // [GET] /page-welcome-message/:id
-export async function getPageWelcomeMessage(id: number): Promise<PageWelcomeMessage> {
+export async function getPageWelcomeMessage(id: string): Promise<PageWelcomeMessage> {
   return httpRequest(`/page-welcome-message/${id}`, {
     method: "GET",
   })
@@ -33,7 +33,7 @@ export async function createOrUpdatePageWelcomeMessage(
 }
 
 // [DELETE] /page-welcome-message/:id
-export async function deletePageWelcomeMessage(id: number): Promise<{ success: boolean }> {
+export async function deletePageWelcomeMessage(id: string): Promise<{ success: boolean }> {
   return httpRequest(`/page-welcome-message/${id}`, {
     method: "DELETE",
   })

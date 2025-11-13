@@ -13,7 +13,7 @@ import {
   ColumnDef,
   TableConfig,
   TableConfigColumn,
-  TableConfigScope,
+  TableConfigScopeEnum,
 } from "@/features/table-config/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import {
@@ -132,7 +132,7 @@ export default function TableConfigModal() {
     try {
       const payload: UpsertTableConfigDto = {
         name: name.trim() || `Config ${new Date().toLocaleString()}`,
-        scope: TableConfigScope.USER,
+        scope: TableConfigScopeEnum.USER,
         source: selectedTab,
         columns: [],
       }
@@ -346,7 +346,7 @@ export default function TableConfigModal() {
                                   "text-xs text-slate-600 hover:text-slate-900 transition-colors",
                                   "disabled:opacity-0 disabled:pointer-events-none",
                                 )}
-                                disabled={busyId === c.id || c.scope === TableConfigScope.GLOBAL}
+                                disabled={busyId === c.id || c.scope === TableConfigScopeEnum.GLOBAL}
                                 aria-label="Đổi tên"
                               >
                                 <PenLine size={15} />
@@ -359,7 +359,7 @@ export default function TableConfigModal() {
                                   "text-xs text-red-600 hover:text-red-700 transition-colors",
                                   "disabled:opacity-0 disabled:pointer-events-none",
                                 )}
-                                disabled={busyId === c.id || c.scope === TableConfigScope.GLOBAL}
+                                disabled={busyId === c.id || c.scope === TableConfigScopeEnum.GLOBAL}
                                 aria-label="Xoá"
                               >
                                 <Trash2 size={15} />

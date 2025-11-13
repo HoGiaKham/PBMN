@@ -16,7 +16,7 @@ type Props = {
 export default function FacebookPageWelcomeTemplates({ value, onSelect }: Props) {
   const [templates, setTemplates] = useState<PageWelcomeMessage[]>([])
   const [loading, setLoading] = useState(false)
-  const [selectedId, setSelectedId] = useState<number | null>(value?.id || null)
+  const [selectedId, setSelectedId] = useState<string | null>(value?.id || null)
 
   const loadTemplates = async () => {
     setLoading(true)
@@ -32,13 +32,13 @@ export default function FacebookPageWelcomeTemplates({ value, onSelect }: Props)
     loadTemplates()
   }, [])
 
-  const handleChange = (id: number) => {
+  const handleChange = (id: string) => {
     setSelectedId(id)
     const tpl = templates.find((t) => t.id === id)
     if (tpl) onSelect(tpl)
   }
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     if (!confirm("Xóa mẫu này?")) return
     await deletePageWelcomeMessage(id)
     loadTemplates()

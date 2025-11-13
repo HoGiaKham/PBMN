@@ -1,4 +1,4 @@
-import { ColumnFormat, DataSource } from "../types"
+import { ColumnFormatEnum, DataSourceEnum } from "../types"
 
 export interface FilterColumnRequestDto {
   page?: number
@@ -6,8 +6,8 @@ export interface FilterColumnRequestDto {
   key?: string
   label?: string
   groupId?: string
-  format?: ColumnFormat
-  source?: DataSource
+  format?: ColumnFormatEnum
+  source?: DataSourceEnum
   enable?: boolean
   enableWorkflow?: boolean
 }

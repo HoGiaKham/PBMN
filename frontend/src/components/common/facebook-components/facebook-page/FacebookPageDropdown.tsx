@@ -3,8 +3,8 @@ import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
 
 type Props = {
   items: AllowedChannelDto[]
-  value: number | null
-  onChange: (channelId: number) => void
+  value: string | null
+  onChange: (channelId: string) => void
   label?: string
   placeholder?: string
   className?: string

@@ -6,7 +6,7 @@ import BatchDetail from "../../(management-layout)/ads-creator-batch/components/
 import { useAdBatchQuery } from "@/hooks/queries/useAdsCreatorQuery"
 
 type BatchToastProps = {
-  batchId?: number
+  batchId?: string
   onClose: () => void
 }
 

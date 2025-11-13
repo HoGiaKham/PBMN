@@ -11,7 +11,7 @@ import WebhookSettings from "./FacebookChannelWebhookTab"
 interface PageSettingsModalProps {
   isOpen: boolean
   onClose: () => void
-  channelId: number | null
+  channelId: string | null
   pageId: string | null
   pageName: string | null
   accessToken: string | null

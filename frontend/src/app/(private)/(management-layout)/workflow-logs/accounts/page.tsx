@@ -21,17 +21,15 @@ export default function WorkflowAccountsPage() {
   const [accountRunIdInput, setAccountRunIdInput] = useState<string>(initialAccountRunIdStr)
   const [runIdInput, setRunIdInput] = useState<string>(initialRunIdStr)
 
-  // Parse về number | undefined
-  const parsedAccountRunId = useMemo(() => {
+  // Chuẩn hoá chuỗi ID (rỗng -> undefined)
+  const normalizedAccountRunId = useMemo(() => {
     const t = accountRunIdInput.trim()
-    const n = Number(t)
-    return t !== "" && Number.isFinite(n) ? n : undefined
+    return t !== "" ? t : undefined
   }, [accountRunIdInput])
 
-  const parsedRunId = useMemo(() => {
+  const normalizedRunId = useMemo(() => {
     const t = runIdInput.trim()
-    const n = Number(t)
-    return t !== "" && Number.isFinite(n) ? n : undefined
+    return t !== "" ? t : undefined
   }, [runIdInput])
 
   const [page, setPage] = useState(1)
@@ -40,13 +38,13 @@ export default function WorkflowAccountsPage() {
   // Reset trang khi thay đổi filter
   useEffect(() => {
     setPage(1)
-  }, [parsedAccountRunId, parsedRunId])
+  }, [normalizedAccountRunId, normalizedRunId])
 
   const { data, isLoading, refetch } = useWorkflowAccountsQuery({
     page,
     limit,
-    accountRunId: parsedAccountRunId,
-    runId: parsedRunId,
+    accountRunId: normalizedAccountRunId,
+    runId: normalizedRunId,
   })
 
   const columns: DataColumn<WorkflowAccountRun>[] = useMemo(
@@ -151,7 +149,7 @@ export default function WorkflowAccountsPage() {
           <div className="w-[300px]">
             <BaseTextInput
               placeholder="Tìm theo Run ID…"
-              value={initialRunIdStr}
+              value={runIdInput}
               onChange={(v) => setRunIdInput(v)}
               onSubmit={() => {
                 setPage(1)

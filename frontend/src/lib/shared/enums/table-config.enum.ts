@@ -1,4 +1,4 @@
-export enum ColumnGroupCode {
+export enum ColumnGroupCodeEnum {
   PERFORMANCE = "performance",
   COST = "cost",
   FUNNEL = "funnel",
@@ -18,7 +18,7 @@ export enum ColumnGroupCode {
   OPTIMIZATION = "optimization",
 }
 
-export enum ColumnFormat {
+export enum ColumnFormatEnum {
   TEXT = "text",
   NUMBER = "number",
   MONEY = "money",
@@ -27,13 +27,13 @@ export enum ColumnFormat {
   ENUM = "enum",
 }
 
-export enum TableConfigSource {
+export enum TableConfigSourceEnum {
   CAMPAIGNS = "campaigns",
   ADSETS = "adsets",
   ADS = "ads",
 }
 
-export enum DataSource {
+export enum DataSourceEnum {
   CAMPAIGNS = "campaigns",
   ADSETS = "adsets",
   ADS = "ads",
@@ -41,7 +41,7 @@ export enum DataSource {
   INSIGHTS_ACTIONS = "insights.actions",
 }
 
-export enum TableConfigScope {
+export enum TableConfigScopeEnum {
   USER = "user",
   GLOBAL = "global",
 }

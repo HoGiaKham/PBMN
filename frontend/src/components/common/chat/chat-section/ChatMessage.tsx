@@ -7,16 +7,16 @@ import MessageSkeleton from "@/components/common/chat/chat-section/MessageSkelet
 import { useConversationsContext } from "@/context/ConversationsContext"
 import { useMessageContext } from "@/context/MessageContext"
 import { Channel } from "@/features/channel/types"
+import { sendMessage } from "@/features/conversation"
 import {
   MessageAttachment,
   TemplateMessage,
 } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { FacebookMessage } from "@/features/conversation/dtos"
-import { MessageType } from "@/lib/shared/enums/message.enum"
-import { sendMessage } from "@/features/conversation/services"
 import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
+import { MessageType } from "@/lib/shared/enums/message.enum"
 import { AnimatePresence, motion } from "framer-motion"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FiAlertCircle } from "react-icons/fi"
@@ -155,7 +155,7 @@ export default function ChatMessage({
   } = useChatScroll(displayMessages.length, loading, isFetchingNextPage, justLoadedMoreRef.current)
 
   // Hook: Send message
-  const { sending, handleSend: sendMessage } = useSendMessage({
+  const { sending, handleSend } = useSendMessage({
     conversationId,
     channelId,
     psid,
@@ -516,7 +516,7 @@ export default function ChatMessage({
 
     // Gửi message thông thường (không có template)
     if (!input.trim() && selectedAttachments.length === 0) return
-    await sendMessage(input.trim() || undefined, selectedAttachments)
+    await handleSend(input.trim() || undefined, selectedAttachments)
     setInput("")
     setSelectedAttachments([])
   }, [
@@ -527,7 +527,7 @@ export default function ChatMessage({
     conversationId,
     channelId,
     sending,
-    sendMessage,
+    handleSend,
     setSending,
     setShouldAutoScroll,
   ])

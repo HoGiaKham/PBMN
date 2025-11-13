@@ -12,11 +12,11 @@ export async function getFiles(
 }
 
 // [GET] /files/:id
-export async function getFile(id: number): Promise<UploadFile> {
+export async function getFile(id: string): Promise<UploadFile> {
   return httpRequest(`/files/${id}`, { method: "GET" })
 }
 
 // [DELETE] /files/:id
-export async function deleteFile(id: number): Promise<{ success: boolean }> {
+export async function deleteFile(id: string): Promise<{ success: boolean }> {
   return httpRequest(`/files/${id}`, { method: "DELETE" })
 }

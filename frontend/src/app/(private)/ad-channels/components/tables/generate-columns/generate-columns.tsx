@@ -1,6 +1,6 @@
 import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
 import type { TableConfigWithColumnMetas } from "@/features/table-config/types"
-import { ColumnDef as ColumnDefType, ColumnFormat } from "@/features/table-config/types"
+import { ColumnDef as ColumnDefType, ColumnFormatEnum } from "@/features/table-config/types"
 import { formatDate, formatMoney, formatNumber } from "@/lib/server"
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
 import { INSIGHT_COLUMN_BUILDERS } from "./custom-columns/generate-insight-columns"
@@ -70,9 +70,9 @@ function makeGenericColumn<T extends BaseRow>(meta: ColumnDefType): TColumnDef<T
     cell: (c) => {
       const v = c.getValue()
       if (v == null) return "-"
-      if (format === ColumnFormat.MONEY) return formatMoney(String(v))
-      if (format === ColumnFormat.NUMBER) return formatNumber(String(v))
-      if (format === ColumnFormat.DATE) return formatDate(String(v))
+      if (format === ColumnFormatEnum.MONEY) return formatMoney(String(v))
+      if (format === ColumnFormatEnum.NUMBER) return formatNumber(String(v))
+      if (format === ColumnFormatEnum.DATE) return formatDate(String(v))
       return String(v)
     },
   }

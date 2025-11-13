@@ -2,7 +2,7 @@
 
 import { Channel } from "@/features/channel/types"
 import clsx from "clsx"
-import { BsChatSquareText, BsDiagram2, BsDiagram3, BsTags } from "react-icons/bs"
+import { BsChatSquareText, BsDiagram2, BsTags } from "react-icons/bs"
 import ChannelDropdown from "@/components/common/ChannelDropdown"
 
 interface Props {

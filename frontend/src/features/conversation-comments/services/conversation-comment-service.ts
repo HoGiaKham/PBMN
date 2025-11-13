@@ -42,7 +42,7 @@ export async function createConversationComment(
  * @returns Updated comment
  */
 export async function updateConversationComment(
-  id: number,
+  id: string,
   dto: UpdateConversationCommentDto,
 ): Promise<ConversationComment> {
   return await httpRequest(`/conversation-comments/${id}`, {
@@ -57,7 +57,7 @@ export async function updateConversationComment(
  * @param id - Comment ID
  * @returns Success status
  */
-export async function deleteConversationComment(id: number): Promise<{ success: boolean }> {
+export async function deleteConversationComment(id: string): Promise<{ success: boolean }> {
   return await httpRequest(`/conversation-comments/${id}`, {
     method: "DELETE",
   })

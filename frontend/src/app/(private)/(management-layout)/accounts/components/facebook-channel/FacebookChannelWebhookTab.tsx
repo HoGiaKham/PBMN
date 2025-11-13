@@ -6,9 +6,9 @@ import {
   subscribePageWebhookWithDefaults,
   unsubscribePageWebhook,
   FACEBOOK_WEBHOOK_FIELDS,
-  ChannelWebhookStatusEnum,
-  ChannelWebhookStatusLabel,
 } from "@/features/facebook/services/facebook-service"
+import { ChannelWebhookStatusEnum } from "@/lib/shared/enums"
+import { CHANNEL_WEBHOOK_STATUS_LABELS } from "@/lib/shared/options"
 import {
   LuCircleCheck as CheckCircle,
   LuCircleX as XCircle,
@@ -72,9 +72,9 @@ export default function WebhookSettings({
     const status = webhookData?.status as ChannelWebhookStatusEnum
 
     const label =
-      status && status in ChannelWebhookStatusEnum
-        ? ChannelWebhookStatusLabel[status]
-        : ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.UNKNOWN]
+      status && CHANNEL_WEBHOOK_STATUS_LABELS[status as ChannelWebhookStatusEnum]
+        ? CHANNEL_WEBHOOK_STATUS_LABELS[status as ChannelWebhookStatusEnum]
+        : CHANNEL_WEBHOOK_STATUS_LABELS[ChannelWebhookStatusEnum.UNKNOWN]
 
     switch (status) {
       case ChannelWebhookStatusEnum.ACTIVE:

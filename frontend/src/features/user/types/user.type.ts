@@ -4,8 +4,8 @@ import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 export interface User extends IdentifiableEntity, TimestampedEntity {
   username: string
   fullName: string
-  password: string
+  password?: string
   isActive: boolean
-  deletedAt: Date | null
+  deletedAt: string | null
   roles: Role[]
 }

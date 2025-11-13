@@ -1,5 +1,5 @@
 export interface UnifiedMediaFile {
-  id: string | number
+  id: string
   name: string
   mimeType?: string
   size?: number

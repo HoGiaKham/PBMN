@@ -38,7 +38,7 @@ export default function WebhookLogsTab() {
   // Ref để track số pages đã xử lý
   const processedPagesCountRef = useRef(0)
   // Ref để track các id đã có
-  const existingIdsRef = useRef<Set<number>>(new Set())
+  const existingIdsRef = useRef<Set<string>>(new Set())
   // Ref để track query key hiện tại để detect khi query key thay đổi
   const currentQueryKeyRef = useRef<string>("")
   
@@ -447,7 +447,7 @@ export default function WebhookLogsTab() {
   )
 }
 
-const StatusBadge = ({ id, isError }: { id: number; isError: boolean }) => {
+const StatusBadge = ({ id, isError }: { id: string; isError: boolean }) => {
   return (
     <div className="relative flex items-center gap-2">
       <p

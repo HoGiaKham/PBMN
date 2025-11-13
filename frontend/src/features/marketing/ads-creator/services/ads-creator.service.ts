@@ -24,6 +24,6 @@ export async function getBatches(params?: {
 /**
  * Lấy thông tin batch theo id
  */
-export async function getBatch(batchId: number): Promise<AdBatch> {
+export async function getBatch(batchId: string): Promise<AdBatch> {
   return httpRequest(`/facebook/ads-creator/batches/${batchId}`, { method: "GET" })
 }

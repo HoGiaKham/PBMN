@@ -1,7 +1,7 @@
 "use client"
 
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { ChannelProviderEnum } from "@/features/channel/types"
+import { ChannelProviderEnum } from "@/lib/shared/enums"
 import { LuHistory as History, LuWallet as Wallet } from "react-icons/lu"
 import { useEffect, useState } from "react"
 import { AccountTabSwitcher } from "./components/AccountTabSwitcher"

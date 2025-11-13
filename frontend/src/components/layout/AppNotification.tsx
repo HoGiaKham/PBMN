@@ -108,7 +108,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
   }, [open])
 
   const handleMarkRead = useCallback(
-    async (id: number, isRead: boolean) => {
+    async (id: string, isRead: boolean) => {
       try {
         await markNotificationRead(id, { isRead: isRead })
         refetch()

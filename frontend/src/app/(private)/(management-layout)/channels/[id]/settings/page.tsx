@@ -41,7 +41,7 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
     const fetchChannel = async () => {
       try {
         setLoading(true)
-        const data = await getChannelById(Number(id))
+        const data = await getChannelById(id)
         setChannel(data)
       } catch (error) {
         console.error("Failed to fetch channel:", error)

@@ -1,11 +1,11 @@
-import { ColumnFormat, DataSource } from "../types"
+import { ColumnFormatEnum, DataSourceEnum } from "../types"
 
 export interface UpsertColumnDto {
   key: string
   label: string
   description?: string
-  format: ColumnFormat
-  sources: DataSource[]
+  format: ColumnFormatEnum
+  sources: DataSourceEnum[]
   defaultWidth: number
   groupId: string
   enable: boolean

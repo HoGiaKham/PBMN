@@ -1,5 +1,5 @@
 import { FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
-import { ColumnDef as ColumnDefType, ColumnFormat } from "@/features/table-config/types"
+import { ColumnDef as ColumnDefType, ColumnFormatEnum } from "@/features/table-config/types"
 import { formatDate, formatMoney, formatNumber, formatPercent } from "@/lib/server"
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
 
@@ -16,10 +16,10 @@ const makeGenericColumn = (meta: ColumnDefType): TColumnDef<FacebookCampaign | F
     cell: ({ row }) => {
       const data = row.original.insights?.data?.[0]?.[key]
       if (data === null || data === undefined) return "-"
-      if (format === ColumnFormat.MONEY) return formatMoney(String(data))
-      if (format === ColumnFormat.NUMBER) return formatNumber(String(data))
-      if (format === ColumnFormat.DATE) return formatDate(String(data))
-      if (format === ColumnFormat.PERCENT) return formatPercent(String(data))
+      if (format === ColumnFormatEnum.MONEY) return formatMoney(String(data))
+      if (format === ColumnFormatEnum.NUMBER) return formatNumber(String(data))
+      if (format === ColumnFormatEnum.DATE) return formatDate(String(data))
+      if (format === ColumnFormatEnum.PERCENT) return formatPercent(String(data))
       return String(data)
     },
   }

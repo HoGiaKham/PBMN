@@ -1,7 +1,7 @@
 "use client"
 
 import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
-import { TableConfig, TableConfigSource } from "@/features/table-config/types"
+import { TableConfig, TableConfigSourceEnum } from "@/features/table-config/types"
 import clsx from "clsx"
 import {
   LuFolderKanban as FolderKanban,
@@ -21,19 +21,19 @@ import FacebookAdsTab from "./tabs/FacebookAdsTab"
 import FacebookCampaignTab from "./tabs/FacebookCampaignsTab"
 import Modal from "@/components/common/modal/Modal"
 
-const TABS: { key: TableConfigSource; label: string; icon: ReactNode }[] = [
+const TABS: { key: TableConfigSourceEnum; label: string; icon: ReactNode }[] = [
   {
-    key: TableConfigSource.CAMPAIGNS,
+    key: TableConfigSourceEnum.CAMPAIGNS,
     label: "Chiến dịch",
     icon: <FolderKanban size={18} />,
   },
   {
-    key: TableConfigSource.ADSETS,
+    key: TableConfigSourceEnum.ADSETS,
     label: "Nhóm quảng cáo",
     icon: <LayoutDashboard size={18} />,
   },
   {
-    key: TableConfigSource.ADS,
+    key: TableConfigSourceEnum.ADS,
     label: "Quảng cáo",
     icon: <SquareKanban size={18} />,
   },
@@ -48,17 +48,17 @@ export default function FacebookAdChannelTab() {
   const [adId, setAdId] = useState<string | null>(null)
 
   const handleChangeTab = useCallback(
-    (nextTab: TableConfigSource) => {
+    (nextTab: TableConfigSourceEnum) => {
       // Trường hợp quay lại Campaigns → clear cả campaignId & adsetId
-      if (nextTab === TableConfigSource.CAMPAIGNS) {
+      if (nextTab === TableConfigSourceEnum.CAMPAIGNS) {
         goToTabWithQueryChanges(nextTab, { campaignId: null, adsetId: null })
       }
       // Trường hợp quay lại Adsets từ nơi khác (ví dụ từ Ads) → clear adsetId
-      else if (nextTab === TableConfigSource.ADSETS) {
+      else if (nextTab === TableConfigSourceEnum.ADSETS) {
         goToTabWithQueryChanges(nextTab, { adsetId: null })
       }
       // Trường hợp quay lại Adsets từ nơi khác (ví dụ từ Ads) → clear adsetId
-      else if (nextTab === TableConfigSource.ADS) {
+      else if (nextTab === TableConfigSourceEnum.ADS) {
         goToTabWithQueryChanges(nextTab, {})
       }
     },
@@ -91,11 +91,11 @@ export default function FacebookAdChannelTab() {
 
   const TabBody = useMemo(() => {
     switch (selectedTab) {
-      case TableConfigSource.CAMPAIGNS:
+      case TableConfigSourceEnum.CAMPAIGNS:
         return <FacebookCampaignTab onView={handleViewCampaign} />
-      case TableConfigSource.ADSETS:
+      case TableConfigSourceEnum.ADSETS:
         return <FacebookAdsetsTab onView={handleViewAdset} />
-      case TableConfigSource.ADS:
+      case TableConfigSourceEnum.ADS:
         return <FacebookAdsTab onView={handleViewAd} />
       default:
         return null

@@ -32,7 +32,7 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
     const fetchData = async () => {
       try {
         if (!id) return
-        const response = await getGroupDetail(Number(id))
+        const response = await getGroupDetail(id)
 
         const channelRecord: Record<string, Channel> = response.channels.reduce(
           (acc, channel) => {

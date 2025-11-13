@@ -8,10 +8,10 @@ import { useQuery, UseQueryResult } from "@tanstack/react-query"
 /**
  * Hook lấy chi tiết 1 batch theo id
  */
-export function useAdBatchQuery(batchId?: number): UseQueryResult<AdBatch, Error> {
+export function useAdBatchQuery(batchId?: string): UseQueryResult<AdBatch, Error> {
   return useQuery<AdBatch, Error>({
     queryKey: [AD_BATCHES_KEY, batchId],
-    queryFn: () => getBatch(batchId as number),
+    queryFn: () => getBatch(batchId as string),
     enabled: !!batchId, // chỉ chạy khi có batchId
     ...queryClientParams,
   })

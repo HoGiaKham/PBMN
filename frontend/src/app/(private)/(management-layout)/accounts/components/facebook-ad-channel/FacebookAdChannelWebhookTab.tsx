@@ -1,7 +1,8 @@
 "use client"
 
 import { AdChannel } from "@/features/channel/types"
-import { ChannelWebhookStatusEnum, ChannelWebhookStatusLabel } from "@/lib/shared/enums"
+import { ChannelWebhookStatusEnum } from "@/lib/shared/enums"
+import { CHANNEL_WEBHOOK_STATUS_LABELS } from "@/lib/shared/options"
 import StatusBadge from "@/components/common/StatusBadge"
 import Button from "@/components/common/button/Button"
 import { showToast } from "@/components/common/ToastMessage"
@@ -31,22 +32,22 @@ export default function FacebookAdChannelWebhookTab({
     switch (status) {
       case ChannelWebhookStatusEnum.ACTIVE:
         return {
-          label: ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.ACTIVE],
+          label: CHANNEL_WEBHOOK_STATUS_LABELS[ChannelWebhookStatusEnum.ACTIVE],
           variant: "active" as const,
         }
       case ChannelWebhookStatusEnum.INACTIVE:
         return {
-          label: ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.INACTIVE],
+          label: CHANNEL_WEBHOOK_STATUS_LABELS[ChannelWebhookStatusEnum.INACTIVE],
           variant: "inactive" as const,
         }
       case ChannelWebhookStatusEnum.ERROR:
         return {
-          label: ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.ERROR],
+          label: CHANNEL_WEBHOOK_STATUS_LABELS[ChannelWebhookStatusEnum.ERROR],
           variant: "failed" as const,
         }
       default:
         return {
-          label: ChannelWebhookStatusLabel[ChannelWebhookStatusEnum.UNKNOWN],
+          label: CHANNEL_WEBHOOK_STATUS_LABELS[ChannelWebhookStatusEnum.UNKNOWN],
           variant: "inactive" as const,
         }
     }

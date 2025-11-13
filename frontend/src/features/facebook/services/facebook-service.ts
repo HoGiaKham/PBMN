@@ -83,7 +83,5 @@ export {
 } from "./facebook-webhook.service"
 
 // Export webhook status enum and labels for consistent usage
-export {
-  ChannelWebhookStatusEnum,
-  ChannelWebhookStatusLabel,
-} from "@/lib/shared/enums"
+export { ChannelWebhookStatusEnum } from "@/lib/shared/enums"
+export { CHANNEL_WEBHOOK_STATUS_LABELS } from "@/lib/shared/options"

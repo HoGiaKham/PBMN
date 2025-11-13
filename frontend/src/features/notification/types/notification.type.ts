@@ -1,16 +1,14 @@
 import { NotificationStatus } from "./notification-status.type"
 import { NotificationType } from "./notification-type.type"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
-export interface Notification {
-  id: number
-  userId: number | null
+export interface Notification extends IdentifiableEntity, TimestampedEntity {
+  userId: string | null
   type: NotificationType
   status: NotificationStatus
   title: string
   content: string
   isRead: boolean
-  readAt: Date | null
+  readAt: string | null
   meta?: Record<string, unknown> | null
-  createdAt: Date
-  updatedAt: Date
 }

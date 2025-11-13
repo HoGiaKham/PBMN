@@ -1,7 +1,8 @@
 "use client"
 
 import { AdChannel } from "@/features/channel/types"
-import { ChannelWebhookStatusEnum, ChannelWebhookStatusLabel } from "@/lib/shared/enums"
+import { ChannelWebhookStatusEnum } from "@/lib/shared/enums"
+import { CHANNEL_WEBHOOK_STATUS_LABELS } from "@/lib/shared/options"
 import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import {
   getFacebookPictureUrl,
@@ -281,7 +282,11 @@ const FacebookAdChannelItem = memo(
             <div className="flex justify-center">
               <FacebookAdChannelItemStatusIcon
                 status={acc.adChannel.webhookStatus}
-                label={ChannelWebhookStatusLabel[acc.adChannel.webhookStatus]}
+                label={
+                  CHANNEL_WEBHOOK_STATUS_LABELS[
+                    acc.adChannel.webhookStatus ?? ChannelWebhookStatusEnum.UNKNOWN
+                  ]
+                }
               />
             </div>
           ) : (

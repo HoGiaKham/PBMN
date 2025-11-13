@@ -13,13 +13,11 @@ import clsx from "clsx"
 type CustomerModalFormProps = {
   customer?: Customer
   onClose: () => void
-  onSuccess: () => void
 }
 
 export default function CustomerModalForm({
   customer,
   onClose,
-  onSuccess,
 }: CustomerModalFormProps) {
   if (!customer) {
     return (

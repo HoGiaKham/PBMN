@@ -21,7 +21,7 @@ import FacebookCTASection from "../facebook-cta/FacebookCTASection"
 import IconButton from "../../button/IconButton"
 
 type Props = {
-  adChannelId: number
+  adChannelId: string
 
   // dữ liệu controlled từ cha
   initialMessages?: string[]

@@ -1,4 +1,4 @@
-import { DataSource } from "@/features/table-config/types"
+import { DataSourceEnum } from "@/features/table-config/types"
 
 // Toán tử (so sánh, in, not in…)
 export type ConditionOperator =
@@ -25,11 +25,11 @@ export const operatorOptions: { label: string; value: ConditionOperator }[] = [
 // Một condition đơn lẻ
 export interface Condition {
   id: string
-  field?: number
+  field?: string
   key?: string
   keys?: string[]
   group?: string
-  sources?: DataSource[]
+  sources?: DataSourceEnum[]
   operator: ConditionOperator
   value?: string | number
 }

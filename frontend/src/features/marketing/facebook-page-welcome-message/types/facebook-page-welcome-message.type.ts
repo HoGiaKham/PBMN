@@ -1,9 +1,8 @@
-export interface PageWelcomeMessage {
-  id: number
-  userId: number
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+
+export interface PageWelcomeMessage extends IdentifiableEntity, TimestampedEntity {
+  userId: string
   adChannelId: string
   name: string
   config: Record<string, any>
-  createdAt: string
-  updatedAt: string
 }

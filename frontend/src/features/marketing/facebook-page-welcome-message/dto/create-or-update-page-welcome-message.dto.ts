@@ -1,5 +1,5 @@
 export interface CreateOrUpdatePageWelcomeMessageDto {
-  id?: number
+  id?: string
   name: string
   config: Record<string, any>
 }

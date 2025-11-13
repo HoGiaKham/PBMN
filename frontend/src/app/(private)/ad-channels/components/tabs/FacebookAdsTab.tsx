@@ -1,6 +1,6 @@
 import { AdStatus, FacebookAd } from "@/features/facebook/types"
 import { updateAdStatus } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
-import { DataSource, TableConfigSource } from "@/features/table-config/types"
+import { DataSourceEnum, TableConfigSourceEnum } from "@/features/table-config/types"
 import { useAdsInfiniteQuery } from "@/hooks/queries/infinite/useAdsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -25,11 +25,11 @@ export default function FacebookAdsTab({ onView }: Props) {
   const { activeConfig } = useActiveTableConfig()
 
   const fields = useMemo(() => {
-    if (!activeConfig || activeConfig.source != TableConfigSource.ADS) return undefined
+    if (!activeConfig || activeConfig.source != TableConfigSourceEnum.ADS) return undefined
 
     return buildFacebookFieldsFromActiveConfig(activeConfig, {
       defaultFields: ["id", "name", "status", "adset_id", "campaign_id"],
-      includeSources: [DataSource.INSIGHTS, DataSource.ADS],
+      includeSources: [DataSourceEnum.INSIGHTS, DataSourceEnum.ADS],
     })
   }, [activeConfig])
 

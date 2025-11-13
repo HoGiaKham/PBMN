@@ -15,7 +15,7 @@ export async function getNotifications(
 
 // Đánh dấu đã đọc / bỏ đã đọc notification
 export async function markNotificationRead(
-  id: number,
+  id: string,
   dto: UpdateNotificationDto,
 ): Promise<HttpResult> {
   return httpRequest(`/notifications/${id}/read`, { method: "PUT", body: dto })

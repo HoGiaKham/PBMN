@@ -17,7 +17,7 @@ import { showToast } from "@/components/common/ToastMessage";
 import { HiOutlineChatBubbleBottomCenterText } from "react-icons/hi2";
 import { useAuthStore } from "@/features/auth/stores/useAuthStore";
 
-function resolveRoomTitle(conversation: ConversationListItem | undefined, currentUserId?: number) {
+function resolveRoomTitle(conversation: ConversationListItem | undefined, currentUserId?: string) {
   if (!conversation) return "Phòng chat";
   const { room } = conversation;
   if (room.name) return room.name;
@@ -37,9 +37,9 @@ function ChatLauncher() {
   const [searchResults, setSearchResults] = useState<ChatMemberSummary[]>([]);
   const [showCreateGroupModal, setShowCreateGroupModal] = useState(false);
   const [groupName, setGroupName] = useState("");
-  const [selectedGroupMemberIds, setSelectedGroupMemberIds] = useState<number[]>([]);
+  const [selectedGroupMemberIds, setSelectedGroupMemberIds] = useState<string[]>([]);
   const [isAddingMembers, setIsAddingMembers] = useState(false);
-  const [memberIdsToAdd, setMemberIdsToAdd] = useState<number[]>([]);
+  const [memberIdsToAdd, setMemberIdsToAdd] = useState<string[]>([]);
   const [groupMembers, setGroupMembers] = useState<ChatMemberSummary[]>([]);
   const [groupSearchTerm, setGroupSearchTerm] = useState("");
   const [isLoadingGroupMembers, setIsLoadingGroupMembers] = useState(false);
@@ -142,7 +142,7 @@ function ChatLauncher() {
     setSelectedGroupMemberIds([]);
   };
 
-  const handleToggleGroupMember = (id: number) => {
+  const handleToggleGroupMember = (id: string) => {
     setSelectedGroupMemberIds((prev) =>
       prev.includes(id) ? prev.filter((memberId) => memberId !== id) : [...prev, id],
     );
@@ -152,9 +152,9 @@ function ChatLauncher() {
     async (member: ChatMemberSummary) => {
       try {
         if (isAddingMembers && isGroupConversation && activeConversation) {
-          setMemberIdsToAdd((prev) =>
-            prev.includes(member.id) ? prev.filter((id) => id !== member.id) : [...prev, member.id],
-          );
+      setMemberIdsToAdd((prev) =>
+        prev.includes(member.id) ? prev.filter((id) => id !== member.id) : [...prev, member.id],
+      );
           return;
         }
         const conversation = await createDirect({ recipientId: member.id });
@@ -221,7 +221,7 @@ function ChatLauncher() {
     }
   };
 
-  const handleRemoveMember = async (userId: number) => {
+  const handleRemoveMember = async (userId: string) => {
     if (!activeConversation) return;
     try {
       await removeParticipants(activeConversation.room.id, [userId]);
