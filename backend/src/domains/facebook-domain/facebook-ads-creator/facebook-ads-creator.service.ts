@@ -32,7 +32,7 @@ export class FacebookAdsCreatorService {
    * - Cập nhật batch sang trạng thái "running".
    * - Trả về batchId và thống kê số lượng item.
    */
-  async createBatch(userId: number, dto: CreateBatchDto) {
+  async createBatch(userId: string, dto: CreateBatchDto) {
     if (!dto.items?.length) {
       throw new BadRequestException("No items");
     }
@@ -62,7 +62,7 @@ export class FacebookAdsCreatorService {
       userId,
       jobs.map((job, idx) => ({
         ...dto.items[idx],
-        userId: userId,
+        userId,
         jobId: job.id,
         batchId: batch.id,
         accountId: dto.accountId,
@@ -88,7 +88,7 @@ export class FacebookAdsCreatorService {
    * Cập nhật batch với dữ liệu truyền sẵn (status, done, failed...)
    */
   async updateBatch(
-    batchId: number,
+    batchId: string,
     payload: Partial<Pick<AdBatch, "status" | "done" | "failed" | "total">>,
   ) {
     await this.batchRepo.update({ id: batchId }, payload);
@@ -99,7 +99,7 @@ export class FacebookAdsCreatorService {
    * Lấy danh sách batches có phân trang theo user.
    */
   async getBatches(
-    userId: number,
+    userId: string,
     query: PaginatedQuery,
   ): Promise<PaginatedResult<AdBatch>> {
     const { page, limit } = query;
@@ -117,7 +117,7 @@ export class FacebookAdsCreatorService {
    * Lấy chi tiết 1 batch kèm danh sách jobs.
    * - Kiểm tra batch tồn tại và thuộc về user.
    */
-  async getBatch(userId: number, batchId: number) {
+  async getBatch(userId: string, batchId: string) {
     const batch = await this.batchRepo.findOne({
       where: { id: batchId },
       relations: ["jobs", "jobs.logs"], // load đủ 3 cấp
@@ -127,9 +127,16 @@ export class FacebookAdsCreatorService {
     if (batch.userId !== userId) throw new ForbiddenException();
 
     // Sort jobs và logs ASC
-    batch.jobs = (batch.jobs ?? []).sort((a, b) => a.id - b.id);
+    const compareIds = (a: string, b: string) => {
+      const diff = BigInt(a) - BigInt(b);
+      if (diff > 0n) return 1;
+      if (diff < 0n) return -1;
+      return 0;
+    };
+
+    batch.jobs = (batch.jobs ?? []).sort((a, b) => compareIds(a.id, b.id));
     batch.jobs.forEach((job) => {
-      job.logs = (job.logs ?? []).sort((a, b) => a.id - b.id);
+      job.logs = (job.logs ?? []).sort((a, b) => compareIds(a.id, b.id));
     });
 
     return batch;
@@ -141,7 +148,7 @@ export class FacebookAdsCreatorService {
    * - Reset attempts = 0 và xoá errorMessage.
    * - TODO: enqueue lại job (sau).
    */
-  async retryJob(userId: number, jobId: number) {
+  async retryJob(userId: string, jobId: string) {
     const job = await this.jobRepo.findOne({ where: { id: jobId } });
     if (!job) throw new NotFoundException("Job not found");
 
@@ -163,9 +170,9 @@ export class FacebookAdsCreatorService {
    * - Nếu không có jobId: tạo job mới trong batch.
    */
   async createOrUpdateJob(
-    jobId?: number,
+    jobId?: string,
     opts?: {
-      batchId: number;
+      batchId: string;
       status?: JobStatus;
       payload?: Record<string, any>;
       maxAttempts?: number;
@@ -206,7 +213,7 @@ export class FacebookAdsCreatorService {
   /**
    * Ghi thêm nhiều logs cho một job.
    */
-  async appendJobsLogs(jobId: number, logs: JobLogInput[]) {
+  async appendJobsLogs(jobId: string, logs: JobLogInput[]) {
     const entities = logs.map((l) =>
       this.logRepo.create({
         jobId,

@@ -8,9 +8,9 @@ export type ChannelSyncLogStatus =
   | "PARTIAL"
 
 export interface ChannelSyncLog {
-  id: number
-  channelId: number
-  accountId: number
+  id: string
+  channelId: string
+  accountId: string
   status: ChannelSyncLogStatus
   message?: string
   messages?: string[]
@@ -27,7 +27,7 @@ export interface ChannelSyncLog {
   createdAt: string
   updatedAt: string
   channel?: {
-    id: number
+    id: string
     providerId: string
     providerName: string
   }
@@ -45,7 +45,7 @@ export interface SyncStatistics {
   lastSyncAt?: string
   lastSuccessAt?: string
   recentErrors: Array<{
-    channelId: number
+    channelId: string
     channelName?: string
     errorMessage?: string
     httpStatusCode?: number
@@ -55,7 +55,7 @@ export interface SyncStatistics {
 
 export interface RetryableUrl {
   logId: number
-  channelId: number
+  channelId: string
   channelName?: string
   failedUrl: string
   errorMessage?: string
@@ -67,7 +67,7 @@ export interface RetryableUrl {
  * Get sync logs by account ID
  */
 export async function getSyncLogsByAccountId(
-  accountId: number,
+  accountId: string,
   limit = 50,
 ): Promise<ChannelSyncLog[]> {
   const query = buildQueryParams({ accountId, limit })
@@ -81,7 +81,7 @@ export async function getSyncLogsByAccountId(
 /**
  * Get sync statistics for an account
  */
-export async function getSyncStatistics(accountId: number): Promise<SyncStatistics> {
+export async function getSyncStatistics(accountId: string): Promise<SyncStatistics> {
   const query = buildQueryParams({ accountId })
   const response = await httpRequest<{ success: boolean; data: SyncStatistics }>(
     "/channel-sync-logs/statistics",
@@ -93,7 +93,7 @@ export async function getSyncStatistics(accountId: number): Promise<SyncStatisti
 /**
  * Get retryable URLs from failed logs
  */
-export async function getRetryableUrls(accountId: number): Promise<RetryableUrl[]> {
+export async function getRetryableUrls(accountId: string): Promise<RetryableUrl[]> {
   const query = buildQueryParams({ accountId })
   const response = await httpRequest<{ success: boolean; data: RetryableUrl[] }>(
     "/channel-sync-logs/retryable",

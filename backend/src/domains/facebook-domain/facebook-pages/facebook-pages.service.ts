@@ -32,10 +32,8 @@ import { FacebookPage } from "../facebook/types/facebook-page.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
 import { SyncLogStatus } from "src/domains/channels/entities/channel-sync-log.entity";
-import {
-  ChannelSyncLogRepositoryToken,
-  IChannelSyncLogRepository,
-} from "src/domains/channels/repositories/channel-sync-log.repository.interface";
+import { IChannelSyncLogRepository } from "src/domains/channels/repositories/channel-sync-log.repository.interface";
+import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 
 @Injectable()
 export class FacebookPagesService {
@@ -57,7 +55,7 @@ export class FacebookPagesService {
   ) {}
 
   async getPages(
-    userId: number,
+    userId: string,
     dto: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookPageWithStatus>> {
     try {
@@ -119,7 +117,7 @@ export class FacebookPagesService {
 
       let rows = await this.cacheService.get<
         Array<{
-          channelId: number;
+          channelId: string;
           isActive: number;
           providerId: string;
           webhookStatus: ChannelWebhookStatusEnum;
@@ -152,7 +150,7 @@ export class FacebookPagesService {
           ]);
 
         rows = await qb.getRawMany<{
-          channelId: number;
+          channelId: string;
           isActive: number;
           providerId: string;
           webhookStatus: ChannelWebhookStatusEnum;
@@ -193,8 +191,8 @@ export class FacebookPagesService {
   }
 
   async connectPages(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
     try {
@@ -418,8 +416,8 @@ export class FacebookPagesService {
   }
 
   async disconnectPages(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
     try {
@@ -508,7 +506,7 @@ export class FacebookPagesService {
         .filter((p) => p !== null) as Array<{
         id: string;
         access_token: string;
-        channelId: number;
+        channelId: string;
       }>;
 
       // 7. Batch unsubscribe webhooks (only for channels without other connections)
@@ -571,9 +569,9 @@ export class FacebookPagesService {
     updateLastSyncedAt = true,
     lastSyncedAt,
   }: {
-    channelId: number;
+    channelId: string;
     status: ChannelSyncStatusEnum;
-    userId?: number;
+    userId?: string;
     pageId?: string;
     notify?: boolean;
     updateLastSyncedAt?: boolean;
@@ -605,7 +603,7 @@ export class FacebookPagesService {
    * Update sync status for channel
    */
   async updateWebhookStatus(
-    id: number,
+    id: string,
     webhookStatus: ChannelWebhookStatusEnum,
   ): Promise<void> {
     await this.channelRepo.update({ id }, { webhookStatus });

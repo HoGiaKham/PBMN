@@ -12,7 +12,7 @@ import { LuChevronDown as ChevronDown } from "react-icons/lu"
 interface Props {
   channels: Channel[]
   selectedChannel: Channel
-  onSelect: (channelId: number) => void
+  onSelect: (channelId: string) => void
   onClose?: () => void
   position?: "left" | "right"
 }
@@ -63,7 +63,7 @@ export default function ChannelDropdown({
     if (!open) setSearchQuery("")
   }, [open])
 
-  const handleSelectChannel = (channelId: number) => {
+  const handleSelectChannel = (channelId: string) => {
     if (channelId !== selectedChannel.id) {
       onSelect(channelId)
     }
@@ -140,10 +140,10 @@ export default function ChannelDropdown({
                   {filteredChannels.map((ch) => (
                     <div
                       key={ch.id}
-                      onClick={() => handleSelectChannel(ch.id)}
+                      onClick={() => handleSelectChannel(String(ch.id))}
                       className={clsx(
                         "w-full flex items-start gap-3 px-2 py-1.5 hover:bg-slate-50 transition-colors cursor-pointer",
-                        ch.id === selectedChannel.id && "bg-blue-50",
+                        String(ch.id) === selectedChannel.id && "bg-blue-50",
                       )}
                     >
                       <Image

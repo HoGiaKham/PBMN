@@ -15,13 +15,13 @@ import {
 
 export class QuickAdsDto {
   /** meta */
-  @Type(() => Number)
-  @IsInt()
-  internalAccountId!: number;
+  @Type(() => String)
+  @IsString()
+  internalAccountId!: string;
 
-  @Type(() => Number)
-  @IsInt()
-  internalAdChannelId!: number;
+  @Type(() => String)
+  @IsString()
+  internalAdChannelId!: string;
 
   @IsNotEmpty()
   @IsString()

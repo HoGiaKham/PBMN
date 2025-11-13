@@ -15,8 +15,8 @@ export class ChatRoom extends BaseSnowflakeEntity {
   @Column({ nullable: true, type: "text", name: "description" })
   description?: string | null;
 
-  @Column({ type: "int", name: "created_by_id" })
-  createdById: number;
+  @Column({ type: "bigint", name: "created_by_id" })
+  createdById: string;
 
   @Column({ type: "timestamptz", nullable: true, name: "last_message_at" })
   lastMessageAt?: Date | null;

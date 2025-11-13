@@ -16,13 +16,15 @@ import { QuickReplyTemplateMessageEntity } from "./entities/quick-reply-template
 import { QuickReplyTemplateEntity } from "./entities/quick-reply-template.entity";
 import { QuickReplyTemplateTopicEntity } from "./entities/quick-reply-template-topic.entity";
 import {
-  QuickReplyTemplateRepositoryToken,
   IQuickReplyTemplateRepository,
 } from "./repositories/quick-reply-template.repository.interface";
 import {
-  QuickReplyTemplateTopicRepositoryToken,
   IQuickReplyTemplateTopicRepository,
 } from "./repositories/quick-reply-template-topic.repository.interface";
+import {
+  QuickReplyTemplateRepositoryToken,
+  QuickReplyTemplateTopicRepositoryToken,
+} from "src/shared/tokens/di.tokens";
 
 /**
  * Service quản lý template tin nhắn nhanh theo channel với topics
@@ -47,7 +49,7 @@ export class QuickReplyTemplateService {
    * Lấy topics theo channelId
    */
   async getTopicsByChannelId(
-    channelId: number,
+    channelId: string,
   ): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.topicRepository.findByChannelId(channelId);
   }
@@ -56,7 +58,7 @@ export class QuickReplyTemplateService {
    * Lấy topics theo nhiều channelIds
    */
   async getTopicsByChannelIds(
-    channelIds: number[],
+    channelIds: string[],
   ): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.topicRepository.findByChannelIds(channelIds);
   }
@@ -65,7 +67,7 @@ export class QuickReplyTemplateService {
    * Tạo topic mới
    */
   async createTopic(
-    userId: number,
+    userId: string,
     dto: CreateTopicDto,
   ): Promise<QuickReplyTemplateTopicEntity> {
     const existingTopic = await this.topicRepository.findByNameAndChannelId(
@@ -90,7 +92,7 @@ export class QuickReplyTemplateService {
    * Cập nhật topic
    */
   async updateTopic(
-    userId: number,
+    _userId: string,
     id: string,
     dto: UpdateTopicDto,
   ): Promise<QuickReplyTemplateTopicEntity> {
@@ -143,7 +145,7 @@ export class QuickReplyTemplateService {
    * Tạo template mới cho một channel
    */
   async create(
-    userId: number,
+    userId: string,
     dto: CreateQuickReplyTemplateDto,
   ): Promise<QuickReplyTemplateEntity> {
     const { messages, ...templateData } = dto;
@@ -188,7 +190,7 @@ export class QuickReplyTemplateService {
    * Lấy tất cả template của một channel
    */
   async findByChannelId(
-    channelId: number,
+    channelId: string,
   ): Promise<QuickReplyTemplateEntity[]> {
     return this.templateRepository.findByChannelId(channelId);
   }
@@ -197,7 +199,7 @@ export class QuickReplyTemplateService {
    * Lấy tất cả template của nhiều channels (cho group chat)
    */
   async findByChannelIds(
-    channelIds: number[],
+    channelIds: string[],
   ): Promise<QuickReplyTemplateEntity[]> {
     return this.templateRepository.findByChannelIds(channelIds);
   }
@@ -206,7 +208,7 @@ export class QuickReplyTemplateService {
    * Cập nhật template
    */
   async update(
-    userId: number,
+    userId: string,
     id: string,
     dto: UpdateQuickReplyTemplateDto,
   ): Promise<QuickReplyTemplateEntity> {
@@ -282,19 +284,19 @@ export class QuickReplyTemplateService {
    * 4. Return thống kê kết quả
    */
   async syncTemplates(
-    userId: number,
+    userId: string,
     dto: SyncTemplatesDto,
   ): Promise<{
     success: boolean;
     summary: {
-      sourceChannel: number;
-      destinationChannels: number[];
+      sourceChannel: string;
+      destinationChannels: string[];
       totalTemplatesProcessed: number;
       created: number;
       topicsCreated: number;
     };
     details: Array<{
-      channelId: number;
+      channelId: string;
       created: number;
       topicsCreated: number;
     }>;
@@ -330,7 +332,7 @@ export class QuickReplyTemplateService {
     let totalCreated = 0;
     let totalTopicsCreated = 0;
     const details: Array<{
-      channelId: number;
+      channelId: string;
       created: number;
       topicsCreated: number;
     }> = [];
@@ -341,7 +343,7 @@ export class QuickReplyTemplateService {
     );
 
     // Group topics theo channelId
-    const topicsByChannel = new Map<number, Map<string, string>>(); // channelId -> Map(topicName -> topicId)
+    const topicsByChannel = new Map<string, Map<string, string>>(); // channelId -> Map(topicName -> topicId)
     for (const topic of allDestinationTopics) {
       if (!topicsByChannel.has(topic.channelId)) {
         topicsByChannel.set(topic.channelId, new Map());
@@ -356,7 +358,7 @@ export class QuickReplyTemplateService {
       await this.templateRepository.findByChannelIds(dto.destinationChannelIds);
 
     // Group templates theo channelId
-    const templatesByChannel = new Map<number, QuickReplyTemplateEntity[]>();
+    const templatesByChannel = new Map<string, QuickReplyTemplateEntity[]>();
     for (const template of allDestinationTemplates) {
       if (!templatesByChannel.has(template.channelId)) {
         templatesByChannel.set(template.channelId, []);
@@ -366,13 +368,13 @@ export class QuickReplyTemplateService {
 
     // Chuẩn bị bulk operations
     const topicsToCreate: Array<{
-      channelId: number;
+      channelId: string;
       name: string;
       color: string;
       tempKey: string;
     }> = [];
     const templatesToCreate: Array<{
-      channelId: number;
+      channelId: string;
       topicTempKey?: string; // Temporary key để link với topic sẽ tạo
       topicId?: string; // ID của topic đã tồn tại
       isActive: boolean;
@@ -397,7 +399,11 @@ export class QuickReplyTemplateService {
         }
       }
 
-      const topicMap = topicsByChannel.get(destChannelId) || new Map();
+      const topicMap =
+        topicsByChannel.get(destChannelId) ?? new Map<string, string>();
+      if (!topicsByChannel.has(destChannelId)) {
+        topicsByChannel.set(destChannelId, topicMap);
+      }
       const newTopicsInChannel = new Map<string, string>(); // topicName -> tempKey
 
       // Process từng source template

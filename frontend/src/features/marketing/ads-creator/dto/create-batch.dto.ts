@@ -27,11 +27,11 @@ export interface CreateAdsBatchDto {
 
   globalConfig: AdCreatorGlobalConfig
 
-  accountId: number
+  accountId: string
 
   providerAccountId: string
 
-  adChannelId: number
+  adChannelId: string
 
   providerAdChannelId: string
 }

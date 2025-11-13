@@ -1,13 +1,6 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Index } from "typeorm";
 import { Channel } from "./channel.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 export enum SyncLogStatus {
   QUEUED = "QUEUED",
@@ -26,15 +19,12 @@ export enum SyncLogStatus {
 @Index("IDX_channel_sync_log_account", ["accountId"])
 @Index("IDX_channel_sync_log_status", ["status"])
 @Index("IDX_channel_sync_log_created", ["createdAt"])
-export class ChannelSyncLogEntity extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+export class ChannelSyncLogEntity extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "channel_id" })
+  channelId: string;
 
-  @Column({ name: "channel_id" })
-  channelId: number;
-
-  @Column({ name: "account_id" })
-  accountId: number;
+  @Column({ type: "bigint", name: "account_id" })
+  accountId: string;
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })
   @JoinColumn({ name: "channel_id" })

@@ -19,15 +19,35 @@ import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
  */
 export class GetConversationsSearchDto extends PaginatedQuery {
   @IsOptional()
-  @IsNumber()
+  @Transform(({ value }) =>
+    value === undefined || value === null || value === ""
+      ? undefined
+      : value.toString(),
+  )
+  @IsString()
   @ValidateIf((o) => !o.channelIds || o.channelIds.length === 0)
-  channelId?: number;
+  channelId?: string;
 
   @IsOptional()
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === "") {
+      return undefined;
+    }
+    if (Array.isArray(value)) {
+      return value.map((item) => item.toString());
+    }
+    if (typeof value === "string") {
+      return value
+        .split(",")
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+    }
+    return [value.toString()];
+  })
   @IsArray()
-  @IsNumber({}, { each: true })
+  @IsString({ each: true })
   @ValidateIf((o) => !o.channelId)
-  channelIds?: number[];
+  channelIds?: string[];
 
   @IsOptional()
   @IsString()

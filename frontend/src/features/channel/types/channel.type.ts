@@ -1,10 +1,10 @@
 import { User } from "@/features/user/types"
+import { ChannelProviderEnum } from "@/lib/shared/enums"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { AccountChannel } from "./account-channel.type"
-import { ChannelProviderEnum } from "./enums/channel-provider.enum"
 
-export interface Channel {
-  id: number
-  userId: number
+export interface Channel extends IdentifiableEntity, TimestampedEntity {
+  userId: string
   user?: User
   providerId: string
   providerName: string
@@ -13,6 +13,4 @@ export interface Channel {
   accountChannels?: AccountChannel[]
   name?: string
   picture?: string
-  createdAt: Date
-  updatedAt: Date
 }

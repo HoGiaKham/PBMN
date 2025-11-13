@@ -61,7 +61,7 @@ export class FacebookAdAccountsService {
    * @param accessToken - Facebook access token có quyền đọc ad-accounts.
    */
   async getAdAccounts(
-    userId: number,
+    userId: string,
     dto: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookAdAccountWithStatus>> {
     if (!dto.accessToken) throw new NotFoundException("Missing");
@@ -181,8 +181,8 @@ export class FacebookAdAccountsService {
    * @param accounts - Danh sách ad accounts từ Facebook (FacebookAdAccount[])
    */
   async connectAdAccounts(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     accounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     await this.cacheService.deleteKeysByTag(FACEBOOK_AD_ACCOUNT_QUERY);
@@ -192,8 +192,8 @@ export class FacebookAdAccountsService {
     }
 
     // Lấy thông tin accountUser để lấy token
-    const accountUser = await this.accountUserRepo.findOne({
-      where: { userId, accountId },
+      const accountUser = await this.accountUserRepo.findOne({
+        where: { userId, accountId },
     });
 
     if (!accountUser?.accessToken) {
@@ -266,7 +266,7 @@ export class FacebookAdAccountsService {
     await this.producer.enqueueConnectAdAccount({
       accessToken: accountUser.accessToken,
       userId,
-      accountId: accountId,
+      accountId,
       adChannels: accounts,
     });
 
@@ -281,8 +281,8 @@ export class FacebookAdAccountsService {
   }
 
   async disconnectAdAccounts(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     accounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     if (!accounts?.length) {
@@ -343,9 +343,9 @@ export class FacebookAdAccountsService {
    * @returns accessToken (string) hoặc undefined nếu không tìm thấy
    */
   async getAccessTokenById(
-    userId: number,
-    accountId: number,
-    adChannelId?: number,
+    userId: string,
+    accountId: string,
+    adChannelId?: string,
   ): Promise<string | undefined> {
     try {
       const cacheKey = `ad-account:access-token:${userId}:${accountId}:${adChannelId}`;

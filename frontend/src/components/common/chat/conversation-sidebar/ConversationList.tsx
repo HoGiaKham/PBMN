@@ -9,7 +9,7 @@ import { memo, useCallback, useEffect, useRef } from "react"
 import { useConversationsContext } from "@/context/ConversationsContext"
 
 interface ConversationListProps {
-  channelMetadata?: Record<number, Channel>
+  channelMetadata?: Record<string, Channel>
 }
 
 export const ConversationList = memo(function ConversationList({
@@ -64,7 +64,7 @@ export const ConversationList = memo(function ConversationList({
   }, [hasNextPage, handleLoadMore])
 
   const handleConversationSelect = useCallback(
-    (id: number, metadata: any) => {
+    (id: string, metadata: any) => {
       setSelectedId(id, metadata)
     },
     [setSelectedId],

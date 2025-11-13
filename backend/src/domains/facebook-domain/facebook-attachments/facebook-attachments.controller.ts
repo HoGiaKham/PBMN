@@ -56,7 +56,7 @@ export class FacebookAttachmentsController {
     @UploadedFiles() files: Express.Multer.File[],
     @Body("pageId") pageId: string,
     @Body("accessToken") accessToken: string,
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
   ) {
     if (!files || files.length === 0) {
       throw new BadRequestException("No files provided");

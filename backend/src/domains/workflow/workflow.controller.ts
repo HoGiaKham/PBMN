@@ -5,7 +5,6 @@ import {
   Get,
   HttpCode,
   Param,
-  ParseIntPipe,
   Post,
   Query,
   UseGuards,
@@ -37,13 +36,13 @@ export class WorkflowController {
   }
 
   @Get(":id")
-  findOne(@Param("id") id: number) {
+  findOne(@Param("id") id: string) {
     return this.service.findOne(id);
   }
 
   @Post()
   createOrUpdate(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: CreateOrUpdateWorkflowDto,
   ) {
     return this.service.createOrUpdate(userId, dto);
@@ -51,12 +50,14 @@ export class WorkflowController {
 
   @Delete(":id")
   @HttpCode(204)
-  remove(@Param("id", ParseIntPipe) id: number) {
+  remove(@Param("id") id: string) {
     return this.service.delete(id);
   }
 
   @Post("run")
-  async run(@Body("workflows") workflows: number[]): Promise<HttpResult> {
+  async run(
+    @Body("workflows") workflows: Array<string | number> = [],
+  ): Promise<HttpResult> {
     return this.service.run(workflows);
   }
 }

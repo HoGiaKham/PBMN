@@ -5,7 +5,7 @@ export interface FilterColumnRequestDto {
   limit?: number
   key?: string
   label?: string
-  groupId?: number
+  groupId?: string
   format?: ColumnFormat
   source?: DataSource
   enable?: boolean

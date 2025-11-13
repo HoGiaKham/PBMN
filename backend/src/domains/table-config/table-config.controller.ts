@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
@@ -35,10 +24,7 @@ export class TableConfigController {
    * @note Chỉ đọc metadata, không phân quyền theo user.
    */
   @Get("metadata")
-  getMetadata(
-    @CurrentUserId("userId") userId: number,
-    @Query() query: GetMetadataQueryDto,
-  ) {
+  getMetadata(@CurrentUserId("userId") userId: string, @Query() query: GetMetadataQueryDto) {
     return this.service.getMetadata(query);
   }
 
@@ -55,7 +41,7 @@ export class TableConfigController {
    */
   @Get("configs")
   getAllConfigs(
-    @CurrentUserId("userId") userId: number,
+    @CurrentUserId("userId") userId: string,
     @Query("source") source: TableConfigSource,
   ) {
     return this.service.getAllConfigs(userId, source);
@@ -74,7 +60,7 @@ export class TableConfigController {
    */
   @Post("configs")
   createConfig(
-    @CurrentUserId("userId") userId: number,
+    @CurrentUserId("userId") userId: string,
     @Body() dto: UpsertTableConfigDto,
   ) {
     return this.service.createConfig(userId, dto);
@@ -94,8 +80,8 @@ export class TableConfigController {
    */
   @Put("configs/:id")
   updateConfig(
-    @CurrentUserId("userId") userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId("userId") userId: string,
+    @Param("id") id: string,
     @Body() dto: UpsertTableConfigDto,
   ) {
     return this.service.updateConfig(userId, id, dto);
@@ -113,8 +99,8 @@ export class TableConfigController {
    */
   @Delete("configs/:id")
   deleteConfig(
-    @CurrentUserId() userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ): Promise<HttpResult> {
     return this.service.deleteConfig(userId, id);
   }
@@ -130,7 +116,7 @@ export class TableConfigController {
    */
   @Get("configs/allowed")
   getAllowedConfigs(
-    @CurrentUserId("userId") userId: number,
+    @CurrentUserId("userId") userId: string,
     @Query("source") source: string,
   ) {
     return this.service.getAllowedConfigs(userId, source);
@@ -147,7 +133,7 @@ export class TableConfigController {
    */
   @Get("active")
   getActive(
-    @CurrentUserId("userId") userId: number,
+    @CurrentUserId("userId") userId: string,
     @Query() q: GetActiveConfigQueryDto,
   ) {
     return this.service.getActiveConfig(userId, q);
@@ -165,7 +151,7 @@ export class TableConfigController {
    * @throws ForbiddenException - Nếu configId không thuộc danh sách allowed của user.
    */
   @Put("active")
-  setActive(@CurrentUserId() userId: number, @Body() dto: SetActiveConfigDto) {
+  setActive(@CurrentUserId() userId: string, @Body() dto: SetActiveConfigDto) {
     return this.service.setActiveConfig(userId, dto);
   }
 }

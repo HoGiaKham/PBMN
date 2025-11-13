@@ -1,10 +1,12 @@
-import { IsEnum, IsInt } from "class-validator";
+import { IsEnum, IsString } from "class-validator";
+import { Type } from "class-transformer";
 import { TableConfigSource } from "../enums/table-config-context.enum";
 
 export class SetActiveConfigDto {
   @IsEnum(TableConfigSource)
   source: TableConfigSource;
 
-  @IsInt()
-  configId: number;
+  @IsString()
+  @Type(() => String)
+  configId: string;
 }

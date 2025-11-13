@@ -26,7 +26,7 @@ import IconButton from "@/components/common/button/IconButton"
 interface GroupListProps {
   groups?: GroupChannelChat[]
   isLoading?: boolean
-  selectedIds: number[]
+  selectedIds: string[]
   clearSelected: () => void
 }
 
@@ -37,21 +37,21 @@ export default function GroupList({
   clearSelected,
 }: GroupListProps) {
   const [groups, setGroups] = useState<GroupChannelChat[]>(initialGroups || [])
-  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [editingName, setEditingName] = useState("")
   const [selectedGroup, setSelectedGroup] = useState<GroupChannelChat | null>(null)
-  const [selectedChannelIds, setSelectedChannelIds] = useState<number[]>([])
+  const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>([])
 
   useEffect(() => {
     setGroups(initialGroups || [])
   }, [initialGroups])
 
-  const startEditing = (id: number, currentName: string) => {
+  const startEditing = (id: string, currentName: string) => {
     setEditingId(id)
     setEditingName(currentName)
   }
 
-  const handleSave = async (id: number) => {
+  const handleSave = async (id: string) => {
     if (editingName.trim() === "") return
     try {
       const updated = await updateGroupChannelChat(id, editingName)
@@ -75,7 +75,7 @@ export default function GroupList({
     }
   }
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: string) => {
     const confirmDelete = confirm("Bạn có chắc muốn xóa nhóm này không?")
     if (confirmDelete) {
       try {
@@ -108,13 +108,13 @@ export default function GroupList({
     setSelectedChannelIds([])
   }
 
-  const toggleSelectChannel = (channelId: number) => {
+  const toggleSelectChannel = (channelId: string) => {
     setSelectedChannelIds((prev) =>
       prev.includes(channelId) ? prev.filter((id) => id !== channelId) : [...prev, channelId],
     )
   }
 
-  const handleAddSelectedChannelsToGroup = async (groupId: number) => {
+  const handleAddSelectedChannelsToGroup = async (groupId: string) => {
     if (selectedIds.length === 0) return
     try {
       const updatedGroup = await addChannelsToGroup(groupId, selectedIds)

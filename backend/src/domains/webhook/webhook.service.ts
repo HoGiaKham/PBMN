@@ -25,13 +25,13 @@ export class WebhookService {
   }
 
   async updateWebhookLog(
-    id: number,
+    id: string,
     updates: { event?: string; metadata?: Record<string, any> },
   ) {
     await this.repo.update(id, updates);
   }
 
-  async getWebhookLogById(id: number): Promise<WebhookLog | null> {
+  async getWebhookLogById(id: string): Promise<WebhookLog | null> {
     return await this.repo.findOne({ where: { id } });
   }
 

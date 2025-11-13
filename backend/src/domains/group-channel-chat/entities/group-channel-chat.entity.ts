@@ -9,7 +9,7 @@ import {
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
-@Index("idx_group_channel_chat_user_id", ["userId"]) // ✅ đánh index cho userId để query nhanh theo user
+@Index("idx_group_channel_chat_user_id", ["userId"])
 @Entity("group_channel_chat")
 export class GroupChannelChat extends BaseTimestampEntity {
   @PrimaryGeneratedColumn()

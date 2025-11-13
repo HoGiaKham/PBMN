@@ -22,8 +22,8 @@ export async function getChannelById(id: string | number): Promise<Channel> {
  * Lấy danh sách channels mà ad channel có thể tương tác
  */
 export async function getAllowedChannels(
-  accountId: number,
-  adChannelId: number,
+  accountId: string,
+  adChannelId: string,
 ): Promise<AllowedChannelDto[]> {
   const query = buildQueryParams({ accountId, adChannelId })
   return await httpRequest(`/channels/allowed`, { method: "GET", query })
@@ -38,9 +38,9 @@ export async function getAllowedChannels(
  * - Nên gọi với batch tối đa 20 channelIds mỗi lần
  */
 export async function getChannelSettings(
-  channelIds: number[],
-): Promise<Record<number, ChannelSettingsDto>> {
-  const response = await httpRequest<{ settings: Record<number, ChannelSettingsDto> }>(
+  channelIds: string[],
+): Promise<Record<string, ChannelSettingsDto>> {
+  const response = await httpRequest<{ settings: Record<string, ChannelSettingsDto> }>(
     "/channels/settings",
     {
       method: "POST",
@@ -55,14 +55,14 @@ export async function getChannelSettings(
  * Tự động chia nhỏ thành các batch 20 ids để tối ưu performance
  */
 export async function getChannelSettingsBatch(
-  channelIds: number[],
-): Promise<Record<number, ChannelSettingsDto>> {
+  channelIds: string[],
+): Promise<Record<string, ChannelSettingsDto>> {
   if (channelIds.length === 0) {
     return {}
   }
 
   const BATCH_SIZE = 20
-  const batches: number[][] = []
+  const batches: string[][] = []
 
   // Chia thành các batch
   for (let i = 0; i < channelIds.length; i += BATCH_SIZE) {

@@ -32,7 +32,7 @@ export class FacebookAdsetsController {
    */
   @Get()
   async getAdsets(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() query: ListFacebookAdsetsDto,
   ): Promise<FacebookResponse<FacebookAdset>> {
     return this.fbAdsetsService.getAdsets(userId, query);
@@ -44,7 +44,7 @@ export class FacebookAdsetsController {
    */
   @Get(":adsetId")
   async getAdsetDetail(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("adsetId") adsetId: string,
     @Query() query: FacebookRequestDto,
   ): Promise<FacebookAdset> {
@@ -53,7 +53,7 @@ export class FacebookAdsetsController {
 
   @Put(":adsetId/status")
   async updateStatus(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("adsetId") adsetId: string,
     @Body() dto: UpdateFacebookCampaignStatusDto,
   ): Promise<{ success: boolean }> {

@@ -22,8 +22,8 @@ export class ChannelsController {
 
   @Get()
   async getAll(
-    @CurrentUserId() userId: number,
-    @Query("accountId") accountId?: number,
+    @CurrentUserId() userId: string,
+    @Query("accountId") accountId?: string,
     @Query("isActive") isActive?: string,
   ): Promise<Channel[]> {
     const active = isActive !== undefined ? isActive === "true" : undefined;
@@ -32,9 +32,9 @@ export class ChannelsController {
 
   @Get("/allowed")
   async getAllowedChannels(
-    @CurrentUserId() userId: number,
-    @Query("accountId") accountId?: number,
-    @Query("adChannelId") adChannelId?: number,
+    @CurrentUserId() userId: string,
+    @Query("accountId") accountId?: string,
+    @Query("adChannelId") adChannelId?: string,
   ): Promise<AllowedChannelDto[]> {
     return await this.channelService.getAllowedChannels(
       userId,
@@ -57,7 +57,7 @@ export class ChannelsController {
    */
   @Post("/settings")
   async getChannelSettings(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: GetChannelSettingsDto,
   ): Promise<ChannelSettingsResponseDto> {
     return await this.channelService.getChannelSettings(userId, dto.channelIds);
@@ -65,9 +65,9 @@ export class ChannelsController {
 
   @Get(":id")
   async getById(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("id") id: string,
   ): Promise<Channel> {
-    return this.channelService.getById(userId, Number(id));
+    return this.channelService.getById(userId, id);
   }
 }

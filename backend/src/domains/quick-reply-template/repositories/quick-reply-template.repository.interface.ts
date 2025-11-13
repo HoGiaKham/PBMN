@@ -1,4 +1,6 @@
 import { IBaseRepository } from "src/common/base/base.repository.interface";
+
+export { QuickReplyTemplateRepositoryToken } from "src/shared/tokens/di.tokens";
 import { QuickReplyTemplateEntity } from "../entities/quick-reply-template.entity";
 
 /**
@@ -38,17 +40,17 @@ export interface IQuickReplyTemplateRepository
   /**
    * Lấy tất cả template của một channel
    */
-  findByChannelId(channelId: number): Promise<QuickReplyTemplateEntity[]>;
+  findByChannelId(channelId: string): Promise<QuickReplyTemplateEntity[]>;
 
   /**
    * Lấy tất cả template của nhiều channels
    */
-  findByChannelIds(channelIds: number[]): Promise<QuickReplyTemplateEntity[]>;
+  findByChannelIds(channelIds: string[]): Promise<QuickReplyTemplateEntity[]>;
 
   /**
    * Xóa tất cả templates của một channel
    */
-  deleteByChannelId(channelId: number): Promise<void>;
+  deleteByChannelId(channelId: string): Promise<void>;
 
   /**
    * Bulk delete templates theo IDs
@@ -56,6 +58,3 @@ export interface IQuickReplyTemplateRepository
   bulkDelete(ids: string[]): Promise<void>;
 }
 
-export const QuickReplyTemplateRepositoryToken = Symbol(
-  "IQuickReplyTemplateRepository",
-);

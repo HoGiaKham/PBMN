@@ -10,7 +10,7 @@ import { PiCheckCircleBold, PiWarningCircleBold } from "react-icons/pi"
 interface ChannelItemProps {
   channel: Channel
   isSelected?: boolean
-  onToggleSelect?: (id: number) => void
+  onToggleSelect?: (id: string) => void
   showCheckbox?: boolean
   selectable?: boolean
 }

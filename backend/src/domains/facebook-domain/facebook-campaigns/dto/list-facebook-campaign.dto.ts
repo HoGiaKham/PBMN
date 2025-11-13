@@ -12,9 +12,9 @@ export class ListFacebookCampaignsDto {
    * ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ
    */
 
-  @Type(() => Number)
-  @IsNumber()
-  internalAccountId: number;
+  @Type(() => String)
+  @IsString()
+  internalAccountId: string;
 
   /**
    * ID tài khoản quảng cáo Facebook

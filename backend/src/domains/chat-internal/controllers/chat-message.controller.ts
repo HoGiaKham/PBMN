@@ -25,7 +25,7 @@ export class ChatMessageController {
   @Get()
   async getMessages(
     @Param("roomId") roomId: string,
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Query() query: QueryRoomMessagesDto,
   ) {
     return this.chatMessageQueryService.getMessagesWithReadState(roomId, {
@@ -37,7 +37,7 @@ export class ChatMessageController {
   @Patch("read")
   async markAsRead(
     @Param("roomId") roomId: string,
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Body() dto: MarkMessagesReadDto,
   ) {
     const updated = await this.chatMessageReadService.markMessagesAsRead(

@@ -1,25 +1,16 @@
 import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
-import {
-  Column,
-  Entity,
-  OneToMany,
-  PrimaryGeneratedColumn,
-  Unique,
-} from "typeorm";
+import { Column, Entity, OneToMany, Unique } from "typeorm";
 import {
   ChannelProvider,
   ChannelProviderEnum,
 } from "../types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
 import { ChannelSyncStatusEnum } from "../types/enums/channel-sync-status.enum";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("channel")
-@Unique(["providerId"])
-export class Channel extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+@Unique("UQ_channel_provider_id", ["providerId"])
+export class Channel extends BaseSnowflakeEntity {
   @Column({ name: "provider_id" })
   providerId: string;
 

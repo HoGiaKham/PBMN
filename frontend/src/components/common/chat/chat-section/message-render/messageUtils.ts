@@ -1,4 +1,4 @@
-import { FacebookMessage } from "@/features/facebook/dto"
+import { FacebookMessage } from "@/features/conversation/dtos"
 
 // ============================================================================
 // TYPES & INTERFACES

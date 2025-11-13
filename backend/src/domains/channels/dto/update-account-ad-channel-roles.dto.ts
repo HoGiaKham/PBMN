@@ -3,17 +3,15 @@ import {
   IsArray,
   IsBoolean,
   IsEnum,
-  IsInt,
-  Min,
+  IsString,
 } from "class-validator";
 import { AccountAdChannelRole } from "../types/enums/account-ad-channel-role.enum";
 
 export class UpdateAccountAdChannelRolesDto {
   @IsArray()
   @ArrayNotEmpty()
-  @IsInt({ each: true })
-  @Min(1, { each: true })
-  accountAdChannelIds: number[];
+  @IsString({ each: true })
+  accountAdChannelIds: string[];
 
   @IsEnum(AccountAdChannelRole)
   role: AccountAdChannelRole;

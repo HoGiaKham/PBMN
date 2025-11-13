@@ -1,5 +1,5 @@
-import { BeforeInsert, PrimaryColumn } from "typeorm";
 import { generateSnowflakeId } from "src/shared/utils/snowflake.util";
+import { BeforeInsert, PrimaryColumn } from "typeorm";
 import { BaseTimestampEntity } from "./base-timestamp.entity";
 
 /**

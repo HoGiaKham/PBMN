@@ -1,15 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
@@ -28,7 +17,7 @@ export class NotificationController {
   // GET /notifications?isRead=&type=&status=&page=&limit=&search=
   @Get()
   async getNotifications(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() query: GetNotificationsDto,
   ): Promise<PaginatedResult<Notification>> {
     return this.notifications.getNotifications(userId, query);
@@ -37,8 +26,8 @@ export class NotificationController {
   // PUT /notifications/:id/read  { isRead: true|false }
   @Put(":id/read")
   async markRead(
-    @CurrentUserId() userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
     @Body() dto: UpdateNotifcationDto,
   ): Promise<HttpResult> {
     return this.notifications.markRead(userId, id, dto);
@@ -47,8 +36,8 @@ export class NotificationController {
   // DELETE /notifications/:id
   @Delete(":id")
   async delete(
-    @CurrentUserId() userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ): Promise<HttpResult> {
     return this.notifications.remove(userId, id);
   }

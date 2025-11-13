@@ -19,13 +19,13 @@ export class AccountsController {
   constructor(private readonly accountsService: AccountsService) {}
 
   @Get()
-  async getAll(@CurrentUserId() userId: number): Promise<Account[]> {
+  async getAll(@CurrentUserId() userId: string): Promise<Account[]> {
     return this.accountsService.getAll(userId);
   }
 
   @Get("/ad-channels")
   async getAccountsWithAdChannelsByUser(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query("isActive", new ParseBoolPipe({ optional: true }))
     isActive?: boolean,
   ): Promise<Account[]> {
@@ -37,8 +37,8 @@ export class AccountsController {
 
   @Post("/logout")
   async logout(
-    @CurrentUserId() userId: number,
-    @Query("accountId") accountId?: number,
+    @CurrentUserId() userId: string,
+    @Query("accountId") accountId?: string,
   ): Promise<HttpResult> {
     if (!accountId) {
       return {

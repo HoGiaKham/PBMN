@@ -8,13 +8,13 @@ import {
 } from "class-validator";
 
 export class FacebookUploadAssetDto {
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  accountId: number;
+  accountId: string;
 
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  adChannelId: number;
+  adChannelId: string;
 
   @IsString()
   @IsNotEmpty()

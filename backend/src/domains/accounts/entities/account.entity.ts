@@ -1,24 +1,15 @@
-import {
-  Column,
-  DeleteDateColumn,
-  Entity,
-  OneToMany,
-  PrimaryGeneratedColumn,
-  Unique,
-} from "typeorm";
+import { Column, DeleteDateColumn, Entity, OneToMany, Unique } from "typeorm";
 import {
   AccountProvider,
   AccountProviderEnum,
 } from "../types/account-provider.type";
 import { AccountUser } from "./account-user.entity";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("account")
-@Unique(["providerAccountId", "provider"])
-export class Account extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+@Unique("UQ_account_provider_account", ["providerAccountId", "provider"])
+export class Account extends BaseSnowflakeEntity {
 
   @Column({ type: "enum", enum: AccountProviderEnum, name: "provider" })
   provider: AccountProvider;

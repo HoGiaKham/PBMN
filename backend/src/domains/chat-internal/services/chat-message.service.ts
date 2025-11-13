@@ -23,7 +23,7 @@ export class ChatMessageService {
 
   async sendMessage(
     roomId: string,
-    currentUserId: number,
+    currentUserId: string,
     dto: SendMessageDto,
   ) {
     const participant = await this.chatParticipantRepository.findOne({

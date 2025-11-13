@@ -1,11 +1,11 @@
 export class UserWithAdChannelsDto {
-  id: number;
+  id: string;
   fullName: string;
-  adChannelIds: number[];
+  adChannelIds: string[];
 }
 
 export class AdChannelWithUsersDto {
-  id: number;
+  id: string;
   adProviderId: string;
   adProviderName: string;
 }

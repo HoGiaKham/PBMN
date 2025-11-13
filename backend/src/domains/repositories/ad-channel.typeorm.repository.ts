@@ -13,8 +13,8 @@ export class AdChannelTypeOrmRepository implements IAdChannelRepository {
   ) {}
 
   async findAllByUser(
-    userId: number,
-    accountId?: number,
+    userId: string,
+    accountId?: string,
     isActive?: boolean,
   ): Promise<AdChannel[]> {
     const qb = this.repo
@@ -40,8 +40,8 @@ export class AdChannelTypeOrmRepository implements IAdChannelRepository {
   }
 
   async findByIdForUser(
-    channelId: number,
-    userId: number,
+    channelId: string,
+    userId: string,
   ): Promise<AdChannel | null> {
     const channel = await this.repo
       .createQueryBuilder("channel")
@@ -53,7 +53,7 @@ export class AdChannelTypeOrmRepository implements IAdChannelRepository {
   }
 
   async findAllForWorkflow(
-    workflowId: number,
+    workflowId: string,
     isActive?: boolean,
   ): Promise<AdChannel[]> {
     const qb = this.repo

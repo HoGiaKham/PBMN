@@ -39,7 +39,7 @@ export class FacebookVideosService {
 
   // ===== Videos ==============================================================
   async getVideos(
-    userId: number,
+    userId: string,
     paramsIn: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookVideo>> {
     try {
@@ -50,7 +50,7 @@ export class FacebookVideosService {
         token = paramsIn.accessToken;
       } else {
         // Nếu không có accessToken thì bắt buộc phải có internalAccountId
-        if (typeof paramsIn.internalAccountId !== "number") {
+        if (!paramsIn.internalAccountId) {
           throw new Error("Thiếu accessToken hoặc internalAccountId");
         }
 
@@ -105,7 +105,7 @@ export class FacebookVideosService {
   }
 
   async uploadVideo(
-    userId: number,
+    userId: string,
     p: FacebookUploadAssetDto,
   ): Promise<{ id: string; status: string; picture: string }> {
     try {

@@ -11,7 +11,7 @@ export class ChatMembersService {
     private readonly userRepository: Repository<User>,
   ) {}
 
-  async searchMembers(currentUserId: number, dto: SearchMembersDto) {
+  async searchMembers(currentUserId: string, dto: SearchMembersDto) {
     const qb = this.userRepository
       .createQueryBuilder("user")
       .where("user.id != :currentUserId", { currentUserId })

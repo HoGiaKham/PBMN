@@ -1,10 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { MessageEntity } from "src/domains/facebook-domain/facebook-messages/entities/message.entity";
-import {
-  IMessageRepository,
-  MessageRepositoryToken,
-} from "./repositories/message.repository.interface";
+import { IMessageRepository } from "./repositories/message.repository.interface";
+import { MessageRepositoryToken } from "src/shared/tokens/di.tokens";
 
 @Injectable()
 export class MessageService {
@@ -14,7 +12,7 @@ export class MessageService {
   ) {}
 
   getMessagesByConversationPaginated(
-    conversationId: number,
+    conversationId: string,
     limit?: number,
     cursor?: Date,
   ): Promise<{ messages: MessageEntity[]; hasMore: boolean }> {
@@ -33,7 +31,7 @@ export class MessageService {
     return this.messageRepository.upsertMessage(data);
   }
 
-  deleteMessage(id: number): Promise<boolean> {
+  deleteMessage(id: string): Promise<boolean> {
     return this.messageRepository.delete(id);
   }
 

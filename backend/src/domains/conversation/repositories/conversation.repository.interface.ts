@@ -12,7 +12,7 @@ export interface IConversationRepository
   /**
    * Tìm conversation theo ID với các relations
    */
-  findByIdWithRelations(id: number): Promise<ConversationEntity | null>;
+  findByIdWithRelations(id: string): Promise<ConversationEntity | null>;
 
   /**
    * Upsert conversation theo điều kiện tùy biến (vd: psid, conversationId, conversationType)
@@ -24,4 +24,4 @@ export interface IConversationRepository
   ): Promise<ConversationEntity>;
 }
 
-export const ConversationRepositoryToken = Symbol("IConversationRepository");
+export { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";

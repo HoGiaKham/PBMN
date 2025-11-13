@@ -10,12 +10,14 @@ import { useQuery, UseQueryResult } from "@tanstack/react-query"
  * Hook lấy danh sách workflows gán vào một adChannel
  */
 export function useWorkflowsForAdChannelQuery(
-  adChannelId: number,
+  adChannelId?: string | null,
 ): UseQueryResult<Workflow[], Error> {
+  const enabled = typeof adChannelId === "string" && adChannelId.length > 0
+
   return useQuery<Workflow[], Error>({
-    queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannelId],
-    queryFn: () => getWorkflowsForAdChannel(adChannelId),
-    enabled: !!adChannelId,
+    queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannelId ?? null],
+    queryFn: () => getWorkflowsForAdChannel(adChannelId!),
+    enabled,
     ...queryClientParams,
   })
 }

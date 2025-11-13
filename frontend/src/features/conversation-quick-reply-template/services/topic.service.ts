@@ -4,7 +4,7 @@ import { QuickReplyTemplateTopic } from "../types/quick-reply-template.type"
 export interface CreateTopicDto {
   name: string
   color?: string
-  channelId: number
+  channelId: string
 }
 
 export interface UpdateTopicDto {
@@ -15,7 +15,7 @@ export interface UpdateTopicDto {
 /**
  * Lấy topics theo channelId
  */
-export async function getTopicsByChannelId(channelId: number): Promise<QuickReplyTemplateTopic[]> {
+export async function getTopicsByChannelId(channelId: string): Promise<QuickReplyTemplateTopic[]> {
   return httpRequest(`/quick-reply-templates/topics?channelId=${channelId}`, { method: "GET" })
 }
 
@@ -23,7 +23,7 @@ export async function getTopicsByChannelId(channelId: number): Promise<QuickRepl
  * Lấy topics theo nhiều channelIds
  */
 export async function getTopicsByChannelIds(
-  channelIds: number[],
+  channelIds: string[],
 ): Promise<QuickReplyTemplateTopic[]> {
   return httpRequest(`/quick-reply-templates/topics?channelIds=${channelIds.join(",")}`, {
     method: "GET",

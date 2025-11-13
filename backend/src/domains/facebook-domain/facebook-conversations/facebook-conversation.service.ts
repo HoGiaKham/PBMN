@@ -6,16 +6,14 @@ import {
   throwFacebookException,
 } from "src/common/exceptions";
 import { buildPhoneSearchVariants } from "src/common/helper/handle-phone-number.helper";
-import {
-  ConversationTagPivotRepositoryToken,
-  IConversationTagPivotRepository,
-} from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
+import { IConversationTagPivotRepository } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
 import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import { UsersService } from "src/domains/users/users.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { In, Repository } from "typeorm";
+import { ConversationTagPivotRepositoryToken } from "src/shared/tokens/di.tokens";
 import { GetConversationsSearchDto } from "./dto/get-conversation.dto";
 
 /**
@@ -62,8 +60,8 @@ export class FacebookConversationService {
    * Reusable logic for both single channel and multi-channel queries
    */
   private async getConversationsCore(
-    userId: number,
-    channelIds: number[],
+    userId: string,
+    channelIds: string[],
     query: GetConversationsSearchDto,
   ): Promise<PaginatedResult<ConversationEntity>> {
     if (!Array.isArray(channelIds) || channelIds.length === 0) {
@@ -211,7 +209,7 @@ export class FacebookConversationService {
    * Search logic: AND giữa search text và tagIds (tagIds là globalKeys, OR cho các tags)
    */
   async search(
-    userId: number,
+    userId: string,
     query: GetConversationsSearchDto,
   ): Promise<PaginatedResult<ConversationEntity>> {
     // Lấy channelIds từ query: nếu có channelIds thì dùng, không thì dùng [channelId]
@@ -235,7 +233,7 @@ export class FacebookConversationService {
 
   async findExistingConversationIds(
     conversationIds: string[],
-    channelId: number,
+    channelId: string,
   ): Promise<string[]> {
     if (!conversationIds.length) {
       return [];
@@ -263,7 +261,7 @@ export class FacebookConversationService {
     snippet?: string;
     unreadCount?: number;
     lastMessageAt?: Date;
-    channelId: number;
+    channelId: string;
     conversationType?: "inbox" | "comment";
     direction?: "inbound" | "outbound";
   }): Promise<void> {
@@ -313,7 +311,7 @@ export class FacebookConversationService {
       snippet?: string;
       unreadCount?: number;
       lastMessageAt?: Date;
-      channelId: number;
+      channelId: string;
     }[],
   ): Promise<void> {
     if (conversations.length === 0) return;
@@ -349,7 +347,7 @@ export class FacebookConversationService {
       snippet?: string;
       unreadCount?: number;
       lastMessageAt?: Date;
-      channelId: number;
+      channelId: string;
     }>,
     maxRetries: number,
   ): Promise<void> {
@@ -371,7 +369,7 @@ export class FacebookConversationService {
               ? `'${conv.lastMessageAt.toISOString().slice(0, 19).replace("T", " ")}'`
               : "NULL";
 
-            return `('${conv.conversationId}', '${conv.psid}', ${userName}, ${snippet}, ${unreadCount}, ${lastMessageAt}, ${conv.channelId}, NOW(), NOW())`;
+            return `('${conv.conversationId}', '${conv.psid}', ${userName}, ${snippet}, ${unreadCount}, ${lastMessageAt}, '${conv.channelId}', NOW(), NOW())`;
           })
           .join(",\n");
 
@@ -438,7 +436,7 @@ export class FacebookConversationService {
    * - Outbound (page gửi): giữ nguyên unreadCount, đánh dấu đã đọc (isRead = true)
    */
   async updateConversationOnNewMessage(data: {
-    conversationId: number;
+    conversationId: string;
     snippet: string;
     lastMessageAt: Date;
     direction: "inbound" | "outbound";
@@ -473,7 +471,7 @@ export class FacebookConversationService {
    * KHÔNG tác động đến unreadCount (dùng cho delivery webhook)
    */
   async updateConversationSnippetOnly(data: {
-    conversationId: number;
+    conversationId: string;
     snippet: string;
     lastMessageAt: Date;
   }): Promise<void> {
@@ -491,8 +489,8 @@ export class FacebookConversationService {
    * Được gọi khi user mở hộp thoại
    */
   async markAsRead(
-    userId: number,
-    conversationId: number,
+    userId: string,
+    conversationId: string,
   ): Promise<ConversationEntity> {
     const user = await this.userService.findOne(userId);
 
@@ -649,10 +647,10 @@ export class FacebookConversationService {
    * Update conversation phone numbers
    */
   async updateConversationPhoneNumbers(
-    conversationId: number,
+    conversationId: string,
     phoneNumbers: string[],
   ): Promise<void> {
-    await this.conversationRepo.update(conversationId, {
+    await this.conversationRepo.update({ id: conversationId }, {
       phoneNumbers: phoneNumbers,
     });
   }
@@ -661,10 +659,10 @@ export class FacebookConversationService {
    * Update last inbound message timestamp
    */
   async updateLastInboundMessageAt(
-    conversationId: number,
+    conversationId: string,
     lastInboundMessageAt: Date,
   ): Promise<void> {
-    await this.conversationRepo.update(conversationId, {
+    await this.conversationRepo.update({ id: conversationId }, {
       lastInboundMessageAt: lastInboundMessageAt,
     });
   }
@@ -672,7 +670,7 @@ export class FacebookConversationService {
   /**
    * Get conversation by ID
    */
-  async getById(id: number): Promise<ConversationEntity | null> {
+  async getById(id: string): Promise<ConversationEntity | null> {
     return this.conversationRepo.findOne({ where: { id } });
   }
 
@@ -686,7 +684,7 @@ export class FacebookConversationService {
     snippet?: string;
     unreadCount?: number;
     lastMessageAt?: Date;
-    channelId: number;
+    channelId: string;
     conversationType?: "inbox" | "comment";
     direction?: "inbound" | "outbound";
   }): Promise<ConversationEntity> {
@@ -766,7 +764,7 @@ export class FacebookConversationService {
    * Optimized for performance - updates all fields at once
    */
   async updateConversationBatch(
-    conversationId: number,
+    conversationId: string,
     updateData: {
       conversationId?: string;
       userName?: string;
@@ -811,7 +809,7 @@ export class FacebookConversationService {
       updateFields.referral = updateData.referral;
 
     // Single update query
-    await this.conversationRepo.update(conversationId, updateFields);
+    await this.conversationRepo.update({ id: conversationId }, updateFields);
 
     // Return updated conversation
     const result = await this.getById(conversationId);
@@ -827,9 +825,9 @@ export class FacebookConversationService {
    * @param assignedByUserId - ID của user đi assign (người thực hiện hành động assign)
    */
   async assignConversation(
-    conversationId: number,
-    assignedUserId: number,
-    assignedByUserId: number,
+    conversationId: string,
+    assignedUserId: string,
+    assignedByUserId: string,
   ): Promise<ConversationEntity> {
     const conversation = await this.getById(conversationId);
     if (!conversation) {
@@ -883,7 +881,7 @@ export class FacebookConversationService {
    * POST /facebook/conversations/:conversationId/unassign
    */
   async unassignConversation(
-    conversationId: number,
+    conversationId: string,
   ): Promise<ConversationEntity> {
     const conversation = await this.getById(conversationId);
     if (!conversation) {
@@ -894,7 +892,7 @@ export class FacebookConversationService {
     const channelId = conversation.channelId;
 
     // Remove all assignment info - dùng update để set null
-    await this.conversationRepo.update(conversationId, {
+    await this.conversationRepo.update({ id: conversationId }, {
       assignedUserId: null as any,
       assignedByUserId: null as any,
     });

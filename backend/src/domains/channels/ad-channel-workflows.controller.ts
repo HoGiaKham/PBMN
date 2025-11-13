@@ -21,8 +21,8 @@ export class AdChannelWorkflowsController {
   // Lấy danh sách workflow của 1 adChannel
   @Get(":channelId/workflows")
   async getWorkflowsForChannel(
-    @CurrentUserId() userId: number,
-    @Param("channelId") channelId: number,
+    @CurrentUserId() userId: string,
+    @Param("channelId") channelId: string,
   ) {
     return this.adChannelWorkflowsService.getWorkflowsForChannel(
       userId,
@@ -33,9 +33,9 @@ export class AdChannelWorkflowsController {
   // Gán workflow vào adChannel
   @Post(":channelId/workflows/:workflowId")
   async addWorkflowToChannel(
-    @CurrentUserId() userId: number,
-    @Param("channelId") channelId: number,
-    @Param("workflowId") workflowId: number,
+    @CurrentUserId() userId: string,
+    @Param("channelId") channelId: string,
+    @Param("workflowId") workflowId: string,
   ) {
     return this.adChannelWorkflowsService.addWorkflowToChannel(
       userId,
@@ -47,9 +47,9 @@ export class AdChannelWorkflowsController {
   // Gỡ workflow khỏi adChannel
   @Delete(":channelId/workflows/:workflowId")
   async removeWorkflowFromChannel(
-    @CurrentUserId() userId: number,
-    @Param("channelId") channelId: number,
-    @Param("workflowId") workflowId: number,
+    @CurrentUserId() userId: string,
+    @Param("channelId") channelId: string,
+    @Param("workflowId") workflowId: string,
   ) {
     return this.adChannelWorkflowsService.removeWorkflowFromChannel(
       userId,

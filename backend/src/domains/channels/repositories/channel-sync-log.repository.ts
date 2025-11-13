@@ -19,7 +19,7 @@ export class ChannelSyncLogRepository implements IChannelSyncLogRepository {
   }
 
   async update(
-    id: number,
+    id: string,
     data: Partial<ChannelSyncLogEntity>,
   ): Promise<ChannelSyncLogEntity> {
     await this.repo.update(id, data);
@@ -30,12 +30,12 @@ export class ChannelSyncLogRepository implements IChannelSyncLogRepository {
     return updated;
   }
 
-  async findById(id: number): Promise<ChannelSyncLogEntity | null> {
+  async findById(id: string): Promise<ChannelSyncLogEntity | null> {
     return this.repo.findOne({ where: { id } });
   }
 
   async findByChannelId(
-    channelId: number,
+    channelId: string,
     limit = 10,
   ): Promise<ChannelSyncLogEntity[]> {
     return this.repo.find({
@@ -47,7 +47,7 @@ export class ChannelSyncLogRepository implements IChannelSyncLogRepository {
   }
 
   async findByAccountId(
-    accountId: number,
+    accountId: string,
     limit = 50,
   ): Promise<ChannelSyncLogEntity[]> {
     // Business requirement: filter logs by account via channel linkage.
@@ -64,7 +64,7 @@ export class ChannelSyncLogRepository implements IChannelSyncLogRepository {
   }
 
   async getLatestByChannelId(
-    channelId: number,
+    channelId: string,
   ): Promise<ChannelSyncLogEntity | null> {
     return this.repo.findOne({
       where: { channelId },

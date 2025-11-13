@@ -1,20 +1,17 @@
-import { Entity, PrimaryGeneratedColumn, Column } from "typeorm";
+import { Entity, Column } from "typeorm";
 import { WorkflowNode } from "../types";
 import { ScheduleType } from "../types/enums";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("workflows")
-export class Workflow extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class Workflow extends BaseSnowflakeEntity {
   // Người tạo
-  @Column({ name: "created_by" })
-  createdBy: number;
+  @Column({ type: "bigint", name: "created_by" })
+  createdBy: string;
 
   // Người sửa lần cuối
-  @Column({ nullable: true, name: "updated_by" })
-  updatedBy: number;
+  @Column({ type: "bigint", nullable: true, name: "updated_by" })
+  updatedBy: string | null;
 
   @Column({ type: "varchar", length: 255, name: "name" })
   name: string;

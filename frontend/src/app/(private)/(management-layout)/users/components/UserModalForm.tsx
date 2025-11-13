@@ -24,7 +24,9 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
   const [isActive, setIsActive] = useState(user?.isActive ?? true)
 
   const [allRoles, setAllRoles] = useState<Role[]>([])
-  const [selectedRoles, setSelectedRoles] = useState<number[]>(user?.roles?.map((r) => r.id) || [])
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(
+    user?.roles?.map((r) => r.id) || [],
+  )
 
   useEffect(() => {
     const fetchRoles = async () => {
@@ -34,7 +36,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
     fetchRoles()
   }, [])
 
-  const handleToggleRole = (roleId: number) => {
+  const handleToggleRole = (roleId: string) => {
     setSelectedRoles((prev) =>
       prev.includes(roleId) ? prev.filter((id) => id !== roleId) : [...prev, roleId],
     )

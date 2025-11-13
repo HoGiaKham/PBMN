@@ -3,7 +3,7 @@ import { MessageEntity } from "src/domains/facebook-domain/facebook-messages/ent
 
 export interface IMessageRepository extends IBaseRepository<MessageEntity> {
   findPaginatedByConversation(
-    conversationId: number,
+    conversationId: string,
     limit?: number,
     cursor?: Date,
   ): Promise<{ messages: MessageEntity[]; hasMore: boolean }>;
@@ -17,4 +17,4 @@ export interface IMessageRepository extends IBaseRepository<MessageEntity> {
   findByMessageIds(messageIds: string[]): Promise<MessageEntity[]>;
 }
 
-export const MessageRepositoryToken = Symbol("IMessageRepository");
+export { MessageRepositoryToken } from "src/shared/tokens/di.tokens";

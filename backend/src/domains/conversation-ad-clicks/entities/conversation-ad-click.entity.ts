@@ -15,8 +15,8 @@ export class ConversationAdClickEntity extends BaseSnowflakeEntity {
   @Column({ name: "psid" })
   psid: string;
 
-  @Column({ name: "channel_id" })
-  channelId: number;
+  @Column({ type: "bigint", name: "channel_id" })
+  channelId: string;
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })
   @JoinColumn({ name: "channel_id" })

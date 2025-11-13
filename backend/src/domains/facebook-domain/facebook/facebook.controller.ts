@@ -11,7 +11,7 @@ export class FacebookController {
 
   @Post("/connect-account")
   async connectAccount(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body("code") code: string,
   ): Promise<HttpResult> {
     return this.facebookService.connectAccount(userId, code);

@@ -103,7 +103,7 @@ export function makeColumns<T extends BaseRow>({
   if (!activeConfig?.columns?.length) return cols
 
   const metas: ColumnDefType[] = (activeConfig as any).columnMetas ?? []
-  const metaById = new Map<number, ColumnDefType>(metas.map((m) => [m.id, m]))
+  const metaById = new Map<string, ColumnDefType>(metas.map((m) => [m.id, m]))
 
   // sort theo orderIndex và bỏ trùng key đã add
   const seen = new Set<string>(["__toggle__", "name"])

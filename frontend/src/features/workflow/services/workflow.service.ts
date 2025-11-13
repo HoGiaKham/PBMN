@@ -32,7 +32,7 @@ export async function getWorkflows(): Promise<Workflow[]> {
 /**
  * Lấy 1 workflow theo id
  */
-export async function getWorkflow(id: number): Promise<Workflow> {
+export async function getWorkflow(id: string): Promise<Workflow> {
   return await httpRequest(`/workflows/${id}`, {
     method: "GET",
   })
@@ -50,7 +50,7 @@ export async function createOrUpdateWorkflow(payload: Partial<Workflow>): Promis
 /**
  * Xoá workflow
  */
-export async function deleteWorkflow(id: number): Promise<{ success: boolean }> {
+export async function deleteWorkflow(id: string): Promise<{ success: boolean }> {
   return await httpRequest(`/workflows/${id}`, {
     method: "DELETE",
   })
@@ -59,6 +59,6 @@ export async function deleteWorkflow(id: number): Promise<{ success: boolean }> 
 /**
  * Chạy workflow
  */
-export async function runWorkflow(workflows: number[]): Promise<HttpResult> {
+export async function runWorkflow(workflows: string[]): Promise<HttpResult> {
   return await httpRequest(`/workflows/run`, { method: "POST", body: { workflows } })
 }

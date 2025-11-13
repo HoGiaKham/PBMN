@@ -21,9 +21,9 @@ export class FacebookPagesController {
    */
   @Get()
   getPages(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() params: FacebookRequestDto,
-  ): Promise<FacebookResponse<FacebookPage>> {
+  ): Promise<FacebookResponse<FacebookPageWithStatus>> {
     return this.facebookPagesService.getPages(userId, params);
   }
 
@@ -35,8 +35,8 @@ export class FacebookPagesController {
    */
   @Post("/connect")
   async connectPages(
-    @CurrentUserId() userId: number,
-    @Query("accountId") accountId: number,
+    @CurrentUserId() userId: string,
+    @Query("accountId") accountId: string,
     @Body() pages: FacebookPageWithStatus[],
   ): Promise<HttpResult> {
     const toConnect = pages.filter((page) => page.isConnected);

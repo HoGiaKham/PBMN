@@ -8,8 +8,8 @@ export class ChatMessage extends BaseSnowflakeEntity {
   @Column({ type: "bigint", name: "room_id" })
   roomId: string;
 
-  @Column({ type: "int", name: "sender_id" })
-  senderId: number;
+  @Column({ type: "bigint", name: "sender_id" })
+  senderId: string;
 
   @Column({ type: "text", name: "content" })
   content: string;

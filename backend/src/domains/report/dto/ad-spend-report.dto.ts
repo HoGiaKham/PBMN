@@ -1,16 +1,9 @@
 import { Transform } from "class-transformer";
-import {
-  IsArray,
-  IsBoolean,
-  IsDateString,
-  IsInt,
-  IsOptional,
-  ValidateNested,
-} from "class-validator";
+import { IsArray, IsBoolean, IsDateString, IsOptional, IsString, ValidateNested } from "class-validator";
 import { DailySpendDto } from "./user-spend.dto";
 import {
   parseOptionalBoolean,
-  parseOptionalNumberArray,
+  parseOptionalStringArray,
 } from "src/common/helper/dto-transform.helper";
 
 export class AdSpendReportRequestDto {
@@ -20,17 +13,17 @@ export class AdSpendReportRequestDto {
   @IsDateString()
   toDate: string;
 
-  @Transform(({ value }) => parseOptionalNumberArray(value))
+  @Transform(({ value }) => parseOptionalStringArray(value))
   @IsOptional()
   @IsArray()
-  @IsInt({ each: true })
-  userIds?: number[];
+  @IsString({ each: true })
+  userIds?: string[];
 
-  @Transform(({ value }) => parseOptionalNumberArray(value))
+  @Transform(({ value }) => parseOptionalStringArray(value))
   @IsOptional()
   @IsArray()
-  @IsInt({ each: true })
-  adChannelIds?: number[];
+  @IsString({ each: true })
+  adChannelIds?: string[];
 
   @Transform(({ value }) => parseOptionalBoolean(value))
   @IsOptional()
@@ -44,7 +37,7 @@ export class AdSpendReportRangeDto {
 }
 
 export class AdSpendUserSummaryDto {
-  userId: number;
+  userId: string;
   fullName: string;
   totalSpend: number;
 
@@ -52,8 +45,8 @@ export class AdSpendUserSummaryDto {
   dailySpend: DailySpendDto[];
 
   @IsArray()
-  @IsInt({ each: true })
-  adChannelIds: number[];
+  @IsString({ each: true })
+  adChannelIds: string[];
 }
 
 export class AdSpendUsersReportResponseDto {
@@ -67,8 +60,8 @@ export class AdSpendUsersReportResponseDto {
 }
 
 export class AdSpendChannelSummaryDto {
-  adChannelId: number;
-  userId: number;
+  adChannelId: string;
+  userId: string;
   userFullName: string;
   adChannelName: string;
   adProviderId: string;

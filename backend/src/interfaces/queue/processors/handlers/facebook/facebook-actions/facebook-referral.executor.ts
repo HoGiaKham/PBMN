@@ -19,7 +19,7 @@ export class FacebookReferralExecutor implements IFacebookActionExecutor {
 
   async execute(payload: {
     messaging: any;
-    webhookLogId: number;
+    webhookLogId: string;
     entryId: string;
   }): Promise<FacebookActionResult> {
     const { messaging, entryId } = payload;

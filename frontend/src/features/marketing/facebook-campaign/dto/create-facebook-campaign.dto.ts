@@ -2,7 +2,7 @@ import { CampaignObjective, CampaignStatus, SpecialAdCategory } from "@/features
 
 export interface CreateFacebookCampaignDto {
   /** ID tài khoản nội bộ của bạn để tra access token */
-  internalAccountId?: number | null
+  internalAccountId?: string | null
 
   /** act_123 hoặc 123 */
   accountId: string

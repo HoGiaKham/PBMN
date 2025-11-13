@@ -53,7 +53,7 @@ export class FacebookAdsService {
    *   + search: lọc client-side theo tên
    */
   async getAds(
-    userId: number,
+    userId: string,
     dto: ListFacebookAdsDto,
   ): Promise<FacebookResponse<FacebookAd>> {
     const token = await this.fbAdAccountsService.getAccessTokenById(
@@ -128,7 +128,7 @@ export class FacebookAdsService {
     }
   }
 
-  async createQuickAds(userId: number, dto: QuickAdsDto): Promise<HttpResult> {
+  async createQuickAds(userId: string, dto: QuickAdsDto): Promise<HttpResult> {
     console.dir({ dto }, { depth: null });
 
     const accessToken = await this.fbAdAccountsService.getAccessTokenById(
@@ -291,7 +291,7 @@ export class FacebookAdsService {
    * - Không cache; có thể xoá cache list bằng tag nếu hệ thống hỗ trợ.
    */
   async createAd(
-    userId: number,
+    userId: string,
     dto: CreateFacebookAdDto,
   ): Promise<{ id: string }> {
     const token =
@@ -341,7 +341,7 @@ export class FacebookAdsService {
    * - Không cache; xoá cache list campaign theo tag
    */
   async updateAdStatus(
-    userId: number,
+    userId: string,
     dto: UpdateFacebookCampaignStatusDto,
   ): Promise<HttpResult> {
     const token =

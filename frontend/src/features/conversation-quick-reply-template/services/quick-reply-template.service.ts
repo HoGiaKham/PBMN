@@ -9,7 +9,7 @@ import { QuickReplyTemplate } from "../types/quick-reply-template.type"
  * Lấy templates theo channelId
  */
 export const getQuickReplyTemplatesByChannelId = async (
-  channelId: number,
+  channelId: string,
 ): Promise<QuickReplyTemplate[]> => {
   return httpRequest(`/quick-reply-templates?channelId=${channelId}`, {
     method: "GET",
@@ -20,7 +20,7 @@ export const getQuickReplyTemplatesByChannelId = async (
  * Lấy templates theo nhiều channelIds (cho group chat)
  */
 export const getQuickReplyTemplatesByChannelIds = async (
-  channelIds: number[],
+  channelIds: string[],
 ): Promise<QuickReplyTemplate[]> => {
   return httpRequest(`/quick-reply-templates?channelIds=${channelIds.join(",")}`, {
     method: "GET",
@@ -62,9 +62,9 @@ export const deleteQuickReplyTemplate = async (id: string): Promise<{ success: b
  * Đồng bộ templates từ channel nguồn sang các channel đích
  */
 export interface SyncTemplatesDto {
-  sourceChannelId: number
+  sourceChannelId: string
   templateIds: string[]
-  destinationChannelIds: number[]
+  destinationChannelIds: string[]
   replaceExisting: boolean
   syncExact: boolean
 }
@@ -72,14 +72,14 @@ export interface SyncTemplatesDto {
 export interface SyncTemplatesResponse {
   success: boolean
   summary: {
-    sourceChannel: number
-    destinationChannels: number[]
+    sourceChannel: string
+    destinationChannels: string[]
     totalTemplatesProcessed: number
     created: number
     topicsCreated: number
   }
   details: Array<{
-    channelId: number
+    channelId: string
     created: number
     topicsCreated: number
   }>

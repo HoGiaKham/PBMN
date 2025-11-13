@@ -2,7 +2,7 @@
  * DTO tạo comment mới
  */
 export interface CreateConversationCommentDto {
-  conversationId: number
+  conversationId: string
   content: string
 }
 

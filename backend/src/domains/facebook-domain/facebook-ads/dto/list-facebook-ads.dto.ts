@@ -3,9 +3,14 @@ import { IsOptional, IsString, IsNumber } from "class-validator";
 
 export class ListFacebookAdsDto {
   /** Internal account id trong hệ thống mình */
-  @Type(() => Number)
-  @IsNumber()
-  internalAccountId: number;
+  @Type(() => String)
+  @IsString()
+  internalAccountId: string;
+
+  @IsOptional()
+  @Type(() => String)
+  @IsString()
+  internalAdChannelId?: string;
 
   /** Account ID, ví dụ: act_123456 */
   @IsString()

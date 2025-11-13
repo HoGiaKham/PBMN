@@ -67,12 +67,12 @@ export default function TableConfigModal() {
 
   // Toggle một cột (visible)
   const colMetaById = useMemo(() => {
-    const m = new Map<number, ColumnDef>()
+    const m = new Map<string, ColumnDef>()
     groups.forEach((g) => (g.columns ?? []).forEach((c) => m.set(c.id, c)))
     return m
   }, [groups])
 
-  const toggleVisible = (columnId: number) => {
+  const toggleVisible = (columnId: string) => {
     setDraft((prev) => {
       const next = [...prev]
       const idx = next.findIndex((x) => x.columnId === columnId)
@@ -148,9 +148,9 @@ export default function TableConfigModal() {
     }
   }
 
-  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [editValue, setEditValue] = useState("")
-  const [busyId, setBusyId] = useState<number | null>(null) // loading theo item
+  const [busyId, setBusyId] = useState<string | null>(null) // loading theo item
 
   const startRename = (cfg: TableConfig) => {
     setEditingId(cfg.id)

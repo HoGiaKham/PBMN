@@ -6,7 +6,6 @@ import {
 import {
   IsDate,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
   IsEnum,
@@ -16,8 +15,8 @@ import {
 
 export class CreateOrUpdateAccountDto {
   @IsNotEmpty()
-  @IsNumber()
-  userId: number;
+  @IsString()
+  userId: string;
 
   @IsNotEmpty()
   @IsEnum(AccountProviderEnum)

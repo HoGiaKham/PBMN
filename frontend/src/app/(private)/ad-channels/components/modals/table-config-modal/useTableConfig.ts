@@ -24,7 +24,7 @@ export type ColumnForRender = ColumnDef & {
 
 export type UseTableConfigOptions = {
   /** Tùy chọn: ép dùng config có id này nếu tồn tại */
-  initialActiveId?: number | null
+  initialActiveId?: string | null
   /** Bật fetch (lazy). Chỉ fetch lần đầu khi chuyển true. */
   enabled?: boolean
 }
@@ -37,7 +37,7 @@ export type UseTableConfigReturn = {
   activeConfig: TableConfig | null
   visibleColumns: ColumnForRender[]
   selectedColumns: ColumnForRender[]
-  setActiveConfigId: (id: number) => void
+  setActiveConfigId: (id: string) => void
   /** Tự refetch thủ công (không phụ thuộc enabled/hasFetched) */
   refetchConfigs: () => Promise<void>
 }
@@ -50,7 +50,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
   const [error, setError] = useState<string | null>(null)
   const [groups, setGroups] = useState<ColumnGroup[]>([])
   const [configs, setConfigs] = useState<TableConfig[]>([])
-  const [activeId, setActiveId] = useState<number | null>(initialActiveId)
+  const [activeId, setActiveId] = useState<string | null>(initialActiveId)
 
   const doFetch = useCallback(async () => {
     setLoading(true)
@@ -84,7 +84,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
       // 1) nếu có initialActiveId và tồn tại -> chọn nó
       // 2) nếu có config có field selected === true -> chọn nó
       // 3) fallback: chọn config đầu tiên
-      let chosen: number | null = null
+      let chosen: string | null = null
       if (initialActiveId && cs.some((c) => c.id === initialActiveId)) {
         chosen = initialActiveId
       } else {
@@ -112,7 +112,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
 
   // map columnId -> ColumnDef để merge nhanh
   const colMap = useMemo(() => {
-    const m = new Map<number, ColumnDef>()
+    const m = new Map<string, ColumnDef>()
     groups.forEach((g) => (g.columns ?? []).forEach((c) => m.set(c.id, c)))
     return m
   }, [groups])
@@ -141,7 +141,12 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
       setLoading(true)
       const cs = await getAllTableConfigs({ source: selectedTab })
       setConfigs(cs)
-      setActiveId((prev) => (cs.some((c) => c.id === prev) ? prev : (cs[0]?.id ?? null)))
+      setActiveId((prev) => {
+        if (prev && cs.some((c) => c.id === prev)) {
+          return prev
+        }
+        return cs[0]?.id ?? null
+      })
     } catch (e) {
       console.error("refetchConfigs:", e)
     } finally {
@@ -157,7 +162,7 @@ export function useTableConfig(opts: UseTableConfigOptions = {}): UseTableConfig
     activeConfig,
     visibleColumns: merged.filter((c) => c.visible),
     selectedColumns: merged.filter((c) => c.selected),
-    setActiveConfigId: (id: number) => setActiveId(id),
+    setActiveConfigId: (id: string) => setActiveId(id),
     refetchConfigs,
   }
 }

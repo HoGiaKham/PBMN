@@ -4,7 +4,7 @@ import { ConversationCommentEntity } from "./entities/conversation-comment.entit
 import { ConversationCommentsService } from "./conversation-comments.service";
 import { ConversationCommentsController } from "./conversation-comments.controller";
 import { ConversationCommentRepository } from "./repositories/conversation-comment.repository";
-import { ConversationCommentRepositoryToken } from "./repositories/conversation-comment.repository.interface";
+import { ConversationCommentRepositoryToken } from "src/shared/tokens/di.tokens";
 
 @Module({
   imports: [TypeOrmModule.forFeature([ConversationCommentEntity])],

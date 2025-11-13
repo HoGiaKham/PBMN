@@ -6,7 +6,7 @@ import { User } from "src/domains/users/entities/user.entity";
  * DTO cho settings của 1 channel
  */
 export class ChannelSettingsDto {
-  channelId: number;
+  channelId: string;
   tags: TagEntity[];
   quickTemplateMessages: QuickReplyTemplateEntity[];
   users: Array<Pick<User, "id" | "fullName">>;
@@ -17,5 +17,5 @@ export class ChannelSettingsDto {
  * Record<channelId, settings> để frontend access O(1)
  */
 export class ChannelSettingsResponseDto {
-  settings: Record<number, ChannelSettingsDto>;
+  settings: Record<string, ChannelSettingsDto>;
 }

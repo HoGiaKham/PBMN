@@ -12,7 +12,7 @@ import {
  * @returns Array of comments (sorted by createdAt ASC)
  */
 export async function getConversationComments(
-  conversationId: number,
+  conversationId: string,
 ): Promise<ConversationComment[]> {
   return await httpRequest(`/conversation-comments/conversation/${conversationId}`, {
     method: "GET",
@@ -70,7 +70,7 @@ export async function deleteConversationComment(id: number): Promise<{ success: 
  * @returns Success status
  */
 export async function deleteAllConversationComments(
-  conversationId: number,
+  conversationId: string,
 ): Promise<{ success: boolean }> {
   return await httpRequest(`/conversation-comments/conversation/${conversationId}`, {
     method: "DELETE",

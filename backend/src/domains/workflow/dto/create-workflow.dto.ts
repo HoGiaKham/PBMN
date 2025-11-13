@@ -5,7 +5,7 @@ import {
 import { ScheduleType } from "../types/enums";
 
 export class CreateOrUpdateWorkflowDto {
-  id?: number;
+  id?: string;
   name: string;
   scheduleType: ScheduleType;
   time: string;

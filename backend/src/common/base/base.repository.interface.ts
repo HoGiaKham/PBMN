@@ -15,7 +15,7 @@ export interface IBaseRepository<TEntity extends ObjectLiteral> {
   /**
    * Tìm một record theo ID
    */
-  findById(id: number): Promise<TEntity | null>;
+  findById(id: string | number): Promise<TEntity | null>;
 
   /**
    * Tìm một record theo điều kiện
@@ -35,7 +35,7 @@ export interface IBaseRepository<TEntity extends ObjectLiteral> {
   /**
    * Cập nhật record
    */
-  update(id: number, data: Partial<TEntity>): Promise<void>;
+  update(id: string | number, data: Partial<TEntity>): Promise<void>;
 
   /**
    * Upsert record (insert hoặc update)
@@ -45,7 +45,7 @@ export interface IBaseRepository<TEntity extends ObjectLiteral> {
   /**
    * Xóa record theo ID
    */
-  delete(id: number): Promise<boolean>;
+  delete(id: string | number): Promise<boolean>;
 
   /**
    * Xóa nhiều records theo điều kiện

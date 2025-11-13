@@ -11,7 +11,7 @@ import { FaEdit } from "react-icons/fa"
 interface ConversationCommentsProps {
   comments: ConversationComment[]
   loading: boolean
-  currentUserId: number
+  currentUserId: string
   onCreateComment: (content: string) => Promise<void>
   onUpdateComment: (commentId: number, content: string) => Promise<void>
   onDeleteComment: (commentId: number) => Promise<void>

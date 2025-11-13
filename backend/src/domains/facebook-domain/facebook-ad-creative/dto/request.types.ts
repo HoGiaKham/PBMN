@@ -1,5 +1,5 @@
 export type ListFacebookCreativesParams = {
-  internalAccountId: number;
+  internalAccountId: string;
   accountId: string;
   fields?: string[] | string;
   limit?: number;

@@ -36,12 +36,25 @@ export class WorkflowValidateHandler
   constructor(private readonly logs: WorkflowLogsService) {}
 
   async handle(job: Job<WorkflowValidateJob>) {
-    const { ad, metadata, currentNodeId, _ctx } = job.data as any;
-    const { nodes, edges } = metadata;
+    const { ad, metadata, currentNodeId, _ctx } = job.data;
+    type WorkflowEdge = { type: string; target: string };
+    type WorkflowNodeMeta = {
+      id: string;
+      data: {
+        type: string;
+        condition?: unknown;
+        action?: unknown;
+      };
+    };
+
+    const { nodes, edges } =
+      (metadata as {
+        nodes: Record<string, WorkflowNodeMeta>;
+        edges: Record<string, WorkflowEdge[]>;
+      }) ?? { nodes: {}, edges: {} };
     // console.log(JSON.stringify(ad, null, 2));
 
-    const nextEdges: { type: string; target: string }[] =
-      edges[currentNodeId] ?? [];
+    const nextEdges: WorkflowEdge[] = [...(edges[currentNodeId] ?? [])];
     const actions = new Set<string>();
 
     // Mảng log chi tiết (mỗi phần tử tương ứng 1 node đã đi qua)

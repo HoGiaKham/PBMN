@@ -17,7 +17,7 @@ export class FacebookConversationController {
 
   @Post("search")
   async search(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() body: GetConversationsSearchDto,
   ): Promise<PaginatedResult<ConversationEntity>> {
     return this.facebookConversationService.search(userId, body);
@@ -29,8 +29,8 @@ export class FacebookConversationController {
    */
   @Post(":conversationId/mark-as-read")
   async markAsRead(
-    @CurrentUserId() userId: number,
-    @Param("conversationId") conversationId: number,
+    @CurrentUserId() userId: string,
+    @Param("conversationId") conversationId: string,
   ): Promise<ConversationEntity> {
     return this.facebookConversationService.markAsRead(userId, conversationId);
   }
@@ -41,8 +41,8 @@ export class FacebookConversationController {
    */
   @Post(":conversationId/assign")
   async assignConversation(
-    @CurrentUserId() currentUserId: number,
-    @Param("conversationId") conversationId: number,
+    @CurrentUserId() currentUserId: string,
+    @Param("conversationId") conversationId: string,
     @Body() body: AssignConversationDto,
   ): Promise<HttpResult> {
     await this.facebookConversationService.assignConversation(
@@ -62,7 +62,7 @@ export class FacebookConversationController {
    */
   @Post(":conversationId/unassign")
   async unassignConversation(
-    @Param("conversationId") conversationId: number,
+    @Param("conversationId") conversationId: string,
   ): Promise<HttpResult> {
     await this.facebookConversationService.unassignConversation(conversationId);
     return {

@@ -12,9 +12,9 @@ import {
 import { AttachmentType } from "src/shared/enums/attachment.enums";
 
 export class AttachmentInfo {
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  id: number; // ID Upload file
+  id: string; // ID Upload file
 
   @IsOptional()
   @IsString()
@@ -50,11 +50,13 @@ export class SendFacebookMessageDto {
   @IsOptional()
   message?: string;
 
-  @IsNumber()
-  conversationId: number;
+  @IsString()
+  @IsNotEmpty()
+  conversationId: string;
 
-  @IsNumber()
-  channelId: number;
+  @IsString()
+  @IsNotEmpty()
+  channelId: string;
 
   @IsArray()
   @IsOptional()

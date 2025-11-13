@@ -45,7 +45,7 @@ export class QuickReplyTemplateTopicRepository
 
   async findByNameAndChannelId(
     name: string,
-    channelId: number,
+    channelId: string,
   ): Promise<QuickReplyTemplateTopicEntity | null> {
     return this.repository.findOne({
       where: { name, channelId },
@@ -61,7 +61,7 @@ export class QuickReplyTemplateTopicRepository
   }
 
   async findByChannelId(
-    channelId: number,
+    channelId: string,
   ): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.repository.find({
       where: { channelId },
@@ -78,7 +78,7 @@ export class QuickReplyTemplateTopicRepository
   }
 
   async findByChannelIds(
-    channelIds: number[],
+    channelIds: string[],
   ): Promise<QuickReplyTemplateTopicEntity[]> {
     if (channelIds.length === 0) {
       return [];

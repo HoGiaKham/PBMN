@@ -69,7 +69,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     } = globalConfig;
 
     const metadata: {
-      jobId: number;
+      jobId: string;
       video?: any;
       image?: any;
       campaign?: any;
@@ -292,7 +292,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
   }
 
   private async runStep<T>(
-    jobId: number,
+    jobId: string,
     step: string,
     fn: () => Promise<T>,
     messages?: {

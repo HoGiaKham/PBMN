@@ -1,12 +1,12 @@
-import { IsNotEmpty, IsNumber, IsString, MaxLength } from "class-validator";
+import { IsNotEmpty, IsString, MaxLength } from "class-validator";
 
 /**
  * DTO tạo comment mới cho conversation
  */
 export class CreateConversationCommentDto {
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  conversationId: number;
+  conversationId: string;
 
   @IsString()
   @IsNotEmpty()

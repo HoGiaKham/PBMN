@@ -1,15 +1,7 @@
 import { Workflow } from "src/domains/workflow/entities/workflow.entity";
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  Unique,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { AdChannel } from "./ad-channel.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("ad_channel_workflows")
 @Unique("UQ_ad_channel_workflows_ad_channel_id_workflow_id_user_id", [
@@ -17,10 +9,7 @@ import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
   "workflow",
   "userId",
 ])
-export class AdChannelWorkflow extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class AdChannelWorkflow extends BaseSnowflakeEntity {
   // FK: ad_channel_id
   @ManyToOne(() => AdChannel, { onDelete: "CASCADE" })
   @Index("IDX_ad_channel_workflows_ad_channel_id")
@@ -34,7 +23,7 @@ export class AdChannelWorkflow extends BaseTimestampEntity {
   workflow: Workflow;
 
   // user_id
-  @Column({ name: "user_id" })
+  @Column({ type: "bigint", name: "user_id" })
   @Index("IDX_ad_channel_workflows_user_id")
-  userId: number;
+  userId: string;
 }

@@ -3,5 +3,5 @@ export interface UpdateUserRequestDto {
   repeatPassword?: string
   fullName?: string
   isActive?: boolean
-  roleIds?: number[]
+  roleIds?: string[]
 }

@@ -35,7 +35,7 @@ export class FacebookWebhookController {
    */
   @Post("/subscribe")
   async subscribeWebhook(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: WebhookSubscriptionDto,
   ): Promise<WebhookSubscriptionResponse> {
     return this.facebookWebhookService.subscribeToWebhook(userId, dto);
@@ -50,7 +50,7 @@ export class FacebookWebhookController {
    */
   @Delete("/unsubscribe")
   async unsubscribeWebhook(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: WebhookUnsubscriptionDto,
   ): Promise<WebhookSubscriptionResponse> {
     return this.facebookWebhookService.unsubscribeFromWebhook(userId, dto);
@@ -66,7 +66,7 @@ export class FacebookWebhookController {
    */
   @Get("/status/:pageId")
   async checkWebhookStatus(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("pageId") pageId: string,
     @Query("accessToken") accessToken: string,
   ): Promise<WebhookSubscriptionResponse> {
@@ -93,7 +93,7 @@ export class FacebookWebhookController {
    */
   @Post("/ad-accounts/subscribe")
   async subscribeAdAccountsWebhook(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: AdAccountWebhookSubscriptionDto,
   ): Promise<AdAccountWebhookBatchResponse> {
     return this.facebookWebhookService.subscribeAdAccountsWebhook(userId, dto);

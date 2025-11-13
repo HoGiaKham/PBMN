@@ -12,14 +12,14 @@ import { FacebookCampaignDto } from "src/domains/facebook-domain/facebook/dto";
 
 export class CreateFacebookCampaignDto {
   /** ID tài khoản nội bộ của bạn để tra access token */
-  @Type(() => Number)
-  @IsNumber()
-  accountId!: number;
+  @Type(() => String)
+  @IsString()
+  accountId!: string;
 
-  @Type(() => Number)
+  @Type(() => String)
   @IsOptional()
-  @IsNumber()
-  adChannelId?: number;
+  @IsString()
+  adChannelId?: string;
 
   /** act_... */
   @IsString()

@@ -1,6 +1,4 @@
 export * from "./connect-facebook-page.dto"
-export * from "./send-facebook-message.dto"
 export * from "./facebook-request.dto"
 export * from "./update-facebook-campaign-status.dto"
-export * from "./facebook-message.dto"
-export { MessageType } from "@/lib/shared/enums/message.enums"
+export { MessageType } from "@/lib/shared/enums/message.enum"

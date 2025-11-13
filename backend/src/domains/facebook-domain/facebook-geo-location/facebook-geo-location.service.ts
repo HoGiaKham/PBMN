@@ -24,7 +24,7 @@ export class FacebookGeoLocationService {
    * GET /search?type=adgeolocation&q={query}&location_types=["city"]&country_code=VN
    */
   async searchLocations(
-    userId: number,
+    userId: string,
     dto: SearchFacebookLocationDto,
   ): Promise<FacebookResponse<FacebookLocation>> {
     const token = await this.fbAdAccountsService.getAccessTokenById(

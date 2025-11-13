@@ -7,7 +7,7 @@ import { User } from "../types"
 /**
  * Gọi API danh sách người dùng với phân trang
  */
-export async function getUsers(params: FilterUserRequestDto = {}): Promise<PaginatedResult<User>> {
+export async function getUsers(params: FilterUserRequestDto): Promise<PaginatedResult<User>> {
   const query = buildQueryParams<FilterUserRequestDto>(params)
   return httpRequest("/users", { method: "GET", query: query })
 }
@@ -16,7 +16,7 @@ export async function getUsers(params: FilterUserRequestDto = {}): Promise<Pagin
  * Lấy chi tiết người dùng theo ID
  * @param id - Mã định danh người dùng
  */
-export async function getUserById(id: number): Promise<User> {
+export async function getUserById(id: string): Promise<User> {
   return httpRequest(`/users/${id}`, { method: "GET" })
 }
 
@@ -30,7 +30,7 @@ export async function createUser(data: CreateUserRequestDto): Promise<User> {
 /**
  * Cập nhật người dùng (chỉ sửa password, fullName, isActive)
  */
-export async function updateUser(id: number, data: UpdateUserRequestDto): Promise<User> {
+export async function updateUser(id: string, data: UpdateUserRequestDto): Promise<User> {
   return httpRequest(`/users/${id}`, { method: "PUT", body: data })
 }
 
@@ -38,6 +38,6 @@ export async function updateUser(id: number, data: UpdateUserRequestDto): Promis
  * Xoá người dùng theo ID
  * @param id - Mã định danh người dùng
  */
-export async function deleteUser(id: number): Promise<HttpResult> {
+export async function deleteUser(id: string): Promise<HttpResult> {
   return httpRequest(`/users/${id}`, { method: "DELETE" })
 }

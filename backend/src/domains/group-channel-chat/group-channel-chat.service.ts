@@ -13,7 +13,7 @@ export class GroupChannelChatService {
 
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
-  ) {}
+  ) { }
 
   /**
    * ✅ Tạo group mới (có thể kèm theo danh sách channel ban đầu)
@@ -140,11 +140,11 @@ export class GroupChannelChatService {
   async removeChannelsFromGroup(
     userId: number,
     groupId: number,
-    channelIds: number[],
+    channelIds: string[],
   ): Promise<{
     group: GroupChannelChat;
-    removedIds: number[];
-    notFoundIds: number[];
+    removedIds: string[];
+    notFoundIds: string[];
   }> {
     const group = await this.getGroupDetail(userId, groupId);
 
@@ -153,9 +153,10 @@ export class GroupChannelChatService {
       return { group, removedIds: [], notFoundIds: channelIds };
     }
 
+    const normalizedIds = channelIds.map((id) => id.toString());
     const currentIds = new Set(group.channels.map((c) => c.id));
-    const removedIds = channelIds.filter((id) => currentIds.has(id));
-    const notFoundIds = channelIds.filter((id) => !currentIds.has(id));
+    const removedIds = normalizedIds.filter((id) => currentIds.has(id));
+    const notFoundIds = normalizedIds.filter((id) => !currentIds.has(id));
 
     // Xóa những channel có trong group - Delete trực tiếp từ join table
     if (removedIds.length > 0) {
@@ -215,12 +216,14 @@ export class GroupChannelChatService {
    * @returns số lượng groups đã được cập nhật
    */
   async removeChannelsFromAllGroups(
-    userId: number,
-    channelIds: number[],
+    userId: number | string,
+    channelIds: Array<string | number>,
   ): Promise<{ affected: number }> {
     if (!channelIds?.length) {
       return { affected: 0 };
     }
+
+    const normalizedIds = channelIds.map((id) => id.toString());
 
     // Xóa trực tiếp từ bảng join table
     const result = await this.groupRepo
@@ -231,7 +234,7 @@ export class GroupChannelChatService {
         "group_id IN (SELECT id FROM group_channel_chat WHERE userId = :userId)",
         { userId },
       )
-      .andWhere("channel_id IN (:...channelIds)", { channelIds })
+      .andWhere("channel_id IN (:...channelIds)", { channelIds: normalizedIds })
       .execute();
 
     return {

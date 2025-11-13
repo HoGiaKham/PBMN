@@ -15,7 +15,7 @@ export class ChatMessageReadService {
     private readonly chatMessageRepository: ChatMessageRepository,
   ) {}
 
-  async getUnreadCountsByRoomIds(userId: number, roomIds: string[]) {
+  async getUnreadCountsByRoomIds(userId: string, roomIds: string[]) {
     if (!roomIds.length) return new Map<string, number>();
 
     const rows = await this.chatMessageReceiptRepository
@@ -34,7 +34,7 @@ export class ChatMessageReadService {
 
   async markMessagesAsRead(
     roomId: string,
-    userId: number,
+    userId: string,
     opts: MarkMessagesAsReadOptions,
   ) {
     const messageIds = await this.resolveMessageIds(roomId, opts);

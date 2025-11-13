@@ -8,14 +8,12 @@ import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";
 import { Channel } from "src/domains/channels/entities/channel.entity";
+import { IConversationRepository } from "src/domains/conversation/repositories/conversation.repository.interface";
+import { IMessageRepository } from "src/domains/message/repositories/message.repository.interface";
 import {
   ConversationRepositoryToken,
-  IConversationRepository,
-} from "src/domains/conversation/repositories/conversation.repository.interface";
-import {
-  IMessageRepository,
   MessageRepositoryToken,
-} from "src/domains/message/repositories/message.repository.interface";
+} from "src/shared/tokens/di.tokens";
 import { MessageEntity } from "src/domains/facebook-domain/facebook-messages/entities/message.entity";
 
 @Injectable()
@@ -56,13 +54,11 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       const { entryId, change } = payload;
 
       // Tìm channel theo page ID (providerId)
-      let channel;
-      try {
-        channel = await this.channelsService.getByProviderId(
-          entryId,
-          ChannelProviderEnum.FACEBOOK,
-        );
-      } catch {
+      const channel = await this.channelsService
+        .getByProviderId(entryId, ChannelProviderEnum.FACEBOOK)
+        .catch(() => undefined);
+
+      if (!channel) {
         return {
           success: false,
           isError: true,
@@ -74,7 +70,6 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
           ],
         };
       }
-
       if (change.value?.verb === "add") {
         return await this.handleAddComment({ change, channel, entryId });
       }
@@ -212,7 +207,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
   }
 
   private sendSocketNotifications(
-    channelId: number,
+    channelId: string,
     newMessage: any,
     updatedConversation: any,
     isOutbound: boolean,

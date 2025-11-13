@@ -11,6 +11,6 @@ export async function getAllPermissions(): Promise<Permission[]> {
 /**
  * Lấy permission theo Role ID
  */
-export async function getPermissionsByRole(roleId: number): Promise<Permission[]> {
+export async function getPermissionsByRole(roleId: string): Promise<Permission[]> {
   return httpRequest(`/roles/${roleId}/permissions`, { method: "GET" })
 }

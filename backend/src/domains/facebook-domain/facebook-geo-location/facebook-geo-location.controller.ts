@@ -17,7 +17,7 @@ export class FacebookGeoLocationController {
    */
   @Get("search")
   async search(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() dto: SearchFacebookLocationDto,
   ) {
     return this.service.searchLocations(userId, dto);

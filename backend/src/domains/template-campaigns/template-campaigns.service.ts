@@ -13,14 +13,14 @@ export class TemplateCampaignService {
   ) {}
 
   async createOrUpdate(
-    userId: number,
+    userId: string,
     name: string,
     config: {
       campaign: Record<string, any>;
       adset: Record<string, any>;
       ad: Record<string, any>;
     },
-    id?: number,
+    id?: string,
   ): Promise<TemplateCampaign> {
     let entity: TemplateCampaign | null;
 
@@ -37,7 +37,7 @@ export class TemplateCampaignService {
   }
 
   async findAll(
-    userId: number,
+    userId: string,
     query: FilterTemplateCampaignDto,
   ): Promise<PaginatedResult<TemplateCampaign>> {
     const { page = 1, limit = 20, name } = query;
@@ -58,13 +58,13 @@ export class TemplateCampaignService {
     return { data, total, page, limit };
   }
 
-  async findOne(id: number, userId: number): Promise<TemplateCampaign> {
+  async findOne(id: string, userId: string): Promise<TemplateCampaign> {
     const entity = await this.repo.findOne({ where: { id, userId } });
     if (!entity) throw new NotFoundException("TemplateCampaign not found");
     return entity;
   }
 
-  async remove(id: number, userId: number): Promise<void> {
+  async remove(id: string, userId: string): Promise<void> {
     const entity = await this.findOne(id, userId);
     await this.repo.remove(entity);
   }

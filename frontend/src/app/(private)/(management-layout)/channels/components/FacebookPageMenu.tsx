@@ -7,7 +7,7 @@ import GroupList from "./GroupList"
 
 export default function FacebookPageMenu() {
   const { data: groups, isLoading, refetch } = useGroupChannelChatsQuery()
-  const [selectedIds, setSelectedIds] = useState<number[]>([])
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
 
   const refreshGroups = () => {
     refetch()

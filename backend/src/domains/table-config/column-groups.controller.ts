@@ -1,12 +1,5 @@
 // src/features/columns/controllers/column-groups.controller.ts
-import {
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Get, Param, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { ColumnGroupsService } from "./column-groups.service";
 import { FilterGroupDto } from "./dto/filter-group.dto";
@@ -22,7 +15,7 @@ export class ColumnGroupsController {
   }
 
   @Get(":id")
-  getOne(@Param("id", ParseIntPipe) id: number) {
+  getOne(@Param("id") id: string) {
     return this.service.findOne(id);
   }
 }

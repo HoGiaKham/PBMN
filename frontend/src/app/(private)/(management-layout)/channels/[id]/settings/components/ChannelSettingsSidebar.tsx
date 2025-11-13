@@ -10,7 +10,7 @@ interface Props {
   channels: Channel[]
   activeTab: "templates" | "tags" | "sync"
   onTabChange: (tab: "templates" | "tags" | "sync") => void
-  onChannelChange: (channelId: number) => void
+  onChannelChange: (channelId: string) => void
 }
 
 export default function ChannelSettingsSidebar({

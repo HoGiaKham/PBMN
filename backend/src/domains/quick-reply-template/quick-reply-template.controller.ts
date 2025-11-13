@@ -44,12 +44,18 @@ export class QuickReplyTemplateController {
     @Query("channelIds") channelIds?: string,
   ): Promise<QuickReplyTemplateTopicEntity[]> {
     if (channelIds) {
-      const ids = channelIds.split(",").map((id) => parseInt(id, 10));
+      const ids = channelIds
+        .split(",")
+        .map((id) => id.trim())
+        .filter((id) => id.length > 0);
+      if (ids.length === 0) {
+        return [];
+      }
       return this.service.getTopicsByChannelIds(ids);
     }
 
     if (channelId) {
-      return this.service.getTopicsByChannelId(parseInt(channelId, 10));
+      return this.service.getTopicsByChannelId(channelId);
     }
 
     return [];
@@ -61,7 +67,7 @@ export class QuickReplyTemplateController {
    */
   @Post("topics")
   async createTopic(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: CreateTopicDto,
   ): Promise<QuickReplyTemplateTopicEntity> {
     return this.service.createTopic(userId, dto);
@@ -73,7 +79,7 @@ export class QuickReplyTemplateController {
    */
   @Put("topics/:id")
   async updateTopic(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("id") id: string,
     @Body() dto: UpdateTopicDto,
   ): Promise<QuickReplyTemplateTopicEntity> {
@@ -100,7 +106,7 @@ export class QuickReplyTemplateController {
    */
   @Post()
   async create(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: CreateQuickReplyTemplateDto,
   ): Promise<QuickReplyTemplateEntity> {
     return this.service.create(userId, dto);
@@ -116,18 +122,21 @@ export class QuickReplyTemplateController {
     @Query("channelId") channelId?: string,
     @Query("channelIds") channelIds?: string,
   ): Promise<QuickReplyTemplateEntity[]> {
-    // Nếu có channelIds (group chat)
     if (channelIds) {
-      const ids = channelIds.split(",").map((id) => parseInt(id, 10));
+      const ids = channelIds
+        .split(",")
+        .map((id) => id.trim())
+        .filter((id) => id.length > 0);
+      if (ids.length === 0) {
+        return [];
+      }
       return this.service.findByChannelIds(ids);
     }
 
-    // Nếu có channelId (single channel)
     if (channelId) {
-      return this.service.findByChannelId(parseInt(channelId, 10));
+      return this.service.findByChannelId(channelId);
     }
 
-    // Không có channelId nào -> return empty
     return [];
   }
 
@@ -146,7 +155,7 @@ export class QuickReplyTemplateController {
    */
   @Put(":id")
   async update(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("id") id: string,
     @Body() dto: UpdateQuickReplyTemplateDto,
   ): Promise<QuickReplyTemplateEntity> {
@@ -182,19 +191,19 @@ export class QuickReplyTemplateController {
    */
   @Post("sync")
   async syncTemplates(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: SyncTemplatesDto,
   ): Promise<{
     success: boolean;
     summary: {
-      sourceChannel: number;
-      destinationChannels: number[];
+      sourceChannel: string;
+      destinationChannels: string[];
       totalTemplatesProcessed: number;
       created: number;
       topicsCreated: number;
     };
     details: Array<{
-      channelId: number;
+      channelId: string;
       created: number;
       topicsCreated: number;
     }>;

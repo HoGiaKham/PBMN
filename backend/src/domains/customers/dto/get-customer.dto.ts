@@ -5,8 +5,9 @@ import {
   CustomerType,
   CustomerStatus,
 } from "src/shared/enums/customer.enums";
+import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 
-export class GetCustomerDto {
+export class GetCustomerDto extends PaginatedQuery {
   @IsOptional()
   @IsEnum(CustomerSource)
   source?: CustomerSource;
@@ -27,11 +28,11 @@ export class GetCustomerDto {
   @Type(() => Number)
   @IsNumber()
   @Min(1)
-  page?: number;
+  override page: number = 1;
 
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   @Min(1)
-  limit?: number;
+  override limit: number = 20;
 }

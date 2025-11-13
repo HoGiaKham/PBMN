@@ -1,5 +1,5 @@
 export interface WebhookLog {
-  id: number
+  id: string
   source: string // 'facebook' | 'tiktok' | 'google' | ...
   event: string | null // Loại event (nếu có), ví dụ: 'adaccount_update'
   payload: Record<string, any> // Payload gốc từ webhook

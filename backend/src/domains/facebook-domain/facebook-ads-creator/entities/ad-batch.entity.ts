@@ -1,12 +1,6 @@
-import {
-  Column,
-  Entity,
-  PrimaryGeneratedColumn,
-  OneToMany,
-  Index,
-} from "typeorm";
+import { Column, Entity, OneToMany, Index } from "typeorm";
 import { AdJob } from "./ad-job.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 export type BatchStatus =
   | "pending"
@@ -17,12 +11,9 @@ export type BatchStatus =
 
 @Entity({ name: "ad_batches" })
 @Index("IDX_ad_batches_user_status", ["userId", "status"])
-export class AdBatch extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ type: "int", name: "user_id" })
-  userId: number;
+export class AdBatch extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "user_id" })
+  userId: string;
 
   @Column({ type: "varchar", length: 20, default: "pending", name: "status" })
   status: BatchStatus;

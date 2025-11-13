@@ -4,18 +4,18 @@ import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity
 
 // account.repository.ts
 export interface IAccountRepository {
-  findByUser(userId: number): Promise<Account[]>;
+  findByUser(userId: string): Promise<Account[]>;
   findAccountUser(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
   ): Promise<AccountUser | null>;
   upsertAccountUser(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     tokens: any,
   ): Promise<AccountUser>;
   findChannelsForAccountUser(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
   ): Promise<AccountAdChannel[]>;
 }

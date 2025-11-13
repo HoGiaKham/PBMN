@@ -22,7 +22,7 @@ export class AccountsService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
   ) {}
 
-  async getAll(userId: number): Promise<Account[]> {
+  async getAll(userId: string): Promise<Account[]> {
     return await this.accountRepo
       .createQueryBuilder("account")
       .innerJoinAndSelect(
@@ -38,7 +38,7 @@ export class AccountsService {
   }
 
   async getAccountsWithAdChannelsByUser(
-    userId: number,
+    userId: string,
     isActive?: boolean,
   ): Promise<Account[]> {
     const qb = this.accountRepo
@@ -133,8 +133,8 @@ export class AccountsService {
    * @returns Số lượng records đã được update
    */
   async logout(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
   ): Promise<{
     accountChannelsUpdated: number;
     accountAdChannelsUpdated: number;

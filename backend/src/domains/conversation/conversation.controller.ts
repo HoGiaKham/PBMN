@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Get, Param, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import {
   ConversationService,
@@ -23,9 +17,7 @@ export class ConversationController {
    * Lấy conversation theo ID với các thông tin liên quan (ví dụ: conversation_ad_click)
    */
   @Get(":id")
-  async getById(
-    @Param("id", ParseIntPipe) id: number,
-  ): Promise<ConversationWithAdClicks> {
+  async getById(@Param("id") id: string): Promise<ConversationWithAdClicks> {
     return this.conversationService.getById(id);
   }
 }

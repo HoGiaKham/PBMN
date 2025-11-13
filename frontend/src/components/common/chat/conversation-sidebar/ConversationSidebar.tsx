@@ -19,7 +19,7 @@ interface ConversationSidebarProps {
   ) => ReactNode
 
   // Channel metadata for accessing tokens per conversation
-  channelMetadata?: Record<number, Channel>
+  channelMetadata?: Record<string, Channel>
 }
 
 export const ConversationSidebar = memo(function ConversationSidebar({

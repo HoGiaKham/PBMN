@@ -3,7 +3,7 @@ import { ScheduleType } from "./enums/schedule.type"
 import { WorkflowTypeEnum } from "./enums"
 
 export interface Workflow {
-  id: number
+  id: string
   name: string
   isRunning: boolean
   scheduleType: ScheduleType
@@ -19,8 +19,8 @@ export interface Workflow {
     workflowType?: WorkflowTypeEnum
     facebookAdsConfig?: FacebookAdsConfig
   }
-  createdBy?: number
-  updatedBy?: number
+  createdBy?: string
+  updatedBy?: string
   createdAt?: string
   updatedAt?: string
 }

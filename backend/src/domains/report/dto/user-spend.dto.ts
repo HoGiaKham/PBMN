@@ -1,18 +1,18 @@
 export class UserSpendSummaryDto {
-  userId: number;
+  userId: string;
   fullName: string;
   totalSpend: number;
 }
 
 export class AccountSpendDetailDto {
-  accountId: number;
+  accountId: string;
   accountName: string;
   accountProviderId: string;
   totalSpend: number;
 }
 
 export class UserSpendDetailDto {
-  userId: number;
+  userId: string;
   fullName: string;
   totalSpend: number;
   accounts: AccountSpendDetailDto[];
@@ -24,14 +24,14 @@ export class DailySpendDto {
 }
 
 export class UserSpendSummaryWithDailyDto {
-  userId: number;
+  userId: string;
   fullName: string;
   totalSpend: number;
   dailySpend: DailySpendDto[];
 }
 
 export class AccountSpendDetailWithDailyDto {
-  accountId: number;
+  accountId: string;
   accountName: string;
   accountProviderId: string;
   totalSpend: number;
@@ -39,7 +39,7 @@ export class AccountSpendDetailWithDailyDto {
 }
 
 export class UserSpendDetailWithDailyDto {
-  userId: number;
+  userId: string;
   fullName: string;
   totalSpend: number;
   accounts: AccountSpendDetailWithDailyDto[];

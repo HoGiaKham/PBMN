@@ -5,8 +5,8 @@ import clsx from "clsx"
 
 interface Props {
   tags: Tag[]
-  selectedTagIds: number[]
-  onToggleTag: (tagId: number) => void
+  selectedTagIds: string[]
+  onToggleTag: (tagId: string) => void
   onSelectAll: () => void
   loading?: boolean
 }
@@ -18,7 +18,7 @@ export default function TagsSyncList({
   onSelectAll,
   loading = false,
 }: Props) {
-  const allSelected = tags.length > 0 && selectedTagIds.length === tags.length
+  const allSelected = tags.length > 0 && tags.every((tag) => selectedTagIds.includes(String(tag.id)))
 
   if (loading) {
     return (
@@ -62,14 +62,14 @@ export default function TagsSyncList({
             key={tag.id}
             className={clsx(
               "grid grid-cols-[60px_80px_1fr_200px] gap-4 px-4 py-3 cursor-pointer transition-colors hover:bg-slate-50",
-              selectedTagIds.includes(tag.id) && "bg-primary-bg/30",
+              selectedTagIds.includes(String(tag.id)) && "bg-primary-bg/30"
             )}
           >
             <div className="flex items-center justify-center">
               <input
                 type="checkbox"
-                checked={selectedTagIds.includes(tag.id)}
-                onChange={() => onToggleTag(tag.id)}
+                checked={selectedTagIds.includes(String(tag.id))}
+                onChange={() => onToggleTag(String(tag.id))}
                 className="w-4 h-4 accent-primary cursor-pointer"
               />
             </div>

@@ -1,30 +1,24 @@
-import {
-  Entity,
-  Column,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  JoinColumn,
-  Unique,
-} from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Unique } from "typeorm";
 import { Account } from "../../accounts/entities/account.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("account_channel")
-@Unique(["userId", "accountId", "channelId"])
-export class AccountChannel extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+@Unique("UQ_account_channel_user_account_channel", [
+  "userId",
+  "accountId",
+  "channelId",
+])
+export class AccountChannel extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "user_id" })
+  userId: string;
 
-  @Column({ name: "user_id" })
-  userId: number;
+  @Column({ type: "bigint", name: "account_id" })
+  accountId: string;
 
-  @Column({ name: "account_id" })
-  accountId: number;
-
-  @Column({ name: "channel_id" })
-  channelId: number;
+  @Column({ type: "bigint", name: "channel_id" })
+  channelId: string;
 
   @Column({ default: false, name: "is_active" })
   isActive: boolean;

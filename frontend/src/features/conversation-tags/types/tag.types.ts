@@ -1,12 +1,12 @@
 export interface Tag {
-  id: number
+  id: string
   name: string
   color: string
   globalKey: string
-  channelId: number
-  createdBy?: number
+  channelId: string
+  createdBy?: string
   creator?: {
-    id: number
+    id: string
     username: string
     fullName?: string
   }
@@ -17,7 +17,7 @@ export interface Tag {
 export interface CreateTagDto {
   name: string
   color?: string
-  channelId: number
+  channelId: string
 }
 
 export interface UpdateTagDto {
@@ -26,6 +26,6 @@ export interface UpdateTagDto {
 }
 
 export interface AssignTagDto {
-  conversationId: number
-  tagId: number
+  conversationId: string
+  tagId: string
 }

@@ -3,13 +3,13 @@ import { PageWelcomeMessage } from "src/domains/page-welcome-message/entities/pa
 import { TemplateCampaign } from "src/domains/template-campaigns/entities/template-campaign.entity";
 
 export interface AdCreatorJob {
-  jobId: number;
-  batchId: number;
-  accountId: number;
+  jobId: string;
+  batchId: string;
+  accountId: string;
   providerAccountId: string;
-  adChannelId: number;
+  adChannelId: string;
   providerAdChannelId: string;
-  userId: number;
+  userId: string;
   message?: string;
   title?: string;
   linkDescription?: string;

@@ -20,8 +20,8 @@ type LocalFile = {
 }
 
 type Props = {
-  accountId: number
-  adChannelId: number
+  accountId: string
+  adChannelId: string
   providerAdChannelId: string
   onUploaded?: () => void
   onError?: (err: Error) => void

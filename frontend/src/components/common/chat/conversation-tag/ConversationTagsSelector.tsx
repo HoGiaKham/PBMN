@@ -19,15 +19,16 @@ export default function ConversationTagsSelector() {
   // Chỉ enable nếu có selected conversation
   const isEnabled = !!selectedConversation
 
-  const isTagAssigned = (tagId: number) => assignedTags.some((t) => t.id === tagId)
+  const isTagAssigned = (tagId: string) => assignedTags.some((t) => String(t.id) === tagId)
 
   const toggleTag = async (tag: Tag) => {
     if (!selectedConversation) return
 
-    if (isTagAssigned(tag.id)) {
-      await handleUnassignTag(selectedConversation.id, tag.id)
+    const tagId = String(tag.id)
+    if (isTagAssigned(tagId)) {
+      await handleUnassignTag(selectedConversation.id, tagId)
     } else {
-      await handleAssignTag(selectedConversation.id, tag.id)
+      await handleAssignTag(selectedConversation.id, tagId)
     }
   }
 

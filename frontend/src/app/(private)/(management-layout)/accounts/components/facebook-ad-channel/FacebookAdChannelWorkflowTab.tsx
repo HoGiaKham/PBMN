@@ -27,25 +27,25 @@ export default function FacebookAdChannelWorkflowTab({
   adChannel,
 }: FacebookAdChannelWorkflowTabProps) {
   const queryClient = useQueryClient()
+  const adChannelId = adChannel?.id ?? null
 
   // Queries
-  const { data: selectedWorkflows, isLoading: isLoadingSelected } = useWorkflowsForAdChannelQuery(
-    adChannel?.id || 0,
-  )
+  const { data: selectedWorkflows, isLoading: isLoadingSelected } =
+    useWorkflowsForAdChannelQuery(adChannelId)
   const { data: workflows, isLoading: isLoadingAll } = useWorkflowsQuery()
 
   // Mutations
   const addMutation = useMutation({
-    mutationFn: (workflowId: number) => addWorkflowToAdChannel(adChannel!.id, workflowId),
+    mutationFn: (workflowId: number) => addWorkflowToAdChannel(adChannelId!, workflowId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannel!.id] })
+      queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannelId] })
     },
   })
 
   const removeMutation = useMutation({
-    mutationFn: (workflowId: number) => removeWorkflowFromAdChannel(adChannel!.id, workflowId),
+    mutationFn: (workflowId: number) => removeWorkflowFromAdChannel(adChannelId!, workflowId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannel!.id] })
+      queryClient.invalidateQueries({ queryKey: [ADCHANNEL_WORKFLOWS_KEY, adChannelId] })
     },
   })
 
@@ -58,16 +58,18 @@ export default function FacebookAdChannelWorkflowTab({
   // Toggle workflow (add/remove)
   const handleToggle = useCallback(
     (workflowId: number) => {
+      if (!adChannelId) return
+
       if (selectedIds.has(workflowId)) {
         removeMutation.mutate(workflowId)
       } else {
         addMutation.mutate(workflowId)
       }
     },
-    [selectedIds, addMutation, removeMutation],
+    [selectedIds, addMutation, removeMutation, adChannelId],
   )
 
-  if (!adChannel) {
+  if (!adChannelId || !adChannel) {
     return (
       <div className="flex items-center justify-center min-h-[50vh]">
         <p className="text-slate-500">Không có dữ liệu Ad Channel</p>

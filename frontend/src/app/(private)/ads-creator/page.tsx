@@ -202,7 +202,7 @@ export default function FacebookAdsCreatorPage() {
     setItems((prev) => prev.map((f, i) => (i === index ? { ...f, useGlobal: value } : f)))
   }, [])
 
-  const handleSelectChannel = (channelId: number, accountId: number) => {
+  const handleSelectChannel = (channelId: string, accountId: string) => {
     const account = accounts?.find((acc) => acc.id === accountId) ?? null
     const channel =
       account?.accountAdChannels.find((ch) => ch.adChannel.id === channelId)?.adChannel ?? null

@@ -1,16 +1,14 @@
 "use client"
 
-import {
-  sendReceiptTemplate,
-  SendReceiptTemplateDto,
-} from "@/features/facebook/services/facebook-message-service"
+import { sendReceiptTemplate } from "@/features/conversation/services"
+import { SendReceiptTemplateDto } from "@/features/conversation/dtos"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
-import { MessageType } from "@/features/facebook/dto"
+import { MessageType } from "@/lib/shared/enums/message.enum"
 
 interface UseSendReceiptTemplateProps {
-  conversationId?: number
-  channelId?: number
+  conversationId?: string
+  channelId?: string
   psid?: string
 }
 
@@ -32,7 +30,7 @@ export function useSendReceiptTemplate({
       // Create optimistic message with receipt template data
       // Cấu trúc giống backend: { data: [{ type: "template", payload: {...} }] }
       const optimisticMessage = {
-        id: -1,
+        id: "-1",
         tempId,
         conversationId,
         senderPsid: psid,

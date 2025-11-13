@@ -61,7 +61,7 @@ export class FacebookCampaignsService {
    * @param dto - Dữ liệu query (ListFacebookCampaignsDto)
    */
   async getCampaigns(
-    userId: number,
+    userId: string,
     dto: ListFacebookCampaignsDto,
   ): Promise<FacebookResponse<FacebookCampaign>> {
     // Lấy access token theo user + internalAccountId (tài khoản nội bộ)
@@ -126,7 +126,7 @@ export class FacebookCampaignsService {
   }
 
   async getCampaignDetail(
-    userId: number,
+    userId: string,
     campaignId: string,
     dto: FacebookRequestDto,
   ): Promise<FacebookCampaign> {
@@ -201,7 +201,7 @@ export class FacebookCampaignsService {
    * - Không cache; có thể xoá cache list bằng tag nếu hệ thống hỗ trợ.
    */
   async createCampaign(
-    userId: number,
+    userId: string,
     dto: CreateFacebookCampaignDto,
   ): Promise<{ id: string }> {
     const token =
@@ -253,7 +253,7 @@ export class FacebookCampaignsService {
    * - Không cache; xoá cache list campaign theo tag
    */
   async updateCampaignStatus(
-    userId: number,
+    userId: string,
     dto: UpdateFacebookCampaignStatusDto,
   ): Promise<HttpResult> {
     const token =
@@ -299,7 +299,7 @@ export class FacebookCampaignsService {
    * Tự động paginate đến hết.
    */
   async getChildren(
-    userId: number,
+    userId: string,
     dto: GetCampaignChildrenDto,
   ): Promise<CampaignChildrenResult> {
     const token = await this.fbAdAccountsService.getAccessTokenById(

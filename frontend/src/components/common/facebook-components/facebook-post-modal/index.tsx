@@ -17,8 +17,8 @@ type FacebookPostModalProps = {
   onClose: () => void
 
   objectStoryId?: string
-  internalAccountId: number
-  internalChannelId: number
+  internalAccountId: string
+  internalChannelId: string
   selectedPage: AllowedChannelDto | null
   onSelectPost: (post: FacebookPagePost) => void
 }

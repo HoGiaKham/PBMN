@@ -6,10 +6,10 @@ export interface ListFacebookPostsDto extends FacebookRequestDto {
 
 export interface FacebookUploadAssetDto {
   /** ID tài khoản quảng cáo trong hệ thống nội bộ */
-  accountId: number
+  accountId: string
 
   /** ID kênh quảng cáo trong hệ thống nội bộ */
-  adChannelId: number
+  adChannelId: string
 
   /** ID tài khoản quảng cáo Facebook (ví dụ: act_1234567890) */
   providerAdChannelId: string

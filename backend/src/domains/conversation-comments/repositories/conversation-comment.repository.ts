@@ -22,7 +22,7 @@ export class ConversationCommentRepository
   }
 
   async findByConversationId(
-    conversationId: number,
+    conversationId: string,
   ): Promise<ConversationCommentEntity[]> {
     return this.repository
       .createQueryBuilder("comment")
@@ -33,7 +33,7 @@ export class ConversationCommentRepository
       .getMany();
   }
 
-  async deleteByConversationId(conversationId: number): Promise<number> {
+  async deleteByConversationId(conversationId: string): Promise<number> {
     return this.deleteMany({ conversationId });
   }
 

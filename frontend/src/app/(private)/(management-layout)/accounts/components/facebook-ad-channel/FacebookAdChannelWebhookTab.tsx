@@ -1,10 +1,7 @@
 "use client"
 
 import { AdChannel } from "@/features/channel/types"
-import {
-  ChannelWebhookStatusEnum,
-  ChannelWebhookStatusLabel,
-} from "@/features/channel/types/enums/channel-webhook-status.enum"
+import { ChannelWebhookStatusEnum, ChannelWebhookStatusLabel } from "@/lib/shared/enums"
 import StatusBadge from "@/components/common/StatusBadge"
 import Button from "@/components/common/button/Button"
 import { showToast } from "@/components/common/ToastMessage"

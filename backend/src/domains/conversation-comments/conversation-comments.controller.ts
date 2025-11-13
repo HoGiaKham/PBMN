@@ -30,7 +30,7 @@ export class ConversationCommentsController {
    */
   @Get("conversation/:conversationId")
   async getCommentsByConversation(
-    @Param("conversationId") conversationId: number,
+    @Param("conversationId") conversationId: string,
   ): Promise<ConversationCommentEntity[]> {
     return this.commentsService.getCommentsByConversationId(conversationId);
   }
@@ -41,7 +41,7 @@ export class ConversationCommentsController {
    */
   @Post()
   async createComment(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: CreateConversationCommentDto,
   ): Promise<ConversationCommentEntity> {
     return this.commentsService.createComment(userId, dto);
@@ -53,8 +53,8 @@ export class ConversationCommentsController {
    */
   @Put(":id")
   async updateComment(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
     @Body() dto: UpdateConversationCommentDto,
   ): Promise<ConversationCommentEntity> {
     return this.commentsService.updateComment(userId, id, dto);
@@ -66,8 +66,8 @@ export class ConversationCommentsController {
    */
   @Delete(":id")
   async deleteComment(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ): Promise<{ success: boolean }> {
     await this.commentsService.deleteComment(userId, id);
     return { success: true };
@@ -79,7 +79,7 @@ export class ConversationCommentsController {
    */
   @Delete("conversation/:conversationId")
   async deleteAllComments(
-    @Param("conversationId") conversationId: number,
+    @Param("conversationId") conversationId: string,
   ): Promise<{ success: boolean }> {
     await this.commentsService.deleteCommentsByConversationId(conversationId);
     return { success: true };

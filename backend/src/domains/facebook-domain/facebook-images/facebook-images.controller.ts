@@ -22,7 +22,7 @@ export class FacebookImagesController {
    */
   @Post("upload")
   async uploadImage(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() body: FacebookUploadAssetDto,
   ) {
     return this.imagesService.uploadImage(userId, body);
@@ -39,7 +39,7 @@ export class FacebookImagesController {
    */
   @Get()
   getImages(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() q: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookAdImage>> {
     return this.imagesService.getImages(userId, q);

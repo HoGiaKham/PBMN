@@ -15,7 +15,7 @@ export class ChannelSyncLogController {
    */
   @Get()
   async getSyncLogs(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() dto: GetSyncLogsDto,
   ) {
     const limit = dto.limit ?? 50;
@@ -70,8 +70,8 @@ export class ChannelSyncLogController {
    */
   @Get("statistics")
   async getStatistics(
-    @CurrentUserId() userId: number,
-    @Query("accountId") accountId: number,
+    @CurrentUserId() userId: string,
+    @Query("accountId") accountId: string,
   ) {
     if (!accountId) {
       return {
@@ -131,8 +131,8 @@ export class ChannelSyncLogController {
    */
   @Get("retryable")
   async getRetryableUrls(
-    @CurrentUserId() userId: number,
-    @Query("accountId") accountId: number,
+    @CurrentUserId() userId: string,
+    @Query("accountId") accountId: string,
   ) {
     if (!accountId) {
       return {

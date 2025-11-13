@@ -19,7 +19,7 @@ export class ChatConversationService {
   ) {}
 
   async listConversations(
-    currentUserId: number,
+    currentUserId: string,
     dto: ListConversationsQueryDto,
   ): Promise<ConversationListResponse> {
     const page = dto.page ?? 1;

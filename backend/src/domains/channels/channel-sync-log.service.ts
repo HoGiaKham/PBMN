@@ -1,8 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import {
-  ChannelSyncLogRepositoryToken,
-  IChannelSyncLogRepository,
-} from "./repositories/channel-sync-log.repository.interface";
+import { IChannelSyncLogRepository } from "./repositories/channel-sync-log.repository.interface";
+import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import {
   ChannelSyncLogEntity,
   SyncLogStatus,
@@ -25,7 +23,7 @@ export class ChannelSyncLogService {
    * Lấy danh sách sync logs cho một channel
    */
   async getLogsByChannelId(
-    channelId: number,
+    channelId: string,
     limit = 10,
   ): Promise<ChannelSyncLogEntity[]> {
     return this.syncLogRepo.findByChannelId(channelId, limit);
@@ -35,7 +33,7 @@ export class ChannelSyncLogService {
    * Lấy danh sách sync logs cho một account
    */
   async getLogsByAccountId(
-    accountId: number,
+    accountId: string,
     limit = 50,
   ): Promise<ChannelSyncLogEntity[]> {
     return this.syncLogRepo.findByAccountId(accountId, limit);
@@ -44,14 +42,14 @@ export class ChannelSyncLogService {
   /**
    * Lấy log mới nhất của channel
    */
-  async getLatestLog(channelId: number): Promise<ChannelSyncLogEntity | null> {
+  async getLatestLog(channelId: string): Promise<ChannelSyncLogEntity | null> {
     return this.syncLogRepo.getLatestByChannelId(channelId);
   }
 
   /**
    * Lấy thống kê từ sync logs
    */
-  async getSyncStatistics(channelId: number): Promise<{
+  async getSyncStatistics(channelId: string): Promise<{
     totalSyncs: number;
     successfulSyncs: number;
     failedSyncs: number;
@@ -92,9 +90,9 @@ export class ChannelSyncLogService {
   /**
    * Lấy danh sách URLs cần retry từ failed logs
    */
-  async getRetryableUrls(channelId: number): Promise<
+  async getRetryableUrls(channelId: string): Promise<
     {
-      logId: number;
+      logId: string;
       failedUrl: string;
       errorMessage?: string;
       httpStatusCode?: number;
@@ -122,7 +120,7 @@ export class ChannelSyncLogService {
   /**
    * Phân tích lỗi thường gặp
    */
-  async analyzeErrors(channelId: number): Promise<
+  async analyzeErrors(channelId: string): Promise<
     {
       errorType: string;
       count: number;

@@ -77,11 +77,13 @@ export class SendReceiptTemplateDto {
   @IsNotEmpty()
   psid: string;
 
-  @IsNumber()
-  conversationId: number;
+  @IsString()
+  @IsNotEmpty()
+  conversationId: string;
 
-  @IsNumber()
-  channelId: number;
+  @IsString()
+  @IsNotEmpty()
+  channelId: string;
 
   @IsString()
   @IsNotEmpty()

@@ -2,7 +2,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsOptional,
-  IsUUID,
+  IsString,
   ValidateIf,
 } from "class-validator";
 
@@ -10,10 +10,10 @@ export class MarkMessagesReadDto {
   @IsOptional()
   @IsArray()
   @ArrayMinSize(1)
-  @IsUUID(undefined, { each: true })
+  @IsString({ each: true })
   messageIds?: string[];
 
   @ValidateIf((o) => !o.messageIds?.length)
-  @IsUUID()
+  @IsString()
   upToMessageId?: string;
 }

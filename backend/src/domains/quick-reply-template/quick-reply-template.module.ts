@@ -1,22 +1,16 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-
-// Entities
 import { QuickReplyTemplateEntity } from "./entities/quick-reply-template.entity";
 import { QuickReplyTemplateMessageEntity } from "./entities/quick-reply-template-message.entity";
 import { QuickReplyTemplateTopicEntity } from "./entities/quick-reply-template-topic.entity";
-
-// Service
 import { QuickReplyTemplateService } from "./quick-reply-template.service";
-
-// Controller
 import { QuickReplyTemplateController } from "./quick-reply-template.controller";
-
-// Repositories
 import { QuickReplyTemplateRepository } from "./repositories/quick-reply-template.repository";
-import { QuickReplyTemplateRepositoryToken } from "./repositories/quick-reply-template.repository.interface";
 import { QuickReplyTemplateTopicRepository } from "./repositories/quick-reply-template-topic.repository";
-import { QuickReplyTemplateTopicRepositoryToken } from "./repositories/quick-reply-template-topic.repository.interface";
+import {
+  QuickReplyTemplateRepositoryToken,
+  QuickReplyTemplateTopicRepositoryToken,
+} from "src/shared/tokens/di.tokens";
 
 @Module({
   imports: [
@@ -44,4 +38,4 @@ import { QuickReplyTemplateTopicRepositoryToken } from "./repositories/quick-rep
     QuickReplyTemplateTopicRepositoryToken,
   ],
 })
-export class QuickReplyTemplateModule {}
+export class QuickReplyTemplateModule { }

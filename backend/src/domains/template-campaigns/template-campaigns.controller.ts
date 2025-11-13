@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { TemplateCampaignService } from "./template-campaigns.service";
@@ -21,7 +12,7 @@ export class TemplateCampaignController {
 
   @Post()
   async createOrUpdate(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body("name") name: string,
     @Body("config")
     config: {
@@ -29,14 +20,14 @@ export class TemplateCampaignController {
       adset: Record<string, any>;
       ad: Record<string, any>;
     },
-    @Body("id") id?: number,
+    @Body("id") id?: string,
   ): Promise<TemplateCampaign> {
     return this.service.createOrUpdate(userId, name, config, id);
   }
 
   @Get()
   async findAll(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() query: FilterTemplateCampaignDto,
   ) {
     return this.service.findAll(userId, query);
@@ -44,16 +35,16 @@ export class TemplateCampaignController {
 
   @Get(":id")
   async findOne(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ): Promise<TemplateCampaign> {
     return this.service.findOne(id, userId);
   }
 
   @Delete(":id")
   async remove(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ): Promise<{ success: boolean }> {
     await this.service.remove(id, userId);
     return { success: true };

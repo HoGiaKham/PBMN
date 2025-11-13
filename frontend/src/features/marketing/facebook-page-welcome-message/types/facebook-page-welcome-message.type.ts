@@ -1,7 +1,7 @@
 export interface PageWelcomeMessage {
   id: number
   userId: number
-  adChannelId: number
+  adChannelId: string
   name: string
   config: Record<string, any>
   createdAt: string

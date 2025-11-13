@@ -1,14 +1,14 @@
-export type ChatRoomType = "DIRECT" | "GROUP";
+import { ChatRoomType } from "@/lib/shared/enums";
 
 export interface ChatParticipantUser {
-  id: number;
+  id: string;
   fullName: string | null;
   username: string;
 }
 
 export interface ChatParticipantSummary {
   id: string;
-  userId: number;
+  userId: string;
   isAdmin: boolean;
   user?: ChatParticipantUser | null;
 }
@@ -18,7 +18,7 @@ export interface ChatRoomSummary {
   type: ChatRoomType;
   name?: string | null;
   description?: string | null;
-  createdById: number;
+  createdById: string;
   lastMessageAt?: string | null;
   participants: ChatParticipantSummary[];
 }
@@ -26,7 +26,7 @@ export interface ChatRoomSummary {
 export interface ChatMessage {
   id: string;
   roomId: string;
-  senderId: number;
+  senderId: string;
   content: string;
   messageType: string;
   metadata?: Record<string, unknown> | null;
@@ -41,7 +41,7 @@ export interface ChatMessageWithSender extends ChatMessage {
 }
 
 export interface ChatMessageReadReceipt {
-  userId: number;
+  userId: string;
   fullName: string | null;
   username: string;
   readAt?: string;
@@ -76,19 +76,19 @@ export interface SearchMembersParams {
 }
 
 export interface ChatMemberSummary {
-  id: number;
+  id: string;
   fullName: string | null;
   username: string;
 }
 
 export interface CreateDirectConversationRequest {
-  recipientId: number;
+  recipientId: string;
 }
 
 export interface CreateGroupConversationRequest {
   name: string;
   description?: string;
-  memberIds: number[];
+  memberIds: string[];
   joinCurrentUser?: boolean;
 }
 
@@ -98,7 +98,7 @@ export interface UpdateGroupConversationRequest {
 }
 
 export interface ModifyParticipantsRequest {
-  userIds: number[];
+  userIds: string[];
   makeAdmins?: boolean;
 }
 
@@ -116,7 +116,7 @@ export interface ChatMessageCreatedPayload {
 export interface ChatRoomCreatedPayload {
   roomId: string;
   type: ChatRoomType;
-  participants: number[];
+  participants: string[];
   name?: string | null;
 }
 

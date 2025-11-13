@@ -36,8 +36,9 @@ export class UpsertColumnDto {
   @Min(40)
   defaultWidth!: number;
 
-  @IsInt()
-  groupId!: number;
+  @IsString()
+  @Type(() => String)
+  groupId!: string;
 
   @IsBoolean()
   @Type(() => Boolean)

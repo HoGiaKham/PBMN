@@ -2,11 +2,9 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
-  IsInt,
   IsOptional,
   IsString,
   MaxLength,
-  Min,
 } from "class-validator";
 
 export class CreateGroupConversationDto {
@@ -21,9 +19,8 @@ export class CreateGroupConversationDto {
 
   @IsArray()
   @ArrayMinSize(1)
-  @IsInt({ each: true })
-  @Min(1, { each: true })
-  memberIds: number[];
+  @IsString({ each: true })
+  memberIds: string[];
 
   @IsOptional()
   @IsBoolean()

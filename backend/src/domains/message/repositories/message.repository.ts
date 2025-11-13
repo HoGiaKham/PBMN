@@ -20,7 +20,7 @@ export class MessageRepository
   }
 
   async findPaginatedByConversation(
-    conversationId: number,
+    conversationId: string,
     limit = 50,
     cursor?: Date,
   ): Promise<{ messages: MessageEntity[]; hasMore: boolean }> {

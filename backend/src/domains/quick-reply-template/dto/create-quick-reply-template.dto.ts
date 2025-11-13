@@ -17,9 +17,10 @@ import { AttachmentType } from "src/shared/enums/attachment.enums";
  * Phù hợp với Facebook Send API
  */
 export class MessageAttachmentDto {
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  id: number; // ID Upload file
+  @Type(() => String)
+  id: string; // ID Upload file
 
   @IsOptional()
   @IsString()
@@ -68,9 +69,10 @@ export class CreateTemplateMessageDto {
  * DTO tạo template tin nhắn nhanh mới cho một channel cụ thể
  */
 export class CreateQuickReplyTemplateDto {
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  channelId: number; // Template thuộc channel nào
+  @Type(() => String)
+  channelId: string; // Template thuộc channel nào
 
   @IsOptional()
   @IsString()

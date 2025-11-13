@@ -3,10 +3,8 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ResourceNotFoundException } from "src/common/exceptions";
 import { ConversationEntity } from "./entities/conversation.entity";
-import {
-  IConversationRepository,
-  ConversationRepositoryToken,
-} from "./repositories/conversation.repository.interface";
+import { IConversationRepository } from "./repositories/conversation.repository.interface";
+import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ConversationAdClickEntity } from "../conversation-ad-clicks/entities/conversation-ad-click.entity";
 
 export interface ConversationWithAdClicks extends ConversationEntity {
@@ -28,7 +26,7 @@ export class ConversationService {
   /**
    * Lấy conversation theo ID với các thông tin liên quan (ví dụ: conversation_ad_click)
    */
-  async getById(id: number): Promise<ConversationWithAdClicks> {
+  async getById(id: string): Promise<ConversationWithAdClicks> {
     const conversation =
       await this.conversationRepository.findByIdWithRelations(id);
 
@@ -42,9 +40,10 @@ export class ConversationService {
       order: { timestamp: "DESC" },
     });
 
-    return {
-      ...conversation,
-      adClicks: adClicks.length > 0 ? adClicks : undefined,
-    };
+    const conversationWithClicks = conversation as ConversationWithAdClicks;
+    conversationWithClicks.adClicks =
+      adClicks.length > 0 ? adClicks : undefined;
+
+    return conversationWithClicks;
   }
 }

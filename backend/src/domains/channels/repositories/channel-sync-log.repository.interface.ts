@@ -1,6 +1,6 @@
 import { ChannelSyncLogEntity } from "../entities/channel-sync-log.entity";
 
-export const ChannelSyncLogRepositoryToken = Symbol("ChannelSyncLogRepository");
+export { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 
 export interface IChannelSyncLogRepository {
   /**
@@ -12,20 +12,20 @@ export interface IChannelSyncLogRepository {
    * Update a sync log
    */
   update(
-    id: number,
+    id: string,
     data: Partial<ChannelSyncLogEntity>,
   ): Promise<ChannelSyncLogEntity>;
 
   /**
    * Find log by id
    */
-  findById(id: number): Promise<ChannelSyncLogEntity | null>;
+  findById(id: string): Promise<ChannelSyncLogEntity | null>;
 
   /**
    * Find logs by channel ID
    */
   findByChannelId(
-    channelId: number,
+    channelId: string,
     limit?: number,
   ): Promise<ChannelSyncLogEntity[]>;
 
@@ -33,14 +33,14 @@ export interface IChannelSyncLogRepository {
    * Find logs by account ID
    */
   findByAccountId(
-    accountId: number,
+    accountId: string,
     limit?: number,
   ): Promise<ChannelSyncLogEntity[]>;
 
   /**
    * Get latest sync log for a channel
    */
-  getLatestByChannelId(channelId: number): Promise<ChannelSyncLogEntity | null>;
+  getLatestByChannelId(channelId: string): Promise<ChannelSyncLogEntity | null>;
 
   /**
    * Find logs by status (for cleanup purposes)

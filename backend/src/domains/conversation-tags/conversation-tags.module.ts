@@ -14,9 +14,11 @@ import { ConversationTagsController } from "./conversation-tags.controller";
 
 // Repositories
 import { TagRepository } from "./repositories/tag.repository";
-import { TagRepositoryToken } from "./repositories/tag.repository.interface";
 import { ConversationTagPivotRepository } from "./repositories/conversation-tag-pivot.repository";
-import { ConversationTagPivotRepositoryToken } from "./repositories/conversation-tag-pivot.repository.interface";
+import {
+  TagRepositoryToken,
+  ConversationTagPivotRepositoryToken,
+} from "src/shared/tokens/di.tokens";
 
 // WebSocket
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";

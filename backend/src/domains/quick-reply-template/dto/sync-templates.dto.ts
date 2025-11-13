@@ -6,6 +6,7 @@ import {
   ArrayMinSize,
   ArrayNotEmpty,
 } from "class-validator";
+import { Type } from "class-transformer";
 
 /**
  * DTO cho việc đồng bộ quick reply templates từ channel nguồn sang các channel đích
@@ -27,7 +28,8 @@ export class SyncTemplatesDto {
    * Channel ID nguồn (nơi lấy templates)
    */
   @IsNotEmpty({ message: "Source channel ID không được để trống" })
-  sourceChannelId: number;
+  @Type(() => String)
+  sourceChannelId: string;
 
   /**
    * Danh sách template IDs cần copy từ source channel
@@ -42,7 +44,9 @@ export class SyncTemplatesDto {
    */
   @IsArray({ message: "Destination channel IDs phải là một mảng" })
   @ArrayMinSize(1, { message: "Phải chọn ít nhất một channel đích" })
-  destinationChannelIds: number[];
+  @IsString({ each: true, message: "Mỗi channel ID phải là string" })
+  @Type(() => String)
+  destinationChannelIds: string[];
 
   /**
    * Nếu true: Có thể update template nếu phát hiện trùng (dựa vào logic so sánh)

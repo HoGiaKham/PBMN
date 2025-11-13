@@ -57,7 +57,7 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
     router.push(`/channels/${id}/settings?tab=${newTab}`)
   }
 
-  const handleChannelChange = (channelId: number) => {
+  const handleChannelChange = (channelId: string) => {
     router.push(`/channels/${channelId}/settings?tab=${tab}`)
   }
 

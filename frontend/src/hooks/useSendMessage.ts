@@ -1,7 +1,8 @@
 "use client"
 
-import { sendFacebookMessage } from "@/features/facebook/services/facebook-message-service"
-import { FacebookMessage, MessageType } from "@/features/facebook/dto"
+import { sendMessage } from "@/features/conversation/services"
+import { FacebookMessage } from "@/features/conversation/dtos"
+import { MessageType } from "@/lib/shared/enums/message.enum"
 import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
@@ -14,8 +15,8 @@ export type MessageWithStatus = FacebookMessage & {
 }
 
 interface UseSendMessageProps {
-  conversationId?: number
-  channelId?: number
+  conversationId?: string
+  channelId?: string
   psid?: string
 }
 
@@ -41,7 +42,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
 
       // Create optimistic message
       const optimisticMessage: MessageWithStatus = {
-        id: -1,
+        id: "-1",
         tempId,
         conversationId,
         message: messageText || "",
@@ -51,7 +52,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
         status: "sending",
         messageType: MessageType.MESSAGE,
         internalUser: {
-          id: currentUser?.id,
+          id: currentUser ? String(currentUser.id) : "",
           username: currentUser?.username,
           fullName: currentUser?.fullName,
         },
@@ -62,7 +63,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
 
       try {
         // MessageAttachment đã đúng format với backend AttachmentInfo, không cần map lại
-        const response = await sendFacebookMessage({
+        const response = await sendMessage({
           psid,
           conversationId,
           channelId,

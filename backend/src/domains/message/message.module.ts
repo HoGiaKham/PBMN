@@ -5,7 +5,7 @@ import { MessageEntity } from "src/domains/facebook-domain/facebook-messages/ent
 import { MessageController } from "./message.controller";
 import { MessageService } from "./message.service";
 import { MessageRepository } from "./repositories/message.repository";
-import { MessageRepositoryToken } from "./repositories/message.repository.interface";
+import { MessageRepositoryToken } from "src/shared/tokens/di.tokens";
 
 @Module({
   imports: [TypeOrmModule.forFeature([MessageEntity])],

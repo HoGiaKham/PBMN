@@ -8,7 +8,7 @@ export class ChatParticipantRepository extends Repository<ChatParticipant> {
     super(ChatParticipant, dataSource.manager);
   }
 
-  async isUserInRoom(roomId: string, userId: number) {
+  async isUserInRoom(roomId: string, userId: string) {
     const count = await this.count({
       where: { roomId, userId },
     });

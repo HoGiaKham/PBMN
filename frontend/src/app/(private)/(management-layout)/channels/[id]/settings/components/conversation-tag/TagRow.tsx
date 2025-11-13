@@ -13,7 +13,7 @@ interface TagRowProps {
   isSelected: boolean
   isEditing: boolean
   editingName: string
-  onToggleSelect: (id: number) => void
+  onToggleSelect: (id: string) => void
   onStartEdit: (tag: Tag & { isNew?: boolean }) => void
   onEditNameChange: (name: string) => void
   onSave: (tag: Tag & { isNew?: boolean }) => void
@@ -71,7 +71,7 @@ export default function TagRow({
           <input
             type="checkbox"
             checked={isSelected}
-            onChange={() => onToggleSelect(tag.id)}
+            onChange={() => onToggleSelect(String(tag.id))}
             className="w-4 h-4 accent-primary cursor-pointer"
           />
         )}

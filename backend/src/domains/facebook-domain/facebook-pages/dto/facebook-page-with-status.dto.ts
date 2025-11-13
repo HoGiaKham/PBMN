@@ -3,7 +3,7 @@ import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-
 import { FacebookPage } from "src/domains/facebook-domain/facebook/types/facebook-page.type";
 
 export interface FacebookPageWithStatus extends FacebookPage {
-  channelId?: number;
+  channelId?: string;
   webhookStatus?: ChannelWebhookStatusEnum;
   syncStatus?: ChannelSyncStatusEnum;
   lastSyncedAt?: Date | null;

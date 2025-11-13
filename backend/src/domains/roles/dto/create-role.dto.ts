@@ -1,5 +1,4 @@
-import { IsNotEmpty, IsString, IsArray, IsInt } from "class-validator";
-import { Type } from "class-transformer";
+import { IsNotEmpty, IsString, IsArray } from "class-validator";
 
 export class CreateRoleDto {
   @IsString()
@@ -11,7 +10,6 @@ export class CreateRoleDto {
   description: string;
 
   @IsArray()
-  @Type(() => Number)
-  @IsInt({ each: true })
-  permissionIds: number[];
+  @IsString({ each: true })
+  permissionIds: string[];
 }

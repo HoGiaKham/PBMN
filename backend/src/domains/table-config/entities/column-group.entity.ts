@@ -1,19 +1,10 @@
-import {
-  Column,
-  Entity,
-  Index,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { Column, Entity, Index, OneToMany } from "typeorm";
 import { ColumnGroupCode } from "../enums";
 import { ColumnDef } from "./column.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("column_group")
-export class ColumnGroup extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class ColumnGroup extends BaseSnowflakeEntity {
   @Index({ unique: true })
   @Column({ type: "enum", enum: ColumnGroupCode, name: "code" })
   code: ColumnGroupCode;

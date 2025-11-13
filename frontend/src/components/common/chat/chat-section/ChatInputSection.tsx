@@ -39,8 +39,8 @@ interface ChatInputSectionProps {
   onTemplateClear: () => void
   onTemplateNext: () => void
   onTemplatePrev: () => void
-  channelId?: number
-  channelMetadata?: Record<number, Channel>
+  channelId?: string
+  channelMetadata?: Record<string, Channel>
 }
 
 export const ChatInputSection = memo(function ChatInputSection({

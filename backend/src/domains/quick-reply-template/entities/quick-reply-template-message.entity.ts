@@ -6,7 +6,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
  * Attachment structure - phù hợp với Facebook Send API
  */
 export interface MessageAttachment {
-  id: number; // ID Upload file
+  id: string; // ID Upload file
   attachmentId?: string; // Facebook attachment ID
   type: "image" | "video" | "audio" | "file"; // Loại attachment
   url?: string; // URL để preview (optional)
@@ -36,7 +36,7 @@ export class QuickReplyTemplateMessageEntity extends BaseSnowflakeEntity {
   order: number; // Thứ tự trong template
 
   // Relation
-  @Column("uuid", { name: "template_id" })
+  @Column({ type: "bigint", name: "template_id" })
   templateId: string;
 
   @ManyToOne(() => QuickReplyTemplateEntity, { onDelete: "CASCADE" })

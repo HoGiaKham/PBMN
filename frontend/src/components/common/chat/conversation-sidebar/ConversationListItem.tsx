@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookConversation } from "@/features/facebook/types"
+import { FacebookConversation } from "@/features/conversation/types"
 import { formatMessageTime } from "@/lib/server"
 import { getFacebookProfilePictureUrl } from "@/lib/shared/utils/facebook-profile-picture"
 import clsx from "clsx"
@@ -15,7 +15,7 @@ import { IoMdArrowDropright } from "react-icons/io"
 interface ConversationListItemProps {
   conversation: FacebookConversation
   isSelected: boolean
-  onSelect: (id: number, metadata: any) => void
+  onSelect: (id: string, metadata: any) => void
   accessToken?: string
 }
 

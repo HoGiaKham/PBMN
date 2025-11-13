@@ -1,14 +1,7 @@
 import { User } from "src/domains/users/entities/user.entity";
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { ColumnDef } from "./column.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 export enum TableConfigScope {
   USER = "user",
@@ -16,7 +9,7 @@ export enum TableConfigScope {
 }
 
 export interface SettingColumnConfig {
-  columnId: number;
+  columnId: string;
   orderIndex: number;
   width?: number;
   meta?: ColumnDef | null;
@@ -24,15 +17,12 @@ export interface SettingColumnConfig {
 
 @Entity("table_config")
 @Index(["ownerId", "name", "scope"], { unique: true })
-export class TableConfig extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class TableConfig extends BaseSnowflakeEntity {
   @Column({ type: "varchar", length: 160, name: "name" })
   name: string;
 
   @Column({ type: "bigint", nullable: true, name: "owner_id" })
-  ownerId: number | null;
+  ownerId: string | null;
 
   @ManyToOne(() => User, {
     nullable: true,

@@ -1,25 +1,15 @@
 import { User } from "src/domains/users/entities/user.entity";
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { NotificationStatus } from "../enums/notification-status.enum";
 import { NotificationType } from "../enums/notification-type.enum";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("notification")
 @Index("idx_notification_user_read_created", ["userId", "isRead", "createdAt"])
-export class Notification extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ type: "int", nullable: true, name: "user_id" })
+export class Notification extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", nullable: true, name: "user_id" })
   @Index("idx_notification_user") // lọc theo user nhanh hơn
-  userId: number | null;
+  userId: string | null;
 
   @ManyToOne(() => User, { onDelete: "CASCADE", nullable: true })
   @JoinColumn({ name: "user_id" })

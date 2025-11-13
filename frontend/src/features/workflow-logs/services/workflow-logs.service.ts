@@ -31,7 +31,7 @@ export async function getWorkflowBatches(
 }
 
 /** (Compat) Get single batch by id -> dùng query ?batchId= */
-export async function getWorkflowBatch(batchId: number): Promise<WorkflowBatch> {
+export async function getWorkflowBatch(batchId: string): Promise<WorkflowBatch> {
   const query = buildQueryParams({ batchId, page: 1, limit: 1 })
   const res = await httpRequest<PaginatedResult<WorkflowBatch>>(`/workflow-logs/batches`, {
     method: "GET",
@@ -42,7 +42,7 @@ export async function getWorkflowBatch(batchId: number): Promise<WorkflowBatch> 
 
 /** Runs - query-only */
 export async function getWorkflowRuns(
-  params: { runId?: number; batchId?: number } & PageParams = {},
+  params: { runId?: string; batchId?: string } & PageParams = {},
 ): Promise<PaginatedResult<WorkflowRun>> {
   const query = buildQueryParams(params)
   return httpRequest(`/workflow-logs/runs`, { method: "GET", query })
@@ -50,7 +50,7 @@ export async function getWorkflowRuns(
 
 /** (Compat) Runs in batch -> chuyển sang query ?batchId= */
 export async function getWorkflowRunsInBatch(
-  batchId: number,
+  batchId: string,
   params: PageParams = {},
 ): Promise<PaginatedResult<WorkflowRun>> {
   const query = buildQueryParams({ ...params, batchId })
@@ -58,7 +58,7 @@ export async function getWorkflowRunsInBatch(
 }
 
 /** (Compat) Get single run by id -> dùng query ?runId= */
-export async function getWorkflowRun(runId: number): Promise<WorkflowRun> {
+export async function getWorkflowRun(runId: string): Promise<WorkflowRun> {
   const query = buildQueryParams({ runId, page: 1, limit: 1 })
   const res = await httpRequest<PaginatedResult<WorkflowRun>>(`/workflow-logs/runs`, {
     method: "GET",
@@ -69,7 +69,7 @@ export async function getWorkflowRun(runId: number): Promise<WorkflowRun> {
 
 /** Account runs - query-only */
 export async function getWorkflowAccounts(
-  params: { accountRunId?: number; runId?: number } & PageParams = {},
+  params: { accountRunId?: string; runId?: string } & PageParams = {},
 ): Promise<PaginatedResult<WorkflowAccountRun>> {
   const query = buildQueryParams(params)
   return httpRequest(`/workflow-logs/accounts`, { method: "GET", query })
@@ -77,7 +77,7 @@ export async function getWorkflowAccounts(
 
 /** (Compat) Accounts in run -> chuyển sang query ?runId= */
 export async function getAccountsInRun(
-  runId: number,
+  runId: string,
   params: PageParams = {},
 ): Promise<PaginatedResult<WorkflowAccountRun>> {
   const query = buildQueryParams({ ...params, runId })
@@ -85,7 +85,7 @@ export async function getAccountsInRun(
 }
 
 /** (Compat) Get single account run by id -> dùng query ?accountRunId= */
-export async function getAccountRun(accountRunId: number): Promise<WorkflowAccountRun> {
+export async function getAccountRun(accountRunId: string): Promise<WorkflowAccountRun> {
   const query = buildQueryParams({ accountRunId, page: 1, limit: 1 })
   const res = await httpRequest<PaginatedResult<WorkflowAccountRun>>(`/workflow-logs/accounts`, {
     method: "GET",
@@ -96,7 +96,7 @@ export async function getAccountRun(accountRunId: number): Promise<WorkflowAccou
 
 /** Ad events - query-only (accountRunId có thể undefined -> lấy tất cả) */
 export async function getAdEvents(
-  params: AdEventsFilterParams & { accountRunId?: number } & PageParams = {},
+  params: AdEventsFilterParams & { accountRunId?: string } & PageParams = {},
 ): Promise<PaginatedResult<WorkflowAdEvent>> {
   const query = buildQueryParams(params)
   return httpRequest(`/workflow-logs/ad-events`, { method: "GET", query })
@@ -104,7 +104,7 @@ export async function getAdEvents(
 
 /** (Compat) Ad events by accountRun -> wrapper qua query */
 export async function getAdEventsByAccountRun(
-  accountRunId: number,
+  accountRunId: string,
   params: AdEventsFilterParams = {},
 ): Promise<PaginatedResult<WorkflowAdEvent>> {
   const query = buildQueryParams({ ...params, accountRunId })
@@ -113,7 +113,7 @@ export async function getAdEventsByAccountRun(
 
 /** Action events - query-only (accountRunId optional) */
 export async function getActionEvents(
-  params: ActionEventsFilterParams & { accountRunId?: number } & PageParams = {},
+  params: ActionEventsFilterParams & { accountRunId?: string } & PageParams = {},
 ): Promise<PaginatedResult<WorkflowActionEvent>> {
   const query = buildQueryParams(params)
   return httpRequest(`/workflow-logs/action-events`, { method: "GET", query })
@@ -121,7 +121,7 @@ export async function getActionEvents(
 
 /** (Compat) Action events by accountRun -> wrapper qua query */
 export async function getActionEventsByAccountRun(
-  accountRunId: number,
+  accountRunId: string,
   params: ActionEventsFilterParams = {},
 ): Promise<PaginatedResult<WorkflowActionEvent>> {
   const query = buildQueryParams({ ...params, accountRunId })
@@ -138,7 +138,7 @@ export type AccountSummary = {
 }
 
 export async function getSummaryByAccount(
-  batchId: number,
+  batchId: string,
   provider: string,
   accountId: string,
 ): Promise<AccountSummary> {

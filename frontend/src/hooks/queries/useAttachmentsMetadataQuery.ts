@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query"
 import { getAttachmentsMetadata } from "@/features/facebook/services/facebook-attachments.service"
-import { NormalizedAttachment } from "@/features/facebook/dto"
+import { NormalizedAttachment } from "@/features/conversation/dtos"
 
 export const ATTACHMENTS_METADATA_KEY = "attachments-metadata"
 

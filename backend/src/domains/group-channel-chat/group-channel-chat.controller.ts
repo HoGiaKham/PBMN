@@ -83,7 +83,7 @@ export class GroupChannelChatController {
   async removeChannelsFromGroup(
     @CurrentUserId() userId: number,
     @Param("groupId", ParseIntPipe) groupId: number,
-    @Body("channelIds") channelIds: number[],
+    @Body("channelIds") channelIds: string[],
   ) {
     return this.groupChannelChatService.removeChannelsFromGroup(
       userId,

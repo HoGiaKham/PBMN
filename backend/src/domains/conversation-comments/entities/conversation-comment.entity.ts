@@ -1,13 +1,6 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Index } from "typeorm";
 import { User } from "src/domains/users/entities/user.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 /**
  * Entity cho internal comments của conversation
@@ -16,18 +9,15 @@ import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
  */
 @Entity("conversation_comment")
 @Index(["conversationId", "createdAt"]) // Index để query nhanh
-export class ConversationCommentEntity extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ name: "conversation_id" })
-  conversationId: number; // Foreign key tới conversation (generic)
+export class ConversationCommentEntity extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "conversation_id" })
+  conversationId: string; // Foreign key tới conversation (generic)
 
   @Column({ type: "text", name: "content" })
   content: string; // Nội dung comment
 
-  @Column({ name: "created_by" })
-  createdBy: number;
+  @Column({ type: "bigint", name: "created_by" })
+  createdBy: string;
 
   @ManyToOne(() => User, { onDelete: "CASCADE" })
   @JoinColumn({ name: "created_by" })

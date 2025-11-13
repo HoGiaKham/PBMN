@@ -7,10 +7,7 @@ import {
   ChannelSyncLogEntity,
   SyncLogStatus,
 } from "src/domains/channels/entities/channel-sync-log.entity";
-import {
-  ChannelSyncLogRepositoryToken,
-  IChannelSyncLogRepository,
-} from "src/domains/channels/repositories/channel-sync-log.repository.interface";
+import { IChannelSyncLogRepository } from "src/domains/channels/repositories/channel-sync-log.repository.interface";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-sync-status.enum";
 import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
@@ -22,6 +19,7 @@ import {
 } from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncPageJob } from "../../../interfaces/facebook-sync-jobs";
+import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 
 // Maximum time (30s) a single sync iteration can run before being rescheduled
@@ -224,7 +222,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     payload: SyncPageJob,
     url: string,
     apiRetryCount: number,
-    syncLogId?: number,
+    syncLogId?: string,
     processedCount?: number,
     latestConversationTimestamp: Date | null = null,
   ): Promise<AxiosResponse<any> | null> {
@@ -267,7 +265,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
   private async saveConversations(
     conversations: any[],
     pageId: string,
-    channelId: number,
+    channelId: string,
   ): Promise<number> {
     const mapped = conversations
       .map((conv: any) => {
@@ -329,7 +327,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     payload: SyncPageJob,
     url: string,
     retryCount: number,
-    syncLogId: number | undefined,
+    syncLogId: string | undefined,
     processedCount: number,
     latestConversationTimestamp: Date | null,
   ): Promise<void> {
@@ -372,7 +370,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     url: string,
     apiRetryCount: number,
     error: any,
-    syncLogId: number | undefined,
+    syncLogId: string | undefined,
     processedCount: number,
     latestConversationTimestamp: Date | null,
   ): Promise<void> {
@@ -412,7 +410,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
 
   private async finishSuccessfulSync(
     payload: SyncPageJob,
-    syncLogId: number | undefined,
+    syncLogId: string | undefined,
     processedCount: number,
     latestConversationTimestamp: Date | null,
   ): Promise<void> {
@@ -440,7 +438,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     payload: SyncPageJob,
     reason: string,
     error?: any,
-    syncLogId?: number,
+    syncLogId?: string,
     processedCount: number = 0,
   ): Promise<void> {
     await this.updateSyncLog(syncLogId, {
@@ -462,8 +460,8 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
   }
 
   private async updateChannelStatus(
-    userId: number,
-    channelId: number,
+    userId: string,
+    channelId: string,
     pageId: string,
     status: ChannelSyncStatusEnum,
     options?: { updateLastSyncedAt?: boolean; lastSyncedAt?: Date },
@@ -486,7 +484,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
   private async ensureSyncLog(
     payload: SyncPageJob,
     startedAt: Date,
-  ): Promise<number | undefined> {
+  ): Promise<string | undefined> {
     if (payload.syncLogId) {
       return payload.syncLogId;
     }
@@ -516,7 +514,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
   }
 
   private async updateSyncLog(
-    syncLogId: number | undefined,
+    syncLogId: string | undefined,
     data: Partial<ChannelSyncLogEntity>,
   ): Promise<void> {
     if (!syncLogId) return;

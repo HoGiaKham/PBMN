@@ -2,17 +2,15 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
-  IsInt,
-  Min,
+  IsString,
   ValidateIf,
 } from "class-validator";
 
 export class AddParticipantsDto {
   @IsArray()
   @ArrayMinSize(1)
-  @IsInt({ each: true })
-  @Min(1, { each: true })
-  userIds: number[];
+  @IsString({ each: true })
+  userIds: string[];
 
   @ValidateIf((o) => o.makeAdmins !== undefined)
   @IsBoolean()
@@ -22,7 +20,6 @@ export class AddParticipantsDto {
 export class RemoveParticipantsDto {
   @IsArray()
   @ArrayMinSize(1)
-  @IsInt({ each: true })
-  @Min(1, { each: true })
-  userIds: number[];
+  @IsString({ each: true })
+  userIds: string[];
 }

@@ -24,7 +24,7 @@ import { Repository } from "typeorm";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 
 const unique = <T>(values: T[]) => Array.from(new Set(values));
-const difference = (source: number[], subtract: number[]) => {
+const difference = (source: string[], subtract: string[]) => {
   const exclude = new Set(subtract);
   return source.filter((value) => !exclude.has(value));
 };
@@ -42,7 +42,7 @@ export class ChatRoomManagementService {
   ) {}
 
   async createDirectConversation(
-    currentUserId: number,
+    currentUserId: string,
     dto: CreateDirectConversationDto,
   ) {
     if (dto.recipientId === currentUserId) {
@@ -120,7 +120,7 @@ export class ChatRoomManagementService {
   }
 
   async createGroupConversation(
-    currentUserId: number,
+    currentUserId: string,
     dto: CreateGroupConversationDto,
   ) {
     const targetUserIds = unique([
@@ -204,7 +204,7 @@ export class ChatRoomManagementService {
 
   async updateGroupConversation(
     roomId: string,
-    currentUserId: number,
+    currentUserId: string,
     dto: UpdateGroupConversationDto,
   ) {
     const room = await this.chatRoomRepository.findOne({
@@ -254,7 +254,7 @@ export class ChatRoomManagementService {
     return updated;
   }
 
-  async deleteGroupConversation(roomId: string, currentUserId: number) {
+  async deleteGroupConversation(roomId: string, currentUserId: string) {
     const room = await this.chatRoomRepository.findOne({
       where: { id: roomId, type: ChatRoomType.GROUP },
       relations: { participants: true },
@@ -285,7 +285,7 @@ export class ChatRoomManagementService {
 
   async addParticipants(
     roomId: string,
-    currentUserId: number,
+    currentUserId: string,
     dto: AddParticipantsDto,
   ) {
     const room = await this.chatRoomRepository.findOne({
@@ -351,7 +351,7 @@ export class ChatRoomManagementService {
 
   async removeParticipants(
     roomId: string,
-    currentUserId: number,
+    currentUserId: string,
     dto: RemoveParticipantsDto,
   ) {
     const room = await this.chatRoomRepository.findOne({

@@ -8,7 +8,7 @@ import UploadFileModal from "../../upload-file-modal/UploadFileModal"
 import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
-  adChannelId: number
+  adChannelId: string
   imageTitle: string
   onChangeImageTitle: (v: string) => void
   imageCaption: string

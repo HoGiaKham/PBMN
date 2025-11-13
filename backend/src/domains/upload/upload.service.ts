@@ -31,7 +31,7 @@ export class UploadService {
   }
 
   async findByUser(
-    userId: number,
+    userId: string,
     destination?: string,
   ): Promise<UploadFile[]> {
     const where: FindOptionsWhere<UploadFile> = { userId };
@@ -40,7 +40,7 @@ export class UploadService {
     return this.repo.find({ where, order: { createdAt: "DESC" } });
   }
 
-  private generateKey(userId: number | null, originalName: string): string {
+  private generateKey(userId: string | null, originalName: string): string {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
@@ -53,7 +53,7 @@ export class UploadService {
   /**
    * Upload truyền thống qua Multer (buffer → MinIO)
    */
-  async createFromMulter(file: Express.Multer.File, userId?: number) {
+  async createFromMulter(file: Express.Multer.File, userId?: string) {
     if (!file) throw new BadRequestException("Missing file");
 
     try {
@@ -101,7 +101,7 @@ export class UploadService {
    * Presigned upload: tạo URL để client PUT trực tiếp vào MinIO
    */
   async createPresignedUrl(
-    userId: number,
+    userId: string,
     originalName: string,
     mimeType: string,
     destination?: string,
@@ -149,7 +149,7 @@ export class UploadService {
    */
   async finalizeUpload(sessionId: string, size: number) {
     const session = await this.cache.get<{
-      userId: number;
+      userId: string;
       key: string;
       originalName: string;
       mimeType: string;

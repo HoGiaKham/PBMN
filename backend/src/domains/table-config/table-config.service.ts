@@ -129,7 +129,7 @@ export class TableConfigService {
    *  - Không kiểm tra quyền chi tiết tại đây (có thể nên lọc theo user hiện tại ở tầng controller/guard).
    */
   async getAllConfigs(
-    userId: number,
+    userId: string,
     source: TableConfigSource,
   ): Promise<TableConfig[]> {
     const cacheKey = `table_config:user:${userId}:source:${source}`;
@@ -168,7 +168,7 @@ export class TableConfigService {
    *  - Validate các columnId tồn tại trong metadata.
    *  - Chuẩn hoá thứ tự cột (orderIndex) liên tục 0..n-1 trước khi lưu.
    */
-  async createConfig(userId: number, dto: UpsertTableConfigDto) {
+  async createConfig(userId: string, dto: UpsertTableConfigDto) {
     await this.cacheService.deleteKeysByTag(`table_config:user`);
     await this.validateColumnIds(dto.columns?.map((c) => c.columnId) ?? []);
     const normalized = this.normalizeColumns(dto.columns);
@@ -199,7 +199,7 @@ export class TableConfigService {
    *  - Chuẩn hoá thứ tự cột trước khi lưu.
    *  - Ghi đè toàn bộ fields liên quan (name, ownerId, scope, columns).
    */
-  async updateConfig(userId: number, id: number, dto: UpsertTableConfigDto) {
+  async updateConfig(userId: string, id: string, dto: UpsertTableConfigDto) {
     await this.cacheService.deleteKeysByTag(`table_config:user`);
     const exists = await this.cfgRepo.findOne({ where: { id } });
     if (!exists) throw new NotFoundException("TableConfig not found");
@@ -237,7 +237,7 @@ export class TableConfigService {
    *  - Không tự động “gỡ” cấu hình active đang trỏ tới id này (nếu có).
    *    Tầng gọi nên xử lý trường hợp active config trở nên không hợp lệ.
    */
-  async deleteConfig(userId: number, id: number): Promise<HttpResult> {
+  async deleteConfig(userId: string, id: string): Promise<HttpResult> {
     await this.cacheService.deleteKeysByTag(`table_config:user`);
     // Xoá chỉ khi id và ownerId trùng user → GLOBAL (ownerId=null) sẽ không bị xoá
     const res = await this.cfgRepo.delete({ id, ownerId: userId });
@@ -290,7 +290,7 @@ export class TableConfigService {
    * @performance
    *  - Dùng truy vấn IN(ids) một lần để đối chiếu.
    */
-  private async validateColumnIds(ids: number[]) {
+  private async validateColumnIds(ids: string[]) {
     if (!ids.length) return;
     const found = await this.colRepo.findBy({ id: In(ids) });
     if (found.length !== ids.length) {
@@ -311,7 +311,7 @@ export class TableConfigService {
    * @note
    *  - Thứ tự: updatedAt DESC, id DESC (mới nhất trước).
    */
-  async getAllowedConfigs(userId: number, source: string) {
+  async getAllowedConfigs(userId: string, source: string) {
     const cacheKey = `table_config:user:${userId}:source:${source}:allowed`;
 
     const cached = await this.cacheService.get<TableConfig[]>(cacheKey);
@@ -351,7 +351,7 @@ export class TableConfigService {
    *  - “source” có thể là phạm vi như 'campaigns' | 'adsets' | 'ads'.
    */
   async getActiveConfig(
-    userId: number,
+    userId: string,
     q: GetActiveConfigQueryDto,
   ): Promise<TableConfigWithColumnMetas | null> {
     // 1) Tìm bản ghi active theo (userId, source)
@@ -370,7 +370,9 @@ export class TableConfigService {
         const metas = ids.length
           ? await this.colRepo.findBy({ id: In(ids) })
           : [];
-        return { ...rec.config, columnMetas: metas };
+        const configWithMetas = rec.config as TableConfigWithColumnMetas;
+        configWithMetas.columnMetas = metas;
+        return configWithMetas;
       }
     }
 
@@ -386,7 +388,9 @@ export class TableConfigService {
     );
     const metas = ids.length ? await this.colRepo.findBy({ id: In(ids) }) : [];
 
-    return { ...fallback, columnMetas: metas };
+    const configWithMetas = fallback as TableConfigWithColumnMetas;
+    configWithMetas.columnMetas = metas;
+    return configWithMetas;
   }
 
   /**
@@ -405,7 +409,7 @@ export class TableConfigService {
    *      - Nếu chưa có -> tạo mới.
    *      - Nếu đã có -> cập nhật configId.
    */
-  async setActiveConfig(userId: number, dto: SetActiveConfigDto) {
+  async setActiveConfig(userId: string, dto: SetActiveConfigDto) {
     // validate configId hợp lệ & được phép với user
     const cfg = await this.cfgRepo.findOne({ where: { id: dto.configId } });
     if (!cfg) throw new NotFoundException("Config not found");

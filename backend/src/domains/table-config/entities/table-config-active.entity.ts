@@ -1,29 +1,19 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { TableConfigSource } from "../enums/table-config-context.enum";
 import { TableConfig } from "./table-config.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("table_config_active")
 @Index(["userId", "source"], { unique: true })
-export class TableConfigActive extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class TableConfigActive extends BaseSnowflakeEntity {
   @Column({ type: "bigint", name: "user_id" })
-  userId: number;
+  userId: string;
 
   @Column({ type: "enum", enum: TableConfigSource, name: "source" })
   source: TableConfigSource;
 
-  @Column({ type: "int", name: "config_id" })
-  configId: number;
+  @Column({ type: "bigint", name: "config_id" })
+  configId: string;
 
   @ManyToOne(() => TableConfig, { onDelete: "CASCADE" })
   @JoinColumn({ name: "config_id" })

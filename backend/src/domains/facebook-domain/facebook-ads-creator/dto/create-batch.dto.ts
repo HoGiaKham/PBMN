@@ -137,14 +137,16 @@ export class CreateBatchDto {
   @Type(() => BatchItemDto)
   items!: BatchItemDto[];
 
-  @IsNumber()
-  accountId!: number;
+  @IsString()
+  @Type(() => String)
+  accountId!: string;
 
   @IsString()
   providerAccountId!: string;
 
-  @IsNumber()
-  adChannelId!: number;
+  @IsString()
+  @Type(() => String)
+  adChannelId!: string;
 
   @IsString()
   providerAdChannelId!: string;

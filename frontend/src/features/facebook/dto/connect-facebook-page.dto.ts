@@ -1,5 +1,5 @@
 export interface ConnectFacebookPageDto {
-  accountId: number
+  accountId: string
   id: string
   name: string
   accessToken: string

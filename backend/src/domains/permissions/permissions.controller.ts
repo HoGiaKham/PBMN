@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Get, Param, UseGuards } from "@nestjs/common";
 import { PermissionsService } from "./permissions.service";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 
@@ -21,7 +15,7 @@ export class PermissionsController {
 
   // GET /roles/:id/permissions
   @Get("roles/:id/permissions")
-  getByRole(@Param("id", ParseIntPipe) id: number) {
+  getByRole(@Param("id") id: string) {
     return this.permissionsService.getByRole(id);
   }
 }

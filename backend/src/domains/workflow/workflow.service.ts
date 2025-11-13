@@ -46,7 +46,7 @@ export class WorkflowService {
 
   async findAllByRunning(params: {
     trigger: "default" | "auto" | "scheduler";
-    ids?: number[];
+    ids?: Array<string | number>;
     scheduleType?: ScheduleType;
     time?: string;
   }) {
@@ -57,7 +57,14 @@ export class WorkflowService {
     switch (trigger) {
       case "default":
         if (ids && ids.length > 0) {
-          where.id = In(ids);
+          const normalizedIds = ids
+            .map((value) =>
+              typeof value === "string" ? value.trim() : String(value),
+            )
+            .filter((value) => value.length > 0);
+          if (normalizedIds.length > 0) {
+            where.id = In(normalizedIds);
+          }
         }
         break;
 
@@ -79,8 +86,9 @@ export class WorkflowService {
     return this.repo.find({ where });
   }
 
-  async findOne(id: number) {
-    const workflow = await this.repo.findOneBy({ id });
+  async findOne(id: string) {
+    const normalizedId = id.trim();
+    const workflow = await this.repo.findOneBy({ id: normalizedId });
     if (!workflow) {
       throw new NotFoundException(`Workflow with id ${id} not found`);
     }
@@ -95,9 +103,16 @@ export class WorkflowService {
     return { ...dto.metadata, keys, fields, nodes, edges };
   }
 
-  async createOrUpdate(userId: number, dto: CreateOrUpdateWorkflowDto) {
+  async createOrUpdate(userId: string, dto: CreateOrUpdateWorkflowDto) {
     let workflow: Workflow | null;
-    const isUpdate = !!dto.id;
+    const normalizedId =
+      dto.id !== undefined && dto.id !== null
+        ? typeof dto.id === "string"
+          ? dto.id.trim()
+          : String(dto.id)
+        : undefined;
+    const isUpdate = !!normalizedId;
+    const { id: _ignoredId, ...dtoWithoutId } = dto;
 
     // snapshot dữ liệu cũ để cleanup job
     let oldScheduleType: ScheduleType | null = null;
@@ -105,7 +120,7 @@ export class WorkflowService {
     let oldRepeatJobKey: string | null = null;
 
     if (isUpdate) {
-      const existing = await this.repo.findOneBy({ id: dto.id });
+      const existing = await this.repo.findOneBy({ id: normalizedId });
       if (!existing) {
         throw new NotFoundException(`Workflow with id ${dto.id} not found`);
       }
@@ -115,14 +130,14 @@ export class WorkflowService {
       oldRepeatJobKey = existing.repeatJobKey;
 
       this.repo.merge(existing, {
-        ...dto,
+        ...dtoWithoutId,
         metadata: this.buildMetadata(dto),
         updatedBy: userId,
       });
       workflow = existing;
     } else {
       workflow = this.repo.create({
-        ...dto,
+        ...dtoWithoutId,
         metadata: this.buildMetadata(dto),
         createdBy: userId,
       });
@@ -199,9 +214,10 @@ export class WorkflowService {
     return result;
   }
 
-  async delete(id: number) {
+  async delete(id: string) {
+    const normalizedId = id.trim();
     // lấy workflow trước khi xóa
-    const workflow = await this.repo.findOneBy({ id });
+    const workflow = await this.repo.findOneBy({ id: normalizedId });
     if (!workflow) {
       throw new NotFoundException(`Workflow with id ${id} not found`);
     }
@@ -212,18 +228,24 @@ export class WorkflowService {
     }
 
     // xóa trong DB
-    const result = await this.repo.delete(id);
+    const result = await this.repo.delete(normalizedId);
     if (!result.affected) {
       throw new NotFoundException(`Workflow with id ${id} not found`);
     }
 
-    return { id };
+    return { id: normalizedId };
   }
 
-  async run(workflows: number[]): Promise<HttpResult> {
+  async run(workflows: Array<string | number>): Promise<HttpResult> {
+    const normalized = (workflows ?? [])
+      .map((value) =>
+        typeof value === "string" ? value.trim() : String(value),
+      )
+      .filter((value) => value.length > 0);
+
     const result = await this.procedure.enqueueAutomation({
       trigger: "default",
-      workflows: workflows,
+      workflows: normalized,
     });
     return { success: true, message: "Chạy workflow thành công", data: result };
   }

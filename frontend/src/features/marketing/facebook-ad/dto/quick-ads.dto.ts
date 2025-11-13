@@ -2,8 +2,8 @@ import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook
 
 export interface QuickAdsDto {
   /** meta */
-  internalAccountId: number
-  internalAdChannelId: number
+  internalAccountId: string
+  internalAdChannelId: string
   adAccountId: string
 
   /** Chiến dịch */

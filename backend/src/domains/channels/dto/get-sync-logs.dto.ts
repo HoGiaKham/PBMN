@@ -1,18 +1,14 @@
-import { IsInt, IsOptional, Min } from "class-validator";
+import { IsInt, IsOptional, IsString, Min } from "class-validator";
 import { Type } from "class-transformer";
 
 export class GetSyncLogsDto {
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Type(() => Number)
-  channelId?: number;
+  @IsString()
+  channelId?: string;
 
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Type(() => Number)
-  accountId?: number;
+  @IsString()
+  accountId?: string;
 
   @IsOptional()
   @IsInt()

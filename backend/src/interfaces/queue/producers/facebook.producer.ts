@@ -20,8 +20,8 @@ export class FacebookProducer {
    * Enqueue một batch gồm nhiều job con
    */
   async enqueueAdCreator(
-    batchId: number,
-    userId: number,
+    batchId: string,
+    userId: string,
     items: AdCreatorJob[],
   ) {
     this.logger.debug(`enqueueBatchWithJobs - batchId=${batchId}`);

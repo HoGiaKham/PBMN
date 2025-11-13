@@ -23,7 +23,7 @@ export class FacebookVideosController {
    */
   @Post("upload")
   async uploadVideo(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() body: FacebookUploadAssetDto,
   ) {
     return this.videosService.uploadVideo(userId, body);
@@ -40,7 +40,7 @@ export class FacebookVideosController {
    */
   @Get()
   getVideos(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() q: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookVideo>> {
     return this.videosService.getVideos(userId, q);

@@ -1,12 +1,10 @@
 "use client"
 
-import { setActiveTableConfig } from "@/features/table-config/services/table-config-service"
 import { type TableConfig } from "@/features/table-config/types"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useActiveTableConfig } from "../../provider.active-config"
-import { useAdChannels } from "../../provider.ad-channels"
 
 type Props = {
   className?: string
@@ -25,10 +23,10 @@ export default function TableConfigDropdown({
   onChange,
   closeAfterSelect = true,
 }: Props) {
-  const { activeConfig, allowedConfigs, loading, error } = useActiveTableConfig()
-  const { selectedTab } = useAdChannels()
+  const { activeConfig, allowedConfigs, loading, error, changeActiveConfig } =
+    useActiveTableConfig()
   const [open, setOpen] = useState(false)
-  const [switchingId, setSwitchingId] = useState<number | null>(null)
+  const [switchingId, setSwitchingId] = useState<string | null>(null)
 
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const popRef = useRef<HTMLDivElement | null>(null)
@@ -61,7 +59,7 @@ export default function TableConfigDropdown({
     }
     try {
       setSwitchingId(cfg.id)
-      await setActiveTableConfig(cfg.id, selectedTab) // gọi API đổi active
+      await changeActiveConfig(cfg.id)
       await onChange?.(cfg) // callback parent (nếu có)
     } catch (e) {
       console.error("setActiveTableConfig failed:", e)

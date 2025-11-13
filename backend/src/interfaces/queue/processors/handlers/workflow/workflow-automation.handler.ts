@@ -22,7 +22,13 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
   ) {}
 
   async handle(job: Job<WorkflowAutomationJob>) {
-    const { workflows: ids, trigger, scheduleType, time } = job.data;
+    const { workflows: rawIds, trigger, scheduleType, time } = job.data;
+
+    const ids = rawIds
+      ?.map((value) =>
+        typeof value === "string" ? value.trim() : String(value),
+      )
+      .filter((value) => value.length > 0);
 
     const batch = await this.logs.getOrCreateBatch();
     // Lấy danh sách workflows đủ điều kiện chạy (có trong ids hoặc là run_imediately)

@@ -25,7 +25,7 @@ export interface UpdateTemplateMessageDto {
 }
 
 export interface CreateQuickReplyTemplateDto {
-  channelId: number
+  channelId: string
   topicId?: string
   isActive?: boolean
   order?: number

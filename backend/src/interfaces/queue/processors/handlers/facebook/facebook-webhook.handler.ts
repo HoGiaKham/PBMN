@@ -43,7 +43,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     results: { success: number; failed: number },
     eventTypes: Set<string>,
     metadata: Record<string, any>,
-    webhookLogId: number,
+    webhookLogId: string,
   ): Promise<void> {
     try {
       eventTypes.add(eventType);
@@ -291,7 +291,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
    * Update webhook log với thông tin lỗi
    */
   private async updateWebhookLogError(
-    webhookLogId: number,
+    webhookLogId: string,
     eventType: string,
     errorMessage: string,
   ): Promise<void> {

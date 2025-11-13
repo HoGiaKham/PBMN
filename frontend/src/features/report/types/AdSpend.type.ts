@@ -6,7 +6,7 @@ export interface UserSpendSummary {
 }
 
 export interface AccountSpendDetail {
-	accountId: number
+	accountId: string
 	accountName: string
 	accountProviderId: string
 	totalSpend: number
@@ -32,7 +32,7 @@ export interface UserSpendSummaryWithDaily {
 }
 
 export interface AccountSpendDetailWithDaily {
-	accountId: number
+	accountId: string
 	accountName: string
 	accountProviderId: string
 	totalSpend: number
@@ -75,7 +75,7 @@ export interface AdSpendReportRequest {
 }
 
 export interface AdSpendChannelSummary {
-	adChannelId: number
+	adChannelId: string
 	userId: number
 	userFullName: string
 	adChannelName: string

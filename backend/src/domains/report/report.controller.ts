@@ -56,7 +56,7 @@ export class ReportController {
 
   @Post("ad-spend/update")
   async updateAdSpendReport(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
   ): Promise<HttpResult> {
     return this.reportService.updateAdSpendReport(userId);
   }

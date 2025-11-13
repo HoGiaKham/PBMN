@@ -4,13 +4,13 @@ import { User } from "src/domains/users/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "chat_participant" })
-@Unique(["roomId", "userId"])
+@Unique("UQ_chat_participant_room_user", ["roomId", "userId"])
 export class ChatParticipant extends BaseSnowflakeEntity {
   @Column({ type: "bigint", name: "room_id" })
   roomId: string;
 
-  @Column({ type: "int", name: "user_id" })
-  userId: number;
+  @Column({ type: "bigint", name: "user_id" })
+  userId: string;
 
   @Column({ default: false, name: "is_admin" })
   isAdmin: boolean;

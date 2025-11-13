@@ -1,6 +1,6 @@
 import { useInfiniteQuery, UseInfiniteQueryResult, InfiniteData } from "@tanstack/react-query"
-import { FacebookMessage } from "@/features/facebook/dto"
-import { getFacebookMessagesPaginated } from "@/features/facebook/services/facebook-message-service"
+import { FacebookMessage } from "@/features/conversation/dtos"
+import { getMessagesPaginated } from "@/features/conversation/services"
 import { queryClientParams } from "@/lib/server"
 
 const FACEBOOK_MESSAGES_KEY = "facebook-messages"
@@ -16,14 +16,14 @@ interface MessagesResponse {
  * Sử dụng sentAt timestamp làm cursor để đảm bảo đúng thứ tự thời gian thực tế
  */
 export function useMessagesInfiniteQuery(
-  conversationId: number | undefined,
+  conversationId: string | undefined,
   limit: number = 50,
 ): UseInfiniteQueryResult<InfiniteData<MessagesResponse>, Error> {
   return useInfiniteQuery<
     MessagesResponse,
     Error,
     InfiniteData<MessagesResponse>,
-    [string, number | undefined, number],
+    [string, string | undefined, number],
     Date | undefined
   >({
     queryKey: [FACEBOOK_MESSAGES_KEY, conversationId, limit],
@@ -31,7 +31,7 @@ export function useMessagesInfiniteQuery(
       if (!conversationId) {
         return { messages: [], hasMore: false }
       }
-      return await getFacebookMessagesPaginated(conversationId, limit, pageParam)
+      return await getMessagesPaginated(conversationId, limit, pageParam)
     },
     getNextPageParam: (lastPage) => {
       if (!lastPage.hasMore || lastPage.messages.length === 0) {

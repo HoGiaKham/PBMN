@@ -33,8 +33,8 @@
  * ```
  */
 
-import { FacebookMessage } from "@/features/facebook/dto"
-import { FacebookConversation } from "@/features/facebook/types"
+import { FacebookMessage } from "@/features/conversation/dtos"
+import { FacebookConversation } from "@/features/conversation/types"
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react"
 import { useSocket } from "./SocketContext"
 
@@ -48,7 +48,7 @@ type ChatEventType = "message:new" | "conversation:update" | "changes"
 export interface ChangeItem {
   type: string // "tag", "user", etc.
   verb: string // "add", "remove", "update", etc.
-  conversationId: number
+  conversationId: string
   [key: string]: any // Additional fields như tag, tagId, userId, etc.
 }
 
@@ -77,7 +77,7 @@ const ChatEventContext = createContext<ChatEventContextValue | null>(null)
 
 interface ChatEventProviderProps {
   children: React.ReactNode
-  channelIds: number[] // ⚠️ PHẢI STABLE - dùng useMemo/useRef ở parent để tránh re-subscribe
+  channelIds: string[] // ⚠️ PHẢI STABLE - dùng useMemo/useRef ở parent để tránh re-subscribe
 }
 
 /**

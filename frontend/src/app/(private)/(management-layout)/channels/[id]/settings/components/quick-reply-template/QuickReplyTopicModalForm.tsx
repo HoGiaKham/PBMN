@@ -13,7 +13,7 @@ import React, { useCallback, useEffect, useState } from "react"
 
 interface QuickReplyTopicModalFormProps {
   topic?: QuickReplyTemplateTopic
-  channelId: number
+  channelId: string
   onClose: () => void
   onSuccess: () => void
 }

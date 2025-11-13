@@ -20,8 +20,8 @@ export class AdChannelsController {
 
   @Get()
   async getAll(
-    @CurrentUserId() userId: number,
-    @Query("accountId") accountId?: number,
+    @CurrentUserId() userId: string,
+    @Query("accountId") accountId?: string,
     @Query("isActive") isActive?: string,
   ): Promise<AdChannel[]> {
     const active = isActive !== undefined ? isActive === "true" : undefined;
@@ -30,7 +30,7 @@ export class AdChannelsController {
 
   @Get("all")
   async getAllWithoutUserFilter(
-    @Query("accountId") accountId?: number,
+    @Query("accountId") accountId?: string,
     @Query("isActive") isActive?: string,
   ): Promise<AdChannel[]> {
     const active = isActive !== undefined ? isActive === "true" : undefined;
@@ -42,7 +42,7 @@ export class AdChannelsController {
 
   @Patch("account-channels/roles")
   async updateAccountChannelRoles(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: UpdateAccountAdChannelRolesDto,
   ): Promise<{ updated: number }> {
     return this.adChannelService.updateAccountAdChannelRoles(userId, dto);
@@ -50,8 +50,8 @@ export class AdChannelsController {
 
   @Get(":id")
   async getById(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ): Promise<AdChannel> {
     return this.adChannelService.getById(userId, id);
   }

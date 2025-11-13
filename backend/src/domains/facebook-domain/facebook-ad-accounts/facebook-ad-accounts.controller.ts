@@ -21,7 +21,7 @@ export class FacebookAdAccountsController {
    */
   @Get()
   async getAdAccounts(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() params: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookAdAccount>> {
     return this.facebookAdAccountService.getAdAccounts(userId, params);
@@ -33,8 +33,8 @@ export class FacebookAdAccountsController {
    */
   @Post("/connect")
   async connectAdAccounts(
-    @CurrentUserId() userId: number,
-    @Query("accountId") accountId: number,
+    @CurrentUserId() userId: string,
+    @Query("accountId") accountId: string,
     @Body() adAccounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     const toConnect = adAccounts.filter((account) => account.isConnected);

@@ -29,8 +29,8 @@ export default function TagsTab({ channel }: Props) {
   const [tags, setTags] = useState<TagRowType[]>([])
   const [loading, setLoading] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set())
-  const [editingId, setEditingId] = useState<number | null>(null)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set<string>())
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [editingName, setEditingName] = useState("")
 
   // Load tags
@@ -44,7 +44,7 @@ export default function TagsTab({ channel }: Props) {
     try {
       const data = await getTagsByChannelId(channel.id)
       setTags(data)
-      setSelectedIds(new Set())
+      setSelectedIds(new Set<string>())
       setSearchQuery("")
     } catch (error) {
       console.error("Failed to load tags:", error)
@@ -64,7 +64,7 @@ export default function TagsTab({ channel }: Props) {
   )
 
   // Toggle select
-  const toggleSelect = (id: number) => {
+  const toggleSelect = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev)
       if (next.has(id)) {
@@ -79,15 +79,15 @@ export default function TagsTab({ channel }: Props) {
   // Toggle all
   const toggleSelectAll = () => {
     if (selectedIds.size === filteredTags.length && filteredTags.length > 0) {
-      setSelectedIds(new Set())
+      setSelectedIds(new Set<string>())
     } else {
-      setSelectedIds(new Set(filteredTags.filter((t) => !t.isNew).map((t) => t.id)))
+      setSelectedIds(new Set(filteredTags.filter((t) => !t.isNew).map((t) => String(t.id))))
     }
   }
 
   // Add new row
   const handleAddRow = () => {
-    const tempId = -Date.now()
+    const tempId = `temp-${Date.now()}`
     const newTag: TagRowType = {
       id: tempId,
       name: "",
@@ -162,7 +162,7 @@ export default function TagsTab({ channel }: Props) {
     try {
       await deleteTag(tag.id)
       setTags((prev) => prev.filter((t) => t.id !== tag.id))
-      selectedIds.delete(tag.id)
+      selectedIds.delete(String(tag.id))
       setSelectedIds(new Set(selectedIds))
       showToast({
         status: "success",
@@ -185,10 +185,10 @@ export default function TagsTab({ channel }: Props) {
     if (!confirm(`Xóa ${selectedIds.size} tag đã chọn?`)) return
 
     try {
-      const idsToDelete = Array.from(selectedIds).filter((id) => id > 0)
+      const idsToDelete = Array.from(selectedIds)
       await Promise.all(idsToDelete.map((id) => deleteTag(id)))
-      setTags((prev) => prev.filter((t) => !selectedIds.has(t.id)))
-      setSelectedIds(new Set())
+      setTags((prev) => prev.filter((t) => !selectedIds.has(String(t.id))))
+      setSelectedIds(new Set<string>())
       showToast({
         status: "success",
         title: "Thành công",
@@ -320,7 +320,7 @@ export default function TagsTab({ channel }: Props) {
                     key={tag.id}
                     tag={tag}
                     index={index}
-                    isSelected={selectedIds.has(tag.id)}
+                isSelected={selectedIds.has(String(tag.id))}
                     isEditing={editingId === tag.id}
                     editingName={editingName}
                     onToggleSelect={toggleSelect}

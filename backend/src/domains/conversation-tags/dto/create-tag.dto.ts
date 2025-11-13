@@ -1,6 +1,5 @@
 import {
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
@@ -23,7 +22,7 @@ export class CreateTagDto {
   })
   color?: string; // Hex color, default: #3B82F6
 
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  channelId: number; // Tag thuộc channel nào
+  channelId: string; // Tag thuộc channel nào
 }

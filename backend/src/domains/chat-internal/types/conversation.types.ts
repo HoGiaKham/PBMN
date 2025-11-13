@@ -9,7 +9,7 @@ export interface ConversationListItem {
     content: string;
     messageType: string;
     createdAt: Date;
-    senderId: number;
+    senderId: string;
     sender?: Pick<User, "id" | "fullName" | "username">;
   };
 }

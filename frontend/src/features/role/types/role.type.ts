@@ -1,7 +1,7 @@
 import { Permission } from "@/features/permission/types"
 
 export interface Role {
-  id: number
+  id: string
   name: string
   description?: string
   permissions?: Permission[]

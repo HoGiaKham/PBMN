@@ -8,12 +8,12 @@ import {
 
 export class UpdateFacebookCampaignStatusDto {
   @IsNotEmpty()
-  @IsNumber()
-  accountId: number;
+  @IsString()
+  accountId: string;
 
   @IsNotEmpty()
-  @IsNumber()
-  adChannelId: number;
+  @IsString()
+  adChannelId: string;
 
   @IsNotEmpty()
   @IsString()

@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import { ChatMessageRepository } from "../repositories/chat-message.repository";
 import { ChatMessageReceiptRepository } from "../repositories/chat-message-receipt.repository";
-import { ChatMessage } from "../entities/chat-message.entity";
+import { ChatMessageRepository } from "../repositories/chat-message.repository";
 
 interface QueryRoomMessagesOptions {
   limit?: number;

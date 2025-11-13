@@ -37,7 +37,7 @@ export default function RBACMatrix({
   onChangesPermission,
   loading,
 }: RBACMatrixProps) {
-  const [openDropdownId, setOpenDropdownId] = useState<number | null>(null)
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
   const [filterKeyword, setFilterKeyword] = useState("")
   const dropdownRef = useRef<HTMLDivElement>(null)
 
@@ -67,7 +67,7 @@ export default function RBACMatrix({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const toggleDropdown = useCallback((roleId: number) => {
+  const toggleDropdown = useCallback((roleId: string) => {
     setOpenDropdownId((prev) => (prev === roleId ? null : roleId))
   }, [])
 
@@ -109,8 +109,8 @@ export default function RBACMatrix({
     node: NestedGroupedPermission,
     checked: boolean,
   ) => {
-    const collectedIds: number[] = []
-    const parentIdMap = new Map<number, number>() // con -> cha
+    const collectedIds: string[] = []
+    const parentIdMap = new Map<string, string>() // con -> cha
 
     // Đệ quy thu thập toàn bộ id và map quan hệ con - cha
     const walk = (n: NestedGroupedPermission, parent?: NestedGroupedPermission) => {
@@ -127,7 +127,7 @@ export default function RBACMatrix({
         if (prevRole.id !== role.id) return prevRole
 
         const currentIds = new Set(prevRole.permissions?.map((p) => p.id) || [])
-        const updatedIds = new Set<number>(currentIds)
+        const updatedIds = new Set<string>(currentIds)
         const changes: ChangePermission[] = []
 
         if (checked) {
@@ -173,7 +173,7 @@ export default function RBACMatrix({
         const newPermissions = permissions.filter((p) => updatedIds.has(p.id))
         onChangesPermission(changes)
 
-        return { ...role, permissions: newPermissions }
+        return { ...prevRole, permissions: newPermissions }
       })
     })
   }
@@ -188,29 +188,34 @@ export default function RBACMatrix({
     const lastDotIndex = permission.action.lastIndexOf(".")
     const parentName = permission.action.slice(0, lastDotIndex)
     const index = permissions.findIndex((p) => p.action === parentName)
-    const idsToRemove = [permission.id, permissions[index].id]
+    const parentPermission = index !== -1 ? permissions[index] : undefined
+    const idsToRemove = parentPermission ? [permission.id, parentPermission.id] : [permission.id]
 
     setRoles((prevRoles) => {
       return prevRoles.map((prevRole) => {
         if (role.id !== prevRole.id) return prevRole
 
         if (checked) {
-          const updatedPermissions = [
-            ...(prevRole.permissions?.filter((p) => !idsToRemove.includes(p.id)) || []),
-            permission,
-            permissions[index],
-          ]
+          const basePermissions =
+            prevRole.permissions?.filter((p) => !idsToRemove.includes(p.id)) || []
+          const additions = parentPermission
+            ? [permission, parentPermission]
+            : [permission]
+          const updatedPermissions = [...basePermissions, ...additions]
 
-          onChangesPermission([
+          const changePayload: ChangePermission[] = [
             { roleId: role.id, permissionId: permission.id, type: "add" },
-            {
+          ]
+          if (parentPermission) {
+            changePayload.push({
               roleId: role.id,
-              permissionId: permissions[index].id,
+              permissionId: parentPermission.id,
               type: "add",
-            },
-          ])
+            })
+          }
+          onChangesPermission(changePayload)
 
-          return { ...role, permissions: updatedPermissions }
+          return { ...prevRole, permissions: updatedPermissions }
         }
 
         const updatedPermissions = prevRole.permissions?.filter((p) => p.id !== permission.id) || []
@@ -223,8 +228,8 @@ export default function RBACMatrix({
           .map((p) => p.id)
           .filter((id) => updatedPermissions.some((p) => p.id === id))
 
-        if (remainingSiblingIds.length === 0 && index !== -1) {
-          const parentPermissionId = permissions[index].id
+        if (remainingSiblingIds.length === 0 && parentPermission) {
+          const parentPermissionId = parentPermission.id
           const finalPermissions = updatedPermissions.filter((p) => p.id !== parentPermissionId)
 
           onChangesPermission([
@@ -236,12 +241,12 @@ export default function RBACMatrix({
             },
           ])
 
-          return { ...role, permissions: finalPermissions }
+          return { ...prevRole, permissions: finalPermissions }
         }
 
         onChangesPermission([{ roleId: role.id, permissionId: permission.id, type: "remove" }])
 
-        return { ...role, permissions: updatedPermissions }
+        return { ...prevRole, permissions: updatedPermissions }
       })
     })
   }

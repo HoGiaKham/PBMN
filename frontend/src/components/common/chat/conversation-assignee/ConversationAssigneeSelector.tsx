@@ -38,7 +38,7 @@ export default function ConversationAssigneeSelector() {
   const handleAssignToMe = async () => {
     if (!currentUser?.id || !selectedConversation) return
     try {
-      await handleAssignUser(selectedConversation.id, currentUser.id)
+      await handleAssignUser(selectedConversation.id, String(currentUser.id))
       setIsOpen(false)
     } catch (error) {
       console.error("Failed to assign conversation:", error)
@@ -48,7 +48,7 @@ export default function ConversationAssigneeSelector() {
   const handleAssignToUser = async (userId: number) => {
     if (!selectedConversation) return
     try {
-      await handleAssignUser(selectedConversation.id, userId)
+      await handleAssignUser(selectedConversation.id, String(userId))
       setIsOpen(false)
     } catch (error) {
       console.error("Failed to assign conversation:", error)

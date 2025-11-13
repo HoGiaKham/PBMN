@@ -1,22 +1,12 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { ColumnFormat, DataSource } from "../enums";
 import { ColumnGroup } from "./column-group.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("column_def")
 @Index("idx_column_def_key", ["key"])
 @Index("idx_column_def_enable_flags", ["enable", "enableWorkflow"])
-export class ColumnDef extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class ColumnDef extends BaseSnowflakeEntity {
   @Column({ type: "varchar", length: 128, name: "key" })
   key: string;
 

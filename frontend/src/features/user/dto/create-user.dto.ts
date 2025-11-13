@@ -4,5 +4,5 @@ export interface CreateUserRequestDto {
   repeatPassword: string
   fullName?: string
   isActive?: boolean
-  roleIds?: number[]
+  roleIds?: string[]
 }

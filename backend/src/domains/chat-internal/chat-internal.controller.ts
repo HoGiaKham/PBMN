@@ -41,7 +41,7 @@ export class ChatInternalController {
 
   @Get("members")
   async searchMembers(
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Query() dto: SearchMembersDto,
   ) {
     return this.chatMembersService.searchMembers(currentUserId, dto);
@@ -49,7 +49,7 @@ export class ChatInternalController {
 
   @Post("conversations/direct")
   async createDirectConversation(
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Body() dto: CreateDirectConversationDto,
   ) {
     return this.chatRoomManagementService.createDirectConversation(
@@ -60,7 +60,7 @@ export class ChatInternalController {
 
   @Post("conversations/group")
   async createGroupConversation(
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Body() dto: CreateGroupConversationDto,
   ) {
     return this.chatRoomManagementService.createGroupConversation(
@@ -72,7 +72,7 @@ export class ChatInternalController {
   @Patch("conversations/group/:roomId")
   async updateGroupConversation(
     @Param("roomId") roomId: string,
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Body() dto: UpdateGroupConversationDto,
   ) {
     return this.chatRoomManagementService.updateGroupConversation(
@@ -86,7 +86,7 @@ export class ChatInternalController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteGroupConversation(
     @Param("roomId") roomId: string,
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
   ) {
     await this.chatRoomManagementService.deleteGroupConversation(
       roomId,
@@ -98,7 +98,7 @@ export class ChatInternalController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async addParticipants(
     @Param("roomId") roomId: string,
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Body() dto: AddParticipantsDto,
   ) {
     await this.chatRoomManagementService.addParticipants(
@@ -112,7 +112,7 @@ export class ChatInternalController {
   @HttpCode(HttpStatus.NO_CONTENT)
   async removeParticipants(
     @Param("roomId") roomId: string,
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Body() dto: RemoveParticipantsDto,
   ) {
     await this.chatRoomManagementService.removeParticipants(
@@ -124,7 +124,7 @@ export class ChatInternalController {
 
   @Get("conversations")
   async listConversations(
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Query() dto: ListConversationsQueryDto,
   ): Promise<ConversationListResponse> {
     return this.chatConversationService.listConversations(currentUserId, dto);
@@ -133,7 +133,7 @@ export class ChatInternalController {
   @Post("conversations/:roomId/messages")
   async sendMessage(
     @Param("roomId") roomId: string,
-    @CurrentUserId() currentUserId: number,
+    @CurrentUserId() currentUserId: string,
     @Body() dto: SendMessageDto,
   ) {
     return this.chatMessageService.sendMessage(roomId, currentUserId, dto);

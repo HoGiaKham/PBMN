@@ -25,10 +25,10 @@ export interface QuickReplyTemplateTopic {
   id: string
   name: string
   color: string
-  channelId: number
-  createdBy?: number
+  channelId: string
+  createdBy?: string
   creator?: {
-    id: number
+    id: string
     username: string
     fullName?: string
   }
@@ -38,20 +38,20 @@ export interface QuickReplyTemplateTopic {
 
 export interface QuickReplyTemplate {
   id: string
-  channelId: number
+  channelId: string
   topicId?: string
   topic?: QuickReplyTemplateTopic
   isActive: boolean
   order: number
-  createdBy?: number
-  updatedBy?: number
+  createdBy?: string
+  updatedBy?: string
   creator?: {
-    id: number
+    id: string
     username: string
     fullName: string
   }
   updater?: {
-    id: number
+    id: string
     username: string
     fullName: string
   }

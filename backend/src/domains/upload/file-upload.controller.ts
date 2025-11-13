@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Delete, Get, Param, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FileUploadService } from "./file-upload.service";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
@@ -21,7 +13,7 @@ export class FileUploadController {
 
   @Get()
   async listFiles(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() query: PaginatedQuery,
     @Query("destination") destination?: string,
   ): Promise<PaginatedResult<UploadFile>> {
@@ -30,16 +22,16 @@ export class FileUploadController {
 
   @Get(":id")
   async getFile(
-    @CurrentUserId() userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ) {
     return this.fileService.findOne(id, userId);
   }
 
   @Delete(":id")
   async deleteFile(
-    @CurrentUserId() userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ) {
     return this.fileService.remove(id, userId);
   }

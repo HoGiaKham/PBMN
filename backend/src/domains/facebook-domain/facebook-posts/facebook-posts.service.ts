@@ -30,7 +30,7 @@ export class FacebookPostsService {
 
   // ===== Page Posts ==========================================================
   async getPagePosts(
-    userId: number,
+    userId: string,
     paramsIn: ListFacebookPostsDto,
   ): Promise<FacebookResponse<FacebookPagePost>> {
     try {
@@ -103,7 +103,7 @@ export class FacebookPostsService {
   }
 
   async getPagePostDetail(
-    userId: number,
+    userId: string,
     postId: string,
     paramsIn: FacebookRequestDto,
   ): Promise<FacebookPagePost | null> {

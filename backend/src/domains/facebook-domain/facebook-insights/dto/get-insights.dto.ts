@@ -16,7 +16,7 @@ export enum InsightLevel {
 }
 
 export class GetFacebookInsightsDto {
-  @IsNumber() internalAccountId: number;
+  @IsString() internalAccountId: string;
   @IsString() accountId: string; // act_.. hoặc id
   @IsEnum(InsightLevel) level: InsightLevel;
 

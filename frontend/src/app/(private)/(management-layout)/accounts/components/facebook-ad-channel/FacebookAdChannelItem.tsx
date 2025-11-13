@@ -1,10 +1,7 @@
 "use client"
 
 import { AdChannel } from "@/features/channel/types"
-import {
-  ChannelWebhookStatusEnum,
-  ChannelWebhookStatusLabel,
-} from "@/features/channel/types/enums/channel-webhook-status.enum"
+import { ChannelWebhookStatusEnum, ChannelWebhookStatusLabel } from "@/lib/shared/enums"
 import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import {
   getFacebookPictureUrl,

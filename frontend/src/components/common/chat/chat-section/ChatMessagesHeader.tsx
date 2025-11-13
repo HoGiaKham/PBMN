@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookConversation } from "@/features/facebook/types"
+import { FacebookConversation } from "@/features/conversation/types"
 import { formatDate } from "@/lib/server"
 import clsx from "clsx"
 import Image from "next/image"

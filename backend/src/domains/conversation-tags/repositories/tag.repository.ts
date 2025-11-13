@@ -22,7 +22,7 @@ export class TagRepository
 
   async findByNameAndChannelId(
     name: string,
-    channelId: number,
+    channelId: string,
   ): Promise<TagEntity | null> {
     return this.repository.findOne({
       where: { name, channelId },
@@ -37,7 +37,7 @@ export class TagRepository
     });
   }
 
-  async findByChannelId(channelId: number): Promise<TagEntity[]> {
+  async findByChannelId(channelId: string): Promise<TagEntity[]> {
     return this.repository.find({
       where: { channelId },
       relations: ["creator"],
@@ -52,7 +52,7 @@ export class TagRepository
     });
   }
 
-  async findByChannelIds(channelIds: number[]): Promise<TagEntity[]> {
+  async findByChannelIds(channelIds: string[]): Promise<TagEntity[]> {
     if (channelIds.length === 0) {
       return [];
     }
@@ -71,7 +71,7 @@ export class TagRepository
     });
   }
 
-  async findByIds(ids: number[]): Promise<TagEntity[]> {
+  async findByIds(ids: string[]): Promise<TagEntity[]> {
     if (ids.length === 0) {
       return [];
     }
@@ -98,12 +98,12 @@ export class TagRepository
     const result = await this.repository.insert(tags);
 
     // Lấy lại các tags vừa tạo với relations
-    const insertedIds = result.identifiers.map((item) => item.id);
+    const insertedIds = result.identifiers.map((item) => item.id as string);
     return this.findByIds(insertedIds);
   }
 
   async bulkUpdate(
-    updates: Array<{ id: number; data: Partial<TagEntity> }>,
+    updates: Array<{ id: string; data: Partial<TagEntity> }>,
   ): Promise<void> {
     if (updates.length === 0) {
       return;
@@ -123,7 +123,7 @@ export class TagRepository
     );
   }
 
-  async bulkDelete(ids: number[]): Promise<void> {
+  async bulkDelete(ids: string[]): Promise<void> {
     if (ids.length === 0) {
       return;
     }

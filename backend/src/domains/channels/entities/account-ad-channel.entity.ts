@@ -1,31 +1,25 @@
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import {
-  Column,
-  Entity,
-  JoinColumn,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  Unique,
-} from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { Account } from "../../accounts/entities/account.entity";
 import { AccountAdChannelRole } from "../types/enums/account-ad-channel-role.enum";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("account_ad_channel")
-@Unique(["userId", "accountId", "adChannelId"])
-export class AccountAdChannel extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+@Unique("UQ_account_ad_channel_user_account_channel", [
+  "userId",
+  "accountId",
+  "adChannelId",
+])
+export class AccountAdChannel extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "user_id" })
+  userId: string;
 
-  @Column({ name: "user_id" })
-  userId: number;
+  @Column({ type: "bigint", name: "account_id" })
+  accountId: string;
 
-  @Column({ name: "account_id" })
-  accountId: number;
-
-  @Column({ name: "ad_channel_id" })
-  adChannelId: number;
+  @Column({ type: "bigint", name: "ad_channel_id" })
+  adChannelId: string;
 
   @Column({ default: false, name: "is_active" })
   isActive: boolean;

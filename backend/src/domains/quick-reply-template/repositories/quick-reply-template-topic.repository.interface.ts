@@ -1,4 +1,6 @@
 import { IBaseRepository } from "src/common/base/base.repository.interface";
+
+export { QuickReplyTemplateTopicRepositoryToken } from "src/shared/tokens/di.tokens";
 import { QuickReplyTemplateTopicEntity } from "../entities/quick-reply-template-topic.entity";
 
 /**
@@ -32,19 +34,19 @@ export interface IQuickReplyTemplateTopicRepository
    */
   findByNameAndChannelId(
     name: string,
-    channelId: number,
+    channelId: string,
   ): Promise<QuickReplyTemplateTopicEntity | null>;
 
   /**
    * Lấy tất cả topics của một channel
    */
-  findByChannelId(channelId: number): Promise<QuickReplyTemplateTopicEntity[]>;
+  findByChannelId(channelId: string): Promise<QuickReplyTemplateTopicEntity[]>;
 
   /**
    * Lấy tất cả topics của nhiều channels
    */
   findByChannelIds(
-    channelIds: number[],
+    channelIds: string[],
   ): Promise<QuickReplyTemplateTopicEntity[]>;
 
   /**
@@ -55,6 +57,3 @@ export interface IQuickReplyTemplateTopicRepository
   ): Promise<QuickReplyTemplateTopicEntity[]>;
 }
 
-export const QuickReplyTemplateTopicRepositoryToken = Symbol(
-  "IQuickReplyTemplateTopicRepository",
-);

@@ -5,7 +5,7 @@ import { ConversationAdClickEntity } from "./entities/conversation-ad-click.enti
 
 export interface CreateConversationAdClickDto {
   psid: string;
-  channelId: number;
+  channelId: string;
   adId: string;
   source: string;
   postId?: string;
@@ -13,7 +13,7 @@ export interface CreateConversationAdClickDto {
   videoUrl?: string;
   photoUrl?: string;
   timestamp: Date;
-  conversationId?: number;
+  conversationId?: string;
 }
 
 @Injectable()

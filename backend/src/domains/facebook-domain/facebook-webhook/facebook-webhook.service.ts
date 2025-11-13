@@ -54,7 +54,7 @@ export class FacebookWebhookService {
    * @returns WebhookSubscriptionResponse
    */
   async subscribeToWebhook(
-    userId: number,
+    userId: string,
     dto: WebhookSubscriptionDto,
   ): Promise<WebhookSubscriptionResponse> {
     const { pageId, accessToken, subscribedFields } = dto;
@@ -183,7 +183,7 @@ export class FacebookWebhookService {
    * @returns WebhookSubscriptionResponse
    */
   async unsubscribeFromWebhook(
-    userId: number,
+    userId: string,
     dto: WebhookUnsubscriptionDto,
   ): Promise<WebhookSubscriptionResponse> {
     const { pageId, accessToken } = dto;
@@ -304,7 +304,7 @@ export class FacebookWebhookService {
    * @returns WebhookSubscriptionResponse with subscription details
    */
   async checkWebhookStatus(
-    userId: number,
+    userId: string,
     pageId: string,
     accessToken: string,
   ): Promise<WebhookSubscriptionResponse> {
@@ -409,7 +409,7 @@ export class FacebookWebhookService {
    * @returns WebhookSubscriptionResponse with subscription details
    */
   async checkAdWebhookStatus(
-    userId: number,
+    userId: string,
     pageId: string,
     accessToken: string,
   ): Promise<WebhookSubscriptionResponse> {
@@ -504,7 +504,7 @@ export class FacebookWebhookService {
    * @returns AdAccountWebhookBatchResponse
    */
   async subscribeAdAccountsWebhook(
-    userId: number,
+    userId: string,
     dto: AdAccountWebhookSubscriptionDto,
   ): Promise<AdAccountWebhookBatchResponse> {
     const { adAccountIds, accessToken, subscribedFields } = dto;
@@ -632,7 +632,7 @@ export class FacebookWebhookService {
    * @returns AdAccountWebhookBatchResponse
    */
   async subscribeAdAccountsFromJob(
-    accountId: number,
+    accountId: string,
     accessToken: string,
     adChannels: Array<{ id: string }>,
   ): Promise<AdAccountWebhookBatchResponse> {
@@ -679,8 +679,8 @@ export class FacebookWebhookService {
    * Catches any errors to prevent operation failure
    */
   private emitWebhookStatusUpdate(
-    userId: number,
-    channelId: number,
+    userId: string,
+    channelId: string,
     pageId: string,
     webhookStatus: ChannelWebhookStatusEnum,
   ) {
@@ -705,15 +705,15 @@ export class FacebookWebhookService {
    * @returns Batch response with success/error details for each page
    */
   async batchSubscribePagesWebhook(
-    userId: number,
-    pages: Array<{ id: string; access_token: string; channelId?: number }>,
+    userId: string,
+    pages: Array<{ id: string; access_token: string; channelId?: string }>,
     subscribedFields?: string[],
   ): Promise<{
     success: boolean;
     message: string;
     results: Array<{
       pageId: string;
-      channelId?: number;
+      channelId?: string;
       success: boolean;
       webhookStatus: ChannelWebhookStatusEnum;
       error?: string;
@@ -735,7 +735,7 @@ export class FacebookWebhookService {
       const chunkSize = 50; // Facebook batch API limit
       const results: Array<{
         pageId: string;
-        channelId?: number;
+        channelId?: string;
         success: boolean;
         webhookStatus: ChannelWebhookStatusEnum;
         error?: string;
@@ -975,14 +975,14 @@ export class FacebookWebhookService {
    * @returns Batch response with success/error details for each page
    */
   async batchUnsubscribePagesWebhook(
-    userId: number,
-    pages: Array<{ id: string; access_token: string; channelId?: number }>,
+    userId: string,
+    pages: Array<{ id: string; access_token: string; channelId?: string }>,
   ): Promise<{
     success: boolean;
     message: string;
     results: Array<{
       pageId: string;
-      channelId?: number;
+      channelId?: string;
       success: boolean;
       webhookStatus: ChannelWebhookStatusEnum;
       error?: string;
@@ -996,7 +996,7 @@ export class FacebookWebhookService {
       const chunkSize = 50; // Facebook batch API limit
       const results: Array<{
         pageId: string;
-        channelId?: number;
+        channelId?: string;
         success: boolean;
         webhookStatus: ChannelWebhookStatusEnum;
         error?: string;

@@ -81,7 +81,7 @@ export async function createTableConfig(payload: UpsertTableConfigDto): Promise<
  * await updateTableConfig(12, { ...payload });
  */
 export async function updateTableConfig(
-  id: number,
+  id: string,
   payload: UpsertTableConfigDto,
 ): Promise<TableConfig> {
   return httpRequest(`/table-config/configs/${id}`, {
@@ -101,7 +101,7 @@ export async function updateTableConfig(
  * @example
  * await deleteTableConfig(12);
  */
-export async function deleteTableConfig(id: number): Promise<HttpResult> {
+export async function deleteTableConfig(id: string): Promise<HttpResult> {
   return httpRequest(`/table-config/configs/${id}`, { method: "DELETE" })
 }
 
@@ -158,7 +158,7 @@ export async function getAllowedConfigs(data: {
  * @example
  * await setActiveTableConfig(42);
  */
-export async function setActiveTableConfig(configId: number, source: TableConfigSource) {
+export async function setActiveTableConfig(configId: string, source: TableConfigSource) {
   return httpRequest("/table-config/active", {
     method: "PUT",
     body: { configId, source },

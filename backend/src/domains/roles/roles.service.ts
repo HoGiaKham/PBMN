@@ -31,9 +31,11 @@ export class RolesService {
   // Tạo role mới
   async create(dto: CreateRoleDto): Promise<Role> {
     return this.dbUtilsService.executeSafely(async () => {
-      const permissions = await this.permissionRepo.findByIds(
-        dto.permissionIds || [],
-      );
+      const permissions = dto.permissionIds?.length
+        ? await this.permissionRepo.find({
+            where: dto.permissionIds.map((id) => ({ id })),
+          })
+        : [];
       const role = this.roleRepo.create({
         name: dto.name,
         permissions,
@@ -43,7 +45,7 @@ export class RolesService {
   }
 
   // Cập nhật role
-  async update(id: number, dto: UpdateRoleDto): Promise<Role | null> {
+  async update(id: string, dto: UpdateRoleDto): Promise<Role | null> {
     const role = await this.dbUtilsService.executeSafely(() =>
       this.roleRepo.findOne({
         where: { id },
@@ -62,7 +64,7 @@ export class RolesService {
   }
 
   // Xoá role
-  async delete(id: number): Promise<boolean> {
+  async delete(id: string): Promise<boolean> {
     const userCount = await this.dbUtilsService.executeSafely(() =>
       this.roleRepo
         .createQueryBuilder("role")
@@ -89,7 +91,7 @@ export class RolesService {
   ): Promise<{ updated: number }> {
     if (!changes.length) return { updated: 0 };
 
-    const changesByRole = new Map<number, RolePermissionChangeDto[]>();
+    const changesByRole = new Map<string, RolePermissionChangeDto[]>();
 
     for (const change of changes) {
       if (!changesByRole.has(change.roleId)) {

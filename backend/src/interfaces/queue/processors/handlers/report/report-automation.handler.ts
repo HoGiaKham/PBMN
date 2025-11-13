@@ -18,7 +18,7 @@ import { Repository } from "typeorm";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 
 type SpendRecordInput = {
-  adChannelId: number;
+  adChannelId: string;
   spend: number;
   dateStart: Date;
   dateStop: Date;
@@ -81,7 +81,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       Array<{
         adProviderId: string;
         accessToken: string;
-        adChannelId: number;
+        adChannelId: string;
         tokenExpiresAt?: Date;
       }>
     >();
@@ -94,7 +94,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
       groupedByToken.get(accessToken)!.push({
         adProviderId: row.adChannel_adProviderId,
         accessToken: row.accountAdChannel_accessToken,
-        adChannelId: row.adChannel_id,
+        adChannelId: String(row.adChannel_id),
         tokenExpiresAt: row.accountUser_expiresAt,
       });
     }
@@ -111,7 +111,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     let totalSpendRecords = 0;
     const errors: Array<{
       adProviderId: string;
-      adChannelId: number;
+      adChannelId: string;
       error: string;
     }> = [];
     const BATCH_SIZE = 50; // Facebook Batch API limit
@@ -282,7 +282,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
   }
 
   private buildSpendKey(
-    adChannelId: number,
+    adChannelId: string,
     dateStart: Date,
     dateStop: Date,
   ): string {

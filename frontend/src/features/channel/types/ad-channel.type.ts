@@ -1,17 +1,13 @@
+import { AdChannelProviderEnum, AdChannelStatusEnum, ChannelWebhookStatusEnum } from "@/lib/shared/enums"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { AccountAdChannel } from "./account-ad-channel.type"
-import { AdChannelProviderEnum } from "./enums/ad-channel-provider.enum"
-import { AdChannelStatusEnum } from "./enums/ad-channel-status.enum"
-import { ChannelWebhookStatusEnum } from "./enums/channel-webhook-status.enum"
 
-export interface AdChannel {
-  id: number
-  accountId: number
+export interface AdChannel extends IdentifiableEntity, TimestampedEntity {
+  accountId: string
   provider: AdChannelProviderEnum
   adProviderId: string
   adProviderName: string
   status: AdChannelStatusEnum
   webhookStatus: ChannelWebhookStatusEnum
   accountAdChannels: AccountAdChannel[]
-  createdAt: Date
-  updatedAt: Date
 }

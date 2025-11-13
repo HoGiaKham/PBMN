@@ -1,24 +1,14 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  ManyToOne,
-  Index,
-  JoinColumn,
-} from "typeorm";
+import { Column, Entity, ManyToOne, Index, JoinColumn } from "typeorm";
 import { AdJob } from "./ad-job.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 export type LogStatus = "info" | "success" | "error";
 
 @Entity({ name: "ad_job_logs" })
 @Index("IDX_ad_job_logs_job", ["jobId"])
-export class AdJobLog {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ type: "int", name: "job_id" })
-  jobId: number;
+export class AdJobLog extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "job_id" })
+  jobId: string;
 
   @ManyToOne(() => AdJob, (job) => job.logs, { onDelete: "CASCADE" })
   @JoinColumn({ name: "job_id" })
@@ -37,6 +27,5 @@ export class AdJobLog {
   @Column({ type: "json", nullable: true, name: "meta" })
   meta?: Record<string, any> | null;
 
-  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
-  createdAt: Date;
+  // createdAt & updatedAt inherited from BaseSnowflakeEntity
 }

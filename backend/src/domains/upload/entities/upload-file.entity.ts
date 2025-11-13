@@ -1,15 +1,12 @@
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { Column, Entity, Index } from "typeorm";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "upload_files" })
 @Index("IDX_upload_files_destination", ["destination"])
 @Index("IDX_upload_files_user_created", ["userId", "createdAt"])
 @Index("IDX_upload_files_user_destination", ["userId", "destination"])
 @Index("IDX_upload_files_hash", ["hash"])
-export class UploadFile extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class UploadFile extends BaseSnowflakeEntity {
   @Column({ length: 100, name: "bucket" })
   bucket: string;
 
@@ -34,8 +31,8 @@ export class UploadFile extends BaseTimestampEntity {
   @Column({ length: 500, name: "relative_path" })
   relativePath: string;
 
-  @Column({ type: "int", nullable: true, name: "user_id" })
-  userId?: number | null;
+  @Column({ type: "bigint", nullable: true, name: "user_id" })
+  userId?: string | null;
 
   @Column({ type: "varchar", length: 64, nullable: true, name: "hash" })
   hash?: string | null;

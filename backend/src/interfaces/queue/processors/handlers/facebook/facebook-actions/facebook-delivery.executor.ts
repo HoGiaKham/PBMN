@@ -21,7 +21,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
 
   async execute(payload: {
     messaging: any;
-    webhookLogId: number;
+    webhookLogId: string;
     retry?: number;
     entryId?: string;
     entryTime?: number;

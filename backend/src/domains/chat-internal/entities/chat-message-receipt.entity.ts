@@ -5,11 +5,11 @@ import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
 @Entity({ name: "chat_message_receipt" })
 export class ChatMessageReceipt extends BaseTimestampEntity {
-  @PrimaryColumn("uuid", { name: "message_id" })
+  @PrimaryColumn("bigint", { name: "message_id" })
   messageId: string;
 
-  @PrimaryColumn("int", { name: "user_id" })
-  userId: number;
+  @PrimaryColumn("bigint", { name: "user_id" })
+  userId: string;
 
   @Column({ type: "timestamptz", nullable: true, name: "read_at" })
   readAt?: Date | null;

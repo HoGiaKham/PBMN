@@ -35,7 +35,7 @@ export class FacebookCampaignsController {
    */
   @Get()
   async getCampaigns(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() query: ListFacebookCampaignsDto,
   ): Promise<FacebookResponse<FacebookCampaign>> {
     return this.fbCampaignsService.getCampaigns(userId, query);
@@ -50,7 +50,7 @@ export class FacebookCampaignsController {
    */
   @Get(":campaignId")
   async getCampaignDetail(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("campaignId") campaignId: string,
     @Query() query: FacebookRequestDto,
   ): Promise<FacebookCampaign> {
@@ -59,7 +59,7 @@ export class FacebookCampaignsController {
 
   @Post()
   async createCampaign(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: CreateFacebookCampaignDto,
   ): Promise<{ id: string }> {
     return this.fbCampaignsService.createCampaign(userId, dto);
@@ -67,7 +67,7 @@ export class FacebookCampaignsController {
 
   @Put(":campaignId/status")
   async updateStatus(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("campaignId") campaignId: string,
     @Body() dto: UpdateFacebookCampaignStatusDto,
   ): Promise<{ success: boolean }> {
@@ -79,7 +79,7 @@ export class FacebookCampaignsController {
 
   @Get(":campaignId/children")
   async getChildren(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("campaignId") campaignId: string,
     @Query() query: GetCampaignChildrenDto,
   ) {

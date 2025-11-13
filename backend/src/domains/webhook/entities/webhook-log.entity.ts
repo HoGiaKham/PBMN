@@ -1,15 +1,8 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { Column, Entity } from "typeorm";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("webhook_log")
-export class WebhookLog {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class WebhookLog extends BaseSnowflakeEntity {
   @Column({ type: "varchar", length: 100, name: "source" })
   source: string; // Ví dụ: 'facebook', 'tiktok', 'google'
 
@@ -21,7 +14,4 @@ export class WebhookLog {
 
   @Column({ type: "json", nullable: true, name: "metadata" })
   metadata?: Record<string, any>;
-
-  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
-  createdAt: Date;
 }

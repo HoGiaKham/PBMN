@@ -17,7 +17,7 @@ export class PermissionsService {
     return this.permissionRepo.find();
   }
 
-  async getByRole(roleId: number): Promise<Permission[]> {
+  async getByRole(roleId: string): Promise<Permission[]> {
     const role = await this.roleRepo.findOne({
       where: { id: roleId },
       relations: ["permissions"],

@@ -1,7 +1,7 @@
 export interface UpdateFacebookCampaignStatusDto {
-  accountId: number
+  accountId: string
 
-  adChannelId: number
+  adChannelId: string
 
   providerAdChannelId: string
 

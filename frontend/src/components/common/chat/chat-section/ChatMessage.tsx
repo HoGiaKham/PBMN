@@ -11,8 +11,9 @@ import {
   MessageAttachment,
   TemplateMessage,
 } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
-import { FacebookMessage, MessageType } from "@/features/facebook/dto"
-import { sendFacebookMessage } from "@/features/facebook/services/facebook-message-service"
+import { FacebookMessage } from "@/features/conversation/dtos"
+import { MessageType } from "@/lib/shared/enums/message.enum"
+import { sendMessage } from "@/features/conversation/services"
 import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
@@ -22,10 +23,10 @@ import { FiAlertCircle } from "react-icons/fi"
 import { LuArrowDown as ArrowDown, LuLoader as Loader, LuX as X } from "react-icons/lu"
 
 interface ChatMessagesProps {
-  conversationId?: number
-  channelId?: number
+  conversationId?: string
+  channelId?: string
   psid?: string
-  channelMetadata?: Record<number, Channel>
+  channelMetadata?: Record<string, Channel>
 }
 
 export default function ChatMessage({
@@ -43,7 +44,7 @@ export default function ChatMessage({
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0)
 
   const loadMoreTriggerRef = useRef<HTMLDivElement>(null)
-  const lastMessageIdRef = useRef<number | undefined>(undefined)
+  const lastMessageIdRef = useRef<string | undefined>(undefined)
   const isFirstLoadRef = useRef<boolean>(true)
   const isFetchingRef = useRef<boolean>(false)
   const hasNextPageRef = useRef<boolean>(false)
@@ -76,7 +77,7 @@ export default function ChatMessage({
     const allMessages = reversedPages.flatMap((page) => page.messages)
 
     // Deduplicate by ID
-    const seenIds = new Set<number>()
+    const seenIds = new Set<string>()
     const uniqueMessages: FacebookMessage[] = []
 
     for (const msg of allMessages) {
@@ -448,7 +449,7 @@ export default function ChatMessage({
           if ((templateMsg.text && templateMsg.text.trim()) || msgAttachments.length > 0) {
             try {
               // Gọi API trực tiếp để có response để check success
-              const response = await sendFacebookMessage({
+              const response = await sendMessage({
                 psid,
                 conversationId,
                 channelId,

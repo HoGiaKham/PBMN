@@ -36,7 +36,7 @@ export async function getColumnGroups(data?: {
  * @example
  * const group = await getColumnGroupById(5);
  */
-export async function getColumnGroupById(id: number): Promise<ColumnGroup | null> {
+export async function getColumnGroupById(id: string): Promise<ColumnGroup | null> {
   return httpRequest(`/column-groups/${id}`, { method: "GET" })
 }
 
@@ -69,7 +69,7 @@ export async function getColumns(
  * @example
  * const col = await getColumnById(10);
  */
-export async function getColumnById(id: number): Promise<ColumnDef> {
+export async function getColumnById(id: string): Promise<ColumnDef> {
   return httpRequest(`/columns/${id}`, { method: "GET" })
 }
 
@@ -105,7 +105,7 @@ export async function createColumn(payload: UpsertColumnDto): Promise<ColumnDef>
  * @example
  * const updated = await updateColumn(12, { ...payload, label: "User Email" });
  */
-export async function updateColumn(id: number, payload: UpsertColumnDto): Promise<ColumnDef> {
+export async function updateColumn(id: string, payload: UpsertColumnDto): Promise<ColumnDef> {
   return httpRequest(`/columns/${id}`, { method: "PUT", body: payload })
 }
 
@@ -118,6 +118,6 @@ export async function updateColumn(id: number, payload: UpsertColumnDto): Promis
  * @example
  * await deleteColumn(12);
  */
-export async function deleteColumn(id: number): Promise<HttpResult> {
+export async function deleteColumn(id: string): Promise<HttpResult> {
   return httpRequest(`/columns/${id}`, { method: "DELETE" })
 }

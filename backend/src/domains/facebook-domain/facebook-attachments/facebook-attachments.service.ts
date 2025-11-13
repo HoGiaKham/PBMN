@@ -68,9 +68,9 @@ export class FacebookAttachmentsService {
     file: Express.Multer.File,
     pageId: string,
     accessToken: string,
-    userId?: number,
+    userId?: string,
   ): Promise<{
-    id?: number;
+    id?: string;
     attachmentId?: string;
     type: AttachmentType;
     url?: string;
@@ -201,11 +201,11 @@ export class FacebookAttachmentsService {
         mimeType: file.mimetype,
         size: file.size,
         relativePath: minioKey, // MinIO key để stream/preview
-        userId: userId,
+        userId: userId ?? null,
         extension: extname(file.originalname).replace(".", ""),
         destination: `facebook-page-${pageId}`, // Lưu pageId để filter
         hash: attachmentId, // Lưu Facebook attachment ID vào hash field
-      });
+      } as Partial<UploadFile>);
 
       const savedEntity = await this.uploadFileRepo.save(uploadEntity);
 
@@ -276,13 +276,12 @@ export class FacebookAttachmentsService {
     mimeType: string;
     size: number;
   } | null> {
-    // Try to find by ID first (numeric ID)
+    // Try to find by ID first (Snowflake string ID)
     let uploadFile: UploadFile | null = null;
 
-    const isNumericId = /^\d+$/.test(attachmentId);
-    if (isNumericId) {
+    if (/^\d+$/.test(attachmentId)) {
       uploadFile = await this.uploadFileRepo.findOne({
-        where: { id: parseInt(attachmentId, 10) },
+        where: { id: attachmentId },
       });
     }
 
@@ -341,12 +340,12 @@ export class FacebookAttachmentsService {
     }
 
     // Separate numeric IDs and Facebook attachment IDs
-    const numericIds: number[] = [];
+    const snowflakeIds: string[] = [];
     const facebookAttachmentIds: string[] = [];
 
     attachmentIds.forEach((id) => {
       if (/^\d+$/.test(id)) {
-        numericIds.push(parseInt(id, 10));
+        snowflakeIds.push(id);
       } else {
         facebookAttachmentIds.push(id);
       }
@@ -355,9 +354,9 @@ export class FacebookAttachmentsService {
     const results: UploadFile[] = [];
 
     // Query by numeric IDs
-    if (numericIds.length > 0) {
+    if (snowflakeIds.length > 0) {
       const byIds = await this.uploadFileRepo.find({
-        where: { id: In(numericIds) },
+        where: { id: In(snowflakeIds) },
       });
       results.push(...byIds);
     }

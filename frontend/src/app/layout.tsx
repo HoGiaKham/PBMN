@@ -3,26 +3,6 @@ import type { Metadata } from "next"
 import { Poppins, Roboto } from "next/font/google"
 import { Toaster } from "sonner"
 import Providers from "./providers"
-// import localFont from "next/font/local";
-
-// const roboto = localFont({
-//   src: [
-//     { path: "./fonts/roboto/roboto-latin-400-normal.woff2", weight: "400", style: "normal" },
-//     { path: "./fonts/roboto/roboto-latin-500-normal.woff2", weight: "500", style: "normal" },
-//     { path: "./fonts/roboto/roboto-latin-700-normal.woff2", weight: "700", style: "normal" },
-//   ],
-//   display: "swap",
-// });
-
-// const poppins = localFont({
-//   src: [
-//     { path: "./fonts/poppins/poppins-latin-400-normal.woff2", weight: "400", style: "normal" },
-//     { path: "./fonts/poppins/poppins-latin-700-normal.woff2", weight: "700", style: "normal" },
-//     { path: "./fonts/poppins/poppins-latin-900-normal.woff2", weight: "900", style: "normal" },
-//   ],
-//   variable: "--font-poppins",
-//   display: "swap",
-// });
 
 const roboto = Roboto({
   subsets: ["latin"],

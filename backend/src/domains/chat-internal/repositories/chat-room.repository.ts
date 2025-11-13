@@ -12,7 +12,7 @@ export class ChatRoomRepository extends Repository<ChatRoom> {
     super(ChatRoom, dataSource.manager);
   }
 
-  async findDirectRoomBetweenUsers(userAId: number, userBId: number) {
+  async findDirectRoomBetweenUsers(userAId: string, userBId: string) {
     return this.createQueryBuilder("room")
       .innerJoin(
         "room.participants",
@@ -36,7 +36,7 @@ export class ChatRoomRepository extends Repository<ChatRoom> {
   }
 
   async findRoomsForUser(
-    userId: number,
+    userId: string,
     options: { keyword?: string; skip?: number; take?: number } = {},
   ) {
     const { keyword, skip, take } = options;

@@ -1,12 +1,12 @@
-import { IsArray, IsEnum, IsInt, ValidateNested } from "class-validator";
+import { IsArray, IsEnum, IsString, ValidateNested } from "class-validator";
 import { Type } from "class-transformer";
 
 export class RolePermissionChangeDto {
-  @IsInt()
-  roleId: number;
+  @IsString()
+  roleId: string;
 
-  @IsInt()
-  permissionId: number;
+  @IsString()
+  permissionId: string;
 
   @IsEnum(["add", "remove"])
   type: "add" | "remove";

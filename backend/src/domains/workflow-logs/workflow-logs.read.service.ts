@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { Repository } from "typeorm";
 import { ActionEventsFilterDto } from "./dto/action-events-filter.dto";
 import { AdEventsFilterDto } from "./dto/ad-events-filter.dto";
 import { BatchFilterDto } from "./dto/batch-filter.dto";
+import { WorkflowAccountRunsQueryDto } from "./dto/workflow-account-runs-query.dto";
+import { WorkflowRunsQueryDto } from "./dto/workflow-runs-query.dto";
 import { WorkflowAccountRun } from "./entities/workflow-account-run.entity";
 import { WorkflowActionEvent } from "./entities/workflow-action-event.entity";
 import { WorkflowAdEvent } from "./entities/workflow-ad-event.entity";
@@ -28,25 +29,22 @@ export class WorkflowLogsReadService {
   ) {}
 
   // ===== Batches (query-only) =====
-  async listBatches(
-    q: BatchFilterDto & { batchId?: number },
-    pageQ: PaginatedQuery,
-  ): Promise<PaginatedResult<WorkflowBatch>> {
-    const { page, limit } = pageQ;
+  async listBatches(q: BatchFilterDto): Promise<PaginatedResult<WorkflowBatch>> {
+    const { page, limit, batchId, businessDate, batchKey } = q;
     const skip = (page - 1) * limit;
 
     const countQB = this.batchRepo.createQueryBuilder("b");
-    if (q.batchId) countQB.andWhere("b.id = :bid", { bid: q.batchId });
-    if (q.businessDate)
-      countQB.andWhere("b.business_date = :bd", { bd: q.businessDate });
-    if (q.batchKey) countQB.andWhere("b.batch_key = :bk", { bk: q.batchKey });
+    if (batchId) countQB.andWhere("b.id = :bid", { bid: batchId });
+    if (businessDate)
+      countQB.andWhere("b.business_date = :bd", { bd: businessDate });
+    if (batchKey) countQB.andWhere("b.batch_key = :bk", { bk: batchKey });
     const total = await countQB.getCount();
 
     const dataQB = this.batchRepo.createQueryBuilder("b");
-    if (q.batchId) dataQB.andWhere("b.id = :bid", { bid: q.batchId });
-    if (q.businessDate)
-      dataQB.andWhere("b.business_date = :bd", { bd: q.businessDate });
-    if (q.batchKey) dataQB.andWhere("b.batch_key = :bk", { bk: q.batchKey });
+    if (batchId) dataQB.andWhere("b.id = :bid", { bid: batchId });
+    if (businessDate)
+      dataQB.andWhere("b.business_date = :bd", { bd: businessDate });
+    if (batchKey) dataQB.andWhere("b.batch_key = :bk", { bk: batchKey });
 
     const data = await dataQB
       .orderBy("b.window_start", "DESC")
@@ -59,15 +57,14 @@ export class WorkflowLogsReadService {
 
   // ===== Runs (query-only) =====
   async listRuns(
-    q: { runId?: number; batchId?: number },
-    pageQ: PaginatedQuery,
+    q: WorkflowRunsQueryDto,
   ): Promise<PaginatedResult<WorkflowRun>> {
-    const { page, limit } = pageQ;
+    const { page, limit, runId, batchId } = q;
     const skip = (page - 1) * limit;
 
     const base = this.runRepo.createQueryBuilder("r");
-    if (q.runId) base.andWhere("r.id = :rid", { rid: q.runId });
-    if (q.batchId) base.andWhere("r.batch_id = :bid", { bid: q.batchId });
+    if (runId) base.andWhere("r.id = :rid", { rid: runId });
+    if (batchId) base.andWhere("r.batch_id = :bid", { bid: batchId });
 
     const total = await base.getCount();
     const data = await base
@@ -81,15 +78,14 @@ export class WorkflowLogsReadService {
 
   // ===== Account runs (query-only) =====
   async listAccounts(
-    q: { accountRunId?: number; runId?: number },
-    pageQ: PaginatedQuery,
+    q: WorkflowAccountRunsQueryDto,
   ): Promise<PaginatedResult<WorkflowAccountRun>> {
-    const { page, limit } = pageQ;
+    const { page, limit, accountRunId, runId } = q;
     const skip = (page - 1) * limit;
 
     const base = this.accRepo.createQueryBuilder("a");
-    if (q.accountRunId) base.andWhere("a.id = :aid", { aid: q.accountRunId });
-    if (q.runId) base.andWhere("a.workflow_run_id = :rid", { rid: q.runId });
+    if (accountRunId) base.andWhere("a.id = :aid", { aid: accountRunId });
+    if (runId) base.andWhere("a.workflow_run_id = :rid", { rid: runId });
 
     const total = await base.getCount();
     const data = await base
@@ -103,21 +99,17 @@ export class WorkflowLogsReadService {
 
   // ===== Ad events (query-only) =====
   async listAdEvents(
-    q: AdEventsFilterDto & { accountRunId?: number },
-    pageQ: PaginatedQuery,
+    q: AdEventsFilterDto,
   ): Promise<PaginatedResult<WorkflowAdEvent>> {
-    const { page, limit } = pageQ;
+    const { page, limit, accountRunId, eventType, result, adId } = q;
     const skip = (page - 1) * limit;
 
     const base = this.adRepo.createQueryBuilder("e");
-    if (q.accountRunId)
-      base.andWhere("e.workflow_account_run_id = :ar", { ar: q.accountRunId });
-    if ((q as any).eventType)
-      base.andWhere("e.event_type = :t", { t: (q as any).eventType });
-    if ((q as any).result)
-      base.andWhere("e.result = :r", { r: (q as any).result });
-    if ((q as any).adId)
-      base.andWhere("e.ad_id = :ad", { ad: (q as any).adId });
+    if (accountRunId)
+      base.andWhere("e.workflow_account_run_id = :ar", { ar: accountRunId });
+    if (eventType) base.andWhere("e.event_type = :t", { t: eventType });
+    if (result) base.andWhere("e.result = :r", { r: result });
+    if (adId) base.andWhere("e.ad_id = :ad", { ad: adId });
 
     const total = await base.getCount();
     const data = await base
@@ -131,21 +123,17 @@ export class WorkflowLogsReadService {
 
   // ===== Action events (query-only) =====
   async listActionEvents(
-    q: ActionEventsFilterDto & { accountRunId?: number },
-    pageQ: PaginatedQuery,
+    q: ActionEventsFilterDto,
   ): Promise<PaginatedResult<WorkflowActionEvent>> {
-    const { page, limit } = pageQ;
+    const { page, limit, accountRunId, action, result, adId } = q;
     const skip = (page - 1) * limit;
 
     const base = this.actionRepo.createQueryBuilder("e");
-    if (q.accountRunId)
-      base.andWhere("e.workflow_account_run_id = :ar", { ar: q.accountRunId });
-    if ((q as any).action)
-      base.andWhere("e.action = :a", { a: (q as any).action });
-    if ((q as any).result)
-      base.andWhere("e.result = :r", { r: (q as any).result });
-    if ((q as any).adId)
-      base.andWhere("e.ad_id = :ad", { ad: (q as any).adId });
+    if (accountRunId)
+      base.andWhere("e.workflow_account_run_id = :ar", { ar: accountRunId });
+    if (action) base.andWhere("e.action = :a", { a: action });
+    if (result) base.andWhere("e.result = :r", { r: result });
+    if (adId) base.andWhere("e.ad_id = :ad", { ad: adId });
 
     const total = await base.getCount();
     const data = await base

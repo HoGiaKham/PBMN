@@ -37,7 +37,7 @@ export class FacebookImagesService {
 
   // ===== Images ==============================================================
   async getImages(
-    userId: number,
+    userId: string,
     paramsIn: FacebookRequestDto,
   ): Promise<FacebookResponse<FacebookAdImage>> {
     try {
@@ -48,7 +48,7 @@ export class FacebookImagesService {
         token = paramsIn.accessToken;
       } else {
         // Nếu không có accessToken thì bắt buộc phải có internalAccountId
-        if (typeof paramsIn.internalAccountId !== "number") {
+        if (!paramsIn.internalAccountId) {
           throw new Error("Thiếu accessToken hoặc internalAccountId");
         }
 
@@ -134,7 +134,7 @@ export class FacebookImagesService {
     }
   }
 
-  async uploadImage(userId: number, p: FacebookUploadAssetDto): Promise<any> {
+  async uploadImage(userId: string, p: FacebookUploadAssetDto): Promise<any> {
     try {
       if (!/\.(jpe?g|png|gif|webp|bmp|tiff?)(\?|#|$)/i.test(p.url)) {
         throw new BadRequestException("URL must point to an image file");

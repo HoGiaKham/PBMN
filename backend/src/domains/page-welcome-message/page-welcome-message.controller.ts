@@ -14,6 +14,7 @@ import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { PageWelcomeMessage } from "./entities/page-welcome-message.entity";
 import { PageWelcomeMessageService } from "./page-welcome-message.service";
+import { ListPageWelcomeMessageQueryDto } from "./dto/list-page-welcome-message.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("page-welcome-message")
@@ -22,35 +23,35 @@ export class PageWelcomeMessageController {
 
   @Post()
   async createOrUpdate(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body("name") name: string,
     @Body("config") config: Record<string, any>,
-    @Body("id") id?: number,
+    @Body("id") id?: string,
   ): Promise<PageWelcomeMessage> {
-    return this.service.createOrUpdate(userId, name, config, id);
+    const normalizedId = id ? String(id) : undefined;
+    return this.service.createOrUpdate(userId, name, config, normalizedId);
   }
 
   @Get()
   async findAll(
-    @CurrentUserId() userId: number,
-    @Query("page") page = 1,
-    @Query("limit") limit = 10,
+    @CurrentUserId() userId: string,
+    @Query() query: ListPageWelcomeMessageQueryDto,
   ): Promise<PaginatedResult<PageWelcomeMessage>> {
-    return this.service.findAll(userId, Number(page), Number(limit));
+    return this.service.findAll(userId, query.page, query.limit);
   }
 
   @Get(":id")
   async findOne(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ): Promise<PageWelcomeMessage> {
     return this.service.findOne(id, userId);
   }
 
   @Put(":id")
   async update(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
     @Body("name") name: string,
     @Body("config") config: Record<string, any>,
   ): Promise<PageWelcomeMessage> {
@@ -59,8 +60,8 @@ export class PageWelcomeMessageController {
 
   @Delete(":id")
   async remove(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ): Promise<{ success: boolean }> {
     await this.service.remove(id, userId);
     return { success: true };

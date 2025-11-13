@@ -22,8 +22,8 @@ export class AdChannelWorkflowsService {
    * Lấy danh sách workflows được gán vào một adChannel cho đúng user
    */
   async getWorkflowsForChannel(
-    userId: number,
-    channelId: number,
+    userId: string,
+    channelId: string,
   ): Promise<Workflow[]> {
     const channel = await this.adChannelRepo.findOne({
       where: { id: channelId },
@@ -47,14 +47,16 @@ export class AdChannelWorkflowsService {
    * Gán một workflow vào adChannel cho đúng user
    */
   async addWorkflowToChannel(
-    userId: number,
-    channelId: number,
-    workflowId: number,
+    userId: string,
+    channelId: string,
+    workflowId: string,
   ) {
     const channel = await this.adChannelRepo.findOneBy({ id: channelId });
     if (!channel) throw new NotFoundException("AdChannel không tồn tại");
 
-    const workflow = await this.workflowRepo.findOneBy({ id: workflowId });
+    const normalizedWorkflowId = workflowId.trim();
+
+    const workflow = await this.workflowRepo.findOneBy({ id: normalizedWorkflowId });
     if (!workflow) throw new NotFoundException("Workflow không tồn tại");
 
     // kiểm tra tồn tại theo (userId, channelId, workflowId)
@@ -62,7 +64,7 @@ export class AdChannelWorkflowsService {
       where: {
         userId,
         adChannel: { id: channelId },
-        workflow: { id: workflowId },
+        workflow: { id: normalizedWorkflowId },
       },
     });
     if (existing) return existing;
@@ -80,15 +82,17 @@ export class AdChannelWorkflowsService {
    * Gỡ workflow khỏi adChannel cho đúng user
    */
   async removeWorkflowFromChannel(
-    userId: number,
-    channelId: number,
-    workflowId: number,
+    userId: string,
+    channelId: string,
+    workflowId: string,
   ) {
+    const normalizedWorkflowId = workflowId.trim();
+
     const relation = await this.acwRepo.findOne({
       where: {
         userId,
         adChannel: { id: channelId },
-        workflow: { id: workflowId },
+        workflow: { id: normalizedWorkflowId },
       },
     });
 

@@ -1,6 +1,5 @@
 import {
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
@@ -11,9 +10,9 @@ import {
  * DTO tạo tag mới cho conversation
  */
 export class CreateConversationTagDto {
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  conversationId: number;
+  conversationId: string;
 
   @IsString()
   @IsNotEmpty()

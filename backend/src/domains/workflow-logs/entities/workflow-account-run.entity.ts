@@ -1,18 +1,16 @@
 // src/shared/workflow-logs/entities/workflow-account-run.entity.ts
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, Index } from "typeorm";
 import { WorkflowAccountRunStatus } from "../types/enums/workflow-log.enums";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "workflow_account_runs" })
 @Index("idx_wf_acc_comp", ["batchId", "workflowRunId", "provider", "accountId"])
-export class WorkflowAccountRun {
-  @PrimaryGeneratedColumn({ type: "bigint" })
-  id: number;
-
+export class WorkflowAccountRun extends BaseSnowflakeEntity {
   @Column({ type: "bigint", name: "batch_id" })
-  batchId: number;
+  batchId: string;
 
   @Column({ type: "bigint", name: "workflow_run_id" })
-  workflowRunId: number;
+  workflowRunId: string;
 
   @Column({ type: "varchar", length: 24, name: "provider" })
   provider: string; // ví dụ: 'facebook'

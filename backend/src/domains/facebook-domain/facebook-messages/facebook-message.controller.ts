@@ -32,7 +32,7 @@ export class FacebookMessageController {
   // GET /facebook/conversations/:conversationId/messages
   @Get("conversations/:conversationId/messages")
   async getByConversation(
-    @Param("conversationId") conversationId: number,
+    @Param("conversationId") conversationId: string,
     @Query() query: GetMessagesDto,
   ): Promise<{ messages: MessageEntity[]; hasMore: boolean }> {
     return this.facebookMessageService.getMessagesByConversationPaginated(
@@ -60,7 +60,7 @@ export class FacebookMessageController {
 
   // DELETE /facebook/messages/:id
   @Delete("messages/:id")
-  async remove(@Param("id") id: number) {
+  async remove(@Param("id") id: string) {
     return this.facebookMessageService.deleteMessage(id);
   }
 
@@ -85,8 +85,8 @@ export class FacebookMessageController {
   // POST /facebook/messages/sync/:conversationId
   @Post("messages/sync/:conversationId")
   async syncConversationMessages(
-    @CurrentUserId() userId: number,
-    @Param("conversationId") conversationId: number,
+    @CurrentUserId() userId: string,
+    @Param("conversationId") conversationId: string,
   ) {
     try {
       const result = await this.facebookMessageService.syncMessagesFromFacebook(

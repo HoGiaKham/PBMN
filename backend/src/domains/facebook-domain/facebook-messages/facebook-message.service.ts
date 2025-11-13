@@ -83,7 +83,7 @@ export class FacebookMessageService {
    * @returns Array messages và hasMore flag
    */
   async getMessagesByConversationPaginated(
-    conversationId: number,
+    conversationId: string,
     limit: number = 50,
     cursor?: Date,
   ): Promise<{ messages: MessageEntity[]; hasMore: boolean }> {
@@ -121,7 +121,7 @@ export class FacebookMessageService {
   /**
    * Xóa tin nhắn theo ID
    */
-  async deleteMessage(id: number) {
+  async deleteMessage(id: string) {
     return this.messageService.deleteMessage(id);
   }
 
@@ -305,8 +305,8 @@ export class FacebookMessageService {
    * Wrapper cho syncConversationMessagesInternal với auth check
    */
   async syncMessagesFromFacebook(
-    userId: number,
-    conversationId: number,
+    userId: string,
+    conversationId: string,
   ): Promise<HttpResult> {
     const conv = await this.conversationRepo.findOne({
       where: { id: conversationId },
@@ -908,7 +908,7 @@ export class FacebookMessageService {
    */
   private async getOrUploadAttachment(
     pageId: string,
-    uploadFileId: number,
+    uploadFileId: string,
     attachmentType: AttachmentType,
     accessToken: string,
     url?: string, // URL từ DTO = relativePath

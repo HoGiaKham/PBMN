@@ -11,13 +11,13 @@ export interface IConversationCommentRepository
    * Tìm tất cả comments của một conversation
    */
   findByConversationId(
-    conversationId: number,
+    conversationId: string,
   ): Promise<ConversationCommentEntity[]>;
 
   /**
    * Xóa tất cả comments của một conversation
    */
-  deleteByConversationId(conversationId: number): Promise<number>;
+  deleteByConversationId(conversationId: string): Promise<number>;
 
   /**
    * Tạo comment mới và trả về với creator info
@@ -27,6 +27,4 @@ export interface IConversationCommentRepository
   ): Promise<ConversationCommentEntity>;
 }
 
-export const ConversationCommentRepositoryToken = Symbol(
-  "IConversationCommentRepository",
-);
+export { ConversationCommentRepositoryToken } from "src/shared/tokens/di.tokens";

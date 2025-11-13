@@ -1,9 +1,9 @@
 export interface GetChannelsParams {
-  accountId?: number
+  accountId?: string
   isActive?: boolean
 }
 
 export interface GetAllowedChannelsParams {
-  accountId: number | null
-  adChannelId: number | null
+  accountId: string | null
+  adChannelId: string | null
 }

@@ -12,7 +12,7 @@ import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 type TabKey = "system" | "facebook"
 export interface UploadFileModalProps {
   multiple?: boolean
-  adChannel?: number
+  adChannel?: string
   type?: "image" | "video"
   isOpen: boolean
   onClose: () => void

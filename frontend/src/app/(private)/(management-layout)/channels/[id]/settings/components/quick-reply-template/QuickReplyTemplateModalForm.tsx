@@ -23,7 +23,7 @@ import { LuGripVertical, LuImage, LuPlus, LuTrash2, LuUpload, LuX } from "react-
 
 interface QuickReplyTemplateModalFormProps {
   template?: QuickReplyTemplate
-  channelId: number
+  channelId: string
   topics: QuickReplyTemplateTopic[]
   onClose: () => void
   onSuccess: () => void

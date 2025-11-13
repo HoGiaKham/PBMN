@@ -1,10 +1,11 @@
-import { IsNumber } from "class-validator";
+import { IsNotEmpty, IsString } from "class-validator";
 
 /**
  * DTO cho việc gán conversation cho user
  * POST /facebook/conversations/:conversationId/assign
  */
 export class AssignConversationDto {
-  @IsNumber()
-  userId: number;
+  @IsString()
+  @IsNotEmpty()
+  userId: string;
 }

@@ -28,7 +28,7 @@ interface FormData {
 
 interface CreateParams {
   formData: FormData
-  conversationId?: number
+  conversationId?: string
   sourcePlatformId?: string
 }
 
@@ -70,7 +70,7 @@ export function formatCreateOrderDto({
 
   return {
     orderType: OrderType.INBOX,
-    conversationId: conversationId?.toString(),
+    conversationId: conversationId,
     sourcePlatformId,
     customerName: name,
     customerPhone: phone,

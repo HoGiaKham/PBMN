@@ -1,14 +1,7 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  CreateDateColumn,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Index } from "typeorm";
 import { TagEntity } from "./tag.entity";
 import { User } from "src/domains/users/entities/user.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 /**
  * Pivot table: Liên kết giữa Conversation và Tag
@@ -16,27 +9,21 @@ import { User } from "src/domains/users/entities/user.entity";
  */
 @Entity("conversation_tags")
 @Index(["conversationId", "tagId"], { unique: true }) // Mỗi conversation chỉ gắn 1 tag 1 lần
-export class ConversationTagPivotEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+export class ConversationTagPivotEntity extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "conversation_id" })
+  conversationId: string; // Foreign key tới conversation (generic)
 
-  @Column({ name: "conversation_id" })
-  conversationId: number; // Foreign key tới conversation (generic)
-
-  @Column({ name: "tag_id" })
-  tagId: number;
+  @Column({ type: "bigint", name: "tag_id" })
+  tagId: string;
 
   @ManyToOne(() => TagEntity, { onDelete: "CASCADE" })
   @JoinColumn({ name: "tag_id" })
   tag: TagEntity;
 
-  @Column({ nullable: true, name: "assigned_by" })
-  assignedBy?: number; // User nào đã gắn tag này
+  @Column({ type: "bigint", nullable: true, name: "assigned_by" })
+  assignedBy?: string; // User nào đã gắn tag này
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "assigned_by" })
   assignedByUser?: User;
-
-  @CreateDateColumn({ type: "timestamptz", name: "created_at" })
-  createdAt: Date;
 }

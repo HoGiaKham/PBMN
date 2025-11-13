@@ -1,13 +1,11 @@
 import { Role } from "@/features/role/types"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
-export interface User {
-  id: number
+export interface User extends IdentifiableEntity, TimestampedEntity {
   username: string
   fullName: string
   password: string
   isActive: boolean
-  createdAt: Date
-  updatedAt: Date
   deletedAt: Date | null
   roles: Role[]
 }

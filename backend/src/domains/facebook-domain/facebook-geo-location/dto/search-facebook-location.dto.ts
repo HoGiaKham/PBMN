@@ -1,5 +1,5 @@
 export class SearchFacebookLocationDto {
-  internalAccountId!: number;
+  internalAccountId!: string;
   query!: string;
   location_types!: ("city" | "region" | "country" | "zip")[] | string;
   country_code?: string;

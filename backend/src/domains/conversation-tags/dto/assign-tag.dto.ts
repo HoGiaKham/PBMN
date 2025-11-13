@@ -1,14 +1,14 @@
-import { IsNotEmpty, IsNumber } from "class-validator";
+import { IsNotEmpty, IsString } from "class-validator";
 
 /**
  * DTO gắn tag vào conversation
  */
 export class AssignTagDto {
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  conversationId: number;
+  conversationId: string;
 
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  tagId: number;
+  tagId: string;
 }

@@ -2,13 +2,13 @@ import { IsOptional, IsString, IsNumber } from "class-validator";
 import { Type } from "class-transformer";
 
 export class GetCampaignChildrenDto {
-  @Type(() => Number)
-  @IsNumber()
-  internalAccountId: number;
+  @Type(() => String)
+  @IsString()
+  internalAccountId: string;
 
-  @Type(() => Number)
-  @IsNumber()
-  internalChannelId: number;
+  @Type(() => String)
+  @IsString()
+  internalChannelId: string;
 
   // campaignId được set lại trong controller từ @Param
   @IsOptional()

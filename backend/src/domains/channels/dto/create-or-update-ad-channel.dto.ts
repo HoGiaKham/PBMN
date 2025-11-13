@@ -1,10 +1,4 @@
-import {
-  IsEnum,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import {
   AdChannelProvider,
   AdChannelProviderEnum,
@@ -12,12 +6,12 @@ import {
 
 export class CreateOrUpdateAdChannelDto {
   @IsNotEmpty()
-  @IsNumber()
-  userId: number;
+  @IsString()
+  userId: string;
 
   @IsNotEmpty()
   @IsString()
-  accountId: number;
+  accountId: string;
 
   @IsNotEmpty()
   @IsString()

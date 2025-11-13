@@ -90,10 +90,11 @@ export class UsersService {
   }
 
   // Tìm user theo ID
-  async findOne(id: number): Promise<User | null> {
+  async findOne(id: string | number): Promise<User | null> {
+    const normalizedId = id.toString();
     return this.dbUtilsService.executeSafely(() =>
       this.userRepo.findOne({
-        where: { id },
+        where: { id: normalizedId },
         relations: ["roles", "roles.permissions"],
         withDeleted: false,
       }),
@@ -131,9 +132,10 @@ export class UsersService {
   }
 
   // Cập nhật user
-  async update(id: number, data: UpdateUserDto): Promise<User | null> {
+  async update(id: string | number, data: UpdateUserDto): Promise<User | null> {
+    const normalizedId = id.toString();
     const user = await this.userRepo.findOne({
-      where: { id },
+      where: { id: normalizedId },
       relations: ["roles"], // cần lấy roles hiện tại
     });
     if (!user) return null;
@@ -156,9 +158,10 @@ export class UsersService {
   }
 
   // Xoá mềm (soft delete)
-  async delete(id: number): Promise<boolean> {
+  async delete(id: string | number): Promise<boolean> {
+    const normalizedId = id.toString();
     const result = await this.dbUtilsService.executeSafely(() =>
-      this.userRepo.softDelete(id),
+      this.userRepo.softDelete(normalizedId),
     );
     return !!result?.affected;
   }

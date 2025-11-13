@@ -1,14 +1,12 @@
-import { AccountProvider } from "./account-provider"
+import { AccountProvider } from "@/lib/shared/enums"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
-export interface Account {
-  id: number
+export interface Account extends IdentifiableEntity, TimestampedEntity {
   provider: AccountProvider
   providerAccountId: string
   providerAccountName?: string
   providerAccountEmail?: string
   providerAccountAvatarUrl?: string
-  createdAt: Date
-  updatedAt: Date
 
   accountUsers: {
     accessToken?: string

@@ -34,12 +34,12 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
         if (!id) return
         const response = await getGroupDetail(Number(id))
 
-        const channelRecord: Record<number, Channel> = response.channels.reduce(
+        const channelRecord: Record<string, Channel> = response.channels.reduce(
           (acc, channel) => {
-            acc[channel.id] = channel
+            acc[String(channel.id)] = channel
             return acc
           },
-          {} as Record<number, Channel>,
+          {} as Record<string, Channel>,
         )
 
         response.channelMetadata = channelRecord
@@ -89,7 +89,7 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
   }, [])
 
   const channelIds = useMemo(
-    () => groupChannelChat?.channels?.map((item) => item.id) || [],
+    () => groupChannelChat?.channels?.map((item) => String(item.id)) || [],
     [groupChannelChat?.channels],
   )
 
@@ -147,7 +147,7 @@ function GroupChatPageMain({
   }, [setHeaderContent, conversationsContext])
 
   const handleChannelChange = useMemo(
-    () => (channelId: number) => router.push(`/multi-chat/${channelId}`),
+    () => (channelId: string) => router.push(`/multi-chat/${channelId}`),
     [router],
   )
 

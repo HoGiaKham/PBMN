@@ -2,7 +2,7 @@ import {
   IsArray,
   IsBoolean,
   IsNotEmpty,
-  IsNumber,
+  IsString,
   ArrayMinSize,
   ArrayNotEmpty,
 } from "class-validator";
@@ -22,28 +22,25 @@ export class SyncTagsDto {
   /**
    * Channel ID nguồn (nơi lấy tags)
    */
-  @IsNumber()
+  @IsString()
   @IsNotEmpty({ message: "Source channel ID không được để trống" })
-  sourceChannelId: number;
+  sourceChannelId: string;
 
   /**
    * Danh sách tag IDs cần copy từ source channel
    */
   @IsArray({ message: "Tag IDs phải là một mảng" })
   @ArrayNotEmpty({ message: "Phải chọn ít nhất một tag để đồng bộ" })
-  @IsNumber({}, { each: true, message: "Mỗi tag ID phải là số" })
-  tagIds: number[];
+  @IsString({ each: true, message: "Mỗi tag ID phải là chuỗi" })
+  tagIds: string[];
 
   /**
    * Danh sách channel IDs đích (nơi copy tags vào)
    */
   @IsArray({ message: "Destination channel IDs phải là một mảng" })
   @ArrayMinSize(1, { message: "Phải chọn ít nhất một channel đích" })
-  @IsNumber(
-    {},
-    { each: true, message: "Mỗi destination channel ID phải là số" },
-  )
-  destinationChannelIds: number[];
+  @IsString({ each: true, message: "Mỗi destination channel ID phải là chuỗi" })
+  destinationChannelIds: string[];
 
   /**
    * Nếu true: Update tag đã tồn tại trong destination (cùng name)

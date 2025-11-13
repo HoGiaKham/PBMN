@@ -27,7 +27,7 @@ export class ReportService {
     private readonly reportProducer: ReportProducer,
   ) {}
 
-  private async resolveEffectiveAdChannelIds(): Promise<number[] | undefined> {
+  private async resolveEffectiveAdChannelIds(): Promise<string[] | undefined> {
     const rows = await this.accountAdChannelRepo
       .createQueryBuilder("aac")
       .select("aac.ad_channel_id", "adChannelId")
@@ -38,11 +38,11 @@ export class ReportService {
         roles: string | null;
       }>();
 
-    const channelSet = new Set<number>();
+    const channelSet = new Set<string>();
 
     rows.forEach((row) => {
-      const id = Number(row.adChannelId);
-      if (!Number.isFinite(id)) {
+      const id = row.adChannelId?.toString();
+      if (!id) {
         return;
       }
 
@@ -256,15 +256,15 @@ export class ReportService {
   }
 
   private async fetchActiveUserChannels(
-    userIds?: number[],
-    adChannelIds?: number[],
+    userIds?: string[],
+    adChannelIds?: string[],
   ): Promise<{
-    userMap: Map<number, { fullName: string; adChannelIds: Set<number> }>;
+    userMap: Map<string, { fullName: string; adChannelIds: Set<string> }>;
     channelMap: Map<
       string,
       {
-        userId: number;
-        adChannelId: number;
+        userId: string;
+        adChannelId: string;
         userFullName: string;
         adChannelName: string;
         adProviderId: string;
@@ -306,14 +306,14 @@ export class ReportService {
     }>();
 
     const userMap = new Map<
-      number,
-      { fullName: string; adChannelIds: Set<number> }
+      string,
+      { fullName: string; adChannelIds: Set<string> }
     >();
     const channelMap = new Map<
       string,
       {
-        userId: number;
-        adChannelId: number;
+        userId: string;
+        adChannelId: string;
         userFullName: string;
         adChannelName: string;
         adProviderId: string;
@@ -321,20 +321,20 @@ export class ReportService {
     >();
 
     rows.forEach((row) => {
-      const userId = Number(row.userId);
-      const adChannelId = Number(row.adChannelId);
+      const userId = row.userId?.toString();
+      const adChannelId = row.adChannelId?.toString();
 
-      if (!Number.isFinite(userId) || !Number.isFinite(adChannelId)) {
+      if (!userId || !adChannelId) {
         return;
       }
 
-      const fullName = row.fullName || `User ${userId}`;
-      const adChannelName = row.adChannelName || `Ad Channel ${adChannelId}`;
-      const adProviderId = row.adProviderId || "";
+      const fullName = row.fullName ?? `User ${userId}`;
+      const adChannelName = row.adChannelName ?? `Ad Channel ${adChannelId}`;
+      const adProviderId = row.adProviderId ?? "";
       const compositeKey = `${userId}_${adChannelId}`;
 
       if (!userMap.has(userId)) {
-        userMap.set(userId, { fullName, adChannelIds: new Set<number>() });
+        userMap.set(userId, { fullName, adChannelIds: new Set<string>() });
       }
 
       userMap.get(userId)!.adChannelIds.add(adChannelId);
@@ -356,7 +356,7 @@ export class ReportService {
   private async fetchSpendByAdChannels(
     fromDate: string,
     toDate: string,
-    adChannelIds: number[],
+    adChannelIds: string[],
   ): Promise<
     Array<{ adChannelId: string; date: string | Date; spend: string }>
   > {
@@ -423,7 +423,7 @@ export class ReportService {
     }
 
     const channelMappingsByChannelId = new Map<
-      number,
+      string,
       Array<{ key: string; mapping: (typeof channelEntries)[number][1] }>
     >();
 
@@ -445,8 +445,8 @@ export class ReportService {
     const totalsMap = new Map<string, number>();
     dateList.forEach((date) => totalsMap.set(date, 0));
 
-    const userDailyMap = new Map<number, Map<string, number>>();
-    const userTotalSpend = new Map<number, number>();
+    const userDailyMap = new Map<string, Map<string, number>>();
+    const userTotalSpend = new Map<string, number>();
     userMap.forEach((_, userId) => {
       const daily = new Map<string, number>();
       dateList.forEach((date) => daily.set(date, 0));
@@ -455,7 +455,10 @@ export class ReportService {
     });
 
     spendRows.forEach((row) => {
-      const adChannelId = Number(row.adChannelId);
+      const adChannelId = row.adChannelId?.toString();
+      if (!adChannelId) {
+        return;
+      }
       const channelMappings = channelMappingsByChannelId.get(adChannelId);
       if (!channelMappings || channelMappings.length === 0) {
         return;
@@ -565,7 +568,7 @@ export class ReportService {
       channelTotalMap.set(key, 0);
     });
 
-    const channelKeysByChannelId = new Map<number, string[]>();
+    const channelKeysByChannelId = new Map<string, string[]>();
     channelEntries.forEach(([key, info]) => {
       if (!channelKeysByChannelId.has(info.adChannelId)) {
         channelKeysByChannelId.set(info.adChannelId, []);
@@ -574,7 +577,10 @@ export class ReportService {
     });
 
     spendRows.forEach((row) => {
-      const adChannelId = Number(row.adChannelId);
+      const adChannelId = row.adChannelId?.toString();
+      if (!adChannelId) {
+        return;
+      }
       const mappingKeys = channelKeysByChannelId.get(adChannelId);
       if (!mappingKeys || mappingKeys.length === 0) {
         return;
@@ -631,7 +637,7 @@ export class ReportService {
     };
   }
 
-  async updateAdSpendReport(userId: number): Promise<HttpResult> {
+  async updateAdSpendReport(userId: string): Promise<HttpResult> {
     try {
       await this.reportProducer.enqueueReportAutomation({
         trigger: "manually",

@@ -1,4 +1,4 @@
-import { FacebookConversation } from "@/features/facebook/types"
+import { FacebookConversation } from "@/features/conversation/types"
 
 interface ConversationFilterOptions {
   searchValue?: string
@@ -8,7 +8,7 @@ interface ConversationFilterOptions {
   filterReadByMe?: boolean
   timeFrom?: Date | null
   timeTo?: Date | null
-  currentUserId?: number // Để check readByMe filter
+  currentUserId?: string // Để check readByMe filter
 }
 
 /**
@@ -38,7 +38,7 @@ export function doesConversationMatchFilters(
   if (searchValue && searchValue.trim()) {
     const term = searchValue.toLowerCase().trim()
     const matchesSearch =
-      conversation.id.toString().includes(term) ||
+      conversation.id.includes(term) ||
       conversation.psid?.toLowerCase().includes(term) ||
       conversation.userName?.toLowerCase().includes(term) ||
       conversation.snippet?.toLowerCase().includes(term)
@@ -49,7 +49,7 @@ export function doesConversationMatchFilters(
 
   // Check tags filter
   if (selectedTagIds.length > 0) {
-    const conversationTagIds = conversation.tags?.map((t: { id: number }) => t.id.toString()) || []
+    const conversationTagIds = conversation.tags?.map((t) => t.id) || []
     const hasMatchingTag = selectedTagIds.some((tagId) => conversationTagIds.includes(tagId))
     if (!hasMatchingTag) {
       return false // Không match tags
@@ -75,7 +75,8 @@ export function doesConversationMatchFilters(
 
   // Check readByMe filter
   if (filterReadByMe && currentUserId) {
-    const readByMe = conversation.seenBy?.some((seen) => seen.userId === currentUserId) || false
+    const readByMe =
+      conversation.seenBy?.some((seen) => seen.userId === currentUserId) || false
     if (!readByMe) {
       return false // Không match readByMe
     }

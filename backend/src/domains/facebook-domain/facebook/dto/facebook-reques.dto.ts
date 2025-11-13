@@ -4,15 +4,15 @@ import { IsInt, IsOptional, IsString } from "class-validator";
 export class FacebookRequestDto {
   /** ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ */
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  internalAccountId?: number | null;
+  @Type(() => String)
+  @IsString()
+  internalAccountId?: string | null;
 
   /** ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ */
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  internalAdChannelId?: number | null;
+  @Type(() => String)
+  @IsString()
+  internalAdChannelId?: string | null;
 
   /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
   @IsOptional()
@@ -21,9 +21,9 @@ export class FacebookRequestDto {
 
   /** ID trang Facebook lưu trong hệ thống nội bộ */
   @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  internalChannelId?: number | null;
+  @Type(() => String)
+  @IsString()
+  internalChannelId?: string | null;
 
   /** ID trang Facebook (thường dạng 1234567890) */
   @IsOptional()

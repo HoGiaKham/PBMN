@@ -26,7 +26,7 @@ export class UploadController {
   @UseInterceptors(FileInterceptor("file"))
   async uploadFile(
     @UploadedFile() file: Express.Multer.File,
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     // @Query("destination") _destination?: string,
   ) {
     return this.uploadService.createFromMulter(file, userId);
@@ -39,7 +39,7 @@ export class UploadController {
   @UseInterceptors(FilesInterceptor("files", 20))
   async uploadMany(
     @UploadedFiles() files: Express.Multer.File[],
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     // @Query("destination") _destination?: string,
   ) {
     const results: any[] = [];
@@ -54,7 +54,7 @@ export class UploadController {
    */
   @Get()
   async listFiles(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query("destination") destination?: string,
   ) {
     return this.uploadService.findByUser(userId, destination);
@@ -65,7 +65,7 @@ export class UploadController {
    */
   @Post("presign")
   async presign(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body()
     body: { originalName: string; mimeType: string; destination?: string },
   ) {

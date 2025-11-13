@@ -32,8 +32,8 @@ export class AdChannelsService {
   ) {}
 
   async getAll(
-    userId: number,
-    accountId?: number,
+    userId: string,
+    accountId?: string,
     isActive?: boolean,
   ): Promise<AdChannel[]> {
     const qb = this.adChannelRepo
@@ -64,7 +64,7 @@ export class AdChannelsService {
    * Lấy tất cả ad channels trong DB
    */
   async getAllWithoutUserFilter(
-    accountId?: number,
+    accountId?: string,
     isActive?: boolean,
   ): Promise<AdChannel[]> {
     const qb = this.adChannelRepo
@@ -84,7 +84,7 @@ export class AdChannelsService {
     return qb.getMany();
   }
 
-  async getById(userId: number, channelId: number): Promise<AdChannel> {
+  async getById(userId: string, channelId: string): Promise<AdChannel> {
     const channel = await this.adChannelRepo
       .createQueryBuilder("channel")
       .leftJoinAndSelect("channel.accountChannels", "accountChannel")
@@ -154,7 +154,7 @@ export class AdChannelsService {
   }
 
   async updateWebhookStatus(
-    channelId: number,
+    channelId: string,
     status: ChannelWebhookStatusEnum,
   ): Promise<AdChannel> {
     const channel = await this.adChannelRepo.findOne({
@@ -174,9 +174,11 @@ export class AdChannelsService {
     workflowId,
     isActive,
   }: {
-    workflowId: number;
+    workflowId: string;
     isActive?: boolean;
   }): Promise<AdChannel[]> {
+    const normalizedWorkflowId = workflowId.trim();
+
     const qb = this.adChannelRepo
       .createQueryBuilder("adChannel")
       .innerJoinAndSelect("adChannel.accountAdChannels", "acc")
@@ -185,7 +187,9 @@ export class AdChannelsService {
         "acw",
         "acw.adChannelId = adChannel.id",
       )
-      .andWhere("acw.workflowId = :workflowId", { workflowId });
+      .andWhere("acw.workflowId = :workflowId", {
+        workflowId: normalizedWorkflowId,
+      });
 
     if (isActive !== undefined) {
       qb.andWhere("acc.isActive = :isActive", { isActive });
@@ -195,7 +199,7 @@ export class AdChannelsService {
   }
 
   async updateAccountAdChannelRoles(
-    userId: number,
+    userId: string,
     dto: UpdateAccountAdChannelRolesDto,
   ): Promise<{ updated: number }> {
     const uniqueIds = Array.from(new Set(dto.accountAdChannelIds));

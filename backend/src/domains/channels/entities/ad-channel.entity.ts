@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  OneToMany,
-  PrimaryGeneratedColumn,
-  Unique,
-} from "typeorm";
+import { Column, Entity, OneToMany, Unique } from "typeorm";
 import {
   AdChannelProvider,
   AdChannelProviderEnum,
@@ -12,13 +6,11 @@ import {
 import { AdChannelStatus } from "../types/ad-channel-status.type";
 import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
 import { AccountAdChannel } from "./account-ad-channel.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("ad_channel")
-@Unique(["adProviderId"])
-export class AdChannel extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+@Unique("UQ_ad_channel_provider_id", ["adProviderId"])
+export class AdChannel extends BaseSnowflakeEntity {
 
   @Column({ type: "enum", enum: AdChannelProviderEnum, name: "provider" })
   provider: AdChannelProvider;

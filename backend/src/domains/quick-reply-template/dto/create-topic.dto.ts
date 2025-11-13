@@ -1,11 +1,11 @@
 import {
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
   Matches,
   MaxLength,
 } from "class-validator";
+import { Type } from "class-transformer";
 
 /**
  * DTO tạo topic mới cho templates
@@ -23,7 +23,8 @@ export class CreateTopicDto {
   })
   color?: string; // Hex color, default: #3B82F6
 
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  channelId: number; // Topic thuộc channel nào
+  @Type(() => String)
+  channelId: string; // Topic thuộc channel nào
 }

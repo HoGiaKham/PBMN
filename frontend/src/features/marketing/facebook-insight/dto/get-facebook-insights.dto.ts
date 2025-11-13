@@ -1,7 +1,7 @@
 export type InsightLevel = "campaign" | "adset" | "ad"
 
 export interface GetFacebookInsightsParams {
-  internalAccountId: number
+  internalAccountId: string
   accountId: string // 'act_...' hoặc id số
   level: InsightLevel
   since: string // YYYY-MM-DD

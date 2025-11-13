@@ -1,24 +1,22 @@
 // src/shared/workflow-logs/entities/workflow-action-event.entity.ts
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, Index } from "typeorm";
 import { ActionEventResult } from "../types/enums/workflow-log.enums";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "workflow_action_events" })
 @Index("idx_wf_action_batch_account", ["batchId", "workflowAccountRunId"])
 @Index("idx_wf_action_adId", ["adId"])
 @Index("idx_wf_action_actionAt", ["actionAt"])
 @Index("idx_wf_action_action", ["action"])
-export class WorkflowActionEvent {
-  @PrimaryGeneratedColumn({ type: "bigint" })
-  id: number;
-
+export class WorkflowActionEvent extends BaseSnowflakeEntity {
   @Column({ type: "bigint", name: "batch_id" })
-  batchId: number;
+  batchId: string;
 
   @Column({ type: "bigint", name: "workflow_run_id" })
-  workflowRunId: number;
+  workflowRunId: string;
 
   @Column({ type: "bigint", name: "workflow_account_run_id" })
-  workflowAccountRunId: number;
+  workflowAccountRunId: string;
 
   @Column({ type: "varchar", length: 64, name: "ad_id" })
   adId: string;

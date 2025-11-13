@@ -1,6 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { CreateRoleRequestDto, RolePermissionChange, UpdateRoleRequestDto } from "../types"
-import { Role } from "../types/role.type"
+import { CreateRoleRequestDto, Role, RolePermissionChange, UpdateRoleRequestDto } from "../types"
 
 /**
  * Gọi API danh sách role với phân trang (nếu có filter)
@@ -23,14 +22,14 @@ export async function createRole(data: CreateRoleRequestDto): Promise<Role> {
 /**
  * Cập nhật role
  */
-export async function updateRole(id: number, data: UpdateRoleRequestDto): Promise<Role> {
+export async function updateRole(id: string, data: UpdateRoleRequestDto): Promise<Role> {
   return httpRequest(`/roles/${id}`, { method: "PUT", body: data })
 }
 
 /**
  * Xoá role
  */
-export async function deleteRole(id: number): Promise<void> {
+export async function deleteRole(id: string): Promise<void> {
   return httpRequest(`/roles/${id}`, { method: "DELETE" })
 }
 

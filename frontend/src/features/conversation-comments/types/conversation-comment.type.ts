@@ -1,17 +1,16 @@
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+
 /**
  * Conversation Comment type
  * Internal comments - chỉ hiển thị cho internal users
  */
-export interface ConversationComment {
-  id: number
-  conversationId: number
+export interface ConversationComment extends IdentifiableEntity, TimestampedEntity {
+  conversationId: string
   content: string
-  createdBy: number
+  createdBy: string
   creator?: {
-    id: number
+    id: string
     username: string
     fullName?: string
   }
-  createdAt: string
-  updatedAt: string
 }

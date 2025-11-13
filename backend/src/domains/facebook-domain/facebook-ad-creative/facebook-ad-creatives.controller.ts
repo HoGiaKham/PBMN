@@ -26,7 +26,7 @@ export class FacebookAdCreativesController {
    */
   @Get()
   getCreatives(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() q: ListFacebookCreativesParams,
   ): Promise<FacebookResponse<FacebookAdCreative>> {
     return this.fbAdCreativeService.getCreatives(userId, q);

@@ -1,5 +1,5 @@
 export interface Permission {
-  id: number
+  id: string
   action: string
   description?: string
 }

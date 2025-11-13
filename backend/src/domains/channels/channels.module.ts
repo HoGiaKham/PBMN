@@ -16,10 +16,9 @@ import { AdChannel } from "./entities/ad-channel.entity";
 import { Channel } from "./entities/channel.entity";
 import { ChannelSyncLogEntity } from "./entities/channel-sync-log.entity";
 import { ChannelSyncLogRepository } from "./repositories/channel-sync-log.repository";
-import { ChannelSyncLogRepositoryToken } from "./repositories/channel-sync-log.repository.interface";
+import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ChannelSyncLogService } from "./channel-sync-log.service";
 import { ChannelSyncLogController } from "./channel-sync-log.controller";
-import { CleanupStalledSyncLogsService } from "src/domains/channels/cleanup-stalled-sync-logs.service";
 import { User } from "../users/entities/user.entity";
 
 @Module({
@@ -46,7 +45,6 @@ import { User } from "../users/entities/user.entity";
       provide: ChannelSyncLogRepositoryToken,
       useClass: ChannelSyncLogRepository,
     },
-    CleanupStalledSyncLogsService,
   ],
   controllers: [
     ChannelsController,

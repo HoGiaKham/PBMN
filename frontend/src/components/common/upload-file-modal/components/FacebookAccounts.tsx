@@ -11,7 +11,7 @@ import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
   multiple?: boolean
-  adChannel?: number
+  adChannel?: string
   type?: "image" | "video"
   onPreviewFile: (file: LightboxFile) => void
   onSelectFile: (files: UnifiedMediaFile | UnifiedMediaFile[]) => void

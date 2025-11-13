@@ -1,13 +1,10 @@
-import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { Column, Entity } from "typeorm";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("template_campaign")
-export class TemplateCampaign extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ name: "user_id" })
-  userId: number;
+export class TemplateCampaign extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "user_id" })
+  userId: string;
 
   @Column({ name: "name" })
   name: string;

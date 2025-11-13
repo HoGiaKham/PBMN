@@ -16,7 +16,7 @@ import {
   DataSource,
 } from "@/features/table-config/types"
 import clsx from "clsx"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import TagsEditor from "./TagsEditor"
 
 type ColumnModalFormProps = {
@@ -37,7 +37,7 @@ export default function ColumnModalForm({
   const [sources, setSources] = useState<DataSource[]>(column?.sources || [DataSource.INSIGHTS])
   const [description, setDescription] = useState(column?.description || "")
   const [format, setFormat] = useState<ColumnFormat>(column?.format || ColumnFormat.TEXT)
-  const [groupId, setGroupId] = useState<number>(column?.group?.id || groups[0]?.id || 0)
+  const [groupId, setGroupId] = useState<string>(column?.group?.id ?? groups[0]?.id ?? "")
   const [defaultWidth, setDefaultWidth] = useState(column?.defaultWidth || 120)
   const [enable, setEnable] = useState<boolean>(!!column?.enable)
   const [enableWorkflow, setEnableWorkflow] = useState<boolean>(!!column?.enableWorkflow)
@@ -50,14 +50,29 @@ export default function ColumnModalForm({
     }),
   )
 
-  const groupOptions: Option<number>[] =
+  const groupOptions: Option<string>[] =
     groups?.map((g) => ({
       value: g.id,
       label: `${g.name} (${g.code})`,
     })) ?? []
 
+  useEffect(() => {
+    if (column?.group?.id) {
+      setGroupId(column.group.id)
+    } else if (!groupId && groups.length) {
+      setGroupId(groups[0].id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [column?.group?.id, groups])
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
+    const resolvedGroupId = groupId || groups[0]?.id
+    if (!resolvedGroupId) {
+      alert("Vui lòng chọn nhóm cột")
+      return
+    }
 
     const payload: UpsertColumnDto = {
       key,
@@ -65,7 +80,7 @@ export default function ColumnModalForm({
       description,
       format,
       sources,
-      groupId,
+      groupId: resolvedGroupId,
       defaultWidth,
       enable,
       enableWorkflow,
@@ -122,7 +137,7 @@ export default function ColumnModalForm({
             <AdvancedSelectDropdown
               label="Nhóm cột"
               options={groupOptions}
-              value={groupId}
+              value={groupId || undefined}
               onChange={(val) => setGroupId(val)}
               placeholder="Chọn nhóm"
             />

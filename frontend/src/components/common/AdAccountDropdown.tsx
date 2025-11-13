@@ -8,9 +8,9 @@ import { useEffect, useMemo, useRef, useState } from "react"
 
 type Props = {
   accounts?: AccountWithAdChannels[]
-  selectedAccountId?: number | null
-  selectedChannelId?: number | null
-  onSelectChannel: (channelId: number, accountId: number) => void
+  selectedAccountId?: string | null
+  selectedChannelId?: string | null
+  onSelectChannel: (channelId: string, accountId: string) => void
 }
 
 export default function AdAccountDropdown({
@@ -23,10 +23,10 @@ export default function AdAccountDropdown({
   const [q, setQ] = useState("")
   const btnRef = useRef<HTMLButtonElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
-  const [activeAccountId, setActiveAccoutId] = useState(selectedAccountId)
+  const [activeAccountId, setActiveAccoutId] = useState<string | null>(selectedAccountId ?? null)
 
   useEffect(() => {
-    setActiveAccoutId(selectedAccountId)
+    setActiveAccoutId(selectedAccountId ?? null)
   }, [selectedAccountId, open])
 
   useEffect(() => {

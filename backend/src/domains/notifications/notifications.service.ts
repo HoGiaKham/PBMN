@@ -22,7 +22,7 @@ export class NotificationService {
   ) {}
 
   async getNotifications(
-    userId: number,
+    userId: string,
     query: GetNotificationsDto,
   ): Promise<PaginatedResult<Notification>> {
     const { page = 1, limit = 20, isRead, type, status, search } = query;
@@ -73,8 +73,8 @@ export class NotificationService {
   }
 
   async markRead(
-    userId: number,
-    id: number,
+    userId: string,
+    id: string,
     dto: UpdateNotifcationDto,
   ): Promise<HttpResult> {
     const n = await this.notificationRepo.findOne({ where: { id, userId } });
@@ -91,7 +91,7 @@ export class NotificationService {
     };
   }
 
-  async remove(userId: number, id: number): Promise<HttpResult> {
+  async remove(userId: string, id: string): Promise<HttpResult> {
     const n = await this.notificationRepo.findOne({ where: { id, userId } });
     if (!n) throw new NotFoundException("Notification not found");
 
@@ -104,12 +104,13 @@ export class NotificationService {
    * - Lưu trước để có id/createdAt, rồi mới emit ra socket
    */
   async notifyUser(
-    userId: number,
+    userId: string | number,
     payload: NotificationPayload,
   ): Promise<Notification> {
+    const normalizedUserId = String(userId);
     // 1. Lưu DB
     const entity = this.notificationRepo.create({
-      userId,
+      userId: normalizedUserId,
       type: (payload as any).type ?? NotificationType.INFO, // nếu dùng enum
       status: (payload as any).status ?? NotificationStatus.DEFAULT,
       title: (payload as any).title ?? "", // nếu payload có title
@@ -122,7 +123,7 @@ export class NotificationService {
     const saved = await this.notificationRepo.save(entity);
 
     // 2. Emit socket với id/createdAt kèm theo
-    this.notificationGateway.notifyUser(userId, {
+    this.notificationGateway.notifyUser(normalizedUserId, {
       ...payload,
       id: String(saved.id),
       timestamp: saved.createdAt?.toISOString?.() ?? new Date().toISOString(),

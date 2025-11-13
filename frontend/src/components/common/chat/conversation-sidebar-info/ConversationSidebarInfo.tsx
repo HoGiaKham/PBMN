@@ -9,7 +9,7 @@ import {
   updateConversationComment,
   type ConversationComment,
 } from "@/features/conversation-comments"
-import { FacebookConversation } from "@/features/facebook/types"
+import { FacebookConversation } from "@/features/conversation/types"
 import {
   deleteOrder,
   getOrdersByConversationId,
@@ -55,7 +55,7 @@ export default function ConversationSidebarInfo({
 
   // Send receipt template hook
   const { handleSendReceipt } = useSendReceiptTemplate({
-    conversationId: conversation?.id || 0,
+    conversationId: conversation?.id,
     channelId: conversation?.channelId,
     psid: conversation?.psid || "",
   })
@@ -329,7 +329,7 @@ export default function ConversationSidebarInfo({
                   <ConversationComments
                     comments={comments}
                     loading={loadingComments}
-                    currentUserId={currentUser?.id || 0}
+                    currentUserId={currentUser?.id?.toString() || ""}
                     onCreateComment={handleCreateComment}
                     onUpdateComment={handleUpdateComment}
                     onDeleteComment={handleDeleteComment}

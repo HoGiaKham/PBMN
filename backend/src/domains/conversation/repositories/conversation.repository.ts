@@ -21,7 +21,7 @@ export class ConversationRepository
     super(repository);
   }
 
-  async findByIdWithRelations(id: number): Promise<ConversationEntity | null> {
+  async findByIdWithRelations(id: string): Promise<ConversationEntity | null> {
     return this.repository
       .createQueryBuilder("conversation")
       .leftJoinAndSelect("conversation.channel", "channel")

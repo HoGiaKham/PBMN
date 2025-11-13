@@ -2,7 +2,7 @@ export type ISODate = string // "2025-09-08T02:40:00.000Z"
 
 /** ===== Entities (khớp backend) ===== */
 export type WorkflowBatch = {
-  id: number
+  id: string
   businessDate: string // "yyyy-mm-dd" (UTC)
   windowStart: ISODate
   windowEnd: ISODate
@@ -13,8 +13,8 @@ export type WorkflowBatch = {
 export type WorkflowRunStatus = "RUNNING" | "COMPLETED" | "FAILED"
 
 export type WorkflowRun = {
-  id: number
-  batchId: number
+  id: string
+  batchId: string
   workflowName: string
   status: WorkflowRunStatus
   startedAt: ISODate
@@ -25,9 +25,9 @@ export type WorkflowRun = {
 export type WorkflowAccountRunStatus = "RUNNING" | "COMPLETED" | "FAILED"
 
 export type WorkflowAccountRun = {
-  id: number
-  batchId: number
-  workflowRunId: number
+  id: string
+  batchId: string
+  workflowRunId: string
   provider: string // 'facebook' ...
   accountId: string // ví dụ 'act_123'
   status: WorkflowAccountRunStatus
@@ -40,10 +40,10 @@ export type AdEventType = "FETCH" | "VALIDATE"
 export type AdEventResult = "OK" | "PASS" | "FAIL"
 
 export type WorkflowAdEvent = {
-  id: number
-  batchId: number
-  workflowRunId: number
-  workflowAccountRunId: number
+  id: string
+  batchId: string
+  workflowRunId: string
+  workflowAccountRunId: string
   adId: string
   eventType: AdEventType
   result: AdEventResult
@@ -56,10 +56,10 @@ export type WorkflowAdEvent = {
 export type ActionEventResult = "SUCCESS" | "FAILED"
 
 export type WorkflowActionEvent = {
-  id: number
-  batchId: number
-  workflowRunId: number
-  workflowAccountRunId: number
+  id: string
+  batchId: string
+  workflowRunId: string
+  workflowAccountRunId: string
   adId: string
   action: string
   result: ActionEventResult

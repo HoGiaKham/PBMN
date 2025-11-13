@@ -28,10 +28,10 @@ interface Props {
 type SyncType = "tags" | "templates"
 
 export default function SyncTab({ channel, allChannels }: Props) {
-  const [selectedDestChannelIds, setSelectedDestChannelIds] = useState<number[]>([])
+  const [selectedDestChannelIds, setSelectedDestChannelIds] = useState<string[]>([])
   const [syncType, setSyncType] = useState<SyncType>("tags")
   const [syncing, setSyncing] = useState(false)
-  const [selectedTagIds, setSelectedTagIds] = useState<number[]>([])
+  const [selectedTagIds, setSelectedTagIds] = useState<string[]>([])
   const [selectedTemplateIds, setSelectedTemplateIds] = useState<string[]>([])
   const [replaceExisting, setReplaceExisting] = useState(false)
   const [syncExact, setSyncExact] = useState(false)
@@ -75,7 +75,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
     setSelectedTemplateIds([])
   }, [syncType])
 
-  const handleToggleTag = (tagId: number) => {
+  const handleToggleTag = (tagId: string) => {
     setSelectedTagIds((prev) =>
       prev.includes(tagId) ? prev.filter((id) => id !== tagId) : [...prev, tagId],
     )
@@ -91,7 +91,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
     if (selectedTagIds.length === sourceTags.length) {
       setSelectedTagIds([])
     } else {
-      setSelectedTagIds(sourceTags.map((t) => t.id))
+      setSelectedTagIds(sourceTags.map((t) => String(t.id)))
     }
   }
 
@@ -103,7 +103,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
     }
   }
 
-  const handleToggleDestChannel = (channelId: number) => {
+  const handleToggleDestChannel = (channelId: string) => {
     setSelectedDestChannelIds((prev) =>
       prev.includes(channelId) ? prev.filter((id) => id !== channelId) : [...prev, channelId],
     )
@@ -113,7 +113,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
     if (selectedDestChannelIds.length === availableChannels.length) {
       setSelectedDestChannelIds([])
     } else {
-      setSelectedDestChannelIds(availableChannels.map((ch) => ch.id))
+      setSelectedDestChannelIds(availableChannels.map((ch) => String(ch.id)))
     }
   }
 
@@ -317,14 +317,14 @@ export default function SyncTab({ channel, allChannels }: Props) {
               ) : (
                 <div className="divide-y divide-line">
                   {filteredChannels.map((ch) => (
-                    <label
-                      key={ch.id}
+                  <label
+                    key={ch.id}
                       className="flex items-center gap-3 p-2 hover:bg-slate-50 cursor-pointer transition-colors"
                     >
                       <input
                         type="checkbox"
-                        checked={selectedDestChannelIds.includes(ch.id)}
-                        onChange={() => handleToggleDestChannel(ch.id)}
+                      checked={selectedDestChannelIds.includes(String(ch.id))}
+                      onChange={() => handleToggleDestChannel(String(ch.id))}
                         className="w-4 h-4 accent-primary cursor-pointer flex-shrink-0"
                       />
                       <Image

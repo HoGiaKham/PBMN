@@ -1,26 +1,15 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-  OneToMany,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from "typeorm";
 import { JobStatus } from "../types/job-log.types";
 import { AdBatch } from "./ad-batch.entity";
 import { AdJobLog } from "./ad-job-log.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "ad_jobs" })
 @Index("IDX_ad_jobs_batch", ["batchId"])
 @Index("IDX_ad_jobs_status", ["status"])
-export class AdJob extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ type: "int", name: "batch_id" })
-  batchId: number;
+export class AdJob extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "batch_id" })
+  batchId: string;
 
   @ManyToOne(() => AdBatch, (batch) => batch.jobs, { onDelete: "CASCADE" })
   @JoinColumn({ name: "batch_id" })

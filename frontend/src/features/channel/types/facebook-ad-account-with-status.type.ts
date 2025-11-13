@@ -5,7 +5,7 @@ export interface FacebookAdAccountWithStatus extends FacebookAdAccount {
   isConnected?: boolean
   initialConnected?: boolean
   adChannel?: AdChannel & {
-    accountAdChannelId?: number,
+    accountAdChannelId?: string
     roles?: AccountAdChannelRole[]
   }
 }

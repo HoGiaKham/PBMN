@@ -11,7 +11,7 @@ export class FacebookInsightsController {
 
   @Post()
   async get(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() payload: GetFacebookInsightsDto,
   ) {
     return this.insights.getInsights(userId, payload);

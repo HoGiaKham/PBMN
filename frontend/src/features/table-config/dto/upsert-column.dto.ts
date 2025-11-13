@@ -7,7 +7,7 @@ export interface UpsertColumnDto {
   format: ColumnFormat
   sources: DataSource[]
   defaultWidth: number
-  groupId: number
+  groupId: string
   enable: boolean
   enableWorkflow: boolean
   keys?: string[]

@@ -1,7 +1,7 @@
 import { Logger, Provider } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import Redis, { RedisOptions } from "ioredis";
-import { REDIS_CLIENT } from "src/shared/value-objects/redis.token";
+import { REDIS_CLIENT } from "src/shared/tokens/di.tokens";
 
 export const RedisClientProvider: Provider = {
   provide: REDIS_CLIENT,

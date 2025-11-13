@@ -30,7 +30,7 @@ export class OrdersService {
   /**
    * Tạo đơn hàng mới
    */
-  async create(userId: number, dto: CreateOrderDto): Promise<OrderEntity> {
+  async create(userId: string, dto: CreateOrderDto): Promise<OrderEntity> {
     // 1. Handle customer
     let customerId = dto.customerId;
 
@@ -118,7 +118,7 @@ export class OrdersService {
    * Lấy tất cả đơn hàng
    */
   async findAll(
-    userId: number,
+    userId: string,
     payload: GetOrderDto,
   ): Promise<PaginatedResult<OrderEntity>> {
     const { page, limit, status, customerName, creatorName } = payload;
@@ -218,7 +218,7 @@ export class OrdersService {
    */
   async update(
     id: string,
-    userId: number,
+    userId: string,
     dto: UpdateOrderDto,
   ): Promise<OrderEntity> {
     // Check if order exists first
@@ -364,7 +364,7 @@ export class OrdersService {
    */
   async updateStatus(
     id: string,
-    userId: number,
+    userId: string,
     dto: UpdateOrderStatusDto,
   ): Promise<OrderEntity> {
     const order = await this.findById(id);

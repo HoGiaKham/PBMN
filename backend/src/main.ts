@@ -61,22 +61,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api-docs", app, document);
 
-  // Lấy SocketServer thực (được Nest tạo ngầm)
-  //  const socketApp = app.getHttpAdapter().getInstance();
-  //  const io = socketApp.getIO
-  //    ? socketApp.getIO() // nếu bạn có custom adapter
-  //    : require("socket.io")(server, { cors: true });
-
-  //  // Kết nối Redis adapter
-  //  const redisHost = process.env.REDIS_HOST || "localhost";
-  //  const redisPort = Number(process.env.REDIS_PORT) || 6379;
-
-  //  const pubClient = createClient({ url: `redis://${redisHost}:${redisPort}` });
-  //  const subClient = pubClient.duplicate();
-  //  await Promise.all([pubClient.connect(), subClient.connect()]);
-
-  //  io.adapter(createAdapter(pubClient, subClient));
-
   await app.listen(process.env.PORT ?? 3001);
 }
 bootstrap();

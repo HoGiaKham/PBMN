@@ -1,22 +1,20 @@
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 
-export const AccountAdChannelRepositoryToken = Symbol(
-  "IAccountAdChannelRepository",
-);
+export { AccountAdChannelRepositoryToken } from "src/shared/tokens/di.tokens";
 
 export interface IAccountAdChannelRepository {
   findByUserAccountChannel(
-    userId: number,
-    accountId: number,
-    adChannelId: number,
+    userId: string,
+    accountId: string,
+    adChannelId: string,
   ): Promise<AccountAdChannel | null>;
 
-  updateAccessToken(id: number, accessToken: string): Promise<void>;
+  updateAccessToken(id: string, accessToken: string): Promise<void>;
 
   createMapping(
-    userId: number,
-    accountId: number,
-    adChannelId: number,
+    userId: string,
+    accountId: string,
+    adChannelId: string,
     accessToken: string,
   ): Promise<void>;
 }

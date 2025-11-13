@@ -1,18 +1,10 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Unique,
-  Index,
-} from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Unique, Index } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("conversation")
-@Unique(["conversationId", "channelId"])
+@Unique("UQ_conversation_conversation_id_channel", ["conversationId", "channelId"])
 @Index("IDX_conversation_channel_lastMessageAt", ["channelId", "lastMessageAt"])
 @Index("IDX_conversation_direction", ["direction"])
 @Index("IDX_conversation_lastInboundMessageAt", ["lastInboundMessageAt"])
@@ -26,10 +18,7 @@ import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
   "channelId",
   "conversationType",
 ])
-export class ConversationEntity extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class ConversationEntity extends BaseSnowflakeEntity {
   @Column({ name: "conversation_id" })
   conversationId: string;
 
@@ -51,8 +40,8 @@ export class ConversationEntity extends BaseTimestampEntity {
   @Column({ default: false, name: "is_read" })
   isRead: boolean;
 
-  @Column({ name: "channel_id" })
-  channelId: number;
+  @Column({ type: "bigint", name: "channel_id" })
+  channelId: string;
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })
   @JoinColumn({ name: "channel_id" })
@@ -60,7 +49,7 @@ export class ConversationEntity extends BaseTimestampEntity {
 
   @Column({ type: "json", nullable: true, name: "seen_by" })
   seenBy?: {
-    userId: number;
+    userId: string;
     userName: string;
     fullName: string;
     seenAt: Date;
@@ -99,11 +88,11 @@ export class ConversationEntity extends BaseTimestampEntity {
     postId?: string;
   }[];
 
-  @Column({ nullable: true, name: "assigned_user_id" })
-  assignedUserId?: number;
+  @Column({ type: "bigint", nullable: true, name: "assigned_user_id" })
+  assignedUserId?: string;
 
-  @Column({ nullable: true, name: "assigned_by_user_id" })
-  assignedByUserId?: number;
+  @Column({ type: "bigint", nullable: true, name: "assigned_by_user_id" })
+  assignedByUserId?: string;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "assigned_user_id" })

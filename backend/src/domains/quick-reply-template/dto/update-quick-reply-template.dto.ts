@@ -17,9 +17,10 @@ import { AttachmentType } from "src/shared/enums/attachment.enums";
  * Phù hợp với Facebook Send API
  */
 export class MessageAttachmentDto {
-  @IsNumber()
+  @IsString()
   @IsNotEmpty()
-  id: number; // ID Upload file
+  @Type(() => String)
+  id: string; // ID Upload file
 
   @IsOptional()
   @IsString()

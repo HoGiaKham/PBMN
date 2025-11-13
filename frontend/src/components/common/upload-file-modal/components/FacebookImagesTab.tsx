@@ -34,8 +34,8 @@ function mapLightboxFile(img: any): LightboxFile | null {
 type Props = {
   accessToken?: string
   accountId: string
-  internalAccountId: number
-  internalAdChannelId: number
+  internalAccountId: string
+  internalAdChannelId: string
   onPreviewFile: (file: LightboxFile) => void
   onSelectFile: (file: UnifiedMediaFile | UnifiedMediaFile[]) => void
   multiSelect?: boolean

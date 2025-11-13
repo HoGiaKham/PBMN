@@ -28,8 +28,8 @@ export class ChannelsService {
   ) {}
 
   async getAll(
-    userId: number,
-    accountId?: number,
+    userId: string,
+    accountId?: string,
     isActive?: boolean,
   ): Promise<Channel[]> {
     const queryBuilder = this.channelRepo
@@ -51,7 +51,7 @@ export class ChannelsService {
     return await queryBuilder.getMany();
   }
 
-  async getById(userId: number, channelId: number): Promise<Channel> {
+  async getById(userId: string, channelId: string): Promise<Channel> {
     const channel = await this.channelRepo
       .createQueryBuilder("channel")
       .leftJoinAndSelect("channel.accountChannels", "accountChannel")
@@ -90,9 +90,9 @@ export class ChannelsService {
   }
 
   async getAllowedChannels(
-    userId: number,
-    accountId?: number,
-    adChannelId?: number,
+    userId: string,
+    accountId?: string,
+    adChannelId?: string,
   ): Promise<AllowedChannelDto[]> {
     if (!accountId || !adChannelId) return [];
 
@@ -190,7 +190,7 @@ export class ChannelsService {
   }
 
   async updateWebhookStatus(
-    channelId: number,
+    channelId: string,
     status: ChannelWebhookStatusEnum,
   ): Promise<Channel> {
     const channel = await this.channelRepo.findOne({
@@ -207,8 +207,8 @@ export class ChannelsService {
   }
 
   async getAccessTokenForUserChannel(
-    userId: number,
-    channelId: number,
+    userId: string,
+    channelId: string,
   ): Promise<string> {
     const record = await this.accountChannelRepo.findOne({
       where: {
@@ -231,8 +231,8 @@ export class ChannelsService {
    * Response: Record<channelId, settings> để frontend access O(1)
    */
   async getChannelSettings(
-    userId: number,
-    channelIds: number[],
+    userId: string,
+    channelIds: string[],
   ): Promise<ChannelSettingsResponseDto> {
     if (channelIds.length === 0) {
       return { settings: {} };
@@ -252,7 +252,7 @@ export class ChannelsService {
           "user.fullName AS fullName",
         ])
         .where("ac.channelId IN (:...channelIds)", { channelIds })
-        .getRawMany<{ channelId: number; userId: number; fullName: string }>(),
+        .getRawMany<{ channelId: string; userId: string; fullName: string }>(),
     ]);
 
     // Group tags theo channelId
@@ -264,7 +264,7 @@ export class ChannelsService {
         acc[tag.channelId].push(tag);
         return acc;
       },
-      {} as Record<number, typeof tags>,
+      {} as Record<string, typeof tags>,
     );
 
     // Group templates theo channelId
@@ -276,7 +276,7 @@ export class ChannelsService {
         acc[template.channelId].push(template);
         return acc;
       },
-      {} as Record<number, typeof templates>,
+      {} as Record<string, typeof templates>,
     );
 
     // Group users theo channelId và deduplicate theo userId
@@ -284,16 +284,16 @@ export class ChannelsService {
       (acc, row) => {
         const { channelId, userId, fullName } = row;
         if (!acc[channelId]) {
-          acc[channelId] = new Map<number, { id: number; fullName: string }>();
+          acc[channelId] = new Map<string, { id: string; fullName: string }>();
         }
         acc[channelId].set(userId, { id: userId, fullName });
         return acc;
       },
-      {} as Record<number, Map<number, { id: number; fullName: string }>>,
+      {} as Record<string, Map<string, { id: string; fullName: string }>>,
     );
 
     // Tạo settings map cho từng channel
-    const settingsMap: Record<number, ChannelSettingsDto> = {};
+    const settingsMap: Record<string, ChannelSettingsDto> = {};
     channelIds.forEach((channelId) => {
       settingsMap[channelId] = {
         channelId,

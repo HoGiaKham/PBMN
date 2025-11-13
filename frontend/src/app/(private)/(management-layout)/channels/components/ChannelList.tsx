@@ -14,8 +14,8 @@ import ChannelItem from "./ChannelItem"
 
 export interface ChannelListProps {
   onGroupCreated?: () => void
-  selectedIds: number[]
-  setSelectedIds: Dispatch<SetStateAction<number[]>>
+  selectedIds: string[]
+  setSelectedIds: Dispatch<SetStateAction<string[]>>
 }
 
 export default function ChannelList({
@@ -29,7 +29,7 @@ export default function ChannelList({
   // ✅ State cho ô tìm kiếm
   const [searchTerm, setSearchTerm] = useState("")
   // ✅ State cho filter theo account (null = tất cả)
-  const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null)
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null)
 
   // ✅ Lọc channels theo searchTerm và selectedAccountId
   const filteredChannels = useMemo(() => {
@@ -57,7 +57,7 @@ export default function ChannelList({
     return result
   }, [channels, searchTerm, selectedAccountId])
 
-  const toggleSelect = (channelId: number) => {
+  const toggleSelect = (channelId: string) => {
     setSelectedIds((prev) =>
       prev.includes(channelId) ? prev.filter((id) => id !== channelId) : [...prev, channelId],
     )

@@ -1,18 +1,10 @@
 import { Permission } from "src/domains/permissions/entities/permission.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import {
-  Column,
-  Entity,
-  JoinTable,
-  ManyToMany,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { Column, Entity, JoinTable, ManyToMany } from "typeorm";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("role")
-export class Role {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class Role extends BaseSnowflakeEntity {
   @Column({ unique: true })
   name: string;
 

@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookAdsCreatorService } from "./facebook-ads-creator.service";
 import { CreateBatchDto } from "./dto/create-batch.dto";
@@ -22,7 +13,7 @@ export class FacebookAdsCreatorController {
   /** Tạo batch + jobs (enqueue sẽ làm sau) */
   @Post("batches")
   async createBatch(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: CreateBatchDto,
   ) {
     // giả định userId có từ JwtAuthGuard
@@ -31,7 +22,7 @@ export class FacebookAdsCreatorController {
 
   @Get("batches")
   async getBatches(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() query: PaginatedQuery,
   ) {
     return this.service.getBatches(userId, query);
@@ -40,8 +31,8 @@ export class FacebookAdsCreatorController {
   /** Xem batch + jobs + job-logs */
   @Get("batches/:id")
   async getBatch(
-    @CurrentUserId() userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ) {
     return this.service.getBatch(userId, id);
   }
@@ -49,8 +40,8 @@ export class FacebookAdsCreatorController {
   /** Retry thủ công 1 job (enqueue sẽ gắn sau) */
   @Post("jobs/:id/retry")
   async retryJob(
-    @CurrentUserId() userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ) {
     return this.service.retryJob(userId, id);
   }

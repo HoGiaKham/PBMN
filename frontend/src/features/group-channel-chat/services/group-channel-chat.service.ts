@@ -16,13 +16,13 @@ export async function getAllGroups(): Promise<GroupChannelChat[]> {
  * @param id ID của group
  * @returns Promise<GroupChannelChat>
  */
-export async function getGroupDetail(id: number): Promise<GroupChannelChat> {
+export async function getGroupDetail(id: string): Promise<GroupChannelChat> {
   return await httpRequest(`/group-channel-chat/channels/${id}`, { method: "GET" })
 }
 
 /**
  * ✅ Tạo mới 1 group (có thể truyền sẵn danh sách channelIds)
- * @param data { name: string; channelIds?: number[] }
+ * @param data { name: string; channelIds?: string[] }
  * @returns GroupChannelChat đã tạo
  */
 export async function createGroupChannelChat(
@@ -41,8 +41,8 @@ export async function createGroupChannelChat(
  * @returns GroupChannelChat sau khi thêm
  */
 export async function addChannelsToGroup(
-  groupId: number,
-  channelIds: number[],
+  groupId: string,
+  channelIds: string[],
 ): Promise<GroupChannelChat> {
   return await httpRequest(`/group-channel-chat/channels/${groupId}/add-channels`, {
     method: "POST",
@@ -57,12 +57,12 @@ export async function addChannelsToGroup(
  * @returns object { group, removedIds, notFoundIds }
  */
 export async function removeChannelsFromGroup(
-  groupId: number,
-  channelIds: number[],
+  groupId: string,
+  channelIds: string[],
 ): Promise<{
   group: GroupChannelChat
-  removedIds: number[]
-  notFoundIds: number[]
+  removedIds: string[]
+  notFoundIds: string[]
 }> {
   return await httpRequest(`/group-channel-chat/channels/${groupId}/remove-channels`, {
     method: "DELETE",
@@ -77,7 +77,7 @@ export async function removeChannelsFromGroup(
  * @returns GroupChannelChat sau khi cập nhật
  */
 export async function updateGroupChannelChat(
-  groupId: number,
+  groupId: string,
   name: string,
 ): Promise<GroupChannelChat> {
   return await httpRequest(`/group-channel-chat/channels/${groupId}`, {
@@ -91,7 +91,7 @@ export async function updateGroupChannelChat(
  * @param groupId ID của group cần xóa
  * @returns HttpResult { success: boolean; message: string }
  */
-export async function deleteGroupChannelChat(groupId: number): Promise<HttpResult> {
+export async function deleteGroupChannelChat(groupId: string): Promise<HttpResult> {
   return await httpRequest(`/group-channel-chat/channels/${groupId}`, {
     method: "DELETE",
   })

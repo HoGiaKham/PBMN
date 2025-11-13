@@ -86,9 +86,10 @@ export class CreateOrderDto {
   @IsOptional()
   sourcePlatformId?: string; // PSID, Zalo ID, etc.
 
-  @IsNumber()
+  @IsString()
   @IsOptional()
-  channelId?: number;
+  @Type(() => String)
+  channelId?: string;
 
   // Customer information
   @IsString()

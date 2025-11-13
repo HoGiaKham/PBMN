@@ -28,7 +28,7 @@ export class ColumnGroupsService {
     return { data, total, page, limit };
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     return this.groupRepo.findOne({ where: { id } });
   }
 }

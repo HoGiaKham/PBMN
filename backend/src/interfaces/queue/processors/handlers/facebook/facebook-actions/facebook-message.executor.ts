@@ -637,7 +637,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    * 4. Gửi event conversation_update cho tất cả client trong room
    */
   private sendSocketNotifications(
-    channelId: number,
+    channelId: string,
     newMessage: any,
     updatedConversation: any,
     isEcho?: boolean,

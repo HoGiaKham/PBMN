@@ -30,7 +30,7 @@ export async function getFacebookPages(
  * Lưu các trang facebook
  */
 export const connectFacebookPages = async (
-  accountId: number,
+  accountId: string,
   pages: FacebookPageWithStatus[],
 ): Promise<HttpResult> => {
   return await httpRequest(`/facebook/pages/connect?accountId=${accountId}`, {
@@ -52,7 +52,7 @@ export async function getFacebookAdAccounts(
  * Lấy danh sách tài khoản quảng cáo Facebook (ads accounts)
  */
 export async function connectFacebookAdAccounts(
-  accountId: number,
+  accountId: string,
   adAccounts: FacebookAdAccountWithStatus[],
 ): Promise<HttpResult> {
   return httpRequest(`/facebook/ad-accounts/connect?accountId=${accountId}`, {
@@ -86,4 +86,4 @@ export {
 export {
   ChannelWebhookStatusEnum,
   ChannelWebhookStatusLabel,
-} from "@/features/channel/types/enums/channel-webhook-status.enum"
+} from "@/lib/shared/enums"

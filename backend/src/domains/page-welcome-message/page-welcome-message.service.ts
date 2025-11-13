@@ -12,10 +12,10 @@ export class PageWelcomeMessageService {
   ) {}
 
   async createOrUpdate(
-    userId: number,
+    userId: string,
     name: string,
     config: Record<string, any>,
-    id?: number,
+    id?: string,
   ): Promise<PageWelcomeMessage> {
     let entity: PageWelcomeMessage | null;
 
@@ -34,7 +34,7 @@ export class PageWelcomeMessageService {
   }
 
   async findAll(
-    userId: number,
+    userId: string,
     page = 1,
     limit = 20,
   ): Promise<PaginatedResult<PageWelcomeMessage>> {
@@ -48,13 +48,13 @@ export class PageWelcomeMessageService {
     return { data, total, page, limit };
   }
 
-  async findOne(id: number, userId: number): Promise<PageWelcomeMessage> {
+  async findOne(id: string, userId: string): Promise<PageWelcomeMessage> {
     const entity = await this.repo.findOne({ where: { id, userId } });
     if (!entity) throw new NotFoundException("PageWelcomeMessage not found");
     return entity;
   }
 
-  async remove(id: number, userId: number): Promise<void> {
+  async remove(id: string, userId: string): Promise<void> {
     const entity = await this.findOne(id, userId);
     await this.repo.remove(entity);
   }

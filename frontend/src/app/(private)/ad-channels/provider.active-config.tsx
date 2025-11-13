@@ -20,7 +20,7 @@ type Ctx = {
   /** Danh sách config được phép chọn ở tab hiện tại */
   allowedConfigs: TableConfig[]
   /** Đổi config đang active (API PUT) rồi refetch lại */
-  changeActiveConfig: (configId: number) => Promise<void>
+  changeActiveConfig: (configId: string) => Promise<void>
   /** Refetch thủ công (getActive + getAllowed) */
   refetch: () => Promise<void>
 }
@@ -95,7 +95,7 @@ export function ActiveTableConfigProvider({ tab, children }: ProviderProps) {
   }, [tab])
 
   const changeActiveConfig = useCallback(
-    async (configId: number) => {
+    async (configId: string) => {
       await setActiveTableConfig(configId, tab) // PUT /table-config/active
       await refetch()
     },

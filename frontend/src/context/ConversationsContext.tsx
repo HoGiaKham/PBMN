@@ -2,11 +2,11 @@
 
 import { createContext, useContext, ReactNode } from "react"
 import { useConversations, ConversationFilters } from "@/hooks/useConversations"
-import { FacebookConversation } from "@/features/facebook/types"
+import { FacebookConversation } from "@/features/conversation/types"
 
 export interface ConversationsContextValue {
   conversations: FacebookConversation[]
-  selectedId: number | undefined
+  selectedId: string | undefined
   selectedConversation: FacebookConversation | undefined
   allTags: any[] // Tags được lấy từ ChannelSettingsContext
   filters: ConversationFilters
@@ -14,15 +14,15 @@ export interface ConversationsContextValue {
   hasNextPage: boolean
   isLoading: boolean
 
-  setSelectedId: (id: number | undefined, metadata?: any) => void
+  setSelectedId: (id: string | undefined, metadata?: any) => void
   updateFilters: (filters: Partial<ConversationFilters>) => void
   handleLoadMore: () => void
   handleSync: () => Promise<void>
-  handleAssignTag: (conversationId: number, tagId: number) => Promise<void>
-  handleUnassignTag: (conversationId: number, tagId: number) => Promise<void>
-  handleAssignUser: (conversationId: number, userId: number) => Promise<void>
-  handleUnassignUser: (conversationId: number) => Promise<void>
-  getSettings: (channelId: number) => any // Expose getSettings để components có thể lấy users, tags, templates
+  handleAssignTag: (conversationId: string, tagId: string) => Promise<void>
+  handleUnassignTag: (conversationId: string, tagId: string) => Promise<void>
+  handleAssignUser: (conversationId: string, userId: string) => Promise<void>
+  handleUnassignUser: (conversationId: string) => Promise<void>
+  getSettings: (channelId: string) => any
   clearFilters: () => void
 }
 
@@ -34,7 +34,7 @@ export function ConversationsProvider({
   initialFilters,
 }: {
   children: ReactNode
-  channelIds: number[]
+  channelIds: string[]
   initialFilters?: Partial<ConversationFilters>
 }) {
   const conversationsData = useConversations({ channelIds, initialFilters })

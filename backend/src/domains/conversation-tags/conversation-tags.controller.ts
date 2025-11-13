@@ -43,13 +43,16 @@ export class ConversationTagsController {
   ): Promise<TagEntity[]> {
     // Nếu có channelIds (group chat)
     if (channelIds) {
-      const ids = channelIds.split(",").map((id) => parseInt(id, 10));
+      const ids = channelIds
+        .split(",")
+        .map((id) => id.trim())
+        .filter((id) => id.length > 0);
       return this.service.getTagsByChannelIds(ids);
     }
 
     // Nếu có channelId (single channel)
     if (channelId) {
-      return this.service.getTagsByChannelId(parseInt(channelId, 10));
+      return this.service.getTagsByChannelId(channelId);
     }
 
     // Không có channelId nào -> return empty
@@ -62,7 +65,7 @@ export class ConversationTagsController {
    */
   @Post("tags")
   async createTag(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: CreateTagDto,
   ): Promise<TagEntity> {
     return this.service.createTag(userId, dto);
@@ -74,8 +77,8 @@ export class ConversationTagsController {
    */
   @Put("tags/:id")
   async updateTag(
-    @CurrentUserId() userId: number,
-    @Param("id") id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
     @Body() dto: UpdateTagDto,
   ): Promise<TagEntity> {
     return this.service.updateTag(userId, id, dto);
@@ -86,7 +89,7 @@ export class ConversationTagsController {
    * DELETE /conversation-tags/tags/:id
    */
   @Delete("tags/:id")
-  async deleteTag(@Param("id") id: number): Promise<{ success: boolean }> {
+  async deleteTag(@Param("id") id: string): Promise<{ success: boolean }> {
     await this.service.deleteTag(id);
     return { success: true };
   }
@@ -101,7 +104,7 @@ export class ConversationTagsController {
    */
   @Get(":conversationId")
   async getConversationTags(
-    @Param("conversationId") conversationId: number,
+    @Param("conversationId") conversationId: string,
   ): Promise<TagEntity[]> {
     return this.service.getConversationTags(conversationId);
   }
@@ -112,7 +115,7 @@ export class ConversationTagsController {
    */
   @Post("assign")
   async assignTag(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: AssignTagDto,
   ): Promise<TagEntity> {
     return this.service.assignTag(userId, dto);
@@ -124,8 +127,8 @@ export class ConversationTagsController {
    */
   @Delete(":conversationId/tags/:tagId")
   async unassignTag(
-    @Param("conversationId") conversationId: number,
-    @Param("tagId") tagId: number,
+    @Param("conversationId") conversationId: string,
+    @Param("tagId") tagId: string,
   ): Promise<{ success: boolean }> {
     await this.service.unassignTag(conversationId, tagId);
     return { success: true };
@@ -149,20 +152,20 @@ export class ConversationTagsController {
    */
   @Post("sync")
   async syncTags(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: SyncTagsDto,
   ): Promise<{
     success: boolean;
     summary: {
-      sourceChannel: number;
-      destinationChannels: number[];
+      sourceChannel: string;
+      destinationChannels: string[];
       totalTagsProcessed: number;
       created: number;
       updated: number;
       skipped: number;
     };
     details: Array<{
-      channelId: number;
+      channelId: string;
       created: number;
       updated: number;
       skipped: number;

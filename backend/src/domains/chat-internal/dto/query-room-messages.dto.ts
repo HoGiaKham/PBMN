@@ -1,4 +1,4 @@
-import { IsInt, IsOptional, IsPositive, IsUUID } from "class-validator";
+import { IsInt, IsOptional, IsPositive, IsString } from "class-validator";
 
 export class QueryRoomMessagesDto {
   @IsOptional()
@@ -7,6 +7,6 @@ export class QueryRoomMessagesDto {
   limit?: number;
 
   @IsOptional()
-  @IsUUID()
+  @IsString()
   beforeId?: string;
 }

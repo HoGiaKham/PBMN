@@ -22,7 +22,7 @@ export async function getAllAccountsWithAdChannels(
  * Đăng xuất một account cụ thể
  * @param accountId - Account ID cần đăng xuất
  */
-export async function logoutAccount(accountId: number): Promise<{
+export async function logoutAccount(accountId: string): Promise<{
   accountChannelsUpdated: number
   accountAdChannelsUpdated: number
   accountUsersUpdated: number

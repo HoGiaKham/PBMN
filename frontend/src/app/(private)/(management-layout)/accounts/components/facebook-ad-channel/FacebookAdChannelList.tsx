@@ -5,7 +5,7 @@ import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay
 import { showToast } from "@/components/common/ToastMessage"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { Account } from "@/features/account/types"
-import { AccountAdChannelRole, AdChannel } from "@/features/channel/types"
+import {  AdChannel } from "@/features/channel/types"
 import {
   connectFacebookAdAccounts,
 } from "@/features/facebook/services/facebook-service"
@@ -19,6 +19,7 @@ import SearchInput from "@/components/common/form/SearchInput"
 import ConnectionActionButtons from "../ConnectionActionButtons"
 import { LuDollarSign, LuLoader } from "react-icons/lu"
 import FacebookAdChannelSkeletonRows from "./FacebookAdChannelSkeletonRows"
+import { AccountAdChannelRole } from "@/lib/shared/enums"
 
 export const AD_ACCOUNT_TASK_INFO: Record<string, { label: string; color: string }> = {
   MANAGE: { label: "Quản lý tài khoản", color: "bg-blue-100 text-blue-800" },
@@ -52,7 +53,7 @@ export default function FacebookAdChannelList({ account }: Props) {
   const [adAccounts, setAdAccounts] = useState<FacebookAdAccountWithStatus[]>([])
   const [saving, setSaving] = useState(false)
   const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(new Map())
-  const [costPendingChanges, setCostPendingChanges] = useState<Map<number, boolean>>(new Map())
+  const [costPendingChanges, setCostPendingChanges] = useState<Map<string, boolean>>(new Map())
   const [costApplying, setCostApplying] = useState(false)
 
   // Delay loading để hiển thị skeleton
@@ -215,7 +216,7 @@ export default function FacebookAdChannelList({ account }: Props) {
   }, [filteredAdAccounts])
 
   const handleCostSelectionChange = (
-    accountAdChannelId: number,
+    accountAdChannelId: string,
     selected: boolean,
     original: boolean,
   ) => {
@@ -346,8 +347,8 @@ export default function FacebookAdChannelList({ account }: Props) {
       return
     }
 
-    const assignIds: number[] = []
-    const removeIds: number[] = []
+    const assignIds: string[] = []
+    const removeIds: string[] = []
 
     for (const [accountAdChannelId, selected] of entries) {
       const account = adAccounts.find(
@@ -379,7 +380,7 @@ export default function FacebookAdChannelList({ account }: Props) {
 
     const MAX_BATCH = 50
 
-    const processInBatches = async (ids: number[], assign: boolean) => {
+    const processInBatches = async (ids: string[], assign: boolean) => {
       let updated = 0
       for (let i = 0; i < ids.length; i += MAX_BATCH) {
         const chunk = ids.slice(i, i + MAX_BATCH)

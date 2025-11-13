@@ -8,8 +8,8 @@ import { useMemo, useState } from "react"
 
 interface Props {
   campaignId: string
-  internalAccountId: number
-  internalChannelId: number
+  internalAccountId: string
+  internalChannelId: string
 }
 
 export default function FacebookInsightSidebar({

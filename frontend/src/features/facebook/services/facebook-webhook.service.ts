@@ -1,4 +1,4 @@
-import { ChannelWebhookStatusEnum } from "@/features/channel/types/enums/channel-webhook-status.enum"
+import { ChannelWebhookStatusEnum } from "@/lib/shared/enums"
 import { buildQueryParams, httpRequest } from "@/lib/server"
 
 // ==========================================

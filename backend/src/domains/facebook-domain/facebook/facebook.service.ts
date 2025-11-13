@@ -19,7 +19,7 @@ export class FacebookService {
     private readonly facebookSyncProducer: FacebookSyncProducer,
   ) {}
 
-  async connectAccount(userId: number, code: string): Promise<HttpResult> {
+  async connectAccount(userId: string, code: string): Promise<HttpResult> {
     try {
       const { data } = await this.http.axiosRef.get(
         `${FACEBOOK_GRAPH_API_URL}/oauth/access_token`,

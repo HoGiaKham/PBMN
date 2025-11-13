@@ -11,23 +11,23 @@ export interface ITagRepository extends IBaseRepository<TagEntity> {
    */
   findByNameAndChannelId(
     name: string,
-    channelId: number,
+    channelId: string,
   ): Promise<TagEntity | null>;
 
   /**
    * Lấy tất cả tags của một channel
    */
-  findByChannelId(channelId: number): Promise<TagEntity[]>;
+  findByChannelId(channelId: string): Promise<TagEntity[]>;
 
   /**
    * Lấy tất cả tags của nhiều channels
    */
-  findByChannelIds(channelIds: number[]): Promise<TagEntity[]>;
+  findByChannelIds(channelIds: string[]): Promise<TagEntity[]>;
 
   /**
    * Lấy tags theo danh sách IDs
    */
-  findByIds(ids: number[]): Promise<TagEntity[]>;
+  findByIds(ids: string[]): Promise<TagEntity[]>;
 
   /**
    * Tạo nhiều tags cùng lúc (bulk insert)
@@ -38,13 +38,13 @@ export interface ITagRepository extends IBaseRepository<TagEntity> {
    * Cập nhật nhiều tags cùng lúc (bulk update)
    */
   bulkUpdate(
-    updates: Array<{ id: number; data: Partial<TagEntity> }>,
+    updates: Array<{ id: string; data: Partial<TagEntity> }>,
   ): Promise<void>;
 
   /**
    * Xóa nhiều tags cùng lúc (bulk delete)
    */
-  bulkDelete(ids: number[]): Promise<void>;
+  bulkDelete(ids: string[]): Promise<void>;
 }
 
-export const TagRepositoryToken = Symbol("ITagRepository");
+export { TagRepositoryToken } from "src/shared/tokens/di.tokens";

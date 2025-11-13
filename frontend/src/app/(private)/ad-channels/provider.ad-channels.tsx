@@ -14,9 +14,9 @@ type Ctx = {
   refetch: () => Promise<unknown>
 
   // selection
-  selectedAccountId: number | null
+  selectedAccountId: string | null
   selectedProviderAccountId: string | null
-  selectedChannelId: number | null
+  selectedChannelId: string | null
   selectedProviderChannelId: string | null
   selectedCampaignId: string | null
   selectedAdsetId: string | null
@@ -24,7 +24,7 @@ type Ctx = {
 
   // actions
   // setAccount: (id: number | null) => void;
-  setChannel: (channelId: number | null, accountId?: number | null) => void
+  setChannel: (channelId: string | null, accountId?: string | null) => void
   // setCampaign: (id: string | null) => void;
   // setAdset: (id: string | null) => void;
   setTab: (tab: TableConfigSource) => void
@@ -38,8 +38,10 @@ type Ctx = {
 
 const AdChannelsContext = createContext<Ctx | undefined>(undefined)
 
-// accountId/channelId vẫn là number
-const parseNumId = (v: string | null): number | null => (!v || !/^\d+$/.test(v) ? null : Number(v))
+// accountId là snowflake string, channelId hiện còn number
+const parseAccountId = (v: string | null): string | null => (!v || !/^\d+$/.test(v) ? null : v)
+const parseChannelId = (v: string | null): string | null =>
+  !v || !/^\d+$/.test(v) ? null : v
 // campaignId/adsetId là string (không validate pattern ở đây để linh hoạt)
 const parseStrId = (v: string | null): string | null => (v && v.trim().length ? v : null)
 const parseTab = (v: string | null): TableConfigSource =>
@@ -56,9 +58,9 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const [selectedAccountId, setSelectedAccountId] = useState<number | null>(null)
+  const [selectedAccountId, setSelectedAccountId] = useState<string | null>(null)
   const [selectedProviderAccountId, setSelectedProviderAccountId] = useState<string | null>(null)
-  const [selectedChannelId, setSelectedChannelId] = useState<number | null>(null)
+  const [selectedChannelId, setSelectedChannelId] = useState<string | null>(null)
   const [selectedProviderChannelId, setSelectedProviderChannelId] = useState<string | null>(null)
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
   const [selectedAdsetId, setSelectedAdsetId] = useState<string | null>(null)
@@ -68,18 +70,23 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
 
   const updateQuery = useCallback(
     (next: {
-      accountId?: number | null
-      channelId?: number | null
+      accountId?: string | null
+      channelId?: string | null
       campaignId?: string | null
       adsetId?: string | null
       tab?: TableConfigSource | null
     }) => {
       const params = new URLSearchParams(searchParams.toString())
 
-      const writeNum = (key: string, v?: number | null) => {
+      const writeAccountId = (key: string, v?: string | null) => {
         if (v === undefined) return
         if (v === null) params.delete(key)
-        else params.set(key, String(v))
+        else params.set(key, v)
+      }
+      const writeChannelId = (key: string, v?: string | null) => {
+        if (v === undefined) return
+        if (v === null) params.delete(key)
+        else params.set(key, v)
       }
       const writeStr = (key: string, v?: string | null) => {
         if (v === undefined) return
@@ -87,9 +94,10 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
         else params.set(key, v)
       }
 
-      // act / id (numbers)
-      writeNum("act", next.accountId)
-      writeNum("id", next.channelId)
+      // act (account id snowflake string)
+      writeAccountId("act", next.accountId)
+      // id (channel id number)
+      writeChannelId("id", next.channelId)
 
       // campaignId / adsetId (strings)
       writeStr("campaignId", next.campaignId)
@@ -108,8 +116,8 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (!accounts?.length) return
 
-    const qpAccountId = parseNumId(searchParams.get("act"))
-    const qpChannelId = parseNumId(searchParams.get("id"))
+    const qpAccountId = parseAccountId(searchParams.get("act"))
+    const qpChannelId = parseChannelId(searchParams.get("id"))
     const qpCampaignId = parseStrId(searchParams.get("campaignId"))
     const qpAdsetId = parseStrId(searchParams.get("adsetId"))
     const qpTab = parseTab(searchParams.get("tab"))
@@ -198,7 +206,7 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   // );
 
   const setChannel = useCallback(
-    (channelId: number | null, accountId?: number | null) => {
+    (channelId: string | null, accountId?: string | null) => {
       // setSelectedAccountId(accountId ?? null);
       // setSelectedChannelId(channelId ?? null);
       // setSelectedCampaignId(null);

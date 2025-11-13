@@ -14,13 +14,8 @@ import {
   Tag,
   unassignTag as unassignTagApi,
 } from "@/features/conversation-tags"
-import {
-  addAssign,
-  markConversationAsRead,
-  removeAssign,
-} from "@/features/facebook/services/facebook-conversation-service"
-import { syncFacebookMessages } from "@/features/facebook/services/facebook-message-service"
-import { FacebookConversation } from "@/features/facebook/types"
+import { addAssign, markConversationAsRead, removeAssign, syncMessages } from "@/features/conversation/services"
+import { FacebookConversation } from "@/features/conversation/types"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -37,13 +32,13 @@ export interface ConversationFilters {
 }
 
 interface UseConversationsProps {
-  channelIds: number[]
+  channelIds: string[]
   initialFilters?: Partial<ConversationFilters>
 }
 
 interface UseConversationsReturn {
   conversations: FacebookConversation[]
-  selectedId: number | undefined
+  selectedId: string | undefined
   selectedConversation: FacebookConversation | undefined
   allTags: Tag[]
   filters: ConversationFilters
@@ -51,15 +46,15 @@ interface UseConversationsReturn {
   hasNextPage: boolean
   isLoading: boolean
 
-  setSelectedId: (id: number | undefined) => void
+  setSelectedId: (id: string | undefined) => void
   updateFilters: (filters: Partial<ConversationFilters>) => void
   handleLoadMore: () => void
   handleSync: () => Promise<void>
-  handleAssignTag: (conversationId: number, tagId: number) => Promise<void>
-  handleUnassignTag: (conversationId: number, tagId: number) => Promise<void>
-  handleAssignUser: (conversationId: number, userId: number) => Promise<void>
-  handleUnassignUser: (conversationId: number) => Promise<void>
-  getSettings: (channelId: number) => any // Expose getSettings để components có thể lấy users, tags, templates
+  handleAssignTag: (conversationId: string, tagId: string) => Promise<void>
+  handleUnassignTag: (conversationId: string, tagId: string) => Promise<void>
+  handleAssignUser: (conversationId: string, userId: string) => Promise<void>
+  handleUnassignUser: (conversationId: string) => Promise<void>
+  getSettings: (channelId: string) => any
   clearFilters: () => void
 }
 
@@ -161,9 +156,9 @@ export function useConversations({
     search: "",
     ...initialFilters,
   }))
-  const [selectedId, setSelectedIdState] = useState<number | undefined>(undefined)
+  const [selectedId, setSelectedIdState] = useState<string | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(false)
-  const prevSelectedIdRef = useRef<number | undefined>(undefined)
+  const prevSelectedIdRef = useRef<string | undefined>(undefined)
 
   const isGroupMode = channelIds.length > 1
 
@@ -257,7 +252,7 @@ export function useConversations({
 
   // Wrapper setSelectedId để mark as read khi select conversation
   const setSelectedId = useCallback(
-    (id: number | undefined, metadata?: any) => {
+    (id: string | undefined, metadata?: any) => {
       const prevId = prevSelectedIdRef.current
 
       // Update state ngay lập tức để không block UI
@@ -304,7 +299,7 @@ export function useConversations({
       // Nếu có conversation cũ và chuyển sang conversation khác
       // Sort lại list nhưng GIỮ conversation đang select ở vị trí hiện tại
       // ⚠️ QUAN TRỌNG: Conversation đang select KHÔNG BAO GIỜ bị sort
-      if (prevId && prevId !== id && prevId !== undefined) {
+      if (prevId && prevId !== id) {
         setConversationsState((prev) => {
           // Tách conversation đang select ra
           const selectedConv = prev.find((c) => c.id === id)
@@ -490,7 +485,7 @@ export function useConversations({
   // Helper function để update conversation trong state
   const updateConversationInState = useCallback(
     (
-      conversationId: number,
+      conversationId: string,
       updater: (conv: FacebookConversation) => FacebookConversation | null,
     ) => {
       setConversationsState((prev) =>
@@ -515,17 +510,36 @@ export function useConversations({
           switch (change.type) {
             case "tag":
               if (change.verb === "add" && change.tag) {
+                const tagId = String(change.tag.id)
                 updateConversationInState(change.conversationId, (c) => {
                   const existingTags = c.tags || []
-                  const tagExists = existingTags.some((t) => t.id === change.tag.id)
+                  const tagExists = existingTags.some((t) => String(t.id) === tagId)
                   if (!tagExists) {
-                    return { ...c, tags: [...existingTags, change.tag] }
+                    const normalizedTag: Tag = {
+                      ...change.tag,
+                      id: tagId,
+                      channelId: change.tag.channelId
+                        ? String(change.tag.channelId)
+                        : String(c.channelId),
+                      createdBy: change.tag.createdBy ? String(change.tag.createdBy) : undefined,
+                      creator: change.tag.creator
+                        ? {
+                            ...change.tag.creator,
+                            id: String(change.tag.creator.id),
+                          }
+                        : change.tag.creator,
+                    }
+                    return { ...c, tags: [...existingTags, normalizedTag] }
                   }
                   return c
                 })
               } else if (change.verb === "remove" && change.tagId) {
+                const tagId = String(change.tagId)
                 updateConversationInState(change.conversationId, (c) => {
-                  return { ...c, tags: (c.tags || []).filter((t) => t.id !== change.tagId) }
+                  return {
+                    ...c,
+                    tags: (c.tags || []).filter((t) => String(t.id) !== tagId),
+                  }
                 })
               }
               break
@@ -562,7 +576,7 @@ export function useConversations({
   )
 
   // Public methods để gọi API - socket sẽ tự động update qua changes event
-  const handleAssignTag = useCallback(async (conversationId: number, tagId: number) => {
+  const handleAssignTag = useCallback(async (conversationId: string, tagId: string) => {
     try {
       await assignTagApi({ conversationId, tagId })
       // Socket event changes sẽ tự động update conversation với tag mới
@@ -572,7 +586,7 @@ export function useConversations({
     }
   }, [])
 
-  const handleUnassignTag = useCallback(async (conversationId: number, tagId: number) => {
+  const handleUnassignTag = useCallback(async (conversationId: string, tagId: string) => {
     try {
       await unassignTagApi(conversationId, tagId)
       // Socket event changes sẽ tự động update conversation (xóa tag)
@@ -582,7 +596,7 @@ export function useConversations({
     }
   }, [])
 
-  const handleAssignUser = useCallback(async (conversationId: number, userId: number) => {
+  const handleAssignUser = useCallback(async (conversationId: string, userId: string) => {
     try {
       await addAssign(conversationId, userId)
       // Socket event conversation:update sẽ tự động update conversation với assignedUser mới
@@ -592,7 +606,7 @@ export function useConversations({
     }
   }, [])
 
-  const handleUnassignUser = useCallback(async (conversationId: number) => {
+  const handleUnassignUser = useCallback(async (conversationId: string) => {
     try {
       await removeAssign(conversationId)
       // Socket event conversation:update sẽ tự động update conversation (xóa assignedUser)
@@ -617,7 +631,7 @@ export function useConversations({
     if (!selectedId) return
     try {
       setIsLoading(true)
-      const result = await syncFacebookMessages(selectedId)
+      const result = await syncMessages(selectedId)
       if (result) {
         queryClient.invalidateQueries({
           queryKey: ["facebook-messages", selectedId],

@@ -1,27 +1,16 @@
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  Index,
-  Unique,
-  ManyToOne,
-  JoinColumn,
-} from "typeorm";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { Entity, Column, Index, Unique, ManyToOne, JoinColumn } from "typeorm";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Index("idx_ad_campaign_ad_channel_id", ["adChannelId"])
 @Index("idx_ad_campaign_provider", ["provider"])
 @Index("idx_ad_campaign_provider_id", ["providerId"])
 @Entity({ name: "ad_campaign" })
 @Unique("UQ_campaign_provider_pid_channel", ["provider", "providerId", "adChannelId"])
-export class AdCampaign extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ type: "int", name: "ad_channel_id" })
-  adChannelId: number;
+export class AdCampaign extends BaseSnowflakeEntity {
+  @Column({ type: "bigint", name: "ad_channel_id" })
+  adChannelId: string;
 
   @ManyToOne(() => AdChannel, { onDelete: "CASCADE" })
   @JoinColumn({ name: "ad_channel_id" })

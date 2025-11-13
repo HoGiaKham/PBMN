@@ -1,25 +1,25 @@
 import { Tag } from "@/features/conversation-tags"
 
 export interface SeenByUser {
-  userId: number
+  userId: string
   userName: string
   fullName: string
   seenAt: string
 }
 
 export interface AssignedUser {
-  id: number
+  id: string
   fullName: string
 }
 
 export interface FacebookConversation {
-  id: number
+  id: string
   conversationId: string
   psid: string
   userName?: string
   snippet?: string
   lastMessageAt?: string
-  channelId: number
+  channelId: string
   unreadCount: number
   isRead: boolean
   seenBy?: SeenByUser[]
@@ -29,12 +29,14 @@ export interface FacebookConversation {
   phoneNumbers?: string[]
   createdAt: string
   updatedAt: string
-  tags?: Tag[] // Tags gắn với conversation
-  profilePictureUrl?: string // Cached từ Facebook API
-  assignedUserId?: number // User được assign (ID)
-  assignedByUserId?: number // User đi assign (ID)
-  assignedUser?: AssignedUser // User được assign (full info)
-  assignedByUser?: AssignedUser // User đi assign (full info)
-  metadata?: any // Metadata được truyền vào khi select conversation
-  referral?: { adId: string; postId: string, source: string }[]
+  tags?: Tag[]
+  profilePictureUrl?: string
+  assignedUserId?: string
+  assignedByUserId?: string
+  assignedUser?: AssignedUser
+  assignedByUser?: AssignedUser
+  metadata?: any
+  referral?: { adId: string; postId: string; source: string }[]
 }
+
+

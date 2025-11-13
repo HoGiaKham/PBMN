@@ -2,6 +2,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, Equal } from "typeorm";
+import { generateSnowflakeId } from "src/shared/utils/snowflake.util";
 import { WorkflowAccountRun } from "./entities/workflow-account-run.entity";
 import { WorkflowActionEvent } from "./entities/workflow-action-event.entity";
 import { WorkflowAdEvent } from "./entities/workflow-ad-event.entity";
@@ -17,9 +18,9 @@ import {
 
 /** Ngữ cảnh tiện dụng khi ghi log từ BullMQ */
 export interface WorkflowLogContext {
-  batchId: number;
-  workflowRunId: number;
-  workflowAccountRunId?: number; // có khi log ở cấp workflow (chưa vào account)
+  batchId: string;
+  workflowRunId: string;
+  workflowAccountRunId?: string; // có khi log ở cấp workflow (chưa vào account)
   provider?: string; // 'facebook'
   accountId?: string; // ví dụ: 'act_123'
 }
@@ -97,7 +98,13 @@ export class WorkflowLogsService {
       .createQueryBuilder()
       .insert()
       .into(WorkflowBatch)
-      .values({ batchKey, businessDate, windowStart, windowEnd })
+      .values({
+        id: generateSnowflakeId(),
+        batchKey,
+        businessDate,
+        windowStart,
+        windowEnd,
+      })
       .orIgnore() // tránh lỗi Duplicate entry
       .execute();
 
@@ -105,7 +112,7 @@ export class WorkflowLogsService {
   }
 
   /** Thử “đóng” workflow run khi tất cả account run đã xong */
-  async tryFinalizeWorkflowRun(workflowRunId: number): Promise<void> {
+  async tryFinalizeWorkflowRun(workflowRunId: string): Promise<void> {
     const [running, failed] = await Promise.all([
       this.accRepo.count({
         where: {
@@ -133,8 +140,8 @@ export class WorkflowLogsService {
   // ========= WORKFLOW RUN =========
 
   async startWorkflowRun(
-    batchId: number,
-    workflowId: number,
+    batchId: string,
+    workflowId: string,
     workflowName: string,
     meta?: Record<string, any>,
   ): Promise<WorkflowRun> {
@@ -150,7 +157,7 @@ export class WorkflowLogsService {
   }
 
   async finishWorkflowRun(
-    runId: number,
+    runId: string,
     status: WorkflowRunStatus.COMPLETED | WorkflowRunStatus.FAILED,
     meta?: Record<string, any>,
   ): Promise<void> {
@@ -164,8 +171,8 @@ export class WorkflowLogsService {
   // ========= ACCOUNT RUN =========
 
   async startWorkflowAccountRun(
-    batchId: number,
-    workflowRunId: number,
+    batchId: string,
+    workflowRunId: string,
     provider: string,
     accountId: string,
     meta?: Record<string, any>,
@@ -183,7 +190,7 @@ export class WorkflowLogsService {
   }
 
   async finishWorkflowAccountRun(
-    workflowAccountRunId: number,
+    workflowAccountRunId: string,
     status:
       | WorkflowAccountRunStatus.COMPLETED
       | WorkflowAccountRunStatus.FAILED,
@@ -216,7 +223,7 @@ export class WorkflowLogsService {
         eventAt: new Date(),
       }),
     );
-    await this.adRepo.insert(rows);
+    await this.adRepo.save(rows);
   }
 
   /** Ghi VALIDATE cho 1 ad */
@@ -268,7 +275,7 @@ export class WorkflowLogsService {
         eventAt: now,
       }),
     );
-    await this.adRepo.insert(rows);
+    await this.adRepo.save(rows);
   }
 
   // ========= ACTION EVENTS =========
@@ -321,14 +328,14 @@ export class WorkflowLogsService {
         actionAt: now,
       }),
     );
-    await this.actionRepo.insert(rows);
+    await this.actionRepo.save(rows);
   }
 
   // ========= Tiện ích truy vấn nhanh (phục vụ màn hình/diagnostic) =========
 
   /** Tổng hợp pass/fail theo account trong 1 batch */
   async summaryByAccount(
-    batchId: number,
+    batchId: string,
     provider: string,
     accountId: string,
   ): Promise<{
@@ -336,7 +343,7 @@ export class WorkflowLogsService {
     pass: number;
     fail: number;
     acted: number;
-    workflowAccountRunId?: number;
+    workflowAccountRunId?: string;
   }> {
     const acc = await this.accRepo.findOne({
       where: { batchId, provider, accountId },

@@ -15,13 +15,13 @@ import { UpdateTagDto } from "./dto/update-tag.dto";
 import { SyncTagsDto } from "./dto/sync-tags.dto";
 import { TagEntity } from "./entities/tag.entity";
 import {
-  ConversationTagPivotRepositoryToken,
   IConversationTagPivotRepository,
 } from "./repositories/conversation-tag-pivot.repository.interface";
+import { ITagRepository } from "./repositories/tag.repository.interface";
 import {
-  ITagRepository,
+  ConversationTagPivotRepositoryToken,
   TagRepositoryToken,
-} from "./repositories/tag.repository.interface";
+} from "src/shared/tokens/di.tokens";
 
 /**
  * Service quản lý Tags và assignment vào conversations
@@ -92,14 +92,14 @@ export class ConversationTagsService {
   /**
    * Lấy tất cả tags của một channel
    */
-  async getTagsByChannelId(channelId: number): Promise<TagEntity[]> {
+  async getTagsByChannelId(channelId: string): Promise<TagEntity[]> {
     return this.tagRepository.findByChannelId(channelId);
   }
 
   /**
    * Lấy tất cả tags của nhiều channels (cho group chat)
    */
-  async getTagsByChannelIds(channelIds: number[]): Promise<TagEntity[]> {
+  async getTagsByChannelIds(channelIds: string[]): Promise<TagEntity[]> {
     return this.tagRepository.findByChannelIds(channelIds);
   }
 
@@ -107,7 +107,7 @@ export class ConversationTagsService {
    * Tạo tag mới cho một channel
    * Emit socket event đến room của channel để client cập nhật
    */
-  async createTag(userId: number, dto: CreateTagDto): Promise<TagEntity> {
+  async createTag(userId: string, dto: CreateTagDto): Promise<TagEntity> {
     // Check trùng tên trong scope của channel
     const existingTag = await this.tagRepository.findByNameAndChannelId(
       dto.name,
@@ -136,8 +136,8 @@ export class ConversationTagsService {
    * Emit socket event đến room của channel để client cập nhật
    */
   async updateTag(
-    userId: number,
-    id: number,
+    userId: string,
+    id: string,
     dto: UpdateTagDto,
   ): Promise<TagEntity> {
     const tag = await this.tagRepository.findById(id);
@@ -171,7 +171,7 @@ export class ConversationTagsService {
    * Xóa tag (cascade xóa tất cả assignments)
    * Emit socket event đến room của channel để client xóa tag khỏi UI
    */
-  async deleteTag(id: number): Promise<void> {
+  async deleteTag(id: string): Promise<void> {
     const tag = await this.tagRepository.findById(id);
     if (!tag) {
       throw new ResourceNotFoundException("Tag", id);
@@ -190,7 +190,7 @@ export class ConversationTagsService {
   /**
    * Lấy tags của một conversation
    */
-  async getConversationTags(conversationId: number): Promise<TagEntity[]> {
+  async getConversationTags(conversationId: string): Promise<TagEntity[]> {
     const pivots =
       await this.pivotRepository.findByConversationId(conversationId);
     return pivots.map((pivot) => pivot.tag);
@@ -200,7 +200,7 @@ export class ConversationTagsService {
    * Gắn tag vào conversation
    * Emit socket event đến room của channel để client cập nhật realtime
    */
-  async assignTag(userId: number, dto: AssignTagDto): Promise<TagEntity> {
+  async assignTag(userId: string, dto: AssignTagDto): Promise<TagEntity> {
     // Kiểm tra tag tồn tại
     const tag = await this.tagRepository.findById(dto.tagId);
     if (!tag) {
@@ -255,7 +255,7 @@ export class ConversationTagsService {
    * Gỡ tag khỏi conversation
    * Emit socket event đến room của channel để client cập nhật realtime
    */
-  async unassignTag(conversationId: number, tagId: number): Promise<void> {
+  async unassignTag(conversationId: string, tagId: string): Promise<void> {
     // Lấy conversation để biết channelId (trước khi xóa)
     const conversation = await this.conversationRepo.findOne({
       where: { id: conversationId },
@@ -310,20 +310,20 @@ export class ConversationTagsService {
    * 4. Return thống kê kết quả
    */
   async syncTags(
-    userId: number,
+    userId: string,
     dto: SyncTagsDto,
   ): Promise<{
     success: boolean;
     summary: {
-      sourceChannel: number;
-      destinationChannels: number[];
+      sourceChannel: string;
+      destinationChannels: string[];
       totalTagsProcessed: number;
       created: number;
       updated: number;
       skipped: number;
     };
     details: Array<{
-      channelId: number;
+      channelId: string;
       created: number;
       updated: number;
       skipped: number;
@@ -358,7 +358,7 @@ export class ConversationTagsService {
     );
 
     // Group tags theo channelId để dễ xử lý
-    const tagsByChannel = new Map<number, Map<string, TagEntity>>();
+    const tagsByChannel = new Map<string, Map<string, TagEntity>>();
     for (const tag of allDestinationTags) {
       if (!tagsByChannel.has(tag.channelId)) {
         tagsByChannel.set(tag.channelId, new Map());
@@ -371,7 +371,7 @@ export class ConversationTagsService {
     let totalUpdated = 0;
     let totalSkipped = 0;
     const details: Array<{
-      channelId: number;
+      channelId: string;
       created: number;
       updated: number;
       skipped: number;
@@ -379,8 +379,8 @@ export class ConversationTagsService {
 
     // Chuẩn bị bulk operations
     const tagsToCreate: Array<Partial<TagEntity>> = [];
-    const tagsToUpdate: Array<{ id: number; data: Partial<TagEntity> }> = [];
-    const tagsToDelete: number[] = [];
+    const tagsToUpdate: Array<{ id: string; data: Partial<TagEntity> }> = [];
+    const tagsToDelete: string[] = [];
 
     // Process từng destination channel
     for (const destChannelId of dto.destinationChannelIds) {
@@ -464,7 +464,7 @@ export class ConversationTagsService {
       summary: {
         sourceChannel: dto.sourceChannelId,
         destinationChannels: dto.destinationChannelIds,
-        totalTagsProcessed: sourceTags.length,
+        totalTagsProcessed: totalCreated + totalUpdated + totalSkipped,
         created: totalCreated,
         updated: totalUpdated,
         skipped: totalSkipped,

@@ -1,9 +1,8 @@
-import { ChannelWebhookStatusEnum } from "@/features/channel/types/enums/channel-webhook-status.enum"
-import { ChannelSyncStatusEnum } from "@/features/channel/types/enums/channel-sync-status.enum"
+import { ChannelWebhookStatusEnum, ChannelSyncStatusEnum } from "@/lib/shared/enums"
 import { FacebookPage } from "@/features/facebook/types"
 
 export interface FacebookPageWithStatus extends FacebookPage {
-  channelId?: number
+  channelId?: string
   webhookStatus?: ChannelWebhookStatusEnum
   syncStatus?: ChannelSyncStatusEnum
   lastSyncedAt?: Date

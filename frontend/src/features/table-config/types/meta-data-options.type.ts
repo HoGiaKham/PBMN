@@ -1,4 +1,4 @@
-import { DataSource } from "./column"
+import { DataSource } from "@/lib/shared/enums"
 
 export interface MetadataOptions {
   withColumns?: boolean

@@ -1,10 +1,8 @@
 import {
-  IsInt,
   IsObject,
   IsOptional,
   IsString,
   MaxLength,
-  Min,
 } from "class-validator";
 
 export class SendMessageDto {
@@ -22,7 +20,6 @@ export class SendMessageDto {
   metadata?: Record<string, unknown>;
 
   @IsOptional()
-  @IsInt()
-  @Min(1)
-  overrideSenderId?: number;
+  @IsString()
+  overrideSenderId?: string;
 }

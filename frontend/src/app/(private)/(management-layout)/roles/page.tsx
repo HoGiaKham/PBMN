@@ -6,7 +6,7 @@ import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { getAllPermissions } from "@/features/permission/services/permission-service"
 import { Permission } from "@/features/permission/types"
 import { deleteRole, getRoles, updateRolePermissions } from "@/features/role/services/role-service"
-import { Role } from "@/features/role/types"
+import { Role, RolePermissionChange } from "@/features/role/types"
 import {
   LuCircleFadingPlus as CircleFadingPlus,
   LuRotateCcw as RotateCcw,
@@ -17,13 +17,7 @@ import { catchError, finalize, forkJoin, from, of, switchMap, timer } from "rxjs
 import RBACMatrix from "./components/RBACMatrix"
 import RoleModalForm from "./components/RoleModalForm"
 
-export type ChangeType = "add" | "remove"
-
-export type ChangePermission = {
-  roleId: number
-  permissionId: number
-  type: ChangeType
-}
+export type ChangePermission = RolePermissionChange
 
 export default function RolesPage() {
   const { setMessage } = useMessageToastStore()

@@ -13,7 +13,7 @@ export class FileUploadService {
   ) {}
 
   async findAllByUser(
-    userId: number,
+    userId: string,
     query: PaginatedQuery,
     destination?: string,
   ): Promise<PaginatedResult<UploadFile>> {
@@ -36,13 +36,13 @@ export class FileUploadService {
     return new PaginatedResult(data, total, page, limit);
   }
 
-  async findOne(id: number, userId: number) {
+  async findOne(id: string, userId: string) {
     const file = await this.repo.findOne({ where: { id, userId } });
     if (!file) throw new NotFoundException("File not found");
     return file;
   }
 
-  async remove(id: number, userId: number) {
+  async remove(id: string, userId: string) {
     const file = await this.findOne(id, userId);
     await this.repo.remove(file);
     return { success: true };

@@ -1,13 +1,6 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Index } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 /**
  * Entity cho Facebook Comment từ webhook feed
@@ -17,10 +10,7 @@ import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 @Index(["commentId"], { unique: true })
 @Index(["postId"])
 @Index(["channelId", "createdTime"])
-export class FacebookCommentEntity extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class FacebookCommentEntity extends BaseSnowflakeEntity {
   @Column({ name: "comment_id" })
   commentId: string; // Facebook comment ID (từ value.comment_id)
 
@@ -30,8 +20,8 @@ export class FacebookCommentEntity extends BaseTimestampEntity {
   @Column({ nullable: true, name: "parent_id" })
   parentId?: string; // Parent ID (có thể là post hoặc comment khác)
 
-  @Column({ name: "channel_id" })
-  channelId: number; // Channel ID (từ page ID)
+  @Column({ type: "bigint", name: "channel_id" })
+  channelId: string; // Channel ID (từ page ID)
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })
   @JoinColumn({ name: "channel_id" })

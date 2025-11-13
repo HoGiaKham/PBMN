@@ -4,8 +4,8 @@ import { useMemo } from "react"
 import FacebookInsightSidebar from "./FacebookInsightSidebar"
 type Props = {
   accountId: string
-  internalAccountId: number
-  internalChannelId: number
+  internalAccountId: string
+  internalChannelId: string
   campaignId?: string
   adsetId?: string
   adId?: string

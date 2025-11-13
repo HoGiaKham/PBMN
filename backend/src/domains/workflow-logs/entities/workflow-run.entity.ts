@@ -1,18 +1,16 @@
 // src/shared/workflow-logs/entities/workflow-run.entity.ts
-import { Column, Entity, Index, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, Index } from "typeorm";
 import { WorkflowRunStatus } from "../types/enums/workflow-log.enums";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "workflow_runs" })
 @Index("idx_wf_runs_batch_workflow", ["batchId", "workflowId", "workflowName"])
-export class WorkflowRun {
-  @PrimaryGeneratedColumn({ type: "bigint" })
-  id: number;
-
+export class WorkflowRun extends BaseSnowflakeEntity {
   @Column({ type: "bigint", name: "batch_id" })
-  batchId: number;
+  batchId: string;
 
   @Column({ type: "bigint", name: "workflow_id" })
-  workflowId: number;
+  workflowId: string;
 
   @Column({ type: "varchar", length: 80, name: "workflow_name" })
   workflowName: string;

@@ -1,10 +1,8 @@
 import { Channel } from "@/features/channel/types"
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
-export interface GroupChannelChat {
-  id: number
+export interface GroupChannelChat extends IdentifiableEntity, TimestampedEntity {
   name: string
   channels: Channel[]
-  createdAt: string
-  updatedAt: string
-  channelMetadata?: Record<number, Channel>
+  channelMetadata?: Record<string, Channel>
 }

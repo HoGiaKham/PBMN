@@ -51,7 +51,7 @@ export class FacebookAdCreativesService {
    *   + search: lọc client-side theo tên
    */
   async getCreatives(
-    userId: number,
+    userId: string,
     paramsIn: ListFacebookCreativesParams,
   ): Promise<FacebookResponse<FacebookAdCreative>> {
     try {

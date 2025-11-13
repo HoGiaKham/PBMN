@@ -4,7 +4,7 @@
  */
 export interface ListFacebookCampaignsDto {
   /** ID tài khoản quảng cáo Facebook lưu trong hệ thống nội bộ */
-  internalAccountId?: number | null
+  internalAccountId?: string | null
 
   /** ID tài khoản quảng cáo Facebook (thường dạng act_1234567890) */
   accountId?: string | null

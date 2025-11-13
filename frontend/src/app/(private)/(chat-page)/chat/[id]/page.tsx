@@ -38,7 +38,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
     fetchData()
   }, [id])
 
-  const channelIds = useMemo(() => (channel ? [channel.id] : []), [channel])
+  const channelIds = useMemo(() => (channel ? [String(channel.id)] : []), [channel])
 
   if (!channel) return null
 
@@ -65,8 +65,8 @@ function ChatPageContent({ channel }: { channel: Channel }) {
   const [isSidebarInfoOverlay, setIsSidebarInfoOverlay] = useState(false)
   const hasUserAdjustedSidebarRef = useRef(false)
 
-  const channelMetadata: Record<number, Channel> = useMemo(() => {
-    return { [channel.id]: channel }
+  const channelMetadata: Record<string, Channel> = useMemo(() => {
+    return { [String(channel.id)]: channel }
   }, [channel])
 
   // Set header content cho trang chat - truyền context vào component
@@ -81,7 +81,7 @@ function ChatPageContent({ channel }: { channel: Channel }) {
   }, [setHeaderContent, conversationsContext])
 
   const handleChannelChange = useMemo(
-    () => (channelId: number) => router.push(`/chat/${channelId}`),
+    () => (channelId: string) => router.push(`/chat/${channelId}`),
     [router],
   )
 
@@ -151,7 +151,7 @@ function ChatPageContent({ channel }: { channel: Channel }) {
         <ChatMessage
           conversationId={selectedId}
           psid={selectedConversation?.psid}
-          channelId={channel.id}
+          channelId={String(channel.id)}
           channelMetadata={channelMetadata}
         />
       </main>

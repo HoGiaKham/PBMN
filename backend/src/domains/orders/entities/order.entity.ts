@@ -66,8 +66,8 @@ export class OrderEntity extends BaseSnowflakeEntity {
   /**
    * Channel ID (kênh/trang nơi đơn hàng được tạo)
    */
-  @Column({ nullable: true, name: "channel_id" })
-  channelId?: number;
+  @Column({ type: "bigint", nullable: true, name: "channel_id" })
+  channelId?: string | null;
 
   // ============ CUSTOMER INFORMATION ============
   @Column({ type: "uuid", name: "customer_id" })
@@ -246,15 +246,15 @@ export class OrderEntity extends BaseSnowflakeEntity {
   statusUpdatedAt?: Date; // Thời gian trạng thái đơn hàng thay đổi lần cuối
 
   // ============ USER TRACKING ============
-  @Column({ nullable: true, name: "created_by" })
-  createdBy?: number;
+  @Column({ type: "bigint", nullable: true, name: "created_by" })
+  createdBy?: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "created_by" })
   creator?: User;
 
-  @Column({ nullable: true, name: "updated_by" })
-  updatedBy?: number;
+  @Column({ type: "bigint", nullable: true, name: "updated_by" })
+  updatedBy?: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "updated_by" })

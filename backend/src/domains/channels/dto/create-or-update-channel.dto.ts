@@ -2,7 +2,6 @@ import {
   IsDate,
   IsEnum,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
 } from "class-validator";
@@ -13,8 +12,8 @@ import {
 
 export class CreateOrUpdateChannelDto {
   @IsNotEmpty()
-  @IsNumber()
-  userId: number;
+  @IsString()
+  userId: string;
 
   @IsNotEmpty()
   @IsString()
@@ -38,7 +37,7 @@ export class CreateOrUpdateChannelDto {
 
   @IsNotEmpty()
   @IsString()
-  accountId: number;
+  accountId: string;
 
   @IsNotEmpty()
   @IsDate()

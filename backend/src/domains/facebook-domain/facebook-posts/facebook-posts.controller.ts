@@ -23,7 +23,7 @@ export class FacebookPostsController {
    */
   @Get()
   getPagePosts(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() q: ListFacebookPostsDto,
   ): Promise<FacebookResponse<FacebookPagePost>> {
     return this.fbPostsService.getPagePosts(userId, q);
@@ -38,7 +38,7 @@ export class FacebookPostsController {
    */
   @Get(":postId")
   async getPostDetail(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("postId") postId: string,
     @Query() query: FacebookRequestDto,
   ): Promise<FacebookPagePost | null> {

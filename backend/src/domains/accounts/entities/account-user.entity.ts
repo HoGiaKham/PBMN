@@ -1,30 +1,21 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Unique,
-} from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Unique } from "typeorm";
 import { User } from "src/domains/users/entities/user.entity";
 import { Account } from "./account.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("account_user")
-@Unique(["userId", "accountId"])
-export class AccountUser extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
+@Unique("UQ_account_user_user_account", ["userId", "accountId"])
+export class AccountUser extends BaseSnowflakeEntity {
 
-  @Column({ name: "user_id" })
-  userId: number;
+  @Column({ type: "bigint", name: "user_id" })
+  userId: string;
 
   @ManyToOne(() => User, { onDelete: "CASCADE" })
   @JoinColumn({ name: "user_id" })
   user: User;
 
-  @Column({ name: "account_id" })
-  accountId: number;
+  @Column({ type: "bigint", name: "account_id" })
+  accountId: string;
 
   @ManyToOne(() => Account, (account) => account.accountUsers, {
     onDelete: "CASCADE",

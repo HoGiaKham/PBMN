@@ -37,8 +37,8 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
   }
 
   private async syncChannels(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     accessToken: string,
     expiresAt: Date,
   ) {
@@ -63,8 +63,8 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
   }
 
   private async syncAdChannels(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     accessToken: string,
   ) {
     const existingAdChannels = await this.adChannelService.getAll(
@@ -88,8 +88,8 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
   }
 
   private mapFacebookAccountsToAdChannels(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     accessToken: string,
     accounts: FacebookAdAccount[],
   ): CreateOrUpdateAdChannelDto[] {
@@ -104,8 +104,8 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
   }
 
   private mapFacebookPagesToChannels(
-    userId: number,
-    accountId: number,
+    userId: string,
+    accountId: string,
     expiresAt: Date,
     pages: FacebookPage[],
   ): CreateOrUpdateChannelDto[] {

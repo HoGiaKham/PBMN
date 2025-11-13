@@ -10,9 +10,9 @@ export class ListFacebookAdsetsDto {
   /**
    * ID tài khoản quảng cáo nội bộ (hệ thống của bạn)
    */
-  @Type(() => Number)
-  @IsNumber()
-  internalAccountId: number;
+  @Type(() => String)
+  @IsString()
+  internalAccountId: string;
 
   /**
    * ID tài khoản quảng cáo Facebook (ví dụ "act_1234567890")

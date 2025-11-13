@@ -6,7 +6,7 @@ import { AccountChannel } from "src/domains/channels/entities/account-channel.en
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelSyncLogEntity } from "src/domains/channels/entities/channel-sync-log.entity";
 import { ChannelSyncLogRepository } from "src/domains/channels/repositories/channel-sync-log.repository";
-import { ChannelSyncLogRepositoryToken } from "src/domains/channels/repositories/channel-sync-log.repository.interface";
+import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { GroupChannelChatModule } from "src/domains/group-channel-chat/group-channel-chat.module";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";

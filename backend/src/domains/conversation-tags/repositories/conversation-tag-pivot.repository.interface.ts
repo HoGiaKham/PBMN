@@ -11,31 +11,29 @@ export interface IConversationTagPivotRepository
    * Lấy tất cả tags của một conversation
    */
   findByConversationId(
-    conversationId: number,
+    conversationId: string,
   ): Promise<ConversationTagPivotEntity[]>;
 
   /**
    * Tìm quan hệ conversation-tag cụ thể
    */
   findByConversationIdAndTagId(
-    conversationId: number,
-    tagId: number,
+    conversationId: string,
+    tagId: string,
   ): Promise<ConversationTagPivotEntity | null>;
 
   /**
    * Xóa tất cả tags của một conversation
    */
-  deleteByConversationId(conversationId: number): Promise<number>;
+  deleteByConversationId(conversationId: string): Promise<number>;
 
   /**
    * Xóa một tag khỏi conversation
    */
   deleteByConversationIdAndTagId(
-    conversationId: number,
-    tagId: number,
+    conversationId: string,
+    tagId: string,
   ): Promise<boolean>;
 }
 
-export const ConversationTagPivotRepositoryToken = Symbol(
-  "IConversationTagPivotRepository",
-);
+export { ConversationTagPivotRepositoryToken } from "src/shared/tokens/di.tokens";

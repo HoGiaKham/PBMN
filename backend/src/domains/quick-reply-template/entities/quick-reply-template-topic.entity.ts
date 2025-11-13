@@ -11,15 +11,14 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity("quick_reply_template_topic")
 @Index(["name", "channelId"], { unique: true })
 export class QuickReplyTemplateTopicEntity extends BaseSnowflakeEntity {
-
   @Column({ length: 255, name: "name" })
   name: string; // Tên topic (VD: "Chào hỏi", "Tư vấn sản phẩm", "Giải đáp thắc mắc")
 
   @Column({ length: 7, default: "#3B82F6", name: "color" })
   color: string; // Màu topic (hex color)
 
-  @Column({ name: "channel_id" })
-  channelId: number;
+  @Column({ type: "bigint", name: "channel_id" })
+  channelId: string;
 
   @ManyToOne(() => Channel, { nullable: false, onDelete: "CASCADE" })
   @JoinColumn({ name: "channel_id" })
@@ -29,8 +28,8 @@ export class QuickReplyTemplateTopicEntity extends BaseSnowflakeEntity {
   @OneToMany(() => QuickReplyTemplateEntity, (template) => template.topic)
   templates: QuickReplyTemplateEntity[];
 
-  @Column({ nullable: true, name: "created_by" })
-  createdBy?: number;
+  @Column({ type: "bigint", nullable: true, name: "created_by" })
+  createdBy?: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "created_by" })

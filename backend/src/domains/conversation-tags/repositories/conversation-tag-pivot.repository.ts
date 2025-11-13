@@ -21,7 +21,7 @@ export class ConversationTagPivotRepository
   }
 
   async findByConversationId(
-    conversationId: number,
+    conversationId: string,
   ): Promise<ConversationTagPivotEntity[]> {
     return this.repository.find({
       where: { conversationId },
@@ -48,8 +48,8 @@ export class ConversationTagPivotRepository
   }
 
   async findByConversationIdAndTagId(
-    conversationId: number,
-    tagId: number,
+    conversationId: string,
+    tagId: string,
   ): Promise<ConversationTagPivotEntity | null> {
     return this.repository.findOne({
       where: { conversationId, tagId },
@@ -69,13 +69,13 @@ export class ConversationTagPivotRepository
     });
   }
 
-  async deleteByConversationId(conversationId: number): Promise<number> {
+  async deleteByConversationId(conversationId: string): Promise<number> {
     return this.deleteMany({ conversationId });
   }
 
   async deleteByConversationIdAndTagId(
-    conversationId: number,
-    tagId: number,
+    conversationId: string,
+    tagId: string,
   ): Promise<boolean> {
     const result = await this.repository.delete({ conversationId, tagId });
     return (result.affected ?? 0) > 0;

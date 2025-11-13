@@ -4,14 +4,14 @@ import { Socket } from "socket.io-client"
 export type FacebookSyncStatus = "PENDING" | "SYNCING" | "SUCCESS" | "FAILED" | "PARTIAL_ERROR"
 
 export interface FacebookSyncStatusUpdate {
-  channelId: number
+  channelId: string
   pageId: string
   syncStatus: FacebookSyncStatus
   lastSyncedAt?: Date | string
 }
 
 export interface FacebookWebhookStatusUpdate {
-  channelId: number
+  channelId: string
   pageId: string
   webhookStatus: string
 }

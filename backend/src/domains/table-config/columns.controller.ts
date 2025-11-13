@@ -1,16 +1,5 @@
 // src/features/columns/controllers/columns.controller.ts
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseIntPipe,
-  Post,
-  Put,
-  Query,
-  UseGuards,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { ColumnsService } from "./columns.service";
 import { FilterColumnDto } from "./dto/filter-column.dto";
@@ -27,7 +16,7 @@ export class ColumnsController {
   }
 
   @Get(":id")
-  getOne(@Param("id", ParseIntPipe) id: number) {
+  getOne(@Param("id") id: string) {
     return this.service.findOne(id);
   }
 
@@ -37,12 +26,12 @@ export class ColumnsController {
   }
 
   @Put(":id")
-  update(@Param("id", ParseIntPipe) id: number, @Body() dto: UpsertColumnDto) {
+  update(@Param("id") id: string, @Body() dto: UpsertColumnDto) {
     return this.service.update(id, dto);
   }
 
   @Delete(":id")
-  remove(@Param("id", ParseIntPipe) id: number) {
+  remove(@Param("id") id: string) {
     return this.service.remove(id);
   }
 }

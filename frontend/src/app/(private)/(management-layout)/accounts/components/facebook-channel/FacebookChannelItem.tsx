@@ -1,8 +1,7 @@
 "use client"
 
-import { ChannelWebhookStatusEnum } from "@/features/channel/types/enums/channel-webhook-status.enum"
+import { ChannelSyncStatusEnum, ChannelWebhookStatusEnum } from "@/lib/shared/enums"
 import type { FacebookPageWithStatus } from "@/features/channel/types"
-import { ChannelSyncStatusEnum } from "@/features/channel/types/enums/channel-sync-status.enum"
 import { formatDate } from "@/lib/server"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import clsx from "clsx"
@@ -138,7 +137,7 @@ type Props = {
   pendingChange?: boolean // Giá trị pending từ parent (nếu user đã toggle)
   onToggle: (pageId: string) => void
   onCheckWebhook?: (
-    channelId: number,
+    channelId: string,
     pageId: string,
     pageName: string,
     accessToken: string,

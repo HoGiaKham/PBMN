@@ -2,10 +2,8 @@ import { Inject, Injectable } from "@nestjs/common";
 import { ConversationCommentEntity } from "./entities/conversation-comment.entity";
 import { CreateConversationCommentDto } from "./dto/create-conversation-comment.dto";
 import { UpdateConversationCommentDto } from "./dto/update-conversation-comment.dto";
-import {
-  IConversationCommentRepository,
-  ConversationCommentRepositoryToken,
-} from "./repositories/conversation-comment.repository.interface";
+import { IConversationCommentRepository } from "./repositories/conversation-comment.repository.interface";
+import { ConversationCommentRepositoryToken } from "src/shared/tokens/di.tokens";
 import {
   PermissionDeniedException,
   ResourceNotFoundException,
@@ -30,7 +28,7 @@ export class ConversationCommentsService {
    * Lấy tất cả comments của một conversation
    */
   async getCommentsByConversationId(
-    conversationId: number,
+    conversationId: string,
   ): Promise<ConversationCommentEntity[]> {
     return this.commentRepository.findByConversationId(conversationId);
   }
@@ -38,7 +36,7 @@ export class ConversationCommentsService {
   /**
    * Lấy một comment theo ID
    */
-  async getCommentById(id: number): Promise<ConversationCommentEntity> {
+  async getCommentById(id: string): Promise<ConversationCommentEntity> {
     const comment = await this.commentRepository.findById(id);
 
     if (!comment) {
@@ -52,7 +50,7 @@ export class ConversationCommentsService {
    * Tạo comment mới
    */
   async createComment(
-    userId: number,
+    userId: string,
     dto: CreateConversationCommentDto,
   ): Promise<ConversationCommentEntity> {
     return this.commentRepository.createWithCreator({
@@ -67,8 +65,8 @@ export class ConversationCommentsService {
    * Chỉ cho phép người tạo comment được edit
    */
   async updateComment(
-    userId: number,
-    id: number,
+    userId: string,
+    id: string,
     dto: UpdateConversationCommentDto,
   ): Promise<ConversationCommentEntity> {
     const comment = await this.commentRepository.findById(id);
@@ -96,7 +94,7 @@ export class ConversationCommentsService {
    * Xóa comment
    * Chỉ cho phép người tạo comment được xóa
    */
-  async deleteComment(userId: number, id: number): Promise<void> {
+  async deleteComment(userId: string, id: string): Promise<void> {
     const comment = await this.commentRepository.findById(id);
 
     if (!comment) {
@@ -118,7 +116,7 @@ export class ConversationCommentsService {
    * Xóa tất cả comments của một conversation
    */
   async deleteCommentsByConversationId(
-    conversationId: number,
+    conversationId: string,
   ): Promise<number> {
     return this.commentRepository.deleteByConversationId(conversationId);
   }

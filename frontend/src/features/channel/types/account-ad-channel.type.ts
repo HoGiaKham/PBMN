@@ -1,10 +1,9 @@
+import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
-export interface AccountAdChannel {
-  id: number
-  adChannelId: number
-  accountId: number
-  userId?: number
+export interface AccountAdChannel extends IdentifiableEntity, TimestampedEntity {
+  adChannelId: string
+  accountId: string
+  userId?: string
   isActive: boolean
   accessToken?: string
-  createdAt: Date
 }

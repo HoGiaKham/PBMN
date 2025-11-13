@@ -14,23 +14,23 @@ export class AccountAdChannelTypeOrmRepository
   ) {}
 
   findByUserAccountChannel(
-    userId: number,
-    accountId: number,
-    adChannelId: number,
+    userId: string,
+    accountId: string,
+    adChannelId: string,
   ): Promise<AccountAdChannel | null> {
     return this.repo.findOne({
       where: { userId, accountId, adChannelId },
     });
   }
 
-  async updateAccessToken(id: number, accessToken: string): Promise<void> {
+  async updateAccessToken(id: string, accessToken: string): Promise<void> {
     await this.repo.update({ id }, { accessToken });
   }
 
   async createMapping(
-    userId: number,
-    accountId: number,
-    adChannelId: number,
+    userId: string,
+    accountId: string,
+    adChannelId: string,
     accessToken: string,
   ): Promise<void> {
     await this.repo.insert({

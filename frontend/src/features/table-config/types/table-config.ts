@@ -1,19 +1,14 @@
-import { TableConfigSource } from "./column"
-
-export enum TableConfigScope {
-  USER = "user",
-  GLOBAL = "global",
-}
+import { TableConfigScope, TableConfigSource } from "@/lib/shared/enums"
 
 export interface TableConfigColumn {
-  columnId: number
+  columnId: string
   orderIndex: number // vị trí trong UI
 }
 
 export interface TableConfig {
-  id: number
+  id: string
   name: string
-  ownerId?: number | null
+  ownerId?: string | null
   scope: TableConfigScope
   source: TableConfigSource
   columns: TableConfigColumn[]

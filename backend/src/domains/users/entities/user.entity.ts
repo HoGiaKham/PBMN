@@ -1,14 +1,7 @@
 import { Role } from "src/domains/roles/entities/role.entity";
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  DeleteDateColumn,
-  ManyToMany,
-  JoinTable,
-} from "typeorm";
+import { Entity, Column, DeleteDateColumn, ManyToMany, JoinTable } from "typeorm";
 import { Exclude } from "class-transformer";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 /**
  * User Entity
@@ -17,10 +10,7 @@ import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
  * → Tự động loại bỏ khỏi API responses (qua TransformResponseInterceptor)
  */
 @Entity("user")
-export class User extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
+export class User extends BaseSnowflakeEntity {
   @Column({ unique: true, name: "username" })
   username: string;
 

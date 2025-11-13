@@ -6,13 +6,13 @@ import { Tag } from "@/features/conversation-tags/types/tag.types"
  * Bao gồm tags và quick reply templates
  */
 export interface ChannelSettingsDto {
-  channelId: number
+  channelId: string
   tags: Tag[]
   quickTemplateMessages: QuickReplyTemplate[]
   users: ChannelUser[]
 }
 
 export interface ChannelUser {
-  id: number
+  id: string
   fullName: string
 }

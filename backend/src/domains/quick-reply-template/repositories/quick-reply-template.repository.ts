@@ -17,7 +17,7 @@ export class QuickReplyTemplateRepository
   ) {}
 
   async findByChannelId(
-    channelId: number,
+    channelId: string,
   ): Promise<QuickReplyTemplateEntity[]> {
     return this.repository
       .createQueryBuilder("template")
@@ -36,7 +36,7 @@ export class QuickReplyTemplateRepository
   }
 
   async findByChannelIds(
-    channelIds: number[],
+    channelIds: string[],
   ): Promise<QuickReplyTemplateEntity[]> {
     if (channelIds.length === 0) {
       return [];
@@ -176,7 +176,7 @@ export class QuickReplyTemplateRepository
     return count > 0;
   }
 
-  async deleteByChannelId(channelId: number): Promise<void> {
+  async deleteByChannelId(channelId: string): Promise<void> {
     await this.repository.delete({ channelId });
   }
 

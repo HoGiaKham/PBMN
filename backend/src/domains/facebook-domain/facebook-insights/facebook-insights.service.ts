@@ -30,7 +30,7 @@ export class FacebookInsightsService {
    * Trả về dữ liệu + paging của Graph API. Có cache theo URL + params + user.
    */
   async getInsights(
-    userId: number,
+    userId: string,
     dto: GetFacebookInsightsDto,
   ): Promise<FacebookResponse<FacebookInsight>> {
     const token = await this.fbAdAccountsService.getAccessTokenById(

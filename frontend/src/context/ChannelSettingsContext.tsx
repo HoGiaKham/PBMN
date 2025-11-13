@@ -3,6 +3,8 @@
 import { getChannelSettingsBatch } from "@/features/channel/services/channel-service"
 import { ChannelSettingsDto } from "@/features/channel/types"
 import { Tag } from "@/features/conversation-tags/types/tag.types"
+import { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
+import { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
 import {
   createContext,
   ReactNode,
@@ -14,12 +16,12 @@ import {
 } from "react"
 
 interface ChannelSettingsContextValue {
-  settings: Record<number, ChannelSettingsDto>
+  settings: Record<string, ChannelSettingsDto>
   allTags: Tag[]
   allUsers: Array<{ id: number; fullName: string }> // Users từ tất cả channels
   loading: boolean
 
-  getSettings: (channelId: number) => ChannelSettingsDto | undefined
+  getSettings: (channelId: string) => ChannelSettingsDto | undefined
   refreshSettings: () => Promise<void>
 }
 
@@ -30,9 +32,9 @@ export function ChannelSettingsProvider({
   channelIds,
 }: {
   children: ReactNode
-  channelIds: number[]
+  channelIds: string[]
 }) {
-  const [settings, setSettings] = useState<Record<number, ChannelSettingsDto>>({})
+  const [settings, setSettings] = useState<Record<string, ChannelSettingsDto>>({})
   const [loading, setLoading] = useState(false)
 
   const channelIdsStr = useMemo(() => channelIds.join(","), [channelIds])
@@ -47,7 +49,7 @@ export function ChannelSettingsProvider({
       setLoading(true)
       try {
         const settingsData = await getChannelSettingsBatch(channelIds)
-        setSettings(settingsData)
+        setSettings(normalizeSettings(settingsData))
       } catch (error) {
         console.error("Failed to load channel settings:", error)
       } finally {
@@ -76,7 +78,7 @@ export function ChannelSettingsProvider({
   }, [settings])
 
   const allUsers = useMemo(() => {
-    const usersMap = new Map<number, { id: number; fullName: string }>()
+    const usersMap = new Map<number, { id: number; fullName: string }>() 
 
     Object.values(settings).forEach((setting: ChannelSettingsDto) => {
       if (setting.users) {
@@ -93,7 +95,7 @@ export function ChannelSettingsProvider({
 
   const getSettings = useMemo(
     () =>
-      (channelId: number): ChannelSettingsDto | undefined => {
+      (channelId: string): ChannelSettingsDto | undefined => {
         return settings[channelId]
       },
     [settings],
@@ -108,7 +110,7 @@ export function ChannelSettingsProvider({
     setLoading(true)
     try {
       const settingsData = await getChannelSettingsBatch(channelIds)
-      setSettings(settingsData)
+      setSettings(normalizeSettings(settingsData))
     } catch (error) {
       console.error("Failed to load channel settings:", error)
     } finally {
@@ -137,4 +139,55 @@ export function useChannelSettingsContext() {
     throw new Error("useChannelSettingsContext must be used within ChannelSettingsProvider")
   }
   return context
+}
+
+function normalizeTag(tag: Tag): Tag {
+  return {
+    ...tag,
+    id: String(tag.id),
+    channelId: String(tag.channelId),
+    createdBy: tag.createdBy ? String(tag.createdBy) : undefined,
+    creator: tag.creator
+      ? {
+          ...tag.creator,
+          id: String(tag.creator.id),
+        }
+      : tag.creator,
+  }
+}
+
+function normalizeQuickReplyTemplate(template: QuickReplyTemplate): QuickReplyTemplate {
+  return {
+    ...template,
+    channelId: String(template.channelId),
+    topic: template.topic
+      ? {
+          ...template.topic,
+          channelId: String(template.topic.channelId),
+          createdBy: template.topic.createdBy ? String(template.topic.createdBy) : undefined,
+          creator: template.topic.creator
+            ? { ...template.topic.creator, id: String(template.topic.creator.id) }
+            : template.topic.creator,
+        }
+      : template.topic,
+    createdBy: template.createdBy ? String(template.createdBy) : undefined,
+    updatedBy: template.updatedBy ? String(template.updatedBy) : undefined,
+  }
+}
+
+function normalizeSettings(
+  settings: Record<string, ChannelSettingsDto>,
+): Record<string, ChannelSettingsDto> {
+  return Object.fromEntries(
+    Object.entries(settings).map(([key, value]) => [
+      key,
+      {
+        ...value,
+        tags: value.tags?.map(normalizeTag) ?? [],
+        quickTemplateMessages: value.quickTemplateMessages?.map(normalizeQuickReplyTemplate) ?? [],
+        users: value.users?.map((user) => ({ ...user, id: String(user.id) })) ?? [],
+        channelId: String(value.channelId),
+      },
+    ]),
+  )
 }

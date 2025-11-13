@@ -23,7 +23,7 @@ import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK G
 import IconButton from "../../button/IconButton"
 
 type Props = {
-  adChannelId: number
+  adChannelId: string
   pageWelcomeMessage: any
   onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
 }
@@ -69,7 +69,7 @@ export default function FacebookPageWelcomeMessages({
 }
 
 type InnerProps = {
-  adChannelId: number
+  adChannelId: string
   pageWelcomeMessage: any
   onChange: ({ value, json }: { value?: PageWelcomeMessage; json: string }) => void
   onClose: () => void

@@ -1,7 +1,6 @@
-import { IsInt, Min } from "class-validator";
+import { IsString } from "class-validator";
 
 export class CreateDirectConversationDto {
-  @IsInt()
-  @Min(1)
-  recipientId: number;
+  @IsString()
+  recipientId: string;
 }

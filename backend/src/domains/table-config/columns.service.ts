@@ -84,7 +84,7 @@ export class ColumnsService {
     return { data, total, page, limit };
   }
 
-  async findOne(id: number) {
+  async findOne(id: string) {
     const row = await this.colRepo.findOne({
       where: { id },
       relations: { group: true },
@@ -121,7 +121,7 @@ export class ColumnsService {
     }
   }
 
-  async update(id: number, dto: UpsertColumnDto) {
+  async update(id: string, dto: UpsertColumnDto) {
     const col = await this.colRepo.findOne({
       where: { id },
       relations: { group: true },
@@ -156,7 +156,7 @@ export class ColumnsService {
     }
   }
 
-  async remove(id: number) {
+  async remove(id: string) {
     const res = await this.colRepo.delete(id);
     if (!res.affected) throw new NotFoundException("Column not found");
     return { success: true };

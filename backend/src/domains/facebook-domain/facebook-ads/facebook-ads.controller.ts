@@ -31,7 +31,7 @@ export class FacebookAdsController {
    */
   @Get()
   async getAds(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Query() query: ListFacebookAdsDto,
   ): Promise<FacebookResponse<FacebookAd>> {
     return this.fbAdsService.getAds(userId, query);
@@ -39,7 +39,7 @@ export class FacebookAdsController {
 
   @Post("/create-quick-ads")
   async createQuickAds(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body() dto: QuickAdsDto,
   ) {
     return this.fbAdsService.createQuickAds(userId, dto);
@@ -47,7 +47,7 @@ export class FacebookAdsController {
 
   @Put(":adId/status")
   async updateStatus(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Param("adId") adId: string,
     @Body() dto: UpdateFacebookCampaignStatusDto,
   ): Promise<{ success: boolean }> {

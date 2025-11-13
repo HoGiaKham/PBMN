@@ -46,7 +46,7 @@ export class FacebookAdsetsService {
    *   + search: lọc client-side theo tên
    */
   async getAdsets(
-    userId: number,
+    userId: string,
     dto: ListFacebookAdsetsDto,
   ): Promise<FacebookResponse<FacebookAdset>> {
     // Lấy access token theo user + internalAccountId
@@ -124,7 +124,7 @@ export class FacebookAdsetsService {
   }
 
   async getAdsetDetail(
-    userId: number,
+    userId: string,
     adsetId: string,
     dto: FacebookRequestDto,
   ): Promise<FacebookAdset> {
@@ -186,7 +186,7 @@ export class FacebookAdsetsService {
   }
 
   async createAdset(
-    userId: number,
+    userId: string,
     dto: CreateFacebookAdsetDto,
   ): Promise<{ id: string }> {
     const token =
@@ -238,7 +238,7 @@ export class FacebookAdsetsService {
    * - Không cache; xoá cache list campaign theo tag
    */
   async updateAdsetStatus(
-    userId: number,
+    userId: string,
     dto: UpdateFacebookCampaignStatusDto,
   ): Promise<HttpResult> {
     const token =

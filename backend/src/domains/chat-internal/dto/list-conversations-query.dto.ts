@@ -1,25 +1,13 @@
 import {
-  IsInt,
   IsOptional,
-  IsPositive,
   IsString,
-  MaxLength,
-  Min,
+  MaxLength
 } from "class-validator";
+import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 
-export class ListConversationsQueryDto {
+export class ListConversationsQueryDto extends PaginatedQuery {
   @IsOptional()
   @IsString()
   @MaxLength(120)
   keyword?: string;
-
-  @IsOptional()
-  @IsInt()
-  @IsPositive()
-  page?: number;
-
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  limit?: number;
 }

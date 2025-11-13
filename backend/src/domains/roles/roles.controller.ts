@@ -32,17 +32,12 @@ export class RolesController {
   }
 
   @Put(":id")
-  async update(
-    @Param("id", ParseIntPipe) id: number,
-    @Body() dto: UpdateRoleDto,
-  ) {
+  async update(@Param("id") id: string, @Body() dto: UpdateRoleDto) {
     return this.rolesService.update(id, dto);
   }
 
   @Delete(":id")
-  async delete(
-    @Param("id", ParseIntPipe) id: number,
-  ): Promise<{ success: boolean }> {
+  async delete(@Param("id") id: string): Promise<{ success: boolean }> {
     const success = await this.rolesService.delete(id);
     if (!success)
       throw new NotFoundException("Role not found or already deleted");

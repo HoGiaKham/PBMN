@@ -23,7 +23,7 @@ export abstract class BaseRepository<TEntity extends ObjectLiteral>
     return this.repository.find(options);
   }
 
-  async findById(id: number): Promise<TEntity | null> {
+  async findById(id: string | number): Promise<TEntity | null> {
     return this.repository.findOne({
       where: { id } as unknown as FindOptionsWhere<TEntity>,
     });
@@ -42,7 +42,7 @@ export abstract class BaseRepository<TEntity extends ObjectLiteral>
     return this.repository.save(entity) as unknown as Promise<TEntity>;
   }
 
-  async update(id: number, data: Partial<TEntity>): Promise<void> {
+  async update(id: string | number, data: Partial<TEntity>): Promise<void> {
     await this.repository.update(id, data as any);
   }
 
@@ -53,7 +53,7 @@ export abstract class BaseRepository<TEntity extends ObjectLiteral>
     });
   }
 
-  async delete(id: number): Promise<boolean> {
+  async delete(id: string | number): Promise<boolean> {
     const result = await this.repository.delete(id);
     return (result.affected ?? 0) > 0;
   }
