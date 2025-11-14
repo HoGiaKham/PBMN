@@ -198,6 +198,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       );
       return { status: "completed" };
     } catch (error) {
+      this.logger.error(error);
       await this.failSync(
         payload,
         `Unexpected error: ${error?.message ?? "Unknown error"}`,

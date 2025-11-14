@@ -17,7 +17,7 @@ export class QuickReplyTemplateTopicEntity extends BaseSnowflakeEntity {
   @Column({ length: 7, default: "#3B82F6", name: "color" })
   color: string; // Màu topic (hex color)
 
-  @Column({ type: "bigint", name: "channel_id" })
+  @Column({ type: "uuid", name: "channel_id" })
   channelId: string;
 
   @ManyToOne(() => Channel, { nullable: false, onDelete: "CASCADE" })
@@ -28,7 +28,7 @@ export class QuickReplyTemplateTopicEntity extends BaseSnowflakeEntity {
   @OneToMany(() => QuickReplyTemplateEntity, (template) => template.topic)
   templates: QuickReplyTemplateEntity[];
 
-  @Column({ type: "bigint", nullable: true, name: "created_by" })
+  @Column({ type: "uuid", nullable: true, name: "created_by" })
   createdBy?: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })

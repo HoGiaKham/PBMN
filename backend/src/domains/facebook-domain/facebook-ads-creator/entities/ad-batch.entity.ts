@@ -12,7 +12,7 @@ export type BatchStatus =
 @Entity({ name: "ad_batches" })
 @Index("IDX_ad_batches_user_status", ["userId", "status"])
 export class AdBatch extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "user_id" })
+  @Column({ type: "uuid", name: "user_id" })
   userId: string;
 
   @Column({ type: "varchar", length: 20, default: "pending", name: "status" })

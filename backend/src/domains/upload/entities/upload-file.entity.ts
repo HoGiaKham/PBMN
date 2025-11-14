@@ -31,7 +31,7 @@ export class UploadFile extends BaseSnowflakeEntity {
   @Column({ length: 500, name: "relative_path" })
   relativePath: string;
 
-  @Column({ type: "bigint", nullable: true, name: "user_id" })
+  @Column({ type: "uuid", nullable: true, name: "user_id" })
   userId?: string | null;
 
   @Column({ type: "varchar", length: 64, nullable: true, name: "hash" })

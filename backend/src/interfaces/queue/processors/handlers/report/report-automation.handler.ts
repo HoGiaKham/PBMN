@@ -37,14 +37,19 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
     private readonly webhookService: WebhookService,
-  ) {}
+  ) { }
 
   async handle(_job: Job<DefaultJob>) {
     const { data } = _job;
     const { trigger, userId } = data;
 
     // Sử dụng QueryBuilder để filter trực tiếp trong WHERE clause
-    const queryResult = await this.adChannelRepo
+    const queryResult: {
+      adChannel_id: string;
+      adChannel_ad_provider_id: string;
+      accountAdChannel_access_token: string;
+      accountUser_expires_at: Date;
+    }[] = await this.adChannelRepo
       .createQueryBuilder("adChannel")
       .innerJoin("adChannel.accountAdChannels", "accountAdChannel")
       .innerJoin(
@@ -87,25 +92,22 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     >();
 
     for (const row of queryResult) {
-      const accessToken = row.accountAdChannel_accessToken;
+      console.log(row);
+      
+      const accessToken = row.accountAdChannel_access_token;
       if (!groupedByToken.has(accessToken)) {
         groupedByToken.set(accessToken, []);
       }
+
       groupedByToken.get(accessToken)!.push({
-        adProviderId: row.adChannel_adProviderId,
-        accessToken: row.accountAdChannel_accessToken,
+        adProviderId: row.adChannel_ad_provider_id,
+        accessToken: row.accountAdChannel_access_token,
         adChannelId: String(row.adChannel_id),
-        tokenExpiresAt: row.accountUser_expiresAt,
+        tokenExpiresAt: row.accountUser_expires_at,
       });
     }
 
-    // this.webhookService.createWebhookLog({
-    //   source: 'report-automation',
-    //   payload: {
-    //     trigger,
-    //     userId,
-    //   },
-    // });
+    console.log(groupedByToken);
 
     let successCount = 0;
     let totalSpendRecords = 0;
@@ -118,9 +120,6 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
 
     // Xử lý từng nhóm accessToken
     let tokenGroupIndex = 0;
-
-    // Xử lý insight time
-    // let insightPath = `insights?fields=spend,date_start,date_stop&date_preset=today&time_increment=1`
 
     // Tạo time_range 7 ngày gần nhất (bao gồm hôm nay)
     const today = new Date();
@@ -144,6 +143,8 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
         try {
           // Đảm bảo adProviderId có format act_ prefix
           const batchPayload = chunk.map((account) => {
+            console.log(`${account.adProviderId}/${insightPath}`);
+
             return {
               method: "GET",
               relative_url: `${account.adProviderId}/${insightPath}`,

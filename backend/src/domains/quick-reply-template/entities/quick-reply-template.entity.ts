@@ -11,14 +11,14 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
  */
 @Entity("quick_reply_template")
 export class QuickReplyTemplateEntity extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "channel_id" })
+  @Column({ type: "uuid", name: "channel_id" })
   channelId: string; // Template thuộc về channel nào
 
   @ManyToOne(() => Channel, { nullable: false, onDelete: "CASCADE" })
   @JoinColumn({ name: "channel_id" })
   channel: Channel;
 
-  @Column({ type: "bigint", nullable: true, name: "topic_id" })
+  @Column({ type: "uuid", nullable: true, name: "topic_id" })
   topicId?: string | null; // Template thuộc topic nào (có thể null)
 
   @ManyToOne(() => QuickReplyTemplateTopicEntity, (topic) => topic.templates, {
@@ -43,14 +43,14 @@ export class QuickReplyTemplateEntity extends BaseSnowflakeEntity {
   order: number; // Thứ tự sắp xếp
 
   // Người tạo và cập nhật
-  @Column({ type: "bigint", nullable: true, name: "created_by" })
+  @Column({ type: "uuid", nullable: true, name: "created_by" })
   createdBy?: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "created_by" })
   creator?: User;
 
-  @Column({ type: "bigint", nullable: true, name: "updated_by" })
+  @Column({ type: "uuid", nullable: true, name: "updated_by" })
   updatedBy?: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })

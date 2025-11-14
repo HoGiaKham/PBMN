@@ -1,3 +1,3 @@
-import { v7 as uuidv7Native } from "uuid";
+import { v7 as uuidv7 } from "uuid";
 
-export const uuidv7 = uuidv7Native;
+export { uuidv7 as generateUuidV7 };

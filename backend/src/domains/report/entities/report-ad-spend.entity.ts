@@ -9,7 +9,7 @@ import {
 @Entity("report_ad_spend")
 @Index(["adChannelId", "dateStart", "dateStop"], { unique: true })
 export class ReportAdSpend {
-  @PrimaryColumn({ type: "bigint", name: "ad_channel_id" })
+  @PrimaryColumn({ type: "uuid", name: "ad_channel_id" })
   adChannelId: string;
 
   @PrimaryColumn({ type: "date", name: "date_start" })

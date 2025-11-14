@@ -8,7 +8,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Index("IDX_ad_jobs_batch", ["batchId"])
 @Index("IDX_ad_jobs_status", ["status"])
 export class AdJob extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "batch_id" })
+  @Column({ type: "uuid", name: "batch_id" })
   batchId: string;
 
   @ManyToOne(() => AdBatch, (batch) => batch.jobs, { onDelete: "CASCADE" })

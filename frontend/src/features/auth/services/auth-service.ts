@@ -1,4 +1,5 @@
 import { getRuntimeConfig, httpRequest } from "@/lib/server"
+import { clearPermissionsCookie } from "@/lib/server/permissions-cookie"
 import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"
 import { HttpResult } from "@/lib/shared/types"
 import axios from "axios"
@@ -31,6 +32,7 @@ export async function handleLogout(redirectTo = "/login") {
         sessionStorage.clear()
       } catch {}
       document.cookie = "auth_token=; Max-Age=0; path=/;"
+      clearPermissionsCookie()
       window.location.assign(redirectTo)
     }
   }

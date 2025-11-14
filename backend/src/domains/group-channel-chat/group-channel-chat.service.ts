@@ -23,9 +23,9 @@ export class GroupChannelChatService {
    * @returns GroupChannelChat đã được lưu
    */
   async createGroup(
-    userId: number,
+    userId: string,
     name: string,
-    channelIds?: number[],
+    channelIds?: string[],
   ): Promise<GroupChannelChat> {
     let channels: Channel[] = [];
 
@@ -48,7 +48,7 @@ export class GroupChannelChatService {
    * @param userId ID của user
    * @returns danh sách group kèm theo quan hệ channels
    */
-  async getGroups(userId: number): Promise<GroupChannelChat[]> {
+  async getGroups(userId: string): Promise<GroupChannelChat[]> {
     return this.groupRepo.find({
       where: { userId },
       relations: ["channels"],
@@ -63,7 +63,7 @@ export class GroupChannelChatService {
    * @param id ID group
    * @returns GroupChannelChat hoặc throw NotFoundException nếu không tồn tại
    */
-  async getGroupDetail(userId: number, id: number): Promise<GroupChannelChat> {
+  async getGroupDetail(userId: string, id: string): Promise<GroupChannelChat> {
     const group = await this.groupRepo
       .createQueryBuilder("group")
       .leftJoinAndSelect("group.channels", "channel")
@@ -89,9 +89,9 @@ export class GroupChannelChatService {
    * @returns group đã cập nhật
    */
   async addChannelsToGroup(
-    userId: number,
-    groupId: number,
-    channelIds: number[],
+    userId: string,
+    groupId: string,
+    channelIds: string[],
   ): Promise<GroupChannelChat> {
     const group = await this.getGroupDetail(userId, groupId);
 
@@ -138,8 +138,8 @@ export class GroupChannelChatService {
    * @returns group sau khi xoá, + danh sách removedIds / notFoundIds để log/UI
    */
   async removeChannelsFromGroup(
-    userId: number,
-    groupId: number,
+    userId: string,
+    groupId: string,
     channelIds: string[],
   ): Promise<{
     group: GroupChannelChat;
@@ -182,8 +182,8 @@ export class GroupChannelChatService {
    * @returns group đã cập nhật
    */
   async updateGroup(
-    userId: number,
-    groupId: number,
+    userId: string,
+    groupId: string,
     name: string,
   ): Promise<GroupChannelChat> {
     const group = await this.getGroupDetail(userId, groupId);
@@ -198,9 +198,9 @@ export class GroupChannelChatService {
    * @param groupId ID group cần xóa
    * @returns HttpResult success
    */
-  async deleteGroup(userId: number, groupId: number): Promise<HttpResult> {
+  async deleteGroup(userId: string, groupId: string): Promise<HttpResult> {
     const group = await this.groupRepo.findOne({
-      where: { id: groupId, userId },
+      where: { id: groupId, userId: userId },
     });
     if (!group) throw new NotFoundException(`Group ${groupId} not found`);
 

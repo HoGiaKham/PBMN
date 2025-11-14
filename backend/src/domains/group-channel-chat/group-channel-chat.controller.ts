@@ -4,7 +4,6 @@ import {
   Delete,
   Get,
   Param,
-  ParseIntPipe,
   Post,
   Put,
   UseGuards,
@@ -24,13 +23,13 @@ export class GroupChannelChatController {
    * ✅ Tạo group mới (có thể kèm danh sách channel ban đầu)
    * @route POST /group-channel-chat/channels
    * @body name: string — tên group
-   * @body channelIds?: number[] — danh sách ID channel để gán ngay khi tạo (optional)
+   * @body channelIds?: string[] — danh sách ID channel để gán ngay khi tạo (optional)
    */
   @Post()
   async createGroup(
-    @CurrentUserId() userId: number,
+    @CurrentUserId() userId: string,
     @Body("name") name: string,
-    @Body("channelIds") channelIds?: number[],
+    @Body("channelIds") channelIds?: string[],
   ) {
     return this.groupChannelChatService.createGroup(userId, name, channelIds);
   }
@@ -40,7 +39,7 @@ export class GroupChannelChatController {
    * @route GET /group-channel-chat/channels
    */
   @Get()
-  async getGroups(@CurrentUserId() userId: number) {
+  async getGroups(@CurrentUserId() userId: string) {
     return this.groupChannelChatService.getGroups(userId);
   }
 
@@ -50,8 +49,8 @@ export class GroupChannelChatController {
    */
   @Get(":id")
   async getGroupDetail(
-    @CurrentUserId() userId: number,
-    @Param("id", ParseIntPipe) id: number,
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
   ) {
     return this.groupChannelChatService.getGroupDetail(userId, id);
   }
@@ -59,13 +58,13 @@ export class GroupChannelChatController {
   /**
    * ✅ Thêm nhiều channel vào 1 group (có kiểm tra quyền & tránh trùng)
    * @route POST /group-channel-chat/channels/:groupId/add-channels
-   * @body channelIds: number[] — danh sách channel cần thêm
+   * @body channelIds: string[] — danh sách channel cần thêm
    */
   @Post(":groupId/add-channels")
   async addChannelsToGroup(
-    @CurrentUserId() userId: number,
-    @Param("groupId", ParseIntPipe) groupId: number,
-    @Body("channelIds") channelIds: number[],
+    @CurrentUserId() userId: string,
+    @Param("groupId") groupId: string,
+    @Body("channelIds") channelIds: string[],
   ) {
     return this.groupChannelChatService.addChannelsToGroup(
       userId,
@@ -77,12 +76,12 @@ export class GroupChannelChatController {
   /**
    * ✅ Xoá nhiều channel ra khỏi group (có kiểm tra quyền)
    * @route DELETE /group-channel-chat/channels/:groupId/remove-channels
-   * @body channelIds: number[] — danh sách channel cần xoá
+   * @body channelIds: string[] — danh sách channel cần xoá
    */
   @Delete(":groupId/remove-channels")
   async removeChannelsFromGroup(
-    @CurrentUserId() userId: number,
-    @Param("groupId", ParseIntPipe) groupId: number,
+    @CurrentUserId() userId: string,
+    @Param("groupId") groupId: string,
     @Body("channelIds") channelIds: string[],
   ) {
     return this.groupChannelChatService.removeChannelsFromGroup(
@@ -99,8 +98,8 @@ export class GroupChannelChatController {
    */
   @Put(":groupId")
   async updateGroup(
-    @CurrentUserId() userId: number,
-    @Param("groupId", ParseIntPipe) groupId: number,
+    @CurrentUserId() userId: string,
+    @Param("groupId") groupId: string,
     @Body("name") name: string,
   ) {
     return this.groupChannelChatService.updateGroup(userId, groupId, name);
@@ -112,8 +111,8 @@ export class GroupChannelChatController {
    */
   @Delete(":groupId")
   async deleteGroup(
-    @CurrentUserId() userId: number,
-    @Param("groupId", ParseIntPipe) groupId: number,
+    @CurrentUserId() userId: string,
+    @Param("groupId") groupId: string,
   ) {
     return this.groupChannelChatService.deleteGroup(userId, groupId);
   }

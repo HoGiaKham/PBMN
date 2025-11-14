@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsInt, IsOptional, Max, Min } from "class-validator";
+import { IsInt, IsOptional, Min } from "class-validator";
 
 export class PaginatedQuery {
   @IsOptional()
@@ -10,8 +10,6 @@ export class PaginatedQuery {
 
   @IsOptional()
   @Type(() => Number)
-  @IsInt()
-  @Min(10)
-  @Max(300)
+  @IsInt() 
   limit: number = 20;
 }

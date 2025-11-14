@@ -1,4 +1,4 @@
-import { jwtVerify } from "jose"
+import { jwtVerify, decodeJwt } from "jose"
 import { JOSEError } from "jose/errors"
 import { NextRequest, NextResponse } from "next/server"
 
@@ -16,10 +16,130 @@ const publicPaths = [
 ]
 const isPublic = (p: string) => publicPaths.some((x) => p.startsWith(x))
 
+// Map routes to required permissions (from AppSidebarMenu menuItems)
+const routePermissionMap: Record<string, string> = {
+  "/home": "main.dashboard",
+  "/notification": "main.notification",
+  "/report/ad-spend": "main.report.ad-spend",
+  "/telesale": "main.telesale",
+  "/product-categories": "main.product-category",
+  "/products": "main.product",
+  "/system": "admin.system",
+  "/roles": "main.role",
+  "/users": "main.user",
+  "/automation": "main.automation",
+  "/table-config": "main.ads-metric",
+  "/page-welcome-message": "main.page-welcome-message",
+  "/template-campaign": "main.template-campaign",
+  "/my-collection": "main.media",
+  "/accounts": "main.account",
+  "/ad-channels": "main.ad-channels",
+  "/ads-creator": "main.ads-creator",
+  "/channels": "main.channels",
+  "/chat": "main.chat",
+  "/multi-chat": "main.multi-chat",
+  "/orders": "admin.ad-action-logs",
+  "/customers": "admin.ad-action-logs",
+  "/report/orders": "admin.ad-action-logs",
+  "/ad-action-logs": "admin.ad-action-logs",
+  "/ads-creator-batch": "admin.ads-creator-batch",
+  "/workflow-logs": "admin.workflow-logs",
+}
+
+/**
+ * Get required permission for a route path
+ * Returns null if route doesn't require permission check
+ */
+function getRequiredPermission(pathname: string): string | null {
+  // Check exact match first
+  if (routePermissionMap[pathname]) {
+    return routePermissionMap[pathname]
+  }
+
+  // Check prefix matches (for nested routes like /report/orders)
+  for (const [route, permission] of Object.entries(routePermissionMap)) {
+    if (pathname.startsWith(route)) {
+      return permission
+    }
+  }
+
+  return null
+}
+
+/**
+ * Extract permissions from JWT token payload (if available)
+ * Fallback: Try to get from cookie cache
+ */
+function getPermissionsFromToken(token: string): string[] {
+  try {
+    const decoded = decodeJwt(token)
+    // Try different possible fields for permissions
+    if (decoded.permissions && Array.isArray(decoded.permissions)) {
+      return decoded.permissions as string[]
+    }
+    if (decoded.permission && Array.isArray(decoded.permission)) {
+      return decoded.permission as string[]
+    }
+    // If roles array with permissions
+    if (decoded.roles && Array.isArray(decoded.roles)) {
+      const roles = decoded.roles as any[]
+      const permissions = roles.flatMap((r: any) => {
+        if (r.permissions && Array.isArray(r.permissions)) {
+          return r.permissions.map((p: any) => p.action || p)
+        }
+        return []
+      })
+      if (permissions.length > 0) return permissions
+    }
+    return []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Get permissions from cookie cache (set by frontend after login)
+ */
+function getPermissionsFromCookie(request: NextRequest): string[] {
+  try {
+    const permissionsCookie = request.cookies.get("user_permissions")?.value
+    if (!permissionsCookie) return []
+    
+    const decoded = decodeURIComponent(permissionsCookie)
+    const permissions = JSON.parse(decoded)
+    return Array.isArray(permissions) ? permissions : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Fetch permissions from internal API route
+ * This is a fallback when permissions are not in token or cookie
+ */
+async function fetchPermissionsFromAPI(request: NextRequest): Promise<string[]> {
+  try {
+    const url = new URL("/api/auth/permissions", request.url)
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        Cookie: request.headers.get("cookie") || "",
+      },
+    })
+    
+    if (!response.ok) return []
+    
+    const data = await response.json()
+    return Array.isArray(data.permissions) ? data.permissions : []
+  } catch {
+    return []
+  }
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const token = request.cookies.get("auth_token")?.value
-
+  
   // Route công khai
   if (isPublic(pathname)) {
     // Nếu đang ở /login mà đã có token -> cố verify
@@ -30,7 +150,7 @@ export async function middleware(request: NextRequest) {
       } catch {
         // Token hỏng -> xóa cookie và cho vào trang login
         const res = NextResponse.next()
-        res.cookies.delete("auth_token") // hoặc set expires=0 (xem chú ý phía dưới)
+        res.cookies.delete("auth_token")
         return res
       }
     }
@@ -43,7 +163,40 @@ export async function middleware(request: NextRequest) {
   }
 
   try {
+    // Verify token
     await jwtVerify(token, secret /*, verifyOpts */)
+    
+    // Check permission if route requires it
+    const requiredPermission = getRequiredPermission(pathname)
+    if (requiredPermission) {
+      // Try to get permissions from multiple sources (priority order)
+      let userPermissions = getPermissionsFromToken(token)
+      
+      // Fallback 1: Try cookie cache
+      if (userPermissions.length === 0) {
+        userPermissions = getPermissionsFromCookie(request)
+      }
+      
+      // Fallback 2: Fetch from API (only if still no permissions)
+      // Note: This adds latency, so we prefer token or cookie
+      if (userPermissions.length === 0) {
+        userPermissions = await fetchPermissionsFromAPI(request)
+      }
+      
+      // If still no permissions, allow access (backend will handle permission check)
+      if (userPermissions.length === 0) {
+        console.log(`No permissions found for route "${pathname}", allowing access (backend will check)`)
+        return NextResponse.next()
+      }
+      
+      // Check if user has required permission
+      if (!userPermissions.includes(requiredPermission)) {
+        console.warn(`Access denied: User missing permission "${requiredPermission}" for route "${pathname}"`)
+        // Redirect to home or show access denied page
+        return NextResponse.redirect(new URL("/home", request.url))
+      }
+    }
+    
     return NextResponse.next()
   } catch (err) {
     const joseErr = err as JOSEError
@@ -51,7 +204,7 @@ export async function middleware(request: NextRequest) {
 
     // Xóa cookie rồi redirect về /login
     const res = NextResponse.redirect(new URL("/login", request.url))
-    res.cookies.delete("auth_token") // <-- clear cookie
+    res.cookies.delete("auth_token")
     return res
   }
 }

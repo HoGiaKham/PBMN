@@ -6,10 +6,10 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity({ name: "workflow_runs" })
 @Index("idx_wf_runs_batch_workflow", ["batchId", "workflowId", "workflowName"])
 export class WorkflowRun extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "batch_id" })
+  @Column({ type: "uuid", name: "batch_id" })
   batchId: string;
 
-  @Column({ type: "bigint", name: "workflow_id" })
+  @Column({ type: "uuid", name: "workflow_id" })
   workflowId: string;
 
   @Column({ type: "varchar", length: 80, name: "workflow_name" })

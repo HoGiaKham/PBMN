@@ -1,19 +1,24 @@
-import { generateSnowflakeId } from "src/shared/utils/snowflake.util";
-import { BeforeInsert, PrimaryColumn } from "typeorm";
+import { PrimaryColumn } from "typeorm";
 import { BaseTimestampEntity } from "./base-timestamp.entity";
 
 /**
- * Shared base entity for Snowflake-backed identifiers.
- * Provides a bigint primary column and auto-generation hook.
+ * Shared base entity for UUID v7-backed identifiers.
+ * Provides a UUID primary column and auto-generation hook.
+ * UUID v7 is time-ordered, making it suitable for database primary keys.
+ * 
+ * Note: Using @PrimaryColumn instead of @PrimaryGeneratedColumn to allow
+ * custom UUID v7 generation via @BeforeInsert hook.
+ * In the future, can use @PrimaryGeneratedColumn('uuid', { default: () => "uuidv7()" })
+ * after creating uuidv7() function in PostgreSQL.
  */
 export abstract class BaseSnowflakeEntity extends BaseTimestampEntity {
-  @PrimaryColumn("bigint")
+  @PrimaryColumn("uuid", { default: () => "uuidv7()" })
   id!: string;
 
-  @BeforeInsert()
-  assignSnowflakeId(): void {
-    if (!this.id) {
-      this.id = generateSnowflakeId();
-    }
-  }
+  // @BeforeInsert()
+  // assignUuidV7(): void {
+  //   if (!this.id) {
+  //     this.id = generateUuidV7();
+  //   }
+  // }
 }

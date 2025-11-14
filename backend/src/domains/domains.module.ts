@@ -24,6 +24,7 @@ import { CustomersModule } from "./customers/customers.module";
 import { OrdersModule } from "./orders/orders.module";
 import { ReportModule } from "./report/report.module";
 import { ChatInternalModule } from "./chat-internal/chat-internal.module";
+import { ProductsModule } from "./products/products.module";
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { ChatInternalModule } from "./chat-internal/chat-internal.module";
     QuickReplyTemplateModule,
     CustomersModule,
     OrdersModule,
+    ProductsModule,
     ReportModule,
     ChatInternalModule,
   ],

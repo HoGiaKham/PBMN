@@ -7,7 +7,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity("notification")
 @Index("idx_notification_user_read_created", ["userId", "isRead", "createdAt"])
 export class Notification extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", nullable: true, name: "user_id" })
+  @Column({ type: "uuid", nullable: true, name: "user_id" })
   @Index("idx_notification_user") // lọc theo user nhanh hơn
   userId: string | null;
 

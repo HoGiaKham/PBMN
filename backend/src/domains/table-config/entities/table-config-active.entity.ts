@@ -6,13 +6,13 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity("table_config_active")
 @Index(["userId", "source"], { unique: true })
 export class TableConfigActive extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "user_id" })
+  @Column({ type: "uuid", name: "user_id" })
   userId: string;
 
   @Column({ type: "enum", enum: TableConfigSource, name: "source" })
   source: TableConfigSource;
 
-  @Column({ type: "bigint", name: "config_id" })
+  @Column({ type: "uuid", name: "config_id" })
   configId: string;
 
   @ManyToOne(() => TableConfig, { onDelete: "CASCADE" })

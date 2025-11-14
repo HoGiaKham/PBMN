@@ -7,7 +7,7 @@ export class PageWelcomeMessage extends BaseSnowflakeEntity {
   @Column({ name: "name" })
   name: string;
 
-  @Column({ type: "bigint", name: "user_id" })
+  @Column({ type: "uuid", name: "user_id" })
   userId: string;
 
   @Column({ type: "json", name: "config" })

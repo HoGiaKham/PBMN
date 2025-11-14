@@ -7,7 +7,7 @@ export type LogStatus = "info" | "success" | "error";
 @Entity({ name: "ad_job_logs" })
 @Index("IDX_ad_job_logs_job", ["jobId"])
 export class AdJobLog extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "job_id" })
+  @Column({ type: "uuid", name: "job_id" })
   jobId: string;
 
   @ManyToOne(() => AdJob, (job) => job.logs, { onDelete: "CASCADE" })

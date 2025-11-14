@@ -7,7 +7,7 @@ import { LoginDto } from "./dto/login.dto";
 export class AuthService {
   constructor(
     private usersService: UsersService,
-    private jwtService: JwtService,
+    private jwtService: JwtService,            
   ) {}
 
   /**
@@ -29,7 +29,22 @@ export class AuthService {
       throw new UnauthorizedException("Invalid credentials");
     }
 
-    const payload = { sub: user.id, username: user.username };
+    // Load user with roles and permissions for JWT payload
+    const userWithRoles = await this.usersService.findOne(user.id);
+    if (!userWithRoles) {
+      throw new UnauthorizedException("User not found");
+    }
+
+    // Extract permissions from roles
+    const permissions = userWithRoles.roles.flatMap((r) =>
+      r.permissions.map((p) => p.action),
+    );
+
+    const payload = {
+      sub: user.id,
+      username: user.username,
+      permissions,
+    };
     const access_token = this.jwtService.sign(payload);
 
     return { access_token };

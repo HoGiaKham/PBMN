@@ -5,10 +5,10 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity({ name: "chat_message" })
 export class ChatMessage extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "room_id" })
+  @Column({ type: "uuid", name: "room_id" })
   roomId: string;
 
-  @Column({ type: "bigint", name: "sender_id" })
+  @Column({ type: "uuid", name: "sender_id" })
   senderId: string;
 
   @Column({ type: "text", name: "content" })

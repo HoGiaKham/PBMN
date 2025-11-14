@@ -7,14 +7,14 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Unique("UQ_account_user_user_account", ["userId", "accountId"])
 export class AccountUser extends BaseSnowflakeEntity {
 
-  @Column({ type: "bigint", name: "user_id" })
+  @Column({ type: "uuid", name: "user_id" })
   userId: string;
 
   @ManyToOne(() => User, { onDelete: "CASCADE" })
   @JoinColumn({ name: "user_id" })
   user: User;
 
-  @Column({ type: "bigint", name: "account_id" })
+  @Column({ type: "uuid", name: "account_id" })
   accountId: string;
 
   @ManyToOne(() => Account, (account) => account.accountUsers, {

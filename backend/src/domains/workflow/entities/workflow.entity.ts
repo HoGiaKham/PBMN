@@ -6,11 +6,11 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity("workflows")
 export class Workflow extends BaseSnowflakeEntity {
   // Người tạo
-  @Column({ type: "bigint", name: "created_by" })
+  @Column({ type: "uuid", name: "created_by" })
   createdBy: string;
 
   // Người sửa lần cuối
-  @Column({ type: "bigint", nullable: true, name: "updated_by" })
+  @Column({ type: "uuid", nullable: true, name: "updated_by" })
   updatedBy: string | null;
 
   @Column({ type: "varchar", length: 255, name: "name" })

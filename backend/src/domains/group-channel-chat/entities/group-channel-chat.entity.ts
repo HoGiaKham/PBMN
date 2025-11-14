@@ -1,22 +1,18 @@
-import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToMany,
-  JoinTable,
-  Index,
-} from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
-import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
+import {
+  Column,
+  Entity,
+  Index,
+  JoinTable,
+  ManyToMany,
+} from "typeorm";
 
 @Index("idx_group_channel_chat_user_id", ["userId"])
 @Entity("group_channel_chat")
-export class GroupChannelChat extends BaseTimestampEntity {
-  @PrimaryGeneratedColumn()
-  id: number;
-
-  @Column({ name: "user_id" })
-  userId: number;
+export class GroupChannelChat extends BaseSnowflakeEntity {
+  @Column("uuid", { name: "user_id" })
+  userId: string;
 
   @Column({ name: "name" })
   name: string;

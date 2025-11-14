@@ -11,14 +11,14 @@ export class MessageEntity extends BaseSnowflakeEntity {
   @Column({ name: "message_id" })
   messageId: string; // ID tin nhắn từ Facebook
 
-  @Column({ type: "bigint", name: "conversation_id" })
+  @Column({ type: "uuid", name: "conversation_id" })
   conversationId: string;
 
   @ManyToOne(() => ConversationEntity, { onDelete: "CASCADE" })
   @JoinColumn({ name: "conversation_id" })
   conversation: ConversationEntity;
 
-  @Column({ type: "bigint", name: "channel_id" })
+  @Column({ type: "uuid", name: "channel_id" })
   channelId: string;
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })
@@ -43,7 +43,7 @@ export class MessageEntity extends BaseSnowflakeEntity {
   @Column({ default: false, name: "from_internal" })
   fromInternal: boolean;
 
-  @Column({ type: "bigint", nullable: true, name: "internal_user_id" })
+  @Column({ type: "uuid", nullable: true, name: "internal_user_id" })
   internalUserId?: string;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })

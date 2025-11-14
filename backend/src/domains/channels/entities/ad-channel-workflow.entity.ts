@@ -23,7 +23,7 @@ export class AdChannelWorkflow extends BaseSnowflakeEntity {
   workflow: Workflow;
 
   // user_id
-  @Column({ type: "bigint", name: "user_id" })
+  @Column({ type: "uuid", name: "user_id" })
   @Index("IDX_ad_channel_workflows_user_id")
   userId: string;
 }

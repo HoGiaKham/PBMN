@@ -20,7 +20,7 @@ export class FacebookCommentEntity extends BaseSnowflakeEntity {
   @Column({ nullable: true, name: "parent_id" })
   parentId?: string; // Parent ID (có thể là post hoặc comment khác)
 
-  @Column({ type: "bigint", name: "channel_id" })
+  @Column({ type: "uuid", name: "channel_id" })
   channelId: string; // Channel ID (từ page ID)
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })

@@ -2,6 +2,7 @@
 
 import { getProfile, login } from "@/features/auth/services/auth-service"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { setPermissionsCookie } from "@/lib/server/permissions-cookie"
 import { LuLock as Lock, LuUser as User } from "react-icons/lu"
 import Image from "next/image"
 import Link from "next/link"
@@ -26,6 +27,10 @@ export default function LoginPage() {
       const res = await getProfile()
       if (res.id) {
         setCurrentUser(res)
+        // Store permissions in cookie for middleware to read
+        if (res.permissions && Array.isArray(res.permissions)) {
+          setPermissionsCookie(res.permissions)
+        }
         // Redirect to home page after successful login
         router.push("/home")
       } else {

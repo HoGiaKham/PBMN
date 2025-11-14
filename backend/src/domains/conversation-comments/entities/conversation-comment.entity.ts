@@ -10,13 +10,13 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity("conversation_comment")
 @Index(["conversationId", "createdAt"]) // Index để query nhanh
 export class ConversationCommentEntity extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "conversation_id" })
+  @Column({ type: "uuid", name: "conversation_id" })
   conversationId: string; // Foreign key tới conversation (generic)
 
   @Column({ type: "text", name: "content" })
   content: string; // Nội dung comment
 
-  @Column({ type: "bigint", name: "created_by" })
+  @Column({ type: "uuid", name: "created_by" })
   createdBy: string;
 
   @ManyToOne(() => User, { onDelete: "CASCADE" })

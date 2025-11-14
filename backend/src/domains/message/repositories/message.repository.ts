@@ -73,18 +73,19 @@ export class MessageRepository
 
     const query = `
       INSERT INTO message (
-        messageId, conversationId, channelId, senderPsid, senderName,
-        message, attachments, templates, sentAt, direction, fromInternal, internalUserId, messageType, createdAt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-      ON DUPLICATE KEY UPDATE
-        message = VALUES(message),
-        attachments = VALUES(attachments),
-        templates = VALUES(templates),
-        sentAt = VALUES(sentAt),
-        direction = VALUES(direction),
-        senderPsid = VALUES(senderPsid),
-        senderName = VALUES(senderName),
-        messageType = VALUES(messageType)
+        message_id, conversation_id, channel_id, sender_psid, sender_name,
+        message, attachments, templates, sent_at, direction, from_internal, internal_user_id, message_type, created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW())
+      ON CONFLICT (message_id) 
+      DO UPDATE SET
+        message = EXCLUDED.message,
+        attachments = EXCLUDED.attachments,
+        templates = EXCLUDED.templates,
+        sent_at = EXCLUDED.sent_at,
+        direction = EXCLUDED.direction,
+        sender_psid = EXCLUDED.sender_psid,
+        sender_name = EXCLUDED.sender_name,
+        message_type = EXCLUDED.message_type
     `;
 
     const params = [

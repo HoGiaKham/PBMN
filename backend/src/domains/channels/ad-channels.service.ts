@@ -227,7 +227,7 @@ export class AdChannelsService {
         .createQueryBuilder("acc")
         .where("acc.userId = :userId", { userId })
         .andWhere("acc.adChannelId IN (:...adChannelIds)", { adChannelIds })
-        .andWhere("FIND_IN_SET(:role, COALESCE(acc.roles, '')) > 0", {
+        .andWhere(":role = ANY(string_to_array(COALESCE(acc.roles, ''), ','))", {
           role: dto.role,
         })
         .getMany();

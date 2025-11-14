@@ -7,7 +7,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
  */
 @Entity("order_items")
 export class OrderItemEntity extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "order_id" })
+  @Column({ type: "uuid", name: "order_id" })
   orderId: string;
 
   @ManyToOne(() => OrderEntity, (order) => order.items, { onDelete: "CASCADE" })

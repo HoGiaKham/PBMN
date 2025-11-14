@@ -12,13 +12,13 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
   "adChannelId",
 ])
 export class AccountAdChannel extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "user_id" })
+  @Column({ type: "uuid", name: "user_id" })
   userId: string;
 
-  @Column({ type: "bigint", name: "account_id" })
+  @Column({ type: "uuid", name: "account_id" })
   accountId: string;
 
-  @Column({ type: "bigint", name: "ad_channel_id" })
+  @Column({ type: "uuid", name: "ad_channel_id" })
   adChannelId: string;
 
   @Column({ default: false, name: "is_active" })

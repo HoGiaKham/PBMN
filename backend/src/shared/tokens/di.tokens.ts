@@ -18,5 +18,9 @@ export const AccountAdChannelRepositoryToken = Symbol("IAccountAdChannelReposito
 
 export const AdChannelRepositoryToken = Symbol("IAdChannelRepository");
 
+export const ProductRepositoryToken = Symbol("IProductRepository");
+
+export const ProductCategoryRepositoryToken = Symbol("IProductCategoryRepository");
+
 export const REDIS_CLIENT = Symbol("REDIS_CLIENT");
 

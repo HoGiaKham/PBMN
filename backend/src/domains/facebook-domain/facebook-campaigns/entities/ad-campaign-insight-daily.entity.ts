@@ -15,7 +15,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
   "date",
 ])
 export class AdCampaignInsightDaily extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "ad_channel_id" })
+  @Column({ type: "uuid", name: "ad_channel_id" })
   adChannelId: string;
 
   @ManyToOne(() => AdChannel, { onDelete: "CASCADE" })

@@ -6,10 +6,10 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity({ name: "chat_participant" })
 @Unique("UQ_chat_participant_room_user", ["roomId", "userId"])
 export class ChatParticipant extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "room_id" })
+  @Column({ type: "uuid", name: "room_id" })
   roomId: string;
 
-  @Column({ type: "bigint", name: "user_id" })
+  @Column({ type: "uuid", name: "user_id" })
   userId: string;
 
   @Column({ default: false, name: "is_admin" })

@@ -40,7 +40,7 @@ export class ConversationEntity extends BaseSnowflakeEntity {
   @Column({ default: false, name: "is_read" })
   isRead: boolean;
 
-  @Column({ type: "bigint", name: "channel_id" })
+  @Column({ type: "uuid", name: "channel_id" })
   channelId: string;
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })
@@ -88,10 +88,10 @@ export class ConversationEntity extends BaseSnowflakeEntity {
     postId?: string;
   }[];
 
-  @Column({ type: "bigint", nullable: true, name: "assigned_user_id" })
+  @Column({ type: "uuid", nullable: true, name: "assigned_user_id" })
   assignedUserId?: string;
 
-  @Column({ type: "bigint", nullable: true, name: "assigned_by_user_id" })
+  @Column({ type: "uuid", nullable: true, name: "assigned_by_user_id" })
   assignedByUserId?: string;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })

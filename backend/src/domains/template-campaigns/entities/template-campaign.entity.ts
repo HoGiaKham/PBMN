@@ -3,7 +3,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("template_campaign")
 export class TemplateCampaign extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "user_id" })
+  @Column({ type: "uuid", name: "user_id" })
   userId: string;
 
   @Column({ name: "name" })

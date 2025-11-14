@@ -23,14 +23,14 @@ export class TagEntity extends BaseSnowflakeEntity {
   @Column({ length: 7, default: "#3B82F6", name: "color" })
   color: string; // Màu tag (hex color, VD: "#3B82F6")
 
-  @Column({ type: "bigint", name: "channel_id" })
+  @Column({ type: "uuid", name: "channel_id" })
   channelId: string; // Tag thuộc về channel nào
 
   @ManyToOne(() => Channel, { nullable: false, onDelete: "CASCADE" })
   @JoinColumn({ name: "channel_id" })
   channel: Channel;
 
-  @Column({ type: "bigint", nullable: true, name: "created_by" })
+  @Column({ type: "uuid", nullable: true, name: "created_by" })
   createdBy?: string;
 
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })

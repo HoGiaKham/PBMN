@@ -21,7 +21,7 @@ export class TableConfig extends BaseSnowflakeEntity {
   @Column({ type: "varchar", length: 160, name: "name" })
   name: string;
 
-  @Column({ type: "bigint", nullable: true, name: "owner_id" })
+  @Column({ type: "uuid", nullable: true, name: "owner_id" })
   ownerId: string | null;
 
   @ManyToOne(() => User, {

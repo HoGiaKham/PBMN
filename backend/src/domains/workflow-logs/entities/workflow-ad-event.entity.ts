@@ -9,13 +9,13 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Index("idx_wf_ad_eventAt", ["eventAt"])
 @Index("idx_wf_ad_type_result", ["eventType", "result"])
 export class WorkflowAdEvent extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "batch_id" })
+  @Column({ type: "uuid", name: "batch_id" })
   batchId: string;
 
-  @Column({ type: "bigint", name: "workflow_run_id" })
+  @Column({ type: "uuid", name: "workflow_run_id" })
   workflowRunId: string;
 
-  @Column({ type: "bigint", name: "workflow_account_run_id" })
+  @Column({ type: "uuid", name: "workflow_account_run_id" })
   workflowAccountRunId: string;
 
   @Column({ type: "varchar", length: 64, name: "ad_id" })

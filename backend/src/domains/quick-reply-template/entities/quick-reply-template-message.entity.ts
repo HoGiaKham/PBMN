@@ -36,7 +36,7 @@ export class QuickReplyTemplateMessageEntity extends BaseSnowflakeEntity {
   order: number; // Thứ tự trong template
 
   // Relation
-  @Column({ type: "bigint", name: "template_id" })
+  @Column({ type: "uuid", name: "template_id" })
   templateId: string;
 
   @ManyToOne(() => QuickReplyTemplateEntity, { onDelete: "CASCADE" })

@@ -2,7 +2,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, Equal } from "typeorm";
-import { generateSnowflakeId } from "src/shared/utils/snowflake.util";
 import { WorkflowAccountRun } from "./entities/workflow-account-run.entity";
 import { WorkflowActionEvent } from "./entities/workflow-action-event.entity";
 import { WorkflowAdEvent } from "./entities/workflow-ad-event.entity";
@@ -99,7 +98,6 @@ export class WorkflowLogsService {
       .insert()
       .into(WorkflowBatch)
       .values({
-        id: generateSnowflakeId(),
         batchKey,
         businessDate,
         windowStart,

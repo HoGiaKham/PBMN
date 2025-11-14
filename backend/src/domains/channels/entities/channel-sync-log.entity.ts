@@ -20,10 +20,10 @@ export enum SyncLogStatus {
 @Index("IDX_channel_sync_log_status", ["status"])
 @Index("IDX_channel_sync_log_created", ["createdAt"])
 export class ChannelSyncLogEntity extends BaseSnowflakeEntity {
-  @Column({ type: "bigint", name: "channel_id" })
+  @Column({ type: "uuid", name: "channel_id" })
   channelId: string;
 
-  @Column({ type: "bigint", name: "account_id" })
+  @Column({ type: "uuid", name: "account_id" })
   accountId: string;
 
   @ManyToOne(() => Channel, { onDelete: "CASCADE" })

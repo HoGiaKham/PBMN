@@ -6,9 +6,11 @@ import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-er
 import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { AccountAdChannelRole } from "src/domains/channels/types/account-ad-channel-role.enum";
 import { AdChannelProviderEnum } from "src/domains/channels/types/ad-channel-provider.type";
 import { AdChannelStatus } from "src/domains/channels/types/ad-channel-status.type";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
@@ -27,8 +29,6 @@ import { FacebookRequestDto } from "../facebook/dto";
 import { FacebookAdAccount } from "../facebook/types/facebook-ad-account.type";
 import { FacebookResponse } from "../facebook/types/facebook-response.type";
 import { FacebookAdAccountWithStatus } from "./dto/facebook-ad-account-with-status.dto";
-import { ChannelWebhookStatusEnum } from "src/domains/channels/types/channel-webhook-status.enum";
-import { AccountAdChannelRole } from "src/domains/channels/types/account-ad-channel-role.enum";
 
 @Injectable()
 export class FacebookAdAccountsService {
@@ -44,7 +44,7 @@ export class FacebookAdAccountsService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách tài khoản quảng cáo (ad-accounts) từ Facebook Graph API.
@@ -71,12 +71,11 @@ export class FacebookAdAccountsService {
       after: dto.after,
     });
 
-    // check cache
-    // const cached =
-    //   await this.cacheService.get<
-    //     FacebookResponse<FacebookAdAccountWithStatus>
-    //   >(cacheKey);
-    // if (cached) return cached;
+    const cached =
+      await this.cacheService.get<
+        FacebookResponse<FacebookAdAccountWithStatus>
+      >(cacheKey);
+    if (cached) return cached;
 
     const params: Record<string, string | number | string[] | undefined> = {
       access_token: dto.accessToken,
@@ -115,22 +114,23 @@ export class FacebookAdAccountsService {
         .andWhere("aac.userId = :userId", { userId })
         .andWhere("ch.adProviderId IN (:...accountIds)", { accountIds })
         .select([
-          "aac.isActive AS isActive",
+          "aac.isActive AS is_active",
           "aac.roles AS roles",
-          "aac.id AS accountAdChannelId",
+          "aac.id AS account_ad_channel_id",
           "ch.id AS id",
-          "ch.webhookStatus AS webhookStatus",
-          "ch.adProviderId AS adProviderId",
+          "ch.webhookStatus AS webhook_status",
+          "ch.adProviderId AS ad_provider_id",
         ]);
 
       const rows = await qb.getRawMany<{
-        webhookStatus: ChannelWebhookStatusEnum;
-        isActive: number;
-        adProviderId: string;
+        webhook_status: ChannelWebhookStatusEnum;
+        is_active: number;
+        account_ad_channel_id: string | null;
+        ad_provider_id: string;
         roles: AccountAdChannelRole[] | null;
       }>();
 
-      const byProviderId = new Map(rows.map((r) => [r.adProviderId, r]));
+      const byProviderId = new Map(rows.map((r) => [r.ad_provider_id, r]));
 
       // Annotate accounts
       const annotated: FacebookAdAccountWithStatus[] = accounts.map((acc) => {
@@ -138,9 +138,16 @@ export class FacebookAdAccountsService {
 
         return {
           ...acc,
-          isConnected: hit?.isActive === 1 ? true : false,
-          initialConnected: hit?.isActive === 1 ? true : false,
-          adChannel: hit,
+          isConnected: hit?.is_active ? true : false,
+          initialConnected: hit?.is_active ? true : false,
+          adChannel: {
+            accountAdChannelId: hit?.account_ad_channel_id,
+            isActive: hit?.is_active,
+            roles: hit?.roles,
+            webhookStatus: hit?.webhook_status,
+            adProviderId: hit?.ad_provider_id,
+
+          },
         };
       });
 
@@ -192,8 +199,8 @@ export class FacebookAdAccountsService {
     }
 
     // Lấy thông tin accountUser để lấy token
-      const accountUser = await this.accountUserRepo.findOne({
-        where: { userId, accountId },
+    const accountUser = await this.accountUserRepo.findOne({
+      where: { userId, accountId },
     });
 
     if (!accountUser?.accessToken) {

@@ -14,9 +14,6 @@ const epoch = parseNumeric(process.env.SNOWFLAKE_EPOCH, Date.UTC(2024, 0, 1));
 Snowflake.SHARD_ID = shardId;
 Snowflake.EPOCH = epoch;
 
-export const generateSnowflakeId = (): string =>
-  Snowflake.generate({ shard_id: shardId });
-
 export interface ParsedSnowflake {
   timestamp: number;
   shard_id: number;
