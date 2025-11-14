@@ -93,7 +93,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
 
     for (const row of queryResult) {
       console.log(row);
-      
+
       const accessToken = row.accountAdChannel_access_token;
       if (!groupedByToken.has(accessToken)) {
         groupedByToken.set(accessToken, []);
@@ -106,8 +106,6 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
         tokenExpiresAt: row.accountUser_expires_at,
       });
     }
-
-    console.log(groupedByToken);
 
     let successCount = 0;
     let totalSpendRecords = 0;
@@ -143,8 +141,6 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
         try {
           // Đảm bảo adProviderId có format act_ prefix
           const batchPayload = chunk.map((account) => {
-            console.log(`${account.adProviderId}/${insightPath}`);
-
             return {
               method: "GET",
               relative_url: `${account.adProviderId}/${insightPath}`,
