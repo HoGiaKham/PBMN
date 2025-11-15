@@ -9,7 +9,6 @@ import { UpdateUserDto } from "./dto/update-user.dto";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { Role } from "../roles/entities/role.entity";
 import { FindUsersQueryDto } from "./dto/find-users-query.dto";
-import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
 
 @Injectable()
 export class UsersService {
@@ -40,17 +39,19 @@ export class UsersService {
       }
 
       if (typeof isConnectAdChannel === "boolean") {
-        const accountChannelSubQuery = qb
-          .subQuery()
-          .select("1")
-          .from(AccountChannel, "accountChannel")
-          .where("accountChannel.user_id = user.id")
-          .andWhere("accountChannel.is_active = :isActive", { isActive: true });
-
+        // Sử dụng subquery với raw SQL để tránh lỗi metadata
+        const subQuery = `(
+          SELECT 1 
+          FROM account_channel ac 
+          WHERE ac.user_id = user.id 
+          AND ac.is_active = true 
+          LIMIT 1
+        )`;
+        
         if (isConnectAdChannel) {
-          qb.andWhere(`EXISTS ${accountChannelSubQuery.getQuery()}`);
+          qb.andWhere(`EXISTS ${subQuery}`);
         } else {
-          qb.andWhere(`NOT EXISTS ${accountChannelSubQuery.getQuery()}`);
+          qb.andWhere(`NOT EXISTS ${subQuery}`);
         }
       }
 
@@ -62,18 +63,39 @@ export class UsersService {
       const total = await countQuery.getCount();
 
       const dataQuery = applyFilters(
-        this.userRepo
-          .createQueryBuilder("user")
-          .leftJoinAndSelect("user.roles", "role"),
+        this.userRepo.createQueryBuilder("user")
       );
 
-      const data = await dataQuery
+      const users = await dataQuery
         .orderBy("user.created_at", "DESC")
         .skip(skip)
         .take(limit)
         .getMany();
 
-      return { data, total, page, limit };
+      // Load roles cho từng user để tránh conflict với subquery EXISTS
+      // Chỉ load roles, không load permissions để tránh lag
+      if (users.length > 0) {
+        const userIds = users.map((u) => u.id);
+        const usersWithRoles = await this.userRepo
+          .createQueryBuilder("user")
+          .leftJoinAndSelect("user.roles", "role")
+          .where("user.id IN (:...userIds)", { userIds })
+          .select([
+            "user.id",
+            "role.id",
+            "role.name",
+            "role.description",
+          ])
+          .getMany();
+
+        // Map roles vào users
+        const roleMap = new Map(usersWithRoles.map((u) => [u.id, u.roles || []]));
+        users.forEach((user) => {
+          user.roles = roleMap.get(user.id) || [];
+        });
+      }
+
+      return { data: users, total, page, limit };
     });
   }
 

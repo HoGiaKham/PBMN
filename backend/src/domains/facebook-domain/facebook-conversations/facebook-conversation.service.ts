@@ -90,6 +90,7 @@ export class FacebookConversationService {
       .leftJoin("c.channel", "channel")
       .leftJoin("c.assignedUser", "assignedUser")
       .leftJoin("c.assignedByUser", "assignedByUser")
+      // TypeORM sẽ tự map property names sang column names trong addSelect
       .addSelect([
         "channel.id",
         "channel.providerName",
@@ -98,7 +99,7 @@ export class FacebookConversationService {
       ])
       .addSelect(["assignedUser.id", "assignedUser.fullName"])
       .addSelect(["assignedByUser.id", "assignedByUser.fullName"])
-      .where("c.channelId IN (:...channelIds)", { channelIds });
+      .where("c.channel_id IN (:...channelIds)", { channelIds });
 
     // Xử lý search text nếu có
     if (search && search.trim()) {
@@ -110,23 +111,30 @@ export class FacebookConversationService {
         search: searchTerm,
       };
 
-      const phoneConditions = [
-        "JSON_SEARCH(c.phoneNumbers, 'one', :search, NULL, '$[*]') IS NOT NULL",
-      ];
+      // PostgreSQL: Tìm trong JSON array bằng cách unnest và ILIKE (case-insensitive)
+      // phoneNumbers là JSON array, cần unnest để search trong từng phần tử
+      // Lưu ý: Dùng column names thực tế (snake_case) trong raw SQL
+      // ILIKE là PostgreSQL-specific, case-insensitive search
+      const phoneConditions: string[] = [];
+      
+      // Tìm exact match trong phoneNumbers array (case-insensitive)
+      phoneConditions.push(
+        "EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.phone_numbers::jsonb) AS phone WHERE phone ILIKE :search)",
+      );
 
       phoneVariants.forEach((variant, index) => {
         const paramKey = `phoneSearch${index}`;
         searchParams[paramKey] = `%${variant}%`;
         phoneConditions.push(
-          `JSON_SEARCH(c.phoneNumbers, 'one', :${paramKey}, NULL, '$[*]') IS NOT NULL`,
+          `EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.phone_numbers::jsonb) AS phone WHERE phone ILIKE :${paramKey})`,
         );
       });
 
       qb.andWhere(
         `(${[
-          "c.userName LIKE :search",
-          "channel.providerName LIKE :search",
-          "CAST(c.channelId AS CHAR) LIKE :search",
+          "c.user_name ILIKE :search",
+          "channel.provider_name ILIKE :search",
+          "c.channel_id::text ILIKE :search",
           ...phoneConditions,
         ].join(" OR ")})`,
         searchParams,
@@ -139,11 +147,11 @@ export class FacebookConversationService {
       qb.andWhere((qb) => {
         const subQuery = qb
           .subQuery()
-          .select("ct.conversationId")
+          .select("ct.conversation_id")
           .from("conversation_tags", "ct")
-          .innerJoin("tags", "t", "t.id = ct.tagId")
-          .where("ct.conversationId = c.id")
-          .andWhere("t.globalKey IN (:...tagIds)", { tagIds })
+          .innerJoin("tags", "t", "t.id = ct.tag_id")
+          .where("ct.conversation_id = c.id")
+          .andWhere("t.global_key IN (:...tagIds)", { tagIds })
           .getQuery();
         return `c.id IN ${subQuery}`;
       });
@@ -151,40 +159,45 @@ export class FacebookConversationService {
 
     // Xử lý filter unread nếu có
     if (unread === true) {
-      qb.andWhere("c.isRead = :isRead", { isRead: false });
+      qb.andWhere("c.is_read = :isRead", { isRead: false });
     }
 
     // Xử lý filter phone number
     if (hasPhone === true) {
-      qb.andWhere("JSON_LENGTH(c.phoneNumbers) > 0");
+      qb.andWhere(
+        "c.phone_numbers IS NOT NULL AND jsonb_array_length(c.phone_numbers::jsonb) > 0",
+      );
     } else if (hasPhone === false) {
       qb.andWhere(
-        "(c.phoneNumbers IS NULL OR JSON_LENGTH(c.phoneNumbers) = 0)",
+        "(c.phone_numbers IS NULL OR jsonb_array_length(c.phone_numbers::jsonb) = 0)",
       );
     }
 
     // Xử lý filter readByMe - conversations mà current user đã xem
     if (readByMe === true) {
+      // PostgreSQL: Kiểm tra xem seenBy array có chứa object với userId không
+      // Dùng EXISTS với jsonb_array_elements để tìm object có userId trong array
       qb.andWhere(
-        "JSON_CONTAINS(c.seenBy, JSON_OBJECT('userId', :userId), '$')",
+        "EXISTS (SELECT 1 FROM jsonb_array_elements(c.seen_by::jsonb) AS seen WHERE seen->>'userId' = :userId)",
         { userId },
       );
     }
 
     // Xử lý filter theo khoảng thời gian (lastMessageAt)
     if (fromDate) {
-      qb.andWhere("c.lastMessageAt >= :fromDate", { fromDate });
+      qb.andWhere("c.last_message_at >= :fromDate", { fromDate });
     }
     if (toDate) {
-      qb.andWhere("c.lastMessageAt <= :toDate", { toDate });
+      qb.andWhere("c.last_message_at <= :toDate", { toDate });
     }
 
     // Optimized sorting for marketing:
     // 1. Customer messages first (lastInboundMessageAt DESC, NULLS LAST)
     // 2. Unread conversations (isRead = false)
     // 3. Recent activity (lastMessageAt DESC)
+    // Lưu ý: orderBy dùng property names, TypeORM sẽ tự map sang column names
     qb.orderBy("c.isRead", "ASC")
-      .addOrderBy("c.lastInboundMessageAt", "DESC") // false (0) lên trước true (1)
+      .addOrderBy("c.lastInboundMessageAt", "DESC", "NULLS LAST") // false (0) lên trước true (1)
       .addOrderBy("c.lastMessageAt", "DESC")
       .skip((page - 1) * limit)
       .take(limit);
@@ -748,22 +761,79 @@ export class FacebookConversationService {
       if (!result) throw new Error("Failed to retrieve updated conversation");
       return result;
     } else {
-      const insertResult = await this.conversationRepo.insert({
-        conversationId: data.conversationId,
-        psid: data.psid,
-        userName: data.userName,
-        snippet: data.snippet,
-        unreadCount: data.unreadCount ?? 0,
-        isRead: (data.unreadCount ?? 0) > 0 ? false : true,
-        lastMessageAt: data.lastMessageAt,
-        channelId: data.channelId,
-        conversationType: data.conversationType || "inbox",
-        direction: data.direction || "inbound",
-      });
+      try {
+        const insertResult = await this.conversationRepo.insert({
+          conversationId: data.conversationId,
+          psid: data.psid,
+          userName: data.userName,
+          snippet: data.snippet,
+          unreadCount: data.unreadCount ?? 0,
+          isRead: (data.unreadCount ?? 0) > 0 ? false : true,
+          lastMessageAt: data.lastMessageAt,
+          channelId: data.channelId,
+          conversationType: data.conversationType || "inbox",
+          direction: data.direction || "inbound",
+        });
 
-      const result = await this.getById(insertResult.identifiers[0].id);
-      if (!result) throw new Error("Failed to retrieve created conversation");
-      return result;
+        const result = await this.getById(insertResult.identifiers[0].id);
+        if (!result) throw new Error("Failed to retrieve created conversation");
+        return result;
+      } catch (error: any) {
+        // Xử lý duplicate key error: nếu là unique constraint violation cho (conversationId, channelId)
+        const isDuplicateKeyError =
+          error.code === "23505" &&
+          (error.message?.includes(
+            'violates unique constraint "UQ_conversation_conversation_id_channel"',
+          ) ||
+            error.message?.includes("duplicate key value violates unique constraint"));
+
+        if (isDuplicateKeyError) {
+          // Nếu là duplicate key error, query lại conversation đã tồn tại
+          this.logger.warn(
+            `Duplicate key detected for conversationId=${data.conversationId}, channelId=${data.channelId}. Querying existing conversation.`,
+          );
+
+          // Query lại conversation theo conversationId và channelId
+          const existingConversation = await this.conversationRepo.findOne({
+            where: {
+              conversationId: data.conversationId,
+              channelId: data.channelId,
+            },
+          });
+
+          if (existingConversation) {
+            // Cập nhật conversation với dữ liệu mới
+            await this.conversationRepo.update(
+              { id: existingConversation.id },
+              {
+                snippet: data.snippet,
+                unreadCount: data.unreadCount ?? 0,
+                lastMessageAt:
+                  data.lastMessageAt &&
+                  existingConversation.lastMessageAt &&
+                  existingConversation.lastMessageAt < data.lastMessageAt
+                    ? data.lastMessageAt
+                    : existingConversation.lastMessageAt,
+                userName: data.userName,
+                direction: data.direction,
+                isRead: (data.unreadCount ?? 0) > 0 ? false : true,
+              },
+            );
+            const result = await this.getById(existingConversation.id);
+            if (!result)
+              throw new Error("Failed to retrieve updated conversation");
+            return result;
+          } else {
+            // Nếu không tìm thấy conversation sau khi duplicate key error, throw exception
+            throw new Error(
+              `Duplicate key error but conversation not found: conversationId=${data.conversationId}, channelId=${data.channelId}`,
+            );
+          }
+        } else {
+          // Nếu không phải duplicate key error, throw exception như bình thường
+          throw error;
+        }
+      }
     }
   }
 
@@ -816,13 +886,66 @@ export class FacebookConversationService {
     if (updateData.referral !== undefined)
       updateFields.referral = updateData.referral;
 
-    // Single update query
-    await this.conversationRepo.update({ id: conversationId }, updateFields);
+    try {
+      // Single update query
+      await this.conversationRepo.update({ id: conversationId }, updateFields);
 
-    // Return updated conversation
-    const result = await this.getById(conversationId);
-    if (!result) throw new Error("Failed to retrieve updated conversation");
-    return result;
+      // Return updated conversation
+      const result = await this.getById(conversationId);
+      if (!result) throw new Error("Failed to retrieve updated conversation");
+      return result;
+    } catch (error: any) {
+      // Xử lý duplicate key error: nếu là unique constraint violation cho (conversationId, channelId)
+      const isDuplicateKeyError =
+        error.code === "23505" &&
+        (error.message?.includes(
+          'violates unique constraint "UQ_conversation_conversation_id_channel"',
+        ) ||
+          error.message?.includes("duplicate key value violates unique constraint"));
+
+      if (isDuplicateKeyError && updateData.conversationId) {
+        // Nếu là duplicate key error khi update conversationId, query lại conversation đã tồn tại
+        this.logger.warn(
+          `Duplicate key detected when updating conversationId=${conversationId} to new conversationId=${updateData.conversationId}. Querying existing conversation.`,
+        );
+
+        // Lấy conversation hiện tại để lấy channelId
+        const currentConversation = await this.getById(conversationId);
+        if (!currentConversation) {
+          throw new Error(`Conversation not found: ${conversationId}`);
+        }
+
+        // Query lại conversation theo conversationId mới và channelId
+        const existingConversation = await this.conversationRepo.findOne({
+          where: {
+            conversationId: updateData.conversationId,
+            channelId: currentConversation.channelId,
+          },
+        });
+
+        if (existingConversation) {
+          // Cập nhật conversation đã tồn tại với dữ liệu mới (trừ conversationId vì đã tồn tại)
+          const updateFieldsWithoutConversationId = { ...updateFields };
+          delete updateFieldsWithoutConversationId.conversationId;
+          await this.conversationRepo.update(
+            { id: existingConversation.id },
+            updateFieldsWithoutConversationId,
+          );
+          const result = await this.getById(existingConversation.id);
+          if (!result)
+            throw new Error("Failed to retrieve updated conversation");
+          return result;
+        } else {
+          // Nếu không tìm thấy conversation sau khi duplicate key error, throw exception
+          throw new Error(
+            `Duplicate key error but conversation not found: conversationId=${updateData.conversationId}, channelId=${currentConversation.channelId}`,
+          );
+        }
+      } else {
+        // Nếu không phải duplicate key error, throw exception như bình thường
+        throw error;
+      }
+    }
   }
 
   /**

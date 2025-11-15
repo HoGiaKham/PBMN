@@ -112,6 +112,7 @@ export class WorkflowService {
           : String(dto.id)
         : undefined;
     const isUpdate = !!normalizedId;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { id: _ignoredId, ...dtoWithoutId } = dto;
 
     // snapshot dữ liệu cũ để cleanup job

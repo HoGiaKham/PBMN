@@ -35,4 +35,7 @@ export class User extends BaseSnowflakeEntity {
     inverseJoinColumn: { name: "role_id" },
   })
   roles: Role[];
+  
+  @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
+  importMetadata?: Record<string, any> | null;
 }

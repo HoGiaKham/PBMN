@@ -26,6 +26,8 @@ export class DbUtilsService {
     try {
       return await fn();
     } catch (err: unknown) {
+      console.log(err);
+      
       return this.handleDbError(err);
     }
   }

@@ -72,6 +72,12 @@ export const menuItems: MenuItem[] = [
         icon: <LuHeadphones size={sizeIcon} />,
         permission: "main.telesale",
       },
+      {
+        label: "Quy trình tác nghiệp",
+        href: "/telesale-workflow",
+        icon: <LuHeadphones size={sizeIcon} />,
+        permission: "main.telesale",
+      },
     ],
   },
   {
@@ -111,6 +117,12 @@ export const menuItems: MenuItem[] = [
       {
         label: "Quản lý người dùng",
         href: "/users",
+        icon: <Users size={sizeIcon} />,
+        permission: "main.user",
+      },
+      {
+        label: "Quản lý nhóm người dùng",
+        href: "/user-groups",
         icon: <Users size={sizeIcon} />,
         permission: "main.user",
       },

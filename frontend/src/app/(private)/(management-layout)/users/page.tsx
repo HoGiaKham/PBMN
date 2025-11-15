@@ -68,10 +68,10 @@ export default function UsersPage() {
   const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination(1, 20)
-  const [filter, setFilter] = useState<FilterUserRequestDto>({ page, limit, username: undefined })
+  const [userName, setUserName] = useState<string | undefined>(undefined)
+  const filter = useMemo(() => ({ page, limit, username: userName }), [page, limit, userName])
   const { data, isLoading, refetch, isRefetching } = useUsersQuery(filter)
   const { setMessage } = useMessageToastStore()
-  const [userName, setUserName] = useState<string | undefined>(undefined)
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -106,7 +106,7 @@ export default function UsersPage() {
             placeholder="Tìm kiếm người dùng ..."
             onChange={(value) => setUserName(value)}
             onSubmit={() => {
-              setFilter((prev) => ({ ...prev, username: userName }))
+              refetch()
             }}
             debounceDelay={0}
           />
@@ -151,7 +151,7 @@ const UserTable = React.memo(function UserTable({
   users,
   total = 0,
   page = 1,
-  limit = 10,
+  limit = 20,
   loading,
   onUpdate,
   onDelete,
@@ -191,17 +191,29 @@ const UserTable = React.memo(function UserTable({
           </div>
         ),
       },
-      { key: "username", field: "username", label: "Tên đăng nhập" },
-      { key: "fullName", field: "fullName", label: "Họ và tên" },
+      {
+        key: "username",
+        field: "username",
+        label: "Tên đăng nhập",
+        className: "w-[180px]",
+      },
+      {
+        key: "fullName",
+        field: "fullName",
+        label: "Họ và tên",
+        className: "w-[280px]",
+      },
       {
         key: "isActive",
         field: "isActive",
         label: "Trạng thái",
+        className: "w-[180px]",
         render: (value: boolean) => <StatusBadge variant={value ? "active" : "inactive"} />,
       },
       {
         key: "roles",
         label: "Vai trò",
+        className: "min-w-[200px]",
         render: (_: any, row: User) => (
           <div className="flex flex-wrap gap-1">
             {row.roles && row.roles.length > 0 ? (
@@ -219,18 +231,18 @@ const UserTable = React.memo(function UserTable({
           </div>
         ),
       },
-
       {
         key: "createdAt",
         field: "createdAt",
         label: "Ngày tạo",
+        className: "w-[160px]",
         render: (_: any, row: User) => <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
       },
-
       {
         key: "updatedAt",
         field: "updatedAt",
         label: "Cập nhật lần cuối",
+        className: "w-[180px]",
         render: (_: any, row: User) => <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
       },
     ],

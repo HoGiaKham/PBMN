@@ -13,20 +13,20 @@ interface StatusBadgeProps {
 
 const variantStyles: Record<Variant, { classes: string; label: string }> = {
   active: {
-    classes: "bg-green-100 border-green-700 text-green-800",
+    classes: "bg-green-50 text-green-700 ring-1 ring-green-200",
     label: "Hoạt động",
   },
   inactive: {
-    classes: "bg-slate-50 border-line text-slate-700",
+    classes: "bg-slate-50 text-slate-700 ring-1 ring-slate-200",
     label: "Không hoạt động",
   },
   failed: {
-    classes: "bg-danger-bg border-danger text-danger",
+    classes: "bg-red-50 text-red-700 ring-1 ring-red-200",
     label: "Lỗi",
   },
   pending: {
-    classes: "bg-warning-bg border-warning text-warning",
-    label: "Lỗi",
+    classes: "bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200",
+    label: "Đang xử lý",
   },
 }
 
@@ -34,7 +34,7 @@ export default function StatusBadge({ variant, label, className }: StatusBadgePr
   return (
     <span
       className={clsx(
-        "inline-flex items-center gap-1 px-2 py-1 rounded-sm font-semibold border leading-normal text-[0.775rem]",
+        "badge",
         variantStyles[variant].classes,
         className,
       )}

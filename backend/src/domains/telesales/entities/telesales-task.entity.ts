@@ -1,0 +1,84 @@
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+} from "typeorm";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
+import { User } from "src/domains/users/entities/user.entity";
+import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
+import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
+
+/**
+ * Entity cho Telesales Task
+ * Quản lý công việc của telesales với workflow động
+ */
+@Entity("telesales_task")
+@Index("idx_telesales_task_phone", ["phone"]) // Index cho search theo số điện thoại
+@Index("idx_telesales_task_status_id", ["statusId"]) // Index cho search theo trạng thái
+@Index("idx_telesales_task_user_id", ["userId"]) // Index cho search theo user đảm nhận
+@Index("idx_telesales_task_ads_user_id", ["adsUserId"]) // Index cho search theo nhân viên ads
+@Index("idx_telesales_task_customer_id", ["customerId"]) // Index cho liên kết customer
+@Index(["statusId", "userId"]) // Composite index cho query theo status và user
+@Index(["phone", "statusId"]) // Composite index cho query theo phone và status
+export class TelesalesTaskEntity extends BaseSnowflakeEntity {
+  @Column({ name: "phone", length: 20 })
+  phone: string; // Số điện thoại khách hàng
+
+  @Column({ name: "customer_name", nullable: true })
+  customerName?: string; // Tên khách hàng
+
+  @Column({ type: "uuid", nullable: true, name: "customer_id" })
+  customerId?: string | null; // Liên quan đến customer nếu là khách hàng cũ
+
+  @ManyToOne(() => CustomerEntity, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "customer_id" })
+  customer?: CustomerEntity | null;
+
+  @Column({ type: "uuid", name: "user_id" })
+  userId: string; // User đảm nhận task
+
+  @ManyToOne(() => User, { nullable: false, onDelete: "CASCADE" })
+  @JoinColumn({ name: "user_id" })
+  user: User;
+
+  @Column({ type: "uuid", nullable: true, name: "group_user_id" })
+  groupUserId?: string | null; // Group user (nếu có)
+
+  @Column({ type: "uuid", nullable: true, name: "ads_user_id" })
+  adsUserId?: string | null; // Nhân viên digital marketing ads (tính KPI)
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "ads_user_id" })
+  adsUser?: User | null;
+
+  @Column({ type: "uuid", name: "status_id" })
+  statusId: string; // Trạng thái hiện tại
+
+  @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: false, onDelete: "RESTRICT" })
+  @JoinColumn({ name: "status_id" })
+  status: TelesalesTaskStatusEntity;
+
+  /**
+   * Metadata lưu thông tin linh hoạt (postId, pageId, adsId, etc.)
+   * Lưu dưới dạng JSON để flexible với các nền tảng khác nhau
+   */
+  @Column({ type: "jsonb", nullable: true, name: "metadata" })
+  metadata?: Record<string, any> | null;
+
+  /**
+   * Notes của user, lưu dưới dạng array of objects
+   * Mỗi note có: content, createdAt, createdBy
+   */
+  @Column({ type: "jsonb", nullable: true, default: "[]", name: "notes" })
+  notes?: Array<{
+    content: string;
+    createdAt: string;
+    createdBy: string;
+  }> | null;
+  
+  @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
+  importMetadata?: Record<string, any> | null;
+}
+

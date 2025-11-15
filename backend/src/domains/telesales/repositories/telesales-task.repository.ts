@@ -1,0 +1,110 @@
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { TelesalesTaskEntity } from "../entities/telesales-task.entity";
+import { ITelesalesTaskRepository } from "./telesales-task.repository.interface";
+
+@Injectable()
+export class TelesalesTaskRepository implements ITelesalesTaskRepository {
+  constructor(
+    @InjectRepository(TelesalesTaskEntity)
+    private readonly repository: Repository<TelesalesTaskEntity>,
+  ) {}
+
+  async findAll(params: {
+    phone?: string;
+    status?: string;
+    userId?: string;
+    adsUserId?: string;
+    page?: number;
+    limit?: number;
+  }): Promise<{
+    data: TelesalesTaskEntity[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    const { phone, status, userId, adsUserId, page = 1, limit = 20 } = params;
+
+    const queryBuilder = this.repository.createQueryBuilder("task");
+
+    // Search theo số điện thoại
+    if (phone) {
+      queryBuilder.andWhere("task.phone ILIKE :phone", { phone: `%${phone}%` });
+    }
+
+    // Search theo trạng thái (status có thể là statusId hoặc status code)
+    if (status) {
+      // Nếu là UUID thì search theo statusId, nếu không thì search theo status.code
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(status);
+      if (isUuid) {
+        queryBuilder.andWhere("task.statusId = :statusId", { statusId: status });
+      } else {
+        queryBuilder
+          .leftJoin("task.status", "status")
+          .andWhere("status.code = :statusCode", { statusCode: status });
+      }
+    }
+
+    // Search theo user đảm nhận
+    if (userId) {
+      queryBuilder.andWhere("task.userId = :userId", { userId });
+    }
+
+    // Search theo nhân viên ads
+    if (adsUserId) {
+      queryBuilder.andWhere("task.adsUserId = :adsUserId", { adsUserId });
+    }
+
+    const skip = (page - 1) * limit;
+    queryBuilder
+      .leftJoinAndSelect("task.user", "user")
+      .leftJoinAndSelect("task.adsUser", "adsUser")
+      .leftJoinAndSelect("task.customer", "customer")
+      .leftJoinAndSelect("task.status", "status")
+      .skip(skip)
+      .take(limit)
+      .orderBy("task.createdAt", "DESC");
+
+    const [data, total] = await queryBuilder.getManyAndCount();
+
+    return {
+      data,
+      total,
+      page,
+      limit,
+    };
+  }
+
+  async findById(id: string): Promise<TelesalesTaskEntity | null> {
+    return this.repository.findOne({
+      where: { id },
+      relations: ["user", "adsUser", "customer", "status"],
+    });
+  }
+
+  async create(data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity> {
+    const task = this.repository.create(data);
+    return this.repository.save(task);
+  }
+
+  async update(
+    id: string,
+    data: Partial<TelesalesTaskEntity>,
+  ): Promise<TelesalesTaskEntity> {
+    await this.repository.update(id, data);
+    const task = await this.repository.findOne({
+      where: { id },
+      relations: ["user", "adsUser", "customer", "status"],
+    });
+    if (!task) {
+      throw new Error(`TelesalesTask with id ${id} not found`);
+    }
+    return task;
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.repository.delete(id);
+  }
+}
+

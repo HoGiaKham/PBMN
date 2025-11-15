@@ -92,8 +92,6 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     >();
 
     for (const row of queryResult) {
-      console.log(row);
-
       const accessToken = row.accountAdChannel_access_token;
       if (!groupedByToken.has(accessToken)) {
         groupedByToken.set(accessToken, []);

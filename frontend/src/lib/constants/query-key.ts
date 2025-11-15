@@ -1,4 +1,5 @@
 export const USERS_KEY = "users"
+export const USER_GROUPS_KEY = "user-groups"
 export const ACCOUNTS_KEY = "accounts"
 export const ACCOUNTS_AD_CHANNELS_KEY = "accounts:ad-channels"
 export const CHANNELS_KEY = "channels"
@@ -19,6 +20,8 @@ export const WEBHOOK_LOGS_KEY = "webhook-logs"
 export const GROUP_CHANNEL_CHAT_KEY = "group-channel-chat"
 export const PAGE_ATTACHMENTS_KEY = "page-attachments"
 export const ORDERS_KEY = "orders"
+export const TELESALES_TASKS_KEY = "telesales-tasks"
+export const TELESALES_TASK_STATUS_KEY = "telesales-task-status"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"

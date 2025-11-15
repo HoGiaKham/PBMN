@@ -25,6 +25,8 @@ import { OrdersModule } from "./orders/orders.module";
 import { ReportModule } from "./report/report.module";
 import { ChatInternalModule } from "./chat-internal/chat-internal.module";
 import { ProductsModule } from "./products/products.module";
+import { TelesalesModule } from "./telesales/telesales.module";
+import { UserGroupsModule } from "./user-groups/user-groups.module";
 
 @Module({
   imports: [
@@ -52,6 +54,8 @@ import { ProductsModule } from "./products/products.module";
     CustomersModule,
     OrdersModule,
     ProductsModule,
+    TelesalesModule,
+    UserGroupsModule,
     ReportModule,
     ChatInternalModule,
   ],

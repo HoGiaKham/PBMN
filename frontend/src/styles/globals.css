@@ -278,6 +278,10 @@
   }
 
   /* Button utilities */
+  .badge {
+    @apply inline-flex items-center justify-center h-[24px] px-2.5 py-1 rounded-full text-[0.775rem] font-semibold;
+  }
+
   .btn {
     @apply h-[36px] outline-none px-3 py-2 leading-none flex items-center gap-2.5 rounded-sm text-[0.85rem] font-semibold transition-colors;
   }

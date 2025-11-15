@@ -22,5 +22,21 @@ export const ProductRepositoryToken = Symbol("IProductRepository");
 
 export const ProductCategoryRepositoryToken = Symbol("IProductCategoryRepository");
 
+export const TelesalesTaskRepositoryToken = Symbol("ITelesalesTaskRepository");
+
+export const TelesalesTaskActivityRepositoryToken = Symbol("ITelesalesTaskActivityRepository");
+
+export const TelesalesTaskLogRepositoryToken = Symbol("ITelesalesTaskLogRepository");
+
+export const TelesalesTaskStatusRepositoryToken = Symbol("ITelesalesTaskStatusRepository");
+
+export const UserGroupRepositoryToken = Symbol("IUserGroupRepository");
+
+export const UserGroupMemberRepositoryToken = Symbol("IUserGroupMemberRepository");
+
+export const UserGroupPermissionRepositoryToken = Symbol("IUserGroupPermissionRepository");
+
+export const UserGroupLogRepositoryToken = Symbol("IUserGroupLogRepository");
+
 export const REDIS_CLIENT = Symbol("REDIS_CLIENT");
 
