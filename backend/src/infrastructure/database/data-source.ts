@@ -1,8 +1,10 @@
 import { DataSource } from "typeorm";
 import { join, resolve } from "path";
 import { config } from "dotenv";
-import { SnakeNamingStrategy } from "./snake-naming.strategy";
-import { toBoolean } from "src/common/helper/handle-value-type.helper";
+import { SnakeNamingStrategy } from "./snake-naming.strategy"; 
+
+export const toBoolean = (value: string | undefined, fallback = false): boolean =>
+  value !== undefined ? value.toLowerCase() === "true" : fallback;
 
 // Load environment variables from .env file
 // Đơn giản hóa: tìm .env từ backend root (đi lên từ dist/src/infrastructure/database)
