@@ -11,7 +11,7 @@ import { Exclude, Expose } from "class-transformer";
 @Exclude() // Mặc định exclude tất cả
 export class UserResponseDto {
   @Expose()
-  id: number;
+  id: string;
 
   @Expose()
   username: string;
@@ -27,6 +27,9 @@ export class UserResponseDto {
 
   @Expose()
   updatedAt: Date;
+
+  @Expose()
+  importMetadata?: Record<string, any> | null;
 
   // password - KHÔNG expose
   // deletedAt - KHÔNG expose

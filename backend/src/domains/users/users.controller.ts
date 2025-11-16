@@ -5,7 +5,6 @@ import {
   Get,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Post,
   Put,
   Query,
@@ -34,7 +33,7 @@ export class UsersController {
 
   // GET /users/:id
   @Get(":id")
-  async findOne(@Param("id", ParseIntPipe) id: number): Promise<User> {
+  async findOne(@Param("id") id: string): Promise<User> {
     const user = await this.usersService.findOne(id);
     if (!user) throw new NotFoundException("User not found");
     return user;
@@ -57,7 +56,7 @@ export class UsersController {
   // PUT /users/:id
   @Put(":id")
   async update(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id") id: string,
     @Body() data: UpdateUserDto,
   ): Promise<User> {
     const user = await this.usersService.update(id, data);
@@ -67,9 +66,7 @@ export class UsersController {
 
   // DELETE /users/:id (soft delete)
   @Delete(":id")
-  async delete(
-    @Param("id", ParseIntPipe) id: number,
-  ): Promise<{ success: boolean }> {
+  async delete(@Param("id") id: string): Promise<{ success: boolean }> {
     const success = await this.usersService.delete(id);
     if (!success)
       throw new NotFoundException("User not found or already deleted");

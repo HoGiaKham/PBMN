@@ -1,14 +1,13 @@
-import { Type } from "class-transformer";
 import {
   ArrayNotEmpty,
   ArrayUnique,
   IsArray,
   IsBoolean,
-  IsInt,
   IsOptional,
   IsString,
   MinLength,
 } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 
 export class CreateUserDto {
   @IsString()
@@ -33,7 +32,9 @@ export class CreateUserDto {
   @IsArray()
   @ArrayNotEmpty()
   @ArrayUnique()
-  @Type(() => Number)
-  @IsInt({ each: true })
-  roleIds?: number[];
+  @IsUUID7({ each: true })
+  roleIds?: string[];
+
+  @IsOptional()
+  importMetadata?: Record<string, any> | null;
 }

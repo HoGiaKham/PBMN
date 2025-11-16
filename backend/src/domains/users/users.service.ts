@@ -148,6 +148,7 @@ export class UsersService {
       isActive: data.isActive ?? true,
       password: await bcrypt.hash(data.password, 10),
       roles,
+      importMetadata: data.importMetadata ?? null,
     });
 
     return this.dbUtilsService.executeSafely(() => this.userRepo.save(user));
@@ -171,6 +172,7 @@ export class UsersService {
 
     if (data.fullName !== undefined) user.fullName = data.fullName;
     if (data.isActive !== undefined) user.isActive = data.isActive;
+    if (data.importMetadata !== undefined) user.importMetadata = data.importMetadata;
 
     if (data.roleIds !== undefined) {
       user.roles = await this.roleRepo.findBy({ id: In(data.roleIds) });
