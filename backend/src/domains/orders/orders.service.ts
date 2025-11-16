@@ -25,7 +25,7 @@ export class OrdersService {
     private readonly dataSource: DataSource,
 
     private readonly customersService: CustomersService,
-  ) {}
+  ) { }
 
   /**
    * Tạo đơn hàng mới
@@ -79,8 +79,6 @@ export class OrdersService {
         paymentStatus: dto.paymentStatus,
         paymentMethod: dto.paymentMethod,
         shippingAddress: dto.shippingAddress,
-        shippingMethod: dto.shippingMethod,
-        shippingProvider: dto.shippingProvider,
         notes: dto.notes,
         customerNote: dto.customerNote,
         createdBy: userId,
@@ -121,7 +119,7 @@ export class OrdersService {
     userId: string,
     payload: GetOrderDto,
   ): Promise<PaginatedResult<OrderEntity>> {
-    const { page, limit, status, customerName, creatorName } = payload;
+    const { page, limit, status, search } = payload;
     const skip = (page - 1) * limit;
 
     const query = this.orderRepository
@@ -138,18 +136,12 @@ export class OrdersService {
       query.andWhere("order.orderStatus = :status", { status });
     }
 
-    // Filter by customer name
-    if (customerName) {
-      query.andWhere("customer.name LIKE :customerName", {
-        customerName: `%${customerName}%`,
-      });
-    }
-
-    // Filter by creator name
-    if (creatorName) {
-      query.andWhere("creator.fullName LIKE :creatorName", {
-        creatorName: `%${creatorName}%`,
-      });
+    // Search by orderNumber, externalOrderId, or creator name
+    if (search) {
+      query.andWhere(
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search)",
+        { search: `%${search}%` }
+      );
     }
 
     const total = await query.getCount();
@@ -283,8 +275,6 @@ export class OrdersService {
       // Update các field khác nếu có
       if (dto.orderStatus !== undefined)
         orderUpdates.orderStatus = dto.orderStatus;
-      if (dto.trackingNumber !== undefined)
-        orderUpdates.trackingNumber = dto.trackingNumber;
       if (dto.cancelReason !== undefined)
         orderUpdates.cancelReason = dto.cancelReason;
       if (dto.channelId !== undefined) orderUpdates.channelId = dto.channelId;
@@ -294,11 +284,8 @@ export class OrdersService {
         orderUpdates.paymentMethod = dto.paymentMethod;
       if (dto.shippingAddress !== undefined)
         orderUpdates.shippingAddress = dto.shippingAddress;
-      if (dto.shippingMethod !== undefined)
-        orderUpdates.shippingMethod = dto.shippingMethod;
-      if (dto.shippingProvider !== undefined)
-        orderUpdates.shippingProvider = dto.shippingProvider;
-      if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
+      if (dto.notes !== undefined)
+        orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
 

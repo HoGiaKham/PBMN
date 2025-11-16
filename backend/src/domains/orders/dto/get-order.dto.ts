@@ -8,9 +8,5 @@ export class GetOrderDto extends PaginatedQuery {
 
   @IsOptional()
   @IsString()
-  customerName?: string;
-
-  @IsOptional()
-  @IsString()
-  creatorName?: string;
+  search?: string;
 }

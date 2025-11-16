@@ -23,6 +23,7 @@ import {
 import OrderModalForm from "./components/OrderModalForm"
 import { OrderStatus, ORDER_STATUS_CONFIG } from "@/features/orders"
 import clsx from "clsx"
+import { useTablePagination } from "@/hooks/useTablePagination"
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
@@ -289,21 +290,18 @@ export default function OrdersPage() {
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
 
   // Search filters
-  const [searchCustomerName, setSearchCustomerName] = useState<string>("")
-  const [searchCreatorName, setSearchCreatorName] = useState<string>("")
+  const [search, setSearch] = useState<string>("")
 
   // Pagination
-  const [page, setPage] = useState(1)
-  const limit = 20
+  const { page, limit, setPage, setLimit } = useTablePagination(1, 100)
 
   // Build query params
   const queryParams: GetAllOrdersParams = useMemo(() => {
     const params: GetAllOrdersParams = { page, limit }
     if (selectedStatus) params.status = selectedStatus
-    if (searchCustomerName) params.customerName = searchCustomerName
-    if (searchCreatorName) params.creatorName = searchCreatorName
+    if (search) params.search = search
     return params
-  }, [selectedStatus, searchCustomerName, searchCreatorName, page, limit])
+  }, [selectedStatus, search, page, limit])
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: [ORDERS_KEY, queryParams],
@@ -395,19 +393,9 @@ export default function OrdersPage() {
         {/* Bộ lọc nhanh */}
         <div className="mb-3 flex gap-3 items-center flex-wrap">
           <SearchInput
-            className="w-[320px]"
-            placeholder="Tìm theo tên khách hàng…"
-            onChange={(value) => setSearchCustomerName(value)}
-            onSubmit={() => {
-              setPage(1)
-              refetch()
-            }}
-            debounceDelay={300}
-          />
-          <SearchInput
-            className="w-[320px]"
-            placeholder="Tìm theo người tạo…"
-            onChange={(value) => setSearchCreatorName(value)}
+            className="w-[400px]"
+            placeholder="Tìm theo số đơn, mã đơn ngoài hoặc tên nhân viên…"
+            onChange={(value) => setSearch(value)}
             onSubmit={() => {
               setPage(1)
               refetch()
@@ -423,6 +411,7 @@ export default function OrdersPage() {
           loading={isLoading || isRefetching}
           onUpdate={handleUpdate}
           onDelete={handleDelete}
+          setLimit={setLimit}
           onChangePage={handleChangePage}
           onStatusUpdate={handleStatusUpdate}
         />
@@ -450,6 +439,7 @@ interface OrderTableProps {
   limit?: number
   onUpdate: (order: Order) => void
   onDelete: (order: Order) => void
+  setLimit: (limit: number) => void
   onChangePage: (page: number) => void
   onStatusUpdate?: (order: Order, status: string) => void
 }
@@ -462,6 +452,7 @@ const OrderTable = React.memo(function OrderTable({
   loading,
   onUpdate,
   onDelete,
+  setLimit,
   onChangePage,
   onStatusUpdate,
 }: OrderTableProps) {
@@ -494,13 +485,18 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "orderNumber",
         field: "orderNumber",
-        label: "Key",
+        label: "Mã đơn hàng",
         className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        render: (_: any, row: Order) => (
+          <div className="">
+            {row.orderNumber} - {row.externalOrderId}
+          </div>
+        ),
       },
       {
         key: "creator",
         label: "Người tạo",
-        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
         render: (_: any, row: Order) => {
           return <div className="">{row.creator?.fullName}</div>
         },
@@ -508,7 +504,7 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "customer",
         label: "Khách hàng",
-        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
         render: (_: any, row: Order) => <div className="">{row.customer?.name}</div>,
       },
       {
@@ -559,6 +555,7 @@ const OrderTable = React.memo(function OrderTable({
       limit={limit}
       totalItems={total}
       onPageChange={onChangePage}
+      setLimit={setLimit}
     />
   )
 })

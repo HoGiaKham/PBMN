@@ -20,6 +20,12 @@ export class OrderItemEntity extends BaseSnowflakeEntity {
   @Column({ type: "text", nullable: true, name: "subtitle" })
   subtitle?: string; // Mô tả ngắn
 
+  @Column({ nullable: true, name: "tax_name" })
+  taxName?: string; // Tên sản phẩm theo thuế
+
+  @Column({ type: "varchar", length: 255, nullable: true, name: "unit" })
+  unit?: string | null;
+  
   @Column({ type: "int", name: "quantity" })
   quantity: number; // Số lượng
 
@@ -37,4 +43,7 @@ export class OrderItemEntity extends BaseSnowflakeEntity {
 
   @Column({ nullable: true, name: "product_id" })
   productId?: string; // ID sản phẩm (nếu có)
+
+  @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
+  importMetadata?: Record<string, any> | null;
 }

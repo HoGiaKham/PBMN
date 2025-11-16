@@ -5,8 +5,7 @@ import { PaginatedResult } from "@/lib/shared/types"
 
 export interface GetAllOrdersParams {
   status?: string
-  customerName?: string
-  creatorName?: string
+  search?: string
   page?: number
   limit?: number
 }

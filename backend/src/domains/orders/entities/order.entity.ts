@@ -1,16 +1,15 @@
-import { User } from "src/domains/users/entities/user.entity";
 import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
-import {
-  OrderType,
-  OrderStatus,
-  PaymentStatus,
-  PaymentMethod,
-  ShippingMethod,
-  ShippingProvider,
-} from "src/shared/enums/order.enums";
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany, Index } from "typeorm";
-import { OrderItemEntity } from "./order-item.entity";
+import { User } from "src/domains/users/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
+import {
+  OrderStatus,
+  OrderType,
+  PaymentMethod,
+  PaymentStatus,
+} from "src/shared/enums/order.enums";
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from "typeorm";
+import { OrderItemEntity } from "./order-item.entity";
+import { OrderShipmentEntity } from "./order-shipment.entity";
 
 /**
  * Entity cho Order (Đơn hàng)
@@ -70,12 +69,12 @@ export class OrderEntity extends BaseSnowflakeEntity {
   channelId?: string | null;
 
   // ============ CUSTOMER INFORMATION ============
-  @Column({ type: "uuid", name: "customer_id" })
-  customerId: string;
+  @Column({ type: "uuid", nullable: true, name: "customer_id" })
+  customerId: string | null;
 
-  @ManyToOne(() => CustomerEntity, { onDelete: "RESTRICT" })
+  @ManyToOne(() => CustomerEntity, { nullable: true, onDelete: "RESTRICT" })
   @JoinColumn({ name: "customer_id" })
-  customer: CustomerEntity;
+  customer: CustomerEntity | null;
 
   // ============ ORDER STATUS ============
   @Column({
@@ -89,6 +88,12 @@ export class OrderEntity extends BaseSnowflakeEntity {
   // ============ ORDER ITEMS ============
   @OneToMany(() => OrderItemEntity, (item) => item.order, { cascade: true })
   items: OrderItemEntity[];
+
+  // ============ ORDER SHIPMENTS ============
+  @OneToMany(() => OrderShipmentEntity, (shipment) => shipment.order, {
+    cascade: true,
+  })
+  shipments: OrderShipmentEntity[];
 
   // ============ PRICING ============
   /**
@@ -156,17 +161,19 @@ export class OrderEntity extends BaseSnowflakeEntity {
     type: "enum",
     enum: PaymentStatus,
     default: PaymentStatus.UNPAID,
+    nullable: true,
     name: "payment_status",
   })
-  paymentStatus: PaymentStatus;
+  paymentStatus?: PaymentStatus;
 
   @Column({
     type: "enum",
     enum: PaymentMethod,
     default: PaymentMethod.COD,
+    nullable: true,
     name: "payment_method",
   })
-  paymentMethod: PaymentMethod;
+  paymentMethod?: PaymentMethod;
 
   @Column({
     type: "decimal",
@@ -174,8 +181,9 @@ export class OrderEntity extends BaseSnowflakeEntity {
     scale: 2,
     default: 0,
     name: "paid_amount",
+    nullable: true,
   })
-  paidAmount: number;
+  paidAmount?: number;
 
   @Column({ type: "timestamptz", nullable: true, name: "paid_at" })
   paidAt?: Date;
@@ -186,32 +194,12 @@ export class OrderEntity extends BaseSnowflakeEntity {
    */
   @Column({ type: "json", nullable: true, name: "shipping_address" })
   shippingAddress?: {
-    street1?: string;
-    street2?: string;
+    address?: string;
     city?: string;
     state?: string;
     postalCode?: string;
     country?: string;
   };
-
-  @Column({
-    type: "enum",
-    enum: ShippingMethod,
-    default: ShippingMethod.STANDARD,
-    name: "shipping_method",
-  })
-  shippingMethod: ShippingMethod;
-
-  @Column({
-    type: "enum",
-    enum: ShippingProvider,
-    nullable: true,
-    name: "shipping_provider",
-  })
-  shippingProvider?: ShippingProvider;
-
-  @Column({ nullable: true, name: "tracking_number" })
-  trackingNumber?: string;
 
   @Column({ type: "timestamptz", nullable: true, name: "estimated_delivery_date" })
   estimatedDeliveryDate?: Date;
@@ -259,4 +247,7 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "updated_by" })
   updater?: User;
+
+  @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
+  importMetadata?: Record<string, any> | null;
 }

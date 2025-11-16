@@ -9,6 +9,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
 import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
+import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 
 /**
  * Entity cho Telesales Task
@@ -20,6 +21,7 @@ import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
 @Index("idx_telesales_task_user_id", ["userId"]) // Index cho search theo user đảm nhận
 @Index("idx_telesales_task_ads_user_id", ["adsUserId"]) // Index cho search theo nhân viên ads
 @Index("idx_telesales_task_customer_id", ["customerId"]) // Index cho liên kết customer
+@Index("idx_telesales_task_source_type", ["sourceType"]) // Index cho search theo nguồn dữ liệu
 @Index(["statusId", "userId"]) // Composite index cho query theo status và user
 @Index(["phone", "statusId"]) // Composite index cho query theo phone và status
 export class TelesalesTaskEntity extends BaseSnowflakeEntity {
@@ -59,6 +61,18 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: false, onDelete: "RESTRICT" })
   @JoinColumn({ name: "status_id" })
   status: TelesalesTaskStatusEntity;
+
+  /**
+   * Nguồn dữ liệu của task
+   * Sử dụng enum TelesalesTaskSourceType: facebook_ads, ladi_page, facebook_post
+   */
+  @Column({
+    type: "varchar",
+    length: 50,
+    nullable: true,
+    name: "source_type",
+  })
+  sourceType?: TelesalesTaskSourceType;
 
   /**
    * Metadata lưu thông tin linh hoạt (postId, pageId, adsId, etc.)

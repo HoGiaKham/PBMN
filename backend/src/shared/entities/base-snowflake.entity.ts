@@ -14,11 +14,4 @@ import { BaseTimestampEntity } from "./base-timestamp.entity";
 export abstract class BaseSnowflakeEntity extends BaseTimestampEntity {
   @PrimaryColumn("uuid", { default: () => "uuidv7()" })
   id!: string;
-
-  // @BeforeInsert()
-  // assignUuidV7(): void {
-  //   if (!this.id) {
-  //     this.id = generateUuidV7();
-  //   }
-  // }
 }
