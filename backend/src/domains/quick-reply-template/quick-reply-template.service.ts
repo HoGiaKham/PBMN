@@ -15,12 +15,8 @@ import { SyncTemplatesDto } from "./dto/sync-templates.dto";
 import { QuickReplyTemplateMessageEntity } from "./entities/quick-reply-template-message.entity";
 import { QuickReplyTemplateEntity } from "./entities/quick-reply-template.entity";
 import { QuickReplyTemplateTopicEntity } from "./entities/quick-reply-template-topic.entity";
-import {
-  IQuickReplyTemplateRepository,
-} from "./repositories/quick-reply-template.repository.interface";
-import {
-  IQuickReplyTemplateTopicRepository,
-} from "./repositories/quick-reply-template-topic.repository.interface";
+import { IQuickReplyTemplateRepository } from "./repositories/quick-reply-template.repository.interface";
+import { IQuickReplyTemplateTopicRepository } from "./repositories/quick-reply-template-topic.repository.interface";
 import {
   QuickReplyTemplateRepositoryToken,
   QuickReplyTemplateTopicRepositoryToken,

@@ -35,4 +35,3 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
   @IsString()
   search?: string; // General search (phone, customerName, metadata)
 }
-

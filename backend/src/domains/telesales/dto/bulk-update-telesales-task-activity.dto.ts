@@ -56,4 +56,3 @@ export class BulkUpdateTelesalesTaskActivityDto {
   @Type(() => BulkUpdateActivityItemDto)
   activities: BulkUpdateActivityItemDto[];
 }
-

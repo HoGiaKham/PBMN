@@ -13,14 +13,20 @@ export class TelesalesTaskActivityEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "from_status_id" })
   fromStatusId: string; // Trạng thái hiện tại
 
-  @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: false, onDelete: "CASCADE" })
+  @ManyToOne(() => TelesalesTaskStatusEntity, {
+    nullable: false,
+    onDelete: "CASCADE",
+  })
   @JoinColumn({ name: "from_status_id" })
   fromStatus: TelesalesTaskStatusEntity;
 
   @Column({ type: "uuid", name: "to_status_id" })
   toStatusId: string; // Trạng thái có thể chuyển đến
 
-  @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: false, onDelete: "CASCADE" })
+  @ManyToOne(() => TelesalesTaskStatusEntity, {
+    nullable: false,
+    onDelete: "CASCADE",
+  })
   @JoinColumn({ name: "to_status_id" })
   toStatus: TelesalesTaskStatusEntity;
 
@@ -46,4 +52,3 @@ export class TelesalesTaskActivityEntity extends BaseSnowflakeEntity {
   @Column({ type: "jsonb", nullable: true, name: "metadata" })
   metadata?: Record<string, any> | null;
 }
-

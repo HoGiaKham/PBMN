@@ -28,7 +28,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
     private readonly telesaleProducer: TelesaleProducer,
-  ) { }
+  ) {}
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -274,13 +274,13 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       attachments: normalizedAttachments,
       templates: referral
         ? [
-          {
-            type: "referral",
-            adId: referral.ad_id,
-            source: referral.source,
-            postId: referral.ads_context_data?.post_id,
-          },
-        ]
+            {
+              type: "referral",
+              adId: referral.ad_id,
+              source: referral.source,
+              postId: referral.ads_context_data?.post_id,
+            },
+          ]
         : null,
       sentAt: date,
       direction: direction,
@@ -297,10 +297,16 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       referral,
     );
 
-    console.log(conversationUpdateData.hasNewPhoneNumbers && conversationUpdateData.newPhoneNumbers);
+    console.log(
+      conversationUpdateData.hasNewPhoneNumbers &&
+        conversationUpdateData.newPhoneNumbers,
+    );
 
     // Bước 7.5: Nếu có số điện thoại mới, enqueue job để tạo telesale task
-    if (conversationUpdateData.hasNewPhoneNumbers && conversationUpdateData.newPhoneNumbers) {
+    if (
+      conversationUpdateData.hasNewPhoneNumbers &&
+      conversationUpdateData.newPhoneNumbers
+    ) {
       console.log("enqueue telesale task");
       try {
         await this.telesaleProducer.enqueueTelesaleTask({
@@ -650,11 +656,17 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
       // TODO: Tạm thời để test - luôn set true và extract từ text mẫu
       // Test text: "Thôi xuân Lộc xa phú Xuân huyện Krông Năng tỉnh Đắk Lắk số 0986070630"
-      const testText = "Thôi xuân Lộc xa phú Xuân huyện Krông Năng tỉnh Đắk Lắk số 0986070630";
+      const testText =
+        "Thôi xuân Lộc xa phú Xuân huyện Krông Năng tỉnh Đắk Lắk số 0986070630";
       const testPhoneNumbers = extractPhoneNumbers(testText);
 
       updateData.hasNewPhoneNumbers = true; // Luôn true để test
-      updateData.newPhoneNumbers = testPhoneNumbers.length > 0 ? testPhoneNumbers : newPhoneNumbers.length > 0 ? newPhoneNumbers : undefined;
+      updateData.newPhoneNumbers =
+        testPhoneNumbers.length > 0
+          ? testPhoneNumbers
+          : newPhoneNumbers.length > 0
+            ? newPhoneNumbers
+            : undefined;
     }
 
     if (referral) {

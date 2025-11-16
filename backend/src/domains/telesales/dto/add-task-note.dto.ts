@@ -5,4 +5,3 @@ export class AddTaskNoteDto {
   @Length(1, 5000)
   content: string; // Nội dung note
 }
-

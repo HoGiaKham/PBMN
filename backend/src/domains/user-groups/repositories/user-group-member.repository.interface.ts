@@ -21,4 +21,3 @@ export interface IUserGroupMemberRepository {
 
   deleteByGroupIdAndUserId(groupId: string, userId: string): Promise<void>;
 }
-

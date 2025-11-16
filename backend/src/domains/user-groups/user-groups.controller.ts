@@ -134,7 +134,12 @@ export class UserGroupsController {
     @CurrentUserId() userId: string,
     @Body() dto: UpdateMemberRoleDto,
   ): Promise<UserGroupMemberEntity> {
-    return this.userGroupsService.updateMemberRole(id, memberUserId, dto, userId);
+    return this.userGroupsService.updateMemberRole(
+      id,
+      memberUserId,
+      dto,
+      userId,
+    );
   }
 
   /**
@@ -183,4 +188,3 @@ export class UserGroupsController {
     return this.userGroupsService.getLogs(id);
   }
 }
-

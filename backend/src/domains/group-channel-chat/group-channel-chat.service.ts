@@ -13,7 +13,7 @@ export class GroupChannelChatService {
 
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
-  ) { }
+  ) {}
 
   /**
    * ✅ Tạo group mới (có thể kèm theo danh sách channel ban đầu)

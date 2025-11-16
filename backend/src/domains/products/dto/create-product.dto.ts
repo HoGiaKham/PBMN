@@ -1,4 +1,12 @@
-import { IsString, IsOptional, IsNumber, IsPositive, Min, IsObject, IsBoolean } from "class-validator";
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsPositive,
+  Min,
+  IsObject,
+  IsBoolean,
+} from "class-validator";
 import { Type } from "class-transformer";
 
 export class CreateProductDto {
@@ -37,4 +45,3 @@ export class CreateProductDto {
   @IsObject()
   importMetadata?: Record<string, any>;
 }
-

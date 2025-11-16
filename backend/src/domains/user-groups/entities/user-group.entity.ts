@@ -55,8 +55,7 @@ export class UserGroupEntity extends BaseSnowflakeEntity {
    */
   @OneToMany(() => UserGroupMemberEntity, (member) => member.group)
   members: UserGroupMemberEntity[];
-  
+
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;
 }
-

@@ -25,7 +25,7 @@ export class OrdersService {
     private readonly dataSource: DataSource,
 
     private readonly customersService: CustomersService,
-  ) { }
+  ) {}
 
   /**
    * Tạo đơn hàng mới
@@ -50,29 +50,29 @@ export class OrdersService {
     const tax = dto.tax || 0;
     const totalAmount = subtotal - discount + shippingFee + tax;
 
-      // 3. Create order
-      const order = await this.orderRepository.save(
-        this.orderRepository.create({
-          orderType: dto.orderType || OrderType.INBOX,
-          conversationId: dto.conversationId,
-          sourcePlatformId: dto.sourcePlatformId,
-          channelId: dto.channelId,
-          customerId,
-          customerPhone: dto.customerPhone, // Lưu số điện thoại riêng
-          orderStatus: OrderStatus.NEW,
-          subtotal,
-          discount,
-          shippingFee,
-          tax,
-          totalAmount,
-          paymentStatus: dto.paymentStatus,
-          paymentMethod: dto.paymentMethod,
-          shippingAddress: dto.shippingAddress,
-          notes: dto.notes,
-          customerNote: dto.customerNote,
-          createdBy: userId,
-        }),
-      );
+    // 3. Create order
+    const order = await this.orderRepository.save(
+      this.orderRepository.create({
+        orderType: dto.orderType || OrderType.INBOX,
+        conversationId: dto.conversationId,
+        sourcePlatformId: dto.sourcePlatformId,
+        channelId: dto.channelId,
+        customerId,
+        customerPhone: dto.customerPhone, // Lưu số điện thoại riêng
+        orderStatus: OrderStatus.NEW,
+        subtotal,
+        discount,
+        shippingFee,
+        tax,
+        totalAmount,
+        paymentStatus: dto.paymentStatus,
+        paymentMethod: dto.paymentMethod,
+        shippingAddress: dto.shippingAddress,
+        notes: dto.notes,
+        customerNote: dto.customerNote,
+        createdBy: userId,
+      }),
+    );
 
     // 4. Create order items
     const itemsToCreate = dto.items.map((item) => {
@@ -129,7 +129,7 @@ export class OrdersService {
     if (search) {
       query.andWhere(
         "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search)",
-        { search: `%${search}%` }
+        { search: `%${search}%` },
       );
     }
 
@@ -225,13 +225,14 @@ export class OrdersService {
         throw new Error(`Order with id ${id} not found`);
       }
       // 1. Sync customer information
-      const { customerId: updatedCustomerId } = await this.customersService.syncCustomerFromOrder({
-        customerId: dto.customerId || order.customerId,
-        sourcePlatformId: dto.sourcePlatformId,
-        customerName: dto.customerName,
-        customerPhone: dto.customerPhone,
-        customerEmail: dto.customerEmail,
-      });
+      const { customerId: updatedCustomerId } =
+        await this.customersService.syncCustomerFromOrder({
+          customerId: dto.customerId || order.customerId,
+          sourcePlatformId: dto.sourcePlatformId,
+          customerName: dto.customerName,
+          customerPhone: dto.customerPhone,
+          customerEmail: dto.customerEmail,
+        });
 
       // 2. Calculate totals
       const subtotal =
@@ -281,8 +282,7 @@ export class OrdersService {
         orderUpdates.paymentMethod = dto.paymentMethod;
       if (dto.shippingAddress !== undefined)
         orderUpdates.shippingAddress = dto.shippingAddress;
-      if (dto.notes !== undefined)
-        orderUpdates.notes = dto.notes;
+      if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
 

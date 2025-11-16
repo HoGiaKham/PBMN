@@ -29,7 +29,9 @@ export class WorkflowLogsReadService {
   ) {}
 
   // ===== Batches (query-only) =====
-  async listBatches(q: BatchFilterDto): Promise<PaginatedResult<WorkflowBatch>> {
+  async listBatches(
+    q: BatchFilterDto,
+  ): Promise<PaginatedResult<WorkflowBatch>> {
     const { page, limit, batchId, businessDate, batchKey } = q;
     const skip = (page - 1) * limit;
 

@@ -38,4 +38,4 @@ import {
     QuickReplyTemplateTopicRepositoryToken,
   ],
 })
-export class QuickReplyTemplateModule { }
+export class QuickReplyTemplateModule {}

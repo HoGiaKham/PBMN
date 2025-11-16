@@ -5,4 +5,3 @@ export interface IUserGroupLogRepository {
 
   create(data: Partial<UserGroupLogEntity>): Promise<UserGroupLogEntity>;
 }
-

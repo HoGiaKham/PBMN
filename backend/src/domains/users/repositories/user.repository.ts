@@ -36,7 +36,9 @@ export class UserRepository implements IUserRepository {
       // 2. Lấy danh sách users active (có thể filter theo role)
       const queryBuilder = manager
         .createQueryBuilder(User, "user")
-        .where("user.isActive = :isActive", { isActive: filter?.isActive ?? true })
+        .where("user.isActive = :isActive", {
+          isActive: filter?.isActive ?? true,
+        })
         .andWhere("user.deletedAt IS NULL");
 
       // Filter theo role nếu có
@@ -85,9 +87,7 @@ export class UserRepository implements IUserRepository {
   /**
    * Lấy tất cả users active
    */
-  async findActiveUsers(filter?: {
-    roleIds?: string[];
-  }): Promise<User[]> {
+  async findActiveUsers(filter?: { roleIds?: string[] }): Promise<User[]> {
     const queryBuilder = this.userRepository
       .createQueryBuilder("user")
       .where("user.isActive = :isActive", { isActive: true })
@@ -117,4 +117,3 @@ export class UserRepository implements IUserRepository {
     });
   }
 }
-

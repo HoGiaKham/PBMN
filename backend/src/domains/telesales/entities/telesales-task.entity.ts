@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
@@ -65,7 +59,10 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", nullable: true, name: "status_id" })
   statusId?: string | null; // Trạng thái hiện tại (nullable nếu chưa có initial status)
 
-  @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: true, onDelete: "RESTRICT" })
+  @ManyToOne(() => TelesalesTaskStatusEntity, {
+    nullable: true,
+    onDelete: "RESTRICT",
+  })
   @JoinColumn({ name: "status_id" })
   status?: TelesalesTaskStatusEntity | null;
 
@@ -98,8 +95,7 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
     createdAt: string;
     createdBy: string;
   }> | null;
-  
+
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;
 }
-

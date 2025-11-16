@@ -6,7 +6,6 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity("account_user")
 @Unique("UQ_account_user_user_account", ["userId", "accountId"])
 export class AccountUser extends BaseSnowflakeEntity {
-
   @Column({ type: "uuid", name: "user_id" })
   userId: string;
 

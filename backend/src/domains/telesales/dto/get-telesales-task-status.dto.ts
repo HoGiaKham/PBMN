@@ -8,4 +8,3 @@ export class GetTelesalesTaskStatusDto extends PaginatedQuery {
   @IsBoolean()
   isActive?: boolean; // Filter theo trạng thái active
 }
-

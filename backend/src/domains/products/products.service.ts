@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, Inject, ConflictException } from "@nestjs/common";
+import {
+  Injectable,
+  NotFoundException,
+  Inject,
+  ConflictException,
+} from "@nestjs/common";
 import { ProductEntity } from "./entities/product.entity";
 import { ProductCategoryEntity } from "./entities/product-category.entity";
 import { IProductRepository } from "./repositories/product.repository.interface";
@@ -29,7 +34,9 @@ export class ProductsService {
   /**
    * Lấy danh sách products với phân trang và filter
    */
-  async findAllProducts(dto: GetProductDto): Promise<PaginatedResult<ProductEntity>> {
+  async findAllProducts(
+    dto: GetProductDto,
+  ): Promise<PaginatedResult<ProductEntity>> {
     const result = await this.productRepository.findAll({
       categoryId: dto.categoryId,
       search: dto.search,
@@ -62,9 +69,13 @@ export class ProductsService {
   async createProduct(dto: CreateProductDto): Promise<ProductEntity> {
     // Validate category nếu có
     if (dto.categoryId) {
-      const category = await this.productCategoryRepository.findById(dto.categoryId);
+      const category = await this.productCategoryRepository.findById(
+        dto.categoryId,
+      );
       if (!category) {
-        throw new NotFoundException(`ProductCategory with id ${dto.categoryId} not found`);
+        throw new NotFoundException(
+          `ProductCategory with id ${dto.categoryId} not found`,
+        );
       }
     }
 
@@ -74,7 +85,10 @@ export class ProductsService {
   /**
    * Cập nhật product
    */
-  async updateProduct(id: string, dto: UpdateProductDto): Promise<ProductEntity> {
+  async updateProduct(
+    id: string,
+    dto: UpdateProductDto,
+  ): Promise<ProductEntity> {
     const product = await this.productRepository.findById(id);
     if (!product) {
       throw new NotFoundException(`Product with id ${id} not found`);
@@ -82,9 +96,13 @@ export class ProductsService {
 
     // Validate category nếu có
     if (dto.categoryId) {
-      const category = await this.productCategoryRepository.findById(dto.categoryId);
+      const category = await this.productCategoryRepository.findById(
+        dto.categoryId,
+      );
       if (!category) {
-        throw new NotFoundException(`ProductCategory with id ${dto.categoryId} not found`);
+        throw new NotFoundException(
+          `ProductCategory with id ${dto.categoryId} not found`,
+        );
       }
     }
 
@@ -138,11 +156,17 @@ export class ProductsService {
   /**
    * Tạo product category mới
    */
-  async createCategory(dto: CreateProductCategoryDto): Promise<ProductCategoryEntity> {
+  async createCategory(
+    dto: CreateProductCategoryDto,
+  ): Promise<ProductCategoryEntity> {
     // Check if category name already exists
-    const existingCategory = await this.productCategoryRepository.findByName(dto.name);
+    const existingCategory = await this.productCategoryRepository.findByName(
+      dto.name,
+    );
     if (existingCategory) {
-      throw new ConflictException(`ProductCategory with name ${dto.name} already exists`);
+      throw new ConflictException(
+        `ProductCategory with name ${dto.name} already exists`,
+      );
     }
 
     return this.productCategoryRepository.create(dto);
@@ -162,9 +186,13 @@ export class ProductsService {
 
     // Check if new name conflicts with existing category
     if (dto.name && dto.name !== category.name) {
-      const existingCategory = await this.productCategoryRepository.findByName(dto.name);
+      const existingCategory = await this.productCategoryRepository.findByName(
+        dto.name,
+      );
       if (existingCategory) {
-        throw new ConflictException(`ProductCategory with name ${dto.name} already exists`);
+        throw new ConflictException(
+          `ProductCategory with name ${dto.name} already exists`,
+        );
       }
     }
 
@@ -182,4 +210,3 @@ export class ProductsService {
     await this.productCategoryRepository.delete(id);
   }
 }
-

@@ -25,7 +25,7 @@ export class OrderItemEntity extends BaseSnowflakeEntity {
 
   @Column({ type: "varchar", length: 255, nullable: true, name: "unit" })
   unit?: string | null;
-  
+
   @Column({ type: "int", name: "quantity" })
   quantity: number; // Số lượng
 

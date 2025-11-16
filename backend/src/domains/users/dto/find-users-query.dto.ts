@@ -1,9 +1,5 @@
 import { Transform } from "class-transformer";
-import {
-  IsBoolean,
-  IsOptional,
-  IsString
-} from "class-validator";
+import { IsBoolean, IsOptional, IsString } from "class-validator";
 import { parseOptionalBoolean } from "src/common/helper/dto-transform.helper";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 

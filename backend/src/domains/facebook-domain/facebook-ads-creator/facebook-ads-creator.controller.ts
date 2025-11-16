@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Post, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookAdsCreatorService } from "./facebook-ads-creator.service";
 import { CreateBatchDto } from "./dto/create-batch.dto";
@@ -30,19 +38,13 @@ export class FacebookAdsCreatorController {
 
   /** Xem batch + jobs + job-logs */
   @Get("batches/:id")
-  async getBatch(
-    @CurrentUserId() userId: string,
-    @Param("id") id: string,
-  ) {
+  async getBatch(@CurrentUserId() userId: string, @Param("id") id: string) {
     return this.service.getBatch(userId, id);
   }
 
   /** Retry thủ công 1 job (enqueue sẽ gắn sau) */
   @Post("jobs/:id/retry")
-  async retryJob(
-    @CurrentUserId() userId: string,
-    @Param("id") id: string,
-  ) {
+  async retryJob(@CurrentUserId() userId: string, @Param("id") id: string) {
     return this.service.retryJob(userId, id);
   }
 }

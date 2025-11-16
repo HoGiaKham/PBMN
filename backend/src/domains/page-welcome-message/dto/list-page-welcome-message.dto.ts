@@ -6,5 +6,3 @@ export class ListPageWelcomeMessageQueryDto extends PaginatedQuery {
     this.limit = 10;
   }
 }
-
-

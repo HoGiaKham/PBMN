@@ -21,7 +21,6 @@ export interface MessageAttachment {
  */
 @Entity("quick_reply_template_message")
 export class QuickReplyTemplateMessageEntity extends BaseSnowflakeEntity {
-
   // Nội dung tin nhắn
   @Column({ type: "text", nullable: true, name: "text" })
   text?: string; // Nội dung text (có thể null nếu chỉ có attachments)

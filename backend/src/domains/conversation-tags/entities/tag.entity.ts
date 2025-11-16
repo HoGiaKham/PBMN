@@ -13,7 +13,6 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Index("idx_tags_global_key", ["globalKey"]) // Index cho filter theo global_key
 @Index("idx_tags_channel_id", ["channelId"]) // Index cho query theo channel
 export class TagEntity extends BaseSnowflakeEntity {
-
   @Column({ length: 50, name: "name" })
   name: string; // Tên tag (VD: "VIP", "Quan trọng", "Cần xử lý")
 

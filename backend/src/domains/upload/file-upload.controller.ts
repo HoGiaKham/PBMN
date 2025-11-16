@@ -1,4 +1,11 @@
-import { Controller, Delete, Get, Param, Query, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FileUploadService } from "./file-upload.service";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
@@ -21,18 +28,12 @@ export class FileUploadController {
   }
 
   @Get(":id")
-  async getFile(
-    @CurrentUserId() userId: string,
-    @Param("id") id: string,
-  ) {
+  async getFile(@CurrentUserId() userId: string, @Param("id") id: string) {
     return this.fileService.findOne(id, userId);
   }
 
   @Delete(":id")
-  async deleteFile(
-    @CurrentUserId() userId: string,
-    @Param("id") id: string,
-  ) {
+  async deleteFile(@CurrentUserId() userId: string, @Param("id") id: string) {
     return this.fileService.remove(id, userId);
   }
 }

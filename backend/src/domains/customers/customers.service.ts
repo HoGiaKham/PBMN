@@ -110,7 +110,13 @@ export class CustomersService {
     customerPhone?: string;
     customerEmail?: string;
   }): Promise<{ customerId: string | null; customer: CustomerEntity | null }> {
-    const { customerId, sourcePlatformId, customerName, customerPhone, customerEmail } = params;
+    const {
+      customerId,
+      sourcePlatformId,
+      customerName,
+      customerPhone,
+      customerEmail,
+    } = params;
 
     // Nếu đã có customerId, chỉ cập nhật thông tin nếu có thay đổi
     if (customerId) {
@@ -159,7 +165,10 @@ export class CustomersService {
 
     // Nếu không có customerId nhưng có sourcePlatformId, tìm hoặc tạo customer
     if (sourcePlatformId) {
-      const customer = await this.findOrCreateByPsid(sourcePlatformId, customerName);
+      const customer = await this.findOrCreateByPsid(
+        sourcePlatformId,
+        customerName,
+      );
 
       // Cập nhật thông tin nếu có
       const updateData: UpdateCustomerDto = {};
@@ -194,5 +203,4 @@ export class CustomersService {
     // Không có customerId và sourcePlatformId
     return { customerId: null, customer: null };
   }
-
 }

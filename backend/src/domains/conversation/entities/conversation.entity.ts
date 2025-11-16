@@ -4,7 +4,10 @@ import { User } from "src/domains/users/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("conversation")
-@Unique("UQ_conversation_conversation_id_channel", ["conversationId", "channelId"])
+@Unique("UQ_conversation_conversation_id_channel", [
+  "conversationId",
+  "channelId",
+])
 @Index("IDX_conversation_channel_lastMessageAt", ["channelId", "lastMessageAt"])
 @Index("IDX_conversation_direction", ["direction"])
 @Index("IDX_conversation_lastInboundMessageAt", ["lastInboundMessageAt"])

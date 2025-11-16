@@ -53,7 +53,9 @@ export class ProductCategoryRepository implements IProductCategoryRepository {
     return this.repository.findOne({ where: { name } });
   }
 
-  async create(data: Partial<ProductCategoryEntity>): Promise<ProductCategoryEntity> {
+  async create(
+    data: Partial<ProductCategoryEntity>,
+  ): Promise<ProductCategoryEntity> {
     const category = this.repository.create(data);
     return this.repository.save(category);
   }
@@ -74,4 +76,3 @@ export class ProductCategoryRepository implements IProductCategoryRepository {
     await this.repository.delete(id);
   }
 }
-

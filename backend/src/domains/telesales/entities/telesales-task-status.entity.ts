@@ -30,4 +30,3 @@ export class TelesalesTaskStatusEntity extends BaseSnowflakeEntity {
   @Column({ type: "jsonb", nullable: true, name: "metadata" })
   metadata?: Record<string, any> | null;
 }
-

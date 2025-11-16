@@ -56,7 +56,9 @@ export class AdChannelWorkflowsService {
 
     const normalizedWorkflowId = workflowId.trim();
 
-    const workflow = await this.workflowRepo.findOneBy({ id: normalizedWorkflowId });
+    const workflow = await this.workflowRepo.findOneBy({
+      id: normalizedWorkflowId,
+    });
     if (!workflow) throw new NotFoundException("Workflow không tồn tại");
 
     // kiểm tra tồn tại theo (userId, channelId, workflowId)

@@ -16,4 +16,3 @@ export class GetUserGroupDto extends PaginatedQuery {
   @IsString()
   search?: string; // Search theo tên hoặc mô tả
 }
-

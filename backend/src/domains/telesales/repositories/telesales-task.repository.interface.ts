@@ -31,8 +31,10 @@ export interface ITelesalesTaskRepository {
 
   create(data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity>;
 
-  update(id: string, data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity>;
+  update(
+    id: string,
+    data: Partial<TelesalesTaskEntity>,
+  ): Promise<TelesalesTaskEntity>;
 
   delete(id: string): Promise<void>;
 }
-

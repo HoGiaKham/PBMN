@@ -6,4 +6,3 @@ export class GetProductCategoryDto extends PaginatedQuery {
   @IsString()
   search?: string;
 }
-

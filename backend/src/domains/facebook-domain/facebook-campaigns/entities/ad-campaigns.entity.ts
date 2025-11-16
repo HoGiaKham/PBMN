@@ -7,7 +7,11 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Index("idx_ad_campaign_provider", ["provider"])
 @Index("idx_ad_campaign_provider_id", ["providerId"])
 @Entity({ name: "ad_campaign" })
-@Unique("UQ_campaign_provider_pid_channel", ["provider", "providerId", "adChannelId"])
+@Unique("UQ_campaign_provider_pid_channel", [
+  "provider",
+  "providerId",
+  "adChannelId",
+])
 export class AdCampaign extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "ad_channel_id" })
   adChannelId: string;

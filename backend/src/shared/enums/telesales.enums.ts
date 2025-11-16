@@ -33,4 +33,3 @@ export enum TelesalesTaskSourceType {
   FACEBOOK_POST = "facebook_post", // Từ Facebook Post
   LADI_PAGE = "ladi_page", // Từ Ladi Page
 }
-

@@ -111,7 +111,9 @@ export function formatPhoneToObject(phoneString: string): {
     if (sanitized.startsWith("0")) {
       internationalNumber = `+84${sanitized.substring(1)}`;
     } else {
-      internationalNumber = sanitized.startsWith("+") ? sanitized : `+${sanitized}`;
+      internationalNumber = sanitized.startsWith("+")
+        ? sanitized
+        : `+${sanitized}`;
     }
   }
 

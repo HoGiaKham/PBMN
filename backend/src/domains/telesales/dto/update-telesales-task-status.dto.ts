@@ -39,4 +39,3 @@ export class UpdateTelesalesTaskStatusDto {
   @IsObject()
   metadata?: Record<string, any>; // Metadata bổ sung
 }
-

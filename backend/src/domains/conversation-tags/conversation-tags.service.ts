@@ -14,9 +14,7 @@ import { CreateTagDto } from "./dto/create-tag.dto";
 import { UpdateTagDto } from "./dto/update-tag.dto";
 import { SyncTagsDto } from "./dto/sync-tags.dto";
 import { TagEntity } from "./entities/tag.entity";
-import {
-  IConversationTagPivotRepository,
-} from "./repositories/conversation-tag-pivot.repository.interface";
+import { IConversationTagPivotRepository } from "./repositories/conversation-tag-pivot.repository.interface";
 import { ITagRepository } from "./repositories/tag.repository.interface";
 import {
   ConversationTagPivotRepositoryToken,

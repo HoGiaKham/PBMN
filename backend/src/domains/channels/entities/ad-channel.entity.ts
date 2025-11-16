@@ -11,7 +11,6 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity("ad_channel")
 @Unique("UQ_ad_channel_provider_id", ["adProviderId"])
 export class AdChannel extends BaseSnowflakeEntity {
-
   @Column({ type: "enum", enum: AdChannelProviderEnum, name: "provider" })
   provider: AdChannelProvider;
 

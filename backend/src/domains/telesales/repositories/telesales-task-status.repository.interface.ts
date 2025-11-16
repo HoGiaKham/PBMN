@@ -16,7 +16,9 @@ export interface ITelesalesTaskStatusRepository {
 
   findByCode(code: string): Promise<TelesalesTaskStatusEntity | null>;
 
-  create(data: Partial<TelesalesTaskStatusEntity>): Promise<TelesalesTaskStatusEntity>;
+  create(
+    data: Partial<TelesalesTaskStatusEntity>,
+  ): Promise<TelesalesTaskStatusEntity>;
 
   update(
     id: string,
@@ -25,4 +27,3 @@ export interface ITelesalesTaskStatusRepository {
 
   delete(id: string): Promise<void>;
 }
-

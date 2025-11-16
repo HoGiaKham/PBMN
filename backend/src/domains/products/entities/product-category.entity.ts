@@ -17,4 +17,3 @@ export class ProductCategoryEntity extends BaseSnowflakeEntity {
   @OneToMany(() => ProductEntity, (product) => product.category)
   products?: ProductEntity[];
 }
-

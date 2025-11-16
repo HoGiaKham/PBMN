@@ -367,4 +367,3 @@ export class UserGroupsService {
     return this.logRepository.findByGroupId(groupId);
   }
 }
-

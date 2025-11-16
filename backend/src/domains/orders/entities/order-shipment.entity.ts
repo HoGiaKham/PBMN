@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany, Index } from "typeorm";
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  Index,
+} from "typeorm";
 import { OrderEntity } from "./order.entity";
 import { OrderShipmentHistoryEntity } from "./order-shipment-history.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
@@ -67,7 +74,7 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
    */
   @Column({ type: "json", nullable: true, name: "shipping_address" })
   shippingAddress?: {
-    adress?: string; 
+    adress?: string;
     city?: string;
     state?: string;
     postalCode?: string;
@@ -79,7 +86,11 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   /**
    * Ngày dự kiến giao hàng
    */
-  @Column({ type: "timestamptz", nullable: true, name: "estimated_delivery_date" })
+  @Column({
+    type: "timestamptz",
+    nullable: true,
+    name: "estimated_delivery_date",
+  })
   estimatedDeliveryDate?: Date;
 
   /**
@@ -114,4 +125,3 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   })
   history: OrderShipmentHistoryEntity[];
 }
-

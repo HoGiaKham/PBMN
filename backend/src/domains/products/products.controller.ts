@@ -69,7 +69,10 @@ export class ProductsController {
   }
 
   @Put("categories/:id")
-  async updateCategory(@Param("id") id: string, @Body() dto: UpdateProductCategoryDto) {
+  async updateCategory(
+    @Param("id") id: string,
+    @Body() dto: UpdateProductCategoryDto,
+  ) {
     return this.productsService.updateCategory(id, dto);
   }
 
@@ -79,4 +82,3 @@ export class ProductsController {
     return { success: true };
   }
 }
-

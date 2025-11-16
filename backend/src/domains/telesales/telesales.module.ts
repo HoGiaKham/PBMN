@@ -65,4 +65,3 @@ import { TelesalesRoundRobinStateEntity } from "./entities/telesales-round-robin
   exports: [TelesalesService, TelesalesTaskStatusService],
 })
 export class TelesalesModule {}
-

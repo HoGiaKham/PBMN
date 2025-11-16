@@ -28,4 +28,3 @@ import {
   exports: [ProductsService],
 })
 export class ProductsModule {}
-

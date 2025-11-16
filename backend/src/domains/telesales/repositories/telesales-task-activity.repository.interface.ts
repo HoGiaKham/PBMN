@@ -1,11 +1,15 @@
 import { TelesalesTaskActivityEntity } from "../entities/telesales-task-activity.entity";
 
 export interface ITelesalesTaskActivityRepository {
-  findByFromStatusId(fromStatusId: string): Promise<TelesalesTaskActivityEntity[]>;
+  findByFromStatusId(
+    fromStatusId: string,
+  ): Promise<TelesalesTaskActivityEntity[]>;
 
   findById(id: string): Promise<TelesalesTaskActivityEntity | null>;
 
-  create(data: Partial<TelesalesTaskActivityEntity>): Promise<TelesalesTaskActivityEntity>;
+  create(
+    data: Partial<TelesalesTaskActivityEntity>,
+  ): Promise<TelesalesTaskActivityEntity>;
 
   update(
     id: string,
@@ -22,4 +26,3 @@ export interface ITelesalesTaskActivityRepository {
    */
   findInitialActivity(): Promise<TelesalesTaskActivityEntity | null>;
 }
-

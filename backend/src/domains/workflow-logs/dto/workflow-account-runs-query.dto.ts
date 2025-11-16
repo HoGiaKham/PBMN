@@ -10,5 +10,3 @@ export class WorkflowAccountRunsQueryDto extends PaginatedQuery {
   @IsString()
   runId?: string;
 }
-
-

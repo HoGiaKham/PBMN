@@ -158,9 +158,8 @@ export class TelesalesService {
     // Kiểm tra xem có thể chuyển từ trạng thái hiện tại sang trạng thái mới không
     // Nếu task chưa có statusId, cho phép chuyển sang bất kỳ status nào
     if (task.statusId) {
-      const allowedActivities = await this.activityRepository.findByFromStatusId(
-        task.statusId,
-      );
+      const allowedActivities =
+        await this.activityRepository.findByFromStatusId(task.statusId);
       const isAllowed = allowedActivities.some(
         (activity) => activity.toStatusId === dto.toStatusId,
       );
@@ -186,7 +185,8 @@ export class TelesalesService {
       userId,
       fromStatusId: oldStatusId || undefined,
       toStatusId: dto.toStatusId,
-      description: dto.description || `Chuyển từ ${statusLabel} sang trạng thái mới`,
+      description:
+        dto.description || `Chuyển từ ${statusLabel} sang trạng thái mới`,
     });
 
     return updatedTask;
@@ -307,4 +307,3 @@ export class TelesalesService {
     return this.taskRepository.findByConversationIdOrPsid(conversationId, psid);
   }
 }
-

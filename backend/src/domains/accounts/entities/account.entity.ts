@@ -10,7 +10,6 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Entity("account")
 @Unique("UQ_account_provider_account", ["providerAccountId", "provider"])
 export class Account extends BaseSnowflakeEntity {
-
   @Column({ type: "enum", enum: AccountProviderEnum, name: "provider" })
   provider: AccountProvider;
 

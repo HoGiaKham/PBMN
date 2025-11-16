@@ -11,4 +11,3 @@ export class GetProductDto extends PaginatedQuery {
   @IsString()
   search?: string;
 }
-

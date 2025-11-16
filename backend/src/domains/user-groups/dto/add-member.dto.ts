@@ -9,4 +9,3 @@ export class AddMemberDto {
   @IsEnum(UserGroupRole)
   role?: UserGroupRole; // Vai trò trong nhóm (mặc định là MEMBER)
 }
-

@@ -1,11 +1,7 @@
 import { ProductCategoryEntity } from "../entities/product-category.entity";
 
 export interface IProductCategoryRepository {
-  findAll(params: {
-    search?: string;
-    page?: number;
-    limit?: number;
-  }): Promise<{
+  findAll(params: { search?: string; page?: number; limit?: number }): Promise<{
     data: ProductCategoryEntity[];
     total: number;
     page: number;
@@ -18,8 +14,10 @@ export interface IProductCategoryRepository {
 
   create(data: Partial<ProductCategoryEntity>): Promise<ProductCategoryEntity>;
 
-  update(id: string, data: Partial<ProductCategoryEntity>): Promise<ProductCategoryEntity>;
+  update(
+    id: string,
+    data: Partial<ProductCategoryEntity>,
+  ): Promise<ProductCategoryEntity>;
 
   delete(id: string): Promise<void>;
 }
-

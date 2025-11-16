@@ -42,4 +42,3 @@ export class CreateTelesalesTaskActivityDto {
   @IsObject()
   metadata?: Record<string, any>; // Metadata bổ sung cho action (cấu hình xử lý dữ liệu phức tạp)
 }
-

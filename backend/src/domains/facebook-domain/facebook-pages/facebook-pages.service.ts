@@ -52,7 +52,7 @@ export class FacebookPagesService {
     private readonly accountUserRepo: Repository<AccountUser>,
     @Inject(ChannelSyncLogRepositoryToken)
     private readonly syncLogRepo: IChannelSyncLogRepository,
-  ) { }
+  ) {}
 
   async getPages(
     userId: string,
@@ -504,10 +504,10 @@ export class FacebookPagesService {
           };
         })
         .filter((p) => p !== null) as Array<{
-          id: string;
-          access_token: string;
-          channelId: string;
-        }>;
+        id: string;
+        access_token: string;
+        channelId: string;
+      }>;
 
       // 7. Batch unsubscribe webhooks (only for channels without other connections)
       if (pagesForUnsubscribe.length > 0) {

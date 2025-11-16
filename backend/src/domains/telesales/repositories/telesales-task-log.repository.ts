@@ -26,4 +26,3 @@ export class TelesalesTaskLogRepository implements ITelesalesTaskLogRepository {
     return this.repository.save(log);
   }
 }
-

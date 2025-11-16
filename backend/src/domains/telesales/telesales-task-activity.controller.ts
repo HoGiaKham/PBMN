@@ -18,9 +18,7 @@ import { TelesalesTaskActivityEntity } from "./entities/telesales-task-activity.
 @Controller("telesales-task-activity")
 @UseGuards(JwtAuthGuard)
 export class TelesalesTaskActivityController {
-  constructor(
-    private readonly activityService: TelesalesTaskActivityService,
-  ) {}
+  constructor(private readonly activityService: TelesalesTaskActivityService) {}
 
   /**
    * Lấy tất cả activities
@@ -97,4 +95,3 @@ export class TelesalesTaskActivityController {
     return this.activityService.bulkUpdate(dto.activities);
   }
 }
-

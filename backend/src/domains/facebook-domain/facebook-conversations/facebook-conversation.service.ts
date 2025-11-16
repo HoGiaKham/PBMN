@@ -116,7 +116,7 @@ export class FacebookConversationService {
       // Lưu ý: Dùng column names thực tế (snake_case) trong raw SQL
       // ILIKE là PostgreSQL-specific, case-insensitive search
       const phoneConditions: string[] = [];
-      
+
       // Tìm exact match trong phoneNumbers array (case-insensitive)
       phoneConditions.push(
         "EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.phone_numbers::jsonb) AS phone WHERE phone ILIKE :search)",
@@ -420,7 +420,9 @@ export class FacebookConversationService {
         const isPrimaryKeyConflict =
           error.code === "23505" &&
           (error.message?.includes('violates unique constraint "PK_') ||
-            error.message?.includes('duplicate key value violates unique constraint "conversation_pkey"'));
+            error.message?.includes(
+              'duplicate key value violates unique constraint "conversation_pkey"',
+            ));
 
         if (isDeadlock && attempt < maxRetries - 1) {
           // Exponential backoff: 100ms, 200ms, 400ms
@@ -671,9 +673,12 @@ export class FacebookConversationService {
     conversationId: string,
     phoneNumbers: string[],
   ): Promise<void> {
-    await this.conversationRepo.update({ id: conversationId }, {
-      phoneNumbers: phoneNumbers,
-    });
+    await this.conversationRepo.update(
+      { id: conversationId },
+      {
+        phoneNumbers: phoneNumbers,
+      },
+    );
   }
 
   /**
@@ -683,9 +688,12 @@ export class FacebookConversationService {
     conversationId: string,
     lastInboundMessageAt: Date,
   ): Promise<void> {
-    await this.conversationRepo.update({ id: conversationId }, {
-      lastInboundMessageAt: lastInboundMessageAt,
-    });
+    await this.conversationRepo.update(
+      { id: conversationId },
+      {
+        lastInboundMessageAt: lastInboundMessageAt,
+      },
+    );
   }
 
   /**
@@ -785,7 +793,9 @@ export class FacebookConversationService {
           (error.message?.includes(
             'violates unique constraint "UQ_conversation_conversation_id_channel"',
           ) ||
-            error.message?.includes("duplicate key value violates unique constraint"));
+            error.message?.includes(
+              "duplicate key value violates unique constraint",
+            ));
 
         if (isDuplicateKeyError) {
           // Nếu là duplicate key error, query lại conversation đã tồn tại
@@ -901,7 +911,9 @@ export class FacebookConversationService {
         (error.message?.includes(
           'violates unique constraint "UQ_conversation_conversation_id_channel"',
         ) ||
-          error.message?.includes("duplicate key value violates unique constraint"));
+          error.message?.includes(
+            "duplicate key value violates unique constraint",
+          ));
 
       if (isDuplicateKeyError && updateData.conversationId) {
         // Nếu là duplicate key error khi update conversationId, query lại conversation đã tồn tại
@@ -1023,10 +1035,13 @@ export class FacebookConversationService {
     const channelId = conversation.channelId;
 
     // Remove all assignment info - dùng update để set null
-    await this.conversationRepo.update({ id: conversationId }, {
-      assignedUserId: null as any,
-      assignedByUserId: null as any,
-    });
+    await this.conversationRepo.update(
+      { id: conversationId },
+      {
+        assignedUserId: null as any,
+        assignedByUserId: null as any,
+      },
+    );
     const updated = await this.getById(conversationId);
     if (!updated) {
       throw new ResourceNotFoundException("Conversation", conversationId);

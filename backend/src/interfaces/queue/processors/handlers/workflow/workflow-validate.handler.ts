@@ -47,11 +47,10 @@ export class WorkflowValidateHandler
       };
     };
 
-    const { nodes, edges } =
-      (metadata as {
-        nodes: Record<string, WorkflowNodeMeta>;
-        edges: Record<string, WorkflowEdge[]>;
-      }) ?? { nodes: {}, edges: {} };
+    const { nodes, edges } = (metadata as {
+      nodes: Record<string, WorkflowNodeMeta>;
+      edges: Record<string, WorkflowEdge[]>;
+    }) ?? { nodes: {}, edges: {} };
     // console.log(JSON.stringify(ad, null, 2));
 
     const nextEdges: WorkflowEdge[] = [...(edges[currentNodeId] ?? [])];

@@ -10,6 +10,6 @@ export class PaginatedQuery {
 
   @IsOptional()
   @Type(() => Number)
-  @IsInt() 
+  @IsInt()
   limit: number = 20;
 }

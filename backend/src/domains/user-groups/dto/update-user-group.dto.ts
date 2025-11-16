@@ -32,4 +32,3 @@ export class UpdateUserGroupDto {
   @IsObject()
   config?: Record<string, any>;
 }
-

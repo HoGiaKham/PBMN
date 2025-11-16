@@ -5,7 +5,9 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Index("idx_ad_campaign_insight_daily_ad_channel_id", ["adChannelId"])
 @Index("idx_ad_campaign_insight_daily_provider", ["provider"])
-@Index("idx_ad_campaign_insight_daily_campaign_provider_id", ["campaignProviderId"])
+@Index("idx_ad_campaign_insight_daily_campaign_provider_id", [
+  "campaignProviderId",
+])
 @Index("idx_ad_campaign_insight_daily_date", ["date"])
 @Entity({ name: "ad_campaign_insight_daily" })
 @Unique("UQ_insight_provider_channel_campaign_date", [

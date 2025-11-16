@@ -56,4 +56,3 @@ export interface IQuickReplyTemplateTopicRepository
     data: Partial<QuickReplyTemplateTopicEntity>[],
   ): Promise<QuickReplyTemplateTopicEntity[]>;
 }
-

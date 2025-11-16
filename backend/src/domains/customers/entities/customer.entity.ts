@@ -61,7 +61,7 @@ export class CustomerEntity extends BaseSnowflakeEntity {
   // Addresses - Lưu dạng JSONB array với cấu trúc đầy đủ
   @Column({ type: "jsonb", nullable: true, name: "addresses" })
   addresses?: Array<{
-    address?: string; 
+    address?: string;
     city?: string;
     state?: string;
     postalCode?: string;

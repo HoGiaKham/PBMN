@@ -38,9 +38,7 @@ export function parseOptionalNumberArray(value: unknown): number[] | undefined {
   return Array.from(new Set(values));
 }
 
-export function parseOptionalStringArray(
-  value: unknown,
-): string[] | undefined {
+export function parseOptionalStringArray(value: unknown): string[] | undefined {
   if (value === undefined || value === null || value === "") {
     return undefined;
   }

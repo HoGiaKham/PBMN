@@ -19,11 +19,8 @@ export class UserGroupLogRepository implements IUserGroupLogRepository {
     });
   }
 
-  async create(
-    data: Partial<UserGroupLogEntity>,
-  ): Promise<UserGroupLogEntity> {
+  async create(data: Partial<UserGroupLogEntity>): Promise<UserGroupLogEntity> {
     const log = this.repository.create(data);
     return this.repository.save(log);
   }
 }
-

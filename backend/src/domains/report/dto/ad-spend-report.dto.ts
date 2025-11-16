@@ -1,5 +1,12 @@
 import { Transform } from "class-transformer";
-import { IsArray, IsBoolean, IsDateString, IsOptional, IsString, ValidateNested } from "class-validator";
+import {
+  IsArray,
+  IsBoolean,
+  IsDateString,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from "class-validator";
 import { DailySpendDto } from "./user-spend.dto";
 import {
   parseOptionalBoolean,

@@ -53,4 +53,3 @@ export class CreateTelesalesTaskDto {
   @IsObject()
   metadata?: Record<string, any>;
 }
-

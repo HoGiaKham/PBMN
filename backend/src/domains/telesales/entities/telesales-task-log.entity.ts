@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { TelesalesTaskEntity } from "./telesales-task.entity";
@@ -24,7 +18,10 @@ export class TelesalesTaskLogEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "task_id" })
   taskId: string; // Task được log
 
-  @ManyToOne(() => TelesalesTaskEntity, { nullable: false, onDelete: "CASCADE" })
+  @ManyToOne(() => TelesalesTaskEntity, {
+    nullable: false,
+    onDelete: "CASCADE",
+  })
   @JoinColumn({ name: "task_id" })
   task: TelesalesTaskEntity;
 
@@ -38,14 +35,20 @@ export class TelesalesTaskLogEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", nullable: true, name: "from_status_id" })
   fromStatusId?: string | null; // Trạng thái trước đó (nếu là status transition)
 
-  @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: true, onDelete: "SET NULL" })
+  @ManyToOne(() => TelesalesTaskStatusEntity, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
   @JoinColumn({ name: "from_status_id" })
   fromStatus?: TelesalesTaskStatusEntity | null;
 
   @Column({ type: "uuid", nullable: true, name: "to_status_id" })
   toStatusId?: string | null; // Trạng thái mới (nếu là status transition)
 
-  @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: true, onDelete: "SET NULL" })
+  @ManyToOne(() => TelesalesTaskStatusEntity, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
   @JoinColumn({ name: "to_status_id" })
   toStatus?: TelesalesTaskStatusEntity | null;
 
@@ -65,4 +68,3 @@ export class TelesalesTaskLogEntity extends BaseSnowflakeEntity {
   @Column({ type: "jsonb", nullable: true, name: "metadata" })
   metadata?: Record<string, any> | null;
 }
-

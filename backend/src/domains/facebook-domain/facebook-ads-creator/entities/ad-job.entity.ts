@@ -1,4 +1,11 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from "typeorm";
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+} from "typeorm";
 import { JobStatus } from "../types/job-log.types";
 import { AdBatch } from "./ad-batch.entity";
 import { AdJobLog } from "./ad-job-log.entity";

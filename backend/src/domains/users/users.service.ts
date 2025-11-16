@@ -47,7 +47,7 @@ export class UsersService {
           AND ac.is_active = true 
           LIMIT 1
         )`;
-        
+
         if (isConnectAdChannel) {
           qb.andWhere(`EXISTS ${subQuery}`);
         } else {
@@ -62,9 +62,7 @@ export class UsersService {
       const countQuery = applyFilters(this.userRepo.createQueryBuilder("user"));
       const total = await countQuery.getCount();
 
-      const dataQuery = applyFilters(
-        this.userRepo.createQueryBuilder("user")
-      );
+      const dataQuery = applyFilters(this.userRepo.createQueryBuilder("user"));
 
       const users = await dataQuery
         .orderBy("user.created_at", "DESC")
@@ -80,16 +78,13 @@ export class UsersService {
           .createQueryBuilder("user")
           .leftJoinAndSelect("user.roles", "role")
           .where("user.id IN (:...userIds)", { userIds })
-          .select([
-            "user.id",
-            "role.id",
-            "role.name",
-            "role.description",
-          ])
+          .select(["user.id", "role.id", "role.name", "role.description"])
           .getMany();
 
         // Map roles vào users
-        const roleMap = new Map(usersWithRoles.map((u) => [u.id, u.roles || []]));
+        const roleMap = new Map(
+          usersWithRoles.map((u) => [u.id, u.roles || []]),
+        );
         users.forEach((user) => {
           user.roles = roleMap.get(user.id) || [];
         });
@@ -172,7 +167,8 @@ export class UsersService {
 
     if (data.fullName !== undefined) user.fullName = data.fullName;
     if (data.isActive !== undefined) user.isActive = data.isActive;
-    if (data.importMetadata !== undefined) user.importMetadata = data.importMetadata;
+    if (data.importMetadata !== undefined)
+      user.importMetadata = data.importMetadata;
 
     if (data.roleIds !== undefined) {
       user.roles = await this.roleRepo.findBy({ id: In(data.roleIds) });

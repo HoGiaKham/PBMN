@@ -14,4 +14,3 @@ export interface TelesaleTaskJob {
   conversationId?: string; // Conversation ID
   metadata?: Record<string, any>; // Metadata bổ sung
 }
-

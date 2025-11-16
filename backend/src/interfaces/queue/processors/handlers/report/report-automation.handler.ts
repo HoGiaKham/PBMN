@@ -37,7 +37,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
     private readonly webhookService: WebhookService,
-  ) { }
+  ) {}
 
   async handle(_job: Job<DefaultJob>) {
     const { data } = _job;

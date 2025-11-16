@@ -49,4 +49,3 @@ export class ProductEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "category_id" })
   category?: ProductCategoryEntity | null;
 }
-

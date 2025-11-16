@@ -22,4 +22,3 @@ export interface IUserGroupRepository {
 
   delete(id: string): Promise<void>;
 }
-

@@ -77,4 +77,3 @@ export class OrderShipmentHistoryEntity extends BaseSnowflakeEntity {
   @Column({ type: "text", nullable: true, name: "user_agent" })
   userAgent?: string;
 }
-

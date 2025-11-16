@@ -8,4 +8,4 @@ coverage/
 
 jest.config.ts 
 test/ 
-src/
+src/infrastructure/database/migrations/

@@ -20,4 +20,3 @@ export class TelesalesRoundRobinStateEntity extends BaseSnowflakeEntity {
   @Column({ type: "timestamptz", nullable: true, name: "last_updated_at" })
   lastUpdatedAt?: Date | null; // Thời gian cập nhật cuối cùng
 }
-

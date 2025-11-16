@@ -63,4 +63,3 @@ export class UserGroupPermissionRepository
     await this.repository.delete(id);
   }
 }
-

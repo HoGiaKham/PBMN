@@ -1,6 +1,13 @@
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from "typeorm";
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+} from "typeorm";
 import { QuickReplyTemplateEntity } from "./quick-reply-template.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 

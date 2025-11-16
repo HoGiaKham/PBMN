@@ -7,7 +7,14 @@ import {
   PaymentMethod,
   PaymentStatus,
 } from "src/shared/enums/order.enums";
-import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from "typeorm";
+import {
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+} from "typeorm";
 import { OrderItemEntity } from "./order-item.entity";
 import { OrderShipmentEntity } from "./order-shipment.entity";
 
@@ -22,7 +29,6 @@ import { OrderShipmentEntity } from "./order-shipment.entity";
 @Index("idx_orders_conversation_id", ["conversationId"])
 @Index("idx_orders_channel_id", ["channelId"])
 export class OrderEntity extends BaseSnowflakeEntity {
-
   @Column({
     type: "int",
     generated: "increment",
@@ -208,7 +214,11 @@ export class OrderEntity extends BaseSnowflakeEntity {
     country?: string;
   };
 
-  @Column({ type: "timestamptz", nullable: true, name: "estimated_delivery_date" })
+  @Column({
+    type: "timestamptz",
+    nullable: true,
+    name: "estimated_delivery_date",
+  })
   estimatedDeliveryDate?: Date;
 
   @Column({ type: "timestamptz", nullable: true, name: "actual_delivery_date" })

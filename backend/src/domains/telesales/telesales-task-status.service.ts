@@ -43,9 +43,7 @@ export class TelesalesTaskStatusService {
   /**
    * Lấy tất cả status (không phân trang) - dùng cho dropdown
    */
-  async findAllAll(
-    isActive?: boolean,
-  ): Promise<TelesalesTaskStatusEntity[]> {
+  async findAllAll(isActive?: boolean): Promise<TelesalesTaskStatusEntity[]> {
     const result = await this.statusRepository.findAll({
       isActive,
       page: 1,
@@ -60,7 +58,9 @@ export class TelesalesTaskStatusService {
   async findById(id: string): Promise<TelesalesTaskStatusEntity> {
     const status = await this.statusRepository.findById(id);
     if (!status) {
-      throw new NotFoundException(`TelesalesTaskStatus with id ${id} not found`);
+      throw new NotFoundException(
+        `TelesalesTaskStatus with id ${id} not found`,
+      );
     }
     return status;
   }
@@ -89,13 +89,10 @@ export class TelesalesTaskStatusService {
       // Nếu không có code, tự động generate từ label
       let code = dto.code;
       if (!code) {
-        code = await generateUniqueCode(
-          dto.label,
-          async (c: string) => {
-            const existing = await this.statusRepository.findByCode(c);
-            return !!existing;
-          },
-        );
+        code = await generateUniqueCode(dto.label, async (c: string) => {
+          const existing = await this.statusRepository.findByCode(c);
+          return !!existing;
+        });
       } else {
         // Kiểm tra code đã tồn tại chưa
         const existing = await this.statusRepository.findByCode(code);
@@ -140,7 +137,9 @@ export class TelesalesTaskStatusService {
   ): Promise<TelesalesTaskStatusEntity> {
     const status = await this.statusRepository.findById(id);
     if (!status) {
-      throw new NotFoundException(`TelesalesTaskStatus with id ${id} not found`);
+      throw new NotFoundException(
+        `TelesalesTaskStatus with id ${id} not found`,
+      );
     }
 
     try {
@@ -159,7 +158,8 @@ export class TelesalesTaskStatusService {
         const newLabel = dto.label; // Store to help TypeScript type narrowing
         const allStatuses = await this.statusRepository.findAll({});
         const existingLabel = allStatuses.data.find(
-          (s) => s.id !== id && s.label.toLowerCase() === newLabel.toLowerCase(),
+          (s) =>
+            s.id !== id && s.label.toLowerCase() === newLabel.toLowerCase(),
         );
         if (existingLabel) {
           throw new ConflictException(
@@ -183,7 +183,9 @@ export class TelesalesTaskStatusService {
   async delete(id: string): Promise<void> {
     const status = await this.statusRepository.findById(id);
     if (!status) {
-      throw new NotFoundException(`TelesalesTaskStatus with id ${id} not found`);
+      throw new NotFoundException(
+        `TelesalesTaskStatus with id ${id} not found`,
+      );
     }
 
     // TODO: Có thể thêm validation để không cho xóa status đang được sử dụng
@@ -192,4 +194,3 @@ export class TelesalesTaskStatusService {
     await this.statusRepository.delete(id);
   }
 }
-

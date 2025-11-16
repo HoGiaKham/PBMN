@@ -75,11 +75,18 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       queryBuilder.andWhere("task.statusId = :statusId", { statusId });
     } else if (status) {
       // Search theo trạng thái (status có thể là statusId hoặc status code)
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(status);
+      const isUuid =
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          status,
+        );
       if (isUuid) {
-        queryBuilder.andWhere("task.statusId = :statusId", { statusId: status });
+        queryBuilder.andWhere("task.statusId = :statusId", {
+          statusId: status,
+        });
       } else {
-        queryBuilder.andWhere("status.code = :statusCode", { statusCode: status });
+        queryBuilder.andWhere("status.code = :statusCode", {
+          statusCode: status,
+        });
       }
     }
 
@@ -139,9 +146,12 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     const queryBuilder = this.repository.createQueryBuilder("task");
 
     if (conversationId) {
-      queryBuilder.orWhere("task.metadata->>'conversationId' = :conversationId", {
-        conversationId,
-      });
+      queryBuilder.orWhere(
+        "task.metadata->>'conversationId' = :conversationId",
+        {
+          conversationId,
+        },
+      );
     }
 
     if (psid) {
@@ -157,7 +167,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .getOne();
   }
 
-  async create(data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity> {
+  async create(
+    data: Partial<TelesalesTaskEntity>,
+  ): Promise<TelesalesTaskEntity> {
     const task = this.repository.create(data);
     return this.repository.save(task);
   }
@@ -181,4 +193,3 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     await this.repository.delete(id);
   }
 }
-

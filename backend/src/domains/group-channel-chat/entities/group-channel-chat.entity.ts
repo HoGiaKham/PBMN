@@ -1,12 +1,6 @@
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import {
-  Column,
-  Entity,
-  Index,
-  JoinTable,
-  ManyToMany,
-} from "typeorm";
+import { Column, Entity, Index, JoinTable, ManyToMany } from "typeorm";
 
 @Index("idx_group_channel_chat_user_id", ["userId"])
 @Entity("group_channel_chat")

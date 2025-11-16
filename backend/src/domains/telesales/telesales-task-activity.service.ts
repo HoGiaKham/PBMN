@@ -66,17 +66,14 @@ export class TelesalesTaskActivityService {
 
     const toStatus = await this.statusRepository.findById(dto.toStatusId);
     if (!toStatus) {
-      throw new NotFoundException(
-        `Status with id ${dto.toStatusId} not found`,
-      );
+      throw new NotFoundException(`Status with id ${dto.toStatusId} not found`);
     }
 
     // Kiểm tra cặp fromStatusId - toStatusId đã tồn tại chưa (unique constraint)
     const allActivities = await this.activityRepository.findAll();
     const existing = allActivities.find(
       (a) =>
-        a.fromStatusId === dto.fromStatusId &&
-        a.toStatusId === dto.toStatusId,
+        a.fromStatusId === dto.fromStatusId && a.toStatusId === dto.toStatusId,
     );
     if (existing) {
       throw new ConflictException(
@@ -114,9 +111,7 @@ export class TelesalesTaskActivityService {
 
     // Nếu update fromStatusId hoặc toStatusId, kiểm tra status có tồn tại không
     if (dto.fromStatusId) {
-      const fromStatus = await this.statusRepository.findById(
-        dto.fromStatusId,
-      );
+      const fromStatus = await this.statusRepository.findById(dto.fromStatusId);
       if (!fromStatus) {
         throw new NotFoundException(
           `Status with id ${dto.fromStatusId} not found`,
@@ -277,4 +272,3 @@ export class TelesalesTaskActivityService {
     return updatedActivities;
   }
 }
-

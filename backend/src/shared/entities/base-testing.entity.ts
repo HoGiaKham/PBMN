@@ -5,5 +5,6 @@ import { Column } from "typeorm";
  */
 export abstract class BaseTestingEntity {
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
-  importMetadata?: Record<string, any> | null; testng
-} 
+  importMetadata?: Record<string, any> | null;
+  testng;
+}

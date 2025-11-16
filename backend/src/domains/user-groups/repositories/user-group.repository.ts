@@ -92,4 +92,3 @@ export class UserGroupRepository implements IUserGroupRepository {
     await this.repository.delete(id);
   }
 }
-

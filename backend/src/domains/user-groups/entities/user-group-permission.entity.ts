@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { UserGroupEntity } from "./user-group.entity";
 import { User } from "src/domains/users/entities/user.entity";
@@ -46,4 +40,3 @@ export class UserGroupPermissionEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "granted_by" })
   grantedByUser?: User | null;
 }
-

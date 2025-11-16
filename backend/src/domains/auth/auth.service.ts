@@ -7,7 +7,7 @@ import { LoginDto } from "./dto/login.dto";
 export class AuthService {
   constructor(
     private usersService: UsersService,
-    private jwtService: JwtService,            
+    private jwtService: JwtService,
   ) {}
 
   /**

@@ -5,4 +5,3 @@ export class UpdateMemberRoleDto {
   @IsEnum(UserGroupRole)
   role: UserGroupRole; // Vai trò mới
 }
-

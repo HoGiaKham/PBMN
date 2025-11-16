@@ -1,10 +1,12 @@
 import { DataSource } from "typeorm";
 import { join, resolve } from "path";
 import { config } from "dotenv";
-import { SnakeNamingStrategy } from "./snake-naming.strategy"; 
+import { SnakeNamingStrategy } from "./snake-naming.strategy";
 
-export const toBoolean = (value: string | undefined, fallback = false): boolean =>
-  value !== undefined ? value.toLowerCase() === "true" : fallback;
+export const toBoolean = (
+  value: string | undefined,
+  fallback = false,
+): boolean => (value !== undefined ? value.toLowerCase() === "true" : fallback);
 
 // Load environment variables from .env file
 // Đơn giản hóa: tìm .env từ backend root (đi lên từ dist/src/infrastructure/database)
@@ -13,7 +15,6 @@ const envPath = __dirname.includes("dist")
   : resolve(__dirname, "../../../.env"); // Từ source folder
 
 config({ path: envPath });
-
 
 const type = process.env.DB_TYPE as any;
 const host = process.env.DB_HOST;
@@ -43,20 +44,20 @@ if (!type || !host || !username || !password || !database) {
 // Entities sẽ ở dist/src/**/*.entity.js (domains, shared, etc.)
 // Cần đi lên 2 cấp: dist/src/infrastructure/database -> dist/src/infrastructure -> dist/src
 const entitiesPath = join(__dirname, "../../**/*.entity.{ts,js}");
-// Load migrations từ migrations/ và migrations/seeds/ 
+// Load migrations từ migrations/ và migrations/seeds/
 // Sử dụng ** để match cả folder con, TypeORM sẽ tự động sắp xếp theo timestamp trong tên file
 const migrationsPath = join(__dirname, "./migrations/**/*.{ts,js}");
 
 // Debug info (chỉ khi chạy migration generate)
 if (process.argv.includes("migration:generate")) {
-	console.log("📋 Migration Generate Debug Info:");
-	console.log("   Database:", database);
-	console.log("   Host:", host);
-	console.log("   Port:", port);
-	console.log("   Type:", type);
-	console.log("   Entities path:", entitiesPath);
-	console.log("   Migrations path:", migrationsPath);
-	console.log("   .env path:", envPath);
+  console.log("📋 Migration Generate Debug Info:");
+  console.log("   Database:", database);
+  console.log("   Host:", host);
+  console.log("   Port:", port);
+  console.log("   Type:", type);
+  console.log("   Entities path:", entitiesPath);
+  console.log("   Migrations path:", migrationsPath);
+  console.log("   .env path:", envPath);
 }
 
 const dataSource = new DataSource({

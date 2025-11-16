@@ -20,9 +20,7 @@ import { TelesalesTaskStatusEntity } from "./entities/telesales-task-status.enti
 @Controller("telesales-task-status")
 @UseGuards(JwtAuthGuard)
 export class TelesalesTaskStatusController {
-  constructor(
-    private readonly statusService: TelesalesTaskStatusService,
-  ) {}
+  constructor(private readonly statusService: TelesalesTaskStatusService) {}
 
   /**
    * Lấy danh sách status với phân trang và filter
@@ -53,9 +51,7 @@ export class TelesalesTaskStatusController {
    * GET /telesales-task-status/:id
    */
   @Get(":id")
-  async findById(
-    @Param("id") id: string,
-  ): Promise<TelesalesTaskStatusEntity> {
+  async findById(@Param("id") id: string): Promise<TelesalesTaskStatusEntity> {
     return this.statusService.findById(id);
   }
 
@@ -103,4 +99,3 @@ export class TelesalesTaskStatusController {
     return { success: true };
   }
 }
-

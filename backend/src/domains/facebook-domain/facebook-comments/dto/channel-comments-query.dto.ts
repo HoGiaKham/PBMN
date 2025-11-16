@@ -12,5 +12,3 @@ export class ChannelCommentsQueryDto {
   @Min(0)
   offset = 0;
 }
-
-

@@ -66,7 +66,10 @@ export class ProductRepository implements IProductRepository {
     return this.repository.save(product);
   }
 
-  async update(id: string, data: Partial<ProductEntity>): Promise<ProductEntity> {
+  async update(
+    id: string,
+    data: Partial<ProductEntity>,
+  ): Promise<ProductEntity> {
     await this.repository.update(id, data);
     const product = await this.repository.findOne({
       where: { id },
@@ -82,4 +85,3 @@ export class ProductRepository implements IProductRepository {
     await this.repository.delete(id);
   }
 }
-

@@ -57,4 +57,3 @@ export interface IQuickReplyTemplateRepository
    */
   bulkDelete(ids: string[]): Promise<void>;
 }
-

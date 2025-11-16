@@ -95,4 +95,3 @@ export class TelesalesTaskStatusRepository
     await this.repository.delete(id);
   }
 }
-

@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  Query,
-  Param,
-  UseGuards,
-} from "@nestjs/common";
+import { Controller, Get, Query, Param, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { TelesalesService } from "./telesales.service";
 import { SearchTelesalesTaskDto } from "./dto/search-telesales-task.dto";
@@ -44,10 +38,7 @@ export class TelesalesController {
    * GET /telesales/:id
    */
   @Get(":id")
-  async findTaskById(
-    @Param("id") id: string,
-  ): Promise<TelesalesTaskEntity> {
+  async findTaskById(@Param("id") id: string): Promise<TelesalesTaskEntity> {
     return this.telesalesService.findTaskById(id);
   }
 }
-

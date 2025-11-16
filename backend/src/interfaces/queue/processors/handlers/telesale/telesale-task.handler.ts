@@ -29,8 +29,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
    */
   async handle(job: Job<TelesaleTaskJob>) {
     try {
-      const { data } = job; 
-			
+      const { data } = job;
+
       const {
         mid,
         channelId,
@@ -65,10 +65,11 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
       }
 
       // 2. Tìm task đã tồn tại cho conversation/user này
-      const existingTask = await this.telesalesService.findTaskByConversationIdOrPsid(
-        conversationId,
-        psid,
-      );
+      const existingTask =
+        await this.telesalesService.findTaskByConversationIdOrPsid(
+          conversationId,
+          psid,
+        );
 
       // phone là số điện thoại cuối cùng trong newPhoneNumbers (số mới nhất)
       const lastPhone = newPhoneNumbers[newPhoneNumbers.length - 1];
@@ -155,22 +156,19 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
 
         // Gửi notification đến user được assign (lưu DB và gửi socket)
         try {
-          await this.notificationService.notifyUser(
-            String(user.id),
-            {
-              type: NotificationType.INFO,
-              status: NotificationStatus.DEFAULT,
-              title: "Task telesales mới được gán",
-              content: `Bạn đã được gán task telesales mới: ${lastPhone}${senderName || task.customerName ? ` - ${senderName || task.customerName}` : ""}`,
-              meta: {
-                taskId: task.id,
-                phone: lastPhone,
-                customerName: senderName || task.customerName,
-                status: task.status?.label || "Chưa có trạng thái",
-                createdAt: task.createdAt,
-              },
+          await this.notificationService.notifyUser(String(user.id), {
+            type: NotificationType.INFO,
+            status: NotificationStatus.DEFAULT,
+            title: "Tác nghiệp telesale",
+            content: `Bạn vừa nhận được liên hệ mới: ${lastPhone}${senderName || task.customerName ? ` - ${senderName || task.customerName}` : ""}`,
+            meta: {
+              taskId: task.id,
+              phone: lastPhone,
+              customerName: senderName || task.customerName,
+              status: task.status?.label || "Chưa có trạng thái",
+              createdAt: task.createdAt,
             },
-          );
+          });
         } catch (error: any) {
           this.logger.warn(
             `Failed to send notification to user ${user.id}: ${error.message}`,
@@ -206,4 +204,3 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     }
   }
 }
-

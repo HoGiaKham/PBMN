@@ -4,4 +4,3 @@ export class UpdatePermissionDto {
   @IsObject()
   permissions: Record<string, boolean>; // Object chứa các quyền
 }
-

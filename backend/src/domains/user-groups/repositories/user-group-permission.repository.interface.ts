@@ -21,4 +21,3 @@ export interface IUserGroupPermissionRepository {
 
   delete(id: string): Promise<void>;
 }
-

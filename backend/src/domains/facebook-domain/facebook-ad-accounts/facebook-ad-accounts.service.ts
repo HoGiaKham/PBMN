@@ -44,7 +44,7 @@ export class FacebookAdAccountsService {
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-  ) { }
+  ) {}
 
   /**
    * Lấy danh sách tài khoản quảng cáo (ad-accounts) từ Facebook Graph API.
@@ -146,7 +146,6 @@ export class FacebookAdAccountsService {
             roles: hit?.roles,
             webhookStatus: hit?.webhook_status,
             adProviderId: hit?.ad_provider_id,
-
           },
         };
       });

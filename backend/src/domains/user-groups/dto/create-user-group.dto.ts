@@ -30,4 +30,3 @@ export class CreateUserGroupDto {
   @IsObject()
   config?: Record<string, any>; // Cấu hình nhóm
 }
-

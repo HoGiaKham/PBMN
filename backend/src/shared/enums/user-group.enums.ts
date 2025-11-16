@@ -37,4 +37,3 @@ export enum UserGroupLogAction {
   PERMISSION_CHANGED = "permission_changed", // Thay đổi phân quyền
   DELETED = "deleted", // Xóa group
 }
-

@@ -1,5 +1,11 @@
 import { Role } from "src/domains/roles/entities/role.entity";
-import { Entity, Column, DeleteDateColumn, ManyToMany, JoinTable } from "typeorm";
+import {
+  Entity,
+  Column,
+  DeleteDateColumn,
+  ManyToMany,
+  JoinTable,
+} from "typeorm";
 import { Exclude } from "class-transformer";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
@@ -35,7 +41,7 @@ export class User extends BaseSnowflakeEntity {
     inverseJoinColumn: { name: "role_id" },
   })
   roles: Role[];
-  
+
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;
 }
