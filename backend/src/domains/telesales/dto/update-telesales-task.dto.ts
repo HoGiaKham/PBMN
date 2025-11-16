@@ -28,7 +28,11 @@ export class UpdateTelesalesTaskDto {
 
   @IsOptional()
   @IsUUID()
-  userId?: string;
+  assignedUserId?: string; // User được assign task
+
+  @IsOptional()
+  @IsUUID()
+  assignedByUserId?: string; // User assign task
 
   @IsOptional()
   @IsUUID()

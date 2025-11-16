@@ -1,7 +1,7 @@
 "use client"
 
 import React, { useState, useCallback, useMemo } from "react"
-import { LuPhone as Phone, LuRotateCcw as RotateCcw, LuLoader } from "react-icons/lu"
+import { LuLoader } from "react-icons/lu"
 import { useTelesalesTasksQuery } from "@/hooks/queries/useTelesalesTasksQuery"
 import { useTelesalesStatusesQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { useUsersQuery } from "@/hooks/queries/useTelesalesDataQuery"
@@ -16,6 +16,7 @@ export default function TelesalePage() {
   const [page, setPage] = useState(1)
   const [allTasks, setAllTasks] = useState<any[]>([])
   const [hasMore, setHasMore] = useState(true)
+  const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
 
   // Load statuses and users for dropdowns
   const { data: statuses = [] } = useTelesalesStatusesQuery(true)
@@ -97,27 +98,6 @@ export default function TelesalePage() {
 
   return (
     <div className="h-full flex flex-col">
-      {/* Header */}
-      <div className="border-b border-line bg-white px-4 py-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Phone className="text-primary" size={20} />
-            <div>
-              <h1 className="text-base font-semibold text-gray-900">Telesales</h1>
-              <p className="text-[0.75rem] text-gray-500">Quản lý công việc telesales</p>
-            </div>
-          </div>
-          <button
-            onClick={handleRefresh}
-            className="p-1.5 rounded-md hover:bg-gray-100 transition"
-            title="Làm mới"
-            disabled={loading}
-          >
-            <RotateCcw size={16} className={loading ? "animate-spin text-gray-400" : "text-gray-600"} />
-          </button>
-        </div>
-      </div>
-
       {/* Content */}
       <div className="flex-1 overflow-hidden flex flex-col bg-slate-50">
         <div className="p-3 space-y-3">
@@ -128,10 +108,33 @@ export default function TelesalePage() {
             statuses={statuses}
             users={users}
             loading={loading}
+            onRefresh={handleRefresh}
           />
 
+          {/* Selected Tasks Info */}
+          {selectedTaskIds.length > 0 && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg px-4 py-2 flex items-center justify-between">
+              <span className="text-sm text-blue-700">
+                Đã chọn {selectedTaskIds.length} task{selectedTaskIds.length > 1 ? "s" : ""}
+              </span>
+              <button
+                onClick={() => {
+                  // TODO: Implement batch action
+                  console.log("Selected tasks:", selectedTaskIds)
+                }}
+                className="text-sm px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700"
+              >
+                Thực hiện tác vụ
+              </button>
+            </div>
+          )}
+
           {/* Table */}
-          <TelesalesTaskTable tasks={allTasks} loading={loading} />
+          <TelesalesTaskTable
+            tasks={allTasks}
+            loading={loading}
+            onSelectedTasksChange={setSelectedTaskIds}
+          />
 
           {/* Load More Button */}
           {hasMore && !loading && (

@@ -16,7 +16,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     customerName?: string;
     status?: string;
     statusId?: string;
-    userId?: string;
+    assignedUserId?: string;
     adsUserId?: string;
     sourceType?: string;
     search?: string;
@@ -33,7 +33,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       customerName,
       status,
       statusId,
-      userId,
+      assignedUserId,
       adsUserId,
       sourceType,
       search,
@@ -41,81 +41,102 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       limit = 20,
     } = params;
 
-    const queryBuilder = this.repository.createQueryBuilder("task");
-
-    // Join các bảng cần thiết
-    queryBuilder
-      .leftJoin("task.user", "user")
-      .leftJoin("task.adsUser", "adsUser")
-      .leftJoin("task.customer", "customer")
-      .leftJoin("task.status", "status");
-
-    // General search - tìm trong phone, customerName, hoặc metadata
-    if (search) {
-      queryBuilder.andWhere(
-        "(task.phone ILIKE :search OR task.customerName ILIKE :search OR task.metadata::text ILIKE :search)",
-        { search: `%${search}%` },
-      );
-    }
-
-    // Search theo số điện thoại
-    if (phone) {
-      queryBuilder.andWhere("task.phone ILIKE :phone", { phone: `%${phone}%` });
-    }
-
-    // Search theo tên khách hàng
-    if (customerName) {
-      queryBuilder.andWhere("task.customerName ILIKE :customerName", {
-        customerName: `%${customerName}%`,
-      });
-    }
-
-    // Search theo statusId (ưu tiên hơn status)
-    if (statusId) {
-      queryBuilder.andWhere("task.statusId = :statusId", { statusId });
-    } else if (status) {
-      // Search theo trạng thái (status có thể là statusId hoặc status code)
-      const isUuid =
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-          status,
+    // Helper function để apply các điều kiện filter
+    const applyFilters = (
+      qb: ReturnType<typeof this.repository.createQueryBuilder>,
+    ) => {
+      // General search - tìm trong phone, customerName, hoặc metadata
+      if (search) {
+        qb.andWhere(
+          "(task.phone ILIKE :search OR task.customerName ILIKE :search OR task.metadata::text ILIKE :search)",
+          { search: `%${search}%` },
         );
-      if (isUuid) {
-        queryBuilder.andWhere("task.statusId = :statusId", {
-          statusId: status,
-        });
-      } else {
-        queryBuilder.andWhere("status.code = :statusCode", {
-          statusCode: status,
+      }
+
+      // Search theo số điện thoại
+      if (phone) {
+        qb.andWhere("task.phone ILIKE :phone", { phone: `%${phone}%` });
+      }
+
+      // Search theo tên khách hàng
+      if (customerName) {
+        qb.andWhere("task.customerName ILIKE :customerName", {
+          customerName: `%${customerName}%`,
         });
       }
-    }
 
-    // Search theo user đảm nhận
-    if (userId) {
-      queryBuilder.andWhere("task.userId = :userId", { userId });
-    }
+      // Search theo statusId (ưu tiên hơn status)
+      if (statusId) {
+        qb.andWhere("task.statusId = :statusId", { statusId });
+      } else if (status) {
+        // Search theo trạng thái (status có thể là statusId hoặc status code)
+        const isUuid =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            status,
+          );
+        if (isUuid) {
+          // Nếu là UUID, filter trực tiếp theo statusId, không cần join
+          qb.andWhere("task.statusId = :statusId", {
+            statusId: status,
+          });
+        } else {
+          // Nếu là code, cần join bảng status để filter theo code
+          // Dùng alias khác để tránh xung đột với query data
+          qb.leftJoin("task.status", "statusFilter").andWhere(
+            "statusFilter.code = :statusCode",
+            {
+              statusCode: status,
+            },
+          );
+        }
+      }
 
-    // Search theo nhân viên ads
-    if (adsUserId) {
-      queryBuilder.andWhere("task.adsUserId = :adsUserId", { adsUserId });
-    }
+      // Search theo user được assign (filter theo ID, không cần join)
+      if (assignedUserId) {
+        qb.andWhere("task.assignedUserId = :assignedUserId", {
+          assignedUserId,
+        });
+      }
 
-    // Search theo sourceType
-    if (sourceType) {
-      queryBuilder.andWhere("task.sourceType = :sourceType", { sourceType });
-    }
+      // Search theo nhân viên ads (filter theo ID, không cần join)
+      if (adsUserId) {
+        qb.andWhere("task.adsUserId = :adsUserId", { adsUserId });
+      }
+
+      // Search theo sourceType
+      if (sourceType) {
+        qb.andWhere("task.sourceType = :sourceType", { sourceType });
+      }
+    };
+
+    // Query để đếm tổng số records
+    const countQueryBuilder = this.repository.createQueryBuilder("task");
+    applyFilters(countQueryBuilder);
+    const total = await countQueryBuilder.getCount();
+
+    // Query để lấy data với relations
+    const dataQueryBuilder = this.repository.createQueryBuilder("task");
+    applyFilters(dataQueryBuilder);
 
     const skip = (page - 1) * limit;
-    queryBuilder
-      .leftJoinAndSelect("task.user", "user")
-      .leftJoinAndSelect("task.adsUser", "adsUser")
+    const data = await dataQueryBuilder
+      .leftJoin("task.assignedUser", "assignedUser")
+      .leftJoin("task.assignedByUser", "assignedByUser")
+      .leftJoin("task.adsUser", "adsUser")
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
+      .addSelect([
+        "assignedUser.id",
+        "assignedUser.fullName",
+        "assignedByUser.id",
+        "assignedByUser.fullName",
+        "adsUser.id",
+        "adsUser.fullName",
+      ])
       .skip(skip)
       .take(limit)
-      .orderBy("task.createdAt", "DESC");
-
-    const [data, total] = await queryBuilder.getManyAndCount();
+      .orderBy("task.createdAt", "DESC")
+      .getMany();
 
     return {
       data,
@@ -126,10 +147,24 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   }
 
   async findById(id: string): Promise<TelesalesTaskEntity | null> {
-    return this.repository.findOne({
-      where: { id },
-      relations: ["user", "adsUser", "customer", "status"],
-    });
+    const task = await this.repository
+      .createQueryBuilder("task")
+      .leftJoin("task.assignedUser", "assignedUser")
+      .leftJoin("task.assignedByUser", "assignedByUser")
+      .leftJoin("task.adsUser", "adsUser")
+      .leftJoinAndSelect("task.customer", "customer")
+      .leftJoinAndSelect("task.status", "status")
+      .addSelect([
+        "assignedUser.id",
+        "assignedUser.fullName",
+        "assignedByUser.id",
+        "assignedByUser.fullName",
+        "adsUser.id",
+        "adsUser.fullName",
+      ])
+      .where("task.id = :id", { id })
+      .getOne();
+    return task;
   }
 
   /**
@@ -159,10 +194,19 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     }
 
     return queryBuilder
-      .leftJoinAndSelect("task.user", "user")
-      .leftJoinAndSelect("task.adsUser", "adsUser")
+      .leftJoin("task.assignedUser", "assignedUser")
+      .leftJoin("task.assignedByUser", "assignedByUser")
+      .leftJoin("task.adsUser", "adsUser")
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
+      .addSelect([
+        "assignedUser.id",
+        "assignedUser.fullName",
+        "assignedByUser.id",
+        "assignedByUser.fullName",
+        "adsUser.id",
+        "adsUser.fullName",
+      ])
       .orderBy("task.createdAt", "DESC")
       .getOne();
   }
@@ -179,10 +223,23 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     data: Partial<TelesalesTaskEntity>,
   ): Promise<TelesalesTaskEntity> {
     await this.repository.update(id, data);
-    const task = await this.repository.findOne({
-      where: { id },
-      relations: ["user", "adsUser", "customer", "status"],
-    });
+    const task = await this.repository
+      .createQueryBuilder("task")
+      .leftJoin("task.assignedUser", "assignedUser")
+      .leftJoin("task.assignedByUser", "assignedByUser")
+      .leftJoin("task.adsUser", "adsUser")
+      .leftJoinAndSelect("task.customer", "customer")
+      .leftJoinAndSelect("task.status", "status")
+      .addSelect([
+        "assignedUser.id",
+        "assignedUser.fullName",
+        "assignedByUser.id",
+        "assignedByUser.fullName",
+        "adsUser.id",
+        "adsUser.fullName",
+      ])
+      .where("task.id = :id", { id })
+      .getOne();
     if (!task) {
       throw new Error(`TelesalesTask with id ${id} not found`);
     }

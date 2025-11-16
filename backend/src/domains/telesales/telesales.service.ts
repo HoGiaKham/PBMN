@@ -50,7 +50,7 @@ export class TelesalesService {
       customerName: dto.customerName,
       status: dto.status,
       statusId: dto.statusId,
-      userId: dto.userId,
+      assignedUserId: dto.assignedUserId,
       adsUserId: dto.adsUserId,
       sourceType: dto.sourceType,
       search: dto.search,
@@ -101,6 +101,7 @@ export class TelesalesService {
       notes: [],
       // Nếu không có phones, khởi tạo với phone hiện tại
       phones: dto.phones || (dto.phone ? [dto.phone] : []),
+      updatedBy: userId, // User tạo task
     });
 
     // Ghi log tạo task
@@ -128,7 +129,13 @@ export class TelesalesService {
       throw new NotFoundException(`TelesalesTask with id ${id} not found`);
     }
 
-    const updatedTask = await this.taskRepository.update(id, dto);
+    // Thêm updatedBy vào dto
+    const updateData = {
+      ...dto,
+      updatedBy: userId,
+    };
+
+    const updatedTask = await this.taskRepository.update(id, updateData);
 
     // Ghi log cập nhật
     await this.logRepository.create({
@@ -175,6 +182,7 @@ export class TelesalesService {
     const oldStatusId = task.statusId;
     const updatedTask = await this.taskRepository.update(id, {
       statusId: dto.toStatusId,
+      updatedBy: userId,
     });
 
     // Ghi log chuyển trạng thái
@@ -214,7 +222,10 @@ export class TelesalesService {
 
     notes.push(newNote);
 
-    const updatedTask = await this.taskRepository.update(id, { notes });
+    const updatedTask = await this.taskRepository.update(id, {
+      notes,
+      updatedBy: userId,
+    });
 
     // Ghi log thêm note
     await this.logRepository.create({

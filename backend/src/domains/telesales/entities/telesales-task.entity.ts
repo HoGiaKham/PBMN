@@ -12,11 +12,11 @@ import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 @Entity("telesales_task")
 @Index("idx_telesales_task_phone", ["phone"]) // Index cho search theo số điện thoại
 @Index("idx_telesales_task_status_id", ["statusId"]) // Index cho search theo trạng thái
-@Index("idx_telesales_task_user_id", ["userId"]) // Index cho search theo user đảm nhận
+@Index("idx_telesales_task_assigned_user_id", ["assignedUserId"]) // Index cho search theo user được assign
 @Index("idx_telesales_task_ads_user_id", ["adsUserId"]) // Index cho search theo nhân viên ads
 @Index("idx_telesales_task_customer_id", ["customerId"]) // Index cho liên kết customer
 @Index("idx_telesales_task_source_type", ["sourceType"]) // Index cho search theo nguồn dữ liệu
-@Index(["statusId", "userId"]) // Composite index cho query theo status và user
+@Index(["statusId", "assignedUserId"]) // Composite index cho query theo status và user
 @Index(["phone", "statusId"]) // Composite index cho query theo phone và status
 export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @Column({ name: "phone", length: 20 })
@@ -39,12 +39,19 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "customer_id" })
   customer?: CustomerEntity | null;
 
-  @Column({ type: "uuid", name: "user_id" })
-  userId: string; // User đảm nhận task
+  @Column({ type: "uuid", name: "assigned_user_id" })
+  assignedUserId: string; // User được assign task (người đảm nhận)
 
   @ManyToOne(() => User, { nullable: false, onDelete: "CASCADE" })
-  @JoinColumn({ name: "user_id" })
-  user: User;
+  @JoinColumn({ name: "assigned_user_id" })
+  assignedUser: User; // User được assign task
+
+  @Column({ type: "uuid", nullable: true, name: "assigned_by_user_id" })
+  assignedByUserId?: string | null; // User assign task (người giao việc)
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "assigned_by_user_id" })
+  assignedByUser?: User | null; // User assign task
 
   @Column({ type: "uuid", nullable: true, name: "group_user_id" })
   groupUserId?: string | null; // Group user (nếu có)
@@ -55,6 +62,13 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "ads_user_id" })
   adsUser?: User | null;
+
+  @Column({ type: "uuid", nullable: true, name: "updated_by" })
+  updatedBy?: string | null; // User cập nhật cuối cùng
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "updated_by" })
+  updatedByUser?: User | null; // User cập nhật cuối cùng
 
   @Column({ type: "uuid", nullable: true, name: "status_id" })
   statusId?: string | null; // Trạng thái hiện tại (nullable nếu chưa có initial status)

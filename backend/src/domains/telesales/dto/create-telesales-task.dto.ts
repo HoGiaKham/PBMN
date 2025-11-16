@@ -28,7 +28,11 @@ export class CreateTelesalesTaskDto {
   customerId?: string; // Liên quan đến customer nếu là khách hàng cũ
 
   @IsUUID()
-  userId: string; // User đảm nhận task
+  assignedUserId: string; // User được assign task (người đảm nhận)
+
+  @IsOptional()
+  @IsUUID()
+  assignedByUserId?: string; // User assign task (người giao việc)
 
   @IsOptional()
   @IsUUID()

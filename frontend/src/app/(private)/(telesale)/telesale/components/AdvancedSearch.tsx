@@ -2,18 +2,18 @@
 
 import React, { useState, useCallback } from "react"
 import SearchInput from "@/components/common/form/SearchInput"
-import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { TelesalesTaskStatus } from "@/features/telesales/types"
 import { User } from "@/features/user/types"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
-import { LuChevronDown, LuChevronUp, LuFilter } from "react-icons/lu"
+import { LuChevronDown, LuChevronUp, LuFilter, LuRotateCcw as RotateCcw } from "react-icons/lu"
 import clsx from "clsx"
 
 export interface AdvancedSearchFilters {
   phone?: string
   customerName?: string
   statusId?: string
-  userId?: string
+  assignedUserId?: string
   adsUserId?: string
   sourceType?: TelesalesTaskSourceType
   search?: string // General search
@@ -25,6 +25,7 @@ interface AdvancedSearchProps {
   statuses?: TelesalesTaskStatus[]
   users?: User[]
   loading?: boolean
+  onRefresh?: () => void
 }
 
 const SOURCE_TYPE_OPTIONS = [
@@ -38,6 +39,8 @@ export default function AdvancedSearch({
   onFiltersChange,
   statuses = [],
   users = [],
+  loading = false,
+  onRefresh,
 }: AdvancedSearchProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const [searchText, setSearchText] = useState(filters.search || "")
@@ -67,7 +70,7 @@ export default function AdvancedSearch({
     filters.phone ||
     filters.customerName ||
     filters.statusId ||
-    filters.userId ||
+    filters.assignedUserId ||
     filters.adsUserId ||
     filters.sourceType ||
     filters.search
@@ -82,6 +85,10 @@ export default function AdvancedSearch({
     label: u.fullName || u.username || "",
     value: u.id,
   }))
+  
+  // Helper functions for DefaultSelectDropdown
+  const getLabel = (opt: { label: string; value: any }) => opt.label
+  const getValue = (opt: { label: string; value: any }) => opt.value
 
   return (
     <div className="bg-white border border-line rounded-lg p-3 space-y-3">
@@ -97,22 +104,33 @@ export default function AdvancedSearch({
             className="w-full"
           />
         </div>
+        {onRefresh && (
+          <button
+            onClick={onRefresh}
+            disabled={loading}
+            className="w-8 h-8 flex items-center justify-center rounded border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Làm mới dữ liệu"
+          >
+            <RotateCcw size={16} className={loading ? "animate-spin text-gray-400" : "text-gray-600"} />
+          </button>
+        )}
         <button
           onClick={() => setIsExpanded(!isExpanded)}
           className={clsx(
-            "px-3 py-2 rounded-md border border-line flex items-center gap-2",
-            "hover:bg-gray-50 transition-colors text-sm font-medium",
-            isExpanded && "bg-blue-50 border-blue-200 text-blue-700"
+            "h-8 px-2 rounded border flex items-center gap-1.5 transition-all",
+            "text-[0.775rem] font-medium whitespace-nowrap",
+            isExpanded
+              ? "bg-black border-black text-white hover:bg-gray-800"
+              : "bg-white border-line text-gray-700 hover:bg-gray-50"
           )}
         >
-          <LuFilter size={16} />
-          <span>Bộ lọc</span>
-          {isExpanded ? <LuChevronUp size={16} /> : <LuChevronDown size={16} />}
+          <LuFilter size={14} />
+          {isExpanded ? <LuChevronUp size={12} /> : <LuChevronDown size={12} />}
         </button>
         {hasActiveFilters && (
           <button
             onClick={handleClearFilters}
-            className="px-3 py-2 rounded-md border border-line hover:bg-gray-50 transition-colors text-sm text-gray-600"
+            className="h-8 px-2 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap"
           >
             Xóa bộ lọc
           </button>
@@ -121,7 +139,7 @@ export default function AdvancedSearch({
 
       {/* Advanced Filters */}
       {isExpanded && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-3 border-t border-line">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-line">
           <div>
             <label className="block text-xs font-medium text-gray-700 mb-1">
               Số điện thoại
@@ -130,7 +148,7 @@ export default function AdvancedSearch({
               placeholder="Nhập số điện thoại..."
               defaultValue={filters.phone || ""}
               onChange={(value) => handleFilterChange("phone", value)}
-              className="w-full"
+              className="w-full !h-9 !max-h-9"
             />
           </div>
 
@@ -142,7 +160,7 @@ export default function AdvancedSearch({
               placeholder="Nhập tên khách hàng..."
               defaultValue={filters.customerName || ""}
               onChange={(value) => handleFilterChange("customerName", value)}
-              className="w-full"
+              className="w-full !h-9 !max-h-9"
             />
           </div>
 
@@ -150,12 +168,15 @@ export default function AdvancedSearch({
             <label className="block text-xs font-medium text-gray-700 mb-1">
               Trạng thái
             </label>
-            <SelectDropdown<string>
+            <DefaultSelectDropdown<{ label: string; value: string }>
               options={statusOptions}
-              value={filters.statusId || null}
-              onChange={(value) => handleFilterChange("statusId", value)}
+              value={statusOptions.find((o) => o.value === filters.statusId) || null}
+              onChange={(opt) => handleFilterChange("statusId", opt ? opt.value : null)}
+              getLabel={getLabel}
+              getValue={getValue}
               placeholder="Chọn trạng thái"
-              buttonClassName="!py-1.5 !text-sm"
+              allowClear
+              buttonClassName="h-9 !py-0 !text-sm"
             />
           </div>
 
@@ -163,12 +184,15 @@ export default function AdvancedSearch({
             <label className="block text-xs font-medium text-gray-700 mb-1">
               Người đảm nhận
             </label>
-            <SelectDropdown<string>
+            <DefaultSelectDropdown<{ label: string; value: string }>
               options={userOptions}
-              value={filters.userId || null}
-              onChange={(value) => handleFilterChange("userId", value)}
+              value={userOptions.find((o) => o.value === filters.assignedUserId) || null}
+              onChange={(opt) => handleFilterChange("assignedUserId", opt ? opt.value : null)}
+              getLabel={getLabel}
+              getValue={getValue}
               placeholder="Chọn người đảm nhận"
-              buttonClassName="!py-1.5 !text-sm"
+              allowClear
+              buttonClassName="h-9 !py-0 !text-sm"
             />
           </div>
 
@@ -176,12 +200,15 @@ export default function AdvancedSearch({
             <label className="block text-xs font-medium text-gray-700 mb-1">
               Nhân viên Ads
             </label>
-            <SelectDropdown<string>
+            <DefaultSelectDropdown<{ label: string; value: string }>
               options={userOptions}
-              value={filters.adsUserId || null}
-              onChange={(value) => handleFilterChange("adsUserId", value)}
+              value={userOptions.find((o) => o.value === filters.adsUserId) || null}
+              onChange={(opt) => handleFilterChange("adsUserId", opt ? opt.value : null)}
+              getLabel={getLabel}
+              getValue={getValue}
               placeholder="Chọn nhân viên Ads"
-              buttonClassName="!py-1.5 !text-sm"
+              allowClear
+              buttonClassName="h-9 !py-0 !text-sm"
             />
           </div>
 
@@ -189,12 +216,15 @@ export default function AdvancedSearch({
             <label className="block text-xs font-medium text-gray-700 mb-1">
               Nguồn dữ liệu
             </label>
-            <SelectDropdown<TelesalesTaskSourceType>
+            <DefaultSelectDropdown<{ label: string; value: TelesalesTaskSourceType }>
               options={SOURCE_TYPE_OPTIONS}
-              value={filters.sourceType || null}
-              onChange={(value) => handleFilterChange("sourceType", value)}
+              value={SOURCE_TYPE_OPTIONS.find((o) => o.value === filters.sourceType) || null}
+              onChange={(opt) => handleFilterChange("sourceType", opt ? opt.value : null)}
+              getLabel={getLabel}
+              getValue={getValue}
               placeholder="Chọn nguồn dữ liệu"
-              buttonClassName="!py-1.5 !text-sm"
+              allowClear
+              buttonClassName="h-9 !py-0 !text-sm"
             />
           </div>
         </div>
@@ -218,9 +248,9 @@ export default function AdvancedSearch({
               Trạng thái: {statuses.find((s) => s.id === filters.statusId)?.label}
             </span>
           )}
-          {filters.userId && (
+          {filters.assignedUserId && (
             <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-              Người đảm nhận: {users.find((u) => u.id === filters.userId)?.fullName || users.find((u) => u.id === filters.userId)?.username}
+              Người đảm nhận: {users.find((u) => u.id === filters.assignedUserId)?.fullName || users.find((u) => u.id === filters.assignedUserId)?.username}
             </span>
           )}
           {filters.adsUserId && (

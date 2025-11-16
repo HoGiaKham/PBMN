@@ -6,7 +6,7 @@ export interface ITelesalesTaskRepository {
     customerName?: string;
     status?: string;
     statusId?: string;
-    userId?: string;
+    assignedUserId?: string;
     adsUserId?: string;
     sourceType?: string;
     search?: string;

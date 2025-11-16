@@ -88,9 +88,9 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             phone: lastPhone, // Cập nhật số điện thoại cuối cùng
             phones: mergedPhones, // Merge với danh sách hiện có
             customerName: senderName || existingTask.customerName,
-            // Giữ nguyên userId, không thay đổi user được assign
+            // Giữ nguyên assignedUserId, không thay đổi user được assign
           },
-          existingTask.userId, // User hiện tại của task
+          existingTask.assignedUserId, // User hiện tại của task (system user)
         );
 
         this.logger.log(
@@ -134,7 +134,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             phone: lastPhone, // Số điện thoại cuối cùng (từ newPhoneNumbers)
             phones: phoneNumbers || [], // Danh sách tất cả số điện thoại
             customerName: senderName || undefined,
-            userId: user.id,
+            assignedUserId: user.id, // User được assign task
+            assignedByUserId: user.id, // System user assign task (có thể thay đổi sau)
             statusId: initialStatus?.id || undefined, // Có thể null nếu không có initial status
             sourceType: TelesalesTaskSourceType.FACEBOOK_POST,
             metadata: {

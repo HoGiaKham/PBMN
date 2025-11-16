@@ -21,7 +21,7 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
 
   @IsOptional()
   @IsUUID()
-  userId?: string; // Search theo user đảm nhận
+  assignedUserId?: string; // Search theo user được assign
 
   @IsOptional()
   @IsUUID()

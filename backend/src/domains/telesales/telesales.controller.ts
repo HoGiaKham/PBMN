@@ -13,7 +13,7 @@ export class TelesalesController {
 
   /**
    * Search tasks với các filter
-   * GET /telesales?phone=...&status=...&userId=...&adsUserId=...&page=...&limit=...
+   * GET /telesales?phone=...&status=...&assignedUserId=...&adsUserId=...&page=...&limit=...
    */
   @Get()
   async searchTasks(
