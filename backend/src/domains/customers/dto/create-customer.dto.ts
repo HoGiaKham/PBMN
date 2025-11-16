@@ -13,6 +13,14 @@ import {
   CustomerStatus,
 } from "src/shared/enums/customer.enums";
 
+class PhoneDto {
+  @IsString()
+  internationalNumber: string; // Số điện thoại quốc tế (ví dụ: "+84")
+
+  @IsString()
+  formattedNumber: string; // Số điện thoại đã format (ví dụ: "098888...")
+}
+
 class AddressDto {
   @IsOptional()
   @IsString()
@@ -63,17 +71,14 @@ export class CreateCustomerDto {
   psid?: string;
 
   @IsOptional()
-  @IsString()
-  zaloId?: string;
-
-  @IsOptional()
   @IsEmail()
   email?: string;
 
   @IsOptional()
   @IsArray()
-  @IsString({ each: true })
-  phones?: string[];
+  @ValidateNested({ each: true })
+  @Type(() => PhoneDto)
+  phones?: PhoneDto[];
 
   @IsOptional()
   @IsArray()

@@ -29,6 +29,7 @@ import {
 } from "react-icons/lu"
 import CustomerModalForm from "./components/CustomerModalForm"
 import clsx from "clsx"
+import StatusBadge from "@/components/common/StatusBadge"
 
 // StatusTabs Component with overflow handling
 interface StatusTabsProps {
@@ -255,7 +256,7 @@ export default function CustomersPage() {
     setHeaderSectionPage({
       title: "Quản lý khách hàng",
       subTitle: "Quản lý danh mục khách hàng",
-      icon: <Users className="text-primary" />,
+      icon: <Users size={20} className="text-primary" />,
       actions: [
         {
           icon: <RotateCcw size={16} />,
@@ -365,7 +366,7 @@ const CustomerTable = React.memo(function CustomerTable({
         key: "name",
         field: "name",
         label: "Tên khách hàng",
-        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
+        className: "w-[280px] min-w-[280px] max-w-[280px] truncate",
       },
       {
         key: "source",
@@ -406,25 +407,30 @@ const CustomerTable = React.memo(function CustomerTable({
         render: (_: any, row: Customer) => {
           const config = CUSTOMER_STATUS_CONFIG[row.status as keyof typeof CUSTOMER_STATUS_CONFIG]
           return (
-            <span className={clsx("font-medium", config?.color || "text-gray-600")}>
-              {config?.label || row.status}
-            </span>
+            <StatusBadge
+              variant={row.status as any}
+              label={config?.label || row.status}
+            />
           )
         },
-      },
-      {
-        key: "email",
-        label: "Email",
-        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
-        render: (_: any, row: Customer) => <div>{row.email || "—"}</div>,
       },
       {
         key: "phones",
         label: "Số điện thoại",
         className: "w-[150px] min-w-[150px] max-w-[150px]",
         render: (_: any, row: Customer) => (
-          <div>{row.phones && row.phones.length > 0 ? row.phones.join(", ") : "—"}</div>
+          <div>
+            {row.phones && row.phones.length > 0
+              ? row.phones.map((phone) => phone.formattedNumber).join(", ")
+              : "-"}
+          </div>
         ),
+      },
+      {
+        key: "email",
+        label: "Email",
+        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
+        render: (_: any, row: Customer) => <div>{row.email || "-"}</div>,
       },
       {
         key: "createdAt",

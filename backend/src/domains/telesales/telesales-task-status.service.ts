@@ -41,6 +41,20 @@ export class TelesalesTaskStatusService {
   }
 
   /**
+   * Lấy tất cả status (không phân trang) - dùng cho dropdown
+   */
+  async findAllAll(
+    isActive?: boolean,
+  ): Promise<TelesalesTaskStatusEntity[]> {
+    const result = await this.statusRepository.findAll({
+      isActive,
+      page: 1,
+      limit: 10000, // Lấy tất cả
+    });
+    return result.data;
+  }
+
+  /**
    * Lấy status theo ID
    */
   async findById(id: string): Promise<TelesalesTaskStatusEntity> {

@@ -1,5 +1,5 @@
 /**
- * Promoted Object — đối tượng được tối ưu hoá
+ * Promoted Object - đối tượng được tối ưu hoá
  * Thường dùng cho conversion/messages/lead
  */
 export interface PromotedObject {

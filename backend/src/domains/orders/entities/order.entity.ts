@@ -76,6 +76,13 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "customer_id" })
   customer: CustomerEntity | null;
 
+  /**
+   * Số điện thoại của khách hàng tại thời điểm tạo đơn
+   * Lưu riêng để không phụ thuộc hoàn toàn vào customer data
+   */
+  @Column({ nullable: true, name: "customer_phone" })
+  customerPhone?: string;
+
   // ============ ORDER STATUS ============
   @Column({
     type: "enum",

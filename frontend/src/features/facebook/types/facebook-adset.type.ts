@@ -1,5 +1,5 @@
 /**
- * TYPES ADSET (FE) — import từ shared
+ * TYPES ADSET (FE) - import từ shared
  */
 
 import {

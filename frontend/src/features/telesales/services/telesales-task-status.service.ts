@@ -57,3 +57,13 @@ export async function deleteTelesalesTaskStatus(id: string): Promise<HttpResult>
   return httpRequest(`/telesales-task-status/${id}`, { method: "DELETE" })
 }
 
+/**
+ * Lấy tất cả status (không phân trang) - dùng cho dropdown
+ */
+export async function getAllTelesalesTaskStatuses(
+  isActive?: boolean,
+): Promise<TelesalesTaskStatus[]> {
+  const query = isActive !== undefined ? { isActive: String(isActive) } : undefined
+  return httpRequest("/telesales-task-status/all", { method: "GET", query })
+}
+

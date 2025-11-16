@@ -7,16 +7,20 @@ export interface TelesalesTaskActivity extends IdentifiableEntity, TimestampedEn
   toStatusId: string
   toStatus: TelesalesTaskStatus
   label?: string | null
+  action?: string | null
   orderIndex: number
   isActive: boolean
+  metadata?: Record<string, any> | null
 }
 
 export interface CreateTelesalesTaskActivityDto {
   fromStatusId: string
   toStatusId: string
   label?: string
+  action?: string
   orderIndex?: number
   isActive?: boolean
+  metadata?: Record<string, any>
 }
 
 export type UpdateTelesalesTaskActivityDto = Partial<CreateTelesalesTaskActivityDto>

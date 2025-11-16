@@ -41,30 +41,30 @@ export default function TelesalePage() {
   return (
     <div className="h-full flex flex-col">
       {/* Header */}
-      <div className="border-b border-line bg-white px-6 py-4">
+      <div className="border-b border-line bg-white px-4 py-2.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Phone className="text-primary" size={24} />
+          <div className="flex items-center gap-2.5">
+            <Phone className="text-primary" size={20} />
             <div>
-              <h1 className="text-xl font-semibold text-gray-900">Telesales</h1>
-              <p className="text-sm text-gray-500">Quản lý công việc telesales</p>
+              <h1 className="text-base font-semibold text-gray-900">Telesales</h1>
+              <p className="text-[0.75rem] text-gray-500">Quản lý công việc telesales</p>
             </div>
           </div>
           <button
             onClick={() => refetch()}
-            className="p-2 rounded-md hover:bg-gray-100 transition"
+            className="p-1.5 rounded-md hover:bg-gray-100 transition"
             title="Làm mới"
           >
-            <RotateCcw size={18} className="text-gray-600" />
+            <RotateCcw size={16} className="text-gray-600" />
           </button>
         </div>
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-hidden flex flex-col">
-        <div className="p-6 bg-slate-50">
+        <div className="p-3 bg-slate-50">
           {/* Bộ lọc */}
-          <div className="mb-4">
+          <div className="mb-3">
             <SearchInput
               className="w-[400px]"
               placeholder="Tìm kiếm theo số điện thoại..."
@@ -129,35 +129,35 @@ const TelesalesTaskTable = React.memo(function TelesalesTaskTable({
   return (
     <div className="w-full max-w-full relative bg-white rounded-lg border border-line">
       <TableLoadingOverlay show={showLoading} />
-      <div className="overflow-auto max-h-[calc(100vh-280px)] border border-line bg-white w-full rounded-md relative custom-scrollbar">
+      <div className="overflow-auto max-h-[calc(100vh-240px)] border border-line bg-white w-full rounded-md relative custom-scrollbar">
         <table className="min-w-full border-separate border-spacing-0">
           <thead className="sticky top-0 z-10">
-            <tr className="text-left text-[0.825rem] tracking-tight font-semibold bg-slate-100">
-              <th className="border-r border-line border-b px-3 py-3 text-center min-w-[60px] max-w-[60px] w-[60px]">
+            <tr className="text-left text-[0.75rem] tracking-tight font-semibold bg-slate-100">
+              <th className="border-r border-line border-b px-2 py-1.5 text-center min-w-[50px] max-w-[50px] w-[50px]">
                 #
               </th>
-              <th className="border-r border-line border-b px-3 py-3 min-w-[150px]">
+              <th className="border-r border-line border-b px-2 py-1.5 min-w-[130px]">
                 Số điện thoại
               </th>
-              <th className="border-r border-line border-b px-3 py-3 min-w-[200px]">
+              <th className="border-r border-line border-b px-2 py-1.5 min-w-[160px]">
                 Tên khách hàng
               </th>
-              <th className="border-r border-line border-b px-3 py-3 min-w-[180px]">
+              <th className="border-r border-line border-b px-2 py-1.5 min-w-[140px]">
                 Người đảm nhận
               </th>
-              <th className="border-r border-line border-b px-3 py-3 min-w-[180px]">
+              <th className="border-r border-line border-b px-2 py-1.5 min-w-[140px]">
                 Nhân viên Ads
               </th>
-              <th className="border-r border-line border-b px-3 py-3 min-w-[150px]">
+              <th className="border-r border-line border-b px-2 py-1.5 min-w-[120px]">
                 Trạng thái
               </th>
-              <th className="border-r border-line border-b px-3 py-3 min-w-[100px] text-center">
+              <th className="border-r border-line border-b px-2 py-1.5 min-w-[80px] text-center">
                 Notes
               </th>
-              <th className="border-r border-line border-b px-3 py-3 min-w-[160px]">
+              <th className="border-r border-line border-b px-2 py-1.5 min-w-[140px]">
                 Ngày tạo
               </th>
-              <th className="border-line border-b px-3 py-3 min-w-[180px]">
+              <th className="border-line border-b px-2 py-1.5 min-w-[140px]">
                 Cập nhật lần cuối
               </th>
             </tr>
@@ -168,7 +168,7 @@ const TelesalesTaskTable = React.memo(function TelesalesTaskTable({
               <tr>
                 <td
                   colSpan={9}
-                  className="font-semibold text-center text-sm py-8 text-slate-500"
+                  className="font-semibold text-center text-[0.75rem] py-6 text-slate-500"
                 >
                   Không có dữ liệu
                 </td>
@@ -177,40 +177,40 @@ const TelesalesTaskTable = React.memo(function TelesalesTaskTable({
               tasks.map((task, rowIndex) => (
                 <tr
                   key={task.id}
-                  className="border-t border-t-line hover:bg-blue-50/50 even:bg-slate-50/50 transition text-[0.825rem] tracking-tight font-medium cursor-pointer"
+                  className="border-t border-t-line hover:bg-blue-50/50 even:bg-slate-50/50 transition text-[0.75rem] tracking-tight font-medium cursor-pointer"
                 >
-                  <td className="border-line relative px-3 py-3 border-r border-b text-center min-w-[60px] max-w-[60px] w-[60px]">
+                  <td className="border-line relative px-2 py-1.5 border-r border-b text-center min-w-[50px] max-w-[50px] w-[50px]">
                     {start + rowIndex}
                   </td>
-                  <td className="border-line relative px-3 py-3 border-r border-b min-w-[150px]">
+                  <td className="border-line relative px-2 py-1.5 border-r border-b min-w-[130px]">
                     <div className="font-semibold text-blue-600">{task.phone}</div>
                   </td>
-                  <td className="border-line relative px-3 py-3 border-r border-b min-w-[200px]">
+                  <td className="border-line relative px-2 py-1.5 border-r border-b min-w-[160px]">
                     <div className="truncate">{task.customerName || "-"}</div>
                   </td>
-                  <td className="border-line relative px-3 py-3 border-r border-b min-w-[180px]">
+                  <td className="border-line relative px-2 py-1.5 border-r border-b min-w-[140px]">
                     <div className="truncate">{task.user?.fullName || task.user?.username || "-"}</div>
                   </td>
-                  <td className="border-line relative px-3 py-3 border-r border-b min-w-[180px]">
+                  <td className="border-line relative px-2 py-1.5 border-r border-b min-w-[140px]">
                     <div className="truncate">{task.adsUser?.fullName || task.adsUser?.username || "-"}</div>
                   </td>
-                  <td className="border-line relative px-3 py-3 border-r border-b min-w-[150px]">
+                  <td className="border-line relative px-2 py-1.5 border-r border-b min-w-[120px]">
                     {task.status ? (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-blue-100 text-blue-700 border border-blue-200">
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[0.7rem] font-medium bg-blue-100 text-blue-700 border border-blue-200">
                         {task.status.label}
                       </span>
                     ) : (
-                      <span className="text-gray-400">-</span>
+                      <span className="text-gray-400 text-[0.7rem]">-</span>
                     )}
                   </td>
-                  <td className="border-line relative px-3 py-3 border-r border-b min-w-[100px] text-center">
+                  <td className="border-line relative px-2 py-1.5 border-r border-b min-w-[80px] text-center">
                     <div className="font-medium">{task.notes?.length || 0}</div>
                   </td>
-                  <td className="border-line relative px-3 py-3 border-r border-b min-w-[160px]">
-                    <div className="text-gray-600">{formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}</div>
+                  <td className="border-line relative px-2 py-1.5 border-r border-b min-w-[140px]">
+                    <div className="text-gray-600 text-[0.7rem]">{formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}</div>
                   </td>
-                  <td className="border-line relative px-3 py-3 border-b min-w-[180px]">
-                    <div className="text-gray-600">{formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}</div>
+                  <td className="border-line relative px-2 py-1.5 border-b min-w-[140px]">
+                    <div className="text-gray-600 text-[0.7rem]">{formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}</div>
                   </td>
                 </tr>
               ))
@@ -220,20 +220,20 @@ const TelesalesTaskTable = React.memo(function TelesalesTaskTable({
       </div>
       
       {/* Pagination */}
-      <div className="py-3 px-4 flex justify-between items-center gap-10 border-t border-line bg-white">
-        <div className="min-w-max flex items-center gap-3">
-          <label className={clsx(BASE_LABEL_CLASS, "!font-medium min-w-max")}>
+      <div className="py-2 px-3 flex justify-between items-center gap-8 border-t border-line bg-white">
+        <div className="min-w-max flex items-center gap-2">
+          <label className={clsx(BASE_LABEL_CLASS, "!font-medium !text-[0.75rem] min-w-max")}>
             Kết quả mỗi trang:
           </label>
           <SelectDropdown<number>
             options={[10, 20, 50, 100, 200].map((v) => ({ label: v, value: v }))}
             value={limit}
             onChange={(v) => setLimit(v as number)}
-            buttonClassName="!py-1 !px-2 min-w-[90px]"
+            buttonClassName="!py-1 !px-2 !text-[0.75rem] min-w-[90px]"
           />
         </div>
-        <div className="flex items-center gap-10">
-          <p className="text-[0.85rem] font-semibold text-slate-700">
+        <div className="flex items-center gap-6">
+          <p className="text-[0.75rem] font-semibold text-slate-700">
             {start} - {end} trên tổng số {formatNumber(total)}
           </p>
           <DataTablePagination

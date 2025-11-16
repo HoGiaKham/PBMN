@@ -36,4 +36,14 @@ export const QueueConfigs = [
     },
     streams: { events: { maxLen: 1000 } },
   },
+  {
+    name: QUEUES.TELESALE,
+    defaultJobOptions: {
+      removeOnComplete: true,
+      removeOnFail: true,
+      attempts: 3,
+      backoff: { type: "exponential", delay: 5000 },
+    },
+    streams: { events: { maxLen: 1000 } },
+  },
 ] satisfies RegisterQueueOptions[];

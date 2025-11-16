@@ -22,6 +22,7 @@ import {
 } from "src/shared/tokens/di.tokens";
 import { User } from "../users/entities/user.entity";
 import { CustomerEntity } from "../customers/entities/customer.entity";
+import { TelesalesRoundRobinStateEntity } from "./entities/telesales-round-robin-state.entity";
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { CustomerEntity } from "../customers/entities/customer.entity";
       TelesalesTaskActivityEntity,
       TelesalesTaskLogEntity,
       TelesalesTaskStatusEntity,
+      TelesalesRoundRobinStateEntity,
       User,
       CustomerEntity,
     ]),

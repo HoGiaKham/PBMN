@@ -22,8 +22,8 @@ export class GroupChannelChatController {
   /**
    * ✅ Tạo group mới (có thể kèm danh sách channel ban đầu)
    * @route POST /group-channel-chat/channels
-   * @body name: string — tên group
-   * @body channelIds?: string[] — danh sách ID channel để gán ngay khi tạo (optional)
+   * @body name: string - tên group
+   * @body channelIds?: string[] - danh sách ID channel để gán ngay khi tạo (optional)
    */
   @Post()
   async createGroup(
@@ -58,7 +58,7 @@ export class GroupChannelChatController {
   /**
    * ✅ Thêm nhiều channel vào 1 group (có kiểm tra quyền & tránh trùng)
    * @route POST /group-channel-chat/channels/:groupId/add-channels
-   * @body channelIds: string[] — danh sách channel cần thêm
+   * @body channelIds: string[] - danh sách channel cần thêm
    */
   @Post(":groupId/add-channels")
   async addChannelsToGroup(
@@ -76,7 +76,7 @@ export class GroupChannelChatController {
   /**
    * ✅ Xoá nhiều channel ra khỏi group (có kiểm tra quyền)
    * @route DELETE /group-channel-chat/channels/:groupId/remove-channels
-   * @body channelIds: string[] — danh sách channel cần xoá
+   * @body channelIds: string[] - danh sách channel cần xoá
    */
   @Delete(":groupId/remove-channels")
   async removeChannelsFromGroup(
@@ -94,7 +94,7 @@ export class GroupChannelChatController {
   /**
    * ✅ Cập nhật thông tin group (hiện tại chỉ hỗ trợ đổi tên)
    * @route PATCH /group-channel-chat/channels/:groupId
-   * @body name: string — tên mới của group
+   * @body name: string - tên mới của group
    */
   @Put(":groupId")
   async updateGroup(

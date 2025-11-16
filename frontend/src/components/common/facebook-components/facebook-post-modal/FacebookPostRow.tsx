@@ -132,7 +132,7 @@ export default function FacebookPostRow({
             Mở bài viết
           </a>
         ) : (
-          <span className="text-[0.8rem] text-slate-500">—</span>
+          <span className="text-[0.8rem] text-slate-500">-</span>
         )}
       </td>
     </tr>

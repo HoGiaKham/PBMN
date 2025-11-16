@@ -26,7 +26,14 @@ import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 @Index(["phone", "statusId"]) // Composite index cho query theo phone và status
 export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @Column({ name: "phone", length: 20 })
-  phone: string; // Số điện thoại khách hàng
+  phone: string; // Số điện thoại cuối cùng nhận được
+
+  /**
+   * Danh sách tất cả số điện thoại đã nhận được (lưu dưới dạng array)
+   * VD: ["+84901234567", "+84901234568", "+84901234569"]
+   */
+  @Column({ type: "jsonb", nullable: true, default: "[]", name: "phones" })
+  phones?: string[] | null;
 
   @Column({ name: "customer_name", nullable: true })
   customerName?: string; // Tên khách hàng
@@ -55,12 +62,12 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "ads_user_id" })
   adsUser?: User | null;
 
-  @Column({ type: "uuid", name: "status_id" })
-  statusId: string; // Trạng thái hiện tại
+  @Column({ type: "uuid", nullable: true, name: "status_id" })
+  statusId?: string | null; // Trạng thái hiện tại (nullable nếu chưa có initial status)
 
-  @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: false, onDelete: "RESTRICT" })
+  @ManyToOne(() => TelesalesTaskStatusEntity, { nullable: true, onDelete: "RESTRICT" })
   @JoinColumn({ name: "status_id" })
-  status: TelesalesTaskStatusEntity;
+  status?: TelesalesTaskStatusEntity | null;
 
   /**
    * Nguồn dữ liệu của task

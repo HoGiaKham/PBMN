@@ -4,12 +4,20 @@ import {
   IsObject,
   Length,
   IsUUID,
+  IsEnum,
+  IsArray,
 } from "class-validator";
+import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 
 export class CreateTelesalesTaskDto {
   @IsString()
   @Length(1, 20)
-  phone: string; // Số điện thoại khách hàng
+  phone: string; // Số điện thoại cuối cùng nhận được
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  phones?: string[]; // Danh sách tất cả số điện thoại đã nhận được
 
   @IsOptional()
   @IsString()
@@ -33,6 +41,10 @@ export class CreateTelesalesTaskDto {
   @IsOptional()
   @IsUUID()
   statusId?: string; // Trạng thái (nếu không có sẽ dùng status mặc định)
+
+  @IsOptional()
+  @IsEnum(TelesalesTaskSourceType)
+  sourceType?: TelesalesTaskSourceType; // Nguồn dữ liệu của task
 
   /**
    * Metadata lưu thông tin linh hoạt (postId, pageId, adsId, etc.)

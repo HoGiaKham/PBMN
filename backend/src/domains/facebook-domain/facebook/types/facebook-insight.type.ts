@@ -9,7 +9,7 @@ import {
 } from "src/domains/facebook-domain/facebook/types";
 
 /**
- * FacebookAd — cấu trúc Ad rút gọn nhưng đủ dùng
+ * FacebookAd - cấu trúc Ad rút gọn nhưng đủ dùng
  * Kế thừa từ FacebookMarketingBase (các field chung),
  * bổ sung các trường đặc thù riêng của Ad.
  */

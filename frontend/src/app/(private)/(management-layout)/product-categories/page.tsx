@@ -242,7 +242,7 @@ const ProductCategoryTable = React.memo(function ProductCategoryTable({
         label: "Mô tả",
         className: "w-[300px] min-w-[300px] max-w-[300px] truncate",
         render: (_: any, row: ProductCategory) => (
-          <div>{row.description || "—"}</div>
+          <div>{row.description || "-"}</div>
         ),
       },
       {

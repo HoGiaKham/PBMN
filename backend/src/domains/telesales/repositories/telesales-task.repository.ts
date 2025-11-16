@@ -83,6 +83,38 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     });
   }
 
+  /**
+   * Tìm task theo conversationId hoặc psid từ metadata
+   */
+  async findByConversationIdOrPsid(
+    conversationId?: string,
+    psid?: string,
+  ): Promise<TelesalesTaskEntity | null> {
+    if (!conversationId && !psid) {
+      return null;
+    }
+
+    const queryBuilder = this.repository.createQueryBuilder("task");
+
+    if (conversationId) {
+      queryBuilder.orWhere("task.metadata->>'conversationId' = :conversationId", {
+        conversationId,
+      });
+    }
+
+    if (psid) {
+      queryBuilder.orWhere("task.metadata->>'psid' = :psid", { psid });
+    }
+
+    return queryBuilder
+      .leftJoinAndSelect("task.user", "user")
+      .leftJoinAndSelect("task.adsUser", "adsUser")
+      .leftJoinAndSelect("task.customer", "customer")
+      .leftJoinAndSelect("task.status", "status")
+      .orderBy("task.createdAt", "DESC")
+      .getOne();
+  }
+
   async create(data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity> {
     const task = this.repository.create(data);
     return this.repository.save(task);

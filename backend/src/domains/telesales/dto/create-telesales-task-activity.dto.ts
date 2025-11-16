@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsInt,
   IsUUID,
+  IsObject,
   Length,
   Min,
 } from "class-validator";
@@ -22,6 +23,11 @@ export class CreateTelesalesTaskActivityDto {
   label?: string; // Nhãn hiển thị cho nút chuyển trạng thái (VD: "Gọi lần 1", "Chốt đơn")
 
   @IsOptional()
+  @IsString()
+  @Length(1, 100)
+  action?: string; // Hành động (VD: "call", "close", "cancel", "schedule")
+
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(0)
@@ -31,5 +37,9 @@ export class CreateTelesalesTaskActivityDto {
   @Type(() => Boolean)
   @IsBoolean()
   isActive?: boolean; // Có kích hoạt hay không
+
+  @IsOptional()
+  @IsObject()
+  metadata?: Record<string, any>; // Metadata bổ sung cho action (cấu hình xử lý dữ liệu phức tạp)
 }
 

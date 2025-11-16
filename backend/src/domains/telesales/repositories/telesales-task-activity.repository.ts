@@ -59,5 +59,15 @@ export class TelesalesTaskActivityRepository
       order: { orderIndex: "ASC" },
     });
   }
+
+  /**
+   * Tìm activity có isInitial = true (activity bắt đầu)
+   */
+  async findInitialActivity(): Promise<TelesalesTaskActivityEntity | null> {
+    return this.repository.findOne({
+      where: { isInitial: true, isActive: true },
+      relations: ["fromStatus", "toStatus"],
+    });
+  }
 }
 

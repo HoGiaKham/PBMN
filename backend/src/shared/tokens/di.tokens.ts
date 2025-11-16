@@ -38,5 +38,7 @@ export const UserGroupPermissionRepositoryToken = Symbol("IUserGroupPermissionRe
 
 export const UserGroupLogRepositoryToken = Symbol("IUserGroupLogRepository");
 
+export const UserRepositoryToken = Symbol("IUserRepository");
+
 export const REDIS_CLIENT = Symbol("REDIS_CLIENT");
 

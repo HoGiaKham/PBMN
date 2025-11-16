@@ -6,6 +6,7 @@ export const QUEUES = {
   FACEBOOK_SYNC: "facebook_sync",
   FACEBOOK: "facebook",
   WORKFLOW: "workflow",
+  TELESALE: "telesale",
 } as const;
 
 // Jobs trong queue
@@ -25,6 +26,7 @@ export const JOBS = {
   WORKFLOW_ACTION: "workflow_action", // Job thực hiện action sau khi workflow_facebook thực hiện xong
   WORKFLOW_ACTION_PROCESSOR: "workflow_action_processor", // Job thực hiện action sau khi workflow_facebook thực hiện xong
   WEBHOOK_EVENT: "webhook_events", // Job thực hiện action sau khi workflow_facebook thực hiện xong
+  TELESALE_TASK: "telesale_task", // Job tạo task telesale từ số điện thoại
 } as const;
 // Jobs trong queue
 

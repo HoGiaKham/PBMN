@@ -1,5 +1,5 @@
 /**
- * Buying Type — kiểu mua quảng cáo
+ * Buying Type - kiểu mua quảng cáo
  * - AUCTION: Đấu giá
  * - REACH_AND_FREQUENCY: Mua theo tần suất
  */

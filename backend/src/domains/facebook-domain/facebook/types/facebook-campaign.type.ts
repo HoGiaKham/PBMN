@@ -7,7 +7,7 @@ import {
 } from "src/domains/facebook-domain/facebook/types";
 
 /**
- * FacebookCampaign — cấu trúc Campaign rút gọn nhưng đủ dùng
+ * FacebookCampaign - cấu trúc Campaign rút gọn nhưng đủ dùng
  * Kế thừa từ FacebookMarketingBase (các field chung),
  * bổ sung các trường đặc thù riêng của Campaign.
  */
@@ -28,7 +28,7 @@ export interface FacebookCampaign
   buying_type?: BuyingType;
 
   /**
-   * Special Ad Category — chiến dịch thuộc danh mục đặc biệt nào
+   * Special Ad Category - chiến dịch thuộc danh mục đặc biệt nào
    * (CREDIT, EMPLOYMENT, HOUSING, POLITICAL...)
    */
   special_ad_categories?: SpecialAdCategory[];

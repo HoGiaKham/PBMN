@@ -70,3 +70,53 @@ export function buildPhoneSearchVariants(rawSearch: string): string[] {
 
   return Array.from(variants);
 }
+
+/**
+ * Format phone number string to phone object with international and formatted number
+ * @param phoneString - Phone number string (can be in various formats: +84..., 84..., 0...)
+ * @returns Phone object with internationalNumber and formattedNumber
+ */
+export function formatPhoneToObject(phoneString: string): {
+  internationalNumber: string;
+  formattedNumber: string;
+} {
+  if (!phoneString) {
+    return {
+      internationalNumber: "",
+      formattedNumber: "",
+    };
+  }
+
+  // Remove all spaces, dots, dashes
+  const sanitized = phoneString.replace(/[\s\-.]/g, "");
+
+  let internationalNumber: string;
+  let formattedNumber: string;
+
+  if (sanitized.startsWith("+84")) {
+    // Already in international format: +84xxxxxxxxx
+    internationalNumber = sanitized;
+    formattedNumber = `0${sanitized.substring(3)}`;
+  } else if (sanitized.startsWith("84") && sanitized.length >= 11) {
+    // 84xxxxxxxxx format
+    internationalNumber = `+${sanitized}`;
+    formattedNumber = `0${sanitized.substring(2)}`;
+  } else if (sanitized.startsWith("0")) {
+    // 0xxxxxxxxx format
+    formattedNumber = sanitized;
+    internationalNumber = `+84${sanitized.substring(1)}`;
+  } else {
+    // Assume it's already formatted, try to convert
+    formattedNumber = sanitized;
+    if (sanitized.startsWith("0")) {
+      internationalNumber = `+84${sanitized.substring(1)}`;
+    } else {
+      internationalNumber = sanitized.startsWith("+") ? sanitized : `+${sanitized}`;
+    }
+  }
+
+  return {
+    internationalNumber,
+    formattedNumber,
+  };
+}

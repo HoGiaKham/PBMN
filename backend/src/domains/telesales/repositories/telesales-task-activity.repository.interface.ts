@@ -15,5 +15,11 @@ export interface ITelesalesTaskActivityRepository {
   delete(id: string): Promise<void>;
 
   findAll(): Promise<TelesalesTaskActivityEntity[]>;
+
+  /**
+   * Tìm activity có isInitial = true (activity bắt đầu)
+   * Chỉ có 1 activity bắt đầu được phép
+   */
+  findInitialActivity(): Promise<TelesalesTaskActivityEntity | null>;
 }
 

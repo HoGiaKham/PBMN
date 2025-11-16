@@ -48,7 +48,7 @@ export default function ProductModalForm({ product, onClose }: ProductModalFormP
             <div>
               <span className="text-slate-500">Danh mục:</span>
               <span className="ml-2 font-medium">
-                {product.category?.name || "—"}
+                {product.category?.name || "-"}
               </span>
             </div>
             <div>

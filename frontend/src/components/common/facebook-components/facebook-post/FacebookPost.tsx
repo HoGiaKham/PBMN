@@ -23,7 +23,7 @@ export default function FacebookPost({ form, selectedPage, onClear, onSelectPost
   const [open, setOpen] = useState(false)
   const [inputId, setInputId] = useState("")
 
-  // 📝 Gọi API lấy chi tiết post — enabled: false để không tự động chạy
+  // 📝 Gọi API lấy chi tiết post - enabled: false để không tự động chạy
   const { data } = useFacebookPostDetailQuery(inputId ? inputId.trim() : null, {
     internalAccountId: selectedPage?.accountChannel?.accountId ?? undefined,
     internalChannelId: selectedPage?.channel?.id ?? undefined,

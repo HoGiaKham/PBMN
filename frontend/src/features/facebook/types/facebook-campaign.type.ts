@@ -1,5 +1,5 @@
 /**
- * TYPES CAMPAIGN (FE) — import từ shared
+ * TYPES CAMPAIGN (FE) - import từ shared
  */
 
 import {

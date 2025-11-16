@@ -1,5 +1,5 @@
 /**
- * Frequency Control — ràng buộc tần suất hiển thị
+ * Frequency Control - ràng buộc tần suất hiển thị
  */
 export interface FrequencyControlSpec {
   /** Sự kiện tính tần suất (thường là IMPRESSIONS) */

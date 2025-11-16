@@ -15,6 +15,7 @@ import { NotificationGateway } from "src/interfaces/websocket/gateways/notificat
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";
+import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
 
 @Injectable()
 export class FacebookMessageExecutor implements IFacebookActionExecutor {
@@ -26,7 +27,8 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
-  ) {}
+    private readonly telesaleProducer: TelesaleProducer,
+  ) { }
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -272,13 +274,13 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       attachments: normalizedAttachments,
       templates: referral
         ? [
-            {
-              type: "referral",
-              adId: referral.ad_id,
-              source: referral.source,
-              postId: referral.ads_context_data?.post_id,
-            },
-          ]
+          {
+            type: "referral",
+            adId: referral.ad_id,
+            source: referral.source,
+            postId: referral.ads_context_data?.post_id,
+          },
+        ]
         : null,
       sentAt: date,
       direction: direction,
@@ -294,6 +296,35 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       date,
       referral,
     );
+
+    console.log(conversationUpdateData.hasNewPhoneNumbers && conversationUpdateData.newPhoneNumbers);
+
+    // Bước 7.5: Nếu có số điện thoại mới, enqueue job để tạo telesale task
+    if (conversationUpdateData.hasNewPhoneNumbers && conversationUpdateData.newPhoneNumbers) {
+      console.log("enqueue telesale task");
+      try {
+        await this.telesaleProducer.enqueueTelesaleTask({
+          mid,
+          channelId: channel.id,
+          pageId,
+          phoneNumbers: conversationUpdateData.phoneNumbers || [], // Toàn bộ danh sách số điện thoại
+          newPhoneNumbers: conversationUpdateData.newPhoneNumbers, // Chỉ số điện thoại mới
+          text,
+          senderName: userName || undefined,
+          psid,
+          conversationId: conversation.conversationId || undefined,
+          metadata: {
+            direction,
+            date: date.toISOString(),
+          },
+        });
+      } catch (error: any) {
+        this.logger.error(
+          `Failed to enqueue telesale task job: ${error.message}`,
+        );
+        // Không throw error để không làm gián đoạn xử lý message
+      }
+    }
 
     // Bước 8: Cập nhật conversation với dữ liệu mới (snippet, lastMessageAt, unreadCount)
     const updatedConversation =
@@ -558,6 +589,8 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     lastMessageAt?: Date;
     direction?: "inbound" | "outbound";
     phoneNumbers?: string[];
+    hasNewPhoneNumbers?: boolean;
+    newPhoneNumbers?: string[];
     referral?: {
       source?: string;
       adId?: string;
@@ -584,6 +617,8 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       lastMessageAt?: Date;
       direction?: "inbound" | "outbound";
       phoneNumbers?: string[];
+      hasNewPhoneNumbers?: boolean;
+      newPhoneNumbers?: string[];
       referral?: {
         source?: string;
         adId?: string;
@@ -602,11 +637,24 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     if (phoneNumbers.length > 0) {
       // Lấy số điện thoại hiện có từ conversation
       const existingPhoneNumbers = conversation.phoneNumbers || [];
+      // Tìm số điện thoại mới (chưa có trong conversation)
+      const newPhoneNumbers = phoneNumbers.filter(
+        (phone) => !existingPhoneNumbers.includes(phone),
+      );
+
       // Merge số điện thoại mới với số điện thoại hiện có và loại bỏ duplicate
       const mergedPhoneNumbers = [
         ...new Set([...existingPhoneNumbers, ...phoneNumbers]),
       ];
       updateData.phoneNumbers = mergedPhoneNumbers;
+
+      // TODO: Tạm thời để test - luôn set true và extract từ text mẫu
+      // Test text: "Thôi xuân Lộc xa phú Xuân huyện Krông Năng tỉnh Đắk Lắk số 0986070630"
+      const testText = "Thôi xuân Lộc xa phú Xuân huyện Krông Năng tỉnh Đắk Lắk số 0986070630";
+      const testPhoneNumbers = extractPhoneNumbers(testText);
+
+      updateData.hasNewPhoneNumbers = true; // Luôn true để test
+      updateData.newPhoneNumbers = testPhoneNumbers.length > 0 ? testPhoneNumbers : newPhoneNumbers.length > 0 ? newPhoneNumbers : undefined;
     }
 
     if (referral) {

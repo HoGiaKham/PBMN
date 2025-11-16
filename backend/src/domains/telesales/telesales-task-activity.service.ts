@@ -175,5 +175,106 @@ export class TelesalesTaskActivityService {
 
     await this.activityRepository.delete(id);
   }
+
+  /**
+   * Bulk update activities - cập nhật nhiều activities cùng lúc
+   */
+  async bulkUpdate(
+    activities: Array<{
+      id: string;
+      fromStatusId?: string;
+      toStatusId?: string;
+      label?: string;
+      action?: string;
+      orderIndex?: number;
+      isActive?: boolean;
+      metadata?: Record<string, any>;
+    }>,
+  ): Promise<TelesalesTaskActivityEntity[]> {
+    const updatedActivities: TelesalesTaskActivityEntity[] = [];
+
+    for (const activityData of activities) {
+      const activity = await this.activityRepository.findById(activityData.id);
+      if (!activity) {
+        throw new NotFoundException(
+          `TelesalesTaskActivity with id ${activityData.id} not found`,
+        );
+      }
+
+      // Kiểm tra fromStatus và toStatus nếu có thay đổi
+      if (activityData.fromStatusId) {
+        const fromStatus = await this.statusRepository.findById(
+          activityData.fromStatusId,
+        );
+        if (!fromStatus) {
+          throw new NotFoundException(
+            `Status with id ${activityData.fromStatusId} not found`,
+          );
+        }
+      }
+
+      if (activityData.toStatusId) {
+        const toStatus = await this.statusRepository.findById(
+          activityData.toStatusId,
+        );
+        if (!toStatus) {
+          throw new NotFoundException(
+            `Status with id ${activityData.toStatusId} not found`,
+          );
+        }
+      }
+
+      // Kiểm tra unique constraint nếu có thay đổi fromStatusId hoặc toStatusId
+      if (activityData.fromStatusId || activityData.toStatusId) {
+        const newFromStatusId =
+          activityData.fromStatusId || activity.fromStatusId;
+        const newToStatusId = activityData.toStatusId || activity.toStatusId;
+
+        const allActivities = await this.activityRepository.findAll();
+        const existing = allActivities.find(
+          (a) =>
+            a.id !== activityData.id &&
+            a.fromStatusId === newFromStatusId &&
+            a.toStatusId === newToStatusId,
+        );
+        if (existing) {
+          throw new ConflictException(
+            `Activity from status ${newFromStatusId} to status ${newToStatusId} already exists`,
+          );
+        }
+      }
+
+      const updateDto: any = {};
+      if (activityData.fromStatusId !== undefined) {
+        updateDto.fromStatusId = activityData.fromStatusId;
+      }
+      if (activityData.toStatusId !== undefined) {
+        updateDto.toStatusId = activityData.toStatusId;
+      }
+      if (activityData.label !== undefined) {
+        updateDto.label = activityData.label;
+      }
+      if (activityData.action !== undefined) {
+        updateDto.action = activityData.action;
+      }
+      if (activityData.orderIndex !== undefined) {
+        updateDto.orderIndex = activityData.orderIndex;
+      }
+      if (activityData.isActive !== undefined) {
+        updateDto.isActive = activityData.isActive;
+      }
+      if (activityData.metadata !== undefined) {
+        updateDto.metadata = activityData.metadata;
+      }
+
+      const updated = await this.activityRepository.update(
+        activityData.id,
+        updateDto,
+      );
+      updatedActivities.push(updated);
+    }
+
+    return updatedActivities;
+  }
 }
 

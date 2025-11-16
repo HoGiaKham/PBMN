@@ -19,7 +19,7 @@ import FacebookWelcomePreview from "./FacebookWelcomePreview"
 import FacebookWelcomeVideos from "./FacebookWelcomeVideos"
 import PageWelcomeModeSelect from "./PageWelcomeModeSelect"
 import { customerActionOptions, PageWelcomeMessageMode } from "./type"
-import { useWelcomeMessageState } from "./useWelcomeMessageState" // <— HOOK GỘP
+import { useWelcomeMessageState } from "./useWelcomeMessageState" // <- HOOK GỘP
 import IconButton from "../../button/IconButton"
 
 type Props = {

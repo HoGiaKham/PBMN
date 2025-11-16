@@ -12,9 +12,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
  */
 @Entity("customers")
 @Index(["source", "psid"]) // Index cho lookup nhanh theo source + platform ID
-@Index(["source", "zaloId"])
 @Index("idx_customers_psid", ["psid"])
-@Index("idx_customers_zalo_id", ["zaloId"])
 export class CustomerEntity extends BaseSnowflakeEntity {
   @Column({ name: "name" })
   name: string;
@@ -24,6 +22,7 @@ export class CustomerEntity extends BaseSnowflakeEntity {
     type: "enum",
     enum: CustomerSource,
     default: CustomerSource.FACEBOOK,
+    nullable: true,
     name: "source",
   })
   source: CustomerSource; // Nguồn khách hàng (Facebook, Zalo, Website...)
@@ -32,6 +31,7 @@ export class CustomerEntity extends BaseSnowflakeEntity {
     type: "enum",
     enum: CustomerType,
     default: CustomerType.INDIVIDUAL,
+    nullable: true,
     name: "type",
   })
   type: CustomerType; // Loại khách hàng (Cá nhân, Doanh nghiệp, VIP...)
@@ -48,21 +48,20 @@ export class CustomerEntity extends BaseSnowflakeEntity {
   @Column({ nullable: true, name: "psid" })
   psid?: string; // Facebook Page-Scoped ID
 
-  @Column({ nullable: true, name: "zalo_id" })
-  zaloId?: string; // Zalo User ID
-
   @Column({ nullable: true, name: "email" })
   email?: string;
 
-  // Phones - Lưu dạng JSON array
+  // Phones - Lưu dạng JSON array với số quốc tế và số đã format
   @Column({ type: "json", nullable: true, name: "phones" })
-  phones?: string[];
+  phones?: Array<{
+    internationalNumber: string; // Số điện thoại quốc tế (ví dụ: "+84")
+    formattedNumber: string; // Số điện thoại đã format (ví dụ: "098888...")
+  }>;
 
-  // Addresses - Lưu dạng JSON array với cấu trúc đầy đủ
-  @Column({ type: "json", nullable: true, name: "addresses" })
+  // Addresses - Lưu dạng JSONB array với cấu trúc đầy đủ
+  @Column({ type: "jsonb", nullable: true, name: "addresses" })
   addresses?: Array<{
-    street1?: string;
-    street2?: string;
+    address?: string; 
     city?: string;
     state?: string;
     postalCode?: string;

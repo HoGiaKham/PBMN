@@ -1,5 +1,5 @@
 /**
- * Attribution spec — quy định thời gian ghi nhận sự kiện
+ * Attribution spec - quy định thời gian ghi nhận sự kiện
  * Ví dụ: click trong 7 ngày, view trong 1 ngày
  */
 export interface AttributionSpec {

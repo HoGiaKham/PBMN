@@ -9,7 +9,7 @@ import {
 import { FacebookGeoLocation } from "./facebook-geo-location.type"
 
 /**
- * Targeting — Nhắm mục tiêu quảng cáo
+ * Targeting - Nhắm mục tiêu quảng cáo
  * Bao gồm độ tuổi, giới tính, vị trí địa lý, sở thích, hành vi...
  */
 export interface FacebookTargeting {

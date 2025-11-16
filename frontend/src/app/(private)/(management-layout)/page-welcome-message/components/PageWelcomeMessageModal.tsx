@@ -12,7 +12,7 @@ import {
   customerActionOptions,
   PageWelcomeMessageMode,
 } from "@/components/common/facebook-components/facebook-page-welcome-messages/type"
-import { useWelcomeMessageState } from "@/components/common/facebook-components/facebook-page-welcome-messages/useWelcomeMessageState" // <— HOOK GỘP
+import { useWelcomeMessageState } from "@/components/common/facebook-components/facebook-page-welcome-messages/useWelcomeMessageState" // <- HOOK GỘP
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
 import { EmojiTextarea } from "@/components/common/form/EmojiTextarea"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"

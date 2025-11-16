@@ -6,11 +6,24 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { User } from "./entities/user.entity";
 import { RolesModule } from "../roles/roles.module";
 import { Role } from "../roles/entities/role.entity";
+import { UserRepository } from "./repositories/user.repository";
+import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
+import { TelesalesRoundRobinStateEntity } from "../telesales/entities/telesales-round-robin-state.entity";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Role]), CommonModule, RolesModule],
+  imports: [
+    TypeOrmModule.forFeature([User, Role, TelesalesRoundRobinStateEntity]),
+    CommonModule,
+    RolesModule,
+  ],
   controllers: [UsersController],
-  providers: [UsersService],
-  exports: [UsersService],
+  providers: [
+    UsersService,
+    {
+      provide: UserRepositoryToken,
+      useClass: UserRepository,
+    },
+  ],
+  exports: [UsersService, UserRepositoryToken],
 })
 export class UsersModule {}

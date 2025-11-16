@@ -15,6 +15,7 @@ import { FacebookReferralExecutor } from "./facebook-referral.executor";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { ConversationModule } from "src/domains/conversation/conversation.module";
 import { MessageModule } from "src/domains/message/message.module";
+import { TelesalesModule } from "src/domains/telesales/telesales.module";
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { MessageModule } from "src/domains/message/message.module";
     ProducersModule,
     ConversationModule,
     MessageModule,
+    TelesalesModule,
   ],
   providers: [
     FacebookMessageExecutor,

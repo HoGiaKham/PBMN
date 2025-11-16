@@ -27,10 +27,23 @@ export class TelesalesTaskActivityEntity extends BaseSnowflakeEntity {
   @Column({ type: "varchar", length: 255, nullable: true, name: "label" })
   label?: string; // Nhãn hiển thị cho nút chuyển trạng thái (VD: "Gọi lần 1", "Chốt đơn")
 
+  @Column({ name: "action", length: 100, nullable: true })
+  action?: string; // Hành động (VD: "call", "close", "cancel", "schedule", "initial")
+
   @Column({ type: "int", default: 0, name: "order_index" })
   orderIndex: number; // Thứ tự hiển thị
 
   @Column({ type: "boolean", default: true, name: "is_active" })
   isActive: boolean; // Có kích hoạt hay không
+
+  @Column({ type: "boolean", default: false, name: "is_initial" })
+  isInitial: boolean; // Đánh dấu đây là activity bắt đầu (khi tạo task mới)
+
+  /**
+   * Metadata bổ sung cho action (cấu hình xử lý dữ liệu phức tạp)
+   * VD: { "scheduleDays": 3, "autoAssign": true, "notifyUsers": ["user1", "user2"] }
+   */
+  @Column({ type: "jsonb", nullable: true, name: "metadata" })
+  metadata?: Record<string, any> | null;
 }
 

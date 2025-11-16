@@ -47,7 +47,7 @@ export class CustomerRepository implements ICustomerRepository {
 
     if (search) {
       queryBuilder.andWhere(
-        "(customer.name ILIKE :search OR customer.email ILIKE :search OR customer.psid ILIKE :search OR customer.zaloId ILIKE :search)",
+        "(customer.name ILIKE :search OR customer.email ILIKE :search OR customer.psid ILIKE :search)",
         { search: `%${search}%` },
       );
     }
@@ -95,15 +95,6 @@ export class CustomerRepository implements ICustomerRepository {
       where: {
         source: CustomerSource.FACEBOOK,
         psid,
-      },
-    });
-  }
-
-  async findByZaloId(zaloId: string): Promise<CustomerEntity | null> {
-    return this.repository.findOne({
-      where: {
-        source: CustomerSource.ZALO,
-        zaloId,
       },
     });
   }

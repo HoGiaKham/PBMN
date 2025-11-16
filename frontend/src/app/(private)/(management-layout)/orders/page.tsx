@@ -461,15 +461,15 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[110px] min-w-[110px] max-w-[110px] whitespace-nowrap text-center",
+        className: "w-[90px] min-w-[90px] max-w-[90px] whitespace-nowrap text-center",
         render: (_: any, row) => (
-          <div className="justify-center flex items-center gap-2">
+          <div className="justify-center flex items-center gap-1">
             <SingleIconButton
               tabIndex={-1}
               onClick={() => onUpdate(row)}
               title="Chỉnh sửa"
               variant="primary"
-              icon={<PencilLine size={16} />}
+              icon={<PencilLine size={14} />}
             />
 
             <SingleIconButton
@@ -477,7 +477,7 @@ const OrderTable = React.memo(function OrderTable({
               onClick={() => onDelete(row)}
               title="Xoá"
               variant="danger"
-              icon={<Trash2 size={16} />}
+              icon={<Trash2 size={14} />}
             />
           </div>
         ),
@@ -486,7 +486,7 @@ const OrderTable = React.memo(function OrderTable({
         key: "orderNumber",
         field: "orderNumber",
         label: "Mã đơn hàng",
-        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
         render: (_: any, row: Order) => (
           <div className="">
             {row.orderNumber} - {row.externalOrderId}
@@ -496,7 +496,7 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "creator",
         label: "Người tạo",
-        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
+        className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
         render: (_: any, row: Order) => {
           return <div className="">{row.creator?.fullName}</div>
         },
@@ -504,13 +504,13 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "customer",
         label: "Khách hàng",
-        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
+        className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
         render: (_: any, row: Order) => <div className="">{row.customer?.name}</div>,
       },
       {
         key: "totalAmount",
         label: "Tổng tiền",
-        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
         render: (_: any, row: Order) => {
           return <div>{formatViCurrency(row.totalAmount)}</div>
         },
@@ -518,26 +518,29 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "createdAt",
         label: "Ngày tạo",
+        className: "w-[130px] min-w-[130px] max-w-[130px]",
         render: (_: any, row: Order) => <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
       },
 
       {
         key: "updatedAt",
         label: "Cập nhật lần cuối",
+        className: "w-[130px] min-w-[130px] max-w-[130px]",
         render: (_: any, row: Order) => <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
       },
       {
         key: "statusUpdatedAt",
         label: "Cập nhật trạng thái",
+        className: "w-[130px] min-w-[130px] max-w-[130px]",
         render: (_: any, row: Order) => {
-          if (!row.statusUpdatedAt) return <div className="text-slate-400">—</div>
+          if (!row.statusUpdatedAt) return <div className="text-slate-400">-</div>
           return <div>{formatDate(row.statusUpdatedAt, "HH:mm dd/MM/yyyy")}</div>
         },
       },
       {
         key: "orderStatus",
         label: "Trạng thái đơn hàng",
-        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        className: "w-[130px] min-w-[130px] max-w-[130px] truncate",
         render: (_: any, row: Order) => {
           return <StatusDropdownCell order={row} onStatusUpdate={onStatusUpdate} />
         },
@@ -556,6 +559,7 @@ const OrderTable = React.memo(function OrderTable({
       totalItems={total}
       onPageChange={onChangePage}
       setLimit={setLimit}
+      size="compact"
     />
   )
 })

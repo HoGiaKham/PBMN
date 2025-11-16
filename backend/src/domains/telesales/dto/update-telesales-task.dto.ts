@@ -14,6 +14,11 @@ export class UpdateTelesalesTaskDto {
   phone?: string;
 
   @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  phones?: string[];
+
+  @IsOptional()
   @IsString()
   customerName?: string;
 

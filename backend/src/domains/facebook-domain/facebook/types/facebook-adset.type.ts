@@ -11,7 +11,7 @@ import {
 } from "src/domains/facebook-domain/facebook/types";
 
 /**
- * FacebookAdset — cấu trúc Adset rút gọn nhưng đủ dùng
+ * FacebookAdset - cấu trúc Adset rút gọn nhưng đủ dùng
  * Kế thừa từ FacebookMarketingBase (các field chung),
  * bổ sung các trường đặc thù riêng của Adset.
  */
@@ -53,13 +53,13 @@ export interface FacebookAdset extends FacebookMarketingBase<AdsetStatus> {
   billing_event?: BillingEvent;
 
   /**
-   * Targeting — Nhắm mục tiêu đối tượng
+   * Targeting - Nhắm mục tiêu đối tượng
    * (độ tuổi, giới tính, vị trí, sở thích, hành vi...)
    */
   targeting?: FacebookTargeting;
 
   /**
-   * Promoted Object — đối tượng được tối ưu
+   * Promoted Object - đối tượng được tối ưu
    * Ví dụ: pixel_id, page_id, app_id...
    */
   promoted_object?: PromotedObject;

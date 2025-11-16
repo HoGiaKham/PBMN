@@ -52,11 +52,11 @@ export default function OrderModalForm({ order, onClose }: OrderModalFormProps) 
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
               <span className="text-slate-500">Khách hàng:</span>
-              <span className="ml-2 font-medium">{order.customer?.name || "—"}</span>
+              <span className="ml-2 font-medium">{order.customer?.name || "-"}</span>
             </div>
             <div>
               <span className="text-slate-500">Người tạo:</span>
-              <span className="ml-2 font-medium">{order.creator?.fullName || "—"}</span>
+              <span className="ml-2 font-medium">{order.creator?.fullName || "-"}</span>
             </div>
             <div>
               <span className="text-slate-500">Thanh toán:</span>

@@ -36,6 +36,19 @@ export class TelesalesTaskStatusController {
   }
 
   /**
+   * Lấy tất cả status (không phân trang) - dùng cho dropdown
+   * GET /telesales-task-status/all?isActive=true
+   */
+  @Get("all")
+  async findAllAll(
+    @Query("isActive") isActive?: boolean,
+  ): Promise<TelesalesTaskStatusEntity[]> {
+    return this.statusService.findAllAll(
+      isActive !== undefined ? isActive === true : undefined,
+    );
+  }
+
+  /**
    * Lấy status theo ID
    * GET /telesales-task-status/:id
    */

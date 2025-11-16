@@ -17,6 +17,14 @@ export interface ITelesalesTaskRepository {
 
   findById(id: string): Promise<TelesalesTaskEntity | null>;
 
+  /**
+   * Tìm task theo conversationId hoặc psid từ metadata
+   */
+  findByConversationIdOrPsid(
+    conversationId?: string,
+    psid?: string,
+  ): Promise<TelesalesTaskEntity | null>;
+
   create(data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity>;
 
   update(id: string, data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity>;

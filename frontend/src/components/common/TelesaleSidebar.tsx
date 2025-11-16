@@ -4,7 +4,7 @@ import clsx from "clsx"
 import { useRouter, useSearchParams } from "next/navigation"
 import { BsDiagram3, BsListCheck } from "react-icons/bs"
 
-type TabKey = "workflow" | "task-status"
+type TabKey = "task-activity" | "task-status"
 
 interface MenuItem {
   id: TabKey
@@ -21,11 +21,11 @@ interface Props {
 export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const currentTab = activeTab || (searchParams.get("tab") as TabKey) || "workflow"
+  const currentTab = activeTab || (searchParams.get("tab") as TabKey) || "task-activity"
 
   const menuItems: MenuItem[] = [
     {
-      id: "workflow",
+      id: "task-activity",
       title: "Quy trình xử lý",
       description: "Quản lý quy trình và trạng thái",
       icon: BsDiagram3,

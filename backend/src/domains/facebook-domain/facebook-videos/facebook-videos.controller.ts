@@ -34,7 +34,7 @@ export class FacebookVideosController {
    * Lấy danh sách videos đã upload vào ad account (/{ad_account_id}/advideos)
    * Query:
    * - accountId (number, bắt buộc)
-   * - accountId (string, bắt buộc)  — ví dụ: act_123...
+   * - accountId (string, bắt buộc)  - ví dụ: act_123...
    * - fields? (string "a,b,c" hoặc string[])
    * - limit? / after? / before?
    */

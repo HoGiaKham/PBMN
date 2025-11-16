@@ -17,6 +17,8 @@ export type DataColumn<T> = {
   rowClassName?: string
 }
 
+type DataTableSize = "default" | "compact"
+
 interface DataTableProps<T> {
   data: T[] // dữ liệu 1 trang (do server trả về)
   columns: DataColumn<T>[]
@@ -26,6 +28,7 @@ interface DataTableProps<T> {
   setLimit?: (limit: number) => void
   totalItems: number // tổng bản ghi toàn bộ
   onPageChange: (page: number) => void
+  size?: DataTableSize // Kích thước table: default hoặc compact
 }
 
 function DataTableInner<T>({
@@ -37,6 +40,7 @@ function DataTableInner<T>({
   setLimit,
   totalItems,
   onPageChange,
+  size = "default",
 }: DataTableProps<T>) {
   const [showLoading, setShowLoading] = useState(false)
 
@@ -55,16 +59,31 @@ function DataTableInner<T>({
   const start = (page - 1) * limit + 1
   const end = Math.min(page * limit, totalItems)
 
+  const isCompact = size === "compact"
+
+  // Style classes based on size
+  const headerTextClass = isCompact ? "text-[0.7rem]" : "text-[0.825rem]"
+  const bodyTextClass = isCompact ? "text-[0.7rem]" : "text-[0.825rem]"
+  const headerPaddingClass = isCompact ? "px-1.5 py-1" : "px-2.5 py-2"
+  const bodyPaddingClass = isCompact ? "px-1.5 py-1" : "px-2.5 py-2"
+  const indexWidthClass = isCompact ? "min-w-[45px] max-w-[45px] w-[45px]" : "min-w-[60px] max-w-[60px] w-[60px]"
+  const footerPaddingClass = isCompact ? "py-1.5" : "py-3"
+  const footerTextClass = isCompact ? "text-[0.75rem]" : "text-[0.85rem]"
+  const emptyStatePaddingClass = isCompact ? "py-4" : "py-6"
+  const emptyStateTextClass = isCompact ? "text-[0.75rem]" : "text-sm"
+
   return (
     <div className="w-full max-w-full relative">
       <TableLoadingOverlay show={showLoading} />
       <div className="overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
-            <tr className="text-left text-[0.825rem] tracking-tight font-semibold">
+            <tr className={clsx("text-left tracking-tight font-semibold", headerTextClass)}>
               <th
                 className={clsx(
-                  "border-r border-line border-b px-2.5 py-2 sticky top-0 z-10 bg-slate-100 text-center min-w-[60px] max-w-[60px] w-[60px]",
+                  "border-r border-line border-b sticky top-0 z-10 bg-slate-100 text-center",
+                  headerPaddingClass,
+                  indexWidthClass,
                 )}
               >
                 #
@@ -73,7 +92,8 @@ function DataTableInner<T>({
                 <th
                   key={String(col.key)}
                   className={clsx(
-                    "border-r border-line border-b px-2.5 py-2 sticky top-0 z-10 bg-slate-100",
+                    "border-r border-line border-b sticky top-0 z-10 bg-slate-100",
+                    headerPaddingClass,
                     col.className,
                   )}
                 >
@@ -88,7 +108,11 @@ function DataTableInner<T>({
               <tr>
                 <td
                   colSpan={columns.length + 1}
-                  className="font-semibold text-center text-sm py-6 text-slate-500"
+                  className={clsx(
+                    "font-semibold text-center text-slate-500",
+                    emptyStateTextClass,
+                    emptyStatePaddingClass,
+                  )}
                 >
                   Không có dữ liệu
                 </td>
@@ -97,10 +121,17 @@ function DataTableInner<T>({
               data.map((row, rowIndex) => (
                 <tr
                   key={`row-${rowIndex}`}
-                  className="border-t border-t-line hover:bg-slate-50 even:bg-slate-100 transition text-[0.825rem] tracking-tight font-medium"
+                  className={clsx(
+                    "border-t border-t-line hover:bg-slate-50 even:bg-slate-100 transition tracking-tight font-medium",
+                    bodyTextClass,
+                  )}
                 >
                   <td
-                    className={`border-line relative px-2.5 py-2 border-r border-b text-center min-w-[60px] max-w-[60px] w-[60px]`}
+                    className={clsx(
+                      "border-line relative border-r border-b text-center",
+                      bodyPaddingClass,
+                      indexWidthClass,
+                    )}
                   >
                     {start + rowIndex}
                   </td>
@@ -108,7 +139,8 @@ function DataTableInner<T>({
                     <td
                       key={String(col.key)}
                       className={clsx(
-                        `border-line relative px-2.5 py-2 border-r border-b`,
+                        "border-line relative border-r border-b",
+                        bodyPaddingClass,
                         col.className,
                         col.rowClassName,
                       )}
@@ -124,20 +156,22 @@ function DataTableInner<T>({
           </tbody>
         </table>
       </div>
-      <div className="py-3 flex justify-between items-center gap-10">
+      <div className={clsx("flex justify-between items-center gap-10", footerPaddingClass)}>
         <div className="min-w-max flex items-center gap-3">
-          <label className={clsx(BASE_LABEL_CLASS, "!font-medium min-w-max")}>
+          <label className={clsx(BASE_LABEL_CLASS, "!font-medium min-w-max", footerTextClass)}>
             Kết quả mỗi trang:
           </label>
           <SelectDropdown<number>
             options={[10, 20, 50, 100, 200].map((v) => ({ label: v, value: v }))}
             value={limit}
             onChange={(v) => setLimit?.(v as number)}
-            buttonClassName="!py-1 !px-2 min-w-[90px]"
+            buttonClassName={clsx(
+              isCompact ? "!py-0.5 !px-1.5 min-w-[80px] text-[0.75rem]" : "!py-1 !px-2 min-w-[90px]",
+            )}
           />
         </div>
         <div className="flex items-center gap-10">
-          <p className="text-[0.85rem] font-semibold text-slate-700">
+          <p className={clsx("font-semibold text-slate-700", footerTextClass)}>
             {start} - {end} trên tổng số {formatNumber(totalItems)}
           </p>
           <DataTablePagination

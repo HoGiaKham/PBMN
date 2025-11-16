@@ -31,26 +31,14 @@ export class OrdersService {
    * Tạo đơn hàng mới
    */
   async create(userId: string, dto: CreateOrderDto): Promise<OrderEntity> {
-    // 1. Handle customer
-    let customerId = dto.customerId;
-
-    if (!customerId && dto.sourcePlatformId) {
-      // Tìm hoặc tạo customer từ PSID
-      const customer = await this.customersService.findOrCreateByPsid(
-        dto.sourcePlatformId,
-        dto.customerName,
-      );
-      customerId = customer.id;
-
-      // Update customer info if provided
-      if (dto.customerPhone || dto.customerEmail) {
-        const phones = dto.customerPhone ? [dto.customerPhone] : undefined;
-        await this.customersService.update(customer.id, {
-          phones,
-          email: dto.customerEmail,
-        });
-      }
-    }
+    // 1. Sync customer information
+    const { customerId } = await this.customersService.syncCustomerFromOrder({
+      customerId: dto.customerId,
+      sourcePlatformId: dto.sourcePlatformId,
+      customerName: dto.customerName,
+      customerPhone: dto.customerPhone,
+      customerEmail: dto.customerEmail,
+    });
 
     // 2. Calculate totals
     const subtotal = dto.items.reduce((sum, item) => {
@@ -62,28 +50,29 @@ export class OrdersService {
     const tax = dto.tax || 0;
     const totalAmount = subtotal - discount + shippingFee + tax;
 
-    // 3. Create order
-    const order = await this.orderRepository.save(
-      this.orderRepository.create({
-        orderType: dto.orderType || OrderType.INBOX,
-        conversationId: dto.conversationId,
-        sourcePlatformId: dto.sourcePlatformId,
-        channelId: dto.channelId,
-        customerId,
-        orderStatus: OrderStatus.NEW,
-        subtotal,
-        discount,
-        shippingFee,
-        tax,
-        totalAmount,
-        paymentStatus: dto.paymentStatus,
-        paymentMethod: dto.paymentMethod,
-        shippingAddress: dto.shippingAddress,
-        notes: dto.notes,
-        customerNote: dto.customerNote,
-        createdBy: userId,
-      }),
-    );
+      // 3. Create order
+      const order = await this.orderRepository.save(
+        this.orderRepository.create({
+          orderType: dto.orderType || OrderType.INBOX,
+          conversationId: dto.conversationId,
+          sourcePlatformId: dto.sourcePlatformId,
+          channelId: dto.channelId,
+          customerId,
+          customerPhone: dto.customerPhone, // Lưu số điện thoại riêng
+          orderStatus: OrderStatus.NEW,
+          subtotal,
+          discount,
+          shippingFee,
+          tax,
+          totalAmount,
+          paymentStatus: dto.paymentStatus,
+          paymentMethod: dto.paymentMethod,
+          shippingAddress: dto.shippingAddress,
+          notes: dto.notes,
+          customerNote: dto.customerNote,
+          createdBy: userId,
+        }),
+      );
 
     // 4. Create order items
     const itemsToCreate = dto.items.map((item) => {
@@ -235,16 +224,14 @@ export class OrdersService {
       if (!order) {
         throw new Error(`Order with id ${id} not found`);
       }
-      // 1. Update customer nếu có customerId
-      if (dto.customerId) {
-        if (dto.customerName || dto.customerPhone || dto.customerEmail) {
-          await this.customersService.update(dto.customerId, {
-            name: dto.customerName,
-            phones: dto.customerPhone ? [dto.customerPhone] : undefined,
-            email: dto.customerEmail,
-          });
-        }
-      }
+      // 1. Sync customer information
+      const { customerId: updatedCustomerId } = await this.customersService.syncCustomerFromOrder({
+        customerId: dto.customerId || order.customerId,
+        sourcePlatformId: dto.sourcePlatformId,
+        customerName: dto.customerName,
+        customerPhone: dto.customerPhone,
+        customerEmail: dto.customerEmail,
+      });
 
       // 2. Calculate totals
       const subtotal =
@@ -271,6 +258,16 @@ export class OrdersService {
         totalAmount,
         updatedBy: userId,
       };
+
+      // Update customer phone if provided
+      if (dto.customerPhone !== undefined) {
+        orderUpdates.customerPhone = dto.customerPhone;
+      }
+
+      // Update customerId if changed
+      if (updatedCustomerId !== order.customerId) {
+        orderUpdates.customerId = updatedCustomerId;
+      }
 
       // Update các field khác nếu có
       if (dto.orderStatus !== undefined)

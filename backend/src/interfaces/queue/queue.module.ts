@@ -55,6 +55,10 @@ import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
 import { ReportDispatcherProcessor } from "./processors/report-dispatcher.processor";
 import { ReportAutomationHandler } from "./processors/handlers/report/report-automation.handler";
+import { TelesaleTaskHandler } from "./processors/handlers/telesale/telesale-task.handler";
+import { TelesalesModule } from "src/domains/telesales/telesales.module";
+import { UsersModule } from "src/domains/users/users.module";
+import { TelesaleDispatcherProcessor } from "./processors/telesale-dispatcher.processor";
 
 @Module({
   imports: [
@@ -91,6 +95,8 @@ import { ReportAutomationHandler } from "./processors/handlers/report/report-aut
     WebsocketModule,
     WebhookModule,
     ProducersModule,
+    TelesalesModule,
+    UsersModule,
   ],
   providers: [
     {
@@ -128,6 +134,7 @@ import { ReportAutomationHandler } from "./processors/handlers/report/report-aut
     FacebookDispatcherProcessor,
     WorkflowDispatcherProcessor,
     ReportDispatcherProcessor,
+    TelesaleDispatcherProcessor,
 
     // Facebook Sync Handlers
     FacebookSyncAccountHandler,
@@ -148,6 +155,9 @@ import { ReportAutomationHandler } from "./processors/handlers/report/report-aut
 
     // Report Handlers
     ReportAutomationHandler,
+
+    // Telesale Handlers
+    TelesaleTaskHandler,
 
     // Scheduler
     WorkflowScheduler,
@@ -171,6 +181,7 @@ export class QueueModule {
     workflowActionHandler: WorkflowActionHandler,
     workflowActionProcessorHandler: WorkflowActionProcessorHandler,
     reportAutomationHandler: ReportAutomationHandler,
+    telesaleTaskHandler: TelesaleTaskHandler,
   ) {
     this.registry.register(facebookSyncAccountHandler);
     this.registry.register(facebookSyncAdAccountHandler);
@@ -186,5 +197,6 @@ export class QueueModule {
     this.registry.register(workflowValidateHandler);
     this.registry.register(workflowActionProcessorHandler);
     this.registry.register(reportAutomationHandler);
+    this.registry.register(telesaleTaskHandler);
   }
 }

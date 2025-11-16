@@ -4,7 +4,6 @@ export interface TelesalesTaskStatus extends IdentifiableEntity, TimestampedEnti
   code: string
   label: string
   description?: string | null
-  action?: string | null
   orderIndex: number
   isActive: boolean
   metadata?: Record<string, any> | null
@@ -14,7 +13,6 @@ export interface CreateTelesalesTaskStatusDto {
   code?: string // Tự động generate từ label nếu không có
   label: string // Tên hiển thị - dùng để generate code
   description?: string
-  action?: string
   orderIndex?: number
   isActive?: boolean
   metadata?: Record<string, any>

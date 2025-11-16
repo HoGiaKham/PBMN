@@ -8,16 +8,17 @@ import { formatDate, queryClientParams } from "@/lib/server"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
 import { useEffect, useRef, useState, FormEvent } from "react"
-import { TbCopy } from "react-icons/tb"
+import { TbCopy, TbCheck } from "react-icons/tb"
 import { LuSearch, LuRefreshCw } from "react-icons/lu"
+import { showToast } from "@/components/common/ToastMessage"
 
 export default function WebhookLogsTab() {
   const queryClient = useQueryClient()
-  
+
   // Form refs - không trigger re-render khi typing
   const searchInputRef = useRef<HTMLInputElement>(null)
   const eventInputRef = useRef<HTMLInputElement>(null)
-  
+
   // Query params - chỉ update khi form submit
   const [search, setSearch] = useState("")
   const [event, setEvent] = useState("")
@@ -41,7 +42,7 @@ export default function WebhookLogsTab() {
   const existingIdsRef = useRef<Set<string>>(new Set())
   // Ref để track query key hiện tại để detect khi query key thay đổi
   const currentQueryKeyRef = useRef<string>("")
-  
+
   // Delay loading để tránh flash
   // Chỉ hiển thị loading khi: đang load lần đầu HOẶC đang fetch và chưa có data
   const hasDataPages = Boolean(data?.pages && data.pages.length > 0)
@@ -122,6 +123,10 @@ export default function WebhookLogsTab() {
 
   const [selectedLog, setSelectedLog] = useState<WebhookLog | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
+  
+  // State để track việc copy thành công
+  const [copiedMetadata, setCopiedMetadata] = useState(false)
+  const [copiedPayload, setCopiedPayload] = useState(false)
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     // Disable scroll listener khi không còn dữ liệu
@@ -137,20 +142,20 @@ export default function WebhookLogsTab() {
 
   const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    
+
     const newSearch = searchInputRef.current?.value.trim() || ""
     const newEvent = eventInputRef.current?.value.trim() || ""
-    
+
     // Reset state trước khi update để trigger query refetch
     setLogs([])
     processedPagesCountRef.current = 0
     existingIdsRef.current = new Set()
     currentQueryKeyRef.current = ""
-    
+
     // Update search/event - queryKey thay đổi sẽ trigger refetch tự động
     setSearch(newSearch)
     setEvent(newEvent)
-    
+
     // Reset scroll về đầu
     scrollContainerRef.current?.scrollTo({ top: 0 })
   }
@@ -161,17 +166,63 @@ export default function WebhookLogsTab() {
     processedPagesCountRef.current = 0
     existingIdsRef.current = new Set()
     currentQueryKeyRef.current = ""
-    
+
     // Reset scroll về đầu
     scrollContainerRef.current?.scrollTo({ top: 0 })
-    
+
     // Reset query về trạng thái ban đầu và refetch từ page đầu
     queryClient.resetQueries({
       queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event }],
     })
-    
+
     // Refetch từ đầu
     refetch()
+  }
+
+  const handleCopyMetadata = async () => {
+    if (!selectedLog?.metadata) return
+    
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(selectedLog.metadata, null, 2))
+      setCopiedMetadata(true)
+      showToast({
+        status: "success",
+        title: "Đã copy",
+        content: "Metadata đã được copy vào clipboard",
+        duration: 2000,
+      })
+      setTimeout(() => setCopiedMetadata(false), 2000)
+    } catch {
+      showToast({
+        status: "failed",
+        title: "Lỗi",
+        content: "Không thể copy metadata",
+        duration: 2000,
+      })
+    }
+  }
+
+  const handleCopyPayload = async () => {
+    if (!selectedLog?.payload) return
+    
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(selectedLog.payload, null, 2))
+      setCopiedPayload(true)
+      showToast({
+        status: "success",
+        title: "Đã copy",
+        content: "Payload đã được copy vào clipboard",
+        duration: 2000,
+      })
+      setTimeout(() => setCopiedPayload(false), 2000)
+    } catch {
+      showToast({
+        status: "failed",
+        title: "Lỗi",
+        content: "Không thể copy payload",
+        duration: 2000,
+      })
+    }
   }
 
 
@@ -259,9 +310,6 @@ export default function WebhookLogsTab() {
             <table className="min-w-full text-[0.8rem]">
               <thead className="bg-[#1c222b] sticky top-0 z-10">
                 <tr>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[80px]">
-                    Severity
-                  </th>
                   <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
                     Thời gian
                   </th>
@@ -281,20 +329,9 @@ export default function WebhookLogsTab() {
                   <tr
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
-                    className={`cursor-pointer transition-colors ${
-                      selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
-                    }`}
+                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
+                      }`}
                   >
-                    <td className="px-3 py-1.5 font-medium">
-                      <StatusBadge
-                        id={log.id}
-                        isError={
-                          (log.metadata?.errors && log.metadata.errors.length > 0) ||
-                          log.metadata?.isError ||
-                          false
-                        }
-                      />
-                    </td>
                     <td className="px-3 py-1.5 text-[#cccccc]">
                       {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}
                     </td>
@@ -398,14 +435,17 @@ export default function WebhookLogsTab() {
                     <h3 className="text-[0.9rem] font-semibold text-[#e5e7eb]">Metadata</h3>
                     <button
                       type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(JSON.stringify(selectedLog.metadata, null, 2))
-                      }}
-                      className="flex items-center gap-1 px-2 py-1 text-xs text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e] rounded transition-colors"
+                      onClick={handleCopyMetadata}
+                      className={clsx(
+                        "flex items-center gap-1 px-2 py-1 text-xs rounded transition-colors",
+                        copiedMetadata
+                          ? "text-green-400 bg-green-500/20 hover:bg-green-500/30"
+                          : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]"
+                      )}
                       title="Copy metadata"
                     >
-                      <TbCopy size={16} />
-                      <span>Copy</span>
+                      {copiedMetadata ? <TbCheck size={16} /> : <TbCopy size={16} />}
+                      <span>{copiedMetadata ? "Đã copy" : "Copy"}</span>
                     </button>
                   </div>
                   {/* JSON Preview */}
@@ -421,14 +461,17 @@ export default function WebhookLogsTab() {
                   <h3 className="text-[0.9rem] font-semibold text-[#e5e7eb]">Payload</h3>
                   <button
                     type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(JSON.stringify(selectedLog.payload, null, 2))
-                    }}
-                    className="flex items-center gap-1 px-2 py-1 text-xs text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e] rounded transition-colors"
+                    onClick={handleCopyPayload}
+                    className={clsx(
+                      "flex items-center gap-1 px-2 py-1 text-xs rounded transition-colors",
+                      copiedPayload
+                        ? "text-green-400 bg-green-500/20 hover:bg-green-500/30"
+                        : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]"
+                    )}
                     title="Copy payload"
                   >
-                    <TbCopy size={16} />
-                    <span>Copy</span>
+                    {copiedPayload ? <TbCheck size={16} /> : <TbCopy size={16} />}
+                    <span>{copiedPayload ? "Đã copy" : "Copy"}</span>
                   </button>
                 </div>
                 <pre className="text-xs whitespace-pre-wrap break-all bg-[#1c222b] border border-[#2b3240] rounded p-3 overflow-y-auto overflow-x-hidden custom-scrollbar h-[60vh] text-[#e5e7eb]">
@@ -443,17 +486,6 @@ export default function WebhookLogsTab() {
           </div>
         )}
       </div>
-    </div>
-  )
-}
-
-const StatusBadge = ({ id, isError }: { id: string; isError: boolean }) => {
-  return (
-    <div className="relative flex items-center gap-2">
-      <p
-        className={clsx("h-[18px] w-[3px] rounded-full", isError ? "bg-red-500" : "bg-green-500")}
-      ></p>
-      <p className={clsx(isError ? "text-red-500" : "text-green-500", "font-semibold")}>{id}</p>
     </div>
   )
 }

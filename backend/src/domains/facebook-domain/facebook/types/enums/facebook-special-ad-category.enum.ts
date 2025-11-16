@@ -1,5 +1,5 @@
 /**
- * Special Ad Category — lĩnh vực đặc biệt bị hạn chế target
+ * Special Ad Category - lĩnh vực đặc biệt bị hạn chế target
  * - CREDIT: tín dụng
  * - EMPLOYMENT: việc làm
  * - HOUSING: nhà ở

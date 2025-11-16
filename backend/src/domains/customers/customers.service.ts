@@ -9,6 +9,7 @@ import { CreateCustomerDto } from "./dto/create-customer.dto";
 import { UpdateCustomerDto } from "./dto/update-customer.dto";
 import { GetCustomerDto } from "./dto/get-customer.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
+import { formatPhoneToObject } from "src/common/helper/handle-phone-number.helper";
 
 @Injectable()
 export class CustomersService {
@@ -99,22 +100,99 @@ export class CustomersService {
   }
 
   /**
-   * Tìm hoặc tạo customer theo Zalo ID
+   * Đồng bộ thông tin khách hàng từ đơn hàng
+   * Tự động tìm hoặc tạo customer và cập nhật thông tin nếu có
    */
-  async findOrCreateByZaloId(
-    zaloId: string,
-    name?: string,
-  ): Promise<CustomerEntity> {
-    let customer = await this.customerRepository.findByZaloId(zaloId);
+  async syncCustomerFromOrder(params: {
+    customerId?: string | null;
+    sourcePlatformId?: string;
+    customerName?: string;
+    customerPhone?: string;
+    customerEmail?: string;
+  }): Promise<{ customerId: string | null; customer: CustomerEntity | null }> {
+    const { customerId, sourcePlatformId, customerName, customerPhone, customerEmail } = params;
 
-    if (!customer) {
-      customer = await this.customerRepository.create({
-        source: CustomerSource.ZALO,
-        zaloId,
-        name: name || "Unknown Customer",
-      });
+    // Nếu đã có customerId, chỉ cập nhật thông tin nếu có thay đổi
+    if (customerId) {
+      const updateData: UpdateCustomerDto = {};
+      let hasUpdate = false;
+
+      if (customerName) {
+        updateData.name = customerName;
+        hasUpdate = true;
+      }
+
+      if (customerPhone) {
+        const phoneObject = formatPhoneToObject(customerPhone);
+        // Kiểm tra xem phone đã tồn tại chưa
+        const customer = await this.customerRepository.findById(customerId);
+        if (customer) {
+          const existingPhones = customer.phones || [];
+          const phoneExists = existingPhones.some(
+            (p) =>
+              p.internationalNumber === phoneObject.internationalNumber ||
+              p.formattedNumber === phoneObject.formattedNumber,
+          );
+
+          if (!phoneExists) {
+            updateData.phones = [...existingPhones, phoneObject];
+            hasUpdate = true;
+          }
+        } else {
+          updateData.phones = [phoneObject];
+          hasUpdate = true;
+        }
+      }
+
+      if (customerEmail) {
+        updateData.email = customerEmail;
+        hasUpdate = true;
+      }
+
+      if (hasUpdate) {
+        await this.update(customerId, updateData);
+      }
+
+      const updatedCustomer = await this.findById(customerId);
+      return { customerId, customer: updatedCustomer };
     }
 
-    return customer;
+    // Nếu không có customerId nhưng có sourcePlatformId, tìm hoặc tạo customer
+    if (sourcePlatformId) {
+      const customer = await this.findOrCreateByPsid(sourcePlatformId, customerName);
+
+      // Cập nhật thông tin nếu có
+      const updateData: UpdateCustomerDto = {};
+
+      if (customerPhone) {
+        const phoneObject = formatPhoneToObject(customerPhone);
+        const existingPhones = customer.phones || [];
+        const phoneExists = existingPhones.some(
+          (p) =>
+            p.internationalNumber === phoneObject.internationalNumber ||
+            p.formattedNumber === phoneObject.formattedNumber,
+        );
+
+        if (!phoneExists) {
+          updateData.phones = [...existingPhones, phoneObject];
+        }
+      }
+
+      if (customerEmail) {
+        updateData.email = customerEmail;
+      }
+
+      if (Object.keys(updateData).length > 0) {
+        await this.update(customer.id, updateData);
+        const updatedCustomer = await this.findById(customer.id);
+        return { customerId: updatedCustomer.id, customer: updatedCustomer };
+      }
+
+      return { customerId: customer.id, customer };
+    }
+
+    // Không có customerId và sourcePlatformId
+    return { customerId: null, customer: null };
   }
+
 }

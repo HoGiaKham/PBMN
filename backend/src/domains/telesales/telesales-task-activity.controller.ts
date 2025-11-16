@@ -12,6 +12,7 @@ import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { TelesalesTaskActivityService } from "./telesales-task-activity.service";
 import { CreateTelesalesTaskActivityDto } from "./dto/create-telesales-task-activity.dto";
 import { UpdateTelesalesTaskActivityDto } from "./dto/update-telesales-task-activity.dto";
+import { BulkUpdateTelesalesTaskActivityDto } from "./dto/bulk-update-telesales-task-activity.dto";
 import { TelesalesTaskActivityEntity } from "./entities/telesales-task-activity.entity";
 
 @Controller("telesales-task-activity")
@@ -83,6 +84,17 @@ export class TelesalesTaskActivityController {
   async delete(@Param("id") id: string): Promise<{ success: boolean }> {
     await this.activityService.delete(id);
     return { success: true };
+  }
+
+  /**
+   * Bulk update activities - cập nhật nhiều activities cùng lúc
+   * PUT /telesales-task-activity/bulk
+   */
+  @Put("bulk")
+  async bulkUpdate(
+    @Body() dto: BulkUpdateTelesalesTaskActivityDto,
+  ): Promise<TelesalesTaskActivityEntity[]> {
+    return this.activityService.bulkUpdate(dto.activities);
   }
 }
 

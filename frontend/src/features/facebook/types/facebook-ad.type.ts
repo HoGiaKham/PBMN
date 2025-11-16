@@ -1,5 +1,5 @@
 /**
- * TYPES AD (FE) — import từ shared
+ * TYPES AD (FE) - import từ shared
  */
 
 import {

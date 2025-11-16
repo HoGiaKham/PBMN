@@ -64,3 +64,24 @@ export async function deleteTelesalesTaskActivity(
   return httpRequest(`/telesales-task-activity/${id}`, { method: "DELETE" })
 }
 
+/**
+ * Bulk update activities - cập nhật nhiều activities cùng lúc
+ */
+export async function bulkUpdateTelesalesTaskActivities(
+  activities: Array<{
+    id: string
+    fromStatusId?: string
+    toStatusId?: string
+    label?: string
+    action?: string
+    orderIndex?: number
+    isActive?: boolean
+    metadata?: Record<string, any>
+  }>,
+): Promise<TelesalesTaskActivity[]> {
+  return httpRequest("/telesales-task-activity/bulk", {
+    method: "PUT",
+    body: { activities },
+  })
+}
+

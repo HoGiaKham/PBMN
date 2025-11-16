@@ -415,7 +415,7 @@ const ProductTable = React.memo(function ProductTable({
         label: "Danh mục",
         className: "w-[200px] min-w-[200px] max-w-[200px]",
         render: (_: any, row: Product) => (
-          <div>{row.category?.name || "—"}</div>
+          <div>{row.category?.name || "-"}</div>
         ),
       },
       {
@@ -443,13 +443,13 @@ const ProductTable = React.memo(function ProductTable({
         key: "taxName",
         label: "Tên theo thuế",
         className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
-        render: (_: any, row: Product) => <div>{row.taxName || "—"}</div>,
+        render: (_: any, row: Product) => <div>{row.taxName || "-"}</div>,
       },
       {
         key: "unit",
         label: "Đơn vị",
         className: "w-[120px] min-w-[120px] max-w-[120px]",
-        render: (_: any, row: Product) => <div>{row.unit || "—"}</div>,
+        render: (_: any, row: Product) => <div>{row.unit || "-"}</div>,
       },
       {
         key: "isActive",

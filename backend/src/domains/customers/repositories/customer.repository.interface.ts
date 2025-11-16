@@ -31,6 +31,4 @@ export interface ICustomerRepository {
   delete(id: string): Promise<void>;
 
   findByPsid(psid: string): Promise<CustomerEntity | null>;
-
-  findByZaloId(zaloId: string): Promise<CustomerEntity | null>;
 }

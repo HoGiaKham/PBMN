@@ -25,11 +25,6 @@ export class UpdateTelesalesTaskStatusDto {
   description?: string; // Mô tả trạng thái
 
   @IsOptional()
-  @IsString()
-  @Length(1, 100)
-  action?: string; // Hành động
-
-  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(0)

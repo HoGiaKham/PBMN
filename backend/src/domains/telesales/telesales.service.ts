@@ -81,21 +81,22 @@ export class TelesalesService {
     userId: string,
   ): Promise<TelesalesTaskEntity> {
     // Nếu không có statusId, tìm status mặc định (code = "new_data")
+    // Nếu không tìm thấy status mặc định, cho phép tạo task với statusId = null
     let statusId = dto.statusId;
     if (!statusId) {
       const defaultStatus = await this.statusRepository.findOne({
         where: { code: "new_data", isActive: true },
       });
-      if (!defaultStatus) {
-        throw new NotFoundException("Không tìm thấy trạng thái mặc định");
-      }
-      statusId = defaultStatus.id;
+      // Không throw error nếu không tìm thấy, cho phép statusId = null
+      statusId = defaultStatus?.id || undefined;
     }
 
     const task = await this.taskRepository.create({
       ...dto,
       statusId,
       notes: [],
+      // Nếu không có phones, khởi tạo với phone hiện tại
+      phones: dto.phones || (dto.phone ? [dto.phone] : []),
     });
 
     // Ghi log tạo task
@@ -104,7 +105,7 @@ export class TelesalesService {
       activityType: TelesalesActivityType.ASSIGNED,
       userId,
       description: `Task được tạo`,
-      toStatusId: statusId,
+      toStatusId: statusId || undefined,
     });
 
     return task;
@@ -151,17 +152,21 @@ export class TelesalesService {
     }
 
     // Kiểm tra xem có thể chuyển từ trạng thái hiện tại sang trạng thái mới không
-    const allowedActivities = await this.activityRepository.findByFromStatusId(
-      task.statusId,
-    );
-    const isAllowed = allowedActivities.some(
-      (activity) => activity.toStatusId === dto.toStatusId,
-    );
-
-    if (!isAllowed) {
-      throw new BadRequestException(
-        `Không thể chuyển từ trạng thái ${task.status.label} sang trạng thái mới`,
+    // Nếu task chưa có statusId, cho phép chuyển sang bất kỳ status nào
+    if (task.statusId) {
+      const allowedActivities = await this.activityRepository.findByFromStatusId(
+        task.statusId,
       );
+      const isAllowed = allowedActivities.some(
+        (activity) => activity.toStatusId === dto.toStatusId,
+      );
+
+      if (!isAllowed) {
+        const statusLabel = task.status?.label || "chưa có trạng thái";
+        throw new BadRequestException(
+          `Không thể chuyển từ trạng thái ${statusLabel} sang trạng thái mới`,
+        );
+      }
     }
 
     const oldStatusId = task.statusId;
@@ -170,13 +175,14 @@ export class TelesalesService {
     });
 
     // Ghi log chuyển trạng thái
+    const statusLabel = task.status?.label || "chưa có trạng thái";
     await this.logRepository.create({
       taskId: id,
       activityType: TelesalesActivityType.STATUS_TRANSITION,
       userId,
-      fromStatusId: oldStatusId,
+      fromStatusId: oldStatusId || undefined,
       toStatusId: dto.toStatusId,
-      description: dto.description || `Chuyển từ ${task.status.label} sang trạng thái mới`,
+      description: dto.description || `Chuyển từ ${statusLabel} sang trạng thái mới`,
     });
 
     return updatedTask;
@@ -228,6 +234,11 @@ export class TelesalesService {
       throw new NotFoundException(`TelesalesTask with id ${taskId} not found`);
     }
 
+    // Nếu task chưa có statusId, trả về empty array
+    if (!task.statusId) {
+      return [];
+    }
+
     return this.activityRepository.findByFromStatusId(task.statusId);
   }
 
@@ -269,6 +280,27 @@ export class TelesalesService {
       throw new NotFoundException(`TelesalesTask with id ${id} not found`);
     }
     await this.taskRepository.delete(id);
+  }
+
+  /**
+   * Tìm initial status từ activity có isInitial = true
+   */
+  async getInitialStatus(): Promise<TelesalesTaskStatusEntity | null> {
+    const initialActivity = await this.activityRepository.findInitialActivity();
+    if (!initialActivity) {
+      return null;
+    }
+    return initialActivity.toStatus;
+  }
+
+  /**
+   * Tìm task theo conversationId hoặc psid từ metadata
+   */
+  async findTaskByConversationIdOrPsid(
+    conversationId?: string,
+    psid?: string,
+  ): Promise<TelesalesTaskEntity | null> {
+    return this.taskRepository.findByConversationIdOrPsid(conversationId, psid);
   }
 }
 

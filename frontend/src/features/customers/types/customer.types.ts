@@ -11,15 +11,19 @@ export interface Address {
   isDefault?: boolean
 }
 
+export interface Phone {
+  internationalNumber: string // Số điện thoại quốc tế (ví dụ: "+84")
+  formattedNumber: string // Số điện thoại đã format (ví dụ: "098888...")
+}
+
 export interface Customer extends IdentifiableEntity, TimestampedEntity {
   name: string
   source: CustomerSource
   type: CustomerType
   status: CustomerStatus
   psid?: string
-  zaloId?: string
   email?: string
-  phones?: string[]
+  phones?: Phone[]
   addresses?: Address[]
   notes?: string
 }
@@ -30,9 +34,8 @@ export interface CreateCustomerDto {
   type?: CustomerType
   status?: CustomerStatus
   psid?: string
-  zaloId?: string
   email?: string
-  phones?: string[]
+  phones?: Phone[]
   addresses?: Address[]
   notes?: string
 }

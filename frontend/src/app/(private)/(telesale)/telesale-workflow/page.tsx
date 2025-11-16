@@ -1,7 +1,6 @@
 "use client"
 
 import HeaderSectionPage from "@/components/common/HeaderSectionPage"
-import MessageToast from "@/components/common/MessageToast"
 import TelesaleSidebar from "@/components/common/TelesaleSidebar"
 import {
   ManagementLayoutProvider,
@@ -13,9 +12,9 @@ import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { BiHistory } from "react-icons/bi"
 import TaskStatusTab from "./components/TaskStatusTab"
-import WorkflowTab from "./components/WorkflowTab"
+import TaskActivityTab from "./components/TaskActivityTab"
 
-type TabKey = "workflow" | "task-status"
+type TabKey = "task-activity" | "task-status"
 
 export default function TelesaleWorkflowPage() {
   return (
@@ -29,7 +28,7 @@ function Layout() {
   const { sidebarCollapsed } = useTheme()
   const { headerSectionPage, setHeaderSectionPage } = useManagementLayoutState()
   const searchParams = useSearchParams()
-  const tab = (searchParams.get("tab") as TabKey) || "workflow"
+  const tab = (searchParams.get("tab") as TabKey) || "task-activity"
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -58,9 +57,8 @@ function Layout() {
         </div>
 
         {/* Scrollable Main Content */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
-          <MessageToast />
-          {tab === "workflow" && <WorkflowTab />}
+        <div className="h-full flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
+          {tab === "task-activity" && <TaskActivityTab />}
           {tab === "task-status" && <TaskStatusTab />}
         </div>
       </div>

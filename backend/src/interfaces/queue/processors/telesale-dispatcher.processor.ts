@@ -1,0 +1,25 @@
+import { Processor, WorkerHost } from "@nestjs/bullmq";
+import { Injectable, Logger } from "@nestjs/common";
+import { Job } from "bullmq";
+import { QUEUES } from "src/shared/value-objects/queue.constants";
+import { JobRegistry } from "../registry/job-registry.service";
+
+@Injectable()
+@Processor(QUEUES.TELESALE, { concurrency: 50 })
+export class TelesaleDispatcherProcessor extends WorkerHost {
+  private readonly logger = new Logger(TelesaleDispatcherProcessor.name);
+
+  constructor(private readonly registry: JobRegistry) {
+    super();
+  }
+
+  async process(job: Job): Promise<any> {
+    const handler = this.registry.get(job.name);
+    if (!handler) {
+      this.logger.error(`No handler for job: ${job.name}`);
+      throw new Error(`No handler for ${job.name}`);
+    }
+
+    return handler.handle(job);
+  }
+}

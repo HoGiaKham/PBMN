@@ -72,7 +72,7 @@ export default function LoginPage() {
           <p className="text-gray-300 font-medium">
             SocialFlow centralizes your advertising data across multiple platforms into a single,
             easy-to-use dashboard. Track performance, optimize campaigns, and make smarter decisions
-            — all in real time.
+            - all in real time.
           </p>
         </div>
       </div>
