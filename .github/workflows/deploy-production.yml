@@ -1,4 +1,4 @@
-name: Deploy to VPS (after build)
+name: Deploy to Production (after build)
 
 on:
   workflow_run:
@@ -41,8 +41,35 @@ jobs:
             echo "⬇️ Pulling latest backend & frontend images..."
             docker compose -f docker-compose.yml pull backend_1 backend_2 frontend_1 frontend_2
 
-            echo "🚀 Restarting services..."
-            docker compose -f docker-compose.yml up -d --no-deps backend_1 backend_2 frontend_1 frontend_2
+            echo "🚀 Rolling update services for zero downtime..."
+
+            # Update backend_1
+            echo "📦 Updating backend_1..."
+            docker compose -f docker-compose.yml stop backend_1
+            docker compose -f docker-compose.yml up -d --no-deps backend_1
+            echo "⏳ Waiting for backend_1 to be healthy..."
+            sleep 10
+
+            # Update backend_2
+            echo "📦 Updating backend_2..."
+            docker compose -f docker-compose.yml stop backend_2
+            docker compose -f docker-compose.yml up -d --no-deps backend_2
+            echo "⏳ Waiting for backend_2 to be healthy..."
+            sleep 10
+
+            # Update frontend_1
+            echo "📦 Updating frontend_1..."
+            docker compose -f docker-compose.yml stop frontend_1
+            docker compose -f docker-compose.yml up -d --no-deps frontend_1
+            echo "⏳ Waiting for frontend_1 to be healthy..."
+            sleep 5
+
+            # Update frontend_2
+            echo "📦 Updating frontend_2..."
+            docker compose -f docker-compose.yml stop frontend_2
+            docker compose -f docker-compose.yml up -d --no-deps frontend_2
+            echo "⏳ Waiting for frontend_2 to be healthy..."
+            sleep 5
 
             echo "🧹 Cleaning up old images..."
             docker image prune -f

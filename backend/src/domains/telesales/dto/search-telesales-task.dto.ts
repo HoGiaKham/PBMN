@@ -1,5 +1,6 @@
-import { IsOptional, IsString, IsUUID } from "class-validator";
+import { IsOptional, IsString, IsUUID, IsEnum } from "class-validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
+import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 
 export class SearchTelesalesTaskDto extends PaginatedQuery {
   @IsOptional()
@@ -8,7 +9,15 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
 
   @IsOptional()
   @IsString()
-  status?: string; // Search theo trạng thái
+  customerName?: string; // Search theo tên khách hàng
+
+  @IsOptional()
+  @IsString()
+  status?: string; // Search theo trạng thái (code hoặc statusId)
+
+  @IsOptional()
+  @IsUUID()
+  statusId?: string; // Search theo statusId
 
   @IsOptional()
   @IsUUID()
@@ -17,5 +26,13 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
   @IsOptional()
   @IsUUID()
   adsUserId?: string; // Search theo nhân viên digital marketing ads
+
+  @IsOptional()
+  @IsEnum(TelesalesTaskSourceType)
+  sourceType?: TelesalesTaskSourceType; // Search theo nguồn dữ liệu
+
+  @IsOptional()
+  @IsString()
+  search?: string; // General search (phone, customerName, metadata)
 }
 

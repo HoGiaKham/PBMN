@@ -64,6 +64,7 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   channelId?: string
   customerId: string
   customer?: Customer
+  customerPhone?: string // Số điện thoại tại thời điểm tạo đơn
   orderStatus: OrderStatus
   items: OrderItem[]
   subtotal: number

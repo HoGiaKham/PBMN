@@ -7,6 +7,9 @@ import { TelesalesService } from "src/domains/telesales/telesales.service";
 import { IUserRepository } from "src/domains/users/repositories/user.repository.interface";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
+import { NotificationService } from "src/domains/notifications/notifications.service";
+import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 
 @Injectable()
 export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
@@ -18,6 +21,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     private readonly telesalesService: TelesalesService,
     @Inject(UserRepositoryToken)
     private readonly userRepository: IUserRepository,
+    private readonly notificationService: NotificationService,
   ) {}
 
   /**
@@ -148,6 +152,31 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         this.logger.log(
           `Created telesale task ${task.id} for conversation ${conversationId || psid}, phone ${lastPhone}, assigned to user ${user.id}`,
         );
+
+        // Gửi notification đến user được assign (lưu DB và gửi socket)
+        try {
+          await this.notificationService.notifyUser(
+            String(user.id),
+            {
+              type: NotificationType.INFO,
+              status: NotificationStatus.DEFAULT,
+              title: "Task telesales mới được gán",
+              content: `Bạn đã được gán task telesales mới: ${lastPhone}${senderName || task.customerName ? ` - ${senderName || task.customerName}` : ""}`,
+              meta: {
+                taskId: task.id,
+                phone: lastPhone,
+                customerName: senderName || task.customerName,
+                status: task.status?.label || "Chưa có trạng thái",
+                createdAt: task.createdAt,
+              },
+            },
+          );
+        } catch (error: any) {
+          this.logger.warn(
+            `Failed to send notification to user ${user.id}: ${error.message}`,
+          );
+          // Không throw error, chỉ log warning vì notification không phải critical
+        }
 
         return {
           ok: true,

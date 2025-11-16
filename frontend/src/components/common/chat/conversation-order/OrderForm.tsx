@@ -97,7 +97,13 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
   useEffect(() => {
     if (editingOrder) {
       setName(editingOrder.customer?.name || "")
-      setPhone(editingOrder.customer?.phones?.[0] || "")
+      // Ưu tiên lấy từ customerPhone (field riêng của order), sau đó từ customer.phones
+      const phoneValue =
+        editingOrder.customerPhone ||
+        editingOrder.customer?.phones?.[0]?.formattedNumber ||
+        editingOrder.customer?.phones?.[0]?.internationalNumber ||
+        ""
+      setPhone(phoneValue)
       setEmail(editingOrder.customer?.email || "")
 
       // Shipping address

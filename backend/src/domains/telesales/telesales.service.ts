@@ -47,9 +47,13 @@ export class TelesalesService {
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
     const result = await this.taskRepository.findAll({
       phone: dto.phone,
+      customerName: dto.customerName,
       status: dto.status,
+      statusId: dto.statusId,
       userId: dto.userId,
       adsUserId: dto.adsUserId,
+      sourceType: dto.sourceType,
+      search: dto.search,
       page: dto.page,
       limit: dto.limit,
     });

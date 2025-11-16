@@ -3,9 +3,13 @@ import { TelesalesTaskEntity } from "../entities/telesales-task.entity";
 export interface ITelesalesTaskRepository {
   findAll(params: {
     phone?: string;
+    customerName?: string;
     status?: string;
+    statusId?: string;
     userId?: string;
     adsUserId?: string;
+    sourceType?: string;
+    search?: string;
     page?: number;
     limit?: number;
   }): Promise<{

@@ -172,11 +172,14 @@ const OrderItem = memo(
                       {order.customer?.name}
                     </span>
                   </div>
-                  {order.customer?.phones && order.customer.phones.length > 0 && (
+                  {(order.customerPhone ||
+                    (order.customer?.phones && order.customer.phones.length > 0)) && (
                     <div className="flex items-center gap-3">
                       <LuPhone className="w-4 h-4 text-slate-600" />
                       <span className="text-[0.875rem] font-medium text-slate-900">
-                        {order.customer?.phones[0]}
+                        {order.customerPhone ||
+                          order.customer?.phones?.[0]?.formattedNumber ||
+                          order.customer?.phones?.[0]?.internationalNumber}
                       </span>
                     </div>
                   )}

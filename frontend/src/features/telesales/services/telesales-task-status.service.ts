@@ -63,7 +63,7 @@ export async function deleteTelesalesTaskStatus(id: string): Promise<HttpResult>
 export async function getAllTelesalesTaskStatuses(
   isActive?: boolean,
 ): Promise<TelesalesTaskStatus[]> {
-  const query = isActive !== undefined ? { isActive: String(isActive) } : undefined
+  const query = isActive !== undefined ? buildQueryParams({ isActive }) : undefined
   return httpRequest("/telesales-task-status/all", { method: "GET", query })
 }
 

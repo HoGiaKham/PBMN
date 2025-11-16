@@ -27,8 +27,11 @@ export interface SearchTelesalesTaskDto {
   page?: number
   limit?: number
   phone?: string
-  status?: string
+  customerName?: string
+  statusId?: string
   userId?: string
   adsUserId?: string
+  sourceType?: string
+  search?: string // General search
 }
 
