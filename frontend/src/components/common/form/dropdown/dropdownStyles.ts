@@ -10,7 +10,9 @@ export const label =
   "flex items-center gap-2 text-nowrap truncate w-full text-left text-[0.825rem] text-slate-700"
 
 export const popup =
-  "absolute right-0 z-[21] mt-2 w-full rounded-md border border-line bg-white shadow-lg"
+  "absolute right-0 z-[21] w-full rounded-md border border-line bg-white shadow-lg"
+export const popupBottom = "mt-2"
+export const popupTop = "mb-2 bottom-full"
 
 export const option = "flex cursor-pointer items-center gap-2 rounded px-3 py-2"
 export const optionChecked = "bg-primary-bg"

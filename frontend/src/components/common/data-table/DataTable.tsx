@@ -64,13 +64,13 @@ function DataTableInner<T>({
   // Style classes based on size
   const headerTextClass = isCompact ? "text-[0.7rem]" : "text-[0.825rem]"
   const bodyTextClass = isCompact ? "text-[0.7rem]" : "text-[0.825rem]"
-  const headerPaddingClass = isCompact ? "px-1.5 py-1" : "px-2.5 py-2"
+  const headerPaddingClass = isCompact ? "px-1.5 py-2" : "px-2.5 py-2"
   const bodyPaddingClass = isCompact ? "px-1.5 py-1" : "px-2.5 py-2"
   const indexWidthClass = isCompact ? "min-w-[45px] max-w-[45px] w-[45px]" : "min-w-[60px] max-w-[60px] w-[60px]"
   const footerPaddingClass = isCompact ? "py-1.5" : "py-3"
-  const footerTextClass = isCompact ? "text-[0.75rem]" : "text-[0.85rem]"
+  const footerTextClass = isCompact ? "text-[0.725rem]" : "text-[0.85rem]"
   const emptyStatePaddingClass = isCompact ? "py-4" : "py-6"
-  const emptyStateTextClass = isCompact ? "text-[0.75rem]" : "text-sm"
+  const emptyStateTextClass = isCompact ? "text-[0.725rem]" : "text-sm"
 
   return (
     <div className="w-full max-w-full relative">
@@ -168,6 +168,7 @@ function DataTableInner<T>({
             buttonClassName={clsx(
               isCompact ? "!py-0.5 !px-1.5 min-w-[80px] text-[0.75rem]" : "!py-1 !px-2 min-w-[90px]",
             )}
+            position="top"
           />
         </div>
         <div className="flex items-center gap-10">

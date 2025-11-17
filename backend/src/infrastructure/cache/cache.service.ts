@@ -34,7 +34,7 @@ export class CacheService {
       if (!raw) return undefined;
       return JSON.parse(raw) as T;
     } catch (err) {
-      this.logger.warn(
+      this.logger.error(
         `Failed to get/parse key="${namespaced}": ${String(err)}`,
       );
       return undefined;
@@ -71,7 +71,6 @@ export class CacheService {
       // Với tập lớn, cân nhắc SSCAN theo lô
       const keys = await this.redis.smembers(setKey);
       if (!keys.length) {
-        this.logger.debug(`No keys under tag '${tag}'`);
         return 0;
       }
 
@@ -83,8 +82,7 @@ export class CacheService {
         await (this.redis as any).unlink(...batch);
       }
 
-      await this.redis.del(setKey);
-      this.logger.log(`Deleted ${keys.length} keys under tag '${tag}'`);
+      await this.redis.del(setKey); 
       return keys.length;
     } catch (err) {
       this.logger.error(

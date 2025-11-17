@@ -299,6 +299,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
     // Bước 7.5: Nếu có số điện thoại mới, enqueue job để tạo telesale task
     if (
+      direction === "inbound" &&
       conversationUpdateData.hasNewPhoneNumbers &&
       conversationUpdateData.newPhoneNumbers
     ) {

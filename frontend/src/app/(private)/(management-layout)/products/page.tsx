@@ -29,6 +29,7 @@ import {
 import ProductModalForm from "./components/ProductModalForm"
 import ProductFormModal from "./components/ProductFormModal"
 import clsx from "clsx"
+import StatusBadge from "@/components/common/StatusBadge"
 
 // CategoryTabs Component with overflow handling
 interface CategoryTabsProps {
@@ -413,7 +414,7 @@ const ProductTable = React.memo(function ProductTable({
       {
         key: "category",
         label: "Danh mục",
-        className: "w-[200px] min-w-[200px] max-w-[200px]",
+        className: "w-[120px] min-w-[120px] max-w-[120px]",
         render: (_: any, row: Product) => (
           <div>{row.category?.name || "-"}</div>
         ),
@@ -442,7 +443,7 @@ const ProductTable = React.memo(function ProductTable({
       {
         key: "taxName",
         label: "Tên theo thuế",
-        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
+        className: "w-[400px] min-w-[400px] max-w-[400px] truncate",
         render: (_: any, row: Product) => <div>{row.taxName || "-"}</div>,
       },
       {
@@ -456,23 +457,16 @@ const ProductTable = React.memo(function ProductTable({
         label: "Trạng thái",
         className: "w-[120px] min-w-[120px] max-w-[120px]",
         render: (_: any, row: Product) => (
-          <div>
-            <span
-              className={clsx(
-                "inline-flex items-center px-2 py-1 rounded text-xs font-medium",
-                row.isActive
-                  ? "bg-green-100 text-green-700"
-                  : "bg-gray-100 text-gray-700",
-              )}
-            >
-              {row.isActive ? "Hoạt động" : "Tạm dừng"}
-            </span>
-          </div>
+          <StatusBadge 
+            variant={row.isActive ? "active" : "inactive"}
+            label={row.isActive ? "Hoạt động" : "Tạm dừng"}
+          />
         ),
       },
       {
         key: "createdAt",
         label: "Ngày tạo",
+        className: "w-[150px] min-w-[150px] max-w-[150px]",
         render: (_: any, row: Product) => (
           <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>
         ),
@@ -480,6 +474,7 @@ const ProductTable = React.memo(function ProductTable({
       {
         key: "updatedAt",
         label: "Cập nhật lần cuối",
+        className: "w-[150px] min-w-[150px] max-w-[150px]",
         render: (_: any, row: Product) => (
           <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>
         ),
@@ -497,6 +492,7 @@ const ProductTable = React.memo(function ProductTable({
       limit={limit}
       totalItems={total}
       onPageChange={onChangePage}
+      size="compact"
     />
   )
 })

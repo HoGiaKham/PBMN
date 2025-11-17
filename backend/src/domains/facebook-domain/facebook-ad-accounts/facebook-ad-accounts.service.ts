@@ -124,7 +124,7 @@ export class FacebookAdAccountsService {
 
       const rows = await qb.getRawMany<{
         webhook_status: ChannelWebhookStatusEnum;
-        is_active: number;
+        is_active: boolean;
         account_ad_channel_id: string | null;
         ad_provider_id: string;
         roles: AccountAdChannelRole[] | null;
@@ -138,8 +138,8 @@ export class FacebookAdAccountsService {
 
         return {
           ...acc,
-          isConnected: hit?.is_active ? true : false,
-          initialConnected: hit?.is_active ? true : false,
+          isConnected: hit?.is_active,
+          initialConnected: hit?.is_active,
           adChannel: {
             accountAdChannelId: hit?.account_ad_channel_id,
             isActive: hit?.is_active,

@@ -19,6 +19,7 @@ interface Props<T> {
   className?: string
   buttonClassName?: string
   closeAfterSelect?: boolean
+  position?: "top" | "bottom"
 }
 
 export default function SelectDropdown<T>({
@@ -30,6 +31,7 @@ export default function SelectDropdown<T>({
   className,
   buttonClassName,
   closeAfterSelect = true,
+  position = "bottom",
 }: Props<T>) {
   const [open, setOpen] = useState(false)
   const btnRef = useRef<HTMLButtonElement | null>(null)
@@ -73,11 +75,22 @@ export default function SelectDropdown<T>({
         {open && (
           <motion.div
             ref={popRef}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            initial={{
+              opacity: 0,
+              y: position === "top" ? 6 : -6,
+              scale: 0.98,
+            }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            exit={{
+              opacity: 0,
+              y: position === "top" ? 6 : -6,
+              scale: 0.98,
+            }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className={styles.popup}
+            className={clsx(
+              styles.popup,
+              position === "top" ? "mb-2 bottom-full" : "mt-2"
+            )}
           >
             <div className="max-h-72 overflow-auto custom-scrollbar p-1">
               {options.map((opt) => {

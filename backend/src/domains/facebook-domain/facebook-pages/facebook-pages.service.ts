@@ -52,7 +52,7 @@ export class FacebookPagesService {
     private readonly accountUserRepo: Repository<AccountUser>,
     @Inject(ChannelSyncLogRepositoryToken)
     private readonly syncLogRepo: IChannelSyncLogRepository,
-  ) {}
+  ) { }
 
   async getPages(
     userId: string,
@@ -117,12 +117,12 @@ export class FacebookPagesService {
 
       let rows = await this.cacheService.get<
         Array<{
-          channelId: string;
-          isActive: number;
-          providerId: string;
-          webhookStatus: ChannelWebhookStatusEnum;
-          syncStatus: ChannelSyncStatusEnum;
-          lastSyncedAt: Date | null;
+          channel_id: string;
+          is_active: boolean;
+          provider_id: string;
+          webhook_status: ChannelWebhookStatusEnum;
+          sync_status: ChannelSyncStatusEnum;
+          last_synced_at: Date | null;
         }>
       >(dbCacheKey);
 
@@ -140,22 +140,22 @@ export class FacebookPagesService {
           .andWhere("ac.userId = :userId", { userId })
           .andWhere("ch.providerId IN (:...pageIds)", { pageIds })
           .select([
-            "ac.id AS accountChannelId",
-            "ac.isActive AS isActive",
-            "ch.syncStatus AS syncStatus",
-            "ch.lastSyncedAt AS lastSyncedAt",
-            "ch.webhookStatus AS webhookStatus",
-            "ch.id AS channelId",
-            "ch.providerId AS providerId",
+            "ac.id AS account_channel_id",
+            "ac.isActive AS is_active",
+            "ch.syncStatus AS sync_status",
+            "ch.lastSyncedAt AS last_synced_at",
+            "ch.webhookStatus AS webhook_status",
+            "ch.id AS channel_id",
+            "ch.providerId AS provider_id",
           ]);
 
         rows = await qb.getRawMany<{
-          channelId: string;
-          isActive: number;
-          providerId: string;
-          webhookStatus: ChannelWebhookStatusEnum;
-          syncStatus: ChannelSyncStatusEnum;
-          lastSyncedAt: Date | null;
+          channel_id: string;
+          is_active: boolean;
+          provider_id: string;
+          webhook_status: ChannelWebhookStatusEnum;
+          sync_status: ChannelSyncStatusEnum;
+          last_synced_at: Date | null;
         }>();
 
         // Cache DB query với TTL ngắn (30 giây)
@@ -169,18 +169,18 @@ export class FacebookPagesService {
       }
 
       // 🔹 Merge 2 cache layers thành result cuối cùng (không cache)
-      const byProviderId = new Map(rows.map((r) => [r.providerId, r]));
+      const byProviderId = new Map(rows.map((r) => [r.provider_id, r]));
 
       const annotated: FacebookPageWithStatus[] = pages.map((p) => {
         const hit = byProviderId.get(p.id);
         return {
           ...p,
-          channelId: hit?.channelId,
-          webhookStatus: hit?.webhookStatus,
-          syncStatus: hit?.syncStatus,
-          lastSyncedAt: hit?.lastSyncedAt,
-          isConnected: hit?.isActive === 1 ? true : false,
-          initialConnected: hit?.isActive === 1 ? true : false,
+          channelId: hit?.channel_id,
+          webhookStatus: hit?.webhook_status,
+          syncStatus: hit?.sync_status,
+          lastSyncedAt: hit?.last_synced_at,
+          isConnected: hit?.is_active,
+          initialConnected: hit?.is_active,
         };
       });
 
@@ -504,10 +504,10 @@ export class FacebookPagesService {
           };
         })
         .filter((p) => p !== null) as Array<{
-        id: string;
-        access_token: string;
-        channelId: string;
-      }>;
+          id: string;
+          access_token: string;
+          channelId: string;
+        }>;
 
       // 7. Batch unsubscribe webhooks (only for channels without other connections)
       if (pagesForUnsubscribe.length > 0) {

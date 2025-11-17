@@ -9,7 +9,6 @@ import { SearchTelesalesTaskDto } from "@/features/telesales/types"
 import TelesalesTaskTable from "./components/TelesalesTaskTable"
 import AdvancedSearch, { AdvancedSearchFilters } from "./components/AdvancedSearch"
 
-const INITIAL_LIMIT = 100
 
 export default function TelesalePage() {
   const [filters, setFilters] = useState<AdvancedSearchFilters>({})
@@ -27,7 +26,7 @@ export default function TelesalePage() {
     () => ({
       ...filters,
       page: 1, // Always start from page 1 when filters change
-      limit: INITIAL_LIMIT,
+      limit: 100,
     }),
     [filters]
   )
@@ -40,9 +39,18 @@ export default function TelesalePage() {
     if (data?.data && page === 1) {
       // Reset when filters change or initial load
       setAllTasks(data.data)
-      setHasMore(data.data.length === INITIAL_LIMIT && data.data.length < (data.total || 0))
+      setHasMore(data.data.length === 100 && data.data.length < (data.total || 0))
     }
   }, [data, page])
+
+  // Update when refetch completes (to handle refresh case)
+  React.useEffect(() => {
+    if (data?.data && page === 1 && !isRefetching && !isLoading) {
+      // Update allTasks when refetch completes
+      setAllTasks(data.data)
+      setHasMore(data.data.length === 100 && data.data.length < (data.total || 0))
+    }
+  }, [data, page, isRefetching, isLoading])
 
   // Reset page when filters change
   React.useEffect(() => {
@@ -62,18 +70,18 @@ export default function TelesalePage() {
     const nextPageParams: SearchTelesalesTaskDto = {
       ...filters,
       page: nextPage,
-      limit: INITIAL_LIMIT,
+      limit: 100,
     }
 
     try {
       const { searchTelesalesTasks } = await import("@/features/telesales/services/telesales-task.service")
       const result = await searchTelesalesTasks(nextPageParams)
-      
+
       if (result.data) {
         setAllTasks((prev) => {
           const newTasks = [...prev, ...result.data]
           setHasMore(
-            result.data.length === INITIAL_LIMIT &&
+            result.data.length === 100 &&
             newTasks.length < (result.total || 0)
           )
           return newTasks
@@ -87,11 +95,19 @@ export default function TelesalePage() {
     }
   }, [filters, page, hasMore, isLoading])
 
-  const handleRefresh = useCallback(() => {
+  const handleRefresh = useCallback(async () => {
     setPage(1)
     setAllTasks([])
     setHasMore(true)
-    refetch()
+    const result = await refetch()
+    // Manually update allTasks after refetch completes
+    if (result.data?.data) {
+      setAllTasks(result.data.data)
+      setHasMore(
+        result.data.data.length === 100 && 
+        result.data.data.length < (result.data.total || 0)
+      )
+    }
   }, [refetch])
 
   const loading = isLoading || isRefetching

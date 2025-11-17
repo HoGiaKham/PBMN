@@ -57,45 +57,15 @@ export const menuItems: MenuItem[] = [
     permission: "main.notification",
   },
   {
-    label: "Báo cáo chi phí quảng cáo",
-    href: "/report/ad-spend",
+    label: "Báo cáo",
     icon: <GrLineChart size={sizeIcon} />,
-    permission: "main.report.ad-spend",
-  },
-  {
-    label: "Telesale",
-    icon: <LuHeadphones size={sizeIcon} />, 
     children: [
       {
-        label: "Tác nghiệp Telesale",
-        href: "/telesale",
-        icon: <LuHeadphones size={sizeIcon} />,
-        permission: "main.telesale",
-      },
-      {
-        label: "Quy trình tác nghiệp",
-        href: "/telesale-workflow",
-        icon: <LuHeadphones size={sizeIcon} />,
-        permission: "main.telesale",
-      },
-    ],
-  },
-  {
-    label: "Quản lý sản phẩm",
-    icon: <LuWarehouse size={sizeIcon} />, 
-    children: [
-      {
-        label: "Danh mục loại sản phẩm",
-        href: "/product-categories",
-        icon: <LuWarehouse size={sizeIcon} />,
-        permission: "main.product-category",
-      },
-      {
-        label: "Danh mục sản phẩm",
-        href: "/products",
-        icon: <LuWarehouse size={sizeIcon} />,
-        permission: "main.product",
-      },
+        label: "Báo cáo chi phí quảng cáo",
+        href: "/report/ad-spend",
+        icon: <GrLineChart size={sizeIcon} />,
+        permission: "main.report.ad-spend",
+      }
     ],
   },
   {
@@ -189,26 +159,38 @@ export const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Liên lạc đa kênh",
-    icon: <Mail size={sizeIcon} />,
+    label: "Telesale",
+    icon: <LuHeadphones size={sizeIcon} />,
     children: [
       {
-        label: "Quản lý kênh chat",
-        href: "/channels",
-        icon: <Network size={sizeIcon} />,
-        permission: "main.channels",
+        label: "Tác nghiệp Telesale",
+        href: "/telesale",
+        icon: <LuHeadphones size={sizeIcon} />,
+        permission: "main.telesale",
       },
       {
-        label: "Tin nhắn trực tuyến",
-        href: "/chat",
-        icon: <MessageCircle size={sizeIcon} />,
-        permission: "main.chat",
+        label: "Quy trình tác nghiệp",
+        href: "/telesale-workflow",
+        icon: <LuHeadphones size={sizeIcon} />,
+        permission: "main.telesale",
+      },
+    ],
+  },
+  {
+    label: "Quản lý sản phẩm",
+    icon: <LuWarehouse size={sizeIcon} />,
+    children: [
+      {
+        label: "Danh mục loại sản phẩm",
+        href: "/product-categories",
+        icon: <LuWarehouse size={sizeIcon} />,
+        permission: "main.product-category",
       },
       {
-        label: "Nhóm chat đa kênh",
-        href: "/multi-chat",
-        icon: <Send size={sizeIcon} />,
-        permission: "main.multi-chat",
+        label: "Danh mục sản phẩm",
+        href: "/products",
+        icon: <LuWarehouse size={sizeIcon} />,
+        permission: "main.product",
       },
     ],
   },
@@ -233,6 +215,30 @@ export const menuItems: MenuItem[] = [
         href: "/report/orders",
         icon: <History size={sizeIcon} />,
         permission: "admin.ad-action-logs",
+      },
+    ],
+  },
+  {
+    label: "Liên lạc đa kênh",
+    icon: <Mail size={sizeIcon} />,
+    children: [
+      {
+        label: "Quản lý kênh chat",
+        href: "/channels",
+        icon: <Network size={sizeIcon} />,
+        permission: "main.channels",
+      },
+      {
+        label: "Tin nhắn trực tuyến",
+        href: "/chat",
+        icon: <MessageCircle size={sizeIcon} />,
+        permission: "main.chat",
+      },
+      {
+        label: "Nhóm chat đa kênh",
+        href: "/multi-chat",
+        icon: <Send size={sizeIcon} />,
+        permission: "main.multi-chat",
       },
     ],
   },
