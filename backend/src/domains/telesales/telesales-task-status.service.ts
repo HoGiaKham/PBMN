@@ -117,7 +117,6 @@ export class TelesalesTaskStatusService {
       return await this.statusRepository.create({
         ...dto,
         code,
-        orderIndex: dto.orderIndex ?? 0,
         isActive: dto.isActive ?? true,
       });
     } catch (error) {

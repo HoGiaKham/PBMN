@@ -22,6 +22,7 @@ export class UserRepository implements IUserRepository {
     filter?: {
       isActive?: boolean;
       roleIds?: string[];
+      userIds?: string[];
     },
   ): Promise<User | null> {
     // Sử dụng transaction với lock để đảm bảo atomicity
@@ -48,6 +49,12 @@ export class UserRepository implements IUserRepository {
           .andWhere("role.id IN (:...roleIds)", { roleIds: filter.roleIds });
       }
 
+      if (filter?.userIds && filter.userIds.length > 0) {
+        queryBuilder.andWhere("user.id IN (:...userIds)", {
+          userIds: filter.userIds,
+        });
+      }
+
       const users = await queryBuilder.getMany();
 
       if (users.length === 0) {
@@ -55,9 +62,26 @@ export class UserRepository implements IUserRepository {
       }
 
       // 3. Xác định index tiếp theo
+      // Kiểm tra xem lastUserId có còn hợp lệ trong danh sách users hiện tại không
+      // (trường hợp user bị remove khỏi flow)
       let nextIndex = 0;
-      if (roundRobinState && roundRobinState.lastIndex !== undefined) {
-        nextIndex = (roundRobinState.lastIndex + 1) % users.length;
+      if (
+        roundRobinState &&
+        roundRobinState.lastUserId &&
+        roundRobinState.lastIndex !== undefined
+      ) {
+        // Tìm index của lastUserId trong danh sách users hiện tại
+        const lastUserIndex = users.findIndex(
+          (u) => u.id === roundRobinState.lastUserId,
+        );
+
+        if (lastUserIndex >= 0) {
+          // Nếu lastUserId vẫn còn trong danh sách, tiếp tục từ index tiếp theo
+          nextIndex = (lastUserIndex + 1) % users.length;
+        } else {
+          // Nếu lastUserId không còn trong danh sách (bị remove khỏi flow), reset về 0
+          nextIndex = 0;
+        }
       }
 
       // 4. Lấy user tại index tiếp theo

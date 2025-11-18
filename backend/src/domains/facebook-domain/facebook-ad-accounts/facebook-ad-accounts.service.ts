@@ -321,7 +321,7 @@ export class FacebookAdAccountsService {
     const result = await this.accountAdChannelRepo
       .createQueryBuilder()
       .update(AccountAdChannel)
-      .set({ isActive: false, roles: null })
+      .set({ isActive: false, roles: [] })
       .where("userId = :userId", { userId })
       .andWhere("accountId = :accountId", { accountId })
       .andWhere("adChannelId IN (:...channelIds)", { channelIds })

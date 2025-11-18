@@ -1,10 +1,13 @@
-import { Controller, Get, Query, Param, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Put, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { TelesalesService } from "./telesales.service";
 import { SearchTelesalesTaskDto } from "./dto/search-telesales-task.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskEntity } from "./entities/telesales-task.entity";
-import { TelesalesTaskActivityEntity } from "./entities/telesales-task-activity.entity";
+import { UpdateTelesalesTaskDto } from "./dto/update-telesales-task.dto";
+import { UpdateTaskStatusDto } from "./dto/update-task-status.dto";
+import { AddTaskNoteDto } from "./dto/add-task-note.dto";
+import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 
 @Controller("telesales")
 @UseGuards(JwtAuthGuard)
@@ -23,22 +26,50 @@ export class TelesalesController {
   }
 
   /**
-   * Lấy danh sách status có thể chuyển đến từ status hiện tại
-   * GET /telesales/status/:statusId/available
-   */
-  @Get("status/:statusId/available")
-  async getAvailableStatuses(
-    @Param("statusId") statusId: string,
-  ): Promise<TelesalesTaskActivityEntity[]> {
-    return this.telesalesService.getAvailableStatuses(statusId);
-  }
-
-  /**
    * Xem chi tiết task
    * GET /telesales/:id
    */
   @Get(":id")
   async findTaskById(@Param("id") id: string): Promise<TelesalesTaskEntity> {
     return this.telesalesService.findTaskById(id);
+  }
+
+  /**
+   * Cập nhật thông tin task (ví dụ đổi người đảm nhận)
+   * PUT /telesales/:id
+   */
+  @Put(":id")
+  async updateTask(
+    @Param("id") id: string,
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateTelesalesTaskDto,
+  ): Promise<TelesalesTaskEntity> {
+    return this.telesalesService.updateTask(id, dto, userId);
+  }
+
+  /**
+   * Cập nhật trạng thái task
+   * PUT /telesales/:id/status
+   */
+  @Put(":id/status")
+  async updateStatus(
+    @Param("id") id: string,
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateTaskStatusDto,
+  ): Promise<TelesalesTaskEntity> {
+    return this.telesalesService.updateTaskStatus(id, dto, userId);
+  }
+
+  /**
+   * Thêm ghi chú cho task
+   * PUT /telesales/:id/note
+   */
+  @Put(":id/note")
+  async addNote(
+    @Param("id") id: string,
+    @CurrentUserId() userId: string,
+    @Body() dto: AddTaskNoteDto,
+  ): Promise<TelesalesTaskEntity> {
+    return this.telesalesService.addTaskNote(id, dto, userId);
   }
 }

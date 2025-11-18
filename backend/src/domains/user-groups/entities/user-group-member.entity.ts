@@ -41,4 +41,16 @@ export class UserGroupMemberEntity extends BaseSnowflakeEntity {
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "added_by" })
   addedByUser?: User | null;
+
+  @Column({ type: "boolean", default: true, name: "is_assignable" })
+  isAssignable: boolean;
+
+  @Column({ type: "timestamptz", nullable: true, name: "assignable_after" })
+  assignableAfter?: Date | null;
+
+  @Column({ type: "timestamptz", nullable: true, name: "assignable_until" })
+  assignableUntil?: Date | null;
+
+  @Column({ type: "text", nullable: true, name: "assignment_note" })
+  assignmentNote?: string | null;
 }

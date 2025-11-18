@@ -1,44 +1,98 @@
+import { Type } from "class-transformer";
 import {
   IsArray,
-  ValidateNested,
-  IsUUID,
+  IsBoolean,
+  IsEnum,
+  IsNumber,
   IsOptional,
   IsString,
-  IsBoolean,
-  IsInt,
-  IsObject,
-  Min,
-  Length,
+  ValidateIf,
+  ValidateNested,
 } from "class-validator";
-import { Type } from "class-transformer";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
+import { UserGroupType } from "src/shared/enums/user-group.enums";
+
+enum ActivityBehaviorType {
+  COMPLETE = "complete",
+  SCHEDULER = "scheduler",
+}
+
+class BulkScheduledActionConditionDto {
+  @IsOptional()
+  @IsBoolean()
+  requireStatusUnchanged?: boolean;
+}
+
+class BulkScheduledActionDto {
+  @IsOptional()
+  @IsString()
+  id?: string;
+
+  @IsOptional()
+  @IsNumber()
+  delayMs?: number;
+
+  @IsOptional()
+  @IsUUID7()
+  targetStatusId?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => BulkScheduledActionConditionDto)
+  conditions?: BulkScheduledActionConditionDto;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+
+class BulkActivityBehaviorDto {
+  @IsOptional()
+  @IsEnum(ActivityBehaviorType)
+  type?: ActivityBehaviorType;
+
+  @IsOptional()
+  @IsString()
+  description?: string;
+}
+
+class BulkActivityMetadataDto {
+  @IsOptional()
+  @IsArray()
+  @IsEnum(UserGroupType, { each: true })
+  allowedGroupTypes?: UserGroupType[];
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => BulkActivityBehaviorDto)
+  behavior?: BulkActivityBehaviorDto;
+
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BulkScheduledActionDto)
+  scheduledActions?: BulkScheduledActionDto[];
+}
 
 class BulkUpdateActivityItemDto {
-  @IsUUID()
+  @IsUUID7()
   id: string;
 
-  @IsOptional()
-  @IsUUID()
-  fromStatusId?: string;
+  @ValidateIf((_, value) => value !== null && value !== undefined)
+  @IsUUID7()
+  fromStatusId?: string | null;
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   toStatusId?: string;
 
   @IsOptional()
-  @IsString()
-  @Length(1, 255)
-  label?: string;
-
-  @IsOptional()
-  @IsString()
-  @Length(1, 100)
-  action?: string;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  orderIndex?: number;
+  @IsUUID7()
+  actionId?: string;
 
   @IsOptional()
   @Type(() => Boolean)
@@ -46,8 +100,9 @@ class BulkUpdateActivityItemDto {
   isActive?: boolean;
 
   @IsOptional()
-  @IsObject()
-  metadata?: Record<string, any>;
+  @ValidateNested()
+  @Type(() => BulkActivityMetadataDto)
+  metadata?: BulkActivityMetadataDto;
 }
 
 export class BulkUpdateTelesalesTaskActivityDto {

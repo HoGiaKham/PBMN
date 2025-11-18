@@ -14,19 +14,29 @@ export class TelesalesTaskActivityRepository
   ) {}
 
   async findByFromStatusId(
-    fromStatusId: string,
+    fromStatusId: string | null,
   ): Promise<TelesalesTaskActivityEntity[]> {
-    return this.repository.find({
-      where: { fromStatusId, isActive: true },
-      relations: ["fromStatus", "toStatus"],
-      order: { orderIndex: "ASC" },
-    });
+    const qb = this.repository
+      .createQueryBuilder("activity")
+      .leftJoinAndSelect("activity.fromStatus", "fromStatus")
+      .leftJoinAndSelect("activity.toStatus", "toStatus")
+      .leftJoinAndSelect("activity.action", "action")
+      .where("activity.isActive = :isActive", { isActive: true })
+      .orderBy("activity.createdAt", "ASC");
+
+    if (fromStatusId) {
+      qb.andWhere("activity.fromStatusId = :fromStatusId", { fromStatusId });
+    } else {
+      qb.andWhere("activity.fromStatusId IS NULL");
+    }
+
+    return qb.getMany();
   }
 
   async findById(id: string): Promise<TelesalesTaskActivityEntity | null> {
     return this.repository.findOne({
       where: { id },
-      relations: ["fromStatus", "toStatus"],
+      relations: ["fromStatus", "toStatus", "action"],
     });
   }
 
@@ -42,7 +52,10 @@ export class TelesalesTaskActivityRepository
     data: Partial<TelesalesTaskActivityEntity>,
   ): Promise<TelesalesTaskActivityEntity> {
     await this.repository.update(id, data);
-    const activity = await this.repository.findOne({ where: { id } });
+    const activity = await this.repository.findOne({
+      where: { id },
+      relations: ["fromStatus", "toStatus", "action"],
+    });
     if (!activity) {
       throw new Error(`TelesalesTaskActivity with id ${id} not found`);
     }
@@ -55,18 +68,8 @@ export class TelesalesTaskActivityRepository
 
   async findAll(): Promise<TelesalesTaskActivityEntity[]> {
     return this.repository.find({
-      relations: ["fromStatus", "toStatus"],
-      order: { orderIndex: "ASC" },
-    });
-  }
-
-  /**
-   * Tìm activity có isInitial = true (activity bắt đầu)
-   */
-  async findInitialActivity(): Promise<TelesalesTaskActivityEntity | null> {
-    return this.repository.findOne({
-      where: { isInitial: true, isActive: true },
-      relations: ["fromStatus", "toStatus"],
+      relations: ["fromStatus", "toStatus", "action"],
+      order: { createdAt: "ASC" },
     });
   }
 }

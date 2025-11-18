@@ -225,14 +225,13 @@ export class AdChannelsService {
     if (dto.assign) {
       existingAssignments = await this.accountAdChannelRepo
         .createQueryBuilder("acc")
+        .leftJoinAndSelect("acc.adChannel", "adChannel")
+        .leftJoinAndSelect("acc.user", "user")
         .where("acc.userId = :userId", { userId })
         .andWhere("acc.adChannelId IN (:...adChannelIds)", { adChannelIds })
-        .andWhere(
-          ":role = ANY(string_to_array(COALESCE(acc.roles, ''), ','))",
-          {
-            role: dto.role,
-          },
-        )
+        .andWhere("acc.roles::jsonb ? :role", {
+          role: dto.role,
+        })
         .getMany();
     }
 
@@ -248,13 +247,24 @@ export class AdChannelsService {
         );
 
         if (duplicated) {
+          // Lấy thông tin adChannel và user từ duplicated entity
+          const adChannelName =
+            duplicated.adChannel?.adProviderName ||
+            `adChannel ${duplicated.adChannelId}`;
+          const userName =
+            duplicated.user?.fullName ||
+            duplicated.user?.username ||
+            `user ${duplicated.userId}`;
+
           throw new BadRequestException(
-            `User ${entity.userId} đã được gán quyền ${dto.role} với adChannel ${entity.adChannelId}`,
+            `Tài khoản quảng cáo "${adChannelName}" đã được người dùng "${userName}" kết nối trước đó với quyền ${dto.role}`,
           );
         }
       }
 
-      const roleSet = new Set<AccountAdChannelRole>(entity.roles || []);
+      // Đảm bảo roles luôn là array (không null/undefined)
+      const currentRoles = Array.isArray(entity.roles) ? entity.roles : [];
+      const roleSet = new Set<AccountAdChannelRole>(currentRoles);
 
       if (dto.assign) {
         roleSet.add(dto.role);
@@ -264,14 +274,15 @@ export class AdChannelsService {
 
       const nextRoles = Array.from(roleSet);
       const hasChanged =
-        (entity.roles || []).length !== nextRoles.length ||
-        nextRoles.some((role) => !(entity.roles || []).includes(role));
+        currentRoles.length !== nextRoles.length ||
+        nextRoles.some((role) => !currentRoles.includes(role));
 
       if (!hasChanged) {
         continue;
       }
 
-      entity.roles = nextRoles.length > 0 ? nextRoles : null;
+      // Đảm bảo luôn là array, không phải null/undefined
+      entity.roles = nextRoles;
 
       if (dto.assign && entity.roles?.includes(dto.role)) {
         existingAssignments.push(entity);

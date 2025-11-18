@@ -12,20 +12,26 @@ type ConnectionActionButtonsProps = {
   onConnectAll: () => void
   onDisconnectAll: () => void
   onApplyChanges?: () => void
+  onApplyRoleChanges?: () => void
   disabled?: boolean
   hasItems?: boolean
   pendingChangesCount?: number
   isApplying?: boolean
+  rolePendingChangesCount?: number
+  isApplyingRole?: boolean
 }
 
 const ConnectionActionButtons = memo(function ConnectionActionButtons({
   onConnectAll,
   onDisconnectAll,
   onApplyChanges,
+  onApplyRoleChanges,
   disabled = false,
   hasItems = true,
   pendingChangesCount = 0,
   isApplying = false,
+  rolePendingChangesCount = 0,
+  isApplyingRole = false,
 }: ConnectionActionButtonsProps) {
   return (
     <>
@@ -76,6 +82,28 @@ const ConnectionActionButtons = memo(function ConnectionActionButtons({
             {isApplying
               ? "Đang áp dụng..."
               : `Áp dụng thay đổi (${pendingChangesCount})`}
+          </span>
+        </button>
+      )}
+      {onApplyRoleChanges && (
+        <button
+          type="button"
+          onClick={onApplyRoleChanges}
+          disabled={disabled || rolePendingChangesCount === 0}
+          className="group relative pl-3 pr-4 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-700 rounded shadow-sm hover:shadow hover:from-purple-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-purple-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-purple-600 disabled:hover:to-indigo-700 transition-all duration-200"
+        >
+          <span className="flex items-center gap-1.5">
+            {isApplyingRole ? (
+              <Loader className="w-4 h-4 animate-spin" size={16} />
+            ) : (
+              <Check
+                className="w-4 h-4 transition-transform group-hover:rotate-12 disabled:group-hover:rotate-0"
+                size={16}
+              />
+            )}
+            {isApplyingRole
+              ? "Đang áp dụng quyền..."
+              : `Áp dụng thay đổi quyền${rolePendingChangesCount ? ` (${rolePendingChangesCount})` : ""}`}
           </span>
         </button>
       )}

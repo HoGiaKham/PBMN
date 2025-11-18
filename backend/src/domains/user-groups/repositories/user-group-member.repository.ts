@@ -19,6 +19,21 @@ export class UserGroupMemberRepository implements IUserGroupMemberRepository {
     });
   }
 
+  async findByGroupIds(
+    groupIds: string[],
+  ): Promise<UserGroupMemberEntity[]> {
+    if (groupIds.length === 0) {
+      return [];
+    }
+
+    return this.repository
+      .createQueryBuilder("member")
+      .leftJoinAndSelect("member.user", "user")
+      .where("member.groupId IN (:...groupIds)", { groupIds })
+      .orderBy("member.groupId", "ASC")
+      .getMany();
+  }
+
   async findByUserId(userId: string): Promise<UserGroupMemberEntity[]> {
     return this.repository.find({
       where: { userId },

@@ -12,16 +12,16 @@ export class ChatMessageRepository extends Repository<ChatMessage> {
     if (!roomIds.length) return [];
 
     const subQuery = this.createQueryBuilder("m")
-      .select("m.roomId", "roomId")
-      .addSelect("MAX(m.createdAt)", "createdAt")
-      .where("m.roomId IN (:...roomIds)", { roomIds })
-      .groupBy("m.roomId");
+      .select("m.room_id", "room_id")
+      .addSelect("MAX(m.created_at)", "created_at")
+      .where("m.room_id IN (:...roomIds)", { roomIds })
+      .groupBy("m.room_id");
 
     return this.createQueryBuilder("message")
       .innerJoin(
         "(" + subQuery.getQuery() + ")",
         "latest",
-        "latest.roomId = message.roomId AND latest.createdAt = message.createdAt",
+        "latest.room_id = message.room_id AND latest.created_at = message.created_at",
       )
       .leftJoinAndSelect("message.sender", "sender")
       .setParameters(subQuery.getParameters())

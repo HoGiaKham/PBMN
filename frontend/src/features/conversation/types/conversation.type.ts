@@ -1,4 +1,5 @@
 import { Tag } from "@/features/conversation-tags"
+import { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 
 export interface SeenByUser {
   userId: string
@@ -26,7 +27,7 @@ export interface FacebookConversation {
   direction: "inbound" | "outbound"
   conversationType: "inbox" | "comment"
   lastInboundMessageAt?: string
-  phoneNumbers?: string[]
+  phoneNumbers?: PhoneNumberVariants
   createdAt: string
   updatedAt: string
   tags?: Tag[]

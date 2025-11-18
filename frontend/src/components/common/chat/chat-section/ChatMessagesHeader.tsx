@@ -2,6 +2,7 @@
 
 import { FacebookConversation } from "@/features/conversation/types"
 import { formatDate } from "@/lib/server"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import clsx from "clsx"
 import Image from "next/image"
 import { FaSquarePhone } from "react-icons/fa6"
@@ -25,6 +26,7 @@ export default function ChatMessageHeader({
 }: ChatHeaderProps) {
   // Sử dụng profilePictureUrl đã được cached trong conversation
   const profilePictureUrl = conversation?.profilePictureUrl
+  const phoneNumbers = flattenPhoneNumberVariants(conversation?.phoneNumbers)
 
   return (
     <div className="min-h-[68px] max-h-[68px] p-2 border-b border-line flex items-center justify-between gap-3">
@@ -57,7 +59,7 @@ export default function ChatMessageHeader({
           </div>
           <div className="flex items-center gap-2 mt-1">
             <ConversationTypeBadge
-              phoneNumbers={conversation?.phoneNumbers || []}
+              phoneNumbers={phoneNumbers}
               conversationType={conversation?.conversationType || "inbox"}
             />
             {conversation?.lastInboundMessageAt && (

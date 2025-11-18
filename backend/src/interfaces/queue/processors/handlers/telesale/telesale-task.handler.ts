@@ -6,10 +6,15 @@ import { TelesaleTaskJob } from "src/interfaces/queue/interfaces/telesale-jobs";
 import { TelesalesService } from "src/domains/telesales/telesales.service";
 import { IUserRepository } from "src/domains/users/repositories/user.repository.interface";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
-import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 import { NotificationService } from "src/domains/notifications/notifications.service";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
+import { TelesaleFlowAssignmentService } from "src/domains/telesale-flow/telesale-flow-assignment.service";
+import { TelesaleFlowAssignmentEntity } from "src/domains/telesale-flow/entities/telesale-flow-assignment.entity";
+import {
+  mergePhoneNumberVariants,
+  ensurePhoneNumberVariants,
+} from "src/shared/types/phone-number-variants.type";
 
 @Injectable()
 export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
@@ -22,6 +27,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     @Inject(UserRepositoryToken)
     private readonly userRepository: IUserRepository,
     private readonly notificationService: NotificationService,
+    private readonly channelAssignmentFlowService: TelesaleFlowAssignmentService,
   ) {}
 
   /**
@@ -31,20 +37,31 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     try {
       const { data } = job;
 
+      // Destructure các field từ job data
       const {
-        mid,
-        channelId,
-        pageId,
-        phoneNumbers,
+        allPhoneNumbers,
         newPhoneNumbers,
-        text,
-        senderName,
-        psid,
-        conversationId,
-        metadata,
+        sourceType,
+        metadata: jobMetadata,
       } = data;
 
-      if (!newPhoneNumbers || newPhoneNumbers.length === 0) {
+      // Lấy các field từ metadata khi cần (đã được chuyển vào metadata thay vì top-level)
+      const senderName = jobMetadata?.senderName;
+      const conversationId = jobMetadata?.conversationId || undefined;
+      const channelId = jobMetadata?.channelId || undefined;
+      const psid = jobMetadata?.psid || undefined;
+
+      // Đảm bảo allPhoneNumbers và newPhoneNumbers có đầy đủ thông tin
+      const allPhones = ensurePhoneNumberVariants(allPhoneNumbers);
+      const newPhones = ensurePhoneNumberVariants(newPhoneNumbers);
+
+      // Kiểm tra xem có số điện thoại mới không
+      const hasNewPhones =
+        newPhones.international.length > 0 ||
+        newPhones.national.length > 0 ||
+        newPhones.raw.length > 0;
+
+      if (!hasNewPhones) {
         this.logger.warn("No new phone numbers provided in job data");
         return {
           ok: false,
@@ -52,17 +69,20 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         };
       }
 
-      // phoneNumbers là toàn bộ danh sách, newPhoneNumbers là số mới
-      // phone là số điện thoại cuối cùng trong newPhoneNumbers
+      // Handler quyết định: phone là số điện thoại cuối cùng trong newPhoneNumbers (international format)
+      // Ưu tiên international, nếu không có thì dùng national, cuối cùng là raw
+      const lastPhone =
+        newPhones.international[newPhones.international.length - 1] ||
+        newPhones.national[newPhones.national.length - 1] ||
+        newPhones.raw[newPhones.raw.length - 1];
 
-      // 1. Tìm initial status từ activity có isInitial = true
-      const initialStatus = await this.telesalesService.getInitialStatus();
-      if (!initialStatus) {
-        this.logger.warn(
-          "No initial status found. Please configure an activity with isInitial = true. Task will be created without status.",
-        );
-        // Không return error, tiếp tục tạo task với statusId = null
-      }
+      const allPhoneNumbersList = [
+        ...allPhones.international,
+        ...allPhones.national,
+      ];
+      const isExistingCustomer = await this.telesalesService.isExistingCustomer(
+        allPhoneNumbersList,
+      );
 
       // 2. Tìm task đã tồn tại cho conversation/user này
       const existingTask =
@@ -71,16 +91,17 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
           psid,
         );
 
-      // phone là số điện thoại cuối cùng trong newPhoneNumbers (số mới nhất)
-      const lastPhone = newPhoneNumbers[newPhoneNumbers.length - 1];
-
       if (existingTask) {
         // 3a. Nếu đã có task, update phone và phones (merge với phones hiện có)
-        const existingPhones = existingTask.phones || [];
-        // Merge phoneNumbers (toàn bộ danh sách) với phones hiện có
-        const mergedPhones = [
-          ...new Set([...existingPhones, ...(phoneNumbers || [])]),
-        ];
+        const existingPhones = ensurePhoneNumberVariants(existingTask.phones);
+        // Merge allPhoneNumbers (cả mới và cũ) với phones hiện có
+        const mergedPhones = mergePhoneNumberVariants(existingPhones, allPhones);
+
+        // Merge metadata (tất cả các field đã có trong metadata)
+        const mergedMetadata: typeof jobMetadata = {
+          ...existingTask.metadata,
+          ...jobMetadata, // jobMetadata đã có đầy đủ các field từ message
+        };
 
         const updatedTask = await this.telesalesService.updateTask(
           existingTask.id,
@@ -88,6 +109,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             phone: lastPhone, // Cập nhật số điện thoại cuối cùng
             phones: mergedPhones, // Merge với danh sách hiện có
             customerName: senderName || existingTask.customerName,
+            // customerId, groupUserId, adsUserId sẽ được handler select nếu cần
+            metadata: mergedMetadata,
             // Giữ nguyên assignedUserId, không thay đổi user được assign
           },
           existingTask.assignedUserId, // User hiện tại của task (system user)
@@ -111,11 +134,18 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         };
       } else {
         // 3b. Nếu chưa có task, chọn user theo round robin và tạo mới
+        const { targetUserIds, roundRobinKey, flow } =
+          await this.resolveUserPool(channelId);
+
+        const initialStatusId =
+          (await this.determineInitialStatusId(flow, isExistingCustomer)) ??
+          undefined;
+
         const user = await this.userRepository.getNextUserForRoundRobin(
-          "telesales_task_assignment",
+          roundRobinKey,
           {
             isActive: true,
-            // Có thể filter theo roleIds nếu cần
+            userIds: targetUserIds,
           },
         );
 
@@ -128,25 +158,32 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         }
 
         // Tạo task mới
-        // phone là số điện thoại cuối cùng trong newPhoneNumbers, phones là danh sách tất cả số điện thoại
+        // phone là số điện thoại cuối cùng từ newPhoneNumbers, phones là allPhoneNumbers (cả mới và cũ)
+        const phonesPayload = allPhones;
+        const receivedAt =
+          jobMetadata?.receivedAt || new Date().toISOString();
+
+        // Build metadata từ job data (tất cả các field đã có trong metadata)
+        // Thêm flowId và flowName nếu có flow
+        const taskMetadata: typeof jobMetadata = {
+          ...jobMetadata, // jobMetadata đã có đầy đủ các field từ message
+          receivedAt: receivedAt, // Đảm bảo receivedAt được set
+          source: jobMetadata?.source || "facebook-message",
+          flowId: flow?.id || null, // Lưu flowId để truy vết
+          flowName: flow?.name || null, // Lưu flowName để truy vết
+        };
+
         const task = await this.telesalesService.createTask(
           {
-            phone: lastPhone, // Số điện thoại cuối cùng (từ newPhoneNumbers)
-            phones: phoneNumbers || [], // Danh sách tất cả số điện thoại
+            phone: lastPhone, // Số điện thoại cuối cùng (từ newPhoneNumbers hoặc job data)
+            phones: phonesPayload, // Danh sách tất cả số điện thoại với đầy đủ định dạng
             customerName: senderName || undefined,
+            // customerId, groupUserId, adsUserId sẽ được handler select nếu cần
             assignedUserId: user.id, // User được assign task
             assignedByUserId: user.id, // System user assign task (có thể thay đổi sau)
-            statusId: initialStatus?.id || undefined, // Có thể null nếu không có initial status
-            sourceType: TelesalesTaskSourceType.FACEBOOK_POST,
-            metadata: {
-              mid,
-              channelId,
-              pageId,
-              psid,
-              conversationId,
-              text,
-              ...metadata,
-            },
+            statusId: initialStatusId,
+            sourceType: sourceType, // Bắt buộc từ job data
+            metadata: taskMetadata,
           },
           user.id, // User tạo task (system user)
         );
@@ -185,7 +222,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             action: "created",
             metadata: {
               phone: lastPhone,
-              phones: phoneNumbers,
+              phones: phonesPayload,
             },
           },
         };
@@ -203,5 +240,53 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         },
       };
     }
+  }
+
+  private async determineInitialStatusId(
+    flow: TelesaleFlowAssignmentEntity | null,
+    isExistingCustomer: boolean,
+  ): Promise<string | null> {
+    const config = flow?.initialStatusConfig;
+    if (config) {
+      if (isExistingCustomer && config.existingCustomerStatusId) {
+        return config.existingCustomerStatusId;
+      }
+      if (!isExistingCustomer && config.newCustomerStatusId) {
+        return config.newCustomerStatusId;
+      }
+      if (config.defaultStatusId) {
+        return config.defaultStatusId;
+      }
+    }
+
+    return this.telesalesService.resolveDefaultStatusId();
+  }
+
+  private async resolveUserPool(channelId?: string) {
+    const defaultKey = "telesales_task_assignment";
+    if (!channelId) {
+      return {
+        targetUserIds: undefined,
+        roundRobinKey: defaultKey,
+        flow: null,
+      };
+    }
+
+    const flow =
+      await this.channelAssignmentFlowService.findFlowByChannelId(channelId);
+
+    if (flow && flow.assignedUserIds && flow.assignedUserIds.length > 0) {
+      return {
+        targetUserIds: flow.assignedUserIds,
+        roundRobinKey: `${defaultKey}:${flow.id}`,
+        flow,
+      };
+    }
+
+    return {
+      targetUserIds: undefined,
+      roundRobinKey: defaultKey,
+      flow: null,
+    };
   }
 }

@@ -5,20 +5,23 @@ import InfiniteFooter from "@/components/common/InfiniteFooter"
 import { showToast } from "@/components/common/ToastMessage"
 import { useSocket } from "@/context/SocketContext"
 import { Account } from "@/features/account/types"
-import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
+import { updateAccountChannelRoles } from "@/features/channel/services/channel-service"
 import { FacebookPageWithStatus } from "@/features/channel/types"
+import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
 import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
+import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import {
   FacebookSyncStatusUpdate,
   FacebookWebhookStatusUpdate,
   useFacebookSyncStatus,
 } from "@/hooks/useFacebookSyncStatus"
+import { AccountChannelRole } from "@/lib/shared/enums"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import FacebookChannelItem from "./FacebookChannelItem"
-import FacebookChannelSkeletonRows from "./FacebookChannelSkeletonRows"
-import PageSettingsModal from "./FacebookChannelSettingsModal"
 import ConnectionActionButtons from "../ConnectionActionButtons"
-import { useDelayedLoading } from "@/hooks/useDelayedLoading"
+import HeaderRoleCheckbox from "../HeaderRoleCheckbox"
+import FacebookChannelItem from "./FacebookChannelItem"
+import PageSettingsModal from "./FacebookChannelSettingsModal"
+import FacebookChannelSkeletonRows from "./FacebookChannelSkeletonRows"
 
 export const TASK_INFO: Record<string, { label: string }> = {
   MANAGE: { label: "Quản lý trang" },
@@ -62,6 +65,10 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
   // Đơn giản: Map<pageId, boolean> - true = connect, false = disconnect
   const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(new Map())
+  
+  // Ad Owner role pending changes: Map<accountChannelId, boolean>
+  const [adOwnerPendingChanges, setAdOwnerPendingChanges] = useState<Map<string, boolean>>(new Map())
+  const [adOwnerApplying, setAdOwnerApplying] = useState(false)
 
   // Track search query
   const [searchQuery, setSearchQuery] = useState("")
@@ -286,24 +293,31 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
           successCount += batch.length
 
-          // Update pages state với channelId từ response
+          // Update pages state với channelId và accountChannelId từ response
           const pageChannelMap = res?.data?.pageChannelMap as
-            | Array<{ pageId: string; channelId: string | number }>
+            | Array<{
+                pageId: string
+                channelId: string | number
+                accountChannelId?: string
+              }>
             | undefined
 
           setPages((prevPages) =>
             prevPages.map((page) => {
               const newValue = pendingChanges.get(page.id)
               if (newValue !== undefined) {
-                // Tìm channelId tương ứng từ response
+                // Tìm channelId và accountChannelId tương ứng từ response
                 const channelMapping = pageChannelMap?.find((m) => m.pageId === page.id)
                 return {
                   ...page,
                   isConnected: newValue,
                   initialConnected: newValue,
-                  // Set channelId nếu có trong response
+                  // Set channelId và accountChannelId nếu có trong response
                   ...(channelMapping?.channelId && {
                     channelId: String(channelMapping.channelId),
+                  }),
+                  ...(channelMapping?.accountChannelId && {
+                    accountChannelId: String(channelMapping.accountChannelId),
                   }),
                 }
               }
@@ -367,6 +381,264 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     })
   }, [])
 
+  // Ad Owner role handlers
+  const handleAdOwnerSelectionChange = useCallback(
+    (accountChannelId: string, selected: boolean, original: boolean) => {
+      setAdOwnerPendingChanges((prev) => {
+        const next = new Map(prev)
+        if (selected === original) {
+          next.delete(accountChannelId)
+        } else {
+          next.set(accountChannelId, selected)
+        }
+        return next
+      })
+    },
+    [],
+  )
+
+  const handleApplyAdOwner = useCallback(async () => {
+    if (adOwnerPendingChanges.size === 0) {
+      showToast({
+        status: "failed",
+        title: "Không có thay đổi",
+        content: "Chưa chọn trang nào để áp dụng quyền quảng cáo.",
+      })
+      return
+    }
+
+    const entries = Array.from(adOwnerPendingChanges.entries())
+    const assignIds: string[] = []
+    const removeIds: string[] = []
+
+    for (const [accountChannelId, selected] of entries) {
+      const page = filteredPages.find(
+        (item) => item.accountChannelId === accountChannelId,
+      )
+      if (!page) continue
+      const roles = Array.isArray(page.roles) ? page.roles : []
+      const original = roles.includes(AccountChannelRole.AD_OWNER)
+      if (selected === original) continue
+      if (selected) {
+        assignIds.push(accountChannelId)
+      } else {
+        removeIds.push(accountChannelId)
+      }
+    }
+
+    if (assignIds.length === 0 && removeIds.length === 0) {
+      setAdOwnerPendingChanges(new Map())
+      return
+    }
+
+    const MAX_BATCH = 50
+
+    const processInBatches = async (ids: string[], assign: boolean) => {
+      let updated = 0
+      for (let i = 0; i < ids.length; i += MAX_BATCH) {
+        const chunk = ids.slice(i, i + MAX_BATCH)
+        if (chunk.length === 0) continue
+        const result = await updateAccountChannelRoles({
+          accountChannelIds: chunk,
+          role: AccountChannelRole.AD_OWNER,
+          assign,
+        })
+        updated += result?.updated ?? chunk.length
+      }
+      return updated
+    }
+
+    try {
+      setAdOwnerApplying(true)
+      let updatedCount = 0
+
+      if (assignIds.length > 0) {
+        updatedCount += await processInBatches(assignIds, true)
+      }
+
+      if (removeIds.length > 0) {
+        updatedCount += await processInBatches(removeIds, false)
+      }
+
+      const changesMap = new Map(entries)
+
+      setPages((prev) =>
+        prev.map((item) => {
+          const accountChannelId = item.accountChannelId
+          if (!accountChannelId || !changesMap.has(accountChannelId)) {
+            return item
+          }
+
+          const shouldAssign = changesMap.get(accountChannelId) as boolean
+          const roleSet = new Set(item.roles ?? [])
+
+          if (shouldAssign) {
+            roleSet.add(AccountChannelRole.AD_OWNER)
+          } else {
+            roleSet.delete(AccountChannelRole.AD_OWNER)
+          }
+
+          const updatedRoles = Array.from(roleSet)
+
+          return {
+            ...item,
+            roles: updatedRoles,
+          }
+        }),
+      )
+
+      setAdOwnerPendingChanges(new Map())
+
+      const totalChanges = entries.length
+      const assignedCount = assignIds.length
+      const removedCount = removeIds.length
+
+      showToast({
+        status: updatedCount === totalChanges ? "success" : "default",
+        title: "Áp dụng quyền quảng cáo",
+        content:
+          updatedCount === totalChanges
+            ? `Đã cập nhật quyền cho ${assignedCount} trang và gỡ khỏi ${removedCount} trang.`
+            : `Đã cập nhật ${updatedCount}/${totalChanges} trang.`,
+      })
+    } catch (error: any) {
+      const message = error instanceof Error ? error.message : ""
+      showToast({
+        status: "failed",
+        title: "Áp dụng quyền quảng cáo thất bại",
+        content: message ? `Có lỗi xảy ra: ${message}` : "Vui lòng thử lại sau.",
+      })
+    } finally {
+      setAdOwnerApplying(false)
+    }
+  }, [filteredPages, adOwnerPendingChanges])
+
+  const handleSelectAdOwnerAllConnected = useCallback(() => {
+    // Tính toán trạng thái hiện tại: nếu đã checked thì bỏ chọn tất cả, nếu chưa thì chọn tất cả
+    const selectablePages = filteredPages.filter(
+      (page) => page.initialConnected && page.accountChannelId !== undefined,
+    )
+
+    let allSelected = true
+    let allUnselected = true
+
+    selectablePages.forEach((page) => {
+      const accountChannelId = page.accountChannelId
+      if (!accountChannelId) return
+
+      const roles = Array.isArray(page.roles) ? page.roles : []
+      const originalAdOwnerApplied = roles.includes(AccountChannelRole.AD_OWNER)
+      const pendingAdOwnerValue = adOwnerPendingChanges.get(accountChannelId)
+      const adOwnerSelected = pendingAdOwnerValue ?? originalAdOwnerApplied
+
+      if (adOwnerSelected) {
+        allUnselected = false
+      } else {
+        allSelected = false
+      }
+    })
+
+    const isCurrentlyChecked = allSelected && !allUnselected
+    const shouldSelectAll = !isCurrentlyChecked
+
+    setAdOwnerPendingChanges((prev) => {
+      const next = new Map(prev)
+
+      filteredPages.forEach((page) => {
+        const accountChannelId = page.accountChannelId
+        // Chỉ chọn các pages đã kết nối ban đầu và có accountChannelId
+        if (!page.initialConnected || !accountChannelId) {
+          return
+        }
+
+        const roles = Array.isArray(page.roles) ? page.roles : []
+        const originalAssigned = roles.includes(AccountChannelRole.AD_OWNER)
+
+        if (shouldSelectAll) {
+          // Chọn tất cả: nếu chưa có role thì thêm vào pending changes
+          if (!originalAssigned) {
+            next.set(accountChannelId, true)
+          } else {
+            // Nếu đã có role và có pending change (đang bỏ chọn), thì xóa pending change
+            if (prev.has(accountChannelId)) {
+              next.delete(accountChannelId)
+            }
+          }
+        } else {
+          // Bỏ chọn tất cả: nếu đã có role thì thêm vào pending changes để bỏ chọn
+          if (originalAssigned) {
+            next.set(accountChannelId, false)
+          } else {
+            // Nếu chưa có role và có pending change (đang chọn), thì xóa pending change
+            if (prev.has(accountChannelId)) {
+              next.delete(accountChannelId)
+            }
+          }
+        }
+      })
+
+      return next
+    })
+
+    showToast({
+      status: "success",
+      title: shouldSelectAll ? "Đã chọn trang" : "Đã bỏ chọn trang",
+      content: shouldSelectAll
+        ? "Đã chọn quyền quảng cáo cho các trang đã kết nối. Nhấn 'Áp dụng thay đổi quyền' để lưu."
+        : "Đã bỏ chọn quyền quảng cáo cho các trang đã kết nối. Nhấn 'Áp dụng thay đổi quyền' để lưu.",
+    })
+  }, [filteredPages, adOwnerPendingChanges])
+
+  const hasAdOwnerSelectableItems = useMemo(() => {
+    return filteredPages.some(
+      (page) => page.initialConnected && page.accountChannelId !== undefined,
+    )
+  }, [filteredPages])
+
+  const adOwnerPendingCount = adOwnerPendingChanges.size
+
+  // Tính toán trạng thái checkbox "select all" trong header
+  const adOwnerSelectAllState = useMemo(() => {
+    const selectablePages = filteredPages.filter(
+      (page) => page.initialConnected && page.accountChannelId !== undefined,
+    )
+
+    if (selectablePages.length === 0) {
+      return { checked: false, hasChanges: false, indeterminate: false }
+    }
+
+    let allSelected = true
+    let allUnselected = true
+    let hasAnyChanges = false
+
+    selectablePages.forEach((page) => {
+      const accountChannelId = page.accountChannelId
+      if (!accountChannelId) return
+
+      const roles = Array.isArray(page.roles) ? page.roles : []
+      const originalAdOwnerApplied = roles.includes(AccountChannelRole.AD_OWNER)
+      const pendingAdOwnerValue = adOwnerPendingChanges.get(accountChannelId)
+      const adOwnerSelected = pendingAdOwnerValue ?? originalAdOwnerApplied
+      const adOwnerHasChanges = pendingAdOwnerValue !== undefined
+
+      if (adOwnerSelected) {
+        allUnselected = false
+      } else {
+        allSelected = false
+      }
+
+      if (adOwnerHasChanges) {
+        hasAnyChanges = true
+      }
+    })
+
+    return {
+      checked: allSelected && !allUnselected,
+      hasChanges: hasAnyChanges,
+      indeterminate: !allSelected && !allUnselected,
+    }
+  }, [filteredPages, adOwnerPendingChanges])
+
   // infinite scroll
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
@@ -401,10 +673,13 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
             onConnectAll={handleConnectAll}
             onDisconnectAll={handleDisconnectAll}
             onApplyChanges={handleApplyChanges}
+            onApplyRoleChanges={handleApplyAdOwner}
             disabled={loading || !accountId}
             hasItems={filteredPages.length > 0}
             pendingChangesCount={pendingChanges.size}
             isApplying={loading}
+            rolePendingChangesCount={adOwnerPendingCount}
+            isApplyingRole={adOwnerApplying}
           />
         </div>
       </div>
@@ -431,7 +706,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 />
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]"
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[160px] max-w-[160px] w-[160px]"
                 >
                   Hành động
                 </th>
@@ -440,6 +715,20 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                   className="px-4 py-2.5 border-r border-b border-line min-w-[480px] max-w-[480px] w-[480px]"
                 >
                   Trang
+                </th>
+                <th
+                  rowSpan={2}
+                  className="px-4 py-2.5 border-r border-b border-line text-center max-w-[120px] min-w-[120px]"
+                >
+                  <div className="flex flex-col items-center gap-2">
+                    <span>Quảng cáo</span>
+                    <HeaderRoleCheckbox
+                      enabled={hasAdOwnerSelectableItems && !isFetching}
+                      checked={adOwnerSelectAllState.checked}
+                      hasChanges={adOwnerSelectAllState.hasChanges}
+                      onChange={handleSelectAdOwnerAllConnected}
+                    />
+                  </div>
                 </th>
                 <th
                   rowSpan={2}
@@ -479,16 +768,59 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
               {visibleLoading && filteredPages.length === 0 ? (
                 <FacebookChannelSkeletonRows accessKeys={ACCESS_KEYS} />
               ) : (
-                filteredPages.map((p) => (
-                  <FacebookChannelItem
-                    key={p.id}
-                    item={p}
-                    accessKeys={ACCESS_KEYS}
-                    pendingChange={pendingChanges.get(p.id)}
-                    onToggle={handleToggle}
-                    onCheckWebhook={handleCheckWebhook}
-                  />
-                ))
+                filteredPages.map((p) => {
+                  const accountChannelId = p.accountChannelId
+                  const roles = Array.isArray(p.roles) ? p.roles : []
+                  const originalAdOwnerApplied = roles.includes(AccountChannelRole.AD_OWNER)
+                  const pendingAdOwnerValue =
+                    accountChannelId !== undefined
+                      ? adOwnerPendingChanges.get(accountChannelId)
+                      : undefined
+                  const adOwnerSelected =
+                    accountChannelId !== undefined
+                      ? pendingAdOwnerValue ?? originalAdOwnerApplied
+                      : false
+                  const adOwnerHasChanges =
+                    accountChannelId !== undefined && pendingAdOwnerValue !== undefined
+                  // Enable chỉ khi đã được kết nối ban đầu (initialConnected) và có accountChannelId
+                  // Không enable khi chỉ có pending change (chưa apply)
+                  const adOwnerSelectionEnabled = Boolean(
+                    p.initialConnected && accountChannelId !== undefined,
+                  )
+
+                  return (
+                    <FacebookChannelItem
+                      key={p.id}
+                      item={p}
+                      accessKeys={ACCESS_KEYS}
+                      pendingChange={pendingChanges.get(p.id)}
+                      onToggle={handleToggle}
+                      onCheckWebhook={handleCheckWebhook}
+                      adOwnerSelectionEnabled={adOwnerSelectionEnabled}
+                      adOwnerSelected={adOwnerSelected}
+                      adOwnerHasChanges={adOwnerHasChanges}
+                      onAdOwnerSelectionChange={
+                        adOwnerSelectionEnabled
+                          ? (next) => {
+                              if (!accountChannelId) {
+                                showToast({
+                                  status: "default",
+                                  title: "Vui lòng áp dụng kết nối trước",
+                                  content: "Vui lòng áp dụng kết nối trang trước khi chọn quyền quảng cáo.",
+                                })
+                                return
+                              }
+                              handleAdOwnerSelectionChange(
+                                accountChannelId,
+                                next,
+                                originalAdOwnerApplied,
+                              )
+                            }
+                          : undefined
+                      }
+                    />
+                  )
+                })
               )}
             </tbody>
           </table>

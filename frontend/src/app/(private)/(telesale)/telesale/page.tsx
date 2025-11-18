@@ -3,9 +3,8 @@
 import React, { useState, useCallback, useMemo } from "react"
 import { LuLoader } from "react-icons/lu"
 import { useTelesalesTasksQuery } from "@/hooks/queries/useTelesalesTasksQuery"
-import { useTelesalesStatusesQuery } from "@/hooks/queries/useTelesalesDataQuery"
-import { useUsersQuery } from "@/hooks/queries/useTelesalesDataQuery"
-import { SearchTelesalesTaskDto } from "@/features/telesales/types"
+import { useTelesalesStatusesQuery, useUsersQuery } from "@/hooks/queries/useTelesalesDataQuery"
+import { TelesalesTask, SearchTelesalesTaskDto } from "@/features/telesales/types"
 import TelesalesTaskTable from "./components/TelesalesTaskTable"
 import AdvancedSearch, { AdvancedSearchFilters } from "./components/AdvancedSearch"
 
@@ -112,6 +111,12 @@ export default function TelesalePage() {
 
   const loading = isLoading || isRefetching
 
+  const handleTaskUpdated = useCallback((updatedTask: TelesalesTask) => {
+    setAllTasks((prev) =>
+      prev.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
+    )
+  }, [])
+
   return (
     <div className="h-full flex flex-col">
       {/* Content */}
@@ -149,7 +154,9 @@ export default function TelesalePage() {
           <TelesalesTaskTable
             tasks={allTasks}
             loading={loading}
+            users={users}
             onSelectedTasksChange={setSelectedTaskIds}
+            onTaskUpdated={handleTaskUpdated}
           />
 
           {/* Load More Button */}

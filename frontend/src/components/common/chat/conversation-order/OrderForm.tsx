@@ -18,6 +18,7 @@ import { showToast } from "../../ToastMessage"
 import CurrencyInput from "./CurrencyInput"
 import PhoneInput from "./PhoneInput"
 import ProductRow from "./ProductRow"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 
 interface OrderFormProps {
   onSuccess?: () => void
@@ -66,6 +67,10 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
   const [customerNote, setCustomerNote] = useState("")
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const conversationPhones = useMemo(
+    () => flattenPhoneNumberVariants(conversation?.phoneNumbers),
+    [conversation?.phoneNumbers],
+  )
 
   // Reset form khi chọn conversation khác (selectedId thay đổi) - CHỈ khi KHÔNG edit mode
   // Không reset khi socket update conversation object để tránh mất data đang nhập
@@ -73,7 +78,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
     if (conversation && !isEditMode) {
       setName(conversation.userName || "")
       // Lấy phone từ phoneNumbers array, fallback về PSID nếu không có
-      const phoneNumber = conversation.phoneNumbers?.[0] || conversation.psid || ""
+      const phoneNumber = conversationPhones[0] || conversation.psid || ""
       setPhone(phoneNumber)
       setEmail("")
       setStreet1("")
@@ -91,7 +96,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
       setCustomerNote("")
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId]) // Chỉ reset khi selectedId thay đổi (chọn conversation khác)
+  }, [selectedId, conversation, conversationPhones, isEditMode]) // Chỉ reset khi selectedId thay đổi (chọn conversation khác)
 
   // Load data từ editingOrder khi vào edit mode
   useEffect(() => {
@@ -174,7 +179,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
   // Clear form - reset về giá trị từ conversation
   const handleClear = useCallback(() => {
     setName(conversation?.userName || "")
-    const phoneNumber = conversation?.phoneNumbers?.[0] || conversation?.psid || ""
+    const phoneNumber = conversationPhones[0] || conversation?.psid || ""
     setPhone(phoneNumber)
     setEmail("")
     setStreet1("")
@@ -190,7 +195,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
     setPaymentMethod(PaymentMethod.COD)
     setNotes("")
     setCustomerNote("")
-  }, [conversation?.userName, conversation?.phoneNumbers, conversation?.psid])
+  }, [conversation?.userName, conversation?.psid, conversationPhones])
 
   // Submit - Create hoặc Update (sử dụng utils để format DTO)
   const handleSubmit = useCallback(async () => {
@@ -315,7 +320,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
             <PhoneInput
               value={phone}
               onChange={setPhone}
-              phoneNumbers={conversation?.phoneNumbers}
+              phoneNumbers={conversationPhones}
               placeholder="Số điện thoại *"
             />
           </div>

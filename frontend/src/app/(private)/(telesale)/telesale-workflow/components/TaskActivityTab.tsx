@@ -1,8 +1,9 @@
 "use client"
 
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { TelesalesTaskStatus } from "@/features/telesales/types"
+import { TelesalesTaskStatus, TelesalesTaskActivityMetadata, TelesalesAction } from "@/features/telesales/types"
 import PortalSelectDropdown from "@/components/common/form/dropdown/PortalSelectDropdown"
+import Modal from "@/components/common/modal/Modal"
 import {
   getTelesalesTaskActivities,
   bulkUpdateTelesalesTaskActivities,
@@ -10,42 +11,90 @@ import {
   deleteTelesalesTaskActivity,
 } from "@/features/telesales/services/telesales-task-activity.service"
 import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
-import {
-  closestCenter,
-  DndContext,
-  DragEndEvent,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core"
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable"
-import { CSS } from "@dnd-kit/utilities"
-import {
-  LuAlignJustify as AlignJustify,
-  LuX as X,
-  LuSave as Save,
-} from "react-icons/lu"
-import { useCallback, useEffect, useState } from "react"
+import { getTelesalesActions } from "@/features/telesales/services/telesales-action.service"
+import { LuX as X, LuSave as Save, LuSettings as Settings } from "react-icons/lu"
+import { IoAddCircle } from "react-icons/io5"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { TELESALES_TASK_ACTIVITY_KEY, TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
+import { TELESALES_ACTION_KEY, TELESALES_TASK_ACTIVITY_KEY, TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
+import { UserGroupType } from "@/features/user-group/types"
+import { queryClientParams } from "@/lib/server"
 
 type LocalActivity = {
   id: string
-  fromStatusId: string
+  fromStatusId: string | null
   toStatusId: string
-  label?: string | null
-  action?: string | null
-  orderIndex: number
+  actionId: string | null
   isActive: boolean
-  metadata?: Record<string, any> | null
-  fromStatus?: TelesalesTaskStatus
-  toStatus?: TelesalesTaskStatus
+  metadata?: TelesalesTaskActivityMetadata
+  fromStatus?: TelesalesTaskStatus | null
+  toStatus?: TelesalesTaskStatus | null
+  action?: TelesalesAction | null
+}
+
+type StatusDropdownOption = {
+  id: string
+  label: string
+}
+
+type ActionDropdownOption = {
+  id: string
+  label: string
+}
+
+const EMPTY_STATUS_OPTION: StatusDropdownOption = {
+  id: "__none__",
+  label: "Không trạng thái",
+}
+
+const GROUP_TYPE_LABELS: Record<UserGroupType, string> = {
+  [UserGroupType.DIGITAL_MARKETING]: "Digital Marketing",
+  [UserGroupType.SALE]: "Kinh doanh",
+  [UserGroupType.CUSTOMER_SERVICE]: "Chăm sóc khách hàng",
+  [UserGroupType.HR]: "Nhân sự",
+  [UserGroupType.ADMIN]: "Quản trị",
+  [UserGroupType.SUPPORT]: "Hỗ trợ",
+  [UserGroupType.FINANCE]: "Tài chính",
+  [UserGroupType.OPERATIONS]: "Vận hành",
+  [UserGroupType.OTHER]: "Khác",
+}
+
+const GROUP_TYPE_OPTIONS = [
+  { id: "__all__", label: "Tất cả nhóm" },
+  ...Object.values(UserGroupType).map((type) => ({
+    id: type,
+    label: GROUP_TYPE_LABELS[type],
+  })),
+]
+
+const BEHAVIOR_OPTIONS = [
+  { id: "__none__", label: "Không cấu hình hành vi" },
+  { id: "complete", label: "Đánh dấu hoàn tất" },
+  { id: "scheduler", label: "Kích hoạt scheduler" },
+]
+
+const normalizeMetadata = (
+  metadata?: TelesalesTaskActivityMetadata,
+): TelesalesTaskActivityMetadata => {
+  if (!metadata) {
+    return null
+  }
+
+  const next: TelesalesTaskActivityMetadata = { ...metadata }
+
+  if (next.allowedGroupTypes && next.allowedGroupTypes.length === 0) {
+    delete next.allowedGroupTypes
+  }
+
+  if (next.scheduledActions && next.scheduledActions.length === 0) {
+    delete next.scheduledActions
+  }
+
+  if (!next.behavior && !next.allowedGroupTypes && !next.scheduledActions) {
+    return null
+  }
+
+  return next
 }
 
 export default function TaskActivityTab() {
@@ -70,60 +119,76 @@ export default function TaskActivityTab() {
   } = useQuery({
     queryKey: [TELESALES_TASK_STATUS_KEY, "all"],
     queryFn: () => getAllTelesalesTaskStatuses(),
+    ...queryClientParams,
   })
+
+  const statusOptions: StatusDropdownOption[] = useMemo(
+    () =>
+      statuses.map((status) => ({
+        id: status.id,
+        label: status.label,
+      })),
+    [statuses],
+  )
+
+  const statusOptionsWithEmpty = useMemo(
+    () => [EMPTY_STATUS_OPTION, ...statusOptions],
+    [statusOptions],
+  )
+
+  const {
+    data: actionResponse,
+    isLoading: loadingActions,
+  } = useQuery({
+    queryKey: [TELESALES_ACTION_KEY],
+    queryFn: () => getTelesalesActions({ isActive: true, limit: 200 }),
+    ...queryClientParams,
+  })
+
+  const actions = useMemo(
+    () => actionResponse?.data ?? [],
+    [actionResponse?.data],
+  )
+
+  const actionOptions: ActionDropdownOption[] = useMemo(
+    () =>
+      actions.map((action) => ({
+        id: action.id,
+        label: action.name,
+      })),
+    [actions],
+  )
+
+  const dropdownButtonClass =
+    "w-full h-7 px-2 text-xs border border-gray-300 rounded flex items-center justify-between bg-white"
 
   // Sync local activities with server data
   useEffect(() => {
     if (activities) {
       const mapped = activities.map((a) => ({
         id: a.id,
-        fromStatusId: a.fromStatusId,
+        fromStatusId: a.fromStatusId ?? null,
         toStatusId: a.toStatusId,
-        label: a.label,
+        actionId: a.actionId ?? null,
         action: a.action,
-        orderIndex: a.orderIndex,
         isActive: a.isActive,
-        metadata: a.metadata,
+        metadata: a.metadata ?? null,
         fromStatus: a.fromStatus,
         toStatus: a.toStatus,
       }))
-      // Sort by orderIndex
-      mapped.sort((a, b) => a.orderIndex - b.orderIndex)
       setLocalActivities(mapped)
       setHasChanges(false)
     }
   }, [activities])
-
-  // Drag and drop sensors
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor),
-  )
-
-  const handleDragEnd = useCallback((event: DragEndEvent) => {
-    const { active, over } = event
-
-    if (over && active.id !== over.id) {
-      setLocalActivities((items) => {
-        const oldIndex = items.findIndex((item) => item.id === active.id)
-        const newIndex = items.findIndex((item) => item.id === over.id)
-        const newItems = arrayMove(items, oldIndex, newIndex)
-        // Update orderIndex
-        return newItems.map((item, index) => ({
-          ...item,
-          orderIndex: index,
-        }))
-      })
-      setHasChanges(true)
-    }
-  }, [])
 
   const handleFieldChange = useCallback(
     (id: string, field: keyof LocalActivity, value: any) => {
       setLocalActivities((prev) =>
         prev.map((item) => {
           if (item.id === id) {
-            return { ...item, [field]: value }
+            const nextValue =
+              field === "metadata" ? normalizeMetadata(value) : value
+            return { ...item, [field]: nextValue }
           }
           return item
         }),
@@ -141,29 +206,33 @@ export default function TaskActivityTab() {
 
       // Tạo activities mới
       for (const activity of newActivities) {
+        if (!activity.actionId) {
+          throw new Error("Vui lòng chọn action cho mọi activity mới.")
+        }
         await createTelesalesTaskActivity({
-          fromStatusId: activity.fromStatusId,
+          fromStatusId: activity.fromStatusId ?? null,
           toStatusId: activity.toStatusId,
-          label: activity.label || undefined,
-          action: activity.action || undefined,
-          orderIndex: activity.orderIndex,
+          actionId: activity.actionId,
           isActive: activity.isActive,
-          metadata: activity.metadata || undefined,
+          metadata: activity.metadata ?? null,
         })
       }
 
       // Cập nhật activities đã tồn tại
       if (existingActivities.length > 0) {
-        const updates = existingActivities.map((activity) => ({
-          id: activity.id,
-          fromStatusId: activity.fromStatusId,
-          toStatusId: activity.toStatusId,
-          label: activity.label || undefined,
-          action: activity.action || undefined,
-          orderIndex: activity.orderIndex,
-          isActive: activity.isActive,
-          metadata: activity.metadata || undefined,
-        }))
+        const updates = existingActivities.map((activity) => {
+          if (!activity.actionId) {
+            throw new Error("Vui lòng chọn action cho mọi activity.")
+          }
+          return {
+            id: activity.id,
+            fromStatusId: activity.fromStatusId ?? null,
+            toStatusId: activity.toStatusId,
+            actionId: activity.actionId,
+            isActive: activity.isActive,
+            metadata: activity.metadata ?? null,
+          }
+        })
         await bulkUpdateTelesalesTaskActivities(updates)
       }
 
@@ -196,19 +265,20 @@ export default function TaskActivityTab() {
       return
     }
 
+    const defaultAction = actions[0] ?? null
+
     const newActivity: LocalActivity = {
       id: `new-${Date.now()}`,
-      fromStatusId: statuses[0].id,
-      toStatusId: statuses.length > 1 ? statuses[1].id : statuses[0].id,
-      label: "",
-      action: "",
-      orderIndex: localActivities.length,
+      fromStatusId: null,
+      toStatusId: statuses[0].id,
+      actionId: defaultAction?.id ?? null,
+      action: defaultAction,
       isActive: true,
       metadata: null,
     }
-    setLocalActivities((prev) => [...prev, newActivity])
+    setLocalActivities((prev) => [newActivity, ...prev])
     setHasChanges(true)
-  }, [statuses, localActivities.length, setMessage])
+  }, [statuses, actions, setMessage])
 
   const handleDelete = useCallback(
     async (id: string) => {
@@ -217,7 +287,7 @@ export default function TaskActivityTab() {
       }
 
       const isNew = id.startsWith("new-")
-      
+
       if (isNew) {
         // Chỉ xóa khỏi local state nếu là activity mới
         setLocalActivities((prev) => prev.filter((item) => item.id !== id))
@@ -246,15 +316,15 @@ export default function TaskActivityTab() {
     [refetchActivities, setMessage],
   )
 
-  const isLoading = loadingActivities || loadingStatuses
+  const isLoading = loadingActivities || loadingStatuses || loadingActions
 
   return (
     <div className="p-3 space-y-3">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-end justify-between">
         <div>
-          <h1 className="text-base font-bold text-slate-800">Cấu hình quy trình</h1>
-          <p className="text-[0.8rem] text-slate-500 mt-1">
+          <h1 className="text-sm font-bold text-slate-800">Cấu hình quy trình</h1>
+          <p className="text-xs text-slate-500 mt-1">
             Cấu hình các trạng thái có thể chuyển đổi trong workflow
           </p>
         </div>
@@ -262,16 +332,17 @@ export default function TaskActivityTab() {
           {hasChanges && (
             <button
               onClick={handleApplyChanges}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-md transition"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-green-600 hover:bg-green-700 active:bg-green-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500/50"
             >
-              <Save size={16} />
+              <Save size={14} className="stroke-[2.5]" />
               <span>Áp dụng thay đổi</span>
             </button>
           )}
           <button
             onClick={handleAddNew}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-md transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-full shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary/50"
           >
+            <IoAddCircle size={16} />
             <span>Thêm mới</span>
           </button>
         </div>
@@ -279,201 +350,557 @@ export default function TaskActivityTab() {
 
       {/* Table */}
       {isLoading ? (
-        <div className="bg-white rounded-lg border border-line p-8 text-center">
-          <p className="text-gray-500">Đang tải...</p>
+        <div className="bg-white rounded-md border border-line p-8 text-center">
+          <p className="text-xs text-gray-500">Đang tải...</p>
         </div>
       ) : localActivities.length === 0 ? (
-        <div className="bg-white rounded-lg border border-line p-8 text-center">
-          <p className="text-gray-500">Chưa có activity nào. Hãy thêm mới để bắt đầu.</p>
+        <div className="bg-white rounded-md border border-line p-8 text-center">
+          <p className="text-xs text-gray-500">Chưa có activity nào. Hãy thêm mới để bắt đầu.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-lg border border-line overflow-hidden">
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-slate-50 border-b border-line">
+        <div className="bg-white rounded-md border border-line p-3">
+          <div className="bg-white rounded-md border border-line overflow-hidden">
+            <div className="overflow-auto max-h-[600px] custom-scrollbar">
+              <table className="w-full border-r border-line">
+                <thead className="bg-slate-50 border-b border-line sticky top-0 z-10">
                   <tr>
-                    <th className="w-[50px] px-3 py-2 text-left text-xs font-medium text-slate-600">
-                      #
-                    </th>
-                    <th className="w-[200px] px-3 py-2 text-left text-xs font-medium text-slate-600">
+                    <th className="w-[200px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
                       Trạng thái bắt đầu
                     </th>
-                    <th className="w-[200px] px-3 py-2 text-left text-xs font-medium text-slate-600">
+                    <th className="w-[200px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
                       Trạng thái tiếp theo
                     </th>
-                    <th className="w-[200px] px-3 py-2 text-left text-xs font-medium text-slate-600">
-                      Nhãn
-                    </th>
-                    <th className="w-[150px] px-3 py-2 text-left text-xs font-medium text-slate-600">
+                    <th className="w-[160px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
                       Action
                     </th>
-                    <th className="w-[120px] px-3 py-2 text-left text-xs font-medium text-slate-600">
-                      Trạng thái
+                    <th className="w-[180px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
+                      Nhóm xử lý
                     </th>
-                    <th className="w-[100px] px-3 py-2 text-left text-xs font-medium text-slate-600">
+                    <th className="w-[80px] px-2 py-1.5 text-center text-xs font-medium text-slate-600 whitespace-nowrap">
+                      Cấu hình
+                    </th>
+                    <th className="w-[80px] px-2 py-1.5 text-center text-xs font-medium text-slate-600 whitespace-nowrap">
+                      Hoạt động
+                    </th>
+                    <th className="w-[80px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
                       Hành động
                     </th>
                   </tr>
                 </thead>
-                <SortableContext
-                  items={localActivities.map((a) => a.id)}
-                  strategy={verticalListSortingStrategy}
-                >
-                  <tbody>
-                    {localActivities.map((activity, index) => (
-                      <SortableActivityRow
-                        key={activity.id}
-                        activity={activity}
-                        index={index}
-                        statuses={statuses}
-                        onFieldChange={handleFieldChange}
-                        onDelete={handleDelete}
-                      />
-                    ))}
-                  </tbody>
-                </SortableContext>
+                <tbody>
+                  {localActivities.map((activity) => (
+                    <ActivityRow
+                      key={activity.id}
+                      activity={activity}
+                      statusOptions={statusOptions}
+                      statusOptionsWithEmpty={statusOptionsWithEmpty}
+                      actionOptions={actionOptions}
+                      actions={actions}
+                      dropdownButtonClass={dropdownButtonClass}
+                      onFieldChange={handleFieldChange}
+                      onDelete={handleDelete}
+                    />
+                  ))}
+                </tbody>
               </table>
             </div>
-          </DndContext>
+          </div>
         </div>
       )}
     </div>
   )
 }
 
-interface SortableActivityRowProps {
+interface ActivityRowProps {
   activity: LocalActivity
-  index: number
-  statuses: TelesalesTaskStatus[]
+  statusOptions: StatusDropdownOption[]
+  statusOptionsWithEmpty: StatusDropdownOption[]
+  actionOptions: ActionDropdownOption[]
+  actions: TelesalesAction[]
+  dropdownButtonClass: string
   onFieldChange: (id: string, field: keyof LocalActivity, value: any) => void
   onDelete: (id: string) => void
 }
 
-function SortableActivityRow({
+function ActivityRow({
   activity,
-  index,
-  statuses,
+  statusOptions,
+  statusOptionsWithEmpty,
+  actionOptions,
+  actions,
+  dropdownButtonClass,
   onFieldChange,
   onDelete,
-}: SortableActivityRowProps) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: activity.id })
+}: ActivityRowProps) {
+  const [isConfigModalOpen, setIsConfigModalOpen] = useState(false)
+  const isNew = activity.id.startsWith("new-")
+  const selectedGroupType =
+    activity.metadata?.allowedGroupTypes?.[0] ?? "__all__"
+  const selectedAction = activity.actionId ?? ""
+  const scheduledActionsCount = activity.metadata?.scheduledActions?.length ?? 0
 
-  const style: React.CSSProperties = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.6 : 1,
+  const handleMetadataChange = (
+    updater: (prev: TelesalesTaskActivityMetadata | null) => TelesalesTaskActivityMetadata | null,
+  ) => {
+    const next = updater(activity.metadata ?? null)
+    onFieldChange(activity.id, "metadata", next)
   }
 
-  const isNew = activity.id.startsWith("new-")
+  const handleActionChange = (actionId: string) => {
+    const matched = actions.find((item) => item.id === actionId) ?? null
+    onFieldChange(activity.id, "actionId", actionId || null)
+    onFieldChange(activity.id, "action", matched)
+  }
 
   return (
-    <tr
-      ref={setNodeRef}
-      style={style}
-      className={`border-b border-line hover:bg-slate-50 ${isDragging ? "bg-slate-100" : ""}`}
-    >
-      <td className="px-3 py-3">
-        <div
-          {...attributes}
-          {...listeners}
-          className="flex items-center gap-2 cursor-grab active:cursor-grabbing"
-        >
-          <AlignJustify size={14} className="text-slate-400" />
-          <span className="text-xs text-slate-500">{index + 1}</span>
-        </div>
-      </td>
-      <td className="px-3 py-3">
-        <PortalSelectDropdown
-          options={statuses}
-          value={activity.fromStatusId}
-          onChange={(status) => onFieldChange(activity.id, "fromStatusId", status.id)}
-          getLabel={(s) => s.label}
-          getValue={(s) => s.id}
-          placeholder="Chọn trạng thái..."
-          className="w-full"
-          buttonClassName="w-full text-sm"
-          searchable={true}
-          closeAfterSelect={true}
-          usePortal={true}
-        />
-      </td>
-      <td className="px-3 py-3">
-        <PortalSelectDropdown
-          options={statuses}
-          value={activity.toStatusId}
-          onChange={(status) => onFieldChange(activity.id, "toStatusId", status.id)}
-          getLabel={(s) => s.label}
-          getValue={(s) => s.id}
-          placeholder="Chọn trạng thái..."
-          className="w-full"
-          buttonClassName="w-full text-sm"
-          searchable={true}
-          closeAfterSelect={true}
-          usePortal={true}
-        />
-      </td>
-      <td className="px-3 py-3">
-        <input
-          type="text"
-          value={activity.label || ""}
-          onChange={(e) => onFieldChange(activity.id, "label", e.target.value)}
-          placeholder="Nhãn (tùy chọn)"
-          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-        />
-      </td>
-      <td className="px-3 py-3">
-        <input
-          type="text"
-          value={activity.action || ""}
-          onChange={(e) => onFieldChange(activity.id, "action", e.target.value)}
-          placeholder="Action (VD: call, close)"
-          className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-        />
-      </td>
-      <td className="px-3 py-3">
-        <PortalSelectDropdown
-          options={[
-            { id: "true", label: "Kích hoạt" },
-            { id: "false", label: "Tắt" },
-          ]}
-          value={activity.isActive ? "true" : "false"}
-          onChange={(opt) => onFieldChange(activity.id, "isActive", opt.id === "true")}
-          getLabel={(opt) => opt.label}
-          getValue={(opt) => opt.id}
-          placeholder="Chọn..."
-          className="w-full"
-          buttonClassName="w-full text-sm"
-          searchable={false}
-          closeAfterSelect={true}
-          usePortal={true}
-        />
-      </td>
-      <td className="px-3 py-3">
-        {isNew ? (
-          <div className="text-xs text-gray-400 italic">Mới</div>
-        ) : (
+    <>
+      <tr className="border-b border-line hover:bg-slate-50">
+        <td className="px-2 py-2 text-xs">
+          <PortalSelectDropdown
+            options={statusOptionsWithEmpty}
+            value={activity.fromStatusId ?? EMPTY_STATUS_OPTION.id}
+            onChange={(status) =>
+              onFieldChange(
+                activity.id,
+                "fromStatusId",
+                status.id === EMPTY_STATUS_OPTION.id ? null : status.id,
+              )
+            }
+            getLabel={(s) => s.label}
+            getValue={(s) => s.id}
+            placeholder="Chọn trạng thái..."
+            className="w-full"
+            buttonClassName={dropdownButtonClass}
+            searchable={true}
+            closeAfterSelect={true}
+            usePortal={true}
+            labelTextClassName="!text-[0.75rem]"
+          />
+        </td>
+        <td className="px-2 py-2 text-xs">
+          <PortalSelectDropdown
+            options={statusOptions}
+            value={activity.toStatusId}
+            onChange={(status) =>
+              onFieldChange(activity.id, "toStatusId", status.id)
+            }
+            getLabel={(s) => s.label}
+            getValue={(s) => s.id}
+            placeholder="Chọn trạng thái..."
+            className="w-full"
+            buttonClassName={dropdownButtonClass}
+            searchable={true}
+            closeAfterSelect={true}
+            usePortal={true}
+            labelTextClassName="!text-[0.75rem]"
+          />
+        </td>
+        <td className="px-2 py-2 text-xs">
+          <PortalSelectDropdown
+            options={actionOptions}
+            value={selectedAction}
+            onChange={(opt) => handleActionChange(opt.id)}
+            getLabel={(opt) => opt.label}
+            getValue={(opt) => opt.id}
+            placeholder="Chọn action..."
+            className="w-full"
+            buttonClassName={dropdownButtonClass}
+            searchable={false}
+            disabled={actionOptions.length === 0}
+            closeAfterSelect={true}
+            usePortal={true}
+            labelTextClassName="!text-[0.75rem]"
+          />
+        </td>
+        <td className="px-2 py-2 text-xs">
+          <PortalSelectDropdown
+            options={GROUP_TYPE_OPTIONS}
+            value={selectedGroupType}
+            onChange={(opt) => {
+              handleMetadataChange((prev) => {
+                if (opt.id === "__all__") {
+                  if (!prev) return null
+                  const next = { ...prev }
+                  delete next.allowedGroupTypes
+                  return normalizeMetadata(next)
+                }
+                const next = { ...(prev ?? {}) }
+                next.allowedGroupTypes = [opt.id as UserGroupType]
+                return normalizeMetadata(next)
+              })
+            }}
+            getLabel={(opt) => opt.label}
+            getValue={(opt) => opt.id}
+            placeholder="Chọn nhóm"
+            className="w-full"
+            buttonClassName={dropdownButtonClass}
+            searchable={false}
+            closeAfterSelect={true}
+            usePortal={true}
+            labelTextClassName="!text-[0.75rem]"
+          />
+        </td>
+        <td className="px-2 py-2 text-xs text-center flex items-center justify-center">
           <button
-            onClick={() => onDelete(activity.id)}
-            className="p-1.5 rounded hover:bg-red-100 transition"
-            title="Xóa"
+            onClick={() => setIsConfigModalOpen(true)}
+            className="relative w-auto h-7 px-2 border border-gray-300 rounded hover:bg-gray-50 transition flex items-center justify-center"
+            title="Cấu hình metadata"
           >
-            <X size={14} className="text-red-600" />
+            <Settings size={16} />
+            {scheduledActionsCount > 0 && (
+              <span className="absolute -top-2 -right-1 flex items-center justify-center min-w-[16px] h-4 px-1 text-[10px] font-medium text-white bg-red-500 rounded-full">
+                {scheduledActionsCount}
+              </span>
+            )}
           </button>
-        )}
-      </td>
-    </tr>
+        </td>
+        <td className="px-2 py-2 text-center text-xs">
+          <input
+            type="checkbox"
+            className="h-3.5 w-3.5"
+            checked={activity.isActive}
+            onChange={(e) =>
+              onFieldChange(activity.id, "isActive", e.target.checked)
+            }
+          />
+        </td>
+        <td className="px-2 py-2 text-xs">
+          {isNew ? (
+            <div className="text-xs text-gray-400 italic">Mới</div>
+          ) : (
+            <button
+              onClick={() => onDelete(activity.id)}
+              className="p-1 rounded hover:bg-red-100 transition"
+              title="Xóa"
+            >
+              <X size={12} className="text-red-600" />
+            </button>
+          )}
+        </td>
+      </tr>
+
+      {/* Config Modal */}
+      <MetadataConfigModal
+        activity={activity}
+        statusOptions={statusOptions}
+        isOpen={isConfigModalOpen}
+        onClose={() => setIsConfigModalOpen(false)}
+        onSave={(metadata) => {
+          onFieldChange(activity.id, "metadata", metadata)
+          setIsConfigModalOpen(false)
+        }}
+      />
+    </>
+  )
+}
+
+interface MetadataConfigModalProps {
+  activity: LocalActivity
+  statusOptions: StatusDropdownOption[]
+  isOpen: boolean
+  onClose: () => void
+  onSave: (metadata: TelesalesTaskActivityMetadata) => void
+}
+
+function MetadataConfigModal({
+  activity,
+  statusOptions,
+  isOpen,
+  onClose,
+  onSave,
+}: MetadataConfigModalProps) {
+  const [metadata, setMetadata] = useState<TelesalesTaskActivityMetadata>(
+    activity.metadata ?? null,
+  )
+  const [scheduledActions, setScheduledActions] = useState(
+    metadata?.scheduledActions ?? [],
+  )
+
+  const dropdownButtonClass =
+    "w-full h-7 px-2 text-xs border border-gray-300 rounded flex items-center justify-between bg-white"
+
+  useEffect(() => {
+    if (isOpen) {
+      setMetadata(activity.metadata ?? null)
+      setScheduledActions(activity.metadata?.scheduledActions ?? [])
+    }
+  }, [isOpen, activity.metadata])
+
+  const handleBehaviorChange = (behaviorId: string) => {
+    if (behaviorId === "__none__") {
+      setMetadata((prev) => {
+        if (!prev) {
+          return null
+        }
+        const next = { ...prev }
+        delete next.behavior
+        return normalizeMetadata(next)
+      })
+      return
+    }
+
+    setMetadata((prev) => {
+      const next = { ...(prev ?? {}) }
+      next.behavior = {
+        type: behaviorId as "complete" | "scheduler",
+      }
+      return next
+    })
+  }
+
+  const handleAddScheduledAction = () => {
+    const newAction = {
+      id: `action-${Date.now()}`,
+      delayMs: 3600000, // 1 giờ mặc định
+      targetStatusId: statusOptions[0]?.id || "",
+      conditions: {
+        requireStatusUnchanged: true,
+      },
+      isActive: true,
+      description: "",
+    }
+    setScheduledActions([...scheduledActions, newAction])
+  }
+
+  const handleRemoveScheduledAction = (id: string) => {
+    setScheduledActions(scheduledActions.filter((a) => a.id !== id))
+  }
+
+  const handleUpdateScheduledAction = (
+    id: string,
+    field: string,
+    value: any,
+  ) => {
+    setScheduledActions(
+      scheduledActions.map((a) =>
+        a.id === id ? { ...a, [field]: value } : a,
+      ),
+    )
+  }
+
+  const handleSave = () => {
+    const next: TelesalesTaskActivityMetadata = {
+      ...(metadata ?? {}),
+      scheduledActions: scheduledActions.length > 0 ? scheduledActions : undefined,
+    }
+    onSave(normalizeMetadata(next))
+  }
+
+  const formatDelay = (ms: number): string => {
+    const hours = Math.floor(ms / 3600000)
+    const minutes = Math.floor((ms % 3600000) / 60000)
+    if (hours > 0 && minutes > 0) return `${hours}h ${minutes}m`
+    if (hours > 0) return `${hours}h`
+    if (minutes > 0) return `${minutes}m`
+    return "0m"
+  }
+
+  const parseDelay = (str: string): number => {
+    const parts = str.trim().split(/\s+/)
+    let totalMs = 0
+    for (const part of parts) {
+      if (part.endsWith("h")) {
+        totalMs += parseInt(part) * 3600000
+      } else if (part.endsWith("m")) {
+        totalMs += parseInt(part) * 60000
+      }
+    }
+    return totalMs || 3600000
+  }
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Cấu hình metadata - Hành động tự động"
+    >
+      <div className="p-4 max-h-[80vh] overflow-y-auto">
+        <div className="space-y-4">
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-1 block">
+              Hành vi của activity
+            </label>
+            <PortalSelectDropdown
+              options={BEHAVIOR_OPTIONS}
+              value={metadata?.behavior?.type ?? "__none__"}
+              onChange={(opt) => handleBehaviorChange(opt.id)}
+              getLabel={(opt) => opt.label}
+              getValue={(opt) => opt.id}
+              placeholder="Chọn hành vi..."
+              className="w-full"
+              buttonClassName={dropdownButtonClass}
+              searchable={false}
+              closeAfterSelect={true}
+              usePortal={true}
+            />
+          </div>
+
+          {/* Scheduled Actions */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <label className="text-sm font-medium text-gray-700">
+                Hành động tự động (Scheduled Actions)
+              </label>
+              <button
+                type="button"
+                onClick={handleAddScheduledAction}
+                className="px-2 py-1 text-xs bg-primary text-white rounded hover:bg-primary/90"
+              >
+                + Thêm hành động
+              </button>
+            </div>
+
+            {scheduledActions.length === 0 ? (
+              <div className="text-xs text-gray-400 italic p-2 border border-dashed rounded">
+                Chưa có hành động tự động nào
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {scheduledActions.map((action, idx) => (
+                  <div
+                    key={action.id}
+                    className="p-3 border border-gray-200 rounded bg-gray-50 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-gray-700">
+                        Hành động #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveScheduledAction(action.id)}
+                        className="p-1 hover:bg-red-100 rounded"
+                      >
+                        <X size={14} className="text-red-600" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">
+                          Thời gian delay
+                        </label>
+                        <input
+                          type="text"
+                          value={formatDelay(action.delayMs)}
+                          onChange={(e) => {
+                            const ms = parseDelay(e.target.value)
+                            handleUpdateScheduledAction(
+                              action.id,
+                              "delayMs",
+                              ms,
+                            )
+                          }}
+                          placeholder="1h 30m hoặc 90m"
+                          className="w-full h-7 px-2 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
+                        />
+                        <p className="text-xs text-gray-400 mt-0.5">
+                          {Math.floor(action.delayMs / 3600000)} giờ{" "}
+                          {Math.floor((action.delayMs % 3600000) / 60000)} phút
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-gray-600 mb-1 block">
+                          Trạng thái mục tiêu
+                        </label>
+                        <PortalSelectDropdown
+                          options={statusOptions}
+                          value={action.targetStatusId}
+                          onChange={(status) =>
+                            handleUpdateScheduledAction(
+                              action.id,
+                              "targetStatusId",
+                              status.id,
+                            )
+                          }
+                          getLabel={(s) => s.label}
+                          getValue={(s) => s.id}
+                          placeholder="Chọn trạng thái..."
+                          className="w-full"
+                          buttonClassName={dropdownButtonClass}
+                          searchable={true}
+                          closeAfterSelect={true}
+                          usePortal={true}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-xs text-gray-600 mb-1 block">
+                        Mô tả
+                      </label>
+                      <input
+                        type="text"
+                        value={action.description || ""}
+                        onChange={(e) =>
+                          handleUpdateScheduledAction(
+                            action.id,
+                            "description",
+                            e.target.value,
+                          )
+                        }
+                        placeholder="Mô tả hành động tự động..."
+                        className="w-full h-7 px-2 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
+                      />
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <label className="flex items-center gap-1.5 text-xs text-gray-600">
+                        <input
+                          type="checkbox"
+                          className="h-3.5 w-3.5"
+                          checked={action.conditions?.requireStatusUnchanged ?? true}
+                          onChange={(e) =>
+                            handleUpdateScheduledAction(action.id, "conditions", {
+                              ...action.conditions,
+                              requireStatusUnchanged: e.target.checked,
+                            })
+                          }
+                        />
+                        Chỉ thực hiện nếu trạng thái không đổi
+                      </label>
+
+                      <label className="flex items-center gap-1.5 text-xs text-gray-600">
+                        <input
+                          type="checkbox"
+                          className="h-3.5 w-3.5"
+                          checked={action.isActive !== false}
+                          onChange={(e) =>
+                            handleUpdateScheduledAction(
+                              action.id,
+                              "isActive",
+                              e.target.checked,
+                            )
+                          }
+                        />
+                        Kích hoạt
+                      </label>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 mt-4 pt-4 border-t">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 text-xs border border-gray-300 rounded hover:bg-gray-50"
+          >
+            Hủy
+          </button>
+          <button
+            type="button"
+            onClick={handleSave}
+            className="px-3 py-1.5 text-xs bg-primary text-white rounded hover:bg-primary/90"
+          >
+            Lưu
+          </button>
+        </div>
+      </div>
+    </Modal>
   )
 }
 

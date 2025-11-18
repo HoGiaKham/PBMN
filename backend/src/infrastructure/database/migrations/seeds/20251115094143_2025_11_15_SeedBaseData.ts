@@ -79,8 +79,8 @@ const permissionsSeed = [
 	{ action: "admin.workflow-logs.read", description: "Xem danh sách lịch sử xử lý hệ thống" },
 ];
 
-export class SeedBaseData1763174503000 implements MigrationInterface {
-	name = "SeedBaseData1763174503000";
+export class SeedBaseData20251115094143_2025_11_15 implements MigrationInterface {
+	name = "SeedBaseData20251115094143_2025_11_15";
 
 	public async up(queryRunner: QueryRunner): Promise<void> {
 		console.log("⚡ Seed start...");

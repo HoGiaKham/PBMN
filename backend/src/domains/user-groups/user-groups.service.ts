@@ -24,6 +24,7 @@ import { UpdateUserGroupDto } from "./dto/update-user-group.dto";
 import { GetUserGroupDto } from "./dto/get-user-group.dto";
 import { AddMemberDto } from "./dto/add-member.dto";
 import { UpdateMemberRoleDto } from "./dto/update-member-role.dto";
+import { UpdateMemberAssignmentDto } from "./dto/update-member-assignment.dto";
 import { UpdatePermissionDto } from "./dto/update-permission.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { UserGroupLogAction } from "src/shared/enums/user-group.enums";
@@ -254,6 +255,64 @@ export class UserGroupsService {
       userId,
       description: `Thay đổi vai trò từ ${oldRole} sang ${dto.role}`,
       metadata: { memberId: member.id, oldRole, newRole: dto.role },
+    });
+
+    return updatedMember;
+  }
+
+  /**
+   * Cập nhật cấu hình nhận task của member
+   */
+  async updateMemberAssignment(
+    groupId: string,
+    memberUserId: string,
+    dto: UpdateMemberAssignmentDto,
+    userId: string,
+  ): Promise<UserGroupMemberEntity> {
+    const group = await this.groupRepository.findById(groupId);
+    if (!group) {
+      throw new NotFoundException(`UserGroup with id ${groupId} not found`);
+    }
+
+    const member = await this.memberRepository.findByGroupIdAndUserId(
+      groupId,
+      memberUserId,
+    );
+    if (!member) {
+      throw new NotFoundException("Member không tồn tại trong group");
+    }
+
+    const updatedMember = await this.memberRepository.update(member.id, {
+      isAssignable:
+        dto.isAssignable !== undefined ? dto.isAssignable : member.isAssignable,
+      assignableAfter:
+        dto.assignableAfter !== undefined
+          ? dto.assignableAfter
+            ? new Date(dto.assignableAfter)
+            : null
+          : member.assignableAfter,
+      assignableUntil:
+        dto.assignableUntil !== undefined
+          ? dto.assignableUntil
+            ? new Date(dto.assignableUntil)
+            : null
+          : member.assignableUntil,
+      assignmentNote:
+        dto.assignmentNote !== undefined
+          ? dto.assignmentNote ?? null
+          : member.assignmentNote,
+    });
+
+    await this.logRepository.create({
+      groupId,
+      action: UserGroupLogAction.MEMBER_UPDATED,
+      userId,
+      description: "Cập nhật cấu hình nhận task của thành viên",
+      metadata: {
+        memberId: member.id,
+        userId: member.userId,
+        changes: dto,
+      },
     });
 
     return updatedMember;

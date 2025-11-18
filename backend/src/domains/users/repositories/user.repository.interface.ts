@@ -10,6 +10,7 @@ export interface IUserRepository {
     filter?: {
       isActive?: boolean;
       roleIds?: string[];
+      userIds?: string[];
     },
   ): Promise<User | null>;
 

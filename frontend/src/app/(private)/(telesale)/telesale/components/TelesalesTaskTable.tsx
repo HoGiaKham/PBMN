@@ -1,134 +1,116 @@
 "use client"
 
-import React, { useState, useCallback } from "react"
-import { TelesalesTask } from "@/features/telesales/types"
-import { formatDate } from "@/lib/server"
-import clsx from "clsx"
-import { LuPlus } from "react-icons/lu"
+import React, { useState, useCallback, useMemo, useEffect, useRef } from "react"
+import {
+  TelesalesTask,
+  TelesalesTaskActivity,
+} from "@/features/telesales/types"
+import {
+  addTelesalesTaskNote,
+  getNextTaskActivities,
+  updateTelesalesTask,
+  updateTelesalesTaskStatus,
+} from "@/features/telesales/services/telesales-task.service"
+import { showToast } from "@/components/common/ToastMessage"
+import { User } from "@/features/user/types"
+import TelesalesTaskOrderModal from "./TelesalesTaskOrderModal"
+import TaskTableRow from "./task-table/TaskTableRow"
+import NotesModal from "./task-table/NotesModal"
 
 interface TelesalesTaskTableProps {
   tasks: TelesalesTask[]
   loading?: boolean
+  users?: User[]
   onSelectedTasksChange?: (selectedIds: string[]) => void
-}
-
-interface NotesCellProps {
-  task: TelesalesTask
-  onAddNote?: (taskId: string, note: string) => void
-}
-
-function NotesCell({ task, onAddNote }: NotesCellProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
-  const [newNote, setNewNote] = useState("")
-  const [tempNotes, setTempNotes] = useState<Array<{ content: string; createdAt: string }>>([])
-
-  const allNotes = [
-    ...(task.notes || []),
-    ...tempNotes.map((note) => ({
-      content: note.content,
-      createdAt: note.createdAt,
-      createdBy: "current-user", // Tạm thời
-    })),
-  ]
-
-  const handleAddNote = useCallback(() => {
-    if (!newNote.trim()) return
-
-    const note = {
-      content: newNote.trim(),
-      createdAt: new Date().toISOString(),
-    }
-    setTempNotes((prev) => [...prev, note])
-    onAddNote?.(task.id, newNote.trim())
-    setNewNote("")
-  }, [newNote, task.id, onAddNote])
-
-  if (allNotes.length === 0 && !isExpanded) {
-    return (
-      <div className="px-3 py-2.5">
-        <button
-          onClick={() => setIsExpanded(true)}
-          className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
-          title="Thêm ghi chú"
-        >
-          <LuPlus size={14} />
-          <span>Thêm</span>
-        </button>
-      </div>
-    )
-  }
-
-  return (
-    <div className="px-3 py-2.5">
-      <div className="space-y-1">
-        {allNotes.length > 0 && (
-          <div className="space-y-1 max-h-[100px] overflow-y-auto">
-            {allNotes.slice(0, 2).map((note, idx) => (
-              <div
-                key={idx}
-                className="text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded truncate"
-                title={note.content}
-              >
-                {note.content}
-              </div>
-            ))}
-            {allNotes.length > 2 && (
-              <div className="text-xs text-gray-400">+{allNotes.length - 2} ghi chú khác</div>
-            )}
-          </div>
-        )}
-        {isExpanded ? (
-          <div className="space-y-1">
-            <textarea
-              value={newNote}
-              onChange={(e) => setNewNote(e.target.value)}
-              placeholder="Nhập ghi chú..."
-              className="w-full text-xs border border-line rounded px-2 py-1 resize-none"
-              rows={2}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && e.ctrlKey) {
-                  handleAddNote()
-                }
-              }}
-            />
-            <div className="flex items-center gap-1">
-              <button
-                onClick={handleAddNote}
-                className="text-xs px-2 py-0.5 bg-blue-600 text-white rounded hover:bg-blue-700"
-              >
-                Lưu
-              </button>
-              <button
-                onClick={() => {
-                  setIsExpanded(false)
-                  setNewNote("")
-                }}
-                className="text-xs px-2 py-0.5 bg-gray-200 text-gray-700 rounded hover:bg-gray-300"
-              >
-                Hủy
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button
-            onClick={() => setIsExpanded(true)}
-            className="text-xs text-gray-500 hover:text-gray-700 flex items-center gap-1"
-          >
-            <LuPlus size={14} />
-            <span>Thêm</span>
-          </button>
-        )}
-      </div>
-    </div>
-  )
+  onTaskUpdated?: (task: TelesalesTask) => void
 }
 
 export default function TelesalesTaskTable({
   tasks,
   loading = false,
+  users = [],
   onSelectedTasksChange,
+  onTaskUpdated,
 }: TelesalesTaskTableProps) {
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set())
+  const [orderTask, setOrderTask] = useState<TelesalesTask | null>(null)
+  const [activityOptionsCache, setActivityOptionsCache] = useState<Record<string, TelesalesTaskActivity[]>>({})
+  const activityOptionsCacheRef = useRef<Record<string, TelesalesTaskActivity[]>>({})
+  const activityFetchingKeysRef = useRef<Set<string>>(new Set())
+  const [assigneeLoadingMap, setAssigneeLoadingMap] = useState<Record<string, boolean>>({})
+  const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
+  const [noteSubmittingMap, setNoteSubmittingMap] = useState<Record<string, boolean>>({})
+  const [notesModalTaskId, setNotesModalTaskId] = useState<string | null>(null)
+
+  const activeNotesTask = useMemo(
+    () => (notesModalTaskId ? tasks.find((t) => t.id === notesModalTaskId) ?? null : null),
+    [tasks, notesModalTaskId],
+  )
+
+  const userOptions = useMemo(
+    () =>
+      (users ?? []).map((user) => ({
+        label: user.fullName || user.username || "Không có tên",
+        value: user.id,
+      })),
+    [users],
+  )
+
+  const activityKeys = useMemo(() => {
+    const unique = new Set<string>()
+    tasks.forEach((task) => {
+      unique.add(task.statusId ?? "null")
+    })
+    return Array.from(unique)
+  }, [tasks])
+
+  useEffect(() => {
+    activityOptionsCacheRef.current = activityOptionsCache
+  }, [activityOptionsCache])
+
+  useEffect(() => {
+    let isMounted = true
+
+    const fetchMissing = async () => {
+      for (const key of activityKeys) {
+        if (
+          activityOptionsCacheRef.current[key] ||
+          activityFetchingKeysRef.current.has(key)
+        ) {
+          continue
+        }
+        activityFetchingKeysRef.current.add(key)
+        try {
+          const data = await getNextTaskActivities(
+            key === "null" ? null : key,
+          )
+          if (isMounted) {
+            setActivityOptionsCache((prev) => ({
+              ...prev,
+              [key]: data,
+            }))
+          }
+        } catch (error: any) {
+          if (isMounted) {
+            showToast({
+              type: "ERROR",
+              status: "failed",
+              title: "Không tải được trạng thái",
+              content: error?.message || "Vui lòng thử lại sau",
+            })
+          }
+        } finally {
+          activityFetchingKeysRef.current.delete(key)
+        }
+      }
+    }
+
+    fetchMissing()
+
+    return () => {
+      isMounted = false
+    }
+  }, [activityKeys])
 
   const handleToggleSelect = useCallback(
     (taskId: string) => {
@@ -160,36 +142,144 @@ export default function TelesalesTaskTable({
     [tasks, onSelectedTasksChange]
   )
 
-  const handleAddNote = useCallback((taskId: string, note: string) => {
-    // Tạm thời chỉ log, chưa call API
-    console.log("Add note to task:", taskId, note)
+  const handleOpenOrderModal = useCallback((task: TelesalesTask) => {
+    setOrderTask(task)
   }, [])
 
-  const totalCols = 11 // Index + Checkbox + Phone + Customer + User + AdsUser + Status + Notes + Metadata + Created + Updated
+  const handleCloseOrderModal = useCallback(() => {
+    setOrderTask(null)
+  }, [])
+
+  const handleAssigneeChange = useCallback(
+    async (task: TelesalesTask, newUserId?: string | null) => {
+      if (!newUserId || newUserId === task.assignedUserId) {
+        return
+      }
+      setAssigneeLoadingMap((prev) => ({ ...prev, [task.id]: true }))
+      try {
+        const updated = await updateTelesalesTask(task.id, {
+          assignedUserId: newUserId,
+        })
+        showToast({
+          type: "SUCCESS",
+          status: "success",
+          title: "Đã cập nhật người đảm nhận",
+        })
+        onTaskUpdated?.(updated)
+      } catch (error: any) {
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Không thể cập nhật người đảm nhận",
+          content: error?.message || "Vui lòng thử lại sau",
+        })
+      } finally {
+        setAssigneeLoadingMap((prev) => {
+          const next = { ...prev }
+          delete next[task.id]
+          return next
+        })
+      }
+    },
+    [onTaskUpdated],
+  )
+
+  const handleActionChange = useCallback(
+    async (task: TelesalesTask, activityId?: string | null) => {
+      if (!activityId) return
+      setActionUpdatingMap((prev) => ({ ...prev, [task.id]: true }))
+      try {
+        const updated = await updateTelesalesTaskStatus(task.id, {
+          activityId,
+        })
+        showToast({
+          type: "SUCCESS",
+          status: "success",
+          title: "Đã cập nhật trạng thái",
+        })
+        onTaskUpdated?.(updated)
+      } catch (error: any) {
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Không thể cập nhật trạng thái",
+          content: error?.message || "Vui lòng thử lại sau",
+        })
+      } finally {
+        setActionUpdatingMap((prev) => {
+          const next = { ...prev }
+          delete next[task.id]
+          return next
+        })
+      }
+    },
+    [onTaskUpdated],
+  )
+
+  const handleAddNote = useCallback(
+    async (task: TelesalesTask, content: string) => {
+      if (!content.trim()) return
+      setNoteSubmittingMap((prev) => ({ ...prev, [task.id]: true }))
+      try {
+        const updated = await addTelesalesTaskNote(task.id, content.trim())
+        showToast({
+          type: "SUCCESS",
+          status: "success",
+          title: "Đã thêm ghi chú",
+        })
+        onTaskUpdated?.(updated)
+      } catch (error: any) {
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Không thể thêm ghi chú",
+          content: error?.message || "Vui lòng thử lại sau",
+        })
+      } finally {
+        setNoteSubmittingMap((prev) => {
+          const next = { ...prev }
+          delete next[task.id]
+          return next
+        })
+      }
+    },
+    [onTaskUpdated],
+  )
+
+  const handleOpenNotesModal = useCallback((taskId: string) => {
+    setNotesModalTaskId(taskId)
+  }, [])
+
+  const handleCloseNotesModal = useCallback(() => {
+    setNotesModalTaskId(null)
+  }, [])
+
+  // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái chính + Hành động + Notes + Trạng thái vận đơn + Sản phẩm + Ngày
+  const totalCols = 13
 
   return (
     <div className="w-full bg-white rounded-lg border border-line overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto custom-scrollbar">
         <table className="w-full border-collapse table-fixed">
           <colgroup>
-            <col style={{ width: "50px" }} />
-            <col style={{ width: "50px" }} />
-            <col style={{ width: "120px" }} />
-            <col style={{ width: "150px" }} />
-            <col style={{ width: "120px" }} />
-            <col style={{ width: "120px" }} />
-            <col style={{ width: "100px" }} />
+            <col style={{ width: "48px" }} />
+            <col style={{ width: "48px" }} />
             <col style={{ width: "200px" }} />
+            <col style={{ width: "150px" }} />
+            <col style={{ width: "190px" }} />
+            <col style={{ width: "220px" }} />
             <col style={{ width: "180px" }} />
+            <col style={{ width: "170px" }} />
+            <col style={{ width: "180px" }} />
+            <col style={{ width: "150px" }} />
             <col style={{ width: "140px" }} />
-            <col style={{ width: "140px" }} />
+            <col style={{ width: "160px" }} />
+            <col style={{ width: "160px" }} />
           </colgroup>
           <thead>
-            <tr className="bg-slate-50 border-b border-line">
-              <th className="px-3 py-2 text-center text-xs font-semibold text-gray-700">
-                #
-              </th>
-              <th className="px-3 py-2 flex items-center justify-center text-xs font-semibold text-gray-700">
+            <tr className="bg-slate-50 border-b border-line divide-x divide-line">
+              <th className="px-2 py-2 text-center text-xs font-semibold text-gray-700">#</th>
+              <th className="px-2 py-2 text-center text-xs font-semibold text-gray-700">
                 <input
                   type="checkbox"
                   checked={tasks.length > 0 && selectedTaskIds.size === tasks.length}
@@ -197,132 +287,87 @@ export default function TelesalesTaskTable({
                   className="cursor-pointer"
                 />
               </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
-                Số điện thoại
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Nguồn
               </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
-                Tên khách hàng
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Đơn hàng
               </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Khách hàng
+              </th>
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Tin nhắn khách hàng
+              </th>
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
                 Người đảm nhận
               </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
-                Nhân viên Ads
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Trạng thái chính
               </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
-                Trạng thái
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Hành động
               </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
-                Notes
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">Notes</th>
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Trạng thái vận đơn
               </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
-                Loại task
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Sản phẩm trong đơn
               </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
-                Ngày tạo
-              </th>
-              <th className="px-3 py-2 text-left text-xs font-semibold text-gray-700">
-                Cập nhật
-              </th>
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">Ngày</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={totalCols} className="px-3 py-8 text-center text-sm text-gray-500">
+                <td colSpan={totalCols} className="px-3 py-8 text-center text-xs text-gray-500">
                   Đang tải...
                 </td>
               </tr>
             ) : tasks.length === 0 ? (
               <tr>
-                <td colSpan={totalCols} className="px-3 py-8 text-center text-sm text-gray-500">
+                <td colSpan={totalCols} className="px-3 py-8 text-center text-xs text-gray-500">
                   Không có dữ liệu
                 </td>
               </tr>
             ) : (
               tasks.map((task, index) => {
-                const isLastRow = index === tasks.length - 1
-                const metadataText = task.metadata?.text as string | undefined
+                const fromStatusKey = task.statusId ?? "null"
+                const activityOptions = activityOptionsCache[fromStatusKey] ?? []
+                const assigneeLoading = !!assigneeLoadingMap[task.id]
+                const actionUpdating = !!actionUpdatingMap[task.id]
+
                 return (
-                  <tr
+                  <TaskTableRow
                     key={task.id}
-                    className={clsx(
-                      "hover:bg-blue-50/30 transition-colors",
-                      !isLastRow && "border-b border-line"
-                    )}
-                  >
-                    <td className="px-3 py-2.5 text-center">
-                      <div className="text-xs text-gray-500">{index + 1}</div>
-                    </td>
-                    <td className="px-3 py-2.5 text-center">
-                      <input
-                        type="checkbox"
-                        checked={selectedTaskIds.has(task.id)}
-                        onChange={() => handleToggleSelect(task.id)}
-                        className="cursor-pointer"
-                      />
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="font-medium text-blue-600 text-sm truncate">{task.phone}</div>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="text-sm text-gray-700 truncate" title={task.customerName || undefined}>
-                        {task.customerName || "-"}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="text-sm text-gray-700 truncate" title={task.assignedUser?.fullName || task.assignedUser?.username || undefined}>
-                        {task.assignedUser?.fullName || task.assignedUser?.username || "-"}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="text-sm text-gray-700 truncate">
-                        {task.adsUser?.fullName || task.adsUser?.username || "-"}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      {task.status ? (
-                        <span
-                          className={clsx(
-                            "inline-flex items-center px-2 py-0.5 rounded text-xs font-medium",
-                            "bg-blue-100 text-blue-700 border border-blue-200"
-                          )}
-                        >
-                          {task.status.label}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-gray-400">-</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <NotesCell task={task} onAddNote={handleAddNote} />
-                    </td>
-                    <td className="px-3 py-2.5">
-                      {metadataText ? (
-                        <div className="text-xs text-gray-700 bg-gray-50 px-2 py-1 rounded truncate" title={metadataText}>
-                          {metadataText}
-                        </div>
-                      ) : (
-                        <span className="text-xs text-gray-400">-</span>
-                      )}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="text-xs text-gray-600">
-                        {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
-                      </div>
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <div className="text-xs text-gray-600">
-                        {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
-                      </div>
-                    </td>
-                  </tr>
+                    task={task}
+                    index={index}
+                    isSelected={selectedTaskIds.has(task.id)}
+                    onToggleSelect={handleToggleSelect}
+                    onOpenOrderModal={handleOpenOrderModal}
+                    onOpenNotesModal={handleOpenNotesModal}
+                    onAssigneeChange={handleAssigneeChange}
+                    onActionChange={handleActionChange}
+                    userOptions={userOptions}
+                    activityOptions={activityOptions}
+                    assigneeLoading={assigneeLoading}
+                    actionUpdating={actionUpdating}
+                  />
                 )
               })
             )}
           </tbody>
         </table>
       </div>
+      <TelesalesTaskOrderModal task={orderTask} isOpen={!!orderTask} onClose={handleCloseOrderModal} />
+      <NotesModal
+        task={activeNotesTask}
+        isOpen={!!activeNotesTask}
+        onClose={handleCloseNotesModal}
+        onAddNote={(content) => (activeNotesTask ? handleAddNote(activeNotesTask, content) : Promise.resolve())}
+        submitting={activeNotesTask ? !!noteSubmittingMap[activeNotesTask.id] : false}
+      />
     </div>
   )
 }

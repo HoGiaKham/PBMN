@@ -29,6 +29,7 @@ interface DataTableProps<T> {
   totalItems: number // tổng bản ghi toàn bộ
   onPageChange: (page: number) => void
   size?: DataTableSize // Kích thước table: default hoặc compact
+  emptyMessage?: string
 }
 
 function DataTableInner<T>({
@@ -41,6 +42,7 @@ function DataTableInner<T>({
   totalItems,
   onPageChange,
   size = "default",
+  emptyMessage = "Không có dữ liệu",
 }: DataTableProps<T>) {
   const [showLoading, setShowLoading] = useState(false)
 
@@ -114,7 +116,7 @@ function DataTableInner<T>({
                     emptyStatePaddingClass,
                   )}
                 >
-                  Không có dữ liệu
+                  {emptyMessage}
                 </td>
               </tr>
             ) : (

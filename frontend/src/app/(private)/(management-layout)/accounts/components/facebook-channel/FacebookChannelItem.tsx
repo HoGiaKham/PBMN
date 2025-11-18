@@ -5,6 +5,7 @@ import type { FacebookPageWithStatus } from "@/features/channel/types"
 import { formatDate } from "@/lib/server"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import clsx from "clsx"
+import RoleCheckbox from "../RoleCheckbox"
 import {
   LuCircleCheckBig as CircleCheckBig,
   LuCircleX as CircleX,
@@ -142,6 +143,10 @@ type Props = {
     pageName: string,
     accessToken: string,
   ) => void
+  adOwnerSelectionEnabled?: boolean
+  adOwnerSelected?: boolean
+  adOwnerHasChanges?: boolean
+  onAdOwnerSelectionChange?: (selected: boolean) => void
 }
 
 const FacebookChannelItem = memo<Props>(
@@ -151,6 +156,10 @@ const FacebookChannelItem = memo<Props>(
     pendingChange,
     onToggle,
     onCheckWebhook,
+    adOwnerSelectionEnabled = false,
+    adOwnerSelected = false,
+    adOwnerHasChanges = false,
+    onAdOwnerSelectionChange,
   }: Props) {
     // Determine current state: use pending change if exists, otherwise use item.isConnected
     const isConnected = pendingChange !== undefined ? pendingChange : (item.isConnected ?? false)
@@ -197,7 +206,7 @@ const FacebookChannelItem = memo<Props>(
         </td>
 
         {/* Hành động */}
-        <td className="px-3 py-2 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]">
+        <td className="px-3 py-2 border-r border-b border-line min-w-[160px] max-w-[160px] w-[160px]">
           <button
             type="button"
             onClick={(e) => {
@@ -209,12 +218,12 @@ const FacebookChannelItem = memo<Props>(
             }}
             disabled={!item.channelId || !item.initialConnected}
             className={clsx(
-              "w-full inline-flex items-center justify-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
+              "w-full inline-flex items-center justify-center gap-2 pl-2 pr-3 py-1.5 text-[0.775rem] tracking-tight rounded font-semibold border transition-all",
               "text-slate-700 border-line hover:border-primary hover:text-primary hover:bg-primary-bg",
               "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-slate-700 disabled:hover:bg-transparent",
             )}
           >
-            <MonitorCog size={17} />
+            <MonitorCog size={15} />
             Cài đặt tài khoản
           </button>
         </td>
@@ -239,6 +248,20 @@ const FacebookChannelItem = memo<Props>(
                 </span>
               </div>
             </div>
+          </div>
+        </td>
+
+        {/* Ad Owner Role */}
+        <td className="px-3 py-2 text-center border-r border-b border-line align-middle">
+          <div className="flex flex-col items-center gap-1">
+            <RoleCheckbox
+              enabled={adOwnerSelectionEnabled}
+              selected={adOwnerSelected}
+              hasChanges={adOwnerHasChanges}
+              onChange={onAdOwnerSelectionChange}
+              showCheckmarkWhenHasChanges={true}
+              pendingColor="blue"
+            />
           </div>
         </td>
 
@@ -277,7 +300,7 @@ const FacebookChannelItem = memo<Props>(
             </div>
           )}
         </td>
-        
+
         {/* Doanh nghiệp */}
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           {item.business?.name ? (
@@ -317,6 +340,8 @@ const FacebookChannelItem = memo<Props>(
     if (prev.item.webhookStatus !== next.item.webhookStatus) return false
     if (prev.item.syncStatus !== next.item.syncStatus) return false
     if (prev.pendingChange !== next.pendingChange) return false
+    if (prev.adOwnerSelected !== next.adOwnerSelected) return false
+    if (prev.adOwnerHasChanges !== next.adOwnerHasChanges) return false
     return true
   },
 )

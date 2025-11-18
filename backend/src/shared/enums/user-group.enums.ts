@@ -9,6 +9,7 @@
 export enum UserGroupType {
   DIGITAL_MARKETING = "digital_marketing",
   SALE = "sale",
+  CUSTOMER_SERVICE = "customer_service",
   HR = "hr",
   ADMIN = "admin",
   SUPPORT = "support",
@@ -34,6 +35,7 @@ export enum UserGroupLogAction {
   UPDATED = "updated", // Cập nhật group
   MEMBER_ADDED = "member_added", // Thêm thành viên
   MEMBER_REMOVED = "member_removed", // Xóa thành viên
+  MEMBER_UPDATED = "member_updated", // Cập nhật cấu hình thành viên
   PERMISSION_CHANGED = "permission_changed", // Thay đổi phân quyền
   DELETED = "deleted", // Xóa group
 }

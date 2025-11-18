@@ -125,6 +125,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoin("task.adsUser", "adsUser")
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
+      .leftJoinAndSelect("task.action", "action")
       .addSelect([
         "assignedUser.id",
         "assignedUser.fullName",
@@ -154,6 +155,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoin("task.adsUser", "adsUser")
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
+      .leftJoinAndSelect("task.action", "action")
       .addSelect([
         "assignedUser.id",
         "assignedUser.fullName",
@@ -199,6 +201,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoin("task.adsUser", "adsUser")
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
+      .leftJoinAndSelect("task.action", "action")
       .addSelect([
         "assignedUser.id",
         "assignedUser.fullName",
@@ -230,6 +233,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoin("task.adsUser", "adsUser")
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
+      .leftJoinAndSelect("task.action", "action")
       .addSelect([
         "assignedUser.id",
         "assignedUser.fullName",

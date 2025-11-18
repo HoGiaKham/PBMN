@@ -21,12 +21,12 @@ import { formatDate } from "@/lib/server"
 import { useQueryClient } from "@tanstack/react-query"
 import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import {
-  LuCirclePlus as CirclePlus,
   LuTrash2 as Trash2,
   LuSettings as Settings,
   LuCheck as Check,
   LuX as X,
 } from "react-icons/lu"
+import { IoAddCircle } from "react-icons/io5"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
 
 type EditingRow = {
@@ -56,7 +56,6 @@ export default function TaskStatusTab() {
       data: {
         label: "",
         description: "",
-        orderIndex: 0,
         isActive: true,
       },
     })
@@ -68,7 +67,6 @@ export default function TaskStatusTab() {
       data: {
         label: status.label,
         description: status.description || "",
-        orderIndex: status.orderIndex,
         isActive: status.isActive,
       },
     })
@@ -85,7 +83,6 @@ export default function TaskStatusTab() {
           const createDto: CreateTelesalesTaskStatusDto = {
             label: row.data.label || "",
             description: row.data.description,
-            orderIndex: row.data.orderIndex ?? 0,
             isActive: row.data.isActive ?? true,
           }
           await createTelesalesTaskStatus(createDto)
@@ -99,7 +96,6 @@ export default function TaskStatusTab() {
           const updateDto: UpdateTelesalesTaskStatusDto = {
             label: row.data.label,
             description: row.data.description,
-            orderIndex: row.data.orderIndex,
             isActive: row.data.isActive,
           }
           await updateTelesalesTaskStatus(row.id, updateDto)
@@ -187,7 +183,6 @@ export default function TaskStatusTab() {
           code: "",
           label: editingRow.data.label || "",
           description: editingRow.data.description || "",
-          orderIndex: editingRow.data.orderIndex ?? 0,
           isActive: editingRow.data.isActive ?? true,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
@@ -201,35 +196,37 @@ export default function TaskStatusTab() {
   return (
     <div className="p-3 space-y-3">
       {/* Header */}
-      <div className="flex items-start justify-between">
+      <div className="flex items-end justify-between">
         <div>
-          <h1 className="text-base font-bold text-slate-800">Trạng thái công việc</h1>
-          <p className="text-[0.8rem] text-slate-500 mt-1">
+          <h1 className="text-sm font-bold text-slate-800">Trạng thái công việc</h1>
+          <p className="text-xs text-slate-500 mt-1">
             Quản lý các trạng thái cho công việc telesale
           </p>
         </div>
-        <button
-          onClick={handleAddNew}
-          className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-md transition disabled:opacity-50 disabled:cursor-not-allowed"
-          disabled={!!editingRow}
-        >
-          <CirclePlus size={16} />
-          <span>Thêm mới</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleAddNew}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-full shadow-sm hover:shadow-md transition-all duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+            disabled={!!editingRow}
+          >
+            <IoAddCircle size={16} />
+            <span>Thêm mới</span>
+          </button>
+          <div>
+            <SearchInput
+              className="w-[400px]"
+              placeholder="Tìm kiếm trạng thái..."
+              onChange={() => {}}
+              onSubmit={() => {
+                refetch()
+              }}
+              debounceDelay={300}
+            />
+          </div>
+        </div>
       </div>
 
-      {/* Search */}
-      <div>
-        <SearchInput
-          className="w-[400px]"
-          placeholder="Tìm kiếm trạng thái..."
-          onChange={() => {}}
-          onSubmit={() => {
-            refetch()
-          }}
-          debounceDelay={300}
-        />
-      </div>
+
 
       {/* Table */}
       <StatusTable
@@ -288,196 +285,180 @@ const StatusTable = React.memo(function StatusTable({
       const isNewRow = (id: string) => id === "new"
 
       return [
-      {
-        key: "action",
-        label: "Hành động",
-        className: "w-[110px] text-center",
-        render: (_: any, row: TelesalesTaskStatus) => {
-          const isEditable = isEditing(row.id)
-          const isNew = isNewRow(row.id)
+        {
+          key: "action",
+          label: "Hành động",
+          className: "w-[110px] text-center",
+          render: (_: any, row: TelesalesTaskStatus) => {
+            const isEditable = isEditing(row.id)
+            const isNew = isNewRow(row.id)
 
-          if (isNew || isEditable) {
+            if (isNew || isEditable) {
+              return (
+                <div className="flex justify-center items-center gap-2">
+                  <button
+                    onClick={() => editingRow && onSave(editingRow)}
+                    className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-green-100 transition"
+                    title="Lưu"
+                  >
+                    <Check size={16} className="text-green-600" />
+                  </button>
+                  <button
+                    onClick={onCancel}
+                    className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-100 transition"
+                    title="Hủy"
+                  >
+                    <X size={16} className="text-red-600" />
+                  </button>
+                </div>
+              )
+            }
+
             return (
               <div className="flex justify-center items-center gap-2">
                 <button
-                  onClick={() => editingRow && onSave(editingRow)}
-                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-green-100 transition"
-                  title="Lưu"
+                  onClick={() => onEdit(row)}
+                  tabIndex={-1}
+                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-primary/10 transition group"
+                  title="Chỉnh sửa"
                 >
-                  <Check size={16} className="text-green-600" />
+                  <Settings
+                    size={15}
+                    className="text-primary group-hover:scale-110 transition-transform"
+                  />
                 </button>
                 <button
-                  onClick={onCancel}
-                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-100 transition"
-                  title="Hủy"
+                  onClick={() => onDelete(row)}
+                  tabIndex={-1}
+                  className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-100 transition group"
+                  title="Xoá"
                 >
-                  <X size={16} className="text-red-600" />
+                  <Trash2
+                    size={15}
+                    className="text-red-600 group-hover:scale-110 transition-transform"
+                  />
                 </button>
               </div>
             )
-          }
+          },
+        },
+        {
+          key: "code",
+          field: "code",
+          label: "Mã trạng thái",
+          className: "w-[150px] max-w-[150px]",
+          render: (value: string, row: TelesalesTaskStatus) => {
+            if (isNewRow(row.id)) {
+              return <div className="text-gray-400 text-xs italic truncate">Tự động</div>
+            }
+            return <div className="font-medium text-gray-600 truncate">{value}</div>
+          },
+        },
+        {
+          key: "label",
+          field: "label",
+          label: "Tên hiển thị",
+          className: "w-[200px]",
+          render: (value: string, row: TelesalesTaskStatus) => {
+            const isEditable = isEditing(row.id)
+            const isNew = isNewRow(row.id)
+            const rowData = (isEditable || isNew) && editingRow ? editingRow.data : null
 
-          return (
-            <div className="flex justify-center items-center gap-2">
-              <button
-                onClick={() => onEdit(row)}
-                tabIndex={-1}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-primary/10 transition group"
-                title="Chỉnh sửa"
-              >
-                <Settings
-                  size={15}
-                  className="text-primary group-hover:scale-110 transition-transform"
+            if (isEditable || isNew) {
+              return (
+                <input
+                  type="text"
+                  value={rowData?.label || ""}
+                  onChange={(e) => onFieldChange("label", e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && isNew && editingRow && rowData?.label?.trim()) {
+                      e.preventDefault()
+                      onSave(editingRow)
+                    }
+                  }}
+                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Tên hiển thị"
+                  autoFocus={isNew}
                 />
-              </button>
-              <button
-                onClick={() => onDelete(row)}
-                tabIndex={-1}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-red-100 transition group"
-                title="Xoá"
-              >
-                <Trash2
-                  size={15}
-                  className="text-red-600 group-hover:scale-110 transition-transform"
+              )
+            }
+            return <div className="font-medium">{value}</div>
+          },
+        },
+        {
+          key: "description",
+          field: "description",
+          label: "Mô tả",
+          className: "w-[250px]",
+          render: (value: string, row: TelesalesTaskStatus) => {
+            const isEditable = isEditing(row.id)
+            const isNew = isNewRow(row.id)
+            const rowData = (isEditable || isNew) && editingRow ? editingRow.data : null
+
+            if (isEditable || isNew) {
+              return (
+                <input
+                  type="text"
+                  value={rowData?.description || ""}
+                  onChange={(e) => onFieldChange("description", e.target.value)}
+                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
+                  placeholder="Mô tả"
                 />
-              </button>
-            </div>
-          )
+              )
+            }
+            return <div className="truncate">{value || "-"}</div>
+          },
         },
-      },
-      {
-        key: "code",
-        field: "code",
-        label: "Mã trạng thái",
-        className: "w-[150px]",
-        render: (value: string, row: TelesalesTaskStatus) => {
-          if (isNewRow(row.id)) {
-            return <div className="text-gray-400 text-xs italic">Tự động</div>
-          }
-          return <div className="font-medium text-gray-600">{value}</div>
-        },
-      },
-      {
-        key: "label",
-        field: "label",
-        label: "Tên hiển thị",
-        className: "w-[200px]",
-        render: (value: string, row: TelesalesTaskStatus) => {
-          const isEditable = isEditing(row.id)
-          const isNew = isNewRow(row.id)
-          const rowData = (isEditable || isNew) && editingRow ? editingRow.data : null
+        {
+          key: "isActive",
+          field: "isActive",
+          label: "Trạng thái",
+          className: "w-[120px]",
+          render: (value: boolean, row: TelesalesTaskStatus) => {
+            const isEditable = isEditing(row.id)
+            const isNew = isNewRow(row.id)
+            const rowData = (isEditable || isNew) && editingRow ? editingRow.data : null
 
-          if (isEditable || isNew) {
-            return (
-              <input
-                type="text"
-                value={rowData?.label || ""}
-                onChange={(e) => onFieldChange("label", e.target.value)}
-                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Tên hiển thị"
-              />
-            )
-          }
-          return <div className="font-medium">{value}</div>
+            if (isEditable || isNew) {
+              return (
+                <select
+                  value={rowData?.isActive ? "true" : "false"}
+                  onChange={(e) => onFieldChange("isActive", e.target.value === "true")}
+                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
+                >
+                  <option value="true">Kích hoạt</option>
+                  <option value="false">Tắt</option>
+                </select>
+              )
+            }
+            return <StatusBadge variant={value ? "active" : "inactive"} />
+          },
         },
-      },
-      {
-        key: "description",
-        field: "description",
-        label: "Mô tả",
-        className: "w-[250px]",
-        render: (value: string, row: TelesalesTaskStatus) => {
-          const isEditable = isEditing(row.id)
-          const isNew = isNewRow(row.id)
-          const rowData = (isEditable || isNew) && editingRow ? editingRow.data : null
-
-          if (isEditable || isNew) {
-            return (
-              <input
-                type="text"
-                value={rowData?.description || ""}
-                onChange={(e) => onFieldChange("description", e.target.value)}
-                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="Mô tả"
-              />
-            )
-          }
-          return <div className="truncate">{value || "-"}</div>
+        {
+          key: "createdAt",
+          field: "createdAt",
+          label: "Ngày tạo",
+          className: "w-[160px]",
+          render: (value: Date | string, row: TelesalesTaskStatus) => {
+            if (isNewRow(row.id)) {
+              return <div className="text-gray-400 text-xs">-</div>
+            }
+            return <div className="text-gray-600">{formatDate(value, "HH:mm dd/MM/yyyy")}</div>
+          },
         },
-      },
-      {
-        key: "orderIndex",
-        field: "orderIndex",
-        label: "Thứ tự",
-        className: "w-[100px] text-center",
-        render: (value: number, row: TelesalesTaskStatus) => {
-          const isEditable = isEditing(row.id)
-          const isNew = isNewRow(row.id)
-          const rowData = (isEditable || isNew) && editingRow ? editingRow.data : null
-
-          if (isEditable || isNew) {
-            return (
-              <input
-                type="number"
-                value={rowData?.orderIndex ?? 0}
-                onChange={(e) => onFieldChange("orderIndex", parseInt(e.target.value) || 0)}
-                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary text-center"
-              />
-            )
-          }
-          return <div>{value}</div>
+        {
+          key: "updatedAt",
+          field: "updatedAt",
+          label: "Cập nhật lần cuối",
+          className: "w-[180px]",
+          render: (value: Date | string, row: TelesalesTaskStatus) => {
+            if (isNewRow(row.id)) {
+              return <div className="text-gray-400 text-xs">-</div>
+            }
+            return <div className="text-gray-600">{formatDate(value, "HH:mm dd/MM/yyyy")}</div>
+          },
         },
-      },
-      {
-        key: "isActive",
-        field: "isActive",
-        label: "Trạng thái",
-        className: "w-[120px]",
-        render: (value: boolean, row: TelesalesTaskStatus) => {
-          const isEditable = isEditing(row.id)
-          const isNew = isNewRow(row.id)
-          const rowData = (isEditable || isNew) && editingRow ? editingRow.data : null
-
-          if (isEditable || isNew) {
-            return (
-              <select
-                value={rowData?.isActive ? "true" : "false"}
-                onChange={(e) => onFieldChange("isActive", e.target.value === "true")}
-                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="true">Kích hoạt</option>
-                <option value="false">Tắt</option>
-              </select>
-            )
-          }
-          return <StatusBadge variant={value ? "active" : "inactive"} />
-        },
-      },
-      {
-        key: "createdAt",
-        field: "createdAt",
-        label: "Ngày tạo",
-        className: "w-[160px]",
-        render: (value: Date | string, row: TelesalesTaskStatus) => {
-          if (isNewRow(row.id)) {
-            return <div className="text-gray-400 text-xs">-</div>
-          }
-          return <div className="text-gray-600">{formatDate(value, "HH:mm dd/MM/yyyy")}</div>
-        },
-      },
-      {
-        key: "updatedAt",
-        field: "updatedAt",
-        label: "Cập nhật lần cuối",
-        className: "w-[180px]",
-        render: (value: Date | string, row: TelesalesTaskStatus) => {
-          if (isNewRow(row.id)) {
-            return <div className="text-gray-400 text-xs">-</div>
-          }
-          return <div className="text-gray-600">{formatDate(value, "HH:mm dd/MM/yyyy")}</div>
-        },
-      },
-    ]
+      ]
     },
     [editingRow, onEdit, onDelete, onSave, onCancel, onFieldChange],
   )

@@ -18,9 +18,6 @@ export class TelesalesTaskStatusEntity extends BaseSnowflakeEntity {
   @Column({ type: "text", nullable: true, name: "description" })
   description?: string; // Mô tả trạng thái
 
-  @Column({ type: "int", default: 0, name: "order_index" })
-  orderIndex: number; // Thứ tự hiển thị
-
   @Column({ type: "boolean", default: true, name: "is_active" })
   isActive: boolean; // Có kích hoạt hay không
 

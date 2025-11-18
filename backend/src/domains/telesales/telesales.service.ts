@@ -25,6 +25,12 @@ import { UpdateTaskStatusDto } from "./dto/update-task-status.dto";
 import { AddTaskNoteDto } from "./dto/add-task-note.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import { buildPhoneVariantsFromList } from "src/common/helper/handle-phone-number.helper";
+import {
+  EMPTY_PHONE_NUMBER_VARIANTS,
+  PhoneNumberVariants,
+} from "src/shared/types/phone-number-variants.type";
+import { CustomerEntity } from "../customers/entities/customer.entity";
 
 @Injectable()
 export class TelesalesService {
@@ -37,6 +43,8 @@ export class TelesalesService {
     private readonly logRepository: ITelesalesTaskLogRepository,
     @InjectRepository(TelesalesTaskStatusEntity)
     private readonly statusRepository: Repository<TelesalesTaskStatusEntity>,
+    @InjectRepository(CustomerEntity)
+    private readonly customerRepository: Repository<CustomerEntity>,
   ) {}
 
   /**
@@ -84,23 +92,23 @@ export class TelesalesService {
     dto: CreateTelesalesTaskDto,
     userId: string,
   ): Promise<TelesalesTaskEntity> {
-    // Nếu không có statusId, tìm status mặc định (code = "new_data")
-    // Nếu không tìm thấy status mặc định, cho phép tạo task với statusId = null
-    let statusId = dto.statusId;
-    if (!statusId) {
-      const defaultStatus = await this.statusRepository.findOne({
-        where: { code: "new_data", isActive: true },
-      });
-      // Không throw error nếu không tìm thấy, cho phép statusId = null
-      statusId = defaultStatus?.id || undefined;
-    }
+    const statusId =
+      dto.statusId ?? (await this.resolveDefaultStatusId()) ?? undefined;
+
+    const resolvedPhones: PhoneNumberVariants =
+      dto.phones ||
+      (dto.phone
+        ? buildPhoneVariantsFromList([dto.phone])
+        : EMPTY_PHONE_NUMBER_VARIANTS);
 
     const task = await this.taskRepository.create({
       ...dto,
       statusId,
+      isPendingInteraction: true,
+      isComplete: false,
       notes: [],
       // Nếu không có phones, khởi tạo với phone hiện tại
-      phones: dto.phones || (dto.phone ? [dto.phone] : []),
+      phones: resolvedPhones,
       updatedBy: userId, // User tạo task
     });
 
@@ -162,39 +170,53 @@ export class TelesalesService {
       throw new NotFoundException(`TelesalesTask with id ${id} not found`);
     }
 
-    // Kiểm tra xem có thể chuyển từ trạng thái hiện tại sang trạng thái mới không
-    // Nếu task chưa có statusId, cho phép chuyển sang bất kỳ status nào
-    if (task.statusId) {
-      const allowedActivities =
-        await this.activityRepository.findByFromStatusId(task.statusId);
-      const isAllowed = allowedActivities.some(
-        (activity) => activity.toStatusId === dto.toStatusId,
+    const activity = await this.activityRepository.findById(dto.activityId);
+    if (!activity) {
+      throw new NotFoundException(
+        `Activity with id ${dto.activityId} not found`,
       );
-
-      if (!isAllowed) {
-        const statusLabel = task.status?.label || "chưa có trạng thái";
-        throw new BadRequestException(
-          `Không thể chuyển từ trạng thái ${statusLabel} sang trạng thái mới`,
-        );
-      }
     }
 
-    const oldStatusId = task.statusId;
+    const currentStatusId = task.statusId ?? null;
+    const expectedFromStatus = activity.fromStatusId ?? null;
+    if (expectedFromStatus !== currentStatusId) {
+      const statusLabel = task.status?.label || "chưa có trạng thái";
+      throw new BadRequestException(
+        `Hành động không hợp lệ cho trạng thái ${statusLabel}`,
+      );
+    }
+
+    const targetStatus =
+      activity.toStatus ||
+      (await this.statusRepository.findOne({
+        where: { id: activity.toStatusId },
+      }));
+
+    if (!targetStatus) {
+      throw new NotFoundException(
+        `Status with id ${activity.toStatusId} not found`,
+      );
+    }
+
     const updatedTask = await this.taskRepository.update(id, {
-      statusId: dto.toStatusId,
+      statusId: activity.toStatusId,
+      actionId: activity.actionId,
+      isPendingInteraction: false,
+      isComplete: Boolean(targetStatus.metadata?.isComplete),
       updatedBy: userId,
     });
 
-    // Ghi log chuyển trạng thái
-    const statusLabel = task.status?.label || "chưa có trạng thái";
     await this.logRepository.create({
       taskId: id,
       activityType: TelesalesActivityType.STATUS_TRANSITION,
       userId,
-      fromStatusId: oldStatusId || undefined,
-      toStatusId: dto.toStatusId,
+      fromStatusId: currentStatusId || undefined,
+      toStatusId: activity.toStatusId,
       description:
-        dto.description || `Chuyển từ ${statusLabel} sang trạng thái mới`,
+        dto.description ||
+        `Thực hiện hành động ${
+          activity.action?.name || "không xác định"
+        } để chuyển trạng thái`,
     });
 
     return updatedTask;
@@ -254,24 +276,7 @@ export class TelesalesService {
       return [];
     }
 
-    return this.activityRepository.findByFromStatusId(task.statusId);
-  }
-
-  /**
-   * Lấy danh sách status có thể chuyển đến từ status hiện tại
-   */
-  async getAvailableStatuses(
-    statusId: string,
-  ): Promise<TelesalesTaskActivityEntity[]> {
-    // Kiểm tra status có tồn tại không
-    const status = await this.statusRepository.findOne({
-      where: { id: statusId, isActive: true },
-    });
-    if (!status) {
-      throw new NotFoundException(`Status with id ${statusId} not found`);
-    }
-
-    return this.activityRepository.findByFromStatusId(statusId);
+    return this.activityRepository.findByFromStatusId(task.statusId ?? null);
   }
 
   /**
@@ -297,15 +302,51 @@ export class TelesalesService {
     await this.taskRepository.delete(id);
   }
 
-  /**
-   * Tìm initial status từ activity có isInitial = true
-   */
-  async getInitialStatus(): Promise<TelesalesTaskStatusEntity | null> {
-    const initialActivity = await this.activityRepository.findInitialActivity();
-    if (!initialActivity) {
-      return null;
+  async resolveDefaultStatusId(): Promise<string | null> {
+    const preferred = await this.statusRepository.findOne({
+      where: { code: "new_data", isActive: true },
+    });
+    if (preferred) {
+      return preferred.id;
     }
-    return initialActivity.toStatus;
+
+    const firstActive = await this.statusRepository
+      .createQueryBuilder("status")
+      .where("status.isActive = :isActive", { isActive: true })
+      .orderBy("status.createdAt", "ASC")
+      .getOne();
+
+    return firstActive?.id ?? null;
+  }
+
+  async isExistingCustomer(phoneNumbers: string[]): Promise<boolean> {
+    if (!phoneNumbers || phoneNumbers.length === 0) {
+      return false;
+    }
+
+    const sanitized = phoneNumbers
+      .map((phone) => phone?.trim())
+      .filter((phone): phone is string => !!phone);
+
+    if (sanitized.length === 0) {
+      return false;
+    }
+
+    const result = await this.customerRepository
+      .createQueryBuilder("customer")
+      .where(
+        `EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(COALESCE(customer.phones::jsonb, '[]'::jsonb)) AS phone
+          WHERE phone->>'internationalNumber' = ANY (:phones)
+             OR phone->>'formattedNumber' = ANY (:phones)
+        )`,
+        { phones: sanitized },
+      )
+      .limit(1)
+      .getOne();
+
+    return !!result;
   }
 
   /**

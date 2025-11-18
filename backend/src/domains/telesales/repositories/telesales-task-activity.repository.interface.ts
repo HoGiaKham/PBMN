@@ -2,7 +2,7 @@ import { TelesalesTaskActivityEntity } from "../entities/telesales-task-activity
 
 export interface ITelesalesTaskActivityRepository {
   findByFromStatusId(
-    fromStatusId: string,
+    fromStatusId: string | null,
   ): Promise<TelesalesTaskActivityEntity[]>;
 
   findById(id: string): Promise<TelesalesTaskActivityEntity | null>;
@@ -19,10 +19,4 @@ export interface ITelesalesTaskActivityRepository {
   delete(id: string): Promise<void>;
 
   findAll(): Promise<TelesalesTaskActivityEntity[]>;
-
-  /**
-   * Tìm activity có isInitial = true (activity bắt đầu)
-   * Chỉ có 1 activity bắt đầu được phép
-   */
-  findInitialActivity(): Promise<TelesalesTaskActivityEntity | null>;
 }

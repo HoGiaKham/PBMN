@@ -16,6 +16,7 @@ import {
 } from "@/features/conversation-tags"
 import { addAssign, markConversationAsRead, removeAssign, syncMessages } from "@/features/conversation/services"
 import { FacebookConversation } from "@/features/conversation/types"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -693,9 +694,11 @@ function doesConversationMatchFilters(
 
   if (filters.unread === true && conv.isRead) return false
 
-  if (filters.hasPhone === true && (!conv.phoneNumbers || conv.phoneNumbers.length === 0))
-    return false
-  if (filters.hasPhone === false && conv.phoneNumbers && conv.phoneNumbers.length > 0) return false
+  if (filters.hasPhone !== undefined) {
+    const normalizedPhones = flattenPhoneNumberVariants(conv.phoneNumbers)
+    if (filters.hasPhone === true && normalizedPhones.length === 0) return false
+    if (filters.hasPhone === false && normalizedPhones.length > 0) return false
+  }
 
   if (filters.readByMe === true) {
     // TODO: Implement based on seenBy array

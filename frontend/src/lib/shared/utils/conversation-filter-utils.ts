@@ -1,4 +1,5 @@
 import { FacebookConversation } from "@/features/conversation/types"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 
 interface ConversationFilterOptions {
   searchValue?: string
@@ -67,7 +68,8 @@ export function doesConversationMatchFilters(
 
   // Check hasPhone filter
   if (filterHasPhone !== undefined) {
-    const hasPhone = conversation.phoneNumbers && conversation.phoneNumbers.length > 0
+    const normalizedPhones = flattenPhoneNumberVariants(conversation.phoneNumbers)
+    const hasPhone = normalizedPhones.length > 0
     if (filterHasPhone !== hasPhone) {
       return false // Không match hasPhone
     }

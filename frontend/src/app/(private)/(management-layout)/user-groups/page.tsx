@@ -9,7 +9,6 @@ import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { GetUserGroupDto } from "@/features/user-group/dto"
 import {
   deleteUserGroup,
-  removeMemberFromGroup,
 } from "@/features/user-group/services/user-group-service"
 import { UserGroup, UserGroupType } from "@/features/user-group/types"
 import { useUserGroupsQuery } from "@/hooks/queries/useUserGroupsQuery"
@@ -127,6 +126,7 @@ export default function UserGroupsPage() {
     const labels: Record<UserGroupType, string> = {
       [UserGroupType.DIGITAL_MARKETING]: "Digital Marketing",
       [UserGroupType.SALE]: "Bán hàng",
+      [UserGroupType.CUSTOMER_SERVICE]: "Chăm sóc khách hàng",
       [UserGroupType.HR]: "Nhân sự",
       [UserGroupType.ADMIN]: "Quản trị",
       [UserGroupType.SUPPORT]: "Hỗ trợ",
@@ -141,6 +141,7 @@ export default function UserGroupsPage() {
     const colorMap: Record<UserGroupType, { bg: string; text: string }> = {
       [UserGroupType.DIGITAL_MARKETING]: { bg: "bg-purple-50 text-purple-700 ring-1 ring-purple-200", text: "" },
       [UserGroupType.SALE]: { bg: "bg-blue-50 text-blue-700 ring-1 ring-blue-200", text: "" },
+      [UserGroupType.CUSTOMER_SERVICE]: { bg: "bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200", text: "" },
       [UserGroupType.HR]: { bg: "bg-pink-50 text-pink-700 ring-1 ring-pink-200", text: "" },
       [UserGroupType.ADMIN]: { bg: "bg-red-50 text-red-700 ring-1 ring-red-200", text: "" },
       [UserGroupType.SUPPORT]: { bg: "bg-green-50 text-green-700 ring-1 ring-green-200", text: "" },

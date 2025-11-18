@@ -10,6 +10,7 @@ import {
 } from "@/lib/server/getFacebookPublic"
 import clsx from "clsx"
 import Image from "next/image"
+import RoleCheckbox from "../RoleCheckbox"
 import { memo, SyntheticEvent, useCallback, useMemo, useState } from "react"
 import {
   LuCircleCheck as CheckCircle,
@@ -162,7 +163,7 @@ const FacebookAdChannelItem = memo(
         </td>
 
         {/* Actions */}
-        <td className="px-3 py-2 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]">
+        <td className="px-3 py-2 border-r border-b border-line min-w-[160px] max-w-[160px] w-[160px]">
           <button
             type="button"
             onClick={(e) => {
@@ -173,12 +174,12 @@ const FacebookAdChannelItem = memo(
             }}
             disabled={!acc.adChannel || !acc.initialConnected}
             className={clsx(
-              "w-full inline-flex items-center justify-center gap-2 pl-2.5 pr-3 py-1.5 text-[0.825rem] rounded font-semibold border transition-all",
+              "w-full inline-flex items-center justify-center gap-2 pl-2 pr-3 py-1.5 text-[0.775rem] tracking-tight rounded font-semibold border transition-all",
               "text-slate-700 border-line hover:border-primary hover:text-primary hover:bg-primary-bg",
               "disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-line disabled:hover:text-slate-700 disabled:hover:bg-transparent",
             )}
           >
-            <MonitorCog size={17} />
+            <MonitorCog size={15} />
             Cài đặt tài khoản
           </button>
         </td>
@@ -209,70 +210,14 @@ const FacebookAdChannelItem = memo(
         {/* Cost Ownership */}
         <td className="px-3 py-2 text-center border-r border-b border-line align-middle">
           <div className="flex flex-col items-center gap-1">
-            <label
-              className={clsx(
-                "relative inline-flex items-center justify-center rounded-md transition-all duration-150",
-                costSelectionEnabled
-                  ? "cursor-pointer hover:scale-105 active:scale-95"
-                  : "cursor-not-allowed opacity-60",
-              )}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <input
-                type="checkbox"
-                className="sr-only"
-                disabled={!costSelectionEnabled}
-                checked={costSelectionEnabled ? costSelected : false}
-                onChange={(event) => {
-                  if (!costSelectionEnabled || !onCostSelectionChange) return
-                  onCostSelectionChange(event.target.checked)
-                }}
-              />
-              <span
-                className={clsx(
-                  "flex h-5 w-5 items-center justify-center rounded border transition-all duration-150",
-                  // 🔽 Logic màu 3 trạng thái
-                  costSelectionEnabled
-                    ? costHasChanges
-                      ? "border-blue-800 bg-blue-800 text-white" // ✅ vừa thay đổi nhưng chưa lưu → primary
-                      : costSelected
-                        ? "border-green-800 bg-green-800 text-white" // ✅ đã áp dụng → xanh lá đậm
-                        : "border-slate-300 bg-white hover:border-primary" // ⚪ chưa chọn
-                    : "border-slate-200 bg-slate-100",
-                )}
-              >
-                {(costSelectionEnabled && (costSelected || costHasChanges)) && (
-                  <svg
-                    className="h-4 w-4 text-white" // ⬆️ to hơn một chút, rõ ràng
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={3}
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                  </svg>
-                )}
-              </span>
-            </label>
-
-            <span
-              className={clsx(
-                "text-[0.725rem] font-medium transition-colors duration-150 select-none",
-                costHasChanges
-                  ? "text-blue-800"
-                  : costSelected
-                    ? "text-green-800"
-                    : "text-slate-400",
-              )}
-            >
-              {costHasChanges
-                ? costSelected
-                  ? "Sẽ áp dụng"
-                  : "Sẽ gỡ bỏ"
-                : costSelected
-                  ? "Đã áp dụng"
-                  : "Chưa áp dụng"}
-            </span>
+            <RoleCheckbox
+              enabled={costSelectionEnabled}
+              selected={costSelected}
+              hasChanges={costHasChanges}
+              onChange={onCostSelectionChange}
+              showCheckmarkWhenHasChanges={false}
+              pendingColor="green"
+            />
           </div>
         </td>
 

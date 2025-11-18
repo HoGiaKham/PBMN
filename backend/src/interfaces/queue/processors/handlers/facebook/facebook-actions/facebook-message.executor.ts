@@ -4,7 +4,9 @@ import {
   extractUserNameFromFacebookConversation,
 } from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
-import { extractPhoneNumbers } from "src/common/helper/handle-phone-number.helper";
+import {
+  extractPhoneNumbersWithVariants,
+} from "src/common/helper/handle-phone-number.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
@@ -16,6 +18,12 @@ import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";
 import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
+import {
+  ensurePhoneNumberVariants,
+  mergePhoneNumberVariants,
+  PhoneNumberVariants,
+} from "src/shared/types/phone-number-variants.type";
+import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 
 @Injectable()
 export class FacebookMessageExecutor implements IFacebookActionExecutor {
@@ -303,20 +311,36 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       conversationUpdateData.hasNewPhoneNumbers &&
       conversationUpdateData.newPhoneNumbers
     ) {
+      // conversationUpdateData.phoneNumbers đã là PhoneNumberVariants (tất cả số - cả mới và cũ)
+      // conversationUpdateData.newPhoneVariants đã là PhoneNumberVariants (chỉ số mới với đầy đủ international, national, raw)
+      
+      // Đảm bảo allPhoneNumbers có đầy đủ thông tin (đã là PhoneNumberVariants)
+      const allPhoneNumbers = ensurePhoneNumberVariants(
+        conversationUpdateData.phoneNumbers,
+      );
+
+      // Sử dụng newPhoneVariants đã được lọc trong prepareConversationUpdateData
+      const newPhoneNumbers = ensurePhoneNumberVariants(
+        conversationUpdateData.newPhoneVariants,
+      );
+
       try {
         await this.telesaleProducer.enqueueTelesaleTask({
-          mid,
-          channelId: channel.id,
-          pageId,
-          phoneNumbers: conversationUpdateData.phoneNumbers || [], // Toàn bộ danh sách số điện thoại
-          newPhoneNumbers: conversationUpdateData.newPhoneNumbers, // Chỉ số điện thoại mới
-          text,
-          senderName: userName || undefined,
-          psid,
-          conversationId: conversation.conversationId || undefined,
+          allPhoneNumbers, // Tất cả số điện thoại (cả mới và cũ)
+          newPhoneNumbers, // Chỉ số điện thoại mới
+          sourceType: TelesalesTaskSourceType.FACEBOOK_PAGE, // Bắt buộc
+          // Metadata với type TelesalesTaskMessageMetadata (tất cả thông tin message đã được chuyển vào đây)
           metadata: {
-            direction,
-            date: date.toISOString(),
+            messageId: mid, // mid chính là messageId
+            channelId: channel.id,
+            providerId: channel.providerId,
+            providerName: channel.providerName,
+            conversationId: conversation.conversationId,
+            psid, // PSID đã được chuyển vào metadata
+            text,
+            senderName: userName,
+            receivedAt: date.toISOString(),
+            source: "facebook-message",
           },
         });
       } catch (error: any) {
@@ -589,9 +613,10 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     snippet?: string;
     lastMessageAt?: Date;
     direction?: "inbound" | "outbound";
-    phoneNumbers?: string[];
+    phoneNumbers?: PhoneNumberVariants;
     hasNewPhoneNumbers?: boolean;
     newPhoneNumbers?: string[];
+    newPhoneVariants?: PhoneNumberVariants; // Thêm variants cho số mới
     referral?: {
       source?: string;
       adId?: string;
@@ -610,16 +635,18 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     );
 
     // Trích xuất số điện thoại từ message text
-    const phoneNumbers = extractPhoneNumbers(text);
+    const { variants: extractedPhoneVariants, normalized: normalizedPhones } =
+      extractPhoneNumbersWithVariants(text);
 
     // Chuẩn bị dữ liệu cập nhật cơ bản
     const updateData: {
       snippet?: string;
       lastMessageAt?: Date;
       direction?: "inbound" | "outbound";
-      phoneNumbers?: string[];
+      phoneNumbers?: PhoneNumberVariants;
       hasNewPhoneNumbers?: boolean;
       newPhoneNumbers?: string[];
+      newPhoneVariants?: PhoneNumberVariants;
       referral?: {
         source?: string;
         adId?: string;
@@ -635,24 +662,61 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     };
 
     // Thêm số điện thoại nếu tìm thấy
-    if (phoneNumbers.length > 0) {
+    if (
+      extractedPhoneVariants.international.length > 0 ||
+      extractedPhoneVariants.national.length > 0 ||
+      extractedPhoneVariants.raw.length > 0
+    ) {
       // Lấy số điện thoại hiện có từ conversation
-      const existingPhoneNumbers = conversation.phoneNumbers || [];
-      // Tìm số điện thoại mới (chưa có trong conversation)
-      const newPhoneNumbers = phoneNumbers.filter(
-        (phone) => !existingPhoneNumbers.includes(phone),
+      const existingPhoneNumbers = ensurePhoneNumberVariants(
+        conversation.phoneNumbers,
       );
 
-      // Merge số điện thoại mới với số điện thoại hiện có và loại bỏ duplicate
-      const mergedPhoneNumbers = [
-        ...new Set([...existingPhoneNumbers, ...phoneNumbers]),
-      ];
+      // Tìm số điện thoại mới (chưa có trong conversation) dựa trên international format
+      const existingSet = new Set(existingPhoneNumbers.international);
+      const newPhoneNumbers = normalizedPhones.filter(
+        (phone) => !existingSet.has(phone),
+      );
+
+      // Merge số điện thoại mới với số điện thoại hiện có
+      const mergedPhoneNumbers = mergePhoneNumberVariants(
+        existingPhoneNumbers,
+        extractedPhoneVariants,
+      );
       updateData.phoneNumbers = mergedPhoneNumbers;
 
       // Set thông tin số điện thoại mới
       updateData.hasNewPhoneNumbers = newPhoneNumbers.length > 0;
       updateData.newPhoneNumbers =
         newPhoneNumbers.length > 0 ? newPhoneNumbers : undefined;
+      
+      // Lọc variants cho số mới: chỉ lấy những số có trong newPhoneNumbers (international format)
+      // extractedPhoneVariants có cùng index cho international, national, raw (cùng một số điện thoại)
+      if (newPhoneNumbers.length > 0) {
+        const newPhoneSet = new Set(newPhoneNumbers);
+        const newPhoneVariants: PhoneNumberVariants = {
+          international: [],
+          national: [],
+          raw: [],
+        };
+
+        // Lặp qua tất cả số đã extract và chỉ lấy những số mới
+        extractedPhoneVariants.international.forEach((intPhone, index) => {
+          if (newPhoneSet.has(intPhone)) {
+            newPhoneVariants.international.push(intPhone);
+            if (extractedPhoneVariants.national[index]) {
+              newPhoneVariants.national.push(
+                extractedPhoneVariants.national[index],
+              );
+            }
+            if (extractedPhoneVariants.raw[index]) {
+              newPhoneVariants.raw.push(extractedPhoneVariants.raw[index]);
+            }
+          }
+        });
+
+        updateData.newPhoneVariants = newPhoneVariants;
+      }
     }
 
     if (referral) {

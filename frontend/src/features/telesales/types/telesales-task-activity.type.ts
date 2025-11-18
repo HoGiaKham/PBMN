@@ -1,26 +1,46 @@
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { TelesalesTaskStatus } from "./telesales-task-status.type"
+import { UserGroupType } from "@/features/user-group/types"
+import { TelesalesAction } from "./telesales-action.type"
+
+export interface ScheduledAction {
+  id: string
+  delayMs: number
+  targetStatusId: string
+  conditions?: {
+    requireStatusUnchanged?: boolean
+    [key: string]: any
+  }
+  isActive?: boolean
+  description?: string
+}
+
+export type TelesalesTaskActivityMetadata = {
+  allowedGroupTypes?: UserGroupType[]
+  behavior?: {
+    type: "complete" | "scheduler"
+    description?: string
+  }
+  scheduledActions?: ScheduledAction[]
+} | null
 
 export interface TelesalesTaskActivity extends IdentifiableEntity, TimestampedEntity {
-  fromStatusId: string
-  fromStatus: TelesalesTaskStatus
+  fromStatusId: string | null
+  fromStatus?: TelesalesTaskStatus | null
   toStatusId: string
   toStatus: TelesalesTaskStatus
-  label?: string | null
-  action?: string | null
-  orderIndex: number
+  actionId: string
+  action?: TelesalesAction | null
   isActive: boolean
-  metadata?: Record<string, any> | null
+  metadata?: TelesalesTaskActivityMetadata
 }
 
 export interface CreateTelesalesTaskActivityDto {
-  fromStatusId: string
+  fromStatusId?: string | null
   toStatusId: string
-  label?: string
-  action?: string
-  orderIndex?: number
+  actionId: string
   isActive?: boolean
-  metadata?: Record<string, any>
+  metadata?: TelesalesTaskActivityMetadata
 }
 
 export type UpdateTelesalesTaskActivityDto = Partial<CreateTelesalesTaskActivityDto>

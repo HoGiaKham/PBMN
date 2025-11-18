@@ -34,6 +34,7 @@ import { FacebookPageWithStatus } from "./dto/facebook-page-with-status.dto";
 import { SyncLogStatus } from "src/domains/channels/entities/channel-sync-log.entity";
 import { IChannelSyncLogRepository } from "src/domains/channels/repositories/channel-sync-log.repository.interface";
 import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
+import { AccountChannelRole } from "src/domains/channels/types/enums/account-channel-role.enum";
 
 @Injectable()
 export class FacebookPagesService {
@@ -123,6 +124,8 @@ export class FacebookPagesService {
           webhook_status: ChannelWebhookStatusEnum;
           sync_status: ChannelSyncStatusEnum;
           last_synced_at: Date | null;
+          account_channel_id: string;
+          roles: AccountChannelRole[];
         }>
       >(dbCacheKey);
 
@@ -147,6 +150,7 @@ export class FacebookPagesService {
             "ch.webhookStatus AS webhook_status",
             "ch.id AS channel_id",
             "ch.providerId AS provider_id",
+            "ac.roles AS roles",
           ]);
 
         rows = await qb.getRawMany<{
@@ -156,6 +160,8 @@ export class FacebookPagesService {
           webhook_status: ChannelWebhookStatusEnum;
           sync_status: ChannelSyncStatusEnum;
           last_synced_at: Date | null;
+          account_channel_id: string;
+          roles: AccountChannelRole[];
         }>();
 
         // Cache DB query với TTL ngắn (30 giây)
@@ -181,6 +187,8 @@ export class FacebookPagesService {
           lastSyncedAt: hit?.last_synced_at,
           isConnected: hit?.is_active,
           initialConnected: hit?.is_active,
+          accountChannelId: hit?.account_channel_id,
+          roles: hit?.roles,
         };
       });
 
@@ -244,25 +252,24 @@ export class FacebookPagesService {
             }
 
             // Kiểm tra accountChannel mapping
-            const existingAccountChannel =
-              await this.accountChannelRepo.findOne({
-                where: {
-                  userId,
-                  accountId,
-                  channelId: channel.id,
-                },
-              });
+            let accountChannel = await this.accountChannelRepo.findOne({
+              where: {
+                userId,
+                accountId,
+                channelId: channel.id,
+              },
+            });
 
-            if (existingAccountChannel) {
-              existingAccountChannel.isActive = true;
-              existingAccountChannel.accessToken = page.access_token;
-              existingAccountChannel.tasks = page.tasks;
-              existingAccountChannel.businessId = page.business?.id;
-              existingAccountChannel.businessName = page.business?.name;
-              existingAccountChannel.expiresAt = accountUser.expiresAt;
-              await this.accountChannelRepo.save(existingAccountChannel);
+            if (accountChannel) {
+              accountChannel.isActive = true;
+              accountChannel.accessToken = page.access_token;
+              accountChannel.tasks = page.tasks;
+              accountChannel.businessId = page.business?.id;
+              accountChannel.businessName = page.business?.name;
+              accountChannel.expiresAt = accountUser.expiresAt;
+              accountChannel = await this.accountChannelRepo.save(accountChannel);
             } else {
-              await this.accountChannelRepo.insert({
+              const insertResult = await this.accountChannelRepo.insert({
                 userId,
                 accountId,
                 channelId: channel.id,
@@ -273,12 +280,17 @@ export class FacebookPagesService {
                 businessName: page.business?.name,
                 expiresAt: accountUser.expiresAt,
               });
+              // Lấy accountChannel vừa tạo
+              accountChannel = await this.accountChannelRepo.findOne({
+                where: { id: insertResult.identifiers[0].id },
+              });
             }
 
             // Trả về thông tin để subscribe webhook và enqueue job
             return {
               pageId: page.id,
               channelId: channel.id,
+              accountChannelId: accountChannel?.id,
               accessToken: page.access_token,
               success: true,
             };
@@ -394,10 +406,11 @@ export class FacebookPagesService {
         data: {
           count: successfulPages.length,
           channelIds: successfulPages.map((r) => r.channelId),
-          // Mapping pageId -> channelId để frontend có thể update state
+          // Mapping pageId -> channelId và accountChannelId để frontend có thể update state
           pageChannelMap: successfulPages.map((r) => ({
             pageId: r.pageId,
             channelId: r.channelId,
+            accountChannelId: r.accountChannelId,
           })),
           webhookStatus: {
             success: webhookResults.results.filter((r) => r.success).length,

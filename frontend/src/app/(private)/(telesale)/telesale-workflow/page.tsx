@@ -1,7 +1,7 @@
 "use client"
 
 import HeaderSectionPage from "@/components/common/HeaderSectionPage"
-import TelesaleSidebar from "@/components/common/TelesaleSidebar"
+import TelesaleSidebar from "@/app/(private)/(telesale)/telesale-workflow/components/TelesaleSidebar"
 import {
   ManagementLayoutProvider,
   useManagementLayoutState,
@@ -13,8 +13,10 @@ import { useEffect } from "react"
 import { BiHistory } from "react-icons/bi"
 import TaskStatusTab from "./components/TaskStatusTab"
 import TaskActivityTab from "./components/TaskActivityTab"
+import TaskActionTab from "./components/TaskActionTab"
+import AssignmentFlowTab from "./components/AssignmentFlowTab"
 
-type TabKey = "task-activity" | "task-status"
+type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow"
 
 export default function TelesaleWorkflowPage() {
   return (
@@ -34,7 +36,7 @@ function Layout() {
     setHeaderSectionPage({
       title: "Telesale",
       subTitle: "Quản lý quy trình và trạng thái telesale",
-      icon: <BiHistory className="text-primary" />,
+      icon: <BiHistory size={24} className="text-primary" />,
     })
   }, [setHeaderSectionPage])
 
@@ -48,18 +50,22 @@ function Layout() {
       >
         <HeaderSectionPage {...headerSectionPage} />
       </div>
-      <div className="lg:pt-[70px] pt-[70px] w-full flex h-screen-minus-header-section">
-        {/* Fixed Sidebar */}
-        <div className="w-[350px] h-screen-minus-header-section relative flex-shrink-0">
-          <div className="absolute top-0 left-0 w-full h-full">
-            <TelesaleSidebar />
+      <div className="mt-[var(--header-section-height)]">
+        <div className="w-full flex h-screen-minus-header-section">
+          {/* Fixed Sidebar */}
+          <div className="w-[350px] h-screen-minus-header-section relative flex-shrink-0">
+            <div className="absolute top-0 left-0 w-full h-full">
+              <TelesaleSidebar />
+            </div>
           </div>
-        </div>
 
-        {/* Scrollable Main Content */}
-        <div className="h-full flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
-          {tab === "task-activity" && <TaskActivityTab />}
-          {tab === "task-status" && <TaskStatusTab />}
+          {/* Scrollable Main Content */}
+          <div className="h-screen-minus-header-section flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
+            {tab === "task-activity" && <TaskActivityTab />}
+            {tab === "task-status" && <TaskStatusTab />}
+            {tab === "task-action" && <TaskActionTab />}
+            {tab === "task-flow" && <AssignmentFlowTab />}
+          </div>
         </div>
       </div>
     </>

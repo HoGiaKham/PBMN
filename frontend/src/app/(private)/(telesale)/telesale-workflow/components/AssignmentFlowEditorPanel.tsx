@@ -1,0 +1,910 @@
+"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
+import {
+  createTelesaleFlowAssignment,
+  updateTelesaleFlowAssignment,
+} from "@/features/telesales/services/telesale-flow-assignment.service"
+import {
+  AssignmentFlowChannelOption,
+  FlowUserSnapshot,
+  FlowInitialStatusConfig,
+} from "@/features/telesales/types"
+import {
+  useAssignableChannelsQuery,
+  useResolveTelesaleFlowUsersQuery,
+  useTelesaleFlowAssignmentQuery,
+} from "@/hooks/queries/useTelesaleFlowAssignmentQuery"
+import { getUserGroups } from "@/features/user-group/services/user-group-service"
+import { PaginatedResult } from "@/lib/shared/types"
+import { UserGroup, UserGroupType } from "@/features/user-group/types"
+import { useQuery } from "@tanstack/react-query"
+import { FiAlertTriangle, FiLoader, FiSearch } from "react-icons/fi"
+import Image from "next/image"
+import { queryClientParams } from "@/lib/server"
+import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
+import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
+
+type AssignmentFlowEditorPanelProps = {
+  action: "add" | "edit"
+  flowId?: string
+  onClose: () => void
+  onSuccess: () => void
+}
+
+type FormState = {
+  name: string
+  description?: string
+  isActive: boolean
+  channelIds: string[]
+  groupIds: string[]
+  assignedUserIds: string[]
+  initialStatusConfig: FlowInitialStatusConfig
+}
+
+const initialState: FormState = {
+  name: "",
+  description: "",
+  isActive: true,
+  channelIds: [],
+  groupIds: [],
+  assignedUserIds: [],
+  initialStatusConfig: {},
+}
+
+export default function AssignmentFlowEditorPanel({
+  action,
+  flowId,
+  onClose,
+  onSuccess,
+}: AssignmentFlowEditorPanelProps) {
+  const isEditMode = action === "edit" && !!flowId
+  const [formState, setFormState] = useState<FormState>(initialState)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { setMessage } = useMessageToastStore()
+
+  const { data: channelOptions, isLoading: loadingChannels } = useAssignableChannelsQuery()
+  const {
+    data: flowDetail,
+    isFetching: loadingDetail,
+  } = useTelesaleFlowAssignmentQuery(flowId)
+  const groupQuery = useQuery<PaginatedResult<UserGroup>, Error>({
+    queryKey: ["user-groups", "all"],
+    queryFn: () => getUserGroups({ page: 1, limit: 200, isActive: true }),
+    ...queryClientParams,
+  })
+
+  const groupOptions = useMemo(() => groupQuery.data?.data ?? [], [groupQuery.data?.data])
+  const statusQuery = useQuery({
+    queryKey: [TELESALES_TASK_STATUS_KEY, "flow-initial"],
+    queryFn: () => getAllTelesalesTaskStatuses(true),
+    ...queryClientParams,
+  })
+  const statusOptions = statusQuery.data ?? []
+  const [channelSearch, setChannelSearch] = useState("")
+  const [groupSearch, setGroupSearch] = useState("")
+
+  const availableChannelOptions = useMemo(() => {
+    if (!channelOptions) return []
+    return channelOptions.filter(
+      (opt) => !opt.assignedFlowId || opt.assignedFlowId === flowId,
+    )
+  }, [channelOptions, flowId])
+
+  const filteredChannelOptions = useMemo(() => {
+    if (!channelSearch.trim()) return availableChannelOptions
+    const searchLower = channelSearch.toLowerCase()
+    return availableChannelOptions.filter(
+      (opt) =>
+        opt.providerName?.toLowerCase().includes(searchLower) ||
+        opt.providerId?.toLowerCase().includes(searchLower),
+    )
+  }, [availableChannelOptions, channelSearch])
+
+  const filteredGroupOptions = useMemo(() => {
+    if (!groupSearch.trim()) return groupOptions
+    const searchLower = groupSearch.toLowerCase()
+    return groupOptions.filter(
+      (group) =>
+        group.name.toLowerCase().includes(searchLower) ||
+        getGroupTypeLabel(group.type).toLowerCase().includes(searchLower),
+    )
+  }, [groupOptions, groupSearch])
+
+  const { data: resolvedUsers, isFetching: resolvingUsers } = useResolveTelesaleFlowUsersQuery(
+    formState.groupIds.length ? { groupIds: formState.groupIds } : undefined,
+  )
+
+  // Group users by groupId
+  const usersByGroup = useMemo(() => {
+    if (!resolvedUsers) return new Map<string, FlowUserSnapshot[]>()
+    const map = new Map<string, FlowUserSnapshot[]>()
+    resolvedUsers.forEach((user) => {
+      user.groupIds.forEach((groupId) => {
+        if (!map.has(groupId)) {
+          map.set(groupId, [])
+        }
+        map.get(groupId)!.push(user)
+      })
+    })
+    return map
+  }, [resolvedUsers])
+
+  const statusSelectOptions = useMemo(
+    () =>
+      statusOptions.map((status) => ({
+        id: status.id,
+        label: status.label,
+      })),
+    [statusOptions],
+  )
+
+  useEffect(() => {
+    if (!isEditMode) {
+      setFormState(initialState)
+    }
+  }, [isEditMode])
+
+  useEffect(() => {
+    if (!isEditMode || !flowDetail) return
+    setFormState({
+      name: flowDetail.name,
+      description: flowDetail.description,
+      isActive: flowDetail.isActive,
+      channelIds: flowDetail.channels.map((item) => item.channelId),
+      groupIds: flowDetail.groups.map((item) => item.groupId),
+      assignedUserIds: flowDetail.assignedUserIds ?? [],
+      initialStatusConfig: flowDetail.initialStatusConfig ?? {},
+    })
+  }, [flowDetail, isEditMode])
+
+  useEffect(() => {
+    if (!resolvedUsers) return
+    setFormState((prev) => {
+      const allowed = new Set(resolvedUsers.map((user) => user.userId))
+      const nextAssigned = prev.assignedUserIds.filter((id) => allowed.has(id))
+      return { ...prev, assignedUserIds: nextAssigned }
+    })
+  }, [resolvedUsers])
+
+
+  const handleToggleGroup = (group: UserGroup) => {
+    const isSelected = formState.groupIds.includes(group.id)
+    if (isSelected) {
+      setFormState((prev) => ({
+        ...prev,
+        groupIds: prev.groupIds.filter((id) => id !== group.id),
+        assignedUserIds: prev.assignedUserIds.filter((id) => {
+          const user = resolvedUsers?.find((u) => u.userId === id)
+          return user && !user.groupIds.includes(group.id)
+        }),
+      }))
+    } else {
+      setFormState((prev) => {
+        const groupUsers = usersByGroup.get(group.id) ?? []
+        const newUserIds = groupUsers.map((u) => u.userId)
+        return {
+          ...prev,
+          groupIds: [...prev.groupIds, group.id],
+          assignedUserIds: [...new Set([...prev.assignedUserIds, ...newUserIds])],
+        }
+      })
+    }
+  }
+
+  const handleToggleChannel = (channel: AssignmentFlowChannelOption) => {
+    const isSelected = formState.channelIds.includes(channel.channelId)
+    if (isSelected) {
+      setFormState((prev) => ({
+        ...prev,
+        channelIds: prev.channelIds.filter((id) => id !== channel.channelId),
+      }))
+    } else {
+      setFormState((prev) => ({
+        ...prev,
+        channelIds: [...prev.channelIds, channel.channelId],
+      }))
+    }
+  }
+
+  const handleSelectUsers = (userIds: string[]) => {
+    setFormState((prev) => ({
+      ...prev,
+      assignedUserIds: userIds,
+    }))
+  }
+
+  const handleSelectAllChannels = () => {
+    const allChannelIds = filteredChannelOptions.map((ch) => ch.channelId)
+    setFormState((prev) => ({
+      ...prev,
+      channelIds: allChannelIds,
+    }))
+  }
+
+  const handleDeselectAllChannels = () => {
+    setFormState((prev) => ({
+      ...prev,
+      channelIds: [],
+    }))
+  }
+
+  const handleSelectAllGroups = () => {
+    const allGroupIds = filteredGroupOptions.map((g) => g.id)
+    setFormState((prev) => {
+      const allUserIds = new Set<string>()
+      allGroupIds.forEach((groupId) => {
+        const groupUsers = usersByGroup.get(groupId) ?? []
+        groupUsers.forEach((user) => allUserIds.add(user.userId))
+      })
+      return {
+        ...prev,
+        groupIds: allGroupIds,
+        assignedUserIds: Array.from(allUserIds),
+      }
+    })
+  }
+
+  const handleDeselectAllGroups = () => {
+    setFormState((prev) => ({
+      ...prev,
+      groupIds: [],
+      assignedUserIds: [],
+    }))
+  }
+
+  const handleInitialStatusChange = (
+    field: keyof FlowInitialStatusConfig,
+    value: string | null,
+  ) => {
+    setFormState((prev) => ({
+      ...prev,
+      initialStatusConfig: {
+        ...prev.initialStatusConfig,
+        [field]: value || undefined,
+      },
+    }))
+  }
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    setIsSubmitting(true)
+    try {
+      if (!formState.channelIds.length) {
+        throw new Error("Vui lòng chọn ít nhất một page")
+      }
+      if (!formState.groupIds.length) {
+        throw new Error("Vui lòng chọn ít nhất một nhóm")
+      }
+      if (!formState.assignedUserIds.length) {
+        throw new Error("Vui lòng chọn ít nhất một thành viên xử lý")
+      }
+
+      if (isEditMode && flowId) {
+        await updateTelesaleFlowAssignment(flowId, formState)
+        setMessage([
+          {
+            type: "success",
+            content: "Đã cập nhật cấu hình phân phối",
+          },
+        ])
+      } else {
+        await createTelesaleFlowAssignment(formState)
+        setMessage([
+          {
+            type: "success",
+            content: "Đã tạo cấu hình phân phối",
+          },
+        ])
+      }
+
+      onSuccess()
+    } catch (error: any) {
+      setMessage([
+        {
+          type: "error",
+          content: error?.message ?? "Không thể lưu cấu hình. Vui lòng thử lại sau",
+        },
+      ])
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+
+  return (
+    <div className="bg-white border border-line rounded-md overflow-hidden">
+      <form className="p-3 space-y-4" onSubmit={handleSubmit}>
+        {(loadingDetail && isEditMode) ? (
+          <div className="flex items-center gap-2 text-sm text-slate-500">
+            <FiLoader className="animate-spin" />
+            Đang tải dữ liệu cấu hình...
+          </div>
+        ) : (
+          <>
+            <div className="space-y-2">
+              <label className="block text-sm font-semibold text-slate-600">
+                Tên luồng
+                <input
+                  type="text"
+                  value={formState.name}
+                  onChange={(e) =>
+                    setFormState((prev) => ({ ...prev, name: e.target.value }))
+                  }
+                  className="mt-1 w-full border border-line rounded px-3 py-1.5 text-sm focus:border-primary focus:outline-none"
+                  placeholder="VD: Luồng phân phối page miền Tây"
+                  required
+                />
+              </label>
+              <label className="block text-sm font-semibold text-slate-600">
+                Mô tả
+                <textarea
+                  value={formState.description ?? ""}
+                  onChange={(e) =>
+                    setFormState((prev) => ({ ...prev, description: e.target.value }))
+                  }
+                  className="mt-1 w-full border border-line rounded px-3 py-1.5 text-sm focus:border-primary focus:outline-none"
+                  rows={2}
+                  placeholder="Ghi chú nhanh về các page / nhóm xử lý trong luồng này"
+                />
+              </label>
+              <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600">
+                <input
+                  type="checkbox"
+                  checked={formState.isActive}
+                  onChange={(e) =>
+                    setFormState((prev) => ({
+                      ...prev,
+                      isActive: e.target.checked,
+                    }))
+                  }
+                  className="h-4 w-4 rounded border border-line"
+                />
+                Luồng đang hoạt động
+              </label>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-sm font-semibold text-slate-600">Thông tin tổng quan</div>
+              <div className="grid grid-cols-3 gap-2">
+                <SnapshotTile label="Page" value={formState.channelIds.length} />
+                <SnapshotTile label="Nhóm" value={formState.groupIds.length} />
+                <SnapshotTile label="Thành viên" value={formState.assignedUserIds.length} />
+              </div>
+            </div>
+
+            {statusSelectOptions.length > 0 && (
+              <section className="space-y-2 rounded border border-line/70 bg-slate-50 p-3">
+                <div>
+                  <p className="text-sm font-semibold text-slate-700">Trạng thái khởi tạo</p>
+                  <p className="text-xs text-slate-500">
+                    Quy định trạng thái mặc định khi phân phối dữ liệu mới và cách xử lý khách hàng cũ.
+                  </p>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <StatusSelector
+                    label="Mặc định"
+                    placeholder="Chọn trạng thái..."
+                    value={formState.initialStatusConfig.defaultStatusId ?? ""}
+                    options={statusSelectOptions}
+                    onChange={(value) => handleInitialStatusChange("defaultStatusId", value)}
+                  />
+                  <StatusSelector
+                    label="Khách hàng mới"
+                    placeholder="Theo cấu hình mặc định"
+                    value={formState.initialStatusConfig.newCustomerStatusId ?? ""}
+                    options={statusSelectOptions}
+                    onChange={(value) => handleInitialStatusChange("newCustomerStatusId", value)}
+                  />
+                  <StatusSelector
+                    label="Khách hàng cũ"
+                    placeholder="Theo cấu hình mặc định"
+                    value={formState.initialStatusConfig.existingCustomerStatusId ?? ""}
+                    options={statusSelectOptions}
+                    onChange={(value) => handleInitialStatusChange("existingCustomerStatusId", value)}
+                  />
+                </div>
+              </section>
+            )}
+
+            <div className="grid grid-cols-2 gap-3">
+              <ChannelList
+                channels={filteredChannelOptions}
+                selectedChannelIds={formState.channelIds}
+                onToggle={handleToggleChannel}
+                onSelectAll={handleSelectAllChannels}
+                onDeselectAll={handleDeselectAllChannels}
+                search={channelSearch}
+                onSearchChange={setChannelSearch}
+                loading={loadingChannels || loadingDetail}
+              />
+
+              <GroupList
+                groups={filteredGroupOptions}
+                selectedGroupIds={formState.groupIds}
+                onToggle={handleToggleGroup}
+                onSelectAll={handleSelectAllGroups}
+                onDeselectAll={handleDeselectAllGroups}
+                search={groupSearch}
+                onSearchChange={setGroupSearch}
+                loading={groupQuery.isLoading}
+              />
+            </div>
+
+            <section className="bg-slate-50 border border-dashed border-line rounded p-3 space-y-2">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-slate-700">Danh sách thành viên</p>
+                  <p className="text-xs text-slate-500">
+                    Tự động tổng hợp từ các nhóm đã chọn, có thể loại bỏ thủ công.
+                  </p>
+                </div>
+                {resolvingUsers && <FiLoader className="animate-spin text-slate-500" />}
+              </div>
+              <UsersByGroupList
+                selectedGroupIds={formState.groupIds}
+                usersByGroup={usersByGroup}
+                groupOptions={groupOptions}
+                selectedUserIds={formState.assignedUserIds}
+                onChange={handleSelectUsers}
+                disabled={!formState.groupIds.length}
+              />
+            </section>
+          </>
+        )}
+
+        <div className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 flex gap-2">
+          <FiAlertTriangle className="mt-0.5 flex-shrink-0" size={14} />
+          <p>
+            Khi lưu cấu hình, các page đã chọn sẽ chỉ phân phối về những thành viên bên
+            dưới. Một page chỉ thuộc một cấu hình.
+          </p>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 border-t border-line">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-2 text-sm rounded border border-line text-slate-600 hover:bg-slate-50"
+          >
+            Đóng
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="px-3 py-2 text-sm font-medium rounded bg-primary text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            {isSubmitting && <FiLoader className="animate-spin" />}
+            {isEditMode ? "Lưu thay đổi" : "Tạo cấu hình"}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+function getGroupTypeLabel(type: UserGroupType): string {
+  const labels: Record<UserGroupType, string> = {
+    [UserGroupType.DIGITAL_MARKETING]: "Marketing",
+    [UserGroupType.SALE]: "Bán hàng",
+    [UserGroupType.CUSTOMER_SERVICE]: "Chăm sóc khách hàng",
+    [UserGroupType.HR]: "Nhân sự",
+    [UserGroupType.ADMIN]: "Quản trị",
+    [UserGroupType.SUPPORT]: "Hỗ trợ",
+    [UserGroupType.FINANCE]: "Tài chính",
+    [UserGroupType.OPERATIONS]: "Vận hành",
+    [UserGroupType.OTHER]: "Khác",
+  }
+  return labels[type] || type
+}
+
+function getTypeColorClasses(type: UserGroupType) {
+  const colorMap: Record<UserGroupType, { bg: string; text: string }> = {
+    [UserGroupType.DIGITAL_MARKETING]: { bg: "bg-purple-50 text-purple-700 ring-1 ring-purple-200", text: "" },
+    [UserGroupType.SALE]: { bg: "bg-blue-50 text-blue-700 ring-1 ring-blue-200", text: "" },
+    [UserGroupType.CUSTOMER_SERVICE]: { bg: "bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200", text: "" },
+    [UserGroupType.HR]: { bg: "bg-pink-50 text-pink-700 ring-1 ring-pink-200", text: "" },
+    [UserGroupType.ADMIN]: { bg: "bg-red-50 text-red-700 ring-1 ring-red-200", text: "" },
+    [UserGroupType.SUPPORT]: { bg: "bg-green-50 text-green-700 ring-1 ring-green-200", text: "" },
+    [UserGroupType.FINANCE]: { bg: "bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200", text: "" },
+    [UserGroupType.OPERATIONS]: { bg: "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200", text: "" },
+    [UserGroupType.OTHER]: { bg: "bg-gray-50 text-gray-700 ring-1 ring-gray-200", text: "" }
+  }
+
+  return colorMap[type] || colorMap[UserGroupType.OTHER]
+}
+
+function SnapshotTile({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="rounded border border-line bg-slate-50 px-3 py-2">
+      <p className="text-[0.7rem] uppercase tracking-wide text-slate-500 font-semibold">
+        {label}
+      </p>
+      <p className="text-xl font-bold text-slate-800">{value}</p>
+    </div>
+  )
+}
+
+type StatusSelectorProps = {
+  label: string
+  value: string
+  placeholder: string
+  options: { id: string; label: string }[]
+  onChange: (value: string | null) => void
+}
+
+function StatusSelector({ label, value, placeholder, options, onChange }: StatusSelectorProps) {
+  return (
+    <label className="text-xs font-semibold text-slate-600 flex flex-col gap-1">
+      {label}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value || null)}
+        className="w-full rounded border border-line bg-white px-2 py-1.5 text-sm focus:border-primary focus:outline-none"
+      >
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option.id} value={option.id}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+type ChannelListProps = {
+  channels: AssignmentFlowChannelOption[]
+  selectedChannelIds: string[]
+  onToggle: (channel: AssignmentFlowChannelOption) => void
+  onSelectAll: () => void
+  onDeselectAll: () => void
+  search: string
+  onSearchChange: (value: string) => void
+  loading?: boolean
+}
+
+function ChannelList({
+  channels,
+  selectedChannelIds,
+  onToggle,
+  onSelectAll,
+  onDeselectAll,
+  search,
+  onSearchChange,
+  loading,
+}: ChannelListProps) {
+  const allSelected = channels.length > 0 && selectedChannelIds.length === channels.length
+  const someSelected = selectedChannelIds.length > 0 && selectedChannelIds.length < channels.length
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="block text-sm font-semibold text-slate-600">Chọn page (channel)</label>
+        <div className="flex items-center gap-1">
+          {channels.length > 0 && (
+            <>
+              {!allSelected && (
+                <button
+                  type="button"
+                  onClick={onSelectAll}
+                  className="text-xs px-2 py-1 text-primary hover:bg-primary/10 rounded border border-primary transition-colors"
+                >
+                  Chọn tất cả
+                </button>
+              )}
+              {(allSelected || someSelected) && (
+                <button
+                  type="button"
+                  onClick={onDeselectAll}
+                  className="text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors"
+                >
+                  Bỏ chọn tất cả
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+      <div className="relative">
+        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Tìm theo tên hoặc ID page..."
+          className="w-full pl-9 pr-3 py-2 text-sm border border-line rounded focus:border-primary focus:outline-none"
+        />
+      </div>
+      <div className="border border-line rounded max-h-[400px] overflow-y-auto custom-scrollbar">
+        {loading ? (
+          <div className="p-4 text-center text-sm text-slate-500">
+            <FiLoader className="animate-spin mx-auto mb-2" />
+            Đang tải...
+          </div>
+        ) : channels.length === 0 ? (
+          <div className="p-4 text-center text-sm text-slate-500">
+            {search ? "Không tìm thấy page nào" : "Chưa có page nào"}
+          </div>
+        ) : (
+          <div className="divide-y divide-line">
+            {channels.map((channel) => {
+              const isSelected = selectedChannelIds.includes(channel.channelId)
+              const avatarUrl = channel.providerId
+                ? `https://graph.facebook.com/v19.0/${channel.providerId}/picture?type=large`
+                : null
+              return (
+                <button
+                  key={channel.channelId}
+                  type="button"
+                  onClick={() => onToggle(channel)}
+                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${
+                    isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
+                  }`}
+                >
+                  {avatarUrl && (
+                    <div className="flex-shrink-0">
+                      <Image
+                        src={avatarUrl}
+                        alt={channel.providerName || ""}
+                        width={40}
+                        height={40}
+                        className="rounded-full"
+                        unoptimized
+                      />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {channel.providerName || "Không có tên"}
+                    </p>
+                    {channel.providerId && (
+                      <p className="text-xs text-slate-500 truncate">ID: {channel.providerId}</p>
+                    )}
+                  </div>
+                  {isSelected && (
+                    <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-white" />
+                    </div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+type GroupListProps = {
+  groups: UserGroup[]
+  selectedGroupIds: string[]
+  onToggle: (group: UserGroup) => void
+  onSelectAll: () => void
+  onDeselectAll: () => void
+  search: string
+  onSearchChange: (value: string) => void
+  loading?: boolean
+}
+
+function GroupList({
+  groups,
+  selectedGroupIds,
+  onToggle,
+  onSelectAll,
+  onDeselectAll,
+  search,
+  onSearchChange,
+  loading,
+}: GroupListProps) {
+  const allSelected = groups.length > 0 && selectedGroupIds.length === groups.length
+  const someSelected = selectedGroupIds.length > 0 && selectedGroupIds.length < groups.length
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="block text-sm font-semibold text-slate-600">Nhóm tiếp nhận</label>
+        <div className="flex items-center gap-1">
+          {groups.length > 0 && (
+            <>
+              {!allSelected && (
+                <button
+                  type="button"
+                  onClick={onSelectAll}
+                  className="text-xs px-2 py-1 text-primary hover:bg-primary/10 rounded border border-primary transition-colors"
+                >
+                  Chọn tất cả
+                </button>
+              )}
+              {(allSelected || someSelected) && (
+                <button
+                  type="button"
+                  onClick={onDeselectAll}
+                  className="text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors"
+                >
+                  Bỏ chọn tất cả
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+      <div className="relative">
+        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Tìm theo tên hoặc loại nhóm..."
+          className="w-full pl-9 pr-3 py-2 text-sm border border-line rounded focus:border-primary focus:outline-none"
+        />
+      </div>
+      <div className="border border-line rounded max-h-[400px] overflow-y-auto custom-scrollbar">
+        {loading ? (
+          <div className="p-4 text-center text-sm text-slate-500">
+            <FiLoader className="animate-spin mx-auto mb-2" />
+            Đang tải...
+          </div>
+        ) : groups.length === 0 ? (
+          <div className="p-4 text-center text-sm text-slate-500">
+            {search ? "Không tìm thấy nhóm nào" : "Chưa có nhóm nào"}
+          </div>
+        ) : (
+          <div className="divide-y divide-line">
+            {groups.map((group, index) => {
+              const isSelected = selectedGroupIds.includes(group.id)
+              const typeColors = getTypeColorClasses(group.type)
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  onClick={() => onToggle(group)}
+                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${
+                    isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
+                  }`}
+                >
+                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
+                    <span className="text-xs font-semibold text-slate-600">{index + 1}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="text-sm font-medium text-slate-900 truncate">
+                        {group.name}
+                      </p>
+                      <span className={`px-2 py-0.5 text-[0.75rem] font-semibold rounded-full whitespace-nowrap ${typeColors.bg}`}>
+                        {getGroupTypeLabel(group.type)}
+                      </span>
+                    </div>
+                  </div>
+                  {isSelected && (
+                    <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-white" />
+                    </div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+type UsersByGroupListProps = {
+  selectedGroupIds: string[]
+  usersByGroup: Map<string, FlowUserSnapshot[]>
+  groupOptions: UserGroup[]
+  selectedUserIds: string[]
+  onChange: (ids: string[]) => void
+  disabled?: boolean
+}
+
+function UsersByGroupList({
+  selectedGroupIds,
+  usersByGroup,
+  groupOptions,
+  selectedUserIds,
+  onChange,
+  disabled,
+}: UsersByGroupListProps) {
+  if (selectedGroupIds.length === 0) {
+    return (
+      <p className="text-xs text-slate-500">
+        Vui lòng chọn nhóm để xem danh sách thành viên.
+      </p>
+    )
+  }
+
+  const toggleUser = (userId: string) => {
+    if (selectedUserIds.includes(userId)) {
+      onChange(selectedUserIds.filter((id) => id !== userId))
+    } else {
+      onChange([...selectedUserIds, userId])
+    }
+  }
+
+  const handleSelectAllInGroup = (groupId: string) => {
+    const users = usersByGroup.get(groupId) ?? []
+    const groupUserIds = users.map((u) => u.userId)
+    const newSelectedIds = [...new Set([...selectedUserIds, ...groupUserIds])]
+    onChange(newSelectedIds)
+  }
+
+  const handleDeselectAllInGroup = (groupId: string) => {
+    const users = usersByGroup.get(groupId) ?? []
+    const groupUserIds = new Set(users.map((u) => u.userId))
+    const newSelectedIds = selectedUserIds.filter((id) => !groupUserIds.has(id))
+    onChange(newSelectedIds)
+  }
+
+  return (
+    <div className="space-y-4">
+      {selectedGroupIds.map((groupId) => {
+        const group = groupOptions.find((g) => g.id === groupId)
+        const users = usersByGroup.get(groupId) ?? []
+        if (users.length === 0) return null
+
+        const typeColors = getTypeColorClasses(group?.type || UserGroupType.OTHER)
+        const groupUserIds = users.map((u) => u.userId)
+        const allSelected = groupUserIds.every((id) => selectedUserIds.includes(id))
+
+        return (
+          <div key={groupId} className="border-b border-line pb-4 last:border-b-0 last:pb-0">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-2">
+                <p className="text-xs font-semibold text-slate-700">{group?.name || "Nhóm"}</p>
+                <span className={`px-2 py-0.5 text-xs rounded whitespace-nowrap ${typeColors.bg}`}>
+                  {getGroupTypeLabel(group?.type || UserGroupType.OTHER)}
+                </span>
+                <span className="text-xs text-slate-500">({users.length} thành viên)</span>
+              </div>
+              {!allSelected ? (
+                <button
+                  type="button"
+                  onClick={() => handleSelectAllInGroup(groupId)}
+                  disabled={disabled}
+                  className="text-xs px-2 py-0.5 text-primary hover:bg-primary/10 rounded border border-primary transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  Chọn tất cả
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleDeselectAllInGroup(groupId)}
+                  disabled={disabled}
+                  className="text-xs px-2 py-0.5 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  Bỏ chọn tất cả
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {users.map((user) => {
+                const isSelected = selectedUserIds.includes(user.userId)
+                return (
+                  <button
+                    key={user.userId}
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => toggleUser(user.userId)}
+                    className={`px-2 py-0.5 rounded border text-xs font-medium transition-colors ${
+                      isSelected
+                        ? "border-primary bg-primary text-white"
+                        : "border-line bg-white text-slate-700 hover:border-primary"
+                    } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
+                  >
+                    {user.fullName ?? user.username ?? user.userId}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+

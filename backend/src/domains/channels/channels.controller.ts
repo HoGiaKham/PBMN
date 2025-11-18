@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -14,6 +15,7 @@ import { Channel } from "./entities/channel.entity";
 import { AllowedChannelDto } from "./dto/allowed-channel.dto";
 import { GetChannelSettingsDto } from "./dto/get-channel-settings.dto";
 import { ChannelSettingsResponseDto } from "./dto/channel-settings-response.dto";
+import { UpdateAccountChannelRolesDto } from "./dto/update-account-channel-roles.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("channels")
@@ -61,6 +63,14 @@ export class ChannelsController {
     @Body() dto: GetChannelSettingsDto,
   ): Promise<ChannelSettingsResponseDto> {
     return await this.channelService.getChannelSettings(userId, dto.channelIds);
+  }
+
+  @Patch("account-channels/roles")
+  async updateAccountChannelRoles(
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateAccountChannelRolesDto,
+  ): Promise<{ updated: number }> {
+    return this.channelService.updateAccountChannelRoles(userId, dto);
   }
 
   @Get(":id")

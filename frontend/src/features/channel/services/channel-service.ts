@@ -75,3 +75,12 @@ export async function getChannelSettingsBatch(
   // Merge tất cả results
   return results.reduce((acc, result) => ({ ...acc, ...result }), {})
 }
+
+export async function updateAccountChannelRoles(
+  payload: import("../types").UpdateAccountChannelRolesPayload,
+): Promise<{ updated: number }> {
+  return httpRequest("/channels/account-channels/roles", {
+    method: "PATCH",
+    body: payload,
+  })
+}

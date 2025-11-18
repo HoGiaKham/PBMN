@@ -1,24 +1,33 @@
+import { Injectable, NotFoundException, Inject, Logger } from "@nestjs/common";
 import {
-  Injectable,
-  NotFoundException,
-  Inject,
-  ConflictException,
-} from "@nestjs/common";
-import { TelesalesTaskActivityEntity } from "./entities/telesales-task-activity.entity";
+  TelesalesTaskActivityEntity,
+  TelesalesTaskActivityMetadata,
+} from "./entities/telesales-task-activity.entity";
 import { ITelesalesTaskActivityRepository } from "./repositories/telesales-task-activity.repository.interface";
-import { TelesalesTaskActivityRepositoryToken } from "src/shared/tokens/di.tokens";
+import {
+  TelesalesActionRepositoryToken,
+  TelesalesTaskActivityRepositoryToken,
+} from "src/shared/tokens/di.tokens";
 import { CreateTelesalesTaskActivityDto } from "./dto/create-telesales-task-activity.dto";
 import { UpdateTelesalesTaskActivityDto } from "./dto/update-telesales-task-activity.dto";
 import { ITelesalesTaskStatusRepository } from "./repositories/telesales-task-status.repository.interface";
 import { TelesalesTaskStatusRepositoryToken } from "src/shared/tokens/di.tokens";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { ITelesalesActionRepository } from "./repositories/telesales-action.repository.interface";
 
 @Injectable()
 export class TelesalesTaskActivityService {
+  private readonly nextStatusCacheTag = "telesales-task-next-statuses";
+  private readonly logger = new Logger(TelesalesTaskActivityService.name);
+
   constructor(
     @Inject(TelesalesTaskActivityRepositoryToken)
     private readonly activityRepository: ITelesalesTaskActivityRepository,
     @Inject(TelesalesTaskStatusRepositoryToken)
     private readonly statusRepository: ITelesalesTaskStatusRepository,
+    @Inject(TelesalesActionRepositoryToken)
+    private readonly actionRepository: ITelesalesActionRepository,
+    private readonly cacheService: CacheService,
   ) {}
 
   /**
@@ -45,9 +54,28 @@ export class TelesalesTaskActivityService {
    * Lấy activities theo fromStatusId
    */
   async findByFromStatusId(
-    fromStatusId: string,
+    fromStatusId: string | null,
   ): Promise<TelesalesTaskActivityEntity[]> {
     return this.activityRepository.findByFromStatusId(fromStatusId);
+  }
+
+  /**
+   * Lấy danh sách trạng thái có thể chuyển đến từ trạng thái hiện tại (có cache)
+   */
+  async getNextStatuses(
+    fromStatusId?: string | null,
+  ): Promise<TelesalesTaskActivityEntity[]> {
+    const normalized = fromStatusId ?? null;
+    const cacheKey = `telesales:next-status:${normalized ?? "null"}`;
+
+    return this.cacheService.getOrSet(
+      cacheKey,
+      () => this.activityRepository.findByFromStatusId(normalized),
+      {
+        ttlSeconds: 5 * 60, // 5 phút
+        tags: [this.nextStatusCacheTag],
+      },
+    );
   }
 
   /**
@@ -57,11 +85,13 @@ export class TelesalesTaskActivityService {
     dto: CreateTelesalesTaskActivityDto,
   ): Promise<TelesalesTaskActivityEntity> {
     // Kiểm tra fromStatus và toStatus có tồn tại không
-    const fromStatus = await this.statusRepository.findById(dto.fromStatusId);
-    if (!fromStatus) {
-      throw new NotFoundException(
-        `Status with id ${dto.fromStatusId} not found`,
-      );
+    if (dto.fromStatusId) {
+      const fromStatus = await this.statusRepository.findById(dto.fromStatusId);
+      if (!fromStatus) {
+        throw new NotFoundException(
+          `Status with id ${dto.fromStatusId} not found`,
+        );
+      }
     }
 
     const toStatus = await this.statusRepository.findById(dto.toStatusId);
@@ -69,30 +99,24 @@ export class TelesalesTaskActivityService {
       throw new NotFoundException(`Status with id ${dto.toStatusId} not found`);
     }
 
-    // Kiểm tra cặp fromStatusId - toStatusId đã tồn tại chưa (unique constraint)
-    const allActivities = await this.activityRepository.findAll();
-    const existing = allActivities.find(
-      (a) =>
-        a.fromStatusId === dto.fromStatusId && a.toStatusId === dto.toStatusId,
-    );
-    if (existing) {
-      throw new ConflictException(
-        `Activity from status ${dto.fromStatusId} to status ${dto.toStatusId} already exists`,
+    const action = await this.actionRepository.findById(dto.actionId);
+    if (!action) {
+      throw new NotFoundException(
+        `Action with id ${dto.actionId} not found`,
       );
     }
 
-    try {
-      return await this.activityRepository.create({
-        ...dto,
-        orderIndex: dto.orderIndex ?? 0,
-        isActive: dto.isActive ?? true,
-      });
-    } catch (error) {
-      if (error instanceof ConflictException) {
-        throw error;
-      }
-      throw new Error(`Failed to create activity: ${error.message}`);
-    }
+    const created = await this.activityRepository.create({
+      ...dto,
+      actionId: dto.actionId,
+      fromStatusId: dto.fromStatusId ?? null,
+      isActive: dto.isActive ?? true,
+      metadata: this.normalizeMetadata(dto.metadata),
+    });
+
+    await this.invalidateNextStatusesCache();
+
+    return created;
   }
 
   /**
@@ -110,12 +134,16 @@ export class TelesalesTaskActivityService {
     }
 
     // Nếu update fromStatusId hoặc toStatusId, kiểm tra status có tồn tại không
-    if (dto.fromStatusId) {
-      const fromStatus = await this.statusRepository.findById(dto.fromStatusId);
-      if (!fromStatus) {
-        throw new NotFoundException(
-          `Status with id ${dto.fromStatusId} not found`,
+    if (dto.fromStatusId !== undefined) {
+      if (dto.fromStatusId) {
+        const fromStatus = await this.statusRepository.findById(
+          dto.fromStatusId,
         );
+        if (!fromStatus) {
+          throw new NotFoundException(
+            `Status with id ${dto.fromStatusId} not found`,
+          );
+        }
       }
     }
 
@@ -128,33 +156,28 @@ export class TelesalesTaskActivityService {
       }
     }
 
-    // Nếu update fromStatusId hoặc toStatusId, kiểm tra cặp mới có trùng với activity khác không
-    if (dto.fromStatusId || dto.toStatusId) {
-      const newFromStatusId = dto.fromStatusId || activity.fromStatusId;
-      const newToStatusId = dto.toStatusId || activity.toStatusId;
-
-      const allActivities = await this.activityRepository.findAll();
-      const existing = allActivities.find(
-        (a) =>
-          a.id !== id &&
-          a.fromStatusId === newFromStatusId &&
-          a.toStatusId === newToStatusId,
-      );
-      if (existing) {
-        throw new ConflictException(
-          `Activity from status ${newFromStatusId} to status ${newToStatusId} already exists`,
+    if (dto.actionId) {
+      const action = await this.actionRepository.findById(dto.actionId);
+      if (!action) {
+        throw new NotFoundException(
+          `Action with id ${dto.actionId} not found`,
         );
       }
     }
 
-    try {
-      return await this.activityRepository.update(id, dto);
-    } catch (error) {
-      if (error instanceof ConflictException) {
-        throw error;
-      }
-      throw new Error(`Failed to update activity: ${error.message}`);
-    }
+    const updated = await this.activityRepository.update(id, {
+      ...dto,
+      metadata:
+        dto.metadata !== undefined
+          ? this.normalizeMetadata(dto.metadata)
+          : undefined,
+      fromStatusId:
+        dto.fromStatusId !== undefined ? dto.fromStatusId ?? null : undefined,
+    });
+
+    await this.invalidateNextStatusesCache();
+
+    return updated;
   }
 
   /**
@@ -169,6 +192,7 @@ export class TelesalesTaskActivityService {
     }
 
     await this.activityRepository.delete(id);
+    await this.invalidateNextStatusesCache();
   }
 
   /**
@@ -177,11 +201,9 @@ export class TelesalesTaskActivityService {
   async bulkUpdate(
     activities: Array<{
       id: string;
-      fromStatusId?: string;
+      fromStatusId?: string | null;
       toStatusId?: string;
-      label?: string;
-      action?: string;
-      orderIndex?: number;
+      actionId?: string;
       isActive?: boolean;
       metadata?: Record<string, any>;
     }>,
@@ -197,14 +219,16 @@ export class TelesalesTaskActivityService {
       }
 
       // Kiểm tra fromStatus và toStatus nếu có thay đổi
-      if (activityData.fromStatusId) {
-        const fromStatus = await this.statusRepository.findById(
-          activityData.fromStatusId,
-        );
-        if (!fromStatus) {
-          throw new NotFoundException(
-            `Status with id ${activityData.fromStatusId} not found`,
+      if (activityData.fromStatusId !== undefined) {
+        if (activityData.fromStatusId) {
+          const fromStatus = await this.statusRepository.findById(
+            activityData.fromStatusId,
           );
+          if (!fromStatus) {
+            throw new NotFoundException(
+              `Status with id ${activityData.fromStatusId} not found`,
+            );
+          }
         }
       }
 
@@ -219,22 +243,13 @@ export class TelesalesTaskActivityService {
         }
       }
 
-      // Kiểm tra unique constraint nếu có thay đổi fromStatusId hoặc toStatusId
-      if (activityData.fromStatusId || activityData.toStatusId) {
-        const newFromStatusId =
-          activityData.fromStatusId || activity.fromStatusId;
-        const newToStatusId = activityData.toStatusId || activity.toStatusId;
-
-        const allActivities = await this.activityRepository.findAll();
-        const existing = allActivities.find(
-          (a) =>
-            a.id !== activityData.id &&
-            a.fromStatusId === newFromStatusId &&
-            a.toStatusId === newToStatusId,
+      if (activityData.actionId) {
+        const action = await this.actionRepository.findById(
+          activityData.actionId,
         );
-        if (existing) {
-          throw new ConflictException(
-            `Activity from status ${newFromStatusId} to status ${newToStatusId} already exists`,
+        if (!action) {
+          throw new NotFoundException(
+            `Action with id ${activityData.actionId} not found`,
           );
         }
       }
@@ -246,20 +261,14 @@ export class TelesalesTaskActivityService {
       if (activityData.toStatusId !== undefined) {
         updateDto.toStatusId = activityData.toStatusId;
       }
-      if (activityData.label !== undefined) {
-        updateDto.label = activityData.label;
-      }
-      if (activityData.action !== undefined) {
-        updateDto.action = activityData.action;
-      }
-      if (activityData.orderIndex !== undefined) {
-        updateDto.orderIndex = activityData.orderIndex;
+      if (activityData.actionId !== undefined) {
+        updateDto.actionId = activityData.actionId;
       }
       if (activityData.isActive !== undefined) {
         updateDto.isActive = activityData.isActive;
       }
       if (activityData.metadata !== undefined) {
-        updateDto.metadata = activityData.metadata;
+        updateDto.metadata = this.normalizeMetadata(activityData.metadata);
       }
 
       const updated = await this.activityRepository.update(
@@ -269,6 +278,62 @@ export class TelesalesTaskActivityService {
       updatedActivities.push(updated);
     }
 
+    await this.invalidateNextStatusesCache();
+
     return updatedActivities;
+  }
+
+  private normalizeMetadata(
+    metadata?:
+      | CreateTelesalesTaskActivityDto["metadata"]
+      | UpdateTelesalesTaskActivityDto["metadata"],
+  ): TelesalesTaskActivityMetadata | null {
+    if (!metadata) {
+      return null;
+    }
+
+    const next: TelesalesTaskActivityMetadata = {};
+
+    if (metadata.allowedGroupTypes?.length) {
+      next.allowedGroupTypes = metadata.allowedGroupTypes;
+    }
+
+    if (metadata.behavior?.type) {
+      next.behavior = {
+        type: metadata.behavior.type as "complete" | "scheduler",
+        description: metadata.behavior.description,
+      };
+    }
+
+    if (metadata.scheduledActions?.length) {
+      const sanitized = metadata.scheduledActions
+        .filter((action) => Boolean(action.id))
+        .map((action) => ({
+          id: action.id as string,
+          delayMs: action.delayMs ?? 0,
+          targetStatusId: action.targetStatusId ?? "",
+          conditions: action.conditions,
+          isActive: action.isActive,
+          description: action.description,
+        }))
+        .filter((action) => action.targetStatusId);
+
+      if (sanitized.length > 0) {
+        next.scheduledActions = sanitized;
+      }
+    }
+
+    return Object.keys(next).length > 0 ? next : null;
+  }
+
+  private async invalidateNextStatusesCache() {
+    try {
+      await this.cacheService.deleteKeysByTag(this.nextStatusCacheTag);
+    } catch (error) {
+      // Không throw lỗi vì đây chỉ là cache best-effort
+      this.logger.warn(
+        `Failed to invalidate next-status cache: ${String(error)}`,
+      );
+    }
   }
 }

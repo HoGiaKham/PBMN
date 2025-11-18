@@ -10,6 +10,7 @@ type ToggleSwitchProps = {
   onChange: (checked: boolean) => void
   className?: string
   label?: string
+  disabled?: boolean
 }
 
 export default function ToggleSwitch({
@@ -19,16 +20,21 @@ export default function ToggleSwitch({
   onChange,
   className,
   label,
+  disabled = false,
 }: ToggleSwitchProps) {
   return (
     <div className={clsx("inline-flex items-center gap-2", className)}>
-      <label htmlFor={id} className="relative inline-flex items-center cursor-pointer">
+      <label
+        htmlFor={id}
+        className={clsx("relative inline-flex items-center", disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer")}
+      >
         <input
           id={id}
           name={name}
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
+          disabled={disabled}
           className="sr-only peer"
         />
         <div

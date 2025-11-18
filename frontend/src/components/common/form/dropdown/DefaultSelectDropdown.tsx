@@ -14,6 +14,8 @@ interface BaseProps<T> {
   className?: string
   buttonClassName?: string
   labelClassName?: string
+  dropdownClassName?: string
+  optionTextClassName?: string
   closeAfterSelect?: boolean
   searchable?: boolean
   searchPlaceholder?: string
@@ -52,6 +54,8 @@ export default function DefaultSelectDropdown<T>({
   className,
   buttonClassName,
   labelClassName,
+  dropdownClassName,
+  optionTextClassName,
   closeAfterSelect = true,
   searchable = true,
   searchPlaceholder = "Tìm kiếm...",
@@ -119,10 +123,10 @@ export default function DefaultSelectDropdown<T>({
           <motion.div
             ref={popRef}
             initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={{ opacity: 1, y: 6, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.98 }}
             transition={{ duration: 0.18, ease: "easeOut" }}
-            className={styles.popup}
+            className={clsx(styles.popup, dropdownClassName)}
           >
             {searchable && (
               <div className="p-2 border-b border-line">
@@ -199,6 +203,7 @@ export default function DefaultSelectDropdown<T>({
                         className={clsx(
                           styles.optionText,
                           checked ? styles.optionTextChecked : styles.optionTextUnchecked,
+                          optionTextClassName,
                         )}
                       >
                         {getLabel(opt)}

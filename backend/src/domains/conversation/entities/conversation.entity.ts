@@ -2,6 +2,7 @@ import { Entity, Column, ManyToOne, JoinColumn, Unique, Index } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
+import { PhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
 
 @Entity("conversation")
 @Unique("UQ_conversation_conversation_id_channel", [
@@ -81,8 +82,14 @@ export class ConversationEntity extends BaseSnowflakeEntity {
   })
   lastInboundMessageAt?: Date;
 
-  @Column({ type: "json", nullable: true, name: "phone_numbers" })
-  phoneNumbers?: string[];
+  @Column({
+    type: "jsonb",
+    nullable: true,
+    name: "phone_numbers",
+    default: () =>
+      `'{"international":[],"national":[],"raw":[]}'::jsonb`,
+  })
+  phoneNumbers?: PhoneNumberVariants | null;
 
   @Column({ type: "json", nullable: true, name: "referral" })
   referral?: {

@@ -27,6 +27,7 @@ export const JOBS = {
   WORKFLOW_ACTION_PROCESSOR: "workflow_action_processor", // Job thực hiện action sau khi workflow_facebook thực hiện xong
   WEBHOOK_EVENT: "webhook_events", // Job thực hiện action sau khi workflow_facebook thực hiện xong
   TELESALE_TASK: "telesale_task", // Job tạo task telesale từ số điện thoại
+  TELESALE_SCHEDULED_ACTION: "telesale_scheduled_action", // Job chạy scheduled action sau khi task telesale được chuyển trạng thái
 } as const;
 // Jobs trong queue
 

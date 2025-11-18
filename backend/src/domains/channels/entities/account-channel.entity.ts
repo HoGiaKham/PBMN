@@ -1,8 +1,9 @@
-import { Entity, Column, ManyToOne, JoinColumn, Unique } from "typeorm";
+import { Entity, Column, ManyToOne, JoinColumn, Unique, Index } from "typeorm";
 import { Account } from "../../accounts/entities/account.entity";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
+import { AccountChannelRole } from "../types/enums/account-channel-role.enum";
 
 @Entity("account_channel")
 @Unique("UQ_account_channel_user_account_channel", [
@@ -10,6 +11,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
   "accountId",
   "channelId",
 ])
+@Index("idx_account_channel_roles", ["roles"])
 export class AccountChannel extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "user_id" })
   userId: string;
@@ -54,4 +56,7 @@ export class AccountChannel extends BaseSnowflakeEntity {
 
   @Column({ type: "timestamptz", nullable: true, name: "expires_at" })
   expiresAt?: Date;
+
+  @Column({ type: "jsonb", default: "[]", name: "roles" })
+  roles: AccountChannelRole[] = [];
 }

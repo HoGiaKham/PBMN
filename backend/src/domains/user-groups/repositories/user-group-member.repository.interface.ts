@@ -3,6 +3,8 @@ import { UserGroupMemberEntity } from "../entities/user-group-member.entity";
 export interface IUserGroupMemberRepository {
   findByGroupId(groupId: string): Promise<UserGroupMemberEntity[]>;
 
+  findByGroupIds(groupIds: string[]): Promise<UserGroupMemberEntity[]>;
+
   findByUserId(userId: string): Promise<UserGroupMemberEntity[]>;
 
   findByGroupIdAndUserId(

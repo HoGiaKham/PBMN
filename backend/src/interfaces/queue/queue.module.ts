@@ -59,6 +59,7 @@ import { TelesaleTaskHandler } from "./processors/handlers/telesale/telesale-tas
 import { TelesalesModule } from "src/domains/telesales/telesales.module";
 import { UsersModule } from "src/domains/users/users.module";
 import { TelesaleDispatcherProcessor } from "./processors/telesale-dispatcher.processor";
+import { TelesaleFlowAssignmentModule } from "src/domains/telesale-flow/telesale-flow-assignment.module";
 
 @Module({
   imports: [
@@ -96,6 +97,7 @@ import { TelesaleDispatcherProcessor } from "./processors/telesale-dispatcher.pr
     WebhookModule,
     ProducersModule,
     TelesalesModule,
+    TelesaleFlowAssignmentModule,
     UsersModule,
   ],
   providers: [

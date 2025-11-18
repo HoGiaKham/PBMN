@@ -4,7 +4,7 @@ import { useState } from "react"
 import { createUserGroup, updateUserGroup } from "@/features/user-group/services/user-group-service"
 import { UserGroup, UserGroupType } from "@/features/user-group/types"
 import Button from "@/components/common/button/Button"
-import { BaseTextInput, BaseTextarea } from "@/components/common/form"
+import { BASE_LABEL_CLASS, BaseTextInput, BaseTextarea } from "@/components/common/form"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 
@@ -17,6 +17,7 @@ type UserGroupModalFormProps = {
 const GROUP_TYPE_OPTIONS = [
   { value: UserGroupType.DIGITAL_MARKETING, label: "Digital Marketing" },
   { value: UserGroupType.SALE, label: "Bán hàng" },
+  { value: UserGroupType.CUSTOMER_SERVICE, label: "Chăm sóc khách hàng" },
   { value: UserGroupType.HR, label: "Nhân sự" },
   { value: UserGroupType.ADMIN, label: "Quản trị" },
   { value: UserGroupType.SUPPORT, label: "Hỗ trợ" },
@@ -64,7 +65,7 @@ export default function UserGroupModalForm({
   }
 
   return (
-    <div className="min-w-[600px] bg-white rounded-md w-full">
+    <div className="min-w-[50vw]">
       <form onSubmit={handleSubmit} className="">
         <div className="p-4">
           <div className="mb-3">
@@ -85,7 +86,8 @@ export default function UserGroupModalForm({
             />
           </div>
 
-          <div className="mb-3">
+          <div className="mb-6">
+            <label className={BASE_LABEL_CLASS + " mb-1"}>Loại nhóm</label>
             <SelectDropdown
               label="Loại nhóm"
               value={type}
@@ -94,7 +96,7 @@ export default function UserGroupModalForm({
             />
           </div>
 
-          <div className="mb-5 flex items-center gap-3">
+          <div className="mb-3 flex items-center gap-3">
             <ToggleSwitch
               id="isActive"
               name="isActive"

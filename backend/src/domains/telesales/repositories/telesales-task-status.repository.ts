@@ -32,7 +32,7 @@ export class TelesalesTaskStatusRepository
     }
 
     const skip = (page - 1) * limit;
-    queryBuilder.skip(skip).take(limit).orderBy("status.orderIndex", "ASC");
+    queryBuilder.skip(skip).take(limit).orderBy("status.createdAt", "DESC");
 
     const [data, total] = await queryBuilder.getManyAndCount();
 

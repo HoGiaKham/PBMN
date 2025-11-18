@@ -2,15 +2,18 @@
 
 import clsx from "clsx"
 import { useRouter, useSearchParams } from "next/navigation"
-import { BsDiagram3, BsListCheck } from "react-icons/bs"
+import { BsDiagram3, BsLightningCharge } from "react-icons/bs"
+import React from "react"
+import { TiFlowSwitch } from "react-icons/ti";
+import { IoSettingsOutline } from "react-icons/io5";
 
-type TabKey = "task-activity" | "task-status"
+type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow"
 
 interface MenuItem {
   id: TabKey
   title: string
   description: string
-  icon: typeof BsDiagram3
+  icon: React.ReactNode
 }
 
 interface Props {
@@ -28,13 +31,25 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
       id: "task-activity",
       title: "Quy trình xử lý",
       description: "Quản lý quy trình và trạng thái",
-      icon: BsDiagram3,
+      icon: <BsDiagram3 className="w-4.5 h-4.5" />,
     },
     {
       id: "task-status",
-      title: "Trạng thái nhiệm vụ",
-      description: "Quản lý trạng thái telesale",
-      icon: BsListCheck,
+      title: "Trạng thái tác nghiệp",
+      description: "Quản lý trạng thái công việc",
+      icon: <IoSettingsOutline className="w-4.5 h-4.5" />,
+    },
+    {
+      id: "task-action",
+      title: "Hành động tác nghiệp",
+      description: "Quản lý hành động xử lý công việc",
+      icon: <BsLightningCharge className="w-4.5 h-4.5" />,
+    },
+    {
+      id: "task-flow",
+      title: "Luồng phân phối",
+      description: "Gán page vào nhóm, thành viên",
+      icon: <TiFlowSwitch className="w-4.5 h-4.5" />,
     },
   ]
 
@@ -53,14 +68,13 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
       {/* Title Section */}
       <div className="px-4 py-3 border-b border-line flex-shrink-0">
         <h3 className="text-[0.825rem] font-bold text-slate-600 uppercase tracking-wide">
-          Telesale
+          Quy trình tác nghiệp
         </h3>
       </div>
 
       {/* Navigation Menu */}
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
         {menuItems.map((item) => {
-          const Icon = item.icon
           const active = currentTab === item.id
 
           return (
@@ -68,18 +82,23 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
               key={item.id}
               onClick={() => handleTabChange(item.id)}
               className={clsx(
-                "w-full flex items-center gap-4 px-4 py-2 rounded-df transition-colors text-left",
+                "w-full flex items-center gap-4 px-4 py-2 rounded-df text-left",
+                "transition-[background-color,color] duration-200 ease-in-out",
                 active
                   ? "bg-primary text-white"
                   : "text-slate-700 hover:bg-slate-100",
               )}
             >
-              <Icon className="w-4.5 h-4.5 flex-shrink-0" />
-              <div>
-                <div className="font-semibold text-[0.85rem]">{item.title}</div>
+              <span className="flex-shrink-0 transition-colors duration-200 ease-in-out">
+                {item.icon}
+              </span>
+              <div className="flex-1">
+                <div className="font-semibold text-[0.8rem] transition-colors duration-200 ease-in-out">
+                  {item.title}
+                </div>
                 <div
                   className={clsx(
-                    "text-[0.7rem]",
+                    "text-[0.7rem] transition-colors duration-200 ease-in-out",
                     active ? "text-white/80" : "text-slate-500",
                   )}
                 >

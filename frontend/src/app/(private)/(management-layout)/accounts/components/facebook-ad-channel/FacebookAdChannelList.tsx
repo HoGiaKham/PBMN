@@ -17,7 +17,7 @@ import FacebookAdChannelItem from "./FacebookAdChannelItem"
 import FacebookAdChannelSettings from "./FacebookAdChannelSettings"
 import SearchInput from "@/components/common/form/SearchInput"
 import ConnectionActionButtons from "../ConnectionActionButtons"
-import { LuDollarSign, LuLoader } from "react-icons/lu"
+import HeaderRoleCheckbox from "../HeaderRoleCheckbox"
 import FacebookAdChannelSkeletonRows from "./FacebookAdChannelSkeletonRows"
 import { AccountAdChannelRole } from "@/lib/shared/enums"
 
@@ -133,6 +133,48 @@ export default function FacebookAdChannelList({ account }: Props) {
   )
 
   const costPendingCount = costPendingChanges.size
+
+  // Tính toán trạng thái checkbox "select all" trong header
+  const costSelectAllState = useMemo(() => {
+    const selectableAccounts = filteredAdAccounts.filter(
+      (account) => account.adChannel?.accountAdChannelId && account.initialConnected,
+    )
+
+    if (selectableAccounts.length === 0) {
+      return { checked: false, hasChanges: false, indeterminate: false }
+    }
+
+    let allSelected = true
+    let allUnselected = true
+    let hasAnyChanges = false
+
+    selectableAccounts.forEach((account) => {
+      const accountAdChannelId = account.adChannel?.accountAdChannelId
+      if (!accountAdChannelId) return
+
+      const roles = Array.isArray(account.adChannel?.roles) ? account.adChannel.roles : []
+      const originalCostApplied = roles.includes(AccountAdChannelRole.COST_OWNER)
+      const pendingCostValue = costPendingChanges.get(accountAdChannelId)
+      const costSelected = pendingCostValue ?? originalCostApplied
+      const costHasChanges = pendingCostValue !== undefined
+
+      if (costSelected) {
+        allUnselected = false
+      } else {
+        allSelected = false
+      }
+
+      if (costHasChanges) {
+        hasAnyChanges = true
+      }
+    })
+
+    return {
+      checked: allSelected && !allUnselected,
+      hasChanges: hasAnyChanges,
+      indeterminate: !allSelected && !allUnselected,
+    }
+  }, [filteredAdAccounts, costPendingChanges])
 
   // Handle toggle - update ngay lập tức
   const handleToggle = useCallback(
@@ -357,7 +399,9 @@ export default function FacebookAdChannelList({ account }: Props) {
       if (!account || !account.adChannel) {
         continue
       }
-      const original = account.adChannel.roles?.includes(AccountAdChannelRole.COST_OWNER) ?? false
+      // Đảm bảo roles luôn là array
+      const roles = Array.isArray(account.adChannel.roles) ? account.adChannel.roles : []
+      const original = roles.includes(AccountAdChannelRole.COST_OWNER)
       if (selected === original) {
         continue
       }
@@ -431,7 +475,8 @@ export default function FacebookAdChannelList({ account }: Props) {
             ...item,
             adChannel: {
               ...item.adChannel,
-              roles: updatedRoles.length > 0 ? updatedRoles : undefined,
+              // Đảm bảo roles luôn là array, không phải undefined
+              roles: updatedRoles,
             },
           }
         }),
@@ -466,7 +511,8 @@ export default function FacebookAdChannelList({ account }: Props) {
   }, [adAccounts, costPendingChanges, refetch])
 
   const handleSelectCostAllConnected = useCallback(() => {
-    let updated = false
+    // Kiểm tra trạng thái hiện tại: nếu đã checked thì bỏ chọn tất cả, nếu chưa thì chọn tất cả
+    const shouldSelectAll = !costSelectAllState.checked
 
     setCostPendingChanges((prev) => {
       const next = new Map(prev)
@@ -477,19 +523,29 @@ export default function FacebookAdChannelList({ account }: Props) {
           return
         }
 
-        const originalAssigned =
-          account.adChannel?.roles?.includes(AccountAdChannelRole.COST_OWNER) ?? false
-        const pendingValue = next.get(accountAdChannelId)
+        // Đảm bảo roles luôn là array
+        const roles = Array.isArray(account.adChannel?.roles) ? account.adChannel.roles : []
+        const originalAssigned = roles.includes(AccountAdChannelRole.COST_OWNER)
 
-        if (originalAssigned) {
-          if (pendingValue !== undefined) {
-            next.delete(accountAdChannelId)
-            updated = true
+        if (shouldSelectAll) {
+          // Chọn tất cả: nếu chưa có role thì thêm vào pending changes
+          if (!originalAssigned) {
+            next.set(accountAdChannelId, true)
+          } else {
+            // Nếu đã có role và có pending change (đang bỏ chọn), thì xóa pending change
+            if (prev.has(accountAdChannelId)) {
+              next.delete(accountAdChannelId)
+            }
           }
         } else {
-          if (pendingValue !== true) {
-            next.set(accountAdChannelId, true)
-            updated = true
+          // Bỏ chọn tất cả: nếu đã có role thì thêm vào pending changes để bỏ chọn
+          if (originalAssigned) {
+            next.set(accountAdChannelId, false)
+          } else {
+            // Nếu chưa có role và có pending change (đang chọn), thì xóa pending change
+            if (prev.has(accountAdChannelId)) {
+              next.delete(accountAdChannelId)
+            }
           }
         }
       })
@@ -497,20 +553,14 @@ export default function FacebookAdChannelList({ account }: Props) {
       return next
     })
 
-    if (!updated) {
-      showToast({
-        status: "default",
-        title: "Không có thay đổi",
-        content: "Tất cả tài khoản đang hiển thị đã được chọn chi phí.",
-      })
-    } else {
-      showToast({
-        status: "success",
-        title: "Đã chọn tài khoản",
-        content: "Đã chọn chi phí cho các tài khoản đã kết nối. Nhấn 'Áp dụng chi phí' để lưu.",
-      })
-    }
-  }, [filteredAdAccounts])
+    showToast({
+      status: "success",
+      title: shouldSelectAll ? "Đã chọn tài khoản" : "Đã bỏ chọn tài khoản",
+      content: shouldSelectAll
+        ? "Đã chọn chi phí cho các tài khoản đã kết nối. Nhấn 'Áp dụng chi phí' để lưu."
+        : "Đã bỏ chọn chi phí cho các tài khoản đã kết nối. Nhấn 'Áp dụng chi phí' để lưu.",
+    })
+  }, [filteredAdAccounts, costPendingChanges])
 
   // infinite scroll
   const containerRef = useRef<HTMLDivElement | null>(null)
@@ -547,44 +597,14 @@ export default function FacebookAdChannelList({ account }: Props) {
             onConnectAll={handleConnectAll}
             onDisconnectAll={handleDisconnectAll}
             onApplyChanges={handleApplyChanges}
+            onApplyRoleChanges={handleApplyCost}
             disabled={saving || !accountId || isFetching}
             hasItems={filteredAdAccounts.length > 0}
             pendingChangesCount={pendingChanges.size}
             isApplying={saving}
+            rolePendingChangesCount={costPendingCount}
+            isApplyingRole={costApplying}
           />
-          <button
-            type="button"
-            onClick={handleApplyCost}
-            disabled={
-              isFetching ||
-              costApplying ||
-              costPendingCount === 0 ||
-              !hasCostSelectableItems
-            }
-            className="group relative pl-3 pr-4 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-purple-600 to-indigo-700 rounded shadow-sm hover:shadow hover:from-purple-700 hover:to-indigo-800 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-purple-600 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-purple-600 disabled:hover:to-indigo-700 transition-all duration-200"
-          >
-            <span className="flex items-center gap-1.5">
-              {costApplying ? (
-                <LuLoader className="w-4 h-4 animate-spin" />
-              ) : (
-                <LuDollarSign className="w-4 h-4" />
-              )}
-              {costApplying
-                ? "Đang áp dụng chi phí..."
-                : `Áp dụng chi phí${costPendingCount ? ` (${costPendingCount})` : ""}`}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={handleSelectCostAllConnected}
-            disabled={isFetching || !hasCostSelectableItems}
-            className="group relative pl-3 pr-4 py-1.5 text-xs font-medium text-white bg-gradient-to-r from-emerald-600 to-teal-600 rounded shadow-sm hover:shadow hover:from-emerald-700 hover:to-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-emerald-600 disabled:hover:to-teal-600 transition-all duration-200"
-          >
-            <span className="flex items-center gap-1.5">
-              <LuDollarSign className="w-4 h-4" />
-              Chọn tất cả chi phí
-            </span>
-          </button>
         </div>
       </div>
 
@@ -612,7 +632,7 @@ export default function FacebookAdChannelList({ account }: Props) {
                 />
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[180px] max-w-[180px] w-[180px]"
+                  className="px-4 py-2.5 border-r border-b border-line min-w-[160px] max-w-[160px] w-[160px]"
                 >
                   Hành động
                 </th>
@@ -626,7 +646,15 @@ export default function FacebookAdChannelList({ account }: Props) {
                   rowSpan={2}
                   className="px-4 py-2.5 border-r border-b border-line text-center max-w-[120px] min-w-[120px]"
                 >
-                  Chi phí
+                  <div className="flex flex-col items-center gap-2">
+                    <span>Chi phí</span>
+                    <HeaderRoleCheckbox
+                      enabled={hasCostSelectableItems && !isFetching}
+                      checked={costSelectAllState.checked}
+                      hasChanges={costSelectAllState.hasChanges}
+                      onChange={handleSelectCostAllConnected}
+                    />
+                  </div>
                 </th>
                 <th
                   rowSpan={2}
@@ -669,8 +697,9 @@ export default function FacebookAdChannelList({ account }: Props) {
               ) : (
                 filteredAdAccounts.map((acc) => {
                   const accountAdChannelId = acc.adChannel?.accountAdChannelId
-                  const originalCostApplied =
-                    acc.adChannel?.roles?.includes(AccountAdChannelRole.COST_OWNER) ?? false
+                  // Đảm bảo roles luôn là array
+                  const roles = Array.isArray(acc.adChannel?.roles) ? acc.adChannel.roles : []
+                  const originalCostApplied = roles.includes(AccountAdChannelRole.COST_OWNER)
                   const pendingCostValue =
                     accountAdChannelId !== undefined
                       ? costPendingChanges.get(accountAdChannelId)

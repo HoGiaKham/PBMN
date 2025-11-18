@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UseGuards,
 } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
@@ -30,17 +31,6 @@ export class TelesalesTaskActivityController {
   }
 
   /**
-   * Lấy activity theo ID
-   * GET /telesales-task-activity/:id
-   */
-  @Get(":id")
-  async findById(
-    @Param("id") id: string,
-  ): Promise<TelesalesTaskActivityEntity> {
-    return this.activityService.findById(id);
-  }
-
-  /**
    * Lấy activities theo fromStatusId
    * GET /telesales-task-activity/from-status/:fromStatusId
    */
@@ -48,7 +38,9 @@ export class TelesalesTaskActivityController {
   async findByFromStatusId(
     @Param("fromStatusId") fromStatusId: string,
   ): Promise<TelesalesTaskActivityEntity[]> {
-    return this.activityService.findByFromStatusId(fromStatusId);
+    const normalized =
+      !fromStatusId || fromStatusId === "null" ? null : fromStatusId;
+    return this.activityService.findByFromStatusId(normalized);
   }
 
   /**
@@ -60,6 +52,17 @@ export class TelesalesTaskActivityController {
     @Body() dto: CreateTelesalesTaskActivityDto,
   ): Promise<TelesalesTaskActivityEntity> {
     return this.activityService.create(dto);
+  }
+
+  /**
+   * Bulk update activities - đặt trước route dynamic ":id" để tránh conflict
+   * PUT /telesales-task-activity/bulk
+   */
+  @Put("bulk")
+  async bulkUpdate(
+    @Body() dto: BulkUpdateTelesalesTaskActivityDto,
+  ): Promise<TelesalesTaskActivityEntity[]> {
+    return this.activityService.bulkUpdate(dto.activities);
   }
 
   /**
@@ -85,13 +88,26 @@ export class TelesalesTaskActivityController {
   }
 
   /**
-   * Bulk update activities - cập nhật nhiều activities cùng lúc
-   * PUT /telesales-task-activity/bulk
+   * Lấy danh sách trạng thái có thể chuyển tiếp (có cache)
+   * GET /telesales-task-activity/next-statuses?fromStatusId=<uuid|null>
    */
-  @Put("bulk")
-  async bulkUpdate(
-    @Body() dto: BulkUpdateTelesalesTaskActivityDto,
+  @Get("next-statuses")
+  async getNextStatuses(
+    @Query("fromStatusId") fromStatusId?: string,
   ): Promise<TelesalesTaskActivityEntity[]> {
-    return this.activityService.bulkUpdate(dto.activities);
+    const normalized =
+      !fromStatusId || fromStatusId === "null" ? null : fromStatusId;
+    return this.activityService.getNextStatuses(normalized);
+  }
+
+  /**
+   * Lấy activity theo ID
+   * GET /telesales-task-activity/:id
+   */
+  @Get(":id")
+  async findById(
+    @Param("id") id: string,
+  ): Promise<TelesalesTaskActivityEntity> {
+    return this.activityService.findById(id);
   }
 }

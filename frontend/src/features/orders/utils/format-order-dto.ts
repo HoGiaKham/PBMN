@@ -30,6 +30,9 @@ interface CreateParams {
   formData: FormData
   conversationId?: string
   sourcePlatformId?: string
+  customerId?: string
+  channelId?: string
+  orderType?: OrderType
 }
 
 interface UpdateParams {
@@ -45,6 +48,9 @@ export function formatCreateOrderDto({
   formData,
   conversationId,
   sourcePlatformId,
+  customerId,
+  channelId,
+  orderType = OrderType.INBOX,
 }: CreateParams): CreateOrderDto {
   const {
     name,
@@ -69,9 +75,11 @@ export function formatCreateOrderDto({
   const validProducts = products.filter((p) => p.title && p.quantity > 0 && p.price >= 0)
 
   return {
-    orderType: OrderType.INBOX,
+    orderType,
     conversationId: conversationId,
     sourcePlatformId,
+    customerId,
+    channelId,
     customerName: name,
     customerPhone: phone,
     customerEmail: email || undefined,

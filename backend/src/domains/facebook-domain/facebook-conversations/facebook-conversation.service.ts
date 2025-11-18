@@ -15,6 +15,10 @@ import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.consta
 import { In, Repository } from "typeorm";
 import { ConversationTagPivotRepositoryToken } from "src/shared/tokens/di.tokens";
 import { GetConversationsSearchDto } from "./dto/get-conversation.dto";
+import {
+  ensurePhoneNumberVariants,
+  PhoneNumberVariants,
+} from "src/shared/types/phone-number-variants.type";
 
 /**
  * Service quản lý conversations Facebook Messenger
@@ -118,16 +122,21 @@ export class FacebookConversationService {
       const phoneConditions: string[] = [];
 
       // Tìm exact match trong phoneNumbers array (case-insensitive)
-      phoneConditions.push(
-        "EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.phone_numbers::jsonb) AS phone WHERE phone ILIKE :search)",
-      );
+      const phoneJsonPaths = ["international", "national", "raw"];
+      phoneJsonPaths.forEach((field) => {
+        phoneConditions.push(
+          `EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(c.phone_numbers->'${field}', '[]'::jsonb)) AS phone WHERE phone ILIKE :search)`,
+        );
+      });
 
       phoneVariants.forEach((variant, index) => {
         const paramKey = `phoneSearch${index}`;
         searchParams[paramKey] = `%${variant}%`;
-        phoneConditions.push(
-          `EXISTS (SELECT 1 FROM jsonb_array_elements_text(c.phone_numbers::jsonb) AS phone WHERE phone ILIKE :${paramKey})`,
-        );
+        phoneJsonPaths.forEach((field) => {
+          phoneConditions.push(
+            `EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(c.phone_numbers->'${field}', '[]'::jsonb)) AS phone WHERE phone ILIKE :${paramKey})`,
+          );
+        });
       });
 
       qb.andWhere(
@@ -165,11 +174,19 @@ export class FacebookConversationService {
     // Xử lý filter phone number
     if (hasPhone === true) {
       qb.andWhere(
-        "c.phone_numbers IS NOT NULL AND jsonb_array_length(c.phone_numbers::jsonb) > 0",
+        `c.phone_numbers IS NOT NULL AND (
+          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'international', '[]'::jsonb)), 0) +
+          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'national', '[]'::jsonb)), 0) +
+          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'raw', '[]'::jsonb)), 0)
+        ) > 0`,
       );
     } else if (hasPhone === false) {
       qb.andWhere(
-        "(c.phone_numbers IS NULL OR jsonb_array_length(c.phone_numbers::jsonb) = 0)",
+        `(c.phone_numbers IS NULL OR (
+          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'international', '[]'::jsonb)), 0) +
+          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'national', '[]'::jsonb)), 0) +
+          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'raw', '[]'::jsonb)), 0)
+        ) = 0)`,
       );
     }
 
@@ -671,12 +688,12 @@ export class FacebookConversationService {
    */
   async updateConversationPhoneNumbers(
     conversationId: string,
-    phoneNumbers: string[],
+    phoneNumbers: PhoneNumberVariants,
   ): Promise<void> {
     await this.conversationRepo.update(
       { id: conversationId },
       {
-        phoneNumbers: phoneNumbers,
+        phoneNumbers: ensurePhoneNumberVariants(phoneNumbers),
       },
     );
   }
@@ -859,7 +876,7 @@ export class FacebookConversationService {
       snippet?: string;
       lastMessageAt?: Date;
       direction?: "inbound" | "outbound";
-      phoneNumbers?: string[];
+      phoneNumbers?: PhoneNumberVariants;
       referral?: {
         source?: string;
         adId?: string;
@@ -880,7 +897,9 @@ export class FacebookConversationService {
     if (updateData.direction !== undefined)
       updateFields.direction = updateData.direction;
     if (updateData.phoneNumbers !== undefined)
-      updateFields.phoneNumbers = updateData.phoneNumbers;
+      updateFields.phoneNumbers = ensurePhoneNumberVariants(
+        updateData.phoneNumbers,
+      );
     if (updateData.referral !== undefined)
       updateFields.referral = updateData.referral;
     if (updateData.lastInboundMessageAt !== undefined)

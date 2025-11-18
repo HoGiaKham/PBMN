@@ -17,6 +17,7 @@ import { UpdateUserGroupDto } from "./dto/update-user-group.dto";
 import { GetUserGroupDto } from "./dto/get-user-group.dto";
 import { AddMemberDto } from "./dto/add-member.dto";
 import { UpdateMemberRoleDto } from "./dto/update-member-role.dto";
+import { UpdateMemberAssignmentDto } from "./dto/update-member-assignment.dto";
 import { UpdatePermissionDto } from "./dto/update-permission.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { UserGroupEntity } from "./entities/user-group.entity";
@@ -135,6 +136,25 @@ export class UserGroupsController {
     @Body() dto: UpdateMemberRoleDto,
   ): Promise<UserGroupMemberEntity> {
     return this.userGroupsService.updateMemberRole(
+      id,
+      memberUserId,
+      dto,
+      userId,
+    );
+  }
+
+  /**
+   * Cập nhật cấu hình nhận task của member
+   * PUT /user-groups/:id/members/:memberUserId/assignment
+   */
+  @Put(":id/members/:memberUserId/assignment")
+  async updateMemberAssignment(
+    @Param("id") id: string,
+    @Param("memberUserId") memberUserId: string,
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateMemberAssignmentDto,
+  ): Promise<UserGroupMemberEntity> {
+    return this.userGroupsService.updateMemberAssignment(
       id,
       memberUserId,
       dto,

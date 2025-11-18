@@ -1,12 +1,4 @@
-import {
-  IsString,
-  IsOptional,
-  IsObject,
-  IsBoolean,
-  IsInt,
-  Length,
-  Min,
-} from "class-validator";
+import { IsString, IsOptional, IsObject, IsBoolean, Length } from "class-validator";
 import { Type } from "class-transformer";
 
 export class UpdateTelesalesTaskStatusDto {
@@ -23,12 +15,6 @@ export class UpdateTelesalesTaskStatusDto {
   @IsOptional()
   @IsString()
   description?: string; // Mô tả trạng thái
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(0)
-  orderIndex?: number; // Thứ tự hiển thị
 
   @IsOptional()
   @Type(() => Boolean)

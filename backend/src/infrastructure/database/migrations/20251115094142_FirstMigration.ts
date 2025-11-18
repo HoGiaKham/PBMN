@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class FirstMigration1763174502278 implements MigrationInterface {
-    name = 'FirstMigration1763174502278'
+export class FirstMigration20251115094142_2025_11_15 implements MigrationInterface {
+    name = 'FirstMigration20251115094142_2025_11_15'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."workflow_runs_status_enum" AS ENUM('RUNNING', 'COMPLETED', 'FAILED')`);

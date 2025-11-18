@@ -1,4 +1,5 @@
-import { IsOptional, IsString, IsUUID, IsEnum } from "class-validator";
+import { IsEnum, IsOptional, IsString } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 
@@ -16,15 +17,15 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
   status?: string; // Search theo trạng thái (code hoặc statusId)
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   statusId?: string; // Search theo statusId
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   assignedUserId?: string; // Search theo user được assign
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   adsUserId?: string; // Search theo nhân viên digital marketing ads
 
   @IsOptional()

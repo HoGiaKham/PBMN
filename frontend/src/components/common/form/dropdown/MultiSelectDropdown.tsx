@@ -122,16 +122,24 @@ export default function MultiSelectDropdown<T>({
           <span className="flex-1">{displayText}</span>
         </p>
         {allowClear && value.length > 0 && (
-          <button
-            type="button"
+          <span
+            role="button"
+            tabIndex={0}
             onClick={(e) => {
               e.stopPropagation()
               handleClear()
             }}
-            className="ml-2 text-red-500 hover:text-red-700"
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                e.stopPropagation()
+                handleClear()
+              }
+            }}
+            className="ml-2 text-red-500 hover:text-red-700 cursor-pointer select-none"
           >
             ×
-          </button>
+          </span>
         )}
         <svg width="14" height="14" viewBox="0 0 20 20" className="opacity-60">
           <path d="M5 7l5 5 5-5" fill="currentColor" />

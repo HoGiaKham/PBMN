@@ -1,8 +1,9 @@
-import { IsUUID, IsEnum, IsOptional } from "class-validator";
+import { IsEnum, IsOptional } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
 
 export class AddMemberDto {
-  @IsUUID()
+  @IsUUID7()
   userId: string; // User ID cần thêm vào group
 
   @IsOptional()

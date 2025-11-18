@@ -70,18 +70,36 @@ export async function deleteTelesalesTaskActivity(
 export async function bulkUpdateTelesalesTaskActivities(
   activities: Array<{
     id: string
-    fromStatusId?: string
+    fromStatusId?: string | null
     toStatusId?: string
-    label?: string
     action?: string
-    orderIndex?: number
     isActive?: boolean
-    metadata?: Record<string, any>
+    isInitial?: boolean
+    metadata?: TelesalesTaskActivity["metadata"]
   }>,
 ): Promise<TelesalesTaskActivity[]> {
   return httpRequest("/telesales-task-activity/bulk", {
     method: "PUT",
     body: { activities },
+  })
+}
+
+/**
+ * Lấy danh sách trạng thái có thể chuyển đến (có cache phía backend)
+ */
+export async function getNextTelesalesTaskActivities(
+  fromStatusId?: string | null,
+): Promise<TelesalesTaskActivity[]> {
+  const query =
+    fromStatusId !== undefined
+      ? buildQueryParams({
+          fromStatusId: fromStatusId ?? "null",
+        })
+      : undefined
+
+  return httpRequest("/telesales-task-activity/next-statuses", {
+    method: "GET",
+    query,
   })
 }
 

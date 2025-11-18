@@ -1,6 +1,6 @@
 import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { Account } from "../../accounts/entities/account.entity";
 import { AccountAdChannelRole } from "../types/enums/account-ad-channel-role.enum";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
@@ -11,6 +11,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
   "accountId",
   "adChannelId",
 ])
+@Index("idx_account_ad_channel_roles", ["roles"])
 export class AccountAdChannel extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "user_id" })
   userId: string;
@@ -56,6 +57,6 @@ export class AccountAdChannel extends BaseSnowflakeEntity {
   @Column({ type: "json", nullable: true, name: "user_tasks" })
   userTasks?: string[];
 
-  @Column({ type: "simple-array", nullable: true, name: "roles" })
-  roles?: AccountAdChannelRole[] | null;
+  @Column({ type: "jsonb", default: "[]", name: "roles" })
+  roles: AccountAdChannelRole[] = [];
 }

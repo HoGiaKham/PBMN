@@ -4,6 +4,7 @@ import { User } from "@/features/user/types"
 export enum UserGroupType {
   DIGITAL_MARKETING = "digital_marketing",
   SALE = "sale",
+  CUSTOMER_SERVICE = "customer_service",
   HR = "hr",
   ADMIN = "admin",
   SUPPORT = "support",

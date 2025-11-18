@@ -15,6 +15,7 @@ interface BaseProps<T> {
   className?: string
   buttonClassName?: string
   labelClassName?: string
+  labelTextClassName?: string // ClassName cho phần label text trong button
   closeAfterSelect?: boolean
   searchable?: boolean
   searchPlaceholder?: string
@@ -54,6 +55,7 @@ export default function PortalSelectDropdown<T>({
   className,
   buttonClassName,
   labelClassName,
+  labelTextClassName,
   closeAfterSelect = true,
   searchable = true,
   searchPlaceholder = "Tìm kiếm...",
@@ -146,12 +148,12 @@ export default function PortalSelectDropdown<T>({
           style={
             usePortal
               ? {
-                  position: "fixed",
-                  top: `${position.top}px`,
-                  left: `${position.left}px`,
-                  width: `${position.width}px`,
-                  zIndex: 9999,
-                }
+                position: "fixed",
+                top: `${position.top}px`,
+                left: `${position.left}px`,
+                width: `${position.width}px`,
+                zIndex: 9999,
+              }
               : undefined
           }
         >
@@ -187,7 +189,7 @@ export default function PortalSelectDropdown<T>({
                   className="h-4 w-4 cursor-pointer"
                   checked={value == null}
                   onChange={() => {
-                    ;(onChange as (data: T | null) => void)(null)
+                    ; (onChange as (data: T | null) => void)(null)
                     if (closeAfterSelect) setOpen(false)
                   }}
                 />
@@ -256,7 +258,7 @@ export default function PortalSelectDropdown<T>({
           buttonClassName,
         )}
       >
-        <p className={styles.label}>
+        <p className={clsx(styles.label, labelTextClassName)}>
           {label && <span className="font-medium text-slate-700">{label}:</span>}
           <span className="flex-1">{selectedOption ? getLabel(selectedOption) : placeholder}</span>
         </p>

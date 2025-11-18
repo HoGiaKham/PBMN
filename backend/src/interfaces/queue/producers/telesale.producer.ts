@@ -14,12 +14,9 @@ export class TelesaleProducer {
    * Enqueue job để tạo telesale task từ số điện thoại mới
    */
   async enqueueTelesaleTask(payload: TelesaleTaskJob) {
-    this.logger.debug(
-      `enqueueTelesaleTask - mid=${payload.mid}, phoneNumbers=${payload.phoneNumbers.join(", ")}`,
-    );
-
+   
     // Tạo job ID unique dựa trên mid và phone numbers
-    const jobId = `telesale_task:${payload.mid}`;
+    const jobId = `telesale_task:${payload.metadata.messageId}`;
 
     return this.queue.add(JOBS.TELESALE_TASK, payload, {
       jobId,

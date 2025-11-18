@@ -1,11 +1,13 @@
 import {
-  IsString,
-  IsOptional,
-  IsObject,
-  Length,
-  IsUUID,
   IsArray,
+  IsObject,
+  IsOptional,
+  IsString,
+  Length
 } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
+import { PhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
+import { TelesalesTaskMessageMetadata } from "../entities/telesales-task.entity";
 
 export class UpdateTelesalesTaskDto {
   @IsOptional()
@@ -14,41 +16,40 @@ export class UpdateTelesalesTaskDto {
   phone?: string;
 
   @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
-  phones?: string[];
+  @IsObject()
+  phones?: PhoneNumberVariants;
 
   @IsOptional()
   @IsString()
   customerName?: string;
 
   @IsOptional()
-  @IsUUID()
-  customerId?: string;
+  @IsUUID7()
+  customerId?: string | null;
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   assignedUserId?: string; // User được assign task
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   assignedByUserId?: string; // User assign task
 
   @IsOptional()
-  @IsUUID()
-  groupUserId?: string;
+  @IsUUID7()
+  groupUserId?: string | null;
 
   @IsOptional()
-  @IsUUID()
-  adsUserId?: string;
+  @IsUUID7()
+  adsUserId?: string | null;
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   statusId?: string;
 
   @IsOptional()
   @IsObject()
-  metadata?: Record<string, any>;
+  metadata?: TelesalesTaskMessageMetadata;
 
   /**
    * Notes - có thể thêm note mới

@@ -148,7 +148,7 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
           />
         </div>
         <div className="flex items-center gap-2">
-          <IconButton
+        <IconButton
             tabIndex={-1}
             type="button"
             variant="primary"

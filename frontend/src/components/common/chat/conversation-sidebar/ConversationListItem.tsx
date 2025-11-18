@@ -3,6 +3,7 @@
 import { FacebookConversation } from "@/features/conversation/types"
 import { formatMessageTime } from "@/lib/server"
 import { getFacebookProfilePictureUrl } from "@/lib/shared/utils/facebook-profile-picture"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import clsx from "clsx"
 import Image from "next/image"
 import { memo, useEffect, useMemo, useRef, useState } from "react"
@@ -35,6 +36,7 @@ export const ConversationListItem = memo(function ConversationListItem({
   const [isInView, setIsInView] = useState(false)
   const [hasBeenVisible, setHasBeenVisible] = useState(false)
   const [isImageLoaded, setIsImageLoaded] = useState(false)
+  const phoneNumbers = flattenPhoneNumberVariants(conversation.phoneNumbers)
 
   // Generate URL trực tiếp cho Next.js API route (trả về image, không cần fetch API)
   const profilePictureUrl = useMemo(
@@ -255,7 +257,7 @@ export const ConversationListItem = memo(function ConversationListItem({
             )}
           </div>
           <ConversationTypeBadge
-            phoneNumbers={conversation.phoneNumbers || []}
+          phoneNumbers={phoneNumbers}
             conversationType={conversation.conversationType}
             hasUnread={hasUnread}
           />
