@@ -71,4 +71,42 @@ export class CustomerEntity extends BaseSnowflakeEntity {
 
   @Column({ type: "text", nullable: true, name: "notes" })
   notes?: string;
+
+  /**
+   * Metadata bổ sung cho customer
+   * Lưu thông tin về các nguồn liên hệ và tracking
+   */
+  @Column({ type: "jsonb", nullable: true, name: "metadata" })
+  metadata?: CustomerMetadata | null;
+}
+
+/**
+ * Metadata type cho Customer
+ */
+export interface CustomerMetadata {
+  /**
+   * Danh sách các nguồn liên hệ từ các page khác nhau
+   * Mỗi source đại diện cho một lần customer nhắn tin từ một page
+   */
+  sources?: CustomerSourceMetadata[];
+}
+
+/**
+ * Metadata cho một nguồn liên hệ cụ thể
+ */
+export interface CustomerSourceMetadata {
+  /**
+   * ID của Facebook Page mà customer đã nhắn tin
+   */
+  pageId: string;
+
+  /**
+   * ID của conversation trên Facebook
+   */
+  conversationId: string;
+
+  /**
+   * Facebook Page-Scoped ID của customer trên page này
+   */
+  psid: string;
 }

@@ -5,7 +5,7 @@ import {
   IsString,
 } from "class-validator";
 
-export class ResolveTelesaleFlowUsersDto {
+export class ResolveTelesalesFlowUsersDto {
   @IsArray()
   @ArrayNotEmpty()
   @ArrayUnique()

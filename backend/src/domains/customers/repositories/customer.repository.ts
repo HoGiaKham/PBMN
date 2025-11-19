@@ -98,4 +98,57 @@ export class CustomerRepository implements ICustomerRepository {
       },
     });
   }
+
+  async findByPhoneNumbers(phoneNumbers: string[]): Promise<CustomerEntity | null> {
+    if (!phoneNumbers || phoneNumbers.length === 0) {
+      return null;
+    }
+
+    // Query để tìm customer có bất kỳ số điện thoại nào trong danh sách
+    // Sử dụng JSONB query để tìm trong phones array
+    const queryBuilder = this.repository.createQueryBuilder("customer");
+
+    // Tạo danh sách số điện thoại đã normalize (bao gồm cả với và không có dấu +)
+    const normalizedPhones = new Set<string>();
+    phoneNumbers.forEach((phone) => {
+      if (phone) {
+        const trimmed = phone.trim();
+        normalizedPhones.add(trimmed);
+        // Thêm version không có dấu +
+        if (trimmed.startsWith("+")) {
+          normalizedPhones.add(trimmed.substring(1));
+        } else {
+          normalizedPhones.add(`+${trimmed}`);
+        }
+      }
+    });
+
+    // Tạo điều kiện OR cho mỗi số điện thoại đã normalize
+    const phoneArray = Array.from(normalizedPhones);
+    const conditions: string[] = [];
+    const parameters: Record<string, string> = {};
+
+    phoneArray.forEach((phone, index) => {
+      const intKey = `phoneInt${index}`;
+      const fmtKey = `phoneFmt${index}`;
+      parameters[intKey] = phone;
+      parameters[fmtKey] = phone;
+
+      // Tìm trong internationalNumber hoặc formattedNumber
+      conditions.push(
+        `(
+          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('internationalNumber', :${intKey})) OR
+          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('formattedNumber', :${fmtKey}))
+        )`,
+      );
+    });
+
+    if (conditions.length === 0) {
+      return null;
+    }
+
+    queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
+
+    return queryBuilder.getOne();
+  }
 }

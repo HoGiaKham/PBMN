@@ -1,0 +1,78 @@
+import {
+  Column,
+  Entity,
+  OneToMany,
+} from "typeorm";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
+import { TelesalesFlowAssignmentChannelEntity } from "./telesales-flow-assignment-channel.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "./telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentUserEntity } from "./telesales-flow-assignment-user.entity";
+import { UserGroupType } from "src/shared/enums/user-group.enums";
+
+export interface FlowInitialStatusItem {
+  statusId: string;
+  groupTypes?: UserGroupType[];
+}
+
+export interface FlowInitialStatusConfig {
+  default?: FlowInitialStatusItem | null;
+  existingCustomer?: FlowInitialStatusItem | null;
+  newCustomer?: FlowInitialStatusItem | null;
+}
+
+@Entity("telesales_flow_assignment")
+export class TelesalesFlowAssignmentEntity extends BaseSnowflakeEntity {
+  @Column({ length: 150 })
+  name: string;
+
+  @Column({ type: "text", nullable: true })
+  description?: string;
+
+  @Column({ type: "uuid", nullable: true, name: "account_id" })
+  accountId?: string;
+
+  @Column({ default: true, name: "is_active" })
+  isActive: boolean;
+
+  @Column({
+    type: "jsonb",
+    name: "assigned_user_ids",
+    default: () => "'[]'::jsonb",
+  })
+  assignedUserIds: string[];
+
+  @Column({
+    type: "jsonb",
+    name: "metadata",
+    nullable: true,
+  })
+  metadata?: Record<string, any>;
+
+  @Column({
+    type: "jsonb",
+    name: "initial_status_config",
+    nullable: true,
+  })
+  initialStatusConfig?: FlowInitialStatusConfig | null;
+
+  @OneToMany(
+    () => TelesalesFlowAssignmentChannelEntity,
+    (channel) => channel.flow,
+    { cascade: true },
+  )
+  channels: TelesalesFlowAssignmentChannelEntity[];
+
+  @OneToMany(
+    () => TelesalesFlowAssignmentGroupEntity,
+    (group) => group.flow,
+    { cascade: true },
+  )
+  groups: TelesalesFlowAssignmentGroupEntity[];
+
+  @OneToMany(
+    () => TelesalesFlowAssignmentUserEntity,
+    (userSetting) => userSetting.flow,
+  )
+  userSettings: TelesalesFlowAssignmentUserEntity[];
+}
+

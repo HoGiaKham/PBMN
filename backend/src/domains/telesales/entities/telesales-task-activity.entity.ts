@@ -2,7 +2,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
 import { UserGroupType } from "src/shared/enums/user-group.enums";
-import { TelesalesActionEntity } from "./telesales-action.entity";
+import { TelesalesTaskActionEntity } from "./telesales-task-action.entity";
 
 /**
  * Scheduled Action - Hành động tự động được lên lịch
@@ -48,16 +48,10 @@ export interface ScheduledAction {
    * Mặc định: true
    */
   isActive?: boolean;
-
-  /**
-   * Mô tả cho action này (để dễ hiểu và debug)
-   */
-  description?: string;
 }
 
 export interface ActivityBehaviorMetadata {
   type: "complete" | "scheduler";
-  description?: string;
 }
 
 export interface TelesalesTaskActivityMetadata {
@@ -82,8 +76,7 @@ export interface TelesalesTaskActivityMetadata {
    *   id: "action-1",
    *   delayMs: 3600000, // 1 giờ
    *   targetStatusId: "status-c-id",
-   *   requireStatusUnchanged: true,
-   *   description: "Tự động chuyển sang trạng thái C sau 1 giờ"
+   *   requireStatusUnchanged: true
    * }
    */
   scheduledActions?: ScheduledAction[];
@@ -95,7 +88,13 @@ export interface TelesalesTaskActivityMetadata {
  */
 @Entity("telesales_task_activity")
 @Index("idx_telesales_task_activity_from_status_id", ["fromStatusId"]) // Index cho query theo fromStatus
-@Index("idx_telesales_task_activity_from_to_status", ["fromStatusId", "toStatusId"]) // Chỉ đánh index để tối ưu query, không ràng buộc unique
+@Index("idx_telesales_task_activity_action_id", ["actionId"]) // Index cho query theo action
+@Index("idx_telesales_task_activity_to_status_id", ["toStatusId"]) // Index cho query theo toStatus
+@Index("idx_telesales_task_activity_is_active", ["isActive"]) // Index cho filter isActive
+@Index("idx_telesales_task_activity_from_action_to", ["fromStatusId", "actionId", "toStatusId"]) // Composite index cho order và query phức tạp
+// LƯU Ý: GIN index cho metadata JSONB cần tạo bằng migration riêng:
+// CREATE INDEX idx_telesales_task_activity_metadata_gin ON telesales_task_activity USING gin (metadata);
+// Index này giúp query nhanh scheduledActions[].targetStatusId trong JSONB
 export class TelesalesTaskActivityEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "from_status_id", nullable: true })
   fromStatusId: string | null; // Trạng thái hiện tại (nullable cho activity bắt đầu)
@@ -120,12 +119,12 @@ export class TelesalesTaskActivityEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "action_id" })
   actionId: string; // Hành động được phép thực hiện từ trạng thái hiện tại
 
-  @ManyToOne(() => TelesalesActionEntity, {
+  @ManyToOne(() => TelesalesTaskActionEntity, {
     nullable: false,
     onDelete: "RESTRICT",
   })
   @JoinColumn({ name: "action_id" })
-  action: TelesalesActionEntity;
+  action: TelesalesTaskActionEntity;
 
   @Column({ type: "boolean", default: true, name: "is_active" })
   isActive: boolean; // Có kích hoạt hay không

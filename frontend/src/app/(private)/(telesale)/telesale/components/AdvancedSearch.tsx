@@ -3,8 +3,7 @@
 import React, { useState, useCallback } from "react"
 import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { TelesalesTaskStatus } from "@/features/telesales/types"
-import { User } from "@/features/user/types"
+import { TelesalesUserSettings, StatusInSettings } from "@/features/telesales/types"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import { LuChevronDown, LuChevronUp, LuFilter, LuRotateCcw as RotateCcw } from "react-icons/lu"
 import clsx from "clsx"
@@ -22,8 +21,7 @@ export interface AdvancedSearchFilters {
 interface AdvancedSearchProps {
   filters: AdvancedSearchFilters
   onFiltersChange: (filters: AdvancedSearchFilters) => void
-  statuses?: TelesalesTaskStatus[]
-  users?: User[]
+  userSettings?: TelesalesUserSettings
   loading?: boolean
   onRefresh?: () => void
 }
@@ -37,11 +35,12 @@ const SOURCE_TYPE_OPTIONS = [
 export default function AdvancedSearch({
   filters,
   onFiltersChange,
-  statuses = [],
-  users = [],
+  userSettings,
   loading = false,
   onRefresh,
 }: AdvancedSearchProps) {
+  // Extract statuses from userSettings
+  const statuses = userSettings?.statuses || []
   const [isExpanded, setIsExpanded] = useState(false)
   const [searchText, setSearchText] = useState(filters.search || "")
 
@@ -81,10 +80,37 @@ export default function AdvancedSearch({
     value: s.id,
   }))
 
-  const userOptions = users.map((u) => ({
-    label: u.fullName || u.username || "",
-    value: u.id,
-  }))
+  // Lấy tất cả users từ tất cả flows trong userSettings
+  const userOptions = React.useMemo(() => {
+    if (!userSettings?.flows) {
+      return []
+    }
+
+    const userMap = new Map<string, { label: string; value: string }>()
+    
+    userSettings.flows.forEach((flow) => {
+      flow.groups.forEach((group) => {
+        group.users.forEach((user) => {
+          if (!userMap.has(user.userId)) {
+            userMap.set(user.userId, {
+              label: user.fullName || user.username || "Không có tên",
+              value: user.userId,
+            })
+          }
+        })
+      })
+    })
+
+    return Array.from(userMap.values())
+  }, [userSettings])
+
+  // Helper để tìm user label từ userId
+  const getUserLabel = React.useCallback(
+    (userId: string) => {
+      return userOptions.find((u) => u.value === userId)?.label || ""
+    },
+    [userOptions],
+  )
   
   // Helper functions for DefaultSelectDropdown
   const getLabel = (opt: { label: string; value: any }) => opt.label
@@ -250,12 +276,12 @@ export default function AdvancedSearch({
           )}
           {filters.assignedUserId && (
             <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-              Người đảm nhận: {users.find((u) => u.id === filters.assignedUserId)?.fullName || users.find((u) => u.id === filters.assignedUserId)?.username}
+              Người đảm nhận: {getUserLabel(filters.assignedUserId)}
             </span>
           )}
           {filters.adsUserId && (
             <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-              Nhân viên Ads: {users.find((u) => u.id === filters.adsUserId)?.fullName || users.find((u) => u.id === filters.adsUserId)?.username}
+              Nhân viên Ads: {getUserLabel(filters.adsUserId)}
             </span>
           )}
           {filters.sourceType && (

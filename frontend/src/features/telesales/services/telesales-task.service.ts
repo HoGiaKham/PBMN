@@ -4,6 +4,7 @@ import {
   TelesalesTask,
   SearchTelesalesTaskDto,
   TelesalesTaskActivity,
+  TelesalesUserSettings,
 } from "../types"
 
 /**
@@ -24,18 +25,10 @@ export async function getTelesalesTaskById(id: string): Promise<TelesalesTask> {
 }
 
 /**
- * Lấy danh sách trạng thái kế tiếp thông qua activity service (có cache)
+ * Lấy settings cho user hiện tại (có cache)
  */
-export async function getNextTaskActivities(
-  fromStatusId?: string | null,
-): Promise<TelesalesTaskActivity[]> {
-  const query = buildQueryParams({
-    fromStatusId: fromStatusId ?? "null",
-  })
-  return httpRequest("/telesales-task-activity/next-statuses", {
-    method: "GET",
-    query,
-  })
+export async function getTelesalesUserSettings(): Promise<TelesalesUserSettings> {
+  return httpRequest("/telesales/settings", { method: "GET" })
 }
 
 /**
@@ -52,9 +45,9 @@ export async function updateTelesalesTask(
 }
 
 /**
- * Cập nhật trạng thái task theo workflow
+ * Cập nhật trạng thái của task theo workflow activity
  */
-export async function updateTelesalesTaskStatus(
+export async function updateTaskStatus(
   id: string,
   payload: { activityId: string; description?: string },
 ): Promise<TelesalesTask> {

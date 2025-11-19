@@ -5,6 +5,7 @@ import {
   IsEmail,
   IsArray,
   ValidateNested,
+  IsObject,
 } from "class-validator";
 import { Type } from "class-transformer";
 import {
@@ -12,6 +13,7 @@ import {
   CustomerType,
   CustomerStatus,
 } from "src/shared/enums/customer.enums";
+import { CustomerMetadata } from "../entities/customer.entity";
 
 class PhoneDto {
   @IsString()
@@ -89,4 +91,8 @@ export class CreateCustomerDto {
   @IsOptional()
   @IsString()
   notes?: string;
+
+  @IsOptional()
+  @IsObject()
+  metadata?: CustomerMetadata;
 }

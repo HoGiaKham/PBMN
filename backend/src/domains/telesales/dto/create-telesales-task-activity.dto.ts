@@ -41,19 +41,11 @@ class ScheduledActionDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
-
-  @IsOptional()
-  @IsString()
-  description?: string;
 }
 
 class ActivityBehaviorDto {
   @IsEnum(ActivityBehaviorType)
   type: ActivityBehaviorType;
-
-  @IsOptional()
-  @IsString()
-  description?: string;
 }
 
 class ActivityMetadataDto {

@@ -56,10 +56,13 @@ import { JobRegistry } from "./registry/job-registry.service";
 import { ReportDispatcherProcessor } from "./processors/report-dispatcher.processor";
 import { ReportAutomationHandler } from "./processors/handlers/report/report-automation.handler";
 import { TelesaleTaskHandler } from "./processors/handlers/telesale/telesale-task.handler";
+import { TelesaleScheduledActionHandler } from "./processors/handlers/telesale/telesale-scheduled-action.handler";
 import { TelesalesModule } from "src/domains/telesales/telesales.module";
 import { UsersModule } from "src/domains/users/users.module";
 import { TelesaleDispatcherProcessor } from "./processors/telesale-dispatcher.processor";
-import { TelesaleFlowAssignmentModule } from "src/domains/telesale-flow/telesale-flow-assignment.module";
+import { TelesalesFlowAssignmentModule } from "src/domains/telesale-flow/telesales-flow-assignment.module";
+import { CustomersModule } from "src/domains/customers/customers.module";
+import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
 
 @Module({
   imports: [
@@ -69,6 +72,7 @@ import { TelesaleFlowAssignmentModule } from "src/domains/telesale-flow/telesale
       AdCampaign,
       AdCampaignInsightDaily,
       ReportAdSpend,
+      UserGroupMemberEntity,
     ]),
     BullModule.forRoot({
       connection: { url: process.env.REDIS_URL },
@@ -97,8 +101,9 @@ import { TelesaleFlowAssignmentModule } from "src/domains/telesale-flow/telesale
     WebhookModule,
     ProducersModule,
     TelesalesModule,
-    TelesaleFlowAssignmentModule,
+    TelesalesFlowAssignmentModule,
     UsersModule,
+    CustomersModule,
   ],
   providers: [
     {
@@ -160,6 +165,7 @@ import { TelesaleFlowAssignmentModule } from "src/domains/telesale-flow/telesale
 
     // Telesale Handlers
     TelesaleTaskHandler,
+    TelesaleScheduledActionHandler,
 
     // Scheduler
     WorkflowScheduler,
@@ -184,6 +190,7 @@ export class QueueModule {
     workflowActionProcessorHandler: WorkflowActionProcessorHandler,
     reportAutomationHandler: ReportAutomationHandler,
     telesaleTaskHandler: TelesaleTaskHandler,
+    telesaleScheduledActionHandler: TelesaleScheduledActionHandler,
   ) {
     this.registry.register(facebookSyncAccountHandler);
     this.registry.register(facebookSyncAdAccountHandler);
@@ -200,5 +207,6 @@ export class QueueModule {
     this.registry.register(workflowActionProcessorHandler);
     this.registry.register(reportAutomationHandler);
     this.registry.register(telesaleTaskHandler);
+    this.registry.register(telesaleScheduledActionHandler);
   }
 }

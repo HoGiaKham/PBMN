@@ -1,25 +1,12 @@
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
-import { TelesalesTaskStatus } from "@/features/telesales/types"
+import { TelesalesUserSettings } from "@/features/telesales/types"
 import { User } from "@/features/user/types"
-import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
+import { getTelesalesUserSettings } from "@/features/telesales/services/telesales-task.service"
 import { httpRequest, buildQueryParams } from "@/lib/server"
 import { queryClientParams } from "@/lib/server"
 
-const TELESALES_STATUSES_KEY = "telesales-statuses"
+const TELESALES_USER_SETTINGS_KEY = "telesales-user-settings"
 const USERS_KEY = "users"
-
-/**
- * Hook lấy tất cả statuses (không phân trang) - dùng cho dropdown
- */
-export function useTelesalesStatusesQuery(
-  isActive?: boolean,
-): UseQueryResult<TelesalesTaskStatus[], Error> {
-  return useQuery<TelesalesTaskStatus[], Error>({
-    queryKey: [TELESALES_STATUSES_KEY, isActive],
-    queryFn: () => getAllTelesalesTaskStatuses(isActive),
-    ...queryClientParams,
-  })
-}
 
 /**
  * Hook lấy tất cả users (không phân trang) - dùng cho dropdown
@@ -35,6 +22,19 @@ export function useUsersQuery(): UseQueryResult<User[], Error> {
       })
       return result.data || []
     },
+    ...queryClientParams,
+  })
+}
+
+/**
+ * Hook lấy settings cho user hiện tại (có cache)
+ * Bao gồm: groups, flows, users trong groups, và activity mapping
+ */
+export function useTelesalesUserSettingsQuery(): UseQueryResult<TelesalesUserSettings, Error> {
+  return useQuery<TelesalesUserSettings, Error>({
+    queryKey: [TELESALES_USER_SETTINGS_KEY],
+    queryFn: () => getTelesalesUserSettings(),
+    staleTime: 5 * 60 * 1000, // 5 phút
     ...queryClientParams,
   })
 }

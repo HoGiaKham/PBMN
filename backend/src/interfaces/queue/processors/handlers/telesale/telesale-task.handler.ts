@@ -1,4 +1,6 @@
 import { Injectable, Logger, Inject } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository, In } from "typeorm";
 import { Job } from "bullmq";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
@@ -9,12 +11,16 @@ import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import { NotificationService } from "src/domains/notifications/notifications.service";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
-import { TelesaleFlowAssignmentService } from "src/domains/telesale-flow/telesale-flow-assignment.service";
-import { TelesaleFlowAssignmentEntity } from "src/domains/telesale-flow/entities/telesale-flow-assignment.entity";
+import { TelesalesFlowAssignmentService } from "src/domains/telesale-flow/telesales-flow-assignment.service";
+import { TelesalesFlowAssignmentEntity } from "src/domains/telesale-flow/entities/telesales-flow-assignment.entity";
 import {
   mergePhoneNumberVariants,
   ensurePhoneNumberVariants,
 } from "src/shared/types/phone-number-variants.type";
+import { CustomersService } from "src/domains/customers/customers.service";
+import { CustomerSourceMetadata } from "src/domains/customers/entities/customer.entity";
+import { UserGroupType } from "src/shared/enums/user-group.enums";
+import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
 
 @Injectable()
 export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
@@ -27,8 +33,11 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     @Inject(UserRepositoryToken)
     private readonly userRepository: IUserRepository,
     private readonly notificationService: NotificationService,
-    private readonly channelAssignmentFlowService: TelesaleFlowAssignmentService,
-  ) {}
+    private readonly channelAssignmentFlowService: TelesalesFlowAssignmentService,
+    private readonly customersService: CustomersService,
+    @InjectRepository(UserGroupMemberEntity)
+    private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
+  ) { }
 
   /**
    * Job handler
@@ -50,6 +59,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
       const conversationId = jobMetadata?.conversationId || undefined;
       const channelId = jobMetadata?.channelId || undefined;
       const psid = jobMetadata?.psid || undefined;
+      const pageId = (jobMetadata as any)?.pageId || channelId || undefined; // PageId có thể từ metadata hoặc channelId
 
       // Đảm bảo allPhoneNumbers và newPhoneNumbers có đầy đủ thông tin
       const allPhones = ensurePhoneNumberVariants(allPhoneNumbers);
@@ -72,8 +82,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
       // Handler quyết định: phone là số điện thoại cuối cùng trong newPhoneNumbers (international format)
       // Ưu tiên international, nếu không có thì dùng national, cuối cùng là raw
       const lastPhone =
-        newPhones.international[newPhones.international.length - 1] ||
         newPhones.national[newPhones.national.length - 1] ||
+        newPhones.international[newPhones.international.length - 1] ||
         newPhones.raw[newPhones.raw.length - 1];
 
       const allPhoneNumbersList = [
@@ -134,12 +144,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         };
       } else {
         // 3b. Nếu chưa có task, chọn user theo round robin và tạo mới
-        const { targetUserIds, roundRobinKey, flow } =
-          await this.resolveUserPool(channelId);
-
-        const initialStatusId =
-          (await this.determineInitialStatusId(flow, isExistingCustomer)) ??
-          undefined;
+        const { targetUserIds, roundRobinKey, flow, initialStatusResult } =
+          await this.resolveUserPool(channelId, isExistingCustomer);
 
         const user = await this.userRepository.getNextUserForRoundRobin(
           roundRobinKey,
@@ -156,6 +162,9 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             error: "No active user available",
           };
         }
+
+        // Check và update customer tracking
+        await this.trackCustomer(allPhones, psid, pageId, conversationId);
 
         // Tạo task mới
         // phone là số điện thoại cuối cùng từ newPhoneNumbers, phones là allPhoneNumbers (cả mới và cũ)
@@ -181,7 +190,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             // customerId, groupUserId, adsUserId sẽ được handler select nếu cần
             assignedUserId: user.id, // User được assign task
             assignedByUserId: user.id, // System user assign task (có thể thay đổi sau)
-            statusId: initialStatusId,
+            statusId: initialStatusResult?.statusId,
             sourceType: sourceType, // Bắt buộc từ job data
             metadata: taskMetadata,
           },
@@ -242,44 +251,118 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     }
   }
 
-  private async determineInitialStatusId(
-    flow: TelesaleFlowAssignmentEntity | null,
+  private async determineInitialStatus(
+    flow: TelesalesFlowAssignmentEntity | null,
     isExistingCustomer: boolean,
-  ): Promise<string | null> {
+  ): Promise<{ statusId: string; groupTypes?: UserGroupType[] } | null> {
     const config = flow?.initialStatusConfig;
     if (config) {
-      if (isExistingCustomer && config.existingCustomerStatusId) {
-        return config.existingCustomerStatusId;
+      let statusItem: { statusId: string; groupTypes?: UserGroupType[] } | null = null;
+      
+      if (isExistingCustomer && config.existingCustomer) {
+        statusItem = {
+          statusId: config.existingCustomer.statusId,
+          groupTypes: config.existingCustomer.groupTypes,
+        };
+      } else if (!isExistingCustomer && config.newCustomer) {
+        statusItem = {
+          statusId: config.newCustomer.statusId,
+          groupTypes: config.newCustomer.groupTypes,
+        };
+      } else if (config.default) {
+        statusItem = {
+          statusId: config.default.statusId,
+          groupTypes: config.default.groupTypes,
+        };
       }
-      if (!isExistingCustomer && config.newCustomerStatusId) {
-        return config.newCustomerStatusId;
-      }
-      if (config.defaultStatusId) {
-        return config.defaultStatusId;
+
+      if (statusItem) {
+        return statusItem;
       }
     }
 
-    return this.telesalesService.resolveDefaultStatusId();
+    const defaultStatusId = await this.telesalesService.resolveDefaultStatusId();
+    if (defaultStatusId) {
+      return { statusId: defaultStatusId };
+    }
+
+    return null;
   }
 
-  private async resolveUserPool(channelId?: string) {
+  private async resolveUserPool(
+    channelId?: string,
+    isExistingCustomer?: boolean,
+  ) {
     const defaultKey = "telesales_task_assignment";
     if (!channelId) {
       return {
         targetUserIds: undefined,
         roundRobinKey: defaultKey,
         flow: null,
+        initialStatusResult: null,
       };
     }
 
     const flow =
       await this.channelAssignmentFlowService.findFlowByChannelId(channelId);
 
-    if (flow && flow.assignedUserIds && flow.assignedUserIds.length > 0) {
+    if (!flow) {
       return {
-        targetUserIds: flow.assignedUserIds,
+        targetUserIds: undefined,
+        roundRobinKey: defaultKey,
+        flow: null,
+        initialStatusResult: null,
+      };
+    }
+
+    // Xác định groupTypes từ initialStatusConfig
+    const initialStatusResult = await this.determineInitialStatus(
+      flow,
+      isExistingCustomer ?? false,
+    );
+
+    let targetUserIds = flow.assignedUserIds ?? [];
+
+    // Nếu có groupTypes trong config, filter users theo groupTypes
+    if (initialStatusResult?.groupTypes && initialStatusResult.groupTypes.length > 0) {
+      const allowedGroupTypes = new Set(initialStatusResult.groupTypes);
+      
+      // Filter groups theo groupType
+      const filteredGroupIds = (flow.groups ?? [])
+        .filter((fg) => {
+          const groupType = (fg.group as any)?.type;
+          return groupType && allowedGroupTypes.has(groupType);
+        })
+        .map((fg) => fg.groupId);
+
+      if (filteredGroupIds.length > 0) {
+        // Query users từ các groups thỏa điều kiện
+        const groupMembers = await this.groupMemberRepository.find({
+          where: { groupId: In(filteredGroupIds) },
+          select: ["userId", "groupId"],
+        });
+
+        const filteredUserIds = new Set<string>();
+        groupMembers.forEach((member) => {
+          if (member.userId) {
+            filteredUserIds.add(member.userId);
+          }
+        });
+
+        // Intersect với assignedUserIds của flow
+        targetUserIds = targetUserIds.filter((id) => filteredUserIds.has(id));
+      } else {
+        // Không có group nào thỏa điều kiện, không có user nào
+        targetUserIds = [];
+      }
+    }
+
+    if (targetUserIds.length > 0) {
+      return {
+        targetUserIds,
         roundRobinKey: `${defaultKey}:${flow.id}`,
         flow,
+        initialStatusResult,
       };
     }
 
@@ -287,6 +370,74 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
       targetUserIds: undefined,
       roundRobinKey: defaultKey,
       flow: null,
+      initialStatusResult: null,
     };
+  }
+
+  /**
+   * Track customer theo số điện thoại hoặc PSID
+   * - Nếu tìm thấy customer theo số điện thoại: cập nhật metadata.sources
+   * - Nếu tìm thấy customer theo PSID: cập nhật phones
+   */
+  private async trackCustomer(
+    phones: ReturnType<typeof ensurePhoneNumberVariants>,
+    psid?: string,
+    pageId?: string,
+    conversationId?: string,
+  ): Promise<void> {
+    try {
+      if (!psid && (!phones.international.length && !phones.national.length && !phones.raw.length)) {
+        // Không có thông tin để track
+        return;
+      }
+
+      // Tìm customer theo phone hoặc psid
+      const customer = await this.customersService.findCustomerByPhoneOrPsid(
+        phones,
+        psid,
+      );
+
+      if (!customer) {
+        // Không tìm thấy customer, không cần track
+        return;
+      }
+
+      // Kiểm tra xem customer được tìm thấy theo cách nào
+      const foundByPsid = psid && customer.psid === psid;
+      const foundByPhone = !foundByPsid;
+
+      if (foundByPhone && pageId && conversationId && psid) {
+        // Tìm thấy customer theo số điện thoại
+        // Cập nhật metadata.sources để track các page mà customer đã nhắn tin
+        const sourceMetadata: CustomerSourceMetadata = {
+          pageId,
+          conversationId,
+          psid,
+        };
+
+        await this.customersService.updateCustomerMetadataWithSource(
+          customer.id,
+          sourceMetadata,
+        );
+
+        this.logger.log(
+          `Updated customer ${customer.id} metadata with new source: pageId=${pageId}, conversationId=${conversationId}`,
+        );
+      } else if (foundByPsid && phones.international.length + phones.national.length > 0) {
+        // Tìm thấy customer theo PSID
+        // Cập nhật phones với số điện thoại mới
+        await this.customersService.updateCustomerPhones(customer.id, phones);
+
+        this.logger.log(
+          `Updated customer ${customer.id} phones with new phone numbers`,
+        );
+      }
+    } catch (error: any) {
+      // Log error nhưng không throw để không ảnh hưởng đến flow chính
+      this.logger.warn(
+        `Failed to track customer: ${error.message}`,
+        error.stack,
+      );
+    }
   }
 }

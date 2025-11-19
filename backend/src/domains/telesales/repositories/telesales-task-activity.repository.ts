@@ -69,7 +69,11 @@ export class TelesalesTaskActivityRepository
   async findAll(): Promise<TelesalesTaskActivityEntity[]> {
     return this.repository.find({
       relations: ["fromStatus", "toStatus", "action"],
-      order: { createdAt: "ASC" },
+      order: {
+        fromStatusId: "ASC",
+        actionId: "ASC",
+        toStatusId: "ASC",
+      },
     });
   }
 }

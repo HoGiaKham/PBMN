@@ -1,9 +1,9 @@
 import { PartialType } from "@nestjs/mapped-types";
-import { CreateTelesaleFlowAssignmentDto } from "./create-telesale-flow-assignment.dto";
+import { CreateTelesalesFlowAssignmentDto } from "./create-telesales-flow-assignment.dto";
 import { IsArray, IsOptional, IsString, ArrayUnique } from "class-validator";
 
-export class UpdateTelesaleFlowAssignmentDto extends PartialType(
-  CreateTelesaleFlowAssignmentDto,
+export class UpdateTelesalesFlowAssignmentDto extends PartialType(
+  CreateTelesalesFlowAssignmentDto,
 ) {
   @IsArray()
   @IsString({ each: true })

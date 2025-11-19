@@ -1,7 +1,7 @@
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { TelesalesTaskStatus } from "./telesales-task-status.type"
 import { UserGroupType } from "@/features/user-group/types"
-import { TelesalesAction } from "./telesales-action.type"
+import { TelesalesTaskAction } from "./telesales-task-action.type"
 
 export interface ScheduledAction {
   id: string
@@ -12,14 +12,12 @@ export interface ScheduledAction {
     [key: string]: any
   }
   isActive?: boolean
-  description?: string
 }
 
 export type TelesalesTaskActivityMetadata = {
   allowedGroupTypes?: UserGroupType[]
   behavior?: {
     type: "complete" | "scheduler"
-    description?: string
   }
   scheduledActions?: ScheduledAction[]
 } | null
@@ -30,7 +28,7 @@ export interface TelesalesTaskActivity extends IdentifiableEntity, TimestampedEn
   toStatusId: string
   toStatus: TelesalesTaskStatus
   actionId: string
-  action?: TelesalesAction | null
+  action?: TelesalesTaskAction | null
   isActive: boolean
   metadata?: TelesalesTaskActivityMetadata
 }

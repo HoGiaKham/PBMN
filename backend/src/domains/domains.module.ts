@@ -27,7 +27,7 @@ import { ChatInternalModule } from "./chat-internal/chat-internal.module";
 import { ProductsModule } from "./products/products.module";
 import { TelesalesModule } from "./telesales/telesales.module";
 import { UserGroupsModule } from "./user-groups/user-groups.module";
-import { TelesaleFlowAssignmentModule } from "./telesale-flow/telesale-flow-assignment.module";
+import { TelesalesFlowAssignmentModule } from "./telesale-flow/telesales-flow-assignment.module";
 
 @Module({
   imports: [
@@ -59,7 +59,7 @@ import { TelesaleFlowAssignmentModule } from "./telesale-flow/telesale-flow-assi
     UserGroupsModule,
     ReportModule,
     ChatInternalModule,
-    TelesaleFlowAssignmentModule,
+    TelesalesFlowAssignmentModule,
   ],
 })
 export class DomainsModule {}

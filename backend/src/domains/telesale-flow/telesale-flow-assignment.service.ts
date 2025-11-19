@@ -6,38 +6,37 @@ import {
 } from "@nestjs/common";
 import { InjectRepository, InjectDataSource } from "@nestjs/typeorm";
 import { DataSource, In, Repository } from "typeorm";
-import { TelesaleFlowAssignmentEntity } from "./entities/telesale-flow-assignment.entity";
-import { TelesaleFlowAssignmentChannelEntity } from "./entities/telesale-flow-assignment-channel.entity";
-import { TelesaleFlowAssignmentGroupEntity } from "./entities/telesale-flow-assignment-group.entity";
-import { TelesaleFlowAssignmentUserEntity } from "./entities/telesale-flow-assignment-user.entity";
-import { CreateTelesaleFlowAssignmentDto } from "./dto/create-telesale-flow-assignment.dto";
-import { UpdateTelesaleFlowAssignmentDto } from "./dto/update-telesale-flow-assignment.dto";
+import { TelesalesFlowAssignmentEntity } from "./entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentChannelEntity } from "./entities/telesales-flow-assignment-channel.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "./entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentUserEntity } from "./entities/telesales-flow-assignment-user.entity";
+import { CreateTelesalesFlowAssignmentDto } from "./dto/create-telesales-flow-assignment.dto";
+import { UpdateTelesalesFlowAssignmentDto } from "./dto/update-telesales-flow-assignment.dto";
 import {
   AssignmentFlowChannelOption,
   AssignmentFlowUserDto,
-  TelesaleFlowAssignmentDetailDto,
-  TelesaleFlowAssignmentSummaryDto,
-} from "./dto/telesale-flow-assignment-response.dto";
+  TelesalesFlowAssignmentDetailDto,
+  TelesalesFlowAssignmentSummaryDto,
+} from "./dto/telesales-flow-assignment-response.dto";
 import { FlowUserMatrixGroupDto } from "./dto/lead-flow-user-matrix.dto";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
-import { FlowUserSnapshot } from "./entities/telesale-flow-assignment.entity";
 import { Channel } from "../channels/entities/channel.entity";
 import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 import { User } from "../users/entities/user.entity";
-import { ResolveTelesaleFlowUsersDto } from "./dto/resolve-telesale-flow-users.dto";
+import { ResolveTelesalesFlowUsersDto } from "./dto/resolve-telesales-flow-users.dto";
 
 @Injectable()
-export class TelesaleFlowAssignmentService {
+export class TelesalesFlowAssignmentService {
   constructor(
-    @InjectRepository(TelesaleFlowAssignmentEntity)
-    private readonly flowRepository: Repository<TelesaleFlowAssignmentEntity>,
-    @InjectRepository(TelesaleFlowAssignmentChannelEntity)
-    private readonly flowChannelRepository: Repository<TelesaleFlowAssignmentChannelEntity>,
-    @InjectRepository(TelesaleFlowAssignmentGroupEntity)
-    private readonly flowGroupRepository: Repository<TelesaleFlowAssignmentGroupEntity>,
-    @InjectRepository(TelesaleFlowAssignmentUserEntity)
-    private readonly flowUserRepository: Repository<TelesaleFlowAssignmentUserEntity>,
+    @InjectRepository(TelesalesFlowAssignmentEntity)
+    private readonly flowRepository: Repository<TelesalesFlowAssignmentEntity>,
+    @InjectRepository(TelesalesFlowAssignmentChannelEntity)
+    private readonly flowChannelRepository: Repository<TelesalesFlowAssignmentChannelEntity>,
+    @InjectRepository(TelesalesFlowAssignmentGroupEntity)
+    private readonly flowGroupRepository: Repository<TelesalesFlowAssignmentGroupEntity>,
+    @InjectRepository(TelesalesFlowAssignmentUserEntity)
+    private readonly flowUserRepository: Repository<TelesalesFlowAssignmentUserEntity>,
     @InjectRepository(Channel)
     private readonly channelRepository: Repository<Channel>,
     @InjectRepository(UserGroupEntity)
@@ -50,7 +49,7 @@ export class TelesaleFlowAssignmentService {
     private readonly dataSource: DataSource,
   ) {}
 
-  async findAll(): Promise<TelesaleFlowAssignmentSummaryDto[]> {
+  async findAll(): Promise<TelesalesFlowAssignmentSummaryDto[]> {
     const flows = await this.flowRepository.find({
       order: { updatedAt: "DESC" },
       relations: [
@@ -72,7 +71,7 @@ export class TelesaleFlowAssignmentService {
     });
   }
 
-  async findOne(id: string): Promise<TelesaleFlowAssignmentDetailDto> {
+  async findOne(id: string): Promise<TelesalesFlowAssignmentDetailDto> {
     const flow = await this.flowRepository.findOne({
       where: { id },
       relations: [
@@ -99,14 +98,14 @@ export class TelesaleFlowAssignmentService {
 
   async create(
     userId: string,
-    dto: CreateTelesaleFlowAssignmentDto,
-  ): Promise<TelesaleFlowAssignmentDetailDto> {
+    dto: CreateTelesalesFlowAssignmentDto,
+  ): Promise<TelesalesFlowAssignmentDetailDto> {
     return this.dataSource.transaction(async (manager) => {
-      const flowRepo = manager.getRepository(TelesaleFlowAssignmentEntity);
+      const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
       const flowChannelRepo =
-        manager.getRepository(TelesaleFlowAssignmentChannelEntity);
+        manager.getRepository(TelesalesFlowAssignmentChannelEntity);
       const flowGroupRepo =
-        manager.getRepository(TelesaleFlowAssignmentGroupEntity);
+        manager.getRepository(TelesalesFlowAssignmentGroupEntity);
 
       await this.assertChannelsAvailability(dto.channelIds);
       const groups = await this.loadGroups(dto.groupIds);
@@ -117,8 +116,8 @@ export class TelesaleFlowAssignmentService {
         );
       }
 
-      const availableUsers = await this.buildUserSnapshot(dto.groupIds);
-      if (availableUsers.length === 0) {
+      const availableUserIds = await this.getAvailableUserIds(dto.groupIds);
+      if (availableUserIds.length === 0) {
         throw new BadRequestException(
           "Các nhóm đã chọn không có thành viên nào để phân phối công việc",
         );
@@ -126,7 +125,7 @@ export class TelesaleFlowAssignmentService {
 
       const finalAssignedUserIds = this.pickAssignedUsers(
         dto.assignedUserIds,
-        availableUsers,
+        availableUserIds,
       );
 
       const flow = flowRepo.create({
@@ -135,7 +134,6 @@ export class TelesaleFlowAssignmentService {
         accountId: dto.accountId,
         isActive: dto.isActive ?? true,
         assignedUserIds: finalAssignedUserIds,
-        availableUsersSnapshot: availableUsers,
         metadata: {
           groupIds: dto.groupIds,
           channelIds: dto.channelIds,
@@ -187,15 +185,15 @@ export class TelesaleFlowAssignmentService {
 
   async update(
     id: string,
-    dto: UpdateTelesaleFlowAssignmentDto,
+    dto: UpdateTelesalesFlowAssignmentDto,
     userId: string,
-  ): Promise<TelesaleFlowAssignmentDetailDto> {
+  ): Promise<TelesalesFlowAssignmentDetailDto> {
     return this.dataSource.transaction(async (manager) => {
-      const flowRepo = manager.getRepository(TelesaleFlowAssignmentEntity);
+      const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
       const flowChannelRepo =
-        manager.getRepository(TelesaleFlowAssignmentChannelEntity);
+        manager.getRepository(TelesalesFlowAssignmentChannelEntity);
       const flowGroupRepo =
-        manager.getRepository(TelesaleFlowAssignmentGroupEntity);
+        manager.getRepository(TelesalesFlowAssignmentGroupEntity);
 
       const existingFlow = await flowRepo.findOne({
         where: { id },
@@ -223,8 +221,8 @@ export class TelesaleFlowAssignmentService {
         );
       }
 
-      const availableUsers = await this.buildUserSnapshot(nextGroupIds);
-      if (availableUsers.length === 0) {
+      const availableUserIds = await this.getAvailableUserIds(nextGroupIds);
+      if (availableUserIds.length === 0) {
         throw new BadRequestException(
           "Các nhóm đã chọn không có thành viên nào để phân phối công việc",
         );
@@ -232,7 +230,7 @@ export class TelesaleFlowAssignmentService {
 
       const finalAssignedUserIds = this.pickAssignedUsers(
         dto.assignedUserIds ?? existingFlow.assignedUserIds,
-        availableUsers,
+        availableUserIds,
       );
 
       const nextMetadata: Record<string, any> = {
@@ -249,7 +247,6 @@ export class TelesaleFlowAssignmentService {
         isActive:
           dto.isActive !== undefined ? dto.isActive : existingFlow.isActive,
         assignedUserIds: finalAssignedUserIds,
-        availableUsersSnapshot: availableUsers,
         metadata: nextMetadata,
         initialStatusConfig:
           dto.initialStatusConfig !== undefined
@@ -296,7 +293,7 @@ export class TelesaleFlowAssignmentService {
         );
       }
       const overrides = await manager
-        .getRepository(TelesaleFlowAssignmentUserEntity)
+        .getRepository(TelesalesFlowAssignmentUserEntity)
         .find({ where: { flowId: id } });
       this.applyUserOverrides(
         flowWithRelations,
@@ -318,7 +315,7 @@ export class TelesaleFlowAssignmentService {
   }
 
   async resolveUsers(
-    dto: ResolveTelesaleFlowUsersDto,
+    dto: ResolveTelesalesFlowUsersDto,
   ): Promise<AssignmentFlowUserDto[]> {
     const snapshot = await this.buildUserSnapshot(dto.groupIds);
     return snapshot.map((item) => ({
@@ -328,7 +325,7 @@ export class TelesaleFlowAssignmentService {
 
   async findFlowByChannelId(
     channelId: string,
-  ): Promise<TelesaleFlowAssignmentEntity | null> {
+  ): Promise<TelesalesFlowAssignmentEntity | null> {
     const flowChannel = await this.flowChannelRepository
       .createQueryBuilder("fc")
       .leftJoinAndSelect("fc.flow", "flow")
@@ -356,13 +353,13 @@ export class TelesaleFlowAssignmentService {
       .createQueryBuilder("channel")
       .leftJoinAndMapOne(
         "channel.flowChannel",
-        TelesaleFlowAssignmentChannelEntity,
+        TelesalesFlowAssignmentChannelEntity,
         "flowChannel",
         "channel.id = flowChannel.channelId",
       )
       .leftJoinAndMapOne(
         "flowChannel.flow",
-        TelesaleFlowAssignmentEntity,
+        TelesalesFlowAssignmentEntity,
         "flow",
         "flowChannel.flowId = flow.id",
       )
@@ -371,7 +368,7 @@ export class TelesaleFlowAssignmentService {
 
     return channels.map((channel) => {
       const flowChannel = (channel as any).flowChannel as
-        | TelesaleFlowAssignmentChannelEntity
+        | TelesalesFlowAssignmentChannelEntity
         | undefined;
       const flow = flowChannel?.flow;
 
@@ -432,7 +429,7 @@ export class TelesaleFlowAssignmentService {
 
     const overridesMap = await this.loadFlowUserOverrides(flowIds);
 
-    const flowMap = new Map<string, TelesaleFlowAssignmentEntity>();
+    const flowMap = new Map<string, TelesalesFlowAssignmentEntity>();
     flows.forEach((flow) => {
       const overrideMap = overridesMap.get(flow.id);
       this.applyUserOverrides(flow, overrideMap);
@@ -448,7 +445,7 @@ export class TelesaleFlowAssignmentService {
       const flowsForGroup = linksForGroup
         .map((link) => flowMap.get(link.flowId))
         .filter(
-          (flow): flow is TelesaleFlowAssignmentEntity => Boolean(flow),
+          (flow): flow is TelesalesFlowAssignmentEntity => Boolean(flow),
         );
 
       const groupMemberIds = new Set(groupMembersList.map((member) => member.userId));
@@ -609,8 +606,8 @@ export class TelesaleFlowAssignmentService {
   }
 
   private mapFlowToSummary(
-    flow: TelesaleFlowAssignmentEntity,
-  ): TelesaleFlowAssignmentSummaryDto {
+    flow: TelesalesFlowAssignmentEntity,
+  ): TelesalesFlowAssignmentSummaryDto {
     const channels = flow.channels ?? [];
     const groups = flow.groups ?? [];
 
@@ -620,7 +617,6 @@ export class TelesaleFlowAssignmentService {
       description: flow.description,
       isActive: flow.isActive,
       assignedUserIds: flow.assignedUserIds ?? [],
-      availableUsersSnapshot: flow.availableUsersSnapshot ?? [],
       channelCount: channels.length,
       groupCount: groups.length,
       userCount: flow.assignedUserIds?.length ?? 0,
@@ -641,9 +637,9 @@ export class TelesaleFlowAssignmentService {
 
   private pickAssignedUsers(
     desiredUserIds: string[] | undefined,
-    snapshot: FlowUserSnapshot[],
+    availableUserIds: string[],
   ): string[] {
-    const available = new Set(snapshot.map((item) => item.userId));
+    const available = new Set(availableUserIds);
 
     if (!desiredUserIds || desiredUserIds.length === 0) {
       return Array.from(available.values());
@@ -659,9 +655,36 @@ export class TelesaleFlowAssignmentService {
     return Array.from(new Set(desiredUserIds));
   }
 
+  private async getAvailableUserIds(groupIds: string[]): Promise<string[]> {
+    if (!groupIds.length) {
+      return [];
+    }
+
+    const members = await this.groupMemberRepository
+      .createQueryBuilder("member")
+      .where("member.groupId IN (:...groupIds)", { groupIds })
+      .andWhere("member.isAssignable = :assignable", { assignable: true })
+      .andWhere(
+        "(member.assignableAfter IS NULL OR member.assignableAfter <= NOW())",
+      )
+      .andWhere(
+        "(member.assignableUntil IS NULL OR member.assignableUntil >= NOW())",
+      )
+      .getMany();
+
+    const userIds = new Set<string>();
+    members.forEach((member) => {
+      if (member.userId) {
+        userIds.add(member.userId);
+      }
+    });
+
+    return Array.from(userIds);
+  }
+
   private async buildUserSnapshot(
     groupIds: string[],
-  ): Promise<FlowUserSnapshot[]> {
+  ): Promise<AssignmentFlowUserDto[]> {
     if (!groupIds.length) {
       return [];
     }
@@ -679,7 +702,7 @@ export class TelesaleFlowAssignmentService {
       )
       .getMany();
 
-    const userMap = new Map<string, FlowUserSnapshot>();
+    const userMap = new Map<string, AssignmentFlowUserDto>();
 
     members.forEach((member) => {
       if (!member.userId) return;
@@ -742,8 +765,8 @@ export class TelesaleFlowAssignmentService {
 
   private async loadFlowUserOverrides(
     flowIds: string[],
-  ): Promise<Map<string, Map<string, TelesaleFlowAssignmentUserEntity>>> {
-    const map = new Map<string, Map<string, TelesaleFlowAssignmentUserEntity>>();
+  ): Promise<Map<string, Map<string, TelesalesFlowAssignmentUserEntity>>> {
+    const map = new Map<string, Map<string, TelesalesFlowAssignmentUserEntity>>();
     if (!flowIds.length) {
       return map;
     }
@@ -763,9 +786,9 @@ export class TelesaleFlowAssignmentService {
   }
 
   private buildOverrideMap(
-    overrides: TelesaleFlowAssignmentUserEntity[],
-  ): Map<string, TelesaleFlowAssignmentUserEntity> {
-    const map = new Map<string, TelesaleFlowAssignmentUserEntity>();
+    overrides: TelesalesFlowAssignmentUserEntity[],
+  ): Map<string, TelesalesFlowAssignmentUserEntity> {
+    const map = new Map<string, TelesalesFlowAssignmentUserEntity>();
     overrides.forEach((item) => {
       map.set(item.userId, item);
     });
@@ -773,8 +796,8 @@ export class TelesaleFlowAssignmentService {
   }
 
   private applyUserOverrides(
-    flow: TelesaleFlowAssignmentEntity,
-    overrides?: Map<string, TelesaleFlowAssignmentUserEntity>,
+    flow: TelesalesFlowAssignmentEntity,
+    overrides?: Map<string, TelesalesFlowAssignmentUserEntity>,
   ): void {
     if (!flow) return;
 
@@ -789,12 +812,6 @@ export class TelesaleFlowAssignmentService {
         (userId) => !disabled.has(userId),
       );
     }
-
-    const snapshot = flow.availableUsersSnapshot ?? [];
-    flow.availableUsersSnapshot = snapshot.map((item) => ({
-      ...item,
-      isActive: disabled.has(item.userId) ? false : true,
-    }));
   }
 }
 

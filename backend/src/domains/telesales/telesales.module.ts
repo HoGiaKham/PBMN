@@ -10,7 +10,7 @@ import { TelesalesTaskEntity } from "./entities/telesales-task.entity";
 import { TelesalesTaskActivityEntity } from "./entities/telesales-task-activity.entity";
 import { TelesalesTaskLogEntity } from "./entities/telesales-task-log.entity";
 import { TelesalesTaskStatusEntity } from "./entities/telesales-task-status.entity";
-import { TelesalesActionEntity } from "./entities/telesales-action.entity";
+import { TelesalesTaskActionEntity } from "./entities/telesales-task-action.entity";
 import { TelesalesTaskRepository } from "./repositories/telesales-task.repository";
 import { TelesalesTaskActivityRepository } from "./repositories/telesales-task-activity.repository";
 import { TelesalesTaskLogRepository } from "./repositories/telesales-task-log.repository";
@@ -20,14 +20,19 @@ import {
   TelesalesTaskActivityRepositoryToken,
   TelesalesTaskLogRepositoryToken,
   TelesalesTaskStatusRepositoryToken,
-  TelesalesActionRepositoryToken,
+  TelesalesTaskActionRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import { User } from "../users/entities/user.entity";
 import { CustomerEntity } from "../customers/entities/customer.entity";
 import { TelesalesRoundRobinStateEntity } from "./entities/telesales-round-robin-state.entity";
-import { TelesalesActionService } from "./telesales-action.service";
-import { TelesalesActionController } from "./telesales-action.controller";
-import { TelesalesActionRepository } from "./repositories/telesales-action.repository";
+import { TelesalesTaskActionService } from "./telesales-task-action.service";
+import { TelesalesTaskActionController } from "./telesales-task-action.controller";
+import { TelesalesTaskActionRepository } from "./repositories/telesales-task-action.repository";
+import { TelesalesFlowAssignmentEntity } from "../telesale-flow/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "../telesale-flow/entities/telesales-flow-assignment-group.entity";
+import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
+import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
+import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 
 @Module({
   imports: [
@@ -36,23 +41,28 @@ import { TelesalesActionRepository } from "./repositories/telesales-action.repos
       TelesalesTaskActivityEntity,
       TelesalesTaskLogEntity,
       TelesalesTaskStatusEntity,
-      TelesalesActionEntity,
+      TelesalesTaskActionEntity,
       TelesalesRoundRobinStateEntity,
       User,
       CustomerEntity,
+      TelesalesFlowAssignmentEntity,
+      TelesalesFlowAssignmentGroupEntity,
+      UserGroupEntity,
+      UserGroupMemberEntity,
     ]),
+    ProducersModule,
   ],
   controllers: [
     TelesalesController,
     TelesalesTaskStatusController,
     TelesalesTaskActivityController,
-    TelesalesActionController,
+    TelesalesTaskActionController,
   ],
   providers: [
     TelesalesService,
     TelesalesTaskStatusService,
     TelesalesTaskActivityService,
-    TelesalesActionService,
+    TelesalesTaskActionService,
     {
       provide: TelesalesTaskRepositoryToken,
       useClass: TelesalesTaskRepository,
@@ -70,10 +80,14 @@ import { TelesalesActionRepository } from "./repositories/telesales-action.repos
       useClass: TelesalesTaskStatusRepository,
     },
     {
-      provide: TelesalesActionRepositoryToken,
-      useClass: TelesalesActionRepository,
+      provide: TelesalesTaskActionRepositoryToken,
+      useClass: TelesalesTaskActionRepository,
     },
   ],
-  exports: [TelesalesService, TelesalesTaskStatusService],
+  exports: [
+    TelesalesService,
+    TelesalesTaskStatusService,
+    TelesalesTaskActivityRepositoryToken,
+  ],
 })
 export class TelesalesModule {}

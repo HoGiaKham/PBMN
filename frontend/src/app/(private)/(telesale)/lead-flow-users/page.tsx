@@ -4,9 +4,9 @@ import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import {
   useLeadFlowAssignmentMatrixQuery,
   ASSIGNMENT_FLOW_KEY,
-} from "@/hooks/queries/useTelesaleFlowAssignmentQuery"
+} from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
 import { FlowUserMatrixGroup } from "@/features/telesales/types"
-import { updateFlowUserAssignment } from "@/features/telesales/services/telesale-flow-assignment.service"
+import { updateFlowUserAssignment } from "@/features/telesales/services/telesales-flow-assignment.service"
 import { LuLoader } from "react-icons/lu"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { showToast } from "@/components/common/ToastMessage"

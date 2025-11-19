@@ -3,7 +3,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
 import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
-import { TelesalesActionEntity } from "./telesales-action.entity";
+import { TelesalesTaskActionEntity } from "./telesales-task-action.entity";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 import { PhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
 
@@ -107,12 +107,12 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", nullable: true, name: "action_id" })
   actionId?: string | null;
 
-  @ManyToOne(() => TelesalesActionEntity, {
+  @ManyToOne(() => TelesalesTaskActionEntity, {
     nullable: true,
     onDelete: "SET NULL",
   })
   @JoinColumn({ name: "action_id" })
-  action?: TelesalesActionEntity | null;
+  action?: TelesalesTaskActionEntity | null;
 
   @Column({
     type: "boolean",

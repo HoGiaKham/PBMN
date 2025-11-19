@@ -2,7 +2,7 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
-import { TelesaleTaskJob } from "../interfaces/telesale-jobs";
+import { TelesaleTaskJob, TelesaleScheduledActionJob } from "../interfaces/telesale-jobs";
 
 @Injectable()
 export class TelesaleProducer {
@@ -25,6 +25,26 @@ export class TelesaleProducer {
         type: "exponential",
         delay: 5000, // Bắt đầu với 5 giây
       },
+    });
+  }
+
+  /**
+   * Enqueue scheduled action job để tự động chuyển trạng thái sau delay
+   * Job ID sẽ theo task_id để dễ dàng cancel khi cần
+   */
+  async enqueueScheduledAction(
+    payload: TelesaleScheduledActionJob,
+    delayMs: number,
+  ) {
+    // Job ID theo task_id để dễ dàng cancel tất cả scheduled actions của task
+    const jobId = `telesale_scheduled_action:${payload.taskId}`;
+
+    return this.queue.add(JOBS.TELESALE_SCHEDULED_ACTION, payload, {
+      jobId,
+      delay: delayMs, // Delay execution sau delayMs milliseconds
+      attempts: 1, // Chỉ thử 1 lần (không retry)
+      removeOnComplete: true, // Xóa job sau khi complete
+      removeOnFail: true, // Xóa job sau khi fail
     });
   }
 }

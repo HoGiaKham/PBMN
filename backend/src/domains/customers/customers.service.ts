@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, Inject } from "@nestjs/common";
-import { CustomerEntity } from "./entities/customer.entity";
+import { CustomerEntity, CustomerMetadata, CustomerSourceMetadata } from "./entities/customer.entity";
 import { CustomerSource } from "src/shared/enums/customer.enums";
 import {
   ICustomerRepository,
@@ -10,6 +10,7 @@ import { UpdateCustomerDto } from "./dto/update-customer.dto";
 import { GetCustomerDto } from "./dto/get-customer.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { formatPhoneToObject } from "src/common/helper/handle-phone-number.helper";
+import { PhoneNumberVariants, ensurePhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
 
 @Injectable()
 export class CustomersService {
@@ -202,5 +203,139 @@ export class CustomersService {
 
     // Không có customerId và sourcePlatformId
     return { customerId: null, customer: null };
+  }
+
+  /**
+   * Tìm customer theo số điện thoại hoặc PSID
+   * Ưu tiên tìm theo PSID trước, sau đó mới tìm theo số điện thoại
+   */
+  async findCustomerByPhoneOrPsid(
+    phones: PhoneNumberVariants,
+    psid?: string,
+  ): Promise<CustomerEntity | null> {
+    // Ưu tiên tìm theo PSID nếu có
+    if (psid) {
+      const customerByPsid = await this.customerRepository.findByPsid(psid);
+      if (customerByPsid) {
+        return customerByPsid;
+      }
+    }
+
+    // Nếu không tìm thấy theo PSID, tìm theo số điện thoại
+    const phoneNumbers = [
+      ...phones.international,
+      ...phones.national,
+      ...phones.raw,
+    ];
+
+    if (phoneNumbers.length > 0) {
+      return await this.customerRepository.findByPhoneNumbers(phoneNumbers);
+    }
+
+    return null;
+  }
+
+  /**
+   * Cập nhật customer metadata với source mới
+   * Nếu customer nhắn tin từ page khác, thêm vào metadata.sources
+   */
+  async updateCustomerMetadataWithSource(
+    customerId: string,
+    sourceMetadata: CustomerSourceMetadata,
+  ): Promise<CustomerEntity> {
+    const customer = await this.findById(customerId);
+    const currentMetadata: CustomerMetadata = customer.metadata || { sources: [] };
+
+    // Kiểm tra xem source này đã tồn tại chưa (theo conversationId hoặc psid)
+    const existingSources = currentMetadata.sources || [];
+    const sourceExists = existingSources.some(
+      (s) =>
+        s.conversationId === sourceMetadata.conversationId ||
+        (s.psid === sourceMetadata.psid && s.pageId === sourceMetadata.pageId),
+    );
+
+    if (!sourceExists) {
+      // Thêm source mới vào danh sách
+      const updatedMetadata: CustomerMetadata = {
+        ...currentMetadata,
+        sources: [...existingSources, sourceMetadata],
+      };
+
+      return await this.update(customerId, { metadata: updatedMetadata });
+    }
+
+    return customer;
+  }
+
+  /**
+   * Cập nhật customer phones với số điện thoại mới
+   * Merge với danh sách phones hiện có
+   */
+  async updateCustomerPhones(
+    customerId: string,
+    phones: PhoneNumberVariants,
+  ): Promise<CustomerEntity> {
+    const customer = await this.findById(customerId);
+    const existingPhones = customer.phones || [];
+
+    // Chuyển đổi PhoneNumberVariants thành format của customer phones
+    const phoneNumbers = ensurePhoneNumberVariants(phones);
+    const newPhones: Array<{
+      internationalNumber: string;
+      formattedNumber: string;
+    }> = [];
+
+    // Thêm từ international numbers
+    phoneNumbers.international.forEach((phone) => {
+      // Tách international number và formatted number
+      const formatted = phone.replace(/^\+/, "").replace(/\s/g, "");
+      if (
+        !existingPhones.some(
+          (p) =>
+            p.internationalNumber === phone ||
+            p.formattedNumber === formatted,
+        )
+      ) {
+        newPhones.push({
+          internationalNumber: phone,
+          formattedNumber: formatted,
+        });
+      }
+    });
+
+    // Thêm từ national numbers
+    phoneNumbers.national.forEach((phone) => {
+      // Format national number thành international (giả sử VN: +84)
+      const international = phone.startsWith("0")
+        ? `+84${phone.substring(1)}`
+        : `+84${phone}`;
+      const formatted = phone.replace(/\s/g, "");
+
+      if (
+        !existingPhones.some(
+          (p) =>
+            p.internationalNumber === international ||
+            p.formattedNumber === formatted,
+        ) &&
+        !newPhones.some(
+          (p) =>
+            p.internationalNumber === international ||
+            p.formattedNumber === formatted,
+        )
+      ) {
+        newPhones.push({
+          internationalNumber: international,
+          formattedNumber: formatted,
+        });
+      }
+    });
+
+    if (newPhones.length > 0) {
+      return await this.update(customerId, {
+        phones: [...existingPhones, ...newPhones],
+      });
+    }
+
+    return customer;
   }
 }

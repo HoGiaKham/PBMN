@@ -1,24 +1,24 @@
 import { httpRequest } from "@/lib/server"
 import {
   AssignmentFlowChannelOption,
-  TelesaleFlowAssignment,
-  TelesaleFlowAssignmentDetail,
-  CreateTelesaleFlowAssignmentPayload,
-  ResolveTelesaleFlowUsersPayload,
-  UpdateTelesaleFlowAssignmentPayload,
-  FlowUserSnapshot,
+  TelesalesFlowAssignment,
+  TelesalesFlowAssignmentDetail,
+  CreateTelesalesFlowAssignmentPayload,
+  ResolveTelesalesFlowUsersPayload,
+  UpdateTelesalesFlowAssignmentPayload,
+  AssignmentFlowUserDto,
   FlowUserMatrixGroup,
 } from "../types"
 
-const BASE_URL = "/telesale-flow-assignments"
+const BASE_URL = "/telesales-flow-assignments"
 
-export async function getTelesaleFlowAssignments(): Promise<TelesaleFlowAssignment[]> {
+export async function getTelesalesFlowAssignments(): Promise<TelesalesFlowAssignment[]> {
   return httpRequest(BASE_URL, { method: "GET" })
 }
 
-export async function getTelesaleFlowAssignmentById(
+export async function getTelesalesFlowAssignmentById(
   id: string,
-): Promise<TelesaleFlowAssignmentDetail> {
+): Promise<TelesalesFlowAssignmentDetail> {
   return httpRequest(`${BASE_URL}/${id}`, { method: "GET" })
 }
 
@@ -26,35 +26,35 @@ export async function getAssignableChannels(): Promise<AssignmentFlowChannelOpti
   return httpRequest(`${BASE_URL}/available-channels`, { method: "GET" })
 }
 
-export async function resolveTelesaleFlowUsers(
-  body: ResolveTelesaleFlowUsersPayload,
-): Promise<FlowUserSnapshot[]> {
+export async function resolveTelesalesFlowUsers(
+  body: ResolveTelesalesFlowUsersPayload,
+): Promise<AssignmentFlowUserDto[]> {
   return httpRequest(`${BASE_URL}/resolve-users`, {
     method: "POST",
     body,
   })
 }
 
-export async function createTelesaleFlowAssignment(
-  payload: CreateTelesaleFlowAssignmentPayload,
-): Promise<TelesaleFlowAssignmentDetail> {
+export async function createTelesalesFlowAssignment(
+  payload: CreateTelesalesFlowAssignmentPayload,
+): Promise<TelesalesFlowAssignmentDetail> {
   return httpRequest(BASE_URL, {
     method: "POST",
     body: payload,
   })
 }
 
-export async function updateTelesaleFlowAssignment(
+export async function updateTelesalesFlowAssignment(
   id: string,
-  payload: UpdateTelesaleFlowAssignmentPayload,
-): Promise<TelesaleFlowAssignmentDetail> {
+  payload: UpdateTelesalesFlowAssignmentPayload,
+): Promise<TelesalesFlowAssignmentDetail> {
   return httpRequest(`${BASE_URL}/${id}`, {
     method: "PATCH",
     body: payload,
   })
 }
 
-export async function deleteTelesaleFlowAssignment(id: string) {
+export async function deleteTelesalesFlowAssignment(id: string) {
   return httpRequest(`${BASE_URL}/${id}`, { method: "DELETE" })
 }
 

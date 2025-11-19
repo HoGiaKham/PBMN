@@ -1,18 +1,17 @@
-export interface FlowUserSnapshot {
-  userId: string;
-  fullName?: string | null;
-  username?: string | null;
-  groupIds: string[];
-  isActive?: boolean;
+import { UserGroupType } from "@/features/user-group/types/user-group.type";
+
+export interface FlowInitialStatusItem {
+  statusId: string;
+  groupTypes?: UserGroupType[];
 }
 
 export interface FlowInitialStatusConfig {
-  defaultStatusId?: string | null;
-  existingCustomerStatusId?: string | null;
-  newCustomerStatusId?: string | null;
+  default?: FlowInitialStatusItem | null;
+  existingCustomer?: FlowInitialStatusItem | null;
+  newCustomer?: FlowInitialStatusItem | null;
 }
 
-export interface TelesaleFlowAssignment {
+export interface TelesalesFlowAssignment {
   id: string;
   name: string;
   description?: string;
@@ -21,7 +20,6 @@ export interface TelesaleFlowAssignment {
   groupCount: number;
   userCount: number;
   assignedUserIds: string[];
-  availableUsersSnapshot: FlowUserSnapshot[];
   channels: Array<{
     channelId: string;
     providerName?: string;
@@ -36,7 +34,7 @@ export interface TelesaleFlowAssignment {
   updatedAt: string;
 }
 
-export interface TelesaleFlowAssignmentDetail extends TelesaleFlowAssignment {}
+export type TelesalesFlowAssignmentDetail = TelesalesFlowAssignment;
 
 export interface AssignmentFlowChannelOption {
   channelId: string;
@@ -46,7 +44,7 @@ export interface AssignmentFlowChannelOption {
   assignedFlowName?: string;
 }
 
-export interface CreateTelesaleFlowAssignmentPayload {
+export interface CreateTelesalesFlowAssignmentPayload {
   name: string;
   description?: string;
   accountId?: string;
@@ -57,10 +55,17 @@ export interface CreateTelesaleFlowAssignmentPayload {
   initialStatusConfig?: FlowInitialStatusConfig;
 }
 
-export interface UpdateTelesaleFlowAssignmentPayload
-  extends Partial<CreateTelesaleFlowAssignmentPayload> {}
+export type UpdateTelesalesFlowAssignmentPayload =
+  Partial<CreateTelesalesFlowAssignmentPayload>;
 
-export interface ResolveTelesaleFlowUsersPayload {
+export interface ResolveTelesalesFlowUsersPayload {
+  groupIds: string[];
+}
+
+export interface AssignmentFlowUserDto {
+  userId: string;
+  fullName?: string | null;
+  username?: string | null;
   groupIds: string[];
 }
 

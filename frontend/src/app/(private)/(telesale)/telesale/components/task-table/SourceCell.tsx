@@ -24,7 +24,7 @@ export default function SourceCell({ sourceType, metadata }: SourceCellProps) {
         {isFacebookPage && providerId && (
           <div className="flex items-center gap-2">
             {providerId && (
-              <div className="relative w-8 h-8 rounded overflow-hidden flex-shrink-0">
+              <div className="relative w-6 h-6 rounded-full overflow-hidden flex-shrink-0">
                 <Image
                   src={getFacebookPictureUrl(providerId, "large")}
                   alt={providerName || "Page"}
@@ -35,7 +35,7 @@ export default function SourceCell({ sourceType, metadata }: SourceCellProps) {
               </div>
             )}
             {providerName && (
-              <span className="text-xs text-gray-600 truncate" title={providerName}>
+              <span className="text-[0.675rem] tracking-tight font-semibold text-slate-600 line-clamp-2" title={providerName}>
                 {providerName}
               </span>
             )}

@@ -1,16 +1,16 @@
 import { ConflictException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { TelesalesActionEntity } from "../entities/telesales-action.entity";
-import { ITelesalesActionRepository } from "./telesales-action.repository.interface";
+import { TelesalesTaskActionEntity } from "../entities/telesales-task-action.entity";
+import { ITelesalesTaskActionRepository } from "./telesales-task-action.repository.interface";
 
 @Injectable()
-export class TelesalesActionRepository
-  implements ITelesalesActionRepository
+export class TelesalesTaskActionRepository
+  implements ITelesalesTaskActionRepository
 {
   constructor(
-    @InjectRepository(TelesalesActionEntity)
-    private readonly repository: Repository<TelesalesActionEntity>,
+    @InjectRepository(TelesalesTaskActionEntity)
+    private readonly repository: Repository<TelesalesTaskActionEntity>,
   ) {}
 
   async findAll(params?: {
@@ -18,7 +18,7 @@ export class TelesalesActionRepository
     page?: number;
     limit?: number;
   }): Promise<{
-    data: TelesalesActionEntity[];
+    data: TelesalesTaskActionEntity[];
     total: number;
     page: number;
     limit: number;
@@ -38,17 +38,17 @@ export class TelesalesActionRepository
     return { data, total, page, limit };
   }
 
-  async findById(id: string): Promise<TelesalesActionEntity | null> {
+  async findById(id: string): Promise<TelesalesTaskActionEntity | null> {
     return this.repository.findOne({ where: { id } });
   }
 
-  async findByCode(code: string): Promise<TelesalesActionEntity | null> {
+  async findByCode(code: string): Promise<TelesalesTaskActionEntity | null> {
     return this.repository.findOne({ where: { code } });
   }
 
   async create(
-    data: Partial<TelesalesActionEntity>,
-  ): Promise<TelesalesActionEntity> {
+    data: Partial<TelesalesTaskActionEntity>,
+  ): Promise<TelesalesTaskActionEntity> {
     if (data.code) {
       const existing = await this.findByCode(data.code);
       if (existing) {
@@ -64,8 +64,8 @@ export class TelesalesActionRepository
 
   async update(
     id: string,
-    data: Partial<TelesalesActionEntity>,
-  ): Promise<TelesalesActionEntity> {
+    data: Partial<TelesalesTaskActionEntity>,
+  ): Promise<TelesalesTaskActionEntity> {
     if (data.code) {
       const existing = await this.findByCode(data.code);
       if (existing && existing.id !== id) {
@@ -78,7 +78,7 @@ export class TelesalesActionRepository
     await this.repository.update(id, data);
     const action = await this.repository.findOne({ where: { id } });
     if (!action) {
-      throw new Error(`TelesalesAction with id ${id} not found`);
+      throw new Error(`TelesalesTaskAction with id ${id} not found`);
     }
     return action;
   }
@@ -87,5 +87,4 @@ export class TelesalesActionRepository
     await this.repository.delete(id);
   }
 }
-
 

@@ -5,7 +5,7 @@ import {
 } from "./entities/telesales-task-activity.entity";
 import { ITelesalesTaskActivityRepository } from "./repositories/telesales-task-activity.repository.interface";
 import {
-  TelesalesActionRepositoryToken,
+  TelesalesTaskActionRepositoryToken,
   TelesalesTaskActivityRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import { CreateTelesalesTaskActivityDto } from "./dto/create-telesales-task-activity.dto";
@@ -13,11 +13,10 @@ import { UpdateTelesalesTaskActivityDto } from "./dto/update-telesales-task-acti
 import { ITelesalesTaskStatusRepository } from "./repositories/telesales-task-status.repository.interface";
 import { TelesalesTaskStatusRepositoryToken } from "src/shared/tokens/di.tokens";
 import { CacheService } from "src/infrastructure/cache/cache.service";
-import { ITelesalesActionRepository } from "./repositories/telesales-action.repository.interface";
+import { ITelesalesTaskActionRepository } from "./repositories/telesales-task-action.repository.interface";
 
 @Injectable()
 export class TelesalesTaskActivityService {
-  private readonly nextStatusCacheTag = "telesales-task-next-statuses";
   private readonly logger = new Logger(TelesalesTaskActivityService.name);
 
   constructor(
@@ -25,8 +24,8 @@ export class TelesalesTaskActivityService {
     private readonly activityRepository: ITelesalesTaskActivityRepository,
     @Inject(TelesalesTaskStatusRepositoryToken)
     private readonly statusRepository: ITelesalesTaskStatusRepository,
-    @Inject(TelesalesActionRepositoryToken)
-    private readonly actionRepository: ITelesalesActionRepository,
+    @Inject(TelesalesTaskActionRepositoryToken)
+    private readonly actionRepository: ITelesalesTaskActionRepository,
     private readonly cacheService: CacheService,
   ) {}
 
@@ -59,24 +58,6 @@ export class TelesalesTaskActivityService {
     return this.activityRepository.findByFromStatusId(fromStatusId);
   }
 
-  /**
-   * Lấy danh sách trạng thái có thể chuyển đến từ trạng thái hiện tại (có cache)
-   */
-  async getNextStatuses(
-    fromStatusId?: string | null,
-  ): Promise<TelesalesTaskActivityEntity[]> {
-    const normalized = fromStatusId ?? null;
-    const cacheKey = `telesales:next-status:${normalized ?? "null"}`;
-
-    return this.cacheService.getOrSet(
-      cacheKey,
-      () => this.activityRepository.findByFromStatusId(normalized),
-      {
-        ttlSeconds: 5 * 60, // 5 phút
-        tags: [this.nextStatusCacheTag],
-      },
-    );
-  }
 
   /**
    * Tạo activity mới
@@ -113,8 +94,6 @@ export class TelesalesTaskActivityService {
       isActive: dto.isActive ?? true,
       metadata: this.normalizeMetadata(dto.metadata),
     });
-
-    await this.invalidateNextStatusesCache();
 
     return created;
   }
@@ -175,8 +154,6 @@ export class TelesalesTaskActivityService {
         dto.fromStatusId !== undefined ? dto.fromStatusId ?? null : undefined,
     });
 
-    await this.invalidateNextStatusesCache();
-
     return updated;
   }
 
@@ -192,7 +169,6 @@ export class TelesalesTaskActivityService {
     }
 
     await this.activityRepository.delete(id);
-    await this.invalidateNextStatusesCache();
   }
 
   /**
@@ -278,8 +254,6 @@ export class TelesalesTaskActivityService {
       updatedActivities.push(updated);
     }
 
-    await this.invalidateNextStatusesCache();
-
     return updatedActivities;
   }
 
@@ -301,7 +275,6 @@ export class TelesalesTaskActivityService {
     if (metadata.behavior?.type) {
       next.behavior = {
         type: metadata.behavior.type as "complete" | "scheduler",
-        description: metadata.behavior.description,
       };
     }
 
@@ -314,7 +287,6 @@ export class TelesalesTaskActivityService {
           targetStatusId: action.targetStatusId ?? "",
           conditions: action.conditions,
           isActive: action.isActive,
-          description: action.description,
         }))
         .filter((action) => action.targetStatusId);
 
@@ -324,16 +296,5 @@ export class TelesalesTaskActivityService {
     }
 
     return Object.keys(next).length > 0 ? next : null;
-  }
-
-  private async invalidateNextStatusesCache() {
-    try {
-      await this.cacheService.deleteKeysByTag(this.nextStatusCacheTag);
-    } catch (error) {
-      // Không throw lỗi vì đây chỉ là cache best-effort
-      this.logger.warn(
-        `Failed to invalidate next-status cache: ${String(error)}`,
-      );
-    }
   }
 }

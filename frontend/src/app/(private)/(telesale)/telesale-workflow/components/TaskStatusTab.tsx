@@ -4,6 +4,7 @@ import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import {
   TelesalesTaskStatus,
   GetTelesalesTaskStatusDto,
@@ -36,7 +37,7 @@ type EditingRow = {
 
 export default function TaskStatusTab() {
   const queryClient = useQueryClient()
-  const { page, limit, setPage, setLimit } = useTablePagination(1, 20)
+  const { page, limit, setPage, setLimit } = useTablePagination(1, 100)
   const [filter, setFilter] = useState<GetTelesalesTaskStatusDto>({
     page,
     limit,
@@ -413,7 +414,7 @@ const StatusTable = React.memo(function StatusTable({
           key: "isActive",
           field: "isActive",
           label: "Trạng thái",
-          className: "w-[120px]",
+          className: "w-[140px]",
           render: (value: boolean, row: TelesalesTaskStatus) => {
             const isEditable = isEditing(row.id)
             const isNew = isNewRow(row.id)
@@ -421,14 +422,12 @@ const StatusTable = React.memo(function StatusTable({
 
             if (isEditable || isNew) {
               return (
-                <select
-                  value={rowData?.isActive ? "true" : "false"}
-                  onChange={(e) => onFieldChange("isActive", e.target.value === "true")}
-                  className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-                >
-                  <option value="true">Kích hoạt</option>
-                  <option value="false">Tắt</option>
-                </select>
+                <div className="flex items-center justify-center">
+                  <ToggleSwitch
+                    checked={rowData?.isActive ?? true}
+                    onChange={(checked) => onFieldChange("isActive", checked)}
+                  />
+                </div>
               )
             }
             return <StatusBadge variant={value ? "active" : "inactive"} />

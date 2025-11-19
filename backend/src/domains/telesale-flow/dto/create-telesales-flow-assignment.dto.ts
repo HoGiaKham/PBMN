@@ -4,6 +4,7 @@ import {
   ArrayUnique,
   IsArray,
   IsBoolean,
+  IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -12,22 +13,38 @@ import {
 } from "class-validator";
 import { Type } from "class-transformer";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
+import { UserGroupType } from "src/shared/enums/user-group.enums";
+
+class FlowInitialStatusItemDto {
+  @IsUUID7()
+  @IsNotEmpty()
+  statusId: string;
+
+  @IsArray()
+  @IsEnum(UserGroupType, { each: true })
+  @ArrayUnique()
+  @IsOptional()
+  groupTypes?: UserGroupType[];
+}
 
 class InitialStatusConfigDto {
   @IsOptional()
-  @IsUUID7()
-  defaultStatusId?: string;
+  @ValidateNested()
+  @Type(() => FlowInitialStatusItemDto)
+  default?: FlowInitialStatusItemDto;
 
   @IsOptional()
-  @IsUUID7()
-  existingCustomerStatusId?: string;
+  @ValidateNested()
+  @Type(() => FlowInitialStatusItemDto)
+  existingCustomer?: FlowInitialStatusItemDto;
 
   @IsOptional()
-  @IsUUID7()
-  newCustomerStatusId?: string;
+  @ValidateNested()
+  @Type(() => FlowInitialStatusItemDto)
+  newCustomer?: FlowInitialStatusItemDto;
 }
 
-export class CreateTelesaleFlowAssignmentDto {
+export class CreateTelesalesFlowAssignmentDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)

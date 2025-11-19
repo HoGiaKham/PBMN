@@ -1,18 +1,16 @@
 "use client"
 
-import React, { useState, useCallback, useMemo, useEffect, useRef } from "react"
+import React, { useState, useCallback, useMemo } from "react"
 import {
   TelesalesTask,
-  TelesalesTaskActivity,
+  TelesalesUserSettings,
 } from "@/features/telesales/types"
 import {
   addTelesalesTaskNote,
-  getNextTaskActivities,
   updateTelesalesTask,
-  updateTelesalesTaskStatus,
+  updateTaskStatus,
 } from "@/features/telesales/services/telesales-task.service"
 import { showToast } from "@/components/common/ToastMessage"
-import { User } from "@/features/user/types"
 import TelesalesTaskOrderModal from "./TelesalesTaskOrderModal"
 import TaskTableRow from "./task-table/TaskTableRow"
 import NotesModal from "./task-table/NotesModal"
@@ -20,7 +18,7 @@ import NotesModal from "./task-table/NotesModal"
 interface TelesalesTaskTableProps {
   tasks: TelesalesTask[]
   loading?: boolean
-  users?: User[]
+  userSettings?: TelesalesUserSettings
   onSelectedTasksChange?: (selectedIds: string[]) => void
   onTaskUpdated?: (task: TelesalesTask) => void
 }
@@ -28,15 +26,12 @@ interface TelesalesTaskTableProps {
 export default function TelesalesTaskTable({
   tasks,
   loading = false,
-  users = [],
+  userSettings,
   onSelectedTasksChange,
   onTaskUpdated,
 }: TelesalesTaskTableProps) {
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set())
   const [orderTask, setOrderTask] = useState<TelesalesTask | null>(null)
-  const [activityOptionsCache, setActivityOptionsCache] = useState<Record<string, TelesalesTaskActivity[]>>({})
-  const activityOptionsCacheRef = useRef<Record<string, TelesalesTaskActivity[]>>({})
-  const activityFetchingKeysRef = useRef<Set<string>>(new Set())
   const [assigneeLoadingMap, setAssigneeLoadingMap] = useState<Record<string, boolean>>({})
   const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
   const [noteSubmittingMap, setNoteSubmittingMap] = useState<Record<string, boolean>>({})
@@ -47,70 +42,41 @@ export default function TelesalesTaskTable({
     [tasks, notesModalTaskId],
   )
 
-  const userOptions = useMemo(
-    () =>
-      (users ?? []).map((user) => ({
-        label: user.fullName || user.username || "Không có tên",
-        value: user.id,
-      })),
-    [users],
-  )
+  // Function để lấy users từ flowId
+  const getUsersFromFlowId = useCallback(
+    (flowId: string | null | undefined): Array<{ label: string; value: string }> => {
+      if (!flowId || !userSettings?.flows) {
+        return []
+      }
 
-  const activityKeys = useMemo(() => {
-    const unique = new Set<string>()
-    tasks.forEach((task) => {
-      unique.add(task.statusId ?? "null")
-    })
-    return Array.from(unique)
-  }, [tasks])
+      const flow = userSettings.flows.find((f) => f.flowId === flowId)
+      if (!flow) {
+        return []
+      }
 
-  useEffect(() => {
-    activityOptionsCacheRef.current = activityOptionsCache
-  }, [activityOptionsCache])
-
-  useEffect(() => {
-    let isMounted = true
-
-    const fetchMissing = async () => {
-      for (const key of activityKeys) {
-        if (
-          activityOptionsCacheRef.current[key] ||
-          activityFetchingKeysRef.current.has(key)
-        ) {
-          continue
-        }
-        activityFetchingKeysRef.current.add(key)
-        try {
-          const data = await getNextTaskActivities(
-            key === "null" ? null : key,
-          )
-          if (isMounted) {
-            setActivityOptionsCache((prev) => ({
-              ...prev,
-              [key]: data,
-            }))
-          }
-        } catch (error: any) {
-          if (isMounted) {
-            showToast({
-              type: "ERROR",
-              status: "failed",
-              title: "Không tải được trạng thái",
-              content: error?.message || "Vui lòng thử lại sau",
+      // Lấy tất cả users từ các groups trong flow
+      const userMap = new Map<string, { label: string; value: string }>()
+      
+      flow.groups.forEach((group) => {
+        group.users.forEach((user) => {
+          if (!userMap.has(user.userId)) {
+            userMap.set(user.userId, {
+              label: user.fullName || user.username || "Không có tên",
+              value: user.userId,
             })
           }
-        } finally {
-          activityFetchingKeysRef.current.delete(key)
-        }
-      }
-    }
+        })
+      })
 
-    fetchMissing()
+      return Array.from(userMap.values())
+    },
+    [userSettings],
+  )
 
-    return () => {
-      isMounted = false
-    }
-  }, [activityKeys])
+  // Sử dụng trực tiếp activities từ userSettings (đã được backend filter và format sẵn)
+  const activityOptionsCache = useMemo(() => {
+    return userSettings?.activitiesByStatus ?? {}
+  }, [userSettings])
 
   const handleToggleSelect = useCallback(
     (taskId: string) => {
@@ -189,7 +155,7 @@ export default function TelesalesTaskTable({
       if (!activityId) return
       setActionUpdatingMap((prev) => ({ ...prev, [task.id]: true }))
       try {
-        const updated = await updateTelesalesTaskStatus(task.id, {
+        const updated = await updateTaskStatus(task.id, {
           activityId,
         })
         showToast({
@@ -254,8 +220,8 @@ export default function TelesalesTaskTable({
     setNotesModalTaskId(null)
   }, [])
 
-  // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái chính + Hành động + Notes + Trạng thái vận đơn + Sản phẩm + Ngày
-  const totalCols = 13
+  // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Notes + Trạng thái vận đơn + Sản phẩm + Ngày tạo + Ngày cập nhật
+  const totalCols = 14
 
   return (
     <div className="w-full bg-white rounded-lg border border-line overflow-hidden">
@@ -268,13 +234,14 @@ export default function TelesalesTaskTable({
             <col style={{ width: "150px" }} />
             <col style={{ width: "190px" }} />
             <col style={{ width: "220px" }} />
-            <col style={{ width: "180px" }} />
+            <col style={{ width: "220px" }} />
             <col style={{ width: "170px" }} />
             <col style={{ width: "180px" }} />
-            <col style={{ width: "150px" }} />
+            <col style={{ width: "240px" }} />
             <col style={{ width: "140px" }} />
             <col style={{ width: "160px" }} />
-            <col style={{ width: "160px" }} />
+            <col style={{ width: "140px" }} />
+            <col style={{ width: "140px" }} />
           </colgroup>
           <thead>
             <tr className="bg-slate-50 border-b border-line divide-x divide-line">
@@ -303,19 +270,26 @@ export default function TelesalesTaskTable({
                 Người đảm nhận
               </th>
               <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
-                Trạng thái chính
+                Trạng thái
               </th>
               <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
                 Hành động
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">Notes</th>
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Ghi chú
+              </th>
               <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
                 Trạng thái vận đơn
               </th>
               <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
                 Sản phẩm trong đơn
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">Ngày</th>
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Ngày tạo
+              </th>
+              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+                Ngày cập nhật
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -337,6 +311,10 @@ export default function TelesalesTaskTable({
                 const activityOptions = activityOptionsCache[fromStatusKey] ?? []
                 const assigneeLoading = !!assigneeLoadingMap[task.id]
                 const actionUpdating = !!actionUpdatingMap[task.id]
+                
+                // Lấy users từ flowId của task
+                const flowId = (task.metadata as any)?.flowId
+                const userOptions = getUsersFromFlowId(flowId)
 
                 return (
                   <TaskTableRow

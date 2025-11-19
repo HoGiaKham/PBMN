@@ -5,10 +5,8 @@ import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay
 import { showToast } from "@/components/common/ToastMessage"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { Account } from "@/features/account/types"
-import {  AdChannel } from "@/features/channel/types"
-import {
-  connectFacebookAdAccounts,
-} from "@/features/facebook/services/facebook-service"
+import { AdChannel } from "@/features/channel/types"
+import { connectFacebookAdAccounts } from "@/features/facebook/services/facebook-service"
 import { updateAccountAdChannelRoles } from "@/features/channel/services/ad-channel-service"
 import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import { useFacebookAdAccountsInfiniteQuery } from "@/hooks/queries/infinite/useFacebookAdAccountQuery"
@@ -728,11 +726,11 @@ export default function FacebookAdChannelList({ account }: Props) {
                       onCostSelectionChange={
                         costSelectionEnabled && accountAdChannelId !== undefined
                           ? (next) =>
-                              handleCostSelectionChange(
-                                accountAdChannelId,
-                                next,
-                                originalCostApplied,
-                              )
+                            handleCostSelectionChange(
+                              accountAdChannelId,
+                              next,
+                              originalCostApplied,
+                            )
                           : undefined
                       }
                     />

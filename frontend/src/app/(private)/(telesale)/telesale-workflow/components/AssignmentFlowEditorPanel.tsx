@@ -3,28 +3,32 @@
 import { useEffect, useMemo, useState } from "react"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import {
-  createTelesaleFlowAssignment,
-  updateTelesaleFlowAssignment,
-} from "@/features/telesales/services/telesale-flow-assignment.service"
+  createTelesalesFlowAssignment,
+  updateTelesalesFlowAssignment,
+  deleteTelesalesFlowAssignment,
+} from "@/features/telesales/services/telesales-flow-assignment.service"
 import {
   AssignmentFlowChannelOption,
-  FlowUserSnapshot,
+  AssignmentFlowUserDto,
   FlowInitialStatusConfig,
+  FlowInitialStatusItem,
 } from "@/features/telesales/types"
 import {
   useAssignableChannelsQuery,
-  useResolveTelesaleFlowUsersQuery,
-  useTelesaleFlowAssignmentQuery,
-} from "@/hooks/queries/useTelesaleFlowAssignmentQuery"
+  useResolveTelesalesFlowUsersQuery,
+  useTelesalesFlowAssignmentQuery,
+} from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
 import { getUserGroups } from "@/features/user-group/services/user-group-service"
 import { PaginatedResult } from "@/lib/shared/types"
 import { UserGroup, UserGroupType } from "@/features/user-group/types"
 import { useQuery } from "@tanstack/react-query"
 import { FiAlertTriangle, FiLoader, FiSearch } from "react-icons/fi"
+import { LuTrash2 } from "react-icons/lu"
 import Image from "next/image"
 import { queryClientParams } from "@/lib/server"
 import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
 import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 
 type AssignmentFlowEditorPanelProps = {
   action: "add" | "edit"
@@ -62,13 +66,14 @@ export default function AssignmentFlowEditorPanel({
   const isEditMode = action === "edit" && !!flowId
   const [formState, setFormState] = useState<FormState>(initialState)
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
   const { setMessage } = useMessageToastStore()
 
   const { data: channelOptions, isLoading: loadingChannels } = useAssignableChannelsQuery()
   const {
     data: flowDetail,
     isFetching: loadingDetail,
-  } = useTelesaleFlowAssignmentQuery(flowId)
+  } = useTelesalesFlowAssignmentQuery(flowId)
   const groupQuery = useQuery<PaginatedResult<UserGroup>, Error>({
     queryKey: ["user-groups", "all"],
     queryFn: () => getUserGroups({ page: 1, limit: 200, isActive: true }),
@@ -81,7 +86,7 @@ export default function AssignmentFlowEditorPanel({
     queryFn: () => getAllTelesalesTaskStatuses(true),
     ...queryClientParams,
   })
-  const statusOptions = statusQuery.data ?? []
+  const statusOptions = useMemo(() => statusQuery.data ?? [], [statusQuery.data])
   const [channelSearch, setChannelSearch] = useState("")
   const [groupSearch, setGroupSearch] = useState("")
 
@@ -112,14 +117,14 @@ export default function AssignmentFlowEditorPanel({
     )
   }, [groupOptions, groupSearch])
 
-  const { data: resolvedUsers, isFetching: resolvingUsers } = useResolveTelesaleFlowUsersQuery(
+  const { data: resolvedUsers, isFetching: resolvingUsers } = useResolveTelesalesFlowUsersQuery(
     formState.groupIds.length ? { groupIds: formState.groupIds } : undefined,
   )
 
   // Group users by groupId
   const usersByGroup = useMemo(() => {
-    if (!resolvedUsers) return new Map<string, FlowUserSnapshot[]>()
-    const map = new Map<string, FlowUserSnapshot[]>()
+    if (!resolvedUsers) return new Map<string, AssignmentFlowUserDto[]>()
+    const map = new Map<string, AssignmentFlowUserDto[]>()
     resolvedUsers.forEach((user) => {
       user.groupIds.forEach((groupId) => {
         if (!map.has(groupId)) {
@@ -256,20 +261,82 @@ export default function AssignmentFlowEditorPanel({
 
   const handleInitialStatusChange = (
     field: keyof FlowInitialStatusConfig,
-    value: string | null,
+    statusId: string | null,
+    groupTypes?: UserGroupType[],
   ) => {
-    setFormState((prev) => ({
-      ...prev,
-      initialStatusConfig: {
-        ...prev.initialStatusConfig,
-        [field]: value || undefined,
-      },
-    }))
+    setFormState((prev) => {
+      const currentConfig = prev.initialStatusConfig || {}
+      const newItem: FlowInitialStatusItem | null = statusId
+        ? {
+          statusId,
+          groupTypes: groupTypes && groupTypes.length > 0 ? groupTypes : undefined,
+        }
+        : null
+
+      return {
+        ...prev,
+        initialStatusConfig: {
+          ...currentConfig,
+          [field]: newItem,
+        },
+      }
+    })
+  }
+
+  const handleInitialStatusGroupTypesChange = (
+    field: keyof FlowInitialStatusConfig,
+    groupTypes: UserGroupType[],
+  ) => {
+    setFormState((prev) => {
+      const currentConfig = prev.initialStatusConfig || {}
+      const currentItem = currentConfig[field] as FlowInitialStatusItem | null | undefined
+
+      if (!currentItem?.statusId) {
+        // Nếu chưa có statusId, không cập nhật
+        return prev
+      }
+
+      return {
+        ...prev,
+        initialStatusConfig: {
+          ...currentConfig,
+          [field]: {
+            ...currentItem,
+            groupTypes: groupTypes.length > 0 ? groupTypes : undefined,
+          },
+        },
+      }
+    })
+  }
+
+  const validateGroupTypes = () => {
+    const config = formState.initialStatusConfig
+    const selectedGroups = groupOptions.filter((g) => formState.groupIds.includes(g.id))
+    const selectedGroupTypes = new Set(selectedGroups.map((g) => g.type))
+
+    const checkConfig = (field: keyof FlowInitialStatusConfig, label: string) => {
+      const item = config[field] as FlowInitialStatusItem | null | undefined
+      if (item?.groupTypes && item.groupTypes.length > 0) {
+        const hasMatchingGroup = item.groupTypes.some((type) => selectedGroupTypes.has(type))
+        if (!hasMatchingGroup) {
+          const typeLabels = item.groupTypes.map((t) => getGroupTypeLabel(t)).join(", ")
+          throw new Error(
+            `${label}: Đã chọn loại nhóm "${typeLabels}" nhưng không có nhóm nào thuộc loại này trong danh sách nhóm tiếp nhận`,
+          )
+        }
+      }
+    }
+
+    checkConfig("default", "Mặc định")
+    checkConfig("newCustomer", "Khách hàng mới")
+    checkConfig("existingCustomer", "Khách hàng cũ")
   }
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     setIsSubmitting(true)
+    console.log(formState.assignedUserIds);
+    
     try {
       if (!formState.channelIds.length) {
         throw new Error("Vui lòng chọn ít nhất một page")
@@ -281,8 +348,11 @@ export default function AssignmentFlowEditorPanel({
         throw new Error("Vui lòng chọn ít nhất một thành viên xử lý")
       }
 
+      // Validate groupTypes trong initialStatusConfig
+      validateGroupTypes()
+
       if (isEditMode && flowId) {
-        await updateTelesaleFlowAssignment(flowId, formState)
+        await updateTelesalesFlowAssignment(flowId, formState)
         setMessage([
           {
             type: "success",
@@ -290,7 +360,7 @@ export default function AssignmentFlowEditorPanel({
           },
         ])
       } else {
-        await createTelesaleFlowAssignment(formState)
+        await createTelesalesFlowAssignment(formState)
         setMessage([
           {
             type: "success",
@@ -309,6 +379,37 @@ export default function AssignmentFlowEditorPanel({
       ])
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!isEditMode || !flowId) return
+
+    const confirmed = window.confirm(
+      "Bạn có chắc chắn muốn xóa cấu hình phân phối này? Hành động này không thể hoàn tác.",
+    )
+
+    if (!confirmed) return
+
+    setIsDeleting(true)
+    try {
+      await deleteTelesalesFlowAssignment(flowId)
+      setMessage([
+        {
+          type: "success",
+          content: "Đã xóa cấu hình phân phối",
+        },
+      ])
+      onSuccess()
+    } catch (error: any) {
+      setMessage([
+        {
+          type: "error",
+          content: error?.message ?? "Không thể xóa cấu hình. Vui lòng thử lại sau",
+        },
+      ])
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -375,34 +476,46 @@ export default function AssignmentFlowEditorPanel({
             </div>
 
             {statusSelectOptions.length > 0 && (
-              <section className="space-y-2 rounded border border-line/70 bg-slate-50 p-3">
+              <section className="space-y-3 rounded border border-line/70 bg-slate-50 p-3">
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Trạng thái khởi tạo</p>
                   <p className="text-xs text-slate-500">
-                    Quy định trạng thái mặc định khi phân phối dữ liệu mới và cách xử lý khách hàng cũ.
+                    Quy định trạng thái mặc định khi phân phối dữ liệu mới và cách xử lý khách hàng cũ. Có thể giới hạn phân phối theo loại nhóm.
                   </p>
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <StatusSelector
+                <div className="grid grid-cols-3 gap-3">
+                  <InitialStatusConfigItem
                     label="Mặc định"
                     placeholder="Chọn trạng thái..."
-                    value={formState.initialStatusConfig.defaultStatusId ?? ""}
-                    options={statusSelectOptions}
-                    onChange={(value) => handleInitialStatusChange("defaultStatusId", value)}
+                    statusId={formState.initialStatusConfig.default?.statusId ?? null}
+                    groupTypes={formState.initialStatusConfig.default?.groupTypes ?? []}
+                    statusOptions={statusSelectOptions}
+                    groupTypeOptions={Object.values(UserGroupType)}
+                    onStatusChange={(statusId) => handleInitialStatusChange("default", statusId, formState.initialStatusConfig.default?.groupTypes)}
+                    onGroupTypesChange={(groupTypes) => handleInitialStatusGroupTypesChange("default", groupTypes)}
+                    getGroupTypeLabel={getGroupTypeLabel}
                   />
-                  <StatusSelector
+                  <InitialStatusConfigItem
                     label="Khách hàng mới"
                     placeholder="Theo cấu hình mặc định"
-                    value={formState.initialStatusConfig.newCustomerStatusId ?? ""}
-                    options={statusSelectOptions}
-                    onChange={(value) => handleInitialStatusChange("newCustomerStatusId", value)}
+                    statusId={formState.initialStatusConfig.newCustomer?.statusId ?? null}
+                    groupTypes={formState.initialStatusConfig.newCustomer?.groupTypes ?? []}
+                    statusOptions={statusSelectOptions}
+                    groupTypeOptions={Object.values(UserGroupType)}
+                    onStatusChange={(statusId) => handleInitialStatusChange("newCustomer", statusId, formState.initialStatusConfig.newCustomer?.groupTypes)}
+                    onGroupTypesChange={(groupTypes) => handleInitialStatusGroupTypesChange("newCustomer", groupTypes)}
+                    getGroupTypeLabel={getGroupTypeLabel}
                   />
-                  <StatusSelector
+                  <InitialStatusConfigItem
                     label="Khách hàng cũ"
                     placeholder="Theo cấu hình mặc định"
-                    value={formState.initialStatusConfig.existingCustomerStatusId ?? ""}
-                    options={statusSelectOptions}
-                    onChange={(value) => handleInitialStatusChange("existingCustomerStatusId", value)}
+                    statusId={formState.initialStatusConfig.existingCustomer?.statusId ?? null}
+                    groupTypes={formState.initialStatusConfig.existingCustomer?.groupTypes ?? []}
+                    statusOptions={statusSelectOptions}
+                    groupTypeOptions={Object.values(UserGroupType)}
+                    onStatusChange={(statusId) => handleInitialStatusChange("existingCustomer", statusId, formState.initialStatusConfig.existingCustomer?.groupTypes)}
+                    onGroupTypesChange={(groupTypes) => handleInitialStatusGroupTypesChange("existingCustomer", groupTypes)}
+                    getGroupTypeLabel={getGroupTypeLabel}
                   />
                 </div>
               </section>
@@ -463,16 +576,33 @@ export default function AssignmentFlowEditorPanel({
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t border-line">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-3 py-2 text-sm rounded border border-line text-slate-600 hover:bg-slate-50"
-          >
-            Đóng
-          </button>
+          <div className="flex items-center gap-2">
+            {isEditMode && flowId && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                disabled={isDeleting || isSubmitting}
+                className="px-3 py-2 text-sm rounded border border-red-300 text-red-600 hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {isDeleting ? (
+                  <FiLoader className="animate-spin" />
+                ) : (
+                  <LuTrash2 size={16} />
+                )}
+                Xóa
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3 py-2 text-sm rounded border border-line text-slate-600 hover:bg-slate-50"
+            >
+              Đóng
+            </button>
+          </div>
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || isDeleting}
             className="px-3 py-2 text-sm font-medium rounded bg-primary text-white hover:bg-primary-dark disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {isSubmitting && <FiLoader className="animate-spin" />}
@@ -526,33 +656,6 @@ function SnapshotTile({ label, value }: { label: string; value: number }) {
   )
 }
 
-type StatusSelectorProps = {
-  label: string
-  value: string
-  placeholder: string
-  options: { id: string; label: string }[]
-  onChange: (value: string | null) => void
-}
-
-function StatusSelector({ label, value, placeholder, options, onChange }: StatusSelectorProps) {
-  return (
-    <label className="text-xs font-semibold text-slate-600 flex flex-col gap-1">
-      {label}
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value || null)}
-        className="w-full rounded border border-line bg-white px-2 py-1.5 text-sm focus:border-primary focus:outline-none"
-      >
-        <option value="">{placeholder}</option>
-        {options.map((option) => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
-}
 
 type ChannelListProps = {
   channels: AssignmentFlowChannelOption[]
@@ -589,7 +692,7 @@ function ChannelList({
                 <button
                   type="button"
                   onClick={onSelectAll}
-                  className="text-xs px-2 py-1 text-primary hover:bg-primary/10 rounded border border-primary transition-colors"
+                  className="text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors"
                 >
                   Chọn tất cả
                 </button>
@@ -639,9 +742,8 @@ function ChannelList({
                   key={channel.channelId}
                   type="button"
                   onClick={() => onToggle(channel)}
-                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${
-                    isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
-                  }`}
+                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
+                    }`}
                 >
                   {avatarUrl && (
                     <div className="flex-shrink-0">
@@ -713,7 +815,7 @@ function GroupList({
                 <button
                   type="button"
                   onClick={onSelectAll}
-                  className="text-xs px-2 py-1 text-primary hover:bg-primary/10 rounded border border-primary transition-colors"
+                  className="text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors"
                 >
                   Chọn tất cả
                 </button>
@@ -761,9 +863,8 @@ function GroupList({
                   key={group.id}
                   type="button"
                   onClick={() => onToggle(group)}
-                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${
-                    isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
-                  }`}
+                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
+                    }`}
                 >
                   <div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
                     <span className="text-xs font-semibold text-slate-600">{index + 1}</span>
@@ -795,7 +896,7 @@ function GroupList({
 
 type UsersByGroupListProps = {
   selectedGroupIds: string[]
-  usersByGroup: Map<string, FlowUserSnapshot[]>
+  usersByGroup: Map<string, AssignmentFlowUserDto[]>
   groupOptions: UserGroup[]
   selectedUserIds: string[]
   onChange: (ids: string[]) => void
@@ -819,6 +920,8 @@ function UsersByGroupList({
   }
 
   const toggleUser = (userId: string) => {
+    console.log("userId", userId)
+    console.log("selectedUserIds", selectedUserIds.includes(userId))
     if (selectedUserIds.includes(userId)) {
       onChange(selectedUserIds.filter((id) => id !== userId))
     } else {
@@ -855,10 +958,10 @@ function UsersByGroupList({
           <div key={groupId} className="border-b border-line pb-4 last:border-b-0 last:pb-0">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <p className="text-xs font-semibold text-slate-700">{group?.name || "Nhóm"}</p>
                 <span className={`px-2 py-0.5 text-xs rounded whitespace-nowrap ${typeColors.bg}`}>
                   {getGroupTypeLabel(group?.type || UserGroupType.OTHER)}
                 </span>
+                <p className="text-xs font-semibold text-slate-700">{group?.name || "Nhóm"}</p>
                 <span className="text-xs text-slate-500">({users.length} thành viên)</span>
               </div>
               {!allSelected ? (
@@ -866,7 +969,7 @@ function UsersByGroupList({
                   type="button"
                   onClick={() => handleSelectAllInGroup(groupId)}
                   disabled={disabled}
-                  className="text-xs px-2 py-0.5 text-primary hover:bg-primary/10 rounded border border-primary transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   Chọn tất cả
                 </button>
@@ -875,7 +978,7 @@ function UsersByGroupList({
                   type="button"
                   onClick={() => handleDeselectAllInGroup(groupId)}
                   disabled={disabled}
-                  className="text-xs px-2 py-0.5 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   Bỏ chọn tất cả
                 </button>
@@ -890,11 +993,10 @@ function UsersByGroupList({
                     type="button"
                     disabled={disabled}
                     onClick={() => toggleUser(user.userId)}
-                    className={`px-2 py-0.5 rounded border text-xs font-medium transition-colors ${
-                      isSelected
-                        ? "border-primary bg-primary text-white"
-                        : "border-line bg-white text-slate-700 hover:border-primary"
-                    } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
+                    className={`px-2 py-0.5 rounded border text-xs font-medium transition-colors ${isSelected
+                      ? "border-primary bg-primary text-white"
+                      : "border-line bg-white text-slate-700 hover:border-primary"
+                      } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
                   >
                     {user.fullName ?? user.username ?? user.userId}
                   </button>
@@ -904,6 +1006,83 @@ function UsersByGroupList({
           </div>
         )
       })}
+    </div>
+  )
+}
+
+type InitialStatusConfigItemProps = {
+  label: string
+  placeholder: string
+  statusId: string | null
+  groupTypes: UserGroupType[]
+  statusOptions: Array<{ id: string; label: string }>
+  groupTypeOptions: UserGroupType[]
+  onStatusChange: (statusId: string | null) => void
+  onGroupTypesChange: (groupTypes: UserGroupType[]) => void
+  getGroupTypeLabel: (type: UserGroupType) => string
+}
+
+function InitialStatusConfigItem({
+  label,
+  placeholder,
+  statusId,
+  groupTypes,
+  statusOptions,
+  groupTypeOptions,
+  onStatusChange,
+  onGroupTypesChange,
+  getGroupTypeLabel,
+}: InitialStatusConfigItemProps) {
+  const handleToggleGroupType = (type: UserGroupType) => {
+    const isSelected = groupTypes.includes(type)
+    if (isSelected) {
+      onGroupTypesChange(groupTypes.filter((t) => t !== type))
+    } else {
+      onGroupTypesChange([...groupTypes, type])
+    }
+  }
+
+  return (
+    <div className="space-y-2.5">
+      <DefaultSelectDropdown
+        label={label}
+        placeholder={placeholder}
+        value={statusId}
+        options={statusOptions}
+        onChange={(option) => onStatusChange(option ? option.id : null)}
+        getLabel={(opt) => opt.label}
+        getValue={(opt) => opt.id}
+        searchable={true}
+        closeAfterSelect={true}
+        allowClear={true}
+        usePortal={true}
+      />
+      {statusId && (
+        <div className="space-y-2.5 pt-1">
+          <label className="text-xs font-medium text-slate-600 block">
+            Giới hạn theo loại nhóm (tùy chọn)
+          </label>
+          <div className="flex flex-wrap gap-1.5">
+            {groupTypeOptions.map((type) => {
+              const isSelected = groupTypes.includes(type)
+              const typeColors = getTypeColorClasses(type)
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => handleToggleGroupType(type)}
+                  className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors ${isSelected
+                      ? `${typeColors.bg} border-current`
+                      : "border-line bg-white text-slate-700 hover:border-primary"
+                    }`}
+                >
+                  {getGroupTypeLabel(type)}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

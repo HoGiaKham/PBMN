@@ -31,9 +31,22 @@ import {
   PhoneNumberVariants,
 } from "src/shared/types/phone-number-variants.type";
 import { CustomerEntity } from "../customers/entities/customer.entity";
+import { TelesalesFlowAssignmentEntity } from "../telesale-flow/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "../telesale-flow/entities/telesales-flow-assignment-group.entity";
+import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
+import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
+import { UserGroupRole } from "src/shared/enums/user-group.enums";
+import { In } from "typeorm";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { TelesalesUserSettingsResponseDto } from "./dto/telesales-user-settings-response.dto";
+import { TelesalesTaskActionEntity } from "./entities/telesales-task-action.entity";
+import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
+import { ScheduledAction } from "./entities/telesales-task-activity.entity";
 
 @Injectable()
 export class TelesalesService {
+  private readonly settingsCacheTag = "telesales-user-settings";
+
   constructor(
     @Inject(TelesalesTaskRepositoryToken)
     private readonly taskRepository: ITelesalesTaskRepository,
@@ -45,6 +58,20 @@ export class TelesalesService {
     private readonly statusRepository: Repository<TelesalesTaskStatusEntity>,
     @InjectRepository(CustomerEntity)
     private readonly customerRepository: Repository<CustomerEntity>,
+    @InjectRepository(TelesalesFlowAssignmentEntity)
+    private readonly flowRepository: Repository<TelesalesFlowAssignmentEntity>,
+    @InjectRepository(TelesalesFlowAssignmentGroupEntity)
+    private readonly flowGroupRepository: Repository<TelesalesFlowAssignmentGroupEntity>,
+    @InjectRepository(UserGroupEntity)
+    private readonly groupRepository: Repository<UserGroupEntity>,
+    @InjectRepository(UserGroupMemberEntity)
+    private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
+    @InjectRepository(TelesalesTaskActivityEntity)
+    private readonly activityEntityRepository: Repository<TelesalesTaskActivityEntity>,
+    @InjectRepository(TelesalesTaskActionEntity)
+    private readonly actionRepository: Repository<TelesalesTaskActionEntity>,
+    private readonly cacheService: CacheService,
+    private readonly telesaleProducer: TelesaleProducer,
   ) {}
 
   /**
@@ -215,9 +242,39 @@ export class TelesalesService {
       description:
         dto.description ||
         `Thực hiện hành động ${
-          activity.action?.name || "không xác định"
+          activity.action?.label || "không xác định"
         } để chuyển trạng thái`,
     });
+
+    // Schedule các actions tự động nếu activity có scheduledActions trong metadata
+    if (activity.metadata?.scheduledActions) {
+      const scheduledActions = activity.metadata.scheduledActions.filter(
+        (action: ScheduledAction) => action.isActive !== false,
+      );
+
+      if (scheduledActions.length > 0) {
+        // Enqueue từng scheduled action với delay tương ứng
+        for (const scheduledAction of scheduledActions) {
+          try {
+            await this.telesaleProducer.enqueueScheduledAction(
+              {
+                taskId: id,
+                activityId: activity.id,
+                actionId: scheduledAction.id,
+                fromStatusId: activity.toStatusId, // Trạng thái mới sau khi chuyển
+                targetStatusId: scheduledAction.targetStatusId,
+              },
+              scheduledAction.delayMs,
+            );
+          } catch (error: any) {
+            // Log error nhưng không throw để không ảnh hưởng đến việc update status chính
+            console.error(
+              `Failed to schedule action ${scheduledAction.id} for task ${id}: ${error.message}`,
+            );
+          }
+        }
+      }
+    }
 
     return updatedTask;
   }
@@ -358,4 +415,211 @@ export class TelesalesService {
   ): Promise<TelesalesTaskEntity | null> {
     return this.taskRepository.findByConversationIdOrPsid(conversationId, psid);
   }
+
+  /**
+   * Lấy settings cho user hiện tại
+   * Bao gồm: groups, flows, users trong groups (nếu user là lead), và activity mapping
+   */
+  async getUserSettings(
+    userId: string,
+  ): Promise<TelesalesUserSettingsResponseDto> {
+    const cacheKey = `telesales:user-settings:${userId}`;
+
+    return this.cacheService.getOrSet(
+      cacheKey,
+      async () => {
+        // 1. Lấy tất cả groups mà user thuộc về
+        const userMemberships = await this.groupMemberRepository.find({
+          where: { userId },
+          relations: ["group"],
+        });
+
+        // 8. Lấy tất cả statuses (chỉ active) - lấy trước để có thể return ngay nếu không có memberships
+        const allStatusesForEarlyReturn = await this.statusRepository.find({
+          where: { isActive: true },
+          order: { createdAt: "ASC" },
+        });
+
+        const statusesDtoForEarlyReturn = allStatusesForEarlyReturn.map((status) => ({
+          id: status.id,
+          code: status.code,
+          label: status.label,
+          description: status.description,
+          isActive: status.isActive,
+          metadata: status.metadata,
+        }));
+
+        if (userMemberships.length === 0) {
+          return {
+            groups: [],
+            flows: [],
+            activitiesByStatus: {},
+            statuses: statusesDtoForEarlyReturn,
+          };
+        }
+
+        const userGroupIds = userMemberships.map((m) => m.groupId);
+        const userGroups = userMemberships
+          .map((m) => m.group)
+          .filter((g): g is UserGroupEntity => Boolean(g));
+
+        // 2. Lấy các groups mà user là lead để lấy users trong group đó
+        const leadMemberships = userMemberships.filter(
+          (m) => m.role === UserGroupRole.LEAD,
+        );
+        const leadGroupIds = leadMemberships.map((m) => m.groupId);
+
+        // 3. Lấy users trong các lead groups
+        const leadGroupMembers =
+          leadGroupIds.length > 0
+            ? await this.groupMemberRepository.find({
+                where: { groupId: In(leadGroupIds) },
+                relations: ["user"],
+              })
+            : [];
+
+        // Group users by groupId
+        const usersByGroupId = new Map<string, any[]>();
+        leadGroupMembers.forEach((member) => {
+          if (!usersByGroupId.has(member.groupId)) {
+            usersByGroupId.set(member.groupId, []);
+          }
+          if (member.user) {
+            usersByGroupId.get(member.groupId)!.push({
+              userId: member.userId,
+              fullName: member.user.fullName,
+              username: member.user.username,
+            });
+          }
+        });
+
+        // 4. Build groups DTO
+        const groupsDto: TelesalesUserSettingsResponseDto["groups"] =
+          userGroups.map((group) => ({
+            groupId: group.id,
+            groupName: group.name,
+            groupType: group.type,
+            users: leadGroupIds.includes(group.id)
+              ? usersByGroupId.get(group.id) || []
+              : [],
+          }));
+
+        // 5. Lấy các flows mà user thuộc về (qua groups)
+        const flowGroups = await this.flowGroupRepository.find({
+          where: { groupId: In(userGroupIds) },
+          relations: ["flow", "group"],
+        });
+
+        // Group flows by flowId
+        const flowsMap = new Map<
+          string,
+          {
+            flow: TelesalesFlowAssignmentEntity;
+            groups: UserGroupEntity[];
+          }
+        >();
+
+        flowGroups.forEach((fg) => {
+          if (!fg.flow || !fg.group) return;
+
+          if (!flowsMap.has(fg.flowId)) {
+            flowsMap.set(fg.flowId, {
+              flow: fg.flow,
+              groups: [],
+            });
+          }
+
+          const entry = flowsMap.get(fg.flowId)!;
+          if (!entry.groups.find((g) => g.id === fg.groupId)) {
+            entry.groups.push(fg.group);
+          }
+        });
+
+        // 6. Build flows DTO với groups và users
+        const flowsDto: TelesalesUserSettingsResponseDto["flows"] = Array.from(
+          flowsMap.values(),
+        ).map(({ flow, groups }) => {
+          const groupsWithUsers = groups.map((group) => {
+            const isLeadGroup = leadGroupIds.includes(group.id);
+            return {
+              groupId: group.id,
+              groupName: group.name,
+              groupType: group.type,
+              users: isLeadGroup
+                ? usersByGroupId.get(group.id) || []
+                : [],
+            };
+          });
+
+          return {
+            flowId: flow.id,
+            flowName: flow.name,
+            groups: groupsWithUsers,
+          };
+        });
+
+        // 7. Lấy tất cả activities và map theo fromStatusId (chỉ lấy active và có đầy đủ toStatus, action)
+        const allActivities = await this.activityEntityRepository.find({
+          where: { isActive: true },
+          relations: ["toStatus", "action"],
+        });
+
+        const activitiesByStatus: Record<string, TelesalesUserSettingsResponseDto["activitiesByStatus"][string]> = {};
+
+        allActivities.forEach((activity) => {
+          // Chỉ lấy activities có đầy đủ toStatus và action
+          if (!activity.toStatus || !activity.action) {
+            return;
+          }
+
+          const statusKey = activity.fromStatusId ?? "null";
+          if (!activitiesByStatus[statusKey]) {
+            activitiesByStatus[statusKey] = [];
+          }
+
+          activitiesByStatus[statusKey].push({
+            id: activity.id,
+            actionId: activity.actionId,
+            toStatusId: activity.toStatusId,
+            action: {
+              id: activity.action.id,
+              label: activity.action.label,
+            },
+            toStatus: {
+              id: activity.toStatus.id,
+              label: activity.toStatus.label,
+            },
+            metadata: activity.metadata,
+          });
+        });
+
+        // 8. Lấy tất cả statuses (chỉ active)
+        const allStatuses = await this.statusRepository.find({
+          where: { isActive: true },
+          order: { createdAt: "ASC" },
+        });
+
+        const statusesDto = allStatuses.map((status) => ({
+          id: status.id,
+          code: status.code,
+          label: status.label,
+          description: status.description,
+          isActive: status.isActive,
+          metadata: status.metadata,
+        }));
+
+        return {
+          groups: groupsDto,
+          flows: flowsDto,
+          activitiesByStatus,
+          statuses: statusesDto,
+        };
+      },
+      {
+        ttlSeconds: 5 * 60, // 5 phút
+        tags: [this.settingsCacheTag, `telesales:user-settings:${userId}`],
+      },
+    );
+  }
 }
+

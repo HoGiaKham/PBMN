@@ -32,7 +32,7 @@ export default function NotesPreview({ task, onOpen }: NotesPreviewProps) {
         <textarea
           readOnly
           value={latestNote}
-          rows={3}
+          rows={2}
           placeholder="Chưa có ghi chú"
           className="w-full bg-gray-50 border border-gray-200 rounded text-xs text-gray-700 px-2 py-1.5 resize-none focus:outline-none cursor-pointer"
         />

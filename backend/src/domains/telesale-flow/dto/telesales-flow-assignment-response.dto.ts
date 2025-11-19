@@ -1,9 +1,6 @@
-import {
-  FlowInitialStatusConfig,
-  FlowUserSnapshot,
-} from "../entities/telesale-flow-assignment.entity";
+import { FlowInitialStatusConfig } from "../entities/telesales-flow-assignment.entity";
 
-export interface TelesaleFlowAssignmentSummaryDto {
+export interface TelesalesFlowAssignmentSummaryDto {
   id: string;
   name: string;
   description?: string;
@@ -12,7 +9,6 @@ export interface TelesaleFlowAssignmentSummaryDto {
   groupCount: number;
   userCount: number;
   assignedUserIds: string[];
-  availableUsersSnapshot: FlowUserSnapshot[];
   channels: Array<{
     channelId: string;
     providerName?: string;
@@ -28,8 +24,8 @@ export interface TelesaleFlowAssignmentSummaryDto {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface TelesaleFlowAssignmentDetailDto
-  extends TelesaleFlowAssignmentSummaryDto {}
+export interface TelesalesFlowAssignmentDetailDto
+  extends TelesalesFlowAssignmentSummaryDto {}
 
 export interface AssignmentFlowChannelOption {
   channelId: string;
@@ -39,8 +35,10 @@ export interface AssignmentFlowChannelOption {
   assignedFlowName?: string;
 }
 
-export interface AssignmentFlowUserDto extends FlowUserSnapshot {
-  username?: string | null;
+export interface AssignmentFlowUserDto {
+  userId: string;
   fullName?: string | null;
+  username?: string | null;
+  groupIds: string[];
 }
 

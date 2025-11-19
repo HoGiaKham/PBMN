@@ -4,7 +4,10 @@ import SearchInput from "@/components/common/form/SearchInput"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import * as styles from "./dropdownStyles"
+
+type DropdownPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right"
 
 interface BaseProps<T> {
   getLabel: (opt: T) => string
@@ -14,6 +17,7 @@ interface BaseProps<T> {
   className?: string
   buttonClassName?: string
   labelClassName?: string
+  labelTextClassName?: string
   dropdownClassName?: string
   optionTextClassName?: string
   closeAfterSelect?: boolean
@@ -23,6 +27,8 @@ interface BaseProps<T> {
   filter?: (opt: T, q: string) => boolean
   disabled?: boolean
   clearLabel?: string
+  usePortal?: boolean
+  position?: DropdownPosition
 }
 
 // Trường hợp có allowClear = true
@@ -54,6 +60,7 @@ export default function DefaultSelectDropdown<T>({
   className,
   buttonClassName,
   labelClassName,
+  labelTextClassName,
   dropdownClassName,
   optionTextClassName,
   closeAfterSelect = true,
@@ -64,11 +71,80 @@ export default function DefaultSelectDropdown<T>({
   disabled = false,
   allowClear = false,
   clearLabel = "-- Không chọn --",
+  usePortal = false,
+  position = "bottom-left",
 }: Props<T>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, bottom: 0, right: 0, width: 0, })
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const popRef = useRef<HTMLDivElement | null>(null)
+  const [mounted, setMounted] = useState(false)
+
+  // Mount check for portal
+  useEffect(() => {
+    if (usePortal) {
+      setMounted(true)
+    }
+  }, [usePortal])
+
+  // Calculate position for portal
+  useEffect(() => {
+    if (!open || !usePortal || !btnRef.current) return
+
+    const updatePosition = () => {
+      if (!btnRef.current) return
+
+      const rect = btnRef.current.getBoundingClientRect()
+      const gap = 4
+
+      let top = 0
+      let bottom = 0
+      let left = 0
+      let right = 0
+
+      switch (position) {
+        case "top-left":
+          bottom = window.innerHeight - rect.top + gap
+          left = rect.left
+          break
+        case "top-right":
+          bottom = window.innerHeight - rect.top + gap
+          right = window.innerWidth - rect.right
+          break
+        case "bottom-left":
+          top = rect.bottom + gap
+          left = rect.left
+          break
+        case "bottom-right":
+          top = rect.bottom + gap
+          right = window.innerWidth - rect.right
+          break
+      }
+
+      setDropdownPosition({
+        top: top || 0,
+        left: left || 0,
+        bottom: bottom || 0,
+        right: right || 0,
+        width: rect.width,
+      })
+    }
+
+    updatePosition()
+
+    // Update position on scroll/resize
+    const handleUpdate = () => {
+      requestAnimationFrame(updatePosition)
+    }
+    window.addEventListener("scroll", handleUpdate, true)
+    window.addEventListener("resize", handleUpdate)
+
+    return () => {
+      window.removeEventListener("scroll", handleUpdate, true)
+      window.removeEventListener("resize", handleUpdate)
+    }
+  }, [open, usePortal, position])
 
   useEffect(() => {
     if (!open) return
@@ -97,6 +173,31 @@ export default function DefaultSelectDropdown<T>({
     return options.filter((o) => (filter ? filter(o, q) : getLabel(o).toLowerCase().includes(q)))
   }, [options, query, filter, getLabel])
 
+  const dropdownContent = (
+    <DropdownContent
+      open={open}
+      popRef={popRef}
+      usePortal={usePortal}
+      dropdownPosition={dropdownPosition}
+      searchable={searchable}
+      searchPlaceholder={searchPlaceholder}
+      filteredOptions={filteredOptions}
+      onChange={onChange as (data: T | null) => void}
+      closeAfterSelect={closeAfterSelect}
+      setOpen={setOpen}
+      allowClear={allowClear}
+      value={value}
+      clearLabel={clearLabel}
+      labelClassName={labelClassName}
+      noResultsText={noResultsText}
+      getValue={getValue}
+      getLabel={getLabel}
+      optionTextClassName={optionTextClassName}
+      dropdownClassName={dropdownClassName}
+      setQuery={setQuery}
+    />
+  )
+
   return (
     <div className={clsx(styles.wrapper, className)}>
       <button
@@ -109,7 +210,7 @@ export default function DefaultSelectDropdown<T>({
           buttonClassName,
         )}
       >
-        <p className={styles.label}>
+        <p className={clsx(styles.label, labelTextClassName)}>
           {label && <span className="font-medium text-slate-700">{label}:</span>}
           <span className="flex-1">{selectedOption ? getLabel(selectedOption) : placeholder}</span>
         </p>
@@ -118,104 +219,169 @@ export default function DefaultSelectDropdown<T>({
         </svg>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            ref={popRef}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 6, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className={clsx(styles.popup, dropdownClassName)}
-          >
-            {searchable && (
-              <div className="p-2 border-b border-line">
-                <SearchInput
-                  placeholder={searchPlaceholder}
-                  className="w-full shadow-none"
-                  onChange={(val) => setQuery(val)}
-                  onSubmit={() => {
-                    if (filteredOptions.length > 0) {
-                      onChange(filteredOptions[0])
-                      if (closeAfterSelect) setOpen(false)
-                    }
+      {usePortal && mounted
+        ? createPortal(dropdownContent, document.body)
+        : dropdownContent}
+    </div>
+  )
+}
+
+interface DropdownContentProps<T> {
+  open: boolean
+  popRef: React.RefObject<HTMLDivElement | null>
+  usePortal: boolean
+  dropdownPosition: { top: number; left: number; bottom: number; right: number; width: number; }
+  searchable: boolean
+  searchPlaceholder: string
+  filteredOptions: T[]
+  onChange: (data: T | null) => void
+  closeAfterSelect: boolean
+  setOpen: (open: boolean | ((prev: boolean) => boolean)) => void
+  allowClear: boolean
+  value: any
+  clearLabel: string
+  labelClassName?: string
+  noResultsText: string
+  getValue: (opt: T) => any
+  getLabel: (opt: T) => string
+  optionTextClassName?: string
+  dropdownClassName?: string
+  setQuery: (query: string) => void
+}
+
+function DropdownContent<T>({
+  open,
+  popRef,
+  usePortal,
+  dropdownPosition,
+  searchable,
+  searchPlaceholder,
+  filteredOptions,
+  onChange,
+  closeAfterSelect,
+  setOpen,
+  allowClear,
+  value,
+  clearLabel,
+  labelClassName,
+  noResultsText,
+  getValue,
+  getLabel,
+  optionTextClassName,
+  dropdownClassName,
+  setQuery,
+}: DropdownContentProps<T>) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          ref={popRef}
+          initial={{ opacity: 0, y: -6, scale: 0.98 }}
+          animate={{ opacity: 1, y: usePortal ? 0 : 6, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.98 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+          className={clsx(styles.popup, dropdownClassName)}
+          style={
+            usePortal
+              ? {
+                position: "fixed",
+                ...(dropdownPosition.top > 0 && { top: `${dropdownPosition.top}px` }),
+                ...(dropdownPosition.left > 0 && { left: `${dropdownPosition.left}px` }),
+                ...(dropdownPosition.bottom > 0 && { bottom: `${dropdownPosition.bottom}px` }),
+                ...(dropdownPosition.right > 0 && { right: `${dropdownPosition.right}px` }),
+                width: `${dropdownPosition.width}px`,
+                zIndex: 9999,
+              }
+              : undefined
+          }
+        >
+          {searchable && (
+            <div className="p-2 border-b border-line">
+              <SearchInput
+                placeholder={searchPlaceholder}
+                className="w-full shadow-none"
+                onChange={(val) => setQuery(val)}
+                onSubmit={() => {
+                  if (filteredOptions.length > 0) {
+                    onChange(filteredOptions[0])
+                    if (closeAfterSelect) setOpen(false)
+                  }
+                }}
+              />
+            </div>
+          )}
+
+          <div className="max-h-72 overflow-auto custom-scrollbar p-1">
+            {/* Option clear selection */}
+            {allowClear && (
+              <label
+                className={clsx(
+                  styles.option,
+                  value == null ? styles.optionChecked : styles.optionUnchecked,
+                  labelClassName,
+                )}
+              >
+                <input
+                  type="radio"
+                  name="dropdown-radio"
+                  className="h-4 w-4 cursor-pointer"
+                  checked={value == null}
+                  onChange={() => {
+                    ; (onChange as (data: T | null) => void)(null)
+                    if (closeAfterSelect) setOpen(false)
                   }}
                 />
-              </div>
-            )}
-
-            <div className="max-h-72 overflow-auto custom-scrollbar p-1">
-              {/* Option clear selection */}
-              {allowClear && (
-                <label
+                <span
                   className={clsx(
-                    styles.option,
-                    value == null ? styles.optionChecked : styles.optionUnchecked,
-                    labelClassName,
+                    styles.optionText,
+                    value == null ? styles.optionTextChecked : styles.optionTextUnchecked,
                   )}
                 >
-                  <input
-                    type="radio"
-                    name="dropdown-radio"
-                    className="h-4 w-4 cursor-pointer"
-                    checked={value == null}
-                    onChange={() => {
-                      ;(onChange as (data: T | null) => void)(null)
-                      if (closeAfterSelect) setOpen(false)
-                    }}
-                  />
-                  <span
+                  {clearLabel}
+                </span>
+              </label>
+            )}
+
+            {filteredOptions.length === 0 ? (
+              <p className="px-3 py-6 text-center text-sm text-slate-500">{noResultsText}</p>
+            ) : (
+              filteredOptions.map((opt, index) => {
+                const checked = getValue(opt) == value
+                return (
+                  <label
+                    key={index}
                     className={clsx(
-                      styles.optionText,
-                      value == null ? styles.optionTextChecked : styles.optionTextUnchecked,
+                      styles.option,
+                      checked ? styles.optionChecked : styles.optionUnchecked,
+                      labelClassName,
                     )}
                   >
-                    {clearLabel}
-                  </span>
-                </label>
-              )}
-
-              {filteredOptions.length === 0 ? (
-                <p className="px-3 py-6 text-center text-sm text-slate-500">{noResultsText}</p>
-              ) : (
-                filteredOptions.map((opt, index) => {
-                  const checked = getValue(opt) == value
-                  return (
-                    <label
-                      key={index}
+                    <input
+                      type="radio"
+                      name="dropdown-radio"
+                      className="h-4 w-4 cursor-pointer"
+                      checked={checked}
+                      onChange={() => {
+                        onChange(opt)
+                        if (closeAfterSelect) setOpen(false)
+                      }}
+                    />
+                    <span
                       className={clsx(
-                        styles.option,
-                        checked ? styles.optionChecked : styles.optionUnchecked,
-                        labelClassName,
+                        styles.optionText,
+                        checked ? styles.optionTextChecked : styles.optionTextUnchecked,
+                        optionTextClassName,
                       )}
                     >
-                      <input
-                        type="radio"
-                        name="dropdown-radio"
-                        className="h-4 w-4 cursor-pointer"
-                        checked={checked}
-                        onChange={() => {
-                          onChange(opt)
-                          if (closeAfterSelect) setOpen(false)
-                        }}
-                      />
-                      <span
-                        className={clsx(
-                          styles.optionText,
-                          checked ? styles.optionTextChecked : styles.optionTextUnchecked,
-                          optionTextClassName,
-                        )}
-                      >
-                        {getLabel(opt)}
-                      </span>
-                    </label>
-                  )
-                })
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+                      {getLabel(opt)}
+                    </span>
+                  </label>
+                )
+              })
+            )}
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

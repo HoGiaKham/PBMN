@@ -1,7 +1,7 @@
 import { IsBoolean, IsNumber, IsOptional, Min } from "class-validator";
 import { Type } from "class-transformer";
 
-export class GetTelesalesActionDto {
+export class GetTelesalesTaskActionDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
@@ -19,5 +19,4 @@ export class GetTelesalesActionDto {
   @IsBoolean()
   isActive?: boolean;
 }
-
 

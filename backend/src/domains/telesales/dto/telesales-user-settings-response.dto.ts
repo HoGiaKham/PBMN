@@ -1,0 +1,89 @@
+import { TelesalesTaskActivityEntity } from "../entities/telesales-task-activity.entity";
+import { TelesalesTaskStatusEntity } from "../entities/telesales-task-status.entity";
+import { TelesalesTaskActionEntity } from "../entities/telesales-task-action.entity";
+
+/**
+ * User info trong group
+ */
+export interface UserInGroupDto {
+  userId: string;
+  fullName?: string | null;
+  username?: string | null;
+}
+
+/**
+ * Group info với users
+ */
+export interface GroupWithUsersDto {
+  groupId: string;
+  groupName: string;
+  groupType: string;
+  users: UserInGroupDto[];
+}
+
+/**
+ * Flow info với groups và users
+ */
+export interface FlowWithGroupsDto {
+  flowId: string;
+  flowName: string;
+  groups: GroupWithUsersDto[];
+}
+
+/**
+ * Activity DTO tối ưu cho frontend - chỉ giữ các field cần thiết
+ */
+export interface TelesalesTaskActivityDto {
+  id: string;
+  actionId: string;
+  toStatusId: string;
+  action: {
+    id: string;
+    label: string;
+  };
+  toStatus: {
+    id: string;
+    label: string;
+  };
+  metadata?: any;
+}
+
+/**
+ * Status info
+ */
+export interface StatusDto {
+  id: string;
+  code: string;
+  label: string;
+  description?: string | null;
+  isActive: boolean;
+  metadata?: Record<string, any> | null;
+}
+
+/**
+ * Response DTO cho user settings
+ */
+export class TelesalesUserSettingsResponseDto {
+  /**
+   * Các group mà user thuộc về
+   */
+  groups: GroupWithUsersDto[];
+
+  /**
+   * Các flow mà user thuộc về (qua groups)
+   */
+  flows: FlowWithGroupsDto[];
+
+  /**
+   * Activity mapping theo fromStatusId để frontend dễ lookup
+   * Key: fromStatusId (hoặc "null" nếu không có fromStatus)
+   * Value: Array các activities có thể thực hiện từ status đó (đã filter isActive = true)
+   */
+  activitiesByStatus: Record<string, TelesalesTaskActivityDto[]>;
+
+  /**
+   * Tất cả các statuses (chỉ lấy active)
+   */
+  statuses: StatusDto[];
+}
+

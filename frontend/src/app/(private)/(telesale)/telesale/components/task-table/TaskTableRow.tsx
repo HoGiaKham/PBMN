@@ -3,9 +3,9 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import { formatDate } from "@/lib/server"
 import {
   TelesalesTask,
-  TelesalesTaskActivity,
   TelesalesTaskMessageMetadata,
 } from "@/features/telesales/types"
+import { ActivityByStatus } from "@/features/telesales/types/telesales-user-settings.type"
 import NotesPreview from "./NotesPreview"
 import SourceCell from "./SourceCell"
 
@@ -24,7 +24,7 @@ interface TaskTableRowProps {
   onAssigneeChange: (task: TelesalesTask, newUserId?: string | null) => void
   onActionChange: (task: TelesalesTask, activityId?: string | null) => void
   userOptions: Option[]
-  activityOptions: TelesalesTaskActivity[]
+  activityOptions: ActivityByStatus[]
   assigneeLoading: boolean
   actionUpdating: boolean
 }
@@ -58,8 +58,7 @@ export default function TaskTableRow({
         ? (metadata as any).order.shippingStatus
         : undefined
   const assigneeValue = task.assignedUserId ?? null
-  const actionPlaceholder = task.action?.name || "Chọn hành động"
-  const isPending = Boolean(task.isPendingInteraction)
+  const actionPlaceholder = task.action?.label || "Chọn hành động"
 
   return (
     <tr
@@ -69,7 +68,7 @@ export default function TaskTableRow({
       )}
     >
       <td className="px-2 py-2 text-center align-top">
-        <div className="flex items-center justify-center gap-1 text-xs text-gray-500">
+        <div className="flex items-center justify-center gap-1 text-xs text-slate-500">
           <span>{index + 1}</span>
         </div>
       </td>
@@ -87,7 +86,7 @@ export default function TaskTableRow({
       <td className="px-2 py-2 align-top">
         {orderCode ? (
           <div className="flex flex-col gap-1">
-            <div className="text-xs font-mono text-gray-800 truncate">{orderCode}</div>
+            <div className="text-xs font-mono text-slate-800 truncate">{orderCode}</div>
             <button
               type="button"
               onClick={() => onOpenOrderModal(task)}
@@ -100,7 +99,7 @@ export default function TaskTableRow({
           <button
             type="button"
             onClick={() => onOpenOrderModal(task)}
-            className="p-0 text-[0.7rem] font-medium text-primary hover:text-primary-dark transition-colors"
+            className="px-3 py-1 rounded-sm text-[0.725rem] font-semibold bg-primary text-white min-w-max w-full hover:text-primary-dark transition-colors"
           >
             Tạo đơn hàng
           </button>
@@ -108,10 +107,10 @@ export default function TaskTableRow({
       </td>
       <td className="px-2 py-2 align-top">
         <div className="flex flex-col gap-1">
-          <div className="text-xs text-gray-800 font-medium truncate" title={task.customerName || undefined}>
+          <div className="text-[0.85rem] text-slate-800 font-semibold truncate" title={task.customerName || undefined}>
             {task.customerName || "-"}
           </div>
-          <div className="text-xs text-blue-600 font-medium">{task.phone || "-"}</div>
+          <div className="text-[0.75rem] text-blue-700 font-medium">{task.phone || "-"}</div>
         </div>
       </td>
       <td className="px-2 py-2 align-top">
@@ -119,12 +118,11 @@ export default function TaskTableRow({
           <textarea
             readOnly
             value={customerMessage}
-            className="w-full text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded px-2 py-1.5 resize-none focus:outline-none"
-            rows={3}
-            style={{ minHeight: "60px" }}
+            className="w-full text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1.5 resize-none focus:outline-none"
+            rows={2}
           />
         ) : (
-          <span className="text-xs text-gray-400">Không có tin nhắn</span>
+          <span className="text-xs text-slate-400">Không có tin nhắn</span>
         )}
       </td>
       <td className="px-2 py-2 align-top">
@@ -141,31 +139,27 @@ export default function TaskTableRow({
           }
           searchable
           disabled={assigneeLoading || userOptions.length === 0}
-          buttonClassName="!py-1.5 !min-h-[32px] text-[0.7rem]"
+          buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto"
+          labelTextClassName="!text-[0.775rem]"
           dropdownClassName="!w-auto !min-w-[250px]"
-          labelClassName="text-[0.7rem]"
-          optionTextClassName="text-[0.7rem]"
+          optionTextClassName="!text-[0.775rem]"
+          labelClassName="!py-1.5 !px-2"
         />
       </td>
       <td className="px-2 py-2 align-top">
-        <div
-          className={clsx(
-            "flex flex-col gap-1 rounded border px-2 py-1 text-xs",
-            isPending
-              ? "border-amber-200 bg-amber-50 text-amber-900"
-              : "border-slate-200 bg-slate-50 text-slate-700",
-          )}
-        >
-          <span className="font-medium text-sm text-slate-800">
+        <div className="flex flex-col gap-1">
+          <span className={clsx("font-semibold text-[0.825rem]",
+            task.isPendingInteraction ? "text-red-700" : "text-slate-700"
+          )}>
             {task.status?.label || "-"}
           </span>
           {task.isPendingInteraction && (
-            <span className="inline-flex items-center gap-1 text-[0.65rem] font-medium">
-              ⚠ Chưa tương tác
+            <span className="italic inline-flex items-center gap-1 text-[0.65rem] font-medium text-red-700">
+              Chưa tương tác
             </span>
           )}
           {task.isComplete && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 px-2 py-0.5 text-[0.65rem] text-emerald-700">
+            <span className="italic inline-flex items-center gap-1 text-[0.65rem] font-medium text-emerald-700">
               Đã hoàn tất
             </span>
           )}
@@ -175,7 +169,7 @@ export default function TaskTableRow({
         <DefaultSelectDropdown
           options={activityOptions}
           value={task.actionId ?? null}
-          getLabel={(opt) => opt.action?.name || opt.toStatus.label}
+          getLabel={(opt) => opt.action?.label ?? ""}
           getValue={(opt) => opt.id}
           onChange={(opt) => onActionChange(task, opt?.id)}
           placeholder={
@@ -183,10 +177,11 @@ export default function TaskTableRow({
           }
           searchable={false}
           disabled={actionUpdating}
-          buttonClassName="!py-1.5 !min-h-[32px] text-[0.7rem]"
+          buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto"
+          labelTextClassName="!text-[0.775rem]"
           dropdownClassName="!w-auto !min-w-[250px]"
-          labelClassName="text-[0.7rem]"
-          optionTextClassName="text-[0.7rem]"
+          optionTextClassName="!text-[0.775rem]"
+          labelClassName="!py-1.5 !px-2"
         />
       </td>
       <td className="px-2 py-2 align-top">
@@ -198,20 +193,20 @@ export default function TaskTableRow({
             {shippingStatus}
           </span>
         ) : (
-          <span className="text-xs text-gray-400">-</span>
+          <span className="text-xs text-slate-400">-</span>
         )}
       </td>
       <td className="px-2 py-2 align-top">
-        <div className="text-xs text-gray-400 italic">Đang cập nhật sản phẩm</div>
+        <div className="text-xs text-slate-400 italic">Đang cập nhật sản phẩm</div>
       </td>
       <td className="px-2 py-2 align-top">
-        <div className="flex flex-col gap-0.5">
-          <div className="text-xs text-gray-600">
-            {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
-          </div>
-          <div className="text-xs text-gray-400">
-            {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
-          </div>
+        <div className="text-[0.75rem] text-slate-700 tracking-tight">
+          {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
+        </div>
+      </td>
+      <td className="px-2 py-2 align-top">
+        <div className="text-[0.75rem] text-slate-700 tracking-tight">
+          {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
         </div>
       </td>
     </tr>

@@ -8,6 +8,7 @@ import { UpdateTelesalesTaskDto } from "./dto/update-telesales-task.dto";
 import { UpdateTaskStatusDto } from "./dto/update-task-status.dto";
 import { AddTaskNoteDto } from "./dto/add-task-note.dto";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
+import { TelesalesUserSettingsResponseDto } from "./dto/telesales-user-settings-response.dto";
 
 @Controller("telesales")
 @UseGuards(JwtAuthGuard)
@@ -23,6 +24,18 @@ export class TelesalesController {
     @Query() dto: SearchTelesalesTaskDto,
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
     return this.telesalesService.searchTasks(dto);
+  }
+
+  /**
+   * Lấy settings cho user hiện tại
+   * GET /telesales/settings
+   * Phải đặt trước route :id để tránh conflict
+   */
+  @Get("settings")
+  async getUserSettings(
+    @CurrentUserId() userId: string,
+  ): Promise<TelesalesUserSettingsResponseDto> {
+    return this.telesalesService.getUserSettings(userId);
   }
 
   /**

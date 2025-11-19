@@ -1,21 +1,21 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { TelesaleFlowAssignmentEntity } from "./telesale-flow-assignment.entity";
+import { TelesalesFlowAssignmentEntity } from "./telesales-flow-assignment.entity";
 import { User } from "src/domains/users/entities/user.entity";
 
-@Entity("telesale_flow_assignment_user")
-@Index("uq_telesale_flow_assignment_user", ["flowId", "userId"], {
+@Entity("telesales_flow_assignment_user")
+@Index("uq_telesales_flow_assignment_user", ["flowId", "userId"], {
   unique: true,
 })
-export class TelesaleFlowAssignmentUserEntity extends BaseSnowflakeEntity {
+export class TelesalesFlowAssignmentUserEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "flow_id" })
   flowId: string;
 
-  @ManyToOne(() => TelesaleFlowAssignmentEntity, (flow) => flow.userSettings, {
+  @ManyToOne(() => TelesalesFlowAssignmentEntity, (flow) => flow.userSettings, {
     onDelete: "CASCADE",
   })
   @JoinColumn({ name: "flow_id" })
-  flow: TelesaleFlowAssignmentEntity;
+  flow: TelesalesFlowAssignmentEntity;
 
   @Column({ type: "uuid", name: "user_id" })
   userId: string;
@@ -34,5 +34,4 @@ export class TelesaleFlowAssignmentUserEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "updated_by" })
   updatedByUser?: User | null;
 }
-
 

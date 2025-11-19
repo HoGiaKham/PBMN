@@ -2,7 +2,7 @@ import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { User } from "@/features/user/types"
 import { Customer } from "@/features/customers"
 import { TelesalesTaskStatus } from "./telesales-task-status.type"
-import { TelesalesAction } from "./telesales-action.type"
+import { TelesalesTaskAction } from "./telesales-task-action.type"
 import { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
 
@@ -44,7 +44,7 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   statusId?: string | null
   status?: TelesalesTaskStatus | null
   actionId?: string | null
-  action?: TelesalesAction | null
+  action?: TelesalesTaskAction | null
   isPendingInteraction?: boolean
   isComplete?: boolean
   sourceType?: TelesalesTaskSourceType | null

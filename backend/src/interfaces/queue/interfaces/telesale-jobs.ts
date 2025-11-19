@@ -19,3 +19,15 @@ export interface TelesaleTaskJob {
   // messageId (mid), psid phải có trong metadata
   metadata: TelesalesTaskMessageMetadata; // Metadata lưu thông tin linh hoạt (messageId, conversationId, channelId, psid, etc.)
 }
+
+/**
+ * Job interface cho Scheduled Action
+ * Được enqueue sau khi task chuyển trạng thái và có scheduled actions trong activity metadata
+ */
+export interface TelesaleScheduledActionJob {
+  taskId: string;
+  activityId: string;
+  actionId: string; // ID của scheduled action trong metadata
+  fromStatusId: string; // Trạng thái khi schedule (để check unchanged)
+  targetStatusId: string; // Trạng thái mục tiêu cần chuyển đến
+}

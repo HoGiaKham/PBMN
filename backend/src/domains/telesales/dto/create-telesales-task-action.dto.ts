@@ -6,14 +6,15 @@ import {
   Length,
 } from "class-validator";
 
-export class CreateTelesalesActionDto {
+export class CreateTelesalesTaskActionDto {
+  @IsOptional()
   @IsString()
   @Length(1, 100)
-  code: string;
+  code?: string; // Mã hành động (tự động generate từ label nếu không có)
 
   @IsString()
   @Length(1, 255)
-  name: string;
+  label: string; // Tên hiển thị (VD: "Gọi lại", "Gửi email") - dùng để generate code
 
   @IsOptional()
   @IsString()
@@ -27,5 +28,4 @@ export class CreateTelesalesActionDto {
   @IsObject()
   metadata?: Record<string, any>;
 }
-
 

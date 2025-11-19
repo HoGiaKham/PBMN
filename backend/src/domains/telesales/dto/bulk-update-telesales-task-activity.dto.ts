@@ -44,20 +44,12 @@ class BulkScheduledActionDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
-
-  @IsOptional()
-  @IsString()
-  description?: string;
 }
 
 class BulkActivityBehaviorDto {
   @IsOptional()
   @IsEnum(ActivityBehaviorType)
   type?: ActivityBehaviorType;
-
-  @IsOptional()
-  @IsString()
-  description?: string;
 }
 
 class BulkActivityMetadataDto {

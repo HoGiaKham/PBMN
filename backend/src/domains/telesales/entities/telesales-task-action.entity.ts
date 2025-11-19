@@ -1,15 +1,15 @@
 import { Column, Entity, Index } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
-@Entity("telesales_action")
-@Index("idx_telesales_action_code", ["code"], { unique: true })
-@Index("idx_telesales_action_is_active", ["isActive"])
-export class TelesalesActionEntity extends BaseSnowflakeEntity {
+@Entity("telesales_task_action")
+@Index("idx_telesales_task_action_code", ["code"], { unique: true })
+@Index("idx_telesales_task_action_is_active", ["isActive"])
+export class TelesalesTaskActionEntity extends BaseSnowflakeEntity {
   @Column({ length: 100 })
   code: string;
 
   @Column({ length: 255 })
-  name: string;
+  label: string;
 
   @Column({ type: "text", nullable: true })
   description?: string | null;
@@ -20,5 +20,4 @@ export class TelesalesActionEntity extends BaseSnowflakeEntity {
   @Column({ type: "jsonb", nullable: true })
   metadata?: Record<string, any> | null;
 }
-
 

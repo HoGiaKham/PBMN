@@ -48,8 +48,8 @@ export const TelesalesTaskStatusRepositoryToken = Symbol(
   "ITelesalesTaskStatusRepository",
 );
 
-export const TelesalesActionRepositoryToken = Symbol(
-  "ITelesalesActionRepository",
+export const TelesalesTaskActionRepositoryToken = Symbol(
+  "ITelesalesTaskActionRepository",
 );
 
 export const UserGroupRepositoryToken = Symbol("IUserGroupRepository");

@@ -5,18 +5,18 @@ import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import {
-  CreateTelesalesActionDto,
-  TelesalesAction,
-  UpdateTelesalesActionDto,
+  CreateTelesalesTaskActionDto,
+  TelesalesTaskAction,
+  UpdateTelesalesTaskActionDto,
 } from "@/features/telesales/types"
 import {
-  createTelesalesAction,
-  deleteTelesalesAction,
-  getTelesalesActions,
-  updateTelesalesAction,
-} from "@/features/telesales/services/telesales-action.service"
+  createTelesalesTaskAction,
+  deleteTelesalesTaskAction,
+  getTelesalesTaskActions,
+  updateTelesalesTaskAction,
+} from "@/features/telesales/services/telesales-task-action.service"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { TELESALES_ACTION_KEY } from "@/lib/constants/query-key"
+import { TELESALES_TASK_ACTION_KEY } from "@/lib/constants/query-key"
 import {
   LuTrash2 as Trash2,
   LuSettings as Settings,
@@ -27,19 +27,20 @@ import { IoAddCircle } from "react-icons/io5"
 import StatusBadge from "@/components/common/StatusBadge"
 import { formatDate, queryClientParams } from "@/lib/server"
 import SearchInput from "@/components/common/form/SearchInput"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 
 type EditingRow = {
   id: string | "new"
-  data: Partial<CreateTelesalesActionDto>
+  data: Partial<CreateTelesalesTaskActionDto>
 }
 
 export default function TaskActionTab() {
   const queryClient = useQueryClient()
-  const { page, limit, setPage, setLimit } = useTablePagination(1, 20)
+  const { page, limit, setPage, setLimit } = useTablePagination(1, 100)
   const { data, isLoading, refetch } = useQuery({
-    queryKey: [TELESALES_ACTION_KEY, page, limit],
-    queryFn: () => getTelesalesActions({ page, limit }),
-		...queryClientParams,
+    queryKey: [TELESALES_TASK_ACTION_KEY, page, limit],
+    queryFn: () => getTelesalesTaskActions({ page, limit }),
+    ...queryClientParams,
   })
   const { setMessage } = useMessageToastStore()
   const [editingRow, setEditingRow] = useState<EditingRow | null>(null)
@@ -51,20 +52,19 @@ export default function TaskActionTab() {
     setEditingRow({
       id: "new",
       data: {
-        code: "",
-        name: "",
+        label: "",
         description: "",
         isActive: true,
       },
     })
   }, [])
 
-  const handleEdit = useCallback((action: TelesalesAction) => {
+  const handleEdit = useCallback((action: TelesalesTaskAction) => {
     setEditingRow({
       id: action.id,
       data: {
         code: action.code,
-        name: action.name,
+        label: action.label,
         description: action.description || "",
         isActive: action.isActive,
       },
@@ -76,18 +76,17 @@ export default function TaskActionTab() {
   const handleSave = useCallback(
     async (row: EditingRow) => {
       try {
-        if (!row.data.code?.trim() || !row.data.name?.trim()) {
-          throw new Error("Vui lòng nhập đầy đủ mã và tên hành động")
+        if (!row.data.label?.trim()) {
+          throw new Error("Vui lòng nhập tên hành động")
         }
 
         if (row.id === "new") {
-          const payload: CreateTelesalesActionDto = {
-            code: row.data.code.trim(),
-            name: row.data.name.trim(),
+          const payload: CreateTelesalesTaskActionDto = {
+            label: row.data.label.trim(),
             description: row.data.description,
             isActive: row.data.isActive ?? true,
           }
-          await createTelesalesAction(payload)
+          await createTelesalesTaskAction(payload)
           setMessage([
             {
               type: "success",
@@ -95,13 +94,13 @@ export default function TaskActionTab() {
             },
           ])
         } else {
-          const payload: UpdateTelesalesActionDto = {
+          const payload: UpdateTelesalesTaskActionDto = {
             code: row.data.code?.trim(),
-            name: row.data.name?.trim(),
+            label: row.data.label?.trim(),
             description: row.data.description,
             isActive: row.data.isActive,
           }
-          await updateTelesalesAction(row.id, payload)
+          await updateTelesalesTaskAction(row.id, payload)
           setMessage([
             {
               type: "success",
@@ -110,7 +109,7 @@ export default function TaskActionTab() {
           ])
         }
 
-        queryClient.invalidateQueries({ queryKey: [TELESALES_ACTION_KEY] })
+        queryClient.invalidateQueries({ queryKey: [TELESALES_TASK_ACTION_KEY] })
         refetch()
         setEditingRow(null)
       } catch (err: any) {
@@ -126,13 +125,13 @@ export default function TaskActionTab() {
   )
 
   const handleDelete = useCallback(
-    async (action: TelesalesAction) => {
-      if (!confirm(`Xóa hành động "${action.name}"?`)) {
+    async (action: TelesalesTaskAction) => {
+      if (!confirm(`Xóa hành động "${action.label}"?`)) {
         return
       }
       try {
-        await deleteTelesalesAction(action.id)
-        queryClient.invalidateQueries({ queryKey: [TELESALES_ACTION_KEY] })
+        await deleteTelesalesTaskAction(action.id)
+        queryClient.invalidateQueries({ queryKey: [TELESALES_TASK_ACTION_KEY] })
         refetch()
         setMessage([
           {
@@ -153,7 +152,7 @@ export default function TaskActionTab() {
   )
 
   const handleFieldChange = useCallback(
-    (field: keyof CreateTelesalesActionDto, value: any) => {
+    (field: keyof CreateTelesalesTaskActionDto, value: any) => {
       if (!editingRow) return
       setEditingRow({
         ...editingRow,
@@ -172,19 +171,19 @@ export default function TaskActionTab() {
     return [
       {
         id: "new",
-        code: editingRow.data.code || "",
-        name: editingRow.data.name || "",
+        code: "", // Sẽ được tự động generate từ backend
+        label: editingRow.data.label || "",
         description: editingRow.data.description || "",
         isActive: editingRow.data.isActive ?? true,
         metadata: null,
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-      } as TelesalesAction,
+      } as TelesalesTaskAction,
       ...actions,
     ]
   }, [actions, editingRow])
 
-  const columns: DataColumn<TelesalesAction>[] = useMemo(() => {
+  const columns: DataColumn<TelesalesTaskAction>[] = useMemo(() => {
     const isEditing = (id: string) => editingRow?.id === id
     const isNewRow = (id: string) => id === "new"
 
@@ -193,7 +192,7 @@ export default function TaskActionTab() {
         key: "action",
         label: "Hành động",
         className: "w-[110px] text-center",
-        render: (_: any, row: TelesalesAction) => {
+        render: (_: any, row: TelesalesTaskAction) => {
           const editing = isEditing(row.id) || isNewRow(row.id)
           if (editing) {
             return (
@@ -241,37 +240,27 @@ export default function TaskActionTab() {
         field: "code",
         label: "Mã hành động",
         className: "w-[160px]",
-        render: (value: string, row: TelesalesAction) => {
-          const editing = isEditing(row.id) || isNewRow(row.id)
-          const rowData = editing && editingRow ? editingRow.data : null
-          if (editing) {
-            return (
-              <input
-                type="text"
-                value={rowData?.code || ""}
-                onChange={(e) => handleFieldChange("code", e.target.value)}
-                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-                placeholder="action_code"
-              />
-            )
+        render: (value: string, row: TelesalesTaskAction) => {
+          if (isNewRow(row.id)) {
+            return <div className="text-gray-400 text-xs italic truncate">Tự động</div>
           }
-          return <div className="font-mono text-sm text-gray-700">{value}</div>
+          return <div className="font-medium text-gray-600 truncate">{value}</div>
         },
       },
       {
-        key: "name",
-        field: "name",
+        key: "label",
+        field: "label",
         label: "Tên hiển thị",
         className: "w-[220px]",
-        render: (value: string, row: TelesalesAction) => {
+        render: (value: string, row: TelesalesTaskAction) => {
           const editing = isEditing(row.id) || isNewRow(row.id)
           const rowData = editing && editingRow ? editingRow.data : null
           if (editing) {
             return (
               <input
                 type="text"
-                value={rowData?.name || ""}
-                onChange={(e) => handleFieldChange("name", e.target.value)}
+                value={rowData?.label || ""}
+                onChange={(e) => handleFieldChange("label", e.target.value)}
                 className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
                 placeholder="Tên hành động"
               />
@@ -285,7 +274,7 @@ export default function TaskActionTab() {
         field: "description",
         label: "Mô tả",
         className: "w-[260px]",
-        render: (value: string, row: TelesalesAction) => {
+        render: (value: string, row: TelesalesTaskAction) => {
           const editing = isEditing(row.id) || isNewRow(row.id)
           const rowData = editing && editingRow ? editingRow.data : null
           if (editing) {
@@ -307,32 +296,45 @@ export default function TaskActionTab() {
         field: "isActive",
         label: "Trạng thái",
         className: "w-[140px]",
-        render: (value: boolean, row: TelesalesAction) => {
+        render: (value: boolean, row: TelesalesTaskAction) => {
           const editing = isEditing(row.id) || isNewRow(row.id)
           const rowData = editing && editingRow ? editingRow.data : null
           if (editing) {
             return (
-              <select
-                value={rowData?.isActive ? "true" : "false"}
-                onChange={(e) => handleFieldChange("isActive", e.target.value === "true")}
-                className="w-full px-2 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-              >
-                <option value="true">Kích hoạt</option>
-                <option value="false">Tắt</option>
-              </select>
+              <div className="flex items-center justify-center">
+                <ToggleSwitch
+                  checked={rowData?.isActive ?? true}
+                  onChange={(checked) => handleFieldChange("isActive", checked)}
+                />
+              </div>
             )
           }
           return <StatusBadge variant={value ? "active" : "inactive"} />
         },
       },
       {
+        key: "createdAt",
+        field: "createdAt",
+        label: "Ngày tạo",
+        className: "w-[160px]",
+        render: (value: Date | string, row: TelesalesTaskAction) => {
+          if (isNewRow(row.id)) {
+            return <div className="text-gray-400 text-xs">-</div>
+          }
+          return <div className="text-gray-600">{formatDate(value, "HH:mm dd/MM/yyyy")}</div>
+        },
+      },
+      {
         key: "updatedAt",
         field: "updatedAt",
-        label: "Cập nhật",
-        className: "w-[160px]",
-        render: (value: string) => (
-          <div className="text-xs text-gray-500">{formatDate(value, "HH:mm dd/MM/yyyy")}</div>
-        ),
+        label: "Cập nhật lần cuối",
+        className: "w-[180px]",
+        render: (value: Date | string, row: TelesalesTaskAction) => {
+          if (isNewRow(row.id)) {
+            return <div className="text-gray-400 text-xs">-</div>
+          }
+          return <div className="text-gray-600">{formatDate(value, "HH:mm dd/MM/yyyy")}</div>
+        },
       },
     ]
   }, [editingRow, handleCancel, handleDelete, handleEdit, handleFieldChange, handleSave])
@@ -359,7 +361,7 @@ export default function TaskActionTab() {
             <SearchInput
               className="w-[400px]"
               placeholder="Tìm kiếm hành động..."
-              onChange={() => {}}
+              onChange={() => { }}
               onSubmit={() => {
                 refetch()
               }}

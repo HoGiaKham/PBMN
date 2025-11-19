@@ -1,8 +1,8 @@
 "use client"
 
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { TelesalesTaskStatus, TelesalesTaskActivityMetadata, TelesalesAction } from "@/features/telesales/types"
-import PortalSelectDropdown from "@/components/common/form/dropdown/PortalSelectDropdown"
+import { TelesalesTaskStatus, TelesalesTaskActivityMetadata, TelesalesTaskAction } from "@/features/telesales/types"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
 import {
   getTelesalesTaskActivities,
@@ -11,13 +11,12 @@ import {
   deleteTelesalesTaskActivity,
 } from "@/features/telesales/services/telesales-task-activity.service"
 import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
-import { getTelesalesActions } from "@/features/telesales/services/telesales-action.service"
-import { LuX as X, LuSave as Save, LuSettings as Settings } from "react-icons/lu"
+import { getTelesalesTaskActions } from "@/features/telesales/services/telesales-task-action.service"
+import { LuX as X, LuSave as Save, LuSettings as Settings, LuClock, LuArrowRight, LuRefreshCw } from "react-icons/lu"
 import { IoAddCircle } from "react-icons/io5"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { TELESALES_ACTION_KEY, TELESALES_TASK_ACTIVITY_KEY, TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
-import { UserGroupType } from "@/features/user-group/types"
+import { TELESALES_TASK_ACTION_KEY, TELESALES_TASK_ACTIVITY_KEY, TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import { queryClientParams } from "@/lib/server"
 
 type LocalActivity = {
@@ -29,7 +28,7 @@ type LocalActivity = {
   metadata?: TelesalesTaskActivityMetadata
   fromStatus?: TelesalesTaskStatus | null
   toStatus?: TelesalesTaskStatus | null
-  action?: TelesalesAction | null
+  action?: TelesalesTaskAction | null
 }
 
 type StatusDropdownOption = {
@@ -47,25 +46,6 @@ const EMPTY_STATUS_OPTION: StatusDropdownOption = {
   label: "Không trạng thái",
 }
 
-const GROUP_TYPE_LABELS: Record<UserGroupType, string> = {
-  [UserGroupType.DIGITAL_MARKETING]: "Digital Marketing",
-  [UserGroupType.SALE]: "Kinh doanh",
-  [UserGroupType.CUSTOMER_SERVICE]: "Chăm sóc khách hàng",
-  [UserGroupType.HR]: "Nhân sự",
-  [UserGroupType.ADMIN]: "Quản trị",
-  [UserGroupType.SUPPORT]: "Hỗ trợ",
-  [UserGroupType.FINANCE]: "Tài chính",
-  [UserGroupType.OPERATIONS]: "Vận hành",
-  [UserGroupType.OTHER]: "Khác",
-}
-
-const GROUP_TYPE_OPTIONS = [
-  { id: "__all__", label: "Tất cả nhóm" },
-  ...Object.values(UserGroupType).map((type) => ({
-    id: type,
-    label: GROUP_TYPE_LABELS[type],
-  })),
-]
 
 const BEHAVIOR_OPTIONS = [
   { id: "__none__", label: "Không cấu hình hành vi" },
@@ -82,15 +62,11 @@ const normalizeMetadata = (
 
   const next: TelesalesTaskActivityMetadata = { ...metadata }
 
-  if (next.allowedGroupTypes && next.allowedGroupTypes.length === 0) {
-    delete next.allowedGroupTypes
-  }
-
   if (next.scheduledActions && next.scheduledActions.length === 0) {
     delete next.scheduledActions
   }
 
-  if (!next.behavior && !next.allowedGroupTypes && !next.scheduledActions) {
+  if (!next.behavior && !next.scheduledActions) {
     return null
   }
 
@@ -110,12 +86,14 @@ export default function TaskActivityTab() {
   } = useQuery({
     queryKey: [TELESALES_TASK_ACTIVITY_KEY],
     queryFn: getTelesalesTaskActivities,
+    ...queryClientParams,
   })
 
   // Load all statuses for dropdown
   const {
     data: statuses = [],
     isLoading: loadingStatuses,
+    refetch: refetchStatuses,
   } = useQuery({
     queryKey: [TELESALES_TASK_STATUS_KEY, "all"],
     queryFn: () => getAllTelesalesTaskStatuses(),
@@ -139,9 +117,10 @@ export default function TaskActivityTab() {
   const {
     data: actionResponse,
     isLoading: loadingActions,
+    refetch: refetchActions,
   } = useQuery({
-    queryKey: [TELESALES_ACTION_KEY],
-    queryFn: () => getTelesalesActions({ isActive: true, limit: 200 }),
+    queryKey: [TELESALES_TASK_ACTION_KEY],
+    queryFn: () => getTelesalesTaskActions({ isActive: true, limit: 200 }),
     ...queryClientParams,
   })
 
@@ -154,7 +133,7 @@ export default function TaskActivityTab() {
     () =>
       actions.map((action) => ({
         id: action.id,
-        label: action.name,
+        label: action.label,
       })),
     [actions],
   )
@@ -318,6 +297,20 @@ export default function TaskActivityTab() {
 
   const isLoading = loadingActivities || loadingStatuses || loadingActions
 
+  const handleRefresh = useCallback(async () => {
+    await Promise.all([
+      refetchActivities(),
+      refetchStatuses(),
+      refetchActions(),
+    ])
+    setMessage([
+      {
+        content: "[Làm mới] Dữ liệu đã được tải lại thành công.",
+        type: "success",
+      },
+    ])
+  }, [refetchActivities, refetchStatuses, refetchActions, setMessage])
+
   return (
     <div className="p-3 space-y-3">
       {/* Header */}
@@ -329,6 +322,15 @@ export default function TaskActivityTab() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={handleRefresh}
+            disabled={isLoading}
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-gray-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Làm mới dữ liệu"
+          >
+            <LuRefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
+            <span>Làm mới</span>
+          </button>
           {hasChanges && (
             <button
               onClick={handleApplyChanges}
@@ -367,14 +369,14 @@ export default function TaskActivityTab() {
                     <th className="w-[200px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
                       Trạng thái bắt đầu
                     </th>
-                    <th className="w-[200px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
-                      Trạng thái tiếp theo
-                    </th>
                     <th className="w-[160px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
                       Action
                     </th>
-                    <th className="w-[180px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
-                      Nhóm xử lý
+                    <th className="w-[200px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
+                      Trạng thái tiếp theo
+                    </th>
+                    <th className="w-[200px] px-2 py-1.5 text-left text-xs font-medium text-slate-600 whitespace-nowrap">
+                      Lịch trình
                     </th>
                     <th className="w-[80px] px-2 py-1.5 text-center text-xs font-medium text-slate-600 whitespace-nowrap">
                       Cấu hình
@@ -416,7 +418,7 @@ interface ActivityRowProps {
   statusOptions: StatusDropdownOption[]
   statusOptionsWithEmpty: StatusDropdownOption[]
   actionOptions: ActionDropdownOption[]
-  actions: TelesalesAction[]
+  actions: TelesalesTaskAction[]
   dropdownButtonClass: string
   onFieldChange: (id: string, field: keyof LocalActivity, value: any) => void
   onDelete: (id: string) => void
@@ -434,16 +436,22 @@ function ActivityRow({
 }: ActivityRowProps) {
   const [isConfigModalOpen, setIsConfigModalOpen] = useState(false)
   const isNew = activity.id.startsWith("new-")
-  const selectedGroupType =
-    activity.metadata?.allowedGroupTypes?.[0] ?? "__all__"
   const selectedAction = activity.actionId ?? ""
   const scheduledActionsCount = activity.metadata?.scheduledActions?.length ?? 0
 
-  const handleMetadataChange = (
-    updater: (prev: TelesalesTaskActivityMetadata | null) => TelesalesTaskActivityMetadata | null,
-  ) => {
-    const next = updater(activity.metadata ?? null)
-    onFieldChange(activity.id, "metadata", next)
+  const formatMinutesToReadable = (minutes: number): string => {
+    if (minutes === 0) return "0 phút"
+    
+    const days = Math.floor(minutes / (24 * 60))
+    const hours = Math.floor((minutes % (24 * 60)) / 60)
+    const mins = minutes % 60
+    
+    const parts: string[] = []
+    if (days > 0) parts.push(`${days} ngày`)
+    if (hours > 0) parts.push(`${hours} giờ`)
+    if (mins > 0) parts.push(`${mins} phút`)
+    
+    return parts.join(" ") || "0 phút"
   }
 
   const handleActionChange = (actionId: string) => {
@@ -456,7 +464,7 @@ function ActivityRow({
     <>
       <tr className="border-b border-line hover:bg-slate-50">
         <td className="px-2 py-2 text-xs">
-          <PortalSelectDropdown
+          <DefaultSelectDropdown
             options={statusOptionsWithEmpty}
             value={activity.fromStatusId ?? EMPTY_STATUS_OPTION.id}
             onChange={(status) =>
@@ -478,7 +486,24 @@ function ActivityRow({
           />
         </td>
         <td className="px-2 py-2 text-xs">
-          <PortalSelectDropdown
+          <DefaultSelectDropdown
+            options={actionOptions}
+            value={selectedAction}
+            onChange={(opt) => handleActionChange(opt.id)}
+            getLabel={(opt) => opt.label}
+            getValue={(opt) => opt.id}
+            placeholder="Chọn action..."
+            className="w-full"
+            buttonClassName={dropdownButtonClass}
+            searchable={false}
+            disabled={actionOptions.length === 0}
+            closeAfterSelect={true}
+            usePortal={true}
+            labelTextClassName="!text-[0.75rem]"
+          />
+        </td>
+        <td className="px-2 py-2 text-xs">
+          <DefaultSelectDropdown
             options={statusOptions}
             value={activity.toStatusId}
             onChange={(status) =>
@@ -496,49 +521,33 @@ function ActivityRow({
           />
         </td>
         <td className="px-2 py-2 text-xs">
-          <PortalSelectDropdown
-            options={actionOptions}
-            value={selectedAction}
-            onChange={(opt) => handleActionChange(opt.id)}
-            getLabel={(opt) => opt.label}
-            getValue={(opt) => opt.id}
-            placeholder="Chọn action..."
-            className="w-full"
-            buttonClassName={dropdownButtonClass}
-            searchable={false}
-            disabled={actionOptions.length === 0}
-            closeAfterSelect={true}
-            usePortal={true}
-            labelTextClassName="!text-[0.75rem]"
-          />
-        </td>
-        <td className="px-2 py-2 text-xs">
-          <PortalSelectDropdown
-            options={GROUP_TYPE_OPTIONS}
-            value={selectedGroupType}
-            onChange={(opt) => {
-              handleMetadataChange((prev) => {
-                if (opt.id === "__all__") {
-                  if (!prev) return null
-                  const next = { ...prev }
-                  delete next.allowedGroupTypes
-                  return normalizeMetadata(next)
-                }
-                const next = { ...(prev ?? {}) }
-                next.allowedGroupTypes = [opt.id as UserGroupType]
-                return normalizeMetadata(next)
-              })
-            }}
-            getLabel={(opt) => opt.label}
-            getValue={(opt) => opt.id}
-            placeholder="Chọn nhóm"
-            className="w-full"
-            buttonClassName={dropdownButtonClass}
-            searchable={false}
-            closeAfterSelect={true}
-            usePortal={true}
-            labelTextClassName="!text-[0.75rem]"
-          />
+          {activity.metadata?.scheduledActions && activity.metadata.scheduledActions.length > 0 ? (
+            <div className="space-y-1.5">
+              {activity.metadata.scheduledActions.map((action) => {
+                const targetStatus = statusOptions.find((status) => status.id === action.targetStatusId)
+                const minutes = Math.floor(action.delayMs / 60000)
+                const delayText = formatMinutesToReadable(minutes)
+                
+                return (
+                  <div
+                    key={action.id}
+                    className="flex items-center gap-1.5 text-[0.7rem]"
+                  >
+                    <LuClock className="text-blue-600 flex-shrink-0" size={12} />
+                    <span className="text-gray-700 font-medium">{delayText}</span>
+                    <LuArrowRight className="text-gray-400 flex-shrink-0" size={12} />
+                    <span className="text-gray-800 truncate">
+                      {targetStatus?.label ?? "Chưa chọn trạng thái"}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          ) : activity.metadata?.behavior?.type === "scheduler" ? (
+            <span className="text-gray-400 italic text-[0.7rem]">Chưa có lịch trình</span>
+          ) : (
+            <span className="text-gray-400 italic text-[0.7rem]">-</span>
+          )}
         </td>
         <td className="px-2 py-2 text-xs text-center flex items-center justify-center">
           <button
@@ -657,7 +666,6 @@ function MetadataConfigModal({
         requireStatusUnchanged: true,
       },
       isActive: true,
-      description: "",
     }
     setScheduledActions([...scheduledActions, newAction])
   }
@@ -686,26 +694,19 @@ function MetadataConfigModal({
     onSave(normalizeMetadata(next))
   }
 
-  const formatDelay = (ms: number): string => {
-    const hours = Math.floor(ms / 3600000)
-    const minutes = Math.floor((ms % 3600000) / 60000)
-    if (hours > 0 && minutes > 0) return `${hours}h ${minutes}m`
-    if (hours > 0) return `${hours}h`
-    if (minutes > 0) return `${minutes}m`
-    return "0m"
-  }
-
-  const parseDelay = (str: string): number => {
-    const parts = str.trim().split(/\s+/)
-    let totalMs = 0
-    for (const part of parts) {
-      if (part.endsWith("h")) {
-        totalMs += parseInt(part) * 3600000
-      } else if (part.endsWith("m")) {
-        totalMs += parseInt(part) * 60000
-      }
-    }
-    return totalMs || 3600000
+  const formatMinutesToReadable = (minutes: number): string => {
+    if (minutes === 0) return "0 phút"
+    
+    const days = Math.floor(minutes / (24 * 60))
+    const hours = Math.floor((minutes % (24 * 60)) / 60)
+    const mins = minutes % 60
+    
+    const parts: string[] = []
+    if (days > 0) parts.push(`${days} ngày`)
+    if (hours > 0) parts.push(`${hours} giờ`)
+    if (mins > 0) parts.push(`${mins} phút`)
+    
+    return parts.join(" ") || "0 phút"
   }
 
   return (
@@ -714,13 +715,13 @@ function MetadataConfigModal({
       onClose={onClose}
       title="Cấu hình metadata - Hành động tự động"
     >
-      <div className="p-4 max-h-[80vh] overflow-y-auto">
+      <div className="p-4 max-h-[80vh] w-[50vw] overflow-y-auto">
         <div className="space-y-4">
           <div>
             <label className="text-sm font-medium text-gray-700 mb-1 block">
               Hành vi của activity
             </label>
-            <PortalSelectDropdown
+            <DefaultSelectDropdown
               options={BEHAVIOR_OPTIONS}
               value={metadata?.behavior?.type ?? "__none__"}
               onChange={(opt) => handleBehaviorChange(opt.id)}
@@ -777,25 +778,35 @@ function MetadataConfigModal({
                     <div className="grid grid-cols-2 gap-2">
                       <div>
                         <label className="text-xs text-gray-600 mb-1 block">
-                          Thời gian delay
+                          Thời gian delay (phút)
                         </label>
                         <input
-                          type="text"
-                          value={formatDelay(action.delayMs)}
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={Math.floor(action.delayMs / 60000)}
                           onChange={(e) => {
-                            const ms = parseDelay(e.target.value)
-                            handleUpdateScheduledAction(
-                              action.id,
-                              "delayMs",
-                              ms,
-                            )
+                            const inputValue = e.target.value
+                            // Nếu input rỗng, không cập nhật (giữ nguyên giá trị cũ)
+                            if (inputValue === "") return
+                            
+                            const minutes = parseInt(inputValue, 10)
+                            // Chuyển đổi phút thành milliseconds để lưu vào database
+                            if (!isNaN(minutes) && minutes >= 0) {
+                              const ms = minutes * 60000
+                              handleUpdateScheduledAction(
+                                action.id,
+                                "delayMs",
+                                ms,
+                              )
+                            }
                           }}
-                          placeholder="1h 30m hoặc 90m"
+                          placeholder="Nhập số phút"
                           className="w-full h-7 px-2 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
                         />
-                        <p className="text-xs text-gray-400 mt-0.5">
-                          {Math.floor(action.delayMs / 3600000)} giờ{" "}
-                          {Math.floor((action.delayMs % 3600000) / 60000)} phút
+                        <p className="text-xs text-gray-500 mt-1 font-medium">
+                          {/* Chuyển đổi milliseconds từ database thành phút để hiển thị */}
+                          {formatMinutesToReadable(Math.floor(action.delayMs / 60000))}
                         </p>
                       </div>
 
@@ -803,7 +814,7 @@ function MetadataConfigModal({
                         <label className="text-xs text-gray-600 mb-1 block">
                           Trạng thái mục tiêu
                         </label>
-                        <PortalSelectDropdown
+                        <DefaultSelectDropdown
                           options={statusOptions}
                           value={action.targetStatusId}
                           onChange={(status) =>
@@ -823,25 +834,6 @@ function MetadataConfigModal({
                           usePortal={true}
                         />
                       </div>
-                    </div>
-
-                    <div>
-                      <label className="text-xs text-gray-600 mb-1 block">
-                        Mô tả
-                      </label>
-                      <input
-                        type="text"
-                        value={action.description || ""}
-                        onChange={(e) =>
-                          handleUpdateScheduledAction(
-                            action.id,
-                            "description",
-                            e.target.value,
-                          )
-                        }
-                        placeholder="Mô tả hành động tự động..."
-                        className="w-full h-7 px-2 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-primary"
-                      />
                     </div>
 
                     <div className="flex items-center gap-4">

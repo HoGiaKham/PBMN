@@ -42,6 +42,7 @@ export async function createTelesalesTaskStatus(
 
 /**
  * Cập nhật status
+ * PUT /telesales-task-status/:id
  */
 export async function updateTelesalesTaskStatus(
   id: string,

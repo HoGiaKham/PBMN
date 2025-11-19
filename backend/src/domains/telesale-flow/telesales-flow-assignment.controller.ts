@@ -8,19 +8,19 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
-import { TelesaleFlowAssignmentService } from "./telesale-flow-assignment.service";
-import { CreateTelesaleFlowAssignmentDto } from "./dto/create-telesale-flow-assignment.dto";
-import { UpdateTelesaleFlowAssignmentDto } from "./dto/update-telesale-flow-assignment.dto";
-import { ResolveTelesaleFlowUsersDto } from "./dto/resolve-telesale-flow-users.dto";
+import { TelesalesFlowAssignmentService } from "./telesales-flow-assignment.service";
+import { CreateTelesalesFlowAssignmentDto } from "./dto/create-telesales-flow-assignment.dto";
+import { UpdateTelesalesFlowAssignmentDto } from "./dto/update-telesales-flow-assignment.dto";
+import { ResolveTelesalesFlowUsersDto } from "./dto/resolve-telesales-flow-users.dto";
 import { UpdateFlowAssignmentUserDto } from "./dto/update-flow-assignment-user.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 
 @UseGuards(JwtAuthGuard)
-@Controller("telesale-flow-assignments")
-export class TelesaleFlowAssignmentController {
+@Controller("telesales-flow-assignments")
+export class TelesalesFlowAssignmentController {
   constructor(
-    private readonly flowService: TelesaleFlowAssignmentService,
+    private readonly flowService: TelesalesFlowAssignmentService,
   ) {}
 
   @Get()
@@ -34,7 +34,7 @@ export class TelesaleFlowAssignmentController {
   }
 
   @Post("resolve-users")
-  resolveUsers(@Body() dto: ResolveTelesaleFlowUsersDto) {
+  resolveUsers(@Body() dto: ResolveTelesalesFlowUsersDto) {
     return this.flowService.resolveUsers(dto);
   }
 
@@ -46,7 +46,7 @@ export class TelesaleFlowAssignmentController {
   @Post()
   create(
     @CurrentUserId() userId: string,
-    @Body() dto: CreateTelesaleFlowAssignmentDto,
+    @Body() dto: CreateTelesalesFlowAssignmentDto,
   ) {
     return this.flowService.create(userId, dto);
   }
@@ -59,7 +59,7 @@ export class TelesaleFlowAssignmentController {
   @Patch(":id")
   update(
     @Param("id") id: string,
-    @Body() dto: UpdateTelesaleFlowAssignmentDto,
+    @Body() dto: UpdateTelesalesFlowAssignmentDto,
     @CurrentUserId() userId: string,
   ) {
     return this.flowService.update(id, dto, userId);

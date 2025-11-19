@@ -6,14 +6,14 @@ import {
   ManyToOne,
 } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { TelesaleFlowAssignmentEntity } from "./telesale-flow-assignment.entity";
+import { TelesalesFlowAssignmentEntity } from "./telesales-flow-assignment.entity";
 import { UserGroupEntity } from "src/domains/user-groups/entities/user-group.entity";
 
-@Entity("telesale_flow_assignment_group")
-@Index("IDX_telesale_flow_assignment_group_unique", ["flowId", "groupId"], {
+@Entity("telesales_flow_assignment_group")
+@Index("IDX_telesales_flow_assignment_group_unique", ["flowId", "groupId"], {
   unique: true,
 })
-export class TelesaleFlowAssignmentGroupEntity extends BaseSnowflakeEntity {
+export class TelesalesFlowAssignmentGroupEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "flow_id" })
   flowId: string;
 
@@ -21,12 +21,12 @@ export class TelesaleFlowAssignmentGroupEntity extends BaseSnowflakeEntity {
   groupId: string;
 
   @ManyToOne(
-    () => TelesaleFlowAssignmentEntity,
+    () => TelesalesFlowAssignmentEntity,
     (flow) => flow.groups,
     { onDelete: "CASCADE" },
   )
   @JoinColumn({ name: "flow_id" })
-  flow: TelesaleFlowAssignmentEntity;
+  flow: TelesalesFlowAssignmentEntity;
 
   @ManyToOne(() => UserGroupEntity, { onDelete: "CASCADE" })
   @JoinColumn({ name: "group_id" })

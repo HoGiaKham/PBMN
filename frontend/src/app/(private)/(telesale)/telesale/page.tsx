@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useMemo } from "react"
 import { LuLoader } from "react-icons/lu"
 import { useTelesalesTasksQuery } from "@/hooks/queries/useTelesalesTasksQuery"
-import { useTelesalesStatusesQuery, useUsersQuery } from "@/hooks/queries/useTelesalesDataQuery"
+import { useTelesalesUserSettingsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { TelesalesTask, SearchTelesalesTaskDto } from "@/features/telesales/types"
 import TelesalesTaskTable from "./components/TelesalesTaskTable"
 import AdvancedSearch, { AdvancedSearchFilters } from "./components/AdvancedSearch"
@@ -16,16 +16,15 @@ export default function TelesalePage() {
   const [hasMore, setHasMore] = useState(true)
   const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
 
-  // Load statuses and users for dropdowns
-  const { data: statuses = [] } = useTelesalesStatusesQuery(true)
-  const { data: users = [] } = useUsersQuery()
-
+  // Load user settings (groups, flows, activities mapping, statuses)
+  const { data: userSettings } = useTelesalesUserSettingsQuery()
+  
   // Build query params
   const queryParams: SearchTelesalesTaskDto = useMemo(
     () => ({
       ...filters,
       page: 1, // Always start from page 1 when filters change
-      limit: 100,
+      limit: 20,
     }),
     [filters]
   )
@@ -38,7 +37,7 @@ export default function TelesalePage() {
     if (data?.data && page === 1) {
       // Reset when filters change or initial load
       setAllTasks(data.data)
-      setHasMore(data.data.length === 100 && data.data.length < (data.total || 0))
+      setHasMore(data.data.length === 20 && data.data.length < (data.total || 0))
     }
   }, [data, page])
 
@@ -47,7 +46,7 @@ export default function TelesalePage() {
     if (data?.data && page === 1 && !isRefetching && !isLoading) {
       // Update allTasks when refetch completes
       setAllTasks(data.data)
-      setHasMore(data.data.length === 100 && data.data.length < (data.total || 0))
+      setHasMore(data.data.length === 20 && data.data.length < (data.total || 0))
     }
   }, [data, page, isRefetching, isLoading])
 
@@ -69,7 +68,7 @@ export default function TelesalePage() {
     const nextPageParams: SearchTelesalesTaskDto = {
       ...filters,
       page: nextPage,
-      limit: 100,
+      limit: 20,
     }
 
     try {
@@ -80,7 +79,7 @@ export default function TelesalePage() {
         setAllTasks((prev) => {
           const newTasks = [...prev, ...result.data]
           setHasMore(
-            result.data.length === 100 &&
+            result.data.length === 20 &&
             newTasks.length < (result.total || 0)
           )
           return newTasks
@@ -103,7 +102,7 @@ export default function TelesalePage() {
     if (result.data?.data) {
       setAllTasks(result.data.data)
       setHasMore(
-        result.data.data.length === 100 && 
+        result.data.data.length === 20 && 
         result.data.data.length < (result.data.total || 0)
       )
     }
@@ -126,8 +125,7 @@ export default function TelesalePage() {
           <AdvancedSearch
             filters={filters}
             onFiltersChange={handleFiltersChange}
-            statuses={statuses}
-            users={users}
+            userSettings={userSettings}
             loading={loading}
             onRefresh={handleRefresh}
           />
@@ -154,17 +152,17 @@ export default function TelesalePage() {
           <TelesalesTaskTable
             tasks={allTasks}
             loading={loading}
-            users={users}
+            userSettings={userSettings}
             onSelectedTasksChange={setSelectedTaskIds}
             onTaskUpdated={handleTaskUpdated}
           />
 
           {/* Load More Button */}
           {hasMore && !loading && (
-            <div className="flex justify-center py-4">
+            <div className="flex justify-center pb-4">
               <button
                 onClick={handleLoadMore}
-                className="px-4 py-2 rounded-md border border-line bg-white hover:bg-gray-50 transition-colors text-sm font-medium text-gray-700 flex items-center gap-2"
+                className="px-4 py-1 font-semibold text-[0.8rem] rounded-full border border-line bg-white hover:bg-gray-50 transition-colors text-gray-700 flex items-center gap-2"
               >
                 Tải thêm
               </button>
@@ -173,7 +171,7 @@ export default function TelesalePage() {
 
           {/* Loading More Indicator */}
           {loading && page > 1 && (
-            <div className="flex justify-center py-4">
+            <div className="flex justify-center pb-4">
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <LuLoader size={16} className="animate-spin" />
                 Đang tải thêm...
@@ -183,7 +181,7 @@ export default function TelesalePage() {
 
           {/* End of list */}
           {!hasMore && allTasks.length > 0 && (
-            <div className="text-center py-4 text-sm text-gray-500">
+            <div className="text-center pb-4 text-sm text-gray-500 italic">
               Đã hiển thị tất cả {allTasks.length} kết quả
             </div>
           )}

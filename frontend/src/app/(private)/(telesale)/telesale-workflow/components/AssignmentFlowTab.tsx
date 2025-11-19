@@ -4,14 +4,15 @@ import { useCallback } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { FiEdit3, FiLoader, FiRefreshCcw } from "react-icons/fi"
 import { formatDate } from "@/lib/server"
-import { useTelesaleFlowAssignmentsQuery } from "@/hooks/queries/useTelesaleFlowAssignmentQuery"
+import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
 import AssignmentFlowEditorPanel from "./AssignmentFlowEditorPanel"
-import { TelesaleFlowAssignment } from "@/features/telesales/types"
+import { TelesalesFlowAssignment } from "@/features/telesales/types"
 import { IoAddCircle } from "react-icons/io5"
 import StatusBadge from "@/components/common/StatusBadge"
+import { showToast } from "@/components/common/ToastMessage"
 
 export default function AssignmentFlowTab() {
-  const { data, isLoading, isFetching, refetch } = useTelesaleFlowAssignmentsQuery()
+  const { data, isLoading, isFetching, refetch } = useTelesalesFlowAssignmentsQuery()
   const flows = data ?? []
 
   const router = useRouter()
@@ -57,9 +58,13 @@ export default function AssignmentFlowTab() {
   }, [updateQuery])
 
   const handleSuccess = useCallback(async () => {
-    await refetch()
-    handleClosePanel()
-  }, [handleClosePanel, refetch])
+    showToast({
+      title: "Thành công",
+      content: "Cấu hình luồng phân phối đã được lưu thành công",
+      type: "SUCCESS",
+      status: "success",
+    })
+  }, [])
 
   return (
     <div className="p-3 space-y-3 pb-[100px]">
@@ -85,7 +90,7 @@ export default function AssignmentFlowTab() {
             <button
               type="button"
               onClick={handleClosePanel}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:bg-slate-100 rounded-lg shadow-sm hover:shadow transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-slate-300/50"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:bg-slate-100 rounded-lg shadow-sm hover:shadow transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-slate-300/50"
             >
               Trở về danh sách
             </button>
@@ -133,7 +138,7 @@ function FlowRow({
   flow,
   onEdit,
 }: {
-  flow: TelesaleFlowAssignment
+  flow: TelesalesFlowAssignment
   onEdit: () => void
 }) {
   return (
@@ -217,7 +222,7 @@ function FlowList({
   isLoading,
   onEdit,
 }: {
-  flows: TelesaleFlowAssignment[]
+  flows: TelesalesFlowAssignment[]
   isLoading: boolean
   onEdit: (id: string) => void
 }) {

@@ -3,7 +3,6 @@
 import Button from "@/components/common/button/Button"
 import { Product } from "@/features/products"
 import { formatDate } from "@/lib/server"
-import clsx from "clsx"
 
 type ProductModalFormProps = {
   product?: Product
