@@ -2,10 +2,49 @@ import { getRuntimeConfig, httpRequest } from "@/lib/server"
 import { clearPermissionsCookie } from "@/lib/server/permissions-cookie"
 import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"
 import { HttpResult } from "@/lib/shared/types"
-import axios from "axios"
+import axios, { AxiosRequestConfig } from "axios"
 
 export async function login(payload: LoginRequestDto): Promise<LoginResponseDto> {
-  return httpRequest("/auth/login", { method: "POST", body: payload })
+  const { API_BASE_URL } = getRuntimeConfig()
+  const url = `${API_BASE_URL}/auth/login`
+  
+  const config: AxiosRequestConfig = {
+    url,
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    data: payload,
+    withCredentials: true,
+    validateStatus: (status) => status >= 200 && status < 300,
+  }
+
+  try {
+    const res = await axios(config)
+    const data = res.data
+
+    // Check nếu response có success: false (business logic error)
+    if (data && typeof data === "object" && data.success === false) {
+      const error: any = new Error(data.message || "Đăng nhập thất bại")
+      error.errorCode = data.errorCode
+      error.statusCode = data.statusCode
+      error.details = data.details
+      error.timestamp = data.timestamp
+      throw error
+    }
+
+    return data
+  } catch (error: any) {
+    // Không tự động logout khi login thất bại (401 là bình thường khi sai thông tin đăng nhập)
+    // Chỉ xử lý và throw error để component có thể hiển thị
+    
+    // Nếu error đã có đầy đủ info (từ success: false check), throw luôn
+    if (error.errorCode || error.statusCode) {
+      throw error
+    }
+
+    // Nếu là axios error, extract message từ response
+    const message = error?.response?.data?.message || error?.message || "Đăng nhập thất bại"
+    throw new Error(message)
+  }
 }
 
 export async function logout(): Promise<HttpResult> {
