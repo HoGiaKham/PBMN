@@ -9,18 +9,31 @@ import { UpdateUserDto } from "./dto/update-user.dto";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { Role } from "../roles/entities/role.entity";
 import { FindUsersQueryDto } from "./dto/find-users-query.dto";
+import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private userRepo: Repository<User>,
     @InjectRepository(Role) private roleRepo: Repository<Role>,
+    @InjectRepository(UserGroupMemberEntity)
+    private groupMemberRepo: Repository<UserGroupMemberEntity>,
     private dbUtilsService: DbUtilsService,
   ) {}
 
   // Lấy tất cả user
   async findAll(query: FindUsersQueryDto): Promise<PaginatedResult<User>> {
-    const { page, limit, username, fullName, isConnectAdChannel } = query;
+    const {
+      page,
+      limit,
+      username,
+      fullName,
+      isConnectAdChannel,
+      includeGroups,
+      isActive,
+      roleId,
+      groupId,
+    } = query;
     const skip = (page - 1) * limit;
 
     const applyFilters = <T extends SelectQueryBuilder<User>>(qb: T): T => {
@@ -36,6 +49,34 @@ export class UsersService {
         qb.andWhere("LOWER(user.full_name) LIKE LOWER(:fullName)", {
           fullName: `%${fullName}%`,
         });
+      }
+
+      if (typeof isActive === "boolean") {
+        qb.andWhere("user.is_active = :isActive", { isActive });
+      }
+
+      if (roleId) {
+        // Sử dụng subquery để tránh conflict với các join khác
+        const roleSubQuery = `(
+          SELECT 1 
+          FROM user_roles ur 
+          WHERE ur.user_id = user.id 
+          AND ur.role_id = :roleId 
+          LIMIT 1
+        )`;
+        qb.andWhere(`EXISTS ${roleSubQuery}`, { roleId });
+      }
+
+      if (groupId) {
+        // Sử dụng subquery để tránh conflict với các join khác
+        const groupSubQuery = `(
+          SELECT 1 
+          FROM user_group_member ugm 
+          WHERE ugm.user_id = user.id 
+          AND ugm.group_id = :groupId 
+          LIMIT 1
+        )`;
+        qb.andWhere(`EXISTS ${groupSubQuery}`, { groupId });
       }
 
       if (typeof isConnectAdChannel === "boolean") {
@@ -88,6 +129,42 @@ export class UsersService {
         users.forEach((user) => {
           user.roles = roleMap.get(user.id) || [];
         });
+
+        // Load groups nếu includeGroups = true
+        if (includeGroups === true) {
+          const membersWithGroups = await this.groupMemberRepo
+            .createQueryBuilder("member")
+            .leftJoinAndSelect("member.group", "group")
+            .where("member.userId IN (:...userIds)", { userIds })
+            .select([
+              "member.userId",
+              "group.id",
+              "group.name",
+              "group.type",
+            ])
+            .getMany();
+
+          // Map groups vào users
+          const groupMap = new Map<string, Array<{ id: string; name: string; type: string }>>();
+          membersWithGroups.forEach((member) => {
+            if (member.group) {
+              const userId = member.userId;
+              if (!groupMap.has(userId)) {
+                groupMap.set(userId, []);
+              }
+              groupMap.get(userId)!.push({
+                id: member.group.id,
+                name: member.group.name,
+                type: member.group.type,
+              });
+            }
+          });
+
+          // Thêm groups vào user object
+          users.forEach((user) => {
+            (user as any).groups = groupMap.get(user.id) || [];
+          });
+        }
       }
 
       return { data: users, total, page, limit };

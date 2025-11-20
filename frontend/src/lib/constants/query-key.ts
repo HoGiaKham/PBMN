@@ -1,5 +1,6 @@
 export const USERS_KEY = "users"
 export const USER_GROUPS_KEY = "user-groups"
+export const ROLES_KEY = "roles"
 export const ACCOUNTS_KEY = "accounts"
 export const ACCOUNTS_AD_CHANNELS_KEY = "accounts:ad-channels"
 export const CHANNELS_KEY = "channels"

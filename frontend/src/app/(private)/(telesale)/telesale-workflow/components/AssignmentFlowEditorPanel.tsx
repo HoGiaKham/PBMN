@@ -1,12 +1,12 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import {
   createTelesalesFlowAssignment,
   updateTelesalesFlowAssignment,
   deleteTelesalesFlowAssignment,
 } from "@/features/telesales/services/telesales-flow-assignment.service"
+import { showToast } from "@/components/common/ToastMessage"
 import {
   AssignmentFlowChannelOption,
   AssignmentFlowUserDto,
@@ -34,7 +34,7 @@ type AssignmentFlowEditorPanelProps = {
   action: "add" | "edit"
   flowId?: string
   onClose: () => void
-  onSuccess: () => void
+  onSuccess: (newFlowId?: string) => void
 }
 
 type FormState = {
@@ -67,7 +67,6 @@ export default function AssignmentFlowEditorPanel({
   const [formState, setFormState] = useState<FormState>(initialState)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
-  const { setMessage } = useMessageToastStore()
 
   const { data: channelOptions, isLoading: loadingChannels } = useAssignableChannelsQuery()
   const {
@@ -309,74 +308,105 @@ export default function AssignmentFlowEditorPanel({
     })
   }
 
-  const validateGroupTypes = () => {
+  const validateGroupTypes = (): boolean => {
     const config = formState.initialStatusConfig
     const selectedGroups = groupOptions.filter((g) => formState.groupIds.includes(g.id))
     const selectedGroupTypes = new Set(selectedGroups.map((g) => g.type))
 
-    const checkConfig = (field: keyof FlowInitialStatusConfig, label: string) => {
+    const checkConfig = (field: keyof FlowInitialStatusConfig, label: string): boolean => {
       const item = config[field] as FlowInitialStatusItem | null | undefined
       if (item?.groupTypes && item.groupTypes.length > 0) {
         const hasMatchingGroup = item.groupTypes.some((type) => selectedGroupTypes.has(type))
         if (!hasMatchingGroup) {
           const typeLabels = item.groupTypes.map((t) => getGroupTypeLabel(t)).join(", ")
-          throw new Error(
-            `${label}: Đã chọn loại nhóm "${typeLabels}" nhưng không có nhóm nào thuộc loại này trong danh sách nhóm tiếp nhận`,
-          )
+          showToast({
+            title: "Lỗi xác thực",
+            content: `${label}: Đã chọn loại nhóm "${typeLabels}" nhưng không có nhóm nào thuộc loại này trong danh sách nhóm tiếp nhận`,
+            type: "ERROR",
+            status: "failed",
+          })
+          return false
         }
       }
+      return true
     }
 
-    checkConfig("default", "Mặc định")
-    checkConfig("newCustomer", "Khách hàng mới")
-    checkConfig("existingCustomer", "Khách hàng cũ")
+    return (
+      checkConfig("default", "Mặc định") &&
+      checkConfig("newCustomer", "Khách hàng mới") &&
+      checkConfig("existingCustomer", "Khách hàng cũ")
+    )
   }
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     setIsSubmitting(true)
-    console.log(formState.assignedUserIds);
-    
+
     try {
       if (!formState.channelIds.length) {
-        throw new Error("Vui lòng chọn ít nhất một page")
+        showToast({
+          title: "Lỗi xác thực",
+          content: "Vui lòng chọn ít nhất một page",
+          type: "ERROR",
+          status: "failed",
+        })
+        setIsSubmitting(false)
+        return
       }
       if (!formState.groupIds.length) {
-        throw new Error("Vui lòng chọn ít nhất một nhóm")
+        showToast({
+          title: "Lỗi xác thực",
+          content: "Vui lòng chọn ít nhất một nhóm",
+          type: "ERROR",
+          status: "failed",
+        })
+        setIsSubmitting(false)
+        return
       }
       if (!formState.assignedUserIds.length) {
-        throw new Error("Vui lòng chọn ít nhất một thành viên xử lý")
+        showToast({
+          title: "Lỗi xác thực",
+          content: "Vui lòng chọn ít nhất một thành viên xử lý",
+          type: "ERROR",
+          status: "failed",
+        })
+        setIsSubmitting(false)
+        return
       }
 
       // Validate groupTypes trong initialStatusConfig
-      validateGroupTypes()
+      if (!validateGroupTypes()) {
+        setIsSubmitting(false)
+        return
+      }
 
       if (isEditMode && flowId) {
         await updateTelesalesFlowAssignment(flowId, formState)
-        setMessage([
-          {
-            type: "success",
-            content: "Đã cập nhật cấu hình phân phối",
-          },
-        ])
+        showToast({
+          title: "Thành công",
+          content: "Cấu hình luồng phân phối đã được cập nhật thành công",
+          type: "SUCCESS",
+          status: "success",
+        })
+        onSuccess()
       } else {
-        await createTelesalesFlowAssignment(formState)
-        setMessage([
-          {
-            type: "success",
-            content: "Đã tạo cấu hình phân phối",
-          },
-        ])
+        const newFlow = await createTelesalesFlowAssignment(formState)
+        showToast({
+          title: "Thành công",
+          content: "Cấu hình luồng phân phối đã được tạo thành công",
+          type: "SUCCESS",
+          status: "success",
+        })
+        // Pass the new flow ID to switch to edit mode
+        onSuccess(newFlow.id)
       }
-
-      onSuccess()
     } catch (error: any) {
-      setMessage([
-        {
-          type: "error",
-          content: error?.message ?? "Không thể lưu cấu hình. Vui lòng thử lại sau",
-        },
-      ])
+      showToast({
+        title: "Lỗi",
+        content: error?.message ?? "Không thể lưu cấu hình. Vui lòng thử lại sau",
+        type: "ERROR",
+        status: "failed",
+      })
     } finally {
       setIsSubmitting(false)
     }
@@ -394,20 +424,20 @@ export default function AssignmentFlowEditorPanel({
     setIsDeleting(true)
     try {
       await deleteTelesalesFlowAssignment(flowId)
-      setMessage([
-        {
-          type: "success",
-          content: "Đã xóa cấu hình phân phối",
-        },
-      ])
+      showToast({
+        title: "Thành công",
+        content: "Đã xóa cấu hình phân phối",
+        type: "SUCCESS",
+        status: "success",
+      })
       onSuccess()
     } catch (error: any) {
-      setMessage([
-        {
-          type: "error",
-          content: error?.message ?? "Không thể xóa cấu hình. Vui lòng thử lại sau",
-        },
-      ])
+      showToast({
+        title: "Lỗi",
+        content: error?.message ?? "Không thể xóa cấu hình. Vui lòng thử lại sau",
+        type: "ERROR",
+        status: "failed",
+      })
     } finally {
       setIsDeleting(false)
     }
@@ -466,7 +496,7 @@ export default function AssignmentFlowEditorPanel({
               </label>
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 mb-2">
               <div className="text-sm font-semibold text-slate-600">Thông tin tổng quan</div>
               <div className="grid grid-cols-3 gap-2">
                 <SnapshotTile label="Page" value={formState.channelIds.length} />
@@ -568,7 +598,7 @@ export default function AssignmentFlowEditorPanel({
         )}
 
         <div className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 flex gap-2">
-          <FiAlertTriangle className="mt-0.5 flex-shrink-0" size={14} />
+          <FiAlertTriangle className="mt-[1px] flex-shrink-0" size={14} />
           <p>
             Khi lưu cấu hình, các page đã chọn sẽ chỉ phân phối về những thành viên bên
             dưới. Một page chỉ thuộc một cấu hình.
@@ -920,8 +950,6 @@ function UsersByGroupList({
   }
 
   const toggleUser = (userId: string) => {
-    console.log("userId", userId)
-    console.log("selectedUserIds", selectedUserIds.includes(userId))
     if (selectedUserIds.includes(userId)) {
       onChange(selectedUserIds.filter((id) => id !== userId))
     } else {
@@ -948,9 +976,35 @@ function UsersByGroupList({
       {selectedGroupIds.map((groupId) => {
         const group = groupOptions.find((g) => g.id === groupId)
         const users = usersByGroup.get(groupId) ?? []
-        if (users.length === 0) return null
-
         const typeColors = getTypeColorClasses(group?.type || UserGroupType.OTHER)
+
+        // Hiển thị thông báo nếu group không có user
+        if (users.length === 0) {
+          return (
+            <div
+              key={groupId}
+              className="border-b border-line pb-4 last:border-b-0 last:pb-0"
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className={`px-2 py-0.5 text-xs rounded whitespace-nowrap ${typeColors.bg}`}>
+                    {getGroupTypeLabel(group?.type || UserGroupType.OTHER)}
+                  </span>
+                  <p className="text-xs font-semibold text-slate-700">{group?.name || "Nhóm"}</p>
+                  <span className="text-xs text-slate-500">({users.length} thành viên)</span>
+                </div>
+              </div>
+              <div className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 flex gap-2">
+                <FiAlertTriangle className="mt-[1px] flex-shrink-0" size={14} />
+                <p>
+                  Nhóm này không có thành viên nào. Vui lòng thêm thành viên vào nhóm trước khi sử dụng.
+                </p>
+              </div>
+            </div>
+
+          )
+        }
+
         const groupUserIds = users.map((u) => u.userId)
         const allSelected = groupUserIds.every((id) => selectedUserIds.includes(id))
 
@@ -1072,8 +1126,8 @@ function InitialStatusConfigItem({
                   type="button"
                   onClick={() => handleToggleGroupType(type)}
                   className={`px-2.5 py-1 rounded border text-xs font-medium transition-colors ${isSelected
-                      ? `${typeColors.bg} border-current`
-                      : "border-line bg-white text-slate-700 hover:border-primary"
+                    ? `${typeColors.bg} border-current`
+                    : "border-line bg-white text-slate-700 hover:border-primary"
                     }`}
                 >
                   {getGroupTypeLabel(type)}

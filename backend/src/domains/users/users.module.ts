@@ -9,10 +9,16 @@ import { Role } from "../roles/entities/role.entity";
 import { UserRepository } from "./repositories/user.repository";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import { TelesalesRoundRobinStateEntity } from "../telesales/entities/telesales-round-robin-state.entity";
+import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, Role, TelesalesRoundRobinStateEntity]),
+    TypeOrmModule.forFeature([
+      User,
+      Role,
+      TelesalesRoundRobinStateEntity,
+      UserGroupMemberEntity,
+    ]),
     CommonModule,
     RolesModule,
   ],

@@ -79,28 +79,29 @@ export default function RBACMatrix({
   const filteredGroupedPermissions = useMemo(() => {
     if (!filterKeyword) return rawGroupedPermissions
 
+    // Hàm đệ quy để lọc children (hỗ trợ bậc 3)
+    const filterChildren = (node: NestedGroupedPermission): NestedGroupedPermission | null => {
+      const matchNode =
+        node.item.description?.toLowerCase().includes(filterKeyword) ||
+        node.item.action.toLowerCase().includes(filterKeyword)
+
+      const matchedChildren = node.children
+        .map((child) => filterChildren(child))
+        .filter((child): child is NestedGroupedPermission => child !== null)
+
+      if (matchNode || matchedChildren.length > 0) {
+        return {
+          ...node,
+          children: matchedChildren,
+        }
+      }
+
+      return null
+    }
+
     // Duyệt toàn bộ group và children để lọc
     return rawGroupedPermissions
-      .map((group) => {
-        const matchGroup =
-          group.item.description?.toLowerCase().includes(filterKeyword) ||
-          group.item.action.toLowerCase().includes(filterKeyword)
-
-        const matchedChildren = group.children.filter(
-          (child) =>
-            child.item.description?.toLowerCase().includes(filterKeyword) ||
-            child.item.action.toLowerCase().includes(filterKeyword),
-        )
-
-        if (matchGroup || matchedChildren.length > 0) {
-          return {
-            ...group,
-            children: matchedChildren,
-          }
-        }
-
-        return null
-      })
+      .map((group) => filterChildren(group))
       .filter((group): group is NestedGroupedPermission => group !== null)
   }, [rawGroupedPermissions, filterKeyword])
 
@@ -185,11 +186,28 @@ export default function RBACMatrix({
   ) => {
     const checked = e.target.checked
 
-    const lastDotIndex = permission.action.lastIndexOf(".")
-    const parentName = permission.action.slice(0, lastDotIndex)
-    const index = permissions.findIndex((p) => p.action === parentName)
-    const parentPermission = index !== -1 ? permissions[index] : undefined
-    const idsToRemove = parentPermission ? [permission.id, parentPermission.id] : [permission.id]
+    // Tìm tất cả các parent permissions (hỗ trợ nhiều bậc)
+    const getAllParents = (action: string): Permission[] => {
+      const parents: Permission[] = []
+      let currentAction = action
+      
+      while (currentAction.includes(".")) {
+        const lastDotIndex = currentAction.lastIndexOf(".")
+        const parentAction = currentAction.slice(0, lastDotIndex)
+        const parentPerm = permissions.find((p) => p.action === parentAction)
+        if (parentPerm) {
+          parents.push(parentPerm)
+          currentAction = parentAction
+        } else {
+          break
+        }
+      }
+      
+      return parents
+    }
+
+    const parentPermissions = getAllParents(permission.action)
+    const idsToRemove = [permission.id, ...parentPermissions.map((p) => p.id)]
 
     setRoles((prevRoles) => {
       return prevRoles.map((prevRole) => {
@@ -198,27 +216,27 @@ export default function RBACMatrix({
         if (checked) {
           const basePermissions =
             prevRole.permissions?.filter((p) => !idsToRemove.includes(p.id)) || []
-          const additions = parentPermission
-            ? [permission, parentPermission]
-            : [permission]
+          const additions = [permission, ...parentPermissions]
           const updatedPermissions = [...basePermissions, ...additions]
 
           const changePayload: ChangePermission[] = [
             { roleId: role.id, permissionId: permission.id, type: "add" },
-          ]
-          if (parentPermission) {
-            changePayload.push({
+            ...parentPermissions.map((p) => ({
               roleId: role.id,
-              permissionId: parentPermission.id,
-              type: "add",
-            })
-          }
+              permissionId: p.id,
+              type: "add" as const,
+            })),
+          ]
           onChangesPermission(changePayload)
 
           return { ...prevRole, permissions: updatedPermissions }
         }
 
         const updatedPermissions = prevRole.permissions?.filter((p) => p.id !== permission.id) || []
+        
+        // Kiểm tra xem có sibling nào còn lại không
+        const lastDotIndex = permission.action.lastIndexOf(".")
+        const parentName = permission.action.slice(0, lastDotIndex)
         const siblingPermissions = permissions.filter((p) => {
           const lastDot = p.action.lastIndexOf(".")
           const siblingParent = p.action.slice(0, lastDot)
@@ -228,25 +246,27 @@ export default function RBACMatrix({
           .map((p) => p.id)
           .filter((id) => updatedPermissions.some((p) => p.id === id))
 
-        if (remainingSiblingIds.length === 0 && parentPermission) {
-          const parentPermissionId = parentPermission.id
-          const finalPermissions = updatedPermissions.filter((p) => p.id !== parentPermissionId)
+        // Nếu không còn sibling nào, xóa parent (đệ quy)
+        const changes: ChangePermission[] = [
+          { roleId: role.id, permissionId: permission.id, type: "remove" },
+        ]
+        let finalPermissions = updatedPermissions
 
-          onChangesPermission([
-            { roleId: role.id, permissionId: permission.id, type: "remove" },
-            {
+        if (remainingSiblingIds.length === 0 && parentPermissions.length > 0) {
+          // Xóa tất cả các parent nếu không còn children
+          for (const parentPerm of parentPermissions) {
+            finalPermissions = finalPermissions.filter((p) => p.id !== parentPerm.id)
+            changes.push({
               roleId: role.id,
-              permissionId: parentPermissionId,
+              permissionId: parentPerm.id,
               type: "remove",
-            },
-          ])
-
-          return { ...prevRole, permissions: finalPermissions }
+            })
+          }
         }
 
-        onChangesPermission([{ roleId: role.id, permissionId: permission.id, type: "remove" }])
+        onChangesPermission(changes)
 
-        return { ...prevRole, permissions: updatedPermissions }
+        return { ...prevRole, permissions: finalPermissions }
       })
     })
   }
@@ -313,6 +333,7 @@ export default function RBACMatrix({
           <tbody>
             {filteredGroupedPermissions.map((group, index) => (
               <React.Fragment key={group.item.action}>
+                {/* Bậc 1: Group */}
                 <tr className="!bg-slate-200">
                   <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-2.5 font-bold tracking-tight text-primary text-[0.85rem]">
                     <span className="inline-block mr-2">{index + 1}.</span>
@@ -338,31 +359,63 @@ export default function RBACMatrix({
                   })}
                 </tr>
 
+                {/* Bậc 2 và 3: Children và Grandchildren */}
                 {group.children.map((child, childIndex) => (
-                  <tr key={child.item.action}>
-                    <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-9 min-w-[300px] font-semibold tracking-tight text-slate-700 text-[0.85rem]">
-                      <span className="inline-block mr-2">
-                        {index + 1}.{childIndex + 1}.
-                      </span>
-                      {child.item.description || child.item.action}
-                    </td>
-                    {roles.map((role) => {
-                      const checked = isRoleChecked(role, child.item)
-                      return (
-                        <td key={role.id} className="px-4 py-3 border-b border-r border-line">
-                          <div className="flex justify-center items-center h-full">
-                            <input
-                              type="checkbox"
-                              checked={checked}
-                              onChange={(e) => togglePermission(role, child.item, e)}
-                              className="w-[18px] h-[18px] rounded-df !outline-none accent-primary"
-                              tabIndex={-1}
-                            />
-                          </div>
+                  <React.Fragment key={child.item.action}>
+                    {/* Bậc 2: Child */}
+                    <tr>
+                      <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-9 min-w-[300px] font-semibold tracking-tight text-slate-700 text-[0.85rem]">
+                        <span className="inline-block mr-2">
+                          {index + 1}.{childIndex + 1}.
+                        </span>
+                        {child.item.description || child.item.action}
+                      </td>
+                      {roles.map((role) => {
+                        const checked = isRoleChecked(role, child.item)
+                        return (
+                          <td key={role.id} className="px-4 py-3 border-b border-r border-line">
+                            <div className="flex justify-center items-center h-full">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={(e) => togglePermission(role, child.item, e)}
+                                className="w-[18px] h-[18px] rounded-df !outline-none accent-primary"
+                                tabIndex={-1}
+                              />
+                            </div>
+                          </td>
+                        )
+                      })}
+                    </tr>
+
+                    {/* Bậc 3: Grandchildren */}
+                    {child.children.map((grandchild, grandchildIndex) => (
+                      <tr key={grandchild.item.action}>
+                        <td className="sticky left-0 z-10 bg-inherit border-b border-r border-line px-4 py-3 pl-16 min-w-[300px] font-semibold tracking-tight text-slate-600 text-[0.8rem]">
+                          <span className="inline-block mr-2">
+                            {index + 1}.{childIndex + 1}.{grandchildIndex + 1}.
+                          </span>
+                          {grandchild.item.description || grandchild.item.action}
                         </td>
-                      )
-                    })}
-                  </tr>
+                        {roles.map((role) => {
+                          const checked = isRoleChecked(role, grandchild.item)
+                          return (
+                            <td key={role.id} className="px-4 py-3 border-b border-r border-line">
+                              <div className="flex justify-center items-center h-full">
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={(e) => togglePermission(role, grandchild.item, e)}
+                                  className="w-[18px] h-[18px] rounded-df !outline-none accent-primary"
+                                  tabIndex={-1}
+                                />
+                              </div>
+                            </td>
+                          )
+                        })}
+                      </tr>
+                    ))}
+                  </React.Fragment>
                 ))}
               </React.Fragment>
             ))}
@@ -375,49 +428,58 @@ export default function RBACMatrix({
 
 function buildNestedGroupedPermissions(permissions: Permission[]): NestedGroupedPermission[] {
   const actionMap = new Map<string, Permission>()
-  const parentMap = new Map<string, NestedGroupedPermission>()
+  const nodeMap = new Map<string, NestedGroupedPermission>()
 
   // Bước 1: map từng permission vào theo action
   for (const perm of permissions) {
     actionMap.set(perm.action, perm)
   }
 
-  // Bước 2: tạo từng node và xếp vào parent phù hợp
+  // Bước 2: tạo node cho tất cả permissions
+  for (const perm of permissions) {
+    if (!nodeMap.has(perm.action)) {
+      nodeMap.set(perm.action, { item: perm, children: [] })
+    }
+  }
+
+  // Bước 3: xây dựng cây phân cấp (hỗ trợ nhiều bậc)
   for (const perm of permissions) {
     const parts = perm.action.split(".")
-    const parentAction = parts.slice(0, -1).join(".") // ví dụ 'main.user.create' => 'main.user'
+    if (parts.length <= 1) {
+      // Node gốc (không có parent)
+      continue
+    }
 
-    const node: NestedGroupedPermission = { item: perm, children: [] }
-
+    // Tìm parent action
+    const parentAction = parts.slice(0, -1).join(".")
+    
     if (actionMap.has(parentAction)) {
-      // Nếu có parent, thêm vào children của parent
-      const parentNode = parentMap.get(parentAction)
-      if (parentNode) {
-        parentNode.children.push(node)
-      } else {
-        // nếu chưa khởi tạo parent, tạo mới
-        const parentPerm = actionMap.get(parentAction)!
-        const newParentNode: NestedGroupedPermission = {
-          item: parentPerm,
-          children: [node],
-        }
-        parentMap.set(parentAction, newParentNode)
-      }
-    } else {
-      // là node gốc
-      if (!parentMap.has(perm.action)) {
-        parentMap.set(perm.action, node)
+      // Có parent, thêm vào children của parent
+      const currentNode = nodeMap.get(perm.action)!
+      const parentNode = nodeMap.get(parentAction)!
+      
+      // Kiểm tra xem node đã được thêm vào parent chưa
+      if (!parentNode.children.some((child) => child.item.id === currentNode.item.id)) {
+        parentNode.children.push(currentNode)
       }
     }
   }
 
-  // Bước 3: trả ra các node gốc (không có parent)
+  // Bước 4: trả ra các node gốc (không có parent trong danh sách permissions)
   const roots: NestedGroupedPermission[] = []
 
-  for (const node of parentMap.values()) {
-    const parentAction = node.item.action.split(".").slice(0, -1).join(".")
-    if (!actionMap.has(parentAction)) {
+  for (const node of nodeMap.values()) {
+    const parts = node.item.action.split(".")
+    if (parts.length <= 1) {
+      // Node gốc tuyệt đối (chỉ có 1 phần)
       roots.push(node)
+    } else {
+      // Kiểm tra xem có parent trong danh sách permissions không
+      const parentAction = parts.slice(0, -1).join(".")
+      if (!actionMap.has(parentAction)) {
+        // Không có parent trong danh sách, đây là node gốc
+        roots.push(node)
+      }
     }
   }
 

@@ -29,6 +29,7 @@ import {
 } from "react-icons/lu"
 import { IoAddCircle } from "react-icons/io5"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { FaPlus } from "react-icons/fa";
 
 type EditingRow = {
   id: string | "new"
@@ -197,33 +198,32 @@ export default function TaskStatusTab() {
   return (
     <div className="p-3 space-y-3">
       {/* Header */}
-      <div className="flex items-end justify-between">
+      <div className="space-y-3">
         <div>
           <h1 className="text-sm font-bold text-slate-800">Trạng thái công việc</h1>
           <p className="text-xs text-slate-500 mt-1">
             Quản lý các trạng thái cho công việc telesale
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-end justify-between gap-2">
+
+          <SearchInput
+            className="w-[500px]"
+            placeholder="Tìm kiếm trạng thái..."
+            onChange={() => { }}
+            onSubmit={() => {
+              refetch()
+            }}
+            debounceDelay={300}
+          />
           <button
             onClick={handleAddNew}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-full shadow-sm hover:shadow-md transition-all duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none focus:outline-none focus:ring-2 focus:ring-primary/50"
             disabled={!!editingRow}
           >
-            <IoAddCircle size={16} />
+            <FaPlus size={13} />
             <span>Thêm mới</span>
           </button>
-          <div>
-            <SearchInput
-              className="w-[400px]"
-              placeholder="Tìm kiếm trạng thái..."
-              onChange={() => {}}
-              onSubmit={() => {
-                refetch()
-              }}
-              debounceDelay={300}
-            />
-          </div>
         </div>
       </div>
 

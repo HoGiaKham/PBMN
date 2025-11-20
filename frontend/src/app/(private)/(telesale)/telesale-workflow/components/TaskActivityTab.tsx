@@ -1,23 +1,23 @@
 "use client"
 
-import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { TelesalesTaskStatus, TelesalesTaskActivityMetadata, TelesalesTaskAction } from "@/features/telesales/types"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
+import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
+import { getTelesalesTaskActions } from "@/features/telesales/services/telesales-task-action.service"
 import {
-  getTelesalesTaskActivities,
   bulkUpdateTelesalesTaskActivities,
   createTelesalesTaskActivity,
   deleteTelesalesTaskActivity,
+  getTelesalesTaskActivities,
 } from "@/features/telesales/services/telesales-task-activity.service"
 import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
-import { getTelesalesTaskActions } from "@/features/telesales/services/telesales-task-action.service"
-import { LuX as X, LuSave as Save, LuSettings as Settings, LuClock, LuArrowRight, LuRefreshCw } from "react-icons/lu"
-import { IoAddCircle } from "react-icons/io5"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { TelesalesTaskAction, TelesalesTaskActivityMetadata, TelesalesTaskStatus } from "@/features/telesales/types"
 import { TELESALES_TASK_ACTION_KEY, TELESALES_TASK_ACTIVITY_KEY, TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import { queryClientParams } from "@/lib/server"
+import { useQuery } from "@tanstack/react-query"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { FaPlus } from "react-icons/fa"
+import { LuArrowRight, LuClock, LuRefreshCw, LuSave as Save, LuSettings as Settings, LuX as X } from "react-icons/lu"
 
 type LocalActivity = {
   id: string
@@ -323,9 +323,11 @@ export default function TaskActivityTab() {
         </div>
         <div className="flex items-center gap-2">
           <button
+            type="button"
+            tabIndex={-1}
             onClick={handleRefresh}
             disabled={isLoading}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-gray-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-gray-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
             title="Làm mới dữ liệu"
           >
             <LuRefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
@@ -333,18 +335,22 @@ export default function TaskActivityTab() {
           </button>
           {hasChanges && (
             <button
+              type="button"
+              tabIndex={-1}
               onClick={handleApplyChanges}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-green-600 hover:bg-green-700 active:bg-green-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500/50"
+              className="outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-green-700 hover:bg-green-800 active:bg-green-900 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500/50"
             >
               <Save size={14} className="stroke-[2.5]" />
               <span>Áp dụng thay đổi</span>
             </button>
           )}
           <button
+            type="button"
+            tabIndex={-1}
             onClick={handleAddNew}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-full shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none focus:outline-none focus:ring-2 focus:ring-primary/50"
           >
-            <IoAddCircle size={16} />
+            <FaPlus size={13} />
             <span>Thêm mới</span>
           </button>
         </div>
@@ -441,16 +447,16 @@ function ActivityRow({
 
   const formatMinutesToReadable = (minutes: number): string => {
     if (minutes === 0) return "0 phút"
-    
+
     const days = Math.floor(minutes / (24 * 60))
     const hours = Math.floor((minutes % (24 * 60)) / 60)
     const mins = minutes % 60
-    
+
     const parts: string[] = []
     if (days > 0) parts.push(`${days} ngày`)
     if (hours > 0) parts.push(`${hours} giờ`)
     if (mins > 0) parts.push(`${mins} phút`)
-    
+
     return parts.join(" ") || "0 phút"
   }
 
@@ -527,7 +533,7 @@ function ActivityRow({
                 const targetStatus = statusOptions.find((status) => status.id === action.targetStatusId)
                 const minutes = Math.floor(action.delayMs / 60000)
                 const delayText = formatMinutesToReadable(minutes)
-                
+
                 return (
                   <div
                     key={action.id}
@@ -696,16 +702,16 @@ function MetadataConfigModal({
 
   const formatMinutesToReadable = (minutes: number): string => {
     if (minutes === 0) return "0 phút"
-    
+
     const days = Math.floor(minutes / (24 * 60))
     const hours = Math.floor((minutes % (24 * 60)) / 60)
     const mins = minutes % 60
-    
+
     const parts: string[] = []
     if (days > 0) parts.push(`${days} ngày`)
     if (hours > 0) parts.push(`${hours} giờ`)
     if (mins > 0) parts.push(`${mins} phút`)
-    
+
     return parts.join(" ") || "0 phút"
   }
 
@@ -789,7 +795,7 @@ function MetadataConfigModal({
                             const inputValue = e.target.value
                             // Nếu input rỗng, không cập nhật (giữ nguyên giá trị cũ)
                             if (inputValue === "") return
-                            
+
                             const minutes = parseInt(inputValue, 10)
                             // Chuyển đổi phút thành milliseconds để lưu vào database
                             if (!isNaN(minutes) && minutes >= 0) {

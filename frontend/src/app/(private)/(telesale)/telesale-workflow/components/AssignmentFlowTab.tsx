@@ -2,14 +2,16 @@
 
 import { useCallback } from "react"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { FiEdit3, FiLoader, FiRefreshCcw } from "react-icons/fi"
+import { FiEdit3, FiLoader } from "react-icons/fi"
 import { formatDate } from "@/lib/server"
 import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
 import AssignmentFlowEditorPanel from "./AssignmentFlowEditorPanel"
 import { TelesalesFlowAssignment } from "@/features/telesales/types"
-import { IoAddCircle } from "react-icons/io5"
 import StatusBadge from "@/components/common/StatusBadge"
 import { showToast } from "@/components/common/ToastMessage"
+import { FaPlus } from "react-icons/fa"
+import { LuRefreshCw } from "react-icons/lu"
+import { IoMdArrowBack } from "react-icons/io"
 
 export default function AssignmentFlowTab() {
   const { data, isLoading, isFetching, refetch } = useTelesalesFlowAssignmentsQuery()
@@ -57,14 +59,20 @@ export default function AssignmentFlowTab() {
     updateQuery({ action: null, id: null })
   }, [updateQuery])
 
-  const handleSuccess = useCallback(async () => {
-    showToast({
-      title: "Thành công",
-      content: "Cấu hình luồng phân phối đã được lưu thành công",
-      type: "SUCCESS",
-      status: "success",
-    })
-  }, [])
+  const handleSuccess = useCallback(
+    (newFlowId?: string) => {
+      if (newFlowId) {
+        // After creating, refetch flows list then switch to edit mode with the new flow ID
+        refetch().then(() => {
+          updateQuery({ action: "edit", id: newFlowId })
+        })
+      } else {
+        // After updating, refetch and show success message
+        refetch()
+      }
+    },
+    [updateQuery, refetch],
+  )
 
   return (
     <div className="p-3 space-y-3 pb-[100px]">
@@ -90,28 +98,32 @@ export default function AssignmentFlowTab() {
             <button
               type="button"
               onClick={handleClosePanel}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:bg-slate-100 rounded-lg shadow-sm hover:shadow transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-slate-300/50"
+              className="outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-gray-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
             >
+              <IoMdArrowBack size={14} />
               Trở về danh sách
             </button>
           ) : (
             <>
               <button
                 type="button"
+                tabIndex={-1}
                 onClick={() => refetch()}
                 disabled={isFetching}
-                className="flex items-center justify-center w-8 h-8 text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:bg-slate-100 rounded-lg shadow-sm hover:shadow transition-all duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none focus:outline-none focus:ring-2 focus:ring-slate-300/50"
-                title="Làm mới"
+                className="outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-gray-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Làm mới dữ liệu"
               >
-                <FiRefreshCcw size={14} className={isFetching ? "animate-spin" : ""} />
+                <LuRefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
+                <span>Làm mới</span>
               </button>
               <button
                 type="button"
+                tabIndex={-1}
                 onClick={handleOpenAdd}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-full shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary/50"
+                className="outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none focus:outline-none focus:ring-2 focus:ring-primary/50"
               >
-                <IoAddCircle size={16} />
-                <span>Thêm luồng</span>
+                <FaPlus size={13} />
+                <span>Thêm mới</span>
               </button>
             </>
           )}
@@ -237,7 +249,7 @@ function FlowList({
 
   if (flows.length === 0) {
     return (
-      <div className="rounded border border-dashed border-line p-6 text-sm text-slate-500">
+      <div className="rounded-md border border-dashed border-line p-6 text-[0.8rem] text-slate-500">
         Chưa có luồng phân phối nào. Nhấn &quot;Thêm luồng&quot; để bắt đầu cấu hình.
       </div>
     )

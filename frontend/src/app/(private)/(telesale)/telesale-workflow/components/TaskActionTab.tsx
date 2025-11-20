@@ -28,6 +28,7 @@ import StatusBadge from "@/components/common/StatusBadge"
 import { formatDate, queryClientParams } from "@/lib/server"
 import SearchInput from "@/components/common/form/SearchInput"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import { FaPlus } from "react-icons/fa"
 
 type EditingRow = {
   id: string | "new"
@@ -342,32 +343,32 @@ export default function TaskActionTab() {
   return (
     <div className="p-3 space-y-3">
       {/* Header */}
-      <div className="flex items-end justify-between">
+      <div className="space-y-3">
         <div>
           <h1 className="text-sm font-bold text-slate-800">Hành động xử lý</h1>
           <p className="text-xs text-slate-500 mt-1">
             Quản lý các action được sử dụng trong các activity của workflow.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-end justify-between gap-2">
+          <SearchInput
+            className="w-[500px]"
+            placeholder="Tìm kiếm hành động..."
+            onChange={() => { }}
+            onSubmit={() => {
+              refetch()
+            }}
+            debounceDelay={300}
+          />
           <button
+            type="button"
+            tabIndex={-1}
             onClick={handleAddNew}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-full shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-primary hover:bg-primary/90 active:bg-primary/95 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none focus:outline-none focus:ring-2 focus:ring-primary/50"
           >
-            <IoAddCircle size={16} />
+            <FaPlus size={13} />
             <span>Thêm mới</span>
           </button>
-          <div>
-            <SearchInput
-              className="w-[400px]"
-              placeholder="Tìm kiếm hành động..."
-              onChange={() => { }}
-              onSubmit={() => {
-                refetch()
-              }}
-              debounceDelay={300}
-            />
-          </div>
         </div>
       </div>
 

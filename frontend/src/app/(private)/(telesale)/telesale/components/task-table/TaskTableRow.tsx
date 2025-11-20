@@ -59,7 +59,7 @@ export default function TaskTableRow({
         : undefined
   const assigneeValue = task.assignedUserId ?? null
   const actionPlaceholder = task.action?.label || "Chọn hành động"
-
+  
   return (
     <tr
       className={clsx(
