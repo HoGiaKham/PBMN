@@ -35,7 +35,7 @@ export class ReportService {
       .andWhere("aac.is_active = :isActive", { isActive: true })
       .getRawMany<{
         adChannelId: string;
-        roles: string | null;
+        roles: AccountAdChannelRole[] | null;
       }>();
 
     const channelSet = new Set<string>();
@@ -46,10 +46,7 @@ export class ReportService {
         return;
       }
 
-      const roleList = (row.roles ?? "")
-        .split(",")
-        .map((role) => role.trim())
-        .filter(Boolean);
+      const roleList = Array.isArray(row.roles) ? row.roles : [];
 
       if (!roleList.includes(AccountAdChannelRole.COST_OWNER)) {
         return;
@@ -281,8 +278,8 @@ export class ReportService {
       .addSelect("adChannel.ad_provider_name", "adChannelName")
       .addSelect("adChannel.ad_provider_id", "adProviderId")
       .where("aac.is_active = :isActive", { isActive: true })
-      .andWhere("aac.roles like :role", {
-        role: `%${AccountAdChannelRole.COST_OWNER}%`,
+      .andWhere(`aac.roles @> CAST(:role AS jsonb)`, {
+        role: JSON.stringify([AccountAdChannelRole.COST_OWNER]),
       });
 
     if (userIds && userIds.length > 0) {
