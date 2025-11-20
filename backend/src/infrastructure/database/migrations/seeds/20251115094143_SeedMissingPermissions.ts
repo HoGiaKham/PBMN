@@ -13,8 +13,8 @@ const missingPermissionsSeed = [
 	{ action: "main.order-report", description: "Báo cáo đơn hàng" },
 ];
 
-export class SeedMissingPermissions20251118085109_2025_11_18 implements MigrationInterface {
-	name = "SeedMissingPermissions20251118085109_2025_11_18";
+export class SeedMissingPermissions20251115094143 implements MigrationInterface {
+	name = "SeedMissingPermissions20251115094143";
 
 	public async up(queryRunner: QueryRunner): Promise<void> {
 		console.log("⚡ Seed missing permissions start...");
