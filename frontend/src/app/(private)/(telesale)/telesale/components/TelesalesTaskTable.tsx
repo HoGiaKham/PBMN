@@ -14,6 +14,8 @@ import { showToast } from "@/components/common/ToastMessage"
 import TelesalesTaskOrderModal from "./TelesalesTaskOrderModal"
 import TaskTableRow from "./task-table/TaskTableRow"
 import NotesModal from "./task-table/NotesModal"
+import TaskLogsModal from "./task-table/TaskLogsModal"
+import Modal from "@/components/common/modal/Modal"
 
 interface TelesalesTaskTableProps {
   tasks: TelesalesTask[]
@@ -36,10 +38,16 @@ export default function TelesalesTaskTable({
   const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
   const [noteSubmittingMap, setNoteSubmittingMap] = useState<Record<string, boolean>>({})
   const [notesModalTaskId, setNotesModalTaskId] = useState<string | null>(null)
+  const [logsModalTaskId, setLogsModalTaskId] = useState<string | null>(null)
 
   const activeNotesTask = useMemo(
     () => (notesModalTaskId ? tasks.find((t) => t.id === notesModalTaskId) ?? null : null),
     [tasks, notesModalTaskId],
+  )
+
+  const activeLogsTask = useMemo(
+    () => (logsModalTaskId ? tasks.find((t) => t.id === logsModalTaskId) ?? null : null),
+    [tasks, logsModalTaskId],
   )
 
   // Function để lấy users từ flowId
@@ -56,7 +64,7 @@ export default function TelesalesTaskTable({
 
       // Lấy tất cả users từ các groups trong flow
       const userMap = new Map<string, { label: string; value: string }>()
-      
+
       flow.groups.forEach((group) => {
         group.users.forEach((user) => {
           if (!userMap.has(user.userId)) {
@@ -220,74 +228,86 @@ export default function TelesalesTaskTable({
     setNotesModalTaskId(null)
   }, [])
 
-  // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Notes + Trạng thái vận đơn + Sản phẩm + Ngày tạo + Ngày cập nhật
-  const totalCols = 14
+  const handleOpenLogsModal = useCallback((taskId: string) => {
+    setLogsModalTaskId(taskId)
+  }, [])
+
+  const handleCloseLogsModal = useCallback(() => {
+    setLogsModalTaskId(null)
+  }, [])
+
+  // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Ngày tạo + Ngày cập nhật
+  const totalCols = 15
 
   return (
     <div className="w-full bg-white rounded-lg border border-line overflow-hidden">
-      <div className="overflow-x-auto custom-scrollbar">
-        <table className="w-full border-collapse table-fixed">
+      <div className="overflow-x-auto overflow-y-auto custom-scrollbar max-h-[calc(100vh-200px)]">
+        <table className="w-full border-separate table-fixed border-spacing-0">
           <colgroup>
             <col style={{ width: "48px" }} />
             <col style={{ width: "48px" }} />
-            <col style={{ width: "200px" }} />
             <col style={{ width: "150px" }} />
             <col style={{ width: "190px" }} />
             <col style={{ width: "220px" }} />
             <col style={{ width: "220px" }} />
             <col style={{ width: "170px" }} />
             <col style={{ width: "180px" }} />
+            <col style={{ width: "200px" }} />
             <col style={{ width: "240px" }} />
             <col style={{ width: "140px" }} />
-            <col style={{ width: "160px" }} />
+            <col style={{ width: "450px" }} />
+            <col style={{ width: "200px" }} />
             <col style={{ width: "140px" }} />
             <col style={{ width: "140px" }} />
           </colgroup>
-          <thead>
-            <tr className="bg-slate-50 border-b border-line divide-x divide-line">
-              <th className="px-2 py-2 text-center text-xs font-semibold text-gray-700">#</th>
-              <th className="px-2 py-2 text-center text-xs font-semibold text-gray-700">
+          <thead className="sticky top-0 z-10 bg-gradient-to-r from-primary via-primary-dark to-primary">
+            <tr className="">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-center text-xs font-bold text-white shadow-sm">#</th>
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-center text-xs font-bold text-white shadow-sm">
                 <input
                   type="checkbox"
                   checked={tasks.length > 0 && selectedTaskIds.size === tasks.length}
                   onChange={(e) => handleSelectAll(e.target.checked)}
-                  className="cursor-pointer"
+                  className="cursor-pointer accent-white"
                 />
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
-                Nguồn
-              </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Đơn hàng
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Khách hàng
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Tin nhắn khách hàng
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Người đảm nhận
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Trạng thái
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Hành động
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+                Lịch chuyển trạng thái
+              </th>
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Ghi chú
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Trạng thái vận đơn
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Sản phẩm trong đơn
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+                Nguồn
+              </th>
+              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Ngày tạo
               </th>
-              <th className="px-2 py-2 text-left text-xs font-semibold text-gray-700">
+              <th className="px-2 py-2.5 border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
                 Ngày cập nhật
               </th>
             </tr>
@@ -311,7 +331,7 @@ export default function TelesalesTaskTable({
                 const activityOptions = activityOptionsCache[fromStatusKey] ?? []
                 const assigneeLoading = !!assigneeLoadingMap[task.id]
                 const actionUpdating = !!actionUpdatingMap[task.id]
-                
+
                 // Lấy users từ flowId của task
                 const flowId = (task.metadata as any)?.flowId
                 const userOptions = getUsersFromFlowId(flowId)
@@ -325,12 +345,14 @@ export default function TelesalesTaskTable({
                     onToggleSelect={handleToggleSelect}
                     onOpenOrderModal={handleOpenOrderModal}
                     onOpenNotesModal={handleOpenNotesModal}
+                    onOpenLogsModal={handleOpenLogsModal}
                     onAssigneeChange={handleAssigneeChange}
                     onActionChange={handleActionChange}
                     userOptions={userOptions}
                     activityOptions={activityOptions}
                     assigneeLoading={assigneeLoading}
                     actionUpdating={actionUpdating}
+                    userSettings={userSettings}
                   />
                 )
               })
@@ -339,13 +361,27 @@ export default function TelesalesTaskTable({
         </table>
       </div>
       <TelesalesTaskOrderModal task={orderTask} isOpen={!!orderTask} onClose={handleCloseOrderModal} />
-      <NotesModal
-        task={activeNotesTask}
+      <Modal
         isOpen={!!activeNotesTask}
         onClose={handleCloseNotesModal}
-        onAddNote={(content) => (activeNotesTask ? handleAddNote(activeNotesTask, content) : Promise.resolve())}
-        submitting={activeNotesTask ? !!noteSubmittingMap[activeNotesTask.id] : false}
-      />
+        title={`Ghi chú ·  `}
+      >
+        <NotesModal
+          task={activeNotesTask}
+          onClose={handleCloseNotesModal}
+          onAddNote={(content) => (activeNotesTask ? handleAddNote(activeNotesTask, content) : Promise.resolve())}
+          submitting={activeNotesTask ? !!noteSubmittingMap[activeNotesTask.id] : false}
+        />
+      </Modal>
+      <Modal
+        isOpen={!!activeLogsTask}
+        onClose={handleCloseLogsModal}
+        title={`Lịch sử xử lý${activeLogsTask ? ` · ${activeLogsTask.customerName || activeLogsTask.phone || ""}` : ""}`}
+      >
+        {activeLogsTask && (
+          <TaskLogsModal taskId={activeLogsTask.id} />
+        )}
+      </Modal>
     </div>
   )
 }

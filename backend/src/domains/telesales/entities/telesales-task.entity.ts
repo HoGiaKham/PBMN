@@ -2,6 +2,7 @@ import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
+import { OrderEntity } from "src/domains/orders/entities/order.entity";
 import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
 import { TelesalesTaskActionEntity } from "./telesales-task-action.entity";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
@@ -23,6 +24,53 @@ export interface TelesalesTaskMessageMetadata {
 }
 
 /**
+ * Scheduled Action Metadata - Lưu thông tin về các scheduled actions đã được lên lịch
+ */
+export interface ScheduledActionMetadata {
+  /**
+   * ID của scheduled action (actionId từ ScheduledAction)
+   */
+  scheduler: string; // actionId
+
+  /**
+   * Job ID từ BullMQ để có thể cancel job này sau
+   */
+  jobId: string;
+
+  /**
+   * Thời gian sẽ thực hiện (ISO string)
+   * Tính từ: current time + delayMs
+   * Ví dụ: 11h20 + delay 10 phút = 11h30
+   */
+  time: string;
+
+  /**
+   * Thời gian delay (milliseconds)
+   */
+  delayMs: number;
+
+  /**
+   * ID của activity khi schedule
+   */
+  activityId: string;
+
+  /**
+   * ID của action (actionId từ ScheduledAction)
+   */
+  actionId: string;
+
+  /**
+   * Trạng thái khi schedule (fromStatusId sau khi chuyển)
+   */
+  fromStatusId: string;
+
+  /**
+   * Trạng thái mục tiêu sẽ chuyển đến
+   */
+  targetStatusId: string;
+}
+
+/**
  * Entity cho Telesales Task
  * Quản lý công việc của telesales với workflow động
  */
@@ -33,6 +81,7 @@ export interface TelesalesTaskMessageMetadata {
 @Index("idx_telesales_task_assigned_user_id", ["assignedUserId"]) // Index cho search theo user được assign
 @Index("idx_telesales_task_ads_user_id", ["adsUserId"]) // Index cho search theo nhân viên ads
 @Index("idx_telesales_task_customer_id", ["customerId"]) // Index cho liên kết customer
+@Index("idx_telesales_task_order_id", ["orderId"]) // Index cho liên kết order
 @Index("idx_telesales_task_source_type", ["sourceType"]) // Index cho search theo nguồn dữ liệu
 @Index(["statusId", "assignedUserId"]) // Composite index cho query theo status và user
 @Index(["phone", "statusId"]) // Composite index cho query theo phone và status
@@ -63,6 +112,13 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "customer_id" })
   customer?: CustomerEntity | null;
 
+  @Column({ type: "uuid", nullable: true, name: "order_id" })
+  orderId?: string | null; // Liên quan đến order nếu có đơn hàng
+
+  @ManyToOne(() => OrderEntity, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "order_id" })
+  order?: OrderEntity | null;
+
   @Column({ type: "uuid", name: "assigned_user_id" })
   assignedUserId: string; // User được assign task (người đảm nhận)
 
@@ -78,7 +134,7 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   assignedByUser?: User | null; // User assign task
 
   @Column({ type: "uuid", nullable: true, name: "group_user_id" })
-  groupUserId?: string | null; // Group user (nếu có)
+  groupUserId?: string | null; // Group user ID (cũng là group ID)
 
   @Column({ type: "uuid", nullable: true, name: "ads_user_id" })
   adsUserId?: string | null; // Nhân viên digital marketing ads (tính KPI)
@@ -156,4 +212,17 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
 
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;
+
+  /**
+   * Scheduler Metadata - Lưu thông tin về các scheduled actions đã được lên lịch
+   * Mảng các scheduled actions với thời gian sẽ thực hiện
+   * Khi user update status thủ công, metadata này sẽ được reset
+   */
+  @Column({
+    type: "jsonb",
+    nullable: true,
+    default: "[]",
+    name: "scheduler_metadata",
+  })
+  schedulerMetadata?: ScheduledActionMetadata[] | null;
 }

@@ -30,19 +30,19 @@ export class TelesaleProducer {
 
   /**
    * Enqueue scheduled action job để tự động chuyển trạng thái sau delay
-   * Job ID sẽ theo task_id để dễ dàng cancel khi cần
+   * Job ID sẽ unique cho mỗi scheduled action để có thể cancel riêng lẻ
    */
   async enqueueScheduledAction(
     payload: TelesaleScheduledActionJob,
     delayMs: number,
   ) {
-    // Job ID theo task_id để dễ dàng cancel tất cả scheduled actions của task
-    const jobId = `telesale_scheduled_action:${payload.taskId}`;
+    // Job ID unique cho mỗi scheduled action: taskId:activityId:actionId
+    const jobId = `telesale_scheduled_action:${payload.taskId}:${payload.activityId}:${payload.actionId}`;
 
     return this.queue.add(JOBS.TELESALE_SCHEDULED_ACTION, payload, {
       jobId,
       delay: delayMs, // Delay execution sau delayMs milliseconds
-      attempts: 1, // Chỉ thử 1 lần (không retry)
+      attempts: 3, // Chỉ thử 1 lần (không retry)
       removeOnComplete: true, // Xóa job sau khi complete
       removeOnFail: true, // Xóa job sau khi fail
     });

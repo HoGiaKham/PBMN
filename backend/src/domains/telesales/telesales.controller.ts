@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Put, Query, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { TelesalesService } from "./telesales.service";
 import { SearchTelesalesTaskDto } from "./dto/search-telesales-task.dto";
+import { CreateTelesalesTaskDto } from "./dto/create-telesales-task.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskEntity } from "./entities/telesales-task.entity";
 import { UpdateTelesalesTaskDto } from "./dto/update-telesales-task.dto";
@@ -9,11 +10,24 @@ import { UpdateTaskStatusDto } from "./dto/update-task-status.dto";
 import { AddTaskNoteDto } from "./dto/add-task-note.dto";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { TelesalesUserSettingsResponseDto } from "./dto/telesales-user-settings-response.dto";
+import { TaskStatisticsResponseDto } from "./dto/task-statistics-response.dto";
 
 @Controller("telesales")
 @UseGuards(JwtAuthGuard)
 export class TelesalesController {
-  constructor(private readonly telesalesService: TelesalesService) {}
+  constructor(private readonly telesalesService: TelesalesService) { }
+
+  /**
+   * Tạo task mới
+   * POST /telesales
+   */
+  @Post()
+  async createTask(
+    @CurrentUserId() userId: string,
+    @Body() dto: CreateTelesalesTaskDto,
+  ): Promise<TelesalesTaskEntity> {
+    return this.telesalesService.createTask(dto, userId);
+  }
 
   /**
    * Search tasks với các filter
@@ -21,9 +35,10 @@ export class TelesalesController {
    */
   @Get()
   async searchTasks(
+    @CurrentUserId() userId: string,
     @Query() dto: SearchTelesalesTaskDto,
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
-    return this.telesalesService.searchTasks(dto);
+    return this.telesalesService.searchTasks(userId, dto);
   }
 
   /**
@@ -36,6 +51,17 @@ export class TelesalesController {
     @CurrentUserId() userId: string,
   ): Promise<TelesalesUserSettingsResponseDto> {
     return this.telesalesService.getUserSettings(userId);
+  }
+
+  /**
+   * Lấy thống kê số lượng task theo status
+   * GET /telesales/statistics
+   */
+  @Get("statistics")
+  async getTaskStatistics(
+    @CurrentUserId() userId: string,
+  ): Promise<TaskStatisticsResponseDto> {
+    return this.telesalesService.getTaskStatistics(userId);
   }
 
   /**
@@ -84,5 +110,14 @@ export class TelesalesController {
     @Body() dto: AddTaskNoteDto,
   ): Promise<TelesalesTaskEntity> {
     return this.telesalesService.addTaskNote(id, dto, userId);
+  }
+
+  /**
+   * Lấy lịch sử xử lý của task
+   * GET /telesales/:id/logs
+   */
+  @Get(":id/logs")
+  async getTaskLogs(@Param("id") id: string) {
+    return this.telesalesService.getTaskLogs(id);
   }
 }

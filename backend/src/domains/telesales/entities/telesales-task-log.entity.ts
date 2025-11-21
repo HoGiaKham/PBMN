@@ -52,15 +52,18 @@ export class TelesalesTaskLogEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "to_status_id" })
   toStatus?: TelesalesTaskStatusEntity | null;
 
-  @Column({ type: "uuid", name: "user_id" })
-  userId: string; // User thực hiện action
+  @Column({ type: "uuid", nullable: true, name: "user_id" })
+  userId?: string | null; // User thực hiện action (nullable để hỗ trợ system/scheduler actions)
 
-  @ManyToOne(() => User, { nullable: false, onDelete: "CASCADE" })
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "user_id" })
-  user: User;
+  user?: User | null;
 
   @Column({ type: "text", nullable: true, name: "description" })
   description?: string | null; // Mô tả chi tiết (VD: note content, reason for change)
+
+  @Column({ type: "boolean", default: false, name: "is_scheduler" })
+  isScheduler: boolean; // Đánh dấu log được tạo bởi scheduler (tự động)
 
   /**
    * Metadata bổ sung cho log (lưu thông tin chi tiết hơn nếu cần)

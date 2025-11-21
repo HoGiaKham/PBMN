@@ -19,6 +19,7 @@ import {
   LuRotateCcw as RotateCcw,
   LuTrash2 as Trash2,
   LuChevronDown,
+  LuChevronRight,
 } from "react-icons/lu"
 import OrderModalForm from "./components/OrderModalForm"
 import { OrderStatus, ORDER_STATUS_CONFIG } from "@/features/orders"
@@ -128,18 +129,16 @@ function StatusDropdownCell({ order, onStatusUpdate }: StatusDropdownCellProps) 
   )
 }
 
-// StatusTabs Component with overflow handling
+// StatusTabs Component with scroll navigation
 interface StatusTabsProps {
   selectedStatus: string | null
   onStatusChange: (status: string | null) => void
 }
 
 function StatusTabs({ selectedStatus, onStatusChange }: StatusTabsProps) {
-  const [showMore, setShowMore] = useState(false)
-  const [overflowCount, setOverflowCount] = useState(0)
   const tabsContainerRef = useRef<HTMLDivElement>(null)
-  const tabsRef = useRef<(HTMLButtonElement | null)[]>([])
-  const moreButtonRef = useRef<HTMLDivElement>(null)
+  const [canScrollPrev, setCanScrollPrev] = useState(false)
+  const [canScrollNext, setCanScrollNext] = useState(false)
 
   const allTabs = useMemo(() => {
     return [
@@ -151,130 +150,101 @@ function StatusTabs({ selectedStatus, onStatusChange }: StatusTabsProps) {
     ]
   }, [])
 
-  // Calculate overflow
+  const updateScrollButtons = useCallback(() => {
+    const container = tabsContainerRef.current
+    if (!container) return
+
+    const scrollLeft = container.scrollLeft
+    const scrollWidth = container.scrollWidth
+    const clientWidth = container.clientWidth
+
+    setCanScrollPrev(scrollLeft > 0)
+    setCanScrollNext(scrollLeft < scrollWidth - clientWidth - 10)
+  }, [])
+
   useEffect(() => {
-    const checkOverflow = () => {
-      const container = tabsContainerRef.current
-      if (!container) return
+    updateScrollButtons()
+    const container = tabsContainerRef.current
+    if (!container) return
 
-      const containerWidth = container.offsetWidth
-      let totalWidth = 0
-      let count = allTabs.length
+    const resizeObserver = new ResizeObserver(() => {
+      updateScrollButtons()
+    })
+    resizeObserver.observe(container)
 
-      for (let i = 0; i < tabsRef.current.length; i++) {
-        const tab = tabsRef.current[i]
-        if (tab) {
-          totalWidth += tab.offsetWidth + 12 // 12 for gap-3
-          if (totalWidth > containerWidth) {
-            count = i
-            break
-          }
-        }
-      }
+    return () => resizeObserver.disconnect()
+  }, [updateScrollButtons, allTabs.length])
 
-      // Reserve space for "More" button if needed
-      const moreButtonWidth = 80 // Approximate width of "More" button
-      if (count < allTabs.length) {
-        // Check if we can fit one more tab or need to show more button
-        const nextTab = tabsRef.current[count]
-        if (nextTab && totalWidth + nextTab.offsetWidth + moreButtonWidth > containerWidth) {
-          count--
-        }
-      }
+  const handleNext = () => {
+    const container = tabsContainerRef.current
+    if (!container) return
 
-      setOverflowCount(Math.max(0, allTabs.length - count))
-    }
+    const scrollAmount = container.clientWidth * 0.8
+    const newScrollLeft = container.scrollLeft + scrollAmount
+    container.scrollTo({
+      left: newScrollLeft,
+      behavior: "smooth",
+    })
+  }
 
-    checkOverflow()
-    window.addEventListener("resize", checkOverflow)
-    return () => window.removeEventListener("resize", checkOverflow)
-  }, [allTabs.length])
+  const handlePrev = () => {
+    const container = tabsContainerRef.current
+    if (!container) return
 
-  // Close dropdown when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        moreButtonRef.current &&
-        !moreButtonRef.current.contains(event.target as Node) &&
-        showMore
-      ) {
-        setShowMore(false)
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [showMore])
-
-  const visibleTabs = overflowCount > 0 ? allTabs.slice(0, -overflowCount) : allTabs
-  const overflowTabs = overflowCount > 0 ? allTabs.slice(-overflowCount) : []
+    const scrollAmount = container.clientWidth * 0.8
+    const newScrollLeft = Math.max(0, container.scrollLeft - scrollAmount)
+    container.scrollTo({
+      left: newScrollLeft,
+      behavior: "smooth",
+    })
+  }
 
   return (
-    <div className="pt-4 pb-3 border-b border-line bg-white px-content">
-      <div className="flex gap-2 items-center flex-wrap" ref={tabsContainerRef}>
-        {visibleTabs.map((tab, index) => (
+    <div className="bg-white">
+      <div className="relative flex items-center justify-start px-content py-2 gap-2">
+        {canScrollPrev && (
           <button
-            key={tab.value || "all"}
-            ref={(el) => {
-              tabsRef.current[index] = el
-            }}
-            onClick={() => onStatusChange(tab.value)}
-            className={clsx(
-              "relative flex items-center px-5 py-1.5 cursor-pointer rounded-md transition-all duration-200 whitespace-nowrap",
-              "font-semibold text-[0.75rem] tracking-[-0.01em]",
-              selectedStatus === tab.value
-                ? "bg-blue-800 text-white shadow shadow-blue-700/20 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-700/30"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300",
-            )}
+            onClick={handlePrev}
+            className="flex-shrink-0 h-full px-2 bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
+            aria-label="Scroll previous"
           >
-            <span className="align-middle">{tab.label}</span>
+            <LuChevronRight size={18} className="rotate-180 text-slate-600" />
           </button>
-        ))}
-
-        {overflowCount > 0 && (
-          <div className="relative" ref={moreButtonRef}>
+        )}
+        
+        <div
+          ref={tabsContainerRef}
+          className="flex gap-0 items-center overflow-x-auto scrollbar-hide scroll-smooth max-w-[80%]"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+          onScroll={() => {
+            updateScrollButtons()
+          }}
+        >
+          {allTabs.map((tab) => (
             <button
-              onClick={() => setShowMore(!showMore)}
+              key={tab.value || "all"}
+              onClick={() => onStatusChange(tab.value)}
               className={clsx(
-                "relative flex items-center px-5 py-1.5 cursor-pointer rounded-md transition-all duration-200 whitespace-nowrap",
-                "font-semibold text-[0.75rem] tracking-[-0.01em]",
-                showMore
-                  ? "bg-blue-700 text-white shadow shadow-blue-700/20 hover:bg-blue-700"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300",
+                "relative flex items-center px-3 py-1.5 cursor-pointer transition-all duration-200 whitespace-nowrap",
+                "font-medium text-xs",
+                selectedStatus === tab.value
+                  ? "text-blue-600 bg-blue-50/50"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50/50",
               )}
             >
-              <span className="align-middle flex items-center gap-1.5">
-                Thêm
-                <LuChevronDown
-                  size={16}
-                  className={clsx("transition-transform duration-200", showMore && "rotate-180")}
-                />
-              </span>
+              <span>{tab.label}</span>
             </button>
+          ))}
+        </div>
 
-            {showMore && (
-              <div className="absolute right-0 top-full mt-2 bg-white border border-line rounded-xl shadow-xl z-50 min-w-[200px] overflow-hidden">
-                {overflowTabs.map((tab) => (
-                  <button
-                    key={tab.value || "all"}
-                    onClick={() => {
-                      onStatusChange(tab.value)
-                      setShowMore(false)
-                    }}
-                    className={clsx(
-                      "w-full text-left px-4 py-2.5 cursor-pointer transition-all duration-150 whitespace-nowrap",
-                      "font-medium text-sm",
-                      selectedStatus === tab.value
-                        ? "bg-blue-50 text-blue-700 border-l-3 border-blue-600"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900",
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+        {canScrollNext && (
+          <button
+            onClick={handleNext}
+            className="flex-shrink-0 h-full px-2 bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
+            aria-label="Scroll next"
+          >
+            <LuChevronRight size={18} className="text-slate-600" />
+          </button>
         )}
       </div>
     </div>
@@ -386,23 +356,28 @@ export default function OrdersPage() {
 
   return (
     <section>
+      <div className="bg-white border-b border-line">
+        <div className="p-content">
+          {/* Bộ lọc nhanh */}
+          <div className="py-3 flex gap-3 items-center flex-wrap">
+            <SearchInput
+              className="w-[400px]"
+              placeholder="Tìm theo số đơn, mã đơn ngoài hoặc tên nhân viên…"
+              onChange={(value) => setSearch(value)}
+              onSubmit={() => {
+                setPage(1)
+                refetch()
+              }}
+              debounceDelay={300}
+            />
+          </div>
+        </div>
+      </div>
+
       {/* Tabs for status filtering */}
       <StatusTabs selectedStatus={selectedStatus} onStatusChange={handleStatusChange} />
 
-      <div className="p-content">
-        {/* Bộ lọc nhanh */}
-        <div className="mb-3 flex gap-3 items-center flex-wrap">
-          <SearchInput
-            className="w-[400px]"
-            placeholder="Tìm theo số đơn, mã đơn ngoài hoặc tên nhân viên…"
-            onChange={(value) => setSearch(value)}
-            onSubmit={() => {
-              setPage(1)
-              refetch()
-            }}
-            debounceDelay={300}
-          />
-        </div>
+      <div className="p-content min-h-[calc(100vh-var(--header-height)-var(--header-section-height)-120px)]">
         <OrderTable
           columnsData={data?.data || []}
           total={data?.total}

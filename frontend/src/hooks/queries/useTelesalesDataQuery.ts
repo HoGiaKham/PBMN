@@ -1,11 +1,12 @@
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
-import { TelesalesUserSettings } from "@/features/telesales/types"
+import { TelesalesUserSettings, TaskStatistics } from "@/features/telesales/types"
 import { User } from "@/features/user/types"
-import { getTelesalesUserSettings } from "@/features/telesales/services/telesales-task.service"
+import { getTelesalesUserSettings, getTaskStatistics } from "@/features/telesales/services/telesales-task.service"
 import { httpRequest, buildQueryParams } from "@/lib/server"
 import { queryClientParams } from "@/lib/server"
 
 const TELESALES_USER_SETTINGS_KEY = "telesales-user-settings"
+const TELESALES_STATISTICS_KEY = "telesales-statistics"
 const USERS_KEY = "users"
 
 /**
@@ -35,6 +36,18 @@ export function useTelesalesUserSettingsQuery(): UseQueryResult<TelesalesUserSet
     queryKey: [TELESALES_USER_SETTINGS_KEY],
     queryFn: () => getTelesalesUserSettings(),
     staleTime: 5 * 60 * 1000, // 5 phút
+    ...queryClientParams,
+  })
+}
+
+/**
+ * Hook lấy thống kê số lượng task theo status
+ */
+export function useTaskStatisticsQuery(): UseQueryResult<TaskStatistics, Error> {
+  return useQuery<TaskStatistics, Error>({
+    queryKey: [TELESALES_STATISTICS_KEY],
+    queryFn: () => getTaskStatistics(),
+    staleTime: 1 * 60 * 1000, // 1 phút
     ...queryClientParams,
   })
 }

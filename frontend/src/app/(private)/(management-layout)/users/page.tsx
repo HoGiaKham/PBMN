@@ -70,7 +70,7 @@ export default function UsersPage() {
   const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination(1, 100)
-  const [userName, setUserName] = useState<string | undefined>(undefined)
+  const [search, setSearch] = useState<string | undefined>(undefined)
   const [isActiveFilter, setIsActiveFilter] = useState<boolean | null>(null)
   const [roleIdFilter, setRoleIdFilter] = useState<string | null>(null)
   const [groupIdFilter, setGroupIdFilter] = useState<string | null>(null)
@@ -83,13 +83,13 @@ export default function UsersPage() {
     () => ({
       page,
       limit,
-      username: userName,
+      search: search,
       includeGroups: true,
       isActive: isActiveFilter !== null ? isActiveFilter : undefined,
       roleId: roleIdFilter || undefined,
       groupId: groupIdFilter || undefined,
     }),
-    [page, limit, userName, isActiveFilter, roleIdFilter, groupIdFilter],
+    [page, limit, search, isActiveFilter, roleIdFilter, groupIdFilter],
   )
   const { data, isLoading, refetch, isRefetching } = useUsersQuery(filter)
   const { setMessage } = useMessageToastStore()
@@ -121,16 +121,16 @@ export default function UsersPage() {
   return (
     <section>
       <div className="p-content">
-        <div className="mb-4 bg-white rounded-md border border-line p-3">
-          <div className="flex flex-wrap items-end gap-3">
+        <div className="mb-2">
+          <div className="flex flex-wrap items-end gap-2">
             <div className="flex-1 min-w-[300px]">
-              <label className="block text-[0.75rem] font-medium text-slate-700 mb-1.5">
+              {/* <label className="block text-[0.75rem] font-medium text-slate-700 mb-1.5">
                 Tìm kiếm
-              </label>
+              </label> */}
               <SearchInput
                 className="w-full"
                 placeholder="Tìm kiếm theo tên đăng nhập, họ tên..."
-                onChange={(value) => setUserName(value)}
+                onChange={(value) => setSearch(value)}
                 onSubmit={() => {
                   refetch()
                 }}
@@ -138,9 +138,9 @@ export default function UsersPage() {
               />
             </div>
             <div className="w-[180px]">
-              <label className="block text-[0.75rem] font-medium text-slate-700 mb-1.5">
+              {/* <label className="block text-[0.75rem] font-medium text-slate-700 mb-1.5">
                 Trạng thái
-              </label>
+              </label> */}
               <DefaultSelectDropdown<{ value: boolean; label: string }>
                 options={[
                   { value: true, label: "Đang hoạt động" },
@@ -160,9 +160,9 @@ export default function UsersPage() {
               />
             </div>
             <div className="w-[250px]">
-              <label className="block text-[0.75rem] font-medium text-slate-700 mb-1.5">
+              {/* <label className="block text-[0.75rem] font-medium text-slate-700 mb-1.5">
                 Vai trò
-              </label>
+              </label> */}
               <DefaultSelectDropdown<{ id: string; name: string }>
                 options={rolesData || []}
                 value={roleIdFilter}
@@ -179,9 +179,9 @@ export default function UsersPage() {
               />
             </div>
             <div className="w-[250px]">
-              <label className="block text-[0.75rem] font-medium text-slate-700 mb-1.5">
+              {/* <label className="block text-[0.75rem] font-medium text-slate-700 mb-1.5">
                 Nhóm
-              </label>
+              </label> */}
               <DefaultSelectDropdown<{ id: string; name: string }>
                 options={groupsData?.data || []}
                 value={groupIdFilter}

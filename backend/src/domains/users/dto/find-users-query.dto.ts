@@ -19,6 +19,13 @@ export class FindUsersQueryDto extends PaginatedQuery {
   @IsString()
   fullName?: string;
 
+  @Transform(({ value }) =>
+    typeof value === "string" ? value.trim() : undefined,
+  )
+  @IsOptional()
+  @IsString()
+  search?: string;
+
   @Transform(({ value }) => parseOptionalBoolean(value))
   @IsOptional()
   @IsBoolean()

@@ -30,4 +30,5 @@ export interface TelesaleScheduledActionJob {
   actionId: string; // ID của scheduled action trong metadata
   fromStatusId: string; // Trạng thái khi schedule (để check unchanged)
   targetStatusId: string; // Trạng thái mục tiêu cần chuyển đến
+  userId?: string; // ID của user thực hiện scheduled action
 }

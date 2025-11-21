@@ -37,8 +37,8 @@ export default function LoginPage() {
         setCurrentUser(null)
         setError("Đăng nhập thất bại")
       }
-    } catch (err: any) {
-      setError(err.message || "Đăng nhập thất bại")
+    } catch {
+      setError("Đăng nhập thất bại")
       setIsSubmitting(false)
     }
   }

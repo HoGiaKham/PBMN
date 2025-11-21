@@ -42,6 +42,12 @@ import { TelesalesUserSettingsResponseDto } from "./dto/telesales-user-settings-
 import { TelesalesTaskActionEntity } from "./entities/telesales-task-action.entity";
 import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
 import { ScheduledAction } from "./entities/telesales-task-activity.entity";
+import { ScheduledActionMetadata } from "./entities/telesales-task.entity";
+import { TelesalesTaskSchedulerService } from "./services/telesales-task-scheduler.service";
+import {
+  TaskStatisticsResponseDto,
+  TaskStatisticsByStatus,
+} from "./dto/task-statistics-response.dto";
 
 @Injectable()
 export class TelesalesService {
@@ -72,25 +78,63 @@ export class TelesalesService {
     private readonly actionRepository: Repository<TelesalesTaskActionEntity>,
     private readonly cacheService: CacheService,
     private readonly telesaleProducer: TelesaleProducer,
-  ) {}
+    private readonly schedulerService: TelesalesTaskSchedulerService,
+  ) { }
 
   /**
    * Search tasks với các filter
+   * Logic:
+   * - Đối với group mà user chỉ là MEMBER: chỉ lấy task của chính user đó
+   * - Đối với group mà user là LEADER/MANAGER: lấy tất cả task của tất cả thành viên trong group
    */
   async searchTasks(
+    userId: string,
     dto: SearchTelesalesTaskDto,
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
+    // Lấy tất cả memberships của user trong các groups
+    const userMemberships = await this.groupMemberRepository.find({
+      where: { userId },
+    });
+
+    // Phân loại groups theo role của user
+    const memberGroupIds: string[] = []; // Groups mà user chỉ là MEMBER
+    const leaderGroupIds: string[] = []; // Groups mà user là LEADER hoặc MANAGER
+
+    for (const membership of userMemberships) {
+      if (membership.role === UserGroupRole.MEMBER) {
+        memberGroupIds.push(membership.groupId);
+      } else if (
+        membership.role === UserGroupRole.LEAD ||
+        membership.role === UserGroupRole.MANAGER
+      ) {
+        leaderGroupIds.push(membership.groupId);
+      }
+    }
+
+    // Nếu user không thuộc group nào, fallback về logic cũ: chỉ lấy task của chính user
+    const hasGroupMemberships =
+      memberGroupIds.length > 0 || leaderGroupIds.length > 0;
+
+    // Nếu có group memberships, sử dụng logic mới với group filtering
+    // Nếu không có, fallback về logic cũ với assignedUserId
     const result = await this.taskRepository.findAll({
       phone: dto.phone,
       customerName: dto.customerName,
       status: dto.status,
       statusId: dto.statusId,
-      assignedUserId: dto.assignedUserId,
+      statusIds: dto.statusIds,
+      // Chỉ truyền assignedUserId nếu không có group filtering
+      // Nếu có group filtering, assignedUserId sẽ bị override bởi group logic
+      assignedUserId: hasGroupMemberships ? undefined : dto.assignedUserId,
       adsUserId: dto.adsUserId,
       sourceType: dto.sourceType,
       search: dto.search,
       page: dto.page,
       limit: dto.limit,
+      // Group-based filtering
+      memberGroupIds: memberGroupIds.length > 0 ? memberGroupIds : undefined,
+      leaderGroupIds: leaderGroupIds.length > 0 ? leaderGroupIds : undefined,
+      userId: hasGroupMemberships ? userId : undefined,
     });
 
     return {
@@ -190,7 +234,8 @@ export class TelesalesService {
   async updateTaskStatus(
     id: string,
     dto: UpdateTaskStatusDto,
-    userId: string,
+    userId?: string,
+    isSchedule?: boolean,
   ): Promise<TelesalesTaskEntity> {
     const task = await this.taskRepository.findById(id);
     if (!task) {
@@ -225,13 +270,27 @@ export class TelesalesService {
       );
     }
 
-    const updatedTask = await this.taskRepository.update(id, {
-      statusId: activity.toStatusId,
-      actionId: activity.actionId,
-      isPendingInteraction: false,
-      isComplete: Boolean(targetStatus.metadata?.isComplete),
-      updatedBy: userId,
-    });
+    // Reset schedulerMetadata và cancel các scheduled actions cũ khi user update status thủ công
+    if (task.schedulerMetadata && task.schedulerMetadata.length > 0) {
+      // Cancel các jobs cũ dựa trên jobId trong metadata
+      for (const schedulerMeta of task.schedulerMetadata) {
+        if (schedulerMeta.jobId) {
+          try {
+            await this.schedulerService.cancelScheduledActionByJobId(
+              schedulerMeta.jobId,
+            );
+          } catch (error: any) {
+            // Log error nhưng không throw để không ảnh hưởng đến việc update status chính
+            console.error(
+              `Failed to cancel scheduled action job ${schedulerMeta.jobId}: ${error.message}`,
+            );
+          }
+        }
+      }
+    }
+
+    // Chuẩn bị schedulerMetadata cho các scheduled actions mới
+    const schedulerMetadata: ScheduledActionMetadata[] = [];
 
     await this.logRepository.create({
       taskId: id,
@@ -241,9 +300,11 @@ export class TelesalesService {
       toStatusId: activity.toStatusId,
       description:
         dto.description ||
-        `Thực hiện hành động ${
-          activity.action?.label || "không xác định"
+        `Thực hiện hành động ${activity.action?.label || "không xác định"
         } để chuyển trạng thái`,
+      metadata: isSchedule ? {
+        isSchedule: isSchedule,
+      } : undefined,
     });
 
     // Schedule các actions tự động nếu activity có scheduledActions trong metadata
@@ -253,19 +314,42 @@ export class TelesalesService {
       );
 
       if (scheduledActions.length > 0) {
-        // Enqueue từng scheduled action với delay tương ứng
+        const currentTime = new Date();
+        // Enqueue từng scheduled action với delay tương ứng và lưu vào schedulerMetadata
         for (const scheduledAction of scheduledActions) {
           try {
-            await this.telesaleProducer.enqueueScheduledAction(
+            // Enqueue và lấy job object để lấy jobId
+            const job = await this.telesaleProducer.enqueueScheduledAction(
               {
                 taskId: id,
                 activityId: activity.id,
                 actionId: scheduledAction.id,
                 fromStatusId: activity.toStatusId, // Trạng thái mới sau khi chuyển
                 targetStatusId: scheduledAction.targetStatusId,
+                userId: userId,
               },
               scheduledAction.delayMs,
             );
+
+            // Lấy jobId từ job object
+            const jobId = job.id?.toString() || `telesale_scheduled_action:${id}:${activity.id}:${scheduledAction.id}`;
+
+            // Tính toán thời gian sẽ thực hiện (current time + delayMs)
+            const scheduledTime = new Date(
+              currentTime.getTime() + scheduledAction.delayMs,
+            );
+
+            // Lưu vào schedulerMetadata với jobId
+            schedulerMetadata.push({
+              scheduler: scheduledAction.id, // actionId
+              jobId, // Job ID từ BullMQ để có thể cancel sau
+              time: scheduledTime.toISOString(),
+              delayMs: scheduledAction.delayMs, 
+              activityId: activity.id,
+              actionId: scheduledAction.id,
+              fromStatusId: activity.toStatusId,
+              targetStatusId: scheduledAction.targetStatusId,
+            });
           } catch (error: any) {
             // Log error nhưng không throw để không ảnh hưởng đến việc update status chính
             console.error(
@@ -273,8 +357,19 @@ export class TelesalesService {
             );
           }
         }
+
       }
     }
+
+    // Update task với schedulerMetadata (có thể là rỗng nếu không có scheduled actions)
+    const updatedTask = await this.taskRepository.update(id, {
+      statusId: activity.toStatusId,
+      actionId: activity.actionId,
+      isPendingInteraction: false,
+      isComplete: Boolean(targetStatus.metadata?.isComplete),
+      updatedBy: userId,
+      schedulerMetadata, // Có thể là mảng rỗng hoặc chứa scheduled actions
+    });
 
     return updatedTask;
   }
@@ -346,6 +441,91 @@ export class TelesalesService {
     }
 
     return this.logRepository.findByTaskId(taskId);
+  }
+
+  /**
+   * Xóa scheduled action khỏi schedulerMetadata sau khi đã thực hiện
+   */
+  async removeScheduledActionFromMetadata(
+    taskId: string,
+    jobId: string,
+    actionId: string,
+    activityId: string,
+  ): Promise<void> {
+    const task = await this.taskRepository.findById(taskId);
+    if (!task) {
+      throw new NotFoundException(`TelesalesTask with id ${taskId} not found`);
+    }
+
+    if (!task.schedulerMetadata || task.schedulerMetadata.length === 0) {
+      return;
+    }
+
+    // Lọc bỏ scheduled action đã thực hiện (match theo jobId hoặc actionId + activityId)
+    const updatedSchedulerMetadata = task.schedulerMetadata.filter(
+      (meta) =>
+        meta.jobId !== jobId &&
+        !(meta.actionId === actionId && meta.activityId === activityId),
+    );
+
+    // Cập nhật lại schedulerMetadata
+    await this.taskRepository.update(taskId, {
+      schedulerMetadata: updatedSchedulerMetadata,
+    });
+  }
+
+  /**
+   * Update task status trực tiếp cho scheduler (không qua activity workflow)
+   * Chỉ update statusId, actionId = null, isPendingInteraction = true
+   */
+  async schedulerUpdate(
+    taskId: string,
+    targetStatusId: string,
+    userId?: string,
+  ): Promise<TelesalesTaskEntity> {
+
+    // Update trực tiếp: statusId = targetStatusId, actionId = null, isPendingInteraction = true
+    const updatedTask = await this.taskRepository.update(taskId, {
+      statusId: targetStatusId,
+      actionId: null,
+      isPendingInteraction: true,
+      updatedBy: userId,
+    });
+
+    return updatedTask;
+  }
+
+  /**
+   * Ghi log về việc scheduled action đã được thực hiện
+   */
+  async logScheduledActionExecution(
+    taskId: string,
+    userId: string | null | undefined,
+    metadata: {
+      actionId: string;
+      activityId: string;
+      fromStatusId: string;
+      toStatusId: string;
+      delayMs: number;
+      executedAt: string;
+    },
+  ): Promise<void> {
+    await this.logRepository.create({
+      taskId,
+      activityType: TelesalesActivityType.STATUS_TRANSITION,
+      userId: userId || null,
+      fromStatusId: metadata.fromStatusId,
+      toStatusId: metadata.toStatusId,
+      description: `Tự động chuyển trạng thái sau ${metadata.delayMs / 1000}s (scheduled action)`,
+      isScheduler: true,
+      metadata: {
+        scheduledAction: {
+          actionId: metadata.actionId,
+          activityId: metadata.activityId,
+          executedAt: metadata.executedAt,
+        },
+      },
+    });
   }
 
   /**
@@ -473,9 +653,9 @@ export class TelesalesService {
         const leadGroupMembers =
           leadGroupIds.length > 0
             ? await this.groupMemberRepository.find({
-                where: { groupId: In(leadGroupIds) },
-                relations: ["user"],
-              })
+              where: { groupId: In(leadGroupIds) },
+              relations: ["user"],
+            })
             : [];
 
         // Group users by groupId
@@ -620,6 +800,70 @@ export class TelesalesService {
         tags: [this.settingsCacheTag, `telesales:user-settings:${userId}`],
       },
     );
+  }
+
+  /**
+   * Lấy thống kê số lượng task theo status
+   * Trả về tất cả status với count (kể cả count = 0)
+   */
+  async getTaskStatistics(
+    userId: string,
+  ): Promise<TaskStatisticsResponseDto> {
+    // 1. Lấy tất cả memberships của user trong các groups
+    const userMemberships = await this.groupMemberRepository.find({
+      where: { userId },
+    });
+
+    // 2. Phân loại groups theo role của user
+    const memberGroupIds: string[] = []; // Groups mà user chỉ là MEMBER
+    const leaderGroupIds: string[] = []; // Groups mà user là LEADER hoặc MANAGER
+
+    for (const membership of userMemberships) {
+      if (membership.role === UserGroupRole.MEMBER) {
+        memberGroupIds.push(membership.groupId);
+      } else if (
+        membership.role === UserGroupRole.LEAD ||
+        membership.role === UserGroupRole.MANAGER
+      ) {
+        leaderGroupIds.push(membership.groupId);
+      }
+    }
+
+    // 3. Lấy tất cả statuses (chỉ active)
+    const allStatuses = await this.statusRepository.find({
+      where: { isActive: true },
+      order: { createdAt: "ASC" },
+    });
+
+    // 4. Count tasks theo từng status
+    const statistics: TaskStatisticsByStatus[] = [];
+
+    // Nếu user không thuộc group nào, fallback về logic cũ: chỉ đếm task của chính user
+    const hasGroupMemberships =
+      memberGroupIds.length > 0 || leaderGroupIds.length > 0;
+
+    for (const status of allStatuses) {
+      const counts = await this.taskRepository.countByStatus(
+        status.id,
+        // Không truyền assignedUserId khi có group filtering (group logic sẽ xử lý)
+        undefined,
+        // Group-based filtering
+        memberGroupIds.length > 0 ? memberGroupIds : undefined,
+        leaderGroupIds.length > 0 ? leaderGroupIds : undefined,
+        hasGroupMemberships ? userId : undefined,
+      );
+
+      statistics.push({
+        statusId: status.id,
+        statusLabel: status.label,
+        totalCount: counts.total,
+        pendingInteractionCount: counts.pendingInteraction,
+      });
+    }
+
+    return {
+      statistics,
+    };
   }
 }
 

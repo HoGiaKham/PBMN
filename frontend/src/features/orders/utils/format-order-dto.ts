@@ -37,7 +37,7 @@ interface CreateParams {
 
 interface UpdateParams {
   formData: FormData
-  customerId: string
+  customerId?: string
 }
 
 /**
@@ -137,7 +137,7 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
   const validProducts = products.filter((p) => p.title && p.quantity > 0 && p.price >= 0)
 
   return {
-    customerId,
+    ...(customerId && { customerId }),
     customerName: name,
     customerPhone: phone,
     customerEmail: email || undefined,

@@ -56,6 +56,66 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   }> | null
   updatedBy?: string | null
   updatedByUser?: User | null
+  schedulerMetadata?: ScheduledActionMetadata[] | null
+  orderId?: string | null
+  order?: {
+    id: string
+    orderNumber: number
+    orderStatus?: string
+    items?: Array<{
+      id: string
+      title: string
+      quantity: number
+      price: number
+      total: number
+    }>
+  } | null
+}
+
+/**
+ * Scheduled Action Metadata - Thông tin về các scheduled actions đã được lên lịch
+ */
+export interface ScheduledActionMetadata {
+  /**
+   * ID của scheduled action (actionId từ ScheduledAction)
+   */
+  scheduler: string // actionId
+
+  /**
+   * Job ID từ BullMQ để có thể cancel job này sau
+   */
+  jobId: string
+
+  /**
+   * Thời gian sẽ thực hiện (ISO string)
+   * Tính từ: current time + delayMs
+   */
+  time: string
+
+  /**
+   * Thời gian delay (milliseconds)
+   */
+  delayMs: number
+
+  /**
+   * ID của activity khi schedule
+   */
+  activityId: string
+
+  /**
+   * ID của action (actionId từ ScheduledAction)
+   */
+  actionId: string
+
+  /**
+   * Trạng thái khi schedule (fromStatusId sau khi chuyển)
+   */
+  fromStatusId: string
+
+  /**
+   * Trạng thái mục tiêu sẽ chuyển đến
+   */
+  targetStatusId: string
 }
 
 export interface SearchTelesalesTaskDto {
@@ -63,7 +123,8 @@ export interface SearchTelesalesTaskDto {
   limit?: number
   phone?: string
   customerName?: string
-  statusId?: string
+  statusId?: string // Single status ID (for backward compatibility)
+  statusIds?: string[] // Array of status IDs for filtering multiple statuses
   assignedUserId?: string
   adsUserId?: string
   sourceType?: string

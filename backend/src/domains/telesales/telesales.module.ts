@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { BullModule } from "@nestjs/bullmq";
 import { TelesalesService } from "./telesales.service";
 import { TelesalesController } from "./telesales.controller";
 import { TelesalesTaskStatusService } from "./telesales-task-status.service";
@@ -32,7 +33,12 @@ import { TelesalesFlowAssignmentEntity } from "../telesale-flow/entities/telesal
 import { TelesalesFlowAssignmentGroupEntity } from "../telesale-flow/entities/telesales-flow-assignment-group.entity";
 import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
+import { UserGroupsModule } from "../user-groups/user-groups.module";
+import { OrderEntity } from "../orders/entities/order.entity";
+import { OrderItemEntity } from "../orders/entities/order-item.entity";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
+import { TelesalesTaskSchedulerService } from "./services/telesales-task-scheduler.service";
+import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
 
 @Module({
   imports: [
@@ -49,8 +55,12 @@ import { ProducersModule } from "src/interfaces/queue/producers/producers.module
       TelesalesFlowAssignmentGroupEntity,
       UserGroupEntity,
       UserGroupMemberEntity,
+      OrderEntity,
+      OrderItemEntity,
     ]),
+    UserGroupsModule,
     ProducersModule,
+    BullModule.registerQueue(...QueueConfigs.filter((q) => q.name === "telesale")),
   ],
   controllers: [
     TelesalesController,
@@ -63,6 +73,7 @@ import { ProducersModule } from "src/interfaces/queue/producers/producers.module
     TelesalesTaskStatusService,
     TelesalesTaskActivityService,
     TelesalesTaskActionService,
+    TelesalesTaskSchedulerService,
     {
       provide: TelesalesTaskRepositoryToken,
       useClass: TelesalesTaskRepository,

@@ -137,8 +137,30 @@ export class TelesalesTaskSchedulerService {
   }
 
   /**
+   * Cancel một scheduled action theo jobId
+   * Được gọi khi cần cancel một job cụ thể từ schedulerMetadata
+   */
+  async cancelScheduledActionByJobId(jobId: string): Promise<void> {
+    try {
+      const job = await this.telesaleQueue.getJob(jobId);
+      if (job) {
+        await job.remove();
+        this.logger.debug(`Cancelled scheduled action job: ${jobId}`);
+      } else {
+        this.logger.warn(`Job ${jobId} not found, may have already been executed or removed`);
+      }
+    } catch (error) {
+      this.logger.error(
+        `Failed to cancel scheduled action job ${jobId}: ${error.message}`,
+        error.stack,
+      );
+    }
+  }
+
+  /**
    * Cancel tất cả scheduled actions của một task
    * Được gọi khi task bị xóa hoặc status thay đổi thủ công
+   * @deprecated Sử dụng cancelScheduledActionByJobId với jobId từ metadata thay vì method này
    */
   async cancelScheduledActions(taskId: string): Promise<void> {
     try {

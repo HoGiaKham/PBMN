@@ -1,4 +1,5 @@
 import { IsEnum, IsOptional, IsString } from "class-validator";
+import { Transform } from "class-transformer";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
@@ -18,7 +19,25 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
 
   @IsOptional()
   @IsUUID7()
-  statusId?: string; // Search theo statusId
+  statusId?: string; // Search theo statusId (single)
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (!value) return undefined;
+    // case 1: ?statusIds=id1&statusIds=id2 → Nest sẽ đưa vào array sẵn
+    if (Array.isArray(value)) return value;
+    // case 2: ?statusIds=["id1","id2"] (JSON string)
+    try {
+      const parsed = JSON.parse(value);
+      if (Array.isArray(parsed)) return parsed;
+      return [parsed];
+    } catch {
+      // case 3: ?statusIds=id1,id2 (comma-separated)
+      return value.split(",").map((v: string) => v.trim());
+    }
+  })
+  @IsUUID7({ each: true })
+  statusIds?: string[]; // Search theo nhiều statusIds
 
   @IsOptional()
   @IsUUID7()

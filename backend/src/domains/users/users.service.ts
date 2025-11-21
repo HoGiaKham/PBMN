@@ -10,6 +10,7 @@ import { CreateUserDto } from "./dto/create-user.dto";
 import { Role } from "../roles/entities/role.entity";
 import { FindUsersQueryDto } from "./dto/find-users-query.dto";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
+import { normalizeVietnameseText } from "src/shared/utils/slug.util";
 
 @Injectable()
 export class UsersService {
@@ -28,6 +29,7 @@ export class UsersService {
       limit,
       username,
       fullName,
+      search,
       isConnectAdChannel,
       includeGroups,
       isActive,
@@ -49,6 +51,21 @@ export class UsersService {
         qb.andWhere("LOWER(user.full_name) LIKE LOWER(:fullName)", {
           fullName: `%${fullName}%`,
         });
+      }
+
+      if (search) {
+        // Normalize search term: loại bỏ dấu và chuyển về lowercase
+        const normalizedSearch = normalizeVietnameseText(search);
+        // Tìm kiếm trong cả username và fullName với điều kiện OR
+        // Sử dụng database function normalize_vietnamese_text để so sánh
+        qb.andWhere(
+          `(
+            public.normalize_vietnamese_text(user.username) LIKE :normalizedSearch
+            OR
+            public.normalize_vietnamese_text(user.full_name) LIKE :normalizedSearch
+          )`,
+          { normalizedSearch: `%${normalizedSearch}%` },
+        );
       }
 
       if (typeof isActive === "boolean") {

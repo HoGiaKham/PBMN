@@ -8,11 +8,11 @@ import { ITelesalesTaskActivityRepository } from "src/domains/telesales/reposito
 import { TelesalesTaskActivityRepositoryToken } from "src/shared/tokens/di.tokens";
 import { Inject } from "@nestjs/common";
 import { ScheduledAction } from "src/domains/telesales/entities/telesales-task-activity.entity";
+import { TelesalesTaskEntity } from "src/domains/telesales/entities/telesales-task.entity";
 
 @Injectable()
 export class TelesaleScheduledActionHandler
-  implements IJobHandler<TelesaleScheduledActionJob>
-{
+  implements IJobHandler<TelesaleScheduledActionJob> {
   private readonly logger = new Logger(TelesaleScheduledActionHandler.name);
 
   readonly key = JOBS.TELESALE_SCHEDULED_ACTION;
@@ -21,7 +21,7 @@ export class TelesaleScheduledActionHandler
     private readonly telesalesService: TelesalesService,
     @Inject(TelesalesTaskActivityRepositoryToken)
     private readonly activityRepository: ITelesalesTaskActivityRepository,
-  ) {}
+  ) { }
 
   /**
    * Handler xử lý scheduled action
@@ -29,11 +29,12 @@ export class TelesaleScheduledActionHandler
    */
   async handle(job: Job<TelesaleScheduledActionJob>) {
     try {
-      const { taskId, activityId, actionId, fromStatusId, targetStatusId } =
+      const { taskId, activityId, actionId, fromStatusId, targetStatusId, userId } =
         job.data;
-
+      this.logger.log(`Scheduled action job data: ${JSON.stringify(job.data)}`);
       // 1. Lấy task hiện tại để kiểm tra trạng thái
-      let task;
+      let task: TelesalesTaskEntity | undefined;
+
       try {
         task = await this.telesalesService.findTaskById(taskId);
       } catch (error: any) {
@@ -46,7 +47,7 @@ export class TelesaleScheduledActionHandler
         };
       }
 
-      // 2. Lấy activity để kiểm tra scheduled action
+      // 2. Lấy activity và kiểm tra scheduled action với đầy đủ điều kiện
       const activity = await this.activityRepository.findById(activityId);
       if (!activity || !activity.metadata?.scheduledActions) {
         this.logger.warn(
@@ -58,22 +59,29 @@ export class TelesaleScheduledActionHandler
         };
       }
 
-      // 3. Tìm scheduled action trong metadata
+      // Tìm scheduled action trong metadata theo actionId
       const scheduledAction = activity.metadata.scheduledActions.find(
         (action: ScheduledAction) => action.id === actionId,
       );
 
-      if (!scheduledAction || scheduledAction.isActive === false) {
+      // Kiểm tra tất cả điều kiện cùng lúc: actionId, targetStatusId, fromStatusId, isActive
+      if (
+        !scheduledAction ||
+        scheduledAction.isActive === false ||
+        scheduledAction.targetStatusId !== targetStatusId ||
+        activity.fromStatusId !== fromStatusId ||
+        !activity.isActive
+      ) {
         this.logger.warn(
-          `Scheduled action ${actionId} not found or inactive`,
+          `Activity ${activityId} does not satisfy scheduled action conditions: actionId=${actionId}, targetStatusId=${targetStatusId}, fromStatusId=${fromStatusId}`,
         );
         return {
           ok: false,
-          error: "Scheduled action not found or inactive",
+          error: "Activity does not satisfy scheduled action conditions",
         };
       }
 
-      // 4. Kiểm tra điều kiện requireStatusUnchanged (nếu có)
+      // 3. Kiểm tra điều kiện requireStatusUnchanged (nếu có)
       const requireStatusUnchanged =
         scheduledAction.conditions?.requireStatusUnchanged !== false; // Mặc định true
 
@@ -94,34 +102,57 @@ export class TelesaleScheduledActionHandler
         }
       }
 
-      // 5. Tìm activity để chuyển từ fromStatusId -> targetStatusId
-      const activities = await this.activityRepository.findByFromStatusId(
-        fromStatusId,
-      );
-      const targetActivity = activities.find(
-        (a) => a.toStatusId === targetStatusId && a.isActive === true,
-      );
+      // 4. Lấy jobId trước khi update để xóa scheduled action khỏi metadata
+      const jobId = job.id?.toString();
 
-      if (!targetActivity) {
-        this.logger.warn(
-          `No active activity found from ${fromStatusId} to ${targetStatusId}`,
-        );
-        return {
-          ok: false,
-          error: "Target activity not found",
-        };
+      // 5. Xóa scheduled action khỏi schedulerMetadata trước khi chuyển trạng thái
+      // (vì sau khi chuyển trạng thái, schedulerMetadata sẽ được reset nếu có scheduled actions mới)
+      if (jobId && task.schedulerMetadata && task.schedulerMetadata.length > 0) {
+        try {
+          await this.telesalesService.removeScheduledActionFromMetadata(
+            taskId,
+            jobId,
+            actionId,
+            activityId,
+          );
+        } catch (error: any) {
+          // Log error nhưng không throw để không ảnh hưởng đến việc chuyển trạng thái
+          this.logger.error(
+            `Failed to remove scheduled action from metadata for task ${taskId}: ${error.message}`,
+            error.stack,
+          );
+        }
       }
 
-      // 6. Tự động chuyển trạng thái (dùng system user)
-      const systemUserId = "system"; // Hoặc lấy từ config
-      const updatedTask = await this.telesalesService.updateTaskStatus(
+      // 6. Tự động chuyển trạng thái qua service schedulerUpdate
+      // Update statusId = targetStatusId, actionId = null, isPendingInteraction = true
+      const updatedTask = await this.telesalesService.schedulerUpdate(
         taskId,
-        {
-          activityId: targetActivity.id,
-          description: `Tự động chuyển trạng thái sau ${scheduledAction.delayMs / 1000}s`,
-        },
-        systemUserId,
+        targetStatusId,
+        userId,
       );
+
+      // 7. Ghi log về việc scheduled action đã được thực hiện
+      try {
+        await this.telesalesService.logScheduledActionExecution(
+          taskId,
+          userId,
+          {
+            actionId,
+            activityId,
+            fromStatusId,
+            toStatusId: targetStatusId,
+            delayMs: scheduledAction.delayMs,
+            executedAt: new Date().toISOString(),
+          },
+        );
+      } catch (error: any) {
+        // Log error nhưng không throw để không ảnh hưởng đến việc chuyển trạng thái
+        this.logger.error(
+          `Failed to log scheduled action execution for task ${taskId}: ${error.message}`,
+          error.stack,
+        );
+      }
 
       this.logger.log(
         `Scheduled action executed: Task ${taskId} moved from ${fromStatusId} to ${targetStatusId}`,

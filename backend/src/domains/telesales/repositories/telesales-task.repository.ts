@@ -16,12 +16,16 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     customerName?: string;
     status?: string;
     statusId?: string;
+    statusIds?: string[];
     assignedUserId?: string;
     adsUserId?: string;
     sourceType?: string;
     search?: string;
     page?: number;
     limit?: number;
+    memberGroupIds?: string[];
+    leaderGroupIds?: string[];
+    userId?: string;
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;
@@ -33,12 +37,16 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       customerName,
       status,
       statusId,
+      statusIds,
       assignedUserId,
       adsUserId,
       sourceType,
       search,
       page = 1,
       limit = 20,
+      memberGroupIds,
+      leaderGroupIds,
+      userId,
     } = params;
 
     // Helper function để apply các điều kiện filter
@@ -65,37 +73,66 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         });
       }
 
+      // Search theo statusIds (ưu tiên nhất - nhiều status)
+      if (statusIds && statusIds.length > 0) {
+        qb.andWhere("task.statusId IN (:...statusIds)", {
+          statusIds: statusIds,
+        });
+      }
       // Search theo statusId (ưu tiên hơn status)
-      if (statusId) {
+      else if (statusId) {
         qb.andWhere("task.statusId = :statusId", { statusId });
       } else if (status) {
-        // Search theo trạng thái (status có thể là statusId hoặc status code)
-        const isUuid =
-          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-            status,
-          );
-        if (isUuid) {
-          // Nếu là UUID, filter trực tiếp theo statusId, không cần join
-          qb.andWhere("task.statusId = :statusId", {
-            statusId: status,
-          });
-        } else {
-          // Nếu là code, cần join bảng status để filter theo code
-          // Dùng alias khác để tránh xung đột với query data
-          qb.leftJoin("task.status", "statusFilter").andWhere(
-            "statusFilter.code = :statusCode",
-            {
-              statusCode: status,
-            },
-          );
-        }
+        // status luôn là UUID (statusId)
+        qb.andWhere("task.statusId = :statusId", {
+          statusId: status,
+        });
       }
 
-      // Search theo user được assign (filter theo ID, không cần join)
-      if (assignedUserId) {
-        qb.andWhere("task.assignedUserId = :assignedUserId", {
-          assignedUserId,
-        });
+      // Group-based filtering logic
+      // Nếu có memberGroupIds hoặc leaderGroupIds, áp dụng logic filter theo group
+      const hasGroupFiltering =
+        (memberGroupIds && memberGroupIds.length > 0) ||
+        (leaderGroupIds && leaderGroupIds.length > 0);
+
+      if (hasGroupFiltering) {
+        const groupConditions: string[] = [];
+        const groupParams: Record<string, any> = {};
+
+        // Điều kiện cho member groups: chỉ lấy task của chính user trong các group này
+        if (memberGroupIds && memberGroupIds.length > 0 && userId) {
+          groupConditions.push(
+            "(task.groupUserId IN (:...memberGroupIds) AND task.assignedUserId = :userId)",
+          );
+          groupParams.memberGroupIds = memberGroupIds;
+          groupParams.userId = userId;
+        }
+
+        // Điều kiện cho leader groups: lấy tất cả task trong các group này
+        if (leaderGroupIds && leaderGroupIds.length > 0) {
+          groupConditions.push("task.groupUserId IN (:...leaderGroupIds)");
+          groupParams.leaderGroupIds = leaderGroupIds;
+        }
+
+        // Kết hợp các điều kiện với OR
+        if (groupConditions.length > 0) {
+          qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
+        }
+
+        // Nếu có assignedUserId từ DTO, áp dụng như filter bổ sung (AND với group conditions)
+        // Điều này cho phép user filter thêm theo assignedUserId trong phạm vi các groups
+        if (assignedUserId) {
+          qb.andWhere("task.assignedUserId = :assignedUserId", {
+            assignedUserId,
+          });
+        }
+      } else {
+        // Nếu không có group filtering, giữ nguyên logic cũ với assignedUserId
+        if (assignedUserId) {
+          qb.andWhere("task.assignedUserId = :assignedUserId", {
+            assignedUserId,
+          });
+        }
       }
 
       // Search theo nhân viên ads (filter theo ID, không cần join)
@@ -126,6 +163,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
       .leftJoinAndSelect("task.action", "action")
+      .leftJoinAndSelect("task.order", "order")
+      .leftJoinAndSelect("order.items", "orderItems")
       .addSelect([
         "assignedUser.id",
         "assignedUser.fullName",
@@ -136,7 +175,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       ])
       .skip(skip)
       .take(limit)
-      .orderBy("task.createdAt", "DESC")
+      .orderBy("task.isPendingInteraction", "DESC") // Ưu tiên task chưa tương tác lên đầu
+      .addOrderBy("task.createdAt", "DESC") // Sau đó sắp xếp theo ngày tạo mới nhất
       .getMany();
 
     return {
@@ -252,5 +292,79 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
 
   async delete(id: string): Promise<void> {
     await this.repository.delete(id);
+  }
+
+  async countByStatus(
+    statusId: string,
+    assignedUserId?: string,
+    memberGroupIds?: string[],
+    leaderGroupIds?: string[],
+    userId?: string,
+  ): Promise<{ total: number; pendingInteraction: number }> {
+    // Helper function để apply group filtering logic
+    const applyGroupFiltering = (
+      qb: ReturnType<typeof this.repository.createQueryBuilder>,
+    ) => {
+      const hasGroupFiltering =
+        (memberGroupIds && memberGroupIds.length > 0) ||
+        (leaderGroupIds && leaderGroupIds.length > 0);
+
+      if (hasGroupFiltering) {
+        const groupConditions: string[] = [];
+        const groupParams: Record<string, any> = {};
+
+        // Điều kiện cho member groups: chỉ đếm task của chính user trong các group này
+        if (memberGroupIds && memberGroupIds.length > 0 && userId) {
+          groupConditions.push(
+            "(task.groupUserId IN (:...memberGroupIds) AND task.assignedUserId = :userId)",
+          );
+          groupParams.memberGroupIds = memberGroupIds;
+          groupParams.userId = userId;
+        }
+
+        // Điều kiện cho leader groups: đếm tất cả task trong các group này
+        if (leaderGroupIds && leaderGroupIds.length > 0) {
+          groupConditions.push("task.groupUserId IN (:...leaderGroupIds)");
+          groupParams.leaderGroupIds = leaderGroupIds;
+        }
+
+        // Kết hợp các điều kiện với OR
+        if (groupConditions.length > 0) {
+          qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
+        }
+
+        // Nếu có assignedUserId từ tham số, áp dụng như filter bổ sung
+        if (assignedUserId) {
+          qb.andWhere("task.assignedUserId = :assignedUserId", {
+            assignedUserId,
+          });
+        }
+      } else {
+        // Nếu không có group filtering, giữ nguyên logic cũ với assignedUserId
+        if (assignedUserId) {
+          qb.andWhere("task.assignedUserId = :assignedUserId", {
+            assignedUserId,
+          });
+        }
+      }
+    };
+
+    const totalQuery = this.repository
+      .createQueryBuilder("task")
+      .where("task.statusId = :statusId", { statusId });
+    applyGroupFiltering(totalQuery);
+
+    const pendingQuery = this.repository
+      .createQueryBuilder("task")
+      .where("task.statusId = :statusId", { statusId })
+      .andWhere("task.isPendingInteraction = :isPendingInteraction", {
+        isPendingInteraction: true,
+      });
+    applyGroupFiltering(pendingQuery);
+
+    const total = await totalQuery.getCount();
+    const pendingInteraction = await pendingQuery.getCount();
+
+    return { total, pendingInteraction };
   }
 }

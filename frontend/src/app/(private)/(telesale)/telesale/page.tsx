@@ -3,10 +3,14 @@
 import React, { useState, useCallback, useMemo } from "react"
 import { LuLoader } from "react-icons/lu"
 import { useTelesalesTasksQuery } from "@/hooks/queries/useTelesalesTasksQuery"
-import { useTelesalesUserSettingsQuery } from "@/hooks/queries/useTelesalesDataQuery"
+import { useTelesalesUserSettingsQuery, useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { TelesalesTask, SearchTelesalesTaskDto } from "@/features/telesales/types"
+import { searchTelesalesTasks } from "@/features/telesales/services/telesales-task.service"
 import TelesalesTaskTable from "./components/TelesalesTaskTable"
 import AdvancedSearch, { AdvancedSearchFilters } from "./components/AdvancedSearch"
+import CreateTaskModal from "./components/CreateTaskModal"
+import { MdAdd } from "react-icons/md"
+import clsx from "clsx"
 
 
 export default function TelesalePage() {
@@ -15,17 +19,56 @@ export default function TelesalePage() {
   const [allTasks, setAllTasks] = useState<any[]>([])
   const [hasMore, setHasMore] = useState(true)
   const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
+  const [isCreateTaskModalOpen, setIsCreateTaskModalOpen] = useState(false)
 
   // Load user settings (groups, flows, activities mapping, statuses)
   const { data: userSettings } = useTelesalesUserSettingsQuery()
-  
-  // Build query params
+
+  // Load task statistics
+  const { data: statistics } = useTaskStatisticsQuery()
+
+  // Handle status badge click - toggle statusId in filters
+  const handleStatusBadgeClick = useCallback(
+    (statusId: string) => {
+      setFilters((prev) => {
+        const currentStatusIds = prev.statusIds || []
+        const isSelected = currentStatusIds.includes(statusId)
+
+        if (isSelected) {
+          // Remove statusId from filters
+          const newStatusIds = currentStatusIds.filter((id) => id !== statusId)
+          return {
+            ...prev,
+            statusIds: newStatusIds.length > 0 ? newStatusIds : undefined,
+          }
+        } else {
+          // Add statusId to filters
+          return {
+            ...prev,
+            statusIds: [...currentStatusIds, statusId],
+          }
+        }
+      })
+    },
+    []
+  )
+
+  // Build query params - convert statusIds to statusId if only one selected (for backward compatibility)
   const queryParams: SearchTelesalesTaskDto = useMemo(
-    () => ({
-      ...filters,
-      page: 1, // Always start from page 1 when filters change
-      limit: 20,
-    }),
+    () => {
+      const params: SearchTelesalesTaskDto = {
+        ...filters,
+        page: 1, // Always start from page 1 when filters change
+        limit: 20,
+      }
+
+      // If statusIds has only one item, also set statusId for backward compatibility
+      if (filters.statusIds && filters.statusIds.length === 1) {
+        params.statusId = filters.statusIds[0]
+      }
+
+      return params
+    },
     [filters]
   )
 
@@ -72,16 +115,29 @@ export default function TelesalePage() {
     }
 
     try {
-      const { searchTelesalesTasks } = await import("@/features/telesales/services/telesales-task.service")
       const result = await searchTelesalesTasks(nextPageParams)
 
       if (result.data) {
         setAllTasks((prev) => {
-          const newTasks = [...prev, ...result.data]
+          // Tạo Set các task IDs đã có để tránh duplicate
+          const existingTaskIds = new Set(prev.map((task) => task.id))
+          
+          // Filter ra các task mới chưa có trong danh sách hiện tại
+          const uniqueNewTasks = result.data.filter(
+            (task) => !existingTaskIds.has(task.id)
+          )
+          
+          // Nếu có task mới, thêm vào danh sách
+          const newTasks = uniqueNewTasks.length > 0 
+            ? [...prev, ...uniqueNewTasks]
+            : prev
+          
+          // Cập nhật hasMore: nếu số task mới < limit hoặc tổng số task đã đạt total
           setHasMore(
-            result.data.length === 20 &&
+            uniqueNewTasks.length === 20 &&
             newTasks.length < (result.total || 0)
           )
+          
           return newTasks
         })
         setPage(nextPage)
@@ -102,7 +158,7 @@ export default function TelesalePage() {
     if (result.data?.data) {
       setAllTasks(result.data.data)
       setHasMore(
-        result.data.data.length === 20 && 
+        result.data.data.length === 20 &&
         result.data.data.length < (result.data.total || 0)
       )
     }
@@ -116,11 +172,17 @@ export default function TelesalePage() {
     )
   }, [])
 
+  const handleCreateTaskSuccess = useCallback(() => {
+    // Refresh data sau khi tạo task thành công
+    handleRefresh()
+  }, [handleRefresh])
+
   return (
     <div className="h-full flex flex-col">
       {/* Content */}
       <div className="flex-1 overflow-hidden flex flex-col bg-slate-50">
         <div className="p-3 space-y-3">
+
           {/* Advanced Search */}
           <AdvancedSearch
             filters={filters}
@@ -129,6 +191,71 @@ export default function TelesalePage() {
             loading={loading}
             onRefresh={handleRefresh}
           />
+
+          {statistics?.statistics && statistics?.statistics?.length > 0 && (
+            <div className="bg-white border border-line rounded-md p-3">
+              <div className="flex flex-wrap gap-2">
+                {statistics.statistics.map((stat) => {
+                  const isSelected = filters.statusIds?.includes(stat.statusId);
+                  const pending = Number(stat.pendingInteractionCount);
+
+                  // Format pending number
+                  const formattedPending =
+                    pending >= 10000
+                      ? `${Math.floor(pending / 1000)}k+`
+                      : pending >= 1000
+                        ? `${(pending / 1000).toFixed(1).replace(".0", "")}k`
+                        : pending >= 100
+                          ? "99+"
+                          : pending;
+
+                  return (
+                    <button
+                      key={stat.statusId}
+                      type="button"
+                      tabIndex={-1}
+                      onClick={() => handleStatusBadgeClick(stat.statusId)}
+                      className={clsx(
+                        "group outline-none relative flex items-center rounded-sm border text-[11px] font-medium transition-all",
+                        isSelected
+                          ? "bg-blue-50 border-blue-400 text-blue-700 shadow-sm"
+                          : "bg-white border-gray-200 text-slate-700 hover:bg-gray-50"
+                      )}
+                    >
+                      {/* total count */}
+                      <p className={clsx("font-semibold text-[10px] py-1 px-3 select-none")}>
+                        {stat.totalCount}
+                      </p>
+
+                      {/* label */}
+                      <p
+                        className={clsx(
+                          "flex items-center justify-between font-semibold pl-2 py-1 border-l transition-all select-none",
+                          pending ? "pr-2" : "pr-4",
+                          isSelected
+                            ? "border-blue-400 text-blue-700"
+                            : "border-gray-200 text-gray-700"
+                        )}
+                      >
+                        <span className="relative top-[0.5px]">
+                          {stat.statusLabel}
+                        </span>
+                        {/* pending notify badge */}
+                        {pending > 0 && (
+                          <span className="ml-2 bg-red-600 text-white text-[10px] font-bold px-1.5 py-[1px] rounded-full shadow-sm min-w-[16px] text-center">
+                            {formattedPending}
+                          </span>
+                        )}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+
+
 
           {/* Selected Tasks Info */}
           {selectedTaskIds.length > 0 && (
@@ -187,6 +314,24 @@ export default function TelesalePage() {
           )}
         </div>
       </div>
+
+      {/* Fixed Create Task Button */}
+      <button
+        onClick={() => setIsCreateTaskModalOpen(true)}
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 bg-primary text-white rounded-full shadow-lg hover:bg-primary-dark transition-colors font-medium"
+        title="Tạo tác nghiệp mới"
+      >
+        <MdAdd size={20} />
+        <span>Tạo tác nghiệp</span>
+      </button>
+
+      {/* Create Task Modal */}
+      <CreateTaskModal
+        isOpen={isCreateTaskModalOpen}
+        onClose={() => setIsCreateTaskModalOpen(false)}
+        onSuccess={handleCreateTaskSuccess}
+        userSettings={userSettings}
+      />
     </div>
   )
 }

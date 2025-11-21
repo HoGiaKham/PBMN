@@ -3,16 +3,24 @@
  */
 
 /**
- * Generate slug từ text (hỗ trợ tiếng Việt)
- * VD: "Dữ liệu mới" -> "du-lieu-moi", "Gọi lần 1" -> "goi-lan-1"
+ * Normalize text tiếng Việt: loại bỏ dấu và chuyển về lowercase
+ * VD: "Nguyễn Văn A" -> "nguyen van a", "Đỗ Thị B" -> "do thi b"
  */
-export function generateSlug(text: string): string {
+export function normalizeVietnameseText(text: string): string {
   return text
     .toLowerCase()
     .normalize("NFD") // Normalize unicode
     .replace(/[\u0300-\u036f]/g, "") // Remove diacritics
     .replace(/đ/g, "d") // Replace đ
-    .replace(/Đ/g, "d") // Replace Đ
+    .replace(/Đ/g, "d"); // Replace Đ
+}
+
+/**
+ * Generate slug từ text (hỗ trợ tiếng Việt)
+ * VD: "Dữ liệu mới" -> "du-lieu-moi", "Gọi lần 1" -> "goi-lan-1"
+ */
+export function generateSlug(text: string): string {
+  return normalizeVietnameseText(text)
     .replace(/[^a-z0-9\s-]/g, "") // Remove special chars
     .trim()
     .replace(/\s+/g, "-") // Replace spaces with -
