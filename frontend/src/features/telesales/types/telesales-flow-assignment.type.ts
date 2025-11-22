@@ -1,4 +1,4 @@
-import { UserGroupType } from "@/features/user-group/types/user-group.type";
+import { UserGroupRole, UserGroupType } from "@/features/user-group/types/user-group.type";
 
 export interface FlowInitialStatusItem {
   statusId: string;
@@ -34,7 +34,9 @@ export interface TelesalesFlowAssignment {
   updatedAt: string;
 }
 
-export type TelesalesFlowAssignmentDetail = TelesalesFlowAssignment;
+export interface TelesalesFlowAssignmentDetail extends TelesalesFlowAssignment {
+  userResponsibilities?: UserResponsibility[];
+}
 
 export interface AssignmentFlowChannelOption {
   channelId: string;
@@ -42,6 +44,13 @@ export interface AssignmentFlowChannelOption {
   providerId?: string;
   assignedFlowId?: string;
   assignedFlowName?: string;
+}
+
+export interface UserResponsibility {
+  userId: string;
+  canReceiveTasks?: boolean;
+  canManageTasks?: boolean;
+  isEnabled?: boolean;
 }
 
 export interface CreateTelesalesFlowAssignmentPayload {
@@ -53,6 +62,7 @@ export interface CreateTelesalesFlowAssignmentPayload {
   groupIds: string[];
   assignedUserIds?: string[];
   initialStatusConfig?: FlowInitialStatusConfig;
+  userResponsibilities?: UserResponsibility[];
 }
 
 export type UpdateTelesalesFlowAssignmentPayload =
@@ -66,7 +76,10 @@ export interface AssignmentFlowUserDto {
   userId: string;
   fullName?: string | null;
   username?: string | null;
-  groupIds: string[];
+  groups: Array<{
+    groupId: string;
+    role: UserGroupRole;
+  }>;
 }
 
 export interface FlowUserMatrixFlow {

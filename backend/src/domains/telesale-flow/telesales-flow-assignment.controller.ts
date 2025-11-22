@@ -21,7 +21,7 @@ import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 export class TelesalesFlowAssignmentController {
   constructor(
     private readonly flowService: TelesalesFlowAssignmentService,
-  ) {}
+  ) { }
 
   @Get()
   findAll() {

@@ -5,6 +5,7 @@ import {
   createTelesalesFlowAssignment,
   updateTelesalesFlowAssignment,
   deleteTelesalesFlowAssignment,
+  updateFlowUserAssignment,
 } from "@/features/telesales/services/telesales-flow-assignment.service"
 import { showToast } from "@/components/common/ToastMessage"
 import {
@@ -20,7 +21,7 @@ import {
 } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
 import { getUserGroups } from "@/features/user-group/services/user-group-service"
 import { PaginatedResult } from "@/lib/shared/types"
-import { UserGroup, UserGroupType } from "@/features/user-group/types"
+import { UserGroup, UserGroupRole, UserGroupType } from "@/features/user-group/types"
 import { useQuery } from "@tanstack/react-query"
 import { FiAlertTriangle, FiLoader, FiSearch } from "react-icons/fi"
 import { LuTrash2 } from "react-icons/lu"
@@ -37,6 +38,12 @@ type AssignmentFlowEditorPanelProps = {
   onSuccess: (newFlowId?: string) => void
 }
 
+type UserResponsibility = {
+  canReceiveTasks: boolean
+  canManageTasks: boolean
+  isEnabled?: boolean
+}
+
 type FormState = {
   name: string
   description?: string
@@ -44,6 +51,7 @@ type FormState = {
   channelIds: string[]
   groupIds: string[]
   assignedUserIds: string[]
+  userResponsibilities: Map<string, UserResponsibility>
   initialStatusConfig: FlowInitialStatusConfig
 }
 
@@ -54,6 +62,7 @@ const initialState: FormState = {
   channelIds: [],
   groupIds: [],
   assignedUserIds: [],
+  userResponsibilities: new Map(),
   initialStatusConfig: {},
 }
 
@@ -125,12 +134,14 @@ export default function AssignmentFlowEditorPanel({
     if (!resolvedUsers) return new Map<string, AssignmentFlowUserDto[]>()
     const map = new Map<string, AssignmentFlowUserDto[]>()
     resolvedUsers.forEach((user) => {
-      user.groupIds.forEach((groupId) => {
-        if (!map.has(groupId)) {
-          map.set(groupId, [])
-        }
-        map.get(groupId)!.push(user)
-      })
+      if (user.groups && Array.isArray(user.groups)) {
+        user.groups.forEach((group) => {
+          if (!map.has(group.groupId)) {
+            map.set(group.groupId, [])
+          }
+          map.get(group.groupId)!.push(user)
+        })
+      }
     })
     return map
   }, [resolvedUsers])
@@ -152,13 +163,45 @@ export default function AssignmentFlowEditorPanel({
 
   useEffect(() => {
     if (!isEditMode || !flowDetail) return
+    // Load userResponsibilities từ API (nếu có) hoặc mặc định canReceiveTasks = false
+    const userResponsibilitiesMap = new Map<string, UserResponsibility>()
+    
+    // Nếu API trả về userResponsibilities, dùng giá trị từ API
+    if (flowDetail.userResponsibilities && flowDetail.userResponsibilities.length > 0) {
+      flowDetail.userResponsibilities.forEach((resp) => {
+        userResponsibilitiesMap.set(resp.userId, {
+          canReceiveTasks: resp.canReceiveTasks ?? false,
+          canManageTasks: resp.canManageTasks ?? false,
+          isEnabled: resp.isEnabled ?? true, // Mặc định true nếu không có
+        })
+      })
+    }
+    
+    // Đảm bảo tất cả users trong assignedUserIds đều có trong map (mặc định false nếu chưa có)
+    flowDetail.assignedUserIds?.forEach((userId) => {
+      if (!userResponsibilitiesMap.has(userId)) {
+        userResponsibilitiesMap.set(userId, {
+          canReceiveTasks: false,
+          canManageTasks: false,
+          isEnabled: true, // Mặc định true
+        })
+      }
+    })
+    
+    // Tính lại assignedUserIds dựa trên userResponsibilities để bao gồm tất cả users có canReceiveTasks hoặc canManageTasks
+    // Điều này đảm bảo users có canManageTasks = true nhưng canReceiveTasks = false cũng được hiển thị
+    const activeUserIds = Array.from(userResponsibilitiesMap.entries())
+      .filter(([, resp]) => resp.canReceiveTasks || resp.canManageTasks)
+      .map(([userId]) => userId)
+    
     setFormState({
       name: flowDetail.name,
       description: flowDetail.description,
       isActive: flowDetail.isActive,
       channelIds: flowDetail.channels.map((item) => item.channelId),
       groupIds: flowDetail.groups.map((item) => item.groupId),
-      assignedUserIds: flowDetail.assignedUserIds ?? [],
+      assignedUserIds: activeUserIds, // Dùng activeUserIds thay vì flowDetail.assignedUserIds
+      userResponsibilities: userResponsibilitiesMap,
       initialStatusConfig: flowDetail.initialStatusConfig ?? {},
     })
   }, [flowDetail, isEditMode])
@@ -168,7 +211,28 @@ export default function AssignmentFlowEditorPanel({
     setFormState((prev) => {
       const allowed = new Set(resolvedUsers.map((user) => user.userId))
       const nextAssigned = prev.assignedUserIds.filter((id) => allowed.has(id))
-      return { ...prev, assignedUserIds: nextAssigned }
+      // Xóa responsibilities của user không còn trong danh sách
+      const nextResponsibilities = new Map(prev.userResponsibilities)
+      nextAssigned.forEach((id) => {
+        if (!nextResponsibilities.has(id)) {
+          // Mặc định: canReceiveTasks = false, canManageTasks = false
+          nextResponsibilities.set(id, {
+            canReceiveTasks: false,
+            canManageTasks: false,
+          })
+        }
+      })
+      // Xóa responsibilities của user không còn trong assignedUserIds
+      Array.from(nextResponsibilities.keys()).forEach((id) => {
+        if (!nextAssigned.includes(id)) {
+          nextResponsibilities.delete(id)
+        }
+      })
+      return { 
+        ...prev, 
+        assignedUserIds: nextAssigned,
+        userResponsibilities: nextResponsibilities,
+      }
     })
   }, [resolvedUsers])
 
@@ -176,22 +240,41 @@ export default function AssignmentFlowEditorPanel({
   const handleToggleGroup = (group: UserGroup) => {
     const isSelected = formState.groupIds.includes(group.id)
     if (isSelected) {
-      setFormState((prev) => ({
-        ...prev,
-        groupIds: prev.groupIds.filter((id) => id !== group.id),
-        assignedUserIds: prev.assignedUserIds.filter((id) => {
-          const user = resolvedUsers?.find((u) => u.userId === id)
-          return user && !user.groupIds.includes(group.id)
-        }),
-      }))
+      setFormState((prev) => {
+        const groupUsers = usersByGroup.get(group.id) ?? []
+        const groupUserIds = new Set(groupUsers.map((u) => u.userId))
+        const nextAssigned = prev.assignedUserIds.filter((id) => !groupUserIds.has(id))
+        const nextResponsibilities = new Map(prev.userResponsibilities)
+        groupUserIds.forEach((id) => {
+          nextResponsibilities.delete(id)
+        })
+        return {
+          ...prev,
+          groupIds: prev.groupIds.filter((id) => id !== group.id),
+          assignedUserIds: nextAssigned,
+          userResponsibilities: nextResponsibilities,
+        }
+      })
     } else {
       setFormState((prev) => {
         const groupUsers = usersByGroup.get(group.id) ?? []
         const newUserIds = groupUsers.map((u) => u.userId)
+        const nextResponsibilities = new Map(prev.userResponsibilities)
+        // Mặc định user không enable khi thêm group
+        newUserIds.forEach((id) => {
+          if (!nextResponsibilities.has(id)) {
+            nextResponsibilities.set(id, {
+              canReceiveTasks: false,
+              canManageTasks: false,
+              isEnabled: true, // Mặc định true
+            })
+          }
+        })
         return {
           ...prev,
           groupIds: [...prev.groupIds, group.id],
           assignedUserIds: [...new Set([...prev.assignedUserIds, ...newUserIds])],
+          userResponsibilities: nextResponsibilities,
         }
       })
     }
@@ -212,12 +295,90 @@ export default function AssignmentFlowEditorPanel({
     }
   }
 
-  const handleSelectUsers = (userIds: string[]) => {
-    setFormState((prev) => ({
-      ...prev,
-      assignedUserIds: userIds,
-    }))
+  const handleToggleUser = (userId: string, isLeadOrManager: boolean) => {
+    setFormState((prev) => {
+      const responsibilities = prev.userResponsibilities.get(userId) || {
+        canReceiveTasks: false,
+        canManageTasks: false,
+        isEnabled: true,
+      }
+      const nextResponsibilities = new Map(prev.userResponsibilities)
+      
+      if (isLeadOrManager) {
+        // Logic cho Lead/Manager: 3 trạng thái
+        // Trạng thái 1: canReceiveTasks = true, canManageTasks = true
+        // Trạng thái 2: canReceiveTasks = false, canManageTasks = true
+        // Trạng thái 3: canReceiveTasks = false, canManageTasks = false (disabled)
+        
+        const isActive = responsibilities.canReceiveTasks || responsibilities.canManageTasks
+        
+        if (!isActive) {
+          // Chưa active -> Trạng thái 1: enable cả 2
+          nextResponsibilities.set(userId, {
+            canReceiveTasks: true,
+            canManageTasks: true,
+            isEnabled: true, // Mặc định true khi enable
+          })
+        } else {
+          // Đã active -> chuyển trạng thái
+          if (responsibilities.canReceiveTasks && responsibilities.canManageTasks) {
+            // Trạng thái 1 -> Trạng thái 2: bỏ canReceiveTasks, giữ canManageTasks
+            nextResponsibilities.set(userId, {
+              ...responsibilities,
+              canReceiveTasks: false,
+              canManageTasks: true,
+            })
+          } else if (!responsibilities.canReceiveTasks && responsibilities.canManageTasks) {
+            // Trạng thái 2 -> Trạng thái 3: bỏ hẳn
+            nextResponsibilities.set(userId, {
+              ...responsibilities,
+              canReceiveTasks: false,
+              canManageTasks: false,
+            })
+          } else {
+            // Trạng thái 3 -> Trạng thái 1: enable cả 2
+            nextResponsibilities.set(userId, {
+              canReceiveTasks: true,
+              canManageTasks: true,
+              isEnabled: true,
+            })
+          }
+        }
+      } else {
+        // Logic cho User thường: 2 trạng thái
+        // Trạng thái 1: canReceiveTasks = true
+        // Trạng thái 2: disabled
+        
+        if (!responsibilities.canReceiveTasks) {
+          // Disabled -> enable
+          nextResponsibilities.set(userId, {
+            canReceiveTasks: true,
+            canManageTasks: false,
+            isEnabled: true, // Mặc định true khi enable
+          })
+        } else {
+          // Enabled -> disable
+          nextResponsibilities.set(userId, {
+            ...responsibilities,
+            canReceiveTasks: false,
+            canManageTasks: false,
+          })
+        }
+      }
+      
+      // Tính lại assignedUserIds dựa trên canReceiveTasks hoặc canManageTasks
+      const activeUserIds = Array.from(nextResponsibilities.entries())
+        .filter(([, resp]) => resp.canReceiveTasks || resp.canManageTasks)
+        .map(([userId]) => userId)
+      
+      return {
+        ...prev,
+        assignedUserIds: activeUserIds,
+        userResponsibilities: nextResponsibilities,
+      }
+    })
   }
+
 
   const handleSelectAllChannels = () => {
     const allChannelIds = filteredChannelOptions.map((ch) => ch.channelId)
@@ -363,10 +524,14 @@ export default function AssignmentFlowEditorPanel({
         setIsSubmitting(false)
         return
       }
-      if (!formState.assignedUserIds.length) {
+      // Kiểm tra có ít nhất một user được enable (canReceiveTasks = true hoặc canManageTasks = true)
+      const enabledUserCount = Array.from(formState.userResponsibilities.values()).filter(
+        (r) => r.canReceiveTasks || r.canManageTasks
+      ).length
+      if (enabledUserCount === 0) {
         showToast({
           title: "Lỗi xác thực",
-          content: "Vui lòng chọn ít nhất một thành viên xử lý",
+          content: "Vui lòng bật ít nhất một thành viên để nhận task hoặc quản lý task",
           type: "ERROR",
           status: "failed",
         })
@@ -380,8 +545,27 @@ export default function AssignmentFlowEditorPanel({
         return
       }
 
+      // Chuyển userResponsibilities từ Map sang array
+      const userResponsibilities = Array.from(formState.userResponsibilities.entries()).map(([userId, resp]) => ({
+        userId,
+        canReceiveTasks: resp.canReceiveTasks,
+        canManageTasks: resp.canManageTasks,
+        isEnabled: resp.isEnabled ?? true, // Giữ nguyên giá trị isEnabled
+      }))
+
+      // Tính lại assignedUserIds dựa trên canReceiveTasks hoặc canManageTasks
+      const enabledUserIds = userResponsibilities
+        .filter((r) => r.canReceiveTasks || r.canManageTasks)
+        .map((r) => r.userId)
+
+      const payload = {
+        ...formState,
+        assignedUserIds: enabledUserIds,
+        userResponsibilities,
+      }
+
       if (isEditMode && flowId) {
-        await updateTelesalesFlowAssignment(flowId, formState)
+        await updateTelesalesFlowAssignment(flowId, payload)
         showToast({
           title: "Thành công",
           content: "Cấu hình luồng phân phối đã được cập nhật thành công",
@@ -390,7 +574,7 @@ export default function AssignmentFlowEditorPanel({
         })
         onSuccess()
       } else {
-        const newFlow = await createTelesalesFlowAssignment(formState)
+        const newFlow = await createTelesalesFlowAssignment(payload)
         showToast({
           title: "Thành công",
           content: "Cấu hình luồng phân phối đã được tạo thành công",
@@ -575,8 +759,8 @@ export default function AssignmentFlowEditorPanel({
               />
             </div>
 
-            <section className="bg-slate-50 border border-dashed border-line rounded p-3 space-y-2">
-              <div className="flex items-center justify-between">
+            <section className="bg-slate-50 border border-dashed border-line rounded">
+              <div className="p-3 flex items-center justify-between">
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Danh sách thành viên</p>
                   <p className="text-xs text-slate-500">
@@ -590,8 +774,33 @@ export default function AssignmentFlowEditorPanel({
                 usersByGroup={usersByGroup}
                 groupOptions={groupOptions}
                 selectedUserIds={formState.assignedUserIds}
-                onChange={handleSelectUsers}
+                userResponsibilities={formState.userResponsibilities}
+                onToggleUser={handleToggleUser}
                 disabled={!formState.groupIds.length}
+                flowId={flowId}
+                isEditMode={isEditMode}
+                onUpdateUserEnabled={(userId, enabled, canReceiveTasks) => {
+                  setFormState((prev) => {
+                    const nextResponsibilities = new Map(prev.userResponsibilities)
+                    const currentResp = nextResponsibilities.get(userId)
+                    if (currentResp) {
+                      nextResponsibilities.set(userId, {
+                        ...currentResp,
+                        isEnabled: enabled,
+                        ...(canReceiveTasks !== undefined && { canReceiveTasks }),
+                      })
+                    }
+                    // Tính lại assignedUserIds
+                    const activeUserIds = Array.from(nextResponsibilities.entries())
+                      .filter(([, resp]) => resp.canReceiveTasks || resp.canManageTasks)
+                      .map(([userId]) => userId)
+                    return {
+                      ...prev,
+                      assignedUserIds: activeUserIds,
+                      userResponsibilities: nextResponsibilities,
+                    }
+                  })
+                }}
               />
             </section>
           </>
@@ -929,8 +1138,12 @@ type UsersByGroupListProps = {
   usersByGroup: Map<string, AssignmentFlowUserDto[]>
   groupOptions: UserGroup[]
   selectedUserIds: string[]
-  onChange: (ids: string[]) => void
+  userResponsibilities: Map<string, UserResponsibility>
+  onToggleUser: (userId: string, isLeadOrManager: boolean) => void
   disabled?: boolean
+  flowId?: string
+  isEditMode: boolean
+  onUpdateUserEnabled: (userId: string, enabled: boolean, canReceiveTasks?: boolean) => void
 }
 
 function UsersByGroupList({
@@ -938,9 +1151,15 @@ function UsersByGroupList({
   usersByGroup,
   groupOptions,
   selectedUserIds,
-  onChange,
+  userResponsibilities,
+  onToggleUser,
   disabled,
+  flowId,
+  isEditMode,
+  onUpdateUserEnabled,
 }: UsersByGroupListProps) {
+  const [hoveredUserKey, setHoveredUserKey] = useState<string | null>(null)
+
   if (selectedGroupIds.length === 0) {
     return (
       <p className="text-xs text-slate-500">
@@ -949,30 +1168,32 @@ function UsersByGroupList({
     )
   }
 
-  const toggleUser = (userId: string) => {
-    if (selectedUserIds.includes(userId)) {
-      onChange(selectedUserIds.filter((id) => id !== userId))
-    } else {
-      onChange([...selectedUserIds, userId])
-    }
-  }
-
   const handleSelectAllInGroup = (groupId: string) => {
     const users = usersByGroup.get(groupId) ?? []
-    const groupUserIds = users.map((u) => u.userId)
-    const newSelectedIds = [...new Set([...selectedUserIds, ...groupUserIds])]
-    onChange(newSelectedIds)
+    users.forEach((user) => {
+      if (!selectedUserIds.includes(user.userId)) {
+        const userGroup = user.groups?.find((g) => g.groupId === groupId)
+        const role = userGroup?.role
+        const isLeadOrManager = role === "lead" || role === "manager"
+        onToggleUser(user.userId, isLeadOrManager)
+      }
+    })
   }
 
   const handleDeselectAllInGroup = (groupId: string) => {
     const users = usersByGroup.get(groupId) ?? []
-    const groupUserIds = new Set(users.map((u) => u.userId))
-    const newSelectedIds = selectedUserIds.filter((id) => !groupUserIds.has(id))
-    onChange(newSelectedIds)
+    users.forEach((user) => {
+      if (selectedUserIds.includes(user.userId)) {
+        const userGroup = user.groups?.find((g) => g.groupId === groupId)
+        const role = userGroup?.role
+        const isLeadOrManager = role === "lead" || role === "manager"
+        onToggleUser(user.userId, isLeadOrManager)
+      }
+    })
   }
 
   return (
-    <div className="space-y-4">
+    <div className="border-t border-line border-dashed ">
       {selectedGroupIds.map((groupId) => {
         const group = groupOptions.find((g) => g.id === groupId)
         const users = usersByGroup.get(groupId) ?? []
@@ -983,7 +1204,7 @@ function UsersByGroupList({
           return (
             <div
               key={groupId}
-              className="border-b border-line pb-4 last:border-b-0 last:pb-0"
+              className="p-3 py-6 border-b border-line border-dashed last:border-b-0 last:pb-0"
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
@@ -1009,7 +1230,7 @@ function UsersByGroupList({
         const allSelected = groupUserIds.every((id) => selectedUserIds.includes(id))
 
         return (
-          <div key={groupId} className="border-b border-line pb-4 last:border-b-0 last:pb-0">
+          <div key={groupId} className="p-3 py-6 border-b border-line border-dashed last:border-b-0 last:pb-0">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <span className={`px-2 py-0.5 text-xs rounded whitespace-nowrap ${typeColors.bg}`}>
@@ -1038,24 +1259,205 @@ function UsersByGroupList({
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-1.5">
-              {users.map((user) => {
-                const isSelected = selectedUserIds.includes(user.userId)
+            <div className="space-y-3">
+              {(() => {
+                // Phân loại users theo role
+                const leadOrManagerUsers = users.filter((user) => {
+                  const userGroup = user.groups?.find((g) => g.groupId === groupId)
+                  const role = userGroup?.role
+                  return role === UserGroupRole.LEAD || role === "manager"
+                })
+                const memberUsers = users.filter((user) => {
+                  const userGroup = user.groups?.find((g) => g.groupId === groupId)
+                  const role = userGroup?.role
+                  return role !== UserGroupRole.LEAD && role !== "manager"
+                })
+
+                const renderUserButton = (user: AssignmentFlowUserDto) => {
+                  const userGroup = user.groups?.find((g) => g.groupId === groupId)
+                  const role = userGroup?.role
+                  const isLeadOrManager = role === UserGroupRole.LEAD || role === "manager"
+                  const responsibilities = userResponsibilities.get(user.userId) || {
+                    canReceiveTasks: false,
+                    canManageTasks: false,
+                    isEnabled: true,
+                  }
+                  
+                  const isEnabled = responsibilities.isEnabled ?? true
+                  // Hiển thị icon cảnh báo khi isEnabled = false và user có canManageTasks hoặc canReceiveTasks
+                  const showInfoIcon = !isEnabled && (responsibilities.canManageTasks || responsibilities.canReceiveTasks)
+                  
+                  // Xác định trạng thái và màu sắc
+                  // Ưu tiên check canManageTasks trước (không phụ thuộc vào role)
+                  let buttonClasses = ""
+                  if (responsibilities.canManageTasks) {
+                    // User có quyền quản lý: 3 trạng thái với màu khác nhau
+                    if (responsibilities.canReceiveTasks && responsibilities.canManageTasks) {
+                      // Trạng thái 1: cả 2 đều true - màu xanh lá (green)
+                      buttonClasses = "border-green-700 bg-green-700 text-white"
+                    } else if (!responsibilities.canReceiveTasks && responsibilities.canManageTasks) {
+                      // Trạng thái 2: chỉ canManageTasks - màu vàng/cam (amber/orange)
+                      buttonClasses = "border-amber-700 bg-amber-700 text-white"
+                    } else {
+                      // Trạng thái 3: disabled - màu xám
+                      buttonClasses = "border-line bg-slate-100 text-slate-600"
+                    }
+                  } else {
+                    // User không có quyền quản lý: 2 trạng thái
+                    if (responsibilities.canReceiveTasks) {
+                      // Trạng thái 1: enabled - màu nhẹ hơn để icon info nổi bật
+                      buttonClasses = showInfoIcon 
+                        ? "border-slate-400 bg-slate-300 text-slate-800"
+                        : "border-primary bg-primary text-white"
+                    } else {
+                      // Trạng thái 2: disabled - màu xám
+                      buttonClasses = "border-line bg-slate-100 text-slate-600"
+                    }
+                  }
+
+                  // Xác định thông tin quyền để hiển thị trong tooltip
+                  const getRoleLabel = () => {
+                    if (role === "lead") return "Trưởng nhóm"
+                    if (role === "manager") return "Quản lý"
+                    return "Thành viên"
+                  }
+
+                  const getPermissionText = () => {
+                    if (isLeadOrManager) {
+                      if (responsibilities.canReceiveTasks && responsibilities.canManageTasks) {
+                        return "• Có thể nhận task\n• Có thể quản lý task"
+                      } else if (!responsibilities.canReceiveTasks && responsibilities.canManageTasks) {
+                        return "• Không nhận task\n• Có thể quản lý task"
+                      } else {
+                        return "• Không tham gia flow"
+                      }
+                    } else {
+                      if (responsibilities.canReceiveTasks) {
+                        return "• Có thể nhận task"
+                      } else {
+                        return "• Không tham gia flow"
+                      }
+                    }
+                  }
+
+                  // Tạo key duy nhất kết hợp userId và groupId để phân biệt user ở các group khác nhau
+                  const userKey = `${user.userId}-${groupId}`
+                  const isHovered = hoveredUserKey === userKey
+                  // Hiển thị icon cảnh báo khi isEnabled = false và user có canManageTasks hoặc canReceiveTasks
+
+                  // Handler để update isEnabled và canReceiveTasks
+                  const handleUpdateEnabled = async (newEnabled: boolean) => {
+                    if (!flowId || !isEditMode) return
+                    try {
+                      await updateFlowUserAssignment(
+                        flowId,
+                        user.userId,
+                        newEnabled,
+                        responsibilities.canReceiveTasks, // Giữ nguyên canReceiveTasks
+                      )
+                      // Cập nhật local state thông qua callback
+                      onUpdateUserEnabled(user.userId, newEnabled)
+                      showToast({
+                        title: "Thành công",
+                        content: `Đã ${newEnabled ? "kích hoạt" : "vô hiệu hóa"} user thành công`,
+                        type: "SUCCESS",
+                        status: "success",
+                      })
+                    } catch (error: any) {
+                      showToast({
+                        title: "Lỗi",
+                        content: error?.message ?? "Không thể cập nhật. Vui lòng thử lại sau",
+                        type: "ERROR",
+                        status: "failed",
+                      })
+                    }
+                  }
+
+                  return (
+                    <div key={userKey} className="relative">
+                      <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={() => onToggleUser(user.userId, isLeadOrManager)}
+                        onMouseEnter={() => setHoveredUserKey(userKey)}
+                        onMouseLeave={() => setHoveredUserKey(null)}
+                        className={`px-2 py-[5px] rounded border text-[0.775rem] font-medium transition-colors flex items-center gap-1.5 ${buttonClasses} ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
+                      >
+                        {showInfoIcon && (
+                          <FiAlertTriangle 
+                            className="text-amber-600 flex-shrink-0" 
+                            size={14}
+                          />
+                        )}
+                        <span>{user.fullName} - {user.username}</span>
+                      </button>
+                      {isHovered && (
+                        <div className="absolute top-full left-0 mt-1 z-50 px-3 py-2 bg-slate-800 text-white text-xs rounded-md shadow-xl whitespace-pre-line min-w-[220px] border border-slate-700">
+                          <div className="absolute -top-1 left-4 w-2 h-2 bg-slate-800 border-l border-t border-slate-700 rotate-45"></div>
+                          <div className="font-semibold mb-1.5 text-sm">{user.fullName}</div>
+                          <div className="text-slate-400 text-[0.7rem] mb-1.5">{getRoleLabel()}</div>
+                          <div className="text-slate-200 leading-relaxed mb-2">{getPermissionText()}</div>
+                          {showInfoIcon && (
+                            <div className="pt-2 border-t border-slate-600">
+                              <div className="text-amber-300 text-[0.7rem] mb-2">
+                                Nhân viên đã bị vô hiệu hóa ở màn hình khác
+                              </div>
+                              {isEditMode && flowId && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation()
+                                    handleUpdateEnabled(true)
+                                  }}
+                                  className="w-full px-2 py-1 text-[0.7rem] bg-green-600 hover:bg-green-700 rounded text-white transition-colors"
+                                >
+                                  Kích hoạt lại user
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )
+                }
+
                 return (
-                  <button
-                    key={user.userId}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => toggleUser(user.userId)}
-                    className={`px-2 py-0.5 rounded border text-xs font-medium transition-colors ${isSelected
-                      ? "border-primary bg-primary text-white"
-                      : "border-line bg-white text-slate-700 hover:border-primary"
-                      } ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
-                  >
-                    {user.fullName ?? user.username ?? user.userId}
-                  </button>
+                  <>
+                    {/* Lead và Manager */}
+                    {leadOrManagerUsers.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                            Trưởng nhóm & Quản lý
+                          </span>
+                          <div className="flex-1 h-px bg-line" />
+                          <span className="text-xs text-slate-500">{leadOrManagerUsers.length}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {leadOrManagerUsers.map(renderUserButton)}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Member */}
+                    {memberUsers.length > 0 && (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-semibold text-slate-600 uppercase tracking-wide">
+                            Thành viên
+                          </span>
+                          <div className="flex-1 h-px bg-line" />
+                          <span className="text-xs text-slate-500">{memberUsers.length}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {memberUsers.map(renderUserButton)}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )
-              })}
+              })()}
             </div>
           </div>
         )

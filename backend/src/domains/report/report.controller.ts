@@ -6,6 +6,7 @@ import {
   AdSpendReportRequestDto,
   AdSpendUsersReportResponseDto,
 } from "./dto/ad-spend-report.dto";
+import { DailyRevenueResponseDto } from "./dto/daily-revenue.dto";
 import { ReportService } from "./report.service";
 import { CurrentUserId } from "src/common/decorators";
 
@@ -59,5 +60,16 @@ export class ReportController {
     @CurrentUserId() userId: string,
   ): Promise<HttpResult> {
     return this.reportService.updateAdSpendReport(userId);
+  }
+
+  /**
+   * Lấy dữ liệu daily revenue theo khoảng thời gian
+   * POST /report/ad-spend/daily-revenue
+   */
+  @Post("ad-spend/daily-revenue")
+  async getDailyRevenueReport(
+    @Body() body: AdSpendReportRequestDto,
+  ): Promise<DailyRevenueResponseDto> {
+    return this.reportService.getDailyRevenueReport(body);
   }
 }

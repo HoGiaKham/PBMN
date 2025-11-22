@@ -7,7 +7,15 @@ import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { getAllOrders, GetAllOrdersParams, Order, updateOrderStatus } from "@/features/orders"
+import {
+  getAllOrders,
+  GetAllOrdersParams,
+  Order,
+  updateOrderStatus,
+  getOrderStatistics,
+  GetOrderStatisticsParams,
+  OrderStatisticsItem,
+} from "@/features/orders"
 import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
@@ -133,22 +141,43 @@ function StatusDropdownCell({ order, onStatusUpdate }: StatusDropdownCellProps) 
 interface StatusTabsProps {
   selectedStatus: string | null
   onStatusChange: (status: string | null) => void
+  statistics?: OrderStatisticsItem[]
+  total?: number
 }
 
-function StatusTabs({ selectedStatus, onStatusChange }: StatusTabsProps) {
+function StatusTabs({
+  selectedStatus,
+  onStatusChange,
+  statistics = [],
+  total = 0,
+}: StatusTabsProps) {
   const tabsContainerRef = useRef<HTMLDivElement>(null)
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
 
+  // Create a map for quick lookup of statistics by status
+  const statisticsMap = useMemo(() => {
+    const map = new Map<string, number>()
+    statistics.forEach((item) => {
+      map.set(item.status, item.count)
+    })
+    return map
+  }, [statistics])
+
   const allTabs = useMemo(() => {
     return [
-      { value: null, label: "Tất cả" },
+      { value: null, label: "Tất cả", count: total },
       ...Object.values(OrderStatus).map((status) => {
         const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
-        return { value: status, label: config?.label || status }
+        const count = statisticsMap.get(status) || 0
+        return {
+          value: status,
+          label: config?.label || status,
+          count,
+        }
       }),
     ]
-  }, [])
+  }, [statisticsMap, total])
 
   const updateScrollButtons = useCallback(() => {
     const container = tabsContainerRef.current
@@ -225,7 +254,7 @@ function StatusTabs({ selectedStatus, onStatusChange }: StatusTabsProps) {
               key={tab.value || "all"}
               onClick={() => onStatusChange(tab.value)}
               className={clsx(
-                "relative flex items-center px-3 py-1.5 cursor-pointer transition-all duration-200 whitespace-nowrap",
+                "relative flex items-center gap-2 px-3 py-1.5 cursor-pointer transition-all duration-200 whitespace-nowrap",
                 "font-medium text-xs",
                 selectedStatus === tab.value
                   ? "text-blue-600 bg-blue-50/50"
@@ -233,6 +262,16 @@ function StatusTabs({ selectedStatus, onStatusChange }: StatusTabsProps) {
               )}
             >
               <span>{tab.label}</span>
+              <span
+                className={clsx(
+                  "px-1.5 py-0.5 rounded text-xs font-semibold",
+                  selectedStatus === tab.value
+                    ? "bg-blue-100 text-blue-700"
+                    : "bg-slate-100 text-slate-600",
+                )}
+              >
+                {tab.count}
+              </span>
             </button>
           ))}
         </div>
@@ -265,7 +304,7 @@ export default function OrdersPage() {
   // Pagination
   const { page, limit, setPage, setLimit } = useTablePagination(1, 100)
 
-  // Build query params
+  // Build query params for orders list
   const queryParams: GetAllOrdersParams = useMemo(() => {
     const params: GetAllOrdersParams = { page, limit }
     if (selectedStatus) params.status = selectedStatus
@@ -273,9 +312,25 @@ export default function OrdersPage() {
     return params
   }, [selectedStatus, search, page, limit])
 
+  // Build query params for statistics (same filters but no pagination/status)
+  const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
+    const params: GetOrderStatisticsParams = {}
+    if (search) params.search = search
+    return params
+  }, [search])
+
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: [ORDERS_KEY, queryParams],
     queryFn: () => getAllOrders(queryParams),
+    ...queryClientParams,
+  })
+
+  const {
+    data: statisticsData,
+    refetch: refetchStatistics,
+  } = useQuery({
+    queryKey: [`${ORDERS_KEY}-statistics`, statisticsParams],
+    queryFn: () => getOrderStatistics(statisticsParams),
     ...queryClientParams,
   })
 
@@ -326,6 +381,7 @@ export default function OrdersPage() {
           title: "Cập nhật trạng thái thành công",
         })
         refetch()
+        refetchStatistics()
       } catch (e: any) {
         showToast({
           status: "failed",
@@ -333,7 +389,7 @@ export default function OrdersPage() {
         })
       }
     },
-    [refetch],
+    [refetch, refetchStatistics],
   )
 
   useEffect(() => {
@@ -348,11 +404,12 @@ export default function OrdersPage() {
           type: "reset",
           onClick: () => {
             refetch()
+            refetchStatistics()
           },
         },
       ],
     })
-  }, [setHeaderSectionPage, refetch])
+  }, [setHeaderSectionPage, refetch, refetchStatistics])
 
   return (
     <section>
@@ -367,6 +424,7 @@ export default function OrdersPage() {
               onSubmit={() => {
                 setPage(1)
                 refetch()
+                refetchStatistics()
               }}
               debounceDelay={300}
             />
@@ -375,7 +433,12 @@ export default function OrdersPage() {
       </div>
 
       {/* Tabs for status filtering */}
-      <StatusTabs selectedStatus={selectedStatus} onStatusChange={handleStatusChange} />
+      <StatusTabs
+        selectedStatus={selectedStatus}
+        onStatusChange={handleStatusChange}
+        statistics={statisticsData?.statistics}
+        total={statisticsData?.total}
+      />
 
       <div className="p-content min-h-[calc(100vh-var(--header-height)-var(--header-section-height)-120px)]">
         <OrderTable

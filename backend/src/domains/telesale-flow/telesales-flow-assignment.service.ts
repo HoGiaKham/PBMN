@@ -4,28 +4,27 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { InjectRepository, InjectDataSource } from "@nestjs/typeorm";
+import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
+import { UserGroupRole, UserGroupType } from "src/shared/enums/user-group.enums";
 import { DataSource, In, Repository } from "typeorm";
-import { TelesalesFlowAssignmentEntity } from "./entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentChannelEntity } from "./entities/telesales-flow-assignment-channel.entity";
-import { TelesalesFlowAssignmentGroupEntity } from "./entities/telesales-flow-assignment-group.entity";
-import { TelesalesFlowAssignmentUserEntity } from "./entities/telesales-flow-assignment-user.entity";
+import { Channel } from "../channels/entities/channel.entity";
+import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
+import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
+import { User } from "../users/entities/user.entity";
 import { CreateTelesalesFlowAssignmentDto } from "./dto/create-telesales-flow-assignment.dto";
-import { UpdateTelesalesFlowAssignmentDto } from "./dto/update-telesales-flow-assignment.dto";
+import { FlowUserMatrixGroupDto } from "./dto/lead-flow-user-matrix.dto";
+import { ResolveTelesalesFlowUsersDto } from "./dto/resolve-telesales-flow-users.dto";
 import {
   AssignmentFlowChannelOption,
   AssignmentFlowUserDto,
   TelesalesFlowAssignmentDetailDto,
   TelesalesFlowAssignmentSummaryDto,
 } from "./dto/telesales-flow-assignment-response.dto";
-import { FlowUserMatrixGroupDto } from "./dto/lead-flow-user-matrix.dto";
-import { UserGroupRole, UserGroupType } from "src/shared/enums/user-group.enums";
-import { Channel } from "../channels/entities/channel.entity";
-import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
-import { FlowInitialStatusConfig } from "./entities/telesales-flow-assignment.entity";
-import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
-import { User } from "../users/entities/user.entity";
-import { ResolveTelesalesFlowUsersDto } from "./dto/resolve-telesales-flow-users.dto";
+import { UpdateTelesalesFlowAssignmentDto } from "./dto/update-telesales-flow-assignment.dto";
+import { TelesalesFlowAssignmentChannelEntity } from "./entities/telesales-flow-assignment-channel.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "./entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentUserEntity } from "./entities/telesales-flow-assignment-user.entity";
+import { FlowInitialStatusConfig, TelesalesFlowAssignmentEntity } from "./entities/telesales-flow-assignment.entity";
 
 @Injectable()
 export class TelesalesFlowAssignmentService {
@@ -48,7 +47,7 @@ export class TelesalesFlowAssignmentService {
     private readonly userRepository: Repository<User>,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async findAll(): Promise<TelesalesFlowAssignmentSummaryDto[]> {
     const flows = await this.flowRepository.find({
@@ -61,10 +60,10 @@ export class TelesalesFlowAssignmentService {
       ],
     });
 
-    // Load assignedUserIds từ TelesalesFlowAssignmentUserEntity (chỉ lấy enabled)
+    // Load assignedUserIds từ TelesalesFlowAssignmentUserEntity (chỉ lấy enabled và canReceiveTasks)
     const flowIds = flows.map((flow) => flow.id);
     const enabledUsers = await this.flowUserRepository.find({
-      where: { flowId: In(flowIds), isEnabled: true },
+      where: { flowId: In(flowIds), isEnabled: true, canReceiveTasks: true },
       select: ["flowId", "userId"],
     });
 
@@ -100,15 +99,32 @@ export class TelesalesFlowAssignmentService {
       );
     }
 
-    // Load assignedUserIds từ TelesalesFlowAssignmentUserEntity (chỉ lấy enabled)
-    const enabledUsers = await this.flowUserRepository.find({
-      where: { flowId: id, isEnabled: true },
-      select: ["userId"],
+    // Load tất cả users trong flow để trả về userResponsibilities
+    const flowUsers = await this.flowUserRepository.find({
+      where: { flowId: id },
+      select: ["userId", "isEnabled", "canReceiveTasks", "canManageTasks"],
     });
 
-    flow.assignedUserIds = enabledUsers.map((u) => u.userId);
+    // assignedUserIds chỉ chứa users có isEnabled = true VÀ canReceiveTasks = true (để truy vấn nhanh)
+    const activeUsers = flowUsers.filter(
+      (u) => u.isEnabled === true && u.canReceiveTasks === true,
+    );
+    flow.assignedUserIds = activeUsers.map((u) => u.userId);
 
-    return this.mapFlowToSummary(flow);
+    const summary = this.mapFlowToSummary(flow);
+
+    // Thêm userResponsibilities vào detail response
+    const userResponsibilities = flowUsers.map((u) => ({
+      userId: u.userId,
+      canReceiveTasks: u.canReceiveTasks,
+      canManageTasks: u.canManageTasks,
+      isEnabled: u.isEnabled,
+    }));
+
+    return {
+      ...summary,
+      userResponsibilities,
+    };
   }
 
   async create(
@@ -178,17 +194,38 @@ export class TelesalesFlowAssignmentService {
       );
       await flowGroupRepo.save(groupEntities);
 
-      // Sync TelesalesFlowAssignmentUserEntity với assignedUserIds
+      // Sync TelesalesFlowAssignmentUserEntity với assignedUserIds và responsibilities
       const flowUserRepo = manager.getRepository(TelesalesFlowAssignmentUserEntity);
-      const userEntities = finalAssignedUserIds.map((userId) =>
-        flowUserRepo.create({
+      const responsibilityMap = new Map<string, { canReceiveTasks?: boolean; canManageTasks?: boolean }>();
+      if (dto.userResponsibilities) {
+        dto.userResponsibilities.forEach((resp) => {
+          responsibilityMap.set(resp.userId, {
+            canReceiveTasks: resp.canReceiveTasks,
+            canManageTasks: resp.canManageTasks,
+          });
+        });
+      }
+
+      const userEntities = finalAssignedUserIds.map((userId) => {
+        const resp = responsibilityMap.get(userId);
+        return flowUserRepo.create({
           flowId: savedFlow.id,
           userId,
           isEnabled: true,
+          canReceiveTasks: resp?.canReceiveTasks ?? true,
+          canManageTasks: resp?.canManageTasks ?? false,
           updatedBy: userId,
-        }),
-      );
+        });
+      });
       await flowUserRepo.save(userEntities);
+
+      // Cập nhật assignedUserIds chỉ chứa user có isEnabled = true VÀ canReceiveTasks = true
+      const activeUserIds = userEntities
+        .filter((u) => u.isEnabled === true && u.canReceiveTasks === true)
+        .map((u) => u.userId);
+      await flowRepo.update(savedFlow.id, {
+        assignedUserIds: activeUserIds,
+      });
 
       // Reload entity với relations trong transaction thay vì gọi findOne (sử dụng repository chính)
       const flowWithRelations = await flowRepo.findOne({
@@ -319,9 +356,9 @@ export class TelesalesFlowAssignmentService {
         await flowGroupRepo.save(newGroups);
       }
 
-      // Sync TelesalesFlowAssignmentUserEntity với assignedUserIds mới
+      // Sync TelesalesFlowAssignmentUserEntity với assignedUserIds mới và responsibilities
       const flowUserRepo = manager.getRepository(TelesalesFlowAssignmentUserEntity);
-      
+
       // Lấy danh sách user hiện tại trong flow
       const existingUserRecords = await flowUserRepo.find({
         where: { flowId: id },
@@ -336,15 +373,35 @@ export class TelesalesFlowAssignmentService {
         await flowUserRepo.remove(usersToDelete);
       }
 
-      // Thêm các user mới hoặc cập nhật isEnabled cho user đã có
+      // Map responsibilities từ DTO
+      const responsibilityMap = new Map<string, { canReceiveTasks?: boolean; canManageTasks?: boolean }>();
+      if (dto.userResponsibilities) {
+        dto.userResponsibilities.forEach((resp) => {
+          responsibilityMap.set(resp.userId, {
+            canReceiveTasks: resp.canReceiveTasks,
+            canManageTasks: resp.canManageTasks,
+          });
+        });
+      }
+
+      // Thêm các user mới hoặc cập nhật cho user đã có
+      const activeUserIds: string[] = [];
       for (const userId of finalAssignedUserIds) {
         const existingRecord = existingUserRecords.find((r) => r.userId === userId);
+        const resp = responsibilityMap.get(userId);
+
         if (existingRecord) {
-          // Nếu đã có record, đảm bảo isEnabled = true
-          if (!existingRecord.isEnabled) {
-            existingRecord.isEnabled = true;
-            existingRecord.updatedBy = userId;
-            await flowUserRepo.save(existingRecord);
+          // Cập nhật record hiện có
+          existingRecord.isEnabled = true;
+          if (resp !== undefined) {
+            existingRecord.canReceiveTasks = resp.canReceiveTasks ?? existingRecord.canReceiveTasks;
+            existingRecord.canManageTasks = resp.canManageTasks ?? existingRecord.canManageTasks;
+          }
+          existingRecord.updatedBy = userId;
+          await flowUserRepo.save(existingRecord);
+          // Chỉ thêm vào assignedUserIds nếu isEnabled = true VÀ canReceiveTasks = true
+          if (existingRecord.isEnabled === true && existingRecord.canReceiveTasks === true) {
+            activeUserIds.push(userId);
           }
         } else {
           // Tạo record mới
@@ -352,11 +409,22 @@ export class TelesalesFlowAssignmentService {
             flowId: id,
             userId,
             isEnabled: true,
+            canReceiveTasks: resp?.canReceiveTasks ?? true,
+            canManageTasks: resp?.canManageTasks ?? false,
             updatedBy: userId,
           });
           await flowUserRepo.save(newRecord);
+          // Chỉ thêm vào assignedUserIds nếu isEnabled = true VÀ canReceiveTasks = true
+          if (newRecord.isEnabled === true && newRecord.canReceiveTasks === true) {
+            activeUserIds.push(userId);
+          }
         }
       }
+
+      // Cập nhật assignedUserIds chỉ chứa user có isEnabled = true VÀ canReceiveTasks = true
+      await flowRepo.update(id, {
+        assignedUserIds: activeUserIds,
+      });
 
       // Reload entity với relations trong transaction thay vì gọi findOne (sử dụng repository chính)
       const flowWithRelations = await flowRepo.findOne({
@@ -415,9 +483,9 @@ export class TelesalesFlowAssignmentService {
       return null;
     }
 
-    // Load assignedUserIds từ TelesalesFlowAssignmentUserEntity (chỉ lấy enabled)
+    // Load assignedUserIds từ TelesalesFlowAssignmentUserEntity (chỉ lấy enabled và canReceiveTasks)
     const enabledUsers = await this.flowUserRepository.find({
-      where: { flowId: flowChannel.flow.id, isEnabled: true },
+      where: { flowId: flowChannel.flow.id, isEnabled: true, canReceiveTasks: true },
       select: ["userId"],
     });
 
@@ -464,7 +532,7 @@ export class TelesalesFlowAssignmentService {
     userId: string,
   ): Promise<FlowUserMatrixGroupDto[]> {
     const leadMemberships = await this.groupMemberRepository.find({
-      where: { userId, role: UserGroupRole.LEAD },
+      where: { userId, role: In([UserGroupRole.LEAD, UserGroupRole.MANAGER]) },
       relations: ["group"],
     });
 
@@ -500,17 +568,17 @@ export class TelesalesFlowAssignmentService {
     const flowIds = Array.from(new Set(flowGroupLinks.map((link) => link.flowId)));
     const flows = flowIds.length
       ? await this.flowRepository.find({
-          where: { id: In(flowIds) },
-          relations: ["channels"],
-        })
+        where: { id: In(flowIds) },
+        relations: ["channels"],
+      })
       : [];
 
     // Load assignedUserIds và user overrides từ TelesalesFlowAssignmentUserEntity
     const flowUserRecords = flowIds.length
       ? await this.flowUserRepository.find({
-          where: { flowId: In(flowIds) },
-          select: ["flowId", "userId", "isEnabled", "updatedAt"],
-        })
+        where: { flowId: In(flowIds) },
+        select: ["flowId", "userId", "isEnabled", "updatedAt"],
+      })
       : [];
 
     const enabledUsersByFlowId = new Map<string, string[]>();
@@ -587,16 +655,16 @@ export class TelesalesFlowAssignmentService {
           const flow = flowMap.get(flowDto.flowId);
           const overrideMap = userOverridesByFlowId.get(flowDto.flowId);
           const override = overrideMap?.get(member.userId);
-          
+
           // Kiểm tra user có trong assignedUserIds của flow không (đã được check trong editor)
           const isAssigned = flow?.assignedUserIds?.includes(member.userId) ?? false;
-          
+
           // included = user đã được chọn tham gia flow (có trong assignedUserIds)
           const included = isAssigned;
-          
+
           // enabled: lấy từ TelesalesFlowAssignmentUserEntity, nếu không có record thì false
           const enabled = override?.isEnabled === true;
-          
+
           return {
             flowId: flowDto.flowId,
             included,
@@ -622,12 +690,28 @@ export class TelesalesFlowAssignmentService {
     });
   }
 
+  /**
+   * Cập nhật trạng thái isEnabled của user trong flow
+   * 
+   * Nghiệp vụ:
+   * - Chỉ Lead/Manager của group có thể cập nhật users trong group của họ
+   * - Method này chỉ cập nhật isEnabled (ví dụ: member nghỉ phép thì set isEnabled = false)
+   * - Không thay đổi canReceiveTasks hay canManageTasks (được quản lý ở flow editor)
+   * - Sau khi cập nhật, sync lại assignedUserIds trong flow entity
+   *   (chỉ lưu users có isEnabled = true VÀ canReceiveTasks = true để truy vấn nhanh)
+   * 
+   * @param flowId - ID của flow
+   * @param targetUserId - ID của user cần cập nhật
+   * @param actorId - ID của Lead/Manager thực hiện action
+   * @param enabled - Trạng thái mới (true: tham gia flow, false: tạm thời không tham gia)
+   */
   async updateFlowUserAssignment(
     flowId: string,
     targetUserId: string,
     actorId: string,
     enabled: boolean,
   ): Promise<{ flowId: string; userId: string; enabled: boolean }> {
+
     const flow = await this.flowRepository.findOne({
       where: { id: flowId },
       relations: ["groups"],
@@ -638,7 +722,6 @@ export class TelesalesFlowAssignmentService {
         `Không tìm thấy cấu hình luồng phân phối với id ${flowId}`,
       );
     }
-
     const flowGroupIds = flow.groups?.map((group) => group.groupId) ?? [];
     if (!flowGroupIds.length) {
       throw new BadRequestException(
@@ -646,10 +729,11 @@ export class TelesalesFlowAssignmentService {
       );
     }
 
+    // Kiểm tra actor có phải Lead của group trong flow không
     const leadGroups = await this.groupMemberRepository.find({
       where: {
         userId: actorId,
-        role: UserGroupRole.LEAD,
+        role: In([UserGroupRole.LEAD, UserGroupRole.MANAGER]),
         groupId: In(flowGroupIds),
       },
     });
@@ -660,6 +744,7 @@ export class TelesalesFlowAssignmentService {
       );
     }
 
+    // Kiểm tra target user có thuộc group mà actor quản lý không
     const leadGroupIds = leadGroups.map((group) => group.groupId);
     const targetMembership = await this.groupMemberRepository.findOne({
       where: { userId: targetUserId, groupId: In(leadGroupIds) },
@@ -671,6 +756,7 @@ export class TelesalesFlowAssignmentService {
       );
     }
 
+    // Tìm hoặc tạo record
     let record = await this.flowUserRepository.findOne({
       where: { flowId, userId: targetUserId },
     });
@@ -679,23 +765,32 @@ export class TelesalesFlowAssignmentService {
       record = this.flowUserRepository.create({
         flowId,
         userId: targetUserId,
+        // Mặc định: isEnabled theo param, canReceiveTasks theo param hoặc true, canManageTasks = false
+        isEnabled: enabled,
+        canReceiveTasks: enabled,
+        canManageTasks: false,
       });
-    }
+    } else {
+      // Cập nhật isEnabled và canReceiveTasks (nếu có), KHÔNG BAO GIỜ update canManageTasks
+      record.isEnabled = enabled;
+     }
 
-    record.isEnabled = enabled;
     record.updatedBy = actorId;
-
     await this.flowUserRepository.save(record);
 
-    // Sync lại assignedUserIds trong flow entity (chỉ lấy users có isEnabled = true)
-    const enabledUsers = await this.flowUserRepository.find({
-      where: { flowId, isEnabled: true },
-      select: ["userId"],
+    // Sync lại assignedUserIds trong flow entity
+    // Lấy tất cả users trong flow và chỉ thêm vào activeUserIds nếu isEnabled = true
+    const allUsers = await this.flowUserRepository.find({
+      where: { flowId },
+      select: ["userId", "isEnabled"],
     });
 
-    const enabledUserIds = enabledUsers.map((u) => u.userId);
+    const activeUserIds = allUsers
+      .filter((u) => u.isEnabled === true && u.canReceiveTasks === true)
+      .map((u) => u.userId);
+
     await this.flowRepository.update(flowId, {
-      assignedUserIds: enabledUserIds,
+      assignedUserIds: activeUserIds,
     });
 
     return { flowId, userId: targetUserId, enabled };
@@ -803,8 +898,12 @@ export class TelesalesFlowAssignmentService {
     members.forEach((member) => {
       if (!member.userId) return;
       const existing = userMap.get(member.userId);
+      const roleString = member.role as string; // Convert enum to string
       if (existing) {
-        existing.groupIds.push(member.groupId);
+        existing.groups.push({
+          groupId: member.groupId,
+          role: roleString,
+        });
         return;
       }
 
@@ -812,7 +911,12 @@ export class TelesalesFlowAssignmentService {
         userId: member.userId,
         fullName: member.user?.fullName,
         username: member.user?.username,
-        groupIds: [member.groupId],
+        groups: [
+          {
+            groupId: member.groupId,
+            role: roleString,
+          },
+        ],
       });
     });
 

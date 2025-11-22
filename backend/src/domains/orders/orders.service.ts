@@ -11,6 +11,16 @@ import { CustomersService } from "../customers/customers.service";
 import { OrderStatus, OrderType } from "src/shared/enums/order.enums";
 import { GetOrderDto } from "./dto/get-order.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
+import {
+  OrderStatisticsResponse,
+  OrderStatisticsItem,
+} from "./dto/order-statistics-response.dto";
+import { GetOrderStatisticsDto } from "./dto/get-order-statistics.dto";
+import {
+  OrderDashboardResponse,
+  OrderDashboardData,
+} from "./dto/order-dashboard-response.dto";
+import { GetOrderDashboardDto } from "./dto/get-order-dashboard.dto";
 
 @Injectable()
 export class OrdersService {
@@ -400,5 +410,190 @@ export class OrdersService {
    */
   async delete(id: string): Promise<void> {
     await this.orderRepository.delete(id);
+  }
+
+  /**
+   * Lấy thống kê đơn hàng theo status
+   * Tính tổng TẤT CẢ đơn hàng thỏa mãn filter (không phân trang)
+   * Ví dụ: search "m" ra 300 items thì statistics sẽ hiển thị số liệu của 300 items đó
+   * Sử dụng cùng filters như findAll để đảm bảo số liệu khớp
+   */
+  async getStatistics(
+    userId: string,
+    payload: GetOrderStatisticsDto,
+  ): Promise<OrderStatisticsResponse> {
+    const { search } = payload;
+
+    const query = this.orderRepository
+      .createQueryBuilder("order")
+      .leftJoin("order.creator", "creator")
+      .select("order.orderStatus", "status")
+      .addSelect("COUNT(order.id)", "count")
+      .groupBy("order.orderStatus");
+
+    // Apply same search filter as findAll
+    // Statistics tính tổng TẤT CẢ đơn hàng thỏa mãn filter, không phân trang
+    if (search) {
+      query.andWhere(
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search)",
+        { search: `%${search}%` },
+      );
+    }
+
+    const results = await query.getRawMany<{ status: string; count: string }>();
+
+    // Convert count from string to number and format response
+    const statistics: OrderStatisticsItem[] = results.map((item) => ({
+      status: item.status,
+      count: parseInt(item.count, 10),
+    }));
+
+    // Calculate total - tổng tất cả đơn hàng thỏa mãn filter
+    const total = statistics.reduce((sum, item) => sum + item.count, 0);
+
+    return { statistics, total };
+  }
+
+  /**
+   * Lấy dữ liệu dashboard cho đơn hàng
+   * Bao gồm các số liệu cố định và trend data theo ngày
+   */
+  async getDashboard(
+    userId: string,
+    payload: GetOrderDashboardDto,
+  ): Promise<OrderDashboardResponse> {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+
+    const yesterdayStart = new Date(todayStart);
+    yesterdayStart.setDate(yesterdayStart.getDate() - 1);
+    const yesterdayEnd = new Date(yesterdayStart);
+    yesterdayEnd.setHours(23, 59, 59, 999);
+
+    // This week (Monday to today)
+    const currentDay = now.getDay();
+    const diff = currentDay === 0 ? -6 : 1 - currentDay;
+    const thisWeekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff, 0, 0, 0, 0);
+    const thisWeekEnd = new Date(now);
+
+    // Previous week (Monday to Sunday)
+    const previousWeekStart = new Date(thisWeekStart);
+    previousWeekStart.setDate(previousWeekStart.getDate() - 7);
+    const previousWeekEnd = new Date(thisWeekStart);
+    previousWeekEnd.setDate(previousWeekEnd.getDate() - 1);
+    previousWeekEnd.setHours(23, 59, 59, 999);
+
+    // This month
+    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    const thisMonthEnd = new Date(now);
+
+    // Previous month
+    const previousMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
+    const previousMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+
+    // Helper function to get statistics for a date range
+    const getStatsForRange = async (start: Date, end: Date) => {
+      const query = this.orderRepository
+        .createQueryBuilder("order")
+        .leftJoin("order.items", "items")
+        .select("COUNT(DISTINCT order.id)", "orderCount")
+        .addSelect("COALESCE(SUM(order.totalAmount), 0)", "totalAmount")
+        .addSelect("COALESCE(SUM(items.quantity), 0)", "productCount")
+        .where("order.createdAt >= :start", { start })
+        .andWhere("order.createdAt <= :end", { end });
+
+      const result = await query.getRawOne<{
+        orderCount: string;
+        totalAmount: string;
+        productCount: string;
+      }>();
+
+      return {
+        orderCount: parseInt(result?.orderCount || "0", 10),
+        totalAmount: parseFloat(result?.totalAmount || "0"),
+        productCount: parseInt(result?.productCount || "0", 10),
+      };
+    };
+
+    // Get all statistics in parallel
+    const [
+      today,
+      yesterday,
+      thisWeek,
+      previousWeek,
+      thisMonth,
+      previousMonth,
+    ] = await Promise.all([
+      getStatsForRange(todayStart, todayEnd),
+      getStatsForRange(yesterdayStart, yesterdayEnd),
+      getStatsForRange(thisWeekStart, thisWeekEnd),
+      getStatsForRange(previousWeekStart, previousWeekEnd),
+      getStatsForRange(thisMonthStart, thisMonthEnd),
+      getStatsForRange(previousMonthStart, previousMonthEnd),
+    ]);
+
+    const summary: OrderDashboardData = {
+      today,
+      yesterday,
+      thisWeek,
+      previousWeek,
+      thisMonth,
+      previousMonth,
+    };
+
+    // Get trend data
+    // Default to this week if no date range specified
+    const trendStart = payload.fromDate
+      ? new Date(payload.fromDate)
+      : thisWeekStart;
+    const trendEnd = payload.toDate
+      ? new Date(payload.toDate)
+      : thisWeekEnd;
+
+    // Generate date range for trend
+    const trendDates: Date[] = [];
+    const cursor = new Date(trendStart);
+    cursor.setHours(0, 0, 0, 0);
+    const end = new Date(trendEnd);
+    end.setHours(23, 59, 59, 999);
+
+    while (cursor <= end) {
+      trendDates.push(new Date(cursor));
+      cursor.setDate(cursor.getDate() + 1);
+    }
+
+    // Get daily statistics
+    const trendPromises = trendDates.map(async (date) => {
+      const dayStart = new Date(date);
+      dayStart.setHours(0, 0, 0, 0);
+      const dayEnd = new Date(date);
+      dayEnd.setHours(23, 59, 59, 999);
+
+      const dayStats = await this.orderRepository
+        .createQueryBuilder("order")
+        .leftJoin("order.items", "items")
+        .select("COUNT(DISTINCT order.id)", "orderCount")
+        .addSelect("COALESCE(SUM(order.totalAmount), 0)", "totalAmount")
+        .addSelect("COALESCE(SUM(items.quantity), 0)", "productCount")
+        .where("order.createdAt >= :start", { start: dayStart })
+        .andWhere("order.createdAt <= :end", { end: dayEnd })
+        .getRawOne<{ orderCount: string; totalAmount: string; productCount: string }>();
+
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return {
+        date: `${year}-${month}-${day}`,
+        orderCount: parseInt(dayStats?.orderCount || "0", 10),
+        totalAmount: parseFloat(dayStats?.totalAmount || "0"),
+        productCount: parseInt(dayStats?.productCount || "0", 10),
+      };
+    });
+
+    const trend = await Promise.all(trendPromises);
+
+    return { summary, trend };
   }
 }

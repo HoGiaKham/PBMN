@@ -14,6 +14,7 @@ import {
 import { Type } from "class-transformer";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { UserGroupType } from "src/shared/enums/user-group.enums";
+import { UserResponsibilityDto } from "./user-responsibility.dto";
 
 class FlowInitialStatusItemDto {
   @IsUUID7()
@@ -84,5 +85,11 @@ export class CreateTelesalesFlowAssignmentDto {
   @ValidateNested()
   @Type(() => InitialStatusConfigDto)
   initialStatusConfig?: InitialStatusConfigDto;
+
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => UserResponsibilityDto)
+  userResponsibilities?: UserResponsibilityDto[];
 }
 

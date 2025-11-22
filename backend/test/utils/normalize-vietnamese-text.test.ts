@@ -59,6 +59,7 @@ const testCases: TestCase[] = [
 	{ input: "Lê Văn Đức", expected: "le van duc", description: "Name with Đ" },
 	{ input: "Phạm Thị Mai", expected: "pham thi mai", description: "Name with Phạm" },
 	{ input: "Hoàng Văn Nam", expected: "hoang van nam", description: "Name with Hoàng" },
+	{ input: "Nguyễn Phương Phương", expected: "nguyen phuong phuong", description: "Name with repeated Phương" },
 ];
 
 /* --------------------- TEST SCRIPT --------------------- */

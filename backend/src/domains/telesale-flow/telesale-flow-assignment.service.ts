@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository, InjectDataSource } from "@nestjs/typeorm";
@@ -28,6 +29,8 @@ import { ResolveTelesalesFlowUsersDto } from "./dto/resolve-telesales-flow-users
 
 @Injectable()
 export class TelesalesFlowAssignmentService {
+  private readonly logger = new Logger(TelesalesFlowAssignmentService.name);
+
   constructor(
     @InjectRepository(TelesalesFlowAssignmentEntity)
     private readonly flowRepository: Repository<TelesalesFlowAssignmentEntity>,
@@ -47,7 +50,7 @@ export class TelesalesFlowAssignmentService {
     private readonly userRepository: Repository<User>,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async findAll(): Promise<TelesalesFlowAssignmentSummaryDto[]> {
     const flows = await this.flowRepository.find({
@@ -422,9 +425,9 @@ export class TelesalesFlowAssignmentService {
     const flowIds = Array.from(new Set(flowGroupLinks.map((link) => link.flowId)));
     const flows = flowIds.length
       ? await this.flowRepository.find({
-          where: { id: In(flowIds) },
-          relations: ["channels"],
-        })
+        where: { id: In(flowIds) },
+        relations: ["channels"],
+      })
       : [];
 
     const overridesMap = await this.loadFlowUserOverrides(flowIds);
@@ -480,13 +483,13 @@ export class TelesalesFlowAssignmentService {
           const flow = flowMap.get(flowDto.flowId);
           const overrideMap = overridesMap.get(flowDto.flowId);
           const override = overrideMap?.get(member.userId);
-          
+
           // Kiểm tra user có trong assignedUserIds của flow không (đã được check trong editor)
           const isAssigned = flow?.assignedUserIds?.includes(member.userId) ?? false;
-          
+
           // included = user đã được chọn tham gia flow
           const included = isAssigned;
-          
+
           // enabled: nếu đã được chọn (included), kiểm tra override, nếu không có override thì mặc định true
           // Nếu chưa được chọn (included = false), thì enabled = false
           let enabled = false;
@@ -498,7 +501,7 @@ export class TelesalesFlowAssignmentService {
               enabled = true;
             }
           }
-          
+
           return {
             flowId: flowDto.flowId,
             included,
@@ -551,7 +554,7 @@ export class TelesalesFlowAssignmentService {
     const leadGroups = await this.groupMemberRepository.find({
       where: {
         userId: actorId,
-        role: UserGroupRole.LEAD,
+        role: In([UserGroupRole.LEAD, UserGroupRole.MANAGER]),
         groupId: In(flowGroupIds),
       },
     });
@@ -707,8 +710,12 @@ export class TelesalesFlowAssignmentService {
     members.forEach((member) => {
       if (!member.userId) return;
       const existing = userMap.get(member.userId);
+      const roleString = member.role as string; // Convert enum to string
       if (existing) {
-        existing.groupIds.push(member.groupId);
+        existing.groups.push({
+          groupId: member.groupId,
+          role: roleString,
+        });
         return;
       }
 
@@ -716,7 +723,12 @@ export class TelesalesFlowAssignmentService {
         userId: member.userId,
         fullName: member.user?.fullName,
         username: member.user?.username,
-        groupIds: [member.groupId],
+        groups: [
+          {
+            groupId: member.groupId,
+            role: roleString,
+          },
+        ],
       });
     });
 

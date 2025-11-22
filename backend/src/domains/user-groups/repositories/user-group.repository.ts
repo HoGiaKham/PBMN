@@ -44,9 +44,39 @@ export class UserGroupRepository implements IUserGroupRepository {
 
     const skip = (page - 1) * limit;
     queryBuilder
-      .leftJoinAndSelect("group.creator", "creator")
+      .select([
+        // UserGroupEntity fields (exclude importMetadata)
+        "group.id",
+        "group.createdAt",
+        "group.updatedAt",
+        "group.name",
+        "group.description",
+        "group.type",
+        "group.createdBy",
+        "group.isActive",
+        "group.config",
+      ])
+      .leftJoin("group.creator", "creator")
+      .addSelect([
+        // Creator User fields (exclude password, importMetadata)
+        "creator.id",
+        "creator.createdAt",
+        "creator.updatedAt",
+        "creator.username",
+        "creator.fullName",
+        "creator.isActive",
+      ])
       .leftJoinAndSelect("group.members", "members")
-      .leftJoinAndSelect("members.user", "memberUser")
+      .leftJoin("members.user", "memberUser")
+      .addSelect([
+        // Member User fields (exclude password, importMetadata)
+        "memberUser.id",
+        "memberUser.createdAt",
+        "memberUser.updatedAt",
+        "memberUser.username",
+        "memberUser.fullName",
+        "memberUser.isActive",
+      ])
       .skip(skip)
       .take(limit)
       .orderBy("group.createdAt", "DESC");

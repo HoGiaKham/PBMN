@@ -1,5 +1,6 @@
 import { getProfile } from "@/features/auth/services/auth-service"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { setPermissions, setRoles } from "@/lib/shared/permissions-storage"
 import { useEffect, useRef, useState } from "react"
 
 export function useInitAuth() {
@@ -16,7 +17,18 @@ export function useInitAuth() {
     const fetchCurrentUser = async () => {
       try {
         const res = await getProfile()
-        setCurrentUser(res?.id ? res : null)
+        if (res?.id) {
+          setCurrentUser(res)
+          // Store permissions and roles in localStorage for frontend access
+          if (res.permissions && Array.isArray(res.permissions)) {
+            setPermissions(res.permissions)
+          }
+          if (res.roles && Array.isArray(res.roles)) {
+            setRoles(res.roles)
+          }
+        } else {
+          setCurrentUser(null)
+        }
       } catch {
         setCurrentUser(null)
       } finally {

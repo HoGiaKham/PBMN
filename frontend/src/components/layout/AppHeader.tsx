@@ -232,7 +232,7 @@ function UserDropdown() {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute right-0 mt-2 w-[240px] bg-white border border-line rounded-df shadow-lg z-50"
+            className="absolute right-0 mt-2 w-[260px] bg-white border border-line rounded-df shadow-lg z-50"
           >
             {/* User Info */}
             <div className="px-3 py-3 border-b border-line">
@@ -254,7 +254,7 @@ function UserDropdown() {
               </div>
               {/* Roles */}
               {currentUser?.roles && currentUser.roles.length > 0 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide mt-2.5">
+                <div className="flex flex-wrap items-center gap-1.5 overflow-x-auto scrollbar-hide mt-2.5">
                   {currentUser.roles.map((role) => (
                     <span
                       key={role}

@@ -1,4 +1,3 @@
-import { User } from "@/features/user/types"
 
 export interface LoginRequestDto {
   username: string
@@ -6,7 +5,6 @@ export interface LoginRequestDto {
 }
 
 export interface LoginResponseDto {
-  accessToken: string
-  refreshToken: string
-  user: User
+  message: string
+  expiresInMs?: number // Expiration time in milliseconds (from backend JWT_EXPIRES_IN_MS)
 }

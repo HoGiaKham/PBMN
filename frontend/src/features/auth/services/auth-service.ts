@@ -1,5 +1,5 @@
 import { getRuntimeConfig, httpRequest } from "@/lib/server"
-import { clearPermissionsCookie } from "@/lib/server/permissions-cookie"
+import { clearAuthData } from "@/lib/shared/permissions-storage"
 import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"
 import { HttpResult } from "@/lib/shared/types"
 import axios, { AxiosRequestConfig } from "axios"
@@ -67,11 +67,12 @@ export async function handleLogout(redirectTo = "/login") {
     // client cleanup (nếu có non-HttpOnly cookie vẫn xoá được)
     if (typeof window !== "undefined") {
       try {
+        // Clear auth data (permissions and roles) from localStorage
+        clearAuthData()
         localStorage.clear()
         sessionStorage.clear()
       } catch {}
       document.cookie = "auth_token=; Max-Age=0; path=/;"
-      clearPermissionsCookie()
       window.location.assign(redirectTo)
     }
   }

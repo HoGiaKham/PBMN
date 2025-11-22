@@ -18,6 +18,7 @@ import { useState } from "react"
 import { FiTrendingDown, FiTrendingUp } from "react-icons/fi"
 import { LuDollarSign, LuTrendingUp } from "react-icons/lu"
 import AdSpendData from "./AdSpendData"
+import DailyRevenueTable from "./DailyRevenueTable"
 import { SparklineSpendChart } from "./SparklineSpendChart"
 import StatCard from "./StatCard"
 import StatCardSmall from "./StatCardSmall"
@@ -272,6 +273,9 @@ export default function AdSpend() {
           isLoadingUserReport={isLoadingReport}
           onReportParamsChange={handleReportParamsChange}
         />
+
+        {/* Daily Revenue Table */}
+        <DailyRevenueTable />
       </div>
     </div>
   )

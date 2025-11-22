@@ -10,6 +10,20 @@ export interface GetAllOrdersParams {
   limit?: number
 }
 
+export interface GetOrderStatisticsParams {
+  search?: string
+}
+
+export interface OrderStatisticsItem {
+  status: string
+  count: number
+}
+
+export interface OrderStatisticsResponse {
+  statistics: OrderStatisticsItem[]
+  total: number
+}
+
 /**
  * Lấy tất cả đơn hàng
  */
@@ -65,4 +79,74 @@ export async function updateOrderStatus(id: string, orderStatus: OrderStatus): P
  */
 export async function deleteOrder(id: string): Promise<void> {
   return httpRequest(`/orders/${id}`, { method: "DELETE" })
+}
+
+/**
+ * Lấy thống kê đơn hàng theo status
+ */
+export async function getOrderStatistics(
+  params?: GetOrderStatisticsParams,
+): Promise<OrderStatisticsResponse> {
+  const query = params ? buildQueryParams(params) : undefined
+  return httpRequest("/orders/statistics", { method: "GET", query })
+}
+
+export interface GetOrderDashboardParams {
+  fromDate?: string
+  toDate?: string
+}
+
+export interface OrderDashboardData {
+  today: {
+    orderCount: number
+    totalAmount: number
+    productCount: number
+  }
+  yesterday: {
+    orderCount: number
+    totalAmount: number
+    productCount: number
+  }
+  thisWeek: {
+    orderCount: number
+    totalAmount: number
+    productCount: number
+  }
+  previousWeek: {
+    orderCount: number
+    totalAmount: number
+    productCount: number
+  }
+  thisMonth: {
+    orderCount: number
+    totalAmount: number
+    productCount: number
+  }
+  previousMonth: {
+    orderCount: number
+    totalAmount: number
+    productCount: number
+  }
+}
+
+export interface OrderDashboardTrendData {
+  date: string
+  orderCount: number
+  totalAmount: number
+  productCount: number
+}
+
+export interface OrderDashboardResponse {
+  summary: OrderDashboardData
+  trend: OrderDashboardTrendData[]
+}
+
+/**
+ * Lấy dữ liệu dashboard đơn hàng
+ */
+export async function getOrderDashboard(
+  params?: GetOrderDashboardParams,
+): Promise<OrderDashboardResponse> {
+  const query = params ? buildQueryParams(params) : undefined
+  return httpRequest("/orders/dashboard", { method: "GET", query })
 }

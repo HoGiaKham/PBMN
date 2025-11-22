@@ -34,6 +34,11 @@ export class TelesalesFlowAssignmentEntity extends BaseSnowflakeEntity {
   @Column({ default: true, name: "is_active" })
   isActive: boolean;
 
+  /**
+   * Danh sách user IDs có thể nhận task (để truy vấn nhanh)
+   * Chỉ chứa users có isEnabled = true VÀ canReceiveTasks = true
+   * Được sync tự động từ TelesalesFlowAssignmentUserEntity
+   */
   @Column({
     type: "jsonb",
     name: "assigned_user_ids",

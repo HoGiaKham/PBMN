@@ -61,3 +61,41 @@ export async function getAdSpendReportByChannel(
     body,
   })
 }
+
+export interface DailyRevenueData {
+  date: string
+  spend: number
+  messaging: number
+  initiateCheckout: number
+  purchase: number
+}
+
+export interface DailyRevenueResponse {
+  range: {
+    fromDate: string
+    toDate: string
+  }
+  data: DailyRevenueData[]
+}
+
+export async function getDailyRevenueReport(
+  payload: AdSpendReportRequest,
+): Promise<DailyRevenueResponse> {
+  const body: Record<string, unknown> = {
+    fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
+    toDate: payload.toDate.toLocaleDateString("sv-SE"),
+  }
+
+  if (payload.userIds && payload.userIds.length > 0) {
+    body.userIds = payload.userIds
+  }
+
+  if (payload.adChannelIds && payload.adChannelIds.length > 0) {
+    body.adChannelIds = payload.adChannelIds
+  }
+
+  return httpRequest("/report/ad-spend/daily-revenue", {
+    method: "POST",
+    body,
+  })
+}

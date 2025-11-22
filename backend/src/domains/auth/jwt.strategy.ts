@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { PassportStrategy } from "@nestjs/passport";
 import { Request } from "express";
@@ -19,7 +19,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: any) {
-    const { sub, username, exp, iat } = payload;
-    return { id: sub, username, exp, iat };
+    if (!payload || !payload.sub) {
+      throw new UnauthorizedException("Invalid token payload");
+    }
+    
+    // JWT payload contains: sub, username, fullName, roles, permissions
+    const { sub, username, fullName, roles, permissions, exp, iat } = payload;
+    return { 
+      id: sub, 
+      username, 
+      fullName,
+      roles: roles || [],
+      permissions: permissions || [],
+      exp, 
+      iat 
+    };
   }
 }

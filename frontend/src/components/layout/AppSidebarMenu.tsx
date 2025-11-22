@@ -65,6 +65,12 @@ export const menuItems: MenuItem[] = [
         href: "/report/ad-spend",
         icon: <GrLineChart size={sizeIcon} />,
         permission: "main.report.ad-spend",
+      },
+      {
+        label: "Báo cáo đơn hàng",
+        href: "/report/order",
+        icon: <GrLineChart size={sizeIcon} />,
+        permission: "main.report.ad-spend",
       }
     ],
   },

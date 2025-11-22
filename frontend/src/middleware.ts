@@ -1,6 +1,7 @@
-import { jwtVerify, decodeJwt } from "jose"
+import { jwtVerify } from "jose"
 import { JOSEError } from "jose/errors"
 import { NextRequest, NextResponse } from "next/server"
+import { getPermissionsFromToken } from "@/lib/shared/jwt-utils"
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET)
 
@@ -70,55 +71,9 @@ function getRequiredPermission(pathname: string): string | null {
 }
 
 /**
- * Extract permissions from JWT token payload (if available)
- * Fallback: Try to get from cookie cache
- */
-function getPermissionsFromToken(token: string): string[] {
-  try {
-    const decoded = decodeJwt(token)
-    // Try different possible fields for permissions
-    if (decoded.permissions && Array.isArray(decoded.permissions)) {
-      return decoded.permissions as string[]
-    }
-    if (decoded.permission && Array.isArray(decoded.permission)) {
-      return decoded.permission as string[]
-    }
-    // If roles array with permissions
-    if (decoded.roles && Array.isArray(decoded.roles)) {
-      const roles = decoded.roles as any[]
-      const permissions = roles.flatMap((r: any) => {
-        if (r.permissions && Array.isArray(r.permissions)) {
-          return r.permissions.map((p: any) => p.action || p)
-        }
-        return []
-      })
-      if (permissions.length > 0) return permissions
-    }
-    return []
-  } catch {
-    return []
-  }
-}
-
-/**
- * Get permissions from cookie cache (set by frontend after login)
- */
-function getPermissionsFromCookie(request: NextRequest): string[] {
-  try {
-    const permissionsCookie = request.cookies.get("user_permissions")?.value
-    if (!permissionsCookie) return []
-    
-    const decoded = decodeURIComponent(permissionsCookie)
-    const permissions = JSON.parse(decoded)
-    return Array.isArray(permissions) ? permissions : []
-  } catch {
-    return []
-  }
-}
-
-/**
  * Fetch permissions from internal API route
- * This is a fallback when permissions are not in token or cookie
+ * This is a fallback when permissions are not in JWT token
+ * API route will call backend /auth/me to get permissions
  */
 async function fetchPermissionsFromAPI(request: NextRequest): Promise<string[]> {
   try {
@@ -128,6 +83,8 @@ async function fetchPermissionsFromAPI(request: NextRequest): Promise<string[]> 
       headers: {
         Cookie: request.headers.get("cookie") || "",
       },
+      // Cache for 5 minutes to reduce DB calls
+      next: { revalidate: 300 },
     })
     
     if (!response.ok) return []
@@ -172,24 +129,21 @@ export async function middleware(request: NextRequest) {
     // Check permission if route requires it
     const requiredPermission = getRequiredPermission(pathname)
     if (requiredPermission) {
-      // Try to get permissions from multiple sources (priority order)
+      // Try to get permissions from JWT token first (fastest)
       let userPermissions = getPermissionsFromToken(token)
       
-      // Fallback 1: Try cookie cache
+      // If no permissions in token, fetch from API (fallback)
+      // This handles cases where token was issued before permissions were added to payload
       if (userPermissions.length === 0) {
-        userPermissions = getPermissionsFromCookie(request)
-      }
-      
-      // Fallback 2: Fetch from API (only if still no permissions)
-      // Note: This adds latency, so we prefer token or cookie
-      if (userPermissions.length === 0) {
+        console.log(`No permissions in token, fetching from API for route "${pathname}"`)
         userPermissions = await fetchPermissionsFromAPI(request)
       }
       
-      // If still no permissions, allow access (backend will handle permission check)
+      // If still no permissions after fetching, deny access for security
+      // Don't allow access and rely on backend - this is a security risk
       if (userPermissions.length === 0) {
-        console.log(`No permissions found for route "${pathname}", allowing access (backend will check)`)
-        return NextResponse.next()
+        console.warn(`No permissions found for route "${pathname}", denying access`)
+        return NextResponse.redirect(new URL("/home", request.url))
       }
       
       // Check if user has required permission

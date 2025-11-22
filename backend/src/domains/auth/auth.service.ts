@@ -8,7 +8,7 @@ export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
-  ) {}
+  ) { }
 
   /**
    * Validates user credentials and returns a JWT token if successful.
@@ -18,14 +18,17 @@ export class AuthService {
    */
   async login(loginDto: LoginDto) {
     const user = await this.usersService.findByUsername(loginDto.username);
-    if (
-      !user ||
-      !user.isActive ||
-      !(await this.usersService.validatePassword(
-        loginDto.password,
-        user.password,
-      ))
-    ) {
+    
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException("Invalid credentials");
+    }
+    
+    const passwordValid = await this.usersService.validatePassword(
+      loginDto.password,
+      user.password,
+    );
+    
+    if (!passwordValid) {
       throw new UnauthorizedException("Invalid credentials");
     }
 
@@ -35,18 +38,23 @@ export class AuthService {
       throw new UnauthorizedException("User not found");
     }
 
-    // Extract permissions from roles
-    const permissions = userWithRoles.roles.flatMap((r) =>
+    // Extract roles and permissions
+    const roles = userWithRoles.roles.map((r) => r.name);
+    const allPermissions = userWithRoles.roles.flatMap((r) =>
       r.permissions.map((p) => p.action),
     );
+    // Remove duplicate permissions
+    const uniquePermissions = Array.from(new Set(allPermissions));
 
+    // JWT payload includes all necessary info for frontend and middleware
     const payload = {
       sub: user.id,
       username: user.username,
-      permissions,
+      fullName: userWithRoles.fullName,
+      roles: roles,
+      permissions: uniquePermissions,
     };
     const access_token = this.jwtService.sign(payload);
-
     return { access_token };
   }
 
@@ -57,14 +65,19 @@ export class AuthService {
       throw new UnauthorizedException("User not found");
     }
 
+    // Extract permissions from all roles and remove duplicates
+    const allPermissions = user.roles.flatMap((r) =>
+      r.permissions.map((p) => p.action),
+    );
+    // Remove duplicate permissions using Set
+    const uniquePermissions = Array.from(new Set(allPermissions));
+
     return {
       id: user.id,
       username: user.username,
       fullName: user.fullName,
       roles: user.roles.map((r) => r.name),
-      permissions: user.roles.flatMap((r) =>
-        r.permissions.map((p) => p.action),
-      ),
+      permissions: uniquePermissions,
     };
   }
 }

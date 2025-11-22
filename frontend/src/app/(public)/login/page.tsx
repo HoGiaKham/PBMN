@@ -2,7 +2,7 @@
 
 import { getProfile, login } from "@/features/auth/services/auth-service"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { setPermissionsCookie } from "@/lib/server/permissions-cookie"
+import { setPermissions, setRoles } from "@/lib/shared/permissions-storage"
 import { LuLock as Lock, LuUser as User } from "react-icons/lu"
 import Image from "next/image"
 import Link from "next/link"
@@ -27,9 +27,13 @@ export default function LoginPage() {
       const res = await getProfile()
       if (res.id) {
         setCurrentUser(res)
-        // Store permissions in cookie for middleware to read
+        // Store permissions and roles in localStorage for frontend access
+        // Roles and permissions are also in JWT token, but localStorage is faster for client-side checks
         if (res.permissions && Array.isArray(res.permissions)) {
-          setPermissionsCookie(res.permissions)
+          setPermissions(res.permissions)
+        }
+        if (res.roles && Array.isArray(res.roles)) {
+          setRoles(res.roles)
         }
         // Redirect to home page after successful login
         router.push("/home")

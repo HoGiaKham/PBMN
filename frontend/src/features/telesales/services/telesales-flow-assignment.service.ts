@@ -66,10 +66,11 @@ export async function updateFlowUserAssignment(
   flowId: string,
   userId: string,
   enabled: boolean,
+  canReceiveTasks?: boolean,
 ) {
   return httpRequest(`${BASE_URL}/${flowId}/users/${userId}`, {
     method: "PATCH",
-    body: { enabled },
+    body: { enabled, ...(canReceiveTasks !== undefined && { canReceiveTasks }) },
   })
 }
 

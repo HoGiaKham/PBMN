@@ -1,4 +1,5 @@
 import { handleLogout } from "@/features/auth/services/auth-service"
+import { clearAuthData } from "@/lib/shared/permissions-storage"
 import axios, { AxiosRequestConfig, Method } from "axios"
 import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
 
@@ -41,6 +42,8 @@ export default async function httpRequest<T = any, B = any>(
     return data
   } catch (error: any) {
     if (error?.response?.status === 401) {
+      // Clear permissions when unauthorized (token expired/invalid)
+      clearAuthData()
       await handleLogout("/login")
       return Promise.reject(new Error("Phiên đăng nhập đã hết hạn."))
     }
@@ -103,6 +106,8 @@ export async function httpUploadRequest<T = any>(
     return data
   } catch (error: any) {
     if (error?.response?.status === 401) {
+      // Clear permissions when unauthorized (token expired/invalid)
+      clearAuthData()
       await handleLogout("/login")
       return Promise.reject(new Error("Phiên đăng nhập đã hết hạn."))
     }

@@ -18,6 +18,10 @@ import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorat
 import { User } from "../users/entities/user.entity";
 import { GetOrderDto } from "./dto/get-order.dto";
 import { CurrentUserId } from "src/common/decorators";
+import { OrderStatisticsResponse } from "./dto/order-statistics-response.dto";
+import { GetOrderStatisticsDto } from "./dto/get-order-statistics.dto";
+import { OrderDashboardResponse } from "./dto/order-dashboard-response.dto";
+import { GetOrderDashboardDto } from "./dto/get-order-dashboard.dto";
 
 @Controller("orders")
 @UseGuards(JwtAuthGuard)
@@ -35,6 +39,22 @@ export class OrdersController {
     @Query() payload: GetOrderDto,
   ) {
     return this.ordersService.findAll(userId, payload);
+  }
+  
+  @Get("statistics")
+  async getStatistics(
+    @CurrentUserId() userId: string,
+    @Query() payload: GetOrderStatisticsDto,
+  ): Promise<OrderStatisticsResponse> {
+    return this.ordersService.getStatistics(userId, payload);
+  }
+
+  @Get("dashboard")
+  async getDashboard(
+    @CurrentUserId() userId: string,
+    @Query() payload: GetOrderDashboardDto,
+  ): Promise<OrderDashboardResponse> {
+    return this.ordersService.getDashboard(userId, payload);
   }
 
   @Get(":id")
@@ -75,4 +95,5 @@ export class OrdersController {
     await this.ordersService.delete(id);
     return { success: true };
   }
+
 }

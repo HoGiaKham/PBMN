@@ -8,8 +8,19 @@ export {
   updateOrder,
   updateOrderStatus,
   deleteOrder,
+  getOrderStatistics,
+  getOrderDashboard,
 } from "./services/order-service"
-export type { GetAllOrdersParams } from "./services/order-service"
+export type {
+  GetAllOrdersParams,
+  GetOrderStatisticsParams,
+  OrderStatisticsItem,
+  OrderStatisticsResponse,
+  GetOrderDashboardParams,
+  OrderDashboardData,
+  OrderDashboardTrendData,
+  OrderDashboardResponse,
+} from "./services/order-service"
 export {
   OrderType,
   OrderStatus,

@@ -23,9 +23,18 @@ export interface TelesalesFlowAssignmentSummaryDto {
   createdAt: Date;
 }
 
+export interface UserResponsibilityDto {
+  userId: string;
+  canReceiveTasks: boolean;
+  canManageTasks: boolean;
+  isEnabled?: boolean;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface TelesalesFlowAssignmentDetailDto
-  extends TelesalesFlowAssignmentSummaryDto {}
+  extends TelesalesFlowAssignmentSummaryDto {
+  userResponsibilities?: UserResponsibilityDto[];
+}
 
 export interface AssignmentFlowChannelOption {
   channelId: string;
@@ -39,6 +48,9 @@ export interface AssignmentFlowUserDto {
   userId: string;
   fullName?: string | null;
   username?: string | null;
-  groupIds: string[];
+  groups: Array<{
+    groupId: string;
+    role: string; // UserGroupRole: lead, manager, member
+  }>;
 }
 

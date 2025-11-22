@@ -27,6 +27,27 @@ export class ReportAdSpend {
   })
   spend: number;
 
+  @Column({
+    type: "integer",
+    default: 0,
+    name: "messaging",
+  })
+  messaging: number;
+
+  @Column({
+    type: "integer",
+    default: 0,
+    name: "initiate_checkout",
+  })
+  initiateCheckout: number;
+
+  @Column({
+    type: "integer",
+    default: 0,
+    name: "purchase",
+  })
+  purchase: number;
+  
   @UpdateDateColumn({ type: "timestamptz", name: "updated_at" })
   updatedAt: Date;
 }

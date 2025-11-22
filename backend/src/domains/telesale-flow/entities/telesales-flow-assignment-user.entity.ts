@@ -24,8 +24,27 @@ export class TelesalesFlowAssignmentUserEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "user_id" })
   user: User;
 
+  /**
+   * Trạng thái user còn trong flow hay không (tạm thời disable)
+   * - true: User đang tham gia flow
+   * - false: User tạm thời không tham gia flow (ví dụ: nghỉ phép)
+   */
   @Column({ type: "boolean", name: "is_enabled", default: true })
   isEnabled: boolean;
+
+  /**
+   * User có thể nhận task không
+   * - Để nhận task: phải isEnabled = true VÀ canReceiveTasks = true
+   */
+  @Column({ type: "boolean", name: "can_receive_tasks", default: true })
+  canReceiveTasks: boolean;
+
+  /**
+   * User có thể quản lý task không (dành cho lead/manager)
+   * - Để quản lý task: phải isEnabled = true VÀ canManageTasks = true
+   */
+  @Column({ type: "boolean", name: "can_manage_tasks", default: false })
+  canManageTasks: boolean;
 
   @Column({ type: "uuid", name: "updated_by", nullable: true })
   updatedBy?: string | null;
