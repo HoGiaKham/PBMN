@@ -1,12 +1,11 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 import { PaginatedResult } from "@/lib/shared/types"
 import {
-  TelesalesTask,
   SearchTelesalesTaskDto,
-  TelesalesTaskActivity,
-  TelesalesUserSettings,
   TaskStatistics,
+  TelesalesTask,
   TelesalesTaskLog,
+  TelesalesUserSettings
 } from "../types"
 
 /**

@@ -95,7 +95,6 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
       setNotes("")
       setCustomerNote("")
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId, conversation, conversationPhones, isEditMode]) // Chỉ reset khi selectedId thay đổi (chọn conversation khác)
 
   // Load data từ editingOrder khi vào edit mode

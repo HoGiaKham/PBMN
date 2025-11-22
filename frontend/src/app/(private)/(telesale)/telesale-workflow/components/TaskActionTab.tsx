@@ -1,34 +1,33 @@
 "use client"
 
-import React, { useCallback, useMemo, useState } from "react"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import { useTablePagination } from "@/hooks/useTablePagination"
+import SearchInput from "@/components/common/form/SearchInput"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import StatusBadge from "@/components/common/StatusBadge"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import {
-  CreateTelesalesTaskActionDto,
-  TelesalesTaskAction,
-  UpdateTelesalesTaskActionDto,
-} from "@/features/telesales/types"
 import {
   createTelesalesTaskAction,
   deleteTelesalesTaskAction,
   getTelesalesTaskActions,
   updateTelesalesTaskAction,
 } from "@/features/telesales/services/telesales-task-action.service"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { TELESALES_TASK_ACTION_KEY } from "@/lib/constants/query-key"
 import {
-  LuTrash2 as Trash2,
-  LuSettings as Settings,
+  CreateTelesalesTaskActionDto,
+  TelesalesTaskAction,
+  UpdateTelesalesTaskActionDto,
+} from "@/features/telesales/types"
+import { useTablePagination } from "@/hooks/useTablePagination"
+import { TELESALES_TASK_ACTION_KEY } from "@/lib/constants/query-key"
+import { formatDate, queryClientParams } from "@/lib/server"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useCallback, useMemo, useState } from "react"
+import { FaPlus } from "react-icons/fa"
+import {
   LuCheck as Check,
+  LuSettings as Settings,
+  LuTrash2 as Trash2,
   LuX as X,
 } from "react-icons/lu"
-import { IoAddCircle } from "react-icons/io5"
-import StatusBadge from "@/components/common/StatusBadge"
-import { formatDate, queryClientParams } from "@/lib/server"
-import SearchInput from "@/components/common/form/SearchInput"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-import { FaPlus } from "react-icons/fa"
 
 type EditingRow = {
   id: string | "new"

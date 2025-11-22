@@ -23,7 +23,8 @@ export interface JWTPayload {
 export function decodeToken(token: string): JWTPayload | null {
   try {
     const decoded = decodeJwt(token)
-    return decoded as JWTPayload
+    // Convert jose JWTPayload to our custom JWTPayload type
+    return decoded as unknown as JWTPayload
   } catch {
     return null
   }
