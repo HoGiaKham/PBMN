@@ -2,8 +2,7 @@ import { CustomerSource, CustomerType, CustomerStatus } from "@/lib/shared/enums
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface Address {
-  street1?: string
-  street2?: string
+  address?: string
   city?: string
   state?: string
   postalCode?: string

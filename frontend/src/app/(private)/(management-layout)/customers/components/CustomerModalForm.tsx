@@ -84,7 +84,7 @@ export default function CustomerModalForm({
                 <LuPhone size={14} className="text-slate-400" />
                 <div>
                   <span className="text-xs text-slate-500">Điện thoại: </span>
-                  <span className="text-slate-700">{customer.phones[0].formattedNumber}</span>
+                  <span className="text-slate-700">{customer.phones[0].national}</span>
                 </div>
               </div>
             )}
@@ -188,8 +188,7 @@ export default function CustomerModalForm({
                   className="text-xs text-slate-700 bg-slate-50 p-2 rounded border border-line"
                 >
                   <div className="space-y-0.5">
-                    {address.street1 && <div className="font-medium">{address.street1}</div>}
-                    {address.street2 && <div>{address.street2}</div>}
+                    {address.address && <div className="font-medium">{address.address}</div>}
                     <div className="text-slate-600">
                       {[address.city, address.state, address.postalCode]
                         .filter(Boolean)

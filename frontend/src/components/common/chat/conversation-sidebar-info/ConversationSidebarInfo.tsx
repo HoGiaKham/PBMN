@@ -200,8 +200,7 @@ export default function ConversationSidebarInfo({
           })),
           address: order.shippingAddress
             ? {
-              street_1: order.shippingAddress.street1,
-              street_2: order.shippingAddress.street2,
+              address: order.shippingAddress.address,
               city: order.shippingAddress.city,
               state: order.shippingAddress.state,
               postal_code: order.shippingAddress.postalCode,

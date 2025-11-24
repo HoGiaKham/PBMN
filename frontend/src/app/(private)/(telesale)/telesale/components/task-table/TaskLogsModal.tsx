@@ -26,6 +26,7 @@ export default function TaskLogsModal() {
   }, [taskId])
 
   const loadLogs = async () => {
+    if (!taskId) return
     setLoading(true)
     setError(null)
     try {
@@ -79,14 +80,11 @@ export default function TaskLogsModal() {
         </div>
 
       ) : logs.length === 0 ? (
-        
         // Empty
         <div className="text-center py-10">
           <p className="text-gray-500 text-sm">Chưa có lịch sử xử lý</p>
         </div>
-
       ) : (
-
         // Timeline UI
         <div className="relative pl-6 space-y-5">
 

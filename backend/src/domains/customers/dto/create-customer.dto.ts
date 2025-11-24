@@ -26,11 +26,7 @@ class PhoneDto {
 class AddressDto {
   @IsOptional()
   @IsString()
-  street1?: string;
-
-  @IsOptional()
-  @IsString()
-  street2?: string;
+  address?: string;
 
   @IsOptional()
   @IsString()

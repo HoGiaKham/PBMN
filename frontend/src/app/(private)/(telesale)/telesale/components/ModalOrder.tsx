@@ -238,7 +238,7 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 				""
 			setPhone(task.phone || taskPhoneVariants[0] || customerPhone || "")
 			setEmail(task.customer?.email || "")
-			setAddress(metadata?.address || metadata?.street1 || "")
+			setAddress(metadata?.address || "")
 			setCity(metadata?.city || "")
 			setState(metadata?.state || "")
 			setPostalCode(metadata?.postalCode || "")

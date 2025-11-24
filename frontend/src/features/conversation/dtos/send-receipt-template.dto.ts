@@ -20,8 +20,7 @@ export interface SendReceiptTemplateDto {
     image_url?: string
   }>
   address?: {
-    street_1?: string
-    street_2?: string
+    address?: string
     city?: string
     postal_code?: string
     state?: string

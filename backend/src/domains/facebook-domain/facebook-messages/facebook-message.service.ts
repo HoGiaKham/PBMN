@@ -555,6 +555,18 @@ export class FacebookMessageService {
       }
 
       // 2. Tạo receipt template payload từ DTO
+      // Convert address thành street_1 và street_2 cho Facebook API
+      const facebookAddress = address
+        ? {
+            street_1: address.address || "",
+            street_2: undefined,
+            city: address.city,
+            state: address.state,
+            postal_code: address.postal_code,
+            country: address.country,
+          }
+        : undefined;
+
       const attachment = {
         type: "template",
         payload: {
@@ -572,7 +584,7 @@ export class FacebookMessageService {
             subtotal: summary.subtotal,
           },
           elements,
-          ...(address && { address }),
+          ...(facebookAddress && { address: facebookAddress }),
         },
       };
 

@@ -188,8 +188,7 @@ const OrderItem = memo(
                       <LuMapPin className="w-4 h-4 text-slate-600" />
                       <span className="text-[0.875rem] font-medium text-slate-900">
                         {[
-                          order.shippingAddress.street1,
-                          order.shippingAddress.street2,
+                          order.shippingAddress.address, 
                           order.shippingAddress.city,
                           order.shippingAddress.state,
                           order.shippingAddress.country,

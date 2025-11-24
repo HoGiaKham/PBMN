@@ -44,8 +44,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
   const [email, setEmail] = useState("")
 
   // Shipping Address
-  const [street1, setStreet1] = useState("")
-  const [street2, setStreet2] = useState("")
+  const [address, setAddress] = useState("")
   const [city, setCity] = useState("")
   const [state, setState] = useState("")
   const [postalCode, setPostalCode] = useState("")
@@ -81,8 +80,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
       const phoneNumber = conversationPhones[0] || conversation.psid || ""
       setPhone(phoneNumber)
       setEmail("")
-      setStreet1("")
-      setStreet2("")
+      setAddress("")
       setCity("")
       setState("")
       setPostalCode("")
@@ -111,12 +109,10 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
       setEmail(editingOrder.customer?.email || "")
 
       // Shipping address
-      setStreet1(editingOrder.shippingAddress?.street1 || "")
-      setStreet2(editingOrder.shippingAddress?.street2 || "")
+      setAddress(editingOrder.shippingAddress?.address || "")
       setCity(editingOrder.shippingAddress?.city || "")
       setState(editingOrder.shippingAddress?.state || "")
       setPostalCode(editingOrder.shippingAddress?.postalCode || "")
-      setCountry(editingOrder.shippingAddress?.country || "VN")
 
       // Products
       const loadedProducts = editingOrder.items.map((item) => ({
@@ -181,8 +177,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
     const phoneNumber = conversationPhones[0] || conversation?.psid || ""
     setPhone(phoneNumber)
     setEmail("")
-    setStreet1("")
-    setStreet2("")
+    setAddress("")
     setCity("")
     setState("")
     setPostalCode("")
@@ -217,8 +212,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
         name,
         phone,
         email,
-        street1,
-        street2,
+        address,
         city,
         state,
         postalCode,
@@ -287,8 +281,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
     shippingFee,
     freeShipping,
     paymentMethod,
-    street1,
-    street2,
+    address,
     city,
     state,
     postalCode,
@@ -325,8 +318,8 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
           </div>
           <input
             type="text"
-            value={street1}
-            onChange={(e) => setStreet1(e.target.value)}
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
             placeholder="Địa chỉ"
             className="input-normal"
           />

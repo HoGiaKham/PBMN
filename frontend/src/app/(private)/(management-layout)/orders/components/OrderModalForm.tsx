@@ -149,8 +149,7 @@ export default function OrderModalForm({ order, onClose }: OrderModalFormProps) 
             <div className="mt-6 pt-4 border-t border-line">
               <h3 className="text-sm font-semibold text-slate-700 mb-2">Địa chỉ giao hàng</h3>
               <div className="text-sm text-slate-600 space-y-1">
-                {order.shippingAddress.street1 && <div>{order.shippingAddress.street1}</div>}
-                {order.shippingAddress.street2 && <div>{order.shippingAddress.street2}</div>}
+                {order.shippingAddress.address && <div>{order.shippingAddress.address}</div>}
                 <div>
                   {[
                     order.shippingAddress.city,

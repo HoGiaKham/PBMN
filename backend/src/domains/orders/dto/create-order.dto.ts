@@ -49,11 +49,7 @@ export class CreateOrderItemDto {
 export class ShippingAddressDto {
   @IsString()
   @IsOptional()
-  street1?: string;
-
-  @IsString()
-  @IsOptional()
-  street2?: string;
+  address?: string;
 
   @IsString()
   @IsOptional()

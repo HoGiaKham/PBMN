@@ -49,11 +49,7 @@ export class ReceiptSummary {
 export class ReceiptAddress {
   @IsString()
   @IsOptional()
-  street_1?: string;
-
-  @IsString()
-  @IsOptional()
-  street_2?: string;
+  address?: string;
 
   @IsString()
   @IsOptional()
