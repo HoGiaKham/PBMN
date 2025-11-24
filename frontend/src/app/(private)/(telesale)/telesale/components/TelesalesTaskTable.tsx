@@ -84,10 +84,8 @@ export default function TelesalesTaskTable({
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set())
   const [assigneeLoadingMap, setAssigneeLoadingMap] = useState<Record<string, boolean>>({})
   const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
-  
+
   const scrollContainerRef = useRef<HTMLDivElement>(null)
-  const sentinelRef = useRef<HTMLDivElement>(null)
-  const loadingRef = useRef(false)
 
   // Function để lấy users từ flowId (convert từ UserInGroup sang Option format)
   const getUsersFromFlowId = useCallback(
@@ -106,6 +104,11 @@ export default function TelesalesTaskTable({
     return userSettings?.activitiesByStatus ?? {}
   }, [userSettings])
 
+  // Đồng bộ selectedTaskIds với parent component
+  useEffect(() => {
+    onSelectedTasksChange?.(Array.from(selectedTaskIds))
+  }, [selectedTaskIds, onSelectedTasksChange])
+
   const handleToggleSelect = useCallback(
     (taskId: string) => {
       setSelectedTaskIds((prev) => {
@@ -115,11 +118,10 @@ export default function TelesalesTaskTable({
         } else {
           newSet.add(taskId)
         }
-        onSelectedTasksChange?.(Array.from(newSet))
         return newSet
       })
     },
-    [onSelectedTasksChange]
+    []
   )
 
   const handleSelectAll = useCallback(
@@ -127,13 +129,11 @@ export default function TelesalesTaskTable({
       if (checked) {
         const allIds = new Set(tasks.map((t) => t.id))
         setSelectedTaskIds(allIds)
-        onSelectedTasksChange?.(Array.from(allIds))
       } else {
         setSelectedTaskIds(new Set())
-        onSelectedTasksChange?.([])
       }
     },
-    [tasks, onSelectedTasksChange]
+    [tasks]
   )
 
 
@@ -204,49 +204,10 @@ export default function TelesalesTaskTable({
     },
     [onTaskUpdated, updateTask],
   )
-
-
-
-  // Intersection Observer để load more khi scroll
-  useEffect(() => {
-    const container = scrollContainerRef.current
-    const sentinel = sentinelRef.current
-    if (!container || !sentinel || !loadMore) return
-
-    const observer = new IntersectionObserver(
-      async (entries) => {
-        const entry = entries[0]
-        if (
-          entry.isIntersecting &&
-          hasMore &&
-          !loadingRef.current &&
-          !isLoading &&
-          !isLoadingMore
-        ) {
-          loadingRef.current = true
-          const prevScrollHeight = container.scrollHeight
-          
-          await loadMore()
-
-          requestAnimationFrame(() => {
-            const newScrollHeight = container.scrollHeight
-            container.scrollTop += newScrollHeight - prevScrollHeight
-          })
-
-          setTimeout(() => {
-            loadingRef.current = false
-          }, 300)
-        }
-      },
-      {
-        root: container,
-        threshold: 0.1,
-      },
-    )
-
-    observer.observe(sentinel)
-    return () => observer.disconnect()
-  }, [hasMore, isLoading, isLoadingMore, loadMore])
+  const handleLoadMore = useCallback(async () => {
+    if (!loadMore || isLoadingMore || !hasMore) return
+    await loadMore()
+  }, [loadMore, isLoadingMore, hasMore])
 
   // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Ngày tạo + Ngày cập nhật
   const totalCols = 15
@@ -372,14 +333,39 @@ export default function TelesalesTaskTable({
                 )
               })
             )}
-            
+
             {/* Loading More Skeleton Row */}
-            {isLoadingMore && <TaskTableSkeletonRow />}
+            {isLoadingMore &&
+              <>
+                <TaskTableSkeletonRow />
+                <TaskTableSkeletonRow />
+                <TaskTableSkeletonRow />
+                <TaskTableSkeletonRow />
+                <TaskTableSkeletonRow />
+              </>
+            }
           </tbody>
         </table>
 
-        {/* Sentinel element cho infinite scroll */}
-        {hasMore && <div ref={sentinelRef} className="h-2" />}
+        {/* Load More Button */}
+        {hasMore && (
+          <div className="bg-white px-4 pt-3 pb-2.5 flex items-center justify-center">
+            <button
+              onClick={handleLoadMore}
+              disabled={isLoadingMore || isLoading}
+              className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-50 border border-line rounded hover:bg-slate-100 hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5"
+            >
+              {isLoadingMore ? (
+                <>
+                  <span className="w-3 h-3 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
+                  <span>Đang tải...</span>
+                </>
+              ) : (
+                "Tải thêm"
+              )}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )

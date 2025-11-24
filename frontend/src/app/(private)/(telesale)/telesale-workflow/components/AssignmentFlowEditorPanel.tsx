@@ -194,7 +194,7 @@ export default function AssignmentFlowEditorPanel({
     if (!isEditMode || !flowDetail) return
     // Load userResponsibilities từ API (nếu có) hoặc mặc định canReceiveTasks = false
     const userResponsibilitiesMap = new Map<string, UserResponsibility>()
-    
+
     // Nếu API trả về userResponsibilities, dùng giá trị từ API
     if (flowDetail.userResponsibilities && flowDetail.userResponsibilities.length > 0) {
       flowDetail.userResponsibilities.forEach((resp) => {
@@ -205,7 +205,7 @@ export default function AssignmentFlowEditorPanel({
         })
       })
     }
-    
+
     // Đảm bảo tất cả users trong assignedUserIds đều có trong map (mặc định false nếu chưa có)
     flowDetail.assignedUserIds?.forEach((userId) => {
       if (!userResponsibilitiesMap.has(userId)) {
@@ -216,18 +216,16 @@ export default function AssignmentFlowEditorPanel({
         })
       }
     })
-    
+
     // Tính lại assignedUserIds dựa trên userResponsibilities để bao gồm tất cả users có canReceiveTasks hoặc canManageTasks
     // Điều này đảm bảo users có canManageTasks = true nhưng canReceiveTasks = false cũng được hiển thị
     const activeUserIds = Array.from(userResponsibilitiesMap.entries())
       .filter(([, resp]) => resp.canReceiveTasks || resp.canManageTasks)
       .map(([userId]) => userId)
-    
-    // Debug: Log để kiểm tra
-    console.log("flowDetail.channels:", flowDetail.channels)
+
+    // Debug: Log để kiểm tra 
     const channelIds = flowDetail.channels?.map((item) => item.channelId) ?? []
-    console.log("Extracted channelIds:", channelIds)
-    
+
     setFormState({
       name: flowDetail.name,
       description: flowDetail.description,
@@ -269,8 +267,8 @@ export default function AssignmentFlowEditorPanel({
           nextResponsibilities.delete(id)
         }
       })
-      return { 
-        ...prev, 
+      return {
+        ...prev,
         assignedUserIds: nextAssigned,
         userResponsibilities: nextResponsibilities,
       }
@@ -359,15 +357,15 @@ export default function AssignmentFlowEditorPanel({
         isEnabled: true,
       }
       const nextResponsibilities = new Map(prev.userResponsibilities)
-      
+
       if (isLeadOrManager) {
         // Logic cho Lead/Manager: 3 trạng thái
         // Trạng thái 1: canReceiveTasks = true, canManageTasks = true
         // Trạng thái 2: canReceiveTasks = false, canManageTasks = true
         // Trạng thái 3: canReceiveTasks = false, canManageTasks = false (disabled)
-        
+
         const isActive = responsibilities.canReceiveTasks || responsibilities.canManageTasks
-        
+
         if (!isActive) {
           // Chưa active -> Trạng thái 1: enable cả 2
           nextResponsibilities.set(userId, {
@@ -404,7 +402,7 @@ export default function AssignmentFlowEditorPanel({
         // Logic cho User thường: 2 trạng thái
         // Trạng thái 1: canReceiveTasks = true
         // Trạng thái 2: disabled
-        
+
         if (!responsibilities.canReceiveTasks) {
           // Disabled -> enable
           nextResponsibilities.set(userId, {
@@ -421,12 +419,12 @@ export default function AssignmentFlowEditorPanel({
           })
         }
       }
-      
+
       // Tính lại assignedUserIds dựa trên canReceiveTasks hoặc canManageTasks
       const activeUserIds = Array.from(nextResponsibilities.entries())
         .filter(([, resp]) => resp.canReceiveTasks || resp.canManageTasks)
         .map(([userId]) => userId)
-      
+
       return {
         ...prev,
         assignedUserIds: activeUserIds,
@@ -1365,11 +1363,11 @@ function UsersByGroupList({
                     canManageTasks: false,
                     isEnabled: true,
                   }
-                  
+
                   const isEnabled = responsibilities.isEnabled ?? true
                   // Hiển thị icon cảnh báo khi isEnabled = false và user có canManageTasks hoặc canReceiveTasks
                   const showInfoIcon = !isEnabled && (responsibilities.canManageTasks || responsibilities.canReceiveTasks)
-                  
+
                   // Xác định trạng thái và màu sắc
                   // Ưu tiên check canManageTasks trước (không phụ thuộc vào role)
                   let buttonClasses = ""
@@ -1389,7 +1387,7 @@ function UsersByGroupList({
                     // User không có quyền quản lý: 2 trạng thái
                     if (responsibilities.canReceiveTasks) {
                       // Trạng thái 1: enabled - màu nhẹ hơn để icon info nổi bật
-                      buttonClasses = showInfoIcon 
+                      buttonClasses = showInfoIcon
                         ? "border-slate-400 bg-slate-300 text-slate-800"
                         : "border-primary bg-primary text-white"
                     } else {
@@ -1467,8 +1465,8 @@ function UsersByGroupList({
                         className={`px-2 py-[5px] rounded border text-[0.775rem] font-medium transition-colors flex items-center gap-1.5 ${buttonClasses} ${disabled ? "opacity-60 cursor-not-allowed" : ""}`}
                       >
                         {showInfoIcon && (
-                          <FiAlertTriangle 
-                            className="text-amber-600 flex-shrink-0" 
+                          <FiAlertTriangle
+                            className="text-amber-600 flex-shrink-0"
                             size={14}
                           />
                         )}
@@ -1715,9 +1713,8 @@ function ProductList({
                   key={product.id}
                   type="button"
                   onClick={() => onToggle(product)}
-                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${
-                    isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
-                  }`}
+                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
+                    }`}
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-slate-900 truncate">

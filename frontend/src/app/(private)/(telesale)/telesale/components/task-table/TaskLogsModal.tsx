@@ -56,107 +56,82 @@ export default function TaskLogsModal() {
     <Modal
       isOpen={!!activeLogsTask}
       onClose={closeLogsModal}
-      title={`Lịch sử xử lý · ${activeLogsTask.customerName || activeLogsTask.phone || ""}`}
+      title={`Lịch sử xử lý - ${activeLogsTask.customerName || activeLogsTask.phone || ""}`}
     >
-      <div className="min-w-[55vw] p-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
+      <div className="w-[60vw] h-[50vh] p-4 overflow-y-auto custom-scrollbar">
 
-      {/* Loading */}
-      {loading ? (
-        <div className="flex items-center justify-center py-10">
-          <LuLoader size={24} className="animate-spin text-primary" />
-          <span className="ml-2 text-sm text-gray-600">Đang tải...</span>
-        </div>
-      ) : error ? (
-        
-        // Error
-        <div className="text-center py-10">
-          <p className="text-red-600 text-sm">{error}</p>
-          <button
-            onClick={loadLogs}
-            className="mt-4 px-4 py-2 text-sm bg-primary text-white rounded hover:bg-primary-dark transition"
-          >
-            Thử lại
-          </button>
-        </div>
+        {/* Loading */}
+        {loading ? (
+          <div className="flex items-center justify-center py-10">
+            <LuLoader size={24} className="animate-spin text-primary" />
+            <span className="ml-2 text-sm text-gray-600">Đang tải...</span>
+          </div>
+        ) : error ? (
 
-      ) : logs.length === 0 ? (
-        // Empty
-        <div className="text-center py-10">
-          <p className="text-gray-500 text-sm">Chưa có lịch sử xử lý</p>
-        </div>
-      ) : (
-        // Timeline UI
-        <div className="relative pl-6 space-y-5">
+          // Error
+          <div className="text-center py-10">
+            <p className="text-red-600 text-sm">{error}</p>
+            <button
+              onClick={loadLogs}
+              className="mt-4 px-4 py-2 text-sm bg-primary text-white rounded hover:bg-primary-dark transition"
+            >
+              Thử lại
+            </button>
+          </div>
 
-          {/* Timeline line */}
-          <div className="absolute left-2 top-0 bottom-0 w-[2px] bg-gray-200"></div>
-
-          {logs.map((log) => (
-            <div key={log.id} className="relative">
-
-              {/* Dot */}
-              <div
-                className={clsx(
-                  "absolute left-0 top-1 w-3 h-3 rounded-full border-2",
-                  log.isScheduler
-                    ? "bg-blue-200 border-blue-500"
-                    : "bg-white border-gray-400"
-                )}
-              ></div>
-
-              {/* Card */}
-              <div
-                className={clsx(
-                  "ml-6 p-3 rounded-md border transition",
-                  log.isScheduler
-                    ? "bg-blue-50 border-blue-200"
-                    : "bg-white border-gray-200"
-                )}
-              >
-                <div className="flex items-start justify-between">
-
-                  <span
-                    className={clsx(
-                      "text-sm font-semibold",
-                      log.isScheduler ? "text-blue-700" : "text-gray-800"
-                    )}
-                  >
-                    {getActivityLabel(log)}
-                  </span>
-
-                  {log.isScheduler && (
-                    <span className="text-[10px] px-2 py-0.5 bg-blue-200 text-blue-800 rounded-full">
-                      Tự động
-                    </span>
-                  )}
-                </div>
-
-                {/* Description */}
-                {log.description && (
-                  <p className="text-xs text-gray-600 mt-1">
-                    {log.description}
-                  </p>
-                )}
-
-                {/* Meta */}
-                <div className="flex items-center gap-4 mt-2 text-[11px] text-gray-500">
-                  {log.user && (
-                    <span>
-                      Bởi:{" "}
-                      {log.user.fullName ||
-                        log.user.username ||
-                        "N/A"}
-                    </span>
-                  )}
-                  <span>
-                    {formatDate(log.createdAt, "HH:mm dd/MM/yyyy")}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+        ) : logs.length === 0 ? (
+          // Empty
+          <div className="text-center py-10">
+            <p className="text-gray-500 text-sm">Chưa có lịch sử xử lý</p>
+          </div>
+        ) : (
+          // Table UI
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">Thời gian</th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">Hoạt động</th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">Mô tả</th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">Người thực hiện</th>
+                  <th className="px-3 py-2 text-center font-semibold text-gray-700">Loại</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((log) => (
+                  <tr key={log.id} className="border-b border-line hover:bg-gray-50">
+                    <td className="px-3 py-2 text-gray-600 whitespace-nowrap">
+                      {formatDate(log.createdAt, "HH:mm dd/MM/yyyy")}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span className={clsx(
+                        "text-sm",
+                        log.isScheduler ? "text-blue-700 font-medium" : "text-gray-800"
+                      )}>
+                        {getActivityLabel(log)}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-gray-600">
+                      {log.description || "-"}
+                    </td>
+                    <td className="px-3 py-2 text-gray-600">
+                      {log.user ? (log.user.fullName || log.user.username || "N/A") : "-"}
+                    </td>
+                    <td className="px-3 py-2 text-center">
+                      {log.isScheduler ? (
+                        <span className="inline-block px-2 py-0.5 text-xs bg-blue-100 text-blue-800 rounded">
+                          Tự động
+                        </span>
+                      ) : (
+                        <span className="text-gray-400 text-xs">Thủ công</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </Modal>
   )

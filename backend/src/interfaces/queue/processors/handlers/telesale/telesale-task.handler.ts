@@ -50,6 +50,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
   async handle(job: Job<TelesaleTaskJob>) {
     try {
       const { data } = job;
+      this.logger.log(`Telesale task job started: ${JSON.stringify(data)}`);
 
       // Destructure các field từ job data
       const {
@@ -318,8 +319,6 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         const taskMetadata: typeof jobMetadata = {
           ...jobMetadata, // jobMetadata đã có đầy đủ các field từ message
           receivedAt: receivedAt, // Đảm bảo receivedAt được set
-          flowId: flow?.id || null, // Lưu flowId để truy vết
-          flowName: flow?.name || null, // Lưu flowName để truy vết
         };
 
         const task = await this.telesalesService.createTask(

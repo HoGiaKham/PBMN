@@ -558,6 +558,7 @@ export default function FacebookAdChannelList({ account }: Props) {
         ? "Đã chọn chi phí cho các tài khoản đã kết nối. Nhấn 'Áp dụng chi phí' để lưu."
         : "Đã bỏ chọn chi phí cho các tài khoản đã kết nối. Nhấn 'Áp dụng chi phí' để lưu.",
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filteredAdAccounts, costPendingChanges])
 
   // infinite scroll

@@ -20,7 +20,7 @@ export class CustomersService {
   constructor(
     @Inject(CUSTOMER_REPOSITORY_TOKEN)
     private readonly customerRepository: ICustomerRepository,
-  ) {}
+  ) { }
 
   /**
    * Lấy danh sách customers với phân trang và filter
@@ -223,28 +223,6 @@ export class CustomersService {
   }
 
   /**
-   * Tìm customer theo số điện thoại hoặc PSID
-   * @deprecated Sử dụng findAndUpdateCustomerByPhonesOrPsidOrConversationId thay thế
-   */
-  async findCustomerByPhoneOrPsid(
-    phones: PhoneNumberVariants,
-    psid?: string,
-  ): Promise<CustomerEntity | null> {
-    const customerPhones = phones.map((p) => ({
-      international: p.international,
-      national: p.national,
-    }));
-
-    const { customer } = await this.customerRepository.findByPhonesOrPsidOrConversationId(
-      customerPhones,
-      psid,
-      undefined,
-    );
-
-    return customer;
-  }
-
-  /**
    * Cập nhật customer metadata với source mới
    * Nếu customer nhắn tin từ page khác, thêm vào metadata.sources
    */
@@ -336,7 +314,7 @@ export class CustomersService {
       international: p.international,
       national: p.national,
     }));
-
+    
     // Tìm customer với OR logic
     const { customer, foundBy } = await this.customerRepository.findByPhonesOrPsidOrConversationId(
       customerPhones,

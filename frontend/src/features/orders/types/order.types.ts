@@ -19,6 +19,7 @@ export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
   imageUrl?: string
   sku?: string
   productId?: string
+  isGift?: boolean // Hàng tặng kèm - không tính vào tổng đơn hàng
 }
 
 export interface ShippingAddress {
@@ -111,6 +112,7 @@ export interface CreateOrderItemDto {
   imageUrl?: string
   sku?: string
   productId?: string
+  isGift?: boolean // Hàng tặng kèm - không tính vào tổng đơn hàng
 }
 
 export interface CreateOrderDto {
@@ -118,6 +120,7 @@ export interface CreateOrderDto {
   conversationId?: string
   sourcePlatformId?: string
   channelId?: string
+  taskId?: string // Telesales task ID - nếu order được tạo từ task
   customerId?: string
   customerName?: string
   customerPhone?: string

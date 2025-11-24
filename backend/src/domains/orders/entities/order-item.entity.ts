@@ -44,6 +44,9 @@ export class OrderItemEntity extends BaseSnowflakeEntity {
   @Column({ nullable: true, name: "product_id" })
   productId?: string; // ID sản phẩm (nếu có)
 
+  @Column({ type: "boolean", default: false, name: "is_gift" })
+  isGift: boolean; // Hàng tặng kèm - không tính vào tổng đơn hàng
+
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;
 }

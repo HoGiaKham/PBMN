@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Inject } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { Repository, DataSource } from "typeorm";
@@ -21,6 +21,17 @@ import {
   OrderDashboardData,
 } from "./dto/order-dashboard-response.dto";
 import { GetOrderDashboardDto } from "./dto/get-order-dashboard.dto";
+import { TelesalesTaskEntity } from "../telesales/entities/telesales-task.entity";
+import { TelesalesTaskLogEntity } from "../telesales/entities/telesales-task-log.entity";
+import { ITelesalesTaskLogRepository } from "../telesales/repositories/telesales-task-log.repository.interface";
+import { TelesalesTaskLogRepositoryToken } from "src/shared/tokens/di.tokens";
+import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import { CustomerEntity } from "../customers/entities/customer.entity";
+import { CustomerSource, CustomerType, CustomerStatus } from "src/shared/enums/customer.enums";
+import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
+import { buildPhoneVariantsFromList } from "src/common/helper/handle-phone-number.helper";
+import { formatPhoneToNewObject } from "src/common/helper/handle-phone-number.helper";
+import { CustomerMetadata, CustomerSourceMetadata } from "../customers/entities/customer.entity";
 
 @Injectable()
 export class OrdersService {
@@ -31,6 +42,15 @@ export class OrdersService {
     @InjectRepository(OrderItemEntity)
     private readonly orderItemRepository: Repository<OrderItemEntity>,
 
+    @InjectRepository(TelesalesTaskEntity)
+    private readonly taskRepository: Repository<TelesalesTaskEntity>,
+
+    @InjectRepository(CustomerEntity)
+    private readonly customerRepository: Repository<CustomerEntity>,
+
+    @Inject(TelesalesTaskLogRepositoryToken)
+    private readonly logRepository: ITelesalesTaskLogRepository,
+
     @InjectDataSource()
     private readonly dataSource: DataSource,
 
@@ -38,77 +58,344 @@ export class OrdersService {
   ) {}
 
   /**
+   * Map TelesalesTaskSourceType sang CustomerSource
+   */
+  private mapTaskSourceToCustomerSource(
+    sourceType?: TelesalesTaskSourceType,
+  ): CustomerSource {
+    if (!sourceType) {
+      return CustomerSource.MANUAL;
+    }
+
+    switch (sourceType) {
+      case TelesalesTaskSourceType.FACEBOOK_PAGE:
+      case TelesalesTaskSourceType.FACEBOOK_ADS:
+      case TelesalesTaskSourceType.FACEBOOK_POST:
+        return CustomerSource.FACEBOOK;
+      case TelesalesTaskSourceType.LADI_PAGE:
+        return CustomerSource.WEBSITE;
+      default:
+        return CustomerSource.MANUAL;
+    }
+  }
+
+  /**
+   * Merge phones arrays, tránh trùng lặp
+   */
+  private mergePhones(
+    existingPhones: Array<{ international: string; national: string }> | undefined | null,
+    newPhones: Array<{ international: string; national: string }>,
+  ): Array<{ international: string; national: string }> {
+    const merged = existingPhones ? [...existingPhones] : [];
+
+    newPhones.forEach((newPhone) => {
+      const exists = merged.some(
+        (p) =>
+          p.international === newPhone.international ||
+          p.national === newPhone.national,
+      );
+      if (!exists) {
+        merged.push(newPhone);
+      }
+    });
+
+    return merged;
+  }
+
+  /**
+   * Merge customer metadata, tránh trùng lặp sources
+   */
+  private mergeCustomerMetadata(
+    existingMetadata: CustomerMetadata | undefined | null,
+    taskMetadata: any,
+  ): CustomerMetadata {
+    const existingSources = existingMetadata?.sources || [];
+    const newSources: CustomerSourceMetadata[] = [];
+
+    // Tạo source mới từ task metadata nếu có đủ thông tin
+    // taskMetadata có thể có pageId, psid, conversationId trực tiếp hoặc trong nested object
+    const pageId = taskMetadata?.pageId || taskMetadata?.channelId;
+    const conversationId = taskMetadata?.conversationId;
+    const psid = taskMetadata?.psid;
+
+    if (pageId && conversationId && psid) {
+      const newSource: CustomerSourceMetadata = {
+        pageId: String(pageId),
+        conversationId: String(conversationId),
+        psid: String(psid),
+      };
+
+      // Thêm phones từ task metadata nếu có (có thể là array hoặc object)
+      if (taskMetadata.phones) {
+        if (Array.isArray(taskMetadata.phones)) {
+          newSource.phones = taskMetadata.phones.map((p: any) => ({
+            international: p.international || p.internationalNumber || "",
+            national: p.national || p.nationalNumber || p.formattedNumber || "",
+          }));
+        }
+      }
+
+      // Check xem source đã tồn tại chưa (dựa trên pageId và psid)
+      const sourceExists = existingSources.some(
+        (s) => s.pageId === newSource.pageId && s.psid === newSource.psid,
+      );
+
+      if (!sourceExists) {
+        newSources.push(newSource);
+      }
+    }
+
+    return {
+      sources: [...existingSources, ...newSources],
+    };
+  }
+
+  /**
    * Tạo đơn hàng mới
    */
   async create(userId: string, dto: CreateOrderDto): Promise<OrderEntity> {
-    // 1. Sync customer information
-    const { customerId } = await this.customersService.syncCustomerFromOrder({
-      customerId: dto.customerId,
-      sourcePlatformId: dto.sourcePlatformId,
-      customerName: dto.customerName,
-      customerPhone: dto.customerPhone,
-      customerEmail: dto.customerEmail,
-    });
+    // Sử dụng transaction để đảm bảo atomicity
+    return this.dataSource.transaction(async (manager) => {
+      const orderRepo = manager.getRepository(OrderEntity);
+      const orderItemRepo = manager.getRepository(OrderItemEntity);
+      const taskRepo = manager.getRepository(TelesalesTaskEntity);
+      const customerRepo = manager.getRepository(CustomerEntity);
+      const logRepo = manager.getRepository(TelesalesTaskLogEntity);
 
-    // 2. Calculate totals
-    const subtotal = dto.items.reduce((sum, item) => {
-      return sum + item.quantity * item.price;
-    }, 0);
+      // 1. Xử lý customer: nếu có customerId thì check trong DB, nếu không thì tạo mới
+      let finalCustomerId: string | null = null;
 
-    const discount = dto.discount || 0;
-    const shippingFee = dto.freeShipping ? 0 : dto.shippingFee || 0;
-    const tax = dto.tax || 0;
-    const totalAmount = subtotal - discount + shippingFee + tax;
+      // Load task đầy đủ nếu có taskId để lấy thông tin cho customer
+      let task: TelesalesTaskEntity | null = null;
+      if (dto.taskId) {
+        task = await taskRepo.findOne({
+          where: { id: dto.taskId },
+        });
+      }
 
-    // 3. Create order
-    const order = await this.orderRepository.save(
-      this.orderRepository.create({
-        orderType: dto.orderType || OrderType.INBOX,
-        conversationId: dto.conversationId,
-        sourcePlatformId: dto.sourcePlatformId,
-        channelId: dto.channelId,
-        customerId,
-        customerPhone: dto.customerPhone, // Lưu số điện thoại riêng
-        orderStatus: OrderStatus.NEW,
-        subtotal,
-        discount,
-        shippingFee,
-        tax,
-        totalAmount,
-        paymentStatus: dto.paymentStatus,
-        paymentMethod: dto.paymentMethod,
-        shippingAddress: dto.shippingAddress,
-        notes: dto.notes,
-        customerNote: dto.customerNote,
-        createdBy: userId,
-      }),
-    );
+      if (dto.customerId) {
+        // Check xem customerId có tồn tại trong DB không
+        const existingCustomer = await customerRepo.findOne({
+          where: { id: dto.customerId },
+        });
 
-    // 4. Create order items
-    const itemsToCreate = dto.items.map((item) => {
-      return this.orderItemRepository.create({
-        orderId: order.id,
-        title: item.title,
-        subtitle: item.subtitle,
-        quantity: item.quantity,
-        price: item.price,
-        total: item.quantity * item.price,
-        imageUrl: item.imageUrl,
-        sku: item.sku,
-        productId: item.productId,
+        if (existingCustomer) {
+          finalCustomerId = dto.customerId;
+          // Cập nhật thông tin customer nếu có thay đổi
+          const updateData: Partial<CustomerEntity> = {};
+          if (dto.customerName && dto.customerName !== existingCustomer.name) {
+            updateData.name = dto.customerName;
+          }
+          if (dto.customerEmail && dto.customerEmail !== existingCustomer.email) {
+            updateData.email = dto.customerEmail;
+          }
+          if (dto.customerPhone) {
+            const phoneObject = formatPhoneToNewObject(dto.customerPhone);
+            updateData.phones = this.mergePhones(existingCustomer.phones, [phoneObject]);
+          }
+
+          // Merge metadata từ task nếu có
+          if (task?.metadata) {
+            updateData.metadata = this.mergeCustomerMetadata(
+              existingCustomer.metadata,
+              task.metadata,
+            );
+          }
+
+          // Merge phones từ task nếu có
+          if (task?.phones && Array.isArray(task.phones)) {
+            const taskPhones = task.phones.map((p) => ({
+              international: p.international || "",
+              national: p.national || "",
+            }));
+            updateData.phones = this.mergePhones(
+              updateData.phones || existingCustomer.phones,
+              taskPhones,
+            );
+          }
+
+          if (Object.keys(updateData).length > 0) {
+            await customerRepo.update(dto.customerId, updateData);
+          }
+        } else {
+          // CustomerId không tồn tại, sẽ tạo customer mới ở bước sau
+          finalCustomerId = null;
+        }
+      }
+
+      // Nếu không có customerId hoặc customerId không tồn tại, tạo customer mới
+      if (!finalCustomerId && dto.customerPhone && dto.customerName) {
+        // Build phones từ dto và task
+        const phoneVariants = buildPhoneVariantsFromList([dto.customerPhone]);
+        let phones = phoneVariants.map((p) => ({
+          international: p.international,
+          national: p.national,
+        }));
+
+        // Merge với phones từ task nếu có
+        if (task?.phones && Array.isArray(task.phones)) {
+          const taskPhones = task.phones.map((p) => ({
+            international: p.international || "",
+            national: p.national || "",
+          }));
+          phones = this.mergePhones(phones, taskPhones);
+        }
+
+        // Build metadata từ task nếu có
+        let metadata: CustomerMetadata | undefined = undefined;
+        if (task?.metadata) {
+          metadata = this.mergeCustomerMetadata(null, task.metadata);
+        }
+
+        // Xác định source từ task hoặc mặc định
+        const source = task?.sourceType
+          ? this.mapTaskSourceToCustomerSource(task.sourceType)
+          : CustomerSource.MANUAL;
+
+        // Build addresses từ shippingAddress nếu có
+        let addresses: Array<{
+          address?: string;
+          city?: string;
+          state?: string;
+          postalCode?: string;
+          country?: string;
+          isDefault?: boolean;
+        }> | undefined = undefined;
+
+        if (dto.shippingAddress) {
+          addresses = [
+            {
+              address: dto.shippingAddress.address,
+              city: dto.shippingAddress.city,
+              state: dto.shippingAddress.state,
+              postalCode: dto.shippingAddress.postalCode,
+              country: dto.shippingAddress.country || "VN",
+              isDefault: true,
+            },
+          ];
+        }
+
+        const newCustomer = await customerRepo.save(
+          customerRepo.create({
+            name: dto.customerName,
+            email: dto.customerEmail || undefined,
+            phones: phones.length > 0 ? phones : undefined,
+            addresses: addresses,
+            source: source,
+            type: CustomerType.INDIVIDUAL, // Mặc định
+            status: CustomerStatus.ACTIVE, // Mặc định
+            metadata: metadata,
+          }),
+        );
+
+        finalCustomerId = newCustomer.id;
+      }
+
+      // 2. Calculate totals (bỏ qua hàng tặng kèm)
+      const subtotal = dto.items.reduce((sum, item) => {
+        if (item.isGift) {
+          return sum; // Không tính hàng tặng kèm vào subtotal
+        }
+        return sum + item.quantity * item.price;
+      }, 0);
+
+      const discount = dto.discount || 0;
+      const shippingFee = dto.freeShipping ? 0 : dto.shippingFee || 0;
+      const tax = dto.tax || 0;
+      const totalAmount = subtotal - discount + shippingFee + tax;
+
+      // 3. Create order
+      const order = await orderRepo.save(
+        orderRepo.create({
+          orderType: dto.orderType || OrderType.INBOX,
+          conversationId: dto.conversationId,
+          sourcePlatformId: dto.sourcePlatformId,
+          channelId: dto.channelId,
+          customerId: finalCustomerId,
+          customerPhone: dto.customerPhone, // Lưu số điện thoại riêng
+          orderStatus: OrderStatus.NEW,
+          subtotal,
+          discount,
+          shippingFee,
+          tax,
+          totalAmount,
+          paymentStatus: dto.paymentStatus,
+          paymentMethod: dto.paymentMethod,
+          shippingAddress: dto.shippingAddress,
+          notes: dto.notes,
+          customerNote: dto.customerNote,
+          createdBy: userId,
+        }),
+      );
+
+      // 4. Create order items
+      const itemsToCreate = dto.items.map((item) => {
+        return orderItemRepo.create({
+          orderId: order.id,
+          title: item.title,
+          subtitle: item.subtitle,
+          quantity: item.quantity,
+          price: item.price,
+          total: item.isGift ? 0 : item.quantity * item.price, // Total = 0 nếu là hàng tặng kèm
+          imageUrl: item.imageUrl,
+          sku: item.sku,
+          productId: item.productId,
+          isGift: item.isGift || false,
+        });
       });
+
+      await orderItemRepo.save(itemsToCreate);
+
+      // 5. Nếu có taskId, update task với orderId và customerId, đồng thời ghi log
+      if (dto.taskId) {
+        const task = await taskRepo.findOne({ where: { id: dto.taskId } });
+        if (task) {
+          // Update task với orderId và customerId
+          await taskRepo.update(dto.taskId, {
+            orderId: order.id,
+            customerId: finalCustomerId || undefined,
+          });
+
+          // Ghi log cho task về việc tạo order
+          // Load lại order để có orderNumber (có thể được generate tự động bởi DB)
+          const orderWithNumber = await orderRepo.findOne({ 
+            where: { id: order.id },
+            select: ["id", "orderNumber"],
+          });
+          await logRepo.save(
+            logRepo.create({
+              taskId: dto.taskId,
+              activityType: TelesalesActivityType.UPDATED,
+              userId: userId,
+              description: `Đã tạo đơn hàng${orderWithNumber?.orderNumber ? ` #${orderWithNumber.orderNumber}` : ""}${finalCustomerId ? ` và gán khách hàng` : ""}`,
+              metadata: {
+                orderId: order.id,
+                orderNumber: orderWithNumber?.orderNumber || undefined,
+                customerId: finalCustomerId || undefined,
+              },
+            }),
+          );
+        }
+      }
+
+      // 6. Load order với items và relations trong transaction
+      const createdOrder = await orderRepo
+        .createQueryBuilder("order")
+        .leftJoinAndSelect("order.customer", "customer")
+        .leftJoinAndSelect("order.items", "items")
+        .leftJoin("order.creator", "creator")
+        .addSelect(["creator.id", "creator.fullName"])
+        .leftJoin("order.updater", "updater")
+        .addSelect(["updater.id", "updater.fullName"])
+        .where("order.id = :id", { id: order.id })
+        .getOne();
+
+      if (!createdOrder) {
+        throw new Error(`Order with id ${order.id} not found after creation`);
+      }
+
+      return createdOrder;
     });
-
-    await this.orderItemRepository.save(itemsToCreate);
-
-    // 5. Return order with items and relations
-    const createdOrder = await this.findById(order.id);
-
-    if (!createdOrder) {
-      throw new Error(`Order with id ${order.id} not found after creation`);
-    }
-
-    return createdOrder;
   }
 
   /**
@@ -316,10 +603,15 @@ export class OrdersService {
           customerEmail: dto.customerEmail,
         });
 
-      // 2. Calculate totals
+      // 2. Calculate totals (bỏ qua hàng tặng kèm)
       const subtotal =
         dto.items && dto.items.length > 0
-          ? dto.items.reduce((sum, item) => sum + item.quantity * item.price, 0)
+          ? dto.items.reduce((sum, item) => {
+              if (item.isGift) {
+                return sum; // Không tính hàng tặng kèm vào subtotal
+              }
+              return sum + item.quantity * item.price;
+            }, 0)
           : order.subtotal;
 
       const discount =
@@ -404,10 +696,11 @@ export class OrdersService {
             subtitle: item.subtitle,
             quantity: item.quantity,
             price: item.price,
-            total: item.quantity * item.price,
+            total: item.isGift ? 0 : item.quantity * item.price, // Total = 0 nếu là hàng tặng kèm
             imageUrl: item.imageUrl,
             sku: item.sku,
             productId: item.productId,
+            isGift: item.isGift || false,
           });
         });
 

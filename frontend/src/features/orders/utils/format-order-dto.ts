@@ -17,6 +17,7 @@ interface FormData {
     subtitle: string
     quantity: number
     price: number
+    isGift?: boolean
   }>
   discount: number
   shippingFee: number
@@ -32,6 +33,7 @@ interface CreateParams {
   sourcePlatformId?: string
   customerId?: string
   channelId?: string
+  taskId?: string // Telesales task ID
   orderType?: OrderType
 }
 
@@ -50,6 +52,7 @@ export function formatCreateOrderDto({
   sourcePlatformId,
   customerId,
   channelId,
+  taskId,
   orderType = OrderType.INBOX,
 }: CreateParams): CreateOrderDto {
   const {
@@ -79,6 +82,7 @@ export function formatCreateOrderDto({
     sourcePlatformId,
     customerId,
     channelId,
+    taskId,
     customerName: name,
     customerPhone: phone,
     customerEmail: email || undefined,
@@ -88,6 +92,7 @@ export function formatCreateOrderDto({
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),
       price: Number(p.price),
+      isGift: p.isGift || false,
     })),
     discount: Number(discount),
     shippingFee: Number(freeShipping ? 0 : shippingFee),
@@ -145,6 +150,7 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),
       price: Number(p.price),
+      isGift: p.isGift || false,
     })),
     discount: Number(discount),
     shippingFee: Number(freeShipping ? 0 : shippingFee),

@@ -171,11 +171,12 @@ export class CustomerRepository implements ICustomerRepository {
       parameters[intKey] = phone;
       parameters[fmtKey] = phone;
 
+      // Fix: Cast parameters thành text để PostgreSQL xác định được kiểu dữ liệu
       // Tìm trong international hoặc national
       conditions.push(
         `(
-          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', :${intKey})) OR
-          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', :${fmtKey}))
+          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
+          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${fmtKey} AS TEXT)))
         )`,
       );
     });
@@ -207,10 +208,11 @@ export class CustomerRepository implements ICustomerRepository {
         parameters[intKey] = phone.international;
         parameters[natKey] = phone.national;
 
+        // Fix: Cast parameters thành text để PostgreSQL xác định được kiểu dữ liệu
         phoneConditions.push(
           `(
-            customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', :${intKey})) OR
-            customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', :${natKey}))
+            customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
+            customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
           )`,
         );
       });
@@ -220,20 +222,22 @@ export class CustomerRepository implements ICustomerRepository {
     }
 
     // Điều kiện 2: Tìm theo psid trong metadata.sources
+    // Fix: Cast parameter thành text để PostgreSQL xác định được kiểu dữ liệu
     if (psid) {
       const psidKey = "psid";
       parameters[psidKey] = psid;
       conditions.push(
-        `customer.metadata->'sources' @> jsonb_build_array(jsonb_build_object('psid', :${psidKey}))`,
+        `customer.metadata->'sources' @> jsonb_build_array(jsonb_build_object('psid', CAST(:${psidKey} AS TEXT)))`,
       );
     }
 
     // Điều kiện 3: Tìm theo conversationId trong metadata.sources
+    // Fix: Cast parameter thành text để PostgreSQL xác định được kiểu dữ liệu
     if (conversationId) {
       const convKey = "conversationId";
       parameters[convKey] = conversationId;
       conditions.push(
-        `customer.metadata->'sources' @> jsonb_build_array(jsonb_build_object('conversationId', :${convKey}))`,
+        `customer.metadata->'sources' @> jsonb_build_array(jsonb_build_object('conversationId', CAST(:${convKey} AS TEXT)))`,
       );
     }
 

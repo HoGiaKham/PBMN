@@ -44,6 +44,10 @@ export class CreateOrderItemDto {
   @IsString()
   @IsOptional()
   productId?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  isGift?: boolean; // Hàng tặng kèm - không tính vào tổng đơn hàng
 }
 
 export class ShippingAddressDto {
@@ -86,6 +90,10 @@ export class CreateOrderDto {
   @IsOptional()
   @Type(() => String)
   channelId?: string;
+
+  @IsString()
+  @IsOptional()
+  taskId?: string; // Telesales task ID - nếu order được tạo từ task
 
   // Customer information
   @IsString()

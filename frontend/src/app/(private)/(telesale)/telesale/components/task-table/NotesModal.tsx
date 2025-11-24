@@ -63,7 +63,7 @@ export default function NotesModal() {
     <Modal
       isOpen={!!task}
       onClose={closeNotesModal}
-      title={`Ghi chú ·  `}
+      title={`Ghi chú -  `}
     >
       <div className="w-[45vw] max-h-[70vh] flex flex-col bg-white">
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2">

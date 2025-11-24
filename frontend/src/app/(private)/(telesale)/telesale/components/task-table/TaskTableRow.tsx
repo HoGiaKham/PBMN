@@ -189,30 +189,23 @@ export default function TaskTableRow({
       <td className="px-2 py-2 border-b border-line text-center align-top">
         <input
           type="checkbox"
+          tabIndex={-1}
           checked={isSelected}
           onChange={() => onToggleSelect(task.id)}
-          className="cursor-pointer"
+          className="cursor-pointer outline-none"
         />
       </td>
       <td className="px-2 py-2 border-b border-line align-top">
         {hasOrder || finalOrderCode ? (
-          <div className="flex items-center gap-1.5">
-            <span
-              onClick={() => onOpenOrderModal(task)}
-              className="text-xs text-slate-800 cursor-pointer hover:text-primary transition-colors"
-            >
-              {finalOrderCode || `#${orderNumber}`}
-            </span>
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={() => onOpenOrderModal(task)}
-              className="outline-none flex items-center justify-center text-slate-500 hover:text-primary transition-colors"
-              title="Chỉnh sửa đơn hàng"
-            >
-              <MdEdit size={14} />
-            </button>
-          </div>
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => onOpenOrderModal(task)}
+            className="outline-none text-[0.8rem] text-slate-800 flex items-center justify-center min-w-max w-full hover:text-primary transition-colors"
+            title="Chỉnh sửa đơn hàng"
+          >
+            {finalOrderCode || `${orderNumber}`}
+          </button>
         ) : (
           <button
             type="button"
@@ -224,25 +217,27 @@ export default function TaskTableRow({
           </button>
         )}
       </td>
-      <td className="px-2 py-2 border-b border-line align-top">
+      <td className="px-2 py-2 border-b border-line align-top relative">
+        {(task.isOldCustomer || task.customerId) && (
+          <FaHeart className="text-red-500 flex-shrink-0 absolute bottom-2 right-2" size={14} title="Khách hàng cũ" />
+        )}
+        {onOpenCustomerLookup && (
+          <button
+            type="button"
+            tabIndex={-1}
+            onClick={() => onOpenCustomerLookup(task)}
+            className="absolute top-2 right-2 flex items-center justify-center text-slate-500 hover:text-primary transition-colors p-0.5"
+            title="Tra cứu khách hàng"
+          >
+            <MdSearch size={14} />
+          </button>
+        )}
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1.5">
-            {(task.isOldCustomer || task.customerId) && (
-              <FaHeart className="text-red-500 flex-shrink-0" size={14} title="Khách hàng cũ" />
-            )}
             <div className="text-[0.85rem] text-slate-800 font-semibold truncate flex-1" title={task.customerName || undefined}>
               {task.customerName || "-"}
             </div>
-            {onOpenCustomerLookup && (
-              <button
-                type="button"
-                onClick={() => onOpenCustomerLookup(task)}
-                className="flex items-center justify-center text-slate-500 hover:text-primary transition-colors p-0.5"
-                title="Tra cứu khách hàng"
-              >
-                <MdSearch size={14} />
-              </button>
-            )}
+
           </div>
           <div className="flex items-center gap-1.5">
             <button
@@ -396,10 +391,10 @@ export default function TaskTableRow({
           getValue={(opt) => opt.id}
           onChange={(opt) => onActionChange(task, opt?.id)}
           placeholder={
-            activityOptions.length === 0 ? "Đang tải hành động..." : actionPlaceholder
+            activityOptions.length === 0 ? "Không có hành động" : actionPlaceholder
           }
           searchable={false}
-          disabled={actionUpdating}
+          disabled={actionUpdating || activityOptions.length === 0}
           buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto"
           labelTextClassName="!text-[0.775rem]"
           dropdownClassName="!w-auto !min-w-[250px]"

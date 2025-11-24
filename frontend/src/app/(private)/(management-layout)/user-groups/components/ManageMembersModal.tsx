@@ -16,6 +16,7 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import { useQueryClient } from "@tanstack/react-query"
 import { USER_GROUPS_KEY } from "@/lib/constants"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
+import { showToast } from "@/components/common/ToastMessage"
 import {
   LuTrash2 as Trash2,
   LuUserPlus as UserPlus,
@@ -123,12 +124,11 @@ export default function ManageMembersModal({
         onSuccess()
       } catch (error: any) {
         console.error("Remove member failed:", error)
-        setMessage([
-          {
-            content: error?.message || "Có lỗi xảy ra khi xóa thành viên",
-            type: "error",
-          },
-        ])
+        showToast({
+          status: "failed",
+          title: "Xóa thành viên thất bại",
+          content: error?.message || "Có lỗi xảy ra khi xóa thành viên",
+        })
       }
     },
     [group.id, queryClient, refetchMembers, setMessage, onSuccess],
@@ -177,7 +177,7 @@ export default function ManageMembersModal({
   }
 
   return (
-    <div className="min-w-[55vw] bg-white rounded-md w-full max-h-[80vh] overflow-hidden flex flex-col">
+    <div className="w-[55vw] h-[80vh] bg-white rounded-md overflow-hidden flex flex-col">
       <div className="p-3 border-b border-line">
         <h3 className="text-[0.95rem] font-semibold">Thêm thành viên mới</h3>
         <div className="mt-3 flex gap-3 items-end">

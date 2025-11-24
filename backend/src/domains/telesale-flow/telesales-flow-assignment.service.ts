@@ -75,6 +75,8 @@ export class TelesalesFlowAssignmentService {
         createdAt: true,
         updatedAt: true,
         channels: {
+          id: true,
+          flowId: true,
           channelId: true,
           channel: {
             id: true,
@@ -83,6 +85,8 @@ export class TelesalesFlowAssignmentService {
           },
         },
         groups: {
+          id: true,
+          flowId: true,
           groupId: true,
           group: {
             id: true,
@@ -176,6 +180,8 @@ export class TelesalesFlowAssignmentService {
         createdAt: true,
         updatedAt: true,
         channels: {
+          id: true,
+          flowId: true,
           channelId: true,
           channel: {
             id: true,
@@ -184,6 +190,8 @@ export class TelesalesFlowAssignmentService {
           },
         },
         groups: {
+          id: true,
+          flowId: true,
           groupId: true,
           group: {
             id: true,
@@ -192,7 +200,7 @@ export class TelesalesFlowAssignmentService {
         },
       },
     });
-
+    
     if (!flow) {
       throw new NotFoundException(
         `Không tìm thấy cấu hình luồng phân phối với id ${id}`,

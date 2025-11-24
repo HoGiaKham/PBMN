@@ -6,8 +6,7 @@ import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { useHeader } from "@/context/HeaderContext"
 import { UserInGroup } from "@/features/telesales/types"
-import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
-import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
+import { useTaskStatisticsQuery, useTelesalesUserSettingsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
@@ -50,7 +49,7 @@ function HeaderSearchContent({
   loading = false,
   onRefresh,
 }: TelesaleHeaderSearchProps) {
-  const { userSettings } = useTelesalesUserSettings()
+  const { data: userSettings } = useTelesalesUserSettingsQuery()
   const { data: statistics } = useTaskStatisticsQuery()
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")

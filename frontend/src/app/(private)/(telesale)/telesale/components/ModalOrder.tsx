@@ -5,6 +5,7 @@ import CurrencyInput from "@/components/common/chat/conversation-order/CurrencyI
 import PhoneInput from "@/components/common/chat/conversation-order/PhoneInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
+import clsx from "clsx"
 import {
 	createOrder,
 	formatCreateOrderDto,
@@ -17,8 +18,10 @@ import {
 import { getOrderById } from "@/features/orders/services/order-service"
 import { Order } from "@/features/orders/types/order.types"
 import { TelesalesTask } from "@/features/telesales/types"
-import { formatCurrency } from "@/lib/server"
+import { formatCurrency, formatViCurrency } from "@/lib/server"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
+import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
+import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-task.service"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { memo, useCallback, useEffect, useMemo, useState } from "react"
 import { LuPlus as Plus, LuTrash2 as Trash } from "react-icons/lu"
@@ -37,6 +40,7 @@ interface ProductItem {
 	subtitle: string
 	quantity: number
 	price: number
+	isGift?: boolean // Hàng tặng kèm - không tính vào tổng đơn hàng
 }
 
 const createEmptyProduct = (): ProductItem => ({
@@ -49,11 +53,157 @@ const createEmptyProduct = (): ProductItem => ({
 	subtitle: "",
 	quantity: 1,
 	price: 0,
+	isGift: false,
 })
+
+// Skeleton Components
+function OrderFormSkeleton() {
+	return (
+		<div className="overflow-hidden">
+			<div className="p-4 w-[90vw] overflow-y-hidden">
+				<div className="h-full grid grid-cols-[460px_1fr] gap-0">
+					{/* Column 1: Customer info skeleton */}
+					<div className="h-[70vh] flex flex-col min-h-0 overflow-y-scroll custom-scrollbar rounded-l-md border border-r-0 border-line">
+						<section className="border-r border-line">
+							<header className="flex items-center justify-between border-b border-line px-4 py-3">
+								<div>
+									<div className="h-2.5 w-20 bg-slate-200 rounded animate-pulse mb-1.5" />
+									<div className="h-3 w-40 bg-slate-200 rounded animate-pulse" />
+								</div>
+							</header>
+							<div className="p-4 space-y-4">
+								{/* Customer fields skeleton */}
+								<div className="grid grid-cols-2 gap-4">
+									<div className="space-y-1.5">
+										<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+									<div className="space-y-1.5">
+										<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+								</div>
+								<div className="grid grid-cols-2 gap-4">
+									<div className="space-y-1.5">
+										<div className="h-3 w-20 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+									<div className="space-y-1.5">
+										<div className="h-3 w-20 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+								</div>
+								<div className="space-y-1.5">
+									<div className="h-3 w-24 bg-slate-200 rounded animate-pulse" />
+									<div className="h-9 bg-slate-200 rounded animate-pulse" />
+								</div>
+								<div className="grid grid-cols-3 gap-4">
+									<div className="space-y-1.5">
+										<div className="h-3 w-20 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+									<div className="space-y-1.5">
+										<div className="h-3 w-24 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+									<div className="space-y-1.5">
+										<div className="h-3 w-24 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+								</div>
+								<div className="border-t border-line pt-4 space-y-4">
+									<div className="space-y-1.5">
+										<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+										<div className="h-24 bg-slate-200 rounded animate-pulse" />
+									</div>
+									<div className="space-y-1.5">
+										<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+										<div className="h-24 bg-slate-200 rounded animate-pulse" />
+									</div>
+								</div>
+							</div>
+						</section>
+					</div>
+
+					{/* Column 2: Right side skeleton - Products (top) + Payment & Summary (bottom grid) */}
+					<div className="h-[70vh] flex flex-col rounded-r-md border border-line border-l-0">
+						{/* Products skeleton - Top */}
+						<div className="flex-1 min-h-0 flex flex-col border-b border-line">
+							<section className="h-full overflow-y-hidden flex flex-col">
+								<header className="flex items-center justify-between border-b border-line px-4 py-3 flex-shrink-0">
+									<div>
+										<div className="h-2.5 w-16 bg-slate-200 rounded animate-pulse mb-1.5" />
+										<div className="h-3 w-36 bg-slate-200 rounded animate-pulse" />
+									</div>
+									<div className="h-8 w-32 bg-slate-200 rounded animate-pulse" />
+								</header>
+								<div className="flex-1 overflow-y-auto custom-scrollbar p-4">
+									<div className="space-y-3">
+										{[1, 2, 3].map((i) => (
+											<div key={i} className="h-16 bg-slate-200 rounded animate-pulse" />
+										))}
+									</div>
+								</div>
+							</section>
+						</div>
+
+						{/* Payment & Summary skeleton - Bottom Grid */}
+						<div className="grid grid-cols-2 gap-0 flex-shrink-0 border-t border-line">
+							{/* Payment skeleton - Left */}
+							<div className="flex flex-col border-r border-line">
+								<header className="border-b border-line px-4 py-3 flex-shrink-0">
+									<div className="h-2.5 w-28 bg-slate-200 rounded animate-pulse mb-1.5" />
+									<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+								</header>
+								<div className="p-4 space-y-4 flex-1">
+									<div className="space-y-1.5">
+										<div className="h-3 w-28 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+									<div className="space-y-1.5">
+										<div className="h-3 w-20 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+									<div className="space-y-1.5">
+										<div className="h-3 w-28 bg-slate-200 rounded animate-pulse" />
+										<div className="h-9 bg-slate-200 rounded animate-pulse" />
+									</div>
+								</div>
+							</div>
+
+							{/* Summary skeleton - Right */}
+							<div className="flex flex-col">
+								<header className="border-b border-line px-4 py-3 flex-shrink-0">
+									<div className="h-2.5 w-20 bg-slate-200 rounded animate-pulse mb-1.5" />
+									<div className="h-3 w-28 bg-slate-200 rounded animate-pulse" />
+								</header>
+								<div className="p-4 space-y-3 flex-1 flex flex-col">
+									<div className="space-y-3">
+										<div className="h-4 w-full bg-slate-200 rounded animate-pulse" />
+										<div className="h-4 w-full bg-slate-200 rounded animate-pulse" />
+										<div className="h-4 w-full bg-slate-200 rounded animate-pulse" />
+										<div className="h-8 w-full bg-slate-200 rounded animate-pulse mt-3" />
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div className="p-3 border-t border-line">
+				<div className="flex items-center justify-end gap-2">
+					<div className="h-9 w-20 bg-slate-200 rounded-df animate-pulse" />
+					<div className="h-9 w-32 bg-slate-200 rounded-df animate-pulse" />
+				</div>
+			</div>
+		</div>
+	)
+}
 
 const ModalOrder = memo(({ task, isOpen, onClose, onCreated }: ModalOrderProps) => {
 	const [order, setOrder] = useState<Order | null>(null)
 	const [loadingOrder, setLoadingOrder] = useState(false)
+	const [isInitializing, setIsInitializing] = useState(true)
 
 	// Load order when modal opens and task has orderId
 	useEffect(() => {
@@ -74,16 +224,19 @@ const ModalOrder = memo(({ task, isOpen, onClose, onCreated }: ModalOrderProps) 
 				})
 				.finally(() => {
 					setLoadingOrder(false)
+					setIsInitializing(false)
 				})
 		} else {
 			setOrder(null)
+			// Delay để hiển thị skeleton một chút
+			setTimeout(() => setIsInitializing(false), 300)
 		}
 	}, [isOpen, task?.orderId])
 
 	const title = task
 		? task.orderId
-			? `Chỉnh sửa đơn hàng · ${task.customerName || task.phone || "Khách hàng"}`
-			: `Tạo đơn hàng · ${task.customerName || task.phone || "Khách hàng"}`
+			? `Chỉnh sửa đơn hàng - ${task.customerName || task.phone || "Khách hàng"}`
+			: `Tạo đơn hàng - ${task.customerName || task.phone || "Khách hàng"}`
 		: "Tạo đơn hàng"
 
 	if (!task) {
@@ -98,10 +251,8 @@ const ModalOrder = memo(({ task, isOpen, onClose, onCreated }: ModalOrderProps) 
 
 	return (
 		<Modal title={title} isOpen={isOpen} onClose={onClose}>
-			{loadingOrder ? (
-				<div className="p-6 text-center text-sm text-slate-500">
-					Đang tải đơn hàng...
-				</div>
+			{isInitializing || loadingOrder ? (
+				<OrderFormSkeleton />
 			) : (
 				<OrderForm
 					task={task}
@@ -126,6 +277,7 @@ interface OrderFormProps {
 
 const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) => {
 	const { getProductsByFlowId } = useTelesalesUserSettings()
+	const { updateTask } = useTelesalesTasks()
 	const [name, setName] = useState("")
 	const [phone, setPhone] = useState("")
 	const [email, setEmail] = useState("")
@@ -142,6 +294,95 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 	const [notes, setNotes] = useState("")
 	const [customerNote, setCustomerNote] = useState("")
 	const [isSubmitting, setIsSubmitting] = useState(false)
+
+	// Customer lookup state
+	const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
+	const [lookupCustomers, setLookupCustomers] = useState<Array<{ id: string; name?: string; phones?: any[] }>>([])
+	const [isLookingUpCustomer, setIsLookingUpCustomer] = useState(false)
+	const [showCustomerSelector, setShowCustomerSelector] = useState(false)
+	const [isInitialLoad, setIsInitialLoad] = useState(true)
+
+	// Load customer ngay khi modal mở
+	useEffect(() => {
+		if (!task) return
+
+		const initialPhone = task.phone || task.customer?.phones?.[0]?.national || task.customer?.phones?.[0]?.international || ""
+		if (initialPhone && initialPhone.trim().length >= 10) {
+			setIsLookingUpCustomer(true)
+			setIsInitialLoad(true)
+			const metadata = task.metadata as any
+			const params: {
+				phone?: string
+				psid?: string
+				conversationId?: string
+			} = { phone: initialPhone }
+
+			if (metadata?.psid) {
+				params.psid = metadata.psid
+			}
+			if (metadata?.conversationId) {
+				params.conversationId = metadata.conversationId
+			}
+
+			lookupCustomerAndTasks(params)
+				.then((result) => {
+					const customers: Array<{ id: string; name?: string; phones?: any[] }> = []
+
+					if (result.customerById) {
+						customers.push({
+							id: result.customerById.id,
+							name: result.customerById.name,
+							phones: result.customerById.phones,
+						})
+					}
+					if (result.customerBySearch && result.customerBySearch.id !== result.customerById?.id) {
+						customers.push({
+							id: result.customerBySearch.id,
+							name: result.customerBySearch.name,
+							phones: result.customerBySearch.phones,
+						})
+					}
+
+					setLookupCustomers(customers)
+					setShowCustomerSelector(true)
+
+					if (customers.length === 1) {
+						setSelectedCustomerId(customers[0].id)
+						const selectedCustomer = customers[0]
+						if (selectedCustomer.name) setName(selectedCustomer.name)
+						if (selectedCustomer.phones && selectedCustomer.phones.length > 0) {
+							const firstPhone = selectedCustomer.phones[0]
+							setPhone(firstPhone.national || firstPhone.international || initialPhone)
+						}
+					} else if (task.customerId) {
+						const matchingCustomer = customers.find(c => c.id === task.customerId)
+						if (matchingCustomer) {
+							setSelectedCustomerId(matchingCustomer.id)
+							if (matchingCustomer.name) setName(matchingCustomer.name)
+							if (matchingCustomer.phones && matchingCustomer.phones.length > 0) {
+								const firstPhone = matchingCustomer.phones[0]
+								setPhone(firstPhone.national || firstPhone.international || initialPhone)
+							}
+						} else {
+							setSelectedCustomerId(null)
+						}
+					} else {
+						setSelectedCustomerId(null)
+					}
+				})
+				.catch((error) => {
+					console.error("Failed to lookup customer:", error)
+					setLookupCustomers([])
+					setShowCustomerSelector(true)
+				})
+				.finally(() => {
+					setIsLookingUpCustomer(false)
+					setIsInitialLoad(false)
+				})
+		} else {
+			setIsInitialLoad(false)
+		}
+	}, [task])
 
 	// Lấy products từ flow của task (lấy từ field flowId trực tiếp, không phải từ metadata)
 	const availableProductList = useMemo(() => {
@@ -177,6 +418,92 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 		return Array.from(numbers).filter(Boolean)
 	}, [task, taskPhoneVariants])
 
+	// Lookup customer khi phone thay đổi
+	useEffect(() => {
+		if (!phone || phone.trim().length < 10) {
+			setLookupCustomers([])
+			setShowCustomerSelector(false)
+			setSelectedCustomerId(null)
+			return
+		}
+
+		const timeoutId = setTimeout(async () => {
+			setIsLookingUpCustomer(true)
+			try {
+				const metadata = task.metadata as any
+				const params: {
+					phone?: string
+					psid?: string
+					conversationId?: string
+				} = { phone }
+
+				if (metadata?.psid) {
+					params.psid = metadata.psid
+				}
+				if (metadata?.conversationId) {
+					params.conversationId = metadata.conversationId
+				}
+
+				const result = await lookupCustomerAndTasks(params)
+				const customers: Array<{ id: string; name?: string; phones?: any[] }> = []
+
+				if (result.customerById) {
+					customers.push({
+						id: result.customerById.id,
+						name: result.customerById.name,
+						phones: result.customerById.phones,
+					})
+				}
+				if (result.customerBySearch && result.customerBySearch.id !== result.customerById?.id) {
+					customers.push({
+						id: result.customerBySearch.id,
+						name: result.customerBySearch.name,
+						phones: result.customerBySearch.phones,
+					})
+				}
+
+				setLookupCustomers(customers)
+				setShowCustomerSelector(true) // Luôn hiển thị để có option "Tạo mới"
+
+				// Tự động chọn customer nếu:
+				// 1. Chỉ có 1 customer, HOẶC
+				// 2. Customer trùng với task.customerId
+				if (customers.length === 1) {
+					setSelectedCustomerId(customers[0].id)
+					const selectedCustomer = customers[0]
+					if (selectedCustomer.name) setName(selectedCustomer.name)
+					if (selectedCustomer.phones && selectedCustomer.phones.length > 0) {
+						const firstPhone = selectedCustomer.phones[0]
+						setPhone(firstPhone.national || firstPhone.international || phone)
+					}
+				} else if (task.customerId) {
+					// Tìm customer trùng với task.customerId
+					const matchingCustomer = customers.find(c => c.id === task.customerId)
+					if (matchingCustomer) {
+						setSelectedCustomerId(matchingCustomer.id)
+						if (matchingCustomer.name) setName(matchingCustomer.name)
+						if (matchingCustomer.phones && matchingCustomer.phones.length > 0) {
+							const firstPhone = matchingCustomer.phones[0]
+							setPhone(firstPhone.national || firstPhone.international || phone)
+						}
+					} else {
+						setSelectedCustomerId(null)
+					}
+				} else {
+					setSelectedCustomerId(null)
+				}
+			} catch (error) {
+				console.error("Failed to lookup customer:", error)
+				setLookupCustomers([])
+				setShowCustomerSelector(true) // Vẫn hiển thị để có option "Tạo mới"
+			} finally {
+				setIsLookingUpCustomer(false)
+			}
+		}, 500) // Debounce 500ms
+
+		return () => clearTimeout(timeoutId)
+	}, [phone, task.metadata, task.customerId])
+
 	useEffect(() => {
 		// Nếu có order, populate từ order, nếu không thì populate từ task metadata
 		if (order) {
@@ -191,6 +518,7 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 				""
 			setPhone(customerPhone)
 			setEmail(order.customer?.email || task.customer?.email || "")
+			setSelectedCustomerId(order.customerId || null)
 
 			const shippingAddress = order.shippingAddress
 			setAddress(shippingAddress?.address || "")
@@ -216,6 +544,7 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 							subtitle: item?.subtitle ?? productFromCatalog?.category?.name ?? "",
 							quantity: Number(item?.quantity) > 0 ? Number(item.quantity) : 1,
 							price: Number(item?.price) >= 0 ? Number(item.price) : Number(productFromCatalog?.price) ?? 0,
+							isGift: (item as any)?.isGift || false,
 						} as ProductItem
 					})
 					: [createEmptyProduct()]
@@ -243,7 +572,7 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 			setState(metadata?.state || "")
 			setPostalCode(metadata?.postalCode || "")
 			setCountry(metadata?.country || "VN")
-			
+
 			// Bắt đầu với 1 empty order item, user sẽ chọn product từ availableProductList
 			setOrderItems([createEmptyProduct()])
 			setDiscount(Number(metadata?.discount) || 0)
@@ -259,6 +588,10 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 
 	const subtotal = useMemo(() => {
 		return orderItems.reduce((sum, item) => {
+			// Không tính hàng tặng kèm vào subtotal
+			if (item.isGift) {
+				return sum
+			}
 			return sum + Number(item.quantity) * Number(item.price)
 		}, 0)
 	}, [orderItems])
@@ -290,6 +623,9 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 				if (field === "price") {
 					const parsed = Number(value)
 					return { ...item, price: parsed >= 0 ? parsed : 0 }
+				}
+				if (field === "isGift") {
+					return { ...item, isGift: Boolean(value) }
 				}
 				return { ...item, [field]: value }
 			}),
@@ -370,28 +706,68 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 				// Cập nhật order hiện có
 				const updateDto = formatUpdateOrderDto({
 					formData,
-					customerId: task.customerId ?? undefined,
+					customerId: selectedCustomerId || (task.customerId ?? undefined), // Ưu tiên selectedCustomerId
 				})
-				await updateOrder(order.id, updateDto)
+				const updatedOrder = await updateOrder(order.id, updateDto)
+
 				showToast({
 					type: "SUCCESS",
 					status: "success",
 					title: "Cập nhật đơn hàng thành công",
-					content: `Đã cập nhật đơn hàng #${order.orderNumber} cho ${task.customerName || task.phone}`,
+					content: `Đã cập nhật đơn hàng #${updatedOrder.orderNumber} cho ${task.customerName || task.phone}`,
+				})
+
+				// Update task trong context với order object từ response (không cần gọi thêm API)
+				// Map Order sang format mà TelesalesTask.order cần
+				updateTask({
+					...task,
+					order: {
+						id: updatedOrder.id,
+						orderNumber: updatedOrder.orderNumber,
+						orderStatus: updatedOrder.orderStatus,
+						items: updatedOrder.items?.map(item => ({
+							id: item.id,
+							title: item.title,
+							quantity: item.quantity,
+							price: item.price,
+							total: item.total,
+						})),
+					},
 				})
 			} else {
 				// Tạo order mới
 				const dto = formatCreateOrderDto({
 					formData,
-					customerId: task.customerId ?? undefined,
+					customerId: selectedCustomerId || (task.customerId ?? undefined), // Ưu tiên selectedCustomerId
+					taskId: task.id, // Truyền taskId để backend update task.orderId
 					orderType: OrderType.PHONE,
 				})
-				await createOrder(dto)
+				const createdOrder = await createOrder(dto)
+
 				showToast({
 					type: "SUCCESS",
 					status: "success",
 					title: "Tạo đơn hàng thành công",
 					content: `Đã tạo đơn hàng cho ${task.customerName || task.phone}`,
+				})
+
+				// Update task trong context với orderId và order object từ response (không cần gọi thêm API)
+				// Map Order sang format mà TelesalesTask.order cần
+				updateTask({
+					...task,
+					orderId: createdOrder.id,
+					order: {
+						id: createdOrder.id,
+						orderNumber: createdOrder.orderNumber,
+						orderStatus: createdOrder.orderStatus,
+						items: createdOrder.items?.map(item => ({
+							id: item.id,
+							title: item.title,
+							quantity: item.quantity,
+							price: item.price,
+							total: item.total,
+						})),
+					},
 				})
 			}
 			onSuccess?.()
@@ -424,125 +800,416 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 		postalCode,
 		country,
 		task,
+		updateTask,
+		selectedCustomerId,
 	])
 
 	return (
-		<div className="w-[85vw] max-h-[85vh] bg-white flex flex-col overflow-hidden">
-			<div className="flex-1 overflow-y-auto custom-scrollbar min-h-0">
-				<div className="p-4">
-					<div className="grid grid-cols-[1fr_1fr] gap-5">
-						{/* Left Column: Customer info, Payment, Notes */}
-						<div className="space-y-5">
-							{/* Customer info */}
-							<section className="rounded-md border border-line">
-								<header className="flex items-center justify-between border-b border-line px-4 py-3">
+		<div className="overflow-hidden bg-slate-50">
+			<div className="p-4 w-[90vw] overflow-y-hidden">
+				<div className="h-[80vh] grid grid-cols-[1fr_2fr] gap-0">
+					{/* Column 1: Customer info, Notes */}
+					<div className="h-[80vh] flex flex-col min-h-0 overflow-y-scroll custom-scrollbar rounded-l-md border border-r-0 border-line">
+						{/* Customer info & Notes */}
+						<section className="border-r border-line">
+							<header className="flex items-center justify-between border-b border-line px-4 py-3">
+								<div>
+									<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
+										Khách hàng
+									</p>
+									<h5 className="text-[0.8rem] font-semibold text-slate-900">
+										Thông tin liên hệ & địa chỉ
+									</h5>
+								</div>
+							</header>
+							<div className="p-4 space-y-4">
+								{/* Customer Selector */}
+								{(isInitialLoad || isLookingUpCustomer) && (
+									<div className="space-y-2">
+										<div className="h-4 w-40 bg-slate-200 rounded animate-pulse" />
+										<div className="space-y-2">
+											<div className="h-16 bg-slate-200 rounded-df animate-pulse" />
+											<div className="h-10 bg-slate-200 rounded-df animate-pulse" />
+										</div>
+									</div>
+								)}
+								{!isInitialLoad && showCustomerSelector && (
+									<div className="space-y-1.5">
+										{lookupCustomers.length > 0 && (
+											<>
+												<label className="text-xs font-semibold text-slate-600">
+													Khách hàng tìm thấy ({lookupCustomers.length})
+												</label>
+												<div className="space-y-2">
+													{lookupCustomers.map((customer, index) => (
+														<button
+															key={customer.id}
+															type="button"
+															onClick={() => {
+																setSelectedCustomerId(customer.id)
+																if (customer.name) setName(customer.name)
+																if (customer.phones && customer.phones.length > 0) {
+																	const firstPhone = customer.phones[0]
+																	setPhone(firstPhone.national || firstPhone.international || phone)
+																}
+															}}
+															className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${selectedCustomerId === customer.id ? "bg-primary/5 border-l-2 border-l-primary" : ""
+																}`}
+														>
+															<div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
+																<span className="text-xs font-semibold text-slate-600">{index + 1}</span>
+															</div>
+															<div className="flex-1 min-w-0">
+																<div className="text-sm font-medium text-slate-900 truncate">
+																	{customer.name || "Không có tên"}
+																</div>
+																{customer.phones && customer.phones.length > 0 && (
+																	<div className="text-xs text-slate-500 mt-0.5 truncate">
+																		{customer.phones.map((p: any, idx: number) => (
+																			<span key={idx}>
+																				{p.national || p.international}
+																				{idx < customer.phones!.length - 1 && ", "}
+																			</span>
+																		))}
+																	</div>
+																)}
+															</div>
+															{selectedCustomerId === customer.id && (
+																<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+																	<div className="w-2 h-2 rounded-full bg-white" />
+																</div>
+															)}
+														</button>
+													))}
+												</div>
+											</>
+										)}
+
+										{/* Luôn hiển thị option "Tạo mới" */}
+										<button
+											type="button"
+											onClick={() => {
+												setSelectedCustomerId(null)
+											}}
+											className={clsx(
+												"w-full text-left p-2 py-3 rounded border transition-colors flex items-center gap-2",
+												selectedCustomerId === null
+													? "border-primary bg-primary/5 border-solid"
+													: "border-dashed border-line hover:border-primary/50 hover:bg-slate-50"
+											)}
+										>
+											<Plus className="w-3 h-3 text-slate-500 flex-shrink-0" />
+											<span className="text-xs font-semibold text-slate-600 flex-1">
+												Tạo khách hàng mới
+											</span>
+											{selectedCustomerId === null && (
+												<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+													<div className="w-2 h-2 rounded-full bg-white" />
+												</div>
+											)}
+										</button>
+									</div>
+								)}
+
+								{isInitialLoad || isLookingUpCustomer ? (
+									<>
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+											<div className="space-y-1.5">
+												<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+												<div className="h-9 bg-slate-200 rounded animate-pulse" />
+											</div>
+											<div className="space-y-1.5">
+												<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+												<div className="h-9 bg-slate-200 rounded animate-pulse" />
+											</div>
+										</div>
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+											<div className="space-y-1.5">
+												<div className="h-3 w-20 bg-slate-200 rounded animate-pulse" />
+												<div className="h-9 bg-slate-200 rounded animate-pulse" />
+											</div>
+											<div className="space-y-1.5">
+												<div className="h-3 w-20 bg-slate-200 rounded animate-pulse" />
+												<div className="h-9 bg-slate-200 rounded animate-pulse" />
+											</div>
+										</div>
+										<div className="space-y-1.5">
+											<div className="h-3 w-24 bg-slate-200 rounded animate-pulse" />
+											<div className="h-9 bg-slate-200 rounded animate-pulse" />
+										</div>
+										<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+											<div className="space-y-1.5">
+												<div className="h-3 w-20 bg-slate-200 rounded animate-pulse" />
+												<div className="h-9 bg-slate-200 rounded animate-pulse" />
+											</div>
+											<div className="space-y-1.5">
+												<div className="h-3 w-24 bg-slate-200 rounded animate-pulse" />
+												<div className="h-9 bg-slate-200 rounded animate-pulse" />
+											</div>
+											<div className="space-y-1.5">
+												<div className="h-3 w-24 bg-slate-200 rounded animate-pulse" />
+												<div className="h-9 bg-slate-200 rounded animate-pulse" />
+											</div>
+										</div>
+										{/* Notes skeleton */}
+										<div className="border-t border-line pt-4 space-y-4">
+											<div className="space-y-1.5">
+												<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+												<div className="h-24 bg-slate-200 rounded animate-pulse" />
+											</div>
+											<div className="space-y-1.5">
+												<div className="h-3 w-32 bg-slate-200 rounded animate-pulse" />
+												<div className="h-24 bg-slate-200 rounded animate-pulse" />
+											</div>
+										</div>
+									</>
+								) : (
+									<>
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Tên khách hàng *</label>
+												<input
+													type="text"
+													value={name}
+													onChange={(e) => setName(e.target.value)}
+													placeholder="Nhập tên khách hàng"
+													className="input-normal"
+												/>
+											</div>
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Số điện thoại *</label>
+												<PhoneInput
+													value={phone}
+													onChange={setPhone}
+													phoneNumbers={availablePhones}
+													placeholder="Số điện thoại"
+												/>
+											</div>
+										</div>
+										<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Email</label>
+												<input
+													type="email"
+													value={email}
+													onChange={(e) => setEmail(e.target.value)}
+													placeholder="Email"
+													className="input-normal"
+												/>
+											</div>
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Quốc gia</label>
+												<input
+													type="text"
+													value={country}
+													onChange={(e) => setCountry(e.target.value)}
+													placeholder="VN"
+													className="input-normal"
+												/>
+											</div>
+										</div>
+										<div className="space-y-1.5">
+											<label className="text-xs font-semibold text-slate-600">Địa chỉ</label>
+											<input
+												type="text"
+												value={address}
+												onChange={(e) => setAddress(e.target.value)}
+												placeholder="Địa chỉ giao hàng"
+												className="input-normal"
+											/>
+										</div>
+										<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Thành phố</label>
+												<input
+													type="text"
+													value={city}
+													onChange={(e) => setCity(e.target.value)}
+													placeholder="Thành phố"
+													className="input-normal"
+												/>
+											</div>
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Quận / Huyện</label>
+												<input
+													type="text"
+													value={state}
+													onChange={(e) => setState(e.target.value)}
+													placeholder="Quận / Huyện"
+													className="input-normal"
+												/>
+											</div>
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Mã bưu điện</label>
+												<input
+													type="text"
+													value={postalCode}
+													onChange={(e) => setPostalCode(e.target.value)}
+													placeholder="700000"
+													className="input-normal"
+												/>
+											</div>
+										</div>
+
+										{/* Notes */}
+										<div className="border-t border-line pt-4 space-y-4">
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ</label>
+												<textarea
+													value={notes}
+													onChange={(e) => setNotes(e.target.value)}
+													placeholder="Nhập ghi chú nội bộ..."
+													className="w-full input-normal min-h-[100px]"
+												/>
+											</div>
+											<div className="space-y-1.5">
+												<label className="text-xs font-semibold text-slate-600">Ghi chú cho khách</label>
+												<textarea
+													value={customerNote}
+													onChange={(e) => setCustomerNote(e.target.value)}
+													placeholder="Thông tin gửi khách hàng..."
+													className="w-full input-normal min-h-[100px]"
+												/>
+											</div>
+										</div>
+									</>
+								)}
+							</div>
+						</section>
+					</div>
+
+					{/* Column 2: Right side - Products (top) + Payment & Summary (bottom grid) */}
+					<div className="h-[80vh] flex flex-col rounded-r-md border border-line">
+						{/* Products Section - Top */}
+						<div className="flex-1 min-h-0 flex flex-col border-b border-line">
+							<section className="h-full overflow-y-hidden flex flex-col">
+								<header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 flex-shrink-0">
 									<div>
-										<p className="text-xs uppercase tracking-wide text-primary font-semibold">
-											Khách hàng
+										<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
+											Sản phẩm
 										</p>
-										<h5 className="text-base font-semibold text-slate-900">
-											Thông tin liên hệ & địa chỉ
+										<h5 className="text-[0.8rem] font-semibold text-slate-900">
+											Danh sách sản phẩm trong đơn
 										</h5>
 									</div>
+									<div className="flex items-center gap-2">
+										<button
+											type="button"
+											onClick={addOrderItem}
+											className="flex items-center gap-1 px-3 py-1.5 text-[0.775rem] font-semibold rounded bg-primary text-white hover:bg-primary-dark transition"
+										>
+											<Plus className="w-4 h-4" />
+											Thêm sản phẩm
+										</button>
+									</div>
 								</header>
-								<div className="p-4 space-y-4">
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-										<div className="space-y-1.5">
-											<label className="text-xs font-semibold text-slate-600">Tên khách hàng *</label>
-											<input
-												type="text"
-												value={name}
-												onChange={(e) => setName(e.target.value)}
-												placeholder="Nhập tên khách hàng"
-												className="input-normal"
-											/>
-										</div>
-										<div className="space-y-1.5">
-											<label className="text-xs font-semibold text-slate-600">Số điện thoại *</label>
-											<PhoneInput
-												value={phone}
-												onChange={setPhone}
-												phoneNumbers={availablePhones}
-												placeholder="Số điện thoại"
-											/>
-										</div>
-									</div>
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-										<div className="space-y-1.5">
-											<label className="text-xs font-semibold text-slate-600">Email</label>
-											<input
-												type="email"
-												value={email}
-												onChange={(e) => setEmail(e.target.value)}
-												placeholder="Email"
-												className="input-normal"
-											/>
-										</div>
-										<div className="space-y-1.5">
-											<label className="text-xs font-semibold text-slate-600">Quốc gia</label>
-											<input
-												type="text"
-												value={country}
-												onChange={(e) => setCountry(e.target.value)}
-												placeholder="VN"
-												className="input-normal"
-											/>
-										</div>
-									</div>
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Địa chỉ</label>
-										<input
-											type="text"
-											value={address}
-											onChange={(e) => setAddress(e.target.value)}
-											placeholder="Địa chỉ giao hàng"
-											className="input-normal"
-										/>
-									</div>
-									<div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-										<div className="space-y-1.5">
-											<label className="text-xs font-semibold text-slate-600">Thành phố</label>
-											<input
-												type="text"
-												value={city}
-												onChange={(e) => setCity(e.target.value)}
-												placeholder="Thành phố"
-												className="input-normal"
-											/>
-										</div>
-										<div className="space-y-1.5">
-											<label className="text-xs font-semibold text-slate-600">Quận / Huyện</label>
-											<input
-												type="text"
-												value={state}
-												onChange={(e) => setState(e.target.value)}
-												placeholder="Quận / Huyện"
-												className="input-normal"
-											/>
-										</div>
-										<div className="space-y-1.5">
-											<label className="text-xs font-semibold text-slate-600">Mã bưu điện</label>
-											<input
-												type="text"
-												value={postalCode}
-												onChange={(e) => setPostalCode(e.target.value)}
-												placeholder="700000"
-												className="input-normal"
-											/>
-										</div>
+								<div className="flex-1 overflow-y-auto custom-scrollbar">
+									<div className="overflow-x-auto custom-scrollbar">
+										<table className="w-full text-xs border border-line rounded-lg overflow-hidden">
+											<thead className="bg-slate-50 text-slate-600">
+												<tr>
+													<th className="px-3 py-2 w-10 text-left font-semibold">#</th>
+													<th className="px-3 py-2 text-left font-semibold min-w-[180px]">Sản phẩm</th>
+													<th className="px-3 py-2 text-left font-semibold w-40">Đơn giá</th>
+													<th className="px-3 py-2 text-left font-semibold w-28">Số lượng</th>
+													<th className="px-3 py-2 text-center font-semibold w-24">Tặng kèm</th>
+													<th className="px-3 py-2 text-right font-semibold w-32">Thành tiền</th>
+													<th className="px-3 py-2 text-center font-semibold w-16">Xóa</th>
+												</tr>
+											</thead>
+											<tbody>
+												{orderItems.map((item, index) => (
+													<tr
+														key={item.id}
+														className="group border-t border-line even:bg-slate-50/40 text-slate-800"
+													>
+														<td className="px-3 py-2">
+															<span className="rounded-full bg-slate-100 text-slate-600 px-2 py-1 text-[0.7rem] font-semibold">
+																{index + 1}
+															</span>
+														</td>
+														<td className="px-3 py-2">
+															<DefaultSelectDropdown<typeof availableProductList[0]>
+																options={availableProductList}
+																value={item.productId ?? null}
+																allowClear
+																onChange={(opt) => handleSelectProduct(item.id, opt)}
+																getLabel={(opt) =>
+																	`${opt.name}${opt.unit ? ` - ${opt.unit}` : ""}`
+																}
+																getValue={(opt) => opt.id}
+																placeholder="Chọn sản phẩm"
+																buttonClassName="!py-2 !text-xs !rounded-md"
+																dropdownClassName="!min-w-[280px]"
+																optionTextClassName="text-xs"
+																usePortal={true}
+															/>
+														</td>
+														<td className="px-3 py-2">
+															<CurrencyInput
+																value={item.price}
+																onChange={(value) => updateOrderItem(item.id, "price", value)}
+																placeholder="0"
+															/>
+														</td>
+														<td className="px-3 py-2">
+															<input
+																type="number"
+																min={1}
+																value={item.quantity}
+																onChange={(e) => updateOrderItem(item.id, "quantity", e.target.value)}
+																className="input-normal !py-2 !text-xs"
+															/>
+														</td>
+														<td className="px-3 py-2 text-center">
+															<input
+																type="checkbox"
+																checked={item.isGift || false}
+																onChange={(e) => updateOrderItem(item.id, "isGift", e.target.checked)}
+																className="rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"
+																title="Hàng tặng kèm - không tính vào tổng đơn hàng"
+															/>
+														</td>
+														<td className="px-3 py-2 text-right text-[0.85rem] font-semibold text-slate-900">
+															{item.isGift ? (
+																<span className="text-slate-400 line-through">{formatViCurrency(item.quantity * item.price)}</span>
+															) : (
+																formatViCurrency(item.quantity * item.price)
+															)}
+														</td>
+														<td className="px-3 py-2 flex items-center justify-center">
+															<button
+																type="button"
+																onClick={(e) => {
+																	e.stopPropagation()
+																	removeOrderItem(item.id)
+																}}
+																className="inline-flex items-center justify-center p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+																title="Xóa sản phẩm"
+															>
+																<Trash size={16} />
+															</button>
+														</td>
+													</tr>
+												))}
+											</tbody>
+										</table>
 									</div>
 								</div>
 							</section>
+						</div>
 
-							{/* Payment */}
-							<section className="rounded-md border border-line">
-								<header className="border-b border-line px-4 py-3">
-									<p className="text-xs uppercase tracking-wide text-primary font-semibold">
+						{/* Payment & Summary Section - Bottom Grid */}
+						<div className="grid grid-cols-2 gap-0 flex-shrink-0">
+							{/* Payment Section - Left */}
+							<div className="flex flex-col border-r border-line">
+								<header className="border-b border-line px-4 py-3 flex-shrink-0">
+									<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
 										Thanh toán & vận chuyển
 									</p>
-									<h5 className="text-base font-semibold text-slate-900">Điều chỉnh chi phí</h5>
+									<h5 className="text-[0.8rem] font-semibold text-slate-900">Điều chỉnh chi phí</h5>
 								</header>
-								<div className="p-4 space-y-4">
+								<div className="p-4 space-y-4 flex-1 overflow-y-auto custom-scrollbar">
 									<div className="grid grid-cols-1 gap-4">
 										<div className="space-y-1.5">
 											<label className="text-xs font-semibold text-slate-600">Phương thức</label>
@@ -589,188 +1256,59 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 										</div>
 									</div>
 								</div>
-							</section>
+							</div>
 
-							{/* Notes */}
-							<section className="rounded-md border border-line">
-								<header className="border-b border-line px-4 py-3">
-									<p className="text-xs uppercase tracking-wide text-primary font-semibold">Ghi chú</p>
-									<h5 className="text-base font-semibold text-slate-900">
-										Thông tin nội bộ & ghi chú cho khách
-									</h5>
-								</header>
-								<div className="p-4 space-y-4">
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ</label>
-										<textarea
-											value={notes}
-											onChange={(e) => setNotes(e.target.value)}
-											placeholder="Nhập ghi chú nội bộ..."
-											className="w-full input-normal min-h-[100px]"
-										/>
-									</div>
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Ghi chú cho khách</label>
-										<textarea
-											value={customerNote}
-											onChange={(e) => setCustomerNote(e.target.value)}
-											placeholder="Thông tin gửi khách hàng..."
-											className="w-full input-normal min-h-[100px]"
-										/>
-									</div>
-								</div>
-							</section>
-						</div>
-
-						{/* Right Column: Products, Summary, Actions */}
-						<div className="space-y-5 flex flex-col">
-							{/* Products */}
-							<section className="rounded-md border border-line flex-1 flex flex-col min-h-0">
-								<header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 flex-shrink-0">
-									<div>
-										<p className="text-xs uppercase tracking-wide text-primary font-semibold">
-											Sản phẩm
-										</p>
-										<h5 className="text-base font-semibold text-slate-900">
-											Danh sách sản phẩm trong đơn
-										</h5>
-									</div>
-									<div className="flex items-center gap-2">
-										<button
-											type="button"
-											onClick={addOrderItem}
-											className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-600 text-white hover:bg-blue-700 transition"
-										>
-											<Plus className="w-4 h-4" />
-											Thêm dòng
-										</button>
-									</div>
-								</header>
-								<div className="p-4 flex-1 overflow-y-auto custom-scrollbar min-h-0">
-									<div className="overflow-x-auto custom-scrollbar">
-										<table className="w-full text-xs border border-line rounded-lg overflow-hidden">
-											<thead className="bg-slate-50 text-slate-600">
-												<tr>
-													<th className="px-3 py-2 w-10 text-left font-semibold">#</th>
-													<th className="px-3 py-2 text-left font-semibold min-w-[220px]">Sản phẩm</th>
-													<th className="px-3 py-2 text-left font-semibold w-32">Đơn giá</th>
-													<th className="px-3 py-2 text-left font-semibold w-28">Số lượng</th>
-													<th className="px-3 py-2 text-right font-semibold w-32">Thành tiền</th>
-													<th className="px-3 py-2 text-center font-semibold w-16">Xoá</th>
-												</tr>
-											</thead>
-											<tbody>
-												{orderItems.map((item, index) => (
-													<tr
-														key={item.id}
-														className="border-t border-line even:bg-slate-50/40 text-slate-800"
-													>
-														<td className="px-3 py-2">
-															<span className="rounded-full bg-slate-100 text-slate-600 px-2 py-1 text-[0.7rem] font-semibold">
-																{index + 1}
-															</span>
-														</td>
-														<td className="px-3 py-2">
-															<DefaultSelectDropdown<typeof availableProductList[0]>
-																options={availableProductList}
-																value={item.productId ?? null}
-																allowClear
-																onChange={(opt) => handleSelectProduct(item.id, opt)}
-																getLabel={(opt) =>
-																	`${opt.name}${opt.unit ? ` · ${opt.unit}` : ""}`
-																}
-																getValue={(opt) => opt.id}
-																placeholder="Chọn sản phẩm"
-																buttonClassName="!py-2 !text-xs !rounded-md"
-																dropdownClassName="!min-w-[280px]"
-																optionTextClassName="text-xs"
-																usePortal={true}
-															/>
-														</td>
-														<td className="px-3 py-2">
-															<CurrencyInput
-																value={item.price}
-																onChange={(value) => updateOrderItem(item.id, "price", value)}
-																placeholder="0"
-															/>
-														</td>
-														<td className="px-3 py-2">
-															<input
-																type="number"
-																min={1}
-																value={item.quantity}
-																onChange={(e) => updateOrderItem(item.id, "quantity", e.target.value)}
-																className="input-normal !py-2 !text-xs"
-															/>
-														</td>
-														<td className="px-3 py-2 text-right font-semibold text-slate-900">
-															{formatCurrency(item.quantity * item.price)}
-														</td>
-														<td className="px-3 py-2 text-center">
-															<button
-																type="button"
-																onClick={() => removeOrderItem(item.id)}
-																disabled={orderItems.length === 1}
-																className="inline-flex items-center justify-center w-8 h-8 rounded-md border border-line text-slate-500 hover:text-red-600 hover:border-red-200 disabled:opacity-40 disabled:cursor-not-allowed transition"
-															>
-																<Trash size={16} />
-															</button>
-														</td>
-													</tr>
-												))}
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</section>
-
-							{/* Summary & Actions */}
-							<section className="rounded-md border border-line flex-shrink-0">
-								<header className="border-b border-line px-4 py-3">
-									<p className="text-xs uppercase tracking-wide text-primary font-semibold">
+							{/* Summary Section - Right */}
+							<div className="flex flex-col">
+								<header className="border-b border-line px-4 py-3 flex-shrink-0">
+									<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
 										Tổng tiền
 									</p>
-									<h5 className="text-base font-semibold text-slate-900">Chi tiết thanh toán</h5>
+									<h5 className="text-[0.8rem] font-semibold text-slate-900">Chi tiết thanh toán</h5>
 								</header>
-								<div className="p-4 space-y-3">
-									<div className="flex items-center justify-between text-sm">
-										<span className="text-slate-600">Tạm tính</span>
-										<span className="font-semibold text-slate-900">{formatCurrency(subtotal)}</span>
-									</div>
-									<div className="flex items-center justify-between text-sm">
-										<span className="text-slate-600">Giảm giá</span>
-										<span className="font-semibold text-rose-600">- {formatCurrency(discount)}</span>
-									</div>
-									<div className="flex items-center justify-between text-sm">
-										<span className="text-slate-600">Phí vận chuyển</span>
-										<span className="font-semibold text-slate-900">{formatCurrency(finalShippingFee)}</span>
-									</div>
-									<div className="border-t border-line pt-3 flex items-center justify-between">
-										<span className="text-sm uppercase text-primary font-semibold">Tổng cộng</span>
-										<span className="text-2xl font-bold text-primary">{formatCurrency(totalAmount)}</span>
-									</div>
-									<div className="flex items-center gap-2 pt-2">
-										<button
-											type="button"
-											onClick={onCancel}
-											className="flex-1 px-4 py-2 rounded-md border border-line text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
-											disabled={isSubmitting}
-										>
-											Hủy
-										</button>
-										<button
-											type="button"
-											onClick={handleSubmit}
-											disabled={isSubmitting}
-											className="flex-1 px-4 py-2 rounded-md bg-primary text-white text-sm font-semibold hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
-										>
-											{isSubmitting ? "Đang lưu..." : order?.id ? "Cập nhật đơn" : "Tạo đơn hàng"}
-										</button>
+								<div className="p-4 space-y-3 flex-1 flex flex-col">
+									<div className="flex-1 space-y-3">
+										<div className="flex items-center justify-between text-sm">
+											<span className="text-slate-600">Tạm tính</span>
+											<span className="font-semibold text-slate-900">{formatCurrency(subtotal)}</span>
+										</div>
+										<div className="flex items-center justify-between text-sm">
+											<span className="text-slate-600">Giảm giá</span>
+											<span className="font-semibold text-rose-600">- {formatCurrency(discount)}</span>
+										</div>
+										<div className="flex items-center justify-between text-sm">
+											<span className="text-slate-600">Phí vận chuyển</span>
+											<span className="font-semibold text-slate-900">{formatCurrency(finalShippingFee)}</span>
+										</div>
+										<div className="border-t border-line pt-3 flex items-center justify-between">
+											<span className="text-sm uppercase text-primary font-semibold">Tổng cộng</span>
+											<span className="text-2xl font-bold text-primary">{formatCurrency(totalAmount)}</span>
+										</div>
 									</div>
 								</div>
-							</section>
+							</div>
 						</div>
 					</div>
+				</div>
+			</div>
+			<div className="p-3 border-t border-line">
+				<div className="flex items-center justify-end gap-2">
+					<button
+						type="button"
+						onClick={onCancel}
+						className="px-3 py-1.5 rounded-df border border-line text-[0.775rem] font-medium text-slate-600 hover:bg-slate-50 transition"
+						disabled={isSubmitting}
+					>
+						Hủy
+					</button>
+					<button
+						type="button"
+						onClick={handleSubmit}
+						disabled={isSubmitting}
+						className="px-3 py-1.5 rounded-df bg-primary text-white text-[0.775rem] font-semibold hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
+					>
+						{isSubmitting ? "Đang lưu..." : order?.id ? "Cập nhật đơn" : "Tạo đơn hàng"}
+					</button>
 				</div>
 			</div>
 		</div>

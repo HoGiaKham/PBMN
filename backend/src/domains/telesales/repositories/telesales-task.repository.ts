@@ -294,10 +294,11 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         parameters[intKey] = phone.international;
         parameters[natKey] = phone.national;
 
+        // Fix: Cast parameters thành text để PostgreSQL xác định được kiểu dữ liệu
         phoneConditions.push(
           `(
-            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', :${intKey})) OR
-            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', :${natKey}))
+            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
+            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
           )`,
         );
       });
@@ -346,6 +347,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
       .leftJoinAndSelect("task.action", "action")
+      .leftJoinAndSelect("task.order", "order")
+      .leftJoinAndSelect("order.items", "orderItems")
       .where("task.id = :id", { id })
       .getOne();
     if (!task) {

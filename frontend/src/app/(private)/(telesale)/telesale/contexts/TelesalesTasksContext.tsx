@@ -22,6 +22,7 @@ interface TelesalesTasksContextValue {
   refresh: () => Promise<void>
   loadMore: () => Promise<void>
   updateTask: (task: TelesalesTask) => void
+  updateTaskOrderId: (taskId: string, orderId: string | null) => void
 }
 
 const TelesalesTasksContext = createContext<TelesalesTasksContextValue | undefined>(undefined)
@@ -176,6 +177,12 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
+  const handleUpdateTaskOrderId = useCallback((taskId: string, orderId: string | null) => {
+    setAllTasks((prev) =>
+      prev.map((task) => (task.id === taskId ? { ...task, orderId } : task))
+    )
+  }, [])
+
   const value: TelesalesTasksContextValue = useMemo(
     () => ({
       tasks: allTasks,
@@ -188,8 +195,9 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       refresh: handleRefresh,
       loadMore: handleLoadMore,
       updateTask: handleUpdateTask,
+      updateTaskOrderId: handleUpdateTaskOrderId,
     }),
-    [allTasks, total, hasMore, isLoading, isRefetching, isLoadingMore, filters, handleRefresh, handleLoadMore, handleUpdateTask]
+    [allTasks, total, hasMore, isLoading, isRefetching, isLoadingMore, filters, handleRefresh, handleLoadMore, handleUpdateTask, handleUpdateTaskOrderId]
   )
 
   return (

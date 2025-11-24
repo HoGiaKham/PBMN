@@ -256,9 +256,10 @@ const UserGroupTable = React.memo(function UserGroupTable({
         render: (_: any, row: UserGroup) => (
           <div className="flex justify-center items-center gap-2">
             <button
+              type="button"
               onClick={() => onManageMembers(row)}
               tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-blue-100 transition"
+              className="outline-none group p-2 rounded-full hover:bg-blue-100 transition"
               title="Quản lý thành viên"
             >
               <UserPlus
@@ -267,9 +268,10 @@ const UserGroupTable = React.memo(function UserGroupTable({
               />
             </button>
             <button
+              type="button"
               onClick={() => onUpdate(row)}
               tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-primary/10 transition"
+              className="outline-none group p-2 rounded-full hover:bg-primary/10 transition"
               title="Chỉnh sửa"
             >
               <PencilLine
@@ -278,9 +280,10 @@ const UserGroupTable = React.memo(function UserGroupTable({
               />
             </button>
             <button
+              type="button"
               onClick={() => onDelete(row)}
               tabIndex={-1}
-              className="group p-2 rounded-full hover:bg-red-100 transition"
+              className="outline-none group p-2 rounded-full hover:bg-red-100 transition"
               title="Xoá"
             >
               <Trash2

@@ -160,7 +160,7 @@ function GroupMatrixCard({
             <p className="text-xs uppercase tracking-wide text-primary font-semibold">Nhóm phụ trách</p>
             <h2 className="text-lg font-semibold text-slate-900">{group.groupName}</h2>
             <p className="text-xs text-slate-500">
-              Tổng {group.users.length} thành viên · {group.flows.length} workflow
+              Tổng {group.users.length} thành viên - {group.flows.length} workflow
             </p>
           </div>
         </header>

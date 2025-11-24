@@ -208,7 +208,7 @@ export class TelesalesService {
 
     // PhoneNumberVariants đã là array format
     let phonesArray: PhoneNumberVariants = [];
-    
+
     if (dto.phones) {
       phonesArray = ensurePhoneNumberVariants(dto.phones);
     } else if (dto.phone) {
@@ -219,12 +219,12 @@ export class TelesalesService {
     // Xử lý notes nếu có note ban đầu
     const notes = dto.note
       ? [
-          {
-            content: dto.note,
-            createdAt: new Date().toISOString(),
-            createdBy: userId,
-          },
-        ]
+        {
+          content: dto.note,
+          createdAt: new Date().toISOString(),
+          createdBy: userId,
+        },
+      ]
       : [];
 
     // Loại bỏ field 'note' khỏi dto vì nó không phải field của entity
@@ -415,7 +415,7 @@ export class TelesalesService {
               scheduler: scheduledAction.id, // actionId
               jobId, // Job ID từ BullMQ để có thể cancel sau
               time: scheduledTime.toISOString(),
-              delayMs: scheduledAction.delayMs, 
+              delayMs: scheduledAction.delayMs,
               activityId: activity.id,
               actionId: scheduledAction.id,
               fromStatusId: activity.toStatusId,
@@ -712,7 +712,7 @@ export class TelesalesService {
         international: p.international,
         national: p.national,
       }));
-      
+
       // Import ICustomerRepository để sử dụng method findByPhonesOrPsidOrConversationId
       // Tạm thời sử dụng query trực tiếp
       const queryBuilder = this.customerRepository.createQueryBuilder("customer");

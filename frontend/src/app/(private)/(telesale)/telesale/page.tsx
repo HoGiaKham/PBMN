@@ -1,22 +1,24 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { TelesalesTask } from "@/features/telesales/types"
+import { useCallback, useState } from "react"
 import { LuLoader } from "react-icons/lu"
-import TelesalesTaskTable from "./components/TelesalesTaskTable"
-import TelesaleHeaderSearch from "./components/TelesaleHeaderSearch"
-import ModalTask from "./components/ModalTask"
-import ModalOrder from "./components/ModalOrder"
+import { MdAdd } from "react-icons/md"
 import ModalCustomer from "./components/ModalCustomer"
+import ModalOrder from "./components/ModalOrder"
+import ModalTask from "./components/ModalTask"
 import NotesModal from "./components/task-table/NotesModal"
 import TaskLogsModal from "./components/task-table/TaskLogsModal"
-import { MdAdd } from "react-icons/md"
-import { TelesalesUserSettingsProvider } from "./contexts/TelesalesUserSettingsContext"
-import { TelesalesTasksProvider, useTelesalesTasks } from "./contexts/TelesalesTasksContext"
+import TelesaleHeaderSearch from "./components/TelesaleHeaderSearch"
+import TelesalesTaskTable from "./components/TelesalesTaskTable"
+import { EmptyState } from "@/components/common/CommonStates"
 import { TelesalesModalsProvider, useTelesalesModals } from "./contexts/TelesalesModalsContext"
-import { TelesalesTask } from "@/features/telesales/types"
+import { TelesalesTasksProvider, useTelesalesTasks } from "./contexts/TelesalesTasksContext"
+import { TelesalesUserSettingsProvider, useTelesalesUserSettings } from "./contexts/TelesalesUserSettingsContext"
 
 function TelesalePageContent() {
   const { tasks, isLoading, refresh, updateTask, filters, setFilters } = useTelesalesTasks()
+  const { userSettings, isLoading: isLoadingSettings } = useTelesalesUserSettings()
   const {
     orderTask,
     closeOrderModal,
@@ -27,7 +29,7 @@ function TelesalePageContent() {
     closeCreateTaskModal,
   } = useTelesalesModals()
 
-  const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
+  const [, setSelectedTaskIds] = useState<string[]>([])
 
   const handleCreateTaskSuccess = useCallback(() => {
     // Refresh data sau khi tạo task thành công
@@ -37,6 +39,18 @@ function TelesalePageContent() {
   const handleTaskUpdated = useCallback((updatedTask: TelesalesTask) => {
     updateTask(updatedTask)
   }, [updateTask])
+
+  // Kiểm tra nếu user không tham gia flow nào
+  const hasNoFlows = !isLoadingSettings && (!userSettings?.flows || userSettings.flows.length === 0)
+
+  if (hasNoFlows) {
+    return (
+      <EmptyState
+        title="Bạn chưa tham gia flow nào"
+        subtitle="Vui lòng liên hệ quản trị viên để được thêm vào flow telesales để sử dụng tính năng này."
+      />
+    )
+  }
 
   return (
     <div className="h-screen-minus-header flex flex-col overflow-hidden">
@@ -64,13 +78,13 @@ function TelesalePageContent() {
           <div className="flex items-center gap-4">
             {/* Data count or loading */}
             {isLoading ? (
-              <div className="flex items-center gap-2 text-sm text-gray-600">
+              <div className="flex items-center gap-2 text-[0.75rem] text-slate-600">
                 <LuLoader size={16} className="animate-spin" />
                 <span>Đang tải dữ liệu...</span>
               </div>
             ) : (
               tasks.length > 0 && (
-                <div className="text-sm text-gray-600 font-medium">
+                <div className="text-[0.75rem] text-slate-600 font-medium">
                   Đang hiển thị {tasks.length} kết quả
                 </div>
               )

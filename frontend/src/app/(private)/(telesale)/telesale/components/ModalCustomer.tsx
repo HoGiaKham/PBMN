@@ -149,7 +149,7 @@ export default function ModalCustomer({
   }, [isOpen, task])
 
   const title = task
-    ? `Tra cứu khách hàng · ${task.customerName || task.phone || "Khách hàng"}`
+    ? `Tra cứu khách hàng - ${task.customerName || task.phone || "Khách hàng"}`
     : "Tra cứu khách hàng"
 
   return (
