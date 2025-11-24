@@ -18,7 +18,7 @@ import { GetConversationsSearchDto } from "./dto/get-conversation.dto";
 import {
   ensurePhoneNumberVariants,
   PhoneNumberVariants,
-} from "src/shared/types/phone-number-variants.type";
+} from "src/common/helper/handle-phone-number.helper";
 
 /**
  * Service quản lý conversations Facebook Messenger
@@ -122,21 +122,18 @@ export class FacebookConversationService {
       const phoneConditions: string[] = [];
 
       // Tìm exact match trong phoneNumbers array (case-insensitive)
-      const phoneJsonPaths = ["international", "national", "raw"];
-      phoneJsonPaths.forEach((field) => {
-        phoneConditions.push(
-          `EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(c.phone_numbers->'${field}', '[]'::jsonb)) AS phone WHERE phone ILIKE :search)`,
-        );
-      });
+      // phoneNumbers là array format: [{international, national, raw}, ...]
+      phoneConditions.push(
+        `EXISTS (SELECT 1 FROM jsonb_array_elements(c.phone_numbers) AS phone_elem WHERE phone_elem->>'international' ILIKE :search OR phone_elem->>'national' ILIKE :search OR phone_elem->>'raw' ILIKE :search)`,
+      );
 
       phoneVariants.forEach((variant, index) => {
         const paramKey = `phoneSearch${index}`;
         searchParams[paramKey] = `%${variant}%`;
-        phoneJsonPaths.forEach((field) => {
-          phoneConditions.push(
-            `EXISTS (SELECT 1 FROM jsonb_array_elements_text(COALESCE(c.phone_numbers->'${field}', '[]'::jsonb)) AS phone WHERE phone ILIKE :${paramKey})`,
-          );
-        });
+        // phoneNumbers là array format: [{international, national, raw}, ...]
+        phoneConditions.push(
+          `EXISTS (SELECT 1 FROM jsonb_array_elements(c.phone_numbers) AS phone_elem WHERE phone_elem->>'international' ILIKE :${paramKey} OR phone_elem->>'national' ILIKE :${paramKey} OR phone_elem->>'raw' ILIKE :${paramKey})`,
+        );
       });
 
       qb.andWhere(
@@ -172,21 +169,14 @@ export class FacebookConversationService {
     }
 
     // Xử lý filter phone number
+    // phone_numbers giờ là array format: [{international, national, raw}, ...]
     if (hasPhone === true) {
       qb.andWhere(
-        `c.phone_numbers IS NOT NULL AND (
-          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'international', '[]'::jsonb)), 0) +
-          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'national', '[]'::jsonb)), 0) +
-          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'raw', '[]'::jsonb)), 0)
-        ) > 0`,
+        `c.phone_numbers IS NOT NULL AND jsonb_typeof(c.phone_numbers) = 'array' AND jsonb_array_length(c.phone_numbers) > 0`,
       );
     } else if (hasPhone === false) {
       qb.andWhere(
-        `(c.phone_numbers IS NULL OR (
-          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'international', '[]'::jsonb)), 0) +
-          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'national', '[]'::jsonb)), 0) +
-          COALESCE(jsonb_array_length(COALESCE(c.phone_numbers->'raw', '[]'::jsonb)), 0)
-        ) = 0)`,
+        `(c.phone_numbers IS NULL OR jsonb_typeof(c.phone_numbers) != 'array' OR jsonb_array_length(c.phone_numbers) = 0)`,
       );
     }
 

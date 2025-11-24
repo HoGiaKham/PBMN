@@ -29,6 +29,11 @@ export interface TelesalesFlowAssignment {
     groupId: string;
     groupName?: string;
   }>;
+  products: Array<{
+    productId: string;
+    productName?: string;
+    price?: number;
+  }>;
   initialStatusConfig?: FlowInitialStatusConfig | null;
   createdAt: string;
   updatedAt: string;
@@ -60,6 +65,7 @@ export interface CreateTelesalesFlowAssignmentPayload {
   isActive?: boolean;
   channelIds: string[];
   groupIds: string[];
+  productIds?: string[];
   assignedUserIds?: string[];
   initialStatusConfig?: FlowInitialStatusConfig;
   userResponsibilities?: UserResponsibility[];

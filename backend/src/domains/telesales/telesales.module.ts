@@ -31,7 +31,10 @@ import { TelesalesTaskActionController } from "./telesales-task-action.controlle
 import { TelesalesTaskActionRepository } from "./repositories/telesales-task-action.repository";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../telesale-flow/entities/telesales-flow-assignment-group.entity";
-import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
+import { TelesalesFlowAssignmentProductEntity } from "../telesale-flow/entities/telesales-flow-assignment-product.entity";
+import { ProductEntity } from "../products/entities/product.entity";
+import { ProductCategoryEntity } from "../products/entities/product-category.entity";
+import { UserGroupEntity } from "../user-groups/entities/user-group.entity"
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 import { UserGroupsModule } from "../user-groups/user-groups.module";
 import { OrderEntity } from "../orders/entities/order.entity";
@@ -53,6 +56,9 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
       CustomerEntity,
       TelesalesFlowAssignmentEntity,
       TelesalesFlowAssignmentGroupEntity,
+      TelesalesFlowAssignmentProductEntity,
+      ProductEntity,
+      ProductCategoryEntity,
       UserGroupEntity,
       UserGroupMemberEntity,
       OrderEntity,

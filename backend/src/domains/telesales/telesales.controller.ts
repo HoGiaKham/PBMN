@@ -11,6 +11,7 @@ import { AddTaskNoteDto } from "./dto/add-task-note.dto";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { TelesalesUserSettingsResponseDto } from "./dto/telesales-user-settings-response.dto";
 import { TaskStatisticsResponseDto } from "./dto/task-statistics-response.dto";
+import { LookupCustomerDto } from "./dto/lookup-customer.dto";
 
 @Controller("telesales")
 @UseGuards(JwtAuthGuard)
@@ -62,6 +63,16 @@ export class TelesalesController {
     @CurrentUserId() userId: string,
   ): Promise<TaskStatisticsResponseDto> {
     return this.telesalesService.getTaskStatistics(userId);
+  }
+
+  /**
+   * Tra cứu customer và tasks
+   * GET /telesales/lookup-customer?customerId=...&psid=...&conversationId=...&phone=...
+   * Phải đặt trước route :id để tránh conflict
+   */
+  @Get("lookup-customer")
+  async lookupCustomerAndTasks(@Query() dto: LookupCustomerDto) {
+    return this.telesalesService.lookupCustomerAndTasks(dto);
   }
 
   /**

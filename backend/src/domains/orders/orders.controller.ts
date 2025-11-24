@@ -22,6 +22,7 @@ import { OrderStatisticsResponse } from "./dto/order-statistics-response.dto";
 import { GetOrderStatisticsDto } from "./dto/get-order-statistics.dto";
 import { OrderDashboardResponse } from "./dto/order-dashboard-response.dto";
 import { GetOrderDashboardDto } from "./dto/get-order-dashboard.dto";
+import { LookupOrdersDto } from "./dto/lookup-orders.dto";
 
 @Controller("orders")
 @UseGuards(JwtAuthGuard)
@@ -57,9 +58,14 @@ export class OrdersController {
     return this.ordersService.getDashboard(userId, payload);
   }
 
-  @Get(":id")
-  async findById(@Param("id") id: string) {
-    return this.ordersService.findById(id);
+  /**
+   * Tra cứu đơn hàng theo phone, psid, hoặc conversationId
+   * GET /orders/lookup?phone=...&psid=...&conversationId=...
+   * Phải đặt trước route :id để tránh conflict
+   */
+  @Get("lookup")
+  async lookupOrders(@Query() dto: LookupOrdersDto) {
+    return this.ordersService.lookupOrders(dto);
   }
 
   @Get("conversation/:conversationId")
@@ -70,6 +76,11 @@ export class OrdersController {
   @Get("customer/:customerId")
   async findByCustomerId(@Param("customerId") customerId: string) {
     return this.ordersService.findByCustomerId(customerId);
+  }
+
+  @Get(":id")
+  async findById(@Param("id") id: string) {
+    return this.ordersService.findById(id);
   }
 
   @Put(":id")

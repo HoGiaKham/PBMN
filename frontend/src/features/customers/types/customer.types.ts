@@ -12,8 +12,8 @@ export interface Address {
 }
 
 export interface Phone {
-  internationalNumber: string // Số điện thoại quốc tế (ví dụ: "+84")
-  formattedNumber: string // Số điện thoại đã format (ví dụ: "098888...")
+  international: string // Số điện thoại quốc tế (ví dụ: "+84")
+  national: string // Số điện thoại đã format (ví dụ: "098888...")
 }
 
 export interface Customer extends IdentifiableEntity, TimestampedEntity {

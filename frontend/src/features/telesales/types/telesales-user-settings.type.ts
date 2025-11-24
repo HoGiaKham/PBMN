@@ -18,12 +18,24 @@ export interface GroupWithUsers {
 }
 
 /**
+ * Product info trong flow
+ */
+export interface ProductInFlow {
+  productId: string
+  productName?: string | null
+  price?: number | null
+  unit?: string | null
+  categoryName?: string | null
+}
+
+/**
  * Flow info với groups và users
  */
 export interface FlowWithGroups {
   flowId: string
   flowName: string
   groups: GroupWithUsers[]
+  products: ProductInFlow[]
 }
 
 /**

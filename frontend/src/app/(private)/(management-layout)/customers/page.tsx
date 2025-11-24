@@ -191,6 +191,7 @@ export default function CustomersPage() {
 
   // Search filters
   const [searchQuery, setSearchQuery] = useState<string>("")
+  const [hasMultiplePhones, setHasMultiplePhones] = useState<boolean>(false)
 
   // Pagination
   const [page, setPage] = useState(1)
@@ -201,8 +202,9 @@ export default function CustomersPage() {
     const params: GetAllCustomersParams = { page, limit }
     if (selectedSource) params.source = selectedSource
     if (searchQuery) params.search = searchQuery
+    if (hasMultiplePhones) params.hasMultiplePhones = hasMultiplePhones
     return params
-  }, [selectedSource, searchQuery, page, limit])
+  }, [selectedSource, searchQuery, hasMultiplePhones, page, limit])
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: ["customers", queryParams],
@@ -252,6 +254,11 @@ export default function CustomersPage() {
     setPage(1) // Reset to first page when changing source
   }
 
+  const handleHasMultiplePhonesChange = (checked: boolean) => {
+    setHasMultiplePhones(checked)
+    setPage(1) // Reset to first page when changing filter
+  }
+
   useEffect(() => {
     setHeaderSectionPage({
       title: "Quản lý khách hàng",
@@ -281,13 +288,27 @@ export default function CustomersPage() {
           <SearchInput
             className="w-[320px]"
             placeholder="Tìm kiếm khách hàng…"
-            onChange={(value) => setSearchQuery(value)}
+            onChange={(value) => {
+              setSearchQuery(value)
+              setPage(1)
+            }}
             onSubmit={() => {
               setPage(1)
               refetch()
             }}
             debounceDelay={300}
           />
+          <label className="inline-flex items-center gap-2 px-3 py-2 border border-line rounded-md cursor-pointer hover:bg-slate-50 transition-colors">
+            <input
+              type="checkbox"
+              checked={hasMultiplePhones}
+              onChange={(e) => handleHasMultiplePhonesChange(e.target.checked)}
+              className="w-4 h-4 rounded border-line text-primary focus:ring-primary cursor-pointer"
+            />
+            <span className="text-sm font-medium text-slate-700">
+              Có 2 số điện thoại trở lên
+            </span>
+          </label>
         </div>
         <CustomerTable
           columnsData={data?.data || []}
@@ -378,10 +399,9 @@ const CustomerTable = React.memo(function CustomerTable({
             <span
               className={clsx(
                 "inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium",
-                config?.color || "bg-gray-100 text-gray-700",
+                config?.color || "bg-gray-50 text-gray-700 ring-1 ring-gray-200",
               )}
             >
-              {config?.icon && <span>{config.icon}</span>}
               <span>{config?.label || row.source}</span>
             </span>
           )
@@ -394,8 +414,13 @@ const CustomerTable = React.memo(function CustomerTable({
         render: (_: any, row: Customer) => {
           const config = CUSTOMER_TYPE_CONFIG[row.type as keyof typeof CUSTOMER_TYPE_CONFIG]
           return (
-            <span className={clsx("font-medium", config?.color || "text-gray-600")}>
-              {config?.label || row.type}
+            <span
+              className={clsx(
+                "inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium",
+                config?.color || "bg-gray-50 text-gray-700 ring-1 ring-gray-200",
+              )}
+            >
+              <span>{config?.label || row.type}</span>
             </span>
           )
         },
@@ -417,11 +442,11 @@ const CustomerTable = React.memo(function CustomerTable({
       {
         key: "phones",
         label: "Số điện thoại",
-        className: "w-[150px] min-w-[150px] max-w-[150px]",
+        className: "w-[200px] min-w-[200px] max-w-[200px]",
         render: (_: any, row: Customer) => (
           <div>
             {row.phones && row.phones.length > 0
-              ? row.phones.map((phone) => phone.formattedNumber).join(", ")
+              ? row.phones.map((phone) => phone.national).join(", ")
               : "-"}
           </div>
         ),

@@ -30,6 +30,8 @@ import { queryClientParams } from "@/lib/server"
 import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
 import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { getAllProducts } from "@/features/products/services/product-service"
+import { Product } from "@/features/products/types/product.types"
 
 type AssignmentFlowEditorPanelProps = {
   action: "add" | "edit"
@@ -50,6 +52,7 @@ type FormState = {
   isActive: boolean
   channelIds: string[]
   groupIds: string[]
+  productIds: string[]
   assignedUserIds: string[]
   userResponsibilities: Map<string, UserResponsibility>
   initialStatusConfig: FlowInitialStatusConfig
@@ -61,6 +64,7 @@ const initialState: FormState = {
   isActive: true,
   channelIds: [],
   groupIds: [],
+  productIds: [],
   assignedUserIds: [],
   userResponsibilities: new Map(),
   initialStatusConfig: {},
@@ -97,6 +101,20 @@ export default function AssignmentFlowEditorPanel({
   const statusOptions = useMemo(() => statusQuery.data ?? [], [statusQuery.data])
   const [channelSearch, setChannelSearch] = useState("")
   const [groupSearch, setGroupSearch] = useState("")
+  const [productSearch, setProductSearch] = useState("")
+
+  // Load products
+  const productsQuery = useQuery<PaginatedResult<Product>, Error>({
+    queryKey: ["products", "all"],
+    queryFn: () => getAllProducts({ page: 1, limit: 500 }),
+    ...queryClientParams,
+  })
+
+  const productOptions = useMemo(() => {
+    const products = productsQuery.data?.data ?? []
+    // Filter chỉ lấy products đang active
+    return products.filter((p) => p.isActive)
+  }, [productsQuery.data?.data])
 
   const availableChannelOptions = useMemo(() => {
     if (!channelOptions) return []
@@ -124,6 +142,17 @@ export default function AssignmentFlowEditorPanel({
         getGroupTypeLabel(group.type).toLowerCase().includes(searchLower),
     )
   }, [groupOptions, groupSearch])
+
+  const filteredProductOptions = useMemo(() => {
+    if (!productSearch.trim()) return productOptions
+    const searchLower = productSearch.toLowerCase()
+    return productOptions.filter(
+      (product) =>
+        product.name.toLowerCase().includes(searchLower) ||
+        product.taxName?.toLowerCase().includes(searchLower) ||
+        product.category?.name?.toLowerCase().includes(searchLower),
+    )
+  }, [productOptions, productSearch])
 
   const { data: resolvedUsers, isFetching: resolvingUsers } = useResolveTelesalesFlowUsersQuery(
     formState.groupIds.length ? { groupIds: formState.groupIds } : undefined,
@@ -194,17 +223,29 @@ export default function AssignmentFlowEditorPanel({
       .filter(([, resp]) => resp.canReceiveTasks || resp.canManageTasks)
       .map(([userId]) => userId)
     
+    // Debug: Log để kiểm tra
+    console.log("flowDetail.channels:", flowDetail.channels)
+    const channelIds = flowDetail.channels?.map((item) => item.channelId) ?? []
+    console.log("Extracted channelIds:", channelIds)
+    
     setFormState({
       name: flowDetail.name,
       description: flowDetail.description,
       isActive: flowDetail.isActive,
-      channelIds: flowDetail.channels.map((item) => item.channelId),
+      channelIds: channelIds,
       groupIds: flowDetail.groups.map((item) => item.groupId),
+      productIds: flowDetail.products?.map((item) => item.productId) ?? [],
       assignedUserIds: activeUserIds, // Dùng activeUserIds thay vì flowDetail.assignedUserIds
       userResponsibilities: userResponsibilitiesMap,
       initialStatusConfig: flowDetail.initialStatusConfig ?? {},
     })
   }, [flowDetail, isEditMode])
+
+  // Debug: Log formState.channelIds khi render
+  useEffect(() => {
+    console.log("Render - formState.channelIds:", formState.channelIds)
+    console.log("Render - filteredChannelOptions channelIds:", filteredChannelOptions.map(c => c.channelId))
+  }, [formState.channelIds, filteredChannelOptions])
 
   useEffect(() => {
     if (!resolvedUsers) return
@@ -291,6 +332,21 @@ export default function AssignmentFlowEditorPanel({
       setFormState((prev) => ({
         ...prev,
         channelIds: [...prev.channelIds, channel.channelId],
+      }))
+    }
+  }
+
+  const handleToggleProduct = (product: Product) => {
+    const isSelected = formState.productIds.includes(product.id)
+    if (isSelected) {
+      setFormState((prev) => ({
+        ...prev,
+        productIds: prev.productIds.filter((id) => id !== product.id),
+      }))
+    } else {
+      setFormState((prev) => ({
+        ...prev,
+        productIds: [...prev.productIds, product.id],
       }))
     }
   }
@@ -416,6 +472,21 @@ export default function AssignmentFlowEditorPanel({
       ...prev,
       groupIds: [],
       assignedUserIds: [],
+    }))
+  }
+
+  const handleSelectAllProducts = () => {
+    const allProductIds = filteredProductOptions.map((p) => p.id)
+    setFormState((prev) => ({
+      ...prev,
+      productIds: allProductIds,
+    }))
+  }
+
+  const handleDeselectAllProducts = () => {
+    setFormState((prev) => ({
+      ...prev,
+      productIds: [],
     }))
   }
 
@@ -682,9 +753,10 @@ export default function AssignmentFlowEditorPanel({
 
             <div className="space-y-2 mb-2">
               <div className="text-sm font-semibold text-slate-600">Thông tin tổng quan</div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 <SnapshotTile label="Page" value={formState.channelIds.length} />
                 <SnapshotTile label="Nhóm" value={formState.groupIds.length} />
+                <SnapshotTile label="Sản phẩm" value={formState.productIds.length} />
                 <SnapshotTile label="Thành viên" value={formState.assignedUserIds.length} />
               </div>
             </div>
@@ -735,7 +807,7 @@ export default function AssignmentFlowEditorPanel({
               </section>
             )}
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <ChannelList
                 channels={filteredChannelOptions}
                 selectedChannelIds={formState.channelIds}
@@ -756,6 +828,17 @@ export default function AssignmentFlowEditorPanel({
                 search={groupSearch}
                 onSearchChange={setGroupSearch}
                 loading={groupQuery.isLoading}
+              />
+
+              <ProductList
+                products={filteredProductOptions}
+                selectedProductIds={formState.productIds}
+                onToggle={handleToggleProduct}
+                onSelectAll={handleSelectAllProducts}
+                onDeselectAll={handleDeselectAllProducts}
+                search={productSearch}
+                onSearchChange={setProductSearch}
+                loading={productsQuery.isLoading}
               />
             </div>
 
@@ -1539,6 +1622,145 @@ function InitialStatusConfigItem({
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+type ProductListProps = {
+  products: Product[]
+  selectedProductIds: string[]
+  onToggle: (product: Product) => void
+  onSelectAll: () => void
+  onDeselectAll: () => void
+  search: string
+  onSearchChange: (value: string) => void
+  loading?: boolean
+}
+
+function ProductList({
+  products,
+  selectedProductIds,
+  onToggle,
+  onSelectAll,
+  onDeselectAll,
+  search,
+  onSearchChange,
+  loading,
+}: ProductListProps) {
+  const allSelected = products.length > 0 && selectedProductIds.length === products.length
+  const someSelected = selectedProductIds.length > 0 && selectedProductIds.length < products.length
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(price)
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="block text-sm font-semibold text-slate-600">Chọn sản phẩm</label>
+        <div className="flex items-center gap-1">
+          {products.length > 0 && (
+            <>
+              {!allSelected && (
+                <button
+                  type="button"
+                  onClick={onSelectAll}
+                  className="text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors"
+                >
+                  Chọn tất cả
+                </button>
+              )}
+              {(allSelected || someSelected) && (
+                <button
+                  type="button"
+                  onClick={onDeselectAll}
+                  className="text-xs px-2 py-1 text-slate-600 hover:bg-slate-100 rounded border border-line transition-colors"
+                >
+                  Bỏ chọn tất cả
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+      <div className="relative">
+        <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder="Tìm theo tên sản phẩm..."
+          className="w-full pl-9 pr-3 py-2 text-sm border border-line rounded focus:border-primary focus:outline-none"
+        />
+      </div>
+      <div className="border border-line rounded max-h-[400px] overflow-y-auto custom-scrollbar">
+        {loading ? (
+          <div className="p-4 text-center text-sm text-slate-500">
+            <FiLoader className="animate-spin mx-auto mb-2" />
+            Đang tải...
+          </div>
+        ) : products.length === 0 ? (
+          <div className="p-4 text-center text-sm text-slate-500">
+            {search ? "Không tìm thấy sản phẩm nào" : "Chưa có sản phẩm nào"}
+          </div>
+        ) : (
+          <div className="divide-y divide-line">
+            {products.map((product) => {
+              const isSelected = selectedProductIds.includes(product.id)
+              return (
+                <button
+                  key={product.id}
+                  type="button"
+                  onClick={() => onToggle(product)}
+                  className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${
+                    isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
+                  }`}
+                >
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-slate-900 truncate">
+                      {product.name}
+                    </p>
+                    <div className="flex items-center gap-2 mt-1">
+                      {product.price !== undefined && (
+                        <p className="text-xs text-slate-600 font-medium">
+                          {formatPrice(product.price)}
+                        </p>
+                      )}
+                      {product.category && (
+                        <>
+                          <span className="text-xs text-slate-400">•</span>
+                          <p className="text-xs text-slate-500 truncate">
+                            {product.category.name}
+                          </p>
+                        </>
+                      )}
+                      {product.unit && (
+                        <>
+                          <span className="text-xs text-slate-400">•</span>
+                          <p className="text-xs text-slate-500">{product.unit}</p>
+                        </>
+                      )}
+                    </div>
+                    {product.taxName && (
+                      <p className="text-xs text-slate-400 mt-0.5 truncate">
+                        Thuế: {product.taxName}
+                      </p>
+                    )}
+                  </div>
+                  {isSelected && (
+                    <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                      <div className="w-2 h-2 rounded-full bg-white" />
+                    </div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

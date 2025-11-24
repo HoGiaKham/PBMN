@@ -6,12 +6,12 @@ import { TelesalesTaskLog } from "@/features/telesales/types"
 import { formatDate } from "@/lib/server"
 import { LuLoader } from "react-icons/lu"
 import clsx from "clsx"
+import Modal from "@/components/common/modal/Modal"
+import { useTelesalesModals } from "../../contexts/TelesalesModalsContext"
 
-interface TaskLogsModalProps {
-  taskId: string
-}
-
-export default function TaskLogsModal({ taskId }: TaskLogsModalProps) {
+export default function TaskLogsModal() {
+  const { activeLogsTask, closeLogsModal } = useTelesalesModals()
+  const taskId = activeLogsTask?.id
   const [logs, setLogs] = useState<TelesalesTaskLog[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -47,8 +47,17 @@ export default function TaskLogsModal({ taskId }: TaskLogsModalProps) {
     return log.activityType || "Thay đổi"
   }
 
+  if (!activeLogsTask) {
+    return null
+  }
+
   return (
-    <div className="min-w-[55vw] p-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
+    <Modal
+      isOpen={!!activeLogsTask}
+      onClose={closeLogsModal}
+      title={`Lịch sử xử lý · ${activeLogsTask.customerName || activeLogsTask.phone || ""}`}
+    >
+      <div className="min-w-[55vw] p-4 max-h-[70vh] overflow-y-auto custom-scrollbar">
 
       {/* Loading */}
       {loading ? (
@@ -150,6 +159,7 @@ export default function TaskLogsModal({ taskId }: TaskLogsModalProps) {
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </Modal>
   )
 }

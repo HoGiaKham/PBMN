@@ -21,6 +21,12 @@ export class UpdateTelesalesFlowAssignmentDto extends PartialType(
   @IsString({ each: true })
   @ArrayUnique()
   @IsOptional()
+  productIds?: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayUnique()
+  @IsOptional()
   assignedUserIds?: string[];
 }
 

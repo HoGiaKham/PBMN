@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreateTextUtilityFunctions20251115094144 implements MigrationInterface {
-	name = "CreateTextUtilityFunctions20251115094144";
+export class CreateTextUtilityFunctions1763174504000 implements MigrationInterface {
+	name = "CreateTextUtilityFunctions1763174504000";
 
 	public async up(queryRunner: QueryRunner): Promise<void> {
 		console.log("⚡ Creating text utility functions (remove_accents, slugify, generate_unique_code)...");

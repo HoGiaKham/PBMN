@@ -46,11 +46,9 @@ if (!type || !host || !username || !password || !database) {
 const entitiesPath = join(__dirname, "../../**/*.entity.{ts,js}");
 // Load migrations từ migrations/ và migrations/seeds/
 // Sử dụng ** để match cả folder con, TypeORM sẽ tự động sắp xếp theo timestamp trong tên file
-// Hỗ trợ format:
-// - yyyyMMddHHmmss_yyyy_mm_dd_Name (ví dụ: 20251118085109_2025_11_18_SeedMissingPermissions) - timestamp ở đầu để TypeORM parse, date format để dễ đọc
-// - yyyyMMddHHmmss-Name (ví dụ: 20251118085109-SeedMissingPermissions) - format cũ
-// - yyyyMMddHHmmssName (ví dụ: 20251118085109SeedMissingPermissions) - format cũ không có dấu
-// - yyyy_mm_dd_HHMMSS_Name (ví dụ: 2025_11_18_085109_SeedMissingPermissions) - format mới, TypeORM sẽ parse số đầu tiên 2025
+// Format chuẩn: yyyy_mm_dd_timestamp_Name.ts (ví dụ: 2025_11_15_1763174500000_CreateUuidv7Function.ts)
+// - Phần đầu (yyyy_mm_dd): để dễ đọc và biết ngày tạo
+// - Phần sau (timestamp): JavaScript timestamp (Unix milliseconds) để TypeORM sắp xếp chính xác
 const migrationsPath = join(__dirname, "./migrations/**/*.{ts,js}");
 
 // Debug info (chỉ khi chạy migration generate)

@@ -9,7 +9,8 @@ import {
 import { ActivityByStatus, TelesalesUserSettings } from "@/features/telesales/types/telesales-user-settings.type"
 import NotesPreview from "./NotesPreview"
 import SourceCell from "./SourceCell"
-import { MdChevronRight, MdEdit, MdCheck, MdClose, MdSchedule } from "react-icons/md";
+import { MdChevronRight, MdEdit, MdCheck, MdClose, MdSchedule, MdSearch, MdContentCopy } from "react-icons/md";
+import { FaHeart } from "react-icons/fa";
 
 interface Option {
   label: string
@@ -24,6 +25,7 @@ interface TaskTableRowProps {
   onOpenOrderModal: (task: TelesalesTask) => void
   onOpenNotesModal: (taskId: string) => void
   onOpenLogsModal: (taskId: string) => void
+  onOpenCustomerLookup?: (task: TelesalesTask) => void
   onAssigneeChange: (task: TelesalesTask, newUserId?: string | null) => void
   onActionChange: (task: TelesalesTask, activityId?: string | null) => void
   userOptions: Option[]
@@ -41,6 +43,7 @@ export default function TaskTableRow({
   onOpenOrderModal,
   onOpenNotesModal,
   onOpenLogsModal,
+  onOpenCustomerLookup,
   onAssigneeChange,
   onActionChange,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -52,13 +55,14 @@ export default function TaskTableRow({
 }: TaskTableRowProps) {
   const [isEditingAssignee, setIsEditingAssignee] = useState(false)
   const [tempAssigneeValue, setTempAssigneeValue] = useState<string | null>(null)
+  const [phoneCopied, setPhoneCopied] = useState(false)
   const metadata = task.metadata as TelesalesTaskMessageMetadata | undefined
   const customerMessage = metadata?.text
   // Check orderId từ task entity (ưu tiên)
   const hasOrder = !!task.orderId && !!task.order
   const orderNumber = task.order?.orderNumber
   const orderCode = orderNumber ? `#${orderNumber}` : undefined
-  
+
   // Fallback: check từ metadata (backward compatibility)
   const metadataOrderCode =
     typeof metadata?.orderCode === "string"
@@ -66,16 +70,16 @@ export default function TaskTableRow({
       : typeof (metadata as any)?.order?.code === "string"
         ? (metadata as any).order.code
         : undefined
-  
+
   const finalOrderCode = orderCode || metadataOrderCode
-  
+
   const shippingStatus =
     typeof metadata?.shippingStatus === "string"
       ? metadata.shippingStatus
       : typeof (metadata as any)?.order?.shippingStatus === "string"
         ? (metadata as any).order.shippingStatus
         : undefined
-  const assigneeValue = isEditingAssignee 
+  const assigneeValue = isEditingAssignee
     ? (tempAssigneeValue !== null ? tempAssigneeValue : task.assignedUserId ?? null)
     : (task.assignedUserId ?? null)
   const actionPlaceholder = task.action?.label || "Chọn hành động"
@@ -158,6 +162,17 @@ export default function TaskTableRow({
     }))
     : []
 
+  const handleCopyPhone = async () => {
+    if (!task.phone) return
+    try {
+      await navigator.clipboard.writeText(task.phone)
+      setPhoneCopied(true)
+      setTimeout(() => setPhoneCopied(false), 2000)
+    } catch (error) {
+      console.error("Failed to copy phone:", error)
+    }
+  }
+
   return (
     <tr
       className={clsx(
@@ -184,14 +199,15 @@ export default function TaskTableRow({
           <div className="flex items-center gap-1.5">
             <span
               onClick={() => onOpenOrderModal(task)}
-              className="text-xs font-mono text-slate-800 cursor-pointer hover:text-primary transition-colors"
+              className="text-xs text-slate-800 cursor-pointer hover:text-primary transition-colors"
             >
               {finalOrderCode || `#${orderNumber}`}
             </span>
             <button
               type="button"
+              tabIndex={-1}
               onClick={() => onOpenOrderModal(task)}
-              className="flex items-center justify-center text-slate-500 hover:text-primary transition-colors"
+              className="outline-none flex items-center justify-center text-slate-500 hover:text-primary transition-colors"
               title="Chỉnh sửa đơn hàng"
             >
               <MdEdit size={14} />
@@ -200,8 +216,9 @@ export default function TaskTableRow({
         ) : (
           <button
             type="button"
+            tabIndex={-1}
             onClick={() => onOpenOrderModal(task)}
-            className="px-3 py-1 rounded-sm text-[0.725rem] font-semibold bg-primary text-white min-w-max w-full hover:text-primary-dark transition-colors"
+            className="outline-none px-3 py-1 rounded-sm text-[0.725rem] font-semibold bg-primary text-white min-w-max w-full hover:text-primary-dark transition-colors"
           >
             Tạo đơn hàng
           </button>
@@ -209,10 +226,38 @@ export default function TaskTableRow({
       </td>
       <td className="px-2 py-2 border-b border-line align-top">
         <div className="flex flex-col gap-1">
-          <div className="text-[0.85rem] text-slate-800 font-semibold truncate" title={task.customerName || undefined}>
-            {task.customerName || "-"}
+          <div className="flex items-center gap-1.5">
+            {(task.isOldCustomer || task.customerId) && (
+              <FaHeart className="text-red-500 flex-shrink-0" size={14} title="Khách hàng cũ" />
+            )}
+            <div className="text-[0.85rem] text-slate-800 font-semibold truncate flex-1" title={task.customerName || undefined}>
+              {task.customerName || "-"}
+            </div>
+            {onOpenCustomerLookup && (
+              <button
+                type="button"
+                onClick={() => onOpenCustomerLookup(task)}
+                className="flex items-center justify-center text-slate-500 hover:text-primary transition-colors p-0.5"
+                title="Tra cứu khách hàng"
+              >
+                <MdSearch size={14} />
+              </button>
+            )}
           </div>
-          <div className="text-[0.75rem] text-blue-700 font-medium">{task.phone || "-"}</div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleCopyPhone}
+              className="text-[0.75rem] text-blue-700 font-medium hover:text-blue-800 transition-colors flex items-center gap-1"
+              title="Click để copy số điện thoại"
+            >
+              {task.phone || "-"}
+              <MdContentCopy size={12} className={phoneCopied ? "text-green-600" : ""} />
+            </button>
+            {phoneCopied && (
+              <span className="text-[0.7rem] text-green-600 font-medium animate-fade-in">Đã sao chép</span>
+            )}
+          </div>
         </div>
       </td>
       <td className="px-2 py-2 border-b border-line align-top">

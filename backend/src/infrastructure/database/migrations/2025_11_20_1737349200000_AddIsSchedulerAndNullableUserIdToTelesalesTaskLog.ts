@@ -1,9 +1,9 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class AddIsSchedulerAndNullableUserIdToTelesalesTaskLog20250120120000
+export class AddIsSchedulerAndNullableUserIdToTelesalesTaskLog1737349200000
   implements MigrationInterface
 {
-  name = "AddIsSchedulerAndNullableUserIdToTelesalesTaskLog20250120120000";
+  name = "AddIsSchedulerAndNullableUserIdToTelesalesTaskLog1737349200000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Thêm cột is_scheduler vào bảng telesales_task_log

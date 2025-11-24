@@ -10,6 +10,9 @@ export default function buildQueryParams<T extends Record<string, any>>(
     if (Array.isArray(value)) {
       return [key, JSON.stringify(value)] // stringify mảng
     }
+    if (value instanceof Date) {
+      return [key, value.toISOString()] // Convert Date to ISO string
+    }
     if (typeof value === "object") {
       return [key, JSON.stringify(value)] // stringify object
     }

@@ -27,12 +27,13 @@ import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import { buildPhoneVariantsFromList } from "src/common/helper/handle-phone-number.helper";
 import {
-  EMPTY_PHONE_NUMBER_VARIANTS,
   PhoneNumberVariants,
-} from "src/shared/types/phone-number-variants.type";
+  ensurePhoneNumberVariants,
+} from "src/common/helper/handle-phone-number.helper";
 import { CustomerEntity } from "../customers/entities/customer.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../telesale-flow/entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentProductEntity } from "../telesale-flow/entities/telesales-flow-assignment-product.entity";
 import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
@@ -68,6 +69,8 @@ export class TelesalesService {
     private readonly flowRepository: Repository<TelesalesFlowAssignmentEntity>,
     @InjectRepository(TelesalesFlowAssignmentGroupEntity)
     private readonly flowGroupRepository: Repository<TelesalesFlowAssignmentGroupEntity>,
+    @InjectRepository(TelesalesFlowAssignmentProductEntity)
+    private readonly flowProductRepository: Repository<TelesalesFlowAssignmentProductEntity>,
     @InjectRepository(UserGroupEntity)
     private readonly groupRepository: Repository<UserGroupEntity>,
     @InjectRepository(UserGroupMemberEntity)
@@ -76,6 +79,8 @@ export class TelesalesService {
     private readonly activityEntityRepository: Repository<TelesalesTaskActivityEntity>,
     @InjectRepository(TelesalesTaskActionEntity)
     private readonly actionRepository: Repository<TelesalesTaskActionEntity>,
+    @InjectRepository(TelesalesTaskEntity)
+    private readonly taskEntityRepository: Repository<TelesalesTaskEntity>,
     private readonly cacheService: CacheService,
     private readonly telesaleProducer: TelesaleProducer,
     private readonly schedulerService: TelesalesTaskSchedulerService,
@@ -91,7 +96,38 @@ export class TelesalesService {
     userId: string,
     dto: SearchTelesalesTaskDto,
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
-    // Lấy tất cả memberships của user trong các groups
+    // Nếu có groupId trong filter, filter trực tiếp theo groupId và assignedUserId
+    if (dto.groupId) {
+      const result = await this.taskRepository.findAll({
+        phone: dto.phone,
+        customerName: dto.customerName,
+        status: dto.status,
+        statusId: dto.statusId,
+        statusIds: dto.statusIds,
+        assignedUserId: dto.assignedUserId, // Filter theo assignedUserId nếu có
+        adsUserId: dto.adsUserId,
+        sourceType: dto.sourceType,
+        search: dto.search,
+        page: dto.page,
+        limit: dto.limit,
+        // Filter theo groupId cụ thể (groupUserId trong entity)
+        filterGroupId: dto.groupId,
+        // Filter theo thời gian tạo task
+        fromDate: dto.fromDate,
+        toDate: dto.toDate,
+        // Filter theo có đơn hàng hay không
+        hasOrder: dto.hasOrder,
+      });
+
+      return {
+        data: result.data,
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+      };
+    }
+
+    // Logic cũ: Lấy tất cả memberships của user trong các groups
     const userMemberships = await this.groupMemberRepository.find({
       where: { userId },
     });
@@ -123,9 +159,8 @@ export class TelesalesService {
       status: dto.status,
       statusId: dto.statusId,
       statusIds: dto.statusIds,
-      // Chỉ truyền assignedUserId nếu không có group filtering
-      // Nếu có group filtering, assignedUserId sẽ bị override bởi group logic
-      assignedUserId: hasGroupMemberships ? undefined : dto.assignedUserId,
+      // Nếu có assignedUserId trong filter, ưu tiên filter theo assignedUserId
+      assignedUserId: dto.assignedUserId || (hasGroupMemberships ? undefined : undefined),
       adsUserId: dto.adsUserId,
       sourceType: dto.sourceType,
       search: dto.search,
@@ -135,6 +170,11 @@ export class TelesalesService {
       memberGroupIds: memberGroupIds.length > 0 ? memberGroupIds : undefined,
       leaderGroupIds: leaderGroupIds.length > 0 ? leaderGroupIds : undefined,
       userId: hasGroupMemberships ? userId : undefined,
+      // Filter theo thời gian tạo task
+      fromDate: dto.fromDate,
+      toDate: dto.toDate,
+      // Filter theo có đơn hàng hay không
+      hasOrder: dto.hasOrder,
     });
 
     return {
@@ -166,20 +206,38 @@ export class TelesalesService {
     const statusId =
       dto.statusId ?? (await this.resolveDefaultStatusId()) ?? undefined;
 
-    const resolvedPhones: PhoneNumberVariants =
-      dto.phones ||
-      (dto.phone
-        ? buildPhoneVariantsFromList([dto.phone])
-        : EMPTY_PHONE_NUMBER_VARIANTS);
+    // PhoneNumberVariants đã là array format
+    let phonesArray: PhoneNumberVariants = [];
+    
+    if (dto.phones) {
+      phonesArray = ensurePhoneNumberVariants(dto.phones);
+    } else if (dto.phone) {
+      // Tạo từ single phone
+      phonesArray = buildPhoneVariantsFromList([dto.phone]);
+    }
+
+    // Xử lý notes nếu có note ban đầu
+    const notes = dto.note
+      ? [
+          {
+            content: dto.note,
+            createdAt: new Date().toISOString(),
+            createdBy: userId,
+          },
+        ]
+      : [];
+
+    // Loại bỏ field 'note' khỏi dto vì nó không phải field của entity
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { note: _note, ...taskData } = dto;
 
     const task = await this.taskRepository.create({
-      ...dto,
+      ...taskData,
       statusId,
       isPendingInteraction: true,
       isComplete: false,
-      notes: [],
-      // Nếu không có phones, khởi tạo với phone hiện tại
-      phones: resolvedPhones,
+      notes,
+      phones: phonesArray.length > 0 ? phonesArray : undefined,
       updatedBy: userId, // User tạo task
     });
 
@@ -188,9 +246,19 @@ export class TelesalesService {
       taskId: task.id,
       activityType: TelesalesActivityType.ASSIGNED,
       userId,
-      description: `Task được tạo`,
+      description: `Task được tạo${dto.note ? ` với ghi chú: ${dto.note.substring(0, 100)}${dto.note.length > 100 ? "..." : ""}` : ""}`,
       toStatusId: statusId || undefined,
     });
+
+    // Nếu có note, ghi log thêm note
+    if (dto.note) {
+      await this.logRepository.create({
+        taskId: task.id,
+        activityType: TelesalesActivityType.NOTE_ADDED,
+        userId,
+        description: `Thêm note: ${dto.note.substring(0, 100)}${dto.note.length > 100 ? "..." : ""}`,
+      });
+    }
 
     return task;
   }
@@ -201,29 +269,32 @@ export class TelesalesService {
   async updateTask(
     id: string,
     dto: UpdateTelesalesTaskDto,
-    userId: string,
+    userId?: string | null,
   ): Promise<TelesalesTaskEntity> {
     const task = await this.taskRepository.findById(id);
     if (!task) {
       throw new NotFoundException(`TelesalesTask with id ${id} not found`);
     }
 
-    // Thêm updatedBy vào dto
+    // PhoneNumberVariants đã là array format
     const updateData = {
       ...dto,
-      updatedBy: userId,
+      phones: dto.phones ? ensurePhoneNumberVariants(dto.phones) : undefined,
+      updatedBy: userId || undefined,
     };
 
     const updatedTask = await this.taskRepository.update(id, updateData);
 
-    // Ghi log cập nhật
-    await this.logRepository.create({
-      taskId: id,
-      activityType: TelesalesActivityType.UPDATED,
-      userId,
-      description: "Task được cập nhật",
-      metadata: { changes: dto },
-    });
+    // Ghi log cập nhật (chỉ khi có userId)
+    if (userId) {
+      await this.logRepository.create({
+        taskId: id,
+        activityType: TelesalesActivityType.UPDATED,
+        userId,
+        description: "Task được cập nhật",
+        metadata: { changes: dto },
+      });
+    }
 
     return updatedTask;
   }
@@ -587,13 +658,173 @@ export class TelesalesService {
   }
 
   /**
-   * Tìm task theo conversationId hoặc psid từ metadata
+   * Tìm task theo conversationId, psid, hoặc phones từ metadata
+   * Chỉ lấy task có is_complete = false
    */
-  async findTaskByConversationIdOrPsid(
+  async findTaskByConversationIdOrPsidOrPhones(
     conversationId?: string,
     psid?: string,
+    phones?: PhoneNumberVariants,
   ): Promise<TelesalesTaskEntity | null> {
-    return this.taskRepository.findByConversationIdOrPsid(conversationId, psid);
+    const phoneArray = phones?.map((p) => ({
+      international: p.international,
+      national: p.national,
+      raw: p.raw,
+    }));
+    return this.taskRepository.findByConversationIdOrPsidOrPhones(
+      conversationId,
+      psid,
+      phoneArray,
+    );
+  }
+
+  /**
+   * Tra cứu customer và tasks theo customerId, psid, conversationId, hoặc phone
+   * Trả về customer (nếu có) và danh sách tasks liên quan
+   */
+  async lookupCustomerAndTasks(params: {
+    customerId?: string;
+    psid?: string;
+    conversationId?: string;
+    phone?: string;
+  }): Promise<{
+    customerById: CustomerEntity | null;
+    customerBySearch: CustomerEntity | null;
+    isSameCustomer: boolean;
+    tasks: TelesalesTaskEntity[];
+  }> {
+    const { customerId, psid, conversationId, phone } = params;
+
+    // 1. Tìm customer theo ID (nếu có)
+    let customerById: CustomerEntity | null = null;
+    if (customerId) {
+      customerById = await this.customerRepository.findOne({
+        where: { id: customerId },
+      });
+    }
+
+    // 2. Tìm customer theo psid, conversationId, hoặc phone
+    // Sử dụng customerRepository trực tiếp thay vì customersService để tránh circular dependency
+    let customerBySearch: CustomerEntity | null = null;
+    if (psid || conversationId || phone) {
+      const phones = phone ? buildPhoneVariantsFromList([phone]) : [];
+      const customerPhones = phones.map((p) => ({
+        international: p.international,
+        national: p.national,
+      }));
+      
+      // Import ICustomerRepository để sử dụng method findByPhonesOrPsidOrConversationId
+      // Tạm thời sử dụng query trực tiếp
+      const queryBuilder = this.customerRepository.createQueryBuilder("customer");
+      const conditions: string[] = [];
+      const parameters: Record<string, any> = {};
+
+      if (customerPhones.length > 0) {
+        const phoneConditions: string[] = [];
+        customerPhones.forEach((phone, index) => {
+          const intKey = `phoneInt${index}`;
+          const natKey = `phoneNat${index}`;
+          parameters[intKey] = phone.international;
+          parameters[natKey] = phone.national;
+          phoneConditions.push(
+            `(
+              customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS text))) OR
+              customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS text)))
+            )`,
+          );
+        });
+        if (phoneConditions.length > 0) {
+          conditions.push(`(${phoneConditions.join(" OR ")})`);
+        }
+      }
+
+      if (psid) {
+        parameters.psid = psid;
+        conditions.push(
+          `customer.metadata->'sources' @> jsonb_build_array(jsonb_build_object('psid', CAST(:psid AS text)))`,
+        );
+      }
+
+      if (conversationId) {
+        parameters.conversationId = conversationId;
+        conditions.push(
+          `customer.metadata->'sources' @> jsonb_build_array(jsonb_build_object('conversationId', CAST(:conversationId AS text)))`,
+        );
+      }
+
+      if (conditions.length > 0) {
+        queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
+        queryBuilder.limit(1);
+        customerBySearch = await queryBuilder.getOne();
+      }
+    }
+
+    // 3. Kiểm tra 2 customer có khớp không (cùng 1 row trong DB)
+    const isSameCustomer = customerById && customerBySearch
+      ? customerById.id === customerBySearch.id
+      : false;
+
+    // 4. Tìm tasks theo psid, conversationId, hoặc phones
+    const phones = phone ? buildPhoneVariantsFromList([phone]) : [];
+    const phoneArray = phones.map((p) => ({
+      international: p.international,
+      national: p.national,
+      raw: p.raw,
+    }));
+
+    // Tìm tất cả tasks (không chỉ is_complete = false) bằng cách query trực tiếp
+    // Sử dụng taskEntityRepository trực tiếp từ TypeORM
+    const taskQueryBuilder = this.taskEntityRepository
+      .createQueryBuilder("task")
+      .leftJoinAndSelect("task.assignedUser", "assignedUser")
+      .leftJoinAndSelect("task.status", "status")
+      .leftJoinAndSelect("task.customer", "customer")
+      .orderBy("task.createdAt", "DESC");
+
+    const taskConditions: string[] = [];
+    const taskParameters: Record<string, any> = {};
+
+    if (conversationId) {
+      taskConditions.push("task.metadata->>'conversationId' = :conversationId");
+      taskParameters.conversationId = conversationId;
+    }
+
+    if (psid) {
+      taskConditions.push("task.metadata->>'psid' = :psid");
+      taskParameters.psid = psid;
+    }
+
+    if (phoneArray.length > 0) {
+      const phoneTaskConditions: string[] = [];
+      phoneArray.forEach((phone, index) => {
+        const intKey = `taskPhoneInt${index}`;
+        const natKey = `taskPhoneNat${index}`;
+        taskParameters[intKey] = phone.international;
+        taskParameters[natKey] = phone.national;
+        phoneTaskConditions.push(
+          `(
+            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS text))) OR
+            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS text)))
+          )`,
+        );
+      });
+      if (phoneTaskConditions.length > 0) {
+        taskConditions.push(`(${phoneTaskConditions.join(" OR ")})`);
+      }
+    }
+
+    let tasks: TelesalesTaskEntity[] = [];
+    if (taskConditions.length > 0) {
+      taskQueryBuilder.where(`(${taskConditions.join(" OR ")})`, taskParameters);
+      tasks = await taskQueryBuilder.getMany();
+    }
+
+    return {
+      customerById,
+      customerBySearch,
+      isSameCustomer,
+      tasks,
+    };
   }
 
   /**
@@ -715,7 +946,25 @@ export class TelesalesService {
           }
         });
 
-        // 6. Build flows DTO với groups và users
+        // 6. Lấy products cho tất cả flows
+        const flowIds = Array.from(flowsMap.keys());
+        const flowProducts = flowIds.length > 0
+          ? await this.flowProductRepository.find({
+            where: { flowId: In(flowIds) },
+            relations: ["product", "product.category"],
+          })
+          : [];
+
+        // Group products by flowId
+        const productsByFlowId = new Map<string, typeof flowProducts>();
+        flowProducts.forEach((fp) => {
+          if (!productsByFlowId.has(fp.flowId)) {
+            productsByFlowId.set(fp.flowId, []);
+          }
+          productsByFlowId.get(fp.flowId)!.push(fp);
+        });
+
+        // 7. Build flows DTO với groups, users và products
         const flowsDto: TelesalesUserSettingsResponseDto["flows"] = Array.from(
           flowsMap.values(),
         ).map(({ flow, groups }) => {
@@ -731,14 +980,25 @@ export class TelesalesService {
             };
           });
 
+          // Map products cho flow này
+          const flowProductsList = productsByFlowId.get(flow.id) || [];
+          const productsDto = flowProductsList.map((fp) => ({
+            productId: fp.productId,
+            productName: fp.product?.name || null,
+            price: fp.product?.price || null,
+            unit: fp.product?.unit || null,
+            categoryName: fp.product?.category?.name || null,
+          }));
+
           return {
             flowId: flow.id,
             flowName: flow.name,
             groups: groupsWithUsers,
+            products: productsDto,
           };
         });
 
-        // 7. Lấy tất cả activities và map theo fromStatusId (chỉ lấy active và có đầy đủ toStatus, action)
+        // 8. Lấy tất cả activities và map theo fromStatusId (chỉ lấy active và có đầy đủ toStatus, action)
         const allActivities = await this.activityEntityRepository.find({
           where: { isActive: true },
           relations: ["toStatus", "action"],

@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreateOrderInTelesaleTask1763631087107 implements MigrationInterface {
-    name = 'CreateOrderInTelesaleTask1763631087107'
+export class CreateOrderInTelesaleTask1763631087000 implements MigrationInterface {
+    name = "CreateOrderInTelesaleTask1763631087000"
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "telesales_task" ADD "order_id" uuid`);

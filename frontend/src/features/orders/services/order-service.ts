@@ -54,6 +54,18 @@ export async function getOrdersByCustomerId(customerId: string): Promise<Order[]
 }
 
 /**
+ * Tra cứu đơn hàng theo phone, psid, hoặc conversationId
+ */
+export async function lookupOrders(params: {
+  phone?: string
+  psid?: string
+  conversationId?: string
+}): Promise<Order[]> {
+  const query = buildQueryParams(params)
+  return httpRequest("/orders/lookup", { method: "GET", query })
+}
+
+/**
  * Tạo đơn hàng mới
  */
 export async function createOrder(dto: CreateOrderDto): Promise<Order> {

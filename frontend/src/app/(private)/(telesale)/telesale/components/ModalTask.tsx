@@ -2,18 +2,18 @@
 
 import React, { useState, useMemo } from "react"
 import { createTelesalesTask } from "@/features/telesales/services/telesales-task.service"
-import { TelesalesUserSettings } from "@/features/telesales/types"
 import { showToast } from "@/components/common/ToastMessage"
+import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { LuLoader } from "react-icons/lu"
+import { BaseTextInput, BaseTextarea } from "@/components/common/form"
 
-interface CreateTaskModalProps {
+interface ModalTaskProps {
   isOpen: boolean
   onClose: () => void
   onSuccess?: () => void
-  userSettings?: TelesalesUserSettings
 }
 
 interface Option {
@@ -21,17 +21,18 @@ interface Option {
   value: string
 }
 
-export default function CreateTaskModal({
+export default function ModalTask({
   isOpen,
   onClose,
   onSuccess,
-  userSettings,
-}: CreateTaskModalProps) {
+}: ModalTaskProps) {
+  const { userSettings } = useTelesalesUserSettings()
   const { currentUser } = useAuthStore()
   const currentUserId = currentUser?.id
 
   const [customerName, setCustomerName] = useState("")
   const [phone, setPhone] = useState("")
+  const [note, setNote] = useState("")
   const [assignedUserId, setAssignedUserId] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -76,8 +77,8 @@ export default function CreateTaskModal({
         // Nếu có group, mặc định là user hiện tại hoặc user đầu tiên
         setAssignedUserId(
           assignableUsers.find((u) => u.value === currentUserId)?.value ||
-            assignableUsers[0]?.value ||
-            null
+          assignableUsers[0]?.value ||
+          null
         )
       } else {
         // Nếu không có group, chỉ có thể assign cho chính mình
@@ -127,6 +128,7 @@ export default function CreateTaskModal({
         assignedByUserId: currentUserId,
         groupUserId,
         sourceType: undefined, // Có thể để undefined hoặc set mặc định
+        note: note.trim() || undefined,
       })
 
       showToast({
@@ -138,6 +140,7 @@ export default function CreateTaskModal({
       // Reset form
       setCustomerName("")
       setPhone("")
+      setNote("")
       setAssignedUserId(null)
 
       onSuccess?.()
@@ -158,6 +161,7 @@ export default function CreateTaskModal({
     if (!submitting) {
       setCustomerName("")
       setPhone("")
+      setNote("")
       setAssignedUserId(null)
       onClose()
     }
@@ -169,78 +173,84 @@ export default function CreateTaskModal({
       onClose={handleClose}
       title="Tạo tác nghiệp mới"
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="w-[50vw]">
+        <div className="h-[50vh] border-b border-line p-4 space-y-4 overflow-y-auto custom-scrollbar">
+          <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Tên khách hàng
-              </label>
-              <input
-                type="text"
+              <BaseTextInput
+                label="Tên khách hàng"
                 value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={(v) => setCustomerName(v)}
                 placeholder="Nhập tên khách hàng"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Số điện thoại <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="tel"
+              <BaseTextInput
+                label="Số điện thoại"
                 value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary"
+                onChange={(v) => setPhone(v)}
                 placeholder="Nhập số điện thoại"
-                required
               />
             </div>
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Người đảm nhận <span className="text-red-500">*</span>
-              </label>
-              {canAssignToOthers ? (
-                <DefaultSelectDropdown<Option>
-                  options={assignableUsers}
-                  value={
-                    assignableUsers.find((u) => u.value === assignedUserId) ||
-                    null
-                  }
-                  onChange={(opt) => setAssignedUserId(opt?.value || null)}
-                  getLabel={(opt) => opt.label}
-                  getValue={(opt) => opt.value}
-                  placeholder="Chọn người đảm nhận"
-                  disabled={submitting}
-                  buttonClassName="w-full"
-                />
-              ) : (
-                <div className="px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600 text-sm">
-                  {currentUser?.fullName || currentUser?.username || "Bạn"}
-                </div>
-              )}
-            </div>
+          <div>
+            <BaseTextarea
+              label="Ghi chú"
+              value={note}
+              onChange={(v) => setNote(v)}
+              placeholder="Nhập ghi chú (tùy chọn)"
+              rows={3}
+              disabled={submitting}
+            />
+          </div>
 
-            <div className="flex items-center justify-end gap-3 pt-4">
-              <button
-                type="button"
-                onClick={handleClose}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Người đảm nhận <span className="text-red-500">*</span>
+            </label>
+            {canAssignToOthers ? (
+              <DefaultSelectDropdown<Option>
+                options={assignableUsers}
+                value={
+                  assignableUsers.find((u) => u.value === assignedUserId) ||
+                  null
+                }
+                onChange={(opt) => setAssignedUserId(opt?.value || null)}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                placeholder="Chọn người đảm nhận"
                 disabled={submitting}
-                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Hủy
-              </button>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                {submitting && <LuLoader size={16} className="animate-spin" />}
-                Tạo task
-              </button>
-            </div>
-          </form>
+                buttonClassName="w-full"
+              />
+            ) : (
+              <div className="px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600 text-sm">
+                {currentUser?.fullName || currentUser?.username || "Bạn"}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3 p-4">
+          <button
+            type="button"
+            onClick={handleClose}
+            disabled={submitting}
+            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Hủy
+          </button>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+          >
+            {submitting && <LuLoader size={16} className="animate-spin" />}
+            Tạo task
+          </button>
+        </div>
+      </form>
     </Modal>
   )
 }

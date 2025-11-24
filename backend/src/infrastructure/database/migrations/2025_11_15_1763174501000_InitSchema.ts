@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class InitSchema20251115094141 implements MigrationInterface {
-    name = 'InitSchema20251115094141'
+export class InitSchema1763174501000 implements MigrationInterface {
+    name = "InitSchema1763174501000"
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TABLE "workflow_batches" ("created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "id" uuid NOT NULL DEFAULT uuidv7(), "business_date" date NOT NULL DEFAULT ('now'::text)::date, "window_start" TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT now(), "window_end" TIMESTAMP(6) WITH TIME ZONE NOT NULL DEFAULT now(), "batch_key" character varying(32), CONSTRAINT "PK_19c6108a70494b802aca7350ea7" PRIMARY KEY ("id"))`);

@@ -1,6 +1,6 @@
-import { TelesalesTaskMessageMetadata } from "src/domains/telesales/entities/telesales-task.entity";
+import { TelesalesTaskMetadata } from "src/domains/telesales/entities/telesales-task.entity";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import { PhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
+import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
 
 /**
  * Job interface cho Telesale Queue
@@ -17,7 +17,7 @@ export interface TelesaleTaskJob {
 
   // Metadata với type cụ thể thay vì Record<string, any>
   // messageId (mid), psid phải có trong metadata
-  metadata: TelesalesTaskMessageMetadata; // Metadata lưu thông tin linh hoạt (messageId, conversationId, channelId, psid, etc.)
+  metadata: TelesalesTaskMetadata; // Metadata lưu thông tin linh hoạt (messageId, conversationId, channelId, psid, etc.)
 }
 
 /**

@@ -1,4 +1,4 @@
-import { IsEnum, IsOptional, IsString } from "class-validator";
+import { IsEnum, IsOptional, IsString, IsDateString } from "class-validator";
 import { Transform } from "class-transformer";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
@@ -54,4 +54,28 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
   @IsOptional()
   @IsString()
   search?: string; // General search (phone, customerName, metadata)
+
+  @IsOptional()
+  @IsUUID7()
+  flowId?: string; // Filter theo flow ID
+
+  @IsOptional()
+  @IsUUID7()
+  groupId?: string; // Filter theo group ID
+
+  @IsOptional()
+  @IsDateString()
+  fromDate?: string; // Filter theo thời gian tạo task (từ ngày) - ISO string
+
+  @IsOptional()
+  @IsDateString()
+  toDate?: string; // Filter theo thời gian tạo task (đến ngày) - ISO string
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
 }

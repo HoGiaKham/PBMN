@@ -22,8 +22,7 @@ export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
 }
 
 export interface ShippingAddress {
-  street1?: string
-  street2?: string
+  address?: string
   city?: string
   state?: string
   postalCode?: string

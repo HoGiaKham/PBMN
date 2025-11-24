@@ -1,4 +1,6 @@
 import {
+  IsArray,
+  IsBoolean,
   IsEnum,
   IsObject,
   IsOptional,
@@ -7,8 +9,8 @@ import {
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import { PhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
-import { TelesalesTaskMessageMetadata } from "../entities/telesales-task.entity";
+import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
+import { TelesalesTaskMetadata } from "../entities/telesales-task.entity";
 
 export class CreateTelesalesTaskDto {
   @IsString()
@@ -16,8 +18,8 @@ export class CreateTelesalesTaskDto {
   phone: string; // Số điện thoại cuối cùng nhận được
 
   @IsOptional()
-  @IsObject()
-  phones?: PhoneNumberVariants; // Danh sách số điện thoại theo từng định dạng
+  @IsArray()
+  phones?: PhoneNumberVariants; // Danh sách số điện thoại theo từng định dạng: [{international, national, raw}, ...]
 
   @IsOptional()
   @IsString()
@@ -27,8 +29,9 @@ export class CreateTelesalesTaskDto {
   @IsUUID7()
   customerId?: string; // Liên quan đến customer nếu là khách hàng cũ
 
+  @IsOptional()
   @IsUUID7()
-  assignedUserId: string; // User được assign task (người đảm nhận)
+  assignedUserId?: string | null; // User được assign task (người đảm nhận)
 
   @IsOptional()
   @IsUUID7()
@@ -40,7 +43,15 @@ export class CreateTelesalesTaskDto {
 
   @IsOptional()
   @IsUUID7()
+  flowId?: string | null; // Flow assignment ID mà task này thuộc về
+
+  @IsOptional()
+  @IsUUID7()
   adsUserId?: string; // Nhân viên digital marketing ads (tính KPI)
+
+  @IsOptional()
+  @IsBoolean()
+  isOldCustomer?: boolean; // Đánh dấu là khách hàng cũ nếu tìm thấy customer
 
   @IsOptional()
   @IsUUID7()
@@ -55,5 +66,13 @@ export class CreateTelesalesTaskDto {
    */
   @IsOptional()
   @IsObject()
-  metadata?: TelesalesTaskMessageMetadata;
+  metadata?: TelesalesTaskMetadata;
+
+  /**
+   * Ghi chú ban đầu khi tạo task
+   */
+  @IsOptional()
+  @IsString()
+  @Length(1, 5000)
+  note?: string;
 }

@@ -9,8 +9,11 @@ import { CreateCustomerDto } from "./dto/create-customer.dto";
 import { UpdateCustomerDto } from "./dto/update-customer.dto";
 import { GetCustomerDto } from "./dto/get-customer.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
-import { formatPhoneToObject } from "src/common/helper/handle-phone-number.helper";
-import { PhoneNumberVariants, ensurePhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
+import {
+  formatPhoneToNewObject,
+  PhoneNumberVariants,
+  ensurePhoneNumberVariants,
+} from "src/common/helper/handle-phone-number.helper";
 
 @Injectable()
 export class CustomersService {
@@ -28,6 +31,7 @@ export class CustomersService {
       type: dto.type,
       status: dto.status,
       search: dto.search,
+      hasMultiplePhones: dto.hasMultiplePhones,
       page: dto.page,
       limit: dto.limit,
     });
@@ -86,14 +90,27 @@ export class CustomersService {
   async findOrCreateByPsid(
     psid: string,
     name?: string,
+    pageId?: string,
+    conversationId?: string,
   ): Promise<CustomerEntity> {
-    let customer = await this.customerRepository.findByPsid(psid);
+    // Tìm customer theo psid trong metadata.sources
+    let customer = await this.customerRepository.findByPsidInMetadata(psid, pageId);
 
     if (!customer) {
+      // Tạo customer mới với metadata chứa source info
+      const metadata: CustomerMetadata = {
+        sources: [
+          {
+            pageId: pageId || "",
+            conversationId: conversationId || "",
+            psid,
+          },
+        ],
+      };
       customer = await this.customerRepository.create({
         source: CustomerSource.FACEBOOK,
-        psid,
         name: name || "Unknown Customer",
+        metadata,
       });
     }
 
@@ -130,15 +147,15 @@ export class CustomersService {
       }
 
       if (customerPhone) {
-        const phoneObject = formatPhoneToObject(customerPhone);
+        const phoneObject = formatPhoneToNewObject(customerPhone);
         // Kiểm tra xem phone đã tồn tại chưa
         const customer = await this.customerRepository.findById(customerId);
         if (customer) {
           const existingPhones = customer.phones || [];
           const phoneExists = existingPhones.some(
             (p) =>
-              p.internationalNumber === phoneObject.internationalNumber ||
-              p.formattedNumber === phoneObject.formattedNumber,
+              p.international === phoneObject.international ||
+              p.national === phoneObject.national,
           );
 
           if (!phoneExists) {
@@ -175,12 +192,12 @@ export class CustomersService {
       const updateData: UpdateCustomerDto = {};
 
       if (customerPhone) {
-        const phoneObject = formatPhoneToObject(customerPhone);
+        const phoneObject = formatPhoneToNewObject(customerPhone);
         const existingPhones = customer.phones || [];
         const phoneExists = existingPhones.some(
           (p) =>
-            p.internationalNumber === phoneObject.internationalNumber ||
-            p.formattedNumber === phoneObject.formattedNumber,
+            p.international === phoneObject.international ||
+            p.national === phoneObject.national,
         );
 
         if (!phoneExists) {
@@ -207,32 +224,24 @@ export class CustomersService {
 
   /**
    * Tìm customer theo số điện thoại hoặc PSID
-   * Ưu tiên tìm theo PSID trước, sau đó mới tìm theo số điện thoại
+   * @deprecated Sử dụng findAndUpdateCustomerByPhonesOrPsidOrConversationId thay thế
    */
   async findCustomerByPhoneOrPsid(
     phones: PhoneNumberVariants,
     psid?: string,
   ): Promise<CustomerEntity | null> {
-    // Ưu tiên tìm theo PSID nếu có
-    if (psid) {
-      const customerByPsid = await this.customerRepository.findByPsid(psid);
-      if (customerByPsid) {
-        return customerByPsid;
-      }
-    }
+    const customerPhones = phones.map((p) => ({
+      international: p.international,
+      national: p.national,
+    }));
 
-    // Nếu không tìm thấy theo PSID, tìm theo số điện thoại
-    const phoneNumbers = [
-      ...phones.international,
-      ...phones.national,
-      ...phones.raw,
-    ];
+    const { customer } = await this.customerRepository.findByPhonesOrPsidOrConversationId(
+      customerPhones,
+      psid,
+      undefined,
+    );
 
-    if (phoneNumbers.length > 0) {
-      return await this.customerRepository.findByPhoneNumbers(phoneNumbers);
-    }
-
-    return null;
+    return customer;
   }
 
   /**
@@ -279,53 +288,25 @@ export class CustomersService {
     const existingPhones = customer.phones || [];
 
     // Chuyển đổi PhoneNumberVariants thành format của customer phones
+    // PhoneNumberVariants đã là array format [{international, national, raw}, ...]
+    // Customer phones chỉ cần {international, national}
     const phoneNumbers = ensurePhoneNumberVariants(phones);
     const newPhones: Array<{
-      internationalNumber: string;
-      formattedNumber: string;
+      international: string;
+      national: string;
     }> = [];
 
-    // Thêm từ international numbers
-    phoneNumbers.international.forEach((phone) => {
-      // Tách international number và formatted number
-      const formatted = phone.replace(/^\+/, "").replace(/\s/g, "");
+    phoneNumbers.forEach((phone) => {
       if (
         !existingPhones.some(
           (p) =>
-            p.internationalNumber === phone ||
-            p.formattedNumber === formatted,
+            p.international === phone.international ||
+            p.national === phone.national,
         )
       ) {
         newPhones.push({
-          internationalNumber: phone,
-          formattedNumber: formatted,
-        });
-      }
-    });
-
-    // Thêm từ national numbers
-    phoneNumbers.national.forEach((phone) => {
-      // Format national number thành international (giả sử VN: +84)
-      const international = phone.startsWith("0")
-        ? `+84${phone.substring(1)}`
-        : `+84${phone}`;
-      const formatted = phone.replace(/\s/g, "");
-
-      if (
-        !existingPhones.some(
-          (p) =>
-            p.internationalNumber === international ||
-            p.formattedNumber === formatted,
-        ) &&
-        !newPhones.some(
-          (p) =>
-            p.internationalNumber === international ||
-            p.formattedNumber === formatted,
-        )
-      ) {
-        newPhones.push({
-          internationalNumber: international,
-          formattedNumber: formatted,
+          international: phone.international,
+          national: phone.national,
         });
       }
     });
@@ -337,5 +318,67 @@ export class CustomersService {
     }
 
     return customer;
+  }
+
+  /**
+   * Tìm customer theo phones, psid, hoặc conversationId
+   * Xử lý logic cập nhật customer dựa trên cách tìm thấy
+   * @returns CustomerEntity | null và thông tin về cách tìm thấy
+   */
+  async findAndUpdateCustomerByPhonesOrPsidOrConversationId(
+    phones: PhoneNumberVariants,
+    psid?: string,
+    pageId?: string,
+    conversationId?: string,
+  ): Promise<{ customer: CustomerEntity | null; foundBy: 'phone' | 'psid' | 'conversationId' | null }> {
+    // Chuyển PhoneNumberVariants thành format cho customer phones (chỉ cần international và national)
+    const customerPhones = phones.map((p) => ({
+      international: p.international,
+      national: p.national,
+    }));
+
+    // Tìm customer với OR logic
+    const { customer, foundBy } = await this.customerRepository.findByPhonesOrPsidOrConversationId(
+      customerPhones,
+      psid,
+      conversationId,
+    );
+
+    if (!customer) {
+      return { customer: null, foundBy: null };
+    }
+
+    // Xử lý cập nhật dựa trên cách tìm thấy
+    if (foundBy === 'phone') {
+      // Tìm thấy theo số điện thoại: thêm vào metadata.sources với pageId, conversationId, psid, phones
+      if (pageId && conversationId && psid) {
+        const sourceMetadata: CustomerSourceMetadata = {
+          pageId,
+          conversationId,
+          psid,
+          phones: customerPhones,
+        };
+        await this.updateCustomerMetadataWithSource(customer.id, sourceMetadata);
+      }
+    } else if (foundBy === 'psid' || foundBy === 'conversationId') {
+      // Tìm thấy theo psid hoặc conversationId: cập nhật phones vào root phones và metadata.sources
+      if (phones.length > 0) {
+        await this.updateCustomerPhones(customer.id, phones);
+      }
+      // Cập nhật metadata.sources nếu có thông tin mới
+      if (pageId && conversationId && psid) {
+        const sourceMetadata: CustomerSourceMetadata = {
+          pageId,
+          conversationId,
+          psid,
+          phones: customerPhones,
+        };
+        await this.updateCustomerMetadataWithSource(customer.id, sourceMetadata);
+      }
+    }
+
+    // Reload customer để lấy dữ liệu mới nhất
+    const updatedCustomer = await this.findById(customer.id);
+    return { customer: updatedCustomer, foundBy };
   }
 }

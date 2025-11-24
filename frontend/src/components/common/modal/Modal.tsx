@@ -81,7 +81,7 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
                 ref={contentRef}
                 role="dialog"
                 aria-modal="true"
-                className="relative bg-white rounded-md max-w-[90vw] shadow-xl"
+                className="relative bg-white rounded-md max-w-[90vw] w-full shadow-xl"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.95 }}

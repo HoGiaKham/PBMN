@@ -7,6 +7,7 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { TelesalesFlowAssignmentChannelEntity } from "./telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "./telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentUserEntity } from "./telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentProductEntity } from "./telesales-flow-assignment-product.entity";
 import { UserGroupType } from "src/shared/enums/user-group.enums";
 
 export interface FlowInitialStatusItem {
@@ -79,5 +80,12 @@ export class TelesalesFlowAssignmentEntity extends BaseSnowflakeEntity {
     (userSetting) => userSetting.flow,
   )
   userSettings: TelesalesFlowAssignmentUserEntity[];
+
+  @OneToMany(
+    () => TelesalesFlowAssignmentProductEntity,
+    (product) => product.flow,
+    { cascade: true },
+  )
+  products: TelesalesFlowAssignmentProductEntity[];
 }
 

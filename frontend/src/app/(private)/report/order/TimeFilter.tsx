@@ -13,6 +13,7 @@ interface TimeFilterProps {
   selectedFromDate: Date | null
   selectedToDate: Date | null
   onTimeRangeChange: (preset: TimePreset, from: Date | null, to: Date | null) => void
+  position?: "left" | "right" // Vị trí dropdown: left (mặc định) hoặc right
 }
 
 type PresetOption = {
@@ -25,6 +26,7 @@ export default function TimeFilter({
   selectedFromDate,
   selectedToDate,
   onTimeRangeChange,
+  position = "left",
 }: TimeFilterProps) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -174,7 +176,7 @@ export default function TimeFilter({
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute left-0 top-full mt-2 bg-white border border-line rounded-lg shadow-lg z-50 flex">
+        <div className={`absolute ${position === "right" ? "right-0" : "left-0"} top-full mt-2 bg-white border border-line rounded-lg shadow-lg z-50 flex`}>
           {/* Left Panel - Preset Options */}
           <div className="w-[160px] border-r border-line bg-slate-50">
             <div className="px-3 py-3 border-b border-line bg-white">

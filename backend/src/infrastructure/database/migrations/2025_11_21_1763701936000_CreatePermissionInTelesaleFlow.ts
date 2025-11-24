@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreatePermissionInTelesaleFlow1763701936666 implements MigrationInterface {
-    name = 'CreatePermissionInTelesaleFlow1763701936666'
+export class CreatePermissionInTelesaleFlow1763701936000 implements MigrationInterface {
+    name = "CreatePermissionInTelesaleFlow1763701936000"
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "telesales_flow_assignment_user" ADD "can_receive_tasks" boolean NOT NULL DEFAULT true`);

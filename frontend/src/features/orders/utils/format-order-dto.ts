@@ -5,14 +5,14 @@ interface FormData {
   name: string
   phone: string
   email: string
-  street1: string
-  street2: string
+  address: string
   city: string
   state: string
   postalCode: string
   country: string
   products: Array<{
     id: string
+    productId?: string
     title: string
     subtitle: string
     quantity: number
@@ -56,8 +56,7 @@ export function formatCreateOrderDto({
     name,
     phone,
     email,
-    street1,
-    street2,
+    address,
     city,
     state,
     postalCode,
@@ -72,7 +71,7 @@ export function formatCreateOrderDto({
   } = formData
 
   // Filter valid products
-  const validProducts = products.filter((p) => p.title && p.quantity > 0 && p.price >= 0)
+  const validProducts = products.filter((p) => p.productId && p.title && p.quantity > 0 && p.price >= 0)
 
   return {
     orderType,
@@ -84,6 +83,7 @@ export function formatCreateOrderDto({
     customerPhone: phone,
     customerEmail: email || undefined,
     items: validProducts.map((p) => ({
+      productId: p.productId,
       title: p.title,
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),
@@ -93,10 +93,9 @@ export function formatCreateOrderDto({
     shippingFee: Number(freeShipping ? 0 : shippingFee),
     freeShipping,
     paymentMethod,
-    shippingAddress: street1
+    shippingAddress: address
       ? {
-          street1,
-          street2: street2 || undefined,
+          address,
           city: city || undefined,
           state: state || undefined,
           postalCode: postalCode || undefined,
@@ -118,8 +117,7 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
     name,
     phone,
     email,
-    street1,
-    street2,
+    address,
     city,
     state,
     postalCode,
@@ -134,7 +132,7 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
   } = formData
 
   // Filter valid products
-  const validProducts = products.filter((p) => p.title && p.quantity > 0 && p.price >= 0)
+  const validProducts = products.filter((p) => p.productId && p.title && p.quantity > 0 && p.price >= 0)
 
   return {
     ...(customerId && { customerId }),
@@ -142,6 +140,7 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
     customerPhone: phone,
     customerEmail: email || undefined,
     items: validProducts.map((p) => ({
+      productId: p.productId,
       title: p.title,
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),
@@ -151,10 +150,9 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
     shippingFee: Number(freeShipping ? 0 : shippingFee),
     freeShipping,
     paymentMethod,
-    shippingAddress: street1
+    shippingAddress: address
       ? {
-          street1,
-          street2: street2 || undefined,
+          address,
           city: city || undefined,
           state: state || undefined,
           postalCode: postalCode || undefined,

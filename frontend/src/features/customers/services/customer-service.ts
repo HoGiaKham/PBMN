@@ -7,6 +7,7 @@ export interface GetAllCustomersParams {
   type?: string
   status?: string
   search?: string
+  hasMultiplePhones?: boolean
   page?: number
   limit?: number
 }

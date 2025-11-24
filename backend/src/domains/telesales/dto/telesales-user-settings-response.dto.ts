@@ -1,6 +1,3 @@
-import { TelesalesTaskActivityEntity } from "../entities/telesales-task-activity.entity";
-import { TelesalesTaskStatusEntity } from "../entities/telesales-task-status.entity";
-import { TelesalesTaskActionEntity } from "../entities/telesales-task-action.entity";
 
 /**
  * User info trong group
@@ -22,12 +19,24 @@ export interface GroupWithUsersDto {
 }
 
 /**
+ * Product info trong flow
+ */
+export interface ProductInFlowDto {
+  productId: string;
+  productName?: string | null;
+  price?: number | null;
+  unit?: string | null;
+  categoryName?: string | null;
+}
+
+/**
  * Flow info với groups và users
  */
 export interface FlowWithGroupsDto {
   flowId: string;
   flowName: string;
   groups: GroupWithUsersDto[];
+  products: ProductInFlowDto[];
 }
 
 /**

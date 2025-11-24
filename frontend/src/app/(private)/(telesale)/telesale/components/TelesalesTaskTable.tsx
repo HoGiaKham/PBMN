@@ -1,84 +1,104 @@
 "use client"
 
-import React, { useState, useCallback, useMemo } from "react"
+import React, { useState, useCallback, useMemo, useRef, useEffect } from "react"
 import {
   TelesalesTask,
-  TelesalesUserSettings,
 } from "@/features/telesales/types"
 import {
-  addTelesalesTaskNote,
   updateTelesalesTask,
   updateTaskStatus,
 } from "@/features/telesales/services/telesales-task.service"
 import { showToast } from "@/components/common/ToastMessage"
-import TelesalesTaskOrderModal from "./TelesalesTaskOrderModal"
 import TaskTableRow from "./task-table/TaskTableRow"
-import NotesModal from "./task-table/NotesModal"
-import TaskLogsModal from "./task-table/TaskLogsModal"
-import Modal from "@/components/common/modal/Modal"
+import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
+import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
+import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
+
+function TaskTableSkeletonRow() {
+  return (
+    <tr className="hover:bg-slate-50">
+      <td className="px-2 py-3 border-r border-b border-line text-center">
+        <div className="w-6 h-4 bg-slate-200 rounded animate-pulse mx-auto" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line text-center">
+        <div className="w-4 h-4 bg-slate-200 rounded animate-pulse mx-auto" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-24" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-32" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-40" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-28" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-24" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-32" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-36" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-48" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-32" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
+      </td>
+      <td className="px-2 py-3 border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
+      </td>
+    </tr>
+  )
+}
 
 interface TelesalesTaskTableProps {
-  tasks: TelesalesTask[]
-  loading?: boolean
-  userSettings?: TelesalesUserSettings
   onSelectedTasksChange?: (selectedIds: string[]) => void
   onTaskUpdated?: (task: TelesalesTask) => void
 }
 
 export default function TelesalesTaskTable({
-  tasks,
-  loading = false,
-  userSettings,
   onSelectedTasksChange,
   onTaskUpdated,
 }: TelesalesTaskTableProps) {
+  const { tasks, isLoading, hasMore, isLoadingMore, loadMore, updateTask } = useTelesalesTasks()
+  const { getUsersByFlowId, userSettings } = useTelesalesUserSettings()
+  const { openOrderModal, openNotesModal, openLogsModal, openCustomerLookup } = useTelesalesModals()
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set())
-  const [orderTask, setOrderTask] = useState<TelesalesTask | null>(null)
   const [assigneeLoadingMap, setAssigneeLoadingMap] = useState<Record<string, boolean>>({})
   const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
-  const [noteSubmittingMap, setNoteSubmittingMap] = useState<Record<string, boolean>>({})
-  const [notesModalTaskId, setNotesModalTaskId] = useState<string | null>(null)
-  const [logsModalTaskId, setLogsModalTaskId] = useState<string | null>(null)
+  
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const loadingRef = useRef(false)
 
-  const activeNotesTask = useMemo(
-    () => (notesModalTaskId ? tasks.find((t) => t.id === notesModalTaskId) ?? null : null),
-    [tasks, notesModalTaskId],
-  )
-
-  const activeLogsTask = useMemo(
-    () => (logsModalTaskId ? tasks.find((t) => t.id === logsModalTaskId) ?? null : null),
-    [tasks, logsModalTaskId],
-  )
-
-  // Function để lấy users từ flowId
+  // Function để lấy users từ flowId (convert từ UserInGroup sang Option format)
   const getUsersFromFlowId = useCallback(
     (flowId: string | null | undefined): Array<{ label: string; value: string }> => {
-      if (!flowId || !userSettings?.flows) {
-        return []
-      }
-
-      const flow = userSettings.flows.find((f) => f.flowId === flowId)
-      if (!flow) {
-        return []
-      }
-
-      // Lấy tất cả users từ các groups trong flow
-      const userMap = new Map<string, { label: string; value: string }>()
-
-      flow.groups.forEach((group) => {
-        group.users.forEach((user) => {
-          if (!userMap.has(user.userId)) {
-            userMap.set(user.userId, {
-              label: user.fullName || user.username || "Không có tên",
-              value: user.userId,
-            })
-          }
-        })
-      })
-
-      return Array.from(userMap.values())
+      const users = getUsersByFlowId(flowId)
+      return users.map((user) => ({
+        label: user.fullName || user.username || "Không có tên",
+        value: user.userId,
+      }))
     },
-    [userSettings],
+    [getUsersByFlowId],
   )
 
   // Sử dụng trực tiếp activities từ userSettings (đã được backend filter và format sẵn)
@@ -116,13 +136,6 @@ export default function TelesalesTaskTable({
     [tasks, onSelectedTasksChange]
   )
 
-  const handleOpenOrderModal = useCallback((task: TelesalesTask) => {
-    setOrderTask(task)
-  }, [])
-
-  const handleCloseOrderModal = useCallback(() => {
-    setOrderTask(null)
-  }, [])
 
   const handleAssigneeChange = useCallback(
     async (task: TelesalesTask, newUserId?: string | null) => {
@@ -139,6 +152,7 @@ export default function TelesalesTaskTable({
           status: "success",
           title: "Đã cập nhật người đảm nhận",
         })
+        updateTask(updated)
         onTaskUpdated?.(updated)
       } catch (error: any) {
         showToast({
@@ -155,7 +169,7 @@ export default function TelesalesTaskTable({
         })
       }
     },
-    [onTaskUpdated],
+    [onTaskUpdated, updateTask],
   )
 
   const handleActionChange = useCallback(
@@ -171,6 +185,7 @@ export default function TelesalesTaskTable({
           status: "success",
           title: "Đã cập nhật trạng thái",
         })
+        updateTask(updated)
         onTaskUpdated?.(updated)
       } catch (error: any) {
         showToast({
@@ -187,61 +202,58 @@ export default function TelesalesTaskTable({
         })
       }
     },
-    [onTaskUpdated],
+    [onTaskUpdated, updateTask],
   )
 
-  const handleAddNote = useCallback(
-    async (task: TelesalesTask, content: string) => {
-      if (!content.trim()) return
-      setNoteSubmittingMap((prev) => ({ ...prev, [task.id]: true }))
-      try {
-        const updated = await addTelesalesTaskNote(task.id, content.trim())
-        showToast({
-          type: "SUCCESS",
-          status: "success",
-          title: "Đã thêm ghi chú",
-        })
-        onTaskUpdated?.(updated)
-      } catch (error: any) {
-        showToast({
-          type: "ERROR",
-          status: "failed",
-          title: "Không thể thêm ghi chú",
-          content: error?.message || "Vui lòng thử lại sau",
-        })
-      } finally {
-        setNoteSubmittingMap((prev) => {
-          const next = { ...prev }
-          delete next[task.id]
-          return next
-        })
-      }
-    },
-    [onTaskUpdated],
-  )
 
-  const handleOpenNotesModal = useCallback((taskId: string) => {
-    setNotesModalTaskId(taskId)
-  }, [])
 
-  const handleCloseNotesModal = useCallback(() => {
-    setNotesModalTaskId(null)
-  }, [])
+  // Intersection Observer để load more khi scroll
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    const sentinel = sentinelRef.current
+    if (!container || !sentinel || !loadMore) return
 
-  const handleOpenLogsModal = useCallback((taskId: string) => {
-    setLogsModalTaskId(taskId)
-  }, [])
+    const observer = new IntersectionObserver(
+      async (entries) => {
+        const entry = entries[0]
+        if (
+          entry.isIntersecting &&
+          hasMore &&
+          !loadingRef.current &&
+          !isLoading &&
+          !isLoadingMore
+        ) {
+          loadingRef.current = true
+          const prevScrollHeight = container.scrollHeight
+          
+          await loadMore()
 
-  const handleCloseLogsModal = useCallback(() => {
-    setLogsModalTaskId(null)
-  }, [])
+          requestAnimationFrame(() => {
+            const newScrollHeight = container.scrollHeight
+            container.scrollTop += newScrollHeight - prevScrollHeight
+          })
+
+          setTimeout(() => {
+            loadingRef.current = false
+          }, 300)
+        }
+      },
+      {
+        root: container,
+        threshold: 0.1,
+      },
+    )
+
+    observer.observe(sentinel)
+    return () => observer.disconnect()
+  }, [hasMore, isLoading, isLoadingMore, loadMore])
 
   // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Ngày tạo + Ngày cập nhật
   const totalCols = 15
 
   return (
-    <div className="w-full bg-white rounded-lg border border-line overflow-hidden">
-      <div className="overflow-x-auto overflow-y-auto custom-scrollbar max-h-[calc(100vh-200px)]">
+    <div className="w-full bg-white overflow-hidden h-full">
+      <div ref={scrollContainerRef} className="overflow-x-auto overflow-y-auto custom-scrollbar h-full">
         <table className="w-full border-separate table-fixed border-spacing-0">
           <colgroup>
             <col style={{ width: "48px" }} />
@@ -260,10 +272,10 @@ export default function TelesalesTaskTable({
             <col style={{ width: "140px" }} />
             <col style={{ width: "140px" }} />
           </colgroup>
-          <thead className="sticky top-0 z-10 bg-gradient-to-r from-primary via-primary-dark to-primary">
+          <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.775rem] font-semibold tracking-tight">
             <tr className="">
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-center text-xs font-bold text-white shadow-sm">#</th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-center text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-center">#</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-center">
                 <input
                   type="checkbox"
                   checked={tasks.length > 0 && selectedTaskIds.size === tasks.length}
@@ -271,54 +283,56 @@ export default function TelesalesTaskTable({
                   className="cursor-pointer accent-white"
                 />
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Đơn hàng
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Khách hàng
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Tin nhắn khách hàng
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Người đảm nhận
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Trạng thái
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Hành động
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Lịch chuyển trạng thái
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Ghi chú
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Trạng thái vận đơn
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Sản phẩm trong đơn
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Nguồn
               </th>
-              <th className="px-2 py-2.5 border-r border-r-white border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Ngày tạo
               </th>
-              <th className="px-2 py-2.5 border-b-2 border-primary-dark text-left text-xs font-bold text-white shadow-sm">
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Ngày cập nhật
               </th>
             </tr>
           </thead>
           <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={totalCols} className="px-3 py-8 text-center text-xs text-gray-500">
-                  Đang tải...
-                </td>
-              </tr>
+            {isLoading ? (
+              <>
+                <TaskTableSkeletonRow />
+                <TaskTableSkeletonRow />
+                <TaskTableSkeletonRow />
+                <TaskTableSkeletonRow />
+                <TaskTableSkeletonRow />
+              </>
             ) : tasks.length === 0 ? (
               <tr>
                 <td colSpan={totalCols} className="px-3 py-8 text-center text-xs text-gray-500">
@@ -332,8 +346,8 @@ export default function TelesalesTaskTable({
                 const assigneeLoading = !!assigneeLoadingMap[task.id]
                 const actionUpdating = !!actionUpdatingMap[task.id]
 
-                // Lấy users từ flowId của task
-                const flowId = (task.metadata as any)?.flowId
+                // Lấy users từ flowId của task (lấy từ field flowId trực tiếp, không phải từ metadata)
+                const flowId = task.flowId
                 const userOptions = getUsersFromFlowId(flowId)
 
                 return (
@@ -343,9 +357,10 @@ export default function TelesalesTaskTable({
                     index={index}
                     isSelected={selectedTaskIds.has(task.id)}
                     onToggleSelect={handleToggleSelect}
-                    onOpenOrderModal={handleOpenOrderModal}
-                    onOpenNotesModal={handleOpenNotesModal}
-                    onOpenLogsModal={handleOpenLogsModal}
+                    onOpenOrderModal={openOrderModal}
+                    onOpenNotesModal={openNotesModal}
+                    onOpenLogsModal={openLogsModal}
+                    onOpenCustomerLookup={openCustomerLookup}
                     onAssigneeChange={handleAssigneeChange}
                     onActionChange={handleActionChange}
                     userOptions={userOptions}
@@ -357,31 +372,15 @@ export default function TelesalesTaskTable({
                 )
               })
             )}
+            
+            {/* Loading More Skeleton Row */}
+            {isLoadingMore && <TaskTableSkeletonRow />}
           </tbody>
         </table>
+
+        {/* Sentinel element cho infinite scroll */}
+        {hasMore && <div ref={sentinelRef} className="h-2" />}
       </div>
-      <TelesalesTaskOrderModal task={orderTask} isOpen={!!orderTask} onClose={handleCloseOrderModal} />
-      <Modal
-        isOpen={!!activeNotesTask}
-        onClose={handleCloseNotesModal}
-        title={`Ghi chú ·  `}
-      >
-        <NotesModal
-          task={activeNotesTask}
-          onClose={handleCloseNotesModal}
-          onAddNote={(content) => (activeNotesTask ? handleAddNote(activeNotesTask, content) : Promise.resolve())}
-          submitting={activeNotesTask ? !!noteSubmittingMap[activeNotesTask.id] : false}
-        />
-      </Modal>
-      <Modal
-        isOpen={!!activeLogsTask}
-        onClose={handleCloseLogsModal}
-        title={`Lịch sử xử lý${activeLogsTask ? ` · ${activeLogsTask.customerName || activeLogsTask.phone || ""}` : ""}`}
-      >
-        {activeLogsTask && (
-          <TaskLogsModal taskId={activeLogsTask.id} />
-        )}
-      </Modal>
     </div>
   )
 }

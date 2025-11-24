@@ -1,7 +1,70 @@
-import {
-  EMPTY_PHONE_NUMBER_VARIANTS,
-  PhoneNumberVariants,
-} from "../../shared/types/phone-number-variants.type";
+/**
+ * PhoneNumberVariants là một mảng các object, mỗi object chứa 3 field:
+ * - international: số điện thoại quốc tế (ví dụ: "+8498888...")
+ * - national: số điện thoại đã format (ví dụ: "098888...")
+ * - raw: số điện thoại nguyên bản từ tin nhắn
+ */
+export type PhoneNumberVariants = Array<{
+  international: string;
+  national: string;
+  raw: string;
+}>;
+
+export const EMPTY_PHONE_NUMBER_VARIANTS: PhoneNumberVariants = [];
+
+/**
+ * Đảm bảo value là PhoneNumberVariants hợp lệ
+ */
+export function ensurePhoneNumberVariants(
+  value?: PhoneNumberVariants | null,
+): PhoneNumberVariants {
+  if (!value) {
+    return [];
+  }
+
+  // Nếu đã là array format
+  if (Array.isArray(value)) {
+    return value.filter(
+      (phone) =>
+        phone &&
+        typeof phone === "object" &&
+        ("international" in phone || "national" in phone || "raw" in phone),
+    ) as PhoneNumberVariants;
+  }
+
+  // Nếu không phải array, trả về mảng rỗng
+  return [];
+}
+
+/**
+ * Merge hai PhoneNumberVariants, loại bỏ duplicate
+ */
+export function mergePhoneNumberVariants(
+  target: PhoneNumberVariants | undefined | null,
+  source: PhoneNumberVariants | undefined | null,
+): PhoneNumberVariants {
+  const safeTarget = ensurePhoneNumberVariants(target);
+  const safeSource = ensurePhoneNumberVariants(source);
+
+  // Merge và deduplicate dựa trên cả 3 fields
+  const merged: PhoneNumberVariants = [...safeTarget];
+
+  safeSource.forEach((sourcePhone) => {
+    const exists = merged.some(
+      (targetPhone) =>
+        targetPhone.international === sourcePhone.international &&
+        targetPhone.national === sourcePhone.national &&
+        targetPhone.raw === sourcePhone.raw,
+    );
+
+    if (!exists) {
+      merged.push(sourcePhone);
+    }
+  });
+
+  return merged;
+}
+
 
 const PHONE_PATTERNS = [
   /(\+84|84)[0-9]{9,10}/g, // +84xxxxxxxxx or 84xxxxxxxxx
@@ -83,36 +146,47 @@ function addPhoneToVariants(
   const { international, national } = derivePhoneFormats(phone);
   const raw = rawValue ?? phone;
 
-  if (international) {
-    variants.international.push(international);
-  }
-  if (national) {
-    variants.national.push(national);
-  }
-  if (raw) {
-    variants.raw.push(raw.trim());
+  if (international || national || raw) {
+    // Kiểm tra xem đã có chưa để tránh duplicate
+    const exists = variants.some(
+      (v) =>
+        v.international === international &&
+        v.national === national &&
+        v.raw === raw.trim(),
+    );
+
+    if (!exists) {
+      variants.push({
+        international: international || "",
+        national: national || "",
+        raw: raw.trim(),
+      });
+    }
   }
 }
 
 function deduplicateVariants(
   variants: PhoneNumberVariants,
 ): PhoneNumberVariants {
-  return {
-    international: Array.from(new Set(variants.international)),
-    national: Array.from(new Set(variants.national)),
-    raw: Array.from(new Set(variants.raw)),
-  };
+  const seen = new Set<string>();
+  const result: PhoneNumberVariants = [];
+
+  variants.forEach((phone) => {
+    const key = `${phone.international}|${phone.national}|${phone.raw}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(phone);
+    }
+  });
+
+  return result;
 }
 
 export function buildPhoneVariantsFromList(
   numbers: string[],
   rawInputs?: string[],
 ): PhoneNumberVariants {
-  const working: PhoneNumberVariants = {
-    international: [],
-    national: [],
-    raw: [],
-  };
+  const working: PhoneNumberVariants = [];
 
   numbers.forEach((phone, index) => {
     const rawValue = rawInputs?.[index] ?? phone;
@@ -133,11 +207,7 @@ export function extractPhoneNumbersWithVariants(text: string): {
     };
   }
 
-  const working: PhoneNumberVariants = {
-    international: [],
-    national: [],
-    raw: [],
-  };
+  const working: PhoneNumberVariants = [];
 
   PHONE_PATTERNS.forEach((pattern) => {
     const matches = text.match(pattern);
@@ -151,7 +221,7 @@ export function extractPhoneNumbersWithVariants(text: string): {
   const deduped = deduplicateVariants(working);
   return {
     variants: deduped,
-    normalized: deduped.international,
+    normalized: deduped.map((v) => v.international).filter(Boolean),
   };
 }
 
@@ -204,6 +274,7 @@ export function buildPhoneSearchVariants(rawSearch: string): string[] {
  * Format phone number string to phone object with international and formatted number
  * @param phoneString - Phone number string (can be in various formats: +84..., 84..., 0...)
  * @returns Phone object with internationalNumber and formattedNumber
+ * @deprecated Use formatPhoneToNewObject instead
  */
 export function formatPhoneToObject(phoneString: string): {
   internationalNumber: string;
@@ -250,4 +321,73 @@ export function formatPhoneToObject(phoneString: string): {
     internationalNumber,
     formattedNumber,
   };
+}
+
+/**
+ * Format phone number string to phone object with international and national format
+ * @param phoneString - Phone number string (can be in various formats: +84..., 84..., 0...)
+ * @returns Phone object with international and national
+ */
+export function formatPhoneToNewObject(phoneString: string): {
+  international: string;
+  national: string;
+} {
+  if (!phoneString) {
+    return {
+      international: "",
+      national: "",
+    };
+  }
+
+  // Remove all spaces, dots, dashes
+  const sanitized = phoneString.replace(/[\s\-.]/g, "");
+
+  let international: string;
+  let national: string;
+
+  if (sanitized.startsWith("+84")) {
+    // Already in international format: +84xxxxxxxxx
+    international = sanitized;
+    national = `0${sanitized.substring(3)}`;
+  } else if (sanitized.startsWith("84") && sanitized.length >= 11) {
+    // 84xxxxxxxxx format
+    international = `+${sanitized}`;
+    national = `0${sanitized.substring(2)}`;
+  } else if (sanitized.startsWith("0")) {
+    // 0xxxxxxxxx format
+    national = sanitized;
+    international = `+84${sanitized.substring(1)}`;
+  } else {
+    // Assume it's already formatted, try to convert
+    national = sanitized;
+    if (sanitized.startsWith("0")) {
+      international = `+84${sanitized.substring(1)}`;
+    } else {
+      international = sanitized.startsWith("+")
+        ? sanitized
+        : `+${sanitized}`;
+    }
+  }
+
+  return {
+    international,
+    national,
+  };
+}
+
+/**
+ * Lấy số điện thoại cuối cùng từ PhoneNumberVariants
+ * Ưu tiên: national > international > raw
+ * @param variants - Mảng PhoneNumberVariants
+ * @returns Số điện thoại cuối cùng hoặc chuỗi rỗng nếu không có
+ */
+export function getLastPhoneFromVariants(
+  variants: PhoneNumberVariants,
+): string {
+  if (!variants || variants.length === 0) {
+    return "";
+  }
+
+  const lastPhone = variants[variants.length - 1];
+  return lastPhone.national || lastPhone.international || lastPhone.raw || "";
 }

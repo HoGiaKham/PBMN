@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreateUuidv7Function20251115094140 implements MigrationInterface {
-	name = "CreateUuidv7Function20251115094140";
+export class CreateUuidv7Function1763174500000 implements MigrationInterface {
+	name = "CreateUuidv7Function1763174500000";
 
 	public async up(queryRunner: QueryRunner): Promise<void> {
 		console.log("⚡ Creating pgcrypto extension and uuidv7() function...");

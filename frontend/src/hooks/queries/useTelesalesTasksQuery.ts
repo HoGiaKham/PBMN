@@ -1,10 +1,9 @@
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
-import { TelesalesTask, SearchTelesalesTaskDto } from "@/features/telesales/types"
-import { searchTelesalesTasks, getTelesalesTaskById } from "@/features/telesales/services/telesales-task.service"
-import { PaginatedResult } from "@/lib/shared/types"
+import { getTelesalesTaskById, searchTelesalesTasks } from "@/features/telesales/services/telesales-task.service"
+import { SearchTelesalesTaskDto, TelesalesTask } from "@/features/telesales/types"
+import { TELESALES_TASKS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-
-const TELESALES_TASKS_KEY = "telesales-tasks"
+import { PaginatedResult } from "@/lib/shared/types"
+import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 /**
  * Hook search tasks với các filter

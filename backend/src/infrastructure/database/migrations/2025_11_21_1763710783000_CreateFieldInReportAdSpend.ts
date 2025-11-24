@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class CreateFieldInReportAdSpend1763710783374 implements MigrationInterface {
-    name = 'CreateFieldInReportAdSpend1763710783374'
+export class CreateFieldInReportAdSpend1763710783000 implements MigrationInterface {
+    name = "CreateFieldInReportAdSpend1763710783000"
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "report_ad_spend" ADD "messaging" integer NOT NULL DEFAULT '0'`);

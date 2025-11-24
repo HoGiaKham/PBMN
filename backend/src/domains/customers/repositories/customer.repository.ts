@@ -21,6 +21,7 @@ export class CustomerRepository implements ICustomerRepository {
     type?: CustomerType;
     status?: CustomerStatus;
     search?: string;
+    hasMultiplePhones?: boolean;
     page?: number;
     limit?: number;
   }): Promise<{
@@ -29,7 +30,7 @@ export class CustomerRepository implements ICustomerRepository {
     page: number;
     limit: number;
   }> {
-    const { source, type, status, search, page = 1, limit = 20 } = params;
+    const { source, type, status, search, hasMultiplePhones, page = 1, limit = 20 } = params;
 
     const queryBuilder = this.repository.createQueryBuilder("customer");
 
@@ -47,8 +48,22 @@ export class CustomerRepository implements ICustomerRepository {
 
     if (search) {
       queryBuilder.andWhere(
-        "(customer.name ILIKE :search OR customer.email ILIKE :search OR customer.psid ILIKE :search)",
+        `(
+          customer.name ILIKE :search OR 
+          customer.email ILIKE :search OR
+          EXISTS (
+            SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone
+            WHERE phone->>'international' ILIKE :search OR phone->>'national' ILIKE :search
+          )
+        )`,
         { search: `%${search}%` },
+      );
+    }
+
+    if (hasMultiplePhones === true) {
+      // Lọc khách hàng có 2 số điện thoại trở lên
+      queryBuilder.andWhere(
+        "jsonb_array_length(COALESCE(customer.phones, '[]'::jsonb)) >= 2",
       );
     }
 
@@ -91,12 +106,34 @@ export class CustomerRepository implements ICustomerRepository {
   }
 
   async findByPsid(psid: string): Promise<CustomerEntity | null> {
-    return this.repository.findOne({
-      where: {
-        source: CustomerSource.FACEBOOK,
-        psid,
-      },
-    });
+    // Deprecated: psid không còn ở root level, sử dụng findByPsidInMetadata
+    return this.findByPsidInMetadata(psid);
+  }
+
+  async findByPsidInMetadata(
+    psid: string,
+    pageId?: string,
+  ): Promise<CustomerEntity | null> {
+    const queryBuilder = this.repository.createQueryBuilder("customer");
+
+    // Tìm trong metadata.sources[].psid
+    if (pageId) {
+      queryBuilder.where(
+        `customer.metadata->'sources' @> :sourceFilter`,
+        {
+          sourceFilter: JSON.stringify([{ psid, pageId }]),
+        },
+      );
+    } else {
+      queryBuilder.where(
+        `customer.metadata->'sources' @> :sourceFilter`,
+        {
+          sourceFilter: JSON.stringify([{ psid }]),
+        },
+      );
+    }
+
+    return queryBuilder.getOne();
   }
 
   async findByPhoneNumbers(phoneNumbers: string[]): Promise<CustomerEntity | null> {
@@ -134,11 +171,11 @@ export class CustomerRepository implements ICustomerRepository {
       parameters[intKey] = phone;
       parameters[fmtKey] = phone;
 
-      // Tìm trong internationalNumber hoặc formattedNumber
+      // Tìm trong international hoặc national
       conditions.push(
         `(
-          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('internationalNumber', :${intKey})) OR
-          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('formattedNumber', :${fmtKey}))
+          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', :${intKey})) OR
+          customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', :${fmtKey}))
         )`,
       );
     });
@@ -150,5 +187,103 @@ export class CustomerRepository implements ICustomerRepository {
     queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
 
     return queryBuilder.getOne();
+  }
+
+  async findByPhonesOrPsidOrConversationId(
+    phones: Array<{ international: string; national: string }>,
+    psid?: string,
+    conversationId?: string,
+  ): Promise<{ customer: CustomerEntity | null; foundBy: 'phone' | 'psid' | 'conversationId' | null }> {
+    const queryBuilder = this.repository.createQueryBuilder("customer");
+    const conditions: string[] = [];
+    const parameters: Record<string, any> = {};
+
+    // Điều kiện 1: Tìm theo phones (international hoặc national)
+    if (phones.length > 0) {
+      const phoneConditions: string[] = [];
+      phones.forEach((phone, index) => {
+        const intKey = `phoneInt${index}`;
+        const natKey = `phoneNat${index}`;
+        parameters[intKey] = phone.international;
+        parameters[natKey] = phone.national;
+
+        phoneConditions.push(
+          `(
+            customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', :${intKey})) OR
+            customer.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', :${natKey}))
+          )`,
+        );
+      });
+      if (phoneConditions.length > 0) {
+        conditions.push(`(${phoneConditions.join(" OR ")})`);
+      }
+    }
+
+    // Điều kiện 2: Tìm theo psid trong metadata.sources
+    if (psid) {
+      const psidKey = "psid";
+      parameters[psidKey] = psid;
+      conditions.push(
+        `customer.metadata->'sources' @> jsonb_build_array(jsonb_build_object('psid', :${psidKey}))`,
+      );
+    }
+
+    // Điều kiện 3: Tìm theo conversationId trong metadata.sources
+    if (conversationId) {
+      const convKey = "conversationId";
+      parameters[convKey] = conversationId;
+      conditions.push(
+        `customer.metadata->'sources' @> jsonb_build_array(jsonb_build_object('conversationId', :${convKey}))`,
+      );
+    }
+
+    if (conditions.length === 0) {
+      return { customer: null, foundBy: null };
+    }
+
+    queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
+    queryBuilder.limit(1); // Chỉ lấy 1 kết quả
+
+    const customer = await queryBuilder.getOne();
+
+    if (!customer) {
+      return { customer: null, foundBy: null };
+    }
+
+    // Xác định cách tìm thấy customer
+    let foundBy: 'phone' | 'psid' | 'conversationId' | null = null;
+
+    // Kiểm tra theo thứ tự ưu tiên: conversationId > psid > phone
+    if (conversationId) {
+      const sources = customer.metadata?.sources || [];
+      const foundByConv = sources.some((s: any) => s.conversationId === conversationId);
+      if (foundByConv) {
+        foundBy = 'conversationId';
+      }
+    }
+
+    if (!foundBy && psid) {
+      const sources = customer.metadata?.sources || [];
+      const foundByPsid = sources.some((s: any) => s.psid === psid);
+      if (foundByPsid) {
+        foundBy = 'psid';
+      }
+    }
+
+    if (!foundBy && phones.length > 0) {
+      const customerPhones = customer.phones || [];
+      const foundByPhone = phones.some((phone) =>
+        customerPhones.some(
+          (cp: any) =>
+            cp.international === phone.international ||
+            cp.national === phone.national,
+        ),
+      );
+      if (foundByPhone) {
+        foundBy = 'phone';
+      }
+    }
+
+    return { customer, foundBy };
   }
 }

@@ -79,6 +79,12 @@ export class CreateTelesalesFlowAssignmentDto {
   @IsString({ each: true })
   @ArrayUnique()
   @IsOptional()
+  productIds?: string[];
+
+  @IsArray()
+  @IsString({ each: true })
+  @ArrayUnique()
+  @IsOptional()
   assignedUserIds?: string[];
 
   @IsOptional()

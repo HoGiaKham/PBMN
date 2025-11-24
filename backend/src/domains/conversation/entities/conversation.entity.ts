@@ -2,7 +2,7 @@ import { Entity, Column, ManyToOne, JoinColumn, Unique, Index } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { PhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
+import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
 
 @Entity("conversation")
 @Unique("UQ_conversation_conversation_id_channel", [
@@ -86,8 +86,7 @@ export class ConversationEntity extends BaseSnowflakeEntity {
     type: "jsonb",
     nullable: true,
     name: "phone_numbers",
-    default: () =>
-      `'{"international":[],"national":[],"raw":[]}'::jsonb`,
+    default: () => `'[]'::jsonb`,
   })
   phoneNumbers?: PhoneNumberVariants | null;
 

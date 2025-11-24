@@ -18,6 +18,11 @@ export interface TelesalesFlowAssignmentSummaryDto {
     groupId: string;
     groupName?: string;
   }>;
+  products: Array<{
+    productId: string;
+    productName?: string;
+    price?: number;
+  }>;
   initialStatusConfig?: FlowInitialStatusConfig | null;
   updatedAt: Date;
   createdAt: Date;

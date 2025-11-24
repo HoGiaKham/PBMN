@@ -6,8 +6,8 @@ import {
   Length
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
-import { PhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
-import { TelesalesTaskMessageMetadata } from "../entities/telesales-task.entity";
+import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
+import { TelesalesTaskMetadata } from "../entities/telesales-task.entity";
 
 export class UpdateTelesalesTaskDto {
   @IsOptional()
@@ -16,8 +16,8 @@ export class UpdateTelesalesTaskDto {
   phone?: string;
 
   @IsOptional()
-  @IsObject()
-  phones?: PhoneNumberVariants;
+  @IsArray()
+  phones?: PhoneNumberVariants; // Array format: [{international, national, raw}, ...]
 
   @IsOptional()
   @IsString()
@@ -29,7 +29,7 @@ export class UpdateTelesalesTaskDto {
 
   @IsOptional()
   @IsUUID7()
-  assignedUserId?: string; // User được assign task
+  assignedUserId?: string | null; // User được assign task
 
   @IsOptional()
   @IsUUID7()
@@ -49,7 +49,10 @@ export class UpdateTelesalesTaskDto {
 
   @IsOptional()
   @IsObject()
-  metadata?: TelesalesTaskMessageMetadata;
+  metadata?: TelesalesTaskMetadata;
+
+  @IsOptional()
+  isOldCustomer?: boolean;
 
   /**
    * Notes - có thể thêm note mới

@@ -1,0 +1,694 @@
+"use client"
+
+import TimeFilter from "@/app/(private)/report/order/TimeFilter"
+import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import SearchInput from "@/components/common/form/SearchInput"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { useHeader } from "@/context/HeaderContext"
+import { UserInGroup } from "@/features/telesales/types"
+import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
+import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
+import { TelesalesTaskSourceType } from "@/lib/shared/enums"
+import clsx from "clsx"
+import { AnimatePresence, motion } from "framer-motion"
+import React, { useCallback, useEffect, useRef, useState } from "react"
+import { LuFilter, LuSearch, LuRotateCcw as RotateCcw } from "react-icons/lu"
+
+export interface AdvancedSearchFilters {
+  phone?: string
+  customerName?: string
+  statusIds?: string[] // Array of status IDs for filtering
+  assignedUserId?: string
+  adsUserId?: string
+  sourceType?: TelesalesTaskSourceType
+  flowId?: string // Flow ID for filtering
+  groupId?: string // Group ID in the selected flow
+  hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+  search?: string // General search
+  fromDate?: Date | null // Filter theo thời gian tạo task (từ ngày)
+  toDate?: Date | null // Filter theo thời gian tạo task (đến ngày)
+  timePreset?: TimePreset // Preset cho time filter
+}
+
+const SOURCE_TYPE_OPTIONS = [
+  { label: "Facebook Ads", value: TelesalesTaskSourceType.FACEBOOK_ADS },
+  { label: "Facebook Post", value: TelesalesTaskSourceType.FACEBOOK_POST },
+  { label: "Ladi Page", value: TelesalesTaskSourceType.LADI_PAGE },
+]
+
+interface TelesaleHeaderSearchProps {
+  filters: AdvancedSearchFilters
+  onFiltersChange: (filters: AdvancedSearchFilters) => void
+  loading?: boolean
+  onRefresh?: () => void
+}
+
+// Component để render header content
+function HeaderSearchContent({
+  filters,
+  onFiltersChange,
+  loading = false,
+  onRefresh,
+}: TelesaleHeaderSearchProps) {
+  const { userSettings } = useTelesalesUserSettings()
+  const { data: statistics } = useTaskStatisticsQuery()
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [localSearchText, setLocalSearchText] = useState(filters.search || "")
+  const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Tính toán mặc định là tháng này
+  const getMonthRange = useCallback(() => {
+    const now = new Date()
+    const from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
+    const to = new Date()
+    return { from, to }
+  }, [])
+
+  // Local state cho advanced filters - không gọi API ngay
+  const [localFilters, setLocalFilters] = useState<AdvancedSearchFilters>(() => {
+    // Nếu không có fromDate/toDate trong filters, set mặc định là tháng này
+    if (!filters.fromDate || !filters.toDate) {
+      const { from, to } = getMonthRange()
+      return {
+        ...filters,
+        fromDate: from,
+        toDate: to,
+        timePreset: filters.timePreset || "month",
+      }
+    }
+    return filters
+  })
+
+  // Sync local state với props khi filters thay đổi từ bên ngoài
+  useEffect(() => {
+    setLocalFilters((prev) => {
+      // Nếu filters từ bên ngoài không có fromDate/toDate, giữ nguyên local state
+      if (!filters.fromDate || !filters.toDate) {
+        return prev
+      }
+
+      // Convert ISO string to Date nếu có
+      const syncedFilters: AdvancedSearchFilters = {
+        ...filters,
+        fromDate: typeof filters.fromDate === 'string' ? new Date(filters.fromDate) : filters.fromDate,
+        toDate: typeof filters.toDate === 'string' ? new Date(filters.toDate) : filters.toDate,
+        timePreset: filters.timePreset || prev.timePreset || "month",
+      }
+
+      return syncedFilters
+    })
+  }, [filters, getMonthRange])
+
+  const handleLocalFilterChange = useCallback(
+    (key: keyof AdvancedSearchFilters, value: any) => {
+      setLocalFilters((prev) => {
+        const newFilters = { ...prev, [key]: value || undefined }
+
+        // Clear groupId khi flowId thay đổi
+        if (key === "flowId" && value !== prev.flowId) {
+          newFilters.groupId = undefined
+        }
+
+        // Clear assignedUserId khi groupId thay đổi
+        if (key === "groupId" && value && prev.assignedUserId) {
+          newFilters.assignedUserId = undefined
+        }
+
+        // Apply changes to parent filters
+        onFiltersChange(newFilters)
+        return newFilters
+      })
+    },
+    [onFiltersChange]
+  )
+
+  const handleClearFilters = useCallback(() => {
+    // Reset về mặc định tháng này
+    const { from, to } = getMonthRange()
+    const cleared: AdvancedSearchFilters = {
+      fromDate: from,
+      toDate: to,
+      timePreset: "month",
+    }
+    setLocalFilters(cleared)
+    setLocalSearchText("")
+    onFiltersChange(cleared)
+  }, [onFiltersChange, getMonthRange])
+
+  const hasActiveFilters = Boolean(
+    localFilters.phone ||
+    localFilters.customerName ||
+    (localFilters.statusIds && localFilters.statusIds.length > 0) ||
+    localFilters.assignedUserId ||
+    localFilters.adsUserId ||
+    localFilters.sourceType ||
+    localFilters.flowId ||
+    localFilters.groupId ||
+    localFilters.hasOrder !== undefined ||
+    localSearchText ||
+    (localFilters.timePreset && localFilters.timePreset !== "month")
+  )
+
+  // Lấy tất cả users từ tất cả flows trong userSettings
+  const userOptions = React.useMemo(() => {
+    if (!userSettings?.flows) {
+      return []
+    }
+
+    const userMap = new Map<string, UserInGroup>()
+
+    userSettings.flows.forEach((flow) => {
+      flow.groups.forEach((group) => {
+        group.users.forEach((user) => {
+          if (!userMap.has(user.userId)) {
+            userMap.set(user.userId, user)
+          }
+        })
+      })
+    })
+
+    return Array.from(userMap.values())
+  }, [userSettings])
+
+  // Helper functions for DefaultSelectDropdown với UserInGroup
+  const getUserLabel = (user: UserInGroup) => user.fullName || "Không có tên"
+  const getUserValue = (user: UserInGroup) => user.userId
+
+  // Lấy danh sách flows từ userSettings
+  const flowOptions = React.useMemo(() => {
+    if (!userSettings?.flows) {
+      return []
+    }
+    return userSettings.flows.map((flow) => ({
+      flowId: flow.flowId,
+      flowName: flow.flowName,
+    }))
+  }, [userSettings])
+
+  // Lấy danh sách tất cả groups (unique) từ tất cả flows
+  const allGroupOptions = React.useMemo(() => {
+    if (!userSettings?.flows) {
+      return []
+    }
+    const groupMap = new Map<string, { groupId: string; groupName: string; flowId: string }>()
+
+    userSettings.flows.forEach((flow) => {
+      flow.groups.forEach((group) => {
+        if (!groupMap.has(group.groupId)) {
+          groupMap.set(group.groupId, {
+            groupId: group.groupId,
+            groupName: group.groupName,
+            flowId: flow.flowId,
+          })
+        }
+      })
+    })
+
+    return Array.from(groupMap.values())
+  }, [userSettings])
+
+  // Lấy danh sách groups để hiển thị: nếu có chọn flow thì chỉ lấy groups thuộc flow đó
+  const groupOptions = React.useMemo(() => {
+    if (localFilters.flowId) {
+      return allGroupOptions.filter((group) => group.flowId === localFilters.flowId)
+    }
+    return allGroupOptions
+  }, [allGroupOptions, localFilters.flowId])
+
+  // Lấy danh sách users để hiển thị: nếu có chọn group thì chỉ lấy users thuộc group đó
+  const filteredUserOptions = React.useMemo(() => {
+    if (!userSettings?.flows || !localFilters.groupId) {
+      return userOptions
+    }
+
+    const selectedGroup = allGroupOptions.find((g) => g.groupId === localFilters.groupId)
+    if (!selectedGroup) {
+      return userOptions
+    }
+
+    const flow = userSettings.flows.find((f) => f.flowId === selectedGroup.flowId)
+    if (!flow) {
+      return userOptions
+    }
+
+    const group = flow.groups.find((g) => g.groupId === localFilters.groupId)
+    if (!group) {
+      return userOptions
+    }
+
+    return group.users
+  }, [userOptions, userSettings, localFilters.groupId, allGroupOptions])
+
+  // Helper functions for flow dropdown
+  const getFlowLabel = (flow: { flowId: string; flowName: string }) => flow.flowName
+  const getFlowValue = (flow: { flowId: string; flowName: string }) => flow.flowId
+
+  // Helper functions for group dropdown
+  const getGroupLabel = (group: { groupId: string; groupName: string; flowId?: string }) => group.groupName
+  const getGroupValue = (group: { groupId: string; groupName: string; flowId?: string }) => group.groupId
+
+  // Get selected values for dropdowns
+  const selectedFlow = React.useMemo(() => {
+    if (!localFilters.flowId) return null
+    return flowOptions.find((f) => f.flowId === localFilters.flowId) || null
+  }, [flowOptions, localFilters.flowId])
+
+  const selectedGroup = React.useMemo(() => {
+    if (!localFilters.groupId) return null
+    return groupOptions.find((g) => g.groupId === localFilters.groupId) || null
+  }, [groupOptions, localFilters.groupId])
+
+  const selectedAssignedUser = React.useMemo(() => {
+    if (!localFilters.assignedUserId) return null
+    return filteredUserOptions.find((u) => u.userId === localFilters.assignedUserId) || null
+  }, [filteredUserOptions, localFilters.assignedUserId])
+
+  const selectedAdsUser = React.useMemo(() => {
+    if (!localFilters.adsUserId) return null
+    return userOptions.find((u) => u.userId === localFilters.adsUserId) || null
+  }, [userOptions, localFilters.adsUserId])
+
+  // Handle click outside to close dropdown
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false)
+      }
+    }
+    if (isDropdownOpen) {
+      document.addEventListener("mousedown", handleClickOutside)
+      return () => document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [isDropdownOpen])
+
+  // Sync local search text with filters
+  useEffect(() => {
+    setLocalSearchText(filters.search || "")
+  }, [filters.search])
+
+  const handleSearchSubmit = useCallback(() => {
+    onFiltersChange({
+      ...filters,
+      search: localSearchText || undefined,
+    })
+  }, [filters, localSearchText, onFiltersChange])
+
+  const handleStatusBadgeClick = useCallback(
+    (statusId: string) => {
+      const currentStatusIds = filters.statusIds || []
+      const isSelected = currentStatusIds.includes(statusId)
+
+      if (isSelected) {
+        const newStatusIds = currentStatusIds.filter((id) => id !== statusId)
+        onFiltersChange({
+          ...filters,
+          statusIds: newStatusIds.length > 0 ? newStatusIds : undefined,
+        })
+      } else {
+        onFiltersChange({
+          ...filters,
+          statusIds: [...currentStatusIds, statusId],
+        })
+      }
+    },
+    [filters, onFiltersChange]
+  )
+
+  const handleTimeRangeChange = useCallback(
+    (preset: any, from: Date | null, to: Date | null) => {
+      onFiltersChange({
+        ...filters,
+        timePreset: preset,
+        fromDate: from,
+        toDate: to,
+      })
+    },
+    [filters, onFiltersChange]
+  )
+
+  return (
+    <div className="relative flex items-center gap-1.5" ref={dropdownRef}>
+      {/* Filter Button - Đặt ở đầu */}
+      <button
+        type="button"
+        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+        className={clsx(
+          "h-[32px] leading-none px-2.5 rounded-sm border flex items-center gap-1.5 transition-all",
+          "text-[0.775rem] font-semibold whitespace-nowrap",
+          isDropdownOpen
+            ? "bg-black border-black text-white hover:bg-gray-800"
+            : "bg-white border-line text-gray-700 hover:bg-gray-50"
+        )}
+        title="Bộ lọc tìm kiếm"
+      >
+        <LuFilter size={14} />
+      </button>
+
+      {/* Time Filter - Ngang hàng với các nút khác - Chỉ override button bên ngoài */}
+      <div className="[&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
+        <TimeFilter
+          selectedPreset={filters.timePreset || "month"}
+          selectedFromDate={filters.fromDate || null}
+          selectedToDate={filters.toDate || null}
+          onTimeRangeChange={handleTimeRangeChange}
+        />
+      </div>
+
+      {/* Main Search Input */}
+      <div className="relative flex items-center border border-line rounded-sm pl-2 pr-2 h-[32px] bg-white transition-all duration-300 w-[400px]">
+        <LuSearch className="w-4 h-4 mr-1.5 text-slate-500 flex-shrink-0" />
+        <input
+          type="text"
+          value={localSearchText}
+          onChange={(e) => setLocalSearchText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault()
+              handleSearchSubmit()
+            }
+          }}
+          placeholder="Tìm kiếm theo số điện thoại, tên khách hàng..."
+          className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.775rem]"
+        />
+      </div>
+
+      {/* Reload Button */}
+      {onRefresh && (
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={loading}
+          className="h-[32px] w-[32px] flex items-center justify-center rounded-sm border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          title="Làm mới dữ liệu"
+        >
+          <RotateCcw size={14} className={loading ? "animate-spin text-gray-400" : "text-gray-600"} />
+        </button>
+      )}
+
+      {/* Dropdown Content */}
+      <AnimatePresence>
+        {isDropdownOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+            className="absolute top-full left-0 mt-2 bg-white border border-line rounded-sm shadow-lg z-50 max-h-[calc(100vh-120px)] overflow-y-auto w-[1200px]"
+          >
+            <div className="p-4 space-y-4">
+              {/* Advanced Search Section - Hiển thị trước */}
+              <div className="bg-white space-y-3">
+                {/* Clear Filters Button */}
+                {hasActiveFilters && (
+                  <div className="flex justify-end">
+                    <button
+                      onClick={handleClearFilters}
+                      className="px-3 py-1.5 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap"
+                    >
+                      Xóa bộ lọc
+                    </button>
+                  </div>
+                )}
+
+                {/* Advanced Filters - Luôn hiển thị */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Số điện thoại
+                    </label>
+                    <SearchInput
+                      placeholder="Nhập số điện thoại..."
+                      defaultValue={localFilters.phone || ""}
+                      onChange={(value) => handleLocalFilterChange("phone", value)}
+                      className="w-full !h-9 !max-h-9"
+                      debounceDelay={0}
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Tên khách hàng
+                    </label>
+                    <SearchInput
+                      placeholder="Nhập tên khách hàng..."
+                      defaultValue={localFilters.customerName || ""}
+                      onChange={(value) => handleLocalFilterChange("customerName", value)}
+                      className="w-full !h-9 !max-h-9"
+                      debounceDelay={0}
+                    />
+                  </div>
+
+                  {/* Nguồn dữ liệu (Flow) */}
+                  {flowOptions.length > 0 && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Nguồn dữ liệu
+                      </label>
+                      <DefaultSelectDropdown<{ flowId: string; flowName: string }>
+                        options={flowOptions}
+                        value={selectedFlow ? getFlowValue(selectedFlow) : null}
+                        onChange={(flow) => handleLocalFilterChange("flowId", flow ? flow.flowId : null)}
+                        getLabel={getFlowLabel}
+                        getValue={getFlowValue}
+                        placeholder="Chọn flow"
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
+                  )}
+
+                  {/* Nhóm */}
+                  {allGroupOptions.length > 0 && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Nhóm
+                      </label>
+                      <DefaultSelectDropdown<{ groupId: string; groupName: string; flowId: string }>
+                        options={groupOptions}
+                        value={selectedGroup ? getGroupValue(selectedGroup) : null}
+                        onChange={(group) => handleLocalFilterChange("groupId", group ? group.groupId : null)}
+                        getLabel={getGroupLabel}
+                        getValue={getGroupValue}
+                        placeholder={localFilters.flowId ? "Chọn nhóm trong flow" : "Chọn nhóm"}
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
+                  )}
+
+                  {/* Người đảm nhận */}
+                  {filteredUserOptions.length > 0 && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Người đảm nhận
+                      </label>
+                      <DefaultSelectDropdown<UserInGroup>
+                        options={filteredUserOptions}
+                        value={selectedAssignedUser ? getUserValue(selectedAssignedUser) : null}
+                        onChange={(user) => handleLocalFilterChange("assignedUserId", user ? user.userId : null)}
+                        getLabel={getUserLabel}
+                        getValue={getUserValue}
+                        placeholder={localFilters.groupId ? "Chọn người đảm nhận trong nhóm" : "Chọn người đảm nhận"}
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
+                  )}
+
+                  {/* Nhân viên marketing */}
+                  {userOptions.length > 0 && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Nhân viên marketing
+                      </label>
+                      <DefaultSelectDropdown<UserInGroup>
+                        options={userOptions}
+                        value={selectedAdsUser ? getUserValue(selectedAdsUser) : null}
+                        onChange={(user) => handleLocalFilterChange("adsUserId", user ? user.userId : null)}
+                        getLabel={getUserLabel}
+                        getValue={getUserValue}
+                        placeholder="Chọn nhân viên marketing"
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
+                  )}
+
+                  {/* Có đơn hàng / Không có đơn hàng */}
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Đơn hàng
+                    </label>
+                    <DefaultSelectDropdown<{ label: string; value: boolean }>
+                      options={[
+                        { label: "Có đơn hàng", value: true },
+                        { label: "Không có đơn hàng", value: false },
+                      ]}
+                      value={localFilters.hasOrder !== undefined ? localFilters.hasOrder : null}
+                      onChange={(option) => handleLocalFilterChange("hasOrder", option ? option.value : undefined)}
+                      getLabel={(opt) => opt.label}
+                      getValue={(opt) => opt.value}
+                      placeholder="Chọn trạng thái đơn hàng"
+                      allowClear
+                      buttonClassName="h-9 !py-0 !text-sm"
+                    />
+                  </div>
+                </div>
+
+                {/* Active Filters Badges */}
+                {hasActiveFilters && (
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-line">
+                    {localFilters.phone && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        SĐT: {localFilters.phone}
+                      </span>
+                    )}
+                    {localFilters.customerName && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Khách hàng: {localFilters.customerName}
+                      </span>
+                    )}
+                    {localFilters.statusIds && localFilters.statusIds.length > 0 && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Trạng thái: {localFilters.statusIds.length} đã chọn
+                      </span>
+                    )}
+                    {localFilters.flowId && selectedFlow && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Flow: {selectedFlow.flowName}
+                      </span>
+                    )}
+                    {localFilters.groupId && selectedGroup && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Nhóm: {selectedGroup.groupName}
+                      </span>
+                    )}
+                    {localFilters.assignedUserId && selectedAssignedUser && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Người đảm nhận: {getUserLabel(selectedAssignedUser)}
+                      </span>
+                    )}
+                    {localFilters.adsUserId && selectedAdsUser && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Nhân viên Ads: {getUserLabel(selectedAdsUser)}
+                      </span>
+                    )}
+                    {localFilters.hasOrder !== undefined && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Đơn hàng: {localFilters.hasOrder ? "Có đơn hàng" : "Không có đơn hàng"}
+                      </span>
+                    )}
+                    {localFilters.sourceType && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Nguồn: {SOURCE_TYPE_OPTIONS.find((o) => o.value === localFilters.sourceType)?.label}
+                      </span>
+                    )}
+                    {localSearchText && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Tìm kiếm: {localSearchText}
+                      </span>
+                    )}
+                    {localFilters.fromDate && localFilters.toDate && (
+                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
+                        Thời gian: {localFilters.fromDate.toLocaleDateString("vi-VN")} - {localFilters.toDate.toLocaleDateString("vi-VN")}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Statistics Section - Hiển thị sau */}
+              {statistics?.statistics && statistics.statistics.length > 0 && (
+                <div className="border-t border-line pt-4">
+                  <div className="flex flex-wrap gap-2">
+                    {statistics.statistics.map((stat) => {
+                      const isSelected = filters.statusIds?.includes(stat.statusId)
+                      const pending = Number(stat.pendingInteractionCount)
+
+                      // Format pending number
+                      const formattedPending =
+                        pending >= 10000
+                          ? `${Math.floor(pending / 1000)}k+`
+                          : pending >= 1000
+                            ? `${Math.floor(pending / 1000)}k+`
+                            : pending >= 100
+                              ? "99+"
+                              : pending
+
+                      return (
+                        <button
+                          key={stat.statusId}
+                          type="button"
+                          tabIndex={-1}
+                          onClick={() => handleStatusBadgeClick(stat.statusId)}
+                          className={clsx(
+                            "group outline-none relative flex items-center rounded-sm border text-[0.775rem] font-medium transition-all",
+                            isSelected
+                              ? "bg-blue-50 border-blue-400 text-blue-700 shadow-sm"
+                              : "bg-white border-gray-200 text-slate-700 hover:bg-gray-50"
+                          )}
+                        >
+                          {/* total count */}
+                          <p className={clsx("font-medium text-[0.775rem] py-1 px-3 select-none")}>
+                            {stat.totalCount}
+                          </p>
+
+                          {/* label */}
+                          <p
+                            className={clsx(
+                              "flex items-center justify-between font-medium pl-2 py-1 border-l transition-all select-none",
+                              pending ? "pr-2" : "pr-4",
+                              isSelected
+                                ? "border-blue-400 text-blue-700"
+                                : "border-gray-200 text-slate-700"
+                            )}
+                          >
+                            <span className="relative top-[0.5px]">
+                              {stat.statusLabel}
+                            </span>
+                          </p>
+                          {/* pending notify badge */}
+                          {pending > 0 && (
+                            <span className="bg-red-400/10 text-red-700 border-l border-l-red-50 text-[0.775rem] py-1 px-3  min-w-[16px] text-center">
+                              {formattedPending}
+                            </span>
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+export default function TelesaleHeaderSearch({
+
+  filters,
+  onFiltersChange,
+  loading = false,
+  onRefresh,
+}: TelesaleHeaderSearchProps) {
+  const { setHeaderContent } = useHeader()
+
+  useEffect(() => {
+    setHeaderContent(
+      <HeaderSearchContent
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+        loading={loading}
+        onRefresh={onRefresh}
+      />
+    )
+    return () => {
+      setHeaderContent(null)
+    }
+  }, [filters, onFiltersChange, loading, onRefresh, setHeaderContent])
+
+  return null
+}

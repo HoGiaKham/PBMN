@@ -22,7 +22,7 @@ import {
   ensurePhoneNumberVariants,
   mergePhoneNumberVariants,
   PhoneNumberVariants,
-} from "src/shared/types/phone-number-variants.type";
+} from "src/common/helper/handle-phone-number.helper";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 
 @Injectable()
@@ -329,7 +329,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           allPhoneNumbers, // Tất cả số điện thoại (cả mới và cũ)
           newPhoneNumbers, // Chỉ số điện thoại mới
           sourceType: TelesalesTaskSourceType.FACEBOOK_PAGE, // Bắt buộc
-          // Metadata với type TelesalesTaskMessageMetadata (tất cả thông tin message đã được chuyển vào đây)
+          // Metadata với type TelesalesTaskMetadata (tất cả thông tin message đã được chuyển vào đây)
           metadata: {
             messageId: mid, // mid chính là messageId
             channelId: channel.id,
@@ -340,7 +340,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
             text,
             senderName: userName,
             receivedAt: date.toISOString(),
-            source: "facebook-message",
           },
         });
       } catch (error: any) {
@@ -662,18 +661,16 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     };
 
     // Thêm số điện thoại nếu tìm thấy
-    if (
-      extractedPhoneVariants.international.length > 0 ||
-      extractedPhoneVariants.national.length > 0 ||
-      extractedPhoneVariants.raw.length > 0
-    ) {
+    if (extractedPhoneVariants.length > 0) {
       // Lấy số điện thoại hiện có từ conversation
       const existingPhoneNumbers = ensurePhoneNumberVariants(
         conversation.phoneNumbers,
       );
 
       // Tìm số điện thoại mới (chưa có trong conversation) dựa trên international format
-      const existingSet = new Set(existingPhoneNumbers.international);
+      const existingSet = new Set(
+        existingPhoneNumbers.map((p) => p.international).filter(Boolean),
+      );
       const newPhoneNumbers = normalizedPhones.filter(
         (phone) => !existingSet.has(phone),
       );
@@ -691,29 +688,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         newPhoneNumbers.length > 0 ? newPhoneNumbers : undefined;
       
       // Lọc variants cho số mới: chỉ lấy những số có trong newPhoneNumbers (international format)
-      // extractedPhoneVariants có cùng index cho international, national, raw (cùng một số điện thoại)
       if (newPhoneNumbers.length > 0) {
         const newPhoneSet = new Set(newPhoneNumbers);
-        const newPhoneVariants: PhoneNumberVariants = {
-          international: [],
-          national: [],
-          raw: [],
-        };
-
-        // Lặp qua tất cả số đã extract và chỉ lấy những số mới
-        extractedPhoneVariants.international.forEach((intPhone, index) => {
-          if (newPhoneSet.has(intPhone)) {
-            newPhoneVariants.international.push(intPhone);
-            if (extractedPhoneVariants.national[index]) {
-              newPhoneVariants.national.push(
-                extractedPhoneVariants.national[index],
-              );
-            }
-            if (extractedPhoneVariants.raw[index]) {
-              newPhoneVariants.raw.push(extractedPhoneVariants.raw[index]);
-            }
-          }
-        });
+        const newPhoneVariants: PhoneNumberVariants = extractedPhoneVariants.filter(
+          (phone) => newPhoneSet.has(phone.international),
+        );
 
         updateData.newPhoneVariants = newPhoneVariants;
       }

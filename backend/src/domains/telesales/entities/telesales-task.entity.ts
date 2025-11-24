@@ -6,9 +6,9 @@ import { OrderEntity } from "src/domains/orders/entities/order.entity";
 import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
 import { TelesalesTaskActionEntity } from "./telesales-task-action.entity";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import { PhoneNumberVariants } from "src/shared/types/phone-number-variants.type";
+import { TelesalesFlowAssignmentEntity } from "src/domains/telesale-flow/entities/telesales-flow-assignment.entity";
 
-export interface TelesalesTaskMessageMetadata {
+export interface TelesalesTaskMetadata {
   messageId?: string | null;
   conversationId?: string | null;
   psid?: string | null;
@@ -18,7 +18,6 @@ export interface TelesalesTaskMessageMetadata {
   senderName?: string | null;
   text?: string | null;
   receivedAt?: string | null;
-  source?: string | null;
   flowId?: string | null; // ID của flow assignment đã phân phối task này
   flowName?: string | null; // Tên của flow assignment để truy vết
 }
@@ -83,6 +82,7 @@ export interface ScheduledActionMetadata {
 @Index("idx_telesales_task_customer_id", ["customerId"]) // Index cho liên kết customer
 @Index("idx_telesales_task_order_id", ["orderId"]) // Index cho liên kết order
 @Index("idx_telesales_task_source_type", ["sourceType"]) // Index cho search theo nguồn dữ liệu
+@Index("idx_telesales_task_flow_id", ["flowId"]) // Index cho search theo flow
 @Index(["statusId", "assignedUserId"]) // Composite index cho query theo status và user
 @Index(["phone", "statusId"]) // Composite index cho query theo phone và status
 export class TelesalesTaskEntity extends BaseSnowflakeEntity {
@@ -91,16 +91,19 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
 
   /**
    * Danh sách tất cả số điện thoại đã nhận được (lưu dưới dạng nhiều định dạng)
-   * Gồm: international (+84...), national (0xxx...), raw (nguyên bản từ tin nhắn)
+   * Mỗi object: { international: string, national: string, raw: string }
    */
   @Column({
     type: "jsonb",
     nullable: true,
-    default: () =>
-      `'{"international":[],"national":[],"raw":[]}'::jsonb`,
+    default: () => "'[]'::jsonb",
     name: "phones",
   })
-  phones?: PhoneNumberVariants | null;
+  phones?: Array<{
+    international: string; // Số điện thoại quốc tế (ví dụ: "+8498888...")
+    national: string; // Số điện thoại đã format (ví dụ: "098888...")
+    raw: string; // Số điện thoại nguyên bản từ tin nhắn
+  }> | null;
 
   @Column({ name: "customer_name", nullable: true })
   customerName?: string; // Tên khách hàng
@@ -119,12 +122,12 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "order_id" })
   order?: OrderEntity | null;
 
-  @Column({ type: "uuid", name: "assigned_user_id" })
-  assignedUserId: string; // User được assign task (người đảm nhận)
+  @Column({ type: "uuid", nullable: true, name: "assigned_user_id" })
+  assignedUserId: string | null; // User được assign task (người đảm nhận)
 
-  @ManyToOne(() => User, { nullable: false, onDelete: "CASCADE" })
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "assigned_user_id" })
-  assignedUser: User; // User được assign task
+  assignedUser: User | null; // User được assign task
 
   @Column({ type: "uuid", nullable: true, name: "assigned_by_user_id" })
   assignedByUserId?: string | null; // User assign task (người giao việc)
@@ -135,6 +138,13 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
 
   @Column({ type: "uuid", nullable: true, name: "group_user_id" })
   groupUserId?: string | null; // Group user ID (cũng là group ID)
+
+  @Column({ type: "uuid", nullable: true, name: "flow_id" })
+  flowId?: string | null; // Flow assignment ID mà task này thuộc về
+
+  @ManyToOne(() => TelesalesFlowAssignmentEntity, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "flow_id" })
+  flow?: TelesalesFlowAssignmentEntity | null; // Flow assignment mà task này thuộc về
 
   @Column({ type: "uuid", nullable: true, name: "ads_user_id" })
   adsUserId?: string | null; // Nhân viên digital marketing ads (tính KPI)
@@ -180,6 +190,9 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @Column({ type: "boolean", name: "is_complete", default: false })
   isComplete: boolean; // Đánh dấu task đã hoàn tất quy trình hay chưa
 
+  @Column({ type: "boolean", name: "is_old_customer", default: false })
+  isOldCustomer: boolean; // Đánh dấu task này thuộc về khách hàng cũ (đã có customerId)
+
   /**
    * Nguồn dữ liệu của task
    * Sử dụng enum TelesalesTaskSourceType: facebook_ads, ladi_page, facebook_post
@@ -197,7 +210,7 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
    * Lưu dưới dạng JSON để flexible với các nền tảng khác nhau
    */
   @Column({ type: "jsonb", nullable: true, name: "metadata" })
-  metadata?: TelesalesTaskMessageMetadata | null;
+  metadata?: TelesalesTaskMetadata | null;
 
   /**
    * Notes của user, lưu dưới dạng array of objects

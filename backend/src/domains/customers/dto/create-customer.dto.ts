@@ -17,10 +17,10 @@ import { CustomerMetadata } from "../entities/customer.entity";
 
 class PhoneDto {
   @IsString()
-  internationalNumber: string; // Số điện thoại quốc tế (ví dụ: "+84")
+  international: string; // Số điện thoại quốc tế (ví dụ: "+8498888...")
 
   @IsString()
-  formattedNumber: string; // Số điện thoại đã format (ví dụ: "098888...")
+  national: string; // Số điện thoại đã format (ví dụ: "098888...")
 }
 
 class AddressDto {
@@ -67,10 +67,6 @@ export class CreateCustomerDto {
   @IsOptional()
   @IsEnum(CustomerStatus)
   status?: CustomerStatus;
-
-  @IsOptional()
-  @IsString()
-  psid?: string;
 
   @IsOptional()
   @IsEmail()

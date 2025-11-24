@@ -34,11 +34,17 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   customerName?: string | null
   customerId?: string | null
   customer?: Customer | null
+  isOldCustomer?: boolean
   assignedUserId: string
   assignedUser?: User | null
   assignedByUserId?: string | null
   assignedByUser?: User | null
   groupUserId?: string | null
+  flowId?: string | null
+  flow?: {
+    id: string
+    name: string
+  } | null
   adsUserId?: string | null
   adsUser?: User | null
   statusId?: string | null
@@ -129,5 +135,6 @@ export interface SearchTelesalesTaskDto {
   adsUserId?: string
   sourceType?: string
   search?: string // General search
+  hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
 }
 

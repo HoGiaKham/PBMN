@@ -205,6 +205,78 @@ export class OrdersService {
   }
 
   /**
+   * Tra cứu đơn hàng theo phone, psid, hoặc conversationId
+   * Tìm orders theo:
+   * - phone: customer_phone hoặc customer.phones (JSONB array)
+   * - psid: source_platform_id hoặc customer.metadata.sources.psid
+   * - conversationId: conversation_id
+   */
+  async lookupOrders(params: {
+    phone?: string;
+    psid?: string;
+    conversationId?: string;
+  }): Promise<OrderEntity[]> {
+    const { phone, psid, conversationId } = params;
+
+    if (!phone && !psid && !conversationId) {
+      return [];
+    }
+
+    const queryBuilder = this.orderRepository
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"]);
+
+    const conditions: string[] = [];
+    const parameters: Record<string, any> = {};
+
+    // Tìm theo conversationId
+    if (conversationId) {
+      conditions.push("order.conversationId = :conversationId");
+      parameters.conversationId = conversationId;
+    }
+
+    // Tìm theo psid: source_platform_id hoặc customer.metadata.sources.psid
+    if (psid) {
+      parameters.psid = psid;
+      const psidConditions: string[] = [
+        "order.sourcePlatformId = :psid",
+        `EXISTS (
+          SELECT 1 
+          FROM jsonb_array_elements(customer.metadata->'sources') AS source_elem
+          WHERE source_elem->>'psid' = CAST(:psid AS text)
+        )`,
+      ];
+      conditions.push(`(${psidConditions.join(" OR ")})`);
+    }
+
+    // Tìm theo phone: customer_phone hoặc customer.phones (JSONB array)
+    if (phone) {
+      parameters.phone = phone;
+      const phoneConditions: string[] = [
+        "order.customerPhone = :phone",
+        `EXISTS (
+          SELECT 1 
+          FROM jsonb_array_elements(customer.phones) AS phone_elem
+          WHERE phone_elem->>'international' = CAST(:phone AS text) 
+             OR phone_elem->>'national' = CAST(:phone AS text)
+        )`,
+      ];
+      conditions.push(`(${phoneConditions.join(" OR ")})`);
+    }
+
+    if (conditions.length > 0) {
+      queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
+    }
+
+    return queryBuilder.orderBy("order.createdAt", "DESC").getMany();
+  }
+
+  /**
    * Cập nhật đơn hàng - Logic đơn giản giống create
    */
   async update(

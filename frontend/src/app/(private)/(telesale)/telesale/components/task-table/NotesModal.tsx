@@ -1,21 +1,21 @@
+"use client"
+
 import { TelesalesTask } from "@/features/telesales/types"
 import { formatDate } from "@/lib/server"
 import clsx from "clsx"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import Modal from "@/components/common/modal/Modal"
+import { useTelesalesModals } from "../../contexts/TelesalesModalsContext"
+import { useTelesalesTasks } from "../../contexts/TelesalesTasksContext"
+import { addTelesalesTaskNote } from "@/features/telesales/services/telesales-task.service"
+import { showToast } from "@/components/common/ToastMessage"
 
-interface NotesModalProps {
-  task: TelesalesTask | null
-  onClose: () => void
-  onAddNote: (content: string) => Promise<void>
-  submitting: boolean
-}
-
-export default function NotesModal({
-  task,
-  onClose,
-  onAddNote,
-  submitting,
-}: NotesModalProps) {
+export default function NotesModal() {
+  const { activeNotesTask, closeNotesModal, noteSubmittingMap, setNoteSubmitting } = useTelesalesModals()
+  const { updateTask } = useTelesalesTasks()
+  
+  const task = activeNotesTask
+  const submitting = task ? !!noteSubmittingMap[task.id] : false
   const [content, setContent] = useState("")
 
   useEffect(() => {
@@ -32,16 +32,40 @@ export default function NotesModal({
   const handleSubmit = useCallback(async () => {
     const trimmed = content.trim()
     if (!trimmed || !task) return
-    await onAddNote(trimmed)
-    setContent("")
-  }, [content, onAddNote, task])
+    
+    setNoteSubmitting(task.id, true)
+    try {
+      const updated = await addTelesalesTaskNote(task.id, trimmed)
+      showToast({
+        type: "SUCCESS",
+        status: "success",
+        title: "Đã thêm ghi chú",
+      })
+      updateTask(updated)
+      setContent("")
+    } catch (error: any) {
+      showToast({
+        type: "ERROR",
+        status: "failed",
+        title: "Không thể thêm ghi chú",
+        content: error?.message || "Vui lòng thử lại sau",
+      })
+    } finally {
+      setNoteSubmitting(task.id, false)
+    }
+  }, [content, task, setNoteSubmitting, updateTask])
 
   if (!task) {
     return null
   }
 
   return (
-    <div className="w-[45vw] max-h-[70vh] flex flex-col bg-white">
+    <Modal
+      isOpen={!!task}
+      onClose={closeNotesModal}
+      title={`Ghi chú ·  `}
+    >
+      <div className="w-[45vw] max-h-[70vh] flex flex-col bg-white">
       <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2">
         {sortedNotes.length === 0 ? (
           <p className="text-xs text-gray-500">Chưa có ghi chú nào.</p>
@@ -76,7 +100,7 @@ export default function NotesModal({
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            onClick={onClose}
+            onClick={closeNotesModal}
             disabled={submitting}
             className="px-3 py-1.5 text-xs border border-line rounded-md text-slate-600 hover:bg-slate-50 disabled:opacity-60"
           >
@@ -97,7 +121,8 @@ export default function NotesModal({
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </Modal>
   )
 }
 

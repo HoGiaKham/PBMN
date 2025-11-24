@@ -96,11 +96,33 @@ export async function createTelesalesTask(
     assignedByUserId?: string
     groupUserId?: string
     sourceType?: string
+    note?: string
   },
 ): Promise<TelesalesTask> {
   return httpRequest("/telesales", {
     method: "POST",
     body: payload,
+  })
+}
+
+/**
+ * Tra cứu customer và tasks
+ */
+export async function lookupCustomerAndTasks(params: {
+  customerId?: string
+  psid?: string
+  conversationId?: string
+  phone?: string
+}): Promise<{
+  customerById: any | null
+  customerBySearch: any | null
+  isSameCustomer: boolean
+  tasks: TelesalesTask[]
+}> {
+  const query = buildQueryParams(params)
+  return httpRequest("/telesales/lookup-customer", {
+    method: "GET",
+    query,
   })
 }
 

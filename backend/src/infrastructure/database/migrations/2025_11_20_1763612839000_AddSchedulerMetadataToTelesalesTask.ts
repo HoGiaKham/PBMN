@@ -1,9 +1,9 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class AddSchedulerMetadataToTelesalesTask20251120112719
+export class AddSchedulerMetadataToTelesalesTask1763612839000
   implements MigrationInterface
 {
-  name = "AddSchedulerMetadataToTelesalesTask20251120112719";
+  name = "AddSchedulerMetadataToTelesalesTask1763612839000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Thêm cột scheduler_metadata vào bảng telesales_task

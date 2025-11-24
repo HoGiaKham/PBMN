@@ -17,6 +17,11 @@ export interface ITelesalesTaskRepository {
     memberGroupIds?: string[]; // Groups mà user chỉ là MEMBER - chỉ lấy task của chính user
     leaderGroupIds?: string[]; // Groups mà user là LEADER/MANAGER - lấy task của tất cả thành viên
     userId?: string; // User ID để filter trong member groups
+    filterGroupId?: string; // Filter trực tiếp theo groupId (groupUserId)
+    // Time filtering
+    fromDate?: string; // Filter theo createdAt từ ngày (ISO string)
+    toDate?: string; // Filter theo createdAt đến ngày (ISO string)
+    hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;
@@ -27,11 +32,13 @@ export interface ITelesalesTaskRepository {
   findById(id: string): Promise<TelesalesTaskEntity | null>;
 
   /**
-   * Tìm task theo conversationId hoặc psid từ metadata
+   * Tìm task theo conversationId, psid, hoặc phones từ metadata
+   * Chỉ lấy task có is_complete = false
    */
-  findByConversationIdOrPsid(
+  findByConversationIdOrPsidOrPhones(
     conversationId?: string,
     psid?: string,
+    phones?: Array<{ international: string; national: string; raw: string }>,
   ): Promise<TelesalesTaskEntity | null>;
 
   create(data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity>;

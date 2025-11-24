@@ -1,4 +1,4 @@
-import { IsOptional, IsEnum, IsString, IsNumber, Min } from "class-validator";
+import { IsOptional, IsEnum, IsString, IsNumber, Min, IsBoolean } from "class-validator";
 import { Type } from "class-transformer";
 import {
   CustomerSource,
@@ -23,6 +23,11 @@ export class GetCustomerDto extends PaginatedQuery {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  hasMultiplePhones?: boolean;
 
   @IsOptional()
   @Type(() => Number)
