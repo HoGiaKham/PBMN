@@ -392,7 +392,7 @@ function HeaderSearchContent({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 mt-2 bg-white border border-line rounded-sm shadow-lg z-50 max-h-[calc(100vh-120px)] overflow-y-auto w-[1200px]"
+            className="absolute top-full left-0 mt-2 bg-white border border-line rounded-sm shadow-lg z-50 h-[660px] max-h-[calc(100vh-120px)] overflow-y-auto w-[1200px]"
           >
             <div className="p-4 space-y-4">
               {/* Advanced Search Section - Hiển thị trước */}
