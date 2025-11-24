@@ -27,6 +27,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     leaderGroupIds?: string[];
     userId?: string;
     filterGroupId?: string; // Filter trực tiếp theo groupId (groupUserId)
+    flowId?: string; // Filter theo flow ID
     fromDate?: string; // Filter theo createdAt từ ngày (ISO string)
     toDate?: string; // Filter theo createdAt đến ngày (ISO string)
     hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
@@ -52,6 +53,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       leaderGroupIds,
       userId,
       filterGroupId,
+      flowId,
       fromDate,
       toDate,
       hasOrder,
@@ -174,6 +176,11 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         qb.andWhere("task.sourceType = :sourceType", { sourceType });
       }
 
+      // Filter theo flowId
+      if (flowId) {
+        qb.andWhere("task.flowId = :flowId", { flowId });
+      }
+
       // Filter theo thời gian tạo task (createdAt)
       if (fromDate) {
         // fromDate: bắt đầu từ 00:00:00 của ngày đó
@@ -228,6 +235,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.action", "action")
       .leftJoinAndSelect("task.order", "order")
       .leftJoinAndSelect("order.items", "orderItems")
+      .leftJoin("task.flow", "flow")
+      .addSelect(["flow.id", "flow.name"])
       .skip(skip)
       .take(limit)
       .orderBy("task.isPendingInteraction", "DESC") // Ưu tiên task chưa tương tác lên đầu

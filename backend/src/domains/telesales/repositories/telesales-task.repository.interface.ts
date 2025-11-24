@@ -18,6 +18,7 @@ export interface ITelesalesTaskRepository {
     leaderGroupIds?: string[]; // Groups mà user là LEADER/MANAGER - lấy task của tất cả thành viên
     userId?: string; // User ID để filter trong member groups
     filterGroupId?: string; // Filter trực tiếp theo groupId (groupUserId)
+    flowId?: string; // Filter theo flow ID
     // Time filtering
     fromDate?: string; // Filter theo createdAt từ ngày (ISO string)
     toDate?: string; // Filter theo createdAt đến ngày (ISO string)

@@ -1,18 +1,19 @@
-import Image from "next/image"
 import { TelesalesTaskMessageMetadata } from "@/features/telesales/types"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
-import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 
 interface SourceCellProps {
   sourceType?: TelesalesTaskSourceType | null
   metadata?: TelesalesTaskMessageMetadata | null
+  flow?: {
+    id: string
+    name: string
+  } | null
 }
 
-export default function SourceCell({ sourceType, metadata }: SourceCellProps) {
+export default function SourceCell({ sourceType, metadata, flow }: SourceCellProps) {
   const isFacebookPage = sourceType === TelesalesTaskSourceType.FACEBOOK_PAGE
   const providerId = metadata?.providerId
   const providerName = metadata?.providerName
-  const flowName = metadata?.flowName
 
   if (!sourceType) {
     return <span className="text-xs text-gray-400">-</span>
@@ -23,7 +24,7 @@ export default function SourceCell({ sourceType, metadata }: SourceCellProps) {
       <div className="flex flex-col gap-1">
         {isFacebookPage && providerId && (
           <div className="flex items-center gap-2">
-            {providerId && (
+            {/* {providerId && (
               <div className="relative w-6 h-6 rounded-full overflow-hidden flex-shrink-0">
                 <Image
                   src={getFacebookPictureUrl(providerId, "large")}
@@ -33,18 +34,18 @@ export default function SourceCell({ sourceType, metadata }: SourceCellProps) {
                   unoptimized
                 />
               </div>
-            )}
+            )} */}
             {providerName && (
-              <span className="text-[0.675rem] tracking-tight font-semibold text-slate-600 line-clamp-2" title={providerName}>
-                {providerName}
+              <span className="text-[0.75rem] tracking-tight text-slate-800 line-clamp-1" title={providerName}>
+                Trang: {providerName}
               </span>
             )}
           </div>
         )}
-        {flowName && (
-          <span className="text-xs text-slate-500 truncate" title={flowName}>
-            {flowName}
-          </span>
+        {flow?.name && (
+          <p className="text-[0.75rem] text-slate-500 line-clamp-1 italic pt-1">
+            Nguồn: {flow.name}
+          </p>
         )}
       </div>
     </div>

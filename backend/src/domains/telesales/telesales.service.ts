@@ -112,6 +112,8 @@ export class TelesalesService {
         limit: dto.limit,
         // Filter theo groupId cụ thể (groupUserId trong entity)
         filterGroupId: dto.groupId,
+        // Filter theo flowId
+        flowId: dto.flowId,
         // Filter theo thời gian tạo task
         fromDate: dto.fromDate,
         toDate: dto.toDate,
@@ -170,6 +172,8 @@ export class TelesalesService {
       memberGroupIds: memberGroupIds.length > 0 ? memberGroupIds : undefined,
       leaderGroupIds: leaderGroupIds.length > 0 ? leaderGroupIds : undefined,
       userId: hasGroupMemberships ? userId : undefined,
+      // Filter theo flowId
+      flowId: dto.flowId,
       // Filter theo thời gian tạo task
       fromDate: dto.fromDate,
       toDate: dto.toDate,
