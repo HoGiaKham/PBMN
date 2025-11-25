@@ -41,7 +41,7 @@ export default function ModalCustomer({
         customerId?: string
         psid?: string
         conversationId?: string
-        phone?: string
+        phones?: Array<{ international: string; national: string; raw: string }>
       } = {}
 
       // Nếu có customerId, tìm customer theo ID
@@ -49,25 +49,26 @@ export default function ModalCustomer({
         params.customerId = task.customerId
       }
 
-      // Tìm customer theo psid, conversationId, hoặc phone
+      // Tìm customer theo psid, conversationId, hoặc phones
       if (metadata?.psid) {
         params.psid = metadata.psid
       }
       if (metadata?.conversationId) {
         params.conversationId = metadata.conversationId
       }
-      if (task.phone) {
-        params.phone = task.phone
+      // Sử dụng mảng phones từ task.phones
+      if (task.phones && task.phones.length > 0) {
+        params.phones = task.phones
       }
 
       lookupCustomerAndTasks(params)
         .then(async (data) => {
           setResult(data)
-          
+
           // Fetch orders cho các customer
           const ordersPromises: Promise<void>[] = []
           const newOrdersMap = new Map<string, Order[]>()
-          
+
           // Fetch orders cho customerById
           if (data.customerById?.id) {
             ordersPromises.push(
@@ -81,7 +82,7 @@ export default function ModalCustomer({
                 })
             )
           }
-          
+
           // Fetch orders cho customerBySearch (nếu khác customerById)
           if (data.customerBySearch?.id && data.customerBySearch.id !== data.customerById?.id) {
             ordersPromises.push(
@@ -95,16 +96,17 @@ export default function ModalCustomer({
                 })
             )
           }
-          
-          // Fetch orders theo phone, psid, conversationId (lookup orders)
+
+          // Fetch orders theo phones, psid, conversationId (lookup orders)
           const lookupParams: {
             phone?: string
             psid?: string
             conversationId?: string
           } = {}
-          
-          if (params.phone) {
-            lookupParams.phone = params.phone
+
+          // Lấy số điện thoại đầu tiên từ mảng phones để lookup orders
+          if (params.phones && params.phones.length > 0) {
+            lookupParams.phone = params.phones[0].national || params.phones[0].international || params.phones[0].raw
           }
           if (params.psid) {
             lookupParams.psid = params.psid
@@ -112,7 +114,7 @@ export default function ModalCustomer({
           if (params.conversationId) {
             lookupParams.conversationId = params.conversationId
           }
-          
+
           if (Object.keys(lookupParams).length > 0) {
             ordersPromises.push(
               lookupOrders(lookupParams)
@@ -126,7 +128,7 @@ export default function ModalCustomer({
                 })
             )
           }
-          
+
           await Promise.all(ordersPromises)
           setOrdersMap(newOrdersMap)
         })
@@ -170,7 +172,13 @@ export default function ModalCustomer({
                   <h3 className="text-lg font-semibold text-slate-800 border-b border-slate-200 pb-2">
                     Thông tin khách hàng
                   </h3>
-
+                  <div>
+                    {task.phones?.map((phone) => (
+                      <p key={phone.national}>
+                        {phone.national} - {phone.international} - {phone.raw}
+                      </p>
+                    ))}
+                  </div>
                   {/* Customer từ ID */}
                   {result.customerById && (
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -304,11 +312,10 @@ export default function ModalCustomer({
                   {/* Thông báo khớp */}
                   {result.customerById && result.customerBySearch && (
                     <div
-                      className={`p-3 rounded-lg ${
-                        result.isSameCustomer
-                          ? "bg-green-100 border border-green-300"
-                          : "bg-yellow-100 border border-yellow-300"
-                      }`}
+                      className={`p-3 rounded-lg ${result.isSameCustomer
+                        ? "bg-green-100 border border-green-300"
+                        : "bg-yellow-100 border border-yellow-300"
+                        }`}
                     >
                       <p className="text-sm font-medium">
                         {result.isSameCustomer

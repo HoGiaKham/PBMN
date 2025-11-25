@@ -59,6 +59,8 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
     content: string
     createdAt: string
     createdBy: string
+    fullName?: string
+    username?: string
   }> | null
   updatedBy?: string | null
   updatedByUser?: User | null

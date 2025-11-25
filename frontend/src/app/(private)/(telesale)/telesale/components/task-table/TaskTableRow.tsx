@@ -217,6 +217,7 @@ export default function TaskTableRow({
           </button>
         )}
       </td>
+      {/* Khách hàng */}
       <td className="px-2 py-2 border-b border-line align-top relative">
         {(task.isOldCustomer || task.customerId) && (
           <FaHeart className="text-red-500 flex-shrink-0 absolute bottom-2 right-2" size={14} title="Khách hàng cũ" />
@@ -255,6 +256,7 @@ export default function TaskTableRow({
           </div>
         </div>
       </td>
+      {/* Tin nhắn */}
       <td className="px-2 py-2 border-b border-line align-top">
         {customerMessage ? (
           <textarea
@@ -267,6 +269,7 @@ export default function TaskTableRow({
           <span className="text-xs text-slate-400">Không có tin nhắn</span>
         )}
       </td>
+      {/* Người đảm nhận */}
       <td className="px-2 py-2 border-b border-line align-top">
         {isEditingAssignee ? (
           <div className="flex flex-col gap-1.5">
@@ -353,6 +356,7 @@ export default function TaskTableRow({
           </div>
         )}
       </td>
+      {/* Trạng thái */}
       <td className="px-2 py-2 border-b border-line align-top relative">
         <div className="flex flex-col gap-1">
           <span className={clsx("font-semibold text-[0.825rem]",
@@ -377,7 +381,7 @@ export default function TaskTableRow({
             e.stopPropagation()
             onOpenLogsModal(task.id)
           }}
-          className="absolute top-1 right-1 flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5 z-10"
+          className="outline-none absolute top-1 right-1 flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5 z-10"
           title="Xem lịch sử xử lý"
         >
           <MdSchedule size={14} />

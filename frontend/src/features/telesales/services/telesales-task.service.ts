@@ -92,9 +92,10 @@ export async function createTelesalesTask(
   payload: {
     phone: string
     customerName?: string
-    assignedUserId: string
+    assignedUserId?: string
     assignedByUserId?: string
     groupUserId?: string
+    flowId?: string
     sourceType?: string
     note?: string
   },
@@ -112,14 +113,19 @@ export async function lookupCustomerAndTasks(params: {
   customerId?: string
   psid?: string
   conversationId?: string
-  phone?: string
+  phones?: Array<{ international: string; national: string; raw: string }>
 }): Promise<{
   customerById: any | null
   customerBySearch: any | null
   isSameCustomer: boolean
   tasks: TelesalesTask[]
 }> {
-  const query = buildQueryParams(params)
+  // Convert phones array to JSON string for query params
+  const queryParams: any = { ...params }
+  if (queryParams.phones && Array.isArray(queryParams.phones)) {
+    queryParams.phones = JSON.stringify(queryParams.phones)
+  }
+  const query = buildQueryParams(queryParams)
   return httpRequest("/telesales/lookup-customer", {
     method: "GET",
     query,

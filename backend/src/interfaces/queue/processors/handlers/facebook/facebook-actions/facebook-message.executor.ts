@@ -305,29 +305,30 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       referral,
     );
 
-    // Bước 7.5: Nếu có số điện thoại mới, enqueue job để tạo telesale task
+    // Bước 7.5: Nếu tin nhắn hiện tại có trích xuất được số điện thoại từ text, enqueue job để tạo telesale task
+    // Chỉ kiểm tra số điện thoại được trích xuất từ text hiện tại, không quan tâm số cũ trong conversation
+    // Việc kiểm tra số mới/cũ sẽ được xử lý bởi telesale task handler
     if (
       direction === "inbound" &&
-      conversationUpdateData.hasNewPhoneNumbers &&
-      conversationUpdateData.newPhoneNumbers
+      conversationUpdateData.extractedPhoneVariants &&
+      conversationUpdateData.extractedPhoneVariants.length > 0
     ) {
-      // conversationUpdateData.phoneNumbers đã là PhoneNumberVariants (tất cả số - cả mới và cũ)
-      // conversationUpdateData.newPhoneVariants đã là PhoneNumberVariants (chỉ số mới với đầy đủ international, national, raw)
-      
-      // Đảm bảo allPhoneNumbers có đầy đủ thông tin (đã là PhoneNumberVariants)
-      const allPhoneNumbers = ensurePhoneNumberVariants(
-        conversationUpdateData.phoneNumbers,
+      // Sử dụng số điện thoại được trích xuất từ text hiện tại
+      const extractedPhoneNumbers = ensurePhoneNumberVariants(
+        conversationUpdateData.extractedPhoneVariants,
       );
 
-      // Sử dụng newPhoneVariants đã được lọc trong prepareConversationUpdateData
-      const newPhoneNumbers = ensurePhoneNumberVariants(
-        conversationUpdateData.newPhoneVariants,
-      );
+      // Lấy tất cả số điện thoại trong conversation (để telesale task handler có thể merge và kiểm tra)
+      const allPhoneNumbers = conversationUpdateData.phoneNumbers
+        ? ensurePhoneNumberVariants(conversationUpdateData.phoneNumbers)
+        : extractedPhoneNumbers;
 
+      // Truyền số điện thoại được trích xuất từ text hiện tại
+      // Telesale task handler sẽ kiểm tra task đã hoàn tất hay chưa để quyết định tạo mới hay update
       try {
         await this.telesaleProducer.enqueueTelesaleTask({
-          allPhoneNumbers, // Tất cả số điện thoại (cả mới và cũ)
-          newPhoneNumbers, // Chỉ số điện thoại mới
+          allPhoneNumbers, // Tất cả số điện thoại trong conversation (để merge với task hiện có nếu có)
+          newPhoneNumbers: extractedPhoneNumbers, // Số điện thoại được trích xuất từ text hiện tại
           sourceType: TelesalesTaskSourceType.FACEBOOK_PAGE, // Bắt buộc
           // Metadata với type TelesalesTaskMetadata (tất cả thông tin message đã được chuyển vào đây)
           metadata: {
@@ -613,6 +614,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     lastMessageAt?: Date;
     direction?: "inbound" | "outbound";
     phoneNumbers?: PhoneNumberVariants;
+    extractedPhoneVariants?: PhoneNumberVariants; // Số điện thoại được trích xuất từ text hiện tại
     hasNewPhoneNumbers?: boolean;
     newPhoneNumbers?: string[];
     newPhoneVariants?: PhoneNumberVariants; // Thêm variants cho số mới
@@ -643,6 +645,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       lastMessageAt?: Date;
       direction?: "inbound" | "outbound";
       phoneNumbers?: PhoneNumberVariants;
+      extractedPhoneVariants?: PhoneNumberVariants;
       hasNewPhoneNumbers?: boolean;
       newPhoneNumbers?: string[];
       newPhoneVariants?: PhoneNumberVariants;
@@ -659,6 +662,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       lastMessageAt: date,
       direction,
     };
+
+    // Lưu số điện thoại được trích xuất từ text hiện tại (dùng để kiểm tra có enqueue telesale task không)
+    if (extractedPhoneVariants.length > 0) {
+      updateData.extractedPhoneVariants = extractedPhoneVariants;
+    }
 
     // Thêm số điện thoại nếu tìm thấy
     if (extractedPhoneVariants.length > 0) {

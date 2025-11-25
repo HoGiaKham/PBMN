@@ -3,7 +3,7 @@ import { InjectRepository, InjectDataSource } from "@nestjs/typeorm";
 import { DataSource, Repository } from "typeorm";
 import { User } from "../entities/user.entity";
 import { IUserRepository } from "./user.repository.interface";
-import { TelesalesRoundRobinStateEntity } from "src/domains/telesales/entities/telesales-round-robin-state.entity";
+import { TelesalesRoundRobinStateEntity } from "src/domains/telesales/domain/entities/telesales-round-robin-state.entity";
 
 @Injectable()
 export class UserRepository implements IUserRepository {

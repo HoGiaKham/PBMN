@@ -71,7 +71,25 @@ export const menuItems: MenuItem[] = [
         href: "/report/order",
         icon: <GrLineChart size={sizeIcon} />,
         permission: "main.report.ad-spend",
-      }
+      },
+      {
+        label: "Báo cáo tác nghiệp",
+        href: "/report/telesales-task/dashboard",
+        icon: <GrLineChart size={sizeIcon} />,
+        permission: "main.report.ad-spend",
+      },
+      {
+        label: "Báo cáo tác nghiệp Sale",
+        href: "/report/telesales-task/sale",
+        icon: <GrLineChart size={sizeIcon} />,
+        permission: "main.report.ad-spend",
+      },
+      {
+        label: "Báo cáo tác nghiệp Marketing",
+        href: "/report/telesales-task/marketing",
+        icon: <GrLineChart size={sizeIcon} />,
+        permission: "main.report.ad-spend",
+      },
     ],
   },
   {

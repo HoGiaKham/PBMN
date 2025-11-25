@@ -1,17 +1,17 @@
 "use client"
 
+import { EmptyState } from "@/components/common/CommonStates"
 import { TelesalesTask } from "@/features/telesales/types"
 import { useCallback, useState } from "react"
 import { LuLoader } from "react-icons/lu"
 import { MdAdd } from "react-icons/md"
 import ModalCustomer from "./components/ModalCustomer"
+import ModalNote from "./components/ModalNote"
 import ModalOrder from "./components/ModalOrder"
 import ModalTask from "./components/ModalTask"
-import NotesModal from "./components/task-table/NotesModal"
 import TaskLogsModal from "./components/task-table/TaskLogsModal"
 import TelesaleHeaderSearch from "./components/TelesaleHeaderSearch"
 import TelesalesTaskTable from "./components/TelesalesTaskTable"
-import { EmptyState } from "@/components/common/CommonStates"
 import { TelesalesModalsProvider, useTelesalesModals } from "./contexts/TelesalesModalsContext"
 import { TelesalesTasksProvider, useTelesalesTasks } from "./contexts/TelesalesTasksContext"
 import { TelesalesUserSettingsProvider, useTelesalesUserSettings } from "./contexts/TelesalesUserSettingsContext"
@@ -94,7 +94,7 @@ function TelesalePageContent() {
           {/* Right side: Create Task Button */}
           <button
             onClick={openCreateTaskModal}
-            className="z-40 flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors font-semibold shadow-sm text-[0.775rem]"
+            className="z-40 flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-df hover:bg-primary-hover transition-colors font-semibold shadow-sm text-[0.8rem]"
             title="Tạo tác nghiệp mới"
           >
             <MdAdd size={18} />
@@ -125,7 +125,7 @@ function TelesalePageContent() {
       />
 
       {/* Notes Modal */}
-      <NotesModal />
+      <ModalNote />
 
       {/* Task Logs Modal */}
       <TaskLogsModal />

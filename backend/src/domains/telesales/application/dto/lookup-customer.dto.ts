@@ -1,5 +1,6 @@
-import { IsOptional, IsString } from "class-validator";
+import { IsOptional, IsString, IsArray } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
+import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
 
 export class LookupCustomerDto {
 	@IsOptional()
@@ -15,7 +16,7 @@ export class LookupCustomerDto {
 	conversationId?: string; // Tìm customer theo conversationId
 
 	@IsOptional()
-	@IsString()
-	phone?: string; // Tìm customer theo số điện thoại (national hoặc international)
+	@IsArray()
+	phones?: PhoneNumberVariants; // Tìm customer theo danh sách số điện thoại
 }
 

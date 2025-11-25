@@ -1,0 +1,105 @@
+import { Injectable, NotFoundException, Inject } from "@nestjs/common";
+import {
+	TelesalesTaskActivityEntity,
+	TelesalesTaskActivityMetadata,
+} from "../../domain/entities/telesales-task-activity.entity";
+import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
+import {
+	TelesalesTaskActionRepositoryToken,
+	TelesalesTaskActivityRepositoryToken,
+	TelesalesTaskStatusRepositoryToken,
+} from "src/shared/tokens/di.tokens";
+import { CreateTelesalesTaskActivityDto } from "../dto/create-telesales-task-activity.dto";
+import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
+import { ITelesalesTaskActionRepository } from "../../domain/repositories/telesales-task-action.repository.interface";
+
+@Injectable()
+export class CreateTelesalesTaskActivityUseCase {
+	constructor(
+		@Inject(TelesalesTaskActivityRepositoryToken)
+		private readonly activityRepository: ITelesalesTaskActivityRepository,
+		@Inject(TelesalesTaskStatusRepositoryToken)
+		private readonly statusRepository: ITelesalesTaskStatusRepository,
+		@Inject(TelesalesTaskActionRepositoryToken)
+		private readonly actionRepository: ITelesalesTaskActionRepository,
+	) { }
+
+	/**
+	 * Execute use case: Tạo activity mới
+	 */
+	async execute(
+		dto: CreateTelesalesTaskActivityDto,
+	): Promise<TelesalesTaskActivityEntity> {
+		// Kiểm tra fromStatus và toStatus có tồn tại không
+		if (dto.fromStatusId) {
+			const fromStatus = await this.statusRepository.findById(dto.fromStatusId);
+			if (!fromStatus) {
+				throw new NotFoundException(
+					`Status with id ${dto.fromStatusId} not found`,
+				);
+			}
+		}
+
+		const toStatus = await this.statusRepository.findById(dto.toStatusId);
+		if (!toStatus) {
+			throw new NotFoundException(`Status with id ${dto.toStatusId} not found`);
+		}
+
+		const action = await this.actionRepository.findById(dto.actionId);
+		if (!action) {
+			throw new NotFoundException(
+				`Action with id ${dto.actionId} not found`,
+			);
+		}
+
+		const created = await this.activityRepository.create({
+			...dto,
+			actionId: dto.actionId,
+			fromStatusId: dto.fromStatusId ?? null,
+			isActive: dto.isActive ?? true,
+			metadata: this.normalizeMetadata(dto.metadata),
+		});
+
+		return created;
+	}
+
+	private normalizeMetadata(
+		metadata?: CreateTelesalesTaskActivityDto["metadata"],
+	): TelesalesTaskActivityMetadata | null {
+		if (!metadata) {
+			return null;
+		}
+
+		const next: TelesalesTaskActivityMetadata = {};
+
+		if (metadata.allowedGroupTypes?.length) {
+			next.allowedGroupTypes = metadata.allowedGroupTypes;
+		}
+
+		if (metadata.behavior?.type) {
+			next.behavior = {
+				type: metadata.behavior.type as "complete" | "scheduler",
+			};
+		}
+
+		if (metadata.scheduledActions?.length) {
+			const sanitized = metadata.scheduledActions
+				.filter((action) => Boolean(action.id))
+				.map((action) => ({
+					id: action.id,
+					delayMs: action.delayMs ?? 0,
+					targetStatusId: action.targetStatusId ?? "",
+					conditions: action.conditions,
+					isActive: action.isActive,
+				}))
+				.filter((action) => action.targetStatusId);
+
+			if (sanitized.length > 0) {
+				next.scheduledActions = sanitized;
+			}
+		}
+
+		return Object.keys(next).length > 0 ? next : null;
+	}
+}
+

@@ -3,12 +3,15 @@ import { Job } from "bullmq";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { TelesaleScheduledActionJob } from "src/interfaces/queue/interfaces/telesale-jobs";
-import { TelesalesService } from "src/domains/telesales/telesales.service";
-import { ITelesalesTaskActivityRepository } from "src/domains/telesales/repositories/telesales-task-activity.repository.interface";
+import { FindTelesalesTaskByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-by-id.usecase";
+import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/application/use-cases/delete-scheduled-action-from-metadata.usecase";
+import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
+import { CreateScheduledActionLogUseCase } from "src/domains/telesales/application/use-cases/create-scheduled-action-log.usecase";
+import { ITelesalesTaskActivityRepository } from "src/domains/telesales/domain/repositories/telesales-task-activity.repository.interface";
 import { TelesalesTaskActivityRepositoryToken } from "src/shared/tokens/di.tokens";
 import { Inject } from "@nestjs/common";
-import { ScheduledAction } from "src/domains/telesales/entities/telesales-task-activity.entity";
-import { TelesalesTaskEntity } from "src/domains/telesales/entities/telesales-task.entity";
+import { ScheduledAction } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
+import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 
 @Injectable()
 export class TelesaleScheduledActionHandler
@@ -18,7 +21,10 @@ export class TelesaleScheduledActionHandler
   readonly key = JOBS.TELESALE_SCHEDULED_ACTION;
 
   constructor(
-    private readonly telesalesService: TelesalesService,
+    private readonly findTaskByIdUseCase: FindTelesalesTaskByIdUseCase,
+    private readonly deleteScheduledActionUseCase: DeleteScheduledActionFromMetadataUseCase,
+    private readonly updateTaskStatusBySchedulerUseCase: UpdateTelesalesTaskStatusBySchedulerUseCase,
+    private readonly createScheduledActionLogUseCase: CreateScheduledActionLogUseCase,
     @Inject(TelesalesTaskActivityRepositoryToken)
     private readonly activityRepository: ITelesalesTaskActivityRepository,
   ) { }
@@ -36,7 +42,7 @@ export class TelesaleScheduledActionHandler
       let task: TelesalesTaskEntity | undefined;
 
       try {
-        task = await this.telesalesService.findTaskById(taskId);
+        task = await this.findTaskByIdUseCase.execute(taskId);
       } catch (error: any) {
         this.logger.warn(
           `Task ${taskId} not found, skipping scheduled action: ${error.message}`,
@@ -109,7 +115,7 @@ export class TelesaleScheduledActionHandler
       // (vì sau khi chuyển trạng thái, schedulerMetadata sẽ được reset nếu có scheduled actions mới)
       if (jobId && task.schedulerMetadata && task.schedulerMetadata.length > 0) {
         try {
-          await this.telesalesService.removeScheduledActionFromMetadata(
+          await this.deleteScheduledActionUseCase.execute(
             taskId,
             jobId,
             actionId,
@@ -126,7 +132,7 @@ export class TelesaleScheduledActionHandler
 
       // 6. Tự động chuyển trạng thái qua service schedulerUpdate
       // Update statusId = targetStatusId, actionId = null, isPendingInteraction = true
-      const updatedTask = await this.telesalesService.schedulerUpdate(
+      const updatedTask = await this.updateTaskStatusBySchedulerUseCase.execute(
         taskId,
         targetStatusId,
         userId,
@@ -134,7 +140,7 @@ export class TelesaleScheduledActionHandler
 
       // 7. Ghi log về việc scheduled action đã được thực hiện
       try {
-        await this.telesalesService.logScheduledActionExecution(
+        await this.createScheduledActionLogUseCase.execute(
           taskId,
           userId,
           {

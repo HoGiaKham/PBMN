@@ -21,9 +21,9 @@ import {
   OrderDashboardData,
 } from "./dto/order-dashboard-response.dto";
 import { GetOrderDashboardDto } from "./dto/get-order-dashboard.dto";
-import { TelesalesTaskEntity } from "../telesales/entities/telesales-task.entity";
-import { TelesalesTaskLogEntity } from "../telesales/entities/telesales-task-log.entity";
-import { ITelesalesTaskLogRepository } from "../telesales/repositories/telesales-task-log.repository.interface";
+import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
+import { TelesalesTaskLogEntity } from "../telesales/domain/entities/telesales-task-log.entity";
+import { ITelesalesTaskLogRepository } from "../telesales/domain/repositories/telesales-task-log.repository.interface";
 import { TelesalesTaskLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import { CustomerEntity } from "../customers/entities/customer.entity";

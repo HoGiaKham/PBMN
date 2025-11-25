@@ -29,6 +29,7 @@ interface BaseProps<T> {
   clearLabel?: string
   usePortal?: boolean
   position?: DropdownPosition
+  contentMaxHeight?: string
 }
 
 // Trường hợp có allowClear = true
@@ -73,6 +74,7 @@ export default function DefaultSelectDropdown<T>({
   clearLabel = "-- Không chọn --",
   usePortal = false,
   position = "bottom-left",
+  contentMaxHeight,
 }: Props<T>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -195,6 +197,7 @@ export default function DefaultSelectDropdown<T>({
       optionTextClassName={optionTextClassName}
       dropdownClassName={dropdownClassName}
       setQuery={setQuery}
+      contentMaxHeight={contentMaxHeight}
     />
   )
 
@@ -247,6 +250,7 @@ interface DropdownContentProps<T> {
   optionTextClassName?: string
   dropdownClassName?: string
   setQuery: (query: string) => void
+  contentMaxHeight?: string
 }
 
 function DropdownContent<T>({
@@ -270,6 +274,7 @@ function DropdownContent<T>({
   optionTextClassName,
   dropdownClassName,
   setQuery,
+  contentMaxHeight,
 }: DropdownContentProps<T>) {
   return (
     <AnimatePresence>
@@ -311,7 +316,10 @@ function DropdownContent<T>({
             </div>
           )}
 
-          <div className="max-h-72 overflow-auto custom-scrollbar p-1">
+          <div 
+            className={clsx("overflow-auto custom-scrollbar p-1", !contentMaxHeight && "max-h-60")}
+            style={contentMaxHeight ? { maxHeight: contentMaxHeight } : undefined}
+          >
             {/* Option clear selection */}
             {allowClear && (
               <label

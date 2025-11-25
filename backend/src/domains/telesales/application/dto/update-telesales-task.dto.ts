@@ -7,7 +7,7 @@ import {
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
-import { TelesalesTaskMetadata } from "../entities/telesales-task.entity";
+import { TelesalesTaskMetadata } from "../../domain/entities/telesales-task.entity";
 
 export class UpdateTelesalesTaskDto {
   @IsOptional()

@@ -798,6 +798,7 @@ export class TelesalesFlowAssignmentService {
         "groups.groupId",
         "group.id",
         "group.name",
+        "group.type",
       ])
       .getOne();
 

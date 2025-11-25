@@ -1,4 +1,4 @@
-import { TelesalesTaskMetadata } from "src/domains/telesales/entities/telesales-task.entity";
+import { TelesalesTaskMetadata } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
 

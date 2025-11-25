@@ -1,24 +1,20 @@
 "use client"
 
-import React, { useState, useMemo } from "react"
-import { createTelesalesTask } from "@/features/telesales/services/telesales-task.service"
-import { showToast } from "@/components/common/ToastMessage"
-import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
+import { BaseTextInput, BaseTextarea } from "@/components/common/form"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
+import { showToast } from "@/components/common/ToastMessage"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { createTelesalesTask } from "@/features/telesales/services/telesales-task.service"
+import { FormEvent, useEffect, useMemo, useState } from "react"
 import { LuLoader } from "react-icons/lu"
-import { BaseTextInput, BaseTextarea } from "@/components/common/form"
+import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
+import { FlowWithGroups, GroupWithUsers, UserInGroup } from "@/features/telesales/types/telesales-user-settings.type"
 
 interface ModalTaskProps {
   isOpen: boolean
   onClose: () => void
   onSuccess?: () => void
-}
-
-interface Option {
-  label: string
-  value: string
 }
 
 export default function ModalTask({
@@ -33,61 +29,79 @@ export default function ModalTask({
   const [customerName, setCustomerName] = useState("")
   const [phone, setPhone] = useState("")
   const [note, setNote] = useState("")
-  const [assignedUserId, setAssignedUserId] = useState<string | null>(null)
+  const [selectedFlow, setSelectedFlow] = useState<FlowWithGroups | null>(null)
+  const [selectedGroup, setSelectedGroup] = useState<GroupWithUsers | null>(null)
+  const [selectedUser, setSelectedUser] = useState<UserInGroup | null>(null)
+  const [assignmentType, setAssignmentType] = useState<"manual" | "auto">("manual")
   const [submitting, setSubmitting] = useState(false)
 
-  // Lấy danh sách users từ groups mà user hiện tại thuộc về
+  // Lấy danh sách flows từ userSettings (trả về object gốc)
+  const availableFlows = useMemo(() => {
+    if (!userSettings?.flows) return []
+    return userSettings.flows
+  }, [userSettings?.flows])
+
+  // Lấy danh sách groups từ flow đã chọn (trả về object gốc)
+  const availableGroups = useMemo(() => {
+    if (!selectedFlow) return []
+    return selectedFlow.groups
+  }, [selectedFlow])
+
+  // Lấy danh sách users từ group đã chọn (trả về object gốc)
   const assignableUsers = useMemo(() => {
-    if (!userSettings?.groups || !currentUserId) {
-      return []
-    }
+    if (!selectedGroup) return []
+    return selectedGroup.users
+  }, [selectedGroup])
 
-    // Tìm groups mà user hiện tại thuộc về
-    const userGroups = userSettings.groups.filter((group) =>
-      group.users.some((user) => user.userId === currentUserId)
-    )
-
-    if (userGroups.length === 0) {
-      return []
-    }
-
-    // Lấy tất cả users từ các groups đó
-    const userMap = new Map<string, Option>()
-    userGroups.forEach((group) => {
-      group.users.forEach((user) => {
-        if (!userMap.has(user.userId)) {
-          userMap.set(user.userId, {
-            label: user.fullName || user.username || "Không có tên",
-            value: user.userId,
-          })
-        }
-      })
-    })
-
-    return Array.from(userMap.values())
-  }, [userSettings?.groups, currentUserId])
-
-  // Nếu không có group, chỉ có thể assign cho chính mình
-  const canAssignToOthers = assignableUsers.length > 0
-
-  // Set default assignedUserId
-  React.useEffect(() => {
+  // Reset khi đóng modal
+  useEffect(() => {
     if (isOpen) {
-      if (canAssignToOthers && assignableUsers.length > 0) {
-        // Nếu có group, mặc định là user hiện tại hoặc user đầu tiên
-        setAssignedUserId(
-          assignableUsers.find((u) => u.value === currentUserId)?.value ||
-          assignableUsers[0]?.value ||
-          null
-        )
-      } else {
-        // Nếu không có group, chỉ có thể assign cho chính mình
-        setAssignedUserId(currentUserId || null)
-      }
+      setCustomerName("")
+      setPhone("")
+      setNote("")
+      setSelectedFlow(null)
+      setSelectedGroup(null)
+      setSelectedUser(null)
+      setAssignmentType("manual")
     }
-  }, [isOpen, canAssignToOthers, assignableUsers, currentUserId])
+  }, [isOpen])
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Reset group và user khi flow thay đổi
+  useEffect(() => {
+    if (selectedFlow) {
+      setSelectedGroup(null)
+      setSelectedUser(null)
+    }
+  }, [selectedFlow])
+
+  // Reset user khi group thay đổi
+  useEffect(() => {
+    if (selectedGroup) {
+      setSelectedUser(null)
+    }
+  }, [selectedGroup])
+
+  // Set default user khi có group và assignmentType là manual
+  useEffect(() => {
+    if (
+      assignmentType === "manual" &&
+      selectedGroup &&
+      assignableUsers.length > 0 &&
+      !selectedUser
+    ) {
+      const currentUserOption = assignableUsers.find((u) => u.userId === currentUserId)
+      setSelectedUser(currentUserOption || assignableUsers[0] || null)
+    }
+  }, [assignmentType, selectedGroup, assignableUsers, currentUserId, selectedUser])
+
+  // Reset user khi chuyển sang auto assignment
+  useEffect(() => {
+    if (assignmentType === "auto") {
+      setSelectedUser(null)
+    }
+  }, [assignmentType])
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
 
     if (!phone.trim()) {
@@ -99,7 +113,25 @@ export default function ModalTask({
       return
     }
 
-    if (!assignedUserId) {
+    if (!selectedFlow) {
+      showToast({
+        type: "ERROR",
+        status: "failed",
+        title: "Vui lòng chọn nguồn (Flow)",
+      })
+      return
+    }
+
+    if (!selectedGroup) {
+      showToast({
+        type: "ERROR",
+        status: "failed",
+        title: "Vui lòng chọn nhóm",
+      })
+      return
+    }
+
+    if (assignmentType === "manual" && !selectedUser) {
       showToast({
         type: "ERROR",
         status: "failed",
@@ -110,24 +142,14 @@ export default function ModalTask({
 
     setSubmitting(true)
     try {
-      // Tìm groupId từ assignedUserId
-      let groupUserId: string | undefined
-      if (userSettings?.groups) {
-        for (const group of userSettings.groups) {
-          if (group.users.some((user) => user.userId === assignedUserId)) {
-            groupUserId = group.groupId
-            break
-          }
-        }
-      }
-
       await createTelesalesTask({
         phone: phone.trim(),
         customerName: customerName.trim() || undefined,
-        assignedUserId,
+        assignedUserId: assignmentType === "manual" && selectedUser ? selectedUser.userId : undefined,
         assignedByUserId: currentUserId,
-        groupUserId,
-        sourceType: undefined, // Có thể để undefined hoặc set mặc định
+        groupUserId: selectedGroup.groupId,
+        flowId: selectedFlow.flowId,
+        sourceType: undefined,
         note: note.trim() || undefined,
       })
 
@@ -141,7 +163,10 @@ export default function ModalTask({
       setCustomerName("")
       setPhone("")
       setNote("")
-      setAssignedUserId(null)
+      setSelectedFlow(null)
+      setSelectedGroup(null)
+      setSelectedUser(null)
+      setAssignmentType("manual")
 
       onSuccess?.()
       onClose()
@@ -162,7 +187,10 @@ export default function ModalTask({
       setCustomerName("")
       setPhone("")
       setNote("")
-      setAssignedUserId(null)
+      setSelectedFlow(null)
+      setSelectedGroup(null)
+      setSelectedUser(null)
+      setAssignmentType("manual")
       onClose()
     }
   }
@@ -174,7 +202,7 @@ export default function ModalTask({
       title="Tạo tác nghiệp mới"
     >
       <form onSubmit={handleSubmit} className="w-[50vw]">
-        <div className="h-[50vh] border-b border-line p-4 space-y-4 overflow-y-auto custom-scrollbar">
+        <div className="h-[60vh] border-b border-line p-4 space-y-4 overflow-y-auto custom-scrollbar">
           <div className="grid grid-cols-3 gap-3">
             <div>
               <BaseTextInput
@@ -193,6 +221,90 @@ export default function ModalTask({
                 placeholder="Nhập số điện thoại"
               />
             </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Nguồn <span className="text-red-500">*</span>
+              </label>
+              <DefaultSelectDropdown
+                options={availableFlows}
+                value={selectedFlow}
+                onChange={(opt) => setSelectedFlow(opt || null)}
+                getLabel={(opt) => opt.flowName}
+                getValue={(opt) => opt.flowId}
+                placeholder="Chọn nguồn"
+                disabled={submitting}
+                buttonClassName="w-full"
+                contentMaxHeight="200px"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Nhóm <span className="text-red-500">*</span>
+              </label>
+              <DefaultSelectDropdown
+                options={availableGroups}
+                value={selectedGroup}
+                onChange={(opt) => setSelectedGroup(opt || null)}
+                getLabel={(opt) => opt.groupName}
+                getValue={(opt) => opt.groupId}
+                placeholder="Chọn nhóm"
+                disabled={submitting || !selectedFlow}
+                buttonClassName="w-full"
+                contentMaxHeight="200px"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Người đảm nhận{" "}
+                {assignmentType === "manual" && <span className="text-red-500">*</span>}
+              </label>
+              <DefaultSelectDropdown
+                options={assignableUsers}
+                value={selectedUser}
+                onChange={(opt) => setSelectedUser(opt || null)}
+                getLabel={(opt) => opt.fullName || opt.username || "Không có tên"}
+                getValue={(opt) => opt.userId}
+                placeholder="Chọn người đảm nhận"
+                disabled={submitting || !selectedGroup || assignmentType === "auto"}
+                buttonClassName="w-full"
+                contentMaxHeight="200px"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Phân công <span className="text-red-500">*</span>
+            </label>
+            <div className="flex gap-4">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="assignmentType"
+                  value="manual"
+                  checked={assignmentType === "manual"}
+                  onChange={(e) => setAssignmentType(e.target.value as "manual" | "auto")}
+                  disabled={submitting}
+                  className="w-4 h-4 text-primary focus:ring-primary"
+                />
+                <span className="text-sm text-gray-700">Chỉ định nhân viên</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="assignmentType"
+                  value="auto"
+                  checked={assignmentType === "auto"}
+                  onChange={(e) => setAssignmentType(e.target.value as "manual" | "auto")}
+                  disabled={submitting}
+                  className="w-4 h-4 text-primary focus:ring-primary"
+                />
+                <span className="text-sm text-gray-700">Hệ thống tự phân công</span>
+              </label>
+            </div>
           </div>
 
           <div>
@@ -206,30 +318,7 @@ export default function ModalTask({
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Người đảm nhận <span className="text-red-500">*</span>
-            </label>
-            {canAssignToOthers ? (
-              <DefaultSelectDropdown<Option>
-                options={assignableUsers}
-                value={
-                  assignableUsers.find((u) => u.value === assignedUserId) ||
-                  null
-                }
-                onChange={(opt) => setAssignedUserId(opt?.value || null)}
-                getLabel={(opt) => opt.label}
-                getValue={(opt) => opt.value}
-                placeholder="Chọn người đảm nhận"
-                disabled={submitting}
-                buttonClassName="w-full"
-              />
-            ) : (
-              <div className="px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-600 text-sm">
-                {currentUser?.fullName || currentUser?.username || "Bạn"}
-              </div>
-            )}
-          </div>
+
         </div>
 
         <div className="flex items-center justify-end gap-3 p-4">
@@ -247,7 +336,7 @@ export default function ModalTask({
             className="px-4 py-2 text-sm font-medium text-white bg-primary rounded-md hover:bg-primary-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {submitting && <LuLoader size={16} className="animate-spin" />}
-            Tạo task
+            Tạo tác nghiệp
           </button>
         </div>
       </form>

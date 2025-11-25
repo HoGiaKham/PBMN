@@ -42,6 +42,16 @@ export interface ITelesalesTaskRepository {
     phones?: Array<{ international: string; national: string; raw: string }>,
   ): Promise<TelesalesTaskEntity | null>;
 
+  /**
+   * Tìm task theo conversationId, psid, hoặc phones từ metadata
+   * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
+   */
+  findByConversationIdOrPsidOrPhonesIncludeComplete(
+    conversationId?: string,
+    psid?: string,
+    phones?: Array<{ international: string; national: string; raw: string }>,
+  ): Promise<TelesalesTaskEntity | null>;
+
   create(data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity>;
 
   update(

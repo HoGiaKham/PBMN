@@ -214,13 +214,15 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
 
   /**
    * Notes của user, lưu dưới dạng array of objects
-   * Mỗi note có: content, createdAt, createdBy
+   * Mỗi note có: content, createdAt, createdBy, fullName (optional), username (optional)
    */
   @Column({ type: "jsonb", nullable: true, default: "[]", name: "notes" })
   notes?: Array<{
     content: string;
     createdAt: string;
     createdBy: string;
+    fullName?: string;
+    username?: string;
   }> | null;
 
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
