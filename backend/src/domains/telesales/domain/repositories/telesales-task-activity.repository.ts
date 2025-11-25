@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskActivityEntity } from "../entities/telesales-task-activity.entity";
 import { ITelesalesTaskActivityRepository } from "./telesales-task-activity.repository.interface";
 
@@ -66,14 +67,29 @@ export class TelesalesTaskActivityRepository
     await this.repository.delete(id);
   }
 
-  async findAll(): Promise<TelesalesTaskActivityEntity[]> {
-    return this.repository.find({
-      relations: ["fromStatus", "toStatus", "action"],
-      order: {
-        fromStatusId: "ASC",
-        actionId: "ASC",
-        toStatusId: "ASC",
-      },
-    });
+  async findAll(params: {
+    page?: number;
+    limit?: number;
+    isActive?: boolean;
+  }): Promise<PaginatedResult<TelesalesTaskActivityEntity>> {
+    const page = Math.max(1, params.page ?? 1);
+    const limit = Math.max(1, params.limit ?? 20);
+
+    const qb = this.repository
+      .createQueryBuilder("activity")
+      .leftJoinAndSelect("activity.fromStatus", "fromStatus")
+      .leftJoinAndSelect("activity.toStatus", "toStatus")
+      .leftJoinAndSelect("activity.action", "action")
+      .orderBy("activity.fromStatusId", "ASC")
+      .addOrderBy("activity.actionId", "ASC")
+      .addOrderBy("activity.toStatusId", "ASC");
+
+    if (params.isActive !== undefined) {
+      qb.andWhere("activity.isActive = :isActive", { isActive: params.isActive });
+    }
+
+    const [data, total] = await qb.skip((page - 1) * limit).take(limit).getManyAndCount();
+
+    return new PaginatedResult(data, total, page, limit);
   }
 }

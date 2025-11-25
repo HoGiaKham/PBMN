@@ -50,15 +50,6 @@ export interface ScheduledAction {
   isActive?: boolean;
 }
 
-export interface ActivityBehaviorMetadata {
-  type: ActivityBehaviorMetadataType;
-}
-
-export enum ActivityBehaviorMetadataType {
-  COMPLETE = "complete",
-  SCHEDULER = "scheduler",
-}
-
 export interface TelesalesTaskActivityMetadata {
   /**
    * Giới hạn loại nhóm được phép xử lý trạng thái này.
@@ -67,9 +58,9 @@ export interface TelesalesTaskActivityMetadata {
   allowedGroupTypes?: UserGroupType[];
 
   /**
-   * Định nghĩa hành vi bổ sung cho activity (ví dụ: đánh dấu hoàn tất, kích hoạt scheduler).
+   * Đánh dấu activity này sẽ hoàn tất task hiện tại sau khi chuyển trạng thái.
    */
-  behavior?: ActivityBehaviorMetadata;
+  isCompleteAction?: boolean;
 
   /**
    * Danh sách các hành động tự động được lên lịch

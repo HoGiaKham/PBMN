@@ -30,6 +30,7 @@ interface DataTableProps<T> {
   onPageChange: (page: number) => void
   size?: DataTableSize // Kích thước table: default hoặc compact
   emptyMessage?: string
+  getRowClassName?: (row: T, rowIndex: number) => string
 }
 
 function DataTableInner<T>({
@@ -43,6 +44,7 @@ function DataTableInner<T>({
   onPageChange,
   size = "default",
   emptyMessage = "Không có dữ liệu",
+  getRowClassName,
 }: DataTableProps<T>) {
   const [showLoading, setShowLoading] = useState(false)
 
@@ -126,6 +128,7 @@ function DataTableInner<T>({
                   className={clsx(
                     "border-t border-t-line hover:bg-slate-50 even:bg-slate-100 transition tracking-tight font-medium",
                     bodyTextClass,
+                    getRowClassName?.(row, rowIndex),
                   )}
                 >
                   <td

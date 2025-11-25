@@ -83,6 +83,11 @@ export interface ScheduledActionMetadata {
 @Index("idx_telesales_task_order_id", ["orderId"]) // Index cho liên kết order
 @Index("idx_telesales_task_source_type", ["sourceType"]) // Index cho search theo nguồn dữ liệu
 @Index("idx_telesales_task_flow_id", ["flowId"]) // Index cho search theo flow
+@Index("idx_telesales_task_is_complete", ["isComplete"]) // Filter nhanh theo trạng thái hoàn tất
+@Index("idx_telesales_task_created_at", ["createdAt"]) // Order/filter theo ngày tạo
+@Index("idx_telesales_task_updated_at", ["updatedAt"]) // Order/filter theo ngày cập nhật
+@Index("idx_telesales_task_group_user_id", ["groupUserId"]) // Filter theo group nhanh hơn
+@Index("idx_telesales_task_pending_updated", ["isPendingInteraction", "updatedAt"]) // Ưu tiên order mặc định
 @Index(["statusId", "assignedUserId"]) // Composite index cho query theo status và user
 @Index(["phone", "statusId"]) // Composite index cho query theo phone và status
 export class TelesalesTaskEntity extends BaseSnowflakeEntity {
@@ -217,6 +222,7 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
    * Mỗi note có: content, createdAt, createdBy, fullName (optional), username (optional)
    */
   @Column({ type: "jsonb", nullable: true, default: "[]", name: "notes" })
+
   notes?: Array<{
     content: string;
     createdAt: string;

@@ -24,9 +24,15 @@ interface Props {
 export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const currentTab = activeTab || (searchParams.get("tab") as TabKey) || "task-activity"
+  const currentTab = activeTab || (searchParams.get("tab") as TabKey) || "task-flow"
 
   const menuItems: MenuItem[] = [
+    {
+      id: "task-flow",
+      title: "Luồng phân phối",
+      description: "Gán page vào nhóm, thành viên",
+      icon: <TiFlowSwitch className="w-4.5 h-4.5" />,
+    },
     {
       id: "task-activity",
       title: "Quy trình xử lý",
@@ -44,12 +50,6 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
       title: "Hành động tác nghiệp",
       description: "Quản lý hành động xử lý công việc",
       icon: <BsLightningCharge className="w-4.5 h-4.5" />,
-    },
-    {
-      id: "task-flow",
-      title: "Luồng phân phối",
-      description: "Gán page vào nhóm, thành viên",
-      icon: <TiFlowSwitch className="w-4.5 h-4.5" />,
     },
   ]
 

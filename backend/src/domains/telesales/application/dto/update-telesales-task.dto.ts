@@ -42,6 +42,10 @@ export class UpdateTelesalesTaskDto {
 
   @IsOptional()
   @IsUUID7()
+  flowId?: string | null;
+
+  @IsOptional()
+  @IsUUID7()
   adsUserId?: string | null;
 
   @IsOptional()

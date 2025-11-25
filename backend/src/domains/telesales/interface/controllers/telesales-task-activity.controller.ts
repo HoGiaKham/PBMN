@@ -6,16 +6,19 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UseGuards,
 } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { BulkUpdateTelesalesTaskActivityDto } from "../../application/dto/bulk-update-telesales-task-activity.dto";
 import { CreateTelesalesTaskActivityDto } from "../../application/dto/create-telesales-task-activity.dto";
+import { UpdateTelesalesTaskActivityDto } from "../../application/dto/update-telesales-task-activity.dto";
 import { TelesalesTaskActivityEntity } from "../../domain/entities/telesales-task-activity.entity";
 import { CreateTelesalesTaskActivityUseCase } from "../../application/use-cases/create-telesales-task-activity.usecase";
 import { UpdateTelesalesTaskActivityUseCase } from "../../application/use-cases/update-telesales-task-activity.usecase";
 import { DeleteTelesalesTaskActivityUseCase } from "../../application/use-cases/delete-telesales-task-activity.usecase";
 import { FindTelesalesTaskActivitiesUseCase } from "../../application/use-cases/find-telesales-task-activities.usecase";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
+import { GetTelesalesTaskActivityDto } from "../../application/dto/get-telesales-task-activity.dto";
 
 @Controller("telesales-task-activity")
 @UseGuards(JwtAuthGuard)
@@ -28,12 +31,14 @@ export class TelesalesTaskActivityController {
   ) {}
 
   /**
-   * Lấy tất cả activities
+   * Lấy danh sách activities (phân trang)
    * GET /telesales-task-activity
    */
   @Get()
-  async findAll(): Promise<TelesalesTaskActivityEntity[]> {
-    return this.findAllActivitiesUseCase.execute();
+  async findAll(
+    @Query() query: GetTelesalesTaskActivityDto,
+  ): Promise<PaginatedResult<TelesalesTaskActivityEntity>> {
+    return this.findAllActivitiesUseCase.execute(query);
   }
 
   /**
@@ -48,14 +53,15 @@ export class TelesalesTaskActivityController {
   }
 
   /**
-   * Bulk update activities - đặt trước route dynamic ":id" để tránh conflict
-   * PUT /telesales-task-activity/bulk
+   * Cập nhật activity
+   * PUT /telesales-task-activity/:id
    */
-  @Put("bulk")
-  async bulkUpdate(
-    @Body() dto: BulkUpdateTelesalesTaskActivityDto,
-  ): Promise<TelesalesTaskActivityEntity[]> {
-    return this.updateActivityUseCase.execute(dto.activities);
+  @Put(":id")
+  async update(
+    @Param("id") id: string,
+    @Body() dto: UpdateTelesalesTaskActivityDto,
+  ): Promise<TelesalesTaskActivityEntity> {
+    return this.updateActivityUseCase.execute(id, dto);
   }
 
   /**

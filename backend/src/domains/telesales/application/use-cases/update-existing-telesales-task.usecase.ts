@@ -10,6 +10,7 @@ import { CreateTelesalesTaskLogUseCase } from "./create-telesales-task-log.useca
 import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
 import { UpdateTelesalesTaskUseCase } from "./update-telesales-task.usecase";
 import { UpdateExistingTaskDto } from "../dto/update-existing-task.dto";
+import { UpdateTelesalesTaskDto } from "../dto/update-telesales-task.dto";
 
 @Injectable()
 export class UpdateExistingTelesalesTaskUseCase {
@@ -24,7 +25,18 @@ export class UpdateExistingTelesalesTaskUseCase {
 	 * Execute use case: Cập nhật task đã tồn tại
 	 */
 	async execute(dto: UpdateExistingTaskDto): Promise<TelesalesTaskEntity> {
-		const { existingTask, lastPhone, allPhones, senderName, isOldCustomer, isPendingInteraction, mergedMetadata, conversationId, psid } = dto;
+		const {
+			existingTask,
+			lastPhone,
+			allPhones,
+			senderName,
+			isOldCustomer,
+			isPendingInteraction,
+			mergedMetadata,
+			conversationId,
+			psid,
+			flowId,
+		} = dto;
 
 		// ============================================
 		// 1. CHUẨN BỊ DỮ LIỆU PHONE
@@ -53,18 +65,25 @@ export class UpdateExistingTelesalesTaskUseCase {
 		// ============================================
 		// 3. CẬP NHẬT TASK
 		// ============================================
+		const updatePayload: UpdateTelesalesTaskDto = {
+			phone: lastPhone,
+			phones: mergedPhones,
+			customerName: senderName || existingTask.customerName,
+			assignedUserId: reassignResult.assignedUserId || null,
+			groupUserId: reassignResult.groupUserId || undefined,
+			isOldCustomer,
+			metadata: mergedMetadata,
+			isPendingInteraction:
+				isPendingInteraction != undefined ? isPendingInteraction : existingTask.isPendingInteraction,
+		};
+
+		if (flowId !== undefined) {
+			updatePayload.flowId = flowId;
+		}
+
 		const updatedTask = await this.updateTask.execute(
 			existingTask.id,
-			{
-				phone: lastPhone,
-				phones: mergedPhones,
-				customerName: senderName || existingTask.customerName,
-				assignedUserId: reassignResult.assignedUserId || null,
-				groupUserId: reassignResult.groupUserId || undefined,
-				isOldCustomer,
-				metadata: mergedMetadata,
-				isPendingInteraction: isPendingInteraction != undefined ? isPendingInteraction : existingTask.isPendingInteraction,
-			},
+			updatePayload,
 			reassignResult.assignedUserId || undefined,
 		);
 

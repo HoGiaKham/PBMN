@@ -11,5 +11,6 @@ export interface UpdateExistingTaskDto {
   mergedMetadata: TelesalesTaskMetadata;
   conversationId?: string;
   psid?: string;
+  flowId?: string | null;
 }
 

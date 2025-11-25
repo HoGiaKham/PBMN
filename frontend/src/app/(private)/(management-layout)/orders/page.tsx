@@ -21,6 +21,7 @@ import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
 import { createPortal } from "react-dom"
+import { AnimatePresence, motion } from "framer-motion"
 import {
   LuColumns3 as Columns3,
   LuPencilLine as PencilLine,
@@ -44,9 +45,11 @@ function StatusDropdownCell({ order, onStatusUpdate }: StatusDropdownCellProps) 
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, right: 0 })
+  const [position, setPosition] = useState({ top: 0, right: 0, width: 0 })
 
   useEffect(() => {
+    if (!open) return
+
     const handleClickOutside = (event: MouseEvent) => {
       if (
         buttonRef.current?.contains(event.target as Node) ||
@@ -56,20 +59,39 @@ function StatusDropdownCell({ order, onStatusUpdate }: StatusDropdownCellProps) 
       }
       setOpen(false)
     }
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false)
+    }
 
-    if (open) {
-      document.addEventListener("mousedown", handleClickOutside)
-      return () => document.removeEventListener("mousedown", handleClickOutside)
+    document.addEventListener("mousedown", handleClickOutside)
+    document.addEventListener("keydown", handleEsc)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener("keydown", handleEsc)
     }
   }, [open])
 
   useEffect(() => {
-    if (open && buttonRef.current) {
+    if (!open || !buttonRef.current) return
+
+    const updatePosition = () => {
+      if (!buttonRef.current) return
       const rect = buttonRef.current.getBoundingClientRect()
       setPosition({
         top: rect.bottom + window.scrollY + 4,
         right: window.innerWidth - rect.right + window.scrollX,
+        width: rect.width,
       })
+    }
+
+    updatePosition()
+
+    const handleUpdate = () => requestAnimationFrame(updatePosition)
+    window.addEventListener("scroll", handleUpdate, true)
+    window.addEventListener("resize", handleUpdate)
+    return () => {
+      window.removeEventListener("scroll", handleUpdate, true)
+      window.removeEventListener("resize", handleUpdate)
     }
   }, [open])
 
@@ -91,46 +113,50 @@ function StatusDropdownCell({ order, onStatusUpdate }: StatusDropdownCellProps) 
         type="button"
         onClick={() => setOpen(!open)}
         className={clsx(
-          "inline-flex items-center gap-1 px-2 py-1 rounded text-sm font-medium cursor-pointer hover:opacity-80 transition-all",
-          currentStatusConfig?.color || "bg-gray-100 text-gray-700",
+          "outline-none flex items-center gap-1.5 justify-between pl-2 pr-1.5 py-1 text-[0.775rem] w-full font-medium text-slate-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-line rounded-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed",
+
         )}
       >
-        {currentStatusConfig?.icon && <span>{currentStatusConfig.icon}</span>}
         <span>{currentStatusConfig?.label || order.orderStatus}</span>
         <LuChevronDown size={14} />
       </button>
 
-      {open &&
-        typeof window !== "undefined" &&
+      {typeof window !== "undefined" &&
         createPortal(
-          <div
-            ref={dropdownRef}
-            className="fixed z-[9999] py-1 bg-white border border-line rounded-md shadow min-w-fit max-w-fit grid grid-cols-2 gap-2"
-            style={{
-              top: `${position.top}px`,
-              right: `${position.right}px`,
-            }}
-          >
-            {allStatuses.map((status) => {
-              const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
-              return (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => handleStatusClick(status)}
-                  className={clsx(
-                    "w-full text-left px-4 py-2 text-sm hover:bg-slate-50 transition-colors whitespace-nowrap",
-                    order.orderStatus === status && "bg-slate-50 font-medium",
-                  )}
-                >
-                  <span className="flex items-center gap-2">
-                    {config?.icon && <span>{config.icon}</span>}
-                    <span>{config?.label || status}</span>
-                  </span>
-                </button>
-              )
-            })}
-          </div>,
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                ref={dropdownRef}
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="fixed z-[9999] py-1 bg-white border border-line rounded-md shadow min-w-fit max-w-fit grid grid-cols-1 gap-2 max-h-[200px] overflow-y-auto custom-scrollbar"
+                style={{
+                  top: `${position.top}px`,
+                  right: `${position.right}px`,
+                  minWidth: position.width ? `${position.width}px` : undefined,
+                }}
+              >
+                {allStatuses.map((status) => {
+                  const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => handleStatusClick(status)}
+                      className={clsx(
+                        "w-full text-left px-4 py-1.5 text-[0.8rem] font-medium hover:bg-slate-50 transition-colors whitespace-nowrap",
+                        order.orderStatus === status && "bg-slate-50 font-medium",
+                      )}
+                    >
+                      <span className="">{config?.label || status}</span>
+                    </button>
+                  )
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body,
         )}
     </>
@@ -229,7 +255,7 @@ function StatusTabs({
   }
 
   return (
-    <div className="bg-white">
+    <div className="bg-white border-b border-line">
       <div className="relative flex items-center justify-start px-content py-2 gap-2">
         {canScrollPrev && (
           <button
@@ -240,7 +266,7 @@ function StatusTabs({
             <LuChevronRight size={18} className="rotate-180 text-slate-600" />
           </button>
         )}
-        
+
         <div
           ref={tabsContainerRef}
           className="flex gap-0 items-center overflow-x-auto scrollbar-hide scroll-smooth max-w-[80%]"
@@ -254,19 +280,19 @@ function StatusTabs({
               key={tab.value || "all"}
               onClick={() => onStatusChange(tab.value)}
               className={clsx(
-                "relative flex items-center gap-2 px-3 py-1.5 cursor-pointer transition-all duration-200 whitespace-nowrap",
-                "font-medium text-xs",
+                "relative flex items-center gap-2 pl-3 pr-2 py-1.5 cursor-pointer transition-all duration-200 whitespace-nowrap",
+                "font-semibold text-[0.8rem] rounded-full",
                 selectedStatus === tab.value
-                  ? "text-blue-600 bg-blue-50/50"
+                  ? "text-white bg-primary"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-50/50",
               )}
             >
               <span>{tab.label}</span>
               <span
                 className={clsx(
-                  "px-1.5 py-0.5 rounded text-xs font-semibold",
+                  "px-1.5 py-0.5 rounded-full text-xs font-semibold",
                   selectedStatus === tab.value
-                    ? "bg-blue-100 text-blue-700"
+                    ? "bg-white text-primary"
                     : "bg-slate-100 text-slate-600",
                 )}
               >
@@ -416,7 +442,7 @@ export default function OrdersPage() {
       <div className="bg-white border-b border-line">
         <div className="p-content">
           {/* Bộ lọc nhanh */}
-          <div className="py-3 flex gap-3 items-center flex-wrap">
+          <div className="flex gap-3 items-center flex-wrap">
             <SearchInput
               className="w-[400px]"
               placeholder="Tìm theo số đơn, mã đơn ngoài hoặc tên nhân viên…"
@@ -527,7 +553,7 @@ const OrderTable = React.memo(function OrderTable({
         className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
         render: (_: any, row: Order) => (
           <div className="">
-            {row.orderNumber} - {row.externalOrderId}
+            #{row.orderNumber}
           </div>
         ),
       },

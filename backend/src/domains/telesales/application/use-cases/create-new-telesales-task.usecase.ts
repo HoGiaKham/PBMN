@@ -24,13 +24,23 @@ export class CreateNewTelesalesTaskUseCase {
    * Execute use case: Tạo task mới
    */
   async execute(dto: CreateNewTaskDto): Promise<TelesalesTaskEntity> {
-    const { lastPhone, allPhones, senderName, customerId, isOldCustomer, sourceType, metadata, userPool } = dto;
+    const {
+      lastPhone,
+      allPhones,
+      senderName,
+      customerId,
+      isOldCustomer,
+      sourceType,
+      metadata,
+      userPool,
+      preferredAssignedUserId,
+    } = dto;
     const { targetUserIds, roundRobinKey, eligibleGroupIds, flow, initialStatusResult } = userPool;
 
     // ============================================
     // 1. KHỞI TẠO CÁC GIÁ TRỊ MẶC ĐỊNH
     // ============================================
-    let assignedUserId: string | null = null;
+    let assignedUserId: string | null = preferredAssignedUserId || null;
     let groupUserId: string | null = null;
     let flowId: string | null = null;
     let statusId: string | undefined = undefined;
@@ -45,11 +55,29 @@ export class CreateNewTelesalesTaskUseCase {
     // 2. ASSIGN USER THEO ROUND ROBIN
     // ============================================
     // Nếu có user pool (targetUserIds và roundRobinKey), thực hiện round robin assignment
-    if (targetUserIds && roundRobinKey && targetUserIds.length > 0) {
+    const eligibleTargetUserIds = Array.isArray(targetUserIds) ? targetUserIds : [];
+    const hasEligibleUserPool = eligibleTargetUserIds.length > 0;
+
+    if (
+      assignedUserId &&
+      hasEligibleUserPool &&
+      !eligibleTargetUserIds.includes(assignedUserId)
+    ) {
+      assignedUserId = null;
+    }
+
+    if (assignedUserId) {
+      if (eligibleGroupIds && eligibleGroupIds.length > 0) {
+        groupUserId = await this.findUserGroupInFlow(
+          assignedUserId,
+          eligibleGroupIds,
+        );
+      }
+    } else if (hasEligibleUserPool && roundRobinKey) {
       const user = await this.findNextUserForRoundRobin.execute({
         key: roundRobinKey,
         isActive: true,
-        userIds: targetUserIds,
+        userIds: eligibleTargetUserIds,
       });
 
       if (user) {

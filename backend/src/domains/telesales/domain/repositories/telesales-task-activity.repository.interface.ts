@@ -1,3 +1,4 @@
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskActivityEntity } from "../entities/telesales-task-activity.entity";
 
 export interface ITelesalesTaskActivityRepository {
@@ -18,5 +19,9 @@ export interface ITelesalesTaskActivityRepository {
 
   delete(id: string): Promise<void>;
 
-  findAll(): Promise<TelesalesTaskActivityEntity[]>;
+  findAll(params: {
+    page?: number;
+    limit?: number;
+    isActive?: boolean;
+  }): Promise<PaginatedResult<TelesalesTaskActivityEntity>>;
 }

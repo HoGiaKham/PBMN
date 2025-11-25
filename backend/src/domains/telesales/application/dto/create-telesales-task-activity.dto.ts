@@ -12,11 +12,6 @@ import {
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { UserGroupType } from "src/shared/enums/user-group.enums";
 
-enum ActivityBehaviorType {
-  COMPLETE = "complete",
-  SCHEDULER = "scheduler",
-}
-
 class ScheduledActionConditionDto {
   @IsOptional()
   @IsBoolean()
@@ -43,11 +38,6 @@ class ScheduledActionDto {
   isActive?: boolean;
 }
 
-class ActivityBehaviorDto {
-  @IsEnum(ActivityBehaviorType)
-  type: ActivityBehaviorType;
-}
-
 class ActivityMetadataDto {
   @IsOptional()
   @IsArray()
@@ -55,9 +45,9 @@ class ActivityMetadataDto {
   allowedGroupTypes?: UserGroupType[];
 
   @IsOptional()
-  @ValidateNested()
-  @Type(() => ActivityBehaviorDto)
-  behavior?: ActivityBehaviorDto;
+  @Type(() => Boolean)
+  @IsBoolean()
+  isCompleteAction?: boolean;
 
   @IsOptional()
   @IsArray()

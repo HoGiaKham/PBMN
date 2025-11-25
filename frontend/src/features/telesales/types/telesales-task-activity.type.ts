@@ -16,9 +16,7 @@ export interface ScheduledAction {
 
 export type TelesalesTaskActivityMetadata = {
   allowedGroupTypes?: UserGroupType[]
-  behavior?: {
-    type: "complete" | "scheduler"
-  }
+  isCompleteAction?: boolean
   scheduledActions?: ScheduledAction[]
 } | null
 
@@ -42,4 +40,10 @@ export interface CreateTelesalesTaskActivityDto {
 }
 
 export type UpdateTelesalesTaskActivityDto = Partial<CreateTelesalesTaskActivityDto>
+
+export interface GetTelesalesTaskActivityDto {
+  page?: number
+  limit?: number
+  isActive?: boolean
+}
 

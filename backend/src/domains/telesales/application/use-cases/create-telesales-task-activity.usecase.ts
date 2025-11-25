@@ -5,7 +5,6 @@ import {
 	TelesalesTaskStatusRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import {
-	ActivityBehaviorMetadataType,
 	TelesalesTaskActivityEntity,
 	TelesalesTaskActivityMetadata,
 } from "../../domain/entities/telesales-task-activity.entity";
@@ -77,10 +76,8 @@ export class CreateTelesalesTaskActivityUseCase {
 			next.allowedGroupTypes = metadata.allowedGroupTypes;
 		}
 
-		if (metadata.behavior?.type) {
-			next.behavior = {
-				type: metadata.behavior.type as unknown as ActivityBehaviorMetadataType,
-			};
+		if (typeof metadata.isCompleteAction === "boolean") {
+			next.isCompleteAction = metadata.isCompleteAction;
 		}
 
 		if (metadata.scheduledActions?.length) {

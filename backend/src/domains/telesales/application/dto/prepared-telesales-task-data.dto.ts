@@ -23,6 +23,7 @@ export interface PreparedTelesalesTaskData {
 
   // Existing task
   existingTask: TelesalesTaskEntity | null;
+  preferredAssignedUserId: string | null;
 
   // Flow and user pool (resolved from channelId)
   userPool: ResolvedUserPool;

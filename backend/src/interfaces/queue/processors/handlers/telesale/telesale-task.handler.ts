@@ -17,7 +17,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     private readonly prepareTaskData: PrepareTelesalesTaskDataUseCase,
     private readonly updateExistingTask: UpdateExistingTelesalesTaskUseCase,
     private readonly createNewTask: CreateNewTelesalesTaskUseCase,
-  ) {}
+  ) { }
 
   /**
    * Job handler xử lý telesale task từ queue
@@ -58,6 +58,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         isOldCustomer,
         existingTask,
         userPool,
+        preferredAssignedUserId,
       } = preparedData;
 
       // Merge metadata từ existing task và job metadata
@@ -69,7 +70,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
       // ============================================
       // STEP 2: XỬ LÝ THEO TRƯỜNG HỢP
       // ============================================
-      if (existingTask && existingTask.flowId) {
+      if (existingTask) {
         // ============================================
         // CASE A: UPDATE EXISTING TASK
         // ============================================
@@ -87,6 +88,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
           mergedMetadata,
           conversationId,
           psid,
+          flowId: userPool.flow?.id || null,
         });
 
         this.logger.log(
@@ -111,7 +113,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         // ============================================
         this.logger.log(
           `Creating new task for conversation ${conversationId || psid}`,
-        ); 
+        );
 
         const task = await this.createNewTask.execute({
           lastPhone,
@@ -122,6 +124,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
           sourceType: data.sourceType,
           metadata: mergedMetadata,
           userPool,
+          preferredAssignedUserId,
         });
 
         this.logger.log(

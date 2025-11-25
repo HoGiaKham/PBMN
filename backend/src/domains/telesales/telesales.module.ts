@@ -72,6 +72,8 @@ import { UpdateTelesalesTaskActivityUseCase } from "./application/use-cases/upda
 import { DeleteTelesalesTaskActivityUseCase } from "./application/use-cases/delete-telesales-task-activity.usecase";
 import { FindTelesalesTaskActivitiesUseCase } from "./application/use-cases/find-telesales-task-activities.usecase";
 import { FindTelesalesTaskActivitiesByFromStatusIdUseCase } from "./application/use-cases/find-telesales-task-activities-by-from-status-id.usecase";
+import { FindTelesalesTaskActivityByIdUseCase } from "./application/use-cases/find-telesales-task-activity-by-id.usecase";
+import { CreateFollowUpTelesalesTaskUseCase } from "./application/use-cases/create-follow-up-telesales-task.usecase";
 import { CreateTelesalesTaskStatusUseCase } from "./application/use-cases/create-telesales-task-status.usecase";
 import { DeleteTelesalesTaskStatusUseCase } from "./application/use-cases/delete-telesales-task-status.usecase";
 import { FindTelesalesTaskStatusesUseCase } from "./application/use-cases/find-telesales-task-statuses.usecase";
@@ -129,7 +131,10 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
     DeleteScheduledActionFromMetadataUseCase,
     UpdateTelesalesTaskStatusBySchedulerUseCase,
     CreateScheduledActionLogUseCase,
+    FindTelesalesTaskActivityByIdUseCase,
     CreateTelesalesTaskLogUseCase,
+    CreateFollowUpTelesalesTaskUseCase,
+    FindTelesalesTaskActivityByIdUseCase,
     FindNextUserForRoundRobinUseCase,
     PrepareTelesalesTaskDataUseCase,
     CheckAndReassignUserUseCase,
@@ -147,6 +152,7 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
     DeleteTelesalesTaskActivityUseCase,
     UpdateTelesalesTaskActivityUseCase,
     FindTelesalesTaskActivitiesUseCase,
+    FindTelesalesTaskActivityByIdUseCase,
     FindTelesalesTaskActivitiesByFromStatusIdUseCase,
     CreateTelesalesTaskStatusUseCase,
     UpdateTelesalesTaskStatusUseCase,
@@ -183,6 +189,7 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
     ResolveUserPoolUseCase,
     DetermineInitialStatusUseCase,
     FindTelesalesTaskByIdUseCase,
+    FindTelesalesTaskActivityByIdUseCase,
     UpdateTelesalesTaskUseCase,
     CreateTelesalesTaskUseCase,
     DeleteScheduledActionFromMetadataUseCase,
@@ -194,6 +201,7 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
     CheckAndReassignUserUseCase,
     UpdateExistingTelesalesTaskUseCase,
     CreateNewTelesalesTaskUseCase,
+    CreateFollowUpTelesalesTaskUseCase,
   ],
 })
 export class TelesalesModule {}

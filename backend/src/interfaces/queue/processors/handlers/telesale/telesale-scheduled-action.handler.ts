@@ -7,11 +7,10 @@ import { FindTelesalesTaskByIdUseCase } from "src/domains/telesales/application/
 import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/application/use-cases/delete-scheduled-action-from-metadata.usecase";
 import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
 import { CreateScheduledActionLogUseCase } from "src/domains/telesales/application/use-cases/create-scheduled-action-log.usecase";
-import { ITelesalesTaskActivityRepository } from "src/domains/telesales/domain/repositories/telesales-task-activity.repository.interface";
-import { TelesalesTaskActivityRepositoryToken } from "src/shared/tokens/di.tokens";
-import { Inject } from "@nestjs/common";
 import { ScheduledAction } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
+import { CreateFollowUpTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-follow-up-telesales-task.usecase";
+import { FindTelesalesTaskActivityByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-activity-by-id.usecase";
 
 @Injectable()
 export class TelesaleScheduledActionHandler
@@ -25,8 +24,8 @@ export class TelesaleScheduledActionHandler
     private readonly deleteScheduledActionUseCase: DeleteScheduledActionFromMetadataUseCase,
     private readonly updateTaskStatusBySchedulerUseCase: UpdateTelesalesTaskStatusBySchedulerUseCase,
     private readonly createScheduledActionLogUseCase: CreateScheduledActionLogUseCase,
-    @Inject(TelesalesTaskActivityRepositoryToken)
-    private readonly activityRepository: ITelesalesTaskActivityRepository,
+    private readonly findActivityByIdUseCase: FindTelesalesTaskActivityByIdUseCase,
+    private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
   ) { }
 
   /**
@@ -54,7 +53,7 @@ export class TelesaleScheduledActionHandler
       }
 
       // 2. Lấy activity và kiểm tra scheduled action với đầy đủ điều kiện
-      const activity = await this.activityRepository.findById(activityId);
+      const activity = await this.findActivityByIdUseCase.execute(activityId);
       if (!activity || !activity.metadata?.scheduledActions) {
         this.logger.warn(
           `Activity ${activityId} not found or has no scheduled actions`,
@@ -69,6 +68,8 @@ export class TelesaleScheduledActionHandler
       const scheduledAction = activity.metadata.scheduledActions.find(
         (action: ScheduledAction) => action.id === actionId,
       );
+
+      const allowFollowUpCreation = activity.metadata?.isCompleteAction === true;
 
       // Kiểm tra tất cả điều kiện cùng lúc: actionId, targetStatusId, fromStatusId, isActive
       if (
@@ -130,13 +131,22 @@ export class TelesaleScheduledActionHandler
         }
       }
 
-      // 6. Tự động chuyển trạng thái qua service schedulerUpdate
-      // Update statusId = targetStatusId, actionId = null, isPendingInteraction = true
-      const updatedTask = await this.updateTaskStatusBySchedulerUseCase.execute(
-        taskId,
-        targetStatusId,
-        userId,
-      );
+      // 6. Thực thi scheduled action
+      // Nếu task đã complete và activity cho phép hành vi complete + scheduler
+      // -> Tạo task mới với trạng thái targetStatusId
+      if (task.isComplete && allowFollowUpCreation) {
+        await this.createFollowUpTaskUseCase.execute({
+          sourceTask: task,
+          targetStatusId,
+        });
+      } else {
+        // Update statusId = targetStatusId, actionId = null, isPendingInteraction = true
+        await this.updateTaskStatusBySchedulerUseCase.execute(
+          taskId,
+          targetStatusId,
+          userId,
+        );
+      }
 
       // 7. Ghi log về việc scheduled action đã được thực hiện
       try {
@@ -168,7 +178,6 @@ export class TelesaleScheduledActionHandler
         ok: true,
         result: {
           success: true,
-          taskId: updatedTask.id,
           fromStatusId,
           toStatusId: targetStatusId,
         },

@@ -11,7 +11,7 @@ import {
 } from "src/shared/tokens/di.tokens";
 import { QUEUES } from "src/shared/value-objects/queue.constants";
 import { Repository } from "typeorm";
-import { ActivityBehaviorMetadataType, ScheduledAction } from "../../domain/entities/telesales-task-activity.entity";
+import { ScheduledAction } from "../../domain/entities/telesales-task-activity.entity";
 import { TelesalesTaskStatusEntity } from "../../domain/entities/telesales-task-status.entity";
 import { ScheduledActionMetadata, TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
@@ -188,7 +188,7 @@ export class UpdateTelesalesTaskStatusUseCase {
       statusId: activity.toStatusId,
       actionId: activity.actionId,
       isPendingInteraction: false,
-      isComplete: activity.metadata?.behavior?.type === ActivityBehaviorMetadataType.COMPLETE,
+      isComplete: activity.metadata?.isCompleteAction === true,
       updatedBy: userId,
       schedulerMetadata,
     });

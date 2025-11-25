@@ -30,7 +30,7 @@ function Layout() {
   const { sidebarCollapsed } = useTheme()
   const { headerSectionPage, setHeaderSectionPage } = useManagementLayoutState()
   const searchParams = useSearchParams()
-  const tab = (searchParams.get("tab") as TabKey) || "task-activity"
+  const tab = (searchParams.get("tab") as TabKey) || "task-flow"
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -61,10 +61,10 @@ function Layout() {
 
           {/* Scrollable Main Content */}
           <div className="h-screen-minus-header-section flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
+            {tab === "task-flow" && <AssignmentFlowTab />}
             {tab === "task-activity" && <TaskActivityTab />}
             {tab === "task-status" && <TaskStatusTab />}
             {tab === "task-action" && <TaskActionTab />}
-            {tab === "task-flow" && <AssignmentFlowTab />}
           </div>
         </div>
       </div>

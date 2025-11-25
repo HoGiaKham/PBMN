@@ -1,16 +1,21 @@
-import { httpRequest } from "@/lib/server"
-import { HttpResult } from "@/lib/shared/types"
+import { buildQueryParams, httpRequest } from "@/lib/server"
+import { HttpResult, PaginatedResult } from "@/lib/shared/types"
 import {
   CreateTelesalesTaskActivityDto,
-  TelesalesTaskActivity
+  TelesalesTaskActivity,
+  UpdateTelesalesTaskActivityDto,
+  GetTelesalesTaskActivityDto,
 } from "../types"
 
 /**
  * Lấy tất cả activities
  * GET /telesales-task-activity
  */
-export async function getTelesalesTaskActivities(): Promise<TelesalesTaskActivity[]> {
-  return httpRequest("/telesales-task-activity", { method: "GET" })
+export async function getTelesalesTaskActivities(
+  params?: GetTelesalesTaskActivityDto,
+): Promise<PaginatedResult<TelesalesTaskActivity>> {
+  const query = params ? buildQueryParams(params) : undefined
+  return httpRequest("/telesales-task-activity", { method: "GET", query })
 }
 
 /**
@@ -34,23 +39,15 @@ export async function deleteTelesalesTaskActivity(
 }
 
 /**
- * Bulk update activities - cập nhật nhiều activities cùng lúc
+ * Cập nhật activity
+ * PUT /telesales-task-activity/:id
  */
-export async function bulkUpdateTelesalesTaskActivities(
-  activities: Array<{
-    id: string
-    fromStatusId?: string | null
-    toStatusId?: string
-    action?: string
-    isActive?: boolean
-    isInitial?: boolean
-    metadata?: TelesalesTaskActivity["metadata"]
-  }>,
-): Promise<TelesalesTaskActivity[]> {
-  return httpRequest("/telesales-task-activity/bulk", {
+export async function updateTelesalesTaskActivity(
+  id: string,
+  data: UpdateTelesalesTaskActivityDto,
+): Promise<TelesalesTaskActivity> {
+  return httpRequest(`/telesales-task-activity/${id}`, {
     method: "PUT",
-    body: { activities },
+    body: data,
   })
 }
-
-

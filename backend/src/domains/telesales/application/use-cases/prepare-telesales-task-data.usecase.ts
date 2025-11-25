@@ -17,7 +17,7 @@ export class PrepareTelesalesTaskDataUseCase {
     @Inject(TelesalesTaskRepositoryToken)
     private readonly taskRepository: ITelesalesTaskRepository,
     private readonly resolveUserPool: ResolveUserPoolUseCase,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Chuẩn bị và validate tất cả dữ liệu cần thiết cho việc xử lý task
@@ -43,6 +43,7 @@ export class PrepareTelesalesTaskDataUseCase {
     const conversationId = dto.metadata?.conversationId || undefined;
     const channelId = dto.metadata?.channelId || undefined;
     const psid = dto.metadata?.psid || undefined;
+    const providerId = dto.metadata?.providerId || undefined;
     const pageId = (dto.metadata as any)?.pageId || channelId || undefined;
 
     // ============================================
@@ -86,6 +87,23 @@ export class PrepareTelesalesTaskDataUseCase {
         psid,
         phoneArray,
       );
+    let preferredAssignedUserId: string | null = null;
+
+    if (existingTask) {
+      const existingMetadata = existingTask.metadata || {};
+      const normalize = (value?: string | null) =>
+        value === undefined ? null : value;
+
+      const hasIdentityMismatch =
+        normalize(existingMetadata.psid) !== normalize(psid) ||
+        normalize(existingMetadata.channelId) !== normalize(channelId) ||
+        normalize(existingMetadata.providerId) !== normalize(providerId);
+
+      if (hasIdentityMismatch) {
+        preferredAssignedUserId = existingTask.assignedUserId || null;
+        existingTask = null;
+      }
+    }
 
     // Validate: Nếu existingTask có customerId khác với customer tìm được, coi như không có task
     if (existingTask && customer) {
@@ -118,6 +136,7 @@ export class PrepareTelesalesTaskDataUseCase {
       isOldCustomer,
       existingTask,
       userPool,
+      preferredAssignedUserId,
     };
   }
 }
