@@ -5,7 +5,7 @@ import { QUEUES } from "src/shared/value-objects/queue.constants";
 import { JobRegistry } from "../registry/job-registry.service";
 
 @Injectable()
-@Processor(QUEUES.TELESALE, { concurrency: 50 })
+@Processor(QUEUES.TELESALE, { concurrency: 1 })
 export class TelesaleDispatcherProcessor extends WorkerHost {
   private readonly logger = new Logger(TelesaleDispatcherProcessor.name);
 

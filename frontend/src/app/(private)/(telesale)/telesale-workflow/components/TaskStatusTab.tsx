@@ -2,34 +2,33 @@
 
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import StatusBadge from "@/components/common/StatusBadge"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-import {
-  TelesalesTaskStatus,
-  GetTelesalesTaskStatusDto,
-  CreateTelesalesTaskStatusDto,
-  UpdateTelesalesTaskStatusDto,
-} from "@/features/telesales/types"
 import {
   createTelesalesTaskStatus,
-  updateTelesalesTaskStatus,
   deleteTelesalesTaskStatus,
+  updateTelesalesTaskStatus,
 } from "@/features/telesales/services/telesales-task-status.service"
+import {
+  CreateTelesalesTaskStatusDto,
+  GetTelesalesTaskStatusDto,
+  TelesalesTaskStatus,
+  UpdateTelesalesTaskStatusDto,
+} from "@/features/telesales/types"
 import { useTelesalesTaskStatusesQuery } from "@/hooks/queries/useTelesalesTaskStatusQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
+import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import { formatDate } from "@/lib/server"
 import { useQueryClient } from "@tanstack/react-query"
-import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
+import { FaPlus } from "react-icons/fa"
 import {
-  LuTrash2 as Trash2,
-  LuSettings as Settings,
   LuCheck as Check,
+  LuSettings as Settings,
+  LuTrash2 as Trash2,
   LuX as X,
 } from "react-icons/lu"
-import { IoAddCircle } from "react-icons/io5"
-import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { FaPlus } from "react-icons/fa";
 
 type EditingRow = {
   id: string | "new"

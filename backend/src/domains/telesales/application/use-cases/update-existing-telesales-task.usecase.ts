@@ -24,7 +24,7 @@ export class UpdateExistingTelesalesTaskUseCase {
 	 * Execute use case: Cập nhật task đã tồn tại
 	 */
 	async execute(dto: UpdateExistingTaskDto): Promise<TelesalesTaskEntity> {
-		const { existingTask, lastPhone, allPhones, senderName, isOldCustomer, mergedMetadata, conversationId, psid } = dto;
+		const { existingTask, lastPhone, allPhones, senderName, isOldCustomer, isPendingInteraction, mergedMetadata, conversationId, psid } = dto;
 
 		// ============================================
 		// 1. CHUẨN BỊ DỮ LIỆU PHONE
@@ -63,6 +63,7 @@ export class UpdateExistingTelesalesTaskUseCase {
 				groupUserId: reassignResult.groupUserId || undefined,
 				isOldCustomer,
 				metadata: mergedMetadata,
+				isPendingInteraction: isPendingInteraction != undefined ? isPendingInteraction : existingTask.isPendingInteraction,
 			},
 			reassignResult.assignedUserId || undefined,
 		);

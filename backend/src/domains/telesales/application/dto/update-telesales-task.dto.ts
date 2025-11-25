@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsObject,
   IsOptional,
   IsString,
@@ -53,6 +54,10 @@ export class UpdateTelesalesTaskDto {
 
   @IsOptional()
   isOldCustomer?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isPendingInteraction?: boolean;
 
   /**
    * Notes - có thể thêm note mới

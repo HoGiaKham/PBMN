@@ -17,23 +17,12 @@ export class UpdateTelesalesTaskUseCase {
     private readonly taskRepository: ITelesalesTaskRepository,
     @Inject(TelesalesTaskLogRepositoryToken)
     private readonly logRepository: ITelesalesTaskLogRepository,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Cập nhật task
    */
   async execute(
-    id: string,
-    dto: UpdateTelesalesTaskDto,
-    userId?: string | null,
-  ): Promise<TelesalesTaskEntity> {
-    return this.updateTask(id, dto, userId);
-  }
-
-  /**
-   * Cập nhật task
-   */
-  async updateTask(
     id: string,
     dto: UpdateTelesalesTaskDto,
     userId?: string | null,

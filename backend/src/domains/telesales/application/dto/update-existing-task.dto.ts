@@ -7,6 +7,7 @@ export interface UpdateExistingTaskDto {
   allPhones: PhoneNumberVariants;
   senderName?: string;
   isOldCustomer: boolean;
+  isPendingInteraction?: boolean;
   mergedMetadata: TelesalesTaskMetadata;
   conversationId?: string;
   psid?: string;

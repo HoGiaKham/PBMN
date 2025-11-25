@@ -83,6 +83,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
           allPhones,
           senderName,
           isOldCustomer,
+          isPendingInteraction: true,
           mergedMetadata,
           conversationId,
           psid,
@@ -110,8 +111,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         // ============================================
         this.logger.log(
           `Creating new task for conversation ${conversationId || psid}`,
-        );
-        console.log('isOldCustomer', isOldCustomer);
+        ); 
 
         const task = await this.createNewTask.execute({
           lastPhone,

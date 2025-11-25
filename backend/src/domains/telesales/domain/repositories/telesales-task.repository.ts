@@ -109,25 +109,39 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         qb.andWhere("task.flowId = :flowId", { flowId });
       }
 
-      // Filter theo thời gian tạo task (createdAt)
-      if (fromDate) {
-        // fromDate: bắt đầu từ 00:00:00 của ngày đó
-        // fromDate đã là ISO string từ DTO, parse về Date để set time
-        const fromDateTime = new Date(fromDate);
+      // Filter theo thời gian tạo/cập nhật task
+      const fromDateTime = fromDate ? new Date(fromDate) : null;
+      if (fromDateTime) {
         fromDateTime.setUTCHours(0, 0, 0, 0);
-        qb.andWhere("task.createdAt >= :fromDate", {
-          fromDate: fromDateTime,
-        });
       }
 
-      if (toDate) {
-        // toDate: kết thúc đến 23:59:59.999 của ngày đó
-        // toDate đã là ISO string từ DTO, parse về Date để set time
-        const toDateTime = new Date(toDate);
+      const toDateTime = toDate ? new Date(toDate) : null;
+      if (toDateTime) {
         toDateTime.setUTCHours(23, 59, 59, 999);
-        qb.andWhere("task.createdAt <= :toDate", {
-          toDate: toDateTime,
-        });
+      }
+
+      if (fromDateTime && toDateTime) {
+        qb.andWhere(
+          `((task.createdAt BETWEEN :fromDate AND :toDate) OR (task.updatedAt BETWEEN :fromDate AND :toDate))`,
+          {
+            fromDate: fromDateTime,
+            toDate: toDateTime,
+          },
+        );
+      } else if (fromDateTime) {
+        qb.andWhere(
+          `((task.createdAt >= :fromDate) OR (task.updatedAt >= :fromDate))`,
+          {
+            fromDate: fromDateTime,
+          },
+        );
+      } else if (toDateTime) {
+        qb.andWhere(
+          `((task.createdAt <= :toDate) OR (task.updatedAt <= :toDate))`,
+          {
+            toDate: toDateTime,
+          },
+        );
       }
 
       // Filter theo có đơn hàng hay không
@@ -218,7 +232,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .skip(skip)
       .take(limit)
       .orderBy("task.isPendingInteraction", "DESC") // Ưu tiên task chưa tương tác lên đầu
-      .addOrderBy("task.createdAt", "DESC") // Sau đó sắp xếp theo ngày tạo mới nhất
+      .addOrderBy("task.updatedAt", "ASC") // Sau đó sắp xếp theo ngày cập nhất lần cuối
       .getMany();
 
     return {
