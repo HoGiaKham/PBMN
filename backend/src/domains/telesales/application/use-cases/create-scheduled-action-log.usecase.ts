@@ -2,6 +2,7 @@ import { Injectable, Inject } from "@nestjs/common";
 import { TelesalesTaskLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import { CreateScheduledActionLogMetadataDto } from "../dto/create-scheduled-action-log.dto";
 
 @Injectable()
 export class CreateScheduledActionLogUseCase {
@@ -16,14 +17,7 @@ export class CreateScheduledActionLogUseCase {
   async execute(
     taskId: string,
     userId: string | null | undefined,
-    metadata: {
-      actionId: string;
-      activityId: string;
-      fromStatusId: string;
-      toStatusId: string;
-      delayMs: number;
-      executedAt: string;
-    },
+    metadata: CreateScheduledActionLogMetadataDto,
   ): Promise<void> {
     await this.logRepository.create({
       taskId,

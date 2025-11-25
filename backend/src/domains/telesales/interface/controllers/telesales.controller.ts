@@ -87,25 +87,12 @@ export class TelesalesController {
 
   /**
    * Tra cứu customer và tasks
-   * GET /telesales/lookup-customer?customerId=...&psid=...&conversationId=...&phones=...
+   * POST /telesales/lookup-customer
    * Phải đặt trước route :id để tránh conflict
-   * phones có thể là JSON string array hoặc query param array
    */
-  @Get("lookup-customer")
-  async lookupCustomerAndTasks(@Query() dto: LookupCustomerDto) {
-    // Parse phones nếu là string (từ query params)
-    let phones = dto.phones;
-    if (phones && typeof phones === "string") {
-      try {
-        phones = JSON.parse(phones);
-      } catch {
-        // Nếu không parse được, giữ nguyên
-      }
-    }
-    return this.taskLookupUseCase.execute({
-      ...dto,
-      phones: phones as any,
-    });
+  @Post("lookup-customer")
+  async lookupCustomerAndTasks(@Body() dto: LookupCustomerDto) {
+    return this.taskLookupUseCase.execute(dto);
   }
 
   /**

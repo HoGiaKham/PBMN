@@ -1,27 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { UserGroupType } from "src/shared/enums/user-group.enums";
 import { In, Repository } from "typeorm";
 import { TelesalesFlowAssignmentUserEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentService } from "../../../telesale-flow/telesales-flow-assignment.service";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
-
-export interface InitialStatusResult {
-  statusId: string;
-  groupTypes?: UserGroupType[];
-}
-
-export interface ResolvedUserPool {
-  targetUserIds: string[] | null;
-  roundRobinKey: string | null;
-  eligibleGroupIds: string[] | null;
-  flow: TelesalesFlowAssignmentEntity | null;
-  initialStatusResult: InitialStatusResult | null;
-}
+import { ResolveUserPoolDto } from "../dto/resolve-user-pool.dto";
+import { ResolvedUserPool } from "../shared/types/assignment.types";
+import { DetermineInitialStatusUseCase } from "./determine-initial-status.usecase";
 
 @Injectable()
-export class AssignTelesalesTaskUseCase {
+export class ResolveUserPoolUseCase {
   constructor(
     private readonly channelAssignmentFlowService: TelesalesFlowAssignmentService,
     @InjectRepository(UserGroupMemberEntity)
@@ -30,82 +19,18 @@ export class AssignTelesalesTaskUseCase {
     private readonly flowRepository: Repository<TelesalesFlowAssignmentEntity>,
     @InjectRepository(TelesalesFlowAssignmentUserEntity)
     private readonly flowUserRepository: Repository<TelesalesFlowAssignmentUserEntity>,
-  ) { }
-
-  /**
-   * Execute use case: Xác định initial status từ flow config
-   */
-  async executeDetermineInitialStatus(
-    flow: TelesalesFlowAssignmentEntity | null,
-    isExistingCustomer: boolean,
-  ): Promise<InitialStatusResult | null> {
-    return this.determineInitialStatus(flow, isExistingCustomer);
-  }
+    private readonly determineInitialStatus: DetermineInitialStatusUseCase,
+  ) {}
 
   /**
    * Execute use case: Resolve user pool từ flowId hoặc channelId
    */
-  async executeResolveUserPool(
-    options: {
-      flowId?: string;
-      channelId?: string;
-      isExistingCustomer?: boolean;
-      existingGroupUserId?: string | null;
-    },
-  ): Promise<ResolvedUserPool> {
-    return this.resolveUserPool(options);
-  }
+  async execute(dto: ResolveUserPoolDto): Promise<ResolvedUserPool> {
+    const { flowId, channelId, isExistingCustomer = false, existingGroupUserId } = dto;
 
-  /**
-   * Xác định initial status từ flow config
-   */
-  async determineInitialStatus(
-    flow: TelesalesFlowAssignmentEntity | null,
-    isExistingCustomer: boolean,
-  ): Promise<InitialStatusResult | null> {
-    const config = flow?.initialStatusConfig;
-    if (config) {
-      let statusItem: InitialStatusResult | null = null;
-
-      if (isExistingCustomer && config.existingCustomer) {
-        statusItem = {
-          statusId: config.existingCustomer.statusId,
-          groupTypes: config.existingCustomer.groupTypes,
-        };
-      } else if (!isExistingCustomer && config.newCustomer) {
-        statusItem = {
-          statusId: config.newCustomer.statusId,
-          groupTypes: config.newCustomer.groupTypes,
-        };
-      } else if (config.default) {
-        statusItem = {
-          statusId: config.default.statusId,
-          groupTypes: config.default.groupTypes,
-        };
-      }
-
-      if (statusItem) {
-        return statusItem;
-      }
-    }
-
-    return null;
-  }
-
-  /**
-   * Resolve user pool từ flowId hoặc channelId
-   */
-  async resolveUserPool(
-    options: {
-      flowId?: string;
-      channelId?: string;
-      isExistingCustomer?: boolean;
-      existingGroupUserId?: string | null;
-    },
-  ): Promise<ResolvedUserPool> {
-    const { flowId, channelId, isExistingCustomer = false, existingGroupUserId } = options;
-
-    // Tìm flow từ flowId hoặc channelId
+    // ============================================
+    // 1. TÌM FLOW TỪ FLOWID HOẶC CHANNELID
+    // ============================================
     let flow: TelesalesFlowAssignmentEntity | null = null;
 
     if (flowId) {
@@ -139,12 +64,17 @@ export class AssignTelesalesTaskUseCase {
       };
     }
 
-    // Xác định groupTypes từ initialStatusConfig
-    const initialStatusResult = await this.executeDetermineInitialStatus(
-      flow,
+    // ============================================
+    // 2. XÁC ĐỊNH INITIAL STATUS
+    // ============================================
+    const initialStatusResult = await this.determineInitialStatus.execute({
+      flowId: flow.id,
       isExistingCustomer,
-    );
+    });
 
+    // ============================================
+    // 3. RESOLVE TARGET USER IDS VÀ ELIGIBLE GROUP IDS
+    // ============================================
     let targetUserIds = flow.assignedUserIds ?? [];
     let eligibleGroupIds: string[] = [];
 
@@ -185,6 +115,9 @@ export class AssignTelesalesTaskUseCase {
       eligibleGroupIds = (flow.groups ?? []).map((fg) => fg.groupId);
     }
 
+    // ============================================
+    // 4. FILTER THEO EXISTING GROUP USER ID (NẾU CÓ)
+    // ============================================
     // Nếu task đã có groupUserId, chỉ chọn users thuộc group đó
     if (existingGroupUserId && eligibleGroupIds.includes(existingGroupUserId)) {
       const groupMembers = await this.groupMemberRepository.find({
@@ -203,6 +136,9 @@ export class AssignTelesalesTaskUseCase {
       eligibleGroupIds = [existingGroupUserId]; // Chỉ giữ lại group hiện tại
     }
 
+    // ============================================
+    // 5. TRẢ VỀ KẾT QUẢ
+    // ============================================
     // Chỉ trả về user pool nếu có ít nhất 1 user
     if (targetUserIds.length > 0) {
       return {

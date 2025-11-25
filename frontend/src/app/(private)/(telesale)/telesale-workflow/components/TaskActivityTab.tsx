@@ -2,7 +2,7 @@
 
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
-import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
+import { showToast } from "@/components/common/ToastMessage"
 import { getTelesalesTaskActions } from "@/features/telesales/services/telesales-task-action.service"
 import {
   bulkUpdateTelesalesTaskActivities,
@@ -74,9 +74,9 @@ const normalizeMetadata = (
 }
 
 export default function TaskActivityTab() {
-  const { setMessage } = useMessageToastStore()
   const [localActivities, setLocalActivities] = useState<LocalActivity[]>([])
   const [hasChanges, setHasChanges] = useState(false)
+  const [isApplying, setIsApplying] = useState(false)
 
   // Load activities
   const {
@@ -178,6 +178,8 @@ export default function TaskActivityTab() {
   )
 
   const handleApplyChanges = useCallback(async () => {
+    if (isApplying) return
+    setIsApplying(true)
     try {
       // Tách activities mới và activities đã tồn tại
       const newActivities = localActivities.filter((a) => a.id.startsWith("new-"))
@@ -215,32 +217,33 @@ export default function TaskActivityTab() {
         await bulkUpdateTelesalesTaskActivities(updates)
       }
 
-      setMessage([
-        {
-          content: "[Cập nhật workflow] Quy trình đã được cập nhật thành công.",
-          type: "success",
-        },
-      ])
+      showToast({
+        title: "Cập nhật workflow",
+        content: "Quy trình đã được cập nhật thành công.",
+        status: "success",
+      })
       setHasChanges(false)
       refetchActivities()
     } catch (err: any) {
-      setMessage([
-        {
-          content: `[Cập nhật workflow] ${err?.message || "Cập nhật thất bại"}`,
-          type: "error",
-        },
-      ])
+      showToast({
+        title: "Cập nhật workflow",
+        content: err?.message || "Cập nhật thất bại",
+        status: "failed",
+        type: "ERROR",
+      })
+    } finally {
+      setIsApplying(false)
     }
-  }, [localActivities, refetchActivities, setMessage])
+  }, [isApplying, localActivities, refetchActivities])
 
   const handleAddNew = useCallback(() => {
     if (statuses.length === 0) {
-      setMessage([
-        {
-          content: "[Thêm activity] Vui lòng tạo ít nhất một trạng thái trước.",
-          type: "warning",
-        },
-      ])
+      showToast({
+        title: "Thêm activity",
+        content: "Vui lòng tạo ít nhất một trạng thái trước.",
+        status: "failed",
+        type: "WARNING",
+      })
       return
     }
 
@@ -257,7 +260,7 @@ export default function TaskActivityTab() {
     }
     setLocalActivities((prev) => [newActivity, ...prev])
     setHasChanges(true)
-  }, [statuses, actions, setMessage])
+  }, [statuses, actions])
 
   const handleDelete = useCallback(
     async (id: string) => {
@@ -275,24 +278,23 @@ export default function TaskActivityTab() {
         // Xóa từ server nếu là activity đã tồn tại
         try {
           await deleteTelesalesTaskActivity(id)
-          setMessage([
-            {
-              content: "[Xóa activity] Activity đã được xóa thành công.",
-              type: "success",
-            },
-          ])
+          showToast({
+            title: "Xóa activity",
+            content: "Activity đã được xóa thành công.",
+            status: "success",
+          })
           refetchActivities()
         } catch (err: any) {
-          setMessage([
-            {
-              content: `[Xóa activity] ${err?.message || "Xóa thất bại"}`,
-              type: "error",
-            },
-          ])
+          showToast({
+            title: "Xóa activity",
+            content: err?.message || "Xóa thất bại",
+            status: "failed",
+            type: "ERROR",
+          })
         }
       }
     },
-    [refetchActivities, setMessage],
+    [refetchActivities],
   )
 
   const isLoading = loadingActivities || loadingStatuses || loadingActions
@@ -303,13 +305,12 @@ export default function TaskActivityTab() {
       refetchStatuses(),
       refetchActions(),
     ])
-    setMessage([
-      {
-        content: "[Làm mới] Dữ liệu đã được tải lại thành công.",
-        type: "success",
-      },
-    ])
-  }, [refetchActivities, refetchStatuses, refetchActions, setMessage])
+    showToast({
+      title: "Làm mới",
+      content: "Dữ liệu đã được tải lại thành công.",
+      status: "success",
+    })
+  }, [refetchActivities, refetchStatuses, refetchActions])
 
   return (
     <div className="p-3 space-y-3">
@@ -338,10 +339,15 @@ export default function TaskActivityTab() {
               type="button"
               tabIndex={-1}
               onClick={handleApplyChanges}
-              className="outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-green-700 hover:bg-green-800 active:bg-green-900 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500/50"
+              disabled={isApplying}
+              className="outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-white bg-green-700 hover:bg-green-800 active:bg-green-900 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-500/50 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <Save size={14} className="stroke-[2.5]" />
-              <span>Áp dụng thay đổi</span>
+              {isApplying ? (
+                <LuRefreshCw size={14} className="animate-spin" />
+              ) : (
+                <Save size={14} className="stroke-[2.5]" />
+              )}
+              <span>{isApplying ? "Đang lưu..." : "Áp dụng thay đổi"}</span>
             </button>
           )}
           <button
@@ -366,7 +372,15 @@ export default function TaskActivityTab() {
           <p className="text-xs text-gray-500">Chưa có activity nào. Hãy thêm mới để bắt đầu.</p>
         </div>
       ) : (
-        <div className="bg-white rounded-md border border-line p-3">
+        <div className="bg-white rounded-md border border-line p-3 relative">
+          {isApplying && (
+            <div className="absolute inset-0 bg-white/75 backdrop-blur-[1px] flex flex-col items-center justify-center gap-2 z-20">
+              <LuRefreshCw size={24} className="text-primary animate-spin" />
+              <p className="text-xs text-gray-600 font-medium">
+                Đang áp dụng thay đổi...
+              </p>
+            </div>
+          )}
           <div className="bg-white rounded-md border border-line overflow-hidden">
             <div className="overflow-auto max-h-[600px] custom-scrollbar">
               <table className="w-full border-r border-line">

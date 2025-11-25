@@ -1,24 +1,23 @@
-import { Injectable, NotFoundException, BadRequestException, Inject, Logger } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
 import { InjectQueue } from "@nestjs/bullmq";
-import { Repository } from "typeorm";
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
 import { Queue } from "bullmq";
-import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
+import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
+import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import {
-  TelesalesTaskRepositoryToken,
   TelesalesTaskActivityRepositoryToken,
   TelesalesTaskLogRepositoryToken,
+  TelesalesTaskRepositoryToken,
 } from "src/shared/tokens/di.tokens";
+import { QUEUES } from "src/shared/value-objects/queue.constants";
+import { Repository } from "typeorm";
+import { ActivityBehaviorMetadataType, ScheduledAction } from "../../domain/entities/telesales-task-activity.entity";
+import { TelesalesTaskStatusEntity } from "../../domain/entities/telesales-task-status.entity";
+import { ScheduledActionMetadata, TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
-import { TelesalesTaskStatusEntity } from "../../domain/entities/telesales-task-status.entity";
+import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
 import { UpdateTaskStatusDto } from "../dto/update-task-status.dto";
-import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
-import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
-import { ScheduledAction } from "../../domain/entities/telesales-task-activity.entity";
-import { ScheduledActionMetadata } from "../../domain/entities/telesales-task.entity";
-import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
-import { QUEUES } from "src/shared/value-objects/queue.constants";
 
 @Injectable()
 export class UpdateTelesalesTaskStatusUseCase {
@@ -36,7 +35,7 @@ export class UpdateTelesalesTaskStatusUseCase {
     private readonly telesaleProducer: TelesaleProducer,
     @InjectQueue(QUEUES.TELESALE)
     private readonly telesaleQueue: Queue,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Cập nhật trạng thái task (workflow)
@@ -59,11 +58,13 @@ export class UpdateTelesalesTaskStatusUseCase {
     userId?: string,
     isSchedule?: boolean,
   ): Promise<TelesalesTaskEntity> {
+    // Tìm dữ liệu tác nghiệp
     const task = await this.taskRepository.findById(id);
     if (!task) {
       throw new NotFoundException(`TelesalesTask with id ${id} not found`);
     }
 
+    // Tìm cấu hình luồng quy trình xử lý phù hợp
     const activity = await this.activityRepository.findById(dto.activityId);
     if (!activity) {
       throw new NotFoundException(
@@ -71,6 +72,7 @@ export class UpdateTelesalesTaskStatusUseCase {
       );
     }
 
+    // Kiểm tra trạng thái hiện tại và trạng thái mong muốn
     const currentStatusId = task.statusId ?? null;
     const expectedFromStatus = activity.fromStatusId ?? null;
     if (expectedFromStatus !== currentStatusId) {
@@ -186,9 +188,9 @@ export class UpdateTelesalesTaskStatusUseCase {
       statusId: activity.toStatusId,
       actionId: activity.actionId,
       isPendingInteraction: false,
-      isComplete: Boolean(targetStatus.metadata?.isComplete),
+      isComplete: activity.metadata?.behavior?.type === ActivityBehaviorMetadataType.COMPLETE,
       updatedBy: userId,
-      schedulerMetadata, // Có thể là mảng rỗng hoặc chứa scheduled actions
+      schedulerMetadata,
     });
 
     return updatedTask;

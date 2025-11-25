@@ -9,8 +9,10 @@ import { TelesalesTaskActivityEntity } from "../../domain/entities/telesales-tas
 import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
 import { ITelesalesTaskActionRepository } from "../../domain/repositories/telesales-task-action.repository.interface";
 import {
+  ActivityBehaviorMetadataType,
   TelesalesTaskActivityMetadata,
 } from "../../domain/entities/telesales-task-activity.entity";
+import { UpdateTelesalesTaskActivityItemDto } from "../dto/update-telesales-task-activity.dto";
 
 @Injectable()
 export class UpdateTelesalesTaskActivityUseCase {
@@ -27,14 +29,7 @@ export class UpdateTelesalesTaskActivityUseCase {
    * Execute use case: Cập nhật nhiều activities cùng lúc
    */
   async execute(
-    activities: Array<{
-      id: string;
-      fromStatusId?: string | null;
-      toStatusId?: string;
-      actionId?: string;
-      isActive?: boolean;
-      metadata?: Record<string, any>;
-    }>,
+    activities: UpdateTelesalesTaskActivityItemDto[],
   ): Promise<TelesalesTaskActivityEntity[]> {
     const updatedActivities: TelesalesTaskActivityEntity[] = [];
 
@@ -124,7 +119,7 @@ export class UpdateTelesalesTaskActivityUseCase {
 
     if (metadata.behavior?.type) {
       next.behavior = {
-        type: metadata.behavior.type as "complete" | "scheduler",
+        type: metadata.behavior.type as unknown as ActivityBehaviorMetadataType,
       };
     }
 

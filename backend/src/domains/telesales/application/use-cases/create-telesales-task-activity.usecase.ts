@@ -1,17 +1,18 @@
-import { Injectable, NotFoundException, Inject } from "@nestjs/common";
-import {
-	TelesalesTaskActivityEntity,
-	TelesalesTaskActivityMetadata,
-} from "../../domain/entities/telesales-task-activity.entity";
-import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import {
 	TelesalesTaskActionRepositoryToken,
 	TelesalesTaskActivityRepositoryToken,
 	TelesalesTaskStatusRepositoryToken,
 } from "src/shared/tokens/di.tokens";
-import { CreateTelesalesTaskActivityDto } from "../dto/create-telesales-task-activity.dto";
-import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
+import {
+	ActivityBehaviorMetadataType,
+	TelesalesTaskActivityEntity,
+	TelesalesTaskActivityMetadata,
+} from "../../domain/entities/telesales-task-activity.entity";
 import { ITelesalesTaskActionRepository } from "../../domain/repositories/telesales-task-action.repository.interface";
+import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
+import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
+import { CreateTelesalesTaskActivityDto } from "../dto/create-telesales-task-activity.dto";
 
 @Injectable()
 export class CreateTelesalesTaskActivityUseCase {
@@ -78,7 +79,7 @@ export class CreateTelesalesTaskActivityUseCase {
 
 		if (metadata.behavior?.type) {
 			next.behavior = {
-				type: metadata.behavior.type as "complete" | "scheduler",
+				type: metadata.behavior.type as unknown as ActivityBehaviorMetadataType,
 			};
 		}
 

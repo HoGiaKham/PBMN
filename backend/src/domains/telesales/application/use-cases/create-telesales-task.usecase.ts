@@ -1,37 +1,36 @@
 import {
-  Injectable,
-  NotFoundException,
   BadRequestException,
-  Inject,
+  Injectable,
+  NotFoundException
 } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource, In } from "typeorm";
-import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
-import { TelesalesTaskLogEntity } from "../../domain/entities/telesales-task-log.entity";
-import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-group.entity";
-import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
-import { User } from "../../../users/entities/user.entity";
-import { CreateTelesalesTaskDto } from "../dto/create-telesales-task.dto";
-import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import {
   PhoneNumberVariants,
-  ensurePhoneNumberVariants,
   buildPhoneVariantsFromList,
+  ensurePhoneNumberVariants,
 } from "src/common/helper/handle-phone-number.helper";
-import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IUserRepository } from "../../../users/repositories/user.repository.interface";
-import { AssignTelesalesTaskUseCase } from "./assign-telesales-task.usecase";
+import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import { DataSource, In } from "typeorm";
+import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/entities/telesales-flow-assignment.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
+import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
+import { User } from "../../../users/entities/user.entity";
+import { TelesalesTaskLogEntity } from "../../domain/entities/telesales-task-log.entity";
+import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
+import { CreateTelesalesTaskDto } from "../dto/create-telesales-task.dto";
+import { DetermineInitialStatusUseCase } from "./determine-initial-status.usecase";
+import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
+import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
 
 @Injectable()
 export class CreateTelesalesTaskUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-    @Inject(UserRepositoryToken)
-    private readonly userRepository: IUserRepository,
-    private readonly assignmentUseCase: AssignTelesalesTaskUseCase,
+    private readonly resolveUserPool: ResolveUserPoolUseCase,
+    private readonly determineInitialStatus: DetermineInitialStatusUseCase,
+    private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
   ) {}
 
   /**
@@ -76,9 +75,9 @@ export class CreateTelesalesTaskUseCase {
           throw new NotFoundException(`Flow với id ${dto.flowId} không tồn tại hoặc không active`);
         }
 
-        // Nếu không có assignedUserId, sử dụng assignmentUseCase để tự động assign
+        // Nếu không có assignedUserId, sử dụng resolveUserPool để tự động assign
         if (!finalAssignedUserId) {
-          const userPool = await this.assignmentUseCase.executeResolveUserPool({
+          const userPool = await this.resolveUserPool.execute({
             flowId: dto.flowId,
             isExistingCustomer: dto.isOldCustomer ?? false,
             existingGroupUserId: finalGroupUserId || null,
@@ -91,13 +90,11 @@ export class CreateTelesalesTaskUseCase {
           }
 
           // Chọn user theo round robin
-          const selectedUser = await this.userRepository.getNextUserForRoundRobin(
-            userPool.roundRobinKey,
-            {
-              isActive: true,
-              userIds: userPool.targetUserIds,
-            },
-          );
+          const selectedUser = await this.findNextUserForRoundRobin.execute({
+            key: userPool.roundRobinKey,
+            isActive: true,
+            userIds: userPool.targetUserIds,
+          });
 
           if (!selectedUser) {
             throw new BadRequestException(
@@ -153,10 +150,10 @@ export class CreateTelesalesTaskUseCase {
 
           // Xác định statusId từ flow config nếu chưa có
           if (!statusId && flow?.initialStatusConfig) {
-            const initialStatusResult = await this.assignmentUseCase.executeDetermineInitialStatus(
-              flow,
-              dto.isOldCustomer ?? false,
-            );
+            const initialStatusResult = await this.determineInitialStatus.execute({
+              flowId: flow.id,
+              isExistingCustomer: dto.isOldCustomer ?? false,
+            });
 
             if (initialStatusResult) {
               // Validate groupTypes nếu có

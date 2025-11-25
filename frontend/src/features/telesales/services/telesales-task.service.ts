@@ -120,15 +120,6 @@ export async function lookupCustomerAndTasks(params: {
   isSameCustomer: boolean
   tasks: TelesalesTask[]
 }> {
-  // Convert phones array to JSON string for query params
-  const queryParams: any = { ...params }
-  if (queryParams.phones && Array.isArray(queryParams.phones)) {
-    queryParams.phones = JSON.stringify(queryParams.phones)
-  }
-  const query = buildQueryParams(queryParams)
-  return httpRequest("/telesales/lookup-customer", {
-    method: "GET",
-    query,
-  })
+  return httpRequest("/telesales/lookup-customer", { method: "POST", body: params })
 }
 

@@ -1,6 +1,6 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
 import {
   TelesalesTaskRepositoryToken,
@@ -8,17 +8,19 @@ import {
 import { SearchTelesalesTaskDto } from "../dto/search-telesales-task.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
-import { UserGroupRole } from "src/shared/enums/user-group.enums";
+import { TelesalesFlowAssignmentUserEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-group.entity";
 
 @Injectable()
 export class FindTelesalesTasksUseCase {
   constructor(
     @Inject(TelesalesTaskRepositoryToken)
     private readonly taskRepository: ITelesalesTaskRepository,
-    @InjectRepository(UserGroupMemberEntity)
-    private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-  ) {}
+    @InjectRepository(TelesalesFlowAssignmentUserEntity)
+    private readonly flowAssignmentUserRepository: Repository<TelesalesFlowAssignmentUserEntity>,
+    @InjectRepository(TelesalesFlowAssignmentGroupEntity)
+    private readonly flowAssignmentGroupRepository: Repository<TelesalesFlowAssignmentGroupEntity>,
+  ) { }
 
   /**
    * Execute use case: Find tasks với các filter
@@ -27,62 +29,67 @@ export class FindTelesalesTasksUseCase {
     userId: string,
     dto: SearchTelesalesTaskDto,
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
-    // Nếu có groupId trong filter, filter trực tiếp theo groupId và assignedUserId
-    if (dto.groupId) {
-      const result = await this.taskRepository.findAll({
-        phone: dto.phone,
-        customerName: dto.customerName,
-        status: dto.status,
-        statusId: dto.statusId,
-        statusIds: dto.statusIds,
-        assignedUserId: dto.assignedUserId, // Filter theo assignedUserId nếu có
-        adsUserId: dto.adsUserId,
-        sourceType: dto.sourceType,
-        search: dto.search,
-        page: dto.page,
-        limit: dto.limit,
-        // Filter theo groupId cụ thể (groupUserId trong entity)
-        filterGroupId: dto.groupId,
-        // Filter theo flowId
-        flowId: dto.flowId,
-        // Filter theo thời gian tạo task
-        fromDate: dto.fromDate,
-        toDate: dto.toDate,
-        // Filter theo có đơn hàng hay không
-        hasOrder: dto.hasOrder,
-      });
-
-      return {
-        data: result.data,
-        total: result.total,
-        page: result.page,
-        limit: result.limit,
-      };
-    }
-
-    // Logic cũ: Lấy tất cả memberships của user trong các groups
-    const userMemberships = await this.groupMemberRepository.find({
+    // Logic mới: dựa hoàn toàn vào flow assignments để xác định groups
+    const memberGroupIds = new Set<string>();
+    const leaderGroupIds = new Set<string>();
+    const flowAssignmentUsers = await this.flowAssignmentUserRepository.find({
       where: { userId },
+      select: ["id", "flowId", "canReceiveTasks", "canManageTasks"],
     });
 
-    // Phân loại groups theo role của user
-    const memberGroupIds: string[] = []; // Groups mà user chỉ là MEMBER
-    const leaderGroupIds: string[] = []; // Groups mà user là LEADER hoặc MANAGER
+    if (flowAssignmentUsers.length > 0) {
+      const flowIds = flowAssignmentUsers.map((assignment) => assignment.flowId);
+      const flowGroups = await this.flowAssignmentGroupRepository.find({
+        where: { flowId: In(flowIds) },
+        select: ["flowId", "groupId"],
+      });
 
-    for (const membership of userMemberships) {
-      if (membership.role === UserGroupRole.MEMBER) {
-        memberGroupIds.push(membership.groupId);
-      } else if (
-        membership.role === UserGroupRole.LEAD ||
-        membership.role === UserGroupRole.MANAGER
-      ) {
-        leaderGroupIds.push(membership.groupId);
+      const groupsByFlow = flowGroups.reduce<Record<string, string[]>>(
+        (acc, item) => {
+          if (!acc[item.flowId]) {
+            acc[item.flowId] = [];
+          }
+          acc[item.flowId].push(item.groupId);
+          return acc;
+        },
+        {},
+      );
+
+      for (const assignment of flowAssignmentUsers) {
+        const groups = groupsByFlow[assignment.flowId] || [];
+        for (const groupId of groups) {
+          if (assignment.canManageTasks) {
+            leaderGroupIds.add(groupId);
+          } else if (assignment.canReceiveTasks) {
+            memberGroupIds.add(groupId);
+          }
+        }
       }
     }
 
-    // Nếu user không thuộc group nào, fallback về logic cũ: chỉ lấy task của chính user
-    const hasGroupMemberships =
-      memberGroupIds.length > 0 || leaderGroupIds.length > 0;
+    // 3. Nếu DTO có truyền groupId => chỉ giữ các groupId khớp filter
+    if (dto.groupId) {
+      const targetGroupId = dto.groupId;
+      const isMember = memberGroupIds.has(targetGroupId);
+      const isLeader = leaderGroupIds.has(targetGroupId);
+      memberGroupIds.clear();
+      leaderGroupIds.clear();
+      if (isMember) {
+        memberGroupIds.add(targetGroupId);
+      }
+      if (isLeader) {
+        leaderGroupIds.add(targetGroupId);
+      }
+    }
+
+    if (memberGroupIds.size === 0 && leaderGroupIds.size === 0) {
+      return {
+        data: [],
+        total: 0,
+        page: 1,
+        limit: 20,
+      }
+    }
 
     // Nếu có group memberships, sử dụng logic mới với group filtering
     // Nếu không có, fallback về logic cũ với assignedUserId
@@ -92,17 +99,16 @@ export class FindTelesalesTasksUseCase {
       status: dto.status,
       statusId: dto.statusId,
       statusIds: dto.statusIds,
-      // Nếu có assignedUserId trong filter, ưu tiên filter theo assignedUserId
-      assignedUserId: dto.assignedUserId || (hasGroupMemberships ? undefined : undefined),
+      assignedUserId: dto.assignedUserId,
       adsUserId: dto.adsUserId,
       sourceType: dto.sourceType,
       search: dto.search,
       page: dto.page,
       limit: dto.limit,
       // Group-based filtering
-      memberGroupIds: memberGroupIds.length > 0 ? memberGroupIds : undefined,
-      leaderGroupIds: leaderGroupIds.length > 0 ? leaderGroupIds : undefined,
-      userId: hasGroupMemberships ? userId : undefined,
+      memberGroupIds: Array.from(memberGroupIds),
+      leaderGroupIds: Array.from(leaderGroupIds),
+      userId: userId,
       // Filter theo flowId
       flowId: dto.flowId,
       // Filter theo thời gian tạo task

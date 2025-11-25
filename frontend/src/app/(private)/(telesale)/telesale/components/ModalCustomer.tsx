@@ -173,9 +173,9 @@ export default function ModalCustomer({
                     Thông tin khách hàng
                   </h3>
                   <div>
-                    {task.phones?.map((phone) => (
-                      <p key={phone.national}>
-                        {phone.national} - {phone.international} - {phone.raw}
+                    {task.phones?.map((phone, index) => (
+                      <p key={index}>
+                        {phone.national || phone.international || phone.raw}
                       </p>
                     ))}
                   </div>

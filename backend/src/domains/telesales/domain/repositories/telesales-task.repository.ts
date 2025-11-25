@@ -26,7 +26,6 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     memberGroupIds?: string[];
     leaderGroupIds?: string[];
     userId?: string;
-    filterGroupId?: string; // Filter trực tiếp theo groupId (groupUserId)
     flowId?: string; // Filter theo flow ID
     fromDate?: string; // Filter theo createdAt từ ngày (ISO string)
     toDate?: string; // Filter theo createdAt đến ngày (ISO string)
@@ -52,7 +51,6 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       memberGroupIds,
       leaderGroupIds,
       userId,
-      filterGroupId,
       flowId,
       fromDate,
       toDate,
@@ -63,107 +61,37 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     const applyFilters = (
       qb: ReturnType<typeof this.repository.createQueryBuilder>,
     ) => {
-      // General search - tìm trong phone, customerName, hoặc metadata
-      if (search) {
-        qb.andWhere(
-          "(task.phone ILIKE :search OR task.customerName ILIKE :search OR task.metadata::text ILIKE :search)",
-          { search: `%${search}%` },
+      // Group-based filtering logic
+      const groupConditions: string[] = [];
+      const groupParams: Record<string, any> = {};
+
+      // Điều kiện cho member groups: chỉ lấy task của chính user trong các group này
+      if (memberGroupIds && memberGroupIds.length > 0 && userId) {
+        groupConditions.push(
+          "(task.groupUserId IN (:...memberGroupIds) AND task.assignedUserId = :userId)",
         );
+        groupParams.memberGroupIds = memberGroupIds;
+        groupParams.userId = userId;
       }
 
-      // Search theo số điện thoại
-      if (phone) {
-        qb.andWhere("task.phone ILIKE :phone", { phone: `%${phone}%` });
+      // Điều kiện cho leader groups: lấy tất cả task trong các group này
+      if (leaderGroupIds && leaderGroupIds.length > 0) {
+        groupConditions.push("task.groupUserId IN (:...leaderGroupIds)");
+        groupParams.leaderGroupIds = leaderGroupIds;
       }
 
-      // Search theo tên khách hàng
-      if (customerName) {
-        qb.andWhere("task.customerName ILIKE :customerName", {
-          customerName: `%${customerName}%`,
+      // Kết hợp các điều kiện với OR
+      // QUAN TRỌNG: Chỉ thêm điều kiện group nếu có ít nhất một điều kiện hợp lệ
+      if (groupConditions.length > 0) {
+        qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
+      }
+
+      // Nếu có assignedUserId từ DTO, áp dụng như filter bổ sung (AND với group conditions)
+      // Điều này cho phép user filter thêm theo assignedUserId trong phạm vi các groups
+      if (assignedUserId) {
+        qb.andWhere("task.assignedUserId = :assignedUserId", {
+          assignedUserId,
         });
-      }
-
-      // Search theo statusIds (ưu tiên nhất - nhiều status)
-      if (statusIds && statusIds.length > 0) {
-        qb.andWhere("task.statusId IN (:...statusIds)", {
-          statusIds: statusIds,
-        });
-      }
-      // Search theo statusId (ưu tiên hơn status)
-      else if (statusId) {
-        qb.andWhere("task.statusId = :statusId", { statusId });
-      } else if (status) {
-        // status luôn là UUID (statusId)
-        qb.andWhere("task.statusId = :statusId", {
-          statusId: status,
-        });
-      }
-
-      // Filter trực tiếp theo groupId và assignedUserId (ưu tiên cao nhất)
-      if (filterGroupId) {
-        qb.andWhere("task.groupUserId = :filterGroupId", {
-          filterGroupId,
-        });
-        // Nếu có assignedUserId, filter thêm theo assignedUserId
-        if (assignedUserId) {
-          qb.andWhere("task.assignedUserId = :assignedUserId", {
-            assignedUserId,
-          });
-        }
-        // Early return - không áp dụng group-based filtering logic khác
-        // Tiếp tục với các filter khác (adsUserId, sourceType)
-      } else {
-        // Group-based filtering logic
-        // Nếu có memberGroupIds hoặc leaderGroupIds, áp dụng logic filter theo group
-        const hasGroupFiltering =
-          (memberGroupIds && memberGroupIds.length > 0) ||
-          (leaderGroupIds && leaderGroupIds.length > 0);
-
-        if (hasGroupFiltering) {
-          const groupConditions: string[] = [];
-          const groupParams: Record<string, any> = {};
-
-          // Điều kiện cho member groups: chỉ lấy task của chính user trong các group này
-          if (memberGroupIds && memberGroupIds.length > 0 && userId) {
-            groupConditions.push(
-              "(task.groupUserId IN (:...memberGroupIds) AND task.assignedUserId = :userId)",
-            );
-            groupParams.memberGroupIds = memberGroupIds;
-            groupParams.userId = userId;
-          }
-
-          // Điều kiện cho leader groups: lấy tất cả task trong các group này
-          if (leaderGroupIds && leaderGroupIds.length > 0) {
-            groupConditions.push("task.groupUserId IN (:...leaderGroupIds)");
-            groupParams.leaderGroupIds = leaderGroupIds;
-          }
-
-          // Kết hợp các điều kiện với OR
-          // QUAN TRỌNG: Chỉ thêm điều kiện group nếu có ít nhất một điều kiện hợp lệ
-          if (groupConditions.length > 0) {
-            qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
-          }
-          // Nếu không có điều kiện group hợp lệ nào (ví dụ: có memberGroupIds nhưng không có userId),
-          // thì không thêm điều kiện WHERE nào. Điều này cho phép query trả về tất cả tasks
-          // (nếu không có filter khác như assignedUserId, fromDate, toDate, etc.)
-
-          // Nếu có assignedUserId từ DTO, áp dụng như filter bổ sung (AND với group conditions)
-          // Điều này cho phép user filter thêm theo assignedUserId trong phạm vi các groups
-          if (assignedUserId) {
-            qb.andWhere("task.assignedUserId = :assignedUserId", {
-              assignedUserId,
-            });
-          }
-        } else {
-          // Nếu không có group filtering, giữ nguyên logic cũ với assignedUserId
-          // Nếu không có assignedUserId, không thêm điều kiện WHERE nào
-          // Điều này cho phép query trả về tất cả tasks (nếu không có filter khác)
-          if (assignedUserId) {
-            qb.andWhere("task.assignedUserId = :assignedUserId", {
-              assignedUserId,
-            });
-          }
-        }
       }
 
       // Search theo nhân viên ads (filter theo ID, không cần join)
@@ -212,6 +140,42 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
           qb.andWhere("task.orderId IS NULL");
         }
       }
+
+      // General search - tìm trong phone, customerName, hoặc metadata
+      if (search) {
+        qb.andWhere(
+          "(task.phone ILIKE :search OR task.customerName ILIKE :search OR task.metadata::text ILIKE :search)",
+          { search: `%${search}%` },
+        );
+      }
+
+      // Search theo số điện thoại
+      if (phone) {
+        qb.andWhere("task.phone ILIKE :phone", { phone: `%${phone}%` });
+      }
+
+      // Search theo tên khách hàng
+      if (customerName) {
+        qb.andWhere("task.customerName ILIKE :customerName", {
+          customerName: `%${customerName}%`,
+        });
+      }
+
+      // Search theo statusIds (ưu tiên nhất - nhiều status)
+      if (statusIds && statusIds.length > 0) {
+        qb.andWhere("task.statusId IN (:...statusIds)", {
+          statusIds: statusIds,
+        });
+      }
+      // Search theo statusId (ưu tiên hơn status)
+      else if (statusId) {
+        qb.andWhere("task.statusId = :statusId", { statusId });
+      } else if (status) {
+        // status luôn là UUID (statusId)
+        qb.andWhere("task.statusId = :statusId", {
+          statusId: status,
+        });
+      }
     };
 
     // Query để đếm tổng số records
@@ -224,12 +188,26 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     const dataQueryBuilder = this.repository.createQueryBuilder("task");
     applyFilters(dataQueryBuilder);
 
-
     const skip = (page - 1) * limit;
     const data = await dataQueryBuilder
-      .leftJoinAndSelect("task.assignedUser", "assignedUser")
-      .leftJoinAndSelect("task.assignedByUser", "assignedByUser")
-      .leftJoinAndSelect("task.adsUser", "adsUser")
+      .leftJoin("task.assignedUser", "assignedUser")
+      .addSelect([
+        "assignedUser.id",
+        "assignedUser.username",
+        "assignedUser.fullName",
+      ])
+      .leftJoin("task.assignedByUser", "assignedByUser")
+      .addSelect([
+        "assignedByUser.id",
+        "assignedByUser.username",
+        "assignedByUser.fullName",
+      ])
+      .leftJoin("task.adsUser", "adsUser")
+      .addSelect([
+        "adsUser.id",
+        "adsUser.username",
+        "adsUser.fullName"
+      ])
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
       .leftJoinAndSelect("task.action", "action")

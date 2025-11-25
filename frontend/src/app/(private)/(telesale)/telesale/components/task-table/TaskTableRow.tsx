@@ -219,7 +219,7 @@ export default function TaskTableRow({
       </td>
       {/* Khách hàng */}
       <td className="px-2 py-2 border-b border-line align-top relative">
-        {(task.isOldCustomer || task.customerId) && (
+        {(task.isOldCustomer && task.customerId) && (
           <FaHeart className="text-red-500 flex-shrink-0 absolute bottom-2 right-2" size={14} title="Khách hàng cũ" />
         )}
         {onOpenCustomerLookup && (

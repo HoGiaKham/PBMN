@@ -35,11 +35,14 @@ import { UserGroupEntity } from "../user-groups/entities/user-group.entity"
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 import { UserGroupsModule } from "../user-groups/user-groups.module";
 import { UsersModule } from "../users/users.module";
+import { CustomersModule } from "../customers/customers.module";
+import { NotificationsModule } from "../notifications/notifications.module";
 import { TelesalesFlowAssignmentModule } from "../telesale-flow/telesales-flow-assignment.module";
 import { OrderEntity } from "../orders/entities/order.entity";
 import { OrderItemEntity } from "../orders/entities/order-item.entity";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
-import { AssignTelesalesTaskUseCase } from "./application/use-cases/assign-telesales-task.usecase";
+import { ResolveUserPoolUseCase } from "./application/use-cases/resolve-user-pool.usecase";
+import { DetermineInitialStatusUseCase } from "./application/use-cases/determine-initial-status.usecase";
 import { CreateTelesalesTaskUseCase } from "./application/use-cases/create-telesales-task.usecase";
 import { FindTelesalesTasksUseCase } from "./application/use-cases/find-telesales-tasks.usecase";
 import { UpdateTelesalesTaskUseCase } from "./application/use-cases/update-telesales-task.usecase";
@@ -48,10 +51,15 @@ import { UpdateTelesalesTaskStatusConfigUseCase } from "./application/use-cases/
 import { CreateTelesalesTaskNoteUseCase } from "./application/use-cases/create-telesales-task-note.usecase";
 import { FindTelesalesTaskByIdUseCase } from "./application/use-cases/find-telesales-task-by-id.usecase";
 import { FindTelesalesTaskLogsUseCase } from "./application/use-cases/find-telesales-task-logs.usecase";
-import { FindTelesalesTaskByConversationIdOrPsidOrPhonesUseCase } from "./application/use-cases/find-telesales-task-by-conversation-id-or-psid-or-phones.usecase";
 import { DeleteScheduledActionFromMetadataUseCase } from "./application/use-cases/delete-scheduled-action-from-metadata.usecase";
 import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "./application/use-cases/update-telesales-task-status-by-scheduler.usecase";
 import { CreateScheduledActionLogUseCase } from "./application/use-cases/create-scheduled-action-log.usecase";
+import { CreateTelesalesTaskLogUseCase } from "./application/use-cases/create-telesales-task-log.usecase";
+import { FindNextUserForRoundRobinUseCase } from "./application/use-cases/find-next-user-for-round-robin.usecase";
+import { PrepareTelesalesTaskDataUseCase } from "./application/use-cases/prepare-telesales-task-data.usecase";
+import { CheckAndReassignUserUseCase } from "./application/use-cases/check-and-reassign-user.usecase";
+import { UpdateExistingTelesalesTaskUseCase } from "./application/use-cases/update-existing-telesales-task.usecase";
+import { CreateNewTelesalesTaskUseCase } from "./application/use-cases/create-new-telesales-task.usecase";
 import { LookupTelesalesTaskUseCase } from "./application/use-cases/lookup-telesales-task.usecase";
 import { GetTelesalesUserSettingsUseCase } from "./application/use-cases/get-telesales-user-settings.usecase";
 import { GetTelesalesTaskStatisticsUseCase } from "./application/use-cases/get-telesales-task-statistics.usecase";
@@ -96,6 +104,8 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
     ]),
     UserGroupsModule,
     UsersModule,
+    CustomersModule,
+    NotificationsModule,
     TelesalesFlowAssignmentModule,
     ProducersModule,
     BullModule.registerQueue(...QueueConfigs.filter((q) => q.name === "telesale")),
@@ -107,7 +117,8 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
     TelesalesTaskActionController,
   ],
   providers: [
-    AssignTelesalesTaskUseCase,
+    ResolveUserPoolUseCase,
+    DetermineInitialStatusUseCase,
     CreateTelesalesTaskUseCase,
     FindTelesalesTasksUseCase,
     UpdateTelesalesTaskUseCase,
@@ -115,10 +126,15 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
     CreateTelesalesTaskNoteUseCase,
     FindTelesalesTaskByIdUseCase,
     FindTelesalesTaskLogsUseCase,
-    FindTelesalesTaskByConversationIdOrPsidOrPhonesUseCase,
     DeleteScheduledActionFromMetadataUseCase,
     UpdateTelesalesTaskStatusBySchedulerUseCase,
     CreateScheduledActionLogUseCase,
+    CreateTelesalesTaskLogUseCase,
+    FindNextUserForRoundRobinUseCase,
+    PrepareTelesalesTaskDataUseCase,
+    CheckAndReassignUserUseCase,
+    UpdateExistingTelesalesTaskUseCase,
+    CreateNewTelesalesTaskUseCase,
     LookupTelesalesTaskUseCase,
     GetTelesalesUserSettingsUseCase,
     GetTelesalesTaskStatisticsUseCase,
@@ -163,14 +179,21 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
   ],
   exports: [
     TelesalesTaskActivityRepositoryToken,
-    AssignTelesalesTaskUseCase,
+    TelesalesTaskLogRepositoryToken,
+    ResolveUserPoolUseCase,
+    DetermineInitialStatusUseCase,
     FindTelesalesTaskByIdUseCase,
-    FindTelesalesTaskByConversationIdOrPsidOrPhonesUseCase,
     UpdateTelesalesTaskUseCase,
     CreateTelesalesTaskUseCase,
     DeleteScheduledActionFromMetadataUseCase,
     UpdateTelesalesTaskStatusBySchedulerUseCase,
     CreateScheduledActionLogUseCase,
+    CreateTelesalesTaskLogUseCase,
+    FindNextUserForRoundRobinUseCase,
+    PrepareTelesalesTaskDataUseCase,
+    CheckAndReassignUserUseCase,
+    UpdateExistingTelesalesTaskUseCase,
+    CreateNewTelesalesTaskUseCase,
   ],
 })
 export class TelesalesModule {}

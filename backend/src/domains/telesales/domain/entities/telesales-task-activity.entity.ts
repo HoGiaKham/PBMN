@@ -51,7 +51,12 @@ export interface ScheduledAction {
 }
 
 export interface ActivityBehaviorMetadata {
-  type: "complete" | "scheduler";
+  type: ActivityBehaviorMetadataType;
+}
+
+export enum ActivityBehaviorMetadataType {
+  COMPLETE = "complete",
+  SCHEDULER = "scheduler",
 }
 
 export interface TelesalesTaskActivityMetadata {
