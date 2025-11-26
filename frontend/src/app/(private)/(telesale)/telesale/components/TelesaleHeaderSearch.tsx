@@ -4,14 +4,14 @@ import TimeFilter from "@/app/(private)/report/order/TimeFilter"
 import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { useHeader } from "@/context/HeaderContext"
 import { UserInGroup } from "@/features/telesales/types"
-import { useTaskStatisticsQuery, useTelesalesUserSettingsQuery } from "@/hooks/queries/useTelesalesDataQuery"
+import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { LuFilter, LuSearch, LuRotateCcw as RotateCcw } from "react-icons/lu"
+import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 
 export interface AdvancedSearchFilters {
   phone?: string
@@ -49,7 +49,7 @@ function HeaderSearchContent({
   loading = false,
   onRefresh,
 }: TelesaleHeaderSearchProps) {
-  const { data: userSettings } = useTelesalesUserSettingsQuery()
+  const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
@@ -192,7 +192,9 @@ function HeaderSearchContent({
     const groupMap = new Map<string, { groupId: string; groupName: string; flowId: string }>()
 
     userSettings.flows.forEach((flow) => {
-      flow.groups.forEach((group) => {
+      // Sử dụng getGroupsByFlowId từ context thay vì truy cập trực tiếp flow.groups
+      const groups = getGroupsByFlowId(flow.flowId)
+      groups.forEach((group) => {
         if (!groupMap.has(group.groupId)) {
           groupMap.set(group.groupId, {
             groupId: group.groupId,
@@ -204,7 +206,7 @@ function HeaderSearchContent({
     })
 
     return Array.from(groupMap.values())
-  }, [userSettings])
+  }, [userSettings, getGroupsByFlowId])
 
   // Lấy danh sách groups để hiển thị: nếu có chọn flow thì chỉ lấy groups thuộc flow đó
   const groupOptions = React.useMemo(() => {
@@ -216,7 +218,7 @@ function HeaderSearchContent({
 
   // Lấy danh sách users để hiển thị: nếu có chọn group thì chỉ lấy users thuộc group đó
   const filteredUserOptions = React.useMemo(() => {
-    if (!userSettings?.flows || !localFilters.groupId) {
+    if (!localFilters.groupId) {
       return userOptions
     }
 
@@ -225,18 +227,15 @@ function HeaderSearchContent({
       return userOptions
     }
 
-    const flow = userSettings.flows.find((f) => f.flowId === selectedGroup.flowId)
-    if (!flow) {
-      return userOptions
-    }
-
-    const group = flow.groups.find((g) => g.groupId === localFilters.groupId)
+    // Sử dụng getGroupsByFlowId từ context
+    const groups = getGroupsByFlowId(selectedGroup.flowId)
+    const group = groups.find((g) => g.groupId === localFilters.groupId)
     if (!group) {
       return userOptions
     }
 
     return group.users
-  }, [userOptions, userSettings, localFilters.groupId, allGroupOptions])
+  }, [userOptions, localFilters.groupId, allGroupOptions, getGroupsByFlowId])
 
   // Helper functions for flow dropdown
   const getFlowLabel = (flow: { flowId: string; flowName: string }) => flow.flowName
@@ -326,63 +325,68 @@ function HeaderSearchContent({
   )
 
   return (
-    <div className="relative flex items-center gap-1.5" ref={dropdownRef}>
-      {/* Filter Button - Đặt ở đầu */}
-      <button
-        type="button"
-        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        className={clsx(
-          "h-[32px] leading-none px-2.5 rounded-sm border flex items-center gap-1.5 transition-all",
-          "text-[0.775rem] font-semibold whitespace-nowrap",
-          isDropdownOpen
-            ? "bg-black border-black text-white hover:bg-gray-800"
-            : "bg-white border-line text-gray-700 hover:bg-gray-50"
-        )}
-        title="Bộ lọc tìm kiếm"
-      >
-        <LuFilter size={14} />
-      </button>
+    <div className="relative z-[51] w-full" ref={dropdownRef}>
+      <div className="flex items-center gap-5 justify-between">
+        <div className="flex-1 flex items-center gap-1.5">
+          {/* Filter Button - Đặt ở đầu */}
+          <button
+            type="button"
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            className={clsx(
+              "h-[32px] leading-none px-2.5 rounded-sm border flex items-center gap-1.5 transition-all",
+              "text-[0.775rem] font-semibold whitespace-nowrap",
+              isDropdownOpen
+                ? "bg-black border-black text-white hover:bg-gray-800"
+                : "bg-white border-line text-gray-700 hover:bg-gray-50"
+            )}
+            title="Bộ lọc tìm kiếm"
+          >
+            <LuFilter size={14} />
+          </button>
 
-      {/* Time Filter - Ngang hàng với các nút khác - Chỉ override button bên ngoài */}
-      <div className="[&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
-        <TimeFilter
-          selectedPreset={filters.timePreset || "month"}
-          selectedFromDate={filters.fromDate || null}
-          selectedToDate={filters.toDate || null}
-          onTimeRangeChange={handleTimeRangeChange}
-        />
+
+          {/* Main Search Input */}
+          <div className="relative flex items-center border border-line rounded-sm pl-2 pr-2 h-[32px] bg-white transition-all duration-300 w-[400px]">
+            <LuSearch className="w-4 h-4 mr-1.5 text-slate-500 flex-shrink-0" />
+            <input
+              type="text"
+              value={localSearchText}
+              onChange={(e) => setLocalSearchText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault()
+                  handleSearchSubmit()
+                }
+              }}
+              placeholder="Tìm kiếm theo số điện thoại, tên khách hàng..."
+              className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.775rem]"
+            />
+          </div>
+
+          {/* Reload Button */}
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={loading}
+              className="outline-none h-[32px] w-[32px] flex items-center justify-center rounded-sm border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Làm mới dữ liệu"
+            >
+              <RotateCcw size={14} className={loading ? "animate-spin text-gray-400" : "text-gray-600"} />
+            </button>
+          )}
+        </div>
+        {/* Time Filter - Ngang hàng với các nút khác - Chỉ override button bên ngoài */}
+        <div className="[&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
+          <TimeFilter
+            selectedPreset={filters.timePreset || "month"}
+            selectedFromDate={filters.fromDate || null}
+            selectedToDate={filters.toDate || null}
+            onTimeRangeChange={handleTimeRangeChange}
+            position="right"
+          />
+        </div>
       </div>
-
-      {/* Main Search Input */}
-      <div className="relative flex items-center border border-line rounded-sm pl-2 pr-2 h-[32px] bg-white transition-all duration-300 w-[400px]">
-        <LuSearch className="w-4 h-4 mr-1.5 text-slate-500 flex-shrink-0" />
-        <input
-          type="text"
-          value={localSearchText}
-          onChange={(e) => setLocalSearchText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault()
-              handleSearchSubmit()
-            }
-          }}
-          placeholder="Tìm kiếm theo số điện thoại, tên khách hàng..."
-          className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.775rem]"
-        />
-      </div>
-
-      {/* Reload Button */}
-      {onRefresh && (
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={loading}
-          className="h-[32px] w-[32px] flex items-center justify-center rounded-sm border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          title="Làm mới dữ liệu"
-        >
-          <RotateCcw size={14} className={loading ? "animate-spin text-gray-400" : "text-gray-600"} />
-        </button>
-      )}
 
       {/* Dropdown Content */}
       <AnimatePresence>
@@ -462,7 +466,7 @@ function HeaderSearchContent({
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Nhóm
                       </label>
-                      <DefaultSelectDropdown<{ groupId: string; groupName: string; flowId: string }>
+                      <DefaultSelectDropdown
                         options={groupOptions}
                         value={selectedGroup ? getGroupValue(selectedGroup) : null}
                         onChange={(group) => handleLocalFilterChange("groupId", group ? group.groupId : null)}
@@ -673,21 +677,28 @@ export default function TelesaleHeaderSearch({
   loading = false,
   onRefresh,
 }: TelesaleHeaderSearchProps) {
-  const { setHeaderContent } = useHeader()
+  // const { setHeaderContent } = useHeader()
 
-  useEffect(() => {
-    setHeaderContent(
-      <HeaderSearchContent
-        filters={filters}
-        onFiltersChange={onFiltersChange}
-        loading={loading}
-        onRefresh={onRefresh}
-      />
-    )
-    return () => {
-      setHeaderContent(null)
-    }
-  }, [filters, onFiltersChange, loading, onRefresh, setHeaderContent])
+  // useEffect(() => {
+  //   setHeaderContent(
+  //     <HeaderSearchContent
+  //       filters={filters}
+  //       onFiltersChange={onFiltersChange}
+  //       loading={loading}
+  //       onRefresh={onRefresh}
+  //     />
+  //   )
+  //   return () => {
+  //     setHeaderContent(null)
+  //   }
+  // }, [filters, onFiltersChange, loading, onRefresh, setHeaderContent])
 
-  return null
+  return (
+    <HeaderSearchContent
+      filters={filters}
+      onFiltersChange={onFiltersChange}
+      loading={loading}
+      onRefresh={onRefresh}
+    />
+  )
 }

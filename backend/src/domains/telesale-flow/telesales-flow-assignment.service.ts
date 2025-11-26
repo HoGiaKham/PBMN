@@ -114,20 +114,20 @@ export class TelesalesFlowAssignmentService {
     // Load products cho tất cả flows trong một query để tránh N+1
     const flowProducts = flowIds.length > 0
       ? await this.flowProductRepository.find({
-          where: { flowId: In(flowIds) },
-          relations: {
-            product: true,
+        where: { flowId: In(flowIds) },
+        relations: {
+          product: true,
+        },
+        select: {
+          flowId: true,
+          productId: true,
+          product: {
+            id: true,
+            name: true,
+            price: true,
           },
-          select: {
-            flowId: true,
-            productId: true,
-            product: {
-              id: true,
-              name: true,
-              price: true,
-            },
-          },
-        })
+        },
+      })
       : [];
 
     // Group products by flowId
@@ -142,7 +142,7 @@ export class TelesalesFlowAssignmentService {
     return flows.map((flow) => {
       // Override assignedUserIds với dữ liệu từ TelesalesFlowAssignmentUserEntity
       flow.assignedUserIds = enabledUsersByFlowId.get(flow.id) ?? [];
-      
+
       // Map products vào flow object để tương thích với mapFlowToSummary
       const flowProductsList = productsByFlowId.get(flow.id) ?? [];
       Object.assign(flow, {
@@ -155,7 +155,7 @@ export class TelesalesFlowAssignmentService {
           } : null,
         })),
       });
-      
+
       return this.mapFlowToSummary(flow);
     });
   }
@@ -200,7 +200,7 @@ export class TelesalesFlowAssignmentService {
         },
       },
     });
-    
+
     if (!flow) {
       throw new NotFoundException(
         `Không tìm thấy cấu hình luồng phân phối với id ${id}`,
@@ -280,7 +280,7 @@ export class TelesalesFlowAssignmentService {
 
       await this.assertChannelsAvailability(dto.channelIds);
       const groups = await this.loadGroups(dto.groupIds);
-      
+
       // Validate products nếu có
       if (dto.productIds && dto.productIds.length > 0) {
         const products = await productRepo.find({
@@ -502,7 +502,7 @@ export class TelesalesFlowAssignmentService {
       ) ?? [];
 
       await this.assertChannelsAvailability(nextChannelIds, id);
-      
+
       // Validate products nếu có
       if (nextProductIds.length > 0) {
         const products = await productRepo.find({
@@ -805,34 +805,6 @@ export class TelesalesFlowAssignmentService {
     if (!flowChannel?.flow) {
       return null;
     }
-
-    // Load products riêng với select cụ thể để tránh load toàn bộ Product entity
-    const flowProducts = await this.flowProductRepository.find({
-      where: { flowId: flowChannel.flow.id },
-      relations: {
-        product: true,
-      },
-      select: {
-        productId: true,
-        product: {
-          id: true,
-          name: true,
-          price: true,
-        },
-      },
-    });
-
-    // Map products vào flow object
-    Object.assign(flowChannel.flow, {
-      products: flowProducts.map((fp) => ({
-        productId: fp.productId,
-        product: fp.product ? {
-          id: fp.product.id,
-          name: fp.product.name,
-          price: fp.product.price,
-        } : null,
-      })),
-    });
 
     // Load assignedUserIds từ TelesalesFlowAssignmentUserEntity (chỉ lấy enabled và canReceiveTasks)
     const enabledUsers = await this.flowUserRepository.find({

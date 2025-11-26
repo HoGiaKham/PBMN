@@ -75,8 +75,6 @@ export class TelesaleScheduledActionHandler
       if (
         !scheduledAction ||
         scheduledAction.isActive === false ||
-        scheduledAction.targetStatusId !== targetStatusId ||
-        activity.fromStatusId !== fromStatusId ||
         !activity.isActive
       ) {
         this.logger.warn(
@@ -87,6 +85,7 @@ export class TelesaleScheduledActionHandler
           error: "Activity does not satisfy scheduled action conditions",
         };
       }
+
 
       // 3. Kiểm tra điều kiện requireStatusUnchanged (nếu có)
       const requireStatusUnchanged =

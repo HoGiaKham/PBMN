@@ -10,6 +10,7 @@ import { FindTelesalesTaskLogsUseCase } from "../../application/use-cases/find-t
 import { LookupTelesalesTaskUseCase } from "../../application/use-cases/lookup-telesales-task.usecase";
 import { GetTelesalesUserSettingsUseCase } from "../../application/use-cases/get-telesales-user-settings.usecase";
 import { GetTelesalesTaskStatisticsUseCase } from "../../application/use-cases/get-telesales-task-statistics.usecase";
+import { ExecuteScheduledActionImmediatelyUseCase } from "../../application/use-cases/execute-scheduled-action-immediately.usecase";
 import { SearchTelesalesTaskDto } from "../../application/dto/search-telesales-task.dto";
 import { CreateTelesalesTaskDto } from "../../application/dto/create-telesales-task.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
@@ -21,6 +22,7 @@ import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { TelesalesUserSettingsResponseDto } from "../../application/dto/telesales-user-settings-response.dto";
 import { TaskStatisticsResponseDto } from "../../application/dto/task-statistics-response.dto";
 import { LookupCustomerDto } from "../../application/dto/lookup-customer.dto";
+import { ExecuteScheduledActionImmediatelyDto } from "../../application/dto/execute-scheduled-action-immediately.dto";
 
 @Controller("telesales")
 @UseGuards(JwtAuthGuard)
@@ -36,6 +38,7 @@ export class TelesalesController {
     private readonly taskLookupUseCase: LookupTelesalesTaskUseCase,
     private readonly userSettingsUseCase: GetTelesalesUserSettingsUseCase,
     private readonly taskStatisticsUseCase: GetTelesalesTaskStatisticsUseCase,
+    private readonly executeScheduledActionImmediatelyUseCase: ExecuteScheduledActionImmediatelyUseCase,
   ) { }
 
   /**
@@ -150,5 +153,21 @@ export class TelesalesController {
   @Get(":id/logs")
   async getTaskLogs(@Param("id") id: string) {
     return this.findTaskLogsUseCase.execute(id);
+  }
+
+  /**
+   * Thực thi scheduled action ngay lập tức
+   * POST /telesales/:id/execute-scheduled-action
+   */
+  @Post(":id/execute-scheduled-action")
+  async executeScheduledActionImmediately(
+    @Param("id") taskId: string,
+    @CurrentUserId() userId: string,
+    @Body() dto: Omit<ExecuteScheduledActionImmediatelyDto, "taskId">,
+  ): Promise<TelesalesTaskEntity> {
+    return this.executeScheduledActionImmediatelyUseCase.execute(
+      { ...dto, taskId },
+      userId,
+    );
   }
 }

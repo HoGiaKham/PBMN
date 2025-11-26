@@ -244,17 +244,35 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   }
 
   async findById(id: string): Promise<TelesalesTaskEntity | null> {
-    const task = await this.repository
+    return await this.repository
       .createQueryBuilder("task")
-      .leftJoinAndSelect("task.assignedUser", "assignedUser")
-      .leftJoinAndSelect("task.assignedByUser", "assignedByUser")
-      .leftJoinAndSelect("task.adsUser", "adsUser")
+      .leftJoin("task.assignedUser", "assignedUser")
+      .addSelect([
+        "assignedUser.id",
+        "assignedUser.username",
+        "assignedUser.fullName",
+      ])
+      .leftJoin("task.assignedByUser", "assignedByUser")
+      .addSelect([
+        "assignedByUser.id",
+        "assignedByUser.username",
+        "assignedByUser.fullName",
+      ])
+      .leftJoin("task.adsUser", "adsUser")
+      .addSelect([
+        "adsUser.id",
+        "adsUser.username",
+        "adsUser.fullName"
+      ])
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
       .leftJoinAndSelect("task.action", "action")
+      .leftJoinAndSelect("task.order", "order")
+      .leftJoinAndSelect("order.items", "orderItems")
+      .leftJoin("task.flow", "flow")
+      .addSelect(["flow.id", "flow.name"])
       .where("task.id = :id", { id })
       .getOne();
-    return task;
   }
 
   /**
@@ -329,15 +347,13 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   }
 
   /**
-   * Tìm task theo conversationId, psid, hoặc phones từ metadata
+   * Tìm task theo conversationId hoặc psid từ metadata
    * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
    */
-  async findByConversationIdOrPsidOrPhonesIncludeComplete(
-    conversationId?: string,
-    psid?: string,
-    phones?: Array<{ international: string; national: string; raw: string }>,
+  async findByConversationIdIncludeComplete(
+    conversationId?: string
   ): Promise<TelesalesTaskEntity | null> {
-    if (!conversationId && !psid && (!phones || phones.length === 0)) {
+    if (!conversationId) {
       return null;
     }
 
@@ -352,31 +368,10 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     }
 
     // Điều kiện 2: Tìm theo psid trong metadata
-    if (psid) {
-      conditions.push("task.metadata->>'psid' = :psid");
-      parameters.psid = psid;
-    }
-
-    // Điều kiện 3: Tìm theo phones (international hoặc national)
-    if (phones && phones.length > 0) {
-      const phoneConditions: string[] = [];
-      phones.forEach((phone, index) => {
-        const intKey = `phoneInt${index}`;
-        const natKey = `phoneNat${index}`;
-        parameters[intKey] = phone.international;
-        parameters[natKey] = phone.national;
-
-        phoneConditions.push(
-          `(
-            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
-            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
-          )`,
-        );
-      });
-      if (phoneConditions.length > 0) {
-        conditions.push(`(${phoneConditions.join(" OR ")})`);
-      }
-    }
+    // if (psid) {
+    //   conditions.push("task.metadata->>'psid' = :psid");
+    //   parameters.psid = psid;
+    // }
 
     if (conditions.length === 0) {
       return null;
@@ -396,6 +391,125 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .orderBy("task.createdAt", "DESC")
       .getOne();
   }
+
+  /**
+   * Tìm task theo phones (international hoặc national)
+   * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
+   */
+  async findByPhonesIncludeComplete(
+    phones: Array<{ international: string; national: string; raw: string }>,
+  ): Promise<TelesalesTaskEntity | null> {
+    if (!phones || phones.length === 0) {
+      return null;
+    }
+
+    const queryBuilder = this.repository.createQueryBuilder("task");
+    const phoneConditions: string[] = [];
+    const parameters: Record<string, any> = {};
+
+    // Tìm theo phones (international hoặc national)
+    phones.forEach((phone, index) => {
+      const intKey = `phoneInt${index}`;
+      const natKey = `phoneNat${index}`;
+      parameters[intKey] = phone.international;
+      parameters[natKey] = phone.national;
+
+      phoneConditions.push(
+        `(
+          task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
+          task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
+        )`,
+      );
+    });
+
+    if (phoneConditions.length === 0) {
+      return null;
+    }
+
+    queryBuilder.where(`(${phoneConditions.join(" OR ")})`, parameters);
+
+    // KHÔNG filter theo isComplete - lấy cả task đã complete và chưa complete
+
+    return queryBuilder
+      .leftJoinAndSelect("task.assignedUser", "assignedUser")
+      .leftJoinAndSelect("task.assignedByUser", "assignedByUser")
+      .leftJoinAndSelect("task.adsUser", "adsUser")
+      .leftJoinAndSelect("task.customer", "customer")
+      .leftJoinAndSelect("task.status", "status")
+      .leftJoinAndSelect("task.action", "action")
+      .orderBy("task.createdAt", "DESC")
+      .getOne();
+  }
+
+  // /**
+  //  * Tìm task theo conversationId, psid, hoặc phones từ metadata
+  //  * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
+  //  * @deprecated Sử dụng findByConversationIdOrPsidIncludeComplete hoặc findByPhonesIncludeComplete thay thế
+  //  */
+  // async findByConversationIdOrPsidOrPhonesIncludeComplete(
+  //   conversationId?: string,
+  //   psid?: string,
+  //   phones?: Array<{ international: string; national: string; raw: string }>,
+  // ): Promise<TelesalesTaskEntity | null> {
+  //   if (!conversationId && !psid && (!phones || phones.length === 0)) {
+  //     return null;
+  //   }
+
+  //   const queryBuilder = this.repository.createQueryBuilder("task");
+  //   const conditions: string[] = [];
+  //   const parameters: Record<string, any> = {};
+
+  //   // Điều kiện 1: Tìm theo conversationId trong metadata
+  //   if (conversationId) {
+  //     conditions.push("task.metadata->>'conversationId' = :conversationId");
+  //     parameters.conversationId = conversationId;
+  //   }
+
+  //   // Điều kiện 2: Tìm theo psid trong metadata
+  //   if (psid) {
+  //     conditions.push("task.metadata->>'psid' = :psid");
+  //     parameters.psid = psid;
+  //   }
+
+  //   // Điều kiện 3: Tìm theo phones (international hoặc national)
+  //   if (phones && phones.length > 0) {
+  //     const phoneConditions: string[] = [];
+  //     phones.forEach((phone, index) => {
+  //       const intKey = `phoneInt${index}`;
+  //       const natKey = `phoneNat${index}`;
+  //       parameters[intKey] = phone.international;
+  //       parameters[natKey] = phone.national;
+
+  //       phoneConditions.push(
+  //         `(
+  //           task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
+  //           task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
+  //         )`,
+  //       );
+  //     });
+  //     if (phoneConditions.length > 0) {
+  //       conditions.push(`(${phoneConditions.join(" OR ")})`);
+  //     }
+  //   }
+
+  //   if (conditions.length === 0) {
+  //     return null;
+  //   }
+
+  //   queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
+
+  //   // KHÔNG filter theo isComplete - lấy cả task đã complete và chưa complete
+
+  //   return queryBuilder
+  //     .leftJoinAndSelect("task.assignedUser", "assignedUser")
+  //     .leftJoinAndSelect("task.assignedByUser", "assignedByUser")
+  //     .leftJoinAndSelect("task.adsUser", "adsUser")
+  //     .leftJoinAndSelect("task.customer", "customer")
+  //     .leftJoinAndSelect("task.status", "status")
+  //     .leftJoinAndSelect("task.action", "action")
+  //     .orderBy("task.createdAt", "DESC")
+  //     .getOne();
+  // }
 
   async create(
     data: Partial<TelesalesTaskEntity>,
@@ -419,6 +533,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.action", "action")
       .leftJoinAndSelect("task.order", "order")
       .leftJoinAndSelect("order.items", "orderItems")
+      .leftJoin("task.flow", "flow")
+      .addSelect(["flow.id", "flow.name"])
       .where("task.id = :id", { id })
       .getOne();
     if (!task) {

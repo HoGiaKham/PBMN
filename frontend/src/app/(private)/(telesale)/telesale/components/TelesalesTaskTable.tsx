@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useCallback, useMemo, useRef, useEffect } from "react"
+import { motion, AnimatePresence } from "framer-motion"
 import {
   TelesalesTask,
 } from "@/features/telesales/types"
@@ -14,9 +15,32 @@ import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
 
-function TaskTableSkeletonRow() {
+const skeletonVariants = {
+  initial: { opacity: 0 },
+  animate: { 
+    opacity: 1,
+    transition: {
+      duration: 0.3
+    }
+  },
+  exit: {
+    opacity: 0,
+    transition: {
+      duration: 0.2
+    }
+  }
+}
+
+function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
   return (
-    <tr className="hover:bg-slate-50">
+    <motion.tr
+      className="hover:bg-slate-50"
+      variants={skeletonVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      transition={{ delay: index * 0.05 }}
+    >
       <td className="px-2 py-3 border-r border-b border-line text-center">
         <div className="w-6 h-4 bg-slate-200 rounded animate-pulse mx-auto" />
       </td>
@@ -65,7 +89,7 @@ function TaskTableSkeletonRow() {
       <td className="px-2 py-3 border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
       </td>
-    </tr>
+    </motion.tr>
   )
 }
 
@@ -78,26 +102,14 @@ export default function TelesalesTaskTable({
   onSelectedTasksChange,
   onTaskUpdated,
 }: TelesalesTaskTableProps) {
-  const { tasks, isLoading, hasMore, isLoadingMore, loadMore, updateTask } = useTelesalesTasks()
-  const { getUsersByFlowId, userSettings } = useTelesalesUserSettings()
+  const { tasks, isLoading, isLoadingMore, updateTask } = useTelesalesTasks()
+  const { userSettings } = useTelesalesUserSettings()
   const { openOrderModal, openNotesModal, openLogsModal, openCustomerLookup } = useTelesalesModals()
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set())
   const [assigneeLoadingMap, setAssigneeLoadingMap] = useState<Record<string, boolean>>({})
   const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
-
-  // Function để lấy users từ flowId (convert từ UserInGroup sang Option format)
-  const getUsersFromFlowId = useCallback(
-    (flowId: string | null | undefined): Array<{ label: string; value: string }> => {
-      const users = getUsersByFlowId(flowId)
-      return users.map((user) => ({
-        label: user.fullName || user.username || "Không có tên",
-        value: user.userId,
-      }))
-    },
-    [getUsersByFlowId],
-  )
 
   // Sử dụng trực tiếp activities từ userSettings (đã được backend filter và format sẵn)
   const activityOptionsCache = useMemo(() => {
@@ -204,10 +216,6 @@ export default function TelesalesTaskTable({
     },
     [onTaskUpdated, updateTask],
   )
-  const handleLoadMore = useCallback(async () => {
-    if (!loadMore || isLoadingMore || !hasMore) return
-    await loadMore()
-  }, [loadMore, isLoadingMore, hasMore])
 
   // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Ngày tạo + Ngày cập nhật
   const totalCols = 15
@@ -233,7 +241,7 @@ export default function TelesalesTaskTable({
             <col style={{ width: "140px" }} />
             <col style={{ width: "140px" }} />
           </colgroup>
-          <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.775rem] font-semibold tracking-tight">
+          <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
             <tr className="">
               <th className="px-2 py-2.5 border-r border-b border-line text-center">#</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-center">
@@ -269,7 +277,7 @@ export default function TelesalesTaskTable({
                 Ghi chú
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Trạng thái vận đơn
+                Trạng thái đơn hàng
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Sản phẩm trong đơn
@@ -286,86 +294,83 @@ export default function TelesalesTaskTable({
             </tr>
           </thead>
           <tbody>
-            {isLoading ? (
-              <>
-                <TaskTableSkeletonRow />
-                <TaskTableSkeletonRow />
-                <TaskTableSkeletonRow />
-                <TaskTableSkeletonRow />
-                <TaskTableSkeletonRow />
-              </>
-            ) : tasks.length === 0 ? (
-              <tr>
-                <td colSpan={totalCols} className="px-3 py-8 text-center text-xs text-gray-500">
-                  Không có dữ liệu
-                </td>
-              </tr>
-            ) : (
-              tasks.map((task, index) => {
-                const fromStatusKey = task.statusId ?? "null"
-                const activityOptions = activityOptionsCache[fromStatusKey] ?? []
-                const assigneeLoading = !!assigneeLoadingMap[task.id]
-                const actionUpdating = !!actionUpdatingMap[task.id]
+            <AnimatePresence mode="wait">
+              {isLoading ? (
+                <React.Fragment key="loading">
+                  {Array.from({ length: 20 }).map((_, index) => (
+                    <TaskTableSkeletonRow key={`skeleton-${index}`} index={index} />
+                  ))}
+                </React.Fragment>
+              ) : tasks.length === 0 ? (
+                <motion.tr
+                  key="empty"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <td colSpan={totalCols} className="px-3 py-8 text-center text-xs text-gray-500">
+                    Không có dữ liệu
+                  </td>
+                </motion.tr>
+              ) : (
+                <React.Fragment key="tasks">
+                  {tasks.map((task, index) => {
+                    const fromStatusKey = task.statusId ?? "null"
+                    const activityOptions = activityOptionsCache[fromStatusKey] ?? []
+                    const assigneeLoading = !!assigneeLoadingMap[task.id]
+                    const actionUpdating = !!actionUpdatingMap[task.id]
 
-                // Lấy users từ flowId của task (lấy từ field flowId trực tiếp, không phải từ metadata)
-                const flowId = task.flowId
-                const userOptions = getUsersFromFlowId(flowId)
-
-                return (
-                  <TaskTableRow
-                    key={task.id}
-                    task={task}
-                    index={index}
-                    isSelected={selectedTaskIds.has(task.id)}
-                    onToggleSelect={handleToggleSelect}
-                    onOpenOrderModal={openOrderModal}
-                    onOpenNotesModal={openNotesModal}
-                    onOpenLogsModal={openLogsModal}
-                    onOpenCustomerLookup={openCustomerLookup}
-                    onAssigneeChange={handleAssigneeChange}
-                    onActionChange={handleActionChange}
-                    userOptions={userOptions}
-                    activityOptions={activityOptions}
-                    assigneeLoading={assigneeLoading}
-                    actionUpdating={actionUpdating}
-                    userSettings={userSettings}
-                  />
-                )
-              })
-            )}
+                    return (
+                      <TaskTableRow
+                        key={task.id}
+                        task={task}
+                        index={index}
+                        isSelected={selectedTaskIds.has(task.id)}
+                        onToggleSelect={handleToggleSelect}
+                        onOpenOrderModal={openOrderModal}
+                        onOpenNotesModal={openNotesModal}
+                        onOpenLogsModal={openLogsModal}
+                        onOpenCustomerLookup={openCustomerLookup}
+                        onAssigneeChange={handleAssigneeChange}
+                        onActionChange={handleActionChange}
+                        onTaskUpdated={(updatedTask) => {
+                          updateTask(updatedTask)
+                          onTaskUpdated?.(updatedTask)
+                        }}
+                        activityOptions={activityOptions}
+                        assigneeLoading={assigneeLoading}
+                        actionUpdating={actionUpdating}
+                        animationProps={{
+                          initial: { opacity: 0 },
+                          animate: { opacity: 1 },
+                          exit: { opacity: 0 },
+                          transition: {
+                            opacity: { duration: 0.3, delay: index * 0.03 }
+                          }
+                        }}
+                      />
+                    )
+                  })}
+                </React.Fragment>
+              )}
+            </AnimatePresence>
 
             {/* Loading More Skeleton Row */}
-            {isLoadingMore &&
-              <>
-                <TaskTableSkeletonRow />
-                <TaskTableSkeletonRow />
-                <TaskTableSkeletonRow />
-                <TaskTableSkeletonRow />
-                <TaskTableSkeletonRow />
-              </>
-            }
+            <AnimatePresence>
+              {isLoadingMore && (
+                <React.Fragment>
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <TaskTableSkeletonRow 
+                      key={`loading-more-${index}`} 
+                      index={index} 
+                    />
+                  ))}
+                </React.Fragment>
+              )}
+            </AnimatePresence>
           </tbody>
         </table>
-
-        {/* Load More Button */}
-        {hasMore && (
-          <div className="bg-white px-4 pt-3 pb-2.5 flex items-center justify-center">
-            <button
-              onClick={handleLoadMore}
-              disabled={isLoadingMore || isLoading}
-              className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-50 border border-line rounded hover:bg-slate-100 hover:border-slate-300 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5"
-            >
-              {isLoadingMore ? (
-                <>
-                  <span className="w-3 h-3 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
-                  <span>Đang tải...</span>
-                </>
-              ) : (
-                "Tải thêm"
-              )}
-            </button>
-          </div>
-        )}
       </div>
     </div>
   )

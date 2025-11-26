@@ -76,7 +76,7 @@ export class TelesalesUserSettingsResponseDto {
   /**
    * Các group mà user thuộc về
    */
-  groups: GroupWithUsersDto[];
+  // groups: GroupWithUsersDto[];
 
   /**
    * Các flow mà user thuộc về (qua groups)

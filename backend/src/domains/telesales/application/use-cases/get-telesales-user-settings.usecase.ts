@@ -28,22 +28,14 @@ export class GetTelesalesUserSettingsUseCase {
     @InjectRepository(TelesalesTaskActivityEntity)
     private readonly activityEntityRepository: Repository<TelesalesTaskActivityEntity>,
     private readonly cacheService: CacheService,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Lấy settings cho user hiện tại
-   */
-  async execute(
-    userId: string,
-  ): Promise<TelesalesUserSettingsResponseDto> {
-    return this.getUserSettings(userId);
-  }
-
-  /**
    * Lấy settings cho user hiện tại
    * Bao gồm: groups, flows, users trong groups (nếu user là lead), và activity mapping
    */
-  async getUserSettings(
+  async execute(
     userId: string,
   ): Promise<TelesalesUserSettingsResponseDto> {
     const cacheKey = `telesales:user-settings:${userId}`;
@@ -82,13 +74,13 @@ export class GetTelesalesUserSettingsUseCase {
         }
 
         const userGroupIds = userMemberships.map((m) => m.groupId);
-        const userGroups = userMemberships
-          .map((m) => m.group)
-          .filter((g): g is UserGroupEntity => Boolean(g));
+        // const userGroups = userMemberships
+        //   .map((m) => m.group)
+        //   .filter((g): g is UserGroupEntity => Boolean(g));
 
         // 2. Lấy các groups mà user là lead để lấy users trong group đó
         const leadMemberships = userMemberships.filter(
-          (m) => m.role === UserGroupRole.LEAD,
+          (m) => m.role === UserGroupRole.LEAD || m.role === UserGroupRole.MANAGER,
         );
         const leadGroupIds = leadMemberships.map((m) => m.groupId);
 
@@ -117,15 +109,15 @@ export class GetTelesalesUserSettingsUseCase {
         });
 
         // 4. Build groups DTO
-        const groupsDto: TelesalesUserSettingsResponseDto["groups"] =
-          userGroups.map((group) => ({
-            groupId: group.id,
-            groupName: group.name,
-            groupType: group.type,
-            users: leadGroupIds.includes(group.id)
-              ? usersByGroupId.get(group.id) || []
-              : [],
-          }));
+        // const groupsDto: TelesalesUserSettingsResponseDto["groups"] =
+        //   userGroups.map((group) => ({
+        //     groupId: group.id,
+        //     groupName: group.name,
+        //     groupType: group.type,
+        //     users: leadGroupIds.includes(group.id)
+        //       ? usersByGroupId.get(group.id) || []
+        //       : [],
+        //   }));
 
         // 5. Lấy các flows mà user thuộc về (qua groups)
         const flowGroups = await this.flowGroupRepository.find({
@@ -261,7 +253,6 @@ export class GetTelesalesUserSettingsUseCase {
         }));
 
         return {
-          groups: groupsDto,
           flows: flowsDto,
           activitiesByStatus,
           statuses: statusesDto,
@@ -269,9 +260,10 @@ export class GetTelesalesUserSettingsUseCase {
       },
       {
         ttlSeconds: 5 * 60, // 5 phút
-        tags: [this.settingsCacheTag, `telesales:user-settings:${userId}`],
+        tags: [this.settingsCacheTag],
       },
     );
   }
+
 }
 

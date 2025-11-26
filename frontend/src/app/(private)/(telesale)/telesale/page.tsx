@@ -17,7 +17,7 @@ import { TelesalesTasksProvider, useTelesalesTasks } from "./contexts/TelesalesT
 import { TelesalesUserSettingsProvider, useTelesalesUserSettings } from "./contexts/TelesalesUserSettingsContext"
 
 function TelesalePageContent() {
-  const { tasks, isLoading, refresh, updateTask, filters, setFilters } = useTelesalesTasks()
+  const { tasks, isLoading, refresh, updateTask, filters, setFilters, hasMore, isLoadingMore, loadMore } = useTelesalesTasks()
   const { userSettings, isLoading: isLoadingSettings } = useTelesalesUserSettings()
   const {
     orderTask,
@@ -55,15 +55,17 @@ function TelesalePageContent() {
   return (
     <div className="h-screen-minus-header flex flex-col overflow-hidden">
       {/* Header Search Component */}
-      <TelesaleHeaderSearch
-        filters={filters}
-        onFiltersChange={setFilters}
-        loading={isLoading}
-        onRefresh={refresh}
-      />
+      <div className="h-[57px] p-content border-b border-line">
+        <TelesaleHeaderSearch
+          filters={filters}
+          onFiltersChange={setFilters}
+          loading={isLoading}
+          onRefresh={refresh}
+        />
+      </div>
 
       {/* Content */}
-      <div className="flex-1 h-[calc(100%-60px)]">
+      <div className="flex-1 h-[calc(100%-57px-60px)]">
         {/* Table */}
         <TelesalesTaskTable
           onSelectedTasksChange={setSelectedTaskIds}
@@ -76,6 +78,22 @@ function TelesalePageContent() {
         <div className="h-full px-4 flex items-center justify-between">
           {/* Left side: Status info */}
           <div className="flex items-center gap-4">
+            {/* Load More Button */}
+            <button
+              onClick={loadMore}
+              disabled={!hasMore || isLoadingMore || isLoading}
+              className="outline-none flex items-center gap-1.5 px-3 py-2 border border-line bg-white text-slate-800 rounded-df transition-colors font-semibold shadow-sm text-[0.8rem]"
+            >
+              {isLoadingMore ? (
+                <>
+                  <span className="w-3 h-3 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
+                  <span>Đang tải...</span>
+                </>
+              ) : (
+                "Tải thêm"
+              )}
+            </button>
+
             {/* Data count or loading */}
             {isLoading ? (
               <div className="flex items-center gap-2 text-[0.75rem] text-slate-600">
@@ -91,15 +109,29 @@ function TelesalePageContent() {
             )}
           </div>
 
-          {/* Right side: Create Task Button */}
-          <button
-            onClick={openCreateTaskModal}
-            className="z-40 flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-df hover:bg-primary-hover transition-colors font-semibold shadow-sm text-[0.8rem]"
-            title="Tạo tác nghiệp mới"
-          >
-            <MdAdd size={18} />
-            <span>Tạo tác nghiệp</span>
-          </button>
+          {/* Right side: Actions */}
+          <div className="flex items-center gap-3">
+
+
+            {/* Create Task Button */}
+            <button
+              type="button"
+              tabIndex={-1}
+              className="outline-none flex items-center gap-1.5 px-3 py-2 border border-line bg-white text-slate-800 rounded-df transition-colors font-semibold shadow-sm text-[0.8rem]"
+            >
+              <span>Hoạt động gần đây</span>
+            </button>
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={openCreateTaskModal}
+              className="outline-none flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-df hover:bg-primary-hover transition-colors font-semibold shadow-sm text-[0.8rem]"
+              title="Tạo tác nghiệp mới"
+            >
+              <MdAdd size={18} />
+              <span>Tạo tác nghiệp</span>
+            </button>
+          </div>
         </div>
       </div>
 

@@ -10,6 +10,7 @@ import {
 	createOrder,
 	formatCreateOrderDto,
 	formatUpdateOrderDto,
+	ORDER_STATUS_CONFIG,
 	OrderType,
 	PaymentMethod,
 	PaymentMethodOptions,
@@ -61,7 +62,7 @@ function OrderFormSkeleton() {
 	return (
 		<div className="overflow-hidden">
 			<div className="p-4 w-[90vw] overflow-y-hidden">
-				<div className="h-full grid grid-cols-[460px_1fr] gap-0">
+				<div className="h-full grid grid-cols-[460px_1fr] gap-0 bg-white">
 					{/* Column 1: Customer info skeleton */}
 					<div className="h-[70vh] flex flex-col min-h-0 overflow-y-scroll custom-scrollbar rounded-l-md border border-r-0 border-line">
 						<section className="border-r border-line">
@@ -805,9 +806,9 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 	])
 
 	return (
-		<div className="overflow-hidden bg-slate-50">
+		<div className="overflow-hidden bg-slate-100">
 			<div className="p-4 w-[90vw] overflow-y-hidden">
-				<div className="h-[80vh] grid grid-cols-[1fr_2fr] gap-0">
+				<div className="h-[80vh] grid grid-cols-[1fr_2fr] gap-0 bg-white">
 					{/* Column 1: Customer info, Notes */}
 					<div className="h-[80vh] flex flex-col min-h-0 overflow-y-scroll custom-scrollbar rounded-l-md border border-r-0 border-line">
 						{/* Customer info & Notes */}
@@ -1260,11 +1261,19 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 
 							{/* Summary Section - Right */}
 							<div className="flex flex-col">
-								<header className="border-b border-line px-4 py-3 flex-shrink-0">
-									<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
-										Tổng tiền
-									</p>
-									<h5 className="text-[0.8rem] font-semibold text-slate-900">Chi tiết thanh toán</h5>
+								<header className="border-b border-line flex items-center justify-between px-4 py-3 flex-shrink-0">
+									<div>
+										<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
+											Tổng tiền
+										</p>
+										<h5 className="text-[0.8rem] font-semibold text-slate-900">Chi tiết thanh toán</h5>
+									</div>
+									<div className="text-[0.8rem] font-semibold text-slate-900 flex items-center gap-1">
+										<span className="text-slate-600">Trạng thái:</span>
+										<p className="text-slate-900 border border-line rounded-full px-3 py-0.5 text-[0.8rem] font-semibold flex items-center gap-1 justify-center">
+											{ORDER_STATUS_CONFIG[order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG]?.label}
+										</p>
+									</div>
 								</header>
 								<div className="p-4 space-y-3 flex-1 flex flex-col">
 									<div className="flex-1 space-y-3">
@@ -1291,7 +1300,7 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 					</div>
 				</div>
 			</div>
-			<div className="p-3 border-t border-line">
+			<div className="p-3 border-t border-line bg-white">
 				<div className="flex items-center justify-end gap-2">
 					<button
 						type="button"

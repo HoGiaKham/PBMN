@@ -22,10 +22,11 @@ export interface TelesalesTaskMessageMetadata {
   source?: string | null
   flowId?: string | null // ID của flow assignment đã phân phối task này
   flowName?: string | null // Tên của flow assignment để truy vết
+  duplicatePhone?: string | null // ID Channel này là duplicate số điện thoại từ page khác
   // Các field bổ sung có thể có
   pageId?: string | null
   pageName?: string | null
-  [key: string]: any
+  // [key: string]: any
 }
 
 export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {

@@ -18,6 +18,7 @@ export interface TelesalesTaskMetadata {
   senderName?: string | null;
   text?: string | null;
   receivedAt?: string | null;
+  duplicatePhone?: string | null; // ID Channel này là duplicate số điện thoại từ page khác
   flowId?: string | null; // ID của flow assignment đã phân phối task này
   flowName?: string | null; // Tên của flow assignment để truy vết
 }

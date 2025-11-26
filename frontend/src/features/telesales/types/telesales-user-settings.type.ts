@@ -73,12 +73,8 @@ export interface StatusInSettings {
  */
 export interface TelesalesUserSettings {
   /**
-   * Các group mà user thuộc về
-   */
-  groups: GroupWithUsers[]
-
-  /**
    * Các flow mà user thuộc về (qua groups)
+   * Mỗi flow đã chứa danh sách groups bên trong
    */
   flows: FlowWithGroups[]
 

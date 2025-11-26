@@ -123,3 +123,16 @@ export async function lookupCustomerAndTasks(params: {
   return httpRequest("/telesales/lookup-customer", { method: "POST", body: params })
 }
 
+/**
+ * Thực thi scheduled action ngay lập tức
+ */
+export async function executeScheduledActionImmediately(
+  taskId: string,
+  jobId: string,
+): Promise<TelesalesTask> {
+  return httpRequest(`/telesales/${taskId}/execute-scheduled-action`, {
+    method: "POST",
+    body: { jobId },
+  })
+}
+

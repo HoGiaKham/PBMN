@@ -27,22 +27,28 @@ interface TelesalesTasksContextValue {
 
 const TelesalesTasksContext = createContext<TelesalesTasksContextValue | undefined>(undefined)
 
-export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
-  // Mặc định là tháng này
-  const getDefaultMonthRange = () => {
-    const now = new Date()
-    const from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
-    const to = new Date()
-    return { from, to }
+// Mặc định là ngày hôm nay
+const getDefaultDayRange = () => {
+  const now = new Date()
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
+  const to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
+  return { from, to }
+}
+
+// Hàm helper để lấy default filters
+const getDefaultFilters = (): AdvancedSearchFilters => {
+  const { from, to } = getDefaultDayRange()
+  return {
+    fromDate: from,
+    toDate: to,
+    timePreset: "today",
   }
+}
+
+export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
 
   const [filters, setFilters] = useState<AdvancedSearchFilters>(() => {
-    const { from, to } = getDefaultMonthRange()
-    return {
-      fromDate: from,
-      toDate: to,
-      timePreset: "month",
-    }
+    return getDefaultFilters()
   })
 
   const [page, setPage] = useState(1)
@@ -156,9 +162,12 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
   }, [filters, page, hasMore, isLoading, isLoadingMore])
 
   const handleRefresh = useCallback(async () => {
+    // Reset filters về mặc định (giống như xóa bộ lọc)
+    setFilters(getDefaultFilters())
     setPage(1)
     setAllTasks([])
     setHasMore(true)
+    
     const result = await refetch()
     // Manually update allTasks after refetch completes
     if (result.data?.data) {

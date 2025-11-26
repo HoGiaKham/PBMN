@@ -164,7 +164,7 @@ export default function TimeFilter({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center gap-2 px-3 py-2 rounded-df border text-sm font-medium transition-colors ${hasActiveFilter
+        className={`inline-flex items-center gap-2 px-3 py-2 rounded-sm border text-sm font-medium transition-colors ${hasActiveFilter
           ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
           : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
           }`}
@@ -176,7 +176,7 @@ export default function TimeFilter({
 
       {/* Dropdown */}
       {isOpen && (
-        <div className={`absolute ${position === "right" ? "right-0" : "left-0"} top-full mt-2 bg-white border border-line rounded-lg shadow-lg z-50 flex`}>
+        <div className={`absolute ${position === "right" ? "right-0" : "left-0"} top-full mt-2 bg-white border border-line rounded-lg shadow-lg z-50 flex overflow-hidden`}>
           {/* Left Panel - Preset Options */}
           <div className="w-[160px] border-r border-line bg-slate-50">
             <div className="px-3 py-3 border-b border-line bg-white">

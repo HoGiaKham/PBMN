@@ -74,6 +74,7 @@ import { FindTelesalesTaskActivitiesUseCase } from "./application/use-cases/find
 import { FindTelesalesTaskActivitiesByFromStatusIdUseCase } from "./application/use-cases/find-telesales-task-activities-by-from-status-id.usecase";
 import { FindTelesalesTaskActivityByIdUseCase } from "./application/use-cases/find-telesales-task-activity-by-id.usecase";
 import { CreateFollowUpTelesalesTaskUseCase } from "./application/use-cases/create-follow-up-telesales-task.usecase";
+import { ExecuteScheduledActionImmediatelyUseCase } from "./application/use-cases/execute-scheduled-action-immediately.usecase";
 import { CreateTelesalesTaskStatusUseCase } from "./application/use-cases/create-telesales-task-status.usecase";
 import { DeleteTelesalesTaskStatusUseCase } from "./application/use-cases/delete-telesales-task-status.usecase";
 import { FindTelesalesTaskStatusesUseCase } from "./application/use-cases/find-telesales-task-statuses.usecase";
@@ -134,6 +135,7 @@ import { QueueConfigs } from "src/interfaces/queue/configs/queue.config";
     FindTelesalesTaskActivityByIdUseCase,
     CreateTelesalesTaskLogUseCase,
     CreateFollowUpTelesalesTaskUseCase,
+    ExecuteScheduledActionImmediatelyUseCase,
     FindTelesalesTaskActivityByIdUseCase,
     FindNextUserForRoundRobinUseCase,
     PrepareTelesalesTaskDataUseCase,

@@ -1,21 +1,24 @@
-import clsx from "clsx"
-import React, { useState, useMemo, useEffect } from "react"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { formatDate } from "@/lib/server"
+import { ORDER_STATUS_CONFIG } from "@/features/orders"
 import {
   TelesalesTask,
   TelesalesTaskMessageMetadata,
 } from "@/features/telesales/types"
-import { ActivityByStatus, TelesalesUserSettings } from "@/features/telesales/types/telesales-user-settings.type"
+import { ActivityByStatus } from "@/features/telesales/types/telesales-user-settings.type"
+import { formatDate } from "@/lib/server"
+import clsx from "clsx"
+import { motion } from "framer-motion"
+import React, { useEffect, useMemo, useState } from "react"
+import { FiUserCheck } from "react-icons/fi"
+import { HiOutlineDocumentDuplicate } from "react-icons/hi2"
+import { LuSearch } from "react-icons/lu"
+import { MdCheck, MdChevronRight, MdClose, MdContentCopy, MdEdit, MdSchedule } from "react-icons/md"
+import { useTelesalesUserSettings } from "../../contexts/TelesalesUserSettingsContext"
+import { executeScheduledActionImmediately } from "@/features/telesales/services/telesales-task.service"
 import NotesPreview from "./NotesPreview"
 import SourceCell from "./SourceCell"
-import { MdChevronRight, MdEdit, MdCheck, MdClose, MdSchedule, MdSearch, MdContentCopy } from "react-icons/md";
-import { FaHeart } from "react-icons/fa";
+import { showToast } from "@/components/common/ToastMessage"
 
-interface Option {
-  label: string
-  value: string
-}
 
 interface TaskTableRowProps {
   task: TelesalesTask
@@ -28,11 +31,16 @@ interface TaskTableRowProps {
   onOpenCustomerLookup?: (task: TelesalesTask) => void
   onAssigneeChange: (task: TelesalesTask, newUserId?: string | null) => void
   onActionChange: (task: TelesalesTask, activityId?: string | null) => void
-  userOptions: Option[]
+  onTaskUpdated?: (task: TelesalesTask) => void
   activityOptions: ActivityByStatus[]
   assigneeLoading: boolean
   actionUpdating: boolean
-  userSettings?: TelesalesUserSettings
+  animationProps?: {
+    initial?: any
+    animate?: any
+    exit?: any
+    transition?: any
+  }
 }
 
 export default function TaskTableRow({
@@ -46,16 +54,17 @@ export default function TaskTableRow({
   onOpenCustomerLookup,
   onAssigneeChange,
   onActionChange,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  userOptions, // Không sử dụng nữa, giờ dùng groupUserOptions từ userSettings.groups
+  onTaskUpdated,
   activityOptions,
   assigneeLoading,
   actionUpdating,
-  userSettings,
+  animationProps,
 }: TaskTableRowProps) {
+  const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const [isEditingAssignee, setIsEditingAssignee] = useState(false)
   const [tempAssigneeValue, setTempAssigneeValue] = useState<string | null>(null)
   const [phoneCopied, setPhoneCopied] = useState(false)
+  const [executingSchedulerId, setExecutingSchedulerId] = useState<string | null>(null)
   const metadata = task.metadata as TelesalesTaskMessageMetadata | undefined
   const customerMessage = metadata?.text
   // Check orderId từ task entity (ưu tiên)
@@ -63,22 +72,6 @@ export default function TaskTableRow({
   const orderNumber = task.order?.orderNumber
   const orderCode = orderNumber ? `#${orderNumber}` : undefined
 
-  // Fallback: check từ metadata (backward compatibility)
-  const metadataOrderCode =
-    typeof metadata?.orderCode === "string"
-      ? metadata.orderCode
-      : typeof (metadata as any)?.order?.code === "string"
-        ? (metadata as any).order.code
-        : undefined
-
-  const finalOrderCode = orderCode || metadataOrderCode
-
-  const shippingStatus =
-    typeof metadata?.shippingStatus === "string"
-      ? metadata.shippingStatus
-      : typeof (metadata as any)?.order?.shippingStatus === "string"
-        ? (metadata as any).order.shippingStatus
-        : undefined
   const assigneeValue = isEditingAssignee
     ? (tempAssigneeValue !== null ? tempAssigneeValue : task.assignedUserId ?? null)
     : (task.assignedUserId ?? null)
@@ -86,14 +79,19 @@ export default function TaskTableRow({
 
   // Lấy groupId từ task.groupUserId (groupUserId cũng là groupId)
   const taskGroupId = (task as any).groupUserId || null
+  const taskFlowId = task.flowId || null
 
-  // Lấy users từ userSettings.groups dựa trên groupId của task
+  // Lấy users từ groups dựa trên flowId và groupId của task
   const groupUserOptions = useMemo(() => {
-    if (!userSettings?.groups || !taskGroupId) {
+    if (!taskFlowId || !taskGroupId) {
       return []
     }
 
-    const group = userSettings.groups.find((g) => g.groupId === taskGroupId)
+    // Lấy danh sách groups theo flowId từ context
+    const groups = getGroupsByFlowId(taskFlowId)
+
+    // Tìm group theo groupId
+    const group = groups.find((g) => g.groupId === taskGroupId)
     if (!group) {
       return []
     }
@@ -102,7 +100,7 @@ export default function TaskTableRow({
       label: user.fullName || user.username || "Không có tên",
       value: user.userId,
     }))
-  }, [userSettings?.groups, taskGroupId])
+  }, [taskFlowId, taskGroupId, getGroupsByFlowId])
 
   // Lấy status label từ userSettings
   const getStatusLabel = (statusId: string): string => {
@@ -156,11 +154,38 @@ export default function TaskTableRow({
   // Format scheduler metadata để hiển thị
   const schedulerInfo = task.schedulerMetadata && task.schedulerMetadata.length > 0
     ? task.schedulerMetadata.map((scheduler) => ({
+      jobId: scheduler.jobId,
       time: scheduler.time,
       targetStatusLabel: getStatusLabel(scheduler.targetStatusId),
       targetStatusId: scheduler.targetStatusId,
     }))
     : []
+
+  const handleExecuteScheduledAction = async (jobId: string) => {
+    if (executingSchedulerId) return // Đang xử lý một action khác
+
+    try {
+      setExecutingSchedulerId(jobId)
+      const updatedTask = await executeScheduledActionImmediately(task.id, jobId)
+      // Cập nhật task trong parent component
+      onTaskUpdated?.(updatedTask)
+      showToast({
+        type: "SUCCESS",
+        status: "success",
+        title: "Đã thực thi scheduled action",
+        content: "Đã thực thi scheduled action thành công",
+      })
+    } catch {
+      showToast({
+        type: "ERROR",
+        status: "failed",
+        title: "Không thể thực thi scheduled action",
+        content: "Vui lòng thử lại sau",
+      })
+    } finally {
+      setExecutingSchedulerId(null)
+    }
+  }
 
   const handleCopyPhone = async () => {
     if (!task.phone) return
@@ -174,12 +199,20 @@ export default function TaskTableRow({
   }
 
   return (
-    <tr
+    <motion.tr
       className={clsx(
         "hover:bg-blue-50/30 transition-colors divide-x divide-line",
         "border-b border-line",
         index % 2 === 0 ? "bg-white" : "bg-slate-50/50",
       )}
+      initial={animationProps?.initial}
+      animate={animationProps?.animate}
+      exit={animationProps?.exit}
+      transition={animationProps?.transition}
+      whileHover={{
+        backgroundColor: "rgba(219, 234, 254, 0.3)",
+        transition: { duration: 0.2 }
+      }}
     >
       <td className="px-2 py-2 border-b border-line text-center align-top">
         <div className="flex items-center justify-center gap-1 text-xs text-slate-500">
@@ -196,7 +229,7 @@ export default function TaskTableRow({
         />
       </td>
       <td className="px-2 py-2 border-b border-line align-top">
-        {hasOrder || finalOrderCode ? (
+        {hasOrder || orderCode ? (
           <button
             type="button"
             tabIndex={-1}
@@ -204,7 +237,7 @@ export default function TaskTableRow({
             className="outline-none text-[0.8rem] text-slate-800 flex items-center justify-center min-w-max w-full hover:text-primary transition-colors"
             title="Chỉnh sửa đơn hàng"
           >
-            {finalOrderCode || `${orderNumber}`}
+            {orderCode}
           </button>
         ) : (
           <button
@@ -219,18 +252,37 @@ export default function TaskTableRow({
       </td>
       {/* Khách hàng */}
       <td className="px-2 py-2 border-b border-line align-top relative">
-        {(task.isOldCustomer && task.customerId) && (
-          <FaHeart className="text-red-500 flex-shrink-0 absolute bottom-2 right-2" size={14} title="Khách hàng cũ" />
+        {((task.isOldCustomer && task.customerId) || task.metadata?.duplicatePhone) && (
+          <div className="flex absolute bottom-1 right-1 gap-1 z-10">
+            {task.isOldCustomer && task.customerId && (
+              <p
+                className="outline-none flex items-center justify-center text-red-800 transition-colors p-0.5"
+                title="Khách hàng cũ"
+              >
+                <FiUserCheck size={15} />
+              </p>
+            )}
+
+            {task.metadata?.duplicatePhone && (
+              <p
+                className="outline-none flex items-center justify-center text-red-800 transition-colors p-0.5"
+                title="Số điện thoại trùng với trang khác"
+              >
+                <HiOutlineDocumentDuplicate size={15} />
+              </p>
+            )}
+          </div>
         )}
+
         {onOpenCustomerLookup && (
           <button
             type="button"
             tabIndex={-1}
             onClick={() => onOpenCustomerLookup(task)}
-            className="absolute top-2 right-2 flex items-center justify-center text-slate-500 hover:text-primary transition-colors p-0.5"
+            className="outline-none absolute top-1 right-1 flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5 z-10"
             title="Tra cứu khách hàng"
           >
-            <MdSearch size={14} />
+            <LuSearch size={14} />
           </button>
         )}
         <div className="flex flex-col gap-1">
@@ -244,14 +296,14 @@ export default function TaskTableRow({
             <button
               type="button"
               onClick={handleCopyPhone}
-              className="text-[0.75rem] text-blue-700 font-medium hover:text-blue-800 transition-colors flex items-center gap-1"
+              className="text-[0.75rem] text-blue-700 font-semibold hover:text-blue-800 transition-colors flex items-center gap-1"
               title="Click để copy số điện thoại"
             >
               {task.phone || "-"}
-              <MdContentCopy size={12} className={phoneCopied ? "text-green-600" : ""} />
+              <MdContentCopy size={13} className={phoneCopied ? "text-green-800" : ""} />
             </button>
             {phoneCopied && (
-              <span className="text-[0.7rem] text-green-600 font-medium animate-fade-in">Đã sao chép</span>
+              <span className="text-[0.7rem] text-green-800 font-semibold animate-fade-in">Đã sao chép</span>
             )}
           </div>
         </div>
@@ -365,12 +417,12 @@ export default function TaskTableRow({
             {task.status?.label || "-"}
           </span>
           {task.isPendingInteraction && (
-            <span className="italic inline-flex items-center gap-1 text-[0.65rem] font-medium text-red-700">
-              Chưa tương tác
+            <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-red-700">
+              * Chưa tương tác
             </span>
           )}
           {task.isComplete && (
-            <span className="italic inline-flex items-center gap-1 text-[0.65rem] font-medium text-emerald-700">
+            <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-emerald-700">
               Đã hoàn tất
             </span>
           )}
@@ -410,21 +462,32 @@ export default function TaskTableRow({
       <td className="px-2 py-2 border-b border-line align-top">
         {schedulerInfo.length > 0 ? (
           <div className="flex flex-col gap-1">
-            {schedulerInfo.map((info, idx) => (
-              <div
-                key={idx}
-                className="flex items-center gap-2 text-[0.7rem] text-slate-700 bg-blue-50 border border-blue-200 rounded px-2 py-1"
-                title={`Chuyển sang "${info.targetStatusLabel}" lúc ${formatDate(info.time, "HH:mm dd/MM/yyyy")}`}
-              >
-                <div className="font-medium text-blue-900">
-                  {formatDate(info.time, "HH:mm dd/MM")}
-                </div>
-                <MdChevronRight size={16} className="inline-flex text-blue-900" />
-                <div className="text-blue-800 truncate">
-                  {info.targetStatusLabel}
-                </div>
-              </div>
-            ))}
+            {schedulerInfo.map((info, idx) => {
+              const isExecuting = executingSchedulerId === info.jobId
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => handleExecuteScheduledAction(info.jobId)}
+                  disabled={isExecuting}
+                  className={clsx(
+                    "flex items-center gap-2 text-[0.7rem] text-slate-700 bg-blue-50 border border-blue-200 rounded px-2 py-1",
+                    "hover:bg-blue-100 hover:border-blue-300 transition-colors",
+                    "disabled:opacity-50 disabled:cursor-not-allowed",
+                    "cursor-pointer outline-none"
+                  )}
+                  title={`Click để thực thi ngay: Chuyển sang "${info.targetStatusLabel}" (Dự kiến: ${formatDate(info.time, "HH:mm dd/MM/yyyy")})`}
+                >
+                  <div className="font-medium text-blue-900 whitespace-nowrap">
+                    {isExecuting ? "Đang xử lý..." : formatDate(info.time, "HH:mm dd/MM")}
+                  </div>
+                  <MdChevronRight size={16} className="inline-flex text-blue-900" />
+                  <div className="text-blue-800 truncate">
+                    {info.targetStatusLabel}
+                  </div>
+                </button>
+              )
+            })}
           </div>
         ) : (
           <span className="text-xs text-slate-400">-</span>
@@ -433,10 +496,12 @@ export default function TaskTableRow({
       <td className="px-2 py-2 border-b border-line align-top">
         <NotesPreview task={task} onOpen={() => onOpenNotesModal(task.id)} />
       </td>
+      {/* Trạng thái đơn hàng */}
       <td className="px-2 py-2 border-b border-line align-top">
-        {shippingStatus ? (
+
+        {task.order?.orderStatus ? (
           <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">
-            {shippingStatus}
+            {ORDER_STATUS_CONFIG[task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG]?.label}
           </span>
         ) : (
           <span className="text-xs text-slate-400">-</span>
@@ -495,7 +560,7 @@ export default function TaskTableRow({
           {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
         </div>
       </td>
-    </tr>
+    </motion.tr>
   )
 }
 

@@ -30,7 +30,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
   async handle(job: Job<TelesaleTaskJob>) {
     try {
       const { data } = job;
-      this.logger.log(`Telesale task job started: ${JSON.stringify(data)}`);
+      this.logger.debug(`Telesale task job started: ${JSON.stringify(data)}`);
 
       // ============================================
       // STEP 1: CHUẨN BỊ VÀ VALIDATE DỮ LIỆU
@@ -59,12 +59,14 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         existingTask,
         userPool,
         preferredAssignedUserId,
+        duplicatePhone,
       } = preparedData;
-
+      
       // Merge metadata từ existing task và job metadata
       const mergedMetadata = {
         ...existingTask?.metadata,
         ...data.metadata,
+        duplicatePhone,
       };
 
       // ============================================

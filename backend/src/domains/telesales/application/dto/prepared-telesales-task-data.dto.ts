@@ -27,5 +27,6 @@ export interface PreparedTelesalesTaskData {
 
   // Flow and user pool (resolved from channelId)
   userPool: ResolvedUserPool;
+  duplicatePhone: string | null;
 }
 

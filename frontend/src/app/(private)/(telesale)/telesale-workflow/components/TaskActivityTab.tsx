@@ -1,5 +1,6 @@
 "use client"
 
+import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import Checkbox from "@/components/common/form/Checkbox"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -14,12 +15,12 @@ import {
 } from "@/features/telesales/services/telesales-task-activity.service"
 import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
 import { TelesalesTaskAction, TelesalesTaskActivityMetadata, TelesalesTaskStatus } from "@/features/telesales/types"
+import { useTablePagination } from "@/hooks/useTablePagination"
 import { TELESALES_TASK_ACTION_KEY, TELESALES_TASK_ACTIVITY_KEY, TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { useTablePagination } from "@/hooks/useTablePagination"
-import { FaPlus } from "react-icons/fa"
+import { FaPlus, FaRegTrashAlt } from "react-icons/fa"
 import {
   LuArrowRight,
   LuClock,
@@ -28,9 +29,6 @@ import {
   LuSettings as Settings,
   LuX as X,
 } from "react-icons/lu"
-import { FaRegTrashCan } from "react-icons/fa6";
-import SingleIconButton from "@/components/common/button/SingleIconButton"
-import { FaRegTrashAlt } from "react-icons/fa";
 
 type LocalActivity = {
   id: string
