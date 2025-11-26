@@ -1,11 +1,13 @@
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { showToast } from "@/components/common/ToastMessage"
 import { ORDER_STATUS_CONFIG } from "@/features/orders"
+import { executeScheduledActionImmediately } from "@/features/telesales/services/telesales-task.service"
 import {
   TelesalesTask,
   TelesalesTaskMessageMetadata,
 } from "@/features/telesales/types"
 import { ActivityByStatus } from "@/features/telesales/types/telesales-user-settings.type"
-import { formatDate } from "@/lib/server"
+import { formatDate, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
 import { motion } from "framer-motion"
 import React, { useEffect, useMemo, useState } from "react"
@@ -14,10 +16,8 @@ import { HiOutlineDocumentDuplicate } from "react-icons/hi2"
 import { LuSearch } from "react-icons/lu"
 import { MdCheck, MdChevronRight, MdClose, MdContentCopy, MdEdit, MdSchedule } from "react-icons/md"
 import { useTelesalesUserSettings } from "../../contexts/TelesalesUserSettingsContext"
-import { executeScheduledActionImmediately } from "@/features/telesales/services/telesales-task.service"
 import NotesPreview from "./NotesPreview"
 import SourceCell from "./SourceCell"
-import { showToast } from "@/components/common/ToastMessage"
 
 
 interface TaskTableRowProps {
@@ -533,10 +533,7 @@ export default function TaskTableRow({
                       "text-slate-800 font-semibold text-right px-2 py-1.5 border-b border-slate-300",
                       isLastRow && "border-b-0"
                     )}>
-                      {new Intl.NumberFormat("vi-VN", {
-                        style: "currency",
-                        currency: "VND",
-                      }).format(item.total)}
+                      {formatViCurrency(item.total ?? 0)}
                     </div>
                   </React.Fragment>
                 )

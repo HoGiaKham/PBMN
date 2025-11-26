@@ -568,22 +568,20 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 				""
 			setPhone(task.phone || taskPhoneVariants[0] || customerPhone || "")
 			setEmail(task.customer?.email || "")
-			setAddress(metadata?.address || "")
-			setCity(metadata?.city || "")
-			setState(metadata?.state || "")
-			setPostalCode(metadata?.postalCode || "")
-			setCountry(metadata?.country || "VN")
+			setAddress(task?.order?.shippingAddress?.address || "")
+			setCity(task?.order?.shippingAddress?.city || "")
+			setState(task?.order?.shippingAddress?.state || "")
+			setPostalCode(task?.order?.shippingAddress?.postalCode || "")
+			setCountry(task?.order?.shippingAddress?.country || "VN")
 
 			// Bắt đầu với 1 empty order item, user sẽ chọn product từ availableProductList
 			setOrderItems([createEmptyProduct()])
-			setDiscount(Number(metadata?.discount) || 0)
-			setShippingFee(Number(metadata?.shippingFee) || 0)
-			setFreeShipping(Boolean(metadata?.freeShipping))
-			setPaymentMethod(metadata?.paymentMethod || PaymentMethod.COD)
-			setNotes(metadata?.notes || "")
-			setCustomerNote(
-				metadata?.customerMessage || metadata?.customerNote || task.metadata?.text || "",
-			)
+			setDiscount(Number(task?.order?.discount) || 0)
+			setShippingFee(Number(task?.order?.shippingFee) || 0)
+			setFreeShipping(Number(task?.order?.shippingFee) === 0 ? true : false)
+			setPaymentMethod(task?.order?.paymentMethod || PaymentMethod.COD)
+			setNotes(task?.order?.notes || "")
+			setCustomerNote(task?.order?.customerNote || "")
 		}
 	}, [task, order, taskPhoneVariants, productMap])
 

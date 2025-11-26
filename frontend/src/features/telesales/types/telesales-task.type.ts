@@ -5,6 +5,7 @@ import { TelesalesTaskStatus } from "./telesales-task-status.type"
 import { TelesalesTaskAction } from "./telesales-task-action.type"
 import { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
+import { OrderStatus, PaymentMethod } from "@/lib/shared/enums/order.enums"
 
 /**
  * Metadata interface giống với backend TelesalesTaskMessageMetadata
@@ -67,18 +68,52 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   updatedByUser?: User | null
   schedulerMetadata?: ScheduledActionMetadata[] | null
   orderId?: string | null
-  order?: {
-    id: string
-    orderNumber: number
-    orderStatus?: string
-    items?: Array<{
-      id: string
-      title: string
-      quantity: number
-      price: number
-      total: number
+  order?: TelesalesTaskOrder | null
+}
+
+/**
+ * Simplified Order type for TelesalesTask - chỉ chứa các field cần thiết cho ModalOrder
+ * Tất cả field đều optional để linh hoạt khi backend trả về không đầy đủ
+ */
+export interface TelesalesTaskOrder {
+  id?: string
+  orderNumber?: number
+  orderStatus?: OrderStatus
+  customerId?: string
+  customerPhone?: string
+  customer?: {
+    id?: string
+    name?: string
+    email?: string
+    phones?: Array<{
+      formattedNumber?: string
+      internationalNumber?: string
+      national?: string
+      international?: string
     }>
-  } | null
+  }
+  shippingAddress?: {
+    address?: string
+    city?: string
+    state?: string
+    postalCode?: string
+    country?: string
+  }
+  items?: Array<{
+    id?: string
+    productId?: string
+    title?: string
+    subtitle?: string
+    quantity?: number
+    price?: number
+    total?: number
+    isGift?: boolean
+  }>
+  discount?: number
+  shippingFee?: number
+  paymentMethod?: PaymentMethod
+  notes?: string
+  customerNote?: string
 }
 
 /**
