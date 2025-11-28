@@ -1,13 +1,13 @@
 import { Module } from "@nestjs/common";
-import { TypeOrmModule } from "@nestjs/typeorm";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
-import { WebhookLog } from "./entities/webhook-log.entity";
+import { WebhookDatabaseModule } from "src/infrastructure/database/webhook-database.module";
 import { WebhookController } from "./webhook.controller";
 import { WebhookService } from "./webhook.service";
+import { WebhookLogWebhookDbRepository } from "./repositories/webhook-log-webhook-db.repository";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([WebhookLog]), ProducersModule],
-  providers: [WebhookService],
+  imports: [WebhookDatabaseModule, ProducersModule],
+  providers: [WebhookService, WebhookLogWebhookDbRepository],
   controllers: [WebhookController],
   exports: [WebhookService],
 })

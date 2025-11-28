@@ -10,6 +10,7 @@ import { ShippingProvider } from "src/shared/enums/order.enums";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
 import { FindActiveIntegrationConfigsUseCase } from "src/domains/integration-config/application/use-cases/find-active-integration-configs.usecase";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
+import { GHNConfig, GHTKConfig, isGHNConfig, isGHTKConfig } from "src/domains/integration-config/domain/types/integration-config.types";
 
 /**
  * Map ShippingProvider enum to IntegrationProvider enum
@@ -57,21 +58,40 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
   /**
    * Merge config từ database vào payload
    */
-  private async enrichPayload<T extends { token?: string; clientSource?: string }>(
+  private async enrichPayload<T extends { token?: string; clientSource?: string; shopId?: string }>(
     payload: T,
   ): Promise<T> {
-    const config = await this.getConfig();
-    if (!config) {
+    const configEntity = await this.getConfig();
+    if (!configEntity) {
       // If no config found, use payload as-is (may use env vars as fallback)
       return payload;
     }
 
-    return {
+    const enriched: any = {
       ...payload,
-      token: payload.token || config.config.token,
-      clientSource: payload.clientSource || config.config.clientSource,
-      ...config.config, // Merge all config fields
+      token: payload.token || configEntity.config.token,
     };
+
+    // Provider-specific fields
+    if (isGHNConfig(configEntity.provider, configEntity.config)) {
+      const ghnConfig = configEntity.config as GHNConfig;
+      // Use first shopId if available, or use from payload
+      if (ghnConfig.shopIds && ghnConfig.shopIds.length > 0 && !payload.shopId) {
+        enriched.shopId = ghnConfig.shopIds[0];
+      } else if (payload.shopId) {
+        enriched.shopId = payload.shopId;
+      }
+    } else if (isGHTKConfig(configEntity.provider, configEntity.config)) {
+      const ghtkConfig = configEntity.config as GHTKConfig;
+      // GHTK uses partnerCode (clientSource in old naming)
+      if (ghtkConfig.partnerCode && !payload.clientSource) {
+        enriched.clientSource = ghtkConfig.partnerCode;
+      } else if (payload.clientSource) {
+        enriched.clientSource = payload.clientSource;
+      }
+    }
+
+    return enriched as T;
   }
 
   async createShipment(payload: CreateShipmentPayload): Promise<ShipmentResult> {

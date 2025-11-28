@@ -1,9 +1,22 @@
-import { pool } from './index';
+import { pool } from "./index";
 
-export async function saveWebhookLog(provider: string, payload: any) {
+interface SaveWebhookLogParams {
+  source: string;
+  payload: any;
+  event?: string;
+  metadata?: Record<string, any>;
+}
+
+export async function saveWebhookLog({
+  source,
+  payload,
+  event,
+  metadata,
+}: SaveWebhookLogParams) {
   const result = await pool.query(
-    `INSERT INTO webhook_log (provider, payload) VALUES ($1, $2) RETURNING id`,
-    [provider, payload]
+    `INSERT INTO webhook_log (source, event, payload, metadata)
+     VALUES ($1, $2, $3, $4) RETURNING id`,
+    [source, event ?? null, payload, metadata ?? null],
   );
 
   return result.rows[0].id as string;

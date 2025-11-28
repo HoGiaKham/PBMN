@@ -56,3 +56,9 @@ export const IntegrationConfigRepositoryToken = Symbol("IIntegrationConfigReposi
 export const OrderShipmentRepositoryToken = Symbol("IOrderShipmentRepository");
 export const OrderShipmentHistoryRepositoryToken = Symbol("IOrderShipmentHistoryRepository");
 export const CustomerRepositoryToken = Symbol("ICustomerRepository");
+
+// Address module tokens
+export const ProvinceRepositoryToken = Symbol("IProvinceRepository");
+export const DistrictRepositoryToken = Symbol("IDistrictRepository");
+export const WardRepositoryToken = Symbol("IWardRepository");
+export const AddressMappingRepositoryToken = Symbol("IAddressMappingRepository");

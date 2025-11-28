@@ -21,15 +21,7 @@ export class CreateIntegrationConfigDto {
   isActive?: boolean;
 
   @IsOptional()
-  @IsString()
-  description?: string;
-
-  @IsOptional()
   @IsNumber()
   priority?: number;
-
-  @IsOptional()
-  @IsObject()
-  metadata?: Record<string, any>;
 }
 

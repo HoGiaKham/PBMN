@@ -12,10 +12,12 @@ import {
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CreateIntegrationConfigDto } from "../../application/dto/create-integration-config.dto";
 import { UpdateIntegrationConfigDto } from "../../application/dto/update-integration-config.dto";
+import { FetchProviderConfigDto } from "../../application/dto/fetch-provider-config.dto";
 import { CreateIntegrationConfigUseCase } from "../../application/use-cases/create-integration-config.usecase";
 import { FindIntegrationConfigsUseCase } from "../../application/use-cases/find-integration-configs.usecase";
 import { UpdateIntegrationConfigUseCase } from "../../application/use-cases/update-integration-config.usecase";
 import { DeleteIntegrationConfigUseCase } from "../../application/use-cases/delete-integration-config.usecase";
+import { FetchProviderConfigUseCase } from "../../application/use-cases/fetch-provider-config.usecase";
 import { IntegrationProvider, IntegrationType } from "src/shared/enums/integration.enums";
 
 @Controller("integration-configs")
@@ -26,6 +28,7 @@ export class IntegrationConfigController {
     private readonly findIntegrationConfigs: FindIntegrationConfigsUseCase,
     private readonly updateIntegrationConfig: UpdateIntegrationConfigUseCase,
     private readonly deleteIntegrationConfig: DeleteIntegrationConfigUseCase,
+    private readonly fetchProviderConfig: FetchProviderConfigUseCase,
   ) {}
 
   @Post()
@@ -53,6 +56,11 @@ export class IntegrationConfigController {
   async delete(@Param("id") id: string) {
     await this.deleteIntegrationConfig.execute(id);
     return { success: true };
+  }
+
+  @Post("fetch-config")
+  async fetchConfig(@Body() dto: FetchProviderConfigDto) {
+    return this.fetchProviderConfig.execute(dto);
   }
 }
 

@@ -1,0 +1,315 @@
+import { Injectable, Inject, NotFoundException } from "@nestjs/common";
+import { IntegrationProvider } from "src/shared/enums/integration.enums";
+import { AddressType, AddressMappingEntity } from "../entities/address-mapping.entity";
+import { IAddressMappingRepository } from "../repositories/address-mapping.repository.interface";
+import { AddressMappingRepositoryToken } from "src/shared/tokens/di.tokens";
+import { IProvinceRepository } from "../repositories/province.repository.interface";
+import { IDistrictRepository } from "../repositories/district.repository.interface";
+import { IWardRepository } from "../repositories/ward.repository.interface";
+import { ProvinceRepositoryToken, DistrictRepositoryToken, WardRepositoryToken } from "src/shared/tokens/di.tokens";
+import { AddressCacheService } from "./address-cache.service";
+
+/**
+ * Interface cho địa chỉ đã được map
+ */
+export interface MappedAddress {
+  provinceId: string;
+  districtId: string;
+  wardId: string;
+  provinceName?: string;
+  districtName?: string;
+  wardName?: string;
+}
+
+/**
+ * Service để map địa chỉ giữa hệ thống nội bộ và các provider
+ */
+@Injectable()
+export class AddressMapperService {
+  constructor(
+    @Inject(AddressMappingRepositoryToken)
+    private readonly addressMappingRepository: IAddressMappingRepository,
+    @Inject(ProvinceRepositoryToken)
+    private readonly provinceRepository: IProvinceRepository,
+    @Inject(DistrictRepositoryToken)
+    private readonly districtRepository: IDistrictRepository,
+    @Inject(WardRepositoryToken)
+    private readonly wardRepository: IWardRepository,
+    private readonly addressCacheService: AddressCacheService,
+  ) {}
+
+  /**
+   * Map địa chỉ từ hệ thống nội bộ sang provider
+   * @param provinceId ID tỉnh/thành phố trong hệ thống
+   * @param districtId ID quận/huyện trong hệ thống
+   * @param wardId ID phường/xã trong hệ thống
+   * @param provider Provider cần map
+   * @returns Địa chỉ đã được map theo format của provider
+   */
+  async mapToProvider(
+    provinceId: string,
+    districtId: string,
+    wardId: string,
+    provider: IntegrationProvider,
+  ): Promise<MappedAddress> {
+    // Try to get from cache first (O(1) lookup)
+    const [provinceCache, districtCache, wardCache] = await Promise.all([
+      this.addressCacheService.getMapping(provider, AddressType.PROVINCE, provinceId),
+      this.addressCacheService.getMapping(provider, AddressType.DISTRICT, districtId),
+      this.addressCacheService.getMapping(provider, AddressType.WARD, wardId),
+    ]);
+
+    // If all found in cache, return immediately
+    if (provinceCache && districtCache && wardCache) {
+      return {
+        provinceId: provinceCache.providerAddressId,
+        districtId: districtCache.providerAddressId,
+        wardId: wardCache.providerAddressId,
+        provinceName: provinceCache.providerAddressName,
+        districtName: districtCache.providerAddressName,
+        wardName: wardCache.providerAddressName,
+      };
+    }
+
+    // If cache miss, fetch from database
+    const [provinceMapping, districtMapping, wardMapping] = await Promise.all([
+      provinceCache
+        ? null
+        : this.addressMappingRepository.findByInternalId(AddressType.PROVINCE, provinceId, provider),
+      districtCache
+        ? null
+        : this.addressMappingRepository.findByInternalId(AddressType.DISTRICT, districtId, provider),
+      wardCache
+        ? null
+        : this.addressMappingRepository.findByInternalId(AddressType.WARD, wardId, provider),
+    ]);
+
+    // Check and throw errors
+    const finalProvinceMapping = provinceCache || provinceMapping;
+    const finalDistrictMapping = districtCache || districtMapping;
+    const finalWardMapping = wardCache || wardMapping;
+
+    if (!finalProvinceMapping) {
+      throw new NotFoundException(
+        `Province mapping not found for provinceId: ${provinceId} and provider: ${provider}`,
+      );
+    }
+    if (!finalDistrictMapping) {
+      throw new NotFoundException(
+        `District mapping not found for districtId: ${districtId} and provider: ${provider}`,
+      );
+    }
+    if (!finalWardMapping) {
+      throw new NotFoundException(
+        `Ward mapping not found for wardId: ${wardId} and provider: ${provider}`,
+      );
+    }
+
+    // Update cache for any mappings that were fetched from database
+    if (provinceMapping) {
+      await this.addressCacheService.setMapping(
+        provider,
+        AddressType.PROVINCE,
+        provinceId,
+        provinceMapping.providerAddressId,
+        provinceMapping.providerAddressName,
+        provinceMapping.metadata,
+      );
+    }
+    if (districtMapping) {
+      await this.addressCacheService.setMapping(
+        provider,
+        AddressType.DISTRICT,
+        districtId,
+        districtMapping.providerAddressId,
+        districtMapping.providerAddressName,
+        districtMapping.metadata,
+      );
+    }
+    if (wardMapping) {
+      await this.addressCacheService.setMapping(
+        provider,
+        AddressType.WARD,
+        wardId,
+        wardMapping.providerAddressId,
+        wardMapping.providerAddressName,
+        wardMapping.metadata,
+      );
+    }
+
+    // Handle both cache object and entity object
+    const getProviderAddressId = (mapping: any) => 
+      mapping.providerAddressId || (mapping as AddressMappingEntity).providerAddressId;
+    const getProviderAddressName = (mapping: any) => 
+      mapping.providerAddressName || (mapping as AddressMappingEntity).providerAddressName;
+
+    return {
+      provinceId: getProviderAddressId(finalProvinceMapping),
+      districtId: getProviderAddressId(finalDistrictMapping),
+      wardId: getProviderAddressId(finalWardMapping),
+      provinceName: getProviderAddressName(finalProvinceMapping),
+      districtName: getProviderAddressName(finalDistrictMapping),
+      wardName: getProviderAddressName(finalWardMapping),
+    };
+  }
+
+  /**
+   * Map địa chỉ từ provider về hệ thống nội bộ
+   * @param providerAddressId ID địa chỉ trong hệ thống provider
+   * @param addressType Loại địa chỉ (province, district, ward)
+   * @param provider Provider
+   * @returns ID địa chỉ trong hệ thống nội bộ
+   */
+  async mapFromProvider(
+    providerAddressId: string,
+    addressType: AddressType,
+    provider: IntegrationProvider,
+  ): Promise<string> {
+    const mapping = await this.addressMappingRepository.findByProviderAddressId(
+      provider,
+      providerAddressId,
+    );
+
+    if (!mapping || mapping.addressType !== addressType) {
+      throw new NotFoundException(
+        `Address mapping not found for providerAddressId: ${providerAddressId}, type: ${addressType}, provider: ${provider}`,
+      );
+    }
+
+    return mapping.internalId;
+  }
+
+  /**
+   * Tạo hoặc cập nhật mapping cho địa chỉ
+   * @param addressType Loại địa chỉ
+   * @param internalId ID trong hệ thống nội bộ
+   * @param provider Provider
+   * @param providerAddressId ID trong hệ thống provider
+   * @param providerAddressName Tên địa chỉ trong hệ thống provider (optional)
+   * @param metadata Metadata bổ sung (optional)
+   */
+  async createOrUpdateMapping(
+    addressType: AddressType,
+    internalId: string,
+    provider: IntegrationProvider,
+    providerAddressId: string,
+    providerAddressName?: string,
+    metadata?: Record<string, any>,
+  ): Promise<AddressMappingEntity> {
+    const existing = await this.addressMappingRepository.findByInternalId(
+      addressType,
+      internalId,
+      provider,
+    );
+
+    let result: AddressMappingEntity;
+    if (existing) {
+      await this.addressMappingRepository.update(existing.id, {
+        providerAddressId,
+        providerAddressName,
+        metadata,
+      });
+      result = (await this.addressMappingRepository.findById(existing.id))!;
+    } else {
+      result = await this.addressMappingRepository.create({
+        addressType,
+        internalId,
+        provider,
+        providerAddressId,
+        providerAddressName,
+        metadata,
+      });
+    }
+
+    // Update cache after create/update
+    await this.addressCacheService.setMapping(
+      provider,
+      addressType,
+      internalId,
+      providerAddressId,
+      providerAddressName,
+      metadata,
+    );
+
+    return result;
+  }
+
+  /**
+   * Lấy thông tin địa chỉ đầy đủ (bao gồm cả mapping) từ ID nội bộ
+   */
+  async getFullAddressInfo(
+    provinceId: string,
+    districtId: string,
+    wardId: string,
+  ): Promise<{
+    province: { id: string; name: string; code: string };
+    district: { id: string; name: string; code: string };
+    ward: { id: string; name: string; code: string };
+    mappings: Record<IntegrationProvider, MappedAddress | null>;
+  }> {
+    const province = await this.provinceRepository.findById(provinceId);
+    const district = await this.districtRepository.findById(districtId);
+    const ward = await this.wardRepository.findById(wardId);
+
+    if (!province || !district || !ward) {
+      throw new NotFoundException("Address not found");
+    }
+
+    // Lấy tất cả mappings cho địa chỉ này
+    const provinceMappings = await this.addressMappingRepository.findByInternalIdAndType(
+      AddressType.PROVINCE,
+      provinceId,
+    );
+    const districtMappings = await this.addressMappingRepository.findByInternalIdAndType(
+      AddressType.DISTRICT,
+      districtId,
+    );
+    const wardMappings = await this.addressMappingRepository.findByInternalIdAndType(
+      AddressType.WARD,
+      wardId,
+    );
+
+    // Tổng hợp mappings theo provider
+    const mappings: Record<IntegrationProvider, MappedAddress | null> = {} as any;
+    const providers = Object.values(IntegrationProvider);
+
+    for (const provider of providers) {
+      const provinceMapping = provinceMappings.find((m) => m.provider === provider);
+      const districtMapping = districtMappings.find((m) => m.provider === provider);
+      const wardMapping = wardMappings.find((m) => m.provider === provider);
+
+      if (provinceMapping && districtMapping && wardMapping) {
+        mappings[provider] = {
+          provinceId: provinceMapping.providerAddressId,
+          districtId: districtMapping.providerAddressId,
+          wardId: wardMapping.providerAddressId,
+          provinceName: provinceMapping.providerAddressName,
+          districtName: districtMapping.providerAddressName,
+          wardName: wardMapping.providerAddressName,
+        };
+      } else {
+        mappings[provider] = null;
+      }
+    }
+
+    return {
+      province: {
+        id: province.id,
+        name: province.name,
+        code: province.code,
+      },
+      district: {
+        id: district.id,
+        name: district.name,
+        code: district.code,
+      },
+      ward: {
+        id: ward.id,
+        name: ward.name,
+        code: ward.code,
+      },
+      mappings,
+    };
+  }
+}
+

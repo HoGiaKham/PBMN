@@ -15,15 +15,7 @@ export class UpdateIntegrationConfigDto {
   isActive?: boolean;
 
   @IsOptional()
-  @IsString()
-  description?: string;
-
-  @IsOptional()
   @IsNumber()
   priority?: number;
-
-  @IsOptional()
-  @IsObject()
-  metadata?: Record<string, any>;
 }
 

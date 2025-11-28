@@ -1,38 +1,39 @@
 import { Injectable } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { WebhookLog } from "./entities/webhook-log.entity";
 import { FacebookProducer } from "src/interfaces/queue/producers/facebook.producer";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
+import { WebhookLogWebhookDbRepository } from "./repositories/webhook-log-webhook-db.repository";
+import { WebhookLog } from "./models/webhook-log.model";
 
 @Injectable()
 export class WebhookService {
   constructor(
-    @InjectRepository(WebhookLog)
-    private readonly repo: Repository<WebhookLog>,
+    private readonly webhookDbRepo: WebhookLogWebhookDbRepository,
     private readonly producer: FacebookProducer,
   ) {}
 
   async handleWebhook(source: string, payload: any) {
-    return await this.producer.enqueueWebhook({ source, payload });
-  }
-
-  async handleWebhookLog(source: string, payload: any, event?: string) {
-    const log = this.repo.create({ source, event, payload });
-    await this.repo.save(log);
-
-    return log;
+    const webhookLogId = await this.webhookDbRepo.create({ source, payload });
+    return await this.producer.enqueueWebhook({
+      source,
+      payload,
+      webhookLogId,
+    });
   }
 
   async updateWebhookLog(
     id: string,
     updates: { event?: string; metadata?: Record<string, any> },
-  ) {
-    await this.repo.update(id, updates);
+  ): Promise<void> {
+    await this.webhookDbRepo.update(id, updates);
   }
 
   async getWebhookLogById(id: string): Promise<WebhookLog | null> {
-    return await this.repo.findOne({ where: { id } });
+    const row = await this.webhookDbRepo.findById(id);
+    if (!row) {
+      return null;
+    }
+
+    return this.mapRowToEntity(row);
   }
 
   /**
@@ -43,39 +44,44 @@ export class WebhookService {
     limit = 20,
     filters?: { source?: string; event?: string; search?: string },
   ): Promise<PaginatedResult<WebhookLog>> {
-    const qb = this.repo
-      .createQueryBuilder("log")
-      .orderBy("log.createdAt", "DESC")
-      .skip((page - 1) * limit)
-      .take(limit);
+    const { rows, total } = await this.webhookDbRepo.findMany({
+      page,
+      limit,
+      source: filters?.source,
+      event: filters?.event,
+      search: filters?.search,
+    });
 
-    if (filters?.source) {
-      qb.andWhere("log.source = :source", { source: filters.source.trim() });
-    }
-
-    if (filters?.event) {
-      qb.andWhere("log.metadata LIKE :event", {
-        event: `%${filters.event.trim()}%`,
-      });
-    }
-
-    if (filters?.search) {
-      // Decode the search parameter to handle escaped characters from frontend
-      const decodedSearch = decodeURIComponent(filters.search.trim());
-
-      // Use JSON_EXTRACT with LIKE for more reliable JSON searching
-      qb.andWhere("JSON_EXTRACT(log.payload, '$') LIKE :search", {
-        search: `%${decodedSearch}%`,
-      });
-    }
-
-    const [items, total] = await qb.getManyAndCount();
+    const items = rows.map((row) => this.mapRowToEntity(row));
 
     return {
       data: items,
       total,
       page,
       limit,
+    };
+  }
+
+  /**
+   * Map database row to WebhookLog entity
+   */
+  private mapRowToEntity(row: {
+    id: string;
+    source: string;
+    event: string | null;
+    payload: Record<string, any>;
+    metadata: Record<string, any> | null;
+    created_at: Date;
+    updated_at: Date;
+  }): WebhookLog {
+    return {
+      id: row.id,
+      source: row.source,
+      event: row.event,
+      payload: row.payload,
+      metadata: row.metadata,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
     };
   }
 }

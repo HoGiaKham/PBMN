@@ -29,6 +29,7 @@ import { TelesalesModule } from "./telesales/telesales.module";
 import { UserGroupsModule } from "./user-groups/user-groups.module";
 import { TelesalesFlowAssignmentModule } from "./telesale-flow/telesales-flow-assignment.module";
 import { IntegrationConfigModule } from "./integration-config/integration-config.module";
+import { AddressModule } from "./address/address.module";
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { IntegrationConfigModule } from "./integration-config/integration-config
     ChatInternalModule,
     TelesalesFlowAssignmentModule,
     IntegrationConfigModule,
+    AddressModule,
   ],
 })
 export class DomainsModule {}

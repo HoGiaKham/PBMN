@@ -25,9 +25,16 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
    */
   async handle(job: Job<FacebookWebhookJob>) {
     try {
-      const { source, payload } = job.data;
+      const { source, payload, webhookLogId } = job.data;
+
+      const existingLog =
+        await this.webhookService.getWebhookLogById(webhookLogId);
+      if (!existingLog) {
+        throw new Error(`Webhook log ${webhookLogId} not found`);
+      }
+
       // Duyệt qua tất cả entry và xử lý trực tiếp
-      return await this.processEntries(source, payload);
+      return await this.processEntries(source, payload, webhookLogId);
     } catch (error) {
       return { ok: false, error: error.message };
     }
@@ -124,7 +131,11 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
    * - Nếu entry có changes → xử lý changes (comment)
    * - Nếu entry có messaging → xử lý messaging (message, referral, delivery, etc.)
    */
-  private async processEntries(source: string, payload: any) {
+  private async processEntries(
+    source: string,
+    payload: any,
+    webhookLogId: string,
+  ) {
     const commentResults = { success: 0, failed: 0 };
     const referralResults = { success: 0, failed: 0 };
     const messageResults = { success: 0, failed: 0 };
@@ -142,12 +153,6 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
       default:
         break;
     }
-
-    const webhookLog = await this.webhookService.handleWebhookLog(
-      source,
-      payload,
-      baseEvent,
-    );
 
     // Track event types và metadata
     const eventTypes = new Set<string>();
@@ -172,12 +177,12 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
                 {
                   entryId: id,
                   change,
-                  webhookLogId: webhookLog.id,
+                  webhookLogId,
                 },
                 commentResults,
                 eventTypes,
                 metadata,
-                webhookLog.id,
+                webhookLogId,
               );
             } else if (
               change.field === "feed" &&
@@ -204,12 +209,12 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
                 {
                   entryId: id,
                   messaging: msg,
-                  webhookLogId: webhookLog.id,
+                  webhookLogId,
                 },
                 referralResults,
                 eventTypes,
                 metadata,
-                webhookLog.id,
+                webhookLogId,
               );
             }
             // Message webhook
@@ -222,12 +227,12 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
                 {
                   entryId: id,
                   messaging: msg,
-                  webhookLogId: webhookLog.id,
+                  webhookLogId,
                 },
                 messageResults,
                 eventTypes,
                 metadata,
-                webhookLog.id,
+                webhookLogId,
               );
             }
             // Delivery webhook
@@ -238,7 +243,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
                 {
                   messaging: msg,
                   // Ưu tiên dùng webhookLogId từ payload (cho retry jobs) hoặc tạo mới
-                  webhookLogId: webhookLog.id,
+                  webhookLogId,
                   retry: payload._retry ?? undefined,
                   entryId: id,
                   entryTime: entry.time,
@@ -247,7 +252,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
                 deliveryResults,
                 eventTypes,
                 metadata,
-                webhookLog.id,
+                webhookLogId,
               );
             } else if (msg.read) {
               eventTypes.add("read");
@@ -265,7 +270,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     }
 
     // Update webhook log với event (facebook_unknown hoặc facebook_page) và metadata
-    await this.webhookService.updateWebhookLog(webhookLog.id, {
+    await this.webhookService.updateWebhookLog(webhookLogId, {
       event: baseEvent,
       metadata,
     });

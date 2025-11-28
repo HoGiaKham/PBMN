@@ -103,6 +103,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
           {
             source: `facebook_delivery_retry_${nextRetry}`,
             payload: retryPayload,
+            webhookLogId: payload.webhookLogId,
           },
           { delay: delayMs },
         );

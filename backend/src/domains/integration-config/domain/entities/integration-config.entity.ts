@@ -5,6 +5,7 @@ import {
 } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { IntegrationProvider, IntegrationType } from "src/shared/enums/integration.enums";
+import { IntegrationConfigData } from "../types/integration-config.types";
 
 /**
  * Entity cho Integration Config
@@ -53,18 +54,14 @@ export class IntegrationConfigEntity extends BaseSnowflakeEntity {
   isActive: boolean;
 
   /**
-   * Thông tin cấu hình (JSON) - chứa token, clientSource, và các thông tin bí mật khác
-   * Ví dụ cho GHTK: { token: "...", clientSource: "...", baseUrl: "..." }
-   * Ví dụ cho GHN: { token: "...", shopId: "...", ... }
+   * Thông tin cấu hình (JSONB) - cấu trúc khác nhau tùy theo provider
+   * - GHN: { token: string, shopIds: string[], webhookSecret?: string }
+   * - GHTK: { token: string, partnerCode?: string, webhookSecret?: string }
+   * - Viettel Post: { token: string, webhookSecret?: string }
+   * - MISA: { token: string, webhookSecret?: string }
    */
-  @Column({ type: "json", name: "config" })
-  config: Record<string, any>;
-
-  /**
-   * Mô tả/ghi chú
-   */
-  @Column({ type: "text", nullable: true, name: "description" })
-  description?: string;
+  @Column({ type: "jsonb", name: "config" })
+  config: IntegrationConfigData;
 
   /**
    * Thứ tự ưu tiên (nếu có nhiều config cùng provider, dùng cái có priority cao nhất)
@@ -75,11 +72,5 @@ export class IntegrationConfigEntity extends BaseSnowflakeEntity {
     name: "priority",
   })
   priority: number;
-
-  /**
-   * Metadata bổ sung (JSON)
-   */
-  @Column({ type: "json", nullable: true, name: "metadata" })
-  metadata?: Record<string, any>;
 }
 

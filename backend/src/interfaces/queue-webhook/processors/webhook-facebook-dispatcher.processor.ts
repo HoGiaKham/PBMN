@@ -23,8 +23,7 @@ export class FacebookWebhookDispatcherProcessor extends WorkerHost {
 		if (!handler) {
 			this.logger.error(`No handler for job: ${job.name}`);
 			throw new Error(`No handler for ${job.name}`);
-		} 
-		this.logger.debug(`Processing job: ${job.name}`);
+		}
 		return handler.handle(job);
 	}
 }
