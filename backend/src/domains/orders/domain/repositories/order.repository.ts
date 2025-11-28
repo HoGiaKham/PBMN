@@ -1,0 +1,233 @@
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { OrderEntity } from "../entities/order.entity";
+import { IOrderRepository } from "./order.repository.interface";
+
+@Injectable()
+export class OrderRepository implements IOrderRepository {
+  constructor(
+    @InjectRepository(OrderEntity)
+    private readonly repository: Repository<OrderEntity>,
+  ) {}
+
+  async findAll(params: {
+    page?: number;
+    limit?: number;
+    status?: string;
+    search?: string;
+  }): Promise<{
+    data: OrderEntity[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    const { page = 1, limit = 20, status, search } = params;
+    const skip = (page - 1) * limit;
+
+    const query = this.repository
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"]);
+
+    if (status) {
+      query.andWhere("order.orderStatus = :status", { status });
+    }
+
+    if (search) {
+      query.andWhere(
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search)",
+        { search: `%${search}%` },
+      );
+    }
+
+    const total = await query.getCount();
+
+    const data = await query
+      .orderBy("order.createdAt", "DESC")
+      .skip(skip)
+      .take(limit)
+      .getMany();
+
+    return { data, total, page, limit };
+  }
+
+  async findById(id: string): Promise<OrderEntity | null> {
+    return this.repository
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"])
+      .where("order.id = :id", { id })
+      .getOne();
+  }
+
+  async findByConversationId(conversationId: string): Promise<OrderEntity[]> {
+    return this.repository
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"])
+      .where("order.conversationId = :conversationId", { conversationId })
+      .orderBy("order.createdAt", "DESC")
+      .getMany();
+  }
+
+  async findByCustomerId(customerId: string): Promise<OrderEntity[]> {
+    return this.repository
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"])
+      .where("order.customerId = :customerId", { customerId })
+      .orderBy("order.createdAt", "DESC")
+      .getMany();
+  }
+
+  async lookupOrders(params: {
+    phone?: string;
+    psid?: string;
+    conversationId?: string;
+  }): Promise<OrderEntity[]> {
+    const { phone, psid, conversationId } = params;
+
+    if (!phone && !psid && !conversationId) {
+      return [];
+    }
+
+    const queryBuilder = this.repository
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"]);
+
+    const conditions: string[] = [];
+    const parameters: Record<string, any> = {};
+
+    if (conversationId) {
+      conditions.push("order.conversationId = :conversationId");
+      parameters.conversationId = conversationId;
+    }
+
+    if (psid) {
+      parameters.psid = psid;
+      const psidConditions: string[] = [
+        "order.sourcePlatformId = :psid",
+        `EXISTS (
+          SELECT 1 
+          FROM jsonb_array_elements(customer.metadata->'sources') AS source_elem
+          WHERE source_elem->>'psid' = CAST(:psid AS text)
+        )`,
+      ];
+      conditions.push(`(${psidConditions.join(" OR ")})`);
+    }
+
+    if (phone) {
+      parameters.phone = phone;
+      const phoneConditions: string[] = [
+        "order.customerPhone = :phone",
+        `EXISTS (
+          SELECT 1 
+          FROM jsonb_array_elements(customer.phones) AS phone_elem
+          WHERE phone_elem->>'international' = CAST(:phone AS text) 
+             OR phone_elem->>'national' = CAST(:phone AS text)
+        )`,
+      ];
+      conditions.push(`(${phoneConditions.join(" OR ")})`);
+    }
+
+    if (conditions.length > 0) {
+      queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
+    }
+
+    return queryBuilder.orderBy("order.createdAt", "DESC").getMany();
+  }
+
+  async create(data: Partial<OrderEntity>): Promise<OrderEntity> {
+    const order = this.repository.create(data);
+    return this.repository.save(order);
+  }
+
+  async update(id: string, data: Partial<OrderEntity>): Promise<OrderEntity> {
+    await this.repository.update(id, data);
+    const updated = await this.findById(id);
+    if (!updated) {
+      throw new Error(`Order with id ${id} not found after update`);
+    }
+    return updated;
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.repository.delete(id);
+  }
+
+  async getStatistics(params: {
+    search?: string;
+  }): Promise<Array<{ status: string; count: string }>> {
+    const { search } = params;
+
+    const query = this.repository
+      .createQueryBuilder("order")
+      .leftJoin("order.creator", "creator")
+      .select("order.orderStatus", "status")
+      .addSelect("COUNT(order.id)", "count")
+      .groupBy("order.orderStatus");
+
+    if (search) {
+      query.andWhere(
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search)",
+        { search: `%${search}%` },
+      );
+    }
+
+    return query.getRawMany<{ status: string; count: string }>();
+  }
+
+  async getDashboardStats(params: {
+    start: Date;
+    end: Date;
+  }): Promise<{
+    orderCount: string;
+    totalAmount: string;
+    productCount: string;
+  }> {
+    const { start, end } = params;
+
+    const result = await this.repository
+      .createQueryBuilder("order")
+      .leftJoin("order.items", "items")
+      .select("COUNT(DISTINCT order.id)", "orderCount")
+      .addSelect("COALESCE(SUM(order.totalAmount), 0)", "totalAmount")
+      .addSelect("COALESCE(SUM(items.quantity), 0)", "productCount")
+      .where("order.createdAt >= :start", { start })
+      .andWhere("order.createdAt <= :end", { end })
+      .getRawOne<{
+        orderCount: string;
+        totalAmount: string;
+        productCount: string;
+      }>();
+
+    return result || {
+      orderCount: "0",
+      totalAmount: "0",
+      productCount: "0",
+    };
+  }
+}
+

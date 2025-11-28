@@ -77,10 +77,5 @@ export enum ShippingMethod {
 export enum ShippingProvider {
   GHN = "ghn", // Giao Hàng Nhanh
   GHTK = "ghtk", // Giao Hàng Tiết Kiệm
-  VNPOST = "vnpost", // Bưu điện Việt Nam
   VIETTEL_POST = "viettel_post", // Viettel Post
-  J_AND_T = "j_and_t", // J&T Express
-  NINJA_VAN = "ninja_van", // Ninja Van
-  GRAB = "grab", // GrabExpress
-  OTHER = "other", // Khác
 }

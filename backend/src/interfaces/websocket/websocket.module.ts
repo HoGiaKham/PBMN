@@ -1,9 +1,8 @@
 import { Module } from "@nestjs/common";
 import { NotificationGateway } from "./gateways/notification.gateway";
-import { GlobalCacheModule } from "src/infrastructure/cache/cache.module";
 
 @Module({
-  imports: [GlobalCacheModule],
+  imports: [],
   providers: [NotificationGateway],
   exports: [NotificationGateway],
 })

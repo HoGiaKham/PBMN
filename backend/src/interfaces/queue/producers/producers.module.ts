@@ -1,11 +1,11 @@
-import { BullModule } from "@nestjs/bullmq";
+import { BullModule, getQueueToken } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
+import { FlowProducer, Queue } from "bullmq";
+import { PREFIX_QUEUE, QUEUES } from "src/shared/value-objects/queue.constants";
 import { QueueConfigs } from "../configs/queue.config";
 import { FacebookSyncProducer } from "./facebook-sync.producer";
 import { WorkflowProducer } from "./workflow.producer";
 import { FacebookProducer } from "./facebook.producer";
-import { FlowProducer } from "bullmq";
-import { PREFIX_QUEUE } from "src/shared/value-objects/queue.constants";
 import { ReportProducer } from "./report.producer";
 import { TelesaleProducer } from "./telesale.producer";
 
@@ -14,11 +14,11 @@ import { TelesaleProducer } from "./telesale.producer";
   providers: [
     {
       provide: FlowProducer,
-      useFactory: () => {
+      inject: [getQueueToken(QUEUES.FACEBOOK_SYNC)],
+      useFactory: (queue: Queue) => {
+        const conn = (queue as any).opts?.connection ?? (queue as any).client;
         return new FlowProducer({
-          connection: {
-            url: process.env.REDIS_URL,
-          },
+          connection: conn,
           prefix: PREFIX_QUEUE,
         });
       },
@@ -30,6 +30,7 @@ import { TelesaleProducer } from "./telesale.producer";
     TelesaleProducer,
   ],
   exports: [
+    FlowProducer,
     FacebookSyncProducer,
     FacebookProducer,
     WorkflowProducer,

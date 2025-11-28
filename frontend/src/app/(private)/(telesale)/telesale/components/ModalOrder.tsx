@@ -559,8 +559,6 @@ const OrderForm = memo(({ task, order, onSuccess, onCancel }: OrderFormProps) =>
 			setCustomerNote(order.customerNote || "")
 		} else {
 			// Populate từ task metadata
-			const metadata = task.metadata ?? {}
-
 			setName(task.customerName || task.customer?.name || "")
 			const customerPhone =
 				task.customer?.phones?.[0]?.national ||

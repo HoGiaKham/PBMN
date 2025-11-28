@@ -17,7 +17,7 @@ import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
 
 const skeletonVariants = {
   initial: { opacity: 0 },
-  animate: { 
+  animate: {
     opacity: 1,
     transition: {
       duration: 0.3
@@ -346,7 +346,7 @@ export default function TelesalesTaskTable({
                           animate: { opacity: 1 },
                           exit: { opacity: 0 },
                           transition: {
-                            opacity: { duration: 0.3, delay: index * 0.03 }
+                            opacity: { duration: 0.3, delay: (index - (tasks.length - 20)) * 0.03 }
                           }
                         }}
                       />
@@ -361,9 +361,9 @@ export default function TelesalesTaskTable({
               {isLoadingMore && (
                 <React.Fragment>
                   {Array.from({ length: 5 }).map((_, index) => (
-                    <TaskTableSkeletonRow 
-                      key={`loading-more-${index}`} 
-                      index={index} 
+                    <TaskTableSkeletonRow
+                      key={`loading-more-${index}`}
+                      index={index}
                     />
                   ))}
                 </React.Fragment>

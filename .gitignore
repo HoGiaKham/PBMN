@@ -59,10 +59,3 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 /backend/yarn-error.log*
 /backend/.DS_Store
 /backend/uploads/
-
-# **/Dockerfile
-# **/dockerfile
-**/docker-compose*.yml
-**/docker-compose*.yaml
-**/compose*.yml
-**/compose*.yaml

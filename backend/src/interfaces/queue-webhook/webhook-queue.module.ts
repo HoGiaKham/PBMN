@@ -1,0 +1,47 @@
+import { BullModule } from "@nestjs/bullmq";
+import { Module } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { WebhookModule } from "src/domains/webhook/webhook.module";
+import { PREFIX_QUEUE, WEBHOOK_QUEUE_CONNECTION } from "src/shared/value-objects/queue.constants";
+import { QueueConfigs } from "./configs/queue.config";
+import { FacebookActionsModule } from "./processors/facebook/facebook-actions/facebook-actions.module";
+import { FacebookWebhookHandler } from "./processors/facebook/facebook-webhook.handler";
+import { FacebookWebhookDispatcherProcessor } from "./processors/webhook-facebook-dispatcher.processor";
+import { WebhookProducersModule } from "./producers/webhook-producers.module";
+import { JobWebhookRegistry } from "./registry/job-registry.service";
+
+@Module({
+  imports: [
+    BullModule.forRootAsync(WEBHOOK_QUEUE_CONNECTION, {
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        return ({
+          connection: {
+            host: config.get("REDIS_WEBHOOK_HOST"),
+            port: config.get<number>("REDIS_WEBHOOK_PORT"),
+            password: config.get("REDIS_WEBHOOK_PASSWORD"),
+            configKey: WEBHOOK_QUEUE_CONNECTION,
+          },
+          prefix: PREFIX_QUEUE,
+        })
+      },
+    }),
+    BullModule.registerQueue(...QueueConfigs),
+    FacebookActionsModule,
+    WebhookModule,
+    WebhookProducersModule,
+  ],
+  providers: [
+    JobWebhookRegistry,
+    FacebookWebhookHandler,
+    FacebookWebhookDispatcherProcessor,
+  ],
+})
+export class WebhookQueueModule {
+  constructor(
+    private readonly registry: JobWebhookRegistry,
+    facebookWebhookHandler: FacebookWebhookHandler,
+  ) {
+    this.registry.register(facebookWebhookHandler);
+  }
+}

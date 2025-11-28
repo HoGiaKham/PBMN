@@ -1,39 +1,39 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  OnModuleDestroy,
-  OnModuleInit,
-} from "@nestjs/common";
-import { QueueEvents } from "bullmq";
-import { NotificationService } from "src/domains/notifications/notifications.service";
-import { FACEBOOK_QUEUE_EVENTS } from "src/shared/value-objects/queue.constants";
+// import {
+//   Inject,
+//   Injectable,
+//   Logger,
+//   OnModuleDestroy,
+//   OnModuleInit,
+// } from "@nestjs/common";
+// import { QueueEvents } from "bullmq";
+// import { NotificationService } from "src/domains/notifications/notifications.service";
+// import { FACEBOOK_QUEUE_EVENTS } from "src/shared/value-objects/queue.constants";
 
-@Injectable()
-export class FacebookQueueEventsBridge
-  implements OnModuleInit, OnModuleDestroy
-{
-  private readonly logger = new Logger(FacebookQueueEventsBridge.name);
+// @Injectable()
+// export class FacebookQueueEventsBridge
+//   implements OnModuleInit, OnModuleDestroy
+// {
+//   private readonly logger = new Logger(FacebookQueueEventsBridge.name);
 
-  constructor(
-    @Inject(FACEBOOK_QUEUE_EVENTS) private readonly queueEvents: QueueEvents,
-    private readonly notificationService: NotificationService,
-  ) {}
+//   constructor(
+//     @Inject(FACEBOOK_QUEUE_EVENTS) private readonly queueEvents: QueueEvents,
+//     private readonly notificationService: NotificationService,
+//   ) {}
 
-  async onModuleInit() {
-    // provider đã waitUntilReady ở factory; dùng luôn
-    this.queueEvents.on("progress", async ({ data }) => {
-      try {
-        const { userId, notification } = data as any;
-        if (notification)
-          this.notificationService.notifyUser(userId, notification);
-      } catch (e: any) {
-        this.logger.error(`Progress handler error: ${e.message}`, e.stack);
-      }
-    });
-  }
+//   async onModuleInit() {
+//     // provider đã waitUntilReady ở factory; dùng luôn
+//     this.queueEvents.on("progress", async ({ data }) => {
+//       try {
+//         const { userId, notification } = data as any;
+//         if (notification)
+//           this.notificationService.notifyUser(userId, notification);
+//       } catch (e: any) {
+//         this.logger.error(`Progress handler error: ${e.message}`, e.stack);
+//       }
+//     });
+//   }
 
-  async onModuleDestroy() {
-    await this.queueEvents.close();
-  }
-}
+//   async onModuleDestroy() {
+//     await this.queueEvents.close();
+//   }
+// }

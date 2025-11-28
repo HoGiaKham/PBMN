@@ -534,7 +534,7 @@ export class FacebookPagesService {
       const updateResult = await this.accountChannelRepo
         .createQueryBuilder()
         .update(AccountChannel)
-        .set({ isActive: false })
+        .set({ isActive: false, roles: [] })
         .where("userId = :userId", { userId })
         .andWhere("accountId = :accountId", { accountId })
         .andWhere("channelId IN (:...channelIds)", { channelIds })

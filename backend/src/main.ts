@@ -5,7 +5,8 @@ import cookieParser from "cookie-parser";
 import { AppModule } from "./app.module";
 import { HttpExceptionFilter } from "./common/exceptions";
 import { LoggingInterceptor } from "./common/interceptors";
-import { RedisIoAdapter } from "./infrastructure/cache/RedisIoAdapter";
+import { RedisIoAdapter } from "./infrastructure/redis/redis-io.adapter";
+// import { RedisIoAdapter } from "./infrastructure/cache/RedisIoAdapter";
 
 async function bootstrap() {
   // const isProd = process.env.NODE_ENV === 'production'
@@ -34,7 +35,6 @@ async function bootstrap() {
 
   const redisIoAdapter = new RedisIoAdapter(app);
   await redisIoAdapter.connectToRedis();
-
   app.useWebSocketAdapter(redisIoAdapter);
 
   app.use(cookieParser());

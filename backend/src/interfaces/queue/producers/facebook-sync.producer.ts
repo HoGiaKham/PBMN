@@ -1,15 +1,14 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
+import { createHash } from "crypto";
+import { formatTimestampKeyForQueue } from "src/common/helper/date-time.helper";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import {
   SyncAccountJob,
   SyncAdAccountJob,
-  SyncCampaignsJob,
-  SyncPageJob,
+  SyncPageJob
 } from "../interfaces/facebook-sync-jobs";
-import { formatTimestampKeyForQueue } from "src/common/helper/date-time.helper";
-import { createHash } from "crypto";
 
 /**
  * FacebookSyncProducer
@@ -94,23 +93,6 @@ export class FacebookSyncProducer {
       removeOnComplete: true,
       removeOnFail: true,
       priority: options?.priority,
-    });
-  }
-
-  /**
-   * Job: SYNC_CAMPAIGNS
-   * -----------------------
-   * Được gọi để đồng bộ dữ liệu chiến dịch từ một tài khoản quảng cáo cụ thể.
-   * Thường được gọi sau khi tài khoản quảng cáo đã được kết nối thành công.
-   */
-  enqueueSyncFbCampaigns(payload: SyncCampaignsJob) {
-    this.logger.debug(
-      "[Producer] enqueueSyncFbCampaigns",
-      `${JOBS.SYNC_CAMPAIGNS}:user_${payload.userId}:account_${payload.accountId}:${payload.providerChannelId}:campaigns`,
-    );
-
-    return this.queue.add(JOBS.SYNC_CAMPAIGNS, payload, {
-      jobId: `${JOBS.SYNC_CAMPAIGNS}:user_${payload.userId}:account_${payload.accountId}:${payload.providerChannelId}:campaigns`,
     });
   }
 

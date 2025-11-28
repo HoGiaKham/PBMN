@@ -1,11 +1,14 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { QUEUES } from "src/shared/value-objects/queue.constants";
+import { MAIN_QUEUE_CONNECTION, QUEUES } from "src/shared/value-objects/queue.constants";
 import { JobRegistry } from "../registry/job-registry.service";
 
 @Injectable()
-@Processor(QUEUES.FACEBOOK, { concurrency: 50 })
+@Processor(
+  { name: QUEUES.FACEBOOK, configKey: MAIN_QUEUE_CONNECTION },
+  { concurrency: 50 }
+)
 export class FacebookDispatcherProcessor extends WorkerHost {
   private readonly logger = new Logger(FacebookDispatcherProcessor.name);
 
@@ -13,6 +16,8 @@ export class FacebookDispatcherProcessor extends WorkerHost {
     super();
   }
   async process(job: Job): Promise<any> {
+    console.log(job.name);
+    
     const handler = this.registry.get(job.name);
     if (!handler) {
       this.logger.error(`No handler for job: ${job.name}`);

@@ -1,11 +1,14 @@
 import { Processor, WorkerHost } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { QUEUES } from "src/shared/value-objects/queue.constants";
+import { MAIN_QUEUE_CONNECTION, QUEUES } from "src/shared/value-objects/queue.constants";
 import { JobRegistry } from "../registry/job-registry.service";
 
 @Injectable()
-@Processor(QUEUES.REPORT, { concurrency: 1 })
+@Processor(
+  { name: QUEUES.REPORT, configKey: MAIN_QUEUE_CONNECTION },
+  { concurrency: 1 }
+)
 export class ReportDispatcherProcessor extends WorkerHost {
   private readonly logger = new Logger(ReportDispatcherProcessor.name);
 

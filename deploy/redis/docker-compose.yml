@@ -1,0 +1,68 @@
+version: '3.9'
+
+services:
+  # ======================================================================================
+  # 1. REDIS CACHE (TTL Cache, LRU, không cần persistence)
+  # ======================================================================================
+  redis-cache:
+    image: redis:7-alpine
+    container_name: redis-cache
+    restart: unless-stopped
+    command: >
+      redis-server --requirepass ${REDIS_CACHE_PASSWORD} --appendonly no --save "" --maxmemory 300mb --maxmemory-policy allkeys-lru --hz 50
+    ports:
+      - "6380:6379"
+    env_file: .env
+    volumes:
+      - redis_cache_data:/data
+
+  # ======================================================================================
+  # 2. REDIS QUEUE MAIN (Automation, workflow, cron jobs → cần persistence)
+  # ======================================================================================
+  redis-queue-main:
+    image: redis:7-alpine
+    container_name: redis-queue-main
+    restart: unless-stopped
+    command: >
+      redis-server --requirepass ${REDIS_QUEUE_MAIN_PASSWORD} --appendonly yes --appendfsync everysec --save 60 1000 --stop-writes-on-bgsave-error yes --maxmemory 0 --maxmemory-policy noeviction --hz 50
+    ports:
+      - "6381:6379"
+    env_file: .env
+    volumes:
+      - redis_queue_main_data:/data
+
+  # ======================================================================================
+  # 3. REDIS PUBSUB (WebSocket socket.io adapter → KHÔNG persistence)
+  # ======================================================================================
+  redis-pubsub:
+    image: redis:7-alpine
+    container_name: redis-pubsub
+    restart: unless-stopped
+    command: >
+      redis-server --requirepass ${REDIS_PUBSUB_PASSWORD} --appendonly no --save "" --client-output-buffer-limit pubsub 256mb 64mb 60 --maxmemory 200mb --maxmemory-policy allkeys-lru --hz 50
+    ports:
+      - "6382:6379"
+    env_file: .env
+    volumes:
+      - redis_pubsub_data:/data
+
+  # ======================================================================================
+  # 4. REDIS WEBHOOK (burst inbound webhook → không persistence)
+  # ======================================================================================
+  redis-webhook:
+    image: redis:7-alpine
+    container_name: redis-webhook
+    restart: unless-stopped
+    command: >
+      redis-server --requirepass ${REDIS_WEBHOOK_PASSWORD} --appendonly no --save "" --maxmemory 800mb --maxmemory-policy noeviction --hz 50
+    ports:
+      - "6384:6379"
+    env_file: .env
+    volumes:
+      - redis_webhook_data:/data
+
+volumes:
+  redis_cache_data:
+  redis_queue_main_data:
+  redis_pubsub_data:
+  redis_webhook_data:

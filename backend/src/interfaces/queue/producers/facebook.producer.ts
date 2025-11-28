@@ -5,7 +5,7 @@ import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { formatTimestampKeyForQueue } from "src/common/helper/date-time.helper";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import { AdCreatorJob } from "../interfaces/facebook-jobs";
-import { FacebookWebhookJob } from "../interfaces/facebook-webhook";
+import { FacebookWebhookJob } from "src/interfaces/queue-webhook/interfaces/facebook-webhook";
 
 @Injectable()
 export class FacebookProducer {
