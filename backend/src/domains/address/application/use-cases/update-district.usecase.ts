@@ -3,6 +3,7 @@ import { DistrictRepositoryToken, ProvinceRepositoryToken } from "src/shared/tok
 import { IDistrictRepository } from "../../domain/repositories/district.repository.interface";
 import { IProvinceRepository } from "../../domain/repositories/province.repository.interface";
 import { UpdateDistrictDto } from "../dto/update-district.dto";
+import { AddressCacheService } from "../../domain/services/address-cache.service";
 
 @Injectable()
 export class UpdateDistrictUseCase {
@@ -11,6 +12,7 @@ export class UpdateDistrictUseCase {
     private readonly repository: IDistrictRepository,
     @Inject(ProvinceRepositoryToken)
     private readonly provinceRepository: IProvinceRepository,
+    private readonly cacheService: AddressCacheService,
   ) {}
 
   async execute(id: string, dto: UpdateDistrictDto): Promise<void> {
@@ -36,6 +38,14 @@ export class UpdateDistrictUseCase {
     }
 
     await this.repository.update(id, dto);
+
+    // Invalidate districts cache của province cũ và mới (nếu có thay đổi)
+    if (district.provinceId) {
+      await this.cacheService.clearDistrictsCache(district.provinceId);
+    }
+    if (dto.provinceId && dto.provinceId !== district.provinceId) {
+      await this.cacheService.clearDistrictsCache(dto.provinceId);
+    }
   }
 }
 

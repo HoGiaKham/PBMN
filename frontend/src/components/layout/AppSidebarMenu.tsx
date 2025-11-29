@@ -127,6 +127,12 @@ export const menuItems: MenuItem[] = [
     icon: <FolderCog size={sizeIcon} />,
     children: [
       {
+        label: "Quản lý địa chỉ",
+        href: "/addresses",
+        icon: <Bot size={sizeIcon} />,
+        permission: "main.automation",
+      },
+      {
         label: "Cài đặt tự động hóa",
         href: "/automation",
         icon: <Bot size={sizeIcon} />,

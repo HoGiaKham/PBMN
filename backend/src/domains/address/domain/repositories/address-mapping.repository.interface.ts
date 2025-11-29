@@ -1,5 +1,6 @@
 import { AddressMappingEntity, AddressType } from "../entities/address-mapping.entity";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
+import { SelectQueryBuilder } from "typeorm";
 
 export interface IAddressMappingRepository {
   findById(id: string): Promise<AddressMappingEntity | null>;
@@ -17,6 +18,11 @@ export interface IAddressMappingRepository {
     addressType: AddressType,
     internalId: string,
   ): Promise<AddressMappingEntity[]>;
+  findByInternalIdsAndType(
+    addressType: AddressType,
+    internalIds: string[],
+  ): Promise<AddressMappingEntity[]>;
+  createQueryBuilder(alias: string): SelectQueryBuilder<AddressMappingEntity>;
   create(entity: Partial<AddressMappingEntity>): Promise<AddressMappingEntity>;
   update(id: string, entity: Partial<AddressMappingEntity>): Promise<void>;
   delete(id: string): Promise<void>;

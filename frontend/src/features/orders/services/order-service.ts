@@ -2,27 +2,15 @@ import { httpRequest, buildQueryParams } from "@/lib/server"
 import type { Order, CreateOrderDto, UpdateOrderDto } from "../types/order.types"
 import type { OrderStatus } from "@/features/orders"
 import { PaginatedResult } from "@/lib/shared/types"
-
-export interface GetAllOrdersParams {
-  status?: string
-  search?: string
-  page?: number
-  limit?: number
-}
-
-export interface GetOrderStatisticsParams {
-  search?: string
-}
-
-export interface OrderStatisticsItem {
-  status: string
-  count: number
-}
-
-export interface OrderStatisticsResponse {
-  statistics: OrderStatisticsItem[]
-  total: number
-}
+import type {
+  GetAllOrdersParams,
+  GetOrderStatisticsParams,
+  OrderStatisticsResponse,
+} from "../types/service.types"
+import type {
+  GetOrderDashboardParams,
+  OrderDashboardResponse,
+} from "../types/dashboard.types"
 
 /**
  * Lấy tất cả đơn hàng
@@ -103,55 +91,6 @@ export async function getOrderStatistics(
   return httpRequest("/orders/statistics", { method: "GET", query })
 }
 
-export interface GetOrderDashboardParams {
-  fromDate?: string
-  toDate?: string
-}
-
-export interface OrderDashboardData {
-  today: {
-    orderCount: number
-    totalAmount: number
-    productCount: number
-  }
-  yesterday: {
-    orderCount: number
-    totalAmount: number
-    productCount: number
-  }
-  thisWeek: {
-    orderCount: number
-    totalAmount: number
-    productCount: number
-  }
-  previousWeek: {
-    orderCount: number
-    totalAmount: number
-    productCount: number
-  }
-  thisMonth: {
-    orderCount: number
-    totalAmount: number
-    productCount: number
-  }
-  previousMonth: {
-    orderCount: number
-    totalAmount: number
-    productCount: number
-  }
-}
-
-export interface OrderDashboardTrendData {
-  date: string
-  orderCount: number
-  totalAmount: number
-  productCount: number
-}
-
-export interface OrderDashboardResponse {
-  summary: OrderDashboardData
-  trend: OrderDashboardTrendData[]
-}
 
 /**
  * Lấy dữ liệu dashboard đơn hàng
@@ -161,4 +100,58 @@ export async function getOrderDashboard(
 ): Promise<OrderDashboardResponse> {
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/orders/dashboard", { method: "GET", query })
+}
+
+/**
+ * Tính phí vận chuyển
+ */
+export interface CalculateShippingFeeDto {
+  provider: string
+  configId?: string
+  fromProvinceId?: string
+  fromDistrictId?: string
+  fromWardId?: string
+  fromDistrictIdGHN?: number
+  fromWardCode?: string
+  toProvinceId?: string
+  toDistrictId?: string
+  toWardId?: string
+  toDistrictIdGHN?: number
+  toWardCode?: string
+  weight: number
+  length?: number
+  width?: number
+  height?: number
+  items?: Array<{
+    name: string
+    quantity: number
+    weight?: number
+    length?: number
+    width?: number
+    height?: number
+  }>
+  serviceId?: number
+  serviceTypeId?: number | null
+  insuranceValue?: number
+  codFailedAmount?: number
+  coupon?: string | null
+}
+
+export interface CalculateShippingFeeResponse {
+  fee: number
+  totalFee?: number
+  serviceFee?: number
+  insuranceFee?: number
+  codFee?: number
+  [key: string]: any
+}
+
+export async function calculateShippingFee(
+  orderId: string,
+  dto: CalculateShippingFeeDto,
+): Promise<CalculateShippingFeeResponse> {
+  return httpRequest(`/orders/${orderId}/shipments/calculate-fee`, {
+    method: "POST",
+    body: dto,
+  })
 }

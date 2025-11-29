@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, OnModuleInit } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ProvinceEntity } from "./domain/entities/province.entity";
 import { DistrictEntity } from "./domain/entities/district.entity";
@@ -28,11 +28,13 @@ import { FindWardsUseCase } from "./application/use-cases/find-wards.usecase";
 import { UpdateWardUseCase } from "./application/use-cases/update-ward.usecase";
 import { DeleteWardUseCase } from "./application/use-cases/delete-ward.usecase";
 import { CreateAddressMappingUseCase } from "./application/use-cases/create-address-mapping.usecase";
+import { FindAddressMappingsUseCase } from "./application/use-cases/find-address-mappings.usecase";
 import { MapAddressUseCase } from "./application/use-cases/map-address.usecase";
 import { GetFullAddressInfoUseCase } from "./application/use-cases/get-full-address-info.usecase";
 import { WarmupAddressCacheUseCase } from "./application/use-cases/warmup-address-cache.usecase";
 import { AddressMapperService } from "./domain/services/address-mapper.service";
 import { AddressCacheService } from "./domain/services/address-cache.service";
+import { AddressMappingLoaderService } from "./domain/services/address-mapping-loader.service";
 
 @Module({
   imports: [
@@ -65,6 +67,7 @@ import { AddressCacheService } from "./domain/services/address-cache.service";
     // Services
     AddressMapperService,
     AddressCacheService,
+    AddressMappingLoaderService,
     // Province use cases
     CreateProvinceUseCase,
     FindProvincesUseCase,
@@ -82,6 +85,7 @@ import { AddressCacheService } from "./domain/services/address-cache.service";
     DeleteWardUseCase,
     // Mapping use cases
     CreateAddressMappingUseCase,
+    FindAddressMappingsUseCase,
     MapAddressUseCase,
     GetFullAddressInfoUseCase,
     WarmupAddressCacheUseCase,
@@ -97,5 +101,14 @@ import { AddressCacheService } from "./domain/services/address-cache.service";
     GetFullAddressInfoUseCase,
   ],
 })
-export class AddressModule {}
+export class AddressModule implements OnModuleInit {
+  constructor(private readonly warmupUseCase: WarmupAddressCacheUseCase) {}
+
+  async onModuleInit() {
+    // Warmup cache khi module khởi tạo (chạy async, không block startup)
+    this.warmupUseCase.execute().catch((err) => {
+      console.error("Failed to warmup address cache on module init:", err);
+    });
+  }
+}
 

@@ -7,9 +7,10 @@ import { TrackingUseCase } from "./use-cases/tracking.usecase";
 import { CalculateFeeUseCase } from "./use-cases/calculate-fee.usecase";
 import { GHTKShippingProvider } from "./ghtk.shipping-provider";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
+import { AddressModule } from "src/domains/address/address.module";
 
 @Module({
-  imports: [HttpModule],
+  imports: [HttpModule, AddressModule],
   providers: [
     GHTKClient,
     CreateOrderUseCase,

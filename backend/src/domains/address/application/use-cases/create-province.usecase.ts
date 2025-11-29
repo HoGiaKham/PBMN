@@ -3,12 +3,14 @@ import { ProvinceRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IProvinceRepository } from "../../domain/repositories/province.repository.interface";
 import { CreateProvinceDto } from "../dto/create-province.dto";
 import { ProvinceEntity } from "../../domain/entities/province.entity";
+import { AddressCacheService } from "../../domain/services/address-cache.service";
 
 @Injectable()
 export class CreateProvinceUseCase {
   constructor(
     @Inject(ProvinceRepositoryToken)
     private readonly repository: IProvinceRepository,
+    private readonly cacheService: AddressCacheService,
   ) {}
 
   async execute(dto: CreateProvinceDto): Promise<ProvinceEntity> {
@@ -18,7 +20,12 @@ export class CreateProvinceUseCase {
       throw new ConflictException(`Province with code ${dto.code} already exists`);
     }
 
-    return this.repository.create(dto);
+    const province = await this.repository.create(dto);
+
+    // Invalidate provinces cache
+    await this.cacheService.clearProvincesCache();
+
+    return province;
   }
 }
 

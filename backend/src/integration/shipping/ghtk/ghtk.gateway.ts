@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { GHTKShippingProvider } from "./ghtk.shipping-provider";
-import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
+import {
+  CreateShipmentPayload,
+  CalculateFeePayload,
+} from "src/application/shipping/ports/shipping-provider.port";
 
 /**
  * Gateway cho GHTK
@@ -17,26 +20,20 @@ export class GHTKGateway {
   }
 
   async tracking(trackingCode: string, options?: { token?: string; clientSource?: string }) {
-    return this.provider.getTrackingStatus(trackingCode, options);
+    return this.provider.getTrackingStatus({
+      trackingCode,
+      ...options,
+    });
   }
 
   async cancelOrder(trackingCode: string, options?: { token?: string; clientSource?: string }) {
-    return this.provider.cancelShipment(trackingCode, options);
+    return this.provider.cancelShipment({
+      trackingCode,
+      ...options,
+    });
   }
 
-  async calculateFee(payload: {
-    pickProvince: string;
-    pickDistrict: string;
-    pickWard: string;
-    province: string;
-    district: string;
-    ward: string;
-    weight: number;
-    value?: number;
-    transport?: string;
-    token?: string;
-    clientSource?: string;
-  }) {
+  async calculateFee(payload: CalculateFeePayload) {
     return this.provider.calculateFee(payload);
   }
 }

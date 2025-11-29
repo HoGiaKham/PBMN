@@ -2,26 +2,19 @@ import { Injectable } from "@nestjs/common";
 import { GHNClient } from "../ghn.client";
 import { CalculateFeeDto } from "../dtos/calculate-fee.dto";
 import { FeeResult } from "src/application/shipping/ports/shipping-provider.port";
+import { CalculateOrderMapper } from "../mappers/calculate-order.mapper";
+import { GHN_API_ENDPOINTS } from "../constants/ghn-api.constants";
 
 @Injectable()
 export class CalculateFeeUseCase {
   constructor(private client: GHNClient) {}
 
   async execute(input: CalculateFeeDto): Promise<FeeResult> {
-    const payload = {
-      from_district_id: input.fromDistrictId,
-      from_ward_code: input.fromWardCode,
-      to_district_id: input.toDistrictId,
-      to_ward_code: input.toWardCode,
-      weight: input.weight,
-      service_type_id: input.serviceTypeId,
-      service_id: input.serviceId,
-      insurance_value: input.insuranceValue || 0,
-      coupon: input.coupon,
-    };
+    // Sử dụng mapper để convert payload sang format GHN API
+    const payload = CalculateOrderMapper.toGHNCalculateFee(input);
 
     const response = await this.client.post(
-      "/shiip/public-api/v2/shipping-order/fee",
+      GHN_API_ENDPOINTS.CALCULATE_FEE,
       payload,
       input.token || "",
       input.shopId,

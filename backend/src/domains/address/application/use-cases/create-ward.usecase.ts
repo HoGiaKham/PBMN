@@ -4,6 +4,7 @@ import { IWardRepository } from "../../domain/repositories/ward.repository.inter
 import { IDistrictRepository } from "../../domain/repositories/district.repository.interface";
 import { CreateWardDto } from "../dto/create-ward.dto";
 import { WardEntity } from "../../domain/entities/ward.entity";
+import { AddressCacheService } from "../../domain/services/address-cache.service";
 
 @Injectable()
 export class CreateWardUseCase {
@@ -12,6 +13,7 @@ export class CreateWardUseCase {
     private readonly repository: IWardRepository,
     @Inject(DistrictRepositoryToken)
     private readonly districtRepository: IDistrictRepository,
+    private readonly cacheService: AddressCacheService,
   ) {}
 
   async execute(dto: CreateWardDto): Promise<WardEntity> {
@@ -27,7 +29,12 @@ export class CreateWardUseCase {
       throw new ConflictException(`Ward with code ${dto.code} already exists`);
     }
 
-    return this.repository.create(dto);
+    const ward = await this.repository.create(dto);
+
+    // Invalidate wards cache của district này
+    await this.cacheService.clearWardsCache(dto.districtId);
+
+    return ward;
   }
 }
 

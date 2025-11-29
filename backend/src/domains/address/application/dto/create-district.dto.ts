@@ -1,4 +1,5 @@
-import { IsString, IsUUID, MinLength } from "class-validator";
+import { IsString, MinLength } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 
 export class CreateDistrictDto {
   @IsString()
@@ -9,7 +10,7 @@ export class CreateDistrictDto {
   @MinLength(1)
   code: string;
 
-  @IsUUID()
+  @IsUUID7()
   provinceId: string;
 }
 

@@ -63,9 +63,9 @@ export class CustomerEntity extends BaseSnowflakeEntity {
   @Column({ type: "jsonb", nullable: true, name: "addresses" })
   addresses?: Array<{
     address?: string;
-    city?: string;
-    state?: string;
-    postalCode?: string;
+    provinceId?: string;
+    districtId?: string;
+    wardId?: string;
     country?: string;
     isDefault?: boolean;
   }>;
@@ -97,17 +97,24 @@ export interface CustomerMetadata {
  */
 export interface CustomerSourceMetadata {
   /**
-   * ID của Facebook Page mà customer đã nhắn tin
+   * Provider ID (ID của provider/channel - thay thế pageId)
+   * Ví dụ: Facebook Page ID, Zalo OA ID, etc.
    */
-  pageId: string;
+  providerId: string;
 
   /**
-   * ID của conversation trên Facebook
+   * Channel ID (ID của kênh/trang trong hệ thống)
+   */
+  channelId?: string;
+
+  /**
+   * ID của conversation
    */
   conversationId: string;
 
   /**
-   * Facebook Page-Scoped ID của customer trên page này
+   * Platform-Scoped ID của customer trên provider này
+   * Ví dụ: Facebook PSID, Zalo User ID, etc.
    */
   psid: string;
 

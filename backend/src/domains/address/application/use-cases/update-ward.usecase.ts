@@ -3,6 +3,7 @@ import { WardRepositoryToken, DistrictRepositoryToken } from "src/shared/tokens/
 import { IWardRepository } from "../../domain/repositories/ward.repository.interface";
 import { IDistrictRepository } from "../../domain/repositories/district.repository.interface";
 import { UpdateWardDto } from "../dto/update-ward.dto";
+import { AddressCacheService } from "../../domain/services/address-cache.service";
 
 @Injectable()
 export class UpdateWardUseCase {
@@ -11,6 +12,7 @@ export class UpdateWardUseCase {
     private readonly repository: IWardRepository,
     @Inject(DistrictRepositoryToken)
     private readonly districtRepository: IDistrictRepository,
+    private readonly cacheService: AddressCacheService,
   ) {}
 
   async execute(id: string, dto: UpdateWardDto): Promise<void> {
@@ -36,6 +38,14 @@ export class UpdateWardUseCase {
     }
 
     await this.repository.update(id, dto);
+
+    // Invalidate wards cache của district cũ và mới (nếu có thay đổi)
+    if (ward.districtId) {
+      await this.cacheService.clearWardsCache(ward.districtId);
+    }
+    if (dto.districtId && dto.districtId !== ward.districtId) {
+      await this.cacheService.clearWardsCache(dto.districtId);
+    }
   }
 }
 

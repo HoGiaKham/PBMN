@@ -4,6 +4,7 @@ import { IDistrictRepository } from "../../domain/repositories/district.reposito
 import { IProvinceRepository } from "../../domain/repositories/province.repository.interface";
 import { CreateDistrictDto } from "../dto/create-district.dto";
 import { DistrictEntity } from "../../domain/entities/district.entity";
+import { AddressCacheService } from "../../domain/services/address-cache.service";
 
 @Injectable()
 export class CreateDistrictUseCase {
@@ -12,6 +13,7 @@ export class CreateDistrictUseCase {
     private readonly repository: IDistrictRepository,
     @Inject(ProvinceRepositoryToken)
     private readonly provinceRepository: IProvinceRepository,
+    private readonly cacheService: AddressCacheService,
   ) {}
 
   async execute(dto: CreateDistrictDto): Promise<DistrictEntity> {
@@ -27,7 +29,12 @@ export class CreateDistrictUseCase {
       throw new ConflictException(`District with code ${dto.code} already exists`);
     }
 
-    return this.repository.create(dto);
+    const district = await this.repository.create(dto);
+
+    // Invalidate districts cache của province này
+    await this.cacheService.clearDistrictsCache(dto.provinceId);
+
+    return district;
   }
 }
 

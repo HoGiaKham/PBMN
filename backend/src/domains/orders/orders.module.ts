@@ -34,6 +34,8 @@ import { DeleteOrderUseCase } from "./application/use-cases/delete-order.usecase
 import { GetOrderStatisticsUseCase } from "./application/use-cases/get-order-statistics.usecase";
 import { GetOrderDashboardUseCase } from "./application/use-cases/get-order-dashboard.usecase";
 import { CreateShipmentUseCase } from "./application/use-cases/create-shipment.usecase";
+import { CalculateShippingFeeUseCase } from "./application/use-cases/calculate-shipping-fee.usecase";
+import { AddressModule } from "../address/address.module";
 
 @Module({
   imports: [
@@ -47,6 +49,7 @@ import { CreateShipmentUseCase } from "./application/use-cases/create-shipment.u
       CustomerEntity,
     ]),
     CustomersModule,
+    AddressModule,
   ],
   controllers: [OrdersController, OrderShipmentsController],
   providers: [
@@ -82,6 +85,7 @@ import { CreateShipmentUseCase } from "./application/use-cases/create-shipment.u
     GetOrderStatisticsUseCase,
     GetOrderDashboardUseCase,
     CreateShipmentUseCase,
+    CalculateShippingFeeUseCase,
   ],
   exports: [
     OrderRepositoryToken,

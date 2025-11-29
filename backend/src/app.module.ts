@@ -15,6 +15,7 @@ import { WebsocketModule } from "./interfaces/websocket/websocket.module";
 import { ShippingModule } from "./application/shipping/shipping.module";
 import { GHTKModule } from "./integration/shipping/ghtk/ghtk.module";
 import { GHNModule } from "./integration/shipping/ghn/ghn.module";
+import { ViettelPostModule } from "./integration/shipping/viettel-post/viettel-post.module";
 import { isTrue } from "./common/helper/handle-value-type.helper";
 import { RedisModule } from "./infrastructure/redis/redis.module";
  
@@ -42,6 +43,7 @@ import { RedisModule } from "./infrastructure/redis/redis.module";
     ShippingModule, // Phải import trước các shipping provider modules
     GHTKModule, // Shipping provider module - sẽ tự đăng ký vào factory
     GHNModule, // Shipping provider module - sẽ tự đăng ký vào factory
+    ViettelPostModule, // Shipping provider module - sẽ tự đăng ký vào factory
     CommonModule,
     DomainsModule,
     WebsocketModule,

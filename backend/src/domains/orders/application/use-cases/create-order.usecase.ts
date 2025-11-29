@@ -19,7 +19,7 @@ export class CreateOrderUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   private mapTaskSourceToCustomerSource(
     sourceType?: TelesalesTaskSourceType,
@@ -62,25 +62,36 @@ export class CreateOrderUseCase {
 
   private mergeCustomerMetadata(
     existingMetadata: CustomerMetadata | undefined | null,
-    taskMetadata: any,
+    sourceMetadata: {
+      providerId?: string;
+      channelId?: string;
+      conversationId?: string;
+      psid?: string;
+      phones?: Array<{ international?: string; national?: string }>;
+    },
   ): CustomerMetadata {
     const existingSources = existingMetadata?.sources || [];
     const newSources: CustomerSourceMetadata[] = [];
 
-    const pageId = taskMetadata?.pageId || taskMetadata?.channelId;
-    const conversationId = taskMetadata?.conversationId;
-    const psid = taskMetadata?.psid;
+    const providerId = sourceMetadata?.providerId;
+    const channelId = sourceMetadata?.channelId;
+    const conversationId = sourceMetadata?.conversationId;
+    const psid = sourceMetadata?.psid;
 
-    if (pageId && conversationId && psid) {
+    if (providerId && conversationId && psid) {
       const newSource: CustomerSourceMetadata = {
-        pageId: String(pageId),
+        providerId: String(providerId),
         conversationId: String(conversationId),
         psid: String(psid),
       };
 
-      if (taskMetadata.phones) {
-        if (Array.isArray(taskMetadata.phones)) {
-          newSource.phones = taskMetadata.phones.map((p: any) => ({
+      if (channelId) {
+        newSource.channelId = String(channelId);
+      }
+
+      if (sourceMetadata.phones) {
+        if (Array.isArray(sourceMetadata.phones)) {
+          newSource.phones = sourceMetadata.phones.map((p: any) => ({
             international: p.international || p.internationalNumber || "",
             national: p.national || p.nationalNumber || p.formattedNumber || "",
           }));
@@ -88,7 +99,7 @@ export class CreateOrderUseCase {
       }
 
       const sourceExists = existingSources.some(
-        (s) => s.pageId === newSource.pageId && s.psid === newSource.psid,
+        (s) => s.providerId === newSource.providerId && s.psid === newSource.psid,
       );
 
       if (!sourceExists) {
@@ -99,6 +110,46 @@ export class CreateOrderUseCase {
     return {
       sources: [...existingSources, ...newSources],
     };
+  }
+
+  private normalizeShippingAddress(
+    address?: CreateOrderDto["shippingAddress"],
+  ):
+    | {
+      addressLine?: string;
+      provinceId?: string;
+      districtId?: string;
+      wardId?: string;
+      country: string;
+    }
+    | null {
+    if (!address) {
+      return null;
+    }
+
+    const normalizePart = (value?: string | null) => {
+      const trimmed = value?.trim();
+      return trimmed && trimmed.length > 0 ? trimmed : undefined;
+    };
+
+    return {
+      addressLine: normalizePart(address.address),
+      provinceId: address.provinceId || undefined,
+      districtId: address.districtId || undefined,
+      wardId: address.wardId || undefined,
+      country: normalizePart(address.country) || "VN",
+    };
+  }
+
+  private calculateTotalWeight(items: CreateOrderDto["items"]): number {
+    if (!items || items.length === 0) {
+      return 0;
+    }
+
+    return items.reduce((sum, item) => {
+      const itemWeight = typeof item.weight === "number" ? item.weight : 0;
+      return sum + itemWeight * (item.quantity || 0);
+    }, 0);
   }
 
   async execute(userId: string, dto: CreateOrderDto): Promise<OrderEntity> {
@@ -117,6 +168,19 @@ export class CreateOrderUseCase {
           where: { id: dto.taskId },
         });
       }
+
+      // Normalize shipping address từ shippingAddress object hoặc từ các field riêng lẻ
+      const shippingDestination = dto.shippingAddress
+        ? this.normalizeShippingAddress(dto.shippingAddress)
+        : dto.shippingAddressLine || dto.shippingProvinceId || dto.shippingDistrictId || dto.shippingWardId
+          ? {
+            addressLine: dto.shippingAddressLine,
+            provinceId: dto.shippingProvinceId,
+            districtId: dto.shippingDistrictId,
+            wardId: dto.shippingWardId,
+            country: dto.shippingCountry || "VN",
+          }
+          : null;
 
       if (dto.customerId) {
         const existingCustomer = await customerRepo.findOne({
@@ -137,10 +201,32 @@ export class CreateOrderUseCase {
             updateData.phones = this.mergePhones(existingCustomer.phones, [phoneObject]);
           }
 
+          // Merge customer metadata từ task hoặc từ DTO
+          const sourceMetadata: {
+            providerId?: string;
+            channelId?: string;
+            conversationId?: string;
+            psid?: string;
+            phones?: Array<{ international?: string; national?: string }>;
+          } = {};
+
           if (task?.metadata) {
+            sourceMetadata.providerId = task.metadata.providerId ?? undefined;
+            sourceMetadata.channelId = task.metadata.channelId ?? dto.channelId ?? undefined;
+            sourceMetadata.conversationId = task.metadata.conversationId ?? undefined;
+            sourceMetadata.psid = task.metadata.psid ?? undefined;
+          } else {
+            // Nếu không có task, lấy từ DTO
+            sourceMetadata.providerId = dto.providerId;
+            sourceMetadata.channelId = dto.channelId;
+            sourceMetadata.conversationId = dto.conversationId;
+            sourceMetadata.psid = dto.sourcePlatformId;
+          }
+
+          if (sourceMetadata.providerId || sourceMetadata.conversationId || sourceMetadata.psid) {
             updateData.metadata = this.mergeCustomerMetadata(
               existingCustomer.metadata,
-              task.metadata,
+              sourceMetadata,
             );
           }
 
@@ -178,32 +264,56 @@ export class CreateOrderUseCase {
           phones = this.mergePhones(phones, taskPhones);
         }
 
-        let metadata: CustomerMetadata | undefined = undefined;
+        // Build customer metadata từ task hoặc từ DTO
+        const sourceMetadata: {
+          providerId?: string;
+          channelId?: string;
+          conversationId?: string;
+          psid?: string;
+          phones?: Array<{ international?: string; national?: string }>;
+        } = {};
+
         if (task?.metadata) {
-          metadata = this.mergeCustomerMetadata(null, task.metadata);
+          sourceMetadata.providerId = task.metadata.providerId ?? undefined;
+          sourceMetadata.channelId = task.metadata.channelId ?? dto.channelId ?? undefined;
+          sourceMetadata.conversationId = task.metadata.conversationId ?? undefined;
+          sourceMetadata.psid = task.metadata.psid ?? undefined;
+        } else {
+          // Nếu không có task, lấy từ DTO
+          sourceMetadata.providerId = dto.providerId;
+          sourceMetadata.channelId = dto.channelId;
+          sourceMetadata.conversationId = dto.conversationId;
+          sourceMetadata.psid = dto.sourcePlatformId;
+        }
+
+        let metadata: CustomerMetadata | undefined = undefined;
+        if (sourceMetadata.providerId || sourceMetadata.conversationId || sourceMetadata.psid) {
+          metadata = this.mergeCustomerMetadata(null, sourceMetadata);
         }
 
         const source = task?.sourceType
           ? this.mapTaskSourceToCustomerSource(task.sourceType)
           : CustomerSource.MANUAL;
 
-        let addresses: Array<{
-          address?: string;
-          city?: string;
-          state?: string;
-          postalCode?: string;
-          country?: string;
-          isDefault?: boolean;
-        }> | undefined = undefined;
+        let addresses:
+          | Array<{
+            address?: string;
+            provinceId?: string;
+            districtId?: string;
+            wardId?: string;
+            country?: string;
+            isDefault?: boolean;
+          }>
+          | undefined = undefined;
 
-        if (dto.shippingAddress) {
+        if (shippingDestination) {
           addresses = [
             {
-              address: dto.shippingAddress.address,
-              city: dto.shippingAddress.city,
-              state: dto.shippingAddress.state,
-              postalCode: dto.shippingAddress.postalCode,
-              country: dto.shippingAddress.country || "VN",
+              address: shippingDestination.addressLine,
+              provinceId: shippingDestination.provinceId,
+              districtId: shippingDestination.districtId,
+              wardId: shippingDestination.wardId,
+              country: shippingDestination.country,
               isDefault: true,
             },
           ];
@@ -253,12 +363,27 @@ export class CreateOrderUseCase {
           totalAmount,
           paymentStatus: dto.paymentStatus,
           paymentMethod: dto.paymentMethod,
-          shippingAddress: dto.shippingAddress,
+          shippingAddressLine: shippingDestination?.addressLine,
+          shippingProvinceId: shippingDestination?.provinceId,
+          shippingDistrictId: shippingDestination?.districtId,
+          shippingWardId: shippingDestination?.wardId,
+          shippingCountry: shippingDestination?.country ?? "VN",
+          totalWeight: this.calculateTotalWeight(dto.items),
+          statusTimeline: {
+            statusUpdatedAt: new Date(),
+          },
           notes: dto.notes,
           customerNote: dto.customerNote,
           createdBy: userId,
         }),
       );
+
+      const normalizeDimension = (value?: number | null): number => {
+        if (typeof value === "number" && !Number.isNaN(value)) {
+          return value;
+        }
+        return 0;
+      };
 
       const itemsToCreate = dto.items.map((item) => {
         return orderItemRepo.create({
@@ -272,6 +397,10 @@ export class CreateOrderUseCase {
           sku: item.sku,
           productId: item.productId,
           isGift: item.isGift || false,
+          weight: normalizeDimension(item.weight),
+          length: normalizeDimension(item.length),
+          width: normalizeDimension(item.width),
+          height: normalizeDimension(item.height),
         });
       });
 
@@ -285,7 +414,7 @@ export class CreateOrderUseCase {
             customerId: finalCustomerId || undefined,
           });
 
-          const orderWithNumber = await orderRepo.findOne({ 
+          const orderWithNumber = await orderRepo.findOne({
             where: { id: order.id },
             select: ["id", "orderNumber"],
           });

@@ -11,6 +11,7 @@ import { FindActiveIntegrationConfigsUseCase } from "./application/use-cases/fin
 import { UpdateIntegrationConfigUseCase } from "./application/use-cases/update-integration-config.usecase";
 import { DeleteIntegrationConfigUseCase } from "./application/use-cases/delete-integration-config.usecase";
 import { FetchProviderConfigUseCase } from "./application/use-cases/fetch-provider-config.usecase";
+import { ToggleProviderIntegrationsUseCase } from "./application/use-cases/toggle-provider-integrations.usecase";
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { FetchProviderConfigUseCase } from "./application/use-cases/fetch-provid
     UpdateIntegrationConfigUseCase,
     DeleteIntegrationConfigUseCase,
     FetchProviderConfigUseCase,
+    ToggleProviderIntegrationsUseCase,
   ],
   exports: [
     IntegrationConfigRepositoryToken,

@@ -2,7 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { WardEntity } from "../entities/ward.entity";
-import { IWardRepository } from "./ward.repository.interface";
+import { IWardRepository, FindAllWardsOptions } from "./ward.repository.interface";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
 export class WardRepository implements IWardRepository {
@@ -31,6 +32,36 @@ export class WardRepository implements IWardRepository {
       order: { name: "ASC" },
       relations: ["district", "district.province"],
     });
+  }
+
+  async findAllPaginated(options: FindAllWardsOptions): Promise<PaginatedResult<WardEntity>> {
+    const { districtId, search, page = 1, limit = 20 } = options;
+    const skip = (page - 1) * limit;
+
+    const queryBuilder = this.repository.createQueryBuilder("ward")
+      .leftJoinAndSelect("ward.district", "district")
+      .leftJoinAndSelect("district.province", "province");
+
+    if (districtId) {
+      queryBuilder.andWhere("ward.district_id = :districtId", { districtId });
+    }
+
+    if (search) {
+      queryBuilder.andWhere(
+        "(ward.name ILIKE :search OR ward.code ILIKE :search)",
+        { search: `%${search}%` },
+      );
+    }
+
+    const total = await queryBuilder.getCount();
+
+    const data = await queryBuilder
+      .orderBy("ward.name", "ASC")
+      .skip(skip)
+      .take(limit)
+      .getMany();
+
+    return new PaginatedResult(data, total, page, limit);
   }
 
   async create(entity: Partial<WardEntity>): Promise<WardEntity> {

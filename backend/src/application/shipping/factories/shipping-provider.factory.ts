@@ -1,5 +1,6 @@
-import { Injectable } from "@nestjs/common";
-import { FindActiveIntegrationConfigsUseCase } from "src/domains/integration-config/application/use-cases/find-active-integration-configs.usecase";
+import { Injectable, Inject } from "@nestjs/common";
+import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
+import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { ShippingProvider } from "src/shared/enums/order.enums";
 import { ConfigurableShippingProviderAdapter } from "../adapters/configurable-shipping-provider.adapter";
 import { ShippingProviderPort } from "../ports/shipping-provider.port";
@@ -15,7 +16,8 @@ export class ShippingProviderFactory {
   private wrappedProviders: Map<string, ShippingProviderPort> = new Map();
 
   constructor(
-    private readonly findActiveConfigs: FindActiveIntegrationConfigsUseCase,
+    @Inject(IntegrationConfigRepositoryToken)
+    private readonly configRepository: IIntegrationConfigRepository,
   ) {}
 
   /**
@@ -28,7 +30,7 @@ export class ShippingProviderFactory {
   /**
    * Lấy provider với config từ database (wrapped với adapter)
    */
-  private getWrappedProvider(code: string, providerEnum: ShippingProvider): ShippingProviderPort {
+  private getWrappedProvider(code: string): ShippingProviderPort {
     // Check if already wrapped
     if (this.wrappedProviders.has(code)) {
       return this.wrappedProviders.get(code)!;
@@ -45,8 +47,7 @@ export class ShippingProviderFactory {
     // Wrap with adapter
     const wrapped = new ConfigurableShippingProviderAdapter(
       baseProvider,
-      this.findActiveConfigs,
-      providerEnum,
+      this.configRepository,
     );
 
     this.wrappedProviders.set(code, wrapped);
@@ -64,12 +65,7 @@ export class ShippingProviderFactory {
       viettel_post: ShippingProvider.VIETTEL_POST,
     };
 
-    const providerEnum = enumMap[code];
-    if (!providerEnum) {
-      throw new Error(`No provider enum mapped for code "${code}"`);
-    }
-
-    return this.getWrappedProvider(code, providerEnum);
+    return this.getWrappedProvider(code);
   }
 
   /**
@@ -88,7 +84,7 @@ export class ShippingProviderFactory {
       throw new Error(`No provider code mapped for ${provider}`);
     }
 
-    return this.getWrappedProvider(code, provider);
+    return this.getWrappedProvider(code);
   }
 
   /**

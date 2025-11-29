@@ -1,4 +1,5 @@
-import { IsString, IsUUID, MinLength, IsOptional } from "class-validator";
+import { IsOptional, IsString, MinLength } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 
 export class UpdateDistrictDto {
   @IsOptional()
@@ -12,7 +13,7 @@ export class UpdateDistrictDto {
   code?: string;
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   provinceId?: string;
 }
 

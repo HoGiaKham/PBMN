@@ -1,4 +1,7 @@
 import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
+import { ProvinceEntity } from "src/domains/address/domain/entities/province.entity";
+import { DistrictEntity } from "src/domains/address/domain/entities/district.entity";
+import { WardEntity } from "src/domains/address/domain/entities/ward.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import {
@@ -202,27 +205,40 @@ export class OrderEntity extends BaseSnowflakeEntity {
   paidAt?: Date;
 
   // ============ SHIPPING INFORMATION ============
-  /**
-   * Địa chỉ giao hàng (JSON)
-   */
-  @Column({ type: "json", nullable: true, name: "shipping_address" })
-  shippingAddress?: {
-    address?: string;
-    city?: string;
-    state?: string;
-    postalCode?: string;
-    country?: string;
-  };
+  @Column({ type: "varchar", length: 500, nullable: true, name: "shipping_address_line" })
+  shippingAddressLine?: string;
+
+  @Column({ type: "uuid", nullable: true, name: "shipping_province_id" })
+  shippingProvinceId?: string;
+
+  @ManyToOne(() => ProvinceEntity, { nullable: true })
+  @JoinColumn({ name: "shipping_province_id" })
+  shippingProvince?: ProvinceEntity;
+
+  @Column({ type: "uuid", nullable: true, name: "shipping_district_id" })
+  shippingDistrictId?: string;
+
+  @ManyToOne(() => DistrictEntity, { nullable: true })
+  @JoinColumn({ name: "shipping_district_id" })
+  shippingDistrict?: DistrictEntity;
+
+  @Column({ type: "uuid", nullable: true, name: "shipping_ward_id" })
+  shippingWardId?: string;
+
+  @ManyToOne(() => WardEntity, { nullable: true })
+  @JoinColumn({ name: "shipping_ward_id" })
+  shippingWard?: WardEntity;
 
   @Column({
-    type: "timestamptz",
-    nullable: true,
-    name: "estimated_delivery_date",
+    type: "varchar",
+    length: 10,
+    default: "VN",
+    name: "shipping_country",
   })
-  estimatedDeliveryDate?: Date;
+  shippingCountry: string;
 
-  @Column({ type: "timestamptz", nullable: true, name: "actual_delivery_date" })
-  actualDeliveryDate?: Date;
+  @Column({ type: "decimal", precision: 12, scale: 2, default: 0, name: "total_weight" })
+  totalWeight: number;
 
   // ============ NOTES ============
   @Column({ type: "text", nullable: true, name: "notes" })
@@ -234,21 +250,9 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "text", nullable: true, name: "cancel_reason" })
   cancelReason?: string; // Lý do hủy
 
-  // ============ TIMESTAMPS ============
-  @Column({ type: "timestamptz", nullable: true, name: "confirmed_at" })
-  confirmedAt?: Date;
-
-  @Column({ type: "timestamptz", nullable: true, name: "shipped_at" })
-  shippedAt?: Date;
-
-  @Column({ type: "timestamptz", nullable: true, name: "delivered_at" })
-  deliveredAt?: Date;
-
-  @Column({ type: "timestamptz", nullable: true, name: "cancelled_at" })
-  cancelledAt?: Date;
-
-  @Column({ type: "timestamptz", nullable: true, name: "status_updated_at" })
-  statusUpdatedAt?: Date; // Thời gian trạng thái đơn hàng thay đổi lần cuối
+  // ============ STATUS TIMELINE ============
+  @Column({ type: "jsonb", nullable: true, name: "status_timeline" })
+  statusTimeline?: OrderStatusTimeline;
 
   // ============ USER TRACKING ============
   @Column({ type: "uuid", nullable: true, name: "created_by" })
@@ -267,4 +271,25 @@ export class OrderEntity extends BaseSnowflakeEntity {
 
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;
+
+  // ============ EDITABLE FLAG ============
+  /**
+   * Có thể chỉnh sửa đơn hàng tiếp không
+   * false: đơn hàng đã được xác nhận/đang xử lý, không thể chỉnh sửa
+   * true: đơn hàng vẫn có thể chỉnh sửa
+   */
+  @Column({
+    type: "boolean",
+    default: true,
+    name: "is_editable",
+  })
+  isEditable: boolean;
+}
+
+export interface OrderStatusTimeline {
+  confirmedAt?: Date;
+  shippedAt?: Date;
+  deliveredAt?: Date;
+  cancelledAt?: Date;
+  statusUpdatedAt?: Date;
 }

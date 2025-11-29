@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  ParseEnumPipe,
   Post,
   Put,
   Query,
@@ -18,6 +19,8 @@ import { FindIntegrationConfigsUseCase } from "../../application/use-cases/find-
 import { UpdateIntegrationConfigUseCase } from "../../application/use-cases/update-integration-config.usecase";
 import { DeleteIntegrationConfigUseCase } from "../../application/use-cases/delete-integration-config.usecase";
 import { FetchProviderConfigUseCase } from "../../application/use-cases/fetch-provider-config.usecase";
+import { ToggleProviderIntegrationsDto } from "../../application/dto/toggle-provider-integrations.dto";
+import { ToggleProviderIntegrationsUseCase } from "../../application/use-cases/toggle-provider-integrations.usecase";
 import { IntegrationProvider, IntegrationType } from "src/shared/enums/integration.enums";
 
 @Controller("integration-configs")
@@ -29,6 +32,7 @@ export class IntegrationConfigController {
     private readonly updateIntegrationConfig: UpdateIntegrationConfigUseCase,
     private readonly deleteIntegrationConfig: DeleteIntegrationConfigUseCase,
     private readonly fetchProviderConfig: FetchProviderConfigUseCase,
+    private readonly toggleProviderIntegrations: ToggleProviderIntegrationsUseCase,
   ) {}
 
   @Post()
@@ -61,6 +65,15 @@ export class IntegrationConfigController {
   @Post("fetch-config")
   async fetchConfig(@Body() dto: FetchProviderConfigDto) {
     return this.fetchProviderConfig.execute(dto);
+  }
+
+  @Put("provider/:provider/status")
+  async toggleProvider(
+    @Param("provider", new ParseEnumPipe(IntegrationProvider)) provider: IntegrationProvider,
+    @Body() dto: ToggleProviderIntegrationsDto,
+  ) {
+    await this.toggleProviderIntegrations.execute(provider, dto.isActive);
+    return { success: true };
   }
 }
 

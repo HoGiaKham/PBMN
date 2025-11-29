@@ -45,6 +45,83 @@ export function showToast({
   )
 }
 
+/**
+ * Helper functions để dùng nhanh toast với default values
+ * Cho phép override nếu cần
+ */
+
+interface QuickToastParams {
+  title: string
+  content?: string
+  duration?: number
+  type?: NotificationType
+}
+
+/**
+ * Hiển thị success toast
+ */
+export function showSuccessToast({ title, content, duration, type = "SUCCESS" }: QuickToastParams) {
+  showToast({
+    status: "success",
+    title,
+    content,
+    type,
+    duration,
+  })
+}
+
+/**
+ * Hiển thị error toast
+ */
+export function showErrorToast({ title, content, duration, type = "ERROR" }: QuickToastParams) {
+  showToast({
+    status: "failed",
+    title,
+    content,
+    type,
+    duration,
+  })
+}
+
+/**
+ * Hiển thị info toast
+ */
+export function showInfoToast({ title, content, duration, type = "INFO" }: QuickToastParams) {
+  showToast({
+    status: "default",
+    title,
+    content,
+    type,
+    duration,
+  })
+}
+
+/**
+ * Hiển thị warning toast
+ */
+export function showWarningToast({ title, content, duration, type = "WARNING" }: QuickToastParams) {
+  showToast({
+    status: "default",
+    title,
+    content,
+    type,
+    duration,
+  })
+}
+
+/**
+ * Hiển thị processing toast
+ */
+export function showProcessingToast({ title, content, duration, type = "SYSTEM" }: QuickToastParams) {
+  showToast({
+    status: "processing",
+    title,
+    content,
+    type,
+    duration,
+  })
+}
+
 export function ToastMessage({ id, status, title, content, toastType }: ToastMessageProps) {
   const getStatusStyle = () => {
     switch (status) {

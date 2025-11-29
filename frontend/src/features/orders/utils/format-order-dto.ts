@@ -5,10 +5,11 @@ interface FormData {
   name: string
   phone: string
   email: string
-  address: string
-  city: string
-  state: string
-  postalCode: string
+  address?: string // Legacy field - có thể có hoặc không
+  addressLine: string // Structured address line
+  provinceId?: string
+  districtId?: string
+  wardId?: string
   country: string
   products: Array<{
     id: string
@@ -18,6 +19,10 @@ interface FormData {
     quantity: number
     price: number
     isGift?: boolean
+    weight?: number
+    length?: number
+    width?: number
+    height?: number
   }>
   discount: number
   shippingFee: number
@@ -35,6 +40,7 @@ interface CreateParams {
   channelId?: string
   taskId?: string // Telesales task ID
   orderType?: OrderType
+  providerId?: string // Provider ID (cho customer metadata)
 }
 
 interface UpdateParams {
@@ -54,15 +60,16 @@ export function formatCreateOrderDto({
   channelId,
   taskId,
   orderType = OrderType.INBOX,
+  providerId,
 }: CreateParams): CreateOrderDto {
   const {
     name,
     phone,
     email,
-    address,
-    city,
-    state,
-    postalCode,
+    addressLine,
+    provinceId,
+    districtId,
+    wardId,
     country,
     products,
     discount,
@@ -83,6 +90,7 @@ export function formatCreateOrderDto({
     customerId,
     channelId,
     taskId,
+    providerId,
     customerName: name,
     customerPhone: phone,
     customerEmail: email || undefined,
@@ -93,20 +101,20 @@ export function formatCreateOrderDto({
       quantity: Number(p.quantity),
       price: Number(p.price),
       isGift: p.isGift || false,
+      weight: p.weight !== undefined && p.weight !== null ? Number(p.weight) : undefined,
+      length: p.length !== undefined && p.length !== null ? Number(p.length) : undefined,
+      width: p.width !== undefined && p.width !== null ? Number(p.width) : undefined,
+      height: p.height !== undefined && p.height !== null ? Number(p.height) : undefined,
     })),
     discount: Number(discount),
     shippingFee: Number(freeShipping ? 0 : shippingFee),
     freeShipping,
     paymentMethod,
-    shippingAddress: address
-      ? {
-          address,
-          city: city || undefined,
-          state: state || undefined,
-          postalCode: postalCode || undefined,
-          country,
-        }
-      : undefined,
+    shippingAddressLine: addressLine || undefined,
+    shippingProvinceId: provinceId || undefined,
+    shippingDistrictId: districtId || undefined,
+    shippingWardId: wardId || undefined,
+    shippingCountry: country || "VN",
     shippingMethod: ShippingMethod.STANDARD,
     notes: notes || undefined,
     customerNote: customerNote || undefined,
@@ -122,10 +130,10 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
     name,
     phone,
     email,
-    address,
-    city,
-    state,
-    postalCode,
+    addressLine,
+    provinceId,
+    districtId,
+    wardId,
     country,
     products,
     discount,
@@ -151,20 +159,20 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
       quantity: Number(p.quantity),
       price: Number(p.price),
       isGift: p.isGift || false,
+      weight: p.weight !== undefined && p.weight !== null ? Number(p.weight) : undefined,
+      length: p.length !== undefined && p.length !== null ? Number(p.length) : undefined,
+      width: p.width !== undefined && p.width !== null ? Number(p.width) : undefined,
+      height: p.height !== undefined && p.height !== null ? Number(p.height) : undefined,
     })),
     discount: Number(discount),
     shippingFee: Number(freeShipping ? 0 : shippingFee),
     freeShipping,
     paymentMethod,
-    shippingAddress: address
-      ? {
-          address,
-          city: city || undefined,
-          state: state || undefined,
-          postalCode: postalCode || undefined,
-          country,
-        }
-      : undefined,
+    shippingAddressLine: addressLine || undefined,
+    shippingProvinceId: provinceId || undefined,
+    shippingDistrictId: districtId || undefined,
+    shippingWardId: wardId || undefined,
+    shippingCountry: country || "VN",
     shippingMethod: ShippingMethod.STANDARD,
     notes: notes || undefined,
     customerNote: customerNote || undefined,

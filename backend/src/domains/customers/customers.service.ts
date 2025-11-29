@@ -93,15 +93,15 @@ export class CustomersService {
     pageId?: string,
     conversationId?: string,
   ): Promise<CustomerEntity> {
-    // Tìm customer theo psid trong metadata.sources
+    // Tìm customer theo psid trong metadata.sources (pageId hiện được dùng như providerId)
     let customer = await this.customerRepository.findByPsidInMetadata(psid, pageId);
 
     if (!customer) {
-      // Tạo customer mới với metadata chứa source info
+      // Tạo customer mới với metadata chứa source info (providerId thay cho pageId)
       const metadata: CustomerMetadata = {
         sources: [
           {
-            pageId: pageId || "",
+            providerId: pageId || "",
             conversationId: conversationId || "",
             psid,
           },
@@ -238,7 +238,7 @@ export class CustomersService {
     const sourceExists = existingSources.some(
       (s) =>
         s.conversationId === sourceMetadata.conversationId ||
-        (s.psid === sourceMetadata.psid && s.pageId === sourceMetadata.pageId),
+        (s.psid === sourceMetadata.psid && s.providerId === sourceMetadata.providerId),
     );
 
     if (!sourceExists) {
@@ -328,10 +328,10 @@ export class CustomersService {
 
     // Xử lý cập nhật dựa trên cách tìm thấy
     if (foundBy === 'phone') {
-      // Tìm thấy theo số điện thoại: thêm vào metadata.sources với pageId, conversationId, psid, phones
+      // Tìm thấy theo số điện thoại: thêm vào metadata.sources với providerId (pageId), conversationId, psid, phones
       if (pageId && conversationId && psid) {
         const sourceMetadata: CustomerSourceMetadata = {
-          pageId,
+          providerId: pageId,
           conversationId,
           psid,
           phones: customerPhones,
@@ -346,7 +346,7 @@ export class CustomersService {
       // Cập nhật metadata.sources nếu có thông tin mới
       if (pageId && conversationId && psid) {
         const sourceMetadata: CustomerSourceMetadata = {
-          pageId,
+          providerId: pageId,
           conversationId,
           psid,
           phones: customerPhones,

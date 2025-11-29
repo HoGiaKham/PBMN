@@ -1,20 +1,13 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
-import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
-import { ShippingProvider, ShippingMethod } from "src/shared/enums/order.enums";
+import { ShippingMethod } from "src/shared/enums/order.enums";
 import { OrderShipmentRepositoryToken, OrderShipmentHistoryRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
 import { IOrderShipmentHistoryRepository } from "../../domain/repositories/order-shipment-history.repository.interface";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderRepository } from "../../domain/repositories/order.repository.interface";
-
-export interface CreateShipmentDto {
-  orderId: string;
-  provider: ShippingProvider;
-  shippingMethod?: ShippingMethod;
-  payload: CreateShipmentPayload;
-}
+import { CreateShipmentDto } from "../dto/create-shipment.dto";
 
 /**
  * Use-case để tạo vận đơn từ đơn hàng
@@ -42,34 +35,42 @@ export class CreateShipmentUseCase {
     }
 
     // 2. Get shipping provider and create shipment
+    // Config sẽ được adapter tự động tìm từ configId trong payload
     const shippingProvider = this.shippingFactory.getProviderByEnum(dto.provider);
-    const shipmentResult = await shippingProvider.createShipment(dto.payload);
+    const shipmentResult = await shippingProvider.createShipment({
+      ...dto.payload,
+      configId: dto.configId,
+    });
 
-    // 3. Create shipment entity
+    // 4. Create shipment entity
     const shipment = await this.shipmentRepository.create({
       orderId: dto.orderId,
       trackingNumber: shipmentResult.trackingCode,
       shippingProvider: dto.provider,
       shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
       status: "pending",
-      shippingAddress: dto.payload.customer
-        ? {
-            address: dto.payload.customer.address,
-            city: dto.payload.customer.province,
-            state: dto.payload.customer.district,
-            postalCode: dto.payload.customer.ward,
-            recipientName: dto.payload.customer.name,
-            recipientPhone: dto.payload.customer.phone,
-          }
-        : undefined,
+      // Lưu shippingAddress theo structured schema (ID-based)
+      // Ưu tiên lấy từ Order, fallback sang payload (address text)
+      shippingAddress: {
+        address: dto.payload.customer?.address || order.shippingAddressLine || "",
+        provinceId: order.shippingProvinceId,
+        districtId: order.shippingDistrictId,
+        wardId: order.shippingWardId,
+        country: order.shippingCountry || "VN",
+        recipientName: dto.payload.customer?.name || order.customer?.name || "",
+        recipientPhone: dto.payload.customer?.phone || order.customerPhone || "",
+      },
       shippedAt: new Date(),
+        statusTimeline: {
+          statusUpdatedAt: new Date(),
+        },
       metadata: {
         fee: shipmentResult.fee,
         raw: shipmentResult.raw,
       },
     });
 
-    // 4. Create history entry
+    // 5. Create history entry
     await this.historyRepository.create({
       shipmentId: shipment.id,
       action: "created",

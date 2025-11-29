@@ -41,12 +41,3 @@ export function getIntegrationType(provider: IntegrationProvider): IntegrationTy
   return IntegrationProviderTypeMap[provider];
 }
 
-/**
- * Helper để lấy danh sách providers theo type
- */
-export function getProvidersByType(type: IntegrationType): IntegrationProvider[] {
-  return Object.entries(IntegrationProviderTypeMap)
-    .filter(([_, providerType]) => providerType === type)
-    .map(([provider]) => provider as IntegrationProvider);
-}
-

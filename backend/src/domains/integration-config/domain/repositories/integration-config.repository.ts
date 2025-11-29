@@ -57,6 +57,13 @@ export class IntegrationConfigRepository implements IIntegrationConfigRepository
     await this.repository.update(id, entity);
   }
 
+  async updateByProvider(
+    provider: IntegrationProvider,
+    entity: Partial<IntegrationConfigEntity>,
+  ): Promise<void> {
+    await this.repository.update({ provider }, entity);
+  }
+
   async delete(id: string): Promise<void> {
     await this.repository.delete(id);
   }

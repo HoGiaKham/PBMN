@@ -16,9 +16,10 @@ export class ProvinceEntity extends BaseSnowflakeEntity {
 
   /**
    * Mã tỉnh/thành phố (ví dụ: "01", "79" cho HCM)
+   * Cho phép nullable để có thể bổ sung sau
    */
-  @Column({ type: "varchar", length: 10, name: "code", unique: true })
-  code: string;
+  @Column({ type: "varchar", length: 10, name: "code", unique: true, nullable: true })
+  code: string | null;
 
   /**
    * Quan hệ với districts

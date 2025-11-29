@@ -39,6 +39,30 @@ export class ProductEntity extends BaseSnowflakeEntity {
   @Column({ type: "varchar", length: 255, nullable: true, name: "unit" })
   unit?: string | null;
 
+  /**
+   * Khối lượng sản phẩm (gram)
+   */
+  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, nullable: true, name: "weight" })
+  weight?: number | null;
+
+  /**
+   * Chiều dài sản phẩm (cm)
+   */
+  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, nullable: true, name: "length" })
+  length?: number | null;
+
+  /**
+   * Chiều rộng sản phẩm (cm)
+   */
+  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, nullable: true, name: "width" })
+  width?: number | null;
+
+  /**
+   * Chiều cao sản phẩm (cm)
+   */
+  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, nullable: true, name: "height" })
+  height?: number | null;
+
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;
 

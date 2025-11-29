@@ -1,6 +1,7 @@
 "use client"
 
-import { OrderForm, OrderList } from "@/components/common/chat/conversation-order"
+import { ConversationOrderForm } from "@/components/common/order-form"
+import OrderList from "@/components/common/chat/conversation-order/OrderList"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import {
   createConversationComment,
@@ -20,6 +21,10 @@ import {
 import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
 import clsx from "clsx"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { queryClientParams } from "@/lib/server"
+import { getAllProducts } from "@/features/products"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import Button from "../../button/Button"
 import { ConversationComments } from "../conversation-comment"
 import { ImFacebook2 } from "react-icons/im"
@@ -51,6 +56,35 @@ export default function ConversationSidebarInfo({
   const [loadingComments, setLoadingComments] = useState(false)
   const [loadingOrders, setLoadingOrders] = useState(false)
   const [editingOrder, setEditingOrder] = useState<Order | null>(null)
+
+  // Fetch products for order form
+  const { data: productsData } = useQuery({
+    queryKey: ["products", "all-for-conversation-order"],
+    queryFn: () => getAllProducts({ page: 1, limit: 1000 }),
+    ...queryClientParams,
+  })
+
+  // Format products for ConversationOrderForm
+  const availableProducts = useMemo(() => {
+    if (!productsData?.data) return []
+    return productsData.data.map((product) => ({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      unit: product.unit || undefined,
+      category: product.category ? { name: product.category.name } : undefined,
+      weight: product.weight ?? undefined,
+      length: product.length ?? undefined,
+      width: product.width ?? undefined,
+      height: product.height ?? undefined,
+    }))
+  }, [productsData])
+
+  // Get phone numbers from conversation
+  const phoneNumbers = useMemo(() => {
+    if (!conversation?.phoneNumbers) return []
+    return flattenPhoneNumberVariants(conversation.phoneNumbers)
+  }, [conversation?.phoneNumbers])
 
   // Send receipt template hook
   const { handleSendReceipt } = useSendReceiptTemplate({
@@ -357,9 +391,16 @@ export default function ConversationSidebarInfo({
             )}
 
             {activeTab === "orders" && (
-              <OrderForm
+              <ConversationOrderForm
+                conversationId={conversation.id}
+                sourcePlatformId={conversation.psid}
+                channelId={conversation.channelId}
+                providerId={conversation.channelId}
+                phoneNumbers={phoneNumbers}
+                initialName={conversation.userName || ""}
+                order={editingOrder || undefined}
+                availableProducts={availableProducts}
                 onSuccess={handleOrderSuccess}
-                editingOrder={editingOrder}
                 onCancelEdit={handleCancelEdit}
               />
             )}

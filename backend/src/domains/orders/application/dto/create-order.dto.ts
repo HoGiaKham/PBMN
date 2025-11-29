@@ -1,19 +1,20 @@
-import {
-  IsNotEmpty,
-  IsNumber,
-  IsString,
-  IsOptional,
-  IsEnum,
-  IsArray,
-  ValidateNested,
-  IsObject,
-  IsBoolean,
-} from "class-validator";
 import { Type } from "class-transformer";
 import {
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
+import {
   OrderType,
-  PaymentStatus,
   PaymentMethod,
+  PaymentStatus,
   ShippingMethod,
   ShippingProvider,
 } from "src/shared/enums/order.enums";
@@ -48,6 +49,22 @@ export class CreateOrderItemDto {
   @IsBoolean()
   @IsOptional()
   isGift?: boolean; // Hàng tặng kèm - không tính vào tổng đơn hàng
+
+  @IsNumber()
+  @IsOptional()
+  weight?: number;
+
+  @IsNumber()
+  @IsOptional()
+  length?: number;
+
+  @IsNumber()
+  @IsOptional()
+  width?: number;
+
+  @IsNumber()
+  @IsOptional()
+  height?: number;
 }
 
 export class ShippingAddressDto {
@@ -55,17 +72,17 @@ export class ShippingAddressDto {
   @IsOptional()
   address?: string;
 
-  @IsString()
+  @IsUUID7()
   @IsOptional()
-  city?: string;
+  districtId?: string;
 
-  @IsString()
+  @IsUUID7()
   @IsOptional()
-  state?: string;
+  wardId?: string;
 
-  @IsString()
+  @IsUUID7()
   @IsOptional()
-  postalCode?: string;
+  provinceId?: string;
 
   @IsString()
   @IsOptional()
@@ -86,10 +103,6 @@ export class CreateOrderDto {
   @IsOptional()
   sourcePlatformId?: string; // PSID, Zalo ID, etc.
 
-  @IsString()
-  @IsOptional()
-  @Type(() => String)
-  channelId?: string;
 
   @IsString()
   @IsOptional()
@@ -111,6 +124,36 @@ export class CreateOrderDto {
   @IsString()
   @IsOptional()
   customerEmail?: string;
+
+  // Customer metadata (để tracking nguồn gốc)
+  @IsString()
+  @IsOptional()
+  providerId?: string; // Provider ID (thay thế pageId)
+
+  @IsString()
+  @IsOptional()
+  channelId?: string;
+
+  // Shipping address (structured)
+  @IsString()
+  @IsOptional()
+  shippingAddressLine?: string;
+
+  @IsUUID7()
+  @IsOptional()
+  shippingProvinceId?: string;
+
+  @IsUUID7()
+  @IsOptional()
+  shippingDistrictId?: string;
+
+  @IsUUID7()
+  @IsOptional()
+  shippingWardId?: string;
+
+  @IsString()
+  @IsOptional()
+  shippingCountry?: string;
 
   // Order items
   @IsArray()

@@ -4,7 +4,6 @@
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
-import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import {
@@ -29,11 +28,20 @@ import {
   LuTrash2 as Trash2,
   LuChevronDown,
   LuChevronRight,
+  LuTruck,
 } from "react-icons/lu"
 import OrderModalForm from "./components/OrderModalForm"
 import { OrderStatus, ORDER_STATUS_CONFIG } from "@/features/orders"
+import {
+  type IntegrationConfig,
+  getIntegrationConfigs,
+} from "@/features/integration-config/services/integration-config.service"
+import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import clsx from "clsx"
 import { useTablePagination } from "@/hooks/useTablePagination"
+import OrderShippingModal, {
+  type OrderShippingSubmitPayload,
+} from "./components/OrderShippingModal"
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
@@ -320,6 +328,10 @@ export default function OrdersPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selected, setSelected] = useState<Order | undefined>(undefined)
+  const [isShippingModalOpen, setIsShippingModalOpen] = useState(false)
+  const [shippingOrder, setShippingOrder] = useState<Order | null>(null)
+  const [shippingConfigs, setShippingConfigs] = useState<IntegrationConfig[]>([])
+  const [shippingConfigsLoading, setShippingConfigsLoading] = useState(false)
 
   // Selected status tab
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
@@ -437,6 +449,44 @@ export default function OrdersPage() {
     })
   }, [setHeaderSectionPage, refetch, refetchStatistics])
 
+  const openShippingModal = useCallback(
+    async (order: Order) => {
+      setShippingOrder(order)
+      setIsShippingModalOpen(true)
+      setShippingConfigsLoading(true)
+      try {
+        const data = await getIntegrationConfigs({ type: IntegrationType.SHIPPING })
+        setShippingConfigs(data.filter((item) => item.isActive))
+      } catch (error) {
+        console.error("Failed to load integration configs", error)
+        showToast({
+          status: "failed",
+          title: "Không thể tải danh sách cấu hình vận chuyển",
+        })
+      } finally {
+        setShippingConfigsLoading(false)
+      }
+    },
+    [],
+  )
+
+  const closeShippingModal = useCallback(() => {
+    setIsShippingModalOpen(false)
+    setShippingOrder(null)
+  }, [])
+
+  const handleSubmitShipment = useCallback(
+    async (payload: OrderShippingSubmitPayload) => {
+      showToast({
+        status: "success",
+        title: "Đã xác nhận gửi đơn",
+        content: `Đơn #${payload.order.orderNumber} sẽ được xử lý bởi ${payload.config.name}.`,
+      })
+      closeShippingModal()
+    },
+    [closeShippingModal],
+  )
+
   return (
     <section>
       <div className="bg-white border-b border-line">
@@ -478,19 +528,29 @@ export default function OrdersPage() {
           setLimit={setLimit}
           onChangePage={handleChangePage}
           onStatusUpdate={handleStatusUpdate}
+          onShip={openShippingModal}
         />
       </div>
 
-      <Modal
+      <OrderModalForm
+        order={selected}
         isOpen={isModalOpen}
         onClose={handleClose}
-        title={selected ? `Chi tiết đơn hàng #${selected.orderNumber}` : "Chi tiết đơn hàng"}
-      >
-        <OrderModalForm
-          order={selected}
-          onClose={() => setIsModalOpen(false)}
-        />
-      </Modal>
+        onAfterUpdate={(updated) => {
+          setSelected(updated)
+          refetch()
+          refetchStatistics()
+        }}
+      />
+
+      <OrderShippingModal
+        open={isShippingModalOpen}
+        order={shippingOrder}
+        configs={shippingConfigs}
+        loadingConfigs={shippingConfigsLoading}
+        onClose={closeShippingModal}
+        onSubmit={handleSubmitShipment}
+      />
     </section>
   )
 }
@@ -503,6 +563,7 @@ interface OrderTableProps {
   limit?: number
   onUpdate: (order: Order) => void
   onDelete: (order: Order) => void
+  onShip: (order: Order) => void
   setLimit: (limit: number) => void
   onChangePage: (page: number) => void
   onStatusUpdate?: (order: Order, status: string) => void
@@ -516,6 +577,7 @@ const OrderTable = React.memo(function OrderTable({
   loading,
   onUpdate,
   onDelete,
+  onShip,
   setLimit,
   onChangePage,
   onStatusUpdate,
@@ -525,7 +587,7 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[90px] min-w-[90px] max-w-[90px] whitespace-nowrap text-center",
+        className: "w-[120px] min-w-[120px] max-w-[120px] whitespace-nowrap text-center",
         render: (_: any, row) => (
           <div className="justify-center flex items-center gap-1">
             <SingleIconButton
@@ -534,6 +596,14 @@ const OrderTable = React.memo(function OrderTable({
               title="Chỉnh sửa"
               variant="primary"
               icon={<PencilLine size={14} />}
+            />
+
+            <SingleIconButton
+              tabIndex={-1}
+              onClick={() => onShip(row)}
+              title="Gửi vận đơn"
+              variant="primary"
+              icon={<LuTruck size={14} />}
             />
 
             <SingleIconButton
@@ -610,7 +680,7 @@ const OrderTable = React.memo(function OrderTable({
         },
       },
     ],
-    [onUpdate, onDelete, onStatusUpdate],
+    [onUpdate, onDelete, onShip, onStatusUpdate],
   )
 
   return (

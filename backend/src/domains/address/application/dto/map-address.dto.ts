@@ -1,14 +1,15 @@
-import { IsUUID, IsEnum } from "class-validator";
+import { IsEnum } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
 
 export class MapAddressDto {
-  @IsUUID()
+  @IsUUID7()
   provinceId: string;
 
-  @IsUUID()
+  @IsUUID7()
   districtId: string;
 
-  @IsUUID()
+  @IsUUID7()
   wardId: string;
 
   @IsEnum(IntegrationProvider)

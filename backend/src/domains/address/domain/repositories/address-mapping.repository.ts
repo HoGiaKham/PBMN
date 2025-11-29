@@ -61,6 +61,22 @@ export class AddressMappingRepository implements IAddressMappingRepository {
     });
   }
 
+  async findByInternalIdsAndType(
+    addressType: AddressType,
+    internalIds: string[],
+  ): Promise<AddressMappingEntity[]> {
+    if (internalIds.length === 0) return [];
+    return this.repository
+      .createQueryBuilder("mapping")
+      .where("mapping.address_type = :addressType", { addressType })
+      .andWhere("mapping.internal_id IN (:...internalIds)", { internalIds })
+      .getMany();
+  }
+
+  createQueryBuilder(alias: string) {
+    return this.repository.createQueryBuilder(alias);
+  }
+
   async create(entity: Partial<AddressMappingEntity>): Promise<AddressMappingEntity> {
     const newEntity = this.repository.create(entity);
     return this.repository.save(newEntity);

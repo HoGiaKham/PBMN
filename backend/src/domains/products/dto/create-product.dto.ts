@@ -41,6 +41,42 @@ export class CreateProductDto {
   @IsString()
   unit?: string;
 
+  /**
+   * Khối lượng sản phẩm (gram)
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  weight?: number;
+
+  /**
+   * Chiều dài sản phẩm (cm)
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  length?: number;
+
+  /**
+   * Chiều rộng sản phẩm (cm)
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  width?: number;
+
+  /**
+   * Chiều cao sản phẩm (cm)
+   */
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  height?: number;
+
   @IsOptional()
   @IsObject()
   importMetadata?: Record<string, any>;

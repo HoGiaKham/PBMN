@@ -18,6 +18,9 @@ import { CreateWardDto } from "../../application/dto/create-ward.dto";
 import { UpdateWardDto } from "../../application/dto/update-ward.dto";
 import { CreateAddressMappingDto } from "../../application/dto/create-address-mapping.dto";
 import { MapAddressDto } from "../../application/dto/map-address.dto";
+import { FindAddressQueryDto } from "../../application/dto/find-address-query.dto";
+import { FindDistrictsQueryDto } from "../../application/dto/find-districts-query.dto";
+import { FindWardsQueryDto } from "../../application/dto/find-wards-query.dto";
 import { CreateProvinceUseCase } from "../../application/use-cases/create-province.usecase";
 import { FindProvincesUseCase } from "../../application/use-cases/find-provinces.usecase";
 import { UpdateProvinceUseCase } from "../../application/use-cases/update-province.usecase";
@@ -31,8 +34,10 @@ import { FindWardsUseCase } from "../../application/use-cases/find-wards.usecase
 import { UpdateWardUseCase } from "../../application/use-cases/update-ward.usecase";
 import { DeleteWardUseCase } from "../../application/use-cases/delete-ward.usecase";
 import { CreateAddressMappingUseCase } from "../../application/use-cases/create-address-mapping.usecase";
+import { FindAddressMappingsUseCase } from "../../application/use-cases/find-address-mappings.usecase";
 import { MapAddressUseCase } from "../../application/use-cases/map-address.usecase";
 import { GetFullAddressInfoUseCase } from "../../application/use-cases/get-full-address-info.usecase";
+import { FindMappingsQueryDto } from "../../application/dto/find-mappings-query.dto";
 
 @Controller("addresses")
 @UseGuards(JwtAuthGuard)
@@ -55,6 +60,7 @@ export class AddressController {
     private readonly deleteWardUseCase: DeleteWardUseCase,
     // Mapping use cases
     private readonly createAddressMappingUseCase: CreateAddressMappingUseCase,
+    private readonly findAddressMappingsUseCase: FindAddressMappingsUseCase,
     private readonly mapAddressUseCase: MapAddressUseCase,
     private readonly getFullAddressInfoUseCase: GetFullAddressInfoUseCase,
   ) {}
@@ -66,8 +72,8 @@ export class AddressController {
   }
 
   @Get("provinces")
-  async findAllProvinces() {
-    return this.findProvincesUseCase.execute();
+  async findAllProvinces(@Query() query: FindAddressQueryDto) {
+    return this.findProvincesUseCase.execute(query);
   }
 
   @Put("provinces/:id")
@@ -88,8 +94,8 @@ export class AddressController {
   }
 
   @Get("districts")
-  async findAllDistricts(@Query("provinceId") provinceId?: string) {
-    return this.findDistrictsUseCase.execute(provinceId);
+  async findAllDistricts(@Query() query: FindDistrictsQueryDto) {
+    return this.findDistrictsUseCase.execute(query);
   }
 
   @Put("districts/:id")
@@ -110,8 +116,8 @@ export class AddressController {
   }
 
   @Get("wards")
-  async findAllWards(@Query("districtId") districtId?: string) {
-    return this.findWardsUseCase.execute(districtId);
+  async findAllWards(@Query() query: FindWardsQueryDto) {
+    return this.findWardsUseCase.execute(query);
   }
 
   @Put("wards/:id")
@@ -126,6 +132,11 @@ export class AddressController {
   }
 
   // Mapping endpoints
+  @Get("mappings")
+  async findMappings(@Query() query: FindMappingsQueryDto) {
+    return this.findAddressMappingsUseCase.execute(query);
+  }
+
   @Post("mappings")
   async createMapping(@Body() dto: CreateAddressMappingDto) {
     return this.createAddressMappingUseCase.execute(dto);

@@ -1,4 +1,7 @@
 export * from "./types/order.types"
+export * from "./types/service.types"
+export * from "./types/dashboard.types"
+export * from "./types/order-form.types"
 export {
   getAllOrders,
   getOrderById,
@@ -10,16 +13,6 @@ export {
   deleteOrder,
   getOrderStatistics,
   getOrderDashboard,
-} from "./services/order-service"
-export type {
-  GetAllOrdersParams,
-  GetOrderStatisticsParams,
-  OrderStatisticsItem,
-  OrderStatisticsResponse,
-  GetOrderDashboardParams,
-  OrderDashboardData,
-  OrderDashboardTrendData,
-  OrderDashboardResponse,
 } from "./services/order-service"
 export {
   OrderType,

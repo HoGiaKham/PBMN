@@ -44,3 +44,19 @@ export function getIntegrationType(provider: IntegrationProvider): IntegrationTy
   return IntegrationProviderTypeMap[provider]
 }
 
+/**
+ * Map IntegrationProvider sang tên hiển thị
+ */
+const IntegrationProviderNameMap: Record<IntegrationProvider, string> = {
+  [IntegrationProvider.GHN]: "Giao Hàng Nhanh",
+  [IntegrationProvider.GHTK]: "Giao Hàng Tiết Kiệm",
+  [IntegrationProvider.VIETTEL_POST]: "Viettel Post",
+  [IntegrationProvider.MISA]: "MISA",
+}
+
+/**
+ * Helper để lấy tên hiển thị của IntegrationProvider
+ */
+export function getProviderName(provider: IntegrationProvider): string {
+  return IntegrationProviderNameMap[provider] || provider
+}

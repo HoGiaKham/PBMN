@@ -1,5 +1,4 @@
-import { IsOptional, IsString, IsNumber, Min } from "class-validator";
-import { Type } from "class-transformer";
+import { IsOptional, IsString } from "class-validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 
 export class GetProductDto extends PaginatedQuery {

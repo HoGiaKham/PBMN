@@ -26,8 +26,7 @@ import {
   LuChevronDown,
   LuCirclePlus as CirclePlus,
 } from "react-icons/lu"
-import ProductModalForm from "./components/ProductModalForm"
-import ProductFormModal from "./components/ProductFormModal"
+import ProductModal from "./components/ProductModal"
 import clsx from "clsx"
 import StatusBadge from "@/components/common/StatusBadge"
 
@@ -185,7 +184,7 @@ function CategoryTabs({ selectedCategoryId, onCategoryChange, categories }: Cate
 export default function ProductsPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [isFormModalOpen, setIsFormModalOpen] = useState(false)
+  const [modalMode, setModalMode] = useState<"view" | "edit" | "create">("view")
   const [selected, setSelected] = useState<Product | undefined>(undefined)
 
   // Selected category tab
@@ -223,12 +222,14 @@ export default function ProductsPage() {
 
   const handleCreate = useCallback(() => {
     setSelected(undefined)
-    setIsFormModalOpen(true)
+    setModalMode("create")
+    setIsModalOpen(true)
   }, [])
 
   const handleUpdate = useCallback((product: Product) => {
     setSelected(product)
-    setIsFormModalOpen(true)
+    setModalMode("edit")
+    setIsModalOpen(true)
   }, [])
 
   const handleDelete = useCallback(
@@ -257,16 +258,16 @@ export default function ProductsPage() {
   const handleClose = useCallback(() => {
     setIsModalOpen(false)
     setSelected(undefined)
+    setModalMode("view")
   }, [])
 
-  const handleFormClose = useCallback(() => {
-    setIsFormModalOpen(false)
-    setSelected(undefined)
-  }, [])
-
-  const handleFormSuccess = useCallback(() => {
+  const handleSuccess = useCallback(() => {
     refetch()
   }, [refetch])
+
+  const handleModeChange = useCallback((mode: "view" | "edit" | "create") => {
+    setModalMode(mode)
+  }, [])
 
   const handleChangePage = (newPage: number) => {
     setPage(newPage)
@@ -338,20 +339,22 @@ export default function ProductsPage() {
       <Modal
         isOpen={isModalOpen}
         onClose={handleClose}
-        title={selected ? `Chi tiết sản phẩm: ${selected.name}` : "Chi tiết sản phẩm"}
+        title={
+          modalMode === "create"
+            ? "Tạo sản phẩm mới"
+            : modalMode === "edit"
+            ? `Chỉnh sửa sản phẩm: ${selected?.name || ""}`
+            : selected
+            ? `Chi tiết sản phẩm: ${selected.name}`
+            : "Chi tiết sản phẩm"
+        }
       >
-        <ProductModalForm product={selected} onClose={() => setIsModalOpen(false)} />
-      </Modal>
-
-      <Modal
-        isOpen={isFormModalOpen}
-        onClose={handleFormClose}
-        title={selected ? `Chỉnh sửa sản phẩm: ${selected.name}` : "Tạo sản phẩm mới"}
-      >
-        <ProductFormModal
+        <ProductModal
           product={selected}
-          onClose={handleFormClose}
-          onSuccess={handleFormSuccess}
+          mode={modalMode}
+          onClose={handleClose}
+          onSuccess={handleSuccess}
+          onModeChange={handleModeChange}
         />
       </Modal>
     </section>

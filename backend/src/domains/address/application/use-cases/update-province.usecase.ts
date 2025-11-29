@@ -2,12 +2,14 @@ import { Injectable, Inject, NotFoundException, ConflictException } from "@nestj
 import { ProvinceRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IProvinceRepository } from "../../domain/repositories/province.repository.interface";
 import { UpdateProvinceDto } from "../dto/update-province.dto";
+import { AddressCacheService } from "../../domain/services/address-cache.service";
 
 @Injectable()
 export class UpdateProvinceUseCase {
   constructor(
     @Inject(ProvinceRepositoryToken)
     private readonly repository: IProvinceRepository,
+    private readonly cacheService: AddressCacheService,
   ) {}
 
   async execute(id: string, dto: UpdateProvinceDto): Promise<void> {
@@ -25,6 +27,9 @@ export class UpdateProvinceUseCase {
     }
 
     await this.repository.update(id, dto);
+
+    // Invalidate provinces cache
+    await this.cacheService.clearProvincesCache();
   }
 }
 

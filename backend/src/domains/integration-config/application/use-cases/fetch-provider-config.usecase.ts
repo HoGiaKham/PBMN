@@ -1,5 +1,5 @@
-import { Injectable } from "@nestjs/common";
 import { HttpService } from "@nestjs/axios";
+import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { firstValueFrom } from "rxjs";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
@@ -15,7 +15,7 @@ interface GHNShop {
 interface GHNShopsResponse {
   code: number;
   message: string;
-  data: GHNShop[];
+  data: { last_offset: number, shops: GHNShop[] };
 }
 
 @Injectable()
@@ -23,7 +23,7 @@ export class FetchProviderConfigUseCase {
   constructor(
     private readonly http: HttpService,
     private readonly configService: ConfigService,
-  ) {}
+  ) { }
 
   async execute(dto: FetchProviderConfigDto): Promise<any> {
     switch (dto.provider) {
@@ -42,9 +42,10 @@ export class FetchProviderConfigUseCase {
   }
 
   private async fetchGHNShops(token: string): Promise<{ shops: Array<{ id: string; name: string; phone?: string; address?: string }> }> {
-    const baseUrl =
-      this.configService.get<string>("GHN_BASE_URL") ||
-      "https://dev-online-gateway.ghn.vn";
+    const baseUrl = this.configService.get<string>("GHN_BASE_URL")
+    if (!baseUrl) {
+      throw new Error("GHN_BASE_URL is not set");
+    }
 
     try {
       const response = await firstValueFrom(
@@ -52,16 +53,16 @@ export class FetchProviderConfigUseCase {
           `${baseUrl}/shiip/public-api/v2/shop/all`,
           {
             headers: {
-              Token: token,
+              token: token,
               "Content-Type": "application/json",
             },
           },
         ),
       );
-
+      console.log(response.data.code === 200, response.data.data);
       if (response.data.code === 200 && response.data.data) {
         return {
-          shops: response.data.data.map((shop) => ({
+          shops: response.data.data.shops.map((shop) => ({
             id: String(shop.shop_id),
             name: shop.shop_name,
             phone: shop.phone,

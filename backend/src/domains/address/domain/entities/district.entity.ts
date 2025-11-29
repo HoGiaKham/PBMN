@@ -18,15 +18,17 @@ export class DistrictEntity extends BaseSnowflakeEntity {
 
   /**
    * Mã quận/huyện
+   * Cho phép nullable để có thể bổ sung sau
    */
-  @Column({ type: "varchar", length: 10, name: "code", unique: true })
-  code: string;
+  @Column({ type: "varchar", length: 10, name: "code", unique: true, nullable: true })
+  code: string | null;
 
   /**
    * ID tỉnh/thành phố
+   * Cho phép nullable để có thể bổ sung sau
    */
-  @Column({ type: "uuid", name: "province_id" })
-  provinceId: string;
+  @Column({ type: "uuid", name: "province_id", nullable: true })
+  provinceId: string | null;
 
   /**
    * Quan hệ với province

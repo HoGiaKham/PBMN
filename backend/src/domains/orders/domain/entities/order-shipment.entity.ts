@@ -70,17 +70,54 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   status: string; // pending, in_transit, delivered, returned, cancelled
 
   /**
-   * Địa chỉ giao hàng (JSON)
+   * Địa chỉ giao hàng (JSONB - structured address)
    */
-  @Column({ type: "json", nullable: true, name: "shipping_address" })
+  @Column({ type: "jsonb", nullable: true, name: "shipping_address" })
   shippingAddress?: {
     address?: string;
-    city?: string;
-    state?: string;
-    postalCode?: string;
+    provinceId?: string;
+    districtId?: string;
+    wardId?: string;
     country?: string;
     recipientName?: string;
     recipientPhone?: string;
+  };
+
+  /**
+   * Map address (JSONB) - Địa chỉ đã map từ shipping address
+   * Dùng để lưu thông tin địa chỉ đã được map/validate từ shipping provider
+   */
+  @Column({ type: "jsonb", nullable: true, name: "map_address" })
+  mapAddress?: {
+    address?: string;
+    provinceId?: string;
+    districtId?: string;
+    wardId?: string;
+    country?: string;
+    formattedAddress?: string; // Địa chỉ đã format đầy đủ
+    coordinates?: {
+      lat?: number;
+      lng?: number;
+    };
+  };
+
+  /**
+   * Nơi lấy hàng (JSONB) - Địa chỉ kho/điểm lấy hàng
+   */
+  @Column({ type: "jsonb", nullable: true, name: "pickup_location" })
+  pickupLocation?: {
+    name?: string; // Tên kho/điểm lấy hàng
+    address?: string;
+    provinceId?: string;
+    districtId?: string;
+    wardId?: string;
+    country?: string;
+    contactName?: string;
+    contactPhone?: string;
+    coordinates?: {
+      lat?: number;
+      lng?: number;
+    };
   };
 
   /**
@@ -112,9 +149,21 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   notes?: string;
 
   /**
-   * Thông tin bổ sung (JSON)
+   * Lý do hủy (nếu có)
    */
-  @Column({ type: "json", nullable: true, name: "metadata" })
+  @Column({ type: "text", nullable: true, name: "cancel_reason" })
+  cancelReason?: string;
+
+  /**
+   * Nhật ký thay đổi trạng thái
+   */
+  @Column({ type: "jsonb", nullable: true, name: "status_timeline" })
+  statusTimeline?: ShipmentStatusTimeline;
+
+  /**
+   * Thông tin bổ sung (JSONB)
+   */
+  @Column({ type: "jsonb", nullable: true, name: "metadata" })
   metadata?: Record<string, any>;
 
   /**
@@ -124,4 +173,12 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
     cascade: true,
   })
   history: OrderShipmentHistoryEntity[];
+}
+
+export interface ShipmentStatusTimeline {
+  confirmedAt?: Date;
+  shippedAt?: Date;
+  deliveredAt?: Date;
+  cancelledAt?: Date;
+  statusUpdatedAt?: Date;
 }

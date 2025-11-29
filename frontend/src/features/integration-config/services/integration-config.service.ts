@@ -9,7 +9,6 @@ export interface IntegrationConfig {
   config: Record<string, any>
   isActive: boolean
   priority: number
-  metadata?: Record<string, any>
   createdAt: string
   updatedAt: string
 }
@@ -21,7 +20,6 @@ export interface CreateIntegrationConfigDto {
   config: Record<string, any>
   isActive?: boolean
   priority?: number
-  metadata?: Record<string, any>
 }
 
 export interface UpdateIntegrationConfigDto {
@@ -29,7 +27,6 @@ export interface UpdateIntegrationConfigDto {
   config?: Record<string, any>
   isActive?: boolean
   priority?: number
-  metadata?: Record<string, any>
 }
 
 export interface GetIntegrationConfigsParams {
@@ -78,6 +75,29 @@ export async function updateIntegrationConfig(
 export async function deleteIntegrationConfig(id: string): Promise<{ success: boolean }> {
   return httpRequest(`/integration-configs/${id}`, {
     method: "DELETE",
+  })
+}
+
+/**
+ * Bật/tắt toàn bộ integration configs của một provider
+ */
+export async function toggleProviderIntegrations(
+  provider: IntegrationProvider,
+  isActive: boolean,
+): Promise<{ success: boolean }> {
+  return httpRequest(`/integration-configs/provider/${provider}/status`, {
+    method: "PUT",
+    body: { isActive },
+  })
+}
+
+export async function fetchProviderConfig(
+  provider: IntegrationProvider,
+  token: string,
+): Promise<any> {
+  return httpRequest("/integration-configs/fetch-config", {
+    method: "POST",
+    body: { provider, token },
   })
 }
 

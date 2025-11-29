@@ -10,6 +10,10 @@ export interface IIntegrationConfigRepository {
   findActiveByProviderOrdered(provider: IntegrationProvider): Promise<IntegrationConfigEntity[]>;
   create(entity: Partial<IntegrationConfigEntity>): Promise<IntegrationConfigEntity>;
   update(id: string, entity: Partial<IntegrationConfigEntity>): Promise<void>;
+  updateByProvider(
+    provider: IntegrationProvider,
+    entity: Partial<IntegrationConfigEntity>,
+  ): Promise<void>;
   delete(id: string): Promise<void>;
 }
 

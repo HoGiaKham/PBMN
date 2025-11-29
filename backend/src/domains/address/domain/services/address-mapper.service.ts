@@ -72,16 +72,22 @@ export class AddressMapperService {
     }
 
     // If cache miss, fetch from database
+    const provinceMappingPromise = provinceCache
+      ? Promise.resolve<AddressMappingEntity | null>(null)
+      : this.addressMappingRepository.findByInternalId(AddressType.PROVINCE, provinceId, provider);
+    
+    const districtMappingPromise = districtCache
+      ? Promise.resolve<AddressMappingEntity | null>(null)
+      : this.addressMappingRepository.findByInternalId(AddressType.DISTRICT, districtId, provider);
+    
+    const wardMappingPromise = wardCache
+      ? Promise.resolve<AddressMappingEntity | null>(null)
+      : this.addressMappingRepository.findByInternalId(AddressType.WARD, wardId, provider);
+    
     const [provinceMapping, districtMapping, wardMapping] = await Promise.all([
-      provinceCache
-        ? null
-        : this.addressMappingRepository.findByInternalId(AddressType.PROVINCE, provinceId, provider),
-      districtCache
-        ? null
-        : this.addressMappingRepository.findByInternalId(AddressType.DISTRICT, districtId, provider),
-      wardCache
-        ? null
-        : this.addressMappingRepository.findByInternalId(AddressType.WARD, wardId, provider),
+      provinceMappingPromise,
+      districtMappingPromise,
+      wardMappingPromise,
     ]);
 
     // Check and throw errors
@@ -242,9 +248,9 @@ export class AddressMapperService {
     districtId: string,
     wardId: string,
   ): Promise<{
-    province: { id: string; name: string; code: string };
-    district: { id: string; name: string; code: string };
-    ward: { id: string; name: string; code: string };
+    province: { id: string; name: string; code: string | null };
+    district: { id: string; name: string; code: string | null };
+    ward: { id: string; name: string; code: string | null };
     mappings: Record<IntegrationProvider, MappedAddress | null>;
   }> {
     const province = await this.provinceRepository.findById(provinceId);

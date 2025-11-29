@@ -17,15 +17,17 @@ export class WardEntity extends BaseSnowflakeEntity {
 
   /**
    * Mã phường/xã
+   * Cho phép nullable để có thể bổ sung sau
    */
-  @Column({ type: "varchar", length: 10, name: "code", unique: true })
-  code: string;
+  @Column({ type: "varchar", length: 10, name: "code", unique: true, nullable: true })
+  code: string | null;
 
   /**
    * ID quận/huyện
+   * Cho phép nullable để có thể bổ sung sau
    */
-  @Column({ type: "uuid", name: "district_id" })
-  districtId: string;
+  @Column({ type: "uuid", name: "district_id", nullable: true })
+  districtId: string | null;
 
   /**
    * Quan hệ với district

@@ -2,7 +2,7 @@ import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 import { OrderRepositoryToken, OrderItemRepositoryToken } from "src/shared/tokens/di.tokens";
-import { OrderEntity } from "../../domain/entities/order.entity";
+import { OrderEntity, OrderStatusTimeline } from "../../domain/entities/order.entity";
 import { OrderItemEntity } from "../../domain/entities/order-item.entity";
 import { UpdateOrderDto } from "../dto/update-order.dto";
 import { OrderStatus } from "src/shared/enums/order.enums";
@@ -24,16 +24,84 @@ export class UpdateOrderUseCase {
     private readonly findOrderById: FindOrderByIdUseCase,
   ) {}
 
+  private calculateTotalWeight(items?: UpdateOrderDto["items"]): number | undefined {
+    if (!items || items.length === 0) {
+      return undefined;
+    }
+
+    return items.reduce((sum, item) => {
+      const itemWeight = typeof item.weight === "number" ? item.weight : 0;
+      return sum + itemWeight * (item.quantity || 0);
+    }, 0);
+  }
+
+  private buildStatusTimeline(
+    current: OrderStatusTimeline | null | undefined,
+    status: OrderStatus,
+    hasChanged: boolean,
+  ): OrderStatusTimeline {
+    const nextTimeline: OrderStatusTimeline = { ...(current || {}) };
+    const now = new Date();
+    nextTimeline.statusUpdatedAt = now;
+
+    if (hasChanged) {
+      switch (status) {
+        case OrderStatus.CONFIRMED:
+          nextTimeline.confirmedAt = now;
+          break;
+        case OrderStatus.SHIPPED:
+          nextTimeline.shippedAt = now;
+          break;
+        case OrderStatus.DELIVERED:
+          nextTimeline.deliveredAt = now;
+          break;
+        case OrderStatus.CANCELLED:
+          nextTimeline.cancelledAt = now;
+          break;
+        default:
+          break;
+      }
+    }
+
+    return nextTimeline;
+  }
+
+  private normalizeShippingAddress(
+    address?: UpdateOrderDto["shippingAddress"],
+  ):
+    | {
+        addressLine?: string;
+        provinceId?: string;
+        districtId?: string;
+        wardId?: string;
+        country: string;
+      }
+    | null {
+    if (!address) {
+      return null;
+    }
+
+    const normalizePart = (value?: string | null) => {
+      const trimmed = value?.trim();
+      return trimmed && trimmed.length > 0 ? trimmed : undefined;
+    };
+
+    return {
+      addressLine: normalizePart(address.address),
+      provinceId: address.provinceId || undefined,
+      districtId: address.districtId || undefined,
+      wardId: address.wardId || undefined,
+      country: normalizePart(address.country) || "VN",
+    };
+  }
+
   async execute(id: string, userId: string, dto: UpdateOrderDto): Promise<OrderEntity> {
     const orderCheck = await this.findOrderById.execute(id);
     if (!orderCheck) {
       throw new NotFoundException(`Order with id ${id} not found`);
     }
 
-    return await this.dataSource.transaction(async (manager) => {
-      const orderRepo = manager.getRepository(OrderEntity);
-      const orderItemRepo = manager.getRepository(OrderItemEntity);
-
+    return await this.dataSource.transaction(async (manager) => { 
       const order = await manager
         .createQueryBuilder(OrderEntity, "order")
         .leftJoinAndSelect("order.customer", "customer")
@@ -48,6 +116,8 @@ export class UpdateOrderUseCase {
       if (!order) {
         throw new NotFoundException(`Order with id ${id} not found`);
       }
+
+      const normalizedShipping = this.normalizeShippingAddress(dto.shippingAddress);
 
       const { customerId: updatedCustomerId } =
         await this.customersService.syncCustomerFromOrder({
@@ -95,8 +165,15 @@ export class UpdateOrderUseCase {
         orderUpdates.customerId = updatedCustomerId;
       }
 
-      if (dto.orderStatus !== undefined)
+      if (dto.orderStatus !== undefined) {
+        const hasChanged = dto.orderStatus !== order.orderStatus;
         orderUpdates.orderStatus = dto.orderStatus;
+        orderUpdates.statusTimeline = this.buildStatusTimeline(
+          order.statusTimeline,
+          dto.orderStatus,
+          hasChanged,
+        );
+      }
       if (dto.cancelReason !== undefined)
         orderUpdates.cancelReason = dto.cancelReason;
       if (dto.channelId !== undefined) orderUpdates.channelId = dto.channelId;
@@ -104,29 +181,20 @@ export class UpdateOrderUseCase {
         orderUpdates.paymentStatus = dto.paymentStatus;
       if (dto.paymentMethod !== undefined)
         orderUpdates.paymentMethod = dto.paymentMethod;
-      if (dto.shippingAddress !== undefined)
-        orderUpdates.shippingAddress = dto.shippingAddress;
+      if (dto.shippingAddress !== undefined) {
+        orderUpdates.shippingAddressLine = normalizedShipping?.addressLine;
+        orderUpdates.shippingProvinceId = normalizedShipping?.provinceId;
+        orderUpdates.shippingDistrictId = normalizedShipping?.districtId;
+        orderUpdates.shippingWardId = normalizedShipping?.wardId;
+        orderUpdates.shippingCountry = normalizedShipping?.country ?? "VN";
+      }
       if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
 
-      if (dto.orderStatus && dto.orderStatus !== order.orderStatus) {
-        orderUpdates.statusUpdatedAt = new Date();
-        switch (dto.orderStatus) {
-          case OrderStatus.CONFIRMED:
-            orderUpdates.confirmedAt = new Date();
-            break;
-          case OrderStatus.SHIPPED:
-            orderUpdates.shippedAt = new Date();
-            break;
-          case OrderStatus.DELIVERED:
-            orderUpdates.deliveredAt = new Date();
-            orderUpdates.actualDeliveryDate = new Date();
-            break;
-          case OrderStatus.CANCELLED:
-            orderUpdates.cancelledAt = new Date();
-            break;
-        }
+      const recalculatedWeight = this.calculateTotalWeight(dto.items);
+      if (recalculatedWeight !== undefined) {
+        orderUpdates.totalWeight = recalculatedWeight;
       }
 
       await manager.update(OrderEntity, id, orderUpdates);
@@ -134,7 +202,25 @@ export class UpdateOrderUseCase {
       if (dto.items && dto.items.length > 0) {
         await manager.delete(OrderItemEntity, { orderId: id });
 
-        const itemsToCreate = dto.items.map((item) => {
+        // Helper để normalize dimension, preserve existing value nếu không được cung cấp
+        const normalizeDimension = (value?: number | null, existingValue?: number | null): number => {
+          if (typeof value === "number" && !Number.isNaN(value)) {
+            return value;
+          }
+          // Nếu có existing value, preserve nó thay vì set về 0
+          if (typeof existingValue === "number" && !Number.isNaN(existingValue)) {
+            return existingValue;
+          }
+          return 0;
+        };
+
+        // Build array của existing items để match theo index
+        const existingItems = order.items && Array.isArray(order.items) ? order.items : [];
+
+        const itemsToCreate = dto.items.map((item, index) => {
+          // Match existing item theo index để preserve wlh nếu không được cung cấp mới
+          const existingItem = existingItems[index] || null;
+
           return manager.create(OrderItemEntity, {
             orderId: id,
             title: item.title,
@@ -146,6 +232,11 @@ export class UpdateOrderUseCase {
             sku: item.sku,
             productId: item.productId,
             isGift: item.isGift || false,
+            // Preserve wlh từ existing item nếu không được cung cấp mới
+            weight: normalizeDimension(item.weight, existingItem?.weight),
+            length: normalizeDimension(item.length, existingItem?.length),
+            width: normalizeDimension(item.width, existingItem?.width),
+            height: normalizeDimension(item.height, existingItem?.height),
           });
         });
 

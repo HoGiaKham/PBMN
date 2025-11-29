@@ -25,14 +25,14 @@ export class OrderRepository implements IOrderRepository {
     const { page = 1, limit = 20, status, search } = params;
     const skip = (page - 1) * limit;
 
+    // Chỉ join customer để lấy tên, không join items để giảm tải
+    // Items sẽ được lấy khi xem detail
     const query = this.repository
       .createQueryBuilder("order")
-      .leftJoinAndSelect("order.customer", "customer")
-      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.customer", "customer")
+      .addSelect(["customer.id", "customer.name", "customer.phones"])
       .leftJoin("order.creator", "creator")
-      .addSelect(["creator.id", "creator.fullName"])
-      .leftJoin("order.updater", "updater")
-      .addSelect(["updater.id", "updater.fullName"]);
+      .addSelect(["creator.id", "creator.fullName"]);
 
     if (status) {
       query.andWhere("order.orderStatus = :status", { status });
@@ -40,7 +40,7 @@ export class OrderRepository implements IOrderRepository {
 
     if (search) {
       query.andWhere(
-        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search)",
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR customer.name LIKE :search)",
         { search: `%${search}%` },
       );
     }
