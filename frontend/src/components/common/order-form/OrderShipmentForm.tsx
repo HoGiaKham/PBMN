@@ -1,6 +1,7 @@
 "use client"
 
-import { memo, useMemo, useState, useEffect } from "react"
+import { memo, useMemo, useState, useEffect, useCallback } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { IntegrationProvider, getProviderName } from "@/lib/shared/enums/integration.enums"
 import { ShippingProvider } from "@/lib/shared/enums/order.enums"
 import type {
@@ -8,26 +9,61 @@ import type {
   ShipmentFormItem,
   ShipmentItemDimensions,
 } from "./types/shipment-form.types"
-import { formatCurrency, formatViCurrency } from "@/lib/server"
-import { calculateShippingFee, type CalculateShippingFeeResponse } from "@/features/orders/services/order-service"
+import { formatCurrency } from "@/lib/server"
+import {
+  calculateShippingFee,
+  getOrderById,
+  type CalculateShippingFeeResponse,
+} from "@/features/orders/services/order-service"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import PhoneInput from "./components/PhoneInput"
+import CurrencyInput from "./components/CurrencyInput"
+import { useLocationData } from "./hooks/useLocationData"
 import clsx from "clsx"
 
 /**
  * Order Shipment Form
- * Form để tạo vận đơn từ đơn hàng
- * Layout 2 grid: Bên trái là đơn hàng hiện tại, bên phải là thông tin shipment sẽ tạo
+ * Form để tạo vận đơn từ đơn hàng với khả năng chỉnh sửa thông tin
+ * Layout single column với các sections: Customer Info, Address, Items, Shipping Config
  */
 const OrderShipmentForm = memo(({
-  order,
+  order: initialOrder,
   configs,
   loadingConfigs,
   onSubmit,
   onCancel,
 }: OrderShipmentFormProps) => {
+  // Fetch order detail nếu items trống
+  const { data: fetchedOrder, isLoading: isLoadingOrder } = useQuery({
+    queryKey: ["orders", initialOrder?.id, "detail"],
+    queryFn: () => getOrderById(initialOrder!.id),
+    enabled: !!initialOrder?.id && (!initialOrder?.items || initialOrder.items.length === 0),
+    staleTime: 1000 * 60 * 5, // Cache 5 minutes
+  })
+
+  const order = useMemo(() => fetchedOrder || initialOrder, [fetchedOrder, initialOrder])
+  const orderItems = useMemo(() => order?.items || [], [order?.items])
+
+  // Shipping config state
   const [selectedConfigId, setSelectedConfigId] = useState<string | null>(null)
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null)
+
+  // Editable customer info
+  const [customerName, setCustomerName] = useState("")
+  const [customerPhone, setCustomerPhone] = useState("")
+
+  // Editable shipping address
+  const [shippingAddressLine, setShippingAddressLine] = useState("")
+  const [shippingProvinceId, setShippingProvinceId] = useState<string | null>(null)
+  const [shippingDistrictId, setShippingDistrictId] = useState<string | null>(null)
+  const [shippingWardId, setShippingWardId] = useState<string | null>(null)
+  const [shippingCountry, setShippingCountry] = useState("VN")
+
+  // Items với dimensions
   const [itemsMap, setItemsMap] = useState<Record<string, ShipmentFormItem>>({})
+
+  // UI state
   const [errors, setErrors] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [calculatingFee, setCalculatingFee] = useState(false)
@@ -38,28 +74,60 @@ const OrderShipmentForm = memo(({
     [configs, selectedConfigId],
   )
 
-  // Initialize items map từ order
-  useEffect(() => {
-    if (!order || !order.items || !Array.isArray(order.items)) {
-      setItemsMap({})
-      return
-    }
+  // Location data hook
+  const {
+    provinces,
+    districts,
+    wards,
+    isProvincesLoading,
+    isDistrictsLoading,
+    isWardsLoading,
+  } = useLocationData({
+    enabled: true,
+    provinceId: shippingProvinceId || undefined,
+    districtId: shippingDistrictId || undefined,
+    onProvinceChange: useCallback(() => {
+      setShippingDistrictId(null)
+      setShippingWardId(null)
+    }, []),
+    onDistrictChange: useCallback(() => {
+      setShippingWardId(null)
+    }, []),
+  })
 
-    const newItemsMap: Record<string, ShipmentFormItem> = {}
-    order.items.forEach((item) => {
-      newItemsMap[item.id] = {
-        ...item,
-        dimensions: {
-          weight: item.weight ? String(item.weight) : "",
-          length: item.length ? String(item.length) : "",
-          width: item.width ? String(item.width) : "",
-          height: item.height ? String(item.height) : "",
-        },
-        enabled: true,
-      }
-    })
-    setItemsMap(newItemsMap)
-  }, [order])
+  // Initialize form values từ order
+  useEffect(() => {
+    if (!order) return
+
+    // Customer info
+    setCustomerName(order.customer?.name || "")
+    setCustomerPhone(order.customerPhone || "")
+
+    // Shipping address
+    setShippingAddressLine(order.shippingAddressLine || order.shippingAddress?.address || "")
+    setShippingProvinceId(order.shippingProvinceId || null)
+    setShippingDistrictId(order.shippingDistrictId || null)
+    setShippingWardId(order.shippingWardId || null)
+    setShippingCountry(order.shippingCountry || "VN")
+
+    // Items
+    if (orderItems.length > 0) {
+      const newItemsMap: Record<string, ShipmentFormItem> = {}
+      orderItems.forEach((item) => {
+        newItemsMap[item.id] = {
+          ...item,
+          dimensions: {
+            weight: item.weight ? String(item.weight) : "",
+            length: item.length ? String(item.length) : "",
+            width: item.width ? String(item.width) : "",
+            height: item.height ? String(item.height) : "",
+          },
+          enabled: true,
+        }
+      })
+      setItemsMap(newItemsMap)
+    }
+  }, [order, orderItems])
 
   // Auto-select shop ID khi chọn GHN config
   useEffect(() => {
@@ -111,6 +179,27 @@ const OrderShipmentForm = memo(({
     }))
   }
 
+  const handleItemQuantityChange = (itemId: string, quantity: number) => {
+    setItemsMap((prev) => ({
+      ...prev,
+      [itemId]: {
+        ...prev[itemId],
+        quantity,
+      },
+    }))
+  }
+
+  const handleItemPriceChange = (itemId: string, price: number) => {
+    setItemsMap((prev) => ({
+      ...prev,
+      [itemId]: {
+        ...prev[itemId],
+        price,
+        total: prev[itemId]?.isGift ? 0 : price * (prev[itemId]?.quantity || 1),
+      },
+    }))
+  }
+
   const validateForm = (): { valid: boolean; issues: string[] } => {
     const issues: string[] = []
 
@@ -119,9 +208,28 @@ const OrderShipmentForm = memo(({
       return { valid: false, issues }
     }
 
-    if (!order.items || !Array.isArray(order.items) || order.items.length === 0) {
-      issues.push("Đơn hàng không có sản phẩm.")
-      return { valid: false, issues }
+    if (!customerName || customerName.trim().length === 0) {
+      issues.push("Vui lòng nhập tên khách hàng.")
+    }
+
+    if (!customerPhone || customerPhone.trim().length === 0) {
+      issues.push("Vui lòng nhập số điện thoại khách hàng.")
+    }
+
+    if (!shippingAddressLine || shippingAddressLine.trim().length === 0) {
+      issues.push("Vui lòng nhập địa chỉ chi tiết.")
+    }
+
+    if (!shippingProvinceId) {
+      issues.push("Vui lòng chọn tỉnh/thành phố.")
+    }
+
+    if (!shippingDistrictId) {
+      issues.push("Vui lòng chọn quận/huyện.")
+    }
+
+    if (!shippingWardId) {
+      issues.push("Vui lòng chọn phường/xã.")
     }
 
     if (!selectedConfig) {
@@ -142,6 +250,14 @@ const OrderShipmentForm = memo(({
     }
 
     enabledItems.forEach((item) => {
+      if (!item.title || item.title.trim().length === 0) {
+        issues.push(`Sản phẩm có ID "${item.id}" thiếu tên.`)
+      }
+
+      if (!item.quantity || item.quantity <= 0) {
+        issues.push(`Sản phẩm "${item.title}" có số lượng không hợp lệ.`)
+      }
+
       if (!item.price || item.price <= 0) {
         issues.push(`Sản phẩm "${item.title}" thiếu thông tin giá tiền hợp lệ.`)
       }
@@ -191,6 +307,11 @@ const OrderShipmentForm = memo(({
       return
     }
 
+    if (!shippingProvinceId || !shippingDistrictId || !shippingWardId) {
+      setErrors(["Vui lòng nhập đầy đủ thông tin địa chỉ giao hàng."])
+      return
+    }
+
     setErrors([])
     setCalculatingFee(true)
     setFeeResult(null)
@@ -221,10 +342,10 @@ const OrderShipmentForm = memo(({
       const result = await calculateShippingFee(order.id, {
         provider,
         configId: selectedConfig.id,
-        // Địa chỉ đích từ order
-        toProvinceId: order.shippingProvinceId,
-        toDistrictId: order.shippingDistrictId,
-        toWardId: order.shippingWardId,
+        // Địa chỉ đích từ edited values
+        toProvinceId: shippingProvinceId,
+        toDistrictId: shippingDistrictId,
+        toWardId: shippingWardId,
         // Thông tin đơn hàng
         weight: totalWeight,
         length: totalLength,
@@ -275,10 +396,26 @@ const OrderShipmentForm = memo(({
           width: Number(item.dimensions.width || 0),
           height: Number(item.dimensions.height || 0),
         })),
+        // Editable fields
+        customerName: customerName || undefined,
+        customerPhone: customerPhone || undefined,
+        shippingAddressLine: shippingAddressLine || undefined,
+        shippingProvinceId: shippingProvinceId || undefined,
+        shippingDistrictId: shippingDistrictId || undefined,
+        shippingWardId: shippingWardId || undefined,
+        shippingCountry: shippingCountry || undefined,
       })
     } finally {
       setSubmitting(false)
     }
+  }
+
+  if (isLoadingOrder) {
+    return (
+      <div className="w-full h-full flex items-center justify-center text-slate-500">
+        Đang tải thông tin đơn hàng...
+      </div>
+    )
   }
 
   if (!order) {
@@ -289,75 +426,241 @@ const OrderShipmentForm = memo(({
     )
   }
 
-  const orderItems = order.items || []
-
   return (
-    <div className="w-full h-full flex flex-col">
-      <div className="flex-1 overflow-hidden grid grid-cols-2 gap-0 bg-white">
-        {/* Left Grid: Order hiện tại trong hệ thống */}
-        <div className="border-r border-line overflow-y-auto custom-scrollbar">
-          <div className="p-4 space-y-4">
-            <header className="border-b border-line pb-3">
-              <p className="text-xs uppercase tracking-wide text-primary font-semibold">
-                Đơn hàng trong hệ thống
-              </p>
-              <h5 className="text-sm font-semibold text-slate-900">
-                Đơn hàng #{order.orderNumber}
-              </h5>
-            </header>
+    <div className="w-full h-full flex flex-col bg-white">
+      {/* Scrollable Content */}
+      <div className="flex-1 overflow-y-auto custom-scrollbar">
+        <div className="p-6 space-y-6 max-w-5xl mx-auto">
+          {/* Header */}
+          <header className="border-b border-line pb-4">
+            <p className="text-xs uppercase tracking-wide text-primary font-semibold">
+              Tạo vận đơn
+            </p>
+            <h5 className="text-lg font-semibold text-slate-900">
+              Đơn hàng #{order.orderNumber}
+            </h5>
+          </header>
 
-            {/* Order Info */}
-            <div className="space-y-3">
-              <div className="rounded-lg border border-line p-3 bg-slate-50">
-                <div className="space-y-2 text-sm">
-                  <div>
-                    <p className="text-xs uppercase text-slate-500">Khách hàng</p>
-                    <p className="font-semibold">{order.customer?.name || order.customerPhone}</p>
-                    {order.customerPhone && <p className="text-xs text-slate-500">{order.customerPhone}</p>}
-                  </div>
-                  <div>
-                    <p className="text-xs uppercase text-slate-500">Địa chỉ giao</p>
-                    <p className="font-semibold">
-                      {order.shippingAddressLine || order.shippingAddress?.address || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs uppercase text-slate-500">Tổng tiền</p>
-                    <p className="font-semibold text-primary">{formatCurrency(order.totalAmount)}</p>
-                  </div>
-                </div>
+          {/* Section 1: Customer Information */}
+          <section className="space-y-3">
+            <h6 className="text-sm font-semibold text-slate-900 border-b border-line pb-2">
+              Thông tin khách hàng
+            </h6>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Tên khách hàng *</label>
+                <input
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Nhập tên khách hàng"
+                  className="input-normal"
+                />
               </div>
-
-              {/* Order Items */}
-              <div className="space-y-2">
-                <p className="text-sm font-semibold text-slate-900">Sản phẩm trong đơn</p>
-                {orderItems.map((item) => (
-                  <div key={item.id} className="rounded-lg border border-line p-3">
-                    <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-                    <p className="text-xs text-slate-500">
-                      SL: {item.quantity} • Giá: {formatViCurrency(item.price)}
-                    </p>
-                  </div>
-                ))}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Số điện thoại *</label>
+                <PhoneInput
+                  value={customerPhone}
+                  onChange={setCustomerPhone}
+                  placeholder="Số điện thoại"
+                />
               </div>
             </div>
-          </div>
-        </div>
+          </section>
 
-        {/* Right Grid: Shipment sẽ tạo */}
-        <div className="overflow-y-auto custom-scrollbar">
-          <div className="p-4 space-y-4">
-            <header className="border-b border-line pb-3">
-              <p className="text-xs uppercase tracking-wide text-primary font-semibold">
-                Vận đơn sẽ tạo
-              </p>
-              <h5 className="text-sm font-semibold text-slate-900">
-                Thông tin gửi cho {selectedConfig ? getProviderName(selectedConfig.provider) : "Provider"}
-              </h5>
-            </header>
-
-            {/* Config Selection */}
+          {/* Section 2: Shipping Address */}
+          <section className="space-y-3">
+            <h6 className="text-sm font-semibold text-slate-900 border-b border-line pb-2">
+              Địa chỉ giao hàng
+            </h6>
             <div className="space-y-3">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Địa chỉ chi tiết *</label>
+                <input
+                  type="text"
+                  value={shippingAddressLine}
+                  onChange={(e) => setShippingAddressLine(e.target.value)}
+                  placeholder="Số nhà, tên đường..."
+                  className="input-normal"
+                />
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-600">Tỉnh/Thành phố *</label>
+                  <DefaultSelectDropdown
+                    options={provinces}
+                    value={shippingProvinceId || null}
+                    onChange={(opt) => setShippingProvinceId(opt?.id || null)}
+                    getLabel={(opt) => opt.name}
+                    getValue={(opt) => opt.id}
+                    placeholder={isProvincesLoading ? "Đang tải..." : "Chọn tỉnh/thành phố"}
+                    buttonClassName="input-normal"
+                    disabled={isProvincesLoading}
+                    allowClear
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-600">Quận/Huyện *</label>
+                  <DefaultSelectDropdown
+                    options={districts}
+                    value={shippingDistrictId || null}
+                    onChange={(opt) => setShippingDistrictId(opt?.id || null)}
+                    getLabel={(opt) => opt.name}
+                    getValue={(opt) => opt.id}
+                    placeholder={
+                      !shippingProvinceId
+                        ? "Chọn tỉnh trước"
+                        : isDistrictsLoading
+                          ? "Đang tải..."
+                          : "Chọn quận/huyện"
+                    }
+                    buttonClassName="input-normal"
+                    disabled={!shippingProvinceId || isDistrictsLoading}
+                    allowClear
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-slate-600">Phường/Xã *</label>
+                  <DefaultSelectDropdown
+                    options={wards}
+                    value={shippingWardId || null}
+                    onChange={(opt) => setShippingWardId(opt?.id || null)}
+                    getLabel={(opt) => opt.name}
+                    getValue={(opt) => opt.id}
+                    placeholder={
+                      !shippingDistrictId
+                        ? "Chọn quận trước"
+                        : isWardsLoading
+                          ? "Đang tải..."
+                          : "Chọn phường/xã"
+                    }
+                    buttonClassName="input-normal"
+                    disabled={!shippingDistrictId || isWardsLoading}
+                    allowClear
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Quốc gia</label>
+                <input
+                  type="text"
+                  value={shippingCountry}
+                  onChange={(e) => setShippingCountry(e.target.value)}
+                  placeholder="VN"
+                  className="input-normal"
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Section 3: Order Items */}
+          <section className="space-y-3">
+            <h6 className="text-sm font-semibold text-slate-900 border-b border-line pb-2">
+              Sản phẩm trong đơn hàng
+            </h6>
+            {orderItems.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">
+                Đơn hàng chưa có sản phẩm
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {orderItems.map((item) => {
+                  const shipmentItem = itemsMap[item.id]
+                  if (!shipmentItem) return null
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-lg border border-line p-4 space-y-3 bg-slate-50"
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="text"
+                              value={shipmentItem.title}
+                              onChange={(e) =>
+                                setItemsMap((prev) => ({
+                                  ...prev,
+                                  [item.id]: { ...prev[item.id], title: e.target.value },
+                                }))
+                              }
+                              className="text-sm font-semibold text-slate-900 bg-transparent border-b border-transparent hover:border-line focus:border-primary focus:outline-none px-1 py-0.5"
+                              placeholder="Tên sản phẩm"
+                            />
+                          </div>
+                          {shipmentItem.sku && (
+                            <p className="text-xs text-slate-500 mt-1">SKU: {shipmentItem.sku}</p>
+                          )}
+                        </div>
+                        <ToggleSwitch
+                          checked={shipmentItem.enabled}
+                          onChange={(enabled) => handleItemToggle(item.id, enabled)}
+                        />
+                      </div>
+
+                      {/* Quantity & Price */}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold text-slate-600">Số lượng *</label>
+                          <input
+                            type="number"
+                            min="1"
+                            value={shipmentItem.quantity}
+                            onChange={(e) => handleItemQuantityChange(item.id, Number(e.target.value))}
+                            disabled={!shipmentItem.enabled}
+                            className="input-normal"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="text-xs font-semibold text-slate-600">Đơn giá *</label>
+                          <CurrencyInput
+                            value={shipmentItem.price}
+                            onChange={(val) => handleItemPriceChange(item.id, val)}
+                            disabled={!shipmentItem.enabled}
+                            placeholder="0"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Dimensions */}
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                        {(["weight", "length", "width", "height"] as const).map((field) => (
+                          <label key={field} className="text-xs text-slate-600 space-y-1">
+                            {field === "weight"
+                              ? "Cân nặng (gram) *"
+                              : field === "length"
+                                ? "Chiều dài (cm) *"
+                                : field === "width"
+                                  ? "Chiều rộng (cm) *"
+                                  : "Chiều cao (cm) *"}
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={shipmentItem.dimensions[field]}
+                              onChange={(e) => handleItemDimensionChange(item.id, field, e.target.value)}
+                              disabled={!shipmentItem.enabled}
+                              className="w-full rounded-df border border-line px-2 py-1.5 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50 disabled:bg-slate-50"
+                              placeholder="0"
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* Section 4: Shipping Configuration */}
+          <section className="space-y-3">
+            <h6 className="text-sm font-semibold text-slate-900 border-b border-line pb-2">
+              Cấu hình vận chuyển
+            </h6>
+            <div className="space-y-4">
+              {/* Config Selection */}
               <div>
                 <label className="text-xs font-semibold text-slate-600 mb-2 block">
                   Cấu hình vận chuyển *
@@ -376,16 +679,14 @@ const OrderShipmentForm = memo(({
                         type="button"
                         onClick={() => handleSelectConfig(config.id)}
                         className={clsx(
-                          "px-3 py-2 rounded-lg border text-left transition text-sm",
+                          "px-4 py-2 rounded-lg border text-left transition text-sm",
                           selectedConfigId === config.id
                             ? "border-primary bg-primary/5"
                             : "border-line hover:border-primary/30",
                         )}
                       >
                         <p className="font-semibold text-slate-900">{config.name}</p>
-                        <p className="text-xs text-slate-500">
-                          {getProviderName(config.provider)}
-                        </p>
+                        <p className="text-xs text-slate-500">{getProviderName(config.provider)}</p>
                       </button>
                     ))}
                   </div>
@@ -407,7 +708,7 @@ const OrderShipmentForm = memo(({
                           className={clsx(
                             "px-3 py-1.5 rounded-full border text-xs font-semibold cursor-pointer transition",
                             selectedShopId === shopId
-                              ? "border-primary text-primary"
+                              ? "border-primary text-primary bg-primary/5"
                               : "border-line text-slate-600 hover:border-primary/40",
                           )}
                         >
@@ -424,60 +725,6 @@ const OrderShipmentForm = memo(({
                     </div>
                   </div>
                 )}
-
-              {/* Items với dimensions */}
-              <div className="space-y-3">
-                <p className="text-sm font-semibold text-slate-900">Thông tin sản phẩm</p>
-                {orderItems.map((item) => {
-                  const shipmentItem = itemsMap[item.id]
-                  if (!shipmentItem) return null
-
-                  return (
-                    <div
-                      key={item.id}
-                      className="rounded-lg border border-line p-3 space-y-2 bg-white"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-sm font-semibold text-slate-900">{item.title}</p>
-                          <p className="text-xs text-slate-500">
-                            SL: {item.quantity} • Giá: {formatViCurrency(item.price)}
-                          </p>
-                        </div>
-                        <ToggleSwitch
-                          checked={shipmentItem.enabled}
-                          onChange={(enabled) => handleItemToggle(item.id, enabled)}
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                        {(["weight", "length", "width", "height"] as const).map((field) => (
-                          <label key={field} className="text-xs text-slate-600 space-y-1">
-                            {field === "weight"
-                              ? "Cân nặng (gram)"
-                              : field === "length"
-                                ? "Chiều dài (cm)"
-                                : field === "width"
-                                  ? "Chiều rộng (cm)"
-                                  : "Chiều cao (cm)"}
-                            <input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={shipmentItem.dimensions[field]}
-                              onChange={(e) =>
-                                handleItemDimensionChange(item.id, field, e.target.value)
-                              }
-                              disabled={!shipmentItem.enabled}
-                              className="w-full rounded-df border border-line px-2 py-1 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50 disabled:bg-slate-50"
-                              placeholder="0"
-                            />
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
 
               {/* Fee Result */}
               {feeResult && (
@@ -519,17 +766,17 @@ const OrderShipmentForm = memo(({
                   </div>
                 </div>
               )}
-
-              {/* Errors */}
-              {errors.length > 0 && (
-                <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 space-y-1">
-                  {errors.map((err) => (
-                    <p key={err}>• {err}</p>
-                  ))}
-                </div>
-              )}
             </div>
-          </div>
+          </section>
+
+          {/* Errors */}
+          {errors.length > 0 && (
+            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700 space-y-1">
+              {errors.map((err, index) => (
+                <p key={index}>• {err}</p>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -539,7 +786,7 @@ const OrderShipmentForm = memo(({
           type="button"
           className="flex-1 rounded-[6px] bg-primary py-2.5 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={handleSubmit}
-          disabled={submitting || loadingConfigs}
+          disabled={submitting || loadingConfigs || isLoadingOrder}
         >
           {submitting ? "Đang xử lý..." : "Xác nhận gửi đơn"}
         </button>
@@ -547,7 +794,7 @@ const OrderShipmentForm = memo(({
           type="button"
           className="rounded-[6px] border border-primary/30 bg-white px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-50 disabled:cursor-not-allowed"
           onClick={handleCalculateFee}
-          disabled={calculatingFee || loadingConfigs || !selectedConfig}
+          disabled={calculatingFee || loadingConfigs || isLoadingOrder || !selectedConfig}
         >
           {calculatingFee ? "Đang tính..." : "Tính phí"}
         </button>
@@ -567,4 +814,3 @@ const OrderShipmentForm = memo(({
 OrderShipmentForm.displayName = "OrderShipmentForm"
 
 export default OrderShipmentForm
-

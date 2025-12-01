@@ -48,5 +48,13 @@ export interface OrderShipmentSubmitPayload {
     height: number
     sku?: string
   }>
+  // Editable fields - sẽ override order values khi tạo shipment
+  customerName?: string
+  customerPhone?: string
+  shippingAddressLine?: string
+  shippingProvinceId?: string
+  shippingDistrictId?: string
+  shippingWardId?: string
+  shippingCountry?: string
 }
 

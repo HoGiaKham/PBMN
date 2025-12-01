@@ -386,6 +386,18 @@
   .label-sm {
     @apply text-xs text-slate-700 font-semibold;
   }
+
+  /* Hide number input spinner - Ẩn nút tăng/giảm trong input số */
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
 }
 
 /* Toàn bộ khung video */

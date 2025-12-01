@@ -2,14 +2,16 @@ import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
+import { WINSTON_MODULE_NEST_PROVIDER } from "nest-winston";
 import { AppModule } from "./app.module";
 import { HttpExceptionFilter } from "./common/exceptions";
 import { LoggingInterceptor } from "./common/interceptors";
+import { LoggingLocalInterceptor } from "./common/interceptors/logging-local.interceptor";
 import { RedisIoAdapter } from "./infrastructure/redis/redis-io.adapter";
-// import { RedisIoAdapter } from "./infrastructure/cache/RedisIoAdapter";
 
 async function bootstrap() {
-  // const isProd = process.env.NODE_ENV === 'production'
+  const isProd = process.env.NODE_ENV === 'production'
+
   const origins = (process.env.CORS_ORIGINS ?? "http://localhost:3000")
     .split(",")
     .map((s) => s.trim())
@@ -19,8 +21,8 @@ async function bootstrap() {
     (process.env.CORS_CREDENTIALS ?? "true").toLowerCase() === "true";
 
   const app = await NestFactory.create(AppModule, {
-    // bufferLogs: true,
-    // logger: isProd ? false : undefined,
+    bufferLogs: true,
+    logger: isProd ? false : undefined,
     cors: {
       origin: (origin, cb) => {
         if (!origin) return cb(null, true); // cho phép request server-to-server / curl
@@ -33,6 +35,14 @@ async function bootstrap() {
     },
   });
 
+   if (isProd) {
+    app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
+    app.useGlobalInterceptors(new LoggingInterceptor(app.get(WINSTON_MODULE_NEST_PROVIDER)));
+  } else {
+    app.useGlobalInterceptors(new LoggingLocalInterceptor());
+  }
+
+
   const redisIoAdapter = new RedisIoAdapter(app);
   await redisIoAdapter.connectToRedis();
   app.useWebSocketAdapter(redisIoAdapter);
@@ -42,7 +52,6 @@ async function bootstrap() {
   // Global Exception Filter - xử lý tất cả exceptions
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  app.useGlobalInterceptors(new LoggingInterceptor());
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,

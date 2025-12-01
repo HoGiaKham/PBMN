@@ -3,35 +3,43 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
-  Logger,
-} from "@nestjs/common";
-import { Observable, tap, catchError } from "rxjs";
-import { throwError } from "rxjs";
+  Inject,
+} from '@nestjs/common';
+import { WINSTON_MODULE_NEST_PROVIDER } from 'nest-winston';
+import { Logger as WinstonLogger } from 'winston';
+import { Observable, tap, catchError, throwError } from 'rxjs';
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
-  private readonly logger = new Logger("HTTP");
+  constructor(
+    @Inject(WINSTON_MODULE_NEST_PROVIDER)
+    private readonly logger: WinstonLogger,
+  ) { }
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const req = context.switchToHttp().getRequest();
-    const method = req.method;
-    const url = req.originalUrl;
-    const now = Date.now();
-
     const res = context.switchToHttp().getResponse();
+    const { method, originalUrl: url } = req;
+    const now = Date.now();
 
     return next.handle().pipe(
       tap(() => {
-        const statusCode = res.statusCode;
-        const duration = Date.now() - now;
-        this.logger.log(`[${method}] ${url} - ${statusCode} - ${duration}ms`);
+        this.logger.info('http_request', {
+          method,
+          url,
+          statusCode: res.statusCode,
+          duration: Date.now() - now,
+        });
       }),
       catchError((err) => {
-        const statusCode = err?.status || 500;
-        const duration = Date.now() - now;
-        this.logger.error(
-          `[${method}] ${url} - ${statusCode} - ${duration}ms - Error: ${err?.message}`,
-        );
+        this.logger.error('http_error', {
+          method,
+          url,
+          statusCode: err?.status || 500,
+          duration: Date.now() - now,
+          errorMessage: err.message,
+        });
+
         return throwError(() => err);
       }),
     );

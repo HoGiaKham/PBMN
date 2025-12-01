@@ -2,7 +2,7 @@
 
 import { formatCurrency } from "@/lib/server"
 import { LuX as X } from "react-icons/lu"
-import { memo, useCallback, type ReactElement } from "react"
+import { memo, useCallback, useMemo, type ReactElement } from "react"
 import CurrencyInput from "./CurrencyInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import type { OrderFormProductItem } from "../types"
@@ -64,6 +64,19 @@ const ProductRow = memo(({
 
   const total = product.quantity * product.price
 
+  // Tạo Map để lookup O(1) thay vì find O(n)
+  const productsMap = useMemo(() => {
+    if (!availableProducts || availableProducts.length === 0) return null
+    const map = new Map<string, typeof availableProducts[0]>()
+    availableProducts.forEach((p) => map.set(p.id, p))
+    return map
+  }, [availableProducts])
+
+  const selectedProduct = useMemo(() => {
+    if (!product.productId || !productsMap) return null
+    return productsMap.get(product.productId) || null
+  }, [product.productId, productsMap])
+
   return (
     <div className="bg-white border border-slate-200 rounded-sm overflow-hidden">
       {/* Header Row */}
@@ -90,7 +103,7 @@ const ProductRow = memo(({
             <div className="col-span-9">
               <DefaultSelectDropdown<typeof availableProducts[0]>
                 options={availableProducts}
-                value={product.productId ? availableProducts.find((p) => p.id === product.productId) || null : null}
+                value={selectedProduct}
                 allowClear
                 onChange={handleProductSelect}
                 getLabel={(opt) => `${opt.name}${opt.unit ? ` - ${opt.unit}` : ""}`}
@@ -115,19 +128,7 @@ const ProductRow = memo(({
           )}
         </div>
 
-        {/* Row 2: Mô tả */}
-        <div className="grid grid-cols-12 gap-2 items-center">
-          <label className="col-span-3 text-xs font-medium text-slate-600">Mô tả:</label>
-          <input
-            type="text"
-            value={product.subtitle}
-            onChange={(e) => handleFieldUpdate("subtitle", e.target.value)}
-            placeholder="Mô tả (tùy chọn)"
-            className="col-span-9 input-sm"
-          />
-        </div>
-
-        {/* Row 3: Số lượng, Giá, Thành tiền */}
+        {/* Row 2: Số lượng, Giá, Thành tiền */}
         <div className="grid grid-cols-12 gap-2 items-center">
           <label className="col-span-3 text-xs font-medium text-slate-600">SL / Giá:</label>
           <div className="col-span-9 grid grid-cols-3 gap-2">

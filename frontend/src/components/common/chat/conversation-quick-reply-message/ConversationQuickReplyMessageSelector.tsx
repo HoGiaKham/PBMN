@@ -72,12 +72,18 @@ export default function ConversationQuickReplyMessageSelector({
             <div className="text-[0.85rem] font-semibold text-slate-700">
               Chọn mẫu tin nhắn nhanh
             </div>
-            <Link
-              href={`/channels/${selectedConversation?.channelId}/settings?tab=templates`}
-              className="text-slate-700 transition-colors hover:text-primary"
-            >
-              <BiEditAlt className="w-4.5 h-4.5" />
-            </Link>
+            {selectedConversation ? (
+              <Link
+                href={`/channels/${selectedConversation.channelId}/settings?tab=templates`}
+                className="text-slate-700 transition-colors hover:text-primary"
+              >
+                <BiEditAlt className="w-4.5 h-4.5" />
+              </Link>
+            ) : (
+              <span className="text-slate-400 cursor-not-allowed opacity-50">
+                <BiEditAlt className="w-4.5 h-4.5" />
+              </span>
+            )}
           </div>
           <div className="py-2">
             <div className="max-h-[300px] overflow-y-auto custom-scrollbar">

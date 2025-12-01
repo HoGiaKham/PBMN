@@ -145,63 +145,57 @@ const ConversationOrderForm = memo(({
           {errors.addressLine && <p className="text-xs text-red-600">{errors.addressLine.message}</p>}
           <div className="grid grid-cols-3 gap-2">
             <div className="space-y-1">
-              <select
-                value={values.provinceId}
-                onChange={(e) => handleProvinceChange(e.target.value)}
-                className="input-normal bg-white text-sm"
+              <DefaultSelectDropdown
+                options={provinces}
+                value={values.provinceId || null}
+                onChange={(opt) => handleProvinceChange(opt?.id || "")}
+                getLabel={(opt) => opt.name}
+                getValue={(opt) => opt.id}
+                placeholder={isProvincesLoading ? "Đang tải..." : "Tỉnh/TP *"}
+                buttonClassName="input-normal bg-white text-sm"
                 disabled={isProvincesLoading}
-              >
-                <option value="">{isProvincesLoading ? "Đang tải..." : "Tỉnh/TP *"}</option>
-                {provinces.map((province) => (
-                  <option key={province.id} value={province.id}>
-                    {province.name}
-                  </option>
-                ))}
-              </select>
+                allowClear
+              />
               {errors.provinceId && <p className="text-xs text-red-600">{errors.provinceId.message}</p>}
             </div>
             <div className="space-y-1">
-              <select
-                value={values.districtId}
-                onChange={(e) => handleDistrictChange(e.target.value)}
-                className="input-normal bg-white text-sm"
-                disabled={!values.provinceId || isDistrictsLoading}
-              >
-                <option value="">
-                  {!values.provinceId
+              <DefaultSelectDropdown
+                options={districts}
+                value={values.districtId || null}
+                onChange={(opt) => handleDistrictChange(opt?.id || "")}
+                getLabel={(opt) => opt.name}
+                getValue={(opt) => opt.id}
+                placeholder={
+                  !values.provinceId
                     ? "Chọn tỉnh trước"
                     : isDistrictsLoading
                       ? "Đang tải..."
-                      : "Quận/Huyện *"}
-                </option>
-                {districts.map((district) => (
-                  <option key={district.id} value={district.id}>
-                    {district.name}
-                  </option>
-                ))}
-              </select>
+                      : "Quận/Huyện *"
+                }
+                buttonClassName="input-normal bg-white text-sm"
+                disabled={!values.provinceId || isDistrictsLoading}
+                allowClear
+              />
               {errors.districtId && <p className="text-xs text-red-600">{errors.districtId.message}</p>}
             </div>
             <div className="space-y-1">
-              <select
-                value={values.wardId}
-                onChange={(e) => handleWardChange(e.target.value)}
-                className="input-normal bg-white text-sm"
-                disabled={!values.districtId || isWardsLoading}
-              >
-                <option value="">
-                  {!values.districtId
+              <DefaultSelectDropdown
+                options={wards}
+                value={values.wardId || null}
+                onChange={(opt) => handleWardChange(opt?.id || "")}
+                getLabel={(opt) => opt.name}
+                getValue={(opt) => opt.id}
+                placeholder={
+                  !values.districtId
                     ? "Chọn quận trước"
                     : isWardsLoading
                       ? "Đang tải..."
-                      : "Phường/Xã *"}
-                </option>
-                {wards.map((ward) => (
-                  <option key={ward.id} value={ward.id}>
-                    {ward.name}
-                  </option>
-                ))}
-              </select>
+                      : "Phường/Xã *"
+                }
+                buttonClassName="input-normal bg-white text-sm"
+                disabled={!values.districtId || isWardsLoading}
+                allowClear
+              />
               {errors.wardId && <p className="text-xs text-red-600">{errors.wardId.message}</p>}
             </div>
           </div>
@@ -235,10 +229,7 @@ const ConversationOrderForm = memo(({
                 <ProductRow
                   key={field.id}
                   index={index}
-                  product={{
-                    ...item,
-                    subtitle: item.subtitle || "",
-                  }}
+                  product={item}
                   canRemove={itemFields.length > 1}
                   onUpdate={updateOrderItem}
                   onRemove={removeOrderItem}
