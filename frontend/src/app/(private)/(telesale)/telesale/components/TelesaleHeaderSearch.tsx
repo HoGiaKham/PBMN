@@ -10,8 +10,10 @@ import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
 import { AnimatePresence, motion } from "framer-motion"
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { LuFilter, LuSearch, LuRotateCcw as RotateCcw } from "react-icons/lu"
+import { LuFilter, LuSearch, LuRotateCcw as RotateCcw, LuRefreshCw } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
+
+import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
 
 export interface AdvancedSearchFilters {
   phone?: string
@@ -23,23 +25,22 @@ export interface AdvancedSearchFilters {
   flowId?: string // Flow ID for filtering
   groupId?: string // Group ID in the selected flow
   hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+  isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
   search?: string // General search
   fromDate?: Date | null // Filter theo thời gian tạo task (từ ngày)
   toDate?: Date | null // Filter theo thời gian tạo task (đến ngày)
   timePreset?: TimePreset // Preset cho time filter
+  orderBy?: TelesalesTaskOrderBy // Sắp xếp theo: createdAt, updatedAt
+  orderDirection?: TelesalesTaskOrderDirection // Hướng sắp xếp: ASC, DESC
 }
 
-const SOURCE_TYPE_OPTIONS = [
-  { label: "Facebook Ads", value: TelesalesTaskSourceType.FACEBOOK_ADS },
-  { label: "Facebook Post", value: TelesalesTaskSourceType.FACEBOOK_POST },
-  { label: "Ladi Page", value: TelesalesTaskSourceType.LADI_PAGE },
-]
 
 interface TelesaleHeaderSearchProps {
   filters: AdvancedSearchFilters
   onFiltersChange: (filters: AdvancedSearchFilters) => void
   loading?: boolean
-  onRefresh?: () => void
+  onRefresh?: () => void // Clear filters and reload
+  onReloadData?: () => void // Reload data from page 1 without clearing filters
 }
 
 // Component để render header content
@@ -48,6 +49,7 @@ function HeaderSearchContent({
   onFiltersChange,
   loading = false,
   onRefresh,
+  onReloadData,
 }: TelesaleHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
@@ -144,6 +146,7 @@ function HeaderSearchContent({
     localFilters.flowId ||
     localFilters.groupId ||
     localFilters.hasOrder !== undefined ||
+    localFilters.isPendingInteraction !== undefined ||
     localSearchText ||
     (localFilters.timePreset && localFilters.timePreset !== "month")
   )
@@ -363,14 +366,27 @@ function HeaderSearchContent({
             />
           </div>
 
-          {/* Reload Button */}
+          {/* Reload Data Button - Reload from page 1 without clearing filters */}
+          {onReloadData && (
+            <button
+              type="button"
+              onClick={onReloadData}
+              disabled={loading}
+              className="outline-none h-[32px] w-[32px] flex items-center justify-center rounded-sm border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Tải lại dữ liệu"
+            >
+              <LuRefreshCw size={14} className={loading ? "animate-spin text-gray-400" : "text-gray-600"} />
+            </button>
+          )}
+
+          {/* Refresh Button - Clear filters and reload */}
           {onRefresh && (
             <button
               type="button"
               onClick={onRefresh}
               disabled={loading}
               className="outline-none h-[32px] w-[32px] flex items-center justify-center rounded-sm border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Làm mới dữ liệu"
+              title="Làm mới và xóa bộ lọc"
             >
               <RotateCcw size={14} className={loading ? "animate-spin text-gray-400" : "text-gray-600"} />
             </button>
@@ -536,68 +552,68 @@ function HeaderSearchContent({
                       buttonClassName="h-9 !py-0 !text-sm"
                     />
                   </div>
-                </div>
 
-                {/* Active Filters Badges */}
-                {hasActiveFilters && (
-                  <div className="flex flex-wrap gap-2 pt-2 border-t border-line">
-                    {localFilters.phone && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        SĐT: {localFilters.phone}
-                      </span>
-                    )}
-                    {localFilters.customerName && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Khách hàng: {localFilters.customerName}
-                      </span>
-                    )}
-                    {localFilters.statusIds && localFilters.statusIds.length > 0 && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Trạng thái: {localFilters.statusIds.length} đã chọn
-                      </span>
-                    )}
-                    {localFilters.flowId && selectedFlow && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Flow: {selectedFlow.flowName}
-                      </span>
-                    )}
-                    {localFilters.groupId && selectedGroup && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Nhóm: {selectedGroup.groupName}
-                      </span>
-                    )}
-                    {localFilters.assignedUserId && selectedAssignedUser && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Người đảm nhận: {getUserLabel(selectedAssignedUser)}
-                      </span>
-                    )}
-                    {localFilters.adsUserId && selectedAdsUser && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Nhân viên Ads: {getUserLabel(selectedAdsUser)}
-                      </span>
-                    )}
-                    {localFilters.hasOrder !== undefined && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Đơn hàng: {localFilters.hasOrder ? "Có đơn hàng" : "Không có đơn hàng"}
-                      </span>
-                    )}
-                    {localFilters.sourceType && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Nguồn: {SOURCE_TYPE_OPTIONS.find((o) => o.value === localFilters.sourceType)?.label}
-                      </span>
-                    )}
-                    {localSearchText && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Tìm kiếm: {localSearchText}
-                      </span>
-                    )}
-                    {localFilters.fromDate && localFilters.toDate && (
-                      <span className="inline-flex items-center px-2 py-1 rounded text-xs bg-blue-100 text-blue-700">
-                        Thời gian: {localFilters.fromDate.toLocaleDateString("vi-VN")} - {localFilters.toDate.toLocaleDateString("vi-VN")}
-                      </span>
-                    )}
+                  {/* Chưa tương tác / Đã tương tác */}
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Tương tác
+                    </label>
+                    <DefaultSelectDropdown<{ label: string; value: boolean }>
+                      options={[
+                        { label: "Chưa tương tác", value: true },
+                        { label: "Đã tương tác", value: false },
+                      ]}
+                      value={localFilters.isPendingInteraction !== undefined ? localFilters.isPendingInteraction : null}
+                      onChange={(option) => handleLocalFilterChange("isPendingInteraction", option ? option.value : undefined)}
+                      getLabel={(opt) => opt.label}
+                      getValue={(opt) => opt.value}
+                      placeholder="Chọn trạng thái tương tác"
+                      allowClear
+                      buttonClassName="h-9 !py-0 !text-sm"
+                    />
                   </div>
-                )}
+
+                  {/* Sắp xếp theo */}
+                  <div>
+                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                      Sắp xếp theo
+                    </label>
+                    <DefaultSelectDropdown<{ label: string; value: TelesalesTaskOrderBy }>
+                      options={[
+                        { label: "Ngày tạo", value: TelesalesTaskOrderBy.CREATED_AT },
+                        { label: "Ngày cập nhật", value: TelesalesTaskOrderBy.UPDATED_AT },
+                      ]}
+                      value={localFilters.orderBy || null}
+                      onChange={(option) => handleLocalFilterChange("orderBy", option ? option.value : undefined)}
+                      getLabel={(opt) => opt.label}
+                      getValue={(opt) => opt.value}
+                      placeholder="Chọn sắp xếp"
+                      allowClear
+                      buttonClassName="h-9 !py-0 !text-sm"
+                    />
+                  </div>
+
+                  {/* Hướng sắp xếp */}
+                  {localFilters.orderBy && (
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Hướng sắp xếp
+                      </label>
+                      <DefaultSelectDropdown<{ label: string; value: TelesalesTaskOrderDirection }>
+                        options={[
+                          { label: "Tăng dần", value: TelesalesTaskOrderDirection.ASC },
+                          { label: "Giảm dần", value: TelesalesTaskOrderDirection.DESC },
+                        ]}
+                        value={localFilters.orderDirection || TelesalesTaskOrderDirection.ASC}
+                        onChange={(option) => handleLocalFilterChange("orderDirection", option ? option.value : TelesalesTaskOrderDirection.ASC)}
+                        getLabel={(opt) => opt.label}
+                        getValue={(opt) => opt.value}
+                        placeholder="Chọn hướng sắp xếp"
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Statistics Section - Hiển thị sau */}
@@ -676,22 +692,8 @@ export default function TelesaleHeaderSearch({
   onFiltersChange,
   loading = false,
   onRefresh,
+  onReloadData,
 }: TelesaleHeaderSearchProps) {
-  // const { setHeaderContent } = useHeader()
-
-  // useEffect(() => {
-  //   setHeaderContent(
-  //     <HeaderSearchContent
-  //       filters={filters}
-  //       onFiltersChange={onFiltersChange}
-  //       loading={loading}
-  //       onRefresh={onRefresh}
-  //     />
-  //   )
-  //   return () => {
-  //     setHeaderContent(null)
-  //   }
-  // }, [filters, onFiltersChange, loading, onRefresh, setHeaderContent])
 
   return (
     <HeaderSearchContent
@@ -699,6 +701,7 @@ export default function TelesaleHeaderSearch({
       onFiltersChange={onFiltersChange}
       loading={loading}
       onRefresh={onRefresh}
+      onReloadData={onReloadData}
     />
   )
 }

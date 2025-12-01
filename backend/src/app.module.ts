@@ -13,12 +13,11 @@ import { GHNModule } from "./integration/shipping/ghn/ghn.module";
 import { GHTKModule } from "./integration/shipping/ghtk/ghtk.module";
 import { ViettelPostModule } from "./integration/shipping/viettel-post/viettel-post.module";
 import { ExternalWebhooksModule } from "./interfaces/external-webhooks/external-webhooks.module";
-import { LoggerModule } from "./interfaces/logger/logger.module";
+import { LoggerSelector } from "./interfaces/logger";
 import { MonitoringModule } from "./interfaces/monitoring/monitoring.module";
 import { WebhookQueueModule } from "./interfaces/queue-webhook/webhook-queue.module";
 import { QueueModule } from "./interfaces/queue/queue.module";
 import { WebsocketModule } from "./interfaces/websocket/websocket.module";
-import { LoggerSelector } from "./interfaces/logger";
 
 @Module({
   imports: [

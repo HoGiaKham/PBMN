@@ -30,6 +30,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     fromDate?: string; // Filter theo createdAt từ ngày (ISO string)
     toDate?: string; // Filter theo createdAt đến ngày (ISO string)
     hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+    orderBy?: string; // Sắp xếp theo: assignedUser, createdAt, updatedAt
+    orderDirection?: "ASC" | "DESC"; // Hướng sắp xếp: ASC, DESC
+    isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;
@@ -55,6 +58,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       fromDate,
       toDate,
       hasOrder,
+      orderBy,
+      orderDirection,
+      isPendingInteraction,
     } = params;
 
     // Helper function để apply các điều kiện filter
@@ -109,39 +115,34 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         qb.andWhere("task.flowId = :flowId", { flowId });
       }
 
-      // Filter theo thời gian tạo/cập nhật task
-      const fromDateTime = fromDate ? new Date(fromDate) : null;
-      if (fromDateTime) {
-        fromDateTime.setUTCHours(0, 0, 0, 0);
-      }
-
-      const toDateTime = toDate ? new Date(toDate) : null;
-      if (toDateTime) {
-        toDateTime.setUTCHours(23, 59, 59, 999);
-      }
-
-      if (fromDateTime && toDateTime) {
-        qb.andWhere(
-          `((task.createdAt BETWEEN :fromDate AND :toDate) OR (task.updatedAt BETWEEN :fromDate AND :toDate))`,
-          {
-            fromDate: fromDateTime,
-            toDate: toDateTime,
-          },
-        );
-      } else if (fromDateTime) {
-        qb.andWhere(
-          `((task.createdAt >= :fromDate) OR (task.updatedAt >= :fromDate))`,
-          {
-            fromDate: fromDateTime,
-          },
-        );
-      } else if (toDateTime) {
-        qb.andWhere(
-          `((task.createdAt <= :toDate) OR (task.updatedAt <= :toDate))`,
-          {
-            toDate: toDateTime,
-          },
-        );
+      // Filter theo thời gian tạo/cập nhật task - chỉ so sánh ngày, không so sánh giờ
+      if (fromDate || toDate) {
+        if (fromDate && toDate) {
+          // Cả fromDate và toDate: lấy các task có createdAt hoặc updatedAt trong khoảng ngày này
+          qb.andWhere(
+            `(DATE(task.createdAt) BETWEEN DATE(:fromDate) AND DATE(:toDate) OR DATE(task.updatedAt) BETWEEN DATE(:fromDate) AND DATE(:toDate))`,
+            {
+              fromDate: fromDate,
+              toDate: toDate,
+            },
+          );
+        } else if (fromDate) {
+          // Chỉ có fromDate: lấy các task có createdAt hoặc updatedAt >= ngày này
+          qb.andWhere(
+            `(DATE(task.createdAt) >= DATE(:fromDate) OR DATE(task.updatedAt) >= DATE(:fromDate))`,
+            {
+              fromDate: fromDate,
+            },
+          );
+        } else if (toDate) {
+          // Chỉ có toDate: lấy các task có createdAt hoặc updatedAt <= ngày này
+          qb.andWhere(
+            `(DATE(task.createdAt) <= DATE(:toDate) OR DATE(task.updatedAt) <= DATE(:toDate))`,
+            {
+              toDate: toDate,
+            },
+          );
+        }
       }
 
       // Filter theo có đơn hàng hay không
@@ -153,6 +154,13 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
           // Không có đơn hàng: orderId IS NULL
           qb.andWhere("task.orderId IS NULL");
         }
+      }
+
+      // Filter theo isPendingInteraction
+      if (isPendingInteraction !== undefined) {
+        qb.andWhere("task.isPendingInteraction = :isPendingInteraction", {
+          isPendingInteraction,
+        });
       }
 
       // General search - tìm trong phone, customerName, hoặc metadata
@@ -202,8 +210,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     const dataQueryBuilder = this.repository.createQueryBuilder("task");
     applyFilters(dataQueryBuilder);
 
-    const skip = (page - 1) * limit;
-    const data = await dataQueryBuilder
+    // Apply joins and selects
+    dataQueryBuilder
       .leftJoin("task.assignedUser", "assignedUser")
       .addSelect([
         "assignedUser.id",
@@ -228,12 +236,31 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.order", "order")
       .leftJoinAndSelect("order.items", "orderItems")
       .leftJoin("task.flow", "flow")
-      .addSelect(["flow.id", "flow.name"])
-      .skip(skip)
-      .take(limit)
-      .orderBy("task.isPendingInteraction", "DESC") // Ưu tiên task chưa tương tác lên đầu
-      .addOrderBy("task.updatedAt", "ASC") // Sau đó sắp xếp theo ngày cập nhất lần cuối
-      .getMany();
+      .addSelect(["flow.id", "flow.name"]);
+
+    // Apply order by - phải apply trước skip/take
+    // LUÔN LUÔN order theo isPendingInteraction trước (ưu tiên task chưa tương tác)
+    dataQueryBuilder.orderBy("task.isPendingInteraction", "DESC");
+    
+    // Sau đó mới add order theo field được chọn (nếu có)
+    if (orderBy && orderDirection) {
+      if (orderBy === "createdAt") {
+        // Sắp xếp theo ngày tạo
+        dataQueryBuilder.addOrderBy("task.createdAt", orderDirection);
+      } else if (orderBy === "updatedAt") {
+        // Sắp xếp theo ngày cập nhật
+        dataQueryBuilder.addOrderBy("task.updatedAt", orderDirection);
+      }
+    } else {
+      // Nếu không có orderBy, mặc định sắp xếp theo ngày cập nhật
+      dataQueryBuilder.addOrderBy("task.updatedAt", "ASC");
+    }
+
+    // Apply pagination
+    const skip = (page - 1) * limit;
+    dataQueryBuilder.skip(skip).take(limit);
+
+    const data = await dataQueryBuilder.getMany();
 
     return {
       data,

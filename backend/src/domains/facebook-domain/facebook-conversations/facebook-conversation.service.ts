@@ -36,7 +36,7 @@ export class FacebookConversationService {
     private readonly tagPivotRepository: IConversationTagPivotRepository,
     private readonly userService: UsersService,
     private readonly notificationGateway: NotificationGateway,
-  ) {}
+  ) { }
 
   /**
    * Enrich conversations với tags
@@ -119,28 +119,29 @@ export class FacebookConversationService {
       // phoneNumbers là JSON array, cần unnest để search trong từng phần tử
       // Lưu ý: Dùng column names thực tế (snake_case) trong raw SQL
       // ILIKE là PostgreSQL-specific, case-insensitive search
+      // Cần kiểm tra jsonb_typeof để tránh lỗi khi phone_numbers không phải array
       const phoneConditions: string[] = [];
 
       // Tìm exact match trong phoneNumbers array (case-insensitive)
       // phoneNumbers là array format: [{international, national, raw}, ...]
+      // Chỉ extract khi phone_numbers là array để tránh lỗi "cannot extract elements from an object"
       phoneConditions.push(
-        `EXISTS (SELECT 1 FROM jsonb_array_elements(c.phone_numbers) AS phone_elem WHERE phone_elem->>'international' ILIKE :search OR phone_elem->>'national' ILIKE :search OR phone_elem->>'raw' ILIKE :search)`,
+        `(c.phone_numbers IS NOT NULL AND jsonb_typeof(c.phone_numbers) = 'array' AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.phone_numbers) AS phone_elem WHERE phone_elem->>'international' ILIKE :search OR phone_elem->>'national' ILIKE :search OR phone_elem->>'raw' ILIKE :search))`,
       );
 
       phoneVariants.forEach((variant, index) => {
         const paramKey = `phoneSearch${index}`;
         searchParams[paramKey] = `%${variant}%`;
         // phoneNumbers là array format: [{international, national, raw}, ...]
+        // Chỉ extract khi phone_numbers là array để tránh lỗi "cannot extract elements from an object"
         phoneConditions.push(
-          `EXISTS (SELECT 1 FROM jsonb_array_elements(c.phone_numbers) AS phone_elem WHERE phone_elem->>'international' ILIKE :${paramKey} OR phone_elem->>'national' ILIKE :${paramKey} OR phone_elem->>'raw' ILIKE :${paramKey})`,
+          `(c.phone_numbers IS NOT NULL AND jsonb_typeof(c.phone_numbers) = 'array' AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.phone_numbers) AS phone_elem WHERE phone_elem->>'international' ILIKE :${paramKey} OR phone_elem->>'national' ILIKE :${paramKey} OR phone_elem->>'raw' ILIKE :${paramKey}))`,
         );
       });
 
       qb.andWhere(
         `(${[
           "c.user_name ILIKE :search",
-          "channel.provider_name ILIKE :search",
-          "c.channel_id::text ILIKE :search",
           ...phoneConditions,
         ].join(" OR ")})`,
         searchParams,
@@ -184,8 +185,9 @@ export class FacebookConversationService {
     if (readByMe === true) {
       // PostgreSQL: Kiểm tra xem seenBy array có chứa object với userId không
       // Dùng EXISTS với jsonb_array_elements để tìm object có userId trong array
+      // Chỉ extract khi seen_by là array để tránh lỗi "cannot extract elements from an object"
       qb.andWhere(
-        "EXISTS (SELECT 1 FROM jsonb_array_elements(c.seen_by::jsonb) AS seen WHERE seen->>'userId' = :userId)",
+        "(c.seen_by IS NOT NULL AND jsonb_typeof(c.seen_by::jsonb) = 'array' AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.seen_by::jsonb) AS seen WHERE seen->>'userId' = :userId))",
         { userId },
       );
     }
@@ -763,8 +765,8 @@ export class FacebookConversationService {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt:
             data.lastMessageAt &&
-            existing.lastMessageAt &&
-            existing.lastMessageAt < data.lastMessageAt
+              existing.lastMessageAt &&
+              existing.lastMessageAt < data.lastMessageAt
               ? data.lastMessageAt
               : existing.lastMessageAt,
           userName: data.userName,
@@ -827,8 +829,8 @@ export class FacebookConversationService {
                 unreadCount: data.unreadCount ?? 0,
                 lastMessageAt:
                   data.lastMessageAt &&
-                  existingConversation.lastMessageAt &&
-                  existingConversation.lastMessageAt < data.lastMessageAt
+                    existingConversation.lastMessageAt &&
+                    existingConversation.lastMessageAt < data.lastMessageAt
                     ? data.lastMessageAt
                     : existingConversation.lastMessageAt,
                 userName: data.userName,

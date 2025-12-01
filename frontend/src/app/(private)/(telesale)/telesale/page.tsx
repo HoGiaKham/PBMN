@@ -17,7 +17,7 @@ import { TelesalesTasksProvider, useTelesalesTasks } from "./contexts/TelesalesT
 import { TelesalesUserSettingsProvider, useTelesalesUserSettings } from "./contexts/TelesalesUserSettingsContext"
 
 function TelesalePageContent() {
-  const { tasks, isLoading, refresh, updateTask, filters, setFilters, hasMore, isLoadingMore, loadMore } = useTelesalesTasks()
+  const { tasks, isLoading, refresh, reloadData, updateTask, filters, setFilters, hasMore, isLoadingMore, loadMore } = useTelesalesTasks()
   const { userSettings, isLoading: isLoadingSettings } = useTelesalesUserSettings()
   const {
     orderTask,
@@ -61,6 +61,7 @@ function TelesalePageContent() {
           onFiltersChange={setFilters}
           loading={isLoading}
           onRefresh={refresh}
+          onReloadData={reloadData}
         />
       </div>
 

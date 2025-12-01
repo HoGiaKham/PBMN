@@ -7,6 +7,7 @@ import {
   TelesalesTaskLog,
   TelesalesUserSettings
 } from "../types"
+import { Order } from "@/features/orders/types/order.types"
 
 /**
  * Search tasks với các filter
@@ -119,6 +120,8 @@ export async function lookupCustomerAndTasks(params: {
   customerBySearch: any | null
   isSameCustomer: boolean
   tasks: TelesalesTask[]
+  ordersById: Order[]
+  ordersBySearch: Order[]
 }> {
   return httpRequest("/telesales/lookup-customer", { method: "POST", body: params })
 }

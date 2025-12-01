@@ -21,6 +21,30 @@ export class PrepareTelesalesTaskDataUseCase {
   ) { }
 
   /**
+   * Helper function để so sánh xem hai ngày có cùng ngày hay không (chỉ so sánh năm, tháng, ngày, không so sánh giờ)
+   * @param date1 Ngày thứ nhất
+   * @param date2 Ngày thứ hai
+   * @returns true nếu cùng ngày, false nếu khác ngày
+   */
+  private isSameDate(date1: Date | string, date2: Date | string): boolean {
+    const d1 = new Date(date1);
+    const d2 = new Date(date2);
+
+    const date1Only = new Date(
+      d1.getFullYear(),
+      d1.getMonth(),
+      d1.getDate()
+    );
+    const date2Only = new Date(
+      d2.getFullYear(),
+      d2.getMonth(),
+      d2.getDate()
+    );
+
+    return date1Only.getTime() === date2Only.getTime();
+  }
+
+  /**
    * Execute use case: Chuẩn bị và validate tất cả dữ liệu cần thiết cho việc xử lý task
    */
   async execute(dto: PrepareTelesalesTaskDataDto): Promise<PreparedTelesalesTaskData> {
@@ -94,6 +118,8 @@ export class PrepareTelesalesTaskDataUseCase {
     // 2.3. Khác số khác page thì tạo 1 tác nghiệp mới không liên quan (trong trường hợp không có cả conversationId)
     // 2.4. 
     let existingTask: TelesalesTaskEntity | null = null;
+
+    // Cần check 3 thứ: trùng số 1 page, trùng số khác page, trùng số khác flow
     let duplicatePhone: string | null = null;
 
     const existingTaskConversation = await this.taskRepository.findByConversationIdIncludeComplete(conversationId);
@@ -128,12 +154,12 @@ export class PrepareTelesalesTaskDataUseCase {
 
       // Validate: Nếu khác conversationId thì tạo task mới
       if (hasIdentityMismatch) {
-        existingTask = null;
+        existingTask = null; // Coi như không có task, sẽ tạo mới
       }
 
       // Validate: Nếu khác statusId thì tạo task mới
       if (existingTask && existingTask.statusId !== userPool.initialStatusResult?.statusId) {
-        existingTask = null;
+        existingTask = null; // Coi như không có task, sẽ tạo mới
       }
 
       // Validate: Nếu existingTask có customerId khác với customer tìm được, coi như không có task
@@ -148,14 +174,20 @@ export class PrepareTelesalesTaskDataUseCase {
 
       // Validate: Nếu task đã tồn tại nhưng không có flowId, không thể update task
       if (existingTask && !existingTask.flowId) {
-        existingTask = null;
+        existingTask = null; // Coi như không có task, sẽ tạo mới
+      }
+
+      // Validate: Nếu existingTask có ngày tạo khác với ngày hôm nay thì tạo task mới
+      if (existingTask && !this.isSameDate(existingTask.createdAt, new Date())) {
+        existingTask = null; // Coi như không có task, sẽ tạo mới
       }
     }
 
-    if (!existingTask && existingTaskConversation) {
-      duplicatePhone = existingTaskConversation.metadata?.channelId || null;
-    }
-    
+    // Nếu có conversation trùng nghĩa là người này và page không phải nhắn tin lần đầu.
+    // if (!existingTask && existingTaskConversation) {
+    //   duplicatePhone = existingTaskConversation.metadata?.channelId || null;
+    // }
+
     return {
       allPhones,
       extractedPhones,

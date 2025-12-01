@@ -172,7 +172,7 @@ export function useConversations({
       readByMe: filters.readByMe,
       fromDate: filters.fromDate || undefined, // Convert null to undefined
       toDate: filters.toDate || undefined, // Convert null to undefined
-      limit: 100,
+      limit: 50,
       page: 1,
     }
 

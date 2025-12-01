@@ -20,9 +20,14 @@ export interface ITelesalesTaskRepository {
     filterGroupId?: string; // Filter trực tiếp theo groupId (groupUserId)
     flowId?: string; // Filter theo flow ID
     // Time filtering
-    fromDate?: string; // Filter theo createdAt từ ngày (ISO string)
-    toDate?: string; // Filter theo createdAt đến ngày (ISO string)
+    fromDate?: string; // Filter theo createdAt từ ngày (ISO string hoặc YYYY-MM-DD)
+    toDate?: string; // Filter theo createdAt đến ngày (ISO string hoặc YYYY-MM-DD)
     hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+    // Order by
+    orderBy?: string; // Sắp xếp theo: assignedUser, createdAt, updatedAt
+    orderDirection?: "ASC" | "DESC"; // Hướng sắp xếp: ASC, DESC
+    // Filter theo isPendingInteraction
+    isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;

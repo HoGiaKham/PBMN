@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Modal from "@/components/common/modal/Modal"
 import { TelesalesTask } from "@/features/telesales/types"
 import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-task.service"
-import { getOrdersByCustomerId, lookupOrders } from "@/features/orders/services/order-service"
+import { lookupOrders } from "@/features/orders/services/order-service"
 import { Order } from "@/features/orders/types/order.types"
 import { showToast } from "@/components/common/ToastMessage"
 import { formatDate, formatMoney } from "@/lib/server"
@@ -20,6 +20,8 @@ interface LookupResult {
   customerBySearch: any | null
   isSameCustomer: boolean
   tasks: TelesalesTask[]
+  ordersById: Order[]
+  ordersBySearch: Order[]
 }
 
 export default function ModalCustomer({
@@ -65,39 +67,20 @@ export default function ModalCustomer({
         .then(async (data) => {
           setResult(data)
 
-          // Fetch orders cho các customer
-          const ordersPromises: Promise<void>[] = []
+          // Sử dụng orders từ kết quả lookup (đã được fetch ở backend)
           const newOrdersMap = new Map<string, Order[]>()
 
-          // Fetch orders cho customerById
-          if (data.customerById?.id) {
-            ordersPromises.push(
-              getOrdersByCustomerId(data.customerById.id)
-                .then((orders) => {
-                  newOrdersMap.set(data.customerById.id, orders)
-                })
-                .catch((error) => {
-                  console.error("Failed to fetch orders for customerById:", error)
-                  newOrdersMap.set(data.customerById.id, [])
-                })
-            )
+          // Lưu orders cho customerById
+          if (data.customerById?.id && data.ordersById) {
+            newOrdersMap.set(data.customerById.id, data.ordersById)
           }
 
-          // Fetch orders cho customerBySearch (nếu khác customerById)
-          if (data.customerBySearch?.id && data.customerBySearch.id !== data.customerById?.id) {
-            ordersPromises.push(
-              getOrdersByCustomerId(data.customerBySearch.id)
-                .then((orders) => {
-                  newOrdersMap.set(data.customerBySearch.id, orders)
-                })
-                .catch((error) => {
-                  console.error("Failed to fetch orders for customerBySearch:", error)
-                  newOrdersMap.set(data.customerBySearch.id, [])
-                })
-            )
+          // Lưu orders cho customerBySearch (nếu khác customerById)
+          if (data.customerBySearch?.id && data.customerBySearch.id !== data.customerById?.id && data.ordersBySearch) {
+            newOrdersMap.set(data.customerBySearch.id, data.ordersBySearch)
           }
 
-          // Fetch orders theo phones, psid, conversationId (lookup orders)
+          // Fetch orders theo phones, psid, conversationId (lookup orders) - vẫn cần fetch riêng vì không có trong lookup result
           const lookupParams: {
             phone?: string
             psid?: string
@@ -116,20 +99,16 @@ export default function ModalCustomer({
           }
 
           if (Object.keys(lookupParams).length > 0) {
-            ordersPromises.push(
-              lookupOrders(lookupParams)
-                .then((orders) => {
-                  // Lưu orders vào map với key là "lookup" để hiển thị riêng
-                  newOrdersMap.set("lookup", orders)
-                })
-                .catch((error) => {
-                  console.error("Failed to lookup orders:", error)
-                  newOrdersMap.set("lookup", [])
-                })
-            )
+            try {
+              const lookupOrdersResult = await lookupOrders(lookupParams)
+              // Lưu orders vào map với key là "lookup" để hiển thị riêng
+              newOrdersMap.set("lookup", lookupOrdersResult)
+            } catch (error) {
+              console.error("Failed to lookup orders:", error)
+              newOrdersMap.set("lookup", [])
+            }
           }
 
-          await Promise.all(ordersPromises)
           setOrdersMap(newOrdersMap)
         })
         .catch((error) => {

@@ -116,6 +116,11 @@ export class FindTelesalesTasksUseCase {
       toDate: dto.toDate,
       // Filter theo có đơn hàng hay không
       hasOrder: dto.hasOrder,
+      // Order by
+      orderBy: dto.orderBy,
+      orderDirection: dto.orderDirection,
+      // Filter theo isPendingInteraction
+      isPendingInteraction: dto.isPendingInteraction,
     });
 
     return {

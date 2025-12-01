@@ -1,8 +1,18 @@
-import { IsEnum, IsOptional, IsString, IsDateString } from "class-validator";
 import { Transform } from "class-transformer";
+import { IsDateString, IsEnum, IsOptional, IsString } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
+
+export enum TelesalesTaskOrderBy {
+  CREATED_AT = "createdAt",
+  UPDATED_AT = "updatedAt",
+}
+
+export enum TelesalesTaskOrderDirection {
+  ASC = "ASC",
+  DESC = "DESC",
+}
 
 export class SearchTelesalesTaskDto extends PaginatedQuery {
   @IsOptional()
@@ -78,4 +88,20 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
     return undefined;
   })
   hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+
+  @IsOptional()
+  @IsEnum(TelesalesTaskOrderBy)
+  orderBy?: TelesalesTaskOrderBy; // Sắp xếp theo: createdAt, updatedAt
+
+  @IsOptional()
+  @IsEnum(TelesalesTaskOrderDirection)
+  orderDirection?: TelesalesTaskOrderDirection; // Hướng sắp xếp: ASC, DESC
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
 }

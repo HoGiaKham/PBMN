@@ -162,6 +162,16 @@ export interface ScheduledActionMetadata {
   targetStatusId: string
 }
 
+export enum TelesalesTaskOrderBy {
+  CREATED_AT = "createdAt",
+  UPDATED_AT = "updatedAt",
+}
+
+export enum TelesalesTaskOrderDirection {
+  ASC = "ASC",
+  DESC = "DESC",
+}
+
 export interface SearchTelesalesTaskDto {
   page?: number
   limit?: number
@@ -174,5 +184,13 @@ export interface SearchTelesalesTaskDto {
   sourceType?: string
   search?: string // General search
   hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+  orderBy?: TelesalesTaskOrderBy // Sắp xếp theo: createdAt, updatedAt
+  orderDirection?: TelesalesTaskOrderDirection // Hướng sắp xếp: ASC, DESC
+  isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
+  flowId?: string
+  groupId?: string
+  fromDate?: string
+  toDate?: string
+  timePreset?: string
 }
 

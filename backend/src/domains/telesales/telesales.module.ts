@@ -13,6 +13,7 @@ import {
 import { CustomersModule } from "../customers/customers.module";
 import { CustomerEntity } from "../customers/entities/customer.entity";
 import { NotificationsModule } from "../notifications/notifications.module";
+import { OrdersModule } from "../orders/orders.module";
 import { OrderItemEntity } from "../orders/domain/entities/order-item.entity";
 import { OrderEntity } from "../orders/domain/entities/order.entity";
 import { ProductCategoryEntity } from "../products/entities/product-category.entity";
@@ -111,6 +112,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     NotificationsModule,
     TelesalesFlowAssignmentModule,
     ProducersModule,
+    OrdersModule,
     BullModule.registerQueue(TELESALE_QUEUE_CONFIG),
   ],
   controllers: [

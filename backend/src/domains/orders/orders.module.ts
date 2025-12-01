@@ -92,6 +92,7 @@ import { AddressModule } from "../address/address.module";
     OrderItemRepositoryToken,
     OrderShipmentRepositoryToken,
     FindOrderByIdUseCase,
+    FindOrdersByCustomerIdUseCase,
     CreateOrderUseCase,
     UpdateOrderUseCase,
   ],

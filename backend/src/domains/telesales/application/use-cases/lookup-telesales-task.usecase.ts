@@ -4,6 +4,8 @@ import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helpe
 import { Repository } from "typeorm";
 import { CustomerEntity } from "../../../customers/entities/customer.entity";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
+import { FindOrdersByCustomerIdUseCase } from "../../../orders/application/use-cases/find-orders-by-customer-id.usecase";
+import { OrderEntity } from "../../../orders/domain/entities/order.entity";
 
 @Injectable()
 export class LookupTelesalesTaskUseCase {
@@ -12,6 +14,7 @@ export class LookupTelesalesTaskUseCase {
     private readonly customerRepository: Repository<CustomerEntity>,
     @InjectRepository(TelesalesTaskEntity)
     private readonly taskEntityRepository: Repository<TelesalesTaskEntity>,
+    private readonly findOrdersByCustomerId: FindOrdersByCustomerIdUseCase,
   ) {}
 
   /**
@@ -27,6 +30,8 @@ export class LookupTelesalesTaskUseCase {
     customerBySearch: CustomerEntity | null;
     isSameCustomer: boolean;
     tasks: TelesalesTaskEntity[];
+    ordersById: OrderEntity[];
+    ordersBySearch: OrderEntity[];
   }> {
     const { customerId, psid, conversationId, phones } = params;
 
@@ -152,11 +157,35 @@ export class LookupTelesalesTaskUseCase {
       tasks = await taskQueryBuilder.getMany();
     }
 
+    // 5. Lấy orders cho customerById và customerBySearch
+    const ordersById: OrderEntity[] = [];
+    const ordersBySearch: OrderEntity[] = [];
+
+    if (customerById?.id) {
+      try {
+        const orders = await this.findOrdersByCustomerId.execute(customerById.id);
+        ordersById.push(...orders);
+      } catch (error) {
+        console.error("Failed to fetch orders for customerById:", error);
+      }
+    }
+
+    if (customerBySearch?.id && customerBySearch.id !== customerById?.id) {
+      try {
+        const orders = await this.findOrdersByCustomerId.execute(customerBySearch.id);
+        ordersBySearch.push(...orders);
+      } catch (error) {
+        console.error("Failed to fetch orders for customerBySearch:", error);
+      }
+    }
+
     return {
       customerById,
       customerBySearch,
       isSameCustomer,
       tasks,
+      ordersById,
+      ordersBySearch,
     };
   }
 }

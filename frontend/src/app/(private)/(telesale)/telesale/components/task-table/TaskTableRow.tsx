@@ -552,7 +552,7 @@ export default function TaskTableRow({
           {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
         </div>
       </td>
-      <td className="px-2 py-2 border-b border-line align-top">
+      <td className="px-2 py-2 border-b border-r border-line align-top">
         <div className="text-[0.75rem] text-slate-700 tracking-tight">
           {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
         </div>
