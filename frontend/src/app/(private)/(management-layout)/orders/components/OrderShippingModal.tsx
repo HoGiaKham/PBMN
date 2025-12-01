@@ -2,7 +2,7 @@
 
 import Modal from "@/components/common/modal/Modal"
 import OrderShipmentForm from "@/components/common/order-form/OrderShipmentForm"
-import type { OrderShippingSubmitPayload } from "@/components/common/order-form/types/shipment-form.types"
+import type { OrderShipmentSubmitPayload } from "@/components/common/order-form/types/shipment-form.types"
 import type { Order } from "@/features/orders"
 import type { IntegrationConfig } from "@/features/integration-config/services/integration-config.service"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
@@ -13,7 +13,7 @@ interface OrderShippingModalProps {
   configs: IntegrationConfig[]
   loadingConfigs: boolean
   onClose: () => void
-  onSubmit: (payload: OrderShippingSubmitPayload) => Promise<void>
+  onSubmit: (payload: OrderShipmentSubmitPayload) => Promise<void>
 }
 
 export default function OrderShippingModal({
@@ -49,4 +49,4 @@ export default function OrderShippingModal({
 }
 
 // Export type để backward compatibility
-export type { OrderShippingSubmitPayload } from "@/components/common/order-form/types/shipment-form.types"
+export type { OrderShipmentSubmitPayload } from "@/components/common/order-form/types/shipment-form.types"

@@ -7,41 +7,40 @@ import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import {
-  getAllOrders,
-  GetAllOrdersParams,
-  Order,
-  updateOrderStatus,
-  getOrderStatistics,
-  GetOrderStatisticsParams,
-  OrderStatisticsItem,
-} from "@/features/orders"
-import { ORDERS_KEY } from "@/lib/constants"
-import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
-import { useQuery } from "@tanstack/react-query"
-import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
-import { createPortal } from "react-dom"
-import { AnimatePresence, motion } from "framer-motion"
-import {
-  LuColumns3 as Columns3,
-  LuPencilLine as PencilLine,
-  LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2,
-  LuChevronDown,
-  LuChevronRight,
-  LuTruck,
-} from "react-icons/lu"
-import OrderModalForm from "./components/OrderModalForm"
-import { OrderStatus, ORDER_STATUS_CONFIG } from "@/features/orders"
-import {
   type IntegrationConfig,
   getIntegrationConfigs,
 } from "@/features/integration-config/services/integration-config.service"
-import { IntegrationType } from "@/lib/shared/enums/integration.enums"
-import clsx from "clsx"
+import {
+  getAllOrders,
+  GetAllOrdersParams,
+  getOrderStatistics,
+  GetOrderStatisticsParams,
+  Order,
+  ORDER_STATUS_CONFIG,
+  OrderStatisticsItem,
+  OrderStatus,
+  updateOrderStatus,
+} from "@/features/orders"
 import { useTablePagination } from "@/hooks/useTablePagination"
-import OrderShippingModal, {
-  type OrderShippingSubmitPayload,
-} from "./components/OrderShippingModal"
+import { ORDERS_KEY } from "@/lib/constants"
+import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
+import { IntegrationType } from "@/lib/shared/enums/integration.enums"
+import { useQuery } from "@tanstack/react-query"
+import clsx from "clsx"
+import { AnimatePresence, motion } from "framer-motion"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import {
+  LuColumns3 as Columns3,
+  LuChevronDown,
+  LuChevronRight,
+  LuTruck,
+  LuPencilLine as PencilLine,
+  LuRotateCcw as RotateCcw,
+  LuTrash2 as Trash2,
+} from "react-icons/lu"
+import OrderModalForm from "./components/OrderModalForm"
+import OrderShippingModal, { OrderShipmentSubmitPayload } from "./components/OrderShippingModal"
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
@@ -476,7 +475,7 @@ export default function OrdersPage() {
   }, [])
 
   const handleSubmitShipment = useCallback(
-    async (payload: OrderShippingSubmitPayload) => {
+    async (payload: OrderShipmentSubmitPayload) => {
       showToast({
         status: "success",
         title: "Đã xác nhận gửi đơn",

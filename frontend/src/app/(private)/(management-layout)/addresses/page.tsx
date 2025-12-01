@@ -43,7 +43,7 @@ export default function AddressesPage() {
   const updateParams = useCallback(
     (updates: Record<string, string | number | null>) => {
       const params = new URLSearchParams(searchParams.toString())
-      
+
       Object.entries(updates).forEach(([key, value]) => {
         if (value === null || value === "" || value === 0) {
           params.delete(key)
@@ -85,16 +85,6 @@ export default function AddressesPage() {
   const handlePageChange = useCallback(
     (newPage: number) => {
       updateParams({ page: newPage })
-    },
-    [updateParams],
-  )
-
-  const handleNavigateToDistricts = useCallback(
-    (provinceId: string) => {
-      // Get province name from the provinces list
-      // For now, we'll need to fetch it or pass it from ProvincesTab
-      // Let's update ProvincesTab to pass province name
-      updateParams({ tab: "districts", page: 1, search: null, districtSearch: null })
     },
     [updateParams],
   )

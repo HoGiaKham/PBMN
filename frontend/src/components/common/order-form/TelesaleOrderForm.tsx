@@ -1,26 +1,21 @@
 "use client"
 
+import { useTelesalesTasks } from "@/app/(private)/(telesale)/telesale/contexts/TelesalesTasksContext"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { showErrorToast, showSuccessToast } from "@/components/common/ToastMessage"
+import type { Order } from "@/features/orders"
+import { ORDER_STATUS_CONFIG, PaymentMethodOptions } from "@/features/orders"
+import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-task.service"
+import { TelesalesTask } from "@/features/telesales/types"
+import { formatCurrency, formatViCurrency } from "@/lib/server"
+import { OrderType, PaymentMethod } from "@/lib/shared/enums/order.enums"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
+import clsx from "clsx"
 import { memo, useEffect, useMemo, useState } from "react"
 import { LuPlus as Plus, LuTrash2 as Trash } from "react-icons/lu"
-import { formatCurrency, formatViCurrency } from "@/lib/server"
-import { PaymentMethodOptions, ORDER_STATUS_CONFIG } from "@/features/orders"
-import { PaymentMethod, OrderType } from "@/lib/shared/enums/order.enums"
-import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { showSuccessToast, showErrorToast } from "@/components/common/ToastMessage"
-import { useOrderForm } from "./hooks/useOrderForm"
-import type {
-	AddressProvince,
-	AddressDistrict,
-	AddressWard,
-} from "@/features/address/services/address.service"
 import CurrencyInput from "./components/CurrencyInput"
 import PhoneInput from "./components/PhoneInput"
-import type { Order } from "@/features/orders"
-import { TelesalesTask } from "@/features/telesales/types"
-import { useTelesalesTasks } from "@/app/(private)/(telesale)/telesale/contexts/TelesalesTasksContext"
-import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
-import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-task.service"
-import clsx from "clsx"
+import { useOrderForm } from "./hooks/useOrderForm"
 
 interface TelesaleOrderFormProps {
 	/** Telesales task */

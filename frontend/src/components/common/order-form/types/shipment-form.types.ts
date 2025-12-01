@@ -1,6 +1,5 @@
-import type { Order, OrderItem } from "@/features/orders"
 import type { IntegrationConfig } from "@/features/integration-config/services/integration-config.service"
-import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
+import type { Order, OrderItem } from "@/features/orders"
 
 export interface ShipmentItemDimensions {
   weight: string // gram

@@ -132,7 +132,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
       setDiscount(editingOrder.discount)
       setShippingFee(editingOrder.shippingFee)
       setFreeShipping(editingOrder.shippingFee === 0)
-      setPaymentMethod(editingOrder.paymentMethod)
+      setPaymentMethod(editingOrder.paymentMethod || PaymentMethod.COD)
 
       // Notes
       setNotes(editingOrder.notes || "")
@@ -212,10 +212,10 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
         name,
         phone,
         email,
-        address,
-        city,
-        state,
-        postalCode,
+        addressLine: address,
+        provinceId: undefined,
+        districtId: undefined,
+        wardId: undefined,
         country,
         products,
         discount,
@@ -230,7 +230,7 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
         // UPDATE MODE
         const dto = formatUpdateOrderDto({
           formData,
-          customerId: editingOrder.customerId,
+          customerId: editingOrder.customerId || undefined,
         })
 
         await updateOrder(editingOrder.id, dto)
@@ -282,9 +282,6 @@ const OrderForm = memo(({ onSuccess, editingOrder, onCancelEdit }: OrderFormProp
     freeShipping,
     paymentMethod,
     address,
-    city,
-    state,
-    postalCode,
     country,
     notes,
     customerNote,
