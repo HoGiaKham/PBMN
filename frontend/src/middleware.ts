@@ -14,7 +14,7 @@ const publicPaths = [
   "/api/env",
   "/static",
   "/assets",
-] 
+]
 const isPublic = (p: string) => publicPaths.some((x) => p.startsWith(x))
 
 // Map routes to required permissions (from AppSidebarMenu menuItems)
@@ -86,9 +86,9 @@ async function fetchPermissionsFromAPI(request: NextRequest): Promise<string[]> 
       // Cache for 5 minutes to reduce DB calls
       next: { revalidate: 300 },
     })
-    
+
     if (!response.ok) return []
-    
+
     const data = await response.json()
     return Array.isArray(data.permissions) ? data.permissions : []
   } catch {
@@ -99,7 +99,7 @@ async function fetchPermissionsFromAPI(request: NextRequest): Promise<string[]> 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
   const token = request.cookies.get("auth_token")?.value
-  
+
   // Route công khai
   if (isPublic(pathname)) {
     // Nếu đang ở /login mà đã có token -> cố verify
@@ -125,27 +125,27 @@ export async function middleware(request: NextRequest) {
   try {
     // Verify token
     await jwtVerify(token, secret /*, verifyOpts */)
-    
+
     // Check permission if route requires it
     const requiredPermission = getRequiredPermission(pathname)
     if (requiredPermission) {
       // Try to get permissions from JWT token first (fastest)
       let userPermissions = getPermissionsFromToken(token)
-      
+
       // If no permissions in token, fetch from API (fallback)
       // This handles cases where token was issued before permissions were added to payload
       if (userPermissions.length === 0) {
         console.log(`No permissions in token, fetching from API for route "${pathname}"`)
         userPermissions = await fetchPermissionsFromAPI(request)
       }
-      
+
       // If still no permissions after fetching, deny access for security
       // Don't allow access and rely on backend - this is a security risk
       if (userPermissions.length === 0) {
         console.warn(`No permissions found for route "${pathname}", denying access`)
         return NextResponse.redirect(new URL("/home", request.url))
       }
-      
+
       // Check if user has required permission
       if (!userPermissions.includes(requiredPermission)) {
         console.warn(`Access denied: User missing permission "${requiredPermission}" for route "${pathname}"`)
@@ -153,7 +153,7 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL("/home", request.url))
       }
     }
-    
+
     return NextResponse.next()
   } catch (err) {
     const joseErr = err as JOSEError
