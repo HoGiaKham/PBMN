@@ -24,7 +24,7 @@ export class LoggingInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       tap(() => {
-        this.logger.info('http_request', {
+        this.logger.log('http_request', {
           method,
           url,
           statusCode: res.statusCode,
