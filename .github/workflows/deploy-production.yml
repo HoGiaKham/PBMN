@@ -32,46 +32,61 @@ jobs:
           script_stop: true
           script: |
             set -e
-
             cd /opt/phanbonmiennam.net/ads
 
             echo "🔐 Logging in to Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
 
-            echo "⬇️ Pulling latest backend & frontend images..."
-            docker compose -f docker-compose.yml pull backend_1 backend_2 frontend_1 frontend_2
+            echo "⬇️ Pulling latest backend, frontend & webhook images..."
+            docker compose -f docker-compose.yml pull backend_1 backend_2 frontend_1 frontend_2 webhook-service
 
             echo "🚀 Rolling update services for zero downtime..."
 
-            # Update backend_1
+            # ===== Backend Update =====
             echo "📦 Updating backend_1..."
-            docker compose -f docker-compose.yml stop backend_1
-            docker compose -f docker-compose.yml up -d --no-deps backend_1
-            echo "⏳ Waiting for backend_1 to be healthy..."
-            sleep 10
+            docker compose stop backend_1
+            docker compose up -d --no-deps backend_1
 
-            # Update backend_2
+            echo "⏳ Waiting backend_1 health..."
+            sleep 8
+
             echo "📦 Updating backend_2..."
-            docker compose -f docker-compose.yml stop backend_2
-            docker compose -f docker-compose.yml up -d --no-deps backend_2
-            echo "⏳ Waiting for backend_2 to be healthy..."
-            sleep 10
+            docker compose stop backend_2
+            docker compose up -d --no-deps backend_2
 
-            # Update frontend_1
+            echo "⏳ Waiting backend_2 health..."
+            sleep 8
+
+            # ===== Frontend Update =====
             echo "📦 Updating frontend_1..."
-            docker compose -f docker-compose.yml stop frontend_1
-            docker compose -f docker-compose.yml up -d --no-deps frontend_1
-            echo "⏳ Waiting for frontend_1 to be healthy..."
+            docker compose stop frontend_1
+            docker compose up -d --no-deps frontend_1
             sleep 5
 
-            # Update frontend_2
             echo "📦 Updating frontend_2..."
-            docker compose -f docker-compose.yml stop frontend_2
-            docker compose -f docker-compose.yml up -d --no-deps frontend_2
-            echo "⏳ Waiting for frontend_2 to be healthy..."
+            docker compose stop frontend_2
+            docker compose up -d --no-deps frontend_2
             sleep 5
 
-            echo "🧹 Cleaning up old images..."
-            docker image prune -f
+            # ===== Webhook Service Update =====
+            cd /opt/phanbonmiennam.net/webhook-service
+            echo "📦 Updating webhook-service..."
+            docker compose stop webhook-service
+            docker compose up -d --no-deps webhook-service
 
-            echo "✅ Deployment completed successfully!"
+            echo "⏳ Waiting webhook-service health..."
+            sleep 6
+
+            # OPTIONAL — nếu bạn dùng reverse proxy như nginx / traefik
+            if docker ps | grep -q nginx; then
+              echo "🔄 Reloading NGINX..."
+              docker exec nginx nginx -s reload || true
+            fi
+
+            echo "🧹 Cleaning unused images safely..."
+            docker image prune -af --filter "until=24h"
+
+            echo "🧹 Cleaning dangling volumes..."
+            docker volume prune -f || true
+
+            echo "🚀 All services updated successfully!"
