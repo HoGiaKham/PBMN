@@ -32,32 +32,33 @@ jobs:
           script_stop: true
           script: |
             set -e
-            cd /opt/phanbonmiennam.net/ads
 
             echo "🔐 Logging in to Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
 
-            echo "⬇️ Pulling latest backend, frontend & webhook images..."
-            docker compose -f docker-compose.yml pull backend_1 backend_2 frontend_1 frontend_2 webhook-service
+            # ============================================================
+            # 1) DEPLOY BACKEND + FRONTEND (main system)
+            # ============================================================
+            echo "📌 Deploying backend + frontend..."
+            cd /opt/phanbonmiennam.net/ads
 
-            echo "🚀 Rolling update services for zero downtime..."
+            echo "⬇️ Pulling latest backend + frontend images..."
+            docker compose -f docker-compose.yml pull backend_1 backend_2 frontend_1 frontend_2
 
-            # ===== Backend Update =====
+            echo "🚀 Rolling update backend & frontend..."
+
+            # --- Backend update ---
             echo "📦 Updating backend_1..."
             docker compose stop backend_1
             docker compose up -d --no-deps backend_1
-
-            echo "⏳ Waiting backend_1 health..."
             sleep 8
 
             echo "📦 Updating backend_2..."
             docker compose stop backend_2
             docker compose up -d --no-deps backend_2
-
-            echo "⏳ Waiting backend_2 health..."
             sleep 8
 
-            # ===== Frontend Update =====
+            # --- Frontend update ---
             echo "📦 Updating frontend_1..."
             docker compose stop frontend_1
             docker compose up -d --no-deps frontend_1
@@ -68,21 +69,31 @@ jobs:
             docker compose up -d --no-deps frontend_2
             sleep 5
 
-            # ===== Webhook Service Update =====
+            # ============================================================
+            # 2) DEPLOY WEBHOOK-SERVICE (separate folder)
+            # ============================================================
+            echo "📌 Deploying webhook-service..."
             cd /opt/phanbonmiennam.net/webhook-service
-            echo "📦 Updating webhook-service..."
-            docker compose stop webhook-service
-            docker compose up -d --no-deps webhook-service
 
-            echo "⏳ Waiting webhook-service health..."
+            echo "⬇️ Pulling latest webhook-service image..."
+            docker compose -f docker-compose.yml pull webhook-service
+
+            echo "📦 Updating webhook-service..."
+            docker compose -f docker-compose.yml stop webhook-service
+            docker compose -f docker-compose.yml up -d --no-deps webhook-service
             sleep 6
 
-            # OPTIONAL — nếu bạn dùng reverse proxy như nginx / traefik
+            # ============================================================
+            # OPTIONAL: Reload nginx if exists
+            # ============================================================
             if docker ps | grep -q nginx; then
               echo "🔄 Reloading NGINX..."
               docker exec nginx nginx -s reload || true
             fi
 
+            # ============================================================
+            # CLEANUP
+            # ============================================================
             echo "🧹 Cleaning unused images safely..."
             docker image prune -af --filter "until=24h"
 
