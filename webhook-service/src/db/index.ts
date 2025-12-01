@@ -8,3 +8,4 @@ export const pool = new Pool({
   password: env.pg.password,
   database: env.pg.database,
 });
+ 

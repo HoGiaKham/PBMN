@@ -14,7 +14,7 @@ const publicPaths = [
   "/api/env",
   "/static",
   "/assets",
-]
+] 
 const isPublic = (p: string) => publicPaths.some((x) => p.startsWith(x))
 
 // Map routes to required permissions (from AppSidebarMenu menuItems)

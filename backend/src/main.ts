@@ -35,7 +35,7 @@ async function bootstrap() {
     },
   });
 
-   if (isProd) {
+   if (isProd) { 
     app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
     app.useGlobalInterceptors(new LoggingInterceptor(app.get(WINSTON_MODULE_NEST_PROVIDER)));
   } else {
