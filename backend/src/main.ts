@@ -2,10 +2,8 @@ import { ValidationPipe } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import cookieParser from "cookie-parser";
-import { WINSTON_MODULE_NEST_PROVIDER } from "nest-winston";
 import { AppModule } from "./app.module";
 import { HttpExceptionFilter } from "./common/exceptions";
-import { LoggingInterceptor } from "./common/interceptors";
 import { LoggingLocalInterceptor } from "./common/interceptors/logging-local.interceptor";
 import { RedisIoAdapter } from "./infrastructure/redis/redis-io.adapter";
 
@@ -22,7 +20,7 @@ async function bootstrap() {
 
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
-    // logger: isProd ? false : undefined,
+    logger: isProd ? false : undefined,
     cors: {
       origin: (origin, cb) => {
         if (!origin) return cb(null, true); // cho phép request server-to-server / curl
@@ -36,8 +34,10 @@ async function bootstrap() {
   });
 
    if (isProd) { 
-    app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
-    app.useGlobalInterceptors(new LoggingInterceptor(app.get(WINSTON_MODULE_NEST_PROVIDER)));
+    // app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
+    // app.useGlobalInterceptors(new LoggingInterceptor(app.get(WINSTON_MODULE_NEST_PROVIDER)));
+    app.useGlobalInterceptors(new LoggingLocalInterceptor());
+
   } else {
     app.useGlobalInterceptors(new LoggingLocalInterceptor());
   }

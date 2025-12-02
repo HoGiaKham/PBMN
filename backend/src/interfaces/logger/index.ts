@@ -1,6 +1,5 @@
 import { DynamicModule } from '@nestjs/common';
 import { LocalLoggerModule } from './logger-local.module';
-import { ProdLoggerModule } from './logger.module';
 
 export class LoggerSelector {
   static register(): DynamicModule {
@@ -8,7 +7,7 @@ export class LoggerSelector {
 
     return {
       module: LoggerSelector,
-      imports: [isProd ? ProdLoggerModule : LocalLoggerModule],
+      imports: [isProd ? LocalLoggerModule : LocalLoggerModule],
     };
   }
 }
