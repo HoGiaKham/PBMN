@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
@@ -12,6 +12,7 @@ import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-rob
 
 @Injectable()
 export class CreateNewTelesalesTaskUseCase {
+  private readonly logger = new Logger(CreateNewTelesalesTaskUseCase.name);
   constructor(
     private readonly createTask: CreateTelesalesTaskUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
@@ -99,6 +100,11 @@ export class CreateNewTelesalesTaskUseCase {
       receivedAt,
     };
 
+    if (!assignedUserId) {
+      this.logger.error("Không có user được assign, userPool: ", userPool);
+      throw new BadRequestException("Không có user được assign");
+    }
+
     // ============================================
     // 4. TẠO TASK MỚI
     // ============================================
@@ -117,7 +123,7 @@ export class CreateNewTelesalesTaskUseCase {
         sourceType,
         metadata: taskMetadata,
       },
-      assignedUserId || "system",
+      assignedUserId,
     );
 
     // ============================================
@@ -140,7 +146,7 @@ export class CreateNewTelesalesTaskUseCase {
         });
       } catch (error: any) {
         // Log error nhưng không throw vì notification không phải critical
-        console.error(
+        this.logger.error(
           `Failed to send notification to user ${assignedUserId}: ${error.message}`,
         );
       }

@@ -31,22 +31,12 @@ export class CreateTelesalesTaskUseCase {
     private readonly resolveUserPool: ResolveUserPoolUseCase,
     private readonly determineInitialStatus: DetermineInitialStatusUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Tạo task mới với transaction và validation flow/group
    */
   async execute(
-    dto: CreateTelesalesTaskDto,
-    userId: string,
-  ): Promise<TelesalesTaskEntity> {
-    return this.createTask(dto, userId);
-  }
-
-  /**
-   * Tạo task mới với transaction và validation flow/group
-   */
-  async createTask(
     dto: CreateTelesalesTaskDto,
     userId: string,
   ): Promise<TelesalesTaskEntity> {
