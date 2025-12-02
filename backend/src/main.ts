@@ -20,7 +20,7 @@ async function bootstrap() {
 
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
-    logger: isProd ? false : undefined,
+    // logger: isProd ? false : undefined,
     cors: {
       origin: (origin, cb) => {
         if (!origin) return cb(null, true); // cho phép request server-to-server / curl
