@@ -20,6 +20,7 @@ export const ConversationList = memo(function ConversationList({
     selectedId,
     isFetchingNextPage,
     hasNextPage,
+    isRefetching,
     handleLoadMore,
     setSelectedId,
   } = useConversationsContext()
@@ -76,7 +77,16 @@ export const ConversationList = memo(function ConversationList({
       className="custom-scrollbar flex-1 overflow-y-scroll overflow-x-visible w-full"
     >
       <div className="min-h-full border-r border-line">
-        {conversations?.map((conv) => {
+        {/* Skeleton khi query param thay đổi (search/filter) */}
+        {isRefetching && (
+          <div className="space-y-2 p-2">
+            {Array.from({ length: 9 }).map((_, i) => (
+              <ConversationListItemSkeleton key={i} />
+            ))}
+          </div>
+        )}
+
+        {!isRefetching && conversations?.map((conv) => {
           const channel = conv.channelId ? channelMetadata?.[conv.channelId] : undefined
           const accessToken = channel?.accountChannels?.[0]?.accessToken
 
@@ -94,7 +104,7 @@ export const ConversationList = memo(function ConversationList({
         {/* Load more skeleton */}
         {isFetchingNextPage && (
           <div className="space-y-2 p-2">
-            {[1, 2, 3].map((i) => (
+            {Array.from({ length: 9 }).map((_, i) => (
               <ConversationListItemSkeleton key={i} />
             ))}
           </div>

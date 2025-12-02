@@ -46,6 +46,7 @@ interface UseConversationsReturn {
   isFetchingNextPage: boolean
   hasNextPage: boolean
   isLoading: boolean
+  isRefetching: boolean
 
   setSelectedId: (id: string | undefined) => void
   updateFilters: (filters: Partial<ConversationFilters>) => void
@@ -190,6 +191,7 @@ export function useConversations({
 
   const serializedQueryParams = useMemo(() => JSON.stringify(queryParams), [queryParams])
   const prevSerializedQueryParamsRef = useRef<string>(serializedQueryParams)
+  const [isRefetching, setIsRefetching] = useState(false)
 
   // Dùng chung một hook cho cả single và group mode
   const query = useConversationInfiniteQuery(queryParams)
@@ -211,7 +213,17 @@ export function useConversations({
     prevSerializedQueryParamsRef.current = serializedQueryParams
     setConversationsState([])
     processedPagesRef.current.clear()
+    // Khi query param thay đổi, set isRefetching = true để hiển thị skeleton
+    setIsRefetching(true)
   }, [serializedQueryParams])
+
+  // Track khi query fetch xong để tắt skeleton
+  useEffect(() => {
+    // Nếu query không còn fetch và không phải đang fetchNextPage, tắt skeleton
+    if (!query.isFetching && !query.isFetchingNextPage) {
+      setIsRefetching(false)
+    }
+  }, [query.isFetching, query.isFetchingNextPage])
 
   // Chỉ xử lý page mới vừa được load (không xử lý lại các page cũ)
   useEffect(() => {
@@ -660,6 +672,7 @@ export function useConversations({
     isFetchingNextPage: query.isFetchingNextPage,
     hasNextPage: query.hasNextPage,
     isLoading,
+    isRefetching,
     setSelectedId,
     updateFilters,
     handleLoadMore,

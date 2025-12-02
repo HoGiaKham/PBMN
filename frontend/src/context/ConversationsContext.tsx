@@ -13,6 +13,7 @@ export interface ConversationsContextValue {
   isFetchingNextPage: boolean
   hasNextPage: boolean
   isLoading: boolean
+  isRefetching: boolean
 
   setSelectedId: (id: string | undefined, metadata?: any) => void
   updateFilters: (filters: Partial<ConversationFilters>) => void
