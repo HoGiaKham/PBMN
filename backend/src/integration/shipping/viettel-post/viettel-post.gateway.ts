@@ -1,47 +1,70 @@
 import { Injectable } from "@nestjs/common";
 import { ViettelPostShippingProvider } from "./viettel-post.shipping-provider";
-import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
+import {
+  CreateShipmentPayload,
+  CalculateFeePayload,
+  GetTrackingStatusPayload,
+  CancelShipmentPayload,
+  UpdateShipmentPayload,
+  GetConfigPayload,
+} from "src/application/shipping/ports/shipping-provider.port";
 
 /**
  * Gateway cho ViettelPost
- * Wrapper để dễ sử dụng từ các module khác
- * 
- * @deprecated Nên sử dụng ShippingProviderFactory trực tiếp thay vì gateway này
+ * Cung cấp các operations bổ sung như updateOrder, fetchConfig
  */
 @Injectable()
 export class ViettelPostGateway {
   constructor(private readonly provider: ViettelPostShippingProvider) {}
 
+  /**
+   * Tạo vận đơn
+   */
   async createOrder(payload: CreateShipmentPayload) {
     return this.provider.createShipment(payload);
   }
 
-  async tracking(trackingCode: string, options?: { token?: string }) {
-    return this.provider.getTrackingStatus({
-      trackingCode,
-      ...options,
-    });
+  /**
+   * Cập nhật vận đơn
+   */
+  async updateOrder(payload: UpdateShipmentPayload) {
+    const providerPort = this.provider as any;
+    if (!providerPort.updateShipment) {
+      throw new Error("ViettelPost provider does not support updateShipment");
+    }
+    return providerPort.updateShipment(payload);
   }
 
-  async cancelOrder(trackingCode: string, options?: { token?: string }) {
-    return this.provider.cancelShipment({
-      trackingCode,
-      ...options,
-    });
+  /**
+   * Tracking vận đơn
+   */
+  async tracking(payload: GetTrackingStatusPayload) {
+    return this.provider.getTrackingStatus(payload);
   }
 
-  async calculateFee(payload: {
-    fromProvince: string;
-    fromDistrict: string;
-    fromWard: string;
-    toProvince: string;
-    toDistrict: string;
-    toWard: string;
-    weight: number;
-    codAmount?: number;
-    token?: string;
-  }) {
+  /**
+   * Hủy vận đơn
+   */
+  async cancelOrder(payload: CancelShipmentPayload) {
+    return this.provider.cancelShipment(payload);
+  }
+
+  /**
+   * Tính phí vận chuyển
+   */
+  async calculateFee(payload: CalculateFeePayload) {
     return this.provider.calculateFee(payload);
+  }
+
+  /**
+   * Fetch provider config (shops, service types, etc.)
+   */
+  async fetchConfig(payload: GetConfigPayload) {
+    const providerPort = this.provider as any;
+    if (!providerPort.getConfig) {
+      return { message: "ViettelPost không cần cấu hình thêm" };
+    }
+    return providerPort.getConfig(payload);
   }
 }
 

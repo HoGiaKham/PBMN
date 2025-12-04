@@ -108,7 +108,7 @@ export async function createTelesalesTask(
 }
 
 /**
- * Tra cứu customer và tasks
+ * Tra cứu customer, tasks và orders
  */
 export async function lookupCustomerAndTasks(params: {
   customerId?: string
@@ -122,6 +122,7 @@ export async function lookupCustomerAndTasks(params: {
   tasks: TelesalesTask[]
   ordersById: Order[]
   ordersBySearch: Order[]
+  ordersLookup: Order[]
 }> {
   return httpRequest("/telesales/lookup-customer", { method: "POST", body: params })
 }

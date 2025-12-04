@@ -40,10 +40,10 @@ export class CalculateOrderMapper {
 		// Xử lý từ CreateShipmentPayload
 		if ('items' in input && 'customer' in input && 'pick' in input) {
 			const payload = input as CreateShipmentPayload & {
-				toDistrictId?: number | string;
-				toWardCode?: string;
-				fromDistrictId?: number | string;
-				fromWardCode?: string;
+				toDistrictId: number | string;
+				toWardCode: string;
+				fromDistrictId: number | string;
+				fromWardCode: string;
 				serviceId?: number;
 				serviceTypeId?: number | null;
 				insuranceValue?: number;
@@ -51,17 +51,14 @@ export class CalculateOrderMapper {
 				coupon?: string | null;
 			};
 
-			// Sử dụng mapped IDs nếu có, fallback về district/ward từ payload
-			const toDistrictId = payload.toDistrictId || payload.customer.district;
-			const toWardCode = payload.toWardCode || payload.customer.ward;
-			const fromDistrictId = payload.fromDistrictId || payload.pick.district;
-			const fromWardCode = payload.fromWardCode || payload.pick.ward;
+			// Use case đã map IDs, chỉ cần lấy ra
+			const toDistrictId = payload.toDistrictId;
+			const toWardCode = payload.toWardCode;
+			const fromDistrictId = payload.fromDistrictId;
+			const fromWardCode = payload.fromWardCode;
 
 			// Tính tổng weight từ items
-			const totalWeight = payload.items.reduce(
-				(sum, item) => sum + (item.weight || 0) * item.quantity,
-				0
-			);
+			const totalWeight = payload.items.reduce((sum, item) => sum + (item.weight || 0) * item.quantity, 0);
 
 			// Lấy kích thước từ item đầu tiên hoặc dùng default
 			const firstItem = payload.items[0];
@@ -91,7 +88,7 @@ export class CalculateOrderMapper {
 				cod_failed_amount: payload.codFailedAmount || 0,
 				coupon: payload.coupon ?? null,
 				items: payload.items.map((item) => ({
-					name: item.name,
+					name: item.title, // CreateShipmentPayload uses title, map to name for GHN
 					quantity: item.quantity,
 					height: item.height || 20,
 					weight: item.weight || 0,
@@ -104,21 +101,9 @@ export class CalculateOrderMapper {
 		// Xử lý từ CalculateFeeDto
 		const dto = input as CalculateFeeDto & {
 			serviceId?: number;
-			serviceTypeId?: number | null;
-			insuranceValue?: number;
 			codFailedAmount?: number;
 			coupon?: string | null;
-			height?: number;
-			length?: number;
-			width?: number;
-			items?: Array<{
-				name: string;
-				quantity: number;
-				height?: number;
-				weight?: number;
-				length?: number;
-				width?: number;
-			}>;
+
 		};
 
 		return {
@@ -137,7 +122,7 @@ export class CalculateOrderMapper {
 			coupon: dto.coupon ?? null,
 			items: hasItems(dto.items)
 				? dto.items.map((item) => ({
-					name: item.name,
+					name: item.title, // CalculateFeeDto uses title, map to name for GHN
 					quantity: item.quantity,
 					height: item.height || 20,
 					weight: item.weight || 0,

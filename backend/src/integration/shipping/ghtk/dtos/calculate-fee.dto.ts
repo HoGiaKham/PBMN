@@ -9,6 +9,5 @@ export interface CalculateFeeDto {
   value?: number;
   transport?: string;
   token?: string;
-  clientSource?: string;
 }
 

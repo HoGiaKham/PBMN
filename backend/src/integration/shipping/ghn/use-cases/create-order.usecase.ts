@@ -1,22 +1,29 @@
 import { Injectable } from "@nestjs/common";
-import { GHNClient } from "../ghn.client";
-import { CreateOrderDto } from "../dtos/create-order.dto";
-import { CreateOrderMapper } from "../mappers/create-order.mapper";
 import { ShipmentResult } from "src/application/shipping/ports/shipping-provider.port";
+import { GHN_API_ENDPOINTS } from "../constants/ghn-api.constants";
+import { CreateOrderDto } from "../dtos/create-order.dto";
+import { GHNClient } from "../ghn.client";
+import { CreateOrderMapper } from "../mappers/create-order.mapper";
 
 @Injectable()
 export class CreateOrderUseCase {
-  constructor(private client: GHNClient) {}
+  constructor(
+    private client: GHNClient,
+  ) { }
 
   async execute(input: CreateOrderDto): Promise<ShipmentResult> {
+    // Validate required metadata
+    if (!input.providerMetadata?.token) {
+      throw new Error("GHN token is required in providerMetadata");
+    }
+    
+    if (!input.providerMetadata?.shopId) {
+      throw new Error("GHN shopId is required in providerMetadata");
+    }
+
     const payload = CreateOrderMapper.toGHN(input);
 
-    const response = await this.client.post(
-      "/shiip/public-api/v2/shipping-order/create",
-      payload,
-      input.token || "",
-      input.shopId,
-    );
+    const response = await this.client.post(GHN_API_ENDPOINTS.CREATE_ORDER, payload, input.providerMetadata);
 
     // Map response từ GHN sang ShipmentResult
     if (response.code === 200 && response.data?.order_code) {

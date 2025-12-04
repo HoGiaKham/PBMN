@@ -1,27 +1,28 @@
 import { Injectable, Inject } from "@nestjs/common";
 import {
-  CreateShipmentPayload,
-  ShipmentResult,
-  TrackingResult,
-  CancelResult,
-  FeeResult,
-  ShippingProviderPort,
   CalculateFeePayload,
-  GetTrackingStatusPayload,
+  CancelResult,
   CancelShipmentPayload,
+  ConfigResult,
+  CreateShipmentPayload,
+  FeeResult,
+  GetTrackingStatusPayload,
+  GHNProviderMetadata,
+  ShipmentResult,
+  ShippingProviderPort,
+  TrackingResult,
+  UpdateShipmentResult,
 } from "src/application/shipping/ports/shipping-provider.port";
-import { CreateOrderUseCase } from "./use-cases/create-order.usecase";
-import { CancelOrderUseCase } from "./use-cases/cancel-order.usecase";
-import { TrackingUseCase } from "./use-cases/tracking.usecase";
-import { CalculateFeeUseCase } from "./use-cases/calculate-fee.usecase";
-import { CalculateFeeDto } from "./dtos/calculate-fee.dto";
-import { ShippingProvider } from "src/shared/enums/order.enums";
-import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
-import { AddressMapperService } from "src/domains/address/domain/services/address-mapper.service";
 import { hasItems } from "src/common/helper/array.helper";
-import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
+import { ShippingProvider } from "src/shared/enums/order.enums";
+import { CalculateFeeDto } from "./dtos/calculate-fee.dto";
+import { CalculateFeeUseCase } from "./use-cases/calculate-fee.usecase";
+import { CancelOrderUseCase } from "./use-cases/cancel-order.usecase";
+import { CreateOrderUseCase } from "./use-cases/create-order.usecase";
+import { GetConfigUseCase } from "./use-cases/get-config.usecase";
+import { TrackingUseCase } from "./use-cases/tracking.usecase";
 import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
+import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 
 @Injectable()
 export class GHNShippingProvider implements ShippingProviderPort {
@@ -32,73 +33,31 @@ export class GHNShippingProvider implements ShippingProviderPort {
     private readonly cancelOrderUC: CancelOrderUseCase,
     private readonly trackingUC: TrackingUseCase,
     private readonly calculateFeeUC: CalculateFeeUseCase,
-    private readonly addressMapper: AddressMapperService,
+    private readonly getConfigUC: GetConfigUseCase,
     @Inject(IntegrationConfigRepositoryToken)
     private readonly configRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
-  /**
-   * Lấy config từ payload.configId nếu có
-   */
-  private async getConfigFromPayload(
-    payload: { configId?: string },
-  ): Promise<IntegrationConfigEntity | null> {
-    if (!payload.configId) {
-      return null;
-    }
-    return this.configRepository.findById(payload.configId);
-  }
-
-  /**
-   * Lấy token từ config
-   * shopId được truyền từ payload
-   * Throw error nếu không có config hoặc thiếu token
-   */
-  private getToken(
-    config: IntegrationConfigEntity | null,
-  ): string {
-    if (!config || !config.config) {
-      throw new Error("GHN config is required. Please provide configId in payload.");
-    }
-
-    const ghnConfig = config.config as any;
-    const token = ghnConfig.token;
-
-    if (!token) {
-      throw new Error("GHN token is required in config.");
-    }
-
-    return token;
-  }
-
-  async createShipment(payload: CreateShipmentPayload): Promise<ShipmentResult> {
-    const config = await this.getConfigFromPayload(payload);
-    const token = this.getToken(config);
-    return this.createOrderUC.execute({
-      ...payload,
-      token,
-      shopId: payload.shopId,
-    });
+  async createShipment(payload: CreateShipmentPayload<GHNProviderMetadata>): Promise<ShipmentResult> {
+    return this.createOrderUC.execute(payload);
   }
 
   async getTrackingStatus(payload: GetTrackingStatusPayload): Promise<TrackingResult> {
-    const config = await this.getConfigFromPayload(payload);
-    const token = this.getToken(config);
+    const metadata = (payload as any).providerMetadata as GHNProviderMetadata;
+
+    if (!metadata?.token) {
+      throw new Error("GHN token is required in providerMetadata");
+    }
+
     return this.trackingUC.execute({
       orderCode: payload.trackingCode,
-      token,
-      shopId: payload.shopId,
+      token: metadata.token,
+      shopId: metadata.shopId,
     });
   }
 
   async cancelShipment(payload: CancelShipmentPayload): Promise<CancelResult> {
-    const config = await this.getConfigFromPayload(payload);
-    const token = this.getToken(config);
-    return this.cancelOrderUC.execute({
-      orderCode: payload.trackingCode,
-      token,
-      shopId: payload.shopId,
-    });
+    return this.cancelOrderUC.execute(payload);
   }
 
   async calculateFee(
@@ -111,21 +70,12 @@ export class GHNShippingProvider implements ShippingProviderPort {
     let toWardCode: string | undefined;
 
     // Xử lý địa chỉ nguồn (FROM)
+    // Payload đã chứa providerAddressId từ frontend, lấy trực tiếp
     if (payload.fromDistrictId && payload.fromWardId) {
-      // Sử dụng internal IDs - cần map sang GHN IDs
-      if (!payload.fromProvinceId) {
-        throw new Error("fromProvinceId is required when using internal address IDs");
-      }
-      const mappedFrom = await this.addressMapper.mapToProvider(
-        payload.fromProvinceId,
-        payload.fromDistrictId,
-        payload.fromWardId,
-        IntegrationProvider.GHN,
-      );
-      fromDistrictId = parseInt(mappedFrom.districtId) || undefined;
-      fromWardCode = mappedFrom.wardId;
+      fromDistrictId = parseInt(String(payload.fromDistrictId)) || undefined;
+      fromWardCode = payload.fromWardId;
     } else if (payload.fromDistrictIdProvider && payload.fromWardCodeProvider) {
-      // Sử dụng GHN IDs trực tiếp
+      // Fallback: Sử dụng GHN IDs trực tiếp nếu có
       fromDistrictId = typeof payload.fromDistrictIdProvider === "number"
         ? payload.fromDistrictIdProvider
         : parseInt(String(payload.fromDistrictIdProvider)) || undefined;
@@ -133,21 +83,12 @@ export class GHNShippingProvider implements ShippingProviderPort {
     }
 
     // Xử lý địa chỉ đích (TO)
+    // Payload đã chứa providerAddressId từ frontend, lấy trực tiếp
     if (payload.toDistrictId && payload.toWardId) {
-      // Sử dụng internal IDs - cần map sang GHN IDs
-      if (!payload.toProvinceId) {
-        throw new Error("toProvinceId is required when using internal address IDs");
-      }
-      const mappedTo = await this.addressMapper.mapToProvider(
-        payload.toProvinceId,
-        payload.toDistrictId,
-        payload.toWardId,
-        IntegrationProvider.GHN,
-      );
-      toDistrictId = parseInt(mappedTo.districtId) || undefined;
-      toWardCode = mappedTo.wardId;
+      toDistrictId = parseInt(String(payload.toDistrictId)) || undefined;
+      toWardCode = payload.toWardId;
     } else if (payload.toDistrictIdProvider && payload.toWardCodeProvider) {
-      // Sử dụng GHN IDs trực tiếp
+      // Fallback: Sử dụng GHN IDs trực tiếp nếu có
       toDistrictId = typeof payload.toDistrictIdProvider === "number"
         ? payload.toDistrictIdProvider
         : parseInt(String(payload.toDistrictIdProvider)) || undefined;
@@ -170,9 +111,12 @@ export class GHNShippingProvider implements ShippingProviderPort {
       );
     }
 
-    // Lấy config từ payload.configId nếu có
-    const config = await this.getConfigFromPayload(payload);
-    const token = this.getToken(config);
+    // Get metadata
+    const metadata = (payload as any).providerMetadata as GHNProviderMetadata;
+
+    if (!metadata?.token) {
+      throw new Error("GHN token is required in providerMetadata");
+    }
 
     // Tạo payload cho GHN calculate fee
     const ghnPayload: CalculateFeeDto = {
@@ -191,19 +135,30 @@ export class GHNShippingProvider implements ShippingProviderPort {
       width: payload.width || 20,
       items: hasItems(payload.items)
         ? payload.items.map((item) => ({
-            name: item.name,
-            quantity: item.quantity,
-            height: item.height || 20,
-            weight: item.weight || 0,
-            length: item.length || 20,
-            width: item.width || 20,
-          }))
+          title: item.name, // CalculateFeePayload uses name, convert to title for CalculateFeeDto
+          quantity: item.quantity,
+          height: item.height || 20,
+          weight: item.weight || 0,
+          length: item.length || 20,
+          width: item.width || 20,
+        }))
         : [],
-      token,
-      shopId: payload.shopId,
+      token: metadata.token,
+      shopId: metadata.shopId,
     };
 
     return this.calculateFeeUC.execute(ghnPayload);
+  }
+
+  async updateShipment(): Promise<UpdateShipmentResult> {
+    // GHN có thể support update trong tương lai
+    throw new Error("GHN updateShipment not implemented yet");
+  }
+
+  async getConfig(payload: any): Promise<ConfigResult> {
+    // For getConfig, we use the token directly from the payload
+    // This is used when setting up initial configuration
+    return this.getConfigUC.execute({ token: payload.token });
   }
 }
 

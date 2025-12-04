@@ -1,14 +1,11 @@
 import { httpRequest, buildQueryParams } from "@/lib/server"
 import { PaginatedResult } from "@/lib/shared/types"
-import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
 import type {
   Province,
   District,
   Ward,
   AddressMapping,
   FullAddressInfo,
-  MappedAddress,
-  AddressType,
   CreateProvinceDto,
   UpdateProvinceDto,
   CreateDistrictDto,
@@ -17,43 +14,15 @@ import type {
   UpdateWardDto,
   CreateAddressMappingDto,
   MapAddressDto,
+  MappedAddress,
 } from "../types"
-
-export interface FindAddressParams {
-  page?: number
-  limit?: number
-  search?: string
-  includeMappings?: boolean
-}
-
-export interface FindDistrictsParams extends FindAddressParams {
-  provinceId?: string
-}
-
-export interface FindWardsParams extends FindAddressParams {
-  districtId?: string
-}
-
-// Legacy interfaces for backward compatibility
-export interface AddressProvince {
-  id: string
-  name: string
-  code: string | null
-}
-
-export interface AddressDistrict {
-  id: string
-  name: string
-  code: string | null
-  provinceId: string | null
-}
-
-export interface AddressWard {
-  id: string
-  name: string
-  code: string | null
-  districtId: string | null
-}
+import type {
+  FindAddressParams,
+  FindDistrictsParams,
+  FindWardsParams,
+  FindMappingsParams,
+  MappedAddressCache,
+} from "../types/address-service.types"
 
 /**
  * Lấy tất cả provinces (legacy - không có pagination)
@@ -191,17 +160,6 @@ export async function getFullAddressInfo(
   return httpRequest("/addresses/info", { method: "GET", query })
 }
 
-export interface FindMappingsParams {
-  page?: number
-  limit?: number
-  provider?: IntegrationProvider
-  addressType?: AddressType
-  provinceId?: string
-  districtId?: string
-  wardId?: string
-  search?: string
-}
-
 /**
  * Lấy mappings với pagination và filter
  */
@@ -210,4 +168,42 @@ export async function getAddressMappingsPaginated(
 ): Promise<PaginatedResult<AddressMapping>> {
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/addresses/mappings", { method: "GET", query })
+}
+
+/**
+ * Lấy tất cả mapped provinces từ cache cho provider
+ * Returns: Record<internalId, MappedAddressCache>
+ * Note: metadata is NOT included in cache
+ */
+export async function getMappedProvinces(
+  provider: string
+): Promise<Record<string, MappedAddressCache>> {
+  const query = buildQueryParams({ provider })
+  return httpRequest("/addresses/mapped/provinces", { method: "GET", query })
+}
+
+/**
+ * Lấy tất cả mapped districts từ cache cho provider và province
+ * Returns: Record<internalId, MappedAddressCache>
+ * Note: metadata is NOT included in cache
+ */
+export async function getMappedDistricts(
+  provider: string,
+  provinceId: string
+): Promise<Record<string, MappedAddressCache>> {
+  const query = buildQueryParams({ provider, provinceId })
+  return httpRequest("/addresses/mapped/districts", { method: "GET", query })
+}
+
+/**
+ * Lấy tất cả mapped wards từ cache cho provider và district
+ * Returns: Record<internalId, MappedAddressCache>
+ * Note: metadata is NOT included in cache
+ */
+export async function getMappedWards(
+  provider: string,
+  districtId: string
+): Promise<Record<string, MappedAddressCache>> {
+  const query = buildQueryParams({ provider, districtId })
+  return httpRequest("/addresses/mapped/wards", { method: "GET", query })
 }

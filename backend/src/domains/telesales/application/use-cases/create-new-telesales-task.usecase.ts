@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
@@ -24,7 +24,7 @@ export class CreateNewTelesalesTaskUseCase {
   /**
    * Execute use case: Tạo task mới
    */
-  async execute(dto: CreateNewTaskDto): Promise<TelesalesTaskEntity> {
+  async execute(dto: CreateNewTaskDto): Promise<TelesalesTaskEntity | null> {
     const {
       lastPhone,
       allPhones,
@@ -101,8 +101,8 @@ export class CreateNewTelesalesTaskUseCase {
     };
 
     if (!assignedUserId) {
-      this.logger.error("Không có user được assign, userPool: ", userPool);
-      throw new BadRequestException("Không có user được assign");
+      this.logger.error("Không có user được assign, userPool: " + JSON.stringify(userPool));
+      return null;
     }
 
     // ============================================

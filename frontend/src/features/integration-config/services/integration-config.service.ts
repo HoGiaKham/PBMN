@@ -1,38 +1,13 @@
 import { httpRequest, buildQueryParams } from "@/lib/server"
-import { IntegrationProvider, IntegrationType } from "@/lib/shared/enums/integration.enums"
-
-export interface IntegrationConfig {
-  id: string
-  type: IntegrationType
-  provider: IntegrationProvider
-  name: string
-  config: Record<string, any>
-  isActive: boolean
-  priority: number
-  createdAt: string
-  updatedAt: string
-}
-
-export interface CreateIntegrationConfigDto {
-  provider: IntegrationProvider
-  type?: IntegrationType
-  name: string
-  config: Record<string, any>
-  isActive?: boolean
-  priority?: number
-}
-
-export interface UpdateIntegrationConfigDto {
-  name?: string
-  config?: Record<string, any>
-  isActive?: boolean
-  priority?: number
-}
-
-export interface GetIntegrationConfigsParams {
-  provider?: IntegrationProvider
-  type?: IntegrationType
-}
+import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
+import type {
+  IntegrationConfig,
+  CreateIntegrationConfigDto,
+  UpdateIntegrationConfigDto,
+  GetIntegrationConfigsParams,
+  ProviderConfigGateway,
+  FetchProviderConfigParams,
+} from "../types/integration-config.types"
 
 /**
  * Lấy danh sách integration configs
@@ -92,12 +67,11 @@ export async function toggleProviderIntegrations(
 }
 
 export async function fetchProviderConfig(
-  provider: IntegrationProvider,
-  token: string,
-): Promise<any> {
+  params: FetchProviderConfigParams
+): Promise<ProviderConfigGateway> {
   return httpRequest("/integration-configs/fetch-config", {
     method: "POST",
-    body: { provider, token },
+    body: params,
   })
 }
 

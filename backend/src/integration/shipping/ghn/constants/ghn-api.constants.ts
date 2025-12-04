@@ -16,7 +16,7 @@ export const GHN_API_ENDPOINTS = {
   /**
    * Hủy đơn hàng
    */
-  CANCEL_ORDER: "/shiip/public-api/v2/shipping-order/cancel",
+  CANCEL_ORDER: "/shiip/public-api/v2/switch-status/cancel",
 
   /**
    * Tra cứu vận đơn
@@ -42,5 +42,10 @@ export const GHN_API_ENDPOINTS = {
    * Lấy danh sách dịch vụ vận chuyển
    */
   GET_SERVICES: "/shiip/public-api/v2/shipping-order/available-services",
+
+  /**
+   * Lấy danh sách cửa hàng
+   */
+  GET_SHOPS: "/shiip/public-api/v2/shop/all",
 } as const;
 

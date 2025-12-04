@@ -9,7 +9,8 @@ import {
 import { OrderEntity } from "./order.entity";
 import { OrderShipmentHistoryEntity } from "./order-shipment-history.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { ShippingProvider, ShippingMethod } from "src/shared/enums/order.enums";
+import { ShippingProvider, ShippingMethod, ShipmentStatus } from "src/shared/enums/order.enums";
+import { User } from "src/domains/users/entities/user.entity";
 
 /**
  * Entity cho Order Shipment (Vận đơn)
@@ -62,85 +63,42 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
    * Trạng thái vận đơn
    */
   @Column({
-    type: "varchar",
-    length: 50,
-    default: "pending",
+    type: "enum",
+    enum: ShipmentStatus,
+    default: ShipmentStatus.PENDING,
     name: "status",
   })
-  status: string; // pending, in_transit, delivered, returned, cancelled
+  status: ShipmentStatus;
 
   /**
-   * Địa chỉ giao hàng (JSONB - structured address)
+   * Thông tin người nhận & địa chỉ giao hàng (JSONB)
    */
-  @Column({ type: "jsonb", nullable: true, name: "shipping_address" })
-  shippingAddress?: {
-    address?: string;
-    provinceId?: string;
-    districtId?: string;
-    wardId?: string;
-    country?: string;
-    recipientName?: string;
-    recipientPhone?: string;
+  @Column({ type: "jsonb", nullable: true, name: "customer" })
+  customer?: {
+    name?: string; // Tên người nhận
+    phone?: string; // SĐT người nhận
+    address?: string; // Địa chỉ chi tiết
+    provinceId?: string; // internalId (UUID nội bộ)
+    districtId?: string; // internalId (UUID nội bộ)
+    wardId?: string; // internalId (UUID nội bộ)
+    hamlet?: string; // Thôn/ấp/xóm
+    providerProvinceId?: string; // providerAddressId từ address-mapping
+    providerDistrictId?: string; // providerAddressId từ address-mapping
+    providerWardId?: string; // providerAddressId từ address-mapping
   };
 
   /**
-   * Map address (JSONB) - Địa chỉ đã map từ shipping address
-   * Dùng để lưu thông tin địa chỉ đã được map/validate từ shipping provider
+   * Thông tin lấy hàng (JSONB)
    */
-  @Column({ type: "jsonb", nullable: true, name: "map_address" })
-  mapAddress?: {
-    address?: string;
-    provinceId?: string;
-    districtId?: string;
-    wardId?: string;
-    country?: string;
-    formattedAddress?: string; // Địa chỉ đã format đầy đủ
-    coordinates?: {
-      lat?: number;
-      lng?: number;
-    };
+  @Column({ type: "jsonb", nullable: true, name: "pick" })
+  pick?: {
+    name?: string; // Tên người/địa điểm lấy hàng
+    address?: string; // Địa chỉ lấy hàng
+    province?: string; // providerAddressId từ address-mapping
+    district?: string; // providerAddressId từ address-mapping
+    ward?: string; // providerAddressId từ address-mapping
+    phone?: string; // SĐT liên hệ
   };
-
-  /**
-   * Nơi lấy hàng (JSONB) - Địa chỉ kho/điểm lấy hàng
-   */
-  @Column({ type: "jsonb", nullable: true, name: "pickup_location" })
-  pickupLocation?: {
-    name?: string; // Tên kho/điểm lấy hàng
-    address?: string;
-    provinceId?: string;
-    districtId?: string;
-    wardId?: string;
-    country?: string;
-    contactName?: string;
-    contactPhone?: string;
-    coordinates?: {
-      lat?: number;
-      lng?: number;
-    };
-  };
-
-  /**
-   * Ngày dự kiến giao hàng
-   */
-  @Column({
-    type: "timestamptz",
-    nullable: true,
-    name: "estimated_delivery_date",
-  })
-  estimatedDeliveryDate?: Date;
-
-  /**
-   * Ngày giao hàng thực tế
-   */
-  @Column({ type: "timestamptz", nullable: true, name: "actual_delivery_date" })
-  actualDeliveryDate?: Date;
-
-  /**
-   * Ngày tạo vận đơn
-   */
-  @Column({ type: "timestamptz", nullable: true, name: "shipped_at" })
-  shippedAt?: Date;
 
   /**
    * Ghi chú
@@ -161,10 +119,20 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   statusTimeline?: ShipmentStatusTimeline;
 
   /**
-   * Thông tin bổ sung (JSONB)
+   * Metadata bổ sung (JSONB) - Thông tin cấu hình và provider
    */
   @Column({ type: "jsonb", nullable: true, name: "metadata" })
-  metadata?: Record<string, any>;
+  metadata?: ShipmentMetadata;
+
+  /**
+   * USER TRACKING
+   */
+  @Column({ type: "uuid", nullable: true, name: "created_by" })
+  createdBy?: string | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "created_by" })
+  creator?: User;
 
   /**
    * Quan hệ với lịch sử thay đổi
@@ -181,4 +149,11 @@ export interface ShipmentStatusTimeline {
   deliveredAt?: Date;
   cancelledAt?: Date;
   statusUpdatedAt?: Date;
+}
+
+export interface ShipmentMetadata {
+  configId?: string; // ID cấu hình tích hợp
+  configName?: string; // Tên cấu hình (để hiển thị)
+  shopId?: string; // ID shop (GHN, GHTK, etc)
+  serviceTypeId?: number; // ID loại dịch vụ
 }

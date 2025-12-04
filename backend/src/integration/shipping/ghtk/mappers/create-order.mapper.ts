@@ -1,10 +1,22 @@
 import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
 
 export class CreateOrderMapper {
-  static toGHTK(input: CreateShipmentPayload) {
+  /**
+   * Map CreateShipmentPayload sang format GHTK API
+   * Note: Payload có provinceId/districtId/wardId (internal UUIDs)
+   * GHTK shipping provider sẽ convert IDs sang names qua AddressMapperService
+   */
+  static toGHTK(input: CreateShipmentPayload & {
+    pickProvinceName?: string;
+    pickDistrictName?: string;
+    pickWardName?: string;
+    customerProvinceName?: string;
+    customerDistrictName?: string;
+    customerWardName?: string;
+  }) {
     return {
       products: input.items.map((item) => ({
-        name: item.name,
+        name: item.title, // Map title -> name for GHTK
         weight: item.weight,
         quantity: item.quantity,
         product_code: item.sku || "",
@@ -14,17 +26,17 @@ export class CreateOrderMapper {
 
         pick_name: input.pick.name,
         pick_address: input.pick.address,
-        pick_province: input.pick.province,
-        pick_district: input.pick.district,
-        pick_ward: input.pick.ward,
+        pick_province: input.pickProvinceName || "Unknown",
+        pick_district: input.pickDistrictName || "Unknown",
+        pick_ward: input.pickWardName || "Unknown",
         pick_tel: input.pick.phone,
 
         name: input.customer.name,
         tel: input.customer.phone,
         address: input.customer.address,
-        province: input.customer.province,
-        district: input.customer.district,
-        ward: input.customer.ward,
+        province: input.customerProvinceName || "Unknown",
+        district: input.customerDistrictName || "Unknown",
+        ward: input.customerWardName || "Unknown",
         hamlet: input.customer.hamlet ?? "Khác",
 
         is_freeship: input.isFreeShip ? "1" : "0",
@@ -34,8 +46,6 @@ export class CreateOrderMapper {
         pick_option: input.pickOption ?? "cod",
         note: input.note ?? "",
         pick_date: input.pickDate,
-        gam_solutions:
-          input.gamSolutions?.map((id) => ({ solution_id: id })) ?? [],
       },
     };
   }

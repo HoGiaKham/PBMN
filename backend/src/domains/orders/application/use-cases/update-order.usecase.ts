@@ -1,28 +1,21 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource } from "typeorm";
-import { OrderRepositoryToken, OrderItemRepositoryToken } from "src/shared/tokens/di.tokens";
-import { OrderEntity, OrderStatusTimeline } from "../../domain/entities/order.entity";
-import { OrderItemEntity } from "../../domain/entities/order-item.entity";
-import { UpdateOrderDto } from "../dto/update-order.dto";
 import { OrderStatus } from "src/shared/enums/order.enums";
-import { IOrderRepository } from "../../domain/repositories/order.repository.interface";
-import { IOrderItemRepository } from "../../domain/repositories/order-item.repository.interface";
+import { DataSource } from "typeorm";
 import { CustomersService } from "../../../customers/customers.service";
+import { OrderItemEntity } from "../../domain/entities/order-item.entity";
+import { OrderEntity, OrderStatusTimeline } from "../../domain/entities/order.entity";
+import { UpdateOrderDto } from "../dto/update-order.dto";
 import { FindOrderByIdUseCase } from "./find-order-by-id.usecase";
 
 @Injectable()
 export class UpdateOrderUseCase {
   constructor(
-    @Inject(OrderRepositoryToken)
-    private readonly orderRepository: IOrderRepository,
-    @Inject(OrderItemRepositoryToken)
-    private readonly orderItemRepository: IOrderItemRepository,
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly customersService: CustomersService,
     private readonly findOrderById: FindOrderByIdUseCase,
-  ) {}
+  ) { }
 
   private calculateTotalWeight(items?: UpdateOrderDto["items"]): number | undefined {
     if (!items || items.length === 0) {
@@ -49,9 +42,6 @@ export class UpdateOrderUseCase {
         case OrderStatus.CONFIRMED:
           nextTimeline.confirmedAt = now;
           break;
-        case OrderStatus.SHIPPED:
-          nextTimeline.shippedAt = now;
-          break;
         case OrderStatus.DELIVERED:
           nextTimeline.deliveredAt = now;
           break;
@@ -70,12 +60,12 @@ export class UpdateOrderUseCase {
     address?: UpdateOrderDto["shippingAddress"],
   ):
     | {
-        addressLine?: string;
-        provinceId?: string;
-        districtId?: string;
-        wardId?: string;
-        country: string;
-      }
+      addressLine?: string;
+      provinceId?: string;
+      districtId?: string;
+      wardId?: string;
+      country: string;
+    }
     | null {
     if (!address) {
       return null;
@@ -101,7 +91,7 @@ export class UpdateOrderUseCase {
       throw new NotFoundException(`Order with id ${id} not found`);
     }
 
-    return await this.dataSource.transaction(async (manager) => { 
+    return await this.dataSource.transaction(async (manager) => {
       const order = await manager
         .createQueryBuilder(OrderEntity, "order")
         .leftJoinAndSelect("order.customer", "customer")
@@ -131,11 +121,11 @@ export class UpdateOrderUseCase {
       const subtotal =
         dto.items && dto.items.length > 0
           ? dto.items.reduce((sum, item) => {
-              if (item.isGift) {
-                return sum;
-              }
-              return sum + item.quantity * item.price;
-            }, 0)
+            if (item.isGift) {
+              return sum;
+            }
+            return sum + item.quantity * item.price;
+          }, 0)
           : order.subtotal;
 
       const discount =

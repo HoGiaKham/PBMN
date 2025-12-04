@@ -10,14 +10,17 @@ import {
   GetTrackingStatusPayload,
   CancelShipmentPayload,
   CalculateFeePayload,
+  GHTKProviderMetadata,
+  UpdateShipmentResult,
+  ConfigResult,
 } from "src/application/shipping/ports/shipping-provider.port";
 import { CreateOrderUseCase } from "./use-cases/create-order.usecase";
 import { CancelOrderUseCase } from "./use-cases/cancel-order.usecase";
 import { TrackingUseCase } from "./use-cases/tracking.usecase";
 import { CalculateFeeUseCase } from "./use-cases/calculate-fee.usecase";
+import { GetConfigUseCase } from "./use-cases/get-config.usecase";
 import { CalculateFeeDto } from "./dtos/calculate-fee.dto";
 import { ShippingProvider } from "src/shared/enums/order.enums";
-import { AddressMapperService } from "src/domains/address/domain/services/address-mapper.service";
 
 @Injectable()
 export class GHTKShippingProvider implements ShippingProviderPort {
@@ -28,47 +31,39 @@ export class GHTKShippingProvider implements ShippingProviderPort {
     private readonly cancelOrderUC: CancelOrderUseCase,
     private readonly trackingUC: TrackingUseCase,
     private readonly calculateFeeUC: CalculateFeeUseCase,
-    private readonly addressMapper: AddressMapperService,
+    private readonly getConfigUC: GetConfigUseCase,
     @Inject(ConfigService)
     private readonly configService: ConfigService,
   ) {}
 
   async createShipment(
-    payload: CreateShipmentPayload,
+    payload: CreateShipmentPayload<GHTKProviderMetadata>,
   ): Promise<ShipmentResult> {
-    const enrichedPayload = {
-      ...payload,
-      token:
-        payload.token ||
-        this.configService.get<string>("GHTK_TOKEN") ||
-        "",
-      clientSource:
-        payload.clientSource ||
-        this.configService.get<string>("GHTK_CLIENT_SOURCE") ||
-        "",
-    };
+    const token = payload.providerMetadata?.token || 
+                  this.configService.get<string>("GHTK_TOKEN") || 
+                  "";
 
-    return this.createOrderUC.execute(enrichedPayload);
+    // Enrich payload với metadata - use case sẽ tự map addresses
+    return this.createOrderUC.execute({ 
+      ...payload,
+      providerMetadata: { token },
+    });
   }
 
   async getTrackingStatus(
     payload: GetTrackingStatusPayload,
   ): Promise<TrackingResult> {
+    const metadata = (payload as any).providerMetadata as GHTKProviderMetadata | undefined;
+    const token = metadata?.token || this.configService.get<string>("GHTK_TOKEN") || "";
+    
     return this.trackingUC.execute({
       orderCode: payload.trackingCode,
-      token: payload.token || this.configService.get<string>("GHTK_TOKEN") || "",
-      clientSource: this.configService.get<string>("GHTK_CLIENT_SOURCE") || "",
+      token,
     });
   }
 
-  async cancelShipment(
-    payload: CancelShipmentPayload,
-  ): Promise<CancelResult> {
-    return this.cancelOrderUC.execute({
-      orderCode: payload.trackingCode,
-      token: payload.token || this.configService.get<string>("GHTK_TOKEN") || "",
-      clientSource: this.configService.get<string>("GHTK_CLIENT_SOURCE") || "",
-    });
+  async cancelShipment(payload: CancelShipmentPayload): Promise<CancelResult> {
+    return this.cancelOrderUC.execute(payload);
   }
 
   async calculateFee(payload: CalculateFeePayload): Promise<FeeResult> {
@@ -80,17 +75,15 @@ export class GHTKShippingProvider implements ShippingProviderPort {
       throw new Error("toProvinceId, toDistrictId, and toWardId are required for GHTK calculate fee");
     }
 
-    // Get address names from internal IDs
-    const fromAddress = await this.addressMapper.getFullAddressInfo(
-      payload.fromProvinceId,
-      payload.fromDistrictId,
-      payload.fromWardId,
-    );
-    const toAddress = await this.addressMapper.getFullAddressInfo(
-      payload.toProvinceId,
-      payload.toDistrictId,
-      payload.toWardId,
-    );
+    // Payload chứa providerAddressId (names cho GHTK)
+    // payload.toProvinceId/districtId/wardId có thể là names hoặc IDs
+    // Sử dụng trực tiếp cho GHTK
+    const fromProvinceName = payload.fromProvinceId || "";
+    const fromDistrictName = payload.fromDistrictId || "";
+    const fromWardName = payload.fromWardId || "";
+    const toProvinceName = payload.toProvinceId || "";
+    const toDistrictName = payload.toDistrictId || "";
+    const toWardName = payload.toWardId || "";
 
     // Calculate total weight from items if available
     let totalWeight = payload.weight || 0;
@@ -101,21 +94,36 @@ export class GHTKShippingProvider implements ShippingProviderPort {
       );
     }
 
+    // Lấy token từ metadata hoặc config
+    const metadata = (payload as any).providerMetadata as GHTKProviderMetadata | undefined;
+    const token = metadata?.token || this.configService.get<string>("GHTK_TOKEN") || "";
+
     // Map to GHTK CalculateFeeDto
     const ghtkPayload: CalculateFeeDto = {
-      pickProvince: fromAddress.province.name,
-      pickDistrict: fromAddress.district.name,
-      pickWard: fromAddress.ward.name,
-      province: toAddress.province.name,
-      district: toAddress.district.name,
-      ward: toAddress.ward.name,
+      pickProvince: fromProvinceName,
+      pickDistrict: fromDistrictName,
+      pickWard: fromWardName,
+      province: toProvinceName,
+      district: toDistrictName,
+      ward: toWardName,
       weight: totalWeight,
       value: payload.insuranceValue || 0,
       transport: "fly", // Default transport
-      token: payload.token || this.configService.get<string>("GHTK_TOKEN") || "",
-      clientSource: payload.clientSource || this.configService.get<string>("GHTK_CLIENT_SOURCE") || "",
+      token,
     };
 
     return this.calculateFeeUC.execute(ghtkPayload);
+  }
+
+  async updateShipment(): Promise<UpdateShipmentResult> {
+    // GHTK có thể support update trong tương lai
+    throw new Error("GHTK updateShipment not implemented yet");
+  }
+
+  async getConfig(payload: { configId: string; token: string }): Promise<ConfigResult> {
+    if (!payload.token) {
+      throw new Error("GHTK token is required");
+    }
+    return this.getConfigUC.execute({ token: payload.token });
   }
 }

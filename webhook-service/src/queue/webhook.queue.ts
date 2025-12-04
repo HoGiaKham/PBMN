@@ -4,8 +4,14 @@ import { buildCacheKey } from "../shared/helpers/build-cache-key";
 import { formatTimestampKeyForQueue } from "../shared/helpers/date-time";
 import { JOBS, PREFIX_QUEUE, QUEUES } from "../shared/queue.constants";
 import { FacebookWebhookJob } from "../shared/types/facebook-webhook-job";
+import { ShippingWebhookJob } from "../shared/types/shipping-webhook-job";
 
 const facebookQueue = new Queue(QUEUES.FACEBOOK_WEBHOOK, {
+	connection: env.redis,
+	prefix: PREFIX_QUEUE,
+});
+
+const shippingQueue = new Queue(QUEUES.SHIPPING_WEBHOOK, {
 	connection: env.redis,
 	prefix: PREFIX_QUEUE,
 });
@@ -20,6 +26,21 @@ export async function enqueueFacebookWebhook(
 
 	return facebookQueue.add(JOBS.WEBHOOK_EVENT, payload, {
 		jobId: `${JOBS.WEBHOOK_EVENT}-${safeJobId}-${timestamp}`,
+		delay: options?.delay ?? 0,
+	});
+}
+
+export async function enqueueShippingWebhook(
+	payload: ShippingWebhookJob,
+	options?: { delay?: number },
+) {
+	const timestamp = formatTimestampKeyForQueue();
+	// Use type and timestamp as keys to avoid duplication
+	const jobKey = `${payload.source}-${payload.type}-${timestamp}`;
+	const safeJobId = jobKey.replace(/:/g, "-");
+
+	return shippingQueue.add(JOBS.SHIPPING_WEBHOOK_EVENT, payload, {
+		jobId: `${JOBS.SHIPPING_WEBHOOK_EVENT}-${safeJobId}`,
 		delay: options?.delay ?? 0,
 	});
 }

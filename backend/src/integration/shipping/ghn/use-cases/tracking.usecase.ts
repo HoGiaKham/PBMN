@@ -11,8 +11,7 @@ export class TrackingUseCase {
     // GHN API cần order_code trong query params
     const response = await this.client.get(
       `/shiip/public-api/v2/shipping-order/detail?order_code=${input.orderCode}`,
-      input.token || "",
-      input.shopId,
+      { token: input.token!, shopId: input.shopId! },
     );
 
     // Map response từ GHN sang TrackingResult

@@ -2,6 +2,7 @@ import { Injectable, Inject } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { HttpService } from "@nestjs/axios";
 import { firstValueFrom } from "rxjs";
+import { GHNProviderMetadata } from "src/application/shipping";
 
 @Injectable()
 export class GHNClient {
@@ -19,7 +20,9 @@ export class GHNClient {
 		this.baseUrl = baseUrl;
 	}
 
-	async post(url: string, data: any, token: string, shopId?: string) {
+	async post(url: string, data: any, metadata: GHNProviderMetadata) {
+		const { token, shopId } = metadata;
+
 		const headers: Record<string, string> = {
 			"Content-Type": "application/json",
 			Token: token,
@@ -36,7 +39,9 @@ export class GHNClient {
 		return res.data;
 	}
 
-	async get(url: string, token: string, shopId?: string) {
+	async get(url: string, metadata: GHNProviderMetadata) {
+		const { token, shopId } = metadata;
+		
 		const headers: Record<string, string> = {
 			Token: token,
 		};

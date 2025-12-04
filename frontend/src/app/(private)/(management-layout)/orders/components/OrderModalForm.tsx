@@ -9,13 +9,13 @@ import Modal from "@/components/common/modal/Modal"
 import type { Order } from "@/features/orders"
 
 type OrderModalFormProps = {
-  order?: Order
+  orderId?: string
   isOpen: boolean
   onClose: () => void
-  onAfterUpdate?: (order: Order) => void
+  onSuccess?: (order: Order) => void
 }
 
-export default function OrderModalForm({ order, isOpen, onClose, onAfterUpdate }: OrderModalFormProps) {
+export default function OrderModalForm({ orderId, isOpen, onClose, onSuccess }: OrderModalFormProps) {
   // Fetch all products for the order form
   const { data: productsData } = useQuery({
     queryKey: ["products", "all-for-order"],
@@ -43,23 +43,14 @@ export default function OrderModalForm({ order, isOpen, onClose, onAfterUpdate }
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={order ? `Chi tiết đơn hàng #${order.orderNumber}` : "Chi tiết đơn hàng"}
+      title="Chi tiết đơn hàng"
     >
-      {!order ? (
-        <div className="w-[75vw] bg-white rounded-md p-6 text-center text-gray-500">
-          Không có thông tin đơn hàng
-        </div>
-      ) : (
-        <OrderForm
-          order={order}
-          customerId={order.customerId || undefined}
-          availableProducts={availableProducts}
-          onSuccess={(updatedOrder) => {
-            onAfterUpdate?.(updatedOrder)
-          }}
-          onCancel={onClose}
-        />
-      )}
+      <OrderForm
+        orderId={orderId}
+        availableProducts={availableProducts}
+        onSuccess={onSuccess}
+        onCancel={onClose}
+      />
     </Modal>
   )
 }

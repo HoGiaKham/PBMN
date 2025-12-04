@@ -71,6 +71,8 @@ const PHONE_PATTERNS = [
   /0[0-9]{9,10}/g, // 0xxxxxxxxx
   /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // +84 xxx xxx xxx
   /0[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // 0xxx xxx xxx
+  /\b[3-9][0-9]{8,9}\b/g, // xxxxxxxxx hoặc xxxxxxxxxx (9-10 số bắt đầu bằng 3-9, không có prefix)
+  /[3-9][0-9]{2}\s[0-9]{3}\s[0-9]{3,4}/g, // xxx xxx xxx hoặc xxx xxx xxxx (có khoảng trắng, không có prefix)
 ];
 
 type PhoneFormatPair = {

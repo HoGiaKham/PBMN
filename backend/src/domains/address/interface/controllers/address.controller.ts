@@ -38,6 +38,10 @@ import { FindAddressMappingsUseCase } from "../../application/use-cases/find-add
 import { MapAddressUseCase } from "../../application/use-cases/map-address.usecase";
 import { GetFullAddressInfoUseCase } from "../../application/use-cases/get-full-address-info.usecase";
 import { FindMappingsQueryDto } from "../../application/dto/find-mappings-query.dto";
+import { GetMappedAddressesQueryDto } from "../../application/dto/get-mapped-addresses-query.dto";
+import { GetMappedProvincesUseCase } from "../../application/use-cases/get-mapped-provinces.usecase";
+import { GetMappedDistrictsUseCase } from "../../application/use-cases/get-mapped-districts.usecase";
+import { GetMappedWardsUseCase } from "../../application/use-cases/get-mapped-wards.usecase";
 
 @Controller("addresses")
 @UseGuards(JwtAuthGuard)
@@ -63,6 +67,10 @@ export class AddressController {
     private readonly findAddressMappingsUseCase: FindAddressMappingsUseCase,
     private readonly mapAddressUseCase: MapAddressUseCase,
     private readonly getFullAddressInfoUseCase: GetFullAddressInfoUseCase,
+    // Mapped addresses from cache
+    private readonly getMappedProvincesUseCase: GetMappedProvincesUseCase,
+    private readonly getMappedDistrictsUseCase: GetMappedDistrictsUseCase,
+    private readonly getMappedWardsUseCase: GetMappedWardsUseCase,
   ) {}
 
   // Province endpoints
@@ -154,6 +162,34 @@ export class AddressController {
     @Query("wardId") wardId: string,
   ) {
     return this.getFullAddressInfoUseCase.execute(provinceId, districtId, wardId);
+  }
+
+  // Mapped addresses endpoints (from cache)
+  @Get("mapped/provinces")
+  async getMappedProvinces(@Query() query: GetMappedAddressesQueryDto) {
+    return this.getMappedProvincesUseCase.execute(query.provider);
+  }
+
+  @Get("mapped/districts")
+  async getMappedDistricts(@Query() query: GetMappedAddressesQueryDto) {
+    if (!query.provinceId) {
+      return {};
+    }
+    return this.getMappedDistrictsUseCase.execute(
+      query.provider,
+      query.provinceId,
+    );
+  }
+
+  @Get("mapped/wards")
+  async getMappedWards(@Query() query: GetMappedAddressesQueryDto) {
+    if (!query.districtId) {
+      return {};
+    }
+    return this.getMappedWardsUseCase.execute(
+      query.provider,
+      query.districtId,
+    );
   }
 }
 

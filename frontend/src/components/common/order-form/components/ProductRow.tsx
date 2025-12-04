@@ -3,7 +3,7 @@
 import { formatCurrency } from "@/lib/server"
 import { LuX as X } from "react-icons/lu"
 import { memo, useCallback, useMemo, type ReactElement } from "react"
-import CurrencyInput from "./CurrencyInput"
+import CurrencyInput from "../../form/CurrencyInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import type { OrderFormProductItem } from "../types"
 

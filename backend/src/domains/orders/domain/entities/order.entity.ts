@@ -106,6 +106,31 @@ export class OrderEntity extends BaseSnowflakeEntity {
   items: OrderItemEntity[];
 
   // ============ ORDER SHIPMENTS ============
+  /**
+   * Current/Active shipment ID
+   * Link đến vận đơn hiện tại/đang hoạt động
+   */
+  @Column({ type: "uuid", nullable: true, name: "current_shipment_id" })
+  currentShipmentId?: string | null;
+
+  @ManyToOne(() => OrderShipmentEntity, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "current_shipment_id" })
+  currentShipment?: OrderShipmentEntity | null;
+
+  /**
+   * Last shipment ID (khi bị hủy)
+   * Link đến vận đơn gần nhất (có thể đã hủy)
+   */
+  @Column({ type: "uuid", nullable: true, name: "last_shipment_id" })
+  lastShipmentId?: string | null;
+
+  @ManyToOne(() => OrderShipmentEntity, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "last_shipment_id" })
+  lastShipment?: OrderShipmentEntity | null;
+
+  /**
+   * All shipments của order (history)
+   */
   @OneToMany(() => OrderShipmentEntity, (shipment) => shipment.order, {
     cascade: true,
   })

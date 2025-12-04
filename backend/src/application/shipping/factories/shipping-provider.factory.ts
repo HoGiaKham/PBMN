@@ -18,7 +18,7 @@ export class ShippingProviderFactory {
   constructor(
     @Inject(IntegrationConfigRepositoryToken)
     private readonly configRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   /**
    * Đăng ký một provider (base provider, chưa có config)
@@ -52,20 +52,6 @@ export class ShippingProviderFactory {
 
     this.wrappedProviders.set(code, wrapped);
     return wrapped;
-  }
-
-  /**
-   * Lấy provider theo code
-   */
-  getProvider(code: string): ShippingProviderPort {
-    // Map code to enum
-    const enumMap: Record<string, ShippingProvider> = {
-      ghn: ShippingProvider.GHN,
-      ghtk: ShippingProvider.GHTK,
-      viettel_post: ShippingProvider.VIETTEL_POST,
-    };
-
-    return this.getWrappedProvider(code);
   }
 
   /**

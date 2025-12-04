@@ -29,7 +29,7 @@ export class CalculateShippingFeeUseCase {
 
 		// Map DTO sang CalculateFeePayload
 		const payload: CalculateFeePayload = {
-			// Internal address IDs
+			// providerAddressId từ address-mapping
 			fromProvinceId: dto.fromProvinceId,
 			fromDistrictId: dto.fromDistrictId,
 			fromWardId: dto.fromWardId,

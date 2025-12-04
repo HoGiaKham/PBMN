@@ -7,6 +7,7 @@ import { OrderItemEntity } from "./domain/entities/order-item.entity";
 import { OrderShipmentEntity } from "./domain/entities/order-shipment.entity";
 import { OrderShipmentHistoryEntity } from "./domain/entities/order-shipment-history.entity";
 import { CustomersModule } from "../customers/customers.module";
+import { IntegrationConfigModule } from "../integration-config/integration-config.module";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesTaskLogEntity } from "../telesales/domain/entities/telesales-task-log.entity";
 import { CustomerEntity } from "../customers/entities/customer.entity";
@@ -34,7 +35,10 @@ import { DeleteOrderUseCase } from "./application/use-cases/delete-order.usecase
 import { GetOrderStatisticsUseCase } from "./application/use-cases/get-order-statistics.usecase";
 import { GetOrderDashboardUseCase } from "./application/use-cases/get-order-dashboard.usecase";
 import { CreateShipmentUseCase } from "./application/use-cases/create-shipment.usecase";
+import { UpdateShipmentUseCase } from "./application/use-cases/update-shipment.usecase";
 import { CalculateShippingFeeUseCase } from "./application/use-cases/calculate-shipping-fee.usecase";
+import { CancelShipmentUseCase } from "./application/use-cases/cancel-shipment.usecase";
+import { CheckCustomerHasOrderUseCase } from "./application/use-cases/check-customer-has-order.usecase";
 import { AddressModule } from "../address/address.module";
 
 @Module({
@@ -49,6 +53,7 @@ import { AddressModule } from "../address/address.module";
       CustomerEntity,
     ]),
     CustomersModule,
+    IntegrationConfigModule,
     AddressModule,
   ],
   controllers: [OrdersController, OrderShipmentsController],
@@ -85,7 +90,10 @@ import { AddressModule } from "../address/address.module";
     GetOrderStatisticsUseCase,
     GetOrderDashboardUseCase,
     CreateShipmentUseCase,
+    UpdateShipmentUseCase,
     CalculateShippingFeeUseCase,
+    CancelShipmentUseCase,
+    CheckCustomerHasOrderUseCase,
   ],
   exports: [
     OrderRepositoryToken,
@@ -95,6 +103,7 @@ import { AddressModule } from "../address/address.module";
     FindOrdersByCustomerIdUseCase,
     CreateOrderUseCase,
     UpdateOrderUseCase,
+    CheckCustomerHasOrderUseCase,
   ],
 })
 export class OrdersModule {}

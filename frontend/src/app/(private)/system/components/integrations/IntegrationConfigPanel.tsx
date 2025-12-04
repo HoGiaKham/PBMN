@@ -6,7 +6,6 @@ import {
   type IntegrationConfig,
   type CreateIntegrationConfigDto,
   type UpdateIntegrationConfigDto,
-  fetchProviderConfig,
 } from "@/features/integration-config/services/integration-config.service"
 import Modal from "@/components/common/modal/Modal"
 import { IntegrationProvider, getIntegrationType } from "@/lib/shared/enums/integration.enums"
@@ -46,11 +45,8 @@ export default function IntegrationConfigPanel({
     name: integration.name,
     token: "",
     partnerCode: "",
-    shopIds: [] as string[],
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isFetchingShops, setIsFetchingShops] = useState(false)
-  const [ghnShops, setGhnShops] = useState<Array<{ id: string; name: string; phone?: string; address?: string }>>([])
 
   const openCreateModal = () => {
     setModalMode("create")
@@ -59,9 +55,7 @@ export default function IntegrationConfigPanel({
       name: integration.name,
       token: "",
       partnerCode: "",
-      shopIds: [],
     })
-    setGhnShops([])
     setIsModalOpen(true)
   }
 
@@ -71,10 +65,8 @@ export default function IntegrationConfigPanel({
     setFormValues({
       name: config.name,
       token: config.config.token || "",
-      partnerCode: config.config.partnerCode || config.config.clientSource || "",
-      shopIds: Array.isArray(config.config.shopIds) ? config.config.shopIds : [],
+      partnerCode: config.config.partnerCode || "",
     })
-    setGhnShops([])
     setIsModalOpen(true)
   }
 
@@ -98,9 +90,7 @@ export default function IntegrationConfigPanel({
         token: formValues.token,
       }
 
-      if (integration.provider === IntegrationProvider.GHN) {
-        configPayload.shopIds = formValues.shopIds
-      } else if (integration.provider === IntegrationProvider.GHTK) {
+      if (integration.provider === IntegrationProvider.GHTK) {
         configPayload.partnerCode = formValues.partnerCode
       }
 
@@ -133,85 +123,7 @@ export default function IntegrationConfigPanel({
     await onDelete(config.id)
   }
 
-  const handleFetchGhnShops = async () => {
-    if (integration.provider !== IntegrationProvider.GHN) return
-    if (!formValues.token) {
-      alert("Vui lòng nhập token GHN trước")
-      return
-    }
-    setIsFetchingShops(true)
-    try {
-      const response = await fetchProviderConfig(IntegrationProvider.GHN, formValues.token)
-      if (response?.shops) {
-        setGhnShops(response.shops)
-      } else {
-        setGhnShops([])
-      }
-    } catch (error: any) {
-      alert(error?.message || "Không thể lấy danh sách shop GHN")
-    } finally {
-      setIsFetchingShops(false)
-    }
-  }
-
-  const toggleShopSelection = (shopId: string, checked: boolean) => {
-    updateFormValues({
-      shopIds: checked
-        ? Array.from(new Set([...formValues.shopIds, shopId]))
-        : formValues.shopIds.filter((id) => id !== shopId),
-    })
-  }
-
   const renderProviderSpecificFields = () => {
-    if (integration.provider === IntegrationProvider.GHN) {
-      return (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="rounded-md border border-line px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-primary/40 disabled:opacity-60"
-              onClick={handleFetchGhnShops}
-              disabled={isFetchingShops || !formValues.token}
-            >
-              {isFetchingShops ? "Đang tải danh sách shop..." : "Lấy danh sách shop"}
-            </button>
-            {formValues.shopIds.length > 0 && (
-              <span className="text-xs text-slate-500">
-                Đã chọn {formValues.shopIds.length} shop
-              </span>
-            )}
-          </div>
-          {ghnShops.length > 0 ? (
-            <div className="max-h-48 overflow-auto rounded border border-dashed border-line p-2 space-y-2">
-              {ghnShops.map((shop) => (
-                <label key={shop.id} className="flex items-center gap-2 text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 rounded border-line text-primary focus:ring-primary"
-                    checked={formValues.shopIds.includes(shop.id)}
-                    onChange={(event) => toggleShopSelection(shop.id, event.target.checked)}
-                  />
-                  <div>
-                    <p className="font-semibold">{shop.name}</p>
-                    <p className="text-xs text-slate-500">
-                      {shop.phone ? `${shop.phone} • ` : ""}
-                      {shop.address}
-                    </p>
-                  </div>
-                </label>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-slate-500">
-              {isFetchingShops
-                ? "Đang tải shop..."
-                : "Chưa có danh sách shop. Vui lòng nhập token và bấm “Lấy danh sách shop”."}
-            </p>
-          )}
-        </div>
-      )
-    }
-
     if (integration.provider === IntegrationProvider.GHTK) {
       return (
         <div className="space-y-1.5">

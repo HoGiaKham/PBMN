@@ -1,4 +1,5 @@
 export * from "./types"
+export * from "./types/address-service.types"
 export {
   getAllProvinces,
   getProvinces,
@@ -19,11 +20,7 @@ export {
   getAddressMappingsPaginated,
   mapAddress,
   getFullAddressInfo,
-  type AddressProvince,
-  type AddressDistrict,
-  type AddressWard,
-  type FindAddressParams,
-  type FindDistrictsParams,
-  type FindWardsParams,
-  type FindMappingsParams,
+  getMappedProvinces,
+  getMappedDistricts,
+  getMappedWards,
 } from "./services/address.service"

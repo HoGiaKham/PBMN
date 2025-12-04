@@ -2,6 +2,7 @@ export * from "./types/order.types"
 export * from "./types/service.types"
 export * from "./types/dashboard.types"
 export * from "./types/order-form.types"
+export * from "./types/order-service.types"
 export {
   getAllOrders,
   getOrderById,
@@ -13,7 +14,16 @@ export {
   deleteOrder,
   getOrderStatistics,
   getOrderDashboard,
-} from "./services/order-service"
+} from "./services/order.service"
+
+export {
+  createShipment,
+  updateShipment,
+  cancelShipment,
+  calculateShippingFee,
+  getShipmentsByOrderId,
+  getShipmentById,
+} from "./services/order-shipment.service"
 export {
   OrderType,
   OrderStatus,

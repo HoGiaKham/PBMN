@@ -13,6 +13,11 @@ import type {
 } from "../types/dashboard.types"
 
 /**
+ * Order Service
+ * Các service liên quan đến quản lý đơn hàng
+ */
+
+/**
  * Lấy tất cả đơn hàng
  */
 export async function getAllOrders(params?: GetAllOrdersParams): Promise<PaginatedResult<Order>> {
@@ -91,7 +96,6 @@ export async function getOrderStatistics(
   return httpRequest("/orders/statistics", { method: "GET", query })
 }
 
-
 /**
  * Lấy dữ liệu dashboard đơn hàng
  */
@@ -102,56 +106,3 @@ export async function getOrderDashboard(
   return httpRequest("/orders/dashboard", { method: "GET", query })
 }
 
-/**
- * Tính phí vận chuyển
- */
-export interface CalculateShippingFeeDto {
-  provider: string
-  configId?: string
-  fromProvinceId?: string
-  fromDistrictId?: string
-  fromWardId?: string
-  fromDistrictIdGHN?: number
-  fromWardCode?: string
-  toProvinceId?: string
-  toDistrictId?: string
-  toWardId?: string
-  toDistrictIdGHN?: number
-  toWardCode?: string
-  weight: number
-  length?: number
-  width?: number
-  height?: number
-  items?: Array<{
-    name: string
-    quantity: number
-    weight?: number
-    length?: number
-    width?: number
-    height?: number
-  }>
-  serviceId?: number
-  serviceTypeId?: number | null
-  insuranceValue?: number
-  codFailedAmount?: number
-  coupon?: string | null
-}
-
-export interface CalculateShippingFeeResponse {
-  fee: number
-  totalFee?: number
-  serviceFee?: number
-  insuranceFee?: number
-  codFee?: number
-  [key: string]: any
-}
-
-export async function calculateShippingFee(
-  orderId: string,
-  dto: CalculateShippingFeeDto,
-): Promise<CalculateShippingFeeResponse> {
-  return httpRequest(`/orders/${orderId}/shipments/calculate-fee`, {
-    method: "POST",
-    body: dto,
-  })
-}

@@ -1,7 +1,6 @@
 "use client"
 
 import { ConversationOrderForm } from "@/components/common/order-form"
-import OrderList from "@/components/common/chat/conversation-order/OrderList"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import {
   createConversationComment,
@@ -18,17 +17,18 @@ import {
   OrderStatus,
   updateOrder,
 } from "@/features/orders"
+import { getAllProducts } from "@/features/products"
 import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
+import { queryClientParams } from "@/lib/server"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
+import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { queryClientParams } from "@/lib/server"
-import { getAllProducts } from "@/features/products"
-import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
-import Button from "../../button/Button"
-import { ConversationComments } from "../conversation-comment"
 import { ImFacebook2 } from "react-icons/im"
 import { RiExpandRightLine } from "react-icons/ri"
+import Button from "../../button/Button"
+import { ConversationComments } from "../conversation-comment"
+import OrderList from "../conversation-order/OrderList"
 
 type TabType = "info" | "orders"
 
@@ -297,7 +297,6 @@ export default function ConversationSidebarInfo({
         >
           <RiExpandRightLine className="w-4.5 h-4.5" />
         </button>
-
       )}
       {conversation ? (
         <>

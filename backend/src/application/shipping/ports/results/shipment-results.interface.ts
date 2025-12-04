@@ -4,6 +4,7 @@
 export interface ShipmentResult {
   trackingCode: string; // mã vận đơn
   fee?: number;
+  estimatedDeliveryTime?: number; // thời gian giao hàng dự kiến (giờ)
   raw?: any; // vendor raw response (optional)
 }
 

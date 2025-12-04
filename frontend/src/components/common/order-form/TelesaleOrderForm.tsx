@@ -13,8 +13,8 @@ import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-vari
 import clsx from "clsx"
 import { memo, useEffect, useMemo, useState } from "react"
 import { LuPlus as Plus, LuTrash2 as Trash } from "react-icons/lu"
-import CurrencyInput from "./components/CurrencyInput"
-import PhoneInput from "./components/PhoneInput"
+import CurrencyInput from "../form/CurrencyInput"
+import PhoneInput from "../form/PhoneInput"
 import { useOrderForm } from "./hooks/useOrderForm"
 
 interface TelesaleOrderFormProps {
@@ -376,8 +376,7 @@ const TelesaleOrderForm = memo(({
 										{errors.phone && <p className="text-xs text-red-600">{errors.phone.message}</p>}
 									</div>
 								</div>
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									<div className="space-y-1.5">
+								{/* <div className="space-y-1.5">
 										<label className="text-xs font-semibold text-slate-600">Email</label>
 										<input
 											type="email"
@@ -386,18 +385,7 @@ const TelesaleOrderForm = memo(({
 											placeholder="Email"
 											className="input-normal"
 										/>
-									</div>
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Quốc gia</label>
-										<input
-											type="text"
-											value={values.country}
-											onChange={(e) => updateField("country", e.target.value)}
-											placeholder="VN"
-											className="input-normal"
-										/>
-									</div>
-								</div>
+									</div> */}
 								<div className="space-y-1.5">
 									<label className="text-xs font-semibold text-slate-600">Địa chỉ chi tiết *</label>
 									<input
@@ -409,6 +397,16 @@ const TelesaleOrderForm = memo(({
 									{errors.addressLine && <p className="text-xs text-red-600">{errors.addressLine.message}</p>}
 								</div>
 								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									<div className="space-y-1.5">
+										<label className="text-xs font-semibold text-slate-600">Quốc gia</label>
+										<input
+											type="text"
+											value={values.country}
+											onChange={(e) => updateField("country", e.target.value)}
+											placeholder="VN"
+											className="input-normal"
+										/>
+									</div>
 									<div className="space-y-1.5">
 										<label className="text-xs font-semibold text-slate-600">Tỉnh / Thành phố *</label>
 										<DefaultSelectDropdown
@@ -443,7 +441,7 @@ const TelesaleOrderForm = memo(({
 										/>
 										{errors.districtId && <p className="text-xs text-red-600">{errors.districtId.message}</p>}
 									</div>
-									<div className="space-y-1.5 col-span-2">
+									<div className="space-y-1.5">
 										<label className="text-xs font-semibold text-slate-600">Phường / Xã *</label>
 										<DefaultSelectDropdown
 											options={wards}

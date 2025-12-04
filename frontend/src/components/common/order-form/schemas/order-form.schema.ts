@@ -25,11 +25,6 @@ export const orderItemSchema = z.object({
 })
 
 /**
- * @deprecated Use orderItemSchema instead
- */
-export const orderFormProductItemSchema = orderItemSchema
-
-/**
  * Schema chính cho order form
  */
 export const orderFormSchema = z.object({

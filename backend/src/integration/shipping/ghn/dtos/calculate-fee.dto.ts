@@ -17,7 +17,7 @@ export interface CalculateFeeDto {
   width?: number;
   // Danh sách items (nếu có)
   items?: Array<{
-    name: string;
+    title: string;
     quantity: number;
     height?: number;
     weight?: number;

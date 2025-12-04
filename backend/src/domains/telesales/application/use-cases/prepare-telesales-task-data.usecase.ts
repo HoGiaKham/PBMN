@@ -1,15 +1,16 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import {
   ensurePhoneNumberVariants,
   getLastPhoneFromVariants,
 } from "src/common/helper/handle-phone-number.helper";
 import { CustomersService } from "src/domains/customers/customers.service";
-import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
-import { PrepareTelesalesTaskDataDto } from "../dto/prepare-telesales-task-data.dto";
+import { CheckCustomerHasOrderUseCase } from "src/domains/orders/application/use-cases/check-customer-has-order.usecase";
 import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
-import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
-import { PreparedTelesalesTaskData } from "../dto/prepared-telesales-task-data.dto";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
+import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
+import { PrepareTelesalesTaskDataDto } from "../dto/prepare-telesales-task-data.dto";
+import { PreparedTelesalesTaskData } from "../dto/prepared-telesales-task-data.dto";
+import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
 
 @Injectable()
 export class PrepareTelesalesTaskDataUseCase {
@@ -18,6 +19,7 @@ export class PrepareTelesalesTaskDataUseCase {
     @Inject(TelesalesTaskRepositoryToken)
     private readonly taskRepository: ITelesalesTaskRepository,
     private readonly resolveUserPool: ResolveUserPoolUseCase,
+    private readonly checkCustomerHasOrder: CheckCustomerHasOrderUseCase,
   ) { }
 
   /**
@@ -42,6 +44,37 @@ export class PrepareTelesalesTaskDataUseCase {
     );
 
     return date1Only.getTime() === date2Only.getTime();
+  }
+
+  /**
+   * Helper function để check xem có số phone nào trùng giữa 2 mảng phones
+   * @param phones1 Mảng phones thứ nhất
+   * @param phones2 Mảng phones thứ hai
+   * @returns true nếu có ít nhất 1 số trùng, false nếu không có
+   */
+  private checkPhoneMatch(
+    phones1: any[] | undefined | null,
+    phones2: any[] | undefined | null
+  ): boolean {
+    if (!phones1 || !phones2 || phones1.length === 0 || phones2.length === 0) {
+      return false;
+    }
+
+    // So sánh từng số trong phones1 với phones2
+    for (const phone1 of phones1) {
+      for (const phone2 of phones2) {
+        // So sánh theo thứ tự ưu tiên: national, international, raw
+        if (
+          (phone1.national && phone2.national && phone1.national === phone2.national) ||
+          (phone1.international && phone2.international && phone1.international === phone2.international) ||
+          (phone1.raw && phone2.raw && phone1.raw === phone2.raw)
+        ) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 
   /**
@@ -87,7 +120,16 @@ export class PrepareTelesalesTaskDataUseCase {
     const isOldCustomer = !!customer;
 
     // ============================================
-    // 3. RESOLVE FLOW VÀ USER POOL TỪ CHANNEL ID
+    // 3. CHECK CUSTOMER CÓ ORDER HAY KHÔNG
+    // ============================================
+    // Check xem customer có order hay không dựa trên phones HOẶC conversationId
+    const hasOrder = await this.checkCustomerHasOrder.execute({
+      phones: allPhones,
+      conversationId: conversationId,
+    });
+
+    // ============================================
+    // 4. RESOLVE FLOW VÀ USER POOL TỪ CHANNEL ID
     // ============================================
     // Gọi flow service để lấy flow và user pool từ channelId
     // Resolve sau khi đã có thông tin customer để có isExistingCustomer chính xác
@@ -97,7 +139,7 @@ export class PrepareTelesalesTaskDataUseCase {
     });
 
     // ============================================
-    // 4. TÌM VÀ VALIDATE EXISTING TASK
+    // 5. TÌM VÀ VALIDATE EXISTING TASK
     // ============================================
     // Tìm task đã tồn tại cho conversation/user này (bao gồm cả task đã complete)
     // Tìm theo conversationId, psid, hoặc phones
@@ -120,16 +162,56 @@ export class PrepareTelesalesTaskDataUseCase {
     let existingTask: TelesalesTaskEntity | null = null;
 
     // Cần check 3 thứ: trùng số 1 page, trùng số khác page, trùng số khác flow
-    let duplicatePhone: string | null = null;
 
-    const existingTaskConversation = await this.taskRepository.findByConversationIdIncludeComplete(conversationId);
+    const metadata = {
+      duplicatePhoneSameChannel: false,
+      duplicatePhoneDifferentChannel: false,
+      duplicatePhoneSameFlow: false,
+      duplicatePhoneDifferentFlow: false,
+    };
+
+    // Check conversation và phones đồng thời
+    const [existingTaskConversation, existingTaskPhones] = await Promise.all([
+      this.taskRepository.findByConversationIdIncludeComplete(conversationId),
+      this.taskRepository.findByPhonesIncludeComplete(phoneArray)
+    ]);
+
+    // Ưu tiên check theo conversation trước vì nó chung 1 page
     if (existingTaskConversation) {
       existingTask = existingTaskConversation;
-    } else {
-      const existingTaskPhones = await this.taskRepository.findByPhonesIncludeComplete(phoneArray);
+
+      // Nếu có conversation, check xem có trùng số phone không
+      // Conversation luôn cùng channel nên nếu có trùng số thì đánh duplicatePhoneSameChannel
+      const hasPhoneMatch = this.checkPhoneMatch(existingTaskConversation.phones, phoneArray);
+
+      if (hasPhoneMatch) {
+        metadata.duplicatePhoneSameChannel = true;
+
+        // Check flow
+        if (existingTaskConversation.flowId === userPool.flow?.id) {
+          metadata.duplicatePhoneSameFlow = true;
+        } else {
+          metadata.duplicatePhoneDifferentFlow = true;
+        }
+      }
+    } else if (existingTaskPhones) {
+      // Nếu không có conversation, dùng existingTaskPhones
       existingTask = existingTaskPhones;
-      if (existingTaskPhones?.metadata?.channelId !== channelId) {
-        duplicatePhone = existingTaskPhones?.metadata?.channelId || null;
+    } 
+
+    // Luôn check existingTaskPhones để set metadata (ngay cả khi có conversation)
+    // Chỉ set true nếu chưa true (dùng OR để giữ giá trị true đã có)
+    if (existingTaskPhones) {
+      if (existingTaskPhones.metadata?.channelId === channelId) {
+        metadata.duplicatePhoneSameChannel = metadata.duplicatePhoneSameChannel || true;
+      } else {
+        metadata.duplicatePhoneDifferentChannel = metadata.duplicatePhoneDifferentChannel || true;
+      }
+
+      if (existingTaskPhones.flowId === userPool.flow?.id) {
+        metadata.duplicatePhoneSameFlow = metadata.duplicatePhoneSameFlow || true;
+      } else {
+        metadata.duplicatePhoneDifferentFlow = metadata.duplicatePhoneDifferentFlow || true;
       }
     }
 
@@ -172,6 +254,11 @@ export class PrepareTelesalesTaskDataUseCase {
         existingTask = null; // Coi như không có task, sẽ tạo mới
       }
 
+      // Validate: Nếu task đã tương tác (isPendingInteraction = false), tạo task mới thay vì update
+      if (existingTask && !existingTask.isPendingInteraction) {
+        existingTask = null; // Coi như không có task, sẽ tạo mới
+      }
+
       // Validate: Nếu task đã tồn tại nhưng không có flowId, không thể update task
       if (existingTask && !existingTask.flowId) {
         existingTask = null; // Coi như không có task, sẽ tạo mới
@@ -182,6 +269,8 @@ export class PrepareTelesalesTaskDataUseCase {
         existingTask = null; // Coi như không có task, sẽ tạo mới
       }
     }
+
+    existingTask = null;
 
     // Nếu có conversation trùng nghĩa là người này và page không phải nhắn tin lần đầu.
     // if (!existingTask && existingTaskConversation) {
@@ -203,7 +292,8 @@ export class PrepareTelesalesTaskDataUseCase {
       existingTask,
       userPool,
       preferredAssignedUserId,
-      duplicatePhone,
+      hasOrder,
+      ...metadata
     };
   }
 }

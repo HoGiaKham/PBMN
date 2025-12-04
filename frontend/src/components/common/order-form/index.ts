@@ -2,7 +2,7 @@
 export { default as ConversationOrderForm } from "./ConversationOrderForm"
 export { default as OrderForm } from "./OrderForm"
 export { default as TelesaleOrderForm } from "./TelesaleOrderForm"
-export { default as OrderShipmentForm } from "./OrderShipmentForm"
+export { OrderShipmentForm } from "../order-shipment"
 
 // Hook
 export { useOrderForm } from "./hooks/useOrderForm"
@@ -25,8 +25,6 @@ export type {
   OrderShipmentSubmitPayload,
 } from "./types/shipment-form.types"
 
-// Components
-export { default as CurrencyInput } from "./components/CurrencyInput"
-export { default as PhoneInput } from "./components/PhoneInput"
+// Components  
 export { default as ProductRow } from "./components/ProductRow"
 

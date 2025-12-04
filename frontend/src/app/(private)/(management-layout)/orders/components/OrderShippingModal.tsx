@@ -1,10 +1,9 @@
 "use client"
 
 import Modal from "@/components/common/modal/Modal"
-import OrderShipmentForm from "@/components/common/order-form/OrderShipmentForm"
-import type { OrderShipmentSubmitPayload } from "@/components/common/order-form/types/shipment-form.types"
+import { OrderShipmentForm } from "@/components/common/order-shipment"
 import type { Order } from "@/features/orders"
-import type { IntegrationConfig } from "@/features/integration-config/services/integration-config.service"
+import type { IntegrationConfig } from "@/features/integration-config"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 
 interface OrderShippingModalProps {
@@ -13,7 +12,7 @@ interface OrderShippingModalProps {
   configs: IntegrationConfig[]
   loadingConfigs: boolean
   onClose: () => void
-  onSubmit: (payload: OrderShipmentSubmitPayload) => Promise<void>
+  onSubmit: () => Promise<void>
 }
 
 export default function OrderShippingModal({
@@ -33,20 +32,15 @@ export default function OrderShippingModal({
     <Modal
       isOpen={open}
       onClose={onClose}
-      title={shippingConfigs.length ? "Tạo vận đơn" : "Chưa có cấu hình vận chuyển hoạt động"}
+      title={order?.currentShipment ? `Cập nhật vận đơn #${order.orderNumber}` : `Tạo vận đơn cho đơn hàng #${order?.orderNumber}`}
     >
-      <div className="w-[90vw] h-[80vh]">
-        <OrderShipmentForm
-          order={order}
-          configs={shippingConfigs}
-          loadingConfigs={loadingConfigs}
-          onSubmit={onSubmit}
-          onCancel={onClose}
-        />
-      </div>
+      <OrderShipmentForm
+        order={order}
+        configs={shippingConfigs}
+        loadingConfigs={loadingConfigs}
+        onSubmit={onSubmit}
+        onCancel={onClose}
+      />
     </Modal>
   )
 }
-
-// Export type để backward compatibility
-export type { OrderShipmentSubmitPayload } from "@/components/common/order-form/types/shipment-form.types"

@@ -2,8 +2,8 @@ import type { Order } from "./order.types"
 import type { UseOrderFormOptions } from "@/components/common/order-form/types"
 
 export interface OrderFormProps {
-  /** Order hiện tại (nếu đang edit) */
-  order?: Order | null
+  /** Order ID (nếu đang edit) */
+  orderId?: string
   /** Initial data để populate form */
   initialData?: UseOrderFormOptions["initialData"]
   /** Customer ID (nếu đã biết) */

@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { OrderEntity } from "../entities/order.entity";
 import { IOrderRepository } from "./order.repository.interface";
+import { OrderStatus } from "src/shared/enums/order.enums";
 
 @Injectable()
 export class OrderRepository implements IOrderRepository {
@@ -25,12 +26,18 @@ export class OrderRepository implements IOrderRepository {
     const { page = 1, limit = 20, status, search } = params;
     const skip = (page - 1) * limit;
 
-    // Chỉ join customer để lấy tên, không join items để giảm tải
+    // Chỉ join customer và currentShipment để lấy tên, không join items để giảm tải
     // Items sẽ được lấy khi xem detail
     const query = this.repository
       .createQueryBuilder("order")
       .leftJoin("order.customer", "customer")
       .addSelect(["customer.id", "customer.name", "customer.phones"])
+      .leftJoinAndSelect("order.currentShipment", "currentShipment")
+      .leftJoin("currentShipment.creator", "shipmentCreator")
+      .addSelect(["shipmentCreator.id", "shipmentCreator.fullName"])
+      .leftJoinAndSelect("order.lastShipment", "lastShipment")
+      .leftJoin("lastShipment.creator", "lastShipmentCreator")
+      .addSelect(["lastShipmentCreator.id", "lastShipmentCreator.fullName"])
       .leftJoin("order.creator", "creator")
       .addSelect(["creator.id", "creator.fullName"]);
 
@@ -61,6 +68,12 @@ export class OrderRepository implements IOrderRepository {
       .createQueryBuilder("order")
       .leftJoinAndSelect("order.customer", "customer")
       .leftJoinAndSelect("order.items", "items")
+      .leftJoinAndSelect("order.currentShipment", "currentShipment")
+      .leftJoin("currentShipment.creator", "shipmentCreator")
+      .addSelect(["shipmentCreator.id", "shipmentCreator.fullName"])
+      .leftJoinAndSelect("order.lastShipment", "lastShipment")
+      .leftJoin("lastShipment.creator", "lastShipmentCreator")
+      .addSelect(["lastShipmentCreator.id", "lastShipmentCreator.fullName"])
       .leftJoin("order.creator", "creator")
       .addSelect(["creator.id", "creator.fullName"])
       .leftJoin("order.updater", "updater")
@@ -74,6 +87,9 @@ export class OrderRepository implements IOrderRepository {
       .createQueryBuilder("order")
       .leftJoinAndSelect("order.customer", "customer")
       .leftJoinAndSelect("order.items", "items")
+      .leftJoinAndSelect("order.currentShipment", "currentShipment")
+      .leftJoin("currentShipment.creator", "shipmentCreator")
+      .addSelect(["shipmentCreator.id", "shipmentCreator.fullName"])
       .leftJoin("order.creator", "creator")
       .addSelect(["creator.id", "creator.fullName"])
       .leftJoin("order.updater", "updater")
@@ -88,6 +104,9 @@ export class OrderRepository implements IOrderRepository {
       .createQueryBuilder("order")
       .leftJoinAndSelect("order.customer", "customer")
       .leftJoinAndSelect("order.items", "items")
+      .leftJoinAndSelect("order.currentShipment", "currentShipment")
+      .leftJoin("currentShipment.creator", "shipmentCreator")
+      .addSelect(["shipmentCreator.id", "shipmentCreator.fullName"])
       .leftJoin("order.creator", "creator")
       .addSelect(["creator.id", "creator.fullName"])
       .leftJoin("order.updater", "updater")
@@ -112,6 +131,9 @@ export class OrderRepository implements IOrderRepository {
       .createQueryBuilder("order")
       .leftJoinAndSelect("order.customer", "customer")
       .leftJoinAndSelect("order.items", "items")
+      .leftJoinAndSelect("order.currentShipment", "currentShipment")
+      .leftJoin("currentShipment.creator", "shipmentCreator")
+      .addSelect(["shipmentCreator.id", "shipmentCreator.fullName"])
       .leftJoin("order.creator", "creator")
       .addSelect(["creator.id", "creator.fullName"])
       .leftJoin("order.updater", "updater")
@@ -228,6 +250,77 @@ export class OrderRepository implements IOrderRepository {
       totalAmount: "0",
       productCount: "0",
     };
+  }
+
+  async hasOrderByPhonesOrConversationId(
+    phones?: Array<{ international?: string; national?: string; raw?: string }>,
+    conversationId?: string,
+  ): Promise<boolean> {
+    // Phải có ít nhất 1 trong 2: phones hoặc conversationId
+    if ((!phones || phones.length === 0) && !conversationId) {
+      return false;
+    }
+
+    const queryBuilder = this.repository.createQueryBuilder("order");
+    const orConditions: string[] = [];
+
+    // Điều kiện 1: Tìm theo customerPhone (international, national, hoặc raw)
+    if (phones && phones.length > 0) {
+      const phoneConditions: string[] = [];
+      
+      phones.forEach((phone, index) => {
+        const conditions: string[] = [];
+        
+        if (phone.international) {
+          conditions.push(`order.customerPhone = :phoneInt${index}`);
+          queryBuilder.setParameter(`phoneInt${index}`, phone.international);
+        }
+        
+        if (phone.national) {
+          conditions.push(`order.customerPhone = :phoneNat${index}`);
+          queryBuilder.setParameter(`phoneNat${index}`, phone.national);
+        }
+        
+        if (phone.raw) {
+          conditions.push(`order.customerPhone = :phoneRaw${index}`);
+          queryBuilder.setParameter(`phoneRaw${index}`, phone.raw);
+        }
+
+        if (conditions.length > 0) {
+          phoneConditions.push(`(${conditions.join(" OR ")})`);
+        }
+      });
+
+      if (phoneConditions.length > 0) {
+        orConditions.push(`(${phoneConditions.join(" OR ")})`);
+      }
+    }
+
+    // Điều kiện 2: Tìm theo conversationId
+    if (conversationId) {
+      orConditions.push("order.conversationId = :conversationId");
+      queryBuilder.setParameter("conversationId", conversationId);
+    }
+
+    // Phải có ít nhất 1 điều kiện
+    if (orConditions.length === 0) {
+      return false;
+    }
+
+    // WHERE (phone conditions OR conversationId)
+    queryBuilder.where(`(${orConditions.join(" OR ")})`);
+
+    // Filter: Chỉ lấy order có status COMPLETED (đã hoàn tất)
+    queryBuilder.andWhere("order.orderStatus = :completedStatus", {
+      completedStatus: OrderStatus.COMPLETED,
+    });
+
+    // Query nhanh: chỉ select 1 để check existence
+    queryBuilder.select("1");
+    queryBuilder.limit(1);
+
+    const result = await queryBuilder.getRawOne();
+    return !!result;
   }
 }
 

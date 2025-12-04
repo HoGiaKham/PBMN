@@ -16,8 +16,7 @@ export class CalculateFeeUseCase {
     const response = await this.client.post(
       GHN_API_ENDPOINTS.CALCULATE_FEE,
       payload,
-      input.token || "",
-      input.shopId,
+      { token: input.token!, shopId: input.shopId! },
     );
 
     if (response.code === 200 && response.data?.total) {

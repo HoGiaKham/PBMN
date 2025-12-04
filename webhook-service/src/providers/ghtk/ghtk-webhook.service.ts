@@ -1,10 +1,16 @@
 import { saveWebhookLog } from "../../db/webhook-log.repo";
-import { enqueueFacebookWebhook } from "../../queue/webhook.queue";
+import { enqueueShippingWebhook } from "../../queue/webhook.queue";
 
 export class GhtkWebhookService {
   async handleWebhook(payload: any) {
     const webhookLogId = await saveWebhookLog({ source: "ghtk", payload });
-    await enqueueFacebookWebhook({ source: "ghtk", payload, webhookLogId });
+    const type = payload?.Type || payload?.type || "unknown";
+    await enqueueShippingWebhook({ 
+      source: "ghtk", 
+      payload, 
+      webhookLogId,
+      type,
+    });
   }
 }
 

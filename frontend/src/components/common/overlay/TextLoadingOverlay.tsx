@@ -1,7 +1,6 @@
 "use client"
 
-import { motion, AnimatePresence } from "framer-motion"
-import React from "react"
+import { AnimatePresence, motion } from "framer-motion"
 
 interface LoadingOverlayProps {
   show: boolean

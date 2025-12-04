@@ -63,6 +63,17 @@ export interface ITelesalesTaskRepository {
     phones: Array<{ international: string; national: string; raw: string }>,
   ): Promise<TelesalesTaskEntity | null>;
 
+  /**
+   * Tìm các task gần đây theo phones, sắp xếp theo createdAt DESC
+   * @param phones Mảng phones để tìm kiếm
+   * @param limit Số lượng task tối đa trả về (mặc định 10)
+   * @returns Mảng các task tìm được, sắp xếp theo thời gian gần đây nhất
+   */
+  findRecentTasksByPhones(
+    phones: Array<{ international: string; national: string; raw: string }>,
+    limit?: number,
+  ): Promise<TelesalesTaskEntity[]>;
+
   // /**
   //  * Tìm task theo conversationId, psid, hoặc phones từ metadata
   //  * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)

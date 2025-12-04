@@ -18,10 +18,10 @@ export interface TelesalesTaskMetadata {
   senderName?: string | null;
   text?: string | null;
   receivedAt?: string | null;
-  duplicatePhoneSameChannel?: string | null; // ID Channel này là duplicate số điện thoại từ page khác
-  duplicatePhoneDifferentChannel?: string | null; // ID Channel này là duplicate số điện thoại từ page khác
-  duplicatePhoneSameFlow?: string | null; // ID Flow này là duplicate số điện thoại từ page khác
-  duplicatePhoneDifferentFlow?: string | null; // ID Flow này là duplicate số điện thoại từ page khác
+  duplicatePhoneSameChannel?: boolean; // ID Channel này là duplicate số điện thoại từ page khác
+  duplicatePhoneDifferentChannel?: boolean; // ID Channel này là duplicate số điện thoại từ page khác
+  duplicatePhoneSameFlow?: boolean; // ID Flow này là duplicate số điện thoại từ page khác
+  duplicatePhoneDifferentFlow?: boolean; // ID Flow này là duplicate số điện thoại từ page khác
 }
 
 /**
@@ -103,7 +103,7 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @Column({
     type: "jsonb",
     nullable: true,
-    default: () => "'[]'::jsonb",
+    default: [],
     name: "phones",
   })
   phones?: Array<{

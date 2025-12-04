@@ -1,13 +1,13 @@
 "use client"
 
-import { useCallback, useEffect, useMemo } from "react"
-import { useForm } from "react-hook-form"
-import { zodResolver } from "@hookform/resolvers/zod"
+import { showErrorToast } from "@/components/common/ToastMessage"
 import { createOrder, formatCreateOrderDto, formatUpdateOrderDto, updateOrder, type Order } from "@/features/orders"
 import { PaymentMethod } from "@/lib/shared/enums/order.enums"
-import type { UseOrderFormOptions, OrderFormInitialData } from "../types"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useCallback, useEffect, useMemo } from "react"
+import { useForm } from "react-hook-form"
 import { orderFormSchema, type OrderFormSchema } from "../schemas/order-form.schema"
-import { showErrorToast } from "@/components/common/ToastMessage"
+import type { OrderFormInitialData, UseOrderFormOptions } from "../types"
 import { useLocationData } from "./useLocationData"
 import { useOrderItemManagement } from "./useProductManagement"
 
@@ -39,7 +39,7 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
     if (order) {
       return {
         name: order.customer?.name || "",
-        phone: order.customerPhone || order.customer?.phones?.[0]?.formattedNumber || "",
+        phone: order.customerPhone || order.customer?.phones?.[0]?.national || "",
         email: order.customer?.email || "",
         customerId: order.customerId || null,
         addressLine: order.shippingAddressLine || order.shippingAddress?.address || "",
@@ -50,19 +50,19 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
         items:
           (order.items && Array.isArray(order.items) && order.items.length > 0
             ? order.items.map((item) => ({
-                id: item.id,
-                productId: item.productId || "",
-                title: item.title,
-                subtitle: item.subtitle || "",
-                quantity: item.quantity,
-                price: item.price,
-                isGift: item.isGift ?? false,
-                // Preserve dimensions from order item
-                weight: item.weight ?? undefined,
-                length: item.length ?? undefined,
-                width: item.width ?? undefined,
-                height: item.height ?? undefined,
-              }))
+              id: item.id,
+              productId: item.productId || "",
+              title: item.title,
+              subtitle: item.subtitle || "",
+              quantity: item.quantity,
+              price: item.price,
+              isGift: item.isGift ?? false,
+              // Preserve dimensions from order item
+              weight: item.weight ?? undefined,
+              length: item.length ?? undefined,
+              width: item.width ?? undefined,
+              height: item.height ?? undefined,
+            }))
             : []),
         discount: order.discount || 0,
         shippingFee: order.shippingFee || 0,
@@ -143,6 +143,14 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
   const { control, handleSubmit: formHandleSubmit, watch, setValue, reset, formState } = form
   const { errors, isSubmitting } = formState
 
+  // Reset form when order ID changes (after fetching order detail)
+  // Only reset when order.id changes to avoid infinite loop
+  useEffect(() => {
+    if (order?.id) reset(defaultValues)
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, reset])
+
   // Debug: log validation errors and current values when they change
   useEffect(() => {
     if (Object.keys(errors).length > 0) {
@@ -174,6 +182,11 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
     items: watchedItems,
   })
 
+  // console.log("[OrderForm] Items state:", {
+  //   watchedItems,
+  //   itemFieldsCount: itemFields.length,
+  //   itemFields
+  // })
   // Location data management (provinces, districts, wards)
   const {
     provinces,

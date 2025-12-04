@@ -7,6 +7,8 @@ export interface IOrderItemRepository {
 
   createMany(data: Partial<OrderItemEntity>[]): Promise<OrderItemEntity[]>;
 
+  update(id: string, data: Partial<OrderItemEntity>): Promise<OrderItemEntity>;
+
   deleteByOrderId(orderId: string): Promise<void>;
 }
 

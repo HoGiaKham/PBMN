@@ -342,11 +342,11 @@ export default function TelesalesTaskTable({
                         assigneeLoading={assigneeLoading}
                         actionUpdating={actionUpdating}
                         animationProps={{
-                          initial: { opacity: 0 },
+                          initial: { opacity: 0.5 },
                           animate: { opacity: 1 },
                           exit: { opacity: 0 },
                           transition: {
-                            opacity: { duration: 0.3, delay: (index - (tasks.length - 20)) * 0.03 }
+                            opacity: { duration: 0.15, delay: (index - (tasks.length - 20)) * 0.015 }
                           }
                         }}
                       />

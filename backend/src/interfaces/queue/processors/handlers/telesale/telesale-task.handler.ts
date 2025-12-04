@@ -59,14 +59,22 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         existingTask,
         userPool,
         preferredAssignedUserId,
-        duplicatePhone,
+        duplicatePhoneSameChannel,
+        duplicatePhoneDifferentChannel,
+        duplicatePhoneSameFlow,
+        duplicatePhoneDifferentFlow,
+        hasOrder,
       } = preparedData;
-      
+
       // Merge metadata từ existing task và job metadata
       const mergedMetadata = {
         ...existingTask?.metadata,
         ...data.metadata,
-        duplicatePhone,
+        duplicatePhoneSameChannel,
+        duplicatePhoneDifferentChannel,
+        duplicatePhoneSameFlow,
+        duplicatePhoneDifferentFlow,
+        hasOrder,
       };
 
       // ============================================
@@ -128,6 +136,25 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
           userPool,
           preferredAssignedUserId,
         });
+
+        if (!task) {
+          this.logger.log(
+            `Không có task được tạo cho ${conversationId || psid}, phone ${lastPhone}`,
+          );
+
+          return {
+            ok: true,
+            result: {
+              success: false,
+              taskId: null,
+              action: "created",
+              metadata: {
+                phone: lastPhone,
+                phones: allPhones,
+              },
+            },
+          };
+        }
 
         this.logger.log(
           `Created telesale task ${task.id} for conversation ${conversationId || psid}, phone ${lastPhone}${task.assignedUserId ? `, assigned to user ${task.assignedUserId}` : ", no assigned user"}`,

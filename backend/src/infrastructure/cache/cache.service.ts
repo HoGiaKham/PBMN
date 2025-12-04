@@ -3,7 +3,7 @@ import type RedisType from "ioredis";
 import { Cluster } from "ioredis";
 import { REDIS_CACHE } from "src/shared/tokens/di.tokens";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
- 
+
 type RedisClient = RedisType | Cluster;
 
 interface CacheOptions {
@@ -17,7 +17,7 @@ export class CacheService {
   private readonly prefix = "cache";
   private readonly tagPrefix = "cache_keys";
 
-  constructor(@Inject(REDIS_CACHE) private readonly redis: RedisClient) {}
+  constructor(@Inject(REDIS_CACHE) private readonly redis: RedisClient) { }
 
   private k(key: string) {
     return `${this.prefix}:${key}`;
@@ -82,7 +82,7 @@ export class CacheService {
         await (this.redis as any).unlink(...batch);
       }
 
-      await this.redis.del(setKey); 
+      await this.redis.del(setKey);
       return keys.length;
     } catch (err) {
       this.logger.error(

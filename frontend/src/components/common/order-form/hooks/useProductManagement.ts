@@ -67,7 +67,7 @@ export function useOrderItemManagement<T extends FieldValues = OrderFormSchema>(
       } else if (field === "isGift") {
         updatedItem.isGift = Boolean(value)
       } else {
-        ;(updatedItem as any)[field] = value
+        ; (updatedItem as any)[field] = value
       }
 
       update(index, updatedItem as any)
@@ -131,8 +131,4 @@ export function useOrderItemManagement<T extends FieldValues = OrderFormSchema>(
   }
 }
 
-/**
- * @deprecated Use useOrderItemManagement instead
- */
-export const useProductManagement = useOrderItemManagement
 

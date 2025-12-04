@@ -35,7 +35,6 @@ export class CreateAddressMappingUseCase {
       dto.internalId,
       dto.providerAddressId,
       dto.providerAddressName,
-      dto.metadata,
     );
 
     return result;

@@ -51,7 +51,7 @@ export class CustomerEntity extends BaseSnowflakeEntity {
   @Column({
     type: "jsonb",
     nullable: true,
-    default: () => "'[]'::jsonb",
+    default: [],
     name: "phones",
   })
   phones?: Array<{

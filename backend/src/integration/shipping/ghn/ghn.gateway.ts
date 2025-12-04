@@ -5,32 +5,62 @@ import {
   CalculateFeePayload,
   GetTrackingStatusPayload,
   CancelShipmentPayload,
+  UpdateShipmentPayload,
+  GetConfigPayload,
 } from "src/application/shipping/ports/shipping-provider.port";
 
 /**
  * Gateway cho GHN
- * Wrapper để dễ sử dụng từ các module khác
- * 
- * @deprecated Nên sử dụng ShippingProviderFactory trực tiếp thay vì gateway này
+ * Cung cấp các operations bổ sung như updateOrder, fetchConfig
  */
 @Injectable()
 export class GHNGateway {
   constructor(private readonly provider: GHNShippingProvider) {}
 
+  /**
+   * Tạo vận đơn
+   */
   async createOrder(payload: CreateShipmentPayload) {
-    return this.provider.createShipment(payload);
+    return this.provider.createShipment(payload as any);
   }
 
+  /**
+   * Cập nhật vận đơn
+   */
+  async updateOrder(payload: UpdateShipmentPayload) {
+    const providerPort = this.provider as any;
+    if (!providerPort.updateShipment) {
+      throw new Error("GHN provider does not support updateShipment");
+    }
+    return providerPort.updateShipment(payload);
+  }
+
+  /**
+   * Tracking vận đơn
+   */
   async tracking(payload: GetTrackingStatusPayload) {
     return this.provider.getTrackingStatus(payload);
   }
 
+  /**
+   * Hủy vận đơn
+   */
   async cancelOrder(payload: CancelShipmentPayload) {
     return this.provider.cancelShipment(payload);
   }
 
+  /**
+   * Tính phí vận chuyển
+   */
   async calculateFee(payload: CalculateFeePayload) {
     return this.provider.calculateFee(payload);
+  }
+
+  /**
+   * Fetch provider config (shops, service types, etc.)
+   */
+  async fetchConfig(payload: GetConfigPayload) {
+    return this.provider.getConfig(payload);
   }
 }
 

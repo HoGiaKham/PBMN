@@ -1,4 +1,4 @@
-import { IsEnum, IsString } from "class-validator";
+import { IsEnum, IsString, IsOptional } from "class-validator";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
 
 export class FetchProviderConfigDto {
@@ -6,6 +6,13 @@ export class FetchProviderConfigDto {
   provider: IntegrationProvider;
 
   @IsString()
+  configId: string;
+
+  @IsString()
   token: string;
+
+  @IsOptional()
+  @IsString()
+  clientSource?: string; // Client source cho GHTK (format: number)
 }
 

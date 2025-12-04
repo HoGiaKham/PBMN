@@ -86,7 +86,7 @@ export class ConversationEntity extends BaseSnowflakeEntity {
     type: "jsonb",
     nullable: true,
     name: "phone_numbers",
-    default: () => `'[]'::jsonb`,
+    default: [],
   })
   phoneNumbers?: PhoneNumberVariants | null;
 

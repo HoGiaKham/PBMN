@@ -1,4 +1,4 @@
-import type { IntegrationConfig } from "@/features/integration-config/services/integration-config.service"
+import type { IntegrationConfig } from "@/features/integration-config"
 import type { Order, OrderItem } from "@/features/orders"
 
 export interface ShipmentItemDimensions {

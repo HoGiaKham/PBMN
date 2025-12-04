@@ -20,22 +20,28 @@ export enum OrderType {
  * Trạng thái đơn hàng
  */
 export enum OrderStatus {
-  NEW = "new", // Mới
-  NEED_ATTENTION = "need_attention", // Cần chú ý
-  RESTOCKING = "restocking", // Nhập hàng
-  CONFIRMED = "confirmed", // Đã xác nhận
-  PACKAGING = "packaging", // Đóng gói
-  WAITING_FOR_PICKUP = "waiting_for_pickup", // Chờ lấy hàng
-  SHIPPED = "shipped", // Đã giao hàng
-  DELIVERED = "delivered", // Đã giao thành công
-  COLLECTED_MONEY = "collected_money", // Đã thu tiền
-  RETURNING = "returning", // Đang hoàn hàng
-  EXCHANGING = "exchanging", // Đang đổi hàng
-  PARTIAL_RETURN = "partial_return", // Hoàn hàng một phần
-  RETURNED = "returned", // Đã hoàn hàng
-  EXCHANGED = "exchanged", // Đã đổi hàng
+  NEW = "new", // Mới - Đơn hàng mới tạo
+  PENDING_SHIPMENT = "pending_shipment", // Đã tạo vận đơn - Chờ xử lý
+  CONFIRMED = "confirmed", // Đã xác nhận - Đơn hàng được xác nhận
+  DELIVERED = "delivered", // Đã giao - Đã giao thành công
+  COMPLETED = "completed", // Hoàn tất - Đã hoàn tất đơn hàng
   CANCELLED = "cancelled", // Đã hủy
-  DELETED_RECENTLY = "deleted_recently", // Mới xóa gần đây
+}
+
+/**
+ * Trạng thái vận đơn
+ */
+export enum ShipmentStatus {
+  PENDING = "pending", // Chờ xử lý - Vận đơn mới tạo
+  PICKING = "picking", // Đang lấy hàng - Shipper đang tới lấy
+  PICKED = "picked", // Đã lấy hàng - Đã lấy hàng thành công
+  IN_TRANSIT = "in_transit", // Đang vận chuyển - Đang trên đường giao
+  OUT_FOR_DELIVERY = "out_for_delivery", // Đang giao - Shipper đang giao
+  DELIVERED = "delivered", // Đã giao - Giao thành công
+  FAILED_DELIVERY = "failed_delivery", // Giao thất bại - Không giao được
+  RETURNING = "returning", // Đang hoàn - Đang hoàn hàng về
+  RETURNED = "returned", // Đã hoàn - Đã hoàn về kho
+  CANCELLED = "cancelled", // Đã hủy
 }
 
 /**

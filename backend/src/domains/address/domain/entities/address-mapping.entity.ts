@@ -14,11 +14,11 @@ export enum AddressType {
 /**
  * Entity cho Address Mapping
  * Map giữa địa chỉ nội bộ và địa chỉ của các provider (GHN, GHTK, etc.)
+ * Đảm bảo mỗi provider address chỉ có 1 mapping
  */
 @Entity("address_mappings")
-@Index("idx_address_mappings_type_internal_provider", ["addressType", "internalId", "provider"], {
-  unique: true,
-})
+@Index("idx_address_mappings_type_internal_provider", ["addressType", "internalId", "provider"], { unique: true }) 
+@Index("idx_address_mappings_provider_type_address_internal", ["provider", "addressType", "providerAddressId", "internalId"], { unique: true })
 @Index("idx_address_mappings_provider_address", ["provider", "providerAddressId"])
 export class AddressMappingEntity extends BaseSnowflakeEntity {
   /**

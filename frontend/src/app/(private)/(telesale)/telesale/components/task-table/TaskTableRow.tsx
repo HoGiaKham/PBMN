@@ -209,10 +209,6 @@ export default function TaskTableRow({
       animate={animationProps?.animate}
       exit={animationProps?.exit}
       transition={animationProps?.transition}
-      whileHover={{
-        backgroundColor: "rgba(219, 234, 254, 0.3)",
-        transition: { duration: 0.2 }
-      }}
     >
       <td className="px-2 py-2 border-b border-line text-center align-top">
         <div className="flex items-center justify-center gap-1 text-xs text-slate-500">
@@ -252,7 +248,7 @@ export default function TaskTableRow({
       </td>
       {/* Khách hàng */}
       <td className="px-2 py-2 border-b border-line align-top relative">
-        {((task.isOldCustomer && task.customerId) || task.metadata?.duplicatePhone) && (
+        {((task.isOldCustomer && task.customerId) || task.metadata?.duplicatePhoneSameChannel || task.metadata?.duplicatePhoneDifferentChannel) && (
           <div className="flex absolute bottom-1 right-1 gap-1 z-10">
             {task.isOldCustomer && task.customerId && (
               <p
@@ -263,10 +259,23 @@ export default function TaskTableRow({
               </p>
             )}
 
-            {task.metadata?.duplicatePhone && (
+            {task.metadata?.duplicatePhoneSameChannel && (
               <p
-                className="outline-none flex items-center justify-center text-red-800 transition-colors p-0.5"
-                title="Số điện thoại trùng với trang khác"
+                className={clsx(
+                  "outline-none flex items-center justify-center text-red-800 transition-colors p-0.5",
+                )}
+                title="Số điện thoại trùng với trang này"
+              >
+                <HiOutlineDocumentDuplicate size={15} />
+              </p>
+            )}
+
+            {task.metadata?.duplicatePhoneDifferentChannel && task.metadata?.duplicatePhoneSameFlow && (
+              <p
+                className={clsx(
+                  "outline-none flex items-center justify-center transition-colors p-0.5 text-blue-800",
+                )}
+                title="Số điện thoại trùng với trang khác trong cùng nguồn"
               >
                 <HiOutlineDocumentDuplicate size={15} />
               </p>
@@ -290,7 +299,6 @@ export default function TaskTableRow({
             <div className="text-[0.85rem] text-slate-800 font-semibold truncate flex-1" title={task.customerName || undefined}>
               {task.customerName || "-"}
             </div>
-
           </div>
           <div className="flex items-center gap-1.5">
             <button

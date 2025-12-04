@@ -5,7 +5,7 @@ export interface IOrderShipmentRepository {
   findByOrderId(orderId: string): Promise<OrderShipmentEntity[]>;
   findByTrackingNumber(trackingNumber: string): Promise<OrderShipmentEntity | null>;
   create(entity: Partial<OrderShipmentEntity>): Promise<OrderShipmentEntity>;
-  update(id: string, entity: Partial<OrderShipmentEntity>): Promise<void>;
+  update(id: string, entity: Partial<OrderShipmentEntity>): Promise<OrderShipmentEntity>;
   delete(id: string): Promise<void>;
 }
 

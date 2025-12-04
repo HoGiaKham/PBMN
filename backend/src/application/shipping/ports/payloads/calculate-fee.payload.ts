@@ -1,25 +1,24 @@
 /**
  * Payload để tính phí vận chuyển
- * Hỗ trợ cả internal address IDs (UUID) và provider-specific IDs
  */
 export interface CalculateFeePayload {
   // ============ ĐỊA CHỈ NGUỒN (FROM) ============
-  // Option 1: Sử dụng internal address IDs (UUID) - provider sẽ map sang provider IDs
+  // providerAddressId từ address-mapping
   fromProvinceId?: string;
-  fromDistrictId?: string; // Internal UUID
-  fromWardId?: string; // Internal UUID
+  fromDistrictId?: string;
+  fromWardId?: string;
 
-  // Option 2: Sử dụng provider-specific IDs trực tiếp (nếu đã có)
+  // Provider IDs cụ thể (nếu cần override)
   fromDistrictIdProvider?: number | string;
   fromWardCodeProvider?: string;
 
   // ============ ĐỊA CHỈ ĐÍCH (TO) ============
-  // Option 1: Sử dụng internal address IDs (UUID) - provider sẽ map sang provider IDs
+  // providerAddressId từ address-mapping
   toProvinceId?: string;
-  toDistrictId?: string; // Internal UUID
-  toWardId?: string; // Internal UUID
+  toDistrictId?: string;
+  toWardId?: string;
 
-  // Option 2: Sử dụng provider-specific IDs trực tiếp (nếu đã có)
+  // Provider IDs cụ thể (nếu cần override)
   toDistrictIdProvider?: number | string;
   toWardCodeProvider?: string;
 
@@ -54,6 +53,5 @@ export interface CalculateFeePayload {
   // Thông tin xác thực vendor (ghi đè hoặc fetch từ config)
   token?: string;
   shopId?: string; // GHN shop ID
-  clientSource?: string; // GHTK client source
 }
 

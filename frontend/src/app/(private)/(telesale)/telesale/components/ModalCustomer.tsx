@@ -4,7 +4,6 @@ import { useEffect, useState } from "react"
 import Modal from "@/components/common/modal/Modal"
 import { TelesalesTask } from "@/features/telesales/types"
 import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-task.service"
-import { lookupOrders } from "@/features/orders/services/order-service"
 import { Order } from "@/features/orders/types/order.types"
 import { showToast } from "@/components/common/ToastMessage"
 import { formatDate, formatMoney } from "@/lib/server"
@@ -22,6 +21,7 @@ interface LookupResult {
   tasks: TelesalesTask[]
   ordersById: Order[]
   ordersBySearch: Order[]
+  ordersLookup: Order[]
 }
 
 export default function ModalCustomer({
@@ -64,7 +64,7 @@ export default function ModalCustomer({
       }
 
       lookupCustomerAndTasks(params)
-        .then(async (data) => {
+        .then((data) => {
           setResult(data)
 
           // Sử dụng orders từ kết quả lookup (đã được fetch ở backend)
@@ -80,33 +80,9 @@ export default function ModalCustomer({
             newOrdersMap.set(data.customerBySearch.id, data.ordersBySearch)
           }
 
-          // Fetch orders theo phones, psid, conversationId (lookup orders) - vẫn cần fetch riêng vì không có trong lookup result
-          const lookupParams: {
-            phone?: string
-            psid?: string
-            conversationId?: string
-          } = {}
-
-          // Lấy số điện thoại đầu tiên từ mảng phones để lookup orders
-          if (params.phones && params.phones.length > 0) {
-            lookupParams.phone = params.phones[0].national || params.phones[0].international || params.phones[0].raw
-          }
-          if (params.psid) {
-            lookupParams.psid = params.psid
-          }
-          if (params.conversationId) {
-            lookupParams.conversationId = params.conversationId
-          }
-
-          if (Object.keys(lookupParams).length > 0) {
-            try {
-              const lookupOrdersResult = await lookupOrders(lookupParams)
-              // Lưu orders vào map với key là "lookup" để hiển thị riêng
-              newOrdersMap.set("lookup", lookupOrdersResult)
-            } catch (error) {
-              console.error("Failed to lookup orders:", error)
-              newOrdersMap.set("lookup", [])
-            }
+          // Sử dụng orders từ lookup (đã được fetch từ backend theo phones, psid, conversationId)
+          if (data.ordersLookup) {
+            newOrdersMap.set("lookup", data.ordersLookup)
           }
 
           setOrdersMap(newOrdersMap)

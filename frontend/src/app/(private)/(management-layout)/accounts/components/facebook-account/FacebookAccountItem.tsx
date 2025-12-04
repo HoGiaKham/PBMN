@@ -1,3 +1,5 @@
+"use client"
+
 import { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
 import {

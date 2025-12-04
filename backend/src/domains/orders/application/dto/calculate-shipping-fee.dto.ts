@@ -3,7 +3,6 @@ import {
 	IsString,
 	IsNumber,
 	IsOptional,
-	IsUUID,
 	IsArray,
 	ValidateNested,
 	Min,
@@ -45,7 +44,7 @@ export class CalculateFeeItemDto {
 
 /**
  * DTO để tính phí vận chuyển
- * Hỗ trợ cả internal address IDs (UUID) và GHN IDs trực tiếp
+ * Hỗ trợ cả internal address IDs và provider IDs trực tiếp
  * Có thể mở rộng cho các provider khác
  */
 export class CalculateShippingFeeDto {
@@ -53,55 +52,54 @@ export class CalculateShippingFeeDto {
 	provider: ShippingProvider;
 
 	@IsString()
-	@IsUUID()
 	@IsOptional()
-	configId?: string; // Integration config ID (uuidv7)
+	configId?: string; // Integration config ID
 
 	// ============ ĐỊA CHỈ NGUỒN (FROM) ============
-	// Option 1: Sử dụng internal address IDs (UUID) - cần map sang GHN IDs
-	@IsUUID()
+	// providerAddressId từ address-mapping
+	@IsString()
 	@IsOptional()
 	fromProvinceId?: string;
 
-	@IsUUID()
+	@IsString()
 	@IsOptional()
-	fromDistrictId?: string; // Internal UUID
-
-	@IsUUID()
-	@IsOptional()
-	fromWardId?: string; // Internal UUID
-
-	// Option 2: Sử dụng GHN IDs trực tiếp (nếu đã có)
-	@IsNumber()
-	@IsOptional()
-	fromDistrictIdGHN?: number; // GHN district ID
+	fromDistrictId?: string;
 
 	@IsString()
 	@IsOptional()
-	fromWardCode?: string; // GHN ward code
+	fromWardId?: string;
+
+	// Provider IDs cụ thể (nếu cần override)
+	@IsNumber()
+	@IsOptional()
+	fromDistrictIdGHN?: number;
+
+	@IsString()
+	@IsOptional()
+	fromWardCode?: string;
 
 	// ============ ĐỊA CHỈ ĐÍCH (TO) ============
-	// Option 1: Sử dụng internal address IDs (UUID) - cần map sang GHN IDs
-	@IsUUID()
+	// providerAddressId từ address-mapping
+	@IsString()
 	@IsOptional()
 	toProvinceId?: string;
 
-	@IsUUID()
+	@IsString()
 	@IsOptional()
-	toDistrictId?: string; // Internal UUID
-
-	@IsUUID()
-	@IsOptional()
-	toWardId?: string; // Internal UUID
-
-	// Option 2: Sử dụng GHN IDs trực tiếp (nếu đã có)
-	@IsNumber()
-	@IsOptional()
-	toDistrictIdGHN?: number; // GHN district ID
+	toDistrictId?: string;
 
 	@IsString()
 	@IsOptional()
-	toWardCode?: string; // GHN ward code
+	toWardId?: string;
+
+	// Provider IDs cụ thể (nếu cần override)
+	@IsNumber()
+	@IsOptional()
+	toDistrictIdGHN?: number;
+
+	@IsString()
+	@IsOptional()
+	toWardCode?: string;
 
 	// ============ THÔNG TIN ĐƠN HÀNG ============
 	@IsNumber()
@@ -155,7 +153,6 @@ export class CalculateShippingFeeDto {
 
 	// ============ ORDER ID ============
 	@IsString()
-	@IsUUID()
 	orderId: string; // Order ID - bắt buộc
 }
 

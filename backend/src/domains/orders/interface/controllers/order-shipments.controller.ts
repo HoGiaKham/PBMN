@@ -4,39 +4,46 @@ import {
   Get,
   Param,
   Post,
+  Put,
   UseGuards,
 } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { CurrentUserId } from "src/common/decorators";
 import { CreateShipmentDto } from "../../application/dto/create-shipment.dto";
+import { UpdateShipmentDto } from "../../application/dto/update-shipment.dto";
 import { CalculateShippingFeeDto } from "../../application/dto/calculate-shipping-fee.dto";
+import { CancelShipmentDto } from "../../application/dto/cancel-shipment.dto";
 import { CreateShipmentUseCase } from "../../application/use-cases/create-shipment.usecase";
+import { UpdateShipmentUseCase } from "../../application/use-cases/update-shipment.usecase";
 import { CalculateShippingFeeUseCase } from "../../application/use-cases/calculate-shipping-fee.usecase";
+import { CancelShipmentUseCase } from "../../application/use-cases/cancel-shipment.usecase";
 import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
 import { Inject } from "@nestjs/common";
 
-@Controller("orders/:orderId/shipments")
+@Controller("orders/shipments")
 @UseGuards(JwtAuthGuard)
 export class OrderShipmentsController {
   constructor(
     private readonly createShipment: CreateShipmentUseCase,
+    private readonly updateShipment: UpdateShipmentUseCase,
     private readonly calculateShippingFee: CalculateShippingFeeUseCase,
+    private readonly cancelShipment: CancelShipmentUseCase,
     @Inject(OrderShipmentRepositoryToken)
     private readonly shipmentRepository: IOrderShipmentRepository,
   ) { }
 
   @Post()
-  async create(
-    @Param("orderId") orderId: string,
-    @Body() dto: Omit<CreateShipmentDto, "orderId">,
-  ) {
-    return this.createShipment.execute({
-      ...dto,
-      orderId,
-    });
+  async create(@CurrentUserId() userId: string, @Body() dto: CreateShipmentDto) {
+    return this.createShipment.execute(userId, dto);
   }
 
-  @Get()
+  @Put()
+  async update(@CurrentUserId() userId: string, @Body() dto: UpdateShipmentDto) {
+    return this.updateShipment.execute(userId, dto);
+  }
+
+  @Get("order/:orderId")
   async findAll(@Param("orderId") orderId: string) {
     return this.shipmentRepository.findByOrderId(orderId);
   }
@@ -46,15 +53,14 @@ export class OrderShipmentsController {
     return this.shipmentRepository.findById(id);
   }
 
-  /**
-   * Tính phí vận chuyển
-   * Hỗ trợ cả internal address IDs (UUID) và provider IDs trực tiếp
-   * Có thể mở rộng cho các provider khác ngoài GHN
-   * orderId được truyền trong DTO, không cần truyền qua param
-   */
   @Post("calculate-fee")
   async calculateFee(@Body() dto: CalculateShippingFeeDto) {
     return this.calculateShippingFee.execute(dto);
+  }
+
+  @Post("cancel")
+  async cancel(@CurrentUserId() userId: string, @Body() dto: CancelShipmentDto) {
+    return this.cancelShipment.execute(userId, dto);
   }
 }
 

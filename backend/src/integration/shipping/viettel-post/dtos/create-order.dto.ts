@@ -1,6 +1,7 @@
-import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
+import { CreateShipmentPayload, VTPProviderMetadata } from "src/application/shipping/ports/shipping-provider.port";
 
-export interface CreateOrderDto extends CreateShipmentPayload {
-  token?: string;
-}
+/**
+ * ViettelPost Create Order DTO - sử dụng VTP metadata
+ */
+export type CreateOrderDto = CreateShipmentPayload<VTPProviderMetadata>;
 

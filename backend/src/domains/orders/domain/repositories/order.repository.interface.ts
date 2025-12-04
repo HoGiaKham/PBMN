@@ -43,5 +43,17 @@ export interface IOrderRepository {
     totalAmount: string;
     productCount: string;
   }>;
+
+  /**
+   * Check xem có order COMPLETED nào theo phones hoặc conversationId không (chỉ return boolean, query nhanh)
+   * Chỉ check order có status = COMPLETED (đã hoàn tất)
+   * @param phones Mảng phones để tìm kiếm (optional)
+   * @param conversationId ConversationId để tìm kiếm (optional)
+   * @returns true nếu có order completed (theo phones HOẶC conversationId), false nếu không
+   */
+  hasOrderByPhonesOrConversationId(
+    phones?: Array<{ international?: string; national?: string; raw?: string }>,
+    conversationId?: string,
+  ): Promise<boolean>;
 }
 

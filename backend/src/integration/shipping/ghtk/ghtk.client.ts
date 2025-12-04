@@ -17,12 +17,11 @@ export class GHTKClient {
       "https://services.giaohangtietkiem.vn";
   }
 
-  async post(url: string, data: any, token: string, clientSource: string) {
+  async post(url: string, data: any, token: string) {
     const res = await firstValueFrom(
       this.http.post(`${this.baseUrl}${url}`, data, {
         headers: {
           Token: token,
-          'X-Client-Source': clientSource,
           'Content-Type': 'application/json',
         },
       }),
@@ -31,12 +30,11 @@ export class GHTKClient {
     return res.data;
   }
 
-  async get(url: string, token: string, clientSource: string) {
+  async get(url: string, token: string) {
     const res = await firstValueFrom(
       this.http.get(`${this.baseUrl}${url}`, {
         headers: {
           Token: token,
-          'X-Client-Source': clientSource,
         },
       }),
     );

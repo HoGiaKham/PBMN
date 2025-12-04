@@ -32,9 +32,6 @@ export class UpdateOrderStatusUseCase {
         case OrderStatus.CONFIRMED:
           nextTimeline.confirmedAt = now;
           break;
-        case OrderStatus.SHIPPED:
-          nextTimeline.shippedAt = now;
-          break;
         case OrderStatus.DELIVERED:
           nextTimeline.deliveredAt = now;
           break;

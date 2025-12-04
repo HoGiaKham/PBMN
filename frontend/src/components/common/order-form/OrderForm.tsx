@@ -8,8 +8,8 @@ import { PaymentMethod } from "@/lib/shared/enums/order.enums"
 import { useQuery } from "@tanstack/react-query"
 import { memo } from "react"
 import { LuPlus as Plus, LuTrash2 as Trash } from "react-icons/lu"
-import CurrencyInput from "./components/CurrencyInput"
-import PhoneInput from "./components/PhoneInput"
+import CurrencyInput from "../form/CurrencyInput"
+import PhoneInput from "../form/PhoneInput"
 import { useOrderForm } from "./hooks/useOrderForm"
 
 /**
@@ -17,7 +17,7 @@ import { useOrderForm } from "./hooks/useOrderForm"
  * Giao diện 2 cột: Customer info bên trái, Products + Payment bên phải
  */
 const OrderForm = memo(({
-  order: initialOrder,
+  orderId,
   initialData,
   customerId,
   onSuccess,
@@ -25,17 +25,14 @@ const OrderForm = memo(({
   phoneNumbers = [],
   availableProducts = [],
 }: OrderFormProps) => {
-  // Fetch order detail khi mở form với order prop (có ID)
+  // Fetch order detail khi mở form với orderId
   const { data: fetchedOrder, isLoading: isLoadingOrder } = useQuery({
-    queryKey: ["orders", initialOrder?.id],
-    queryFn: () => getOrderById(initialOrder!.id),
-    enabled: !!initialOrder?.id,
+    queryKey: ["orders", orderId],
+    queryFn: () => getOrderById(orderId!),
+    enabled: !!orderId,
     staleTime: 1000 * 60 * 5, // Cache 5 minutes
     ...queryClientParams,
   })
-
-  // Sử dụng fetched order nếu có, nếu không dùng initialOrder
-  const order = fetchedOrder || initialOrder
 
   const {
     form,
@@ -63,7 +60,7 @@ const OrderForm = memo(({
     selectProduct,
     handleSubmit,
   } = useOrderForm({
-    order,
+    order: fetchedOrder,
     initialData,
     customerId,
     useStructuredAddress: true,
@@ -84,12 +81,23 @@ const OrderForm = memo(({
 
 
   // Hiển thị loading khi đang fetch order detail
-  if (isLoadingOrder && initialOrder?.id) {
+  if (isLoadingOrder && orderId) {
     return (
-      <div className="overflow-hidden bg-slate-100 flex items-center justify-center min-h-[80vh]">
+      <div className="overflow-hidden bg-slate-100 flex items-center justify-center min-h-[80vh] w-[90vw]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4" />
           <p className="text-sm text-slate-600">Đang tải thông tin đơn hàng...</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Hiển thị message khi không tìm thấy order
+  if (orderId && !isLoadingOrder && !fetchedOrder) {
+    return (
+      <div className="overflow-hidden bg-slate-100 flex items-center justify-center min-h-[80vh] w-[90vw]">
+        <div className="text-center">
+          <p className="text-sm text-slate-600">Không tìm thấy thông tin đơn hàng</p>
         </div>
       </div>
     )
@@ -489,11 +497,11 @@ const OrderForm = memo(({
                     </p>
                     <h5 className="text-[0.8rem] font-semibold text-slate-900">Chi tiết thanh toán</h5>
                   </div>
-                  {order && (
+                  {fetchedOrder && (
                     <div className="text-[0.8rem] font-semibold text-slate-900 flex items-center gap-1">
                       <span className="text-slate-600">Trạng thái:</span>
                       <p className="text-slate-900 border border-line rounded-full px-3 py-0.5 text-[0.8rem] font-semibold flex items-center gap-1 justify-center">
-                        {ORDER_STATUS_CONFIG[order.orderStatus as keyof typeof ORDER_STATUS_CONFIG]?.label}
+                        {ORDER_STATUS_CONFIG[fetchedOrder.orderStatus as keyof typeof ORDER_STATUS_CONFIG]?.label}
                       </p>
                     </div>
                   )}

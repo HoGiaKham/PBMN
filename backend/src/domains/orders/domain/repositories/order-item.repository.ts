@@ -27,6 +27,15 @@ export class OrderItemRepository implements IOrderItemRepository {
     return this.repository.save(items);
   }
 
+  async update(id: string, data: Partial<OrderItemEntity>): Promise<OrderItemEntity> {
+    await this.repository.update(id, data);
+    const updated = await this.repository.findOne({ where: { id } });
+    if (!updated) {
+      throw new Error(`Order item with id ${id} not found after update`);
+    }
+    return updated;
+  }
+
   async deleteByOrderId(orderId: string): Promise<void> {
     await this.repository.delete({ orderId });
   }

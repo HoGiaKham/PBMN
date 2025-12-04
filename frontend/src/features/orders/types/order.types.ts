@@ -5,6 +5,7 @@ import {
   PaymentMethod,
   ShippingMethod,
   ShippingProvider,
+  ShipmentStatus,
 } from "@/lib/shared/enums/order.enums"
 import { CustomerSource, CustomerType, CustomerStatus } from "@/lib/shared/enums/customer.enums"
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
@@ -59,9 +60,55 @@ export interface OrderStatusTimeline {
   statusUpdatedAt?: string
 }
 
+export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
+  orderId: string
+  trackingNumber: string
+  shippingProvider?: ShippingProvider
+  shippingMethod?: ShippingMethod
+  status: ShipmentStatus
+  createdBy?: string | null
+  creator?: {
+    id: string
+    username?: string
+    fullName?: string
+  } | null
+  customer?: {
+    name?: string
+    phone?: string
+    address?: string
+    provinceId?: string // providerAddressId từ address-mapping
+    districtId?: string // providerAddressId từ address-mapping
+    wardId?: string // providerAddressId từ address-mapping
+    hamlet?: string
+  }
+  pick?: {
+    name?: string
+    address?: string
+    province?: string // providerAddressId từ address-mapping
+    district?: string // providerAddressId từ address-mapping
+    ward?: string // providerAddressId từ address-mapping
+    phone?: string
+  }
+  notes?: string
+  cancelReason?: string
+  statusTimeline?: {
+    confirmedAt?: string
+    shippedAt?: string
+    deliveredAt?: string
+    cancelledAt?: string
+    statusUpdatedAt?: string
+  }
+  metadata?: {
+    configId?: string
+    configName?: string
+    shopId?: string
+    serviceTypeId?: number
+  }
+}
+
 export interface Phone {
-  internationalNumber: string // Số điện thoại quốc tế (ví dụ: "+84")
-  formattedNumber: string // Số điện thoại đã format (ví dụ: "098888...")
+  national: string // Số điện thoại quốc tế (ví dụ: "+84")
+  international: string // Số điện thoại đã format (ví dụ: "098888...") 
 }
 
 export interface Customer extends IdentifiableEntity, TimestampedEntity {
@@ -117,6 +164,10 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   shippingMethod?: ShippingMethod
   shippingProvider?: ShippingProvider
   trackingNumber?: string
+  currentShipmentId?: string | null
+  currentShipment?: OrderShipment | null
+  lastShipmentId?: string | null
+  lastShipment?: OrderShipment | null
   statusTimeline?: OrderStatusTimeline
   notes?: string
   customerNote?: string

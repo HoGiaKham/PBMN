@@ -38,8 +38,13 @@ export class OrderShipmentRepository implements IOrderShipmentRepository {
     return this.repository.save(newEntity);
   }
 
-  async update(id: string, entity: Partial<OrderShipmentEntity>): Promise<void> {
+  async update(id: string, entity: Partial<OrderShipmentEntity>): Promise<OrderShipmentEntity> {
     await this.repository.update(id, entity);
+    const updated = await this.findById(id);
+    if (!updated) {
+      throw new Error(`Shipment with id ${id} not found after update`);
+    }
+    return updated;
   }
 
   async delete(id: string): Promise<void> {

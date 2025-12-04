@@ -16,157 +16,159 @@ import {
   getOrderStatistics,
   GetOrderStatisticsParams,
   Order,
-  ORDER_STATUS_CONFIG,
   OrderStatisticsItem,
-  OrderStatus,
-  updateOrderStatus,
+  // updateOrderStatus
 } from "@/features/orders"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
+import { ShippingProviderNameMap, ShipmentStatus, SHIPMENT_STATUS_CONFIG, OrderStatus, ORDER_STATUS_CONFIG } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { createPortal } from "react-dom"
 import {
   LuColumns3 as Columns3,
-  LuChevronDown,
   LuChevronRight,
   LuTruck,
   LuPencilLine as PencilLine,
   LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2,
+  LuTrash2 as Trash2
 } from "react-icons/lu"
 import OrderModalForm from "./components/OrderModalForm"
-import OrderShippingModal, { OrderShipmentSubmitPayload } from "./components/OrderShippingModal"
+import OrderShippingModal from "./components/OrderShippingModal"
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
   order: Order
-  onStatusUpdate?: (order: Order, status: string) => void
+  // onStatusUpdate?: (order: Order, status: string) => void
 }
 
-function StatusDropdownCell({ order, onStatusUpdate }: StatusDropdownCellProps) {
-  const [open, setOpen] = useState(false)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const dropdownRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState({ top: 0, right: 0, width: 0 })
+function StatusDropdownCell({ order }: StatusDropdownCellProps) {
+  // const [open, setOpen] = useState(false)
+  // const buttonRef = useRef<HTMLButtonElement>(null)
+  // const dropdownRef = useRef<HTMLDivElement>(null)
+  // const [position, setPosition] = useState({ top: 0, right: 0, width: 0 })
 
-  useEffect(() => {
-    if (!open) return
+  // useEffect(() => {
+  //   if (!open) return
 
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        buttonRef.current?.contains(event.target as Node) ||
-        dropdownRef.current?.contains(event.target as Node)
-      ) {
-        return
-      }
-      setOpen(false)
-    }
-    const handleEsc = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false)
-    }
+  //   const handleClickOutside = (event: MouseEvent) => {
+  //     if (
+  //       buttonRef.current?.contains(event.target as Node) ||
+  //       dropdownRef.current?.contains(event.target as Node)
+  //     ) {
+  //       return
+  //     }
+  //     setOpen(false)
+  //   }
+  //   const handleEsc = (event: KeyboardEvent) => {
+  //     if (event.key === "Escape") setOpen(false)
+  //   }
 
-    document.addEventListener("mousedown", handleClickOutside)
-    document.addEventListener("keydown", handleEsc)
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-      document.removeEventListener("keydown", handleEsc)
-    }
-  }, [open])
+  //   document.addEventListener("mousedown", handleClickOutside)
+  //   document.addEventListener("keydown", handleEsc)
+  //   return () => {
+  //     document.removeEventListener("mousedown", handleClickOutside)
+  //     document.removeEventListener("keydown", handleEsc)
+  //   }
+  // }, [open])
 
-  useEffect(() => {
-    if (!open || !buttonRef.current) return
+  // useEffect(() => {
+  //   if (!open || !buttonRef.current) return
 
-    const updatePosition = () => {
-      if (!buttonRef.current) return
-      const rect = buttonRef.current.getBoundingClientRect()
-      setPosition({
-        top: rect.bottom + window.scrollY + 4,
-        right: window.innerWidth - rect.right + window.scrollX,
-        width: rect.width,
-      })
-    }
+  //   const updatePosition = () => {
+  //     if (!buttonRef.current) return
+  //     const rect = buttonRef.current.getBoundingClientRect()
+  //     setPosition({
+  //       top: rect.bottom + window.scrollY + 4,
+  //       right: window.innerWidth - rect.right + window.scrollX,
+  //       width: rect.width,
+  //     })
+  //   }
 
-    updatePosition()
+  //   updatePosition()
 
-    const handleUpdate = () => requestAnimationFrame(updatePosition)
-    window.addEventListener("scroll", handleUpdate, true)
-    window.addEventListener("resize", handleUpdate)
-    return () => {
-      window.removeEventListener("scroll", handleUpdate, true)
-      window.removeEventListener("resize", handleUpdate)
-    }
-  }, [open])
+  //   const handleUpdate = () => requestAnimationFrame(updatePosition)
+  //   window.addEventListener("scroll", handleUpdate, true)
+  //   window.addEventListener("resize", handleUpdate)
+  //   return () => {
+  //     window.removeEventListener("scroll", handleUpdate, true)
+  //     window.removeEventListener("resize", handleUpdate)
+  //   }
+  // }, [open])
 
-  const currentStatusConfig =
-    ORDER_STATUS_CONFIG[order.orderStatus as keyof typeof ORDER_STATUS_CONFIG]
-  const allStatuses = Object.values(OrderStatus)
+  const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus as OrderStatus]
+  // const allStatuses = Object.values(OrderStatus)
 
-  const handleStatusClick = (status: string) => {
-    if (onStatusUpdate && status !== order.orderStatus) {
-      onStatusUpdate(order, status)
-    }
-    setOpen(false)
-  }
+  // const handleStatusClick = (status: string) => {
+  //   if (onStatusUpdate && status !== order.orderStatus) {
+  //     onStatusUpdate(order, status)
+  //   }
+  //   setOpen(false)
+  // }
 
   return (
-    <>
-      <button
-        ref={buttonRef}
-        type="button"
-        onClick={() => setOpen(!open)}
-        className={clsx(
-          "outline-none flex items-center gap-1.5 justify-between pl-2 pr-1.5 py-1 text-[0.775rem] w-full font-medium text-slate-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-line rounded-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed",
+    <div className={clsx(
+      "inline-flex px-2 py-0.5 rounded text-xs font-medium",
+      statusConfig?.bgColor || "bg-slate-100",
+      statusConfig?.textColor || "text-slate-700"
+    )}>
+      {statusConfig?.label || order.orderStatus}
+    </div>
+    // <>
+    //   <button
+    //     ref={buttonRef}
+    //     type="button"
+    //     onClick={() => setOpen(!open)}
+    //     className={clsx(
+    //       "outline-none flex items-center gap-1.5 justify-between pl-2 pr-1.5 py-1 text-[0.775rem] w-full font-medium text-slate-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-line rounded-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed",
 
-        )}
-      >
-        <span>{currentStatusConfig?.label || order.orderStatus}</span>
-        <LuChevronDown size={14} />
-      </button>
+    //     )}
+    //   >
+    //     <span>{currentStatusConfig?.label || order.orderStatus}</span>
+    //     <LuChevronDown size={14} />
+    //   </button>
 
-      {typeof window !== "undefined" &&
-        createPortal(
-          <AnimatePresence>
-            {open && (
-              <motion.div
-                ref={dropdownRef}
-                initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                transition={{ duration: 0.18, ease: "easeOut" }}
-                className="fixed z-[9999] py-1 bg-white border border-line rounded-md shadow min-w-fit max-w-fit grid grid-cols-1 gap-2 max-h-[200px] overflow-y-auto custom-scrollbar"
-                style={{
-                  top: `${position.top}px`,
-                  right: `${position.right}px`,
-                  minWidth: position.width ? `${position.width}px` : undefined,
-                }}
-              >
-                {allStatuses.map((status) => {
-                  const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
-                  return (
-                    <button
-                      key={status}
-                      type="button"
-                      onClick={() => handleStatusClick(status)}
-                      className={clsx(
-                        "w-full text-left px-4 py-1.5 text-[0.8rem] font-medium hover:bg-slate-50 transition-colors whitespace-nowrap",
-                        order.orderStatus === status && "bg-slate-50 font-medium",
-                      )}
-                    >
-                      <span className="">{config?.label || status}</span>
-                    </button>
-                  )
-                })}
-              </motion.div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
-    </>
+    //   {typeof window !== "undefined" &&
+    //     createPortal(
+    //       <AnimatePresence>
+    //         {open && (
+    //           <motion.div
+    //             ref={dropdownRef}
+    //             initial={{ opacity: 0, y: -6, scale: 0.98 }}
+    //             animate={{ opacity: 1, y: 0, scale: 1 }}
+    //             exit={{ opacity: 0, y: -6, scale: 0.98 }}
+    //             transition={{ duration: 0.18, ease: "easeOut" }}
+    //             className="fixed z-[9999] py-1 bg-white border border-line rounded-md shadow min-w-fit max-w-fit grid grid-cols-1 gap-2 max-h-[200px] overflow-y-auto custom-scrollbar"
+    //             style={{
+    //               top: `${position.top}px`,
+    //               right: `${position.right}px`,
+    //               minWidth: position.width ? `${position.width}px` : undefined,
+    //             }}
+    //           >
+    //             {allStatuses.map((status) => {
+    //               const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
+    //               return (
+    //                 <button
+    //                   key={status}
+    //                   type="button"
+    //                   onClick={() => handleStatusClick(status)}
+    //                   className={clsx(
+    //                     "w-full text-left px-4 py-1.5 text-[0.8rem] font-medium hover:bg-slate-50 transition-colors whitespace-nowrap",
+    //                     order.orderStatus === status && "bg-slate-50 font-medium",
+    //                   )}
+    //                 >
+    //                   <span className="">{config?.label || status}</span>
+    //                 </button>
+    //               )
+    //             })}
+    //           </motion.div>
+    //         )}
+    //       </AnimatePresence>,
+    //       document.body,
+    //     )}
+    // </>
   )
 }
 
@@ -409,25 +411,25 @@ export default function OrdersPage() {
     setPage(1) // Reset to first page when changing status
   }
 
-  const handleStatusUpdate = useCallback(
-    async (order: Order, newStatus: string) => {
-      try {
-        await updateOrderStatus(order.id, newStatus as any)
-        showToast({
-          status: "success",
-          title: "Cập nhật trạng thái thành công",
-        })
-        refetch()
-        refetchStatistics()
-      } catch (e: any) {
-        showToast({
-          status: "failed",
-          title: e?.message || "Cập nhật thất bại",
-        })
-      }
-    },
-    [refetch, refetchStatistics],
-  )
+  // const handleStatusUpdate = useCallback(
+  //   async (order: Order, newStatus: string) => {
+  //     try {
+  //       await updateOrderStatus(order.id, newStatus as any)
+  //       showToast({
+  //         status: "success",
+  //         title: "Cập nhật trạng thái thành công",
+  //       })
+  //       refetch()
+  //       refetchStatistics()
+  //     } catch (e: any) {
+  //       showToast({
+  //         status: "failed",
+  //         title: e?.message || "Cập nhật thất bại",
+  //       })
+  //     }
+  //   },
+  //   [refetch, refetchStatistics],
+  // )
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -475,15 +477,13 @@ export default function OrdersPage() {
   }, [])
 
   const handleSubmitShipment = useCallback(
-    async (payload: OrderShipmentSubmitPayload) => {
-      showToast({
-        status: "success",
-        title: "Đã xác nhận gửi đơn",
-        content: `Đơn #${payload.order.orderNumber} sẽ được xử lý bởi ${payload.config.name}.`,
-      })
+    async () => {
+      // Form đã handle submit và show toast
+      // Chỉ cần refetch và close modal
       closeShippingModal()
+      refetch()
     },
-    [closeShippingModal],
+    [closeShippingModal, refetch],
   )
 
   return (
@@ -526,17 +526,15 @@ export default function OrdersPage() {
           onDelete={handleDelete}
           setLimit={setLimit}
           onChangePage={handleChangePage}
-          onStatusUpdate={handleStatusUpdate}
           onShip={openShippingModal}
         />
       </div>
 
       <OrderModalForm
-        order={selected}
+        orderId={selected?.id}
         isOpen={isModalOpen}
         onClose={handleClose}
-        onAfterUpdate={(updated) => {
-          setSelected(updated)
+        onSuccess={() => {
           refetch()
           refetchStatistics()
         }}
@@ -565,7 +563,7 @@ interface OrderTableProps {
   onShip: (order: Order) => void
   setLimit: (limit: number) => void
   onChangePage: (page: number) => void
-  onStatusUpdate?: (order: Order, status: string) => void
+  // onStatusUpdate?: (order: Order, status: string) => void
 }
 
 const OrderTable = React.memo(function OrderTable({
@@ -579,7 +577,7 @@ const OrderTable = React.memo(function OrderTable({
   onShip,
   setLimit,
   onChangePage,
-  onStatusUpdate,
+  // onStatusUpdate,
 }: OrderTableProps) {
   const columns: DataColumn<Order>[] = useMemo(
     () => [
@@ -616,70 +614,143 @@ const OrderTable = React.memo(function OrderTable({
         ),
       },
       {
+        key: "orderStatus",
+        label: "Trạng thái đơn hàng",
+        className: "w-[140px] min-w-[140px] max-w-[140px]",
+        render: (_: any, row: Order) => {
+          return <StatusDropdownCell order={row} />
+        },
+      },
+      {
         key: "orderNumber",
         field: "orderNumber",
         label: "Mã đơn hàng",
         className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
         render: (_: any, row: Order) => (
-          <div className="">
+          <div className="text-xs">
             #{row.orderNumber}
           </div>
         ),
       },
       {
-        key: "creator",
-        label: "Người tạo",
+        key: "trackingNumber",
+        label: "Mã vận đơn",
         className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
         render: (_: any, row: Order) => {
-          return <div className="">{row.creator?.fullName}</div>
+          // Ưu tiên currentShipment, fallback sang lastShipment
+          const shipment = row.currentShipment || row.lastShipment
+          if (!shipment?.trackingNumber) {
+            return <div className="text-slate-400 text-xs">-</div>
+          }
+          return (
+            <div className="font-mono text-xs">
+              {shipment.trackingNumber}
+            </div>
+          )
+        },
+      },
+      {
+        key: "shipmentStatus",
+        label: "Trạng thái vận đơn",
+        className: "w-[140px] min-w-[140px] max-w-[140px]",
+        render: (_: any, row: Order) => {
+          // Ưu tiên currentShipment, fallback sang lastShipment
+          const shipment = row.currentShipment || row.lastShipment
+          if (!shipment?.status) {
+            return <div className="text-slate-400 text-xs">-</div>
+          }
+          const statusConfig = SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
+          if (!statusConfig) {
+            return <div className="text-slate-400 text-xs">{shipment.status}</div>
+          }
+          return (
+            <div className={clsx(
+              "inline-flex px-2 py-0.5 rounded text-xs font-medium",
+              statusConfig.bgColor,
+              statusConfig.textColor
+            )}>
+              {statusConfig.label}
+            </div>
+          )
+        },
+      },
+      {
+        key: "shippingProvider",
+        label: "Đơn vị vận chuyển",
+        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        render: (_: any, row: Order) => {
+          // Ưu tiên currentShipment, fallback sang lastShipment
+          const shipment = row.currentShipment || row.lastShipment
+          if (!shipment?.shippingProvider) {
+            return <div className="text-slate-400 text-xs">-</div>
+          }
+
+          return (
+            <div className="text-xs">
+              {ShippingProviderNameMap[shipment.shippingProvider]}
+            </div>
+          )
+        },
+      },
+      {
+        key: "shipmentCreator",
+        label: "Người tạo vận đơn",
+        className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
+        render: (_: any, row: Order) => {
+          // Ưu tiên currentShipment, fallback sang lastShipment
+          const shipment = row.currentShipment || row.lastShipment
+          if (!shipment?.creator) {
+            return <div className="text-slate-400 text-xs">-</div>
+          }
+          return <div className="text-xs">{shipment.creator.fullName}</div>
+        },
+      },
+      {
+        key: "creator",
+        label: "Người tạo đơn",
+        className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
+        render: (_: any, row: Order) => {
+          return <div className="text-xs">{row.creator?.fullName}</div>
         },
       },
       {
         key: "customer",
         label: "Khách hàng",
         className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
-        render: (_: any, row: Order) => <div className="">{row.customer?.name}</div>,
+        render: (_: any, row: Order) => (
+          <div className="space-y-1">
+            <p className="text-xs">
+              {row.customer?.name}
+            </p>
+            <p className="text-slate-500">
+              {row.customer?.phones?.[row.customer?.phones?.length - 1]?.national}
+            </p>
+          </div>
+        )
       },
       {
         key: "totalAmount",
         label: "Tổng tiền",
         className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
         render: (_: any, row: Order) => {
-          return <div>{formatViCurrency(row.totalAmount)}</div>
+          return <div className="text-xs">{formatViCurrency(row.totalAmount)}</div>
         },
       },
       {
         key: "createdAt",
         label: "Ngày tạo",
         className: "w-[130px] min-w-[130px] max-w-[130px]",
-        render: (_: any, row: Order) => <div>{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: Order) => <div className="text-xs">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
       },
 
       {
         key: "updatedAt",
         label: "Cập nhật lần cuối",
         className: "w-[130px] min-w-[130px] max-w-[130px]",
-        render: (_: any, row: Order) => <div>{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
-      },
-      {
-        key: "statusUpdatedAt",
-        label: "Cập nhật trạng thái",
-        className: "w-[130px] min-w-[130px] max-w-[130px]",
-        render: (_: any, row: Order) => {
-          if (!row.statusUpdatedAt) return <div className="text-slate-400">-</div>
-          return <div>{formatDate(row.statusUpdatedAt, "HH:mm dd/MM/yyyy")}</div>
-        },
-      },
-      {
-        key: "orderStatus",
-        label: "Trạng thái đơn hàng",
-        className: "w-[130px] min-w-[130px] max-w-[130px] truncate",
-        render: (_: any, row: Order) => {
-          return <StatusDropdownCell order={row} onStatusUpdate={onStatusUpdate} />
-        },
+        render: (_: any, row: Order) => <div className="text-xs">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
       },
     ],
-    [onUpdate, onDelete, onShip, onStatusUpdate],
+    [onUpdate, onDelete, onShip],
   )
 
   return (

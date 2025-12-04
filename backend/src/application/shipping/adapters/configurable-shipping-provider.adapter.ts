@@ -10,6 +10,10 @@ import {
   CalculateFeePayload,
   GetTrackingStatusPayload,
   CancelShipmentPayload,
+  UpdateShipmentPayload,
+  UpdateShipmentResult,
+  GetConfigPayload,
+  ConfigResult,
 } from "../ports/shipping-provider.port";
 
 /**
@@ -29,24 +33,33 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
   /**
    * Lấy config từ database theo ID
    */
-  private async getConfig(configId: string): Promise<IntegrationConfigEntity | null> {
+  private async getConfigFromDatabase(configId: string): Promise<IntegrationConfigEntity | null> {
     return this.configRepository.findById(configId);
   }
 
   async createShipment(payload: CreateShipmentPayload): Promise<ShipmentResult> {
     // Lấy config từ payload.configId nếu có
-    const config = payload.configId ? await this.getConfig(payload.configId) : null;
-    // Tạo payload mới với config đã được inject (nếu cần)
-    // Base provider sẽ nhận payload và tự xử lý config từ payload.configId hoặc từ parameter
+    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
+    // Base provider sẽ nhận payload và tự xử lý config
     return this.baseProvider.createShipment(payload);
+  }
+
+  async updateShipment(payload: UpdateShipmentPayload): Promise<UpdateShipmentResult> {
+    if (!this.baseProvider.updateShipment) {
+      return { 
+        success: false, 
+        trackingCode: payload.trackingCode 
+      };
+    }
+    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
+    return this.baseProvider.updateShipment(payload);
   }
 
   async getTrackingStatus(payload: GetTrackingStatusPayload): Promise<TrackingResult> {
     if (!this.baseProvider.getTrackingStatus) {
       return { status: "unknown" };
     }
-    // Lấy config từ payload.configId nếu có
-    const config = payload.configId ? await this.getConfig(payload.configId) : null;
+    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
     return this.baseProvider.getTrackingStatus(payload);
   }
 
@@ -54,8 +67,7 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
     if (!this.baseProvider.cancelShipment) {
       return { success: false };
     }
-    // Lấy config từ payload.configId nếu có
-    const config = payload.configId ? await this.getConfig(payload.configId) : null;
+    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
     return this.baseProvider.cancelShipment(payload);
   }
 
@@ -63,9 +75,15 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
     if (!this.baseProvider.calculateFee) {
       return { fee: 0 };
     }
-    // Lấy config từ payload.configId nếu có
-    const config = payload.configId ? await this.getConfig(payload.configId) : null;
+    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
     return this.baseProvider.calculateFee(payload);
+  }
+
+  async getConfig(payload: GetConfigPayload): Promise<ConfigResult> {
+    if (!this.baseProvider.getConfig) {
+      return { message: "Provider does not support config fetching" };
+    }
+    return this.baseProvider.getConfig(payload);
   }
 }
 

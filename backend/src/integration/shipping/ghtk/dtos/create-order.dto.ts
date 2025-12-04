@@ -1,7 +1,7 @@
-import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
+import { CreateShipmentPayload, GHTKProviderMetadata } from "src/application/shipping/ports/shipping-provider.port";
 
-export interface CreateOrderDto extends CreateShipmentPayload {
-  token?: string;
-  clientSource?: string;
-}
+/**
+ * GHTK Create Order DTO - sử dụng GHTK metadata
+ */
+export type CreateOrderDto = CreateShipmentPayload<GHTKProviderMetadata>;
 

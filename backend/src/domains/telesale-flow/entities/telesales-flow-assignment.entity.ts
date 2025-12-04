@@ -43,7 +43,7 @@ export class TelesalesFlowAssignmentEntity extends BaseSnowflakeEntity {
   @Column({
     type: "jsonb",
     name: "assigned_user_ids",
-    default: () => "'[]'::jsonb",
+    default: [],
   })
   assignedUserIds: string[];
 

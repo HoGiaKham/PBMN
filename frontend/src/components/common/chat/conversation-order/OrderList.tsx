@@ -178,8 +178,8 @@ const OrderItem = memo(
                       <LuPhone className="w-4 h-4 text-slate-600" />
                       <span className="text-[0.875rem] font-medium text-slate-900">
                         {order.customerPhone ||
-                          order.customer?.phones?.[0]?.formattedNumber ||
-                          order.customer?.phones?.[0]?.internationalNumber}
+                          order.customer?.phones?.[0]?.international ||
+                          order.customer?.phones?.[0]?.national}
                       </span>
                     </div>
                   )}

@@ -1,13 +1,15 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
-import { ShippingMethod } from "src/shared/enums/order.enums";
-import { OrderShipmentRepositoryToken, OrderShipmentHistoryRepositoryToken } from "src/shared/tokens/di.tokens";
+import { ShippingMethod, OrderStatus, ShipmentStatus } from "src/shared/enums/order.enums";
+import { OrderShipmentRepositoryToken, OrderShipmentHistoryRepositoryToken, IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
 import { IOrderShipmentHistoryRepository } from "../../domain/repositories/order-shipment-history.repository.interface";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderRepository } from "../../domain/repositories/order.repository.interface";
+import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { CreateShipmentDto } from "../dto/create-shipment.dto";
+import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
 
 /**
  * Use-case để tạo vận đơn từ đơn hàng
@@ -25,63 +27,99 @@ export class CreateShipmentUseCase {
     private readonly historyRepository: IOrderShipmentHistoryRepository,
     @Inject(OrderRepositoryToken)
     private readonly orderRepository: IOrderRepository,
-  ) {}
+    @Inject(IntegrationConfigRepositoryToken)
+    private readonly integrationConfigRepository: IIntegrationConfigRepository,
+  ) { }
 
-  async execute(dto: CreateShipmentDto): Promise<OrderShipmentEntity> {
+  /**
+   * Map CreateShipmentDto sang CreateShipmentPayload
+   */
+  private mapDtoToPayload(dto: CreateShipmentDto): CreateShipmentPayload {
+    return {
+      orderId: dto.orderId,
+      items: dto.items,
+      customer: dto.customer,
+      pick: dto.pick,
+      // COD amounts - top level fields (common for all providers)
+      codAmount: dto.codAmount,
+      codFailedAmount: dto.codFailedAmount,
+      isFreeShip: dto.isFreeShip,
+      transport: dto.transport,
+      pickOption: dto.pickOption,
+      pickDate: dto.pickDate,
+      note: dto.note,
+      // Provider metadata (shopId, serviceTypeId, token, etc - provider specific)
+      providerMetadata: dto.providerMetadata,
+      configId: dto.configId,
+    };
+  }
+
+
+  async execute(userId: string, dto: CreateShipmentDto): Promise<OrderShipmentEntity> {
     // 1. Verify order exists
     const order = await this.orderRepository.findById(dto.orderId);
     if (!order) {
       throw new Error(`Order with id ${dto.orderId} not found`);
     }
 
-    // 2. Get shipping provider and create shipment
-    // Config sẽ được adapter tự động tìm từ configId trong payload
-    const shippingProvider = this.shippingFactory.getProviderByEnum(dto.provider);
-    const shipmentResult = await shippingProvider.createShipment({
-      ...dto.payload,
-      configId: dto.configId,
-    });
+    // 2. Get integration config for metadata
+    const config = await this.integrationConfigRepository.findById(dto.configId);
 
-    // 4. Create shipment entity
+    // 3. Map DTO to Payload
+    const payload = this.mapDtoToPayload(dto);
+
+    // 4. Get shipping provider and create shipment
+    // Provider sẽ tự xử lý address mapping
+    const shippingProvider = this.shippingFactory.getProviderByEnum(dto.provider);
+    const shipmentResult = await shippingProvider.createShipment(payload);
+
+    // 5. Create shipment entity
     const shipment = await this.shipmentRepository.create({
       orderId: dto.orderId,
       trackingNumber: shipmentResult.trackingCode,
       shippingProvider: dto.provider,
       shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
-      status: "pending",
-      // Lưu shippingAddress theo structured schema (ID-based)
-      // Ưu tiên lấy từ Order, fallback sang payload (address text)
-      shippingAddress: {
-        address: dto.payload.customer?.address || order.shippingAddressLine || "",
-        provinceId: order.shippingProvinceId,
-        districtId: order.shippingDistrictId,
-        wardId: order.shippingWardId,
-        country: order.shippingCountry || "VN",
-        recipientName: dto.payload.customer?.name || order.customer?.name || "",
-        recipientPhone: dto.payload.customer?.phone || order.customerPhone || "",
+      status: ShipmentStatus.PENDING,
+      createdBy: userId,
+      customer: dto.customer,
+      pick: dto.pick,
+      notes: dto.note,
+      statusTimeline: {
+        statusUpdatedAt: new Date(),
       },
-      shippedAt: new Date(),
-        statusTimeline: {
-          statusUpdatedAt: new Date(),
-        },
       metadata: {
-        fee: shipmentResult.fee,
-        raw: shipmentResult.raw,
+        configId: dto.configId,
+        configName: config?.name,
+        shopId: dto.providerMetadata?.shopId,
+        serviceTypeId: dto.providerMetadata?.serviceTypeId,
       },
     });
 
-    // 5. Create history entry
+    // 6. Create history entry
     await this.historyRepository.create({
       shipmentId: shipment.id,
       action: "created",
-      newStatus: "pending",
+      newStatus: ShipmentStatus.PENDING,
       description: `Vận đơn được tạo với mã ${shipmentResult.trackingCode}`,
       changes: {
         trackingNumber: shipmentResult.trackingCode,
         provider: dto.provider,
+        configId: dto.configId,
+        shopId: dto.providerMetadata?.shopId,
         fee: shipmentResult.fee,
       },
       source: "api",
+    });
+
+    // 7. Update order's currentShipmentId and status to PENDING_SHIPMENT
+    await this.orderRepository.update(dto.orderId, { 
+      currentShipmentId: shipment.id,
+      lastShipmentId: null, // Clear lastShipment khi tạo shipment mới
+      orderStatus: OrderStatus.PENDING_SHIPMENT,
+      statusTimeline: {
+        ...order.statusTimeline,
+        statusUpdatedAt: new Date(),
+      },
     });
 
     return shipment;

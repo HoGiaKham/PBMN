@@ -9,20 +9,13 @@ export class CreateOrderMapper {
    * - to_ward_code: string (ward code của GHN)
    * - from_district_id: number (district ID của GHN)  
    * - from_ward_code: string (ward code của GHN)
-   * 
-   * Nếu payload có internal address IDs, cần map qua AddressMapperService trước
    */
-  static toGHN(input: CreateShipmentPayload & {
-    toDistrictId?: number | string;
-    toWardCode?: string;
-    fromDistrictId?: number | string;
-    fromWardCode?: string;
-  }) {
-    // Sử dụng mapped IDs nếu có, fallback về district/ward từ payload (có thể là tên hoặc ID)
-    const toDistrictId = input.toDistrictId || input.customer.district;
-    const toWardCode = input.toWardCode || input.customer.ward;
-    const fromDistrictId = input.fromDistrictId || input.pick.district;
-    const fromWardCode = input.fromWardCode || input.pick.ward;
+  static toGHN(input: CreateShipmentPayload) {
+    // Lấy providerAddressId từ customer và pick
+    const toDistrictId = input.customer.providerDistrictId || input.customer.districtId;
+    const toWardCode = input.customer.providerWardId || input.customer.wardId;
+    // const fromDistrictId = input.pick.district; // providerAddressId từ frontend
+    // const fromWardCode = input.pick.ward; // providerAddressId từ frontend
 
     // Tính tổng kích thước từ items hoặc dùng default
     const totalWeight = input.items.reduce((sum, item) => sum + (item.weight || 0) * item.quantity, 0);
@@ -35,31 +28,32 @@ export class CreateOrderMapper {
     return {
       payment_type_id: input.codAmount && input.codAmount > 0 ? 2 : 1, // 1: Người gửi trả, 2: Người nhận trả
       note: input.note || null,
+      service_type_id: 2,
       required_note: "CHOXEMHANGKHONGTHU", // Có thể config
-      from_name: input.pick.name,
-      from_phone: input.pick.phone,
-      from_address: input.pick.address,
-      from_ward_code: String(fromWardCode),
-      from_district_id: typeof fromDistrictId === 'number' ? fromDistrictId : parseInt(String(fromDistrictId)) || 0,
+      // from_name: input.pick.name,
+      // from_phone: input.pick.phone,
+      // from_address: input.pick.address,
+      // from_ward_code: String(fromWardCode),
+      // from_district_id: typeof fromDistrictId === 'number' ? fromDistrictId : parseInt(String(fromDistrictId)) || 0,
       to_name: input.customer.name,
       to_phone: input.customer.phone,
       to_address: input.customer.address,
       to_ward_code: String(toWardCode),
-      to_district_id: typeof toDistrictId === 'number' ? toDistrictId : parseInt(String(toDistrictId)) || 0,
-      cod_amount: input.codAmount || 0,
-      content: input.note || "",
+      to_district_id: toDistrictId,
+      cod_amount: input.codAmount,
+      cod_failed_amount: input.codFailedAmount,
       weight: totalWeight,
       length: itemDimensions.length,
       width: itemDimensions.width,
       height: itemDimensions.height,
       items: input.items.map((item) => ({
-        name: item.name,
+        name: item.title,
         quantity: item.quantity,
-        weight: item.weight || 0,
-        length: item.length || 20,
-        width: item.width || 20,
-        height: item.height || 20,
-        code: item.sku || "",
+        weight: item.weight,
+        length: item.length,
+        width: item.width,
+        height: item.height,
+        code: item.sku,
       })),
     };
   }

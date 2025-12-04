@@ -24,7 +24,6 @@ export class CalculateFeeUseCase {
       "/services/shipment/fee",
       payload,
       input.token || "",
-      input.clientSource || "",
     );
 
     if (response.success && response.fee) {

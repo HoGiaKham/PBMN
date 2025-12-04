@@ -7,7 +7,7 @@ import { IProvinceRepository } from "../repositories/province.repository.interfa
 import { IDistrictRepository } from "../repositories/district.repository.interface";
 import { IWardRepository } from "../repositories/ward.repository.interface";
 import { ProvinceRepositoryToken, DistrictRepositoryToken, WardRepositoryToken } from "src/shared/tokens/di.tokens";
-import { AddressCacheService } from "./address-cache.service";
+import { AddressCacheService, MappingCacheData } from "./address-cache.service";
 
 /**
  * Interface cho địa chỉ đã được map
@@ -52,12 +52,33 @@ export class AddressMapperService {
     wardId: string,
     provider: IntegrationProvider,
   ): Promise<MappedAddress> {
-    // Try to get from cache first (O(1) lookup)
-    const [provinceCache, districtCache, wardCache] = await Promise.all([
-      this.addressCacheService.getMapping(provider, AddressType.PROVINCE, provinceId),
-      this.addressCacheService.getMapping(provider, AddressType.DISTRICT, districtId),
-      this.addressCacheService.getMapping(provider, AddressType.WARD, wardId),
+    // Try to get from cache first using new methods
+    const [provinceMappings, districtMappings, wardMappings] = await Promise.all([
+      this.addressCacheService.getProvinceMappings(provider),
+      this.addressCacheService.getDistrictMappingsByProvince(provider),
+      this.addressCacheService.getWardMappingsByDistrict(provider),
     ]);
+
+    // Lookup from cache
+    const provinceCache: MappingCacheData | null = provinceMappings[provinceId] || null;
+    
+    // Find district in nested structure
+    let districtCache: MappingCacheData | null = null;
+    for (const provinceMappingsObj of Object.values(districtMappings)) {
+      if (provinceMappingsObj[districtId]) {
+        districtCache = provinceMappingsObj[districtId];
+        break;
+      }
+    }
+
+    // Find ward in nested structure
+    let wardCache: MappingCacheData | null = null;
+    for (const districtMappingsObj of Object.values(wardMappings)) {
+      if (districtMappingsObj[wardId]) {
+        wardCache = districtMappingsObj[wardId];
+        break;
+      }
+    }
 
     // If all found in cache, return immediately
     if (provinceCache && districtCache && wardCache) {
@@ -111,7 +132,7 @@ export class AddressMapperService {
       );
     }
 
-    // Update cache for any mappings that were fetched from database
+    // Update cache for any mappings that were fetched from database (metadata is NOT cached)
     if (provinceMapping) {
       await this.addressCacheService.setMapping(
         provider,
@@ -119,7 +140,6 @@ export class AddressMapperService {
         provinceId,
         provinceMapping.providerAddressId,
         provinceMapping.providerAddressName,
-        provinceMapping.metadata,
       );
     }
     if (districtMapping) {
@@ -129,7 +149,6 @@ export class AddressMapperService {
         districtId,
         districtMapping.providerAddressId,
         districtMapping.providerAddressName,
-        districtMapping.metadata,
       );
     }
     if (wardMapping) {
@@ -139,23 +158,31 @@ export class AddressMapperService {
         wardId,
         wardMapping.providerAddressId,
         wardMapping.providerAddressName,
-        wardMapping.metadata,
       );
     }
 
-    // Handle both cache object and entity object
-    const getProviderAddressId = (mapping: any) => 
-      mapping.providerAddressId || (mapping as AddressMappingEntity).providerAddressId;
-    const getProviderAddressName = (mapping: any) => 
-      mapping.providerAddressName || (mapping as AddressMappingEntity).providerAddressName;
+    return this.buildMappedAddress(
+      finalProvinceMapping,
+      finalDistrictMapping,
+      finalWardMapping,
+    );
+  }
 
+  /**
+   * Helper để build MappedAddress từ cache hoặc entity
+   */
+  private buildMappedAddress(
+    provinceMapping: MappingCacheData | AddressMappingEntity,
+    districtMapping: MappingCacheData | AddressMappingEntity,
+    wardMapping: MappingCacheData | AddressMappingEntity,
+  ): MappedAddress {
     return {
-      provinceId: getProviderAddressId(finalProvinceMapping),
-      districtId: getProviderAddressId(finalDistrictMapping),
-      wardId: getProviderAddressId(finalWardMapping),
-      provinceName: getProviderAddressName(finalProvinceMapping),
-      districtName: getProviderAddressName(finalDistrictMapping),
-      wardName: getProviderAddressName(finalWardMapping),
+      provinceId: provinceMapping.providerAddressId,
+      districtId: districtMapping.providerAddressId,
+      wardId: wardMapping.providerAddressId,
+      provinceName: provinceMapping.providerAddressName,
+      districtName: districtMapping.providerAddressName,
+      wardName: wardMapping.providerAddressName,
     };
   }
 
@@ -192,7 +219,7 @@ export class AddressMapperService {
    * @param provider Provider
    * @param providerAddressId ID trong hệ thống provider
    * @param providerAddressName Tên địa chỉ trong hệ thống provider (optional)
-   * @param metadata Metadata bổ sung (optional)
+   * @param metadata Metadata bổ sung (optional, không được cache)
    */
   async createOrUpdateMapping(
     addressType: AddressType,
@@ -227,14 +254,13 @@ export class AddressMapperService {
       });
     }
 
-    // Update cache after create/update
+    // Update cache after create/update (metadata is NOT cached)
     await this.addressCacheService.setMapping(
       provider,
       addressType,
       internalId,
       providerAddressId,
       providerAddressName,
-      metadata,
     );
 
     return result;
