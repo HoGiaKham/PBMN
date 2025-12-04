@@ -18,6 +18,12 @@ export async function markConversationAsRead(conversationId: string): Promise<Fa
   })
 }
 
+export async function markConversationAsUnread(conversationId: string): Promise<FacebookConversation> {
+  return await httpRequest(`/conversations/${conversationId}/mark-as-unread`, {
+    method: "PATCH",
+  })
+}
+
 export async function addAssign(conversationId: string, assigneeUserId: string): Promise<HttpResult> {
   return await httpRequest(`/facebook/conversations/${conversationId}/assign`, {
     method: "POST",

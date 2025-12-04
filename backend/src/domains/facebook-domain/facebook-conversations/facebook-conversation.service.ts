@@ -87,6 +87,7 @@ export class FacebookConversationService {
       readByMe,
       fromDate,
       toDate,
+      adId,
     } = query;
 
     const qb = this.conversationRepo
@@ -198,6 +199,15 @@ export class FacebookConversationService {
     }
     if (toDate) {
       qb.andWhere("c.last_message_at <= :toDate", { toDate });
+    }
+
+    // Xử lý filter theo adId trong referral
+    // referral là JSON array format: [{source, adId, postId}, ...]
+    if (adId && adId.trim()) {
+      qb.andWhere(
+        `(c.referral IS NOT NULL AND jsonb_typeof(c.referral::jsonb) = 'array' AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.referral::jsonb) AS ref_elem WHERE ref_elem->>'adId' = :adId))`,
+        { adId: adId.trim() },
+      );
     }
 
     // Optimized sorting for marketing:

@@ -10,6 +10,7 @@ import { IoMdMail } from "react-icons/io"
 import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import { ConversationAssigneeSelector } from "../conversation-assignee"
 import { RiExpandLeftLine } from "react-icons/ri"
+import { MarkConversationAsUnreadButton } from "../conversation-actions/MarkConversationAsUnreadButton"
 
 interface ChatHeaderProps {
   conversation?: FacebookConversation
@@ -68,10 +69,44 @@ export default function ChatMessageHeader({
               </div>
             )}
             {conversation?.seenBy && conversation.seenBy.length > 0 && (
-              <div className="flex items-center gap-4">
-                <div className="text-[0.75rem] font-medium text-slate-500 leading-none">
+              <div className="relative group">
+                <div className="text-[0.75rem] font-medium text-slate-500 leading-none cursor-help hover:text-slate-700 transition-colors">
                   {conversation.seenBy[conversation.seenBy.length - 1].fullName} xem lúc{" "}
                   {formatDate(conversation.seenBy[conversation.seenBy.length - 1].seenAt)}
+                  {conversation.seenBy.length > 1 && (
+                    <span className="ml-1 text-slate-400">
+                      (+{conversation.seenBy.length - 1})
+                    </span>
+                  )}
+                </div>
+
+                {/* Tooltip hiển thị danh sách người xem */}
+                <div className="absolute top-full left-0 mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none">
+                  <div className="bg-slate-800 text-white text-xs rounded-lg shadow-lg py-2 px-3 min-w-[220px] max-w-[300px]">
+                    <div className="font-semibold mb-2 pb-1 border-b border-slate-600">
+                      Người đã xem ({conversation.seenBy.length})
+                    </div>
+                    <div className="space-y-1.5 max-h-[200px] overflow-y-auto custom-scrollbar">
+                      {conversation.seenBy
+                        .slice()
+                        .reverse()
+                        .map((user, index) => (
+                          <div
+                            key={`${user.userId}-${index}`}
+                            className="flex flex-col gap-0.5 py-1"
+                          >
+                            <div className="font-medium">{user.fullName}</div>
+                            <div className="text-slate-300 text-[0.7rem]">
+                              {formatDate(user.seenAt)}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                  {/* Arrow pointing up */}
+                  <div className="absolute bottom-full left-4 -mb-1">
+                    <div className="w-2 h-2 bg-slate-800 transform rotate-45"></div>
+                  </div>
                 </div>
               </div>
             )}
@@ -81,7 +116,8 @@ export default function ChatMessageHeader({
       <div className="flex items-center gap-2">
         {/* Assign selector */}
         {conversation && (
-          <div className="flex items-center justify-end">
+          <div className="flex items-center justify-end gap-2">
+            <MarkConversationAsUnreadButton conversationId={conversation.id} />
             <ConversationAssigneeSelector />
           </div>
         )}
