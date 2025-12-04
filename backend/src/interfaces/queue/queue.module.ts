@@ -22,7 +22,7 @@ import { FacebookPagesModule } from "src/domains/facebook-domain/facebook-pages/
 import { FacebookVideosModule } from "src/domains/facebook-domain/facebook-videos/facebook-videos.module";
 import { FacebookWebhookModule } from "src/domains/facebook-domain/facebook-webhook/facebook-webhook.module";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
-import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
+import { ReportAdSpend } from "src/domains/report/domain/entities/report-ad-spend.entity";
 import { TelesalesFlowAssignmentModule } from "src/domains/telesale-flow/telesales-flow-assignment.module";
 import { TelesalesModule } from "src/domains/telesales/telesales.module";
 import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";

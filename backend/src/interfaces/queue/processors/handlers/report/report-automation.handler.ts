@@ -7,7 +7,7 @@ import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { ReportAdSpend } from "src/domains/report/entities/report-ad-spend.entity";
+import { ReportAdSpend } from "src/domains/report/domain/entities/report-ad-spend.entity";
 import { WebhookService } from "src/domains/webhook/webhook.service";
 import { DefaultJob } from "src/interfaces/queue/interfaces/default-job";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";

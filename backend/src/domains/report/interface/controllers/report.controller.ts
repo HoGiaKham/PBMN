@@ -5,15 +5,23 @@ import {
   AdSpendChannelsReportResponseDto,
   AdSpendReportRequestDto,
   AdSpendUsersReportResponseDto,
-} from "./dto/ad-spend-report.dto";
-import { DailyRevenueResponseDto } from "./dto/daily-revenue.dto";
-import { ReportService } from "./report.service";
+} from "../../application/dto/ad-spend-report.dto";
+import { DailyRevenueResponseDto } from "../../application/dto/daily-revenue.dto";
+import { ReportService } from "../../report.service";
 import { CurrentUserId } from "src/common/decorators";
+import { GetStatisticUserChatUseCase } from "../../application/use-cases/get-statistic-user-chat.usecase";
+import {
+  UserChatStatisticRequestDto,
+  UserChatStatisticResponseDto,
+} from "../../application/dto/user-chat-statistic.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("report")
 export class ReportController {
-  constructor(private readonly reportService: ReportService) {}
+  constructor(
+    private readonly reportService: ReportService,
+    private readonly getStatisticUserChatUseCase: GetStatisticUserChatUseCase,
+  ) {}
 
   /**
    * Lấy tổng spend cho dashboard (hôm nay, hôm qua, tuần này/tháng này và kỳ trước)
@@ -71,5 +79,17 @@ export class ReportController {
     @Body() body: AdSpendReportRequestDto,
   ): Promise<DailyRevenueResponseDto> {
     return this.reportService.getDailyRevenueReport(body);
+  }
+
+  /**
+   * Lấy thống kê số tin nhắn theo user
+   * POST /report/user-chat-statistic
+   */
+  @Post("user-chat-statistic")
+  async getStatisticUserChat(
+    @CurrentUserId() currentUserId: string,
+    @Body() body: UserChatStatisticRequestDto,
+  ): Promise<UserChatStatisticResponseDto> {
+    return this.getStatisticUserChatUseCase.execute(currentUserId, body);
   }
 }

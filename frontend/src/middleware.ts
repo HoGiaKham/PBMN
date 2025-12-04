@@ -41,13 +41,14 @@ const routePermissionMap: Record<string, string> = {
   "/products": "main.product.list",
   "/orders": "main.order.list",
   "/customers": "main.customer.list",
-  "/report/orders": "main.order.report",
   "/channels": "main.messaging.channels",
   "/chat": "main.messaging.chat",
   "/multi-chat": "main.messaging.multi-chat",
   "/ad-action-logs": "admin.log.ad-action",
   "/ads-creator-batch": "admin.log.ads-creator-batch",
   "/workflow-logs": "admin.log.workflow",
+  "/report/orders": "main.order.report",
+  "/report/user-chat-statistic": "main.report.user-chat-statistic",
 }
 
 /**

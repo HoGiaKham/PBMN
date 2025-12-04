@@ -1,6 +1,7 @@
 import { httpRequest } from "@/lib/server"
 import { HttpResult } from "@/lib/shared/types"
 import { AdSpendChannelReportResponse, AdSpendDashboardData, AdSpendReportRequest, AdSpendReportResponse } from "../types/AdSpend.type"
+import { UserChatStatisticRequest, UserChatStatisticResponse } from "../types/UserChatStatistic.type"
 
 
 export async function getAdSpendDashboard(payload: AdSpendReportRequest): Promise<AdSpendDashboardData> {
@@ -95,6 +96,24 @@ export async function getDailyRevenueReport(
   }
 
   return httpRequest("/report/ad-spend/daily-revenue", {
+    method: "POST",
+    body,
+  })
+}
+
+export async function getUserChatStatistic(
+  payload: UserChatStatisticRequest,
+): Promise<UserChatStatisticResponse> {
+  const body: Record<string, unknown> = {
+    fromDate: payload.fromDate.toISOString().split("T")[0],
+    toDate: payload.toDate.toISOString().split("T")[0],
+  }
+
+  if (payload.userId) {
+    body.userId = payload.userId
+  }
+
+  return httpRequest("/report/user-chat-statistic", {
     method: "POST",
     body,
   })
