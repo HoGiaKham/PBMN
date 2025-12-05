@@ -7,6 +7,9 @@ import { TelesalesTask, SearchTelesalesTaskDto, TelesalesTaskOrderBy, TelesalesT
 import { searchTelesalesTasks } from "@/features/telesales/services/telesales-task.service"
 import { AdvancedSearchFilters } from "../components/TelesaleHeaderSearch"
 import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import { useQuery } from "@tanstack/react-query"
+import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integration-config"
+import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 
 interface TelesalesTasksContextValue {
   // Data
@@ -19,6 +22,10 @@ interface TelesalesTasksContextValue {
   // Filters
   filters: AdvancedSearchFilters
   setFilters: (filters: AdvancedSearchFilters) => void
+
+  // Integration Configs
+  integrationConfigs: IntegrationConfig[]
+  isLoadingIntegrationConfigs: boolean
 
   // Actions
   refresh: () => Promise<void>
@@ -154,7 +161,13 @@ const syncFiltersToURL = (filters: AdvancedSearchFilters, router: ReturnType<typ
   if (filters.orderBy) params.set("orderBy", filters.orderBy)
   if (filters.orderDirection) params.set("orderDirection", filters.orderDirection)
   
-  router.push(`?${params.toString()}`, { scroll: false })
+  // Chỉ push URL nếu params thực sự thay đổi
+  const newParamsString = params.toString()
+  const currentParamsString = searchParams.toString()
+  
+  if (newParamsString !== currentParamsString) {
+    router.push(`?${newParamsString}`, { scroll: false })
+  }
 }
 
 export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
@@ -174,6 +187,13 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
     return getDefaultFilters()
   })
 
+  // Fetch integration configs (shipping only)
+  const { data: integrationConfigs = [], isLoading: isLoadingIntegrationConfigs } = useQuery({
+    queryKey: ["integration-configs", IntegrationType.SHIPPING],
+    queryFn: () => getIntegrationConfigs({ type: IntegrationType.SHIPPING }),
+    staleTime: 1000 * 60 * 5, // Cache 5 phút
+  })
+
   const [page, setPage] = useState(1)
   const [allTasks, setAllTasks] = useState<TelesalesTask[]>([])
   const [hasMore, setHasMore] = useState(true)
@@ -181,9 +201,20 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
   const loadingRef = useRef(false)
   const [total, setTotal] = useState(0)
 
-  // Sync filters to URL when they change
+  // Sync filters to URL when they change (chỉ khi filters thực sự thay đổi)
+  // Sử dụng useRef để track filters trước đó và chỉ sync khi có thay đổi thực sự
+  const prevFiltersRef = useRef<AdvancedSearchFilters>(filters)
+  
   useEffect(() => {
-    syncFiltersToURL(filters, router, searchParams)
+    // So sánh filters hiện tại với filters trước đó
+    const prevFilters = prevFiltersRef.current
+    const filtersChanged = JSON.stringify(prevFilters) !== JSON.stringify(filters)
+    
+    if (filtersChanged) {
+      // Cập nhật ref trước khi sync để tránh loop
+      prevFiltersRef.current = filters
+      syncFiltersToURL(filters, router, searchParams)
+    }
   }, [filters, router, searchParams])
 
   // Helper function to convert filters to DTO
@@ -376,13 +407,15 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       isLoadingMore,
       filters,
       setFilters,
+      integrationConfigs,
+      isLoadingIntegrationConfigs,
       refresh: handleRefresh,
       reloadData: handleReloadData,
       loadMore: handleLoadMore,
       updateTask: handleUpdateTask,
       updateTaskOrderId: handleUpdateTaskOrderId,
     }),
-    [allTasks, total, hasMore, isLoading, isRefetching, isLoadingMore, filters, handleRefresh, handleReloadData, handleLoadMore, handleUpdateTask, handleUpdateTaskOrderId]
+    [allTasks, total, hasMore, isLoading, isRefetching, isLoadingMore, filters, integrationConfigs, isLoadingIntegrationConfigs, handleRefresh, handleReloadData, handleLoadMore, handleUpdateTask, handleUpdateTaskOrderId]
   )
 
   return (

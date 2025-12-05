@@ -54,7 +54,7 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
 
   return (
     <Portal>
-      <AnimatePresence initial={false} mode="wait">
+      <AnimatePresence initial={false} mode="sync">
         {isOpen && (
           <>
             {/* Overlay */}

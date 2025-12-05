@@ -5,6 +5,8 @@ export {
   createCustomer,
   updateCustomer,
   deleteCustomer,
+  lookupCustomer,
+  type LookupCustomerParams,
 } from "./services/customer-service"
 export type { GetAllCustomersParams } from "./services/customer-service"
 export {

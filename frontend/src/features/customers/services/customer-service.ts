@@ -49,3 +49,20 @@ export async function updateCustomer(id: string, dto: UpdateCustomerDto): Promis
 export async function deleteCustomer(id: string): Promise<void> {
   return httpRequest(`/customers/${id}`, { method: "DELETE" })
 }
+
+/**
+ * Lookup customers theo số điện thoại
+ * Tìm kiếm các customer có số điện thoại gần giống
+ */
+export interface LookupCustomerParams {
+  phone: string
+}
+
+export async function lookupCustomer(
+  params: LookupCustomerParams,
+): Promise<Customer[]> {
+  return httpRequest("/customers/lookup", {
+    method: "POST",
+    body: params,
+  })
+}

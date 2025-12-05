@@ -41,11 +41,57 @@ interface CreateParams {
   taskId?: string // Telesales task ID
   orderType?: OrderType
   providerId?: string // Provider ID (cho customer metadata)
+  // Shipment data (optional)
+  shipmentData?: {
+    shippingProvider: string
+    shippingMethod: string
+    configId: string
+    shopId?: string
+    serviceTypeId?: number
+    providerProvinceId?: string
+    providerDistrictId?: string
+    providerWardId?: string
+    shipmentItems: Array<{
+      title: string
+      quantity: number
+      price: number
+      weight?: number
+      length?: number
+      width?: number
+      height?: number
+      sku?: string
+      productId?: string
+      orderItemId?: string
+    }>
+  }
 }
 
 interface UpdateParams {
   formData: FormData
   customerId?: string
+  // Shipment data (optional)
+  shipmentData?: {
+    shippingProvider: string
+    shippingMethod: string
+    configId: string
+    shopId?: string
+    serviceTypeId?: number
+    providerProvinceId?: string
+    providerDistrictId?: string
+    providerWardId?: string
+    shipmentItems: Array<{
+      title: string
+      quantity: number
+      price: number
+      weight?: number
+      length?: number
+      width?: number
+      height?: number
+      sku?: string
+      productId?: string
+      orderItemId?: string
+    }>
+  }
 }
 
 /**
@@ -61,6 +107,7 @@ export function formatCreateOrderDto({
   taskId,
   orderType = OrderType.INBOX,
   providerId,
+  shipmentData,
 }: CreateParams): CreateOrderDto {
   const {
     name,
@@ -118,6 +165,18 @@ export function formatCreateOrderDto({
     shippingMethod: ShippingMethod.STANDARD,
     notes: notes || undefined,
     customerNote: customerNote || undefined,
+    // Shipment data (nếu có)
+    ...(shipmentData && {
+      shippingProvider: shipmentData.shippingProvider as any,
+      shippingMethod: shipmentData.shippingMethod as any,
+      configId: shipmentData.configId,
+      shopId: shipmentData.shopId,
+      serviceTypeId: shipmentData.serviceTypeId,
+      providerProvinceId: shipmentData.providerProvinceId,
+      providerDistrictId: shipmentData.providerDistrictId,
+      providerWardId: shipmentData.providerWardId,
+      shipmentItems: shipmentData.shipmentItems,
+    }),
   }
 }
 
@@ -125,7 +184,7 @@ export function formatCreateOrderDto({
  * Format form data thành UpdateOrderDto
  * Đảm bảo tất cả types đúng
  */
-export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): UpdateOrderDto {
+export function formatUpdateOrderDto({ formData, customerId, shipmentData }: UpdateParams): UpdateOrderDto {
   const {
     name,
     phone,
@@ -176,5 +235,28 @@ export function formatUpdateOrderDto({ formData, customerId }: UpdateParams): Up
     shippingMethod: ShippingMethod.STANDARD,
     notes: notes || undefined,
     customerNote: customerNote || undefined,
+    // Shipment data (nếu có)
+    ...(shipmentData && {
+      shippingProvider: shipmentData.shippingProvider as any,
+      shippingMethod: shipmentData.shippingMethod as any,
+      configId: shipmentData.configId,
+      shopId: shipmentData.shopId,
+      serviceTypeId: shipmentData.serviceTypeId,
+      providerProvinceId: shipmentData.providerProvinceId,
+      providerDistrictId: shipmentData.providerDistrictId,
+      providerWardId: shipmentData.providerWardId,
+      shipmentItems: shipmentData.shipmentItems.map(item => ({
+        title: item.title,
+        quantity: Number(item.quantity),
+        price: Number(item.price),
+        weight: item.weight !== undefined && item.weight !== null ? Number(item.weight) : 0,
+        length: item.length !== undefined && item.length !== null ? Number(item.length) : 0,
+        width: item.width !== undefined && item.width !== null ? Number(item.width) : 0,
+        height: item.height !== undefined && item.height !== null ? Number(item.height) : 0,
+        sku: item.sku,
+        productId: item.productId,
+        orderItemId: item.orderItemId,
+      })),
+    }),
   }
 }

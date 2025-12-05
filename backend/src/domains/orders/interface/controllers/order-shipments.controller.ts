@@ -12,10 +12,12 @@ import { CurrentUserId } from "src/common/decorators";
 import { CreateShipmentDto } from "../../application/dto/create-shipment.dto";
 import { UpdateShipmentDto } from "../../application/dto/update-shipment.dto";
 import { CalculateShippingFeeDto } from "../../application/dto/calculate-shipping-fee.dto";
+import { CalculateMultipleShippingFeeDto } from "../../application/dto/calculate-multiple-shipping-fee.dto";
 import { CancelShipmentDto } from "../../application/dto/cancel-shipment.dto";
 import { CreateShipmentUseCase } from "../../application/use-cases/create-shipment.usecase";
 import { UpdateShipmentUseCase } from "../../application/use-cases/update-shipment.usecase";
 import { CalculateShippingFeeUseCase } from "../../application/use-cases/calculate-shipping-fee.usecase";
+import { CalculateMultipleShippingFeeUseCase } from "../../application/use-cases/calculate-multiple-shipping-fee.usecase";
 import { CancelShipmentUseCase } from "../../application/use-cases/cancel-shipment.usecase";
 import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
@@ -28,6 +30,7 @@ export class OrderShipmentsController {
     private readonly createShipment: CreateShipmentUseCase,
     private readonly updateShipment: UpdateShipmentUseCase,
     private readonly calculateShippingFee: CalculateShippingFeeUseCase,
+    private readonly calculateMultipleShippingFee: CalculateMultipleShippingFeeUseCase,
     private readonly cancelShipment: CancelShipmentUseCase,
     @Inject(OrderShipmentRepositoryToken)
     private readonly shipmentRepository: IOrderShipmentRepository,
@@ -56,6 +59,11 @@ export class OrderShipmentsController {
   @Post("calculate-fee")
   async calculateFee(@Body() dto: CalculateShippingFeeDto) {
     return this.calculateShippingFee.execute(dto);
+  }
+
+  @Post("calculate-multiple-fee")
+  async calculateMultipleFee(@Body() dto: CalculateMultipleShippingFeeDto) {
+    return this.calculateMultipleShippingFee.execute(dto);
   }
 
   @Post("cancel")

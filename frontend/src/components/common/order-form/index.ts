@@ -3,6 +3,7 @@ export { default as ConversationOrderForm } from "./ConversationOrderForm"
 export { default as OrderForm } from "./OrderForm"
 export { default as TelesaleOrderForm } from "./TelesaleOrderForm"
 export { OrderShipmentForm } from "../order-shipment"
+export { OrderFormSkeleton } from "./OrderFormSkeleton"
 
 // Hook
 export { useOrderForm } from "./hooks/useOrderForm"

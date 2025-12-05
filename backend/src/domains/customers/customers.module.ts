@@ -5,6 +5,7 @@ import { CustomersController } from "./customers.controller";
 import { CustomerEntity } from "./entities/customer.entity";
 import { CustomerRepository } from "./repositories/customer.repository";
 import { CUSTOMER_REPOSITORY_TOKEN } from "./repositories/customer.repository.interface";
+import { LookupCustomerUseCase } from "./application/use-cases/lookup-customer.usecase";
 
 @Module({
   imports: [TypeOrmModule.forFeature([CustomerEntity])],
@@ -15,7 +16,8 @@ import { CUSTOMER_REPOSITORY_TOKEN } from "./repositories/customer.repository.in
       provide: CUSTOMER_REPOSITORY_TOKEN,
       useClass: CustomerRepository,
     },
+    LookupCustomerUseCase,
   ],
-  exports: [CustomersService],
+  exports: [CustomersService, LookupCustomerUseCase],
 })
 export class CustomersModule {}

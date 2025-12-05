@@ -5,6 +5,7 @@ import { OrderShipmentsController } from "./interface/controllers/order-shipment
 import { OrderEntity } from "./domain/entities/order.entity";
 import { OrderItemEntity } from "./domain/entities/order-item.entity";
 import { OrderShipmentEntity } from "./domain/entities/order-shipment.entity";
+import { OrderShipmentItemEntity } from "./domain/entities/order-shipment-item.entity";
 import { OrderShipmentHistoryEntity } from "./domain/entities/order-shipment-history.entity";
 import { CustomersModule } from "../customers/customers.module";
 import { IntegrationConfigModule } from "../integration-config/integration-config.module";
@@ -37,6 +38,7 @@ import { GetOrderDashboardUseCase } from "./application/use-cases/get-order-dash
 import { CreateShipmentUseCase } from "./application/use-cases/create-shipment.usecase";
 import { UpdateShipmentUseCase } from "./application/use-cases/update-shipment.usecase";
 import { CalculateShippingFeeUseCase } from "./application/use-cases/calculate-shipping-fee.usecase";
+import { CalculateMultipleShippingFeeUseCase } from "./application/use-cases/calculate-multiple-shipping-fee.usecase";
 import { CancelShipmentUseCase } from "./application/use-cases/cancel-shipment.usecase";
 import { CheckCustomerHasOrderUseCase } from "./application/use-cases/check-customer-has-order.usecase";
 import { AddressModule } from "../address/address.module";
@@ -47,6 +49,7 @@ import { AddressModule } from "../address/address.module";
       OrderEntity,
       OrderItemEntity,
       OrderShipmentEntity,
+      OrderShipmentItemEntity,
       OrderShipmentHistoryEntity,
       TelesalesTaskEntity,
       TelesalesTaskLogEntity,
@@ -92,6 +95,7 @@ import { AddressModule } from "../address/address.module";
     CreateShipmentUseCase,
     UpdateShipmentUseCase,
     CalculateShippingFeeUseCase,
+    CalculateMultipleShippingFeeUseCase,
     CancelShipmentUseCase,
     CheckCustomerHasOrderUseCase,
   ],

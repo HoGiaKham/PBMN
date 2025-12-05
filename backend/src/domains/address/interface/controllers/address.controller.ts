@@ -42,6 +42,8 @@ import { GetMappedAddressesQueryDto } from "../../application/dto/get-mapped-add
 import { GetMappedProvincesUseCase } from "../../application/use-cases/get-mapped-provinces.usecase";
 import { GetMappedDistrictsUseCase } from "../../application/use-cases/get-mapped-districts.usecase";
 import { GetMappedWardsUseCase } from "../../application/use-cases/get-mapped-wards.usecase";
+import { CheckAddressMappingsUseCase } from "../../application/use-cases/check-address-mappings.usecase";
+import { CheckAddressMappingsDto } from "../../application/dto/check-address-mappings.dto";
 
 @Controller("addresses")
 @UseGuards(JwtAuthGuard)
@@ -71,6 +73,7 @@ export class AddressController {
     private readonly getMappedProvincesUseCase: GetMappedProvincesUseCase,
     private readonly getMappedDistrictsUseCase: GetMappedDistrictsUseCase,
     private readonly getMappedWardsUseCase: GetMappedWardsUseCase,
+    private readonly checkAddressMappingsUseCase: CheckAddressMappingsUseCase,
   ) {}
 
   // Province endpoints
@@ -190,6 +193,15 @@ export class AddressController {
       query.provider,
       query.districtId,
     );
+  }
+
+  /**
+   * Kiểm tra mappings cho nhiều providers cùng lúc
+   * Trả về map: key là provider, value là các mappings tìm được
+   */
+  @Post("mappings/check")
+  async checkAddressMappings(@Body() dto: CheckAddressMappingsDto) {
+    return this.checkAddressMappingsUseCase.execute(dto);
   }
 }
 

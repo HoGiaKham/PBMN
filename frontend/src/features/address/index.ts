@@ -23,4 +23,7 @@ export {
   getMappedProvinces,
   getMappedDistricts,
   getMappedWards,
+  checkAddressMappings,
+  type CheckAddressMappingsParams,
+  type ProviderMappingResult,
 } from "./services/address.service"

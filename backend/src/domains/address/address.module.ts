@@ -35,6 +35,7 @@ import { WarmupAddressCacheUseCase } from "./application/use-cases/warmup-addres
 import { GetMappedProvincesUseCase } from "./application/use-cases/get-mapped-provinces.usecase";
 import { GetMappedDistrictsUseCase } from "./application/use-cases/get-mapped-districts.usecase";
 import { GetMappedWardsUseCase } from "./application/use-cases/get-mapped-wards.usecase";
+import { CheckAddressMappingsUseCase } from "./application/use-cases/check-address-mappings.usecase";
 import { AddressMapperService } from "./domain/services/address-mapper.service";
 import { AddressCacheService } from "./domain/services/address-cache.service";
 import { AddressMappingLoaderService } from "./domain/services/address-mapping-loader.service";
@@ -96,6 +97,7 @@ import { AddressMappingLoaderService } from "./domain/services/address-mapping-l
     GetMappedProvincesUseCase,
     GetMappedDistrictsUseCase,
     GetMappedWardsUseCase,
+    CheckAddressMappingsUseCase,
   ],
   exports: [
     ProvinceRepositoryToken,

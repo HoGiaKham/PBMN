@@ -1,21 +1,24 @@
 "use client"
 
 import { useTelesalesTasks } from "@/app/(private)/(telesale)/telesale/contexts/TelesalesTasksContext"
-import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showErrorToast, showSuccessToast } from "@/components/common/ToastMessage"
 import type { Order } from "@/features/orders"
 import { ORDER_STATUS_CONFIG, PaymentMethodOptions } from "@/features/orders"
-import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-task.service"
+import { formatCreateOrderDto, formatUpdateOrderDto } from "@/features/orders"
+import { lookupCustomer } from "@/features/customers"
 import { TelesalesTask } from "@/features/telesales/types"
-import { formatCurrency, formatViCurrency } from "@/lib/server"
-import { OrderType, PaymentMethod } from "@/lib/shared/enums/order.enums"
+import { formatCurrency } from "@/lib/server"
+import { OrderType, PaymentMethod, ShippingMethod } from "@/lib/shared/enums/order.enums"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
-import clsx from "clsx"
-import { memo, useEffect, useMemo, useState } from "react"
-import { LuPlus as Plus, LuTrash2 as Trash } from "react-icons/lu"
-import CurrencyInput from "../form/CurrencyInput"
-import PhoneInput from "../form/PhoneInput"
+import { memo, useEffect, useMemo, useState, useCallback } from "react"
 import { useOrderForm } from "./hooks/useOrderForm"
+import { CustomerInfoSection } from "./components/CustomerInfoSection"
+import { OrderProductsSection } from "./components/OrderProductsSection"
+import { TelesaleShippingConfigSection } from "./components/TelesaleShippingConfigSection"
+import { checkAddressMappings, type ProviderMappingResult } from "@/features/address"
+import { createOrder, updateOrder } from "@/features/orders/services/order.service"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import CurrencyInput from "../form/CurrencyInput"
 
 interface TelesaleOrderFormProps {
 	/** Telesales task */
@@ -47,11 +50,16 @@ const TelesaleOrderForm = memo(({
 	onCancel,
 	availableProducts,
 }: TelesaleOrderFormProps) => {
-	const { updateTask } = useTelesalesTasks()
+	const { updateTask, integrationConfigs, isLoadingIntegrationConfigs } = useTelesalesTasks()
 	const [isLookingUpCustomer, setIsLookingUpCustomer] = useState(false)
 	const [lookupCustomers, setLookupCustomers] = useState<Array<{ id: string; name?: string; phones?: any[] }>>([])
 	const [showCustomerSelector, setShowCustomerSelector] = useState(false)
 	const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null)
+	const [selectedShippingConfigId, setSelectedShippingConfigId] = useState<string | null>(null)
+	const [selectedShopId, setSelectedShopId] = useState<string | null>(null)
+	const [selectedServiceTypeId, setSelectedServiceTypeId] = useState<number | null>(null)
+	const [providerMappings, setProviderMappings] = useState<Record<string, ProviderMappingResult>>({})
+	const [isCheckingMappings, setIsCheckingMappings] = useState(false)
 
 	const taskPhoneVariants = useMemo(
 		() => flattenPhoneNumberVariants(task.phones),
@@ -76,12 +84,13 @@ const TelesaleOrderForm = memo(({
 	const conversationId = taskMetadata?.conversationId
 	const psid = taskMetadata?.psid
 
+	const isEditMode = !!order
+
 	const {
 		form,
 		values,
 		errors,
 		isSubmitting,
-		isEditMode,
 		provinces,
 		districts,
 		wards,
@@ -101,7 +110,6 @@ const TelesaleOrderForm = memo(({
 		handleDistrictChange,
 		handleWardChange,
 		selectProduct,
-		handleSubmit,
 	} = useOrderForm({
 		order,
 		initialData: {
@@ -128,36 +136,108 @@ const TelesaleOrderForm = memo(({
 		sourcePlatformId: psid, // Truyền psid từ task metadata
 		orderType: OrderType.PHONE,
 		useStructuredAddress: true, // Telesales dùng structured address (province/district/ward dropdowns)
-		onSuccess: (updatedOrder) => {
-			showSuccessToast({
-				title: isEditMode ? "Cập nhật đơn hàng thành công" : "Tạo đơn hàng thành công",
-				content: `Đã ${isEditMode ? "cập nhật" : "tạo"} đơn hàng #${updatedOrder.orderNumber} cho ${task.customerName || task.phone}`,
-			})
-			updateTask({
-				...task,
-				orderId: updatedOrder.id,
-				order: {
-					id: updatedOrder.id,
-					orderNumber: updatedOrder.orderNumber,
-					orderStatus: updatedOrder.orderStatus,
-					items: updatedOrder.items?.map(item => ({
-						id: item.id,
-						title: item.title,
-						quantity: item.quantity,
-						price: item.price,
-						total: item.total,
-					})),
-				},
-			})
-			onSuccess?.(updatedOrder)
-		},
-		onError: (error) => {
-			showErrorToast({
-				title: "Không thể lưu đơn hàng",
-				content: error.message || "Vui lòng thử lại sau",
-			})
-		},
+		onSuccess: () => {}, // Will handle manually
+		onError: () => {}, // Will handle manually
 	})
+
+	// Load shipping config khi vào edit mode
+	useEffect(() => {
+		if (order?.id && isEditMode) {
+			// Lấy configId từ currentShipment hoặc lastShipment
+			const configId = order.currentShipment?.metadata?.configId || order.lastShipment?.metadata?.configId
+			
+			if (configId) {
+				// Kiểm tra config có tồn tại trong danh sách configs không
+				const configExists = integrationConfigs.some(c => c.id === configId)
+				if (configExists) {
+					setSelectedShippingConfigId(configId)
+					// Load shopId và serviceTypeId từ metadata
+					const metadata = order.currentShipment?.metadata || order.lastShipment?.metadata
+					if (metadata?.shopId) {
+						setSelectedShopId(metadata.shopId)
+					}
+					if (metadata?.serviceTypeId) {
+						setSelectedServiceTypeId(metadata.serviceTypeId)
+					}
+				}
+			} else {
+				setSelectedShippingConfigId(null)
+			}
+			
+			// Reset mappings để check lại nếu có địa chỉ
+			setProviderMappings({})
+		} else if (!order?.id) {
+			// Reset khi không có order
+			setSelectedShippingConfigId(null)
+			setSelectedShopId(null)
+			setSelectedServiceTypeId(null)
+			setProviderMappings({})
+		}
+	}, [order?.id, order?.currentShipment?.metadata, order?.lastShipment?.metadata, integrationConfigs, isEditMode])
+
+	// Lấy danh sách providers unique từ configs
+	const uniqueProviders = useMemo(() => {
+		const providers = new Set<string>()
+		integrationConfigs.forEach((config) => {
+			providers.add(config.provider)
+		})
+		return Array.from(providers)
+	}, [integrationConfigs])
+
+	// Tự động check mappings khi đã chọn đủ province/district/ward
+	useEffect(() => {
+		if (
+			values.provinceId &&
+			values.districtId &&
+			values.wardId &&
+			uniqueProviders.length > 0
+		) {
+			const checkMappings = async () => {
+				setIsCheckingMappings(true)
+				try {
+					const result = await checkAddressMappings({
+						provinceId: values.provinceId!,
+						districtId: values.districtId!,
+						wardId: values.wardId!,
+						providers: uniqueProviders,
+					})
+					setProviderMappings(result)
+
+					// Tự động chọn config đầu tiên có mapping nếu chưa chọn (chỉ khi không phải edit mode)
+					if (!isEditMode && !selectedShippingConfigId) {
+						const providerWithMapping = uniqueProviders.find(
+							(provider) => result[provider]?.hasMapping
+						)
+						if (providerWithMapping) {
+							const configWithMapping = integrationConfigs.find(
+								(config) => config.provider === providerWithMapping
+							)
+							if (configWithMapping) {
+								setSelectedShippingConfigId(configWithMapping.id)
+							}
+						}
+					}
+				} catch (error) {
+					console.error("Failed to check address mappings:", error)
+				} finally {
+					setIsCheckingMappings(false)
+				}
+			}
+
+			checkMappings()
+		} else {
+			setProviderMappings({})
+		}
+		// Loại bỏ selectedShippingConfigId khỏi dependencies để tránh re-check khi click config
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [
+		values.provinceId,
+		values.districtId,
+		values.wardId,
+		uniqueProviders,
+		isEditMode,
+		integrationConfigs,
+	])
 
 	// Customer lookup logic
 	useEffect(() => {
@@ -171,36 +251,15 @@ const TelesaleOrderForm = memo(({
 		const timeoutId = setTimeout(async () => {
 			setIsLookingUpCustomer(true)
 			try {
-				const params: {
-					phone?: string
-					psid?: string
-					conversationId?: string
-				} = { phone: values.phone }
-
-				if (psid) {
-					params.psid = psid
-				}
-				if (conversationId) {
-					params.conversationId = conversationId
-				}
-
-				const result = await lookupCustomerAndTasks(params)
-				const customers: Array<{ id: string; name?: string; phones?: any[] }> = []
-
-				if (result.customerById) {
-					customers.push({
-						id: result.customerById.id,
-						name: result.customerById.name,
-						phones: result.customerById.phones,
-					})
-				}
-				if (result.customerBySearch && result.customerBySearch.id !== result.customerById?.id) {
-					customers.push({
-						id: result.customerBySearch.id,
-						name: result.customerBySearch.name,
-						phones: result.customerBySearch.phones,
-					})
-				}
+				// Gọi API lookup customer mới
+				const customersResult = await lookupCustomer({ phone: values.phone })
+				
+				// Map kết quả về format cần thiết
+				const customers: Array<{ id: string; name?: string; phones?: any[] }> = customersResult.map(customer => ({
+					id: customer.id,
+					name: customer.name,
+					phones: customer.phones,
+				}))
 
 				setLookupCustomers(customers)
 				setShowCustomerSelector(true)
@@ -243,371 +302,249 @@ const TelesaleOrderForm = memo(({
 		return () => clearTimeout(timeoutId)
 	}, [values.phone, task.metadata, task.customerId, setValue, psid, conversationId])
 
+	// Handle customer selection
+	const handleSelectCustomer = useCallback((customer: { id: string; name?: string; phones?: any[] } | null) => {
+		if (customer) {
+			setSelectedCustomerId(customer.id)
+			setValue("customerId", customer.id)
+			setValue("name", customer.name || "")
+			if (customer.phones && customer.phones.length > 0) {
+				const firstPhone = customer.phones[0]
+				setValue("phone", firstPhone.national || firstPhone.international || values.phone)
+			}
+		} else {
+			setSelectedCustomerId(null)
+			setValue("customerId", null)
+		}
+	}, [setValue, values.phone])
+
+	// Handle submit với shipment data
+	const handleSubmit = useCallback(async () => {
+		try {
+			const formData = {
+				name: values.name.trim(),
+				phone: values.phone.trim(),
+				email: values.email?.trim() || "",
+				addressLine: values.addressLine.trim(),
+				provinceId: values.provinceId,
+				districtId: values.districtId,
+				wardId: values.wardId,
+				country: values.country.trim() || "VN",
+				products: values.items,
+				discount: values.discount,
+				shippingFee: values.freeShipping ? 0 : values.shippingFee,
+				freeShipping: values.freeShipping,
+				paymentMethod: values.paymentMethod,
+				notes: values.notes?.trim() || "",
+				customerNote: values.customerNote?.trim() || "",
+			}
+
+			// Chuẩn bị shipment data nếu có config được chọn
+			let shipmentData: {
+				shippingProvider: string
+				shippingMethod: string
+				configId: string
+				shopId?: string
+				serviceTypeId?: number
+				providerProvinceId?: string
+				providerDistrictId?: string
+				providerWardId?: string
+				shipmentItems: Array<{
+					title: string
+					quantity: number
+					price: number
+					weight?: number
+					length?: number
+					width?: number
+					height?: number
+					sku?: string
+					productId?: string
+					orderItemId?: string
+				}>
+			} | undefined
+
+			if (selectedShippingConfigId) {
+				const selectedConfig = integrationConfigs.find(c => c.id === selectedShippingConfigId)
+				if (selectedConfig) {
+					const provider = selectedConfig.provider
+					const mappingResult = providerMappings[provider]
+
+					// Chỉ tạo shipment nếu có mapping
+					if (mappingResult?.hasMapping) {
+						// Lấy provider address IDs từ mapping result
+						const providerProvinceId = mappingResult.province?.providerAddressId
+						const providerDistrictId = mappingResult.district?.providerAddressId
+						const providerWardId = mappingResult.ward?.providerAddressId
+
+						// Map order items thành shipment items
+						const shipmentItems = values.items
+							.filter(item => item.productId && !item.isGift)
+							.map(item => ({
+								title: item.title,
+								quantity: item.quantity,
+								price: item.price,
+								weight: item.weight,
+								length: item.length,
+								width: item.width,
+								height: item.height,
+								productId: item.productId,
+							}))
+
+						if (shipmentItems.length > 0 && providerProvinceId && providerDistrictId && providerWardId) {
+							shipmentData = {
+								shippingProvider: provider,
+								shippingMethod: ShippingMethod.STANDARD,
+								configId: selectedConfig.id,
+								shopId: selectedShopId || undefined,
+								serviceTypeId: selectedServiceTypeId || undefined,
+								providerProvinceId,
+								providerDistrictId,
+								providerWardId,
+								shipmentItems,
+							}
+						}
+					}
+				}
+			}
+
+			if (isEditMode && order?.id) {
+				// Update order
+				const dto = formatUpdateOrderDto({
+					formData,
+					customerId: selectedCustomerId || task.customerId || undefined,
+					shipmentData,
+				})
+
+				const result = await updateOrder(order.id, dto)
+
+				showSuccessToast({
+					title: "Cập nhật đơn hàng thành công",
+					content: `Đã cập nhật đơn hàng #${result.orderNumber} cho ${task.customerName || task.phone}`,
+				})
+
+				onSuccess?.(result)
+			} else {
+				// Create order
+				const dto = formatCreateOrderDto({
+					formData,
+					conversationId,
+					sourcePlatformId: psid,
+					customerId: selectedCustomerId || task.customerId || undefined,
+					channelId,
+					taskId: task.id,
+					orderType: OrderType.PHONE,
+					providerId,
+					shipmentData,
+				})
+
+				const result = await createOrder(dto)
+
+				showSuccessToast({
+					title: "Tạo đơn hàng thành công",
+					content: `Đã tạo đơn hàng #${result.orderNumber} cho ${task.customerName || task.phone}`,
+				})
+
+				updateTask({
+					...task,
+					orderId: result.id,
+					order: {
+						id: result.id,
+						orderNumber: result.orderNumber,
+						orderStatus: result.orderStatus,
+						items: result.items?.map(item => ({
+							id: item.id,
+							title: item.title,
+							quantity: item.quantity,
+							price: item.price,
+							total: item.total,
+						})),
+					},
+				})
+
+				onSuccess?.(result)
+			}
+
+		} catch (error: any) {
+			showErrorToast({
+				title: "Không thể lưu đơn hàng",
+				content: error.message || "Vui lòng thử lại sau",
+			})
+		}
+	}, [
+		values,
+		isEditMode,
+		order?.id,
+		selectedShippingConfigId,
+		selectedShopId,
+		selectedServiceTypeId,
+		integrationConfigs,
+		providerMappings,
+		selectedCustomerId,
+		task,
+		conversationId,
+		psid,
+		channelId,
+		providerId,
+		onSuccess,
+		updateTask,
+	])
+
+	const hasAddressSelected = !!(values.provinceId && values.districtId && values.wardId)
+
 	return (
 		<div className="overflow-hidden bg-slate-100">
 			<div className="p-4 w-[90vw] overflow-y-hidden">
 				<div className="h-[80vh] grid grid-cols-[2fr_3fr] gap-0 bg-white">
-					{/* Column 1: Customer info, Notes */}
-					<div className="h-[80vh] flex flex-col min-h-0 overflow-y-scroll custom-scrollbar rounded-l-md border border-r-0 border-line">
-						<section className="border-r border-line">
-							<header className="flex items-center justify-between border-b border-line px-4 py-3">
-								<div>
-									<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
-										Khách hàng
-									</p>
-									<h5 className="text-[0.8rem] font-semibold text-slate-900">
-										Thông tin liên hệ & địa chỉ
-									</h5>
-								</div>
-							</header>
-							<div className="p-4 space-y-4">
-								{/* Customer Selector */}
-								{(isLookingUpCustomer) && (
-									<div className="space-y-2">
-										<div className="h-4 w-40 bg-slate-200 rounded animate-pulse" />
-										<div className="space-y-2">
-											<div className="h-16 bg-slate-200 rounded-df animate-pulse" />
-											<div className="h-10 bg-slate-200 rounded-df animate-pulse" />
-										</div>
-									</div>
-								)}
-								{!isLookingUpCustomer && showCustomerSelector && (
-									<div className="space-y-1.5">
-										{lookupCustomers.length > 0 && (
-											<>
-												<label className="text-xs font-semibold text-slate-600">
-													Khách hàng tìm thấy ({lookupCustomers.length})
-												</label>
-												<div className="space-y-2">
-													{lookupCustomers.map((customer, index) => (
-														<button
-															key={customer.id}
-															type="button"
-															onClick={() => {
-																setSelectedCustomerId(customer.id)
-																setValue("customerId", customer.id)
-																setValue("name", customer.name || "")
-																if (customer.phones && customer.phones.length > 0) {
-																	const firstPhone = customer.phones[0]
-																	setValue("phone", firstPhone.national || firstPhone.international || values.phone)
-																}
-															}}
-															className={clsx(
-																"w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3",
-																selectedCustomerId === customer.id && "bg-primary/5 border-l-2 border-l-primary"
-															)}
-														>
-															<div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
-																<span className="text-xs font-semibold text-slate-600">{index + 1}</span>
-															</div>
-															<div className="flex-1 min-w-0">
-																<div className="text-sm font-medium text-slate-900 truncate">
-																	{customer.name || "Không có tên"}
-																</div>
-																{customer.phones && customer.phones.length > 0 && (
-																	<div className="text-xs text-slate-500 mt-0.5 truncate">
-																		{customer.phones.map((p: any, idx: number) => (
-																			<span key={idx}>
-																				{p.national || p.international}
-																				{idx < customer.phones!.length - 1 && ", "}
-																			</span>
-																		))}
-																	</div>
-																)}
-															</div>
-															{selectedCustomerId === customer.id && (
-																<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-																	<div className="w-2 h-2 rounded-full bg-white" />
-																</div>
-															)}
-														</button>
-													))}
-												</div>
-											</>
-										)}
+					{/* Column 1: Customer info */}
+					<CustomerInfoSection
+						control={form.control}
+						values={values}
+						errors={errors}
+						availablePhones={availablePhones}
+						isLookingUpCustomer={isLookingUpCustomer}
+						lookupCustomers={lookupCustomers}
+						showCustomerSelector={showCustomerSelector}
+						selectedCustomerId={selectedCustomerId}
+						onSelectCustomer={handleSelectCustomer}
+						onFieldChange={updateField}
+						provinces={provinces}
+						districts={districts}
+						wards={wards}
+						isProvincesLoading={isProvincesLoading}
+						isDistrictsLoading={isDistrictsLoading}
+						isWardsLoading={isWardsLoading}
+						onProvinceChange={handleProvinceChange}
+						onDistrictChange={handleDistrictChange}
+						onWardChange={handleWardChange}
+					/>
 
-										{/* Luôn hiển thị option "Tạo mới" */}
-										<button
-											type="button"
-											onClick={() => {
-												setSelectedCustomerId(null)
-												setValue("customerId", null)
-											}}
-											className={clsx(
-												"w-full text-left p-2 py-3 rounded border transition-colors flex items-center gap-2",
-												selectedCustomerId === null
-													? "border-primary bg-primary/5 border-solid"
-													: "border-dashed border-line hover:border-primary/50 hover:bg-slate-50"
-											)}
-										>
-											<Plus className="w-3 h-3 text-slate-500 flex-shrink-0" />
-											<span className="text-xs font-semibold text-slate-600 flex-1">
-												Tạo khách hàng mới
-											</span>
-											{selectedCustomerId === null && (
-												<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-													<div className="w-2 h-2 rounded-full bg-white" />
-												</div>
-											)}
-										</button>
-									</div>
-								)}
-
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Tên khách hàng *</label>
-										<input
-											type="text"
-											value={values.name}
-											onChange={(e) => updateField("name", e.target.value)}
-											placeholder="Nhập tên khách hàng"
-											className="input-normal"
-										/>
-										{errors.name && <p className="text-xs text-red-600">{errors.name.message}</p>}
-									</div>
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Số điện thoại *</label>
-										<PhoneInput
-											value={values.phone}
-											onChange={(value) => updateField("phone", value)}
-											phoneNumbers={availablePhones}
-											placeholder="Số điện thoại"
-										/>
-										{errors.phone && <p className="text-xs text-red-600">{errors.phone.message}</p>}
-									</div>
-								</div>
-								{/* <div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Email</label>
-										<input
-											type="email"
-											value={values.email}
-											onChange={(e) => updateField("email", e.target.value)}
-											placeholder="Email"
-											className="input-normal"
-										/>
-									</div> */}
-								<div className="space-y-1.5">
-									<label className="text-xs font-semibold text-slate-600">Địa chỉ chi tiết *</label>
-									<input
-										type="text"
-										{...form.register("addressLine")}
-										placeholder="Số nhà, tên đường..."
-										className="input-normal"
-									/>
-									{errors.addressLine && <p className="text-xs text-red-600">{errors.addressLine.message}</p>}
-								</div>
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Quốc gia</label>
-										<input
-											type="text"
-											value={values.country}
-											onChange={(e) => updateField("country", e.target.value)}
-											placeholder="VN"
-											className="input-normal"
-										/>
-									</div>
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Tỉnh / Thành phố *</label>
-										<DefaultSelectDropdown
-											options={provinces}
-											value={values.provinceId || null}
-											onChange={(opt) => handleProvinceChange(opt?.id || "")}
-											getLabel={(opt) => opt.name}
-											getValue={(opt) => opt.id}
-											placeholder={isProvincesLoading ? "Đang tải..." : "Chọn tỉnh/thành phố"}
-											buttonClassName="input-normal"
-											disabled={isProvincesLoading}
-										/>
-										{errors.provinceId && <p className="text-xs text-red-600">{errors.provinceId.message}</p>}
-									</div>
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Quận / Huyện *</label>
-										<DefaultSelectDropdown
-											options={districts}
-											value={values.districtId || null}
-											onChange={(opt) => handleDistrictChange(opt?.id || "")}
-											getLabel={(opt) => opt.name}
-											getValue={(opt) => opt.id}
-											placeholder={
-												!values.provinceId
-													? "Chọn tỉnh trước"
-													: isDistrictsLoading
-														? "Đang tải..."
-														: "Chọn quận/huyện"
-											}
-											buttonClassName="input-normal"
-											disabled={!values.provinceId || isDistrictsLoading}
-										/>
-										{errors.districtId && <p className="text-xs text-red-600">{errors.districtId.message}</p>}
-									</div>
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Phường / Xã *</label>
-										<DefaultSelectDropdown
-											options={wards}
-											value={values.wardId || null}
-											onChange={(opt) => handleWardChange(opt?.id || "")}
-											getLabel={(opt) => opt.name}
-											getValue={(opt) => opt.id}
-											placeholder={
-												!values.districtId
-													? "Chọn quận trước"
-													: isWardsLoading
-														? "Đang tải..."
-														: "Chọn phường/xã"
-											}
-											buttonClassName="input-normal"
-											disabled={!values.districtId || isWardsLoading}
-										/>
-										{errors.wardId && <p className="text-xs text-red-600">{errors.wardId.message}</p>}
-									</div>
-								</div>
-
-								{/* Notes */}
-								<div className="border-t border-line pt-4 space-y-4">
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ</label>
-										<textarea
-											value={values.notes}
-											onChange={(e) => updateField("notes", e.target.value)}
-											placeholder="Nhập ghi chú nội bộ..."
-											className="w-full input-normal min-h-[100px]"
-										/>
-									</div>
-									<div className="space-y-1.5">
-										<label className="text-xs font-semibold text-slate-600">Ghi chú cho khách</label>
-										<textarea
-											value={values.customerNote}
-											onChange={(e) => updateField("customerNote", e.target.value)}
-											placeholder="Thông tin gửi khách hàng..."
-											className="w-full input-normal min-h-[100px]"
-										/>
-									</div>
-								</div>
-							</div>
-						</section>
-					</div>
-
-					{/* Column 2: Right side - Products (top) + Payment & Summary (bottom grid) */}
+					{/* Column 2: Right side - Shipping Config + Products + Payment & Summary */}
 					<div className="h-[80vh] flex flex-col rounded-r-md border border-line">
-						{/* Products Section - Top */}
-						<div className="flex-1 min-h-0 flex flex-col border-b border-line">
-							<section className="h-full overflow-y-hidden flex flex-col">
-								<header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 flex-shrink-0">
-									<div>
-										<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
-											Sản phẩm
-										</p>
-										<h5 className="text-[0.8rem] font-semibold text-slate-900">
-											Danh sách sản phẩm trong đơn
-										</h5>
-									</div>
-									<div className="flex items-center gap-2">
-										<button
-											type="button"
-											onClick={addOrderItem}
-											className="flex items-center gap-1 px-3 py-1.5 text-[0.775rem] font-semibold rounded bg-primary text-white hover:bg-primary-dark transition"
-										>
-											<Plus className="w-4 h-4" />
-											Thêm sản phẩm
-										</button>
-									</div>
-								</header>
-								<div className="flex-1 overflow-y-auto custom-scrollbar">
-									<div className="overflow-x-auto custom-scrollbar">
-										<table className="w-full text-xs border border-line rounded-lg overflow-hidden">
-											<thead className="bg-slate-50 text-slate-600">
-												<tr>
-													<th className="px-3 py-2 w-10 text-left font-semibold">#</th>
-													<th className="px-3 py-2 text-left font-semibold min-w-[180px]">Sản phẩm</th>
-													<th className="px-3 py-2 text-left font-semibold w-40">Đơn giá</th>
-													<th className="px-3 py-2 text-left font-semibold w-28">Số lượng</th>
-													<th className="px-3 py-2 text-center font-semibold w-24">Tặng kèm</th>
-													<th className="px-3 py-2 text-right font-semibold w-32">Thành tiền</th>
-													<th className="px-3 py-2 text-center font-semibold w-16">Xóa</th>
-												</tr>
-											</thead>
-											<tbody>
-												{itemFields.map((field, index) => {
-													const item = values.items[index]
-													return (
-														<tr
-															key={field.id}
-															className="group border-t border-line even:bg-slate-50/40 text-slate-800"
-														>
-															<td className="px-3 py-2">
-																<span className="rounded-full bg-slate-100 text-slate-600 px-2 py-1 text-[0.7rem] font-semibold">
-																	{index + 1}
-																</span>
-															</td>
-															<td className="px-3 py-2">
-																<DefaultSelectDropdown
-																	options={availableProducts}
-																	value={item.productId || null}
-																	allowClear
-																	onChange={(opt) => selectProduct(index, opt)}
-																	getLabel={(opt) => `${opt.name}${opt.unit ? ` - ${opt.unit}` : ""}`}
-																	getValue={(opt) => opt.id}
-																	placeholder="Chọn sản phẩm"
-																	buttonClassName="!py-2 !text-xs !rounded-md"
-																	dropdownClassName="!min-w-[280px]"
-																	optionTextClassName="text-xs"
-																	usePortal={true}
-																/>
-															</td>
-															<td className="px-3 py-2">
-																<CurrencyInput
-																	value={item.price}
-																	onChange={(value) => updateOrderItem(index, "price", value)}
-																	placeholder="0"
-																/>
-															</td>
-															<td className="px-3 py-2">
-																<input
-																	type="number"
-																	min={1}
-																	value={item.quantity}
-																	onChange={(e) => updateOrderItem(index, "quantity", Number(e.target.value))}
-																	className="input-normal !py-2 !text-xs"
-																/>
-															</td>
-															<td className="px-3 py-2 text-center">
-																<input
-																	type="checkbox"
-																	checked={item.isGift || false}
-																	onChange={(e) => updateOrderItem(index, "isGift", e.target.checked)}
-																	className="rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"
-																	title="Hàng tặng kèm - không tính vào tổng đơn hàng"
-																/>
-															</td>
-															<td className="px-3 py-2 text-right text-[0.85rem] font-semibold text-slate-900">
-																{item.isGift ? (
-																	<span className="text-slate-400 line-through">
-																		{formatViCurrency(item.quantity * item.price)}
-																	</span>
-																) : (
-																	formatViCurrency(item.quantity * item.price)
-																)}
-															</td>
-															<td className="px-3 py-2 flex items-center justify-center">
-																<button
-																	type="button"
-																	onClick={() => removeOrderItem(index)}
-																	className="inline-flex items-center justify-center p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
-																	title="Xóa sản phẩm"
-																>
-																	<Trash size={16} />
-																</button>
-															</td>
-														</tr>
-													)
-												})}
-											</tbody>
-										</table>
-									</div>
-								</div>
-							</section>
-						</div>
+						{/* Shipping Config Section - Top */}
+						<TelesaleShippingConfigSection
+							configs={integrationConfigs}
+							selectedConfigId={selectedShippingConfigId}
+							onSelectConfig={setSelectedShippingConfigId}
+							isLoading={isLoadingIntegrationConfigs}
+							providerMappings={providerMappings}
+							isCheckingMappings={isCheckingMappings}
+							hasAddressSelected={hasAddressSelected}
+							selectedShopId={selectedShopId}
+							selectedServiceTypeId={selectedServiceTypeId}
+							onSelectShop={setSelectedShopId}
+							onSelectServiceType={setSelectedServiceTypeId}
+						/>
+
+						{/* Products Section */}
+						<OrderProductsSection
+							itemFields={itemFields}
+							values={values}
+							availableProducts={availableProducts}
+							onAddItem={addOrderItem}
+							onRemoveItem={removeOrderItem}
+							onUpdateItem={updateOrderItem}
+							onSelectProduct={selectProduct}
+						/>
 
 						{/* Payment & Summary Section - Bottom Grid */}
 						<div className="grid grid-cols-2 gap-0 flex-shrink-0">
@@ -740,4 +677,3 @@ const TelesaleOrderForm = memo(({
 TelesaleOrderForm.displayName = "TelesaleOrderForm"
 
 export default TelesaleOrderForm
-

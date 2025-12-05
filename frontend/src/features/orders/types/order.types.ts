@@ -219,6 +219,19 @@ export interface CreateOrderItemDto {
   height?: number
 }
 
+export interface CreateOrderShipmentItemDto {
+  title: string
+  quantity: number
+  price: number
+  weight?: number
+  length?: number
+  width?: number
+  height?: number
+  sku?: string
+  productId?: string
+  orderItemId?: string
+}
+
 export interface CreateOrderDto {
   orderType?: OrderType
   conversationId?: string
@@ -245,6 +258,11 @@ export interface CreateOrderDto {
   shippingCountry?: string
   shippingMethod?: ShippingMethod
   shippingProvider?: ShippingProvider
+  // Order shipment fields (optional - chỉ tạo nếu có các field này)
+  configId?: string
+  shopId?: string
+  serviceTypeId?: number
+  shipmentItems?: CreateOrderShipmentItemDto[]
   notes?: string
   customerNote?: string
 }

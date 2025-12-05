@@ -8,6 +8,7 @@ import {
 } from "typeorm";
 import { OrderEntity } from "./order.entity";
 import { OrderShipmentHistoryEntity } from "./order-shipment-history.entity";
+import { OrderShipmentItemEntity } from "./order-shipment-item.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { ShippingProvider, ShippingMethod, ShipmentStatus } from "src/shared/enums/order.enums";
 import { User } from "src/domains/users/entities/user.entity";
@@ -141,6 +142,14 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
     cascade: true,
   })
   history: OrderShipmentHistoryEntity[];
+
+  /**
+   * Quan hệ với các kiện hàng trong vận đơn
+   */
+  @OneToMany(() => OrderShipmentItemEntity, (item) => item.shipment, {
+    cascade: true,
+  })
+  items: OrderShipmentItemEntity[];
 }
 
 export interface ShipmentStatusTimeline {

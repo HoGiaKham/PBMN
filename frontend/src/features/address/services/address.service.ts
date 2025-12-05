@@ -207,3 +207,31 @@ export async function getMappedWards(
   const query = buildQueryParams({ provider, districtId })
   return httpRequest("/addresses/mapped/wards", { method: "GET", query })
 }
+
+/**
+ * Kiểm tra mappings cho nhiều providers cùng lúc
+ * Trả về map: key là provider, value là các mappings tìm được
+ */
+export interface CheckAddressMappingsParams {
+  provinceId: string
+  districtId: string
+  wardId: string
+  providers: string[] // Array of IntegrationProvider
+}
+
+export interface ProviderMappingResult {
+  provider: string
+  hasMapping: boolean
+  province?: MappedAddressCache
+  district?: MappedAddressCache
+  ward?: MappedAddressCache
+}
+
+export async function checkAddressMappings(
+  params: CheckAddressMappingsParams
+): Promise<Record<string, ProviderMappingResult>> {
+  return httpRequest("/addresses/mappings/check", {
+    method: "POST",
+    body: params,
+  })
+}
