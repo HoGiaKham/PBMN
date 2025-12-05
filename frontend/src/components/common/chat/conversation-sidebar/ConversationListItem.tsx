@@ -2,11 +2,11 @@
 
 import { FacebookConversation } from "@/features/conversation/types"
 import { formatMessageTime } from "@/lib/server"
-import { getFacebookProfilePictureUrl } from "@/lib/shared/utils/facebook-profile-picture"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
+import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import clsx from "clsx"
 import Image from "next/image"
-import { memo, useEffect, useMemo, useRef, useState } from "react"
+import { memo, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
@@ -38,13 +38,15 @@ export const ConversationListItem = memo(function ConversationListItem({
   const [isImageLoaded, setIsImageLoaded] = useState(false)
   const phoneNumbers = flattenPhoneNumberVariants(conversation.phoneNumbers)
 
-  // Generate URL trực tiếp cho Next.js API route (trả về image, không cần fetch API)
-  const profilePictureUrl = useMemo(
-    () =>
-      hasBeenVisible || isSelected
-        ? getFacebookProfilePictureUrl(conversation.psid, accessToken, { width: 44, height: 44 })
-        : undefined,
-    [hasBeenVisible, isSelected, conversation.psid, accessToken],
+  // Fetch Facebook profile picture trực tiếp từ Facebook API với React Query
+  const { data: profilePictureUrl } = useFacebookProfilePicture(
+    conversation.psid,
+    accessToken,
+    {
+      enabled: hasBeenVisible || isSelected,
+      width: 44,
+      height: 44,
+    },
   )
 
   useEffect(() => {
@@ -134,7 +136,7 @@ export const ConversationListItem = memo(function ConversationListItem({
                 "min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line object-cover transition-opacity duration-150",
                 !isImageLoaded && "opacity-0",
               )}
-              unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
+              unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho external URL
               loading="lazy"
               onLoad={() => setIsImageLoaded(true)}
               onError={(e) => {
