@@ -30,6 +30,7 @@ export interface ConversationFilters {
   fromDate?: Date | null
   toDate?: Date | null
   timePreset?: TimePreset | null
+  adId?: string
 }
 
 interface UseConversationsProps {
@@ -58,6 +59,7 @@ interface UseConversationsReturn {
   handleUnassignUser: (conversationId: string) => Promise<void>
   getSettings: (channelId: string) => any
   clearFilters: () => void
+  updateConversation: (conversationId: string, updates: Partial<FacebookConversation>) => void
 }
 
 /**
@@ -173,6 +175,7 @@ export function useConversations({
       readByMe: filters.readByMe,
       fromDate: filters.fromDate || undefined, // Convert null to undefined
       toDate: filters.toDate || undefined, // Convert null to undefined
+      adId: filters.adId || undefined,
       limit: 50,
       page: 1,
     }
@@ -663,6 +666,70 @@ export function useConversations({
     }
   }, [selectedId, queryClient])
 
+  // Hàm để update conversation trong state (dùng cho các action như mark as unread)
+  const updateConversation = useCallback(
+    (conversationId: string, updates: Partial<FacebookConversation>) => {
+      setConversationsState((prev) => {
+        const isSelected = selectedId === conversationId
+        const exists = prev.some((c) => c.id === conversationId)
+
+        if (!exists) {
+          return prev
+        }
+
+        // Update conversation
+        const updated = prev.find((c) => c.id === conversationId)!
+        const updatedConv = { ...updated, ...updates }
+
+        // Nếu là conversation đang select → chỉ update field, KHÔNG sort
+        if (isSelected) {
+          return prev.map((c) => {
+            if (c.id === conversationId) {
+              return updatedConv
+            }
+            return c
+          })
+        }
+
+        // Nếu không phải conversation đang select → update và sort lại
+        // Tách conversation đang select ra (nếu có) để không bị ảnh hưởng
+        const selectedConv = prev.find((c) => c.id === selectedId)
+        const selectedIndex =
+          selectedId && selectedConv ? prev.findIndex((c) => c.id === selectedId) : -1
+
+        // Update conversation
+        const updatedList = prev.map((c) => {
+          if (c.id === conversationId) {
+            return updatedConv
+          }
+          return c
+        })
+
+        // Tách conversation đang select và conversation vừa update ra
+        const otherConvs = updatedList.filter(
+          (c) => c.id !== selectedId && c.id !== conversationId,
+        )
+
+        // Tìm vị trí thích hợp cho conversation vừa update
+        const insertPosition = findInsertPosition(updatedConv, otherConvs)
+
+        // Insert conversation vào vị trí đúng
+        const newList = [...otherConvs]
+        newList.splice(insertPosition, 0, updatedConv)
+
+        // Insert conversation đang select vào vị trí cũ (nếu có)
+        if (selectedId && selectedConv && selectedIndex >= 0) {
+          const adjustedIndex =
+            insertPosition <= selectedIndex ? selectedIndex + 1 : selectedIndex
+          newList.splice(adjustedIndex, 0, selectedConv)
+        }
+
+        return newList
+      })
+    },
+    [selectedId],
+  )
+
   return {
     conversations,
     selectedId,
@@ -683,6 +750,7 @@ export function useConversations({
     handleUnassignUser,
     getSettings,
     clearFilters,
+    updateConversation,
   }
 }
 

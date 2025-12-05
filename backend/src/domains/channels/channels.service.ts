@@ -35,7 +35,7 @@ export class ChannelsService {
 
     private readonly tagsService: ConversationTagsService,
     private readonly templatesService: QuickReplyTemplateService,
-  ) {}
+  ) { }
 
   async getAll(
     userId: string,
@@ -262,7 +262,8 @@ export class ChannelsService {
           "user.fullName AS fullName",
         ])
         .where("ac.channelId IN (:...channelIds)", { channelIds })
-        .getRawMany<{ channelId: string; userId: string; fullName: string }>(),
+        .andWhere("ac.isActive = :isActive", { isActive: true })
+        .getRawMany<{ channelid: string; userid: string; fullname: string }>(),
     ]);
 
     // Group tags theo channelId
@@ -292,11 +293,11 @@ export class ChannelsService {
     // Group users theo channelId và deduplicate theo userId
     const usersByChannelId = connectedUsers.reduce(
       (acc, row) => {
-        const { channelId, userId, fullName } = row;
-        if (!acc[channelId]) {
-          acc[channelId] = new Map<string, { id: string; fullName: string }>();
+        const { channelid, userid, fullname } = row;
+        if (!acc[channelid]) {
+          acc[channelid] = new Map<string, { id: string; fullName: string }>();
         }
-        acc[channelId].set(userId, { id: userId, fullName });
+        acc[channelid].set(userid, { id: userid, fullName: fullname });
         return acc;
       },
       {} as Record<string, Map<string, { id: string; fullName: string }>>,
@@ -304,6 +305,7 @@ export class ChannelsService {
 
     // Tạo settings map cho từng channel
     const settingsMap: Record<string, ChannelSettingsDto> = {};
+
     channelIds.forEach((channelId) => {
       settingsMap[channelId] = {
         channelId,

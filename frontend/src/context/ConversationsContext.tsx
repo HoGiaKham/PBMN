@@ -25,6 +25,7 @@ export interface ConversationsContextValue {
   handleUnassignUser: (conversationId: string) => Promise<void>
   getSettings: (channelId: string) => any
   clearFilters: () => void
+  updateConversation: (conversationId: string, updates: Partial<FacebookConversation>) => void
 }
 
 export const ConversationsContext = createContext<ConversationsContextValue | null>(null)

@@ -6,6 +6,7 @@ import { ConversationController } from "./conversation.controller";
 import { ConversationRepository } from "./repositories/conversation.repository";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ConversationAdClickEntity } from "../conversation-ad-clicks/entities/conversation-ad-click.entity";
+import { MarkConversationAsUnreadUseCase } from "./application/use-cases/mark-conversation-as-unread.usecase";
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ConversationAdClickEntity } from "../conversation-ad-clicks/entities/co
       provide: ConversationRepositoryToken,
       useClass: ConversationRepository,
     },
+    MarkConversationAsUnreadUseCase,
   ],
   exports: [ConversationService, ConversationRepositoryToken],
 })

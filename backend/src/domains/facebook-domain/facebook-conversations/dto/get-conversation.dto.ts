@@ -3,10 +3,9 @@ import {
   IsArray,
   IsBoolean,
   IsDate,
-  IsNumber,
   IsOptional,
   IsString,
-  ValidateIf,
+  ValidateIf
 } from "class-validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 
@@ -82,4 +81,8 @@ export class GetConversationsSearchDto extends PaginatedQuery {
   @Type(() => Date)
   @IsDate()
   toDate?: Date;
+
+  @IsOptional()
+  @IsString()
+  adId?: string;
 }

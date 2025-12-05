@@ -89,7 +89,13 @@ export const menuItems: MenuItem[] = [
         href: "/report/telesales-task/marketing",
         icon: <GrLineChart size={sizeIcon} />,
         permission: "main.report.ad-spend",
-      },
+      }, 
+      {
+        label: "Báo cáo tin nhắn",
+        href: "/report/user-chat-statistic",
+        icon: <GrLineChart size={sizeIcon} />,
+        permission: "main.report.user-chat-statistic",
+      }, 
     ],
   },
   {

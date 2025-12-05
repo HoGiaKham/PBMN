@@ -103,21 +103,23 @@ export default function ConversationAssigneeSelector() {
                   <div className="px-3 py-1 text-[0.75rem] font-semibold text-slate-500 uppercase">
                     Gán cho người khác
                   </div>
-                  {channelUsers.map((user: { id: number; fullName: string }) => (
-                    <button
-                      key={user.id}
-                      type="button"
-                      onClick={() => handleAssignToUser(user.id)}
-                      className="w-full text-left flex items-center gap-3 px-3 py-2 transition-all hover:bg-slate-50 border border-l-0 border-r-0 border-transparent hover:border-slate-200"
-                    >
-                      <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
-                        <span className="text-[0.7rem] font-semibold text-blue-600">
-                          {user.fullName.charAt(0).toUpperCase()}
-                        </span>
-                      </div>
-                      <span className="text-[0.8rem] text-slate-700">{user.fullName}</span>
-                    </button>
-                  ))}
+                  <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
+                    {channelUsers.map((user: { id: number; fullName: string }) => (
+                      <button
+                        key={user.id}
+                        type="button"
+                        onClick={() => handleAssignToUser(user.id)}
+                        className="w-full text-left flex items-center gap-3 px-3 py-2 transition-all hover:bg-slate-50 border border-l-0 border-r-0 border-transparent hover:border-slate-200"
+                      >
+                        <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center">
+                          <span className="text-[0.7rem] font-semibold text-blue-600">
+                            {user.fullName.charAt(0).toUpperCase()}
+                          </span>
+                        </div>
+                        <span className="text-[0.8rem] text-slate-700">{user.fullName}</span>
+                      </button>
+                    ))}
+                  </div>
                 </>
               )}
 
