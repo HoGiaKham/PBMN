@@ -1,24 +1,13 @@
 import { Injectable } from "@nestjs/common";
-import { FacebookProducer } from "src/interfaces/queue/producers/facebook.producer";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
-import { WebhookLogWebhookDbRepository } from "./repositories/webhook-log-webhook-db.repository";
 import { WebhookLog } from "./models/webhook-log.model";
+import { WebhookLogWebhookDbRepository } from "./repositories/webhook-log-webhook-db.repository";
 
 @Injectable()
 export class WebhookService {
   constructor(
     private readonly webhookDbRepo: WebhookLogWebhookDbRepository,
-    private readonly producer: FacebookProducer,
-  ) {}
-
-  async handleWebhook(source: string, payload: any) {
-    const webhookLogId = await this.webhookDbRepo.create({ source, payload });
-    return await this.producer.enqueueWebhook({
-      source,
-      payload,
-      webhookLogId,
-    });
-  }
+  ) { }
 
   async updateWebhookLog(
     id: string,

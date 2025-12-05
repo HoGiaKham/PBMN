@@ -24,6 +24,8 @@ export class FacebookWebhookProducer {
     return this.queue.add(JOBS.WEBHOOK_EVENT, payload, {
       jobId: `${JOBS.WEBHOOK_EVENT}:${jobId}:${timestamp}`,
       delay: options?.delay ?? 0,
+      removeOnComplete: true,
+      removeOnFail: true,
     });
   }
 }

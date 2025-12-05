@@ -26,6 +26,10 @@ import { FacebookReferralExecutor } from "./facebook-referral.executor";
     BullModule.registerQueue({
       name: QUEUES.FACEBOOK_WEBHOOK,
       configKey: WEBHOOK_QUEUE_CONNECTION,
+      defaultJobOptions: {
+        removeOnComplete: true,
+        removeOnFail: true,
+      },
     }),
     FacebookConversationModule,
     FacebookMessageModule,

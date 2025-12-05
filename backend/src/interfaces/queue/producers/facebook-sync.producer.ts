@@ -46,6 +46,8 @@ export class FacebookSyncProducer {
 
     return this.queue.add(JOBS.SYNC_ACCOUNT, payload, {
       jobId: `${JOBS.SYNC_ACCOUNT}:user_${payload.userId}:account_${payload.accountId}:${timestamp}`,
+      removeOnComplete: true,
+      removeOnFail: true,
     });
   }
 
@@ -66,6 +68,8 @@ export class FacebookSyncProducer {
 
     return this.queue.add(JOBS.SYNC_AD_ACCOUNT, payload, {
       jobId: `${JOBS.SYNC_AD_ACCOUNT}:user_${payload.userId}:account_${payload.accountId}:${timestamp}`,
+      removeOnComplete: true,
+      removeOnFail: true,
     });
   }
 
