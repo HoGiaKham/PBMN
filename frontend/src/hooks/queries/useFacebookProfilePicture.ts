@@ -37,7 +37,7 @@ export function useFacebookProfilePicture(
 			}
 
 			try {
-				const url = `https://graph.facebook.com/v23.0/${psid}?fields=profile_pic&access_token=${accessToken}`
+				const url = `https://graph.facebook.com/v24.0/${psid}?fields=profile_pic&access_token=${accessToken}`
 				const response = await fetch(url)
 
 				if (!response.ok) {
@@ -53,7 +53,7 @@ export function useFacebookProfilePicture(
 		},
 		enabled: options?.enabled !== false && !!psid && !!accessToken,
 		staleTime: 1000 * 60 * 60 * 24, // Cache 24 hours
-		retry: 3, // Retry 3 lần khi fail
+		retry: 10, // Retry 10 lần khi fail
 		retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
 		refetchOnWindowFocus: false,
 	})

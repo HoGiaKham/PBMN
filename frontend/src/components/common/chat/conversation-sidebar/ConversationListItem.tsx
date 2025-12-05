@@ -3,9 +3,9 @@
 import { FacebookConversation } from "@/features/conversation/types"
 import { formatMessageTime } from "@/lib/server"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
+import { FacebookProfilePicture } from "@/components/common/chat/conversation-sidebar/FacebookProfilePicture"
 import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import clsx from "clsx"
-import Image from "next/image"
 import { memo, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { FaSquarePhone } from "react-icons/fa6"
@@ -35,23 +35,19 @@ export const ConversationListItem = memo(function ConversationListItem({
   const observerRef = useRef<IntersectionObserver | null>(null)
   const [isInView, setIsInView] = useState(false)
   const [hasBeenVisible, setHasBeenVisible] = useState(false)
-  const [isImageLoaded, setIsImageLoaded] = useState(false)
   const phoneNumbers = flattenPhoneNumberVariants(conversation.phoneNumbers)
+  const shouldRenderMedia = hasBeenVisible || isSelected
 
-  // Fetch Facebook profile picture trực tiếp từ Facebook API với React Query
+  // Lấy profilePictureUrl để truyền vào onSelect callback
   const { data: profilePictureUrl } = useFacebookProfilePicture(
     conversation.psid,
     accessToken,
     {
-      enabled: hasBeenVisible || isSelected,
+      enabled: shouldRenderMedia,
       width: 44,
       height: 44,
     },
   )
-
-  useEffect(() => {
-    setIsImageLoaded(false)
-  }, [profilePictureUrl])
 
   useEffect(() => {
     if (showTagsTooltip && buttonRef.current) {
@@ -109,7 +105,6 @@ export const ConversationListItem = memo(function ConversationListItem({
   }, [isInView, showTagsTooltip])
 
   const isAssigned = !!conversation.assignedUserId
-  const shouldRenderMedia = hasBeenVisible || isSelected
 
   return (
     <div
@@ -122,33 +117,14 @@ export const ConversationListItem = memo(function ConversationListItem({
       )}
     >
       <div className="relative min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px]">
-        {shouldRenderMedia ? (
-          <>
-            {!isImageLoaded && (
-              <div className="absolute inset-0 rounded-full border border-line bg-slate-200 animate-pulse" />
-            )}
-            <Image
-              src={profilePictureUrl || "/images/avatar-placeholder.png"}
-              alt={conversation.userName || "User"}
-              width={44}
-              height={44}
-              className={clsx(
-                "min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full border border-line object-cover transition-opacity duration-150",
-                !isImageLoaded && "opacity-0",
-              )}
-              unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho external URL
-              loading="lazy"
-              onLoad={() => setIsImageLoaded(true)}
-              onError={(e) => {
-                setIsImageLoaded(true)
-                const img = e.target as HTMLImageElement
-                img.src = "/images/avatar-placeholder.png"
-              }}
-            />
-          </>
-        ) : (
-          <div className="absolute inset-0 rounded-full border border-line bg-slate-200 animate-pulse" />
-        )}
+        <FacebookProfilePicture
+          psid={conversation.psid}
+          accessToken={accessToken}
+          enabled={shouldRenderMedia}
+          size={44}
+          alt={conversation.userName || "User"}
+          className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px]"
+        />
         {hasUnread && (
           <div className="absolute -top-1 -right-1 min-w-[20px] h-[20px] px-1 bg-blue-800 text-white rounded-full border-2 border-white flex items-center justify-center text-[0.675rem] font-bold leading-none">
             <p className="mt-0.5">{conversation.unreadCount}</p>
