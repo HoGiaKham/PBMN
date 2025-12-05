@@ -8,6 +8,10 @@ import { FacebookWebhookJob } from "../shared/types/facebook-webhook-job";
 const facebookQueue = new Queue(QUEUES.FACEBOOK_WEBHOOK, {
 	connection: env.redis,
 	prefix: PREFIX_QUEUE,
+	defaultJobOptions: {
+		removeOnComplete: true,
+		removeOnFail: true,
+	},
 });
 
 export async function enqueueFacebookWebhook(
@@ -21,5 +25,7 @@ export async function enqueueFacebookWebhook(
 	return facebookQueue.add(JOBS.WEBHOOK_EVENT, payload, {
 		jobId: `${JOBS.WEBHOOK_EVENT}-${safeJobId}-${timestamp}`,
 		delay: options?.delay ?? 0,
+		removeOnComplete: true,
+		removeOnFail: true,
 	});
 }
