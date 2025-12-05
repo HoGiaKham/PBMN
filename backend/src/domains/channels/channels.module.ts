@@ -20,6 +20,7 @@ import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ChannelSyncLogService } from "./channel-sync-log.service";
 import { ChannelSyncLogController } from "./channel-sync-log.controller";
 import { User } from "../users/entities/user.entity";
+import { FindUserOwnerChannelUseCase } from "./application/use-cases/find-user-owner-channel.usecase";
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { User } from "../users/entities/user.entity";
     AdChannelsService,
     AdChannelWorkflowsService,
     ChannelSyncLogService,
+    FindUserOwnerChannelUseCase,
     {
       provide: ChannelSyncLogRepositoryToken,
       useClass: ChannelSyncLogRepository,
@@ -58,6 +60,7 @@ import { User } from "../users/entities/user.entity";
     AdChannelWorkflowsService,
     ChannelSyncLogService,
     ChannelSyncLogRepositoryToken,
+    FindUserOwnerChannelUseCase,
   ],
 })
 export class ChannelsModule {}

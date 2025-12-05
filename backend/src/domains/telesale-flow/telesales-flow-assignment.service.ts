@@ -860,6 +860,29 @@ export class TelesalesFlowAssignmentService {
     });
   }
 
+  async getChannelsByFlowId(flowId: string): Promise<Array<{ channelId: string; providerId: string; providerName: string }>> {
+    // Query trực tiếp theo flowId từ TelesalesFlowAssignmentChannelEntity với join Channel
+    // Dùng innerJoin và addSelect thay vì innerJoinAndSelect với select để đảm bảo load được relation
+    const flowChannels = await this.flowChannelRepository
+      .createQueryBuilder("fc")
+      .innerJoin("fc.channel", "channel")
+      .addSelect([
+        "channel.id",
+        "channel.providerId",
+        "channel.providerName",
+      ])
+      .where("fc.flowId = :flowId", { flowId })
+      .getMany(); 
+
+    return flowChannels
+      .filter((fc) => fc.channel !== null && fc.channel !== undefined)
+      .map((fc) => ({
+        channelId: fc.channel.id,
+        providerId: fc.channel.providerId,
+        providerName: fc.channel.providerName,
+      }));
+  }
+
   async getLeadAssignmentMatrix(
     userId: string,
   ): Promise<FlowUserMatrixGroupDto[]> {

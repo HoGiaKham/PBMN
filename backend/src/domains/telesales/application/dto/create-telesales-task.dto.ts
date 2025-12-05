@@ -75,4 +75,16 @@ export class CreateTelesalesTaskDto {
   @IsString()
   @Length(1, 5000)
   note?: string;
+
+  @IsOptional()
+  @IsUUID7()
+  channelId?: string;
+
+  @IsOptional()
+  @IsString()
+  providerId?: string;
+
+  @IsOptional()
+  @IsString()
+  providerName?: string;
 }

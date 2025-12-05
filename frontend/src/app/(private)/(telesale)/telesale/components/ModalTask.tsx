@@ -5,11 +5,14 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { createTelesalesTask } from "@/features/telesales/services/telesales-task.service"
+import { createTelesalesTask, getChannelsByFlowId } from "@/features/telesales/services/telesales-task.service"
 import { FormEvent, useEffect, useMemo, useState } from "react"
 import { LuLoader } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import { FlowWithGroups, GroupWithUsers, UserInGroup } from "@/features/telesales/types/telesales-user-settings.type"
+import { useQuery } from "@tanstack/react-query"
+import { queryClientParams } from "@/lib/server"
+import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
 
 interface ModalTaskProps {
   isOpen: boolean
@@ -32,8 +35,21 @@ export default function ModalTask({
   const [selectedFlow, setSelectedFlow] = useState<FlowWithGroups | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<GroupWithUsers | null>(null)
   const [selectedUser, setSelectedUser] = useState<UserInGroup | null>(null)
+  const [selectedChannel, setSelectedChannel] = useState<{ channelId: string; providerId: string; providerName: string } | null>(null)
+  const [selectedSourceType, setSelectedSourceType] = useState<TelesalesTaskSourceType | null>(null)
   const [assignmentType, setAssignmentType] = useState<"manual" | "auto">("manual")
   const [submitting, setSubmitting] = useState(false)
+
+  // Query channels khi flow được chọn
+  const { data: availableChannels, isLoading: isLoadingChannels } = useQuery({
+    queryKey: ["telesales-flow-channels", selectedFlow?.flowId],
+    queryFn: () => {
+      if (!selectedFlow?.flowId) return Promise.resolve([])
+      return getChannelsByFlowId(selectedFlow.flowId)
+    },
+    enabled: !!selectedFlow?.flowId,
+    ...queryClientParams,
+  })
 
   // Lấy danh sách flows từ userSettings (trả về object gốc)
   const availableFlows = useMemo(() => {
@@ -53,6 +69,14 @@ export default function ModalTask({
     return selectedGroup.users
   }, [selectedGroup])
 
+  // Danh sách source type options
+  const sourceTypeOptions = useMemo(() => [
+    { value: TelesalesTaskSourceType.FACEBOOK_PAGE, label: "Facebook Page" },
+    { value: TelesalesTaskSourceType.FACEBOOK_ADS, label: "Facebook Ads" },
+    { value: TelesalesTaskSourceType.FACEBOOK_POST, label: "Facebook Post" },
+    { value: TelesalesTaskSourceType.LADI_PAGE, label: "Ladi Page" },
+  ], [])
+
   // Reset khi đóng modal
   useEffect(() => {
     if (isOpen) {
@@ -62,17 +86,27 @@ export default function ModalTask({
       setSelectedFlow(null)
       setSelectedGroup(null)
       setSelectedUser(null)
+      setSelectedChannel(null)
+      setSelectedSourceType(null)
       setAssignmentType("manual")
     }
   }, [isOpen])
 
-  // Reset group và user khi flow thay đổi
+  // Reset group, user và channel khi flow thay đổi
   useEffect(() => {
     if (selectedFlow) {
       setSelectedGroup(null)
       setSelectedUser(null)
+      setSelectedChannel(null)
     }
   }, [selectedFlow])
+
+  // Set default channel khi channels load xong
+  useEffect(() => {
+    if (availableChannels && availableChannels.length > 0 && !selectedChannel) {
+      setSelectedChannel(availableChannels[0])
+    }
+  }, [availableChannels, selectedChannel])
 
   // Reset user khi group thay đổi
   useEffect(() => {
@@ -149,8 +183,11 @@ export default function ModalTask({
         assignedByUserId: currentUserId,
         groupUserId: selectedGroup.groupId,
         flowId: selectedFlow.flowId,
-        sourceType: undefined,
+        sourceType: selectedSourceType || undefined,
         note: note.trim() || undefined,
+        channelId: selectedChannel?.channelId,
+        providerId: selectedChannel?.providerId,
+        providerName: selectedChannel?.providerName,
       })
 
       showToast({
@@ -166,6 +203,8 @@ export default function ModalTask({
       setSelectedFlow(null)
       setSelectedGroup(null)
       setSelectedUser(null)
+      setSelectedChannel(null)
+      setSelectedSourceType(null)
       setAssignmentType("manual")
 
       onSuccess?.()
@@ -190,6 +229,8 @@ export default function ModalTask({
       setSelectedFlow(null)
       setSelectedGroup(null)
       setSelectedUser(null)
+      setSelectedChannel(null)
+      setSelectedSourceType(null)
       setAssignmentType("manual")
       onClose()
     }
@@ -227,7 +268,7 @@ export default function ModalTask({
               </label>
               <DefaultSelectDropdown
                 options={availableFlows}
-                value={selectedFlow}
+                value={selectedFlow?.flowId}
                 onChange={(opt) => setSelectedFlow(opt || null)}
                 getLabel={(opt) => opt.flowName}
                 getValue={(opt) => opt.flowId}
@@ -246,7 +287,7 @@ export default function ModalTask({
               </label>
               <DefaultSelectDropdown
                 options={availableGroups}
-                value={selectedGroup}
+                value={selectedGroup?.groupId}
                 onChange={(opt) => setSelectedGroup(opt || null)}
                 getLabel={(opt) => opt.groupName}
                 getValue={(opt) => opt.groupId}
@@ -263,12 +304,47 @@ export default function ModalTask({
               </label>
               <DefaultSelectDropdown
                 options={assignableUsers}
-                value={selectedUser}
+                value={selectedUser?.userId}
                 onChange={(opt) => setSelectedUser(opt || null)}
                 getLabel={(opt) => opt.fullName || opt.username || "Không có tên"}
                 getValue={(opt) => opt.userId}
                 placeholder="Chọn người đảm nhận"
                 disabled={submitting || !selectedGroup || assignmentType === "auto"}
+                buttonClassName="w-full"
+                contentMaxHeight="200px"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Kênh
+              </label>
+              <DefaultSelectDropdown
+                options={availableChannels || []}
+                value={selectedChannel?.channelId}
+                onChange={(opt) => setSelectedChannel(opt || null)}
+                getLabel={(opt) => opt.providerName || "Không có tên"}
+                getValue={(opt) => opt.channelId}
+                placeholder={isLoadingChannels ? "Đang tải..." : "Chọn kênh"}
+                disabled={submitting || !selectedFlow || isLoadingChannels}
+                buttonClassName="w-full"
+                contentMaxHeight="200px"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Nguồn dữ liệu
+              </label>
+              <DefaultSelectDropdown
+                options={sourceTypeOptions}
+                value={selectedSourceType}
+                onChange={(opt) => setSelectedSourceType(opt ? opt.value : null)}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                placeholder="Chọn nguồn dữ liệu"
+                disabled={submitting}
                 buttonClassName="w-full"
                 contentMaxHeight="200px"
               />

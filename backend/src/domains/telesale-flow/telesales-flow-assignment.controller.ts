@@ -33,6 +33,11 @@ export class TelesalesFlowAssignmentController {
     return this.flowService.getAssignableChannels();
   }
 
+  @Get(":flowId/channels")
+  getChannelsByFlowId(@Param("flowId") flowId: string) {
+    return this.flowService.getChannelsByFlowId(flowId);
+  }
+
   @Post("resolve-users")
   resolveUsers(@Body() dto: ResolveTelesalesFlowUsersDto) {
     return this.flowService.resolveUsers(dto);

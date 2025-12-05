@@ -19,7 +19,6 @@ import { useTelesalesUserSettings } from "../../contexts/TelesalesUserSettingsCo
 import NotesPreview from "./NotesPreview"
 import SourceCell from "./SourceCell"
 
-
 interface TaskTableRowProps {
   task: TelesalesTask
   index: number

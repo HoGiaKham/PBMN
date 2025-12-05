@@ -99,11 +99,23 @@ export async function createTelesalesTask(
     flowId?: string
     sourceType?: string
     note?: string
+    channelId?: string
+    providerId?: string
+    providerName?: string
   },
 ): Promise<TelesalesTask> {
   return httpRequest("/telesales", {
     method: "POST",
     body: payload,
+  })
+}
+
+/**
+ * Lấy danh sách channels theo flowId
+ */
+export async function getChannelsByFlowId(flowId: string): Promise<Array<{ channelId: string; providerId: string; providerName: string }>> {
+  return httpRequest(`/telesales-flow-assignments/${flowId}/channels`, {
+    method: "GET",
   })
 }
 

@@ -209,6 +209,8 @@ export class CreateTelesalesTaskUseCase {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { note: _note, ...taskData } = dto;
 
+      console.log(taskData);
+
       const task = await taskRepo.save(
         taskRepo.create({
           ...taskData,
@@ -220,6 +222,12 @@ export class CreateTelesalesTaskUseCase {
           notes,
           phones: phonesArray.length > 0 ? phonesArray : undefined,
           updatedBy: userId,
+          sourceType: dto.sourceType,
+          metadata: {
+            channelId: dto.channelId || '',
+            providerId: dto.providerId || '',
+            providerName: dto.providerName || '',
+          }
         }),
       );
 
