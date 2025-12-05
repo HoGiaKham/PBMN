@@ -1,7 +1,7 @@
 import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
+import { buildJobName } from "src/common/helper/build-job-name.helper";
 import { formatTimestampKeyForQueue } from "src/common/helper/date-time.helper";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import { FacebookWebhookJob } from "../interfaces/facebook-webhook";
@@ -19,11 +19,13 @@ export class FacebookWebhookProducer {
     options?: { delay?: number },
   ) {
     const timestamp = formatTimestampKeyForQueue();
-    const jobId = buildCacheKey("facebook:webhook", payload);
+    const jobId = buildJobName(payload);
 
     return this.queue.add(JOBS.WEBHOOK_EVENT, payload, {
-      jobId: `${JOBS.WEBHOOK_EVENT}:${jobId}:${timestamp}`,
+      jobId: `webhook_events:${jobId}:${timestamp}`,
       delay: options?.delay ?? 0,
+      removeOnComplete: true,
+      removeOnFail: true,
     });
   }
 }
