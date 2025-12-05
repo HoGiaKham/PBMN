@@ -21,6 +21,10 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
             port: config.get<number>("REDIS_WEBHOOK_PORT"),
             password: config.get("REDIS_WEBHOOK_PASSWORD"),
             configKey: WEBHOOK_QUEUE_CONNECTION,
+            defaultJobOptions: {
+              removeOnComplete: true,
+              removeOnFail: true,
+            },
           },
           prefix: PREFIX_QUEUE,
         })
